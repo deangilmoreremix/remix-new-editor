@@ -19,12 +19,17 @@
 //      ONE batch. It is honoured only when the operator set POSTMILL_BRIDGE_PAID_GENERATION=1 with both ceilings
 //      (services/postmill/bridge/src/spendPolicy.ts); then the token gets scope ['render', 'generate'] and a `spend` claim equal to the
 //      request clamped to the ceilings (echoed as `spend` in the response). Otherwise it is ignored and the token is render-only.
-//      The ceilings bound each batch; there is NO per-account running total (that needs a server-side spend record, which does not exist).
+//      The ceilings bound each batch. The per-ACCOUNT running total is the spend ledger (services/postmill/host-core/src/spendLedger.ts):
+//      before a spend claim is signed, its maximum is reserved against the customer's daily and monthly caps
+//      (POSTMILL_SPEND_DAILY_CAP_USD / POSTMILL_SPEND_MONTHLY_CAP_USD, table postmill.spend_ledger_*, migration 0005). No ledger configured,
+//      a cap passed, or a ledger error = the token is render-only (never an error page: rendering still works) and the response says why in
+//      `spendRefused`. Nothing is billed by this function; a reservation is an authorization counted, not money spent.
 //
 // Environment (Netlify):
 //   CLERK_SECRET_KEY (+ the Clerk settings used by _shared/clerkAuth.js)
 //   POSTMILL_BRIDGE_PRIVATE_KEY  Ed25519 private key, PKCS8 PEM (newlines may be written as \n). A DIFFERENT key from
 //                                POSTMILL_SSO_PRIVATE_KEY: its public half is shipped to browsers. Unset = 503 (fails closed).
+//   POSTMILL_SPEND_DAILY_CAP_USD / POSTMILL_SPEND_MONTHLY_CAP_USD, SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY   the per-account ledger (paid grants need it)
 //   POSTMILL_BRIDGE_ORIGINS      comma-separated exact Postmill origins allowed to receive a token. Default: the origin of
 //                                POSTMILL_URL. None configured = 503 (fails closed).
 // The matching public key goes to the page as VITE_POSTMILL_BRIDGE_PUBLIC_KEY (SPKI PEM) with VITE_POSTMILL_BRIDGE_ORIGINS.
@@ -35,6 +40,8 @@ import { hasPostmillAccess, postmillOrigin } from './postmill-session.js';
 import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken } from '../../services/postmill/bridge/src/token.ts';
 import { BRIDGE_AUDIENCE, normalizeOrigin } from '../../services/postmill/bridge/src/protocol.ts';
 import { grantSpend } from '../../services/postmill/bridge/src/spendPolicy.ts';
+import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv } from '../../services/postmill/host-core/src/spendLedger.ts';
+import { postgrestConfigFromEnv } from '../../services/postmill/host-core/src/postgrestStore.ts';
 
 /** This host's id in the bridge. The other app ('go') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID = 'smartvid';
@@ -92,7 +99,17 @@ function signingKey(pem) {
   return cfg;
 }
 
-export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}) {
+let cachedLedger;
+/** The per-account ledger for this deployment, or null when no cap is configured. Throws when a cap is set but the database settings are not. */
+function defaultGetLedger() {
+  if (cachedLedger === undefined) {
+    const caps = ledgerCapsFromEnv(process.env);
+    cachedLedger = caps ? createSpendLedger({ store: createPostgrestLedgerStore(postgrestConfigFromEnv(process.env)), caps }) : null;
+  }
+  return cachedLedger;
+}
+
+export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLedger = defaultGetLedger } = {}) {
   return async function postmillBridgeToken(event) {
     if (event.httpMethod && event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
@@ -128,7 +145,26 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
     const exp = iat + BRIDGE_TOKEN_TTL_SEC;
     const jti = randomBytes(16).toString('hex');
     // The authorization id is the token id, so one batch's spend is traceable to one token.
-    const spend = grantSpend(Object.fromEntries(PAID_ENV_KEYS.map((k) => [k, process.env[k]])), body.spend, jti);
+    let spend = grantSpend(Object.fromEntries(PAID_ENV_KEYS.map((k) => [k, process.env[k]])), body.spend, jti);
+    let spendRefused;
+    if (spend) {
+      // The running total comes first: a spend claim is signed only after its maximum fits this customer's daily and monthly caps.
+      let ledger = null;
+      try { ledger = getLedger(); } catch (err) { console.error('[postmill-bridge-token] ledger not available:', err?.message); }
+      if (!ledger) {
+        spend = null;
+        spendRefused = 'ledger_not_configured';
+      } else {
+        try {
+          const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' });
+          if (!r.ok) { spend = null; spendRefused = r.code; }
+        } catch (err) {
+          console.error('[postmill-bridge-token] ledger error:', err?.message);
+          spend = null;
+          spendRefused = 'ledger_unavailable';
+        }
+      }
+    }
     let token;
     try {
       token = await signBridgeToken(signingKey(key), {
@@ -140,7 +176,7 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
       console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err.message);
       return json(503, { error: 'not_configured' });
     }
-    return json(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}) });
+    return json(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}), ...(spendRefused ? { spendRefused } : {}) });
   };
 }
 

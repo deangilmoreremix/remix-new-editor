@@ -36,6 +36,7 @@
     "test:director-proxy": "node --test netlify/functions/_shared/directorProxy.nodetest.mjs backend/middleware/paidPass.nodetest.mjs",
     "clean": "rm -rf dist",
     "clean:ai-vfx": "rm -rf apps/ai-vfx/.next",
+    "build:postmill-agent-tools": "node scripts/build-postmill-agent-tools.mjs",
     "build:packages": "npm run build --workspaces --if-present",
     "dev:packages": "npm run dev --workspaces --if-present",
     "dev:backend": "cd backend && npm run dev",

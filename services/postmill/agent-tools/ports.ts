@@ -190,6 +190,12 @@ export interface SmartVideoToolDeps {
   resolveHost?: HostResolver;
   /** Optional proof that a video URL is a finished export of this customer's. When absent the draft says `videoVerified: false`. */
   verifyCompletedVideo?(actor: ActorRef, videoUrl: string): Promise<boolean>;
+  /**
+   * Maps the acting Postmill user (from trusted request context) to the host customer: the id every host-side record (approvals, ledger,
+   * requests, jobs, API tokens) is keyed by. Applied once, by the guard, before any port sees the actor. Null / throw = refused.
+   * Omit where Postmill's ids already are the host's ids (tests).
+   */
+  resolveActor?(actor: ActorRef): Promise<ActorRef | null>;
   /** Upstream `checkAuth` (chat/auth.context.ts): fills request context from the MCP / copilot auth layer. Called first on every run. */
   checkAuth?(inputData: unknown, context: unknown): void;
   /**

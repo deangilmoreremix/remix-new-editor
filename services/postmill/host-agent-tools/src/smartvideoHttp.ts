@@ -19,6 +19,9 @@ const GET_ROUTES: RegExp[] = [
   /^\/api\/openverse\/(images|audio)\/search$/,
   /^\/api\/pexels\/(photos|videos)\/search$/,
   /^\/api\/pixabay\/(images|videos)\/search$/,
+  // Slice D: one saved project by id (the Bulk Create master), and the paid-access check for the acting customer.
+  /^\/api\/personalization\/project$/,
+  /^\/api\/postmill\/agent-entitlement$/,
 ];
 const POST_ROUTES: RegExp[] = [/^\/api\/personalization\/find-businesses$/];
 

@@ -18,8 +18,10 @@ import {
 } from '../../muapi/src/publish/nativeContent'
 import { DEFAULT_PLAN_LIMITS, buildPlanFromRequest, type PlanLimits } from './plan'
 import { verifyApprovalSignature, type ApprovalSigner } from './signing'
-import type { HostApprovalStore } from './store'
+import { docHashOf, type HostApprovalStore } from './store'
 import type { ApprovalKind, HttpResult } from './types'
+import type { SpendLedger } from './spendLedger'
+import { jobStatusForAgent, singlePlanBody, type AgentJob, type AgentJobStore, type AgentSpendRequestStore } from './agentSpend'
 
 export interface ApprovalLimits extends PlanLimits {
   publishDefaultTtlMs: number
@@ -52,6 +54,13 @@ export interface ApprovalServiceDeps {
   now?: () => number
   limits?: Partial<ApprovalLimits>
   audit?: (e: ApprovalAuditEvent) => void
+  /**
+   * Per-account running spend total (daily and monthly caps). When set, every spend approval reserves its authorized maximum
+   * first and is refused when that would pass a cap. Without it only the per-plan limits apply.
+   */
+  ledger?: SpendLedger
+  /** Agent spend approvals and browser-run agent jobs (agentSpend.ts). Without it those actions answer 503 `not_configured`. */
+  agent?: { requests: AgentSpendRequestStore; jobs: AgentJobStore; maxSpendUsdPerCall: number }
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -199,13 +208,22 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
     const issues = validateSpendAuthorization(authorization, plan, t, { maxTtlMs: limits.spendMaxTtlMs })
     if (issues.length) return err(422, 'authorization_not_issuable', issues[0], { issues })
     const signature = deps.signer.sign('spend', authorization as unknown as Record<string, unknown>)
+    // The running total is checked BEFORE the document is recorded: a refusal signs and stores nothing.
+    const ledgerRef = `spend:${docHashOf('spend', authorization)}`.slice(0, 120)
+    if (deps.ledger) {
+      const r = await deps.ledger.reserve({ userId, ref: ledgerRef, amountUsd: maxSpendUsd, source: 'approval' })
+      if (!r.ok) return err(422, r.code, r.message, { usage: r.usage })
+    }
     try {
       await deps.store.issue('spend', authorization, signature)
     } catch (e) {
-      if (!isDuplicate(e)) throw e
+      if (!isDuplicate(e)) {
+        if (deps.ledger) await deps.ledger.release(userId, ledgerRef).catch(() => false)
+        throw e
+      }
       return err(409, 'approval_already_issued', 'An identical authorization was just issued. Try again.')
     }
-    return { status: 200, body: { ok: true, authorization, signature, plan: summary } }
+    return { status: 200, body: { ok: true, authorization, signature, plan: summary, ...(deps.ledger ? { usage: await deps.ledger.usage(userId) } : {}) } }
   }
 
   async function redeem(userId: string, body: Record<string, unknown>): Promise<HttpResult> {
@@ -218,6 +236,125 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
     }
     const ok = await deps.store.consume(kind as ApprovalKind, doc as never, 'redeem')
     return ok ? { status: 200, body: { ok: true } } : err(409, 'approval_not_redeemable', 'The approval was not issued by this app, was already used, or has expired.')
+  }
+
+
+  // ---- agent spend requests and browser-run jobs (agentSpend.ts) ------------------------------------------------------------
+  const notAgent = () => err(503, 'not_configured', 'Agent spend approvals are not switched on for this deployment.')
+  const isoNow = () => iso(now())
+  const SAFE_ID = /^[A-Za-z0-9_.:@-]{1,200}$/
+  const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '')
+
+  /** What the person sees for one request: recomputed here from the stored request, never from what the agent said. */
+  function describeRequest(userId: string, r: { planHash: string; summary: string; request: any; createdAt: string; expiresAt: string }) {
+    const built = buildPlanFromRequest(singlePlanBody(r.request), userId, limits)
+    if (!built.ok || built.plan.planHash !== r.planHash) return null
+    const q = r.request
+    return {
+      planHash: r.planHash,
+      summary: clip(r.summary, 200),
+      request: {
+        model: clip(q.model, 120), prompt: clip(q.prompt, 1000), aspectRatio: clip(q.aspectRatio, 20) || undefined, resolution: clip(q.resolution, 20) || undefined,
+        durationSeconds: typeof q.durationSeconds === 'number' ? q.durationSeconds : undefined, inputUrls: Array.isArray(q.imageUrls) ? q.imageUrls.slice(0, 4).map((u: unknown) => clip(u, 300)) : [],
+      },
+      plan: built.summary,
+      createdAt: r.createdAt,
+      expiresAt: r.expiresAt,
+    }
+  }
+
+  async function listAgentSpend(userId: string): Promise<HttpResult> {
+    if (!deps.agent) return notAgent()
+    const pending = await deps.agent.requests.listPending(userId, isoNow())
+    const requests = pending.map((r) => describeRequest(userId, r)).filter((x): x is NonNullable<typeof x> => !!x)
+    return { status: 200, body: { ok: true, requests, maxSpendUsdPerCall: deps.agent.maxSpendUsdPerCall, maxSpendUsdLimit: limits.maxSpendUsd, usage: deps.ledger ? await deps.ledger.usage(userId) : null } }
+  }
+
+  async function approveAgentSpend(userId: string, body: Record<string, unknown>): Promise<HttpResult> {
+    if (!deps.agent) return notAgent()
+    const planHash = body.planHash
+    if (typeof planHash !== 'string' || !SAFE_ID.test(planHash)) return err(400, 'bad_request', 'planHash is required.')
+    const stored = await deps.agent.requests.get(userId, planHash)
+    if (!stored || stored.status !== 'pending' || !(Date.parse(stored.expiresAt) > now())) return err(404, 'request_not_found', 'That request is gone, was already decided, or has expired. Ask the agent to try again.')
+    const seen = describeRequest(userId, stored)
+    if (!seen) return err(409, 'plan_changed', 'The request no longer matches its price. Ask the agent to try again.')
+    // The tool refuses an authorization above its per-call cap, so one that high would only strand the request: refuse it here, clearly.
+    const cap = deps.agent.maxSpendUsdPerCall
+    const capIn = body.maxSpendUsd
+    if (capIn !== undefined && typeof capIn === 'number' && capIn > cap) return err(422, 'cap_too_high', `An agent request can be authorized for at most ${cap.toFixed(2)} USD.`, { plan: seen.plan })
+    if (capIn === undefined && seen.plan.cost.status === 'known' && cents(seen.plan.cost.totalUsd) > cap) return err(422, 'cap_too_high', `This request is estimated above the ${cap.toFixed(2)} USD limit for one agent request.`, { plan: seen.plan })
+    const res = await approveSpend(userId, { plan: singlePlanBody(stored.request), planHash, ...(capIn !== undefined ? { maxSpendUsd: capIn } : {}), ...(body.ttlMinutes !== undefined ? { ttlMinutes: body.ttlMinutes } : {}) })
+    if (res.body.ok !== true) return res
+    // The signed document goes into the request row for the agent's single-use claim, and is NOT sent to the browser: a browser that never
+    // holds it cannot spend it through any other path.
+    const auth = res.body.authorization as SpendAuthorization
+    if (!(await deps.agent.requests.decide(userId, planHash, 'approved', isoNow(), auth))) return err(409, 'request_not_found', 'That request was decided in another window. Nothing more was done.')
+    return { status: 200, body: { ok: true, plan: res.body.plan, expiresAt: auth.expiresAt, maxSpendUsd: auth.maxSpendUsd, ...(res.body.usage ? { usage: res.body.usage } : {}) } }
+  }
+
+  async function rejectAgentSpend(userId: string, body: Record<string, unknown>): Promise<HttpResult> {
+    if (!deps.agent) return notAgent()
+    const planHash = body.planHash
+    if (typeof planHash !== 'string' || !SAFE_ID.test(planHash)) return err(400, 'bad_request', 'planHash is required.')
+    const ok = await deps.agent.requests.decide(userId, planHash, 'rejected', isoNow())
+    return ok ? { status: 200, body: { ok: true } } : err(404, 'request_not_found', 'That request is gone, was already decided, or has expired.')
+  }
+
+  const jobView = (j: AgentJob) => ({ jobId: j.jobId, planHash: j.planHash, status: jobStatusForAgent(j, now()), createdAt: j.createdAt })
+
+  async function listAgentJobs(userId: string): Promise<HttpResult> {
+    if (!deps.agent) return notAgent()
+    const open = await deps.agent.jobs.listOpen(userId)
+    return { status: 200, body: { ok: true, jobs: open.filter((j) => j.status === 'queued').map(jobView) } }
+  }
+
+  /** Hands ONE queued job to the customer's browser, after re-checking everything the server can: nothing is sent from here. */
+  async function claimAgentJob(userId: string, body: Record<string, unknown>): Promise<HttpResult> {
+    if (!deps.agent) return notAgent()
+    const jobId = body.jobId
+    if (typeof jobId !== 'string' || !SAFE_ID.test(jobId)) return err(400, 'bad_request', 'jobId is required.')
+    const job = await deps.agent.jobs.get(userId, jobId)
+    if (!job || job.status !== 'queued') return err(404, 'job_not_found', 'That job is not waiting to run.')
+    const t = now()
+    const auth = job.authorization
+    const built = buildPlanFromRequest(singlePlanBody(job.request), userId, limits)
+    const reason =
+      auth?.approvedBy !== userId ? 'authorization_user'
+      : !(Date.parse(String(auth.expiresAt)) > t) ? 'authorization_expired'
+      : !built.ok || built.plan.planHash !== job.planHash || auth.planHash !== job.planHash ? 'plan_mismatch'
+      : docHashOf('spend', auth) !== job.authHash ? 'authorization_mismatch'
+      : null
+    if (reason || !built.ok) {
+      await deps.agent.jobs.finish(userId, jobId, 'queued', 'failed', { error: reason ?? 'plan_mismatch' }, iso(t))
+      if (reason === 'authorization_expired' && deps.ledger) await deps.ledger.release(userId, `spend:${job.authHash}`.slice(0, 120)).catch(() => false)
+      return err(409, 'job_not_runnable', 'This job can no longer run, so nothing was sent.', { reason })
+    }
+    if (!(await deps.agent.jobs.claim(userId, jobId, iso(t)))) return err(409, 'job_already_claimed', 'Another window already took this job.')
+    // The host's own single-use mark: the row must be one this host issued to this user, unexpired and unused. Only the one claim that won
+    // above gets here, so the authorization can start at most one job on any path.
+    if (!(await deps.store.consume('spend', auth, 'agent_job'))) {
+      await deps.agent.jobs.finish(userId, jobId, 'running', 'failed', { error: 'authorization_not_redeemable' }, iso(t))
+      return err(409, 'job_not_runnable', 'This job can no longer run, so nothing was sent.', { reason: 'authorization_not_redeemable' })
+    }
+    // The browser rebuilds the plan itself from the request and the same MuAPI planner; the authorization is the one the host signed.
+    return { status: 200, body: { ok: true, job: { jobId, planHash: job.planHash, request: job.request, authorization: auth, plan: built.summary } } }
+  }
+
+  async function reportAgentJob(userId: string, body: Record<string, unknown>): Promise<HttpResult> {
+    if (!deps.agent) return notAgent()
+    const jobId = body.jobId
+    const outcome = body.outcome
+    if (typeof jobId !== 'string' || !SAFE_ID.test(jobId) || (outcome !== 'succeeded' && outcome !== 'failed' && outcome !== 'not_started')) return err(400, 'bad_request', 'jobId and outcome (succeeded | failed | not_started) are required.')
+    const job = await deps.agent.jobs.get(userId, jobId)
+    if (!job || job.status !== 'running') return err(404, 'job_not_found', 'That job is not running.')
+    const urls = Array.isArray(body.outputUrls) ? body.outputUrls.filter((u): u is string => typeof u === 'string' && u.length <= 2048).flatMap((u) => { try { const x = new URL(u); if (x.protocol !== 'https:') return []; x.username = ''; x.password = ''; return [x.toString()] } catch { return [] } }).slice(0, 10) : []
+    const code = typeof body.error === 'string' && /^[a-z0-9_]{1,40}$/.test(body.error) ? body.error : 'generation_failed'
+    const to: 'succeeded' | 'failed' = outcome === 'succeeded' && urls.length ? 'succeeded' : 'failed'
+    const error = to === 'succeeded' ? null : outcome === 'succeeded' ? 'no_output' : outcome === 'not_started' ? 'not_started' : code
+    if (!(await deps.agent.jobs.finish(userId, jobId, 'running', to, { outputUrls: to === 'succeeded' ? urls : [], error }, isoNow()))) return err(409, 'job_not_running', 'That job already finished.')
+    // Only a request that never reached the provider gives its reservation back: a failed call may still have been billed.
+    if (outcome === 'not_started' && deps.ledger) await deps.ledger.release(userId, `spend:${job.authHash}`.slice(0, 120)).catch(() => false)
+    return { status: 200, body: { ok: true, status: to } }
   }
 
   return {
@@ -233,6 +370,12 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
         else if (action === 'preview_spend') res = await previewSpend(userId, body)
         else if (action === 'approve_spend') res = await approveSpend(userId, body)
         else if (action === 'redeem') res = await redeem(userId, body)
+        else if (action === 'list_agent_spend') res = await listAgentSpend(userId)
+        else if (action === 'approve_agent_spend') res = await approveAgentSpend(userId, body)
+        else if (action === 'reject_agent_spend') res = await rejectAgentSpend(userId, body)
+        else if (action === 'list_agent_jobs') res = await listAgentJobs(userId)
+        else if (action === 'claim_agent_job') res = await claimAgentJob(userId, body)
+        else if (action === 'report_agent_job') res = await reportAgentJob(userId, body)
         else res = err(400, 'unknown_action', 'Unknown action.')
       } catch (e) {
         // Persistence / infrastructure failure: nothing was approved. The host maps a throw to 503; no detail is returned.

@@ -122,6 +122,11 @@ export function SocialPage() {
   bridgeStrip.style.cssText = 'flex:none;padding:6px 14px;background:#09090b;border-bottom:1px solid #27272a;min-height:0;';
   bridgeStrip.hidden = true;
   container.appendChild(bridgeStrip);
+  // Where the customer approves or rejects what an AI agent wants to spend (AgentSpendApprovalPanel). It renders nothing until an agent asks.
+  const agentStrip = document.createElement('div');
+  agentStrip.setAttribute('data-social-agent-spend', '');
+  agentStrip.style.cssText = 'flex:none;padding:0 14px;background:#09090b;min-height:0;';
+  container.appendChild(agentStrip);
 
   const stage = document.createElement('div');
   stage.style.cssText = 'flex:1;min-height:0;position:relative;background:#09090b;color:#a1a1aa;font-size:14px;';
@@ -134,6 +139,7 @@ export function SocialPage() {
 
   let closed = false;
   let root = null;
+  let agentRoot = null;
   let ticket = 0;
   const clerkNow = () => (typeof window !== 'undefined' ? window.Clerk : undefined);
 
@@ -148,7 +154,12 @@ export function SocialPage() {
       if (closed || root) return;
       bridgeStrip.hidden = false;
       root = createRoot(bridgeStrip);
-      root.render(createElement(PostmillBulkBridgeHost, { getSessionToken: async () => (await clerkNow()?.session?.getToken()) ?? null }));
+      const getSessionToken = async () => (await clerkNow()?.session?.getToken()) ?? null;
+      root.render(createElement(PostmillBulkBridgeHost, { getSessionToken }));
+      const { AgentSpendHost } = await import('../features/personalization/shared/personalization/AgentSpendHost.tsx');
+      if (closed) return;
+      agentRoot = createRoot(agentStrip);
+      agentRoot.render(createElement(AgentSpendHost, { getSessionToken }));
     } catch (e) {
       console.warn('[social] the Bulk Create video bridge could not start', e);
     }
@@ -204,6 +215,8 @@ export function SocialPage() {
     closed = true;
     try { root?.unmount(); } catch { /* already gone */ }
     root = null;
+    try { agentRoot?.unmount(); } catch { /* already gone */ }
+    agentRoot = null;
   };
 
   return container;

@@ -10,9 +10,9 @@
  * The browser only REQUESTS limits (what the person approved in SmartVideo); the grant is the request clamped to the ceilings, so a
  * request can never raise them. The grant is per token (one batch, one dialog session, 10 minutes) and carries the token's own id.
  *
- * What this is NOT: a spend ledger. Nothing here adds up what an account has already spent, so the ceilings bound each batch, not a
- * day or a month. A per-account budget needs a server-side record that does not exist yet; until it does, keep the ceilings small
- * and leave the flag off for accounts that should not generate.
+ * What this is NOT: a spend ledger. This function adds nothing up, so by itself the ceilings bound each batch, not a day or a month. The
+ * per-account running total is services/postmill/host-core/src/spendLedger.ts: the token endpoints reserve the granted maximum there (daily and
+ * monthly caps per customer, migration 0005) BEFORE they sign a spend claim, and sign a render-only token when it refuses or is not configured.
  */
 import { isRecord, type SpendAuthorization } from './protocol';
 

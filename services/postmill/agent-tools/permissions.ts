@@ -169,8 +169,17 @@ export function buildGuardedTool(spec: AnySpec, deps: SmartVideoToolDeps): Smart
     try { deps.checkAuth?.(rawArgs, context); } catch { return refuse('no_auth_context', 'Authentication context could not be established.'); }
 
     // 1. identity
-    const actor = readActor(context);
-    if (!actor) return refuse('no_auth_context', 'No organization, user and access context: refusing to run.');
+    const trusted = readActor(context);
+    if (!trusted) return refuse('no_auth_context', 'No organization, user and access context: refusing to run.');
+    // Postmill's own user id is not the host customer's id (the Clerk id the host's approvals, ledger and API use). A host that has such a
+    // mapping supplies `resolveActor`; an actor with no mapping (not a customer of this app) is refused before anything else runs.
+    let actor = trusted;
+    if (deps.resolveActor) {
+      let mapped: ActorRef | null = null;
+      try { mapped = await deps.resolveActor({ orgId: trusted.orgId, userId: trusted.userId }); } catch { mapped = null; }
+      if (!mapped || !mapped.userId || !mapped.orgId) return refuse('no_auth_context', 'This account is not a customer of this app, so no tool can run for it.', trusted);
+      actor = { ...trusted, orgId: mapped.orgId, userId: mapped.userId };
+    }
     const ref: ActorRef = { orgId: actor.orgId, userId: actor.userId };
 
     // 2. arguments

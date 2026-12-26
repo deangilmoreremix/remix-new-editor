@@ -36,6 +36,8 @@ export interface HostAgentToolsConfig {
   /** Whether this customer may use a feature (one of `FEATURES`). Omitted = every feature denied. */
   checkFeature?(actor: ActorRef, feature: string): Promise<{ allowed: boolean; reason?: string }>
   maxSpendUsdPerCall?: number
+  /** Postmill user -> host customer (see SmartVideoToolDeps.resolveActor). Production binds it; omit only where the ids already agree. */
+  resolveActor?: SmartVideoToolDeps['resolveActor']
   audit?: SmartVideoToolDeps['audit']
   resolveHost?: SmartVideoToolDeps['resolveHost']
   /** Clock, for tests. Production uses the system clock. */
@@ -74,7 +76,7 @@ export function buildHostDeps(cfg: HostAgentToolsConfig, createTool?: CreateTool
     smartvideoFor, projects: cfg.projects, postmill: cfg.postmill, muapi: cfg.muapi, entitlements, approvals,
     findApprovedSpend: (actor, planHash) => cfg.approvals.findApprovedSpend(actor.userId, planHash),
     verifyCompletedVideo: createVideoVerifier(smartvideoFor),
-    maxSpendUsdPerCall: cap, audit: cfg.audit, resolveHost: cfg.resolveHost, now: cfg.now, createTool,
+    maxSpendUsdPerCall: cap, resolveActor: cfg.resolveActor, audit: cfg.audit, resolveHost: cfg.resolveHost, now: cfg.now, createTool,
   }
 }
 

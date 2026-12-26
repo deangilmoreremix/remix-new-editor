@@ -7,6 +7,8 @@ import type { SpendAuthorization } from '../../muapi/src/spend'
 import type { PublishSummary } from './content'
 import type { NativePublishApproval, NativePublishDisplay, NativePublishSummary } from '../../muapi/src/publish/nativeContent'
 import type { PlanSummary } from './plan'
+import type { GenerationRequest } from '../../muapi/src/capabilities'
+import type { LedgerUsage } from './spendLedger'
 
 export class ApprovalRequestError extends Error {
   constructor(readonly code: string, message: string, readonly status: number, readonly details: Record<string, unknown> = {}) {
@@ -24,9 +26,9 @@ export interface ApprovalClientOptions {
   fetchImpl?: FetchLike
 }
 
-export function createApprovalClient(opts: ApprovalClientOptions) {
+function createPoster(opts: ApprovalClientOptions) {
   const doFetch: FetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init as RequestInit) as any)
-  async function post<T>(payload: Record<string, unknown>): Promise<T> {
+  return async function post<T>(payload: Record<string, unknown>): Promise<T> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     const token = opts.getToken ? await opts.getToken() : null
     if (opts.getToken && !token) throw new ApprovalRequestError('not_signed_in', 'Sign in to approve.', 401)
@@ -40,6 +42,10 @@ export function createApprovalClient(opts: ApprovalClientOptions) {
     const { code, message, ...details } = e
     throw new ApprovalRequestError(String(code || (res.status === 401 ? 'not_signed_in' : 'request_failed')), String(message || `The approval request failed (${res.status}).`), res.status, details)
   }
+}
+
+export function createApprovalClient(opts: ApprovalClientOptions) {
+  const post = createPoster(opts)
   return {
     approvePublish: (content: Record<string, unknown>, extra: { contentHash?: string; ttlMinutes?: number } = {}) =>
       post<{ ok: true; approval: PublishApproval; summary: PublishSummary }>({ action: 'approve_publish', content, ...extra }),
@@ -61,6 +67,35 @@ export function createApprovalClient(opts: ApprovalClientOptions) {
   }
 }
 export type ApprovalClient = ReturnType<typeof createApprovalClient>
+
+/** What the approval screen shows for one proposal an agent made (all recomputed by the server from the stored request). */
+export interface AgentSpendView {
+  planHash: string
+  summary: string
+  request: { model: string; prompt: string; aspectRatio?: string; resolution?: string; durationSeconds?: number; inputUrls: string[] }
+  plan: PlanSummary
+  createdAt: string
+  expiresAt: string
+}
+export interface AgentJobToRun { jobId: string; planHash: string; request: GenerationRequest; authorization: SpendAuthorization; plan: PlanSummary }
+
+/**
+ * The approval screen's and the job runner's calls (host-core approval service, actions list_agent_spend ... report_agent_job). Same
+ * transport and errors as createApprovalClient. The signed authorization is never in an approve answer: it stays on the server until the
+ * customer's browser claims the one job it belongs to.
+ */
+export function createAgentSpendClient(opts: ApprovalClientOptions) {
+  const call = createPoster(opts)
+  return {
+    list: () => call<{ ok: true; requests: AgentSpendView[]; maxSpendUsdPerCall: number; maxSpendUsdLimit: number; usage: LedgerUsage | null }>({ action: 'list_agent_spend' }),
+    approve: (planHash: string, maxSpendUsd?: number) => call<{ ok: true; plan: PlanSummary; expiresAt: string; maxSpendUsd: number; usage: LedgerUsage | null }>({ action: 'approve_agent_spend', planHash, ...(maxSpendUsd === undefined ? {} : { maxSpendUsd }) }),
+    reject: (planHash: string) => call<{ ok: true }>({ action: 'reject_agent_spend', planHash }),
+    listJobs: () => call<{ ok: true; jobs: Array<{ jobId: string; planHash: string; status: string; createdAt: string }> }>({ action: 'list_agent_jobs' }),
+    claimJob: (jobId: string) => call<{ ok: true; job: AgentJobToRun }>({ action: 'claim_agent_job', jobId }),
+    reportJob: (jobId: string, outcome: 'succeeded' | 'failed' | 'not_started', extra: { outputUrls?: string[]; error?: string } = {}) => call<{ ok: true; status: string }>({ action: 'report_agent_job', jobId, outcome, ...extra }),
+  }
+}
+export type AgentSpendClient = ReturnType<typeof createAgentSpendClient>
 
 /**
  * MuAPI `verifyApproval` hook for the browser: the SERVER verifies the signature and atomically consumes the approval, so one

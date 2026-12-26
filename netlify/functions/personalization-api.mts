@@ -200,6 +200,7 @@ export const config: Config = {
     '/api/media/shotcraft/*',
     '/api/media/remote',
     '/api/motion-studio/*',
-    '/api/outreach/*',
+    // Only site-shot lives here; /api/outreach/campaigns is agent-read-api.js.
+    '/api/outreach/site-shot',
   ],
 }

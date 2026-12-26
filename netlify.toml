@@ -175,6 +175,26 @@
   status = 200
   force = true
 
+# Read-only listings for the Postmill agent tools (same paths and JSON as OpenHiggsBolt): the asset library, Video Pages and
+# Video Outreach campaigns. GET only, Clerk-verified, scoped to the signed-in user (agent-read-api.js).
+[[redirects]]
+  from = "/api/assets/library"
+  to = "/.netlify/functions/agent-read-api/library"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/landing-pages"
+  to = "/.netlify/functions/agent-read-api/landing-pages"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/outreach/campaigns"
+  to = "/.netlify/functions/agent-read-api/campaigns"
+  status = 200
+  force = true
+
 # Video Pages -> MailerLite sync (user's own MailerLite token, sent per request
 # as X-MailerLite-Key; never stored or logged).
 [[redirects]]

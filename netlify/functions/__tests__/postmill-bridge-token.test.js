@@ -5,6 +5,7 @@ import { createHandler, bridgeOrigins, BRIDGE_APP_ID, BRIDGE_TOKEN_TTL_SEC } fro
 import { MAX_BRIDGE_TOKEN_TTL_SEC, verifyBridgeToken } from '../../../services/postmill/bridge/src/token.ts';
 import { createHostVerifier } from '../../../services/postmill/bridge/src/verifier.ts';
 import { buildEnvelope } from '../../../services/postmill/bridge/src/protocol.ts';
+import { createInMemoryLedgerStore, createSpendLedger } from '../../../services/postmill/host-core/src/spendLedger.ts';
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const other = generateKeyPairSync('ed25519');
@@ -34,7 +35,9 @@ describe('postmill-bridge-token', () => {
     delete process.env.CONTEXT;
   });
   afterEach(() => { process.env = { ...env }; });
-  const handler = (fetchImpl = clerk(user())) => createHandler({ fetchImpl, now: () => NOW_MS });
+  // The ledger is an in-memory fake with the database's compare-and-swap semantics (NOT Supabase). default caps are far above the test amounts.
+  const ledgerFor = (caps = { dailyUsd: 50, monthlyUsd: 100 }) => createSpendLedger({ store: createInMemoryLedgerStore(), caps, now: () => NOW_MS });
+  const handler = (fetchImpl = clerk(user()), getLedger = () => ledgerFor()) => createHandler({ fetchImpl, now: () => NOW_MS, getLedger });
 
   it('rejects anonymous and non-POST callers', async () => {
     expect((await handler()(ev({}, req()))).statusCode).toBe(401);
@@ -166,7 +169,7 @@ describe('postmill-bridge-token', () => {
 
   describe('paid generation (off unless the operator enables it with both ceilings)', () => {
     const on = (jobs = '20', usd = '10') => { process.env.POSTMILL_BRIDGE_PAID_GENERATION = '1'; process.env.POSTMILL_BRIDGE_MAX_JOBS = jobs; process.env.POSTMILL_BRIDGE_MAX_SPEND_USD = usd; };
-    const ask = (spend) => run(handler(), ev(entitled, { ...req(), spend }));
+    const ask = (spend, h = handler()) => run(h, ev(entitled, { ...req(), spend }));
 
     it('signs generate scope and a spend claim equal to the request, bound to this token', async () => {
       on();
@@ -207,6 +210,42 @@ describe('postmill-bridge-token', () => {
       delete process.env.POSTMILL_BRIDGE_MAX_SPEND_USD;
       process.env.POSTMILL_BRIDGE_PAID_GENERATION = '1';
       await renderOnly({ maxJobs: 5, maxSpendUsd: 5 });
+    });
+
+    describe('per-account running total (the spend ledger)', () => {
+      it('reserves each grant against the customer\'s daily cap; the grant that would pass it gets a render-only token, with the reason', async () => {
+        on('20', '10');
+        const ledger = ledgerFor({ dailyUsd: 4, monthlyUsd: 6 });
+        const h = handler(clerk(user()), () => ledger);
+        expect((await ask({ maxJobs: 2, maxSpendUsd: 3 }, h)).json.spend).toMatchObject({ maxSpendUsd: 3 });
+        const second = await ask({ maxJobs: 2, maxSpendUsd: 3 }, h);
+        expect(second.statusCode).toBe(200);
+        expect(second.json.spend).toBeUndefined();
+        expect(second.json.spendRefused).toBe('daily_cap');
+        const v = await verifyBridgeToken(second.json.token, verifyKey, want());
+        expect(v.claims.scope).toEqual(['render']);
+        expect((await ledger.usage('user_9')).day.reservedUsd).toBe(3);
+      });
+      it('without a configured ledger, or when it errors, a paid grant is never signed (render still works)', async () => {
+        on();
+        const none = await ask({ maxJobs: 2, maxSpendUsd: 1 }, handler(clerk(user()), () => null));
+        expect(none.json).toMatchObject({ spendRefused: 'ledger_not_configured' });
+        expect(none.json.spend).toBeUndefined();
+        const boom = await ask({ maxJobs: 2, maxSpendUsd: 1 }, handler(clerk(user()), () => { throw new Error('no db settings'); }));
+        expect(boom.json.spendRefused).toBe('ledger_not_configured');
+        const failing = { reserve: async () => { throw new Error('db down'); } };
+        const down = await ask({ maxJobs: 2, maxSpendUsd: 1 }, handler(clerk(user()), () => failing));
+        expect(down.json.spendRefused).toBe('ledger_unavailable');
+        expect(down.json.spend).toBeUndefined();
+        expect(down.statusCode).toBe(200);
+      });
+      it('a render-only request touches no ledger at all', async () => {
+        on();
+        const spy = { reserve: async () => { throw new Error('must not be called'); } };
+        const r = await run(handler(clerk(user()), () => spy), ev(entitled, req()));
+        expect(r.statusCode).toBe(200);
+        expect(r.json.spendRefused).toBeUndefined();
+      });
     });
 
     it('a scope or approved flag in the body is never believed', async () => {

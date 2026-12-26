@@ -4,8 +4,9 @@
  * live services.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { InMemoryKeyValueStore } from '../../muapi/src/store'
-import { FakeTransport, FakeClock, IMG } from '../../muapi/test/helpers'
+import { IMG } from '../../muapi/test/helpers'
+import { createInMemoryAgentStores } from '../../host-core/src/agentSpend'
+import { createInMemoryLedgerStore } from '../../host-core/src/spendLedger'
 import { makeHost } from '../../host-core/test/helpers'
 import { createSmartVideoHttpFor } from '../src/smartvideoHttp'
 import { bindMuapiPort, buildSingleGenerationPlan } from '../src/muapiPort'
@@ -97,126 +98,203 @@ describe('smartvideoFor: the host API as one customer', () => {
   })
 })
 
-describe('MuAPI port: plans are pure, anything remote needs the customer\'s own key', () => {
-  const REQ = { kind: 'video' as const, model: 'wan2.7-image-to-video', prompt: 'A candle flickers', inputUrls: [IMG], params: { durationSeconds: 5 } }
-  const clock = new FakeClock()
-  const make = (transport: FakeTransport | null) => {
-    const store = new InMemoryKeyValueStore()
-    return { store, port: bindMuapiPort({ transportFor: async () => transport, store, now: () => clock.now() }) }
-  }
-  it('plans and prices without any transport, and the hash is the one the host approval service signs for the same request', async () => {
-    const { port } = make(null)
-    const p = await port.plan(ALICE, REQ)
-    expect(p.costUsd).toBe(0.1)
-    expect(p.blockers).toHaveLength(1) // only the missing key; the plan itself is valid
-    expect(p.blockers[0]).toMatch(/MuAPI is not connected/)
-    expect((await make(new FakeTransport()).port.plan(ALICE, REQ)).blockers).toEqual([])
-    const h = makeHost()
-    const approved = (await h.service.handle(ALICE.userId, { action: 'approve_spend', plan: { mode: 'full', requests: [{ rowKey: 'r0', request: { model: REQ.model, prompt: REQ.prompt, imageUrls: [IMG], durationSeconds: 5 } }] }, maxSpendUsd: 0.5 })).body.authorization as any
-    expect(approved.planHash).toBe(p.planHash)
+const REQ = { kind: 'video' as const, model: 'wan2.7-image-to-video', prompt: 'A candle flickers', inputUrls: [IMG], params: { durationSeconds: 5 } }
+const GEN = { model: REQ.model, prompt: REQ.prompt, imageUrls: [IMG], durationSeconds: 5 }
+
+/** One in-memory world standing in for the database both sides share: the host approval service and the Postmill-side writers use the SAME stores. */
+function world(over: { paid?: boolean; env?: Record<string, string> } = {}) {
+  let clockOf: () => number = () => Date.now()
+  const stores = createInMemoryAgentStores({ now: () => clockOf() })
+  const ledgerStore = createInMemoryLedgerStore()
+  const host = makeHost({ POSTMILL_SPEND_DAILY_CAP_USD: '1', POSTMILL_SPEND_MONTHLY_CAP_USD: '5', POSTMILL_AGENT_PAID_GENERATION: '1', POSTMILL_SUPABASE_FAKE: '1', SUPABASE_URL: 'https://x.example.com', SUPABASE_SERVICE_ROLE_KEY: 'k', ...(over.env ?? {}) }, { ledgerStore, agentStores: stores })
+  clockOf = () => host.clock.now()
+  const port = bindMuapiPort({ requests: stores.requests, jobs: stores.jobs, paidGeneration: over.paid ?? true, now: () => host.clock.now() })
+  return { host, stores, ledgerStore, port }
+}
+
+describe('MuAPI port: the customer\'s key never reaches the server', () => {
+  it('plans and prices with no key anywhere, records the FULL request as a pending proposal, and its hash is the one the host signs for the same request', async () => {
+    const w = world()
+    const p = await w.port.plan(ALICE, REQ)
+    expect(p).toMatchObject({ costUsd: 0.1, blockers: [] })
+    const pending = await w.stores.requests.listPending(ALICE.userId, new Date(w.host.clock.now()).toISOString())
+    expect(pending).toHaveLength(1)
+    expect(pending[0]).toMatchObject({ planHash: p.planHash, quotedUsd: 0.1, request: GEN })
+    // the host's recomputation from the stored request = the tool's hash
+    const listed: any = await w.host.service.handle(ALICE.userId, { action: 'list_agent_spend' })
+    expect(listed.body.requests[0].planHash).toBe(p.planHash)
     // another customer's plan for the same request is a different plan (the tenant is part of the hash)
-    expect((await port.plan(BOB, REQ)).planHash).not.toBe(p.planHash)
+    expect((await w.port.plan(BOB, REQ)).planHash).not.toBe(p.planHash)
+    expect((await w.stores.requests.listPending(ALICE.userId, new Date(w.host.clock.now()).toISOString()))).toHaveLength(1)
   })
-  it('an unpriced model reports an unknown price, never a guess', async () => {
-    const { port } = make(null)
-    expect((await port.plan(ALICE, { kind: 'image', model: 'bytedance-seedream-v3', prompt: 'a cup' })).costUsd).toBeNull()
+  it('paid generation switched off: the plan is blocked, nothing is recorded', async () => {
+    const w = world({ paid: false })
+    const p = await w.port.plan(ALICE, REQ)
+    expect(p.blockers[0]).toMatch(/switched off/)
+    expect(w.stores.requests.all.size).toBe(0)
   })
-  it('generate without the customer\'s key starts nothing; with it, one approved job is submitted once', async () => {
-    const none = make(null)
-    const plan = await none.port.plan(ALICE, REQ)
-    const spend = { maxSpendUsd: 0.5, maxJobs: 1, approvedBy: ALICE.userId, approvedAt: new Date(clock.now() - 1000).toISOString(), expiresAt: new Date(clock.now() + 600_000).toISOString(), planHash: plan.planHash }
-    await expect(none.port.generate(ALICE, REQ, spend, plan)).rejects.toMatchObject({ code: 'muapi_not_connected' })
-    const t = new FakeTransport()
-    const ok = make(t)
-    const res = await ok.port.generate(ALICE, REQ, spend, plan)
-    expect(res.jobId).toMatch(/^job_/)
-    expect(t.submitCalls).toHaveLength(1)
-    // a changed request no longer matches the approved hash
-    await expect(ok.port.generate(ALICE, { ...REQ, prompt: 'something else' }, spend, plan)).rejects.toMatchObject({ code: 'plan_changed' })
-    expect(t.submitCalls).toHaveLength(1)
-    // job status is tenant scoped
-    expect(await ok.port.jobStatus(ALICE, res.jobId)).toMatchObject({ jobId: res.jobId })
-    expect(await ok.port.jobStatus(BOB, res.jobId)).toBeNull()
+  it('an unpriced model reports an unknown price and records nothing, never a guess', async () => {
+    const w = world()
+    const p = await w.port.plan(ALICE, { kind: 'image', model: 'bytedance-seedream-v3', prompt: 'a cup' })
+    expect(p.costUsd).toBeNull()
+    expect(w.stores.requests.all.size).toBe(0)
   })
-  it('an authorization from someone who is not the tenant is refused by the adapter before any submit', async () => {
-    const t = new FakeTransport()
-    const { port } = make(t)
-    const plan = await port.plan(ALICE, REQ)
-    const bad = { maxSpendUsd: 0.5, maxJobs: 1, approvedBy: 'agent:planner', approvedAt: new Date(clock.now() - 1000).toISOString(), expiresAt: new Date(clock.now() + 600_000).toISOString(), planHash: plan.planHash }
-    await expect(port.generate(ALICE, REQ, bad, plan)).rejects.toBeTruthy()
-    expect(t.submitCalls).toHaveLength(0)
+  it('a proposal that cannot be recorded blocks the plan (nobody could approve it)', async () => {
+    const w = world()
+    const port = bindMuapiPort({ requests: { ...w.stores.requests, put: async () => { throw new Error('db down') } }, jobs: w.stores.jobs, paidGeneration: true })
+    expect((await port.plan(ALICE, REQ)).blockers[0]).toMatch(/could not be recorded/)
   })
-  it('lists accounts only through the customer\'s own transport', async () => {
-    const t = new FakeTransport()
-    t.jsonImpl = () => ({ accounts: [{ id: 'a1', platform: 'instagram', name: 'Acme' }] })
-    expect(await make(t).port.listAccounts(ALICE)).toHaveLength(1)
-    expect(t.jsonCalls[0]).toContain(encodeURIComponent('user_alice'))
-    await expect(make(null).port.listAccounts(ALICE)).rejects.toMatchObject({ code: 'muapi_not_connected' })
+  it('generate never calls MuAPI: it queues one job; a changed request, or a second use of the same authorization, queues nothing', async () => {
+    const w = world()
+    const plan = await w.port.plan(ALICE, REQ)
+    const spend = { maxSpendUsd: 0.5, maxJobs: 1, approvedBy: ALICE.userId, approvedAt: new Date(w.host.clock.now() - 1000).toISOString(), expiresAt: new Date(w.host.clock.now() + 600_000).toISOString(), planHash: plan.planHash }
+    await expect(w.port.generate(ALICE, { ...REQ, prompt: 'something else' }, spend, plan)).rejects.toMatchObject({ code: 'plan_changed' })
+    const res = await w.port.generate(ALICE, REQ, spend, plan)
+    expect(res).toMatchObject({ state: 'queued' })
+    expect(w.stores.jobs.all.size).toBe(1)
+    await expect(w.port.generate(ALICE, REQ, spend, plan)).rejects.toMatchObject({ code: 'generation_not_started' })
+    expect(w.stores.jobs.all.size).toBe(1)
+    // job status is tenant scoped; a job nobody reported on stays 'queued'
+    expect(await w.port.jobStatus(ALICE, res.jobId)).toMatchObject({ jobId: res.jobId, status: 'queued' })
+    expect(await w.port.jobStatus(BOB, res.jobId)).toBeNull()
+  })
+  it('listing MuAPI accounts needs the key, so it is refused here', async () => {
+    await expect(world().port.listAccounts(ALICE)).rejects.toMatchObject({ code: 'muapi_not_connected' })
   })
   it('batch plans (Hybrid and Full AI) are priced, not started', async () => {
-    const { port } = make(null)
-    const s = await port.planBatch(ALICE, { mode: 'hybrid', rowKeys: ['a', 'b'], shared: { kind: 'image', model: 'bytedance-seedream-v3', prompt: 'hero' } })
+    const s = await world().port.planBatch(ALICE, { mode: 'hybrid', rowKeys: ['a', 'b'], shared: { kind: 'image', model: 'bytedance-seedream-v3', prompt: 'hero' } })
     expect(s).toMatchObject({ mode: 'hybrid', rowCount: 2, jobCount: 1, totalUsd: null })
-    expect(s.unknownModels).toContain('bytedance-seedream-v3')
     expect(buildSingleGenerationPlan('user_alice', REQ).jobs).toHaveLength(1)
   })
 })
 
-describe('the whole root: agent tool -> host approval -> paid job', () => {
-  function setup(opts: { transport?: FakeTransport | null; feature?: boolean } = {}) {
-    const host = makeHost()
+describe('the whole root: agent tool -> approval screen -> queued job -> customer\'s browser', () => {
+  function setup(opts: { feature?: boolean; paid?: boolean } = {}) {
+    const w = world({ paid: opts.paid })
     const f = fakeFetch((c) => (c.url.includes('/api/landing-pages') ? { body: { pages: [{ id: 'p1', title: 'T', video_url: 'https://cdn.example.com/finished.mp4', published: false, view_count: 0, updated_at: 'x' }] } } : c.url.includes('/api/assets/library') ? { body: { assets: [] } } : { body: {} }))
-    const transport = opts.transport === undefined ? new FakeTransport() : opts.transport
-    const store = new InMemoryKeyValueStore()
     const createDraft = vi.fn(async () => ({ draftId: 'd1' }))
+    const nowIso = () => new Date(w.host.clock.now()).toISOString()
     const cfg: HostAgentToolsConfig = {
       smartvideo: { baseUrl: 'https://app.example.com', mintActorToken: async (a) => tokens(a), fetchImpl: f.fetchImpl as any },
-      approvals: host.store,
+      // The Postmill side's approvals are the rows the host approval screen wrote into the shared request table (pgAgentStores in production).
+      approvals: { consume: async (_k, d: any) => w.stores.requests.consume(d.approvedBy, d.planHash, d, nowIso()), findApprovedSpend: async (u, h) => w.stores.requests.findApproved(u, h, nowIso()) },
       projects: { buildFactoryProjects: vi.fn() as any, getMaster: vi.fn(async () => ({})) },
       postmill: { createDraft, createCampaign: vi.fn() as any, addPlanningEntry: vi.fn() as any, getDraft: vi.fn() as any },
-      muapi: bindMuapiPort({ transportFor: async () => transport, store, now: () => host.clock.now() }),
+      muapi: w.port,
       checkFeature: opts.feature === false ? async () => ({ allowed: false, reason: 'plan' }) : async () => ({ allowed: true }),
       maxSpendUsdPerCall: 5,
-      now: () => host.clock.now(),
+      now: () => w.host.clock.now(),
     }
-    return { host, f, transport, createDraft, cfg, bundle: createHostAgentTools(cfg)({ createTool: identity }) }
+    return { w, f, createDraft, cfg, bundle: createHostAgentTools(cfg)({ createTool: identity }) }
   }
   const ARGS = { kind: 'video', model: 'wan2.7-image-to-video', prompt: 'A candle flickers', inputUrls: [IMG], params: { durationSeconds: 5 } }
 
-  it('asks first, the person approves the exact plan in the host with a stated maximum, then ONE job runs in a fresh context; replay is refused', async () => {
+  it('asks first; the person approves THAT request on the screen (the hash matches); the next call queues exactly one job; the browser claims and reports; replay is refused', async () => {
     const s = setup()
     const { tools } = await s.bundle
     const first: any = await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())
     expect(first).toMatchObject({ status: 'spend_authorization_required', executed: false, request: { quotedCostUsd: 0.1 } })
-    expect(s.transport!.submitCalls).toHaveLength(0)
-    // the person's explicit approval, with a maximum, through the host approval service (no agent can call this)
-    const approved: any = await s.host.service.handle(ALICE.userId, { action: 'approve_spend', plan: { mode: 'full', requests: [{ rowKey: 'r0', request: { model: ARGS.model, prompt: ARGS.prompt, imageUrls: [IMG], durationSeconds: 5 } }] }, maxSpendUsd: 0.25 })
-    expect(approved.body.authorization.planHash).toBe(first.request.planHash)
+    expect(s.w.stores.jobs.all.size).toBe(0)
+
+    // The approval screen: it lists the request, recomputed by the host, and approves it by plan hash with a limit the person chose.
+    const listed: any = await s.w.host.service.handle(ALICE.userId, { action: 'list_agent_spend' })
+    expect(listed.body.requests).toHaveLength(1)
+    expect(listed.body.requests[0]).toMatchObject({ planHash: first.request.planHash, request: { model: ARGS.model, prompt: ARGS.prompt }, plan: { cost: { status: 'known', totalUsd: 0.1 } } })
+    // nobody else sees it, and nobody else can approve it
+    expect((await s.w.host.service.handle(BOB.userId, { action: 'list_agent_spend' }) as any).body.requests).toHaveLength(0)
+    expect((await s.w.host.service.handle(BOB.userId, { action: 'approve_agent_spend', planHash: first.request.planHash }) as any).status).toBe(404)
+    const approved: any = await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: first.request.planHash, maxSpendUsd: 0.25 })
+    expect(approved.body).toMatchObject({ ok: true, maxSpendUsd: 0.25 })
+    expect(approved.body.authorization).toBeUndefined() // the signed document never goes to the browser
+    expect(await s.w.host.ledger!.usage(ALICE.userId)).toMatchObject({ day: { reservedUsd: 0.25 } })
+
     // another customer's identical request cannot use it
     expect(await tools.smartvideoMuapiGenerate.execute(ARGS, ctx(BOB))).toMatchObject({ status: 'spend_authorization_required' })
     const done: any = await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())
-    expect(done.status).toBe('ok')
-    expect(s.transport!.submitCalls).toHaveLength(1)
+    expect(done).toMatchObject({ status: 'ok', jobState: 'queued', finished: false })
+    expect(s.w.stores.jobs.all.size).toBe(1)
+    // the same approval cannot start a second job
     expect(await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())).toMatchObject({ status: 'spend_authorization_required' })
-    expect(s.transport!.submitCalls).toHaveLength(1)
+    expect(s.w.stores.jobs.all.size).toBe(1)
+
+    // The customer's browser (key stays there): lists, claims, runs, reports. Another user cannot claim it.
+    expect((await s.w.host.service.handle(BOB.userId, { action: 'claim_agent_job', jobId: done.jobId }) as any).status).toBe(404)
+    const open: any = await s.w.host.service.handle(ALICE.userId, { action: 'list_agent_jobs' })
+    expect(open.body.jobs).toHaveLength(1)
+    const claimed: any = await s.w.host.service.handle(ALICE.userId, { action: 'claim_agent_job', jobId: done.jobId })
+    expect(claimed.status).toBe(200)
+    expect(claimed.body.job.authorization).toMatchObject({ approvedBy: ALICE.userId, planHash: first.request.planHash })
+    expect((await s.w.host.service.handle(ALICE.userId, { action: 'claim_agent_job', jobId: done.jobId }) as any).status).toBe(404) // already running
+    expect(await tools.smartvideoMuapiJobStatus.execute({ jobId: done.jobId }, ctx())).toMatchObject({ job: { state: 'submitted', finished: false } })
+    const rep: any = await s.w.host.service.handle(ALICE.userId, { action: 'report_agent_job', jobId: done.jobId, outcome: 'succeeded', outputUrls: ['https://cdn.example.com/out.mp4?sig=abc'] })
+    expect(rep.body).toMatchObject({ ok: true, status: 'succeeded' })
+    const st: any = await tools.smartvideoMuapiJobStatus.execute({ jobId: done.jobId }, ctx())
+    expect(st.job).toMatchObject({ state: 'succeeded', finished: true, outputUrls: ['https://cdn.example.com/out.mp4'] }) // the tool strips the query
+    // the host's own approval row was marked used at claim time: the authorization cannot be redeemed anywhere else
+    expect([...s.w.host.rows.rows.values()][0].usedAt).not.toBeNull()
   })
-  it('an approval whose maximum is below the quote does not run', async () => {
+
+  it('an approval above the per-request cap, or past the daily cap, is refused on the screen and signs nothing', async () => {
     const s = setup()
     const { tools } = await s.bundle
-    const r: any = await s.host.service.handle(ALICE.userId, { action: 'approve_spend', plan: { mode: 'full', requests: [{ rowKey: 'r0', request: { model: ARGS.model, prompt: ARGS.prompt, imageUrls: [IMG], durationSeconds: 5 } }] }, maxSpendUsd: 0.05 })
-    expect(r.status).toBe(422) // the host refuses a limit below its own estimate, so there is nothing to find
-    expect(await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())).toMatchObject({ status: 'spend_authorization_required' })
-    expect(s.transport!.submitCalls).toHaveLength(0)
+    const first: any = await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())
+    const high: any = await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: first.request.planHash, maxSpendUsd: 6 })
+    expect(high.body.error.code).toBe('cap_too_high')
+    // daily cap is 1 USD in this world: a second request pushing the day past it is refused
+    const ok: any = await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: first.request.planHash, maxSpendUsd: 0.9 })
+    expect(ok.body.ok).toBe(true)
+    const other = { ...ARGS, prompt: 'A second candle' }
+    const second: any = await tools.smartvideoMuapiGenerate.execute(other, ctx())
+    const over: any = await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: second.request.planHash, maxSpendUsd: 0.5 })
+    expect(over.status).toBe(422)
+    expect(over.body.error.code).toBe('daily_cap')
+    expect([...s.w.host.rows.rows.values()]).toHaveLength(1)
   })
-  it('without the customer\'s own MuAPI key nothing is asked for or submitted, and an approval already given is NOT used up', async () => {
-    const s = setup({ transport: null })
+
+  it('a rejected request cannot be approved afterwards, and an agent cannot approve anything', async () => {
+    const s = setup()
     const { tools } = await s.bundle
-    await s.host.service.handle(ALICE.userId, { action: 'approve_spend', plan: { mode: 'full', requests: [{ rowKey: 'r0', request: { model: ARGS.model, prompt: ARGS.prompt, imageUrls: [IMG], durationSeconds: 5 } }] }, maxSpendUsd: 0.25 })
-    expect(await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())).toMatchObject({ status: 'refused', code: 'plan_blocked' })
-    const rows = [...s.host.rows.rows.values()]
-    expect(rows).toHaveLength(1)
-    expect(rows[0].usedAt).toBeNull()
+    const first: any = await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())
+    expect((await s.w.host.service.handle(ALICE.userId, { action: 'reject_agent_spend', planHash: first.request.planHash }) as any).status).toBe(200)
+    expect((await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: first.request.planHash }) as any).status).toBe(404)
+    // an agent id is not a human principal for the approval service
+    expect((await s.w.host.service.handle('agent:planner', { action: 'approve_agent_spend', planHash: first.request.planHash }) as any).status).toBe(401)
+    expect(await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())).toMatchObject({ status: 'spend_authorization_required' })
+    expect(s.w.stores.jobs.all.size).toBe(0)
   })
+
+  it('a job whose request or authorization was tampered with does not reach the browser, and a never-started report gives the reservation back', async () => {
+    const s = setup()
+    const { tools } = await s.bundle
+    const first: any = await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())
+    await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: first.request.planHash, maxSpendUsd: 0.25 })
+    const done: any = await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())
+    // a compromised Postmill side edits the queued request after approval
+    s.w.stores.jobs.all.get(done.jobId)!.request = { ...GEN, prompt: 'something the person never saw' }
+    const res: any = await s.w.host.service.handle(ALICE.userId, { action: 'claim_agent_job', jobId: done.jobId })
+    expect(res.status).toBe(409)
+    expect(res.body.error.reason).toBe('plan_mismatch')
+    expect(s.w.stores.jobs.all.get(done.jobId)!.status).toBe('failed')
+
+    // a fresh approved job that never reached MuAPI (no key in the browser) is reported not_started: its reservation is released
+    const other = { ...ARGS, prompt: 'Another candle' }
+    const f2: any = await tools.smartvideoMuapiGenerate.execute(other, ctx())
+    await s.w.host.service.handle(ALICE.userId, { action: 'approve_agent_spend', planHash: f2.request.planHash, maxSpendUsd: 0.25 })
+    const j2: any = await tools.smartvideoMuapiGenerate.execute(other, ctx())
+    const before = (await s.w.host.ledger!.usage(ALICE.userId)).day.reservedUsd
+    await s.w.host.service.handle(ALICE.userId, { action: 'claim_agent_job', jobId: j2.jobId })
+    await s.w.host.service.handle(ALICE.userId, { action: 'report_agent_job', jobId: j2.jobId, outcome: 'not_started' })
+    expect((await s.w.host.ledger!.usage(ALICE.userId)).day.reservedUsd).toBeCloseTo(before - 0.25, 5)
+    expect(await tools.smartvideoMuapiJobStatus.execute({ jobId: j2.jobId }, ctx())).toMatchObject({ job: { state: 'failed' } })
+  })
+
+  it('paid generation off: the tool refuses before any approval is asked for', async () => {
+    const s = setup({ paid: false })
+    const { tools } = await s.bundle
+    expect(await tools.smartvideoMuapiGenerate.execute(ARGS, ctx())).toMatchObject({ status: 'refused', code: 'plan_blocked' })
+    expect(s.w.stores.requests.all.size).toBe(0)
+  })
+
   it('features are denied unless the host says so, and no check configured denies everything', async () => {
     const denied = await setup({ feature: false }).bundle
     expect(await denied.tools.smartvideoVideoPagesList.execute({}, ctx())).toMatchObject({ status: 'refused', code: 'not_entitled' })
@@ -233,6 +311,20 @@ describe('the whole root: agent tool -> host approval -> paid job', () => {
     const ok: any = await tools.smartvideoPostmillDraftCreate.execute({ videoUrl: 'https://cdn.example.com/finished.mp4', caption: 'Hi' }, ctx())
     expect(ok).toMatchObject({ status: 'ok', state: 'draft', scheduled: false, published: false, videoVerified: true })
     expect(s.createDraft).toHaveBeenCalledTimes(1)
+    expect(s.f.calls.every((c) => c.headers.Authorization === 'Bearer tok_for_user_alice')).toBe(true)
+  })
+  it('the guard maps the Postmill user to the host customer once, and refuses an actor with no mapping', async () => {
+    const s = setup()
+    const seen: string[] = []
+    const cfg: HostAgentToolsConfig = {
+      ...s.cfg,
+      resolveActor: async (a) => (a.userId === 'pm-uuid-1' ? { orgId: a.orgId, userId: 'user_alice' } : null),
+      checkFeature: async (a) => { seen.push(a.userId); return { allowed: true } },
+    }
+    const { tools } = await createHostAgentTools(cfg)({ createTool: identity })
+    await tools.smartvideoVideoPagesList.execute({}, ctx({ orgId: 'org_a', userId: 'pm-uuid-1' }))
+    expect(seen).toEqual(['user_alice'])
+    expect(await tools.smartvideoVideoPagesList.execute({}, ctx({ orgId: 'org_a', userId: 'pm-someone-else' }))).toMatchObject({ status: 'refused', code: 'no_auth_context' })
     expect(s.f.calls.every((c) => c.headers.Authorization === 'Bearer tok_for_user_alice')).toBe(true)
   })
   it('the bundle has no publishing tool or class, and a bad configuration stops the boot', async () => {

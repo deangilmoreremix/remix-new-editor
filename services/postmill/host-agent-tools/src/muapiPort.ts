@@ -1,36 +1,40 @@
 /**
- * The `muapi` port over services/postmill/muapi (planner, MuapiGenerationAdapter, discoverAccounts). Rules it keeps:
+ * The `muapi` port. THE CUSTOMER'S MUAPI KEY NEVER REACHES THIS PROCESS, by design (AG-01): SmartVideo does not store it, and the
+ * Postmill backend must not be able to spend with it. So nothing here talks to MuAPI for a generation. Design (slice D):
  *
  * - Planning is pure (`planGeneration`, `buildPlanFromRequest`): no key, no network, no money.
- * - Anything that talks to MuAPI needs the CUSTOMER'S OWN MuAPI key through `transportFor(actor)` (customer-owned key; SmartVideo
- *   does not keep it, AG-01). No transport means `muapi_not_connected`: nothing is submitted, nothing is billed.
- * - The tenant is the customer's user id, the same tenant the host approval service signs spend authorizations for, so a plan hash
- *   computed here is the one the approval covers. Jobs live in a tenant-keyed store.
- * - `generate` rebuilds the plan from the request, requires its hash to equal the approved one, and hands the authorization to the
- *   adapter, which validates it again (human approver, window, hash, job count, price) before the single submit.
+ * - `plan` records the FULL request as a pending spend request (host-core/agentSpend.ts) so the customer's approval screen can show
+ *   it and sign an authorization for exactly this plan hash. The tool's own reply carries only the hash, summary and quote.
+ * - `generate` runs only after the tool consumed a host-issued, single-use SpendAuthorization. It does NOT call MuAPI: it queues
+ *   ONE job holding the request and that authorization. The customer's browser (SmartSocial page, which holds their own key)
+ *   claims the job, sends the one request through the existing MuAPI client and reports the result.
+ * - `jobStatus` reads that job. A job that was claimed and never reported is `uncertain` after 15 minutes (it may have been billed).
+ * - Paid generation by agents is OFF unless `paidGeneration` is true (POSTMILL_AGENT_PAID_GENERATION=1 with a spend ledger). Off, or
+ *   without a stored proposal, `plan` returns a blocker and the tool refuses before any approval is asked for.
+ * - `listAccounts` needs the key, so it answers `muapi_not_connected`: connected accounts are read in the browser (bridge
+ *   `channels.snapshot`), never here.
  * - There is no publish method here.
  */
-import { MuapiGenerationAdapter } from '../../muapi/src/generationAdapter'
-import { discoverAccounts } from '../../muapi/src/publish/accounts'
+import { createHash } from 'node:crypto'
 import { planGeneration, type GenerationPlan } from '../../muapi/src/planner'
-import type { KeyValueStore } from '../../muapi/src/store'
-import type { MuapiTransport } from '../../muapi/src/transport'
 import type { GenerationRequest } from '../../muapi/src/capabilities'
 import { buildPlanFromRequest } from '../../host-core/src/plan'
+import { docHashOf } from '../../host-core/src/store'
+import { AGENT_REQUEST_TTL_MS, jobStatusForAgent, type AgentJobWriter, type AgentSpendRequestWriter } from '../../host-core/src/agentSpend'
 import { ToolUserError } from '../../agent-tools/permissions'
 import type { ActorRef, BatchPlanRequest, BatchPlanSummary, MuapiAccount, MuapiGenerationRequest, MuapiJobStatus, MuapiPlan, MuapiPort } from '../../agent-tools/ports'
 import type { SpendAuthorization } from '../../agent-tools/types'
 
 export interface MuapiBindingConfig {
-  /** The customer's own MuAPI transport (their key), or null when this server does not hold one. */
-  transportFor(actor: ActorRef): Promise<MuapiTransport | null>
-  /** Tenant-keyed job store. Durable in production. */
-  store: KeyValueStore
-  /** The id MuAPI knows this customer by, for account listing. Default: the user id. */
-  externalUserId?(actor: ActorRef): string
+  /** Where proposals go (the Postmill-side writer over the shared database). */
+  requests: AgentSpendRequestWriter
+  /** Where approved jobs are queued and read back. */
+  jobs: AgentJobWriter
+  /** Operator switch + ledger present. False: every paid plan is blocked. */
+  paidGeneration: boolean
   now?: () => number
+  newJobId?: () => string
 }
-
 /** `durationSeconds`, `aspectRatio` and `resolution` are first-class fields of MuAPI's request; the tool carries them in `params`. */
 const toGeneration = (r: MuapiGenerationRequest): GenerationRequest => {
   const { durationSeconds, aspectRatio, resolution, ...rest } = r.params ?? {}
@@ -43,15 +47,15 @@ const toGeneration = (r: MuapiGenerationRequest): GenerationRequest => {
     ...(Object.keys(rest).length ? { params: rest } : {}),
   }
 }
-const notConnected = () => new ToolUserError('muapi_not_connected', 'MuAPI is not connected for this account on the server. Generate from SmartVideo in the browser, where your own MuAPI key stays.')
+const notConnected = () => new ToolUserError('muapi_not_connected', 'Your MuAPI account is only reachable from SmartVideo in your browser, where your own key stays. Connected accounts cannot be listed from here.')
 
 export function buildSingleGenerationPlan(tenantId: string, req: MuapiGenerationRequest): GenerationPlan {
   return planGeneration({ tenantId, mode: 'full', rowKeys: ['r0'], perRow: () => toGeneration(req), caps: { maxJobs: 1 } })
 }
 
 export function bindMuapiPort(cfg: MuapiBindingConfig): MuapiPort {
-  const adapterFor = (actor: ActorRef, transport?: MuapiTransport) =>
-    new MuapiGenerationAdapter({ mode: 'full', tenantId: actor.userId, store: cfg.store, transport, clock: cfg.now ? { now: cfg.now } : undefined })
+  const now = cfg.now ?? Date.now
+  const newJobId = cfg.newJobId ?? (() => `aj_${createHash('sha256').update(`${Math.random()}:${now()}:${Math.random()}`).digest('hex').slice(0, 24)}`)
   return {
     async planBatch(actor: ActorRef, req: BatchPlanRequest): Promise<BatchPlanSummary> {
       const body = req.mode === 'hybrid'
@@ -69,37 +73,47 @@ export function bindMuapiPort(cfg: MuapiBindingConfig): MuapiPort {
     async plan(actor: ActorRef, req: MuapiGenerationRequest): Promise<MuapiPlan> {
       try {
         const p = buildSingleGenerationPlan(actor.userId, req)
-        // No key on the server = it cannot run. Say so BEFORE an approval is asked for or spent (the tool consumes the approval
-        // right before it calls `generate`).
-        const connected = !!(await cfg.transportFor(actor).catch(() => null))
-        return {
-          planHash: p.planHash, costUsd: p.cost.status === 'known' ? p.cost.totalUsd : null,
-          blockers: connected ? p.blockers : ['MuAPI is not connected for this account on the server (your own MuAPI key is needed), so nothing can be generated from here.', ...p.blockers],
+        const costUsd = p.cost.status === 'known' ? p.cost.totalUsd : null
+        if (!cfg.paidGeneration) {
+          return { planHash: p.planHash, costUsd, blockers: ['Paid generation by an agent is switched off for this account. Generate from SmartVideo in the browser.', ...p.blockers] }
         }
+        if (p.blockers.length || costUsd === null) return { planHash: p.planHash, costUsd, blockers: p.blockers }
+        // Record the proposal so the customer can approve this exact request. If it cannot be recorded, nobody could approve it: block now.
+        try {
+          const t = now()
+          await cfg.requests.put({
+            userId: actor.userId, planHash: p.planHash, request: toGeneration(req), summary: `Generate ${req.kind} with ${req.model} (paid)`.slice(0, 200), quotedUsd: costUsd,
+            status: 'pending', createdAt: new Date(t).toISOString(), expiresAt: new Date(t + AGENT_REQUEST_TTL_MS).toISOString(),
+          })
+        } catch {
+          return { planHash: p.planHash, costUsd, blockers: ['The request could not be recorded for approval, so nothing can be generated right now.'] }
+        }
+        return { planHash: p.planHash, costUsd, blockers: [] }
       } catch (e) {
         return { planHash: '', costUsd: null, blockers: [e instanceof Error ? e.message.slice(0, 200) : 'The request could not be planned.'] }
       }
     },
     async generate(actor: ActorRef, req: MuapiGenerationRequest, spend: SpendAuthorization, plan: MuapiPlan) {
-      const transport = await cfg.transportFor(actor)
-      if (!transport) throw notConnected()
+      if (!cfg.paidGeneration) throw new ToolUserError('generation_not_started', 'Paid generation by an agent is switched off. Nothing was started.')
       const genPlan = buildSingleGenerationPlan(actor.userId, req)
       if (genPlan.planHash !== plan.planHash) throw new ToolUserError('plan_changed', 'The request no longer matches the approved plan. Nothing was started.')
-      const result = await adapterFor(actor, transport).execute(genPlan, spend, { wait: false })
-      const job = result.jobs[0]
-      if (!job || result.errors.length) throw new ToolUserError('generation_not_started', 'MuAPI did not accept the job. Nothing is known to have been billed; check the job status before trying again.')
-      return { jobId: job.jobId, state: job.status === 'queued' ? ('queued' as const) : ('submitted' as const) }
+      const t = new Date(now()).toISOString()
+      const jobId = newJobId()
+      const queued = await cfg.jobs.enqueue({
+        jobId, userId: actor.userId, planHash: genPlan.planHash, authHash: docHashOf('spend', spend), request: toGeneration(req), authorization: spend as never,
+        status: 'queued', outputUrls: [], error: null, estimatedUsd: genPlan.cost.status === 'known' ? genPlan.cost.totalUsd : null, createdAt: t, updatedAt: t,
+      })
+      if (!queued) throw new ToolUserError('generation_not_started', 'This approval already started a job. Nothing new was started.')
+      // Accepted, not finished: it runs in the customer's browser, which holds their MuAPI key.
+      return { jobId, state: 'queued' as const }
     },
     async jobStatus(actor: ActorRef, jobId: string): Promise<MuapiJobStatus | null> {
-      const rec = await adapterFor(actor).getJob(jobId)
-      if (!rec || rec.tenantId !== actor.userId) return null
-      return { jobId: rec.jobId, status: rec.status as MuapiJobStatus['status'], ...(rec.error ? { failure: rec.error } : {}), outputUrls: rec.outputUrls, estimatedUsd: rec.estimatedUsd, updatedAt: rec.updatedAt }
+      const j = await cfg.jobs.get(actor.userId, jobId)
+      if (!j || j.userId !== actor.userId) return null
+      return { jobId: j.jobId, status: jobStatusForAgent(j, now()), ...(j.error ? { failure: j.error } : {}), outputUrls: j.outputUrls, estimatedUsd: j.estimatedUsd, updatedAt: j.updatedAt }
     },
-    async listAccounts(actor: ActorRef): Promise<MuapiAccount[]> {
-      const transport = await cfg.transportFor(actor)
-      if (!transport) throw notConnected()
-      const { accounts } = await discoverAccounts(transport, cfg.externalUserId?.(actor) ?? actor.userId)
-      return accounts.map((a) => ({ id: a.id, platform: a.platform, ...(a.name ? { name: a.name } : {}), usable: a.usable }))
+    async listAccounts(_actor: ActorRef): Promise<MuapiAccount[]> {
+      throw notConnected()
     },
   }
 }

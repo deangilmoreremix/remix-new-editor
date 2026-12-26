@@ -98,3 +98,31 @@ Inside the Postmill workspace the product is called **SmartSocial**. Two pieces,
   - `0018`: `SMARTVIDEO_SSO=1` (frontend server, read per request as before) now also sets the `/` and `/auth` tab title to `Sign in | SmartSocial` and replaces two lines of the auth shell's marketing panel. Translations of the sign-in strings ship in the catalogs.
   - `0019`: frontend-only reading of an empty `GET /calendar-share` body; the `SMARTVIDEO_CALENDAR_SHARE` switch and its backend and frontend halves are unchanged.
 - Evidence: `evidence/v2-patch-0016/README.md`.
+
+## SmartVideo agent tools: entry file, actor token, spend ledger (Slice D)
+Everything below is **off unless configured**; nothing was deployed, applied or called live in building it (see `AGENT_TOOLS_HOOK.md`, "Slice D", for what is and is not verified).
+
+**1. The built entry file and `SMARTVIDEO_AGENT_TOOLS_MODULE`.** Each host app has its own entry (`tools/postmill-agent-tools/entry.ts`: remix = app id `smartvid`, OpenHiggsBolt = app id `go`) and builds it with `npm run build:postmill-agent-tools` into `tools/postmill-agent-tools/dist/smartvideo-agent-tools.mjs` (one ESM file, `pg` left external, gitignored). Copy that file into the Postmill image and set `SMARTVIDEO_AGENT_TOOLS_MODULE` to its **absolute path inside the image** (for example `/opt/smartvideo/smartvideo-agent-tools.mjs`). The Postmill backend already has `pg`; the entry reads Postmill's own `DATABASE_URL`. Importing the module throws, and the backend does not boot, if a required variable below is missing or malformed. Each Postmill service serves ONE host app, so each deployment gets its own built file.
+
+**2. Variables on the Postmill backend (the process that loads the module).**
+| Variable | Notes |
+|---|---|
+| `SMARTVIDEO_AGENT_TOOLS_MODULE` | absolute path of the built file (above). Unset = no SmartVideo tools, upstream behaviour |
+| `SMARTVIDEO_HOST_BASE_URL` | https origin of the host the tools call as the customer: `https://smartvid.app` (remix) or `https://go.smartvid.app` (OHB). Fixed; no redirects followed |
+| `POSTMILL_AGENT_ACTOR_PRIVATE_KEY` | Ed25519 PKCS8 PEM (`\n` escapes accepted), a key pair **dedicated to the actor token**. It is NOT the bridge key and NOT the SSO key: the bridge key can sign `generate` tokens with spend claims, and the Postmill process must not hold it |
+| `POSTMILL_AGENT_ACTOR_ORIGIN` | this Postmill service's own https origin (the origin the 60-second actor token is bound to) |
+| `POSTMILL_AGENT_PAID_GENERATION` | `1` lets an agent PROPOSE paid generations (the customer still approves each one on the SmartVideo screen). Anything else = a plan blocker, no approval is ever asked for. Default off |
+| `POSTMILL_AGENT_MAX_SPEND_USD_PER_CALL` | hard ceiling per paid request the tool will propose (default 5) |
+Not needed and never to be set here: any MuAPI key, `CLERK_SECRET_KEY`, the Supabase service key, the approval signing key.
+
+**3. Variables on each host app (the host verifies; it never signs the actor token).**
+| Variable | Used by | Notes |
+|---|---|---|
+| `POSTMILL_AGENT_ACTOR_PUBLIC_KEY` (Ed25519 SPKI PEM, the public half) and `POSTMILL_AGENT_ACTOR_ORIGINS` (comma-separated exact https Postmill origins; default: the origin of `POSTMILL_URL`) | the host routes that serve the agent (OHB: `app/api/postmill/agent-entitlement/route.ts` via `src/lib/postmill/actorAuth.ts`) | missing = every actor-token request is refused (503), nothing else changes |
+| `CLERK_SECRET_KEY` | the same routes (existing variable) | the subject must be a real Clerk user holding the paid entitlement |
+| `POSTMILL_SPEND_DAILY_CAP_USD`, `POSTMILL_SPEND_MONTHLY_CAP_USD` | approvals service (`host-core`), bridge token endpoints | per-customer running total in UTC days and months; at least one is required for any paid spend to be approved or granted. Both unset = no ledger = paid grants are refused (render-only tokens) and agent spend is unavailable. Positive numbers; monthly must be at least daily |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | the same (existing variables) | the ledger and the agent tables are read and written through PostgREST on the `postmill` schema (see the admin steps) |
+
+**4. Migration 0005 (a FILE; nothing was applied).** `services/postmill/db/migrations/0005_postmill_spend_ledger.sql` creates `spend_ledger_period`, `spend_ledger_entry`, `agent_spend_request` and `agent_generation_job` in schema `postmill`. Run `services/postmill/db/verify/0005_preflight.sql` as `postmill_migrator` first (read only). It follows the 0004 procedure in `DATABASE_MIGRATIONS.md`. **Admin steps the guard does not allow in a migration:** (a) expose the `postmill` schema to PostgREST (add it to the project's exposed schemas) and `GRANT USAGE ON SCHEMA postmill TO service_role; GRANT SELECT, INSERT, UPDATE ON postmill.spend_ledger_period, postmill.spend_ledger_entry, postmill.agent_spend_request, postmill.agent_generation_job TO service_role;`; (b) `REVOKE INSERT, UPDATE, DELETE ON postmill.spend_ledger_period, postmill.spend_ledger_entry FROM postmill_runtime;` (default privileges give the runtime role DML on every new table, and the Postmill process must never write the ledger); (c) leave `postmill_runtime` with INSERT/UPDATE/SELECT on `agent_spend_request` and `agent_generation_job` (it proposes and queues).
+
+**5. Generating the actor key pair.** `node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log(k.privateKey.export({type:'pkcs8',format:'pem'}));console.log(k.publicKey.export({type:'spki',format:'pem'}))"` (first PEM to the Postmill service, second to the host). One pair per host app; rotate by replacing both sides (tokens live 60 seconds).

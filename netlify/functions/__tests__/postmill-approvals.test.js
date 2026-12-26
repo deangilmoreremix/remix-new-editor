@@ -129,7 +129,7 @@ describe('postmill-approvals: native publish (PUB-02, Bluesky)', () => {
     const a = r.body.approval;
     expect(a.approvedBy).toBe('user_alice');
     const built = buildNativePublishContent(RAW, 'user_alice');
-    const exp = (over = {}) => ({ signedInUser: 'user_alice', organizationId: 'org_1', provider: 'bluesky', postId: 'post_1', integrationId: 'int_1', contentHash: built.contentHash, nowMs: now, publicKey: publicKey.export({ type: 'spki', format: 'pem' }), ...over });
+    const exp = (over = {}) => ({ signedInUser: 'user_alice', organizationId: 'org_1', provider: 'bluesky', postId: 'post_1', integrationId: 'int_1', contentHash: built.contentHash, nowMs: now, publicKey, ...over });
     expect(verifyNativeApproval(a, exp()).ok).toBe(true);
     expect(verifyNativeApproval(a, exp({ signedInUser: 'user_bob' })).ok).toBe(false);
     expect(verifyNativeApproval(a, exp({ contentHash: 'a'.repeat(64) })).ok).toBe(false);
@@ -141,7 +141,7 @@ describe('postmill-approvals: native publish (PUB-02, Bluesky)', () => {
     expect(rows.rows.size).toBe(0);
   });
   it('refuses other providers, schedule fields and a hash that is not the server hash', async () => {
-    expect((await call('tok-alice', { action: 'approve_native_publish', content: { ...RAW, provider: 'mastodon' } })).status).toBe(422);
+    expect((await call('tok-alice', { action: 'approve_native_publish', content: { ...RAW, provider: 'tiktok' } })).status).toBe(422);
     expect((await call('tok-alice', { action: 'approve_native_publish', content: { ...RAW, scheduledAt: '2030-01-01T00:00:00Z' } })).status).toBe(422);
     expect((await call('tok-alice', { action: 'approve_native_publish', content: RAW, contentHash: 'b'.repeat(64) })).status).toBe(409);
     expect(rows.rows.size).toBe(0);
