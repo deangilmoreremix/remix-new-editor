@@ -48,7 +48,10 @@ export async function extractVideoMetadata(file) {
     const mediainfo = await import('mediainfo.js');
     const MediaInfo = mediainfo.default || mediainfo.MediaInfo || mediainfo;
     if (typeof MediaInfo === 'function') {
-      const mi = await MediaInfo({ format: 'object' });
+      // mediainfo.js looks for its wasm next to dist/esm, where a bundled build never emits it, so the read failed
+      // silently in production. The package exports the file: let Vite emit it and point the loader there.
+      const wasmUrl = (await import('mediainfo.js/MediaInfoModule.wasm?url')).default;
+      const mi = await MediaInfo({ format: 'object', locateFile: () => wasmUrl });
       const getSize = () => file.size;
       const readChunk = async (offset, length) => {
         const slice = file.slice(offset, offset + length);
