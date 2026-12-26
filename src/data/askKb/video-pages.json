@@ -47,7 +47,8 @@
     "Help tips: the small i buttons beside the newer controls (featured item and video, brand colours and fonts, personal links, CSV import, the campaign steps, after-the-form-is-sent, schedule, QR, the Analytics numbers and the save-conflict message) open a short explanation on hover, keyboard focus or tap, and close with Escape or a tap elsewhere.",
     "Search and sharing: set the search title and description, the social card title, description and picture, and whether the page is public or anyone-with-the-link (asked to stay out of search). The link preview of a published page uses these settings once the page-meta function is deployed.",
     "Check this page: lists what must be fixed before publishing (the same checks the server runs), suggestions found by auditing the page at phone width (overflow, missing picture descriptions, headings, text contrast, keyboard use), pictures and videos that do not load, a picture shrinker that makes a smaller copy for download, and the browser's own speed timings for this device.",
-    "Show or hide a section: every section has a 'Show this section only when' box with phone, tablet and desktop switches, 'only on a personal link' or 'only when it is not', one test on a personal value (first name, company, role, city, custom values) and a go-live and take-down date. In the editor a hidden section is still drawn, with a note saying when it is hidden."
+    "Show or hide a section: every section has a 'Show this section only when' box with phone, tablet and desktop switches, 'only on a personal link' or 'only when it is not', one test on a personal value (first name, company, role, city, custom values) and a go-live and take-down date. In the editor a hidden section is still drawn, with a note saying when it is hidden.",
+    "After-send rules: in a form's Lead form options you can add up to five rules such as 'when the company box is Bigco, show this button or open this page'. The first rule that matches the visitor's own typed answer wins; any other answer gets the form's normal thank-you. The lead is stored either way."
   ],
   "featureExplanations": [
     {
@@ -157,6 +158,12 @@
       "explanation": "Open a section and use 'Show this section only when'. Device switches are decided by the page's styles, so nothing flashes on the wrong screen. Personal-link, personal-value and date rules are decided when the page is drawn; a section that fails them is not drawn at all. Dates are checked when the page loads and when an offer window changes, not continuously.",
       "whyToUse": "Show a different offer or message to a personal link, hide a wide section on phones, or time a section.",
       "inputRequired": "A page made of editor sections."
+    },
+    {
+      "feature": "After-send rules",
+      "explanation": "Rules compare what the visitor typed in one box (is, is not, contains, has any answer; case and extra spaces ignored). A rule sends the visitor to an https link as a thank-you button or a redirect. Incomplete or non-https rules are dropped when the page is saved.",
+      "whyToUse": "Send high-value answers to a booking page and everyone else to the normal thank-you.",
+      "inputRequired": "The form's box key, the test and an https link."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -494,7 +501,9 @@
     "src/lib/landingPages/editor/visibility.jsx",
     "src/lib/landingPages/editor/visibilityRules.js",
     "src/lib/landingPages/editor/showWhenBounds.js",
-    "src/lib/landingPages/enhance/ruleConstants.js"
+    "src/lib/landingPages/enhance/ruleConstants.js",
+    "src/lib/landingPages/enhance/sales.js",
+    "src/lib/landingPages/editor/formOptions.jsx"
   ],
   "verification": {
     "status": "code-review",

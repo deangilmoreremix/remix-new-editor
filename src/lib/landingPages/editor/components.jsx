@@ -15,6 +15,7 @@ import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from '.
 import { InteractiveLayer } from './InteractiveLayer.jsx';
 import { MultiStepFormView } from './MultiStepForm.jsx';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget } from '../afterSubmit.js';
+import { matchAfterRule } from '../enhance/sales.js';
 import { ICON_PATHS } from '../siteIcons.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
 import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
@@ -283,12 +284,16 @@ const DEFAULT_FIELDS = [
 
 /** "After the form is sent" for this page: resolves the setting and, once `done`, starts a redirect (never in the editor preview).
  *  A form's own "After the form is sent" option (set in its Lead form options) wins over the page-wide setting. */
-function useAfterSubmitFlow(done, own) {
+function useAfterSubmitFlow(done, own, answers = null) {
   const { preview } = usePage();
   const page = resolveAfterSubmit(useAfterSubmit());
-  const mine = own && (own.afterAction === 'button' || own.afterAction === 'redirect')
-    ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
-    : null;
+  // A rule on the form ("when budget is high, open this page") wins over the form's own setting, which wins over the page-wide one.
+  const hit = own && answers ? matchAfterRule(own.afterRules, answers) : null;
+  const mine = hit
+    ? resolveAfterSubmit({ afterSubmitAction: hit.action, afterSubmitUrl: hit.url, afterSubmitButtonText: hit.buttonText })
+    : own && (own.afterAction === 'button' || own.afterAction === 'redirect')
+      ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
+      : null;
   const after = mine && mine.action !== 'message' ? mine : page;
   useEffect(() => {
     if (!done || preview || after.action !== 'redirect') return undefined;
@@ -310,7 +315,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const [state, setState] = useState({ status: 'idle', error: '' });
   const formError = useAfterSubmit().formError;
   const failText = formError ? t(formError) : 'Could not send. Please try again.';
-  const after = useAfterSubmitFlow(state.status === 'done', o);
+  const after = useAfterSubmitFlow(state.status === 'done', o, state.answers);
   if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p><AfterButton after={after} /></div>;  const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
@@ -320,7 +325,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
     const res = await (handlers.onLead?.(tokenAnswers(fields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
     if (res?.error) { setState({ status: 'idle', error: failMessage(res.error, failText) }); return; }
-    setState({ status: 'done', error: '' });
+    setState({ status: 'done', error: '', answers: data });
     if (o.kind === 'personalizer' && personalizePage(tokenAnswers(fields, data))) return;
     onDone?.(data);
   };

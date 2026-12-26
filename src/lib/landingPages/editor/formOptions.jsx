@@ -12,6 +12,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { personalizerTokens, leadPayload } from './optinForm.jsx';
+import { sanitizeAfterRules, matchAfterRule, RULE_OPS, MAX_AFTER_RULES } from '../enhance/sales.js';
 
 export const FORM_KINDS = [
   { label: 'Lead Generator (boxes are optional unless marked required)', value: 'lead-generator' },
@@ -28,7 +29,7 @@ const T = (label) => ({ type: 'text', label });
 
 export const FORM_OPTION_DEFAULTS = {
   kind: 'lead-generator', gate: false, skip: false, skipText: 'Skip', askEveryVisit: false,
-  afterAction: 'message', afterUrl: '', afterButtonText: 'Continue',
+  afterAction: 'message', afterUrl: '', afterButtonText: 'Continue', afterRules: [],
   privacyLink: '', privacyLinkText: 'Privacy policy',
   pointer: false, pointerText: 'Fill out your details to continue', pointerSeconds: 6,
   fbPixelId: '', gaMeasurementId: '', tiktokPixelId: '', gtmId: '',
@@ -48,6 +49,19 @@ export const formOptionsField = () => ({
     afterAction: { type: 'radio', label: 'After the form is sent', options: AFTER_ACTIONS },
     afterUrl: T('Thank-you button / redirect link (https)'),
     afterButtonText: T('Thank-you button text'),
+    afterRules: {
+      type: 'array', label: 'Rules: send some answers somewhere else (the first rule that matches wins; up to 5)', max: MAX_AFTER_RULES,
+      getItemSummary: (r) => (r?.key ? `${r.key} ${r.op === 'has_answer' ? 'has an answer' : `${(RULE_OPS.find((x) => x.value === r.op) || RULE_OPS[0]).label} ${r.value || '…'}`}` : 'New rule'),
+      defaultItemProps: { key: '', op: 'is', value: '', action: 'button', url: '', buttonText: 'Continue' },
+      arrayFields: {
+        key: T('When this box (its key, for example budget)'),
+        op: { type: 'select', label: 'Test', options: RULE_OPS },
+        value: T('this answer'),
+        action: { type: 'radio', label: 'Then', options: [{ label: 'Show a thank-you button', value: 'button' }, { label: 'Open another page', value: 'redirect' }] },
+        url: T('Where to (https link)'),
+        buttonText: T('Thank-you button text'),
+      },
+    },
     privacyLink: T('Privacy policy link (https)'),
     privacyLinkText: T('Privacy policy link text'),
     pointer: yesNo('Show a pointer (arrow and bubble) at the form'),
@@ -75,7 +89,7 @@ export function normalizeOptions(raw) {
     kind: ['lead-generator', 'list-builder', 'personalizer'].includes(o.kind) ? o.kind : d.kind,
     gate: o.gate === true, skip: o.skip === true, skipText: text(o.skipText, d.skipText, 30), askEveryVisit: o.askEveryVisit === true,
     afterAction: ['message', 'button', 'redirect'].includes(o.afterAction) ? o.afterAction : d.afterAction,
-    afterUrl: https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40),
+    afterUrl: https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40), afterRules: sanitizeAfterRules(o.afterRules),
     privacyLink: https(o.privacyLink), privacyLinkText: text(o.privacyLinkText, d.privacyLinkText, 40),
     pointer: o.pointer === true, pointerText: text(o.pointerText, d.pointerText, 80), pointerSeconds: Number.isFinite(Number(o.pointerSeconds)) ? Math.max(0, Math.min(30, Number(o.pointerSeconds))) : d.pointerSeconds,
     fbPixelId: text(o.fbPixelId, '', 20), gaMeasurementId: text(o.gaMeasurementId, '', 14), tiktokPixelId: text(o.tiktokPixelId, '', 32), gtmId: text(o.gtmId, '', 12),
@@ -91,7 +105,10 @@ export const hasTracking = (o) => !!(o.fbPixelId || o.gaMeasurementId || o.tikto
 export const fieldRequired = (f, kind) => kind === 'list-builder' || !!f.required;
 
 /** Where a visitor goes after sending: nothing extra, a thank-you button, or a redirect (https only). */
-export const afterSubmitPlan = (o, rootForm = { action: 'message', url: '' }) => {
+export const afterSubmitPlan = (o, rootForm = { action: 'message', url: '' }, answers = null) => {
+  // Conversion action rules (VP-090): what the visitor typed can send them somewhere else; the first matching rule wins.
+  const hit = answers ? matchAfterRule(o.afterRules, answers) : null;
+  if (hit) return hit.action === 'redirect' ? { action: 'redirect', url: hit.url, text: '', rule: hit.id } : { action: 'button', url: hit.url, text: hit.buttonText, rule: hit.id };
   if (o.afterAction === 'button' && o.afterUrl) return { action: 'button', url: o.afterUrl, text: o.afterButtonText };
   if (o.afterAction === 'redirect' && o.afterUrl) return { action: 'redirect', url: o.afterUrl, text: '' };
   if (rootForm.action === 'redirect' && /^https:/i.test(rootForm.url || '')) return { action: 'redirect', url: rootForm.url, text: '' };

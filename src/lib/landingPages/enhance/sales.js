@@ -106,6 +106,43 @@ export function sanitizeAfterSubmit(raw, { pageUrl = '' } = {}) {
   return { kind: 'message', message };
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// conversion action rules (VP-090): "when this answer is X, send the visitor here"
+
+export const RULE_OPS = Object.freeze([
+  { value: 'is', label: 'is' }, { value: 'is_not', label: 'is not' }, { value: 'contains', label: 'contains' }, { value: 'has_answer', label: 'has any answer' },
+]);
+export const MAX_AFTER_RULES = 5;
+const RULE_KEY = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
+const normAnswer = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Up to five rules, each with a form-box key, a test, and where to send the visitor (a thank-you button or an https redirect). Rules that are incomplete or unsafe are dropped, never half-kept. */
+export function sanitizeAfterRules(raw, { pageUrl = '' } = {}) {
+  const out = [];
+  (Array.isArray(raw) ? raw : []).forEach((r, i) => {
+    if (out.length >= MAX_AFTER_RULES || !r || typeof r !== 'object') return;
+    const key = clip(r.key, 40); if (!RULE_KEY.test(key)) return;
+    const op = RULE_OPS.some((o) => o.value === r.op) ? r.op : 'is';
+    const value = clip(r.value, 80); if (op !== 'has_answer' && !value) return;
+    const action = r.action === 'redirect' ? 'redirect' : 'button';
+    const dest = sanitizeAfterSubmit({ kind: 'redirect', url: r.url }, { pageUrl });
+    if (dest.kind !== 'redirect') return;
+    out.push({ id: clip(r.id, 30).replace(/[^A-Za-z0-9_-]/g, '') || `rule${i + 1}`, key, op, value: op === 'has_answer' ? '' : value, action, url: dest.url, buttonText: clip(r.buttonText, 40) || 'Continue' });
+  });
+  return out;
+}
+
+/** The first rule whose test holds for what the visitor typed (answers keyed by box key), or null. Comparisons ignore case and extra spaces; nothing is inferred from anything the visitor did not type. */
+export function matchAfterRule(rules, answers) {
+  const a = answers && typeof answers === 'object' ? answers : {};
+  for (const r of Array.isArray(rules) ? rules : []) {
+    const have = normAnswer(a[r.key]); const want = normAnswer(r.value);
+    const ok = r.op === 'has_answer' ? have !== '' : r.op === 'is_not' ? have !== want : r.op === 'contains' ? want !== '' && have.includes(want) : have === want && want !== '';
+    if (ok) return r;
+  }
+  return null;
+}
+
 /** Thank-you text with the visitor's own first name only when it is known, never a half-filled sentence. */
 export function thankYouText(template, tokens = {}) {
   const name = clip(tokens.firstname, 40);
