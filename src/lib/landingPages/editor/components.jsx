@@ -7,6 +7,8 @@ import { parseChoices } from './choicesField.jsx';
 import { normalizeOptions, fieldRequired, personalizePage, hasTracking, gateSeen, markGateSeen, PointerHint } from './formOptions.jsx';
 import { PixelLoader } from './optinForm.jsx';
 import { imageLook } from './imageLook.js';
+import { PlayerControls } from './PlayerControls.jsx';
+import { parseQualities, applyRate, pipAvailable, togglePip } from './playerControls.js';
 import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
 import { outreachPlayerSrc } from '../../outreach/landingPage.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -109,7 +111,14 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : blobPreview;
   // "Still only" shows the picture and never plays the video, even when the page has one.
   const stillOnly = viewer.type === 'still';
-  const src = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
+  const baseSrc = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
+  // VP-068 quality: extra versions of this video the owner listed ("720p | https://..."). The page's own video is the first choice.
+  const levels = useMemo(() => parseQualities(viewer.qualities, (u) => isPlayableVideo(u)), [viewer.qualities]);
+  const [quality, setQuality] = useState(0);
+  const [rate, setRate] = useState(1);
+  const [pip, setPip] = useState(false);
+  const resume = useRef(null);
+  const src = levels.length && levels[quality]?.url && baseSrc ? httpsMedia(levels[quality].url) : baseSrc;
   // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
   const hlsOn = isHlsUrl(src);
   // A YouTube, Vimeo or Wistia address plays in the provider's own player after the visitor presses play (nothing is requested before that).
@@ -124,6 +133,18 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     attachHls(ref.current, src, { onError: (m) => { if (live) setHlsError(m); } }).then((h) => { if (live) handle = h; else h.destroy(); });
     return () => { live = false; handle?.destroy(); };
   }, [hlsOn, src]);
+  // The chosen speed stays through a quality switch; a switch keeps the place and whether it was playing.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return undefined;
+    const back = resume.current; resume.current = null;
+    applyRate(v, rate);
+    if (!back) return undefined;
+    const on = () => { try { v.currentTime = back.t; } catch { /* not seekable yet */ } applyRate(v, rate); if (back.playing) void v.play?.(); };
+    v.addEventListener('loadedmetadata', on, { once: true });
+    return () => v.removeEventListener('loadedmetadata', on);
+  }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPip(!!src && pipAvailable(globalThis.document, ref.current)); }, [src, started]);
   // A Video Outreach campaign plays its personal player (each contact's greeting) here.
   const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url);   // "still only" never plays a video, personal player included
   if (outreachSrc) {
@@ -257,8 +278,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       {cues && src && videoEl ? <InteractiveLayer video={videoEl} cues={cues} handlers={handlers} preview={preview} tokens={tokens} extrasHost={extrasHost} /> : null}
     </div>
   );
-  if (!cues || !src) return body;
-  return <>{body}<div ref={setExtrasHost} className="pk-iv-extras-host" /></>;
+  // VP-067 / VP-068: speed, quality and Picture-in-Picture under the video (an embedded video uses its own player's controls).
+  const chooseQuality = (i) => { const v = ref.current; if (v) resume.current = { t: v.currentTime, playing: !v.paused && !v.ended }; setQuality(i); };
+  const changeRate = (r) => { setRate(r); applyRate(ref.current, r); };
+  const wantsBar = viewer.extras === 'yes' || levels.length > 0;
+  const controls = wantsBar && src && !still && !embed ? (
+    <PlayerControls speed={viewer.extras === 'yes'} rate={rate} onRate={changeRate} qualities={levels.map((l) => ({ name: l.name, height: l.height }))} quality={quality} onQuality={chooseQuality}
+      pip={viewer.extras === 'yes' && pip} onPip={() => { void togglePip(ref.current); }} />
+  ) : null;
+  if (!cues || !src) return controls ? <>{body}{controls}</> : body;
+  return <>{body}{controls}<div ref={setExtrasHost} className="pk-iv-extras-host" /></>;
 }
 
 /** Page component: a multi-step lead form (steps, progress, conditional and qualification questions). Answers go through the page's normal lead path. */

@@ -12,8 +12,9 @@
  */
 import { safeUrl } from '../templates.js';
 import { sanitizeFormDef } from './forms.js';
+import { questionOptions } from '../enhance/interactive.js';
 
-export const MAX = Object.freeze({ ctas: 8, hotspots: 12, forms: 3, chapters: 30, branches: 6, choices: 4, captions: 400, playlist: 12 });
+export const MAX = Object.freeze({ ctas: 8, hotspots: 12, forms: 3, questions: 4, chapters: 30, branches: 6, choices: 4, captions: 400, playlist: 12 });
 const MAX_SECONDS = 86400;
 
 const clip = (v, n) => String(v ?? '').replace(/\p{Cc}/gu, ' ').trim().slice(0, n);
@@ -70,6 +71,18 @@ export function sanitizeInteractive(raw) {
     if (def) forms.push({ id: fid, start: secs(f?.start), pause: f?.pause !== false, form: def });
   }
   if (forms.length) out.forms = forms;
+
+  // VP-064 Interactive questions: a question over the video with answer buttons or a short text box and an optional consent
+  // tick. The answer goes to the page's lead route (the same path as every form), never into analytics.
+  const qId = ids('q');
+  const questions = [];
+  for (const q of list(r.questions, MAX.questions)) {
+    const label = clip(q?.label, 120);
+    if (!label || questions.length >= MAX.questions) continue;
+    const opts = questionOptions({ choices: Array.isArray(q?.choices) ? q.choices : String(q?.choices ?? '').split(/\r?\n|\|/), consent: q?.consent, answer: q?.answer });
+    questions.push({ id: qId(q?.id), label, start: secs(q?.start), pause: q?.pause !== false, ...opts });
+  }
+  if (questions.length) out.questions = questions;
 
   const chId = ids('ch');
   const chapters = [];
@@ -141,7 +154,7 @@ export function chapterAt(chapters, t) {
 
 /** The earliest cue (any kind with a start) that begins after t, for "next up" hints and tests. */
 export function nextStart(interactive, t) {
-  const starts = ['ctas', 'hotspots', 'forms', 'branches'].flatMap((k) => (interactive?.[k] || []).map((c) => c.start)).filter((s) => s > t);
+  const starts = ['ctas', 'hotspots', 'forms', 'questions', 'branches'].flatMap((k) => (interactive?.[k] || []).map((c) => c.start)).filter((s) => s > t);
   return starts.length ? Math.min(...starts) : null;
 }
 

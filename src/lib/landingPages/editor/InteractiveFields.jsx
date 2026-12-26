@@ -158,6 +158,15 @@ export function InteractivePanel({ value, onChange }) {
           <FormDefEditor value={f.form} onChange={(x) => put('forms', replaceAt(list('forms'), i, { form: x }))} />
         </>)}
       </Section>
+      <Section title="Questions to ask" hint="Opens over the video at this time and pauses it (unless you untick Pause). The answer is saved as a lead, like any form. Give answer buttons (one per line) or leave them empty for a short text box." max={MAX.questions} items={list('questions')} addLabel="+ Add a question" onAdd={() => put('questions', [...list('questions'), { id: newId('q'), label: 'What is your biggest goal?', start: playheadSeconds(), pause: true, choices: ['Get more leads', 'Save time'], consent: '' }])} onRemove={(i) => put('questions', removeAt(list('questions'), i))}>
+        {(q, i) => (<>
+          <Txt label="Question" value={q.label} max={120} onChange={(x) => put('questions', replaceAt(list('questions'), i, { label: x }))} />
+          <TimeField label="Ask at" value={q.start} onChange={(x) => put('questions', replaceAt(list('questions'), i, { start: x }))} />
+          <Txt label="Answer buttons (one per line, up to 6; empty = a short text box)" multiline max={400} value={Array.isArray(q.choices) ? q.choices.join('\n') : q.choices} onChange={(x) => put('questions', replaceAt(list('questions'), i, { choices: x }))} />
+          <Txt label="Consent tick (optional; the viewer must tick it before the answer is sent)" value={q.consent} max={200} onChange={(x) => put('questions', replaceAt(list('questions'), i, { consent: x }))} />
+          <label style={{ ...lab, display: 'flex', gap: 6, alignItems: 'center', fontWeight: 400 }}><input type="checkbox" checked={q.pause !== false} onChange={(e) => put('questions', replaceAt(list('questions'), i, { pause: e.target.checked }))} /> Pause the video</label>
+        </>)}
+      </Section>
       <Section title="Chapters" max={MAX.chapters} items={list('chapters')} addLabel="+ Add a chapter" onAdd={() => put('chapters', [...list('chapters'), { id: newId('ch'), t: playheadSeconds(), title: 'New chapter' }])} onRemove={(i) => put('chapters', removeAt(list('chapters'), i))}>
         {(c, i) => (<>
           <Txt label="Title" value={c.title} max={80} onChange={(x) => put('chapters', replaceAt(list('chapters'), i, { title: x }))} />
