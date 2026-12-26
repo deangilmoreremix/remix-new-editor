@@ -17,10 +17,11 @@ import { approvedProfileVideos } from '../enhance/profileVideos.js';
 import { pageStyleHint } from './styleHint.js';
 import { editorConfig } from './config.jsx';
 
-export function mountEditablePage(container, { page, data, tokens = {}, handlers = {}, preview = false }) {
+/** `personalLink`: the visitor came by a contact's own link (sections shown only on, or only off, a personal link follow it). */
+export function mountEditablePage(container, { page, data, tokens = {}, handlers = {}, preview = false, personalLink = false }) {
   const root = createRoot(container);
   root.render(
-    <PageContext.Provider value={{ page, tokens, handlers, preview }}>
+    <PageContext.Provider value={{ page, tokens, handlers, preview, personalLink: personalLink === true }}>
       <Render config={editorConfig} data={data} />
     </PageContext.Provider>,
   );

@@ -13,6 +13,7 @@ import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
 import { EDITABLE_TEMPLATES } from './editor/designs.js';
 import { sanitizePuckBlocks } from './enhance/profileBlocks.js';
+import { sanitizeShowWhenTree } from './editor/showWhenBounds.js';
 import { sanitizeExtras } from './enhance/configExtras.js';
 
 export const TEMPLATES = Object.freeze([
@@ -559,7 +560,7 @@ export function sanitizeEditorData(input) {
     if ('interactive' in props) { const cues = sanitizeInteractive(props.interactive); if (cues) props.interactive = cues; else delete props.interactive; }
     const json = JSON.stringify({
       // Website-profile blocks (cards, gallery, questions, contact details) and embedded-video slots are bounded and allow-listed here as well as when they render.
-      content: sanitizePuckBlocks(input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60)),
+      content: sanitizeShowWhenTree(sanitizePuckBlocks(input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60))),
       root: { props },
       zones: plain(input.zones),
     });

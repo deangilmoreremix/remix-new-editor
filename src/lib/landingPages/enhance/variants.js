@@ -15,6 +15,7 @@
 import { contrastRatio, isCalendarUrl, safeImageUrl } from '../templates.js';
 import { checkoutHref } from './sales.js';
 import { componentsOf, getAt } from './profilePatch.js';
+import { RULE_KEYS, RULE_OPS, DEVICES } from './ruleConstants.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -146,9 +147,7 @@ export const publicVariant = (fields) => sanitizeVariant(fields && typeof fields
 // conditional content
 
 /** Keys a rule may test. Everything else (email, notes, inferred traits, health/finance...) is refused, not ignored. */
-export const RULE_KEYS = Object.freeze(['device', 'firstname', 'lastname', 'company', 'role', 'city', 'custom1', 'custom2', 'custom3', 'personalLink', 'now']);
-export const RULE_OPS = Object.freeze(['equals', 'notEquals', 'exists', 'notExists', 'in', 'contains', 'before', 'after']);
-export const DEVICES = Object.freeze(['mobile', 'tablet', 'desktop']);
+export { RULE_KEYS, RULE_OPS, DEVICES };
 const MAX_CONDITIONS = 8;
 
 const norm = (v) => String(v ?? '').trim().toLowerCase();

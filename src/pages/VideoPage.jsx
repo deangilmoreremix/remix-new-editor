@@ -19,6 +19,7 @@ import { clickEvent } from '../lib/landingPages/clickTracking.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
 import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
+import { filterHiddenSections } from '../lib/landingPages/editor/visibilityRules.js';
 import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '../lib/landingPages/enhance/offerWindow.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
 import { assignVariant, abActive, applyPageVariant, applyPageVariantToEditor } from '../lib/landingPages/pageAbTest.js';
@@ -150,15 +151,18 @@ export async function mountVideoPage(container, id, deps = {}) {
     container.appendChild(host);
     // The contact's approved variant, then the A/B version, then the offer windows (an offer that ended after publishing stops showing).
     const withVariant = contactVariant ? applyVariantToPuck(cfg.editor, contactVariant).data : cfg.editor;
-    const dataAt = (now) => applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now);
-    let current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers });
+    // A personal link: the contact's own tokens or approved variant came back (a turned-off link comes back empty and counts as the generic page).
+    const personalLink = !!contactId && (Object.keys(fromContact || {}).length > 0 || !!contactVariant);
+    // Sections the visitor must not see (personal-link, personal-value and date rules) are taken out before drawing; device rules are CSS.
+    const dataAt = (now) => filterHiddenSections(applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now), { tokens, personalLink, now });
+    let current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers, personalLink });
     let timer = null;
     // A page left open across the start or end of an offer is mounted again once at that moment.
     const arm = () => {
       if (!hasOfferWindows(withVariant)) return;
       const wait = nextOfferBoundary(withVariant, Date.now()) - Date.now();
       if (!Number.isFinite(wait) || wait > 2 ** 31 - 1) return;
-      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
+      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers, personalLink }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
     };
     arm();
     const view = { destroy: () => { clearTimeout(timer); current.destroy(); } };

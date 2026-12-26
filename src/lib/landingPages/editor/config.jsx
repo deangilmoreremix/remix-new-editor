@@ -20,6 +20,7 @@ import { videoResponseConfig } from './videoResponse.jsx';
 import { ProfileCards, ImageGallery, FaqSection, ContactDetails } from './profileBlocks.jsx';
 import { Countdown, PackagesCard, CalculatorBlock, ProposalAcceptance } from './salesBlocks.jsx';
 import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
+import { withVisibility } from './visibility.jsx';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
 // Designs may ship extra components (editor/extensions/NN-name.jsx exporting `components`), merged in automatically.
@@ -306,3 +307,5 @@ withAltFill(editorConfig.components);
 // Every text and link field gets an "Insert field" menu, and links / pictures accept {{tokens}} (filled per contact).
 withTokenPickers(editorConfig.components);
 withTokenUrls(editorConfig.components);
+// Every section can be shown only on some devices, only on (or off) a personal link, by a personal-link value, or within a date window.
+withVisibility(editorConfig.components);

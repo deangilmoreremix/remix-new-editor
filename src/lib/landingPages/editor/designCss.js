@@ -4,3 +4,4 @@ import '../../../../styles/timeline-addons.css';
 // Website-to-page blocks (profile cards, gallery, questions, contact details, countdown) and embedded video players.
 import '../../../../styles/page-editor-profile.css';
 import '../../../../styles/page-editor-touch.css';
+import '../../../../styles/page-editor-visibility.css';
