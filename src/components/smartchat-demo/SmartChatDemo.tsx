@@ -221,7 +221,7 @@ const CSS = `
 .scd h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:28px 0 8px;letter-spacing:-.02em}
 .scd h2{font-size:22px;margin:24px 0 4px}
 .scd-lead{color:#aab1c2;max-width:64ch;margin:0 0 6px}
-.scd-hero{position:relative;margin:18px 0 8px;border:1px solid #232734;border-radius:16px;overflow:hidden;aspect-ratio:16/6;background:#0b0d12 center/cover no-repeat}
+.scd-hero{position:relative;margin:18px 0 8px;border:1px solid #232734;border-radius:16px;overflow:hidden;aspect-ratio:16/7.5;min-height:220px;background:#0b0d12 center top/cover no-repeat}
 .scd-hero-text{position:absolute;left:32px;bottom:28px;max-width:34%}.scd-hero h1{margin:0}.scd-hero h1 b{color:var(--scd-accent)}.scd-hero p{margin:8px 0 0;color:#aab1c2}
 .scd-banner{margin:16px 0;padding:10px 14px;border:1px solid #2c3550;background:#121829;border-radius:10px;color:#c9d2ee;font-size:14px}
 .scd-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
