@@ -62,6 +62,13 @@
 [functions."postmill-bridge-token"]
   node_bundler = "esbuild"
 
+# Postmill agent entitlement + the agent read routes: verify the Ed25519 actor token with TypeScript from services/postmill/host-core.
+[functions."postmill-agent-entitlement"]
+  node_bundler = "esbuild"
+
+[functions."agent-read-api"]
+  node_bundler = "esbuild"
+
 # Postmill approvals (Ed25519-signed Publish Now / spend authorizations): imports the shared TypeScript in services/postmill/host-core.
 [functions."postmill-approvals"]
   node_bundler = "esbuild"
@@ -172,6 +179,13 @@
 [[redirects]]
   from = "/api/timeline-ai"
   to = "/.netlify/functions/timeline-ai"
+  status = 200
+  force = true
+
+# Postmill agent tools ask this (with a 60-second actor token) whether the customer holds the paid entitlement. Same path as OpenHiggsBolt.
+[[redirects]]
+  from = "/api/postmill/agent-entitlement"
+  to = "/.netlify/functions/postmill-agent-entitlement"
   status = 200
   force = true
 

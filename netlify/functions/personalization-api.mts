@@ -39,6 +39,7 @@
 import './_personalization/shims/env'
 import { requestContext } from './_personalization/shims/requestContext'
 import { NextRequest, NextResponse } from './_personalization/shims/next-server'
+import { actorMayUseRoute, looksLikeActorToken, verifyActorRequest } from './_shared/postmillActorAuth.js'
 
 // Netlify Functions v2 types, inlined to avoid a dependency for two shapes.
 type Context = { waitUntil?: (promise: Promise<unknown>) => void }
@@ -173,9 +174,19 @@ export default async (request: Request, context: Context): Promise<Response> => 
     return NextResponse.json({ error: 'Method not allowed' }, { status: 405, headers: { Allow: allow } })
   }
 
+  // The Postmill agent actor token (scope exactly ['agent']) is honoured on three read routes only (ACTOR_READ_ROUTES); on any other route
+  // it is not looked at, so auth() below fails to verify it as a Clerk session and the caller is signed out.
+  let actorUserId: string | undefined
+  const authorization = request.headers.get('authorization') ?? ''
+  if (/^Bearer\s/i.test(authorization) && looksLikeActorToken(authorization.replace(/^Bearer\s+/i, '').trim()) && actorMayUseRoute(method, url.pathname)) {
+    const v = await verifyActorRequest(authorization)
+    if (!v.ok) return NextResponse.json({ error: v.status === 401 ? 'UNAUTHENTICATED' : 'FORBIDDEN', code: v.code }, { status: [401, 403, 502, 503].includes(v.status) ? v.status : 401 })
+    actorUserId = v.userId
+  }
+
   const req = new NextRequest(withTrustedClientIp(request))
   return requestContext.run(
-    { request: req, waitUntil: (p) => context?.waitUntil?.(p) },
+    { request: req, actorUserId, waitUntil: (p) => context?.waitUntil?.(p) },
     async () => {
       try {
         return await handler(req, { params: Promise.resolve(match.params) })
