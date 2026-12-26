@@ -10,15 +10,21 @@ import { MODEL } from './modelAnswers';
 import { practiceContext, CONTEXT_KEYS, withContext } from '../../smartsalesContext';
 
 const REQUIRED = ['id', 'name', 'category', 'description', 'objective', 'customerRole', 'situation', 'motivations', 'pains', 'objections', 'hidden', 'progress', 'success', 'failure', 'evaluation'] as const;
+const PLAYBOOK_IDS = [
+  'sv-single-video', 'sv-five-video-package', 'sv-complete-package', 'sv-monthly-retainer', 'sv-outreach-campaigns', 'sv-landing-pages', 'sv-social-packages',
+  'sv-product-ads', 'sv-ai-spokesperson', 'sv-reactivation', 'sv-white-label', 'sv-enterprise', 'sv-annual-contract', 'sv-upsell-video-clients',
+];
 const EXPECTED_IDS = [
   'cold-call', 'warm-lead', 'gatekeeper', 'reach-decision-maker', 'video-outreach-follow-up',
   'discovery-call', 'business-pain-points', 'qualify-prospect', 'budget-and-authority', 'hidden-needs',
   'present-and-sell', 'present-video', 'demo-software', 'present-strategy', 'present-proposal',
   'objection-price-too-high', 'objection-already-have-agency', 'objection-need-to-think', 'objection-no-budget', 'objection-send-information',
   'objection-speak-to-partner', 'objection-tried-before', 'objection-no-value', 'objection-competitor-cheaper', 'objection-trust-results',
+  'objection-not-ready', 'objection-do-it-myself',
   'negotiate-pricing', 'negotiate-retainer', 'handle-discount-request', 'negotiate-contract-terms', 'negotiate-multiple-decision-makers',
   'close-1000', 'close-5000', 'close-10000', 'close-25000', 'close-retainer',
   'follow-up-proposal', 'reengage-lost-prospect', 'recover-stalled-deal', 'upsell-cross-sell', 'renewal-and-referrals',
+  ...PLAYBOOK_IDS,
 ];
 const DIFFS = ['easy', 'medium', 'hard'] as const;
 
@@ -35,16 +41,17 @@ const play = (id: string, industryId: string, difficulty: 'easy' | 'medium' | 'h
   return { s, st, lines };
 };
 
-describe('registry: 40 scenarios in 8 categories', () => {
-  it('has all 40 required scenarios, in order, with unique stable ids', () => {
+describe('registry: 56 scenarios in 9 categories (42 stage scenarios and 14 SmartVideo offers)', () => {
+  it('has all 56 required scenarios, in order, with unique stable ids', () => {
     expect(SALES_SCENARIO_LIST.map((x) => x.id)).toEqual(EXPECTED_IDS);
-    expect(new Set(EXPECTED_IDS).size).toBe(40);
-    expect(new Set(SALES_SCENARIO_LIST.map((x) => x.name)).size).toBe(40);
+    expect(new Set(EXPECTED_IDS).size).toBe(56);
+    expect(new Set(SALES_SCENARIO_LIST.map((x) => x.name)).size).toBe(56);
   });
-  it('has eight categories and every scenario belongs to one', () => {
-    expect(SCENARIO_CATEGORIES.map((c) => c.id)).toEqual(['prospecting', 'discovery', 'presentations', 'objections', 'negotiation', 'closing', 'follow-up', 'account-growth']);
+  it('has nine categories (the last is the SmartVideo Sales Playbook) and every scenario belongs to one', () => {
+    expect(SCENARIO_CATEGORIES.map((c) => c.id)).toEqual(['prospecting', 'discovery', 'presentations', 'objections', 'negotiation', 'closing', 'follow-up', 'account-growth', 'smartvideo-playbook']);
+    expect(SCENARIO_CATEGORIES[8].label).toBe('SmartVideo Sales Playbook');
     const counts = Object.fromEntries(scenariosByCategory().map((c) => [c.id, c.scenarios.length]));
-    expect(counts).toEqual({ prospecting: 5, discovery: 5, presentations: 5, objections: 10, negotiation: 5, closing: 5, 'follow-up': 3, 'account-growth': 2 });
+    expect(counts).toEqual({ prospecting: 5, discovery: 5, presentations: 5, objections: 12, negotiation: 5, closing: 5, 'follow-up': 3, 'account-growth': 2, 'smartvideo-playbook': 14 });
   });
   it('fills every required field (no empty strings or lists)', () => {
     for (const sc of SALES_SCENARIO_LIST) {
@@ -67,7 +74,7 @@ describe('registry: 40 scenarios in 8 categories', () => {
 });
 
 describe('every scenario builds for every industry and difficulty (no 1,000 files)', () => {
-  it('builds 40 x 25 x 3 scenarios with three objectives and the registry attached', () => {
+  it('builds 56 x 25 x 3 scenarios with three objectives and the registry attached', () => {
     let n = 0;
     for (const sc of SALES_SCENARIO_LIST) for (const ind of INDUSTRIES) for (const d of DIFFS) {
       const s = buildPlaybookScenario({ scenarioId: sc.id, industryId: ind.id, difficulty: d });
@@ -79,7 +86,7 @@ describe('every scenario builds for every industry and difficulty (no 1,000 file
       expect(s.openingLine.length).toBeGreaterThan(5);
       expect(s.openingLine).not.toMatch(/\{\w+\}/);
     }
-    expect(n).toBe(3000);
+    expect(n).toBe(4200);
   });
   it('keeps the existing industry scenarios working and unchanged', () => {
     const s = buildPlaybookScenario({ scenarioId: 'present-and-sell', industryId: 'dentists', difficulty: 'medium' });

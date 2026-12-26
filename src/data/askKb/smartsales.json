@@ -28,7 +28,7 @@
     "Progress with a trend, your personal best, the criteria to work on and recommended exercises",
     "Academy with 22 lessons, and a Library of 25 industries and 12 objections",
     "Practice from other studios: Lead Finder, Asset Finder, the personalization modal and the teleprompter",
-    "The 40 sales scenarios: pick a situation from a cold call to a renewal, from the Sales scenario list in Free Practice or Local AI, or from Library > Sales scenarios (40)"
+    "The 56 sales scenarios: pick a situation from a cold call to a renewal, from the Sales scenario list in Free Practice or Local AI, or from Library > Sales scenarios (56)"
   ],
   "featureExplanations": [
     {
@@ -112,8 +112,8 @@
       "restrictions": "Not confirmed for the hosted SmartVideo version, so check Settings in the workspace before relying on it."
     },
     {
-      "feature": "The 40 sales scenarios",
-      "explanation": "Forty sales situations in eight stages: prospecting (5), discovery (5), sales presentations (5), objection handling (10), negotiation (5), closing (5), follow-up (3) and account growth (2). Each has its own objective, its own three goals and its own way of judging the call: a gatekeeper call is won by getting through to the decision-maker, a discovery call by the needs you uncover, a closing call by a clear commitment or next step. You play it against any of the 25 industries. The customer answers what you actually say and never agrees just because you ask for the sale.",
+      "feature": "The 56 sales scenarios",
+      "explanation": "Fifty-six sales situations in nine groups: prospecting (5), discovery (5), sales presentations (5), objection handling (12, one for each of the 12 standard objections), negotiation (5), closing (5), follow-up (3), account growth (2) and the SmartVideo Sales Playbook (14 priced offers, from a single $500 video to $24,000-$48,000 annual contracts, with deliverables, ideal customer, a no-guarantee ROI line and a recommended closing strategy shown in the debrief). Each has its own objective, its own three goals and its own way of judging the call: a gatekeeper call is won by getting through to the decision-maker, a discovery call by the needs you uncover, a closing call by a clear commitment or next step. You play it against any of the 25 industries. The customer answers what you actually say and never agrees just because you ask for the sale.",
       "details": "Available in Free Practice, Local AI and the Library. Nothing is sent to the hosted server or to any AI provider.",
       "whyToUse": "To practise the exact call you are about to make, not only price objections.",
       "inputRequired": "Pick a scenario, an industry and a difficulty. Deal size is optional where offered.",
@@ -125,7 +125,7 @@
     "Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.",
     "You land on Free Practice (\"Ready for a call?\"). Choose an industry, the kind of customer (their objection) and a difficulty.",
     "Press Start call. The customer speaks first.",
-    "Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.",
+    "Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck: it shows what is behind the objection and good questions to ask, and keeps the recommended rebuttal closed until you open it.",
     "Press End call when you are finished. A coaching report shows your score and what to practise next.",
     "Open Progress to see every call you have saved on this device, with trends and your best score.",
     "To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.",
@@ -321,8 +321,8 @@
       "answer": "Free Practice uses scripted customers on your device. Advanced AI uses a live AI customer built from your own offer, with a hidden brief and a graded debrief."
     },
     {
-      "question": "What are the 40 sales scenarios and how are they judged?",
-      "answer": "They are 40 practice situations in eight stages of selling, from the first cold call to renewals and referrals. Each one has its own objective and three goals, so a gatekeeper call is judged on getting through to the decision-maker and not on closing a sale. Every deal size, budget and price in them is made up for practice. They are not real prices or guaranteed results. They run in Free Practice and Local AI with no AI credits."
+      "question": "What are the 56 sales scenarios and how are they judged?",
+      "answer": "They are 56 practice situations: eight stages of selling, from the first cold call to renewals and referrals, plus the SmartVideo Sales Playbook with 14 priced offers (a single $500 video up to a $24,000-$48,000 annual contract, all simulated). Each one has its own objective and three goals, so a gatekeeper call is judged on getting through to the decision-maker and not on closing a sale. Every deal size, budget and price in them is made up for practice. They are not real prices or guaranteed results. They run in Free Practice and Local AI with no AI credits."
     }
   ],
   "glossary": {
@@ -490,13 +490,13 @@
       "notConfirmed": ""
     },
     {
-      "feature": "The 40 sales scenarios",
+      "feature": "The 56 sales scenarios",
       "steps": [
-        "Open Free Practice (or Local AI) and use the Sales scenario list. Scenarios are grouped by the eight stages. Leave it on \"Industry objection practice\" for the original objection drills.",
+        "Open Free Practice (or Local AI) and use the Sales scenario list. Scenarios are grouped by the eight stages of selling, plus the SmartVideo Sales Playbook. Leave it on \"Industry objection practice\" for the original objection drills.",
         "Read the description, your objective and who you will be talking to. For closing, proposal and retainer scenarios, choose a training deal size.",
         "Pick the industry and the difficulty, then press Start call. The brief lists the scenario and its three goals. The customer's budget and private concerns stay hidden.",
         "Reply by typing or speaking. When you end the call, the report shows each of the three goals as achieved or not, with the reply that earned it, and a scorecard for that scenario.",
-        "To browse first, open Library, choose Sales scenarios (40), search or filter by stage, and press Practise this."
+        "To browse first, open Library, choose Sales scenarios (56), search or filter by stage or the SmartVideo Sales Playbook, and press Practise this."
       ],
       "tip": "Try the same scenario with three different industries and on Easy, Medium and Hard. The customer, their private concerns and what earns a yes all change.",
       "notConfirmed": ""

@@ -1364,7 +1364,7 @@ Rehearse sales calls against an AI buyer, learn in the Academy and track your sc
 | Academy and Library | 22 lessons, and drills for 25 industries and 12 objections. |
 | Practice from other studios | Start a practice call from a business you have already found. |
 | Rehearse from Claude (MCP) | The hosted workspace also offers an MCP server so Claude can prepare a call from an email or notes. |
-| The 40 sales scenarios | Forty sales situations in eight stages: prospecting (5), discovery (5), sales presentations (5), objection handling (10), negotiation (5), closing (5), follow-up (3) and account growth (2). Each has its own objective, its own three goals and its own way of ju… |
+| The 56 sales scenarios | Fifty-six sales situations in nine groups: prospecting (5), discovery (5), sales presentations (5), objection handling (12, one for each of the 12 standard objections), negotiation (5), closing (5), follow-up (3), account growth (2) and the SmartVideo Sales P… |
 
 ### Website Builder
 

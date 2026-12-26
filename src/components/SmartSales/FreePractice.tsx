@@ -269,6 +269,8 @@ function Criterion({ label, score, basis, feedback, evidence }: { label: string;
 
 function dealPrices(s: Scenario): string {
   const p = s.deal.pricing, m = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const o = s.playbook?.offer;
+  if (o) return `${o.chosenPrice} (${o.priceLabel} in the library). Lowest worth taking: ${m(p.minimum)}. ${o.negotiation} (training figures, not real pricing.)`;
   const offer = [p.project != null ? `${m(p.project)} project` : '', p.retainer != null ? `${m(p.retainer)} a month` : ''].filter(Boolean).join(' or ');
   return `${offer || 'No price set'}. Lowest worth taking: ${m(p.minimum)}. ${p.payment} ${p.contract} (training figures, not real pricing.)`;
 }
@@ -358,6 +360,8 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
               <div><dt className="font-semibold text-ss-ink">What they wanted</dt><dd>{scenario.deal.customer.outcome}</dd></div>
               <div><dt className="font-semibold text-ss-ink">Their earlier experience</dt><dd>{scenario.deal.customer.history}</dd></div>
               <div><dt className="font-semibold text-ss-ink">What would make them say yes</dt><dd>{scenario.deal.customer.conditions.join(' ')}</dd></div>
+              {scenario.playbook?.recommendedClose ? <div data-testid="recommended-close"><dt className="font-semibold text-ss-ink">Recommended closing strategy</dt><dd>{scenario.playbook.recommendedClose}</dd></div> : null}
+              {scenario.playbook?.offer ? <div data-testid="offer-roi"><dt className="font-semibold text-ss-ink">What to say about results</dt><dd>{scenario.playbook.offer.roi}</dd></div> : null}
             </dl>
           </section>
           {report.strengths.length || report.improvements.length ? (

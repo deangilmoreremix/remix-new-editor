@@ -17,7 +17,6 @@ import { watchSmartSalesHelp } from '../lib/help/smartSalesHelp.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { parseLocation } from '../lib/routeUrl.js';
-import { SmartSalesAcademy } from './SmartSalesAcademy.js';
 import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary.js';
 import { installSmartSalesKeySync, removeSmartSalesKey, maskKey } from '../lib/smartsalesKeySync.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
@@ -285,6 +284,7 @@ export function SmartSalesPage() {
     activeTab = id;
     syncWorkspace();
     if (LOCAL_TABS.has(id)) ensureLocal(id);
+    if (id === 'academy') ensureAcademy();
     // The Progress panel stays mounted while hidden: have it read again, so a call finished a moment ago is there (and one just deleted is gone).
     if (id === 'dashboard') localPanels.dashboard?.handle?.update({ shown: Date.now() });
     // Lazy backend: opening the Advanced AI tab only shows its Start card. The hosted app (and its pod) is woken by the customer pressing
@@ -459,7 +459,11 @@ export function SmartSalesPage() {
         customerId: user,
         search: freeSearch,
         context: freeContext,
-        onOpenLesson: () => showTab('academy'),
+        onOpenLesson: (lessonId) => {
+          lessonRequest = { id: lessonId, n: (lessonRequest?.n ?? 0) + 1 };
+          academyEntry.handle?.update({ lessonRequest });
+          showTab('academy');
+        },
         onPractice: (payload = {}) => requestPractice(practiceContext({ ...payload, source: 'dashboard' })),
         keyState,
         onOpenHosted: (viewId) => openHosted(viewId),
@@ -476,12 +480,37 @@ export function SmartSalesPage() {
   // ---- Academy and practice library (SmartVideo-native, free to read) ----
   const academy = makePanel('academy');
   const library = makePanel('library');
-  const academyView = SmartSalesAcademy({
-    onPractice: (payload = {}) => {
-      const ctx = practiceContext({ source: 'academy', lessonId: payload.lessonId, ...(payload.practice || {}) });
-      requestPractice(ctx);
-    },
+  // The Academy is the React one (per-customer IndexedDB, saved exercise answers and quiz attempts), mounted on first use. It is free to read:
+  // no lock card; without a sign-in it keeps nothing between visits and says so. "Practise this" carries the lesson's industry,
+  // objection and difficulty into Free Practice.
+  const academyEntry = { handle: null, mounting: false, user: '' };
+  let lessonRequest = null;
+  const academyProps = (user) => ({
+    customerId: user,
+    lessonRequest,
+    onPractice: (payload = {}) => requestPractice(practiceContext({ ...payload, source: 'academy' })),
   });
+  async function ensureAcademy() {
+    const user = userIdNow() || 'anonymous';
+    if ((academyEntry.handle || academyEntry.mounting) && academyEntry.user === user) return;
+    academyEntry.handle?.unmount();
+    academyEntry.handle = null;
+    academy.replaceChildren();
+    academyEntry.user = user;
+    academyEntry.mounting = true;
+    const host = el('div');
+    host.style.cssText = 'flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden';
+    academy.append(host);
+    try {
+      const { mountSmartSalesPanel } = await import('./SmartSales/mountSmartSales.tsx');
+      academyEntry.mounting = false;
+      if (closed || academyEntry.user !== user || !academy.isConnected) return;
+      academyEntry.handle = mountSmartSalesPanel('academy', host, academyProps(user));
+    } catch {
+      academyEntry.mounting = false;
+      host.textContent = 'Could not load the Academy. Reload the page to try again.';
+    }
+  }
   const libraryView = SmartSalesPracticeLibrary({
     onPractice: (payload = {}) => {
       requestPractice(practiceContext({ source: 'library', ...payload }));
@@ -495,7 +524,6 @@ export function SmartSalesPage() {
       });
     },
   });
-  academy.append(academyView);
   library.append(libraryView);
 
   side.append(brand, tabBar);
@@ -638,6 +666,7 @@ export function SmartSalesPage() {
     if (!force && key === lastKey) return;
     lastKey = key;
     if (LOCAL_TABS.has(activeTab)) ensureLocal(activeTab);
+    if (activeTab === 'academy') ensureAcademy();
     if (isLocked(access)) {
       lock();
       return;
@@ -654,6 +683,7 @@ export function SmartSalesPage() {
     if (!context.scenarioId && (context.source === 'academy' || context.source === 'library' || context.source === 'dashboard')) {
       freeContext = context;
       localPanels.free.handle?.update({ context });
+      localPanels.local.handle?.update({ context });
       showTab('free');
       return;
     }
@@ -861,6 +891,7 @@ export function SmartSalesPage() {
     }
     stopListening = null;
     for (const id of LOCAL_TABS) localPanels[id].handle?.unmount();
+    academyEntry.handle?.unmount();
   };
 
   return container;

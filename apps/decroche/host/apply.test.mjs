@@ -446,7 +446,7 @@ test('a hosted instance never offers or loads the example company or its demo da
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) and never drifts from them', async () => {
+test('the pod mirrors the studio sales scenarios (56 scenarios, 9 categories) and never drifts from them', async () => {
   const { SALES_SCENARIOS, CATEGORIES } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/salesScenarios.js')).href);
   const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
   const unq = (t) => t.replace(/\\(['\\])/g, '$1');
@@ -455,8 +455,8 @@ test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) an
   const rowRe = new RegExp(`^\\s+'([a-z0-9-]+)' => \\[${str('name')}, ${str('category')}, ${str('role')}, ${str('objective')}, ${str('situation')}, ${str('hidden')}, 'pod' => (null|'[a-z_]+')\\],$`, 'gm');
   const section = php.slice(php.indexOf('const array SCENARIOS = ['), php.indexOf('\n    ];', php.indexOf('const array SCENARIOS = [')));
   const rows = [...section.matchAll(rowRe)].map((m) => ({ id: m[1], name: unq(m[2]), category: unq(m[3]), role: unq(m[4]), objective: unq(m[5]), situation: unq(m[6]), hidden: unq(m[7]), pod: m[8] === 'null' ? null : m[8].slice(1, -1) }));
-  assert.equal(SALES_SCENARIOS.length, 40);
-  assert.equal(rows.length, 40, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
+  assert.equal(SALES_SCENARIOS.length, 56);
+  assert.equal(rows.length, 56, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
   assert.deepEqual(rows, SALES_SCENARIOS.map((s) => ({ id: s.id, name: s.name, category: s.category, role: s.customerRole, objective: s.objective, situation: plain(s.situation), hidden: plain(s.hidden[0]), pod: s.podSituation || null })),
     'SmartSalesLibrary::SCENARIOS drifted from src/data/smartsales/salesScenarios.js (regenerate it from the registry)');
   const cats = [...php.slice(php.indexOf('const array SCENARIO_CATEGORIES = ['), php.indexOf('];', php.indexOf('const array SCENARIO_CATEGORIES = [')))

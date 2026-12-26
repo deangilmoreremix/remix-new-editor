@@ -2,14 +2,26 @@ import { INDUSTRIES, OBJECTIONS } from '../../../data/smartsales/industries.js';
 import { DEALS, FLEXIBILITY } from '../../../data/smartsales/industryDeals.js';
 import { getSalesScenario, type SalesScenarioDef } from './registry';
 import { gateObjectives, playbookOpening } from './playbooks';
-import type { Deal, Difficulty, Objective, ObjectiveKind, Scenario, Stage } from './types';
+import type { Deal, DealUnit, Difficulty, Objective, ObjectiveKind, PlaybookOffer, Scenario, Stage } from './types';
 
 interface IndustryRecord {
   id: string; name: string; buyer: string; painPoints: string[]; offer: string;
   scenario: { context: string; goal: string; openingLine: string; difficulty: string; stage: string; hiddenBrief: { budget: string; decisionMaker: string; realObjection: string; whatGetsYes: string } };
   objections: string[];
 }
-interface ObjectionRecord { id: string; label: string; why: string; rebuttal: string; question: string }
+export interface ObjectionRecord {
+  id: string; label: string; why: string; rebuttal: string; question: string;
+  /** 2-3 other ways a prospect says the same thing; one is chosen from the scenario seed. */
+  variants: string[];
+  /** 2-3 discovery questions; the first is `question`. */
+  questions: string[];
+  /** Regular-expression sources: the themes of the discovery questions (a seller who asks about them is rewarded). */
+  questionThemes: string[];
+  /** Regular-expression sources: the key ideas of the rebuttal (a seller who uses them is rewarded). */
+  keyIdeas: string[];
+  /** Customer lines used when the seller handles THIS objection, by what the seller just did. */
+  followUps: { empathy: string[]; discovery: string[]; value: string[] };
+}
 
 const IND = INDUSTRIES as unknown as IndustryRecord[];
 const OBJ = OBJECTIONS as unknown as ObjectionRecord[];
@@ -27,7 +39,7 @@ export const getDealRecord = (industryId: string): DealRecord | null => DEAL[ind
 export const industryIds = () => IND.map((i) => i.id);
 export const objectionIds = () => OBJ.map((o) => o.id);
 export const getIndustry = (id: string) => IND.find((i) => i.id === id) || null;
-export const getObjection = (id: string) => OBJ.find((o) => o.id === id) || null;
+export const getObjection = (id: string): ObjectionRecord | null => OBJ.find((o) => o.id === id) || null;
 
 /** What the owner calls their own business and customers, per vertical. */
 const NOUNS: Record<string, { biz: string; customer: string; names: string[] }> = {
@@ -206,10 +218,14 @@ export function buildScenario(input: { industryId: string; objectionId: string; 
   const deal = buildDeal(industry, { min: budget.min, max: budget.max });
   const v = { customerNoun: noun.customer, painLower };
   const brief = industry.scenario.hiddenBrief;
-  const opener =
-    objection.id === industry.objections[0]
-      ? industry.scenario.openingLine
-      : `${['Hello,', 'Yes, speaking.', 'Hi, this is me.', 'Go ahead.'][seed % 4]} ${objection.label} ${difficulty === 'hard' ? 'I have about a minute.' : `We run a ${noun.biz} and ${painLower} is already enough to deal with.`}`;
+  // The industry's own opening line already says its first objection in its own words; any other objection is said in one of 2-3 ways,
+  // chosen from the seed, and the customer repeats that same wording when the seller ignores it.
+  const primary = objection.id === industry.objections[0];
+  const wordings = [objection.label, ...(objection.variants || [])];
+  const stated = primary ? objection.label : wordings[(seed >>> 11) % wordings.length];
+  const opener = primary
+    ? industry.scenario.openingLine
+    : `${['Hello,', 'Yes, speaking.', 'Hi, this is me.', 'Go ahead.'][seed % 4]} ${stated} ${difficulty === 'hard' ? 'I have about a minute.' : `We run a ${noun.biz} and ${painLower} is already enough to deal with.`}`;
   return {
     id: `${industry.id}:${objection.id}:${difficulty}`,
     industryId: industry.id,
@@ -233,7 +249,7 @@ export function buildScenario(input: { industryId: string; objectionId: string; 
       motivation: brief.whatGetsYes,
       realObjection: brief.realObjection,
       whatGetsYes: brief.whatGetsYes,
-      statedObjection: objection.label,
+      statedObjection: stated,
       realReason: realReason(objection.id, v),
     },
     startMood: t.mood,
@@ -266,7 +282,7 @@ export function allCombinations(): Array<{ industryId: string; objectionId: stri
 
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// The 40-scenario registry (src/data/smartsales/salesScenarios.js) on top of the 25 industries. No scenario is a file of its own: a
+// The 56-scenario registry (src/data/smartsales/salesScenarios.js) on top of the 25 industries. No scenario is a file of its own: a
 // registry scenario is a stage / objection / objectives / opening / deal-value recipe applied to one industry, or (for the call shapes
 // the engine did not have) a set of gates played by playbooks.ts.
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -280,13 +296,14 @@ const CATEGORY_STAGE: Record<string, Stage> = {
 const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 /** A training deal of the given size: the customer's hidden budget is that figure, the seller's floor 20% under it. */
-export function dealWithValue(deal: Deal, amount: number, unit: 'one-time' | 'monthly'): Deal {
+export function dealWithValue(deal: Deal, amount: number, unit: DealUnit): Deal {
   const low = Math.round((amount * 0.8) / 50) * 50;
   return {
     ...deal,
     pricing: {
       ...deal.pricing,
-      project: unit === 'one-time' ? amount : null,
+      // a yearly contract is quoted as one price for the year
+      project: unit === 'monthly' ? null : amount,
       retainer: unit === 'monthly' ? amount : null,
       minimum: low,
       budgetMin: low,
@@ -307,12 +324,26 @@ export function buildPlaybookScenario(input: { scenarioId: string; industryId: s
   const base = buildScenario({ industryId: industry.id, objectionId, difficulty: input.difficulty, businessName: input.businessName, stage });
 
   let deal = base.deal;
-  const unit: 'one-time' | 'monthly' = def.dealValue?.unit ?? (eng.kind === 'stage' && eng.dealMode === 'retainer' ? 'monthly' : 'one-time');
+  const dv = def.dealValue;
+  const unit: DealUnit = dv?.unit ?? (eng.kind === 'stage' && eng.dealMode === 'retainer' ? 'monthly' : 'one-time');
   const requested = Number(input.dealValue);
-  const amount = def.dealValue ? (Number.isFinite(requested) && requested > 0 ? Math.round(requested) : def.dealValue.default) : null;
+  let amount: number | null = dv ? (Number.isFinite(requested) && requested > 0 ? Math.round(requested) : dv.default) : null;
+  // a range offer stays inside its min and max, whatever size was asked for
+  if (amount != null && dv?.min != null && dv?.max != null) amount = Math.max(dv.min, Math.min(dv.max, amount));
   if (amount != null) deal = dealWithValue(deal, amount, unit);
   else if (eng.kind === 'stage' && eng.dealMode === 'retainer') deal = dealWithValue(deal, deal.pricing.retainer ?? deal.pricing.budgetMax ?? deal.pricing.minimum, 'monthly');
   if (eng.kind === 'stage' && eng.authority) deal = { ...deal, customer: { ...deal.customer, authority: eng.authority } };
+
+  // SmartVideo Sales Playbook: the offer, not the industry's own offer string, decides what is sold, at what price and who signs.
+  const offerDef = def.offer || null;
+  const per = unit === 'monthly' ? ' a month' : unit === 'annual' ? ' a year' : '';
+  const chosenPrice = amount != null ? `${dollars(amount)}${per}` : '';
+  const offer: PlaybookOffer | null = offerDef && amount != null ? {
+    short: offerDef.short, priceLabel: offerDef.priceLabel, chosenPrice, deliverables: offerDef.deliverables, idealCustomer: offerDef.idealCustomer,
+    businessProblem: offerDef.businessProblem, pricing: offerDef.pricing, negotiation: offerDef.negotiation, roi: offerDef.roi,
+    hiddenBudget: offerDef.hiddenBudget, decisionAuthority: offerDef.decisionAuthority,
+  } : null;
+  if (offerDef) deal = { ...deal, customer: { ...deal.customer, authoritySay: offerDef.authoritySay, decisionMaker: offerDef.decisionAuthority } };
 
   const out: Scenario = {
     ...base,
@@ -321,16 +352,22 @@ export function buildPlaybookScenario(input: { scenarioId: string; industryId: s
     deal,
     startMood: Math.max(5, Math.min(90, base.startMood + (eng.kind === 'stage' ? eng.mood ?? 0 : 0))),
     persona: { ...base.persona, role: def.customerRole },
-    briefing: { context: `${def.description} ${def.situation}`, goal: def.objective, offer: base.briefing.offer },
+    briefing: {
+      context: `${def.description} ${def.situation}${offer ? ` Their business: ${industry.name.toLowerCase()}.` : ''}`,
+      goal: def.objective,
+      offer: offer ? `${offerDef!.short.replace(/^./, (c) => c.toUpperCase())}. Simulated price: ${chosenPrice} (${offerDef!.priceLabel} in the library). Includes: ${offerDef!.deliverables.join('; ')}. ${offerDef!.roi}` : base.briefing.offer,
+    },
+    vocab: offerDef ? { ...base.vocab, offerShort: offerDef.short } : base.vocab,
     playbook: {
       id: def.id, name: def.name, category: def.category, kind: eng.kind, description: def.description, objective: def.objective,
       customerRole: def.customerRole, situation: def.situation, motivations: def.motivations, hiddenConcerns: def.hidden,
       progress: def.progress, success: def.success, failure: def.failure, evaluation: def.evaluation, podSituation: def.podSituation,
-      dealValue: def.dealValue && amount != null ? { amount, unit, options: def.dealValue.options } : null, simulated: true,
+      dealValue: dv && amount != null ? { amount, unit, options: dv.options, ...(dv.min != null ? { min: dv.min } : {}), ...(dv.max != null ? { max: dv.max } : {}) } : null,
+      ...(offer ? { offer } : {}), ...(def.recommendedClose ? { recommendedClose: def.recommendedClose } : {}), simulated: true,
     },
   };
   if (amount != null) {
-    out.hidden = { ...out.hidden, budgetMin: deal.pricing.budgetMin, budgetMax: deal.pricing.budgetMax, budgetText: `Up to ${dollars(amount)}${unit === 'monthly' ? ' a month' : ''} (a training figure, not a real budget)` };
+    out.hidden = { ...out.hidden, budgetMin: deal.pricing.budgetMin, budgetMax: deal.pricing.budgetMax, budgetText: `${offerDef ? `${offerDef.hiddenBudget} ` : ''}Up to ${dollars(amount)}${per} (a training figure, not a real budget)`, ...(offerDef ? { decisionMaker: offerDef.decisionAuthority } : {}) };
   }
   if (eng.kind === 'stage' && eng.objectives) {
     const [a, b, c] = eng.objectives;

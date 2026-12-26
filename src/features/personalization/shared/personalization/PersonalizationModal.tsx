@@ -114,6 +114,8 @@ import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
+import { PracticeCallAction } from './guided/PracticeCallAction'
+import { briefingFromLead } from '../../../../lib/smartsales/briefing'
 import { HelpDrawer } from './HelpDrawer'
 import { StockMediaPicker } from './StockMediaPicker'
 import type { StockItem } from '../../../../cinegen/components/edit/stock-media-popup'
@@ -3696,6 +3698,8 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
+                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
+                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}
