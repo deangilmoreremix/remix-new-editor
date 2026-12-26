@@ -704,7 +704,7 @@ Generate music, speech and sound effects.
 
 | Feature | What it does |
 |---|---|
-| Model selector | Pick the audio model at the top of the page. The default is the first model in the list, Minimax Speech Turbo. Your last selected model and form values are remembered in this browser. |
+| Model selector | Click the model button at the top of the page to open the model picker. Tabs group models into Speech, Music, SFX, Clone and Edit (All shows every model), the left rail filters by provider, and there is a search box. The default is the first model in the list… |
 | Prompt | The text for the model: a description of the music, or the actual words to speak for speech models. |
 | Style (music) | A dropdown with 'Select a style' plus Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient. Shown for music models and models flagged as supporting styles. |
 | Duration | Buttons 15s, 30s, 60s and 120s (30s is the default). The value is sent for music and other non-speech models. |

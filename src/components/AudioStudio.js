@@ -12,7 +12,8 @@ import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/pe
 import { createInlineInstructions } from './InlineInstructions.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { mountModelSelector } from '../lib/modelSelectorUI.js';
+import { mountTemplateModelSelector } from '../lib/modelSelectorUI.js';
+import { AUDIO_TABS, audioPickerEntries } from '../lib/audioModelPicker.js';
 import { showToast } from '../lib/loading.js';
 import { formatErrorMessage } from '../lib/errorMessages.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
@@ -604,38 +605,63 @@ export function AudioStudio() {
   modelWrapper.style.animationDelay = '0.1s';
   container.appendChild(modelWrapper);
 
-  let modelSelectorEl = null;
-  let selectedProvider = 'all';
-  let searchQuery = '';
+  const modelTrigger = document.createElement('button');
+  modelTrigger.type = 'button';
+  modelTrigger.dataset.audioModelTrigger = '';
+  modelTrigger.className = 'mx-auto flex items-center gap-2 max-w-full bg-white/5 border border-white/10 hover:border-primary/50 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition-colors';
+  modelTrigger.innerHTML = '<span class="truncate"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0"><polyline points="6 9 12 15 18 9"/></svg>';
+  modelTrigger.setAttribute('aria-haspopup', 'dialog');
+  modelTrigger.setAttribute('aria-expanded', 'false');
+  const showModelName = () => {
+    modelTrigger.querySelector('span').textContent = selectedModel.name;
+    modelTrigger.setAttribute('aria-label', `Model: ${selectedModel.name}`);
+  };
+  showModelName();
+  modelWrapper.appendChild(modelTrigger);
 
-  const refreshModelSelector = () => {
-    if (modelSelectorEl) {
-      modelSelectorEl.remove();
+  // The picker is attached to <body>, so it must be removed when the studio
+  // leaves the page (the router swaps content without firing hashchange).
+  let modelPicker = null;
+  let leaveObserver = null;
+  const forgetPicker = () => {
+    leaveObserver?.disconnect();
+    leaveObserver = null;
+    modelPicker = null;
+    modelTrigger.setAttribute('aria-expanded', 'false');
+  };
+  modelTrigger.addEventListener('click', () => {
+    if (modelPicker) {
+      modelPicker.close();
+      return;
     }
-    modelSelectorEl = mountModelSelector(modelWrapper, {
-      models: audioModels,
+    // A fresh picker each time, so a late close can't remove a reopened panel.
+    const picker = mountTemplateModelSelector({
+      anchor: modelTrigger,
       selectedModelId: selectedModel.id,
-      selectedProvider,
-      search: searchQuery,
-      showProviderName: true,
-      onSelectModel: (model) => {
+      entries: audioPickerEntries(audioModels),
+      tabs: AUDIO_TABS,
+      onSelectModel: (entry) => {
+        const model = audioModels.find((m) => m.id === entry.id);
+        if (!model || model.id === selectedModel.id) return;
         selectedModel = model;
         selectedModelId = model.id;
         schemaParams = {};
+        showModelName();
         updateFormVisibility();
         schedulePersist();
       },
-      onSelectProvider: (provider) => {
-        selectedProvider = provider;
-        refreshModelSelector();
-      },
-      onSearch: (query) => {
-        searchQuery = query;
-        refreshModelSelector();
-      },
+      onClose: () => { if (modelPicker === picker) forgetPicker(); },
     });
-  };
-  refreshModelSelector();
+    modelPicker = picker;
+    picker.open();
+    modelTrigger.setAttribute('aria-expanded', 'true');
+    leaveObserver = new MutationObserver(() => {
+      if (modelTrigger.isConnected) return;
+      picker.cleanup();
+      forgetPicker();
+    });
+    leaveObserver.observe(document.body, { childList: true, subtree: true });
+  });
 
   // Form card
   const formCard = document.createElement('div');

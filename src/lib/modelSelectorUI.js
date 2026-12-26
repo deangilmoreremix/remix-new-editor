@@ -403,7 +403,8 @@ export function mountTemplateModelSelector({
     }
 
     // Horizontal positioning
-    const panelWidth = panel.getBoundingClientRect().width;
+    // offsetWidth ignores the open animation's scale transform.
+    const panelWidth = panel.offsetWidth || panel.getBoundingClientRect().width;
     let left = rect.left;
     if (left + panelWidth > viewportWidth - margin) {
       left = viewportWidth - panelWidth - margin;

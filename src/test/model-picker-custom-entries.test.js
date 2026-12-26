@@ -42,4 +42,14 @@ describe('model picker with custom entries', () => {
     expect(p.querySelector('input').value).toBe('a"<b');
     expect(p.querySelector('b')).toBeNull();
   });
+  it('stays on screen when measured mid-animation', () => {
+    // While opening, the panel is scaled down, so its visual width is narrower than its layout width.
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ left: 100, right: 440, top: 100, bottom: 120, width: 340, height: 20 }));
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(358);
+    window.innerWidth = 390;
+    expect(open().style.left).toBe('16px');
+    rect.mockRestore();
+    width.mockRestore();
+    window.innerWidth = 1024;
+  });
 });
