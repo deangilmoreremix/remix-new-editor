@@ -1,35 +1,47 @@
 WEBVTT
 
-00:00:02.533 --> 00:00:09.067
-Analytics: see sends, replies and meetings across every channel.
+00:00:00.500 --> 00:00:10.057
+This is SmartAgentSDR, your AI sales workspace. Everything on screen is sample data for a made up company. Let's walk through it.
 
-00:00:11.622 --> 00:00:18.231
-Leads: one searchable database for every person you want to reach.
+00:00:10.793 --> 00:00:21.460
+Rest your pointer on any menu item, button or field and a tooltip explains it. The question mark at the bottom right explains the whole page you are on.
 
-00:00:21.085 --> 00:00:26.619
-Companies: group people by employer and reach several at once.
+00:00:24.813 --> 00:00:36.610
+Analytics shows replies, positive replies, meetings and customers, compared with the period before. Tabs break the numbers down by email, LinkedIn and WhatsApp.
 
-00:00:28.772 --> 00:00:34.248
-Tables: add AI and lookup columns to enrich a list in bulk.
+00:00:37.341 --> 00:00:52.232
+Action required is your daily queue. Every reply, draft and follow up that needs a decision lands here. Filter it, open a lead, and approve or edit the drafted answer. Nothing the AI writes goes out without you.
 
-00:00:36.286 --> 00:00:42.890
-Email campaigns: multi-step sequences sent from your own mailboxes.
+00:01:00.589 --> 00:01:12.877
+The Funnel is your pipeline as a board. Each lead is a card in its stage, with the latest message, the next step and a ready reply. Filter by stage, channel or last contact.
 
-00:00:44.972 --> 00:00:51.512
-Inbox: every reply in one place, with an AI draft you approve.
+00:01:15.554 --> 00:01:26.754
+Meetings collects Cal.com bookings, your team's Google Calendars and Fathom recordings. See what is coming up, answer whether people showed up, and search past calls.
 
-00:00:53.579 --> 00:00:59.081
-LinkedIn: run connection requests and messages as a sequence.
+00:01:29.359 --> 00:01:41.156
+Sequences are reusable follow up flows. Build one, publish it, and choose which lead categories use it. Leave auto send off and every reply waits for your approval.
 
-00:01:01.205 --> 00:01:06.662
-WhatsApp: reach leads on the channel they answer on.
+00:01:44.464 --> 00:01:56.603
+Leads holds every person you can reach, with their channels, outreach and status. Search, filter, or import a spreadsheet. The Companies tab groups the same people by employer.
 
-00:01:09.573 --> 00:01:16.213
-Pipeline: move every conversation from first contact to close.
+00:02:00.975 --> 00:02:09.956
+Tables are spreadsheets for your research and lead lists. Open one and add AI or lookup columns that fill in every row for you.
 
-00:01:19.181 --> 00:01:25.710
-Actions: nothing the AI drafts is sent until you approve it.
+00:02:19.388 --> 00:02:28.945
+Email campaigns send multi step sequences from your own mailboxes. Open one to see its sends, its leads and each step of the sequence.
 
-00:01:27.801 --> 00:01:34.344
-Knowledge base: teach the AI your offer, tone and proof points.
+00:02:35.096 --> 00:02:46.424
+The inbox brings every email reply into one place, sorted by what the person meant. Open a thread to see their record, and review the AI draft before you send it.
+
+00:02:49.414 --> 00:02:59.569
+LinkedIn campaigns send connection requests and follow up messages from your connected accounts, and show who was invited, who accepted and who replied.
+
+00:03:02.180 --> 00:03:11.716
+WhatsApp campaigns work the same way for leads with a phone number. Call campaigns can be dialled by your team or by an AI voice agent.
+
+00:03:14.345 --> 00:03:21.321
+In Settings, you connect your mailboxes, add the knowledge the AI writes from, and add your own deal fields.
+
+00:03:33.503 --> 00:03:42.015
+That is SmartAgentSDR. Find leads, reach them, answer replies and keep every deal moving, all in one workspace.
 
