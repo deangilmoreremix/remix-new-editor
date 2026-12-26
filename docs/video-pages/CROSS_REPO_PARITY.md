@@ -249,6 +249,30 @@ Changed expectations (not weakened): the tooltip banned-claims list no longer ba
 - Needs a deployment: `netlify/edge-functions/page-meta.js` (link previews for VP-106 to 108), the `lead-capture` function, the discovery worker (VP-001 to 011 and 032 run against fixtures only).
 - Needs a CDN or resizing host: VP-128 responsive images.
 - Needs the shared profile bridge: VP-012.
-- Implementable but not done in this pass: VP-041 image fit and focal point, VP-064 interactive questions, VP-067 Picture-in-Picture, VP-068 speed and quality, VP-069 conditional form fields UI, VP-071 progressive profiling, VP-072 qualification panel, VP-074 lead magnet delivery, VP-081 to 083 page-type filter, VP-110 embed size controls, VP-126 and 133 completing lazy images and reduced motion, VP-031 / 038 / 039 saved kits, sections and templates UI (the logic in `brandKits.js` and `library.js` has no caller), VP-030 theme recommendation UI.
+- Implementable but not done in this pass: all of these were done in slice 8 below (the matrix has the current status of every row).
 
 Chromium (stand-ins only, NOT production): tp13 2, tp14 2, tp15 2, tp16 1, all passing; the earlier 30 specs were passing before this slice (see the Chromium sections above).
+
+## Slice 8: the implementable rows that slice 7 left (VP-030, 031, 038, 039, 041, 064, 067, 068, 069, 071, 072, 074, 081..083, 110, 126, 133)
+
+Ported from OpenHiggsBolt (read only, branch `claude/sleepy-carson-v83qg0`) with `puck` mapped to `editor`, `puckConfig` to `editorConfig` and `config.puck` to `config.editor`. Where OHB had no UI (VP-110, the library panel) the controls were written for this studio in plain DOM. Each batch has unit tests and a real-Chromium spec against local stand-ins (Vite dev server and the in-memory backend in `e2e/video-pages/support/`). **None of this was run against the deployed site, a live database or deployed functions.**
+
+| Rows | What | Main files | Specs |
+|---|---|---|---|
+| VP-041, 126, 133 | Picture fit (cover / contain), focal point, shape; every content picture `loading="lazy" decoding="async"`; one global `prefers-reduced-motion` rule | `editor/imageLook.js`, `editor/components.jsx`, `editor/config.jsx`, `editor/extensions/*`, `styles/page-editor-profile.css` | `tp17-image-motion.spec.js` (2) |
+| VP-064, 067, 068 | Questions asked over the video (choices or text, consent tick, pause), Picture-in-Picture button, speed and quality menus (quality keeps the place and the speed) | `interactive/cues.js`, `editor/QuestionView.jsx`, `editor/InteractiveLayer.jsx`, `editor/InteractiveFields.jsx`, `editor/playerControls.js`, `editor/PlayerControls.jsx` | `tp18-player.spec.js` (3) |
+| VP-069, 071, 072, 074 | Steps, "only show when" boxes, progressive profiling (opt-in), qualification presets and the "Form and scoring" panel, lead magnet delivery (download button, booking button, scroll to a section) | `editor/components.jsx` (LeadFormBody), `editor/config.jsx`, `editor/formOptions.jsx`, `afterSubmit.js`, `components/landingPages/qualificationPanel.js`, `pages/VideoPage.jsx`, `templates.js` (`qualification` is now kept by `sanitizeConfig`) | `tp19-forms.spec.js` (3), `tp20-studio-tools.spec.js` |
+| VP-081, 082, 083 | "Page type" filter on the design list (video sales letter, product demonstration, service proposal, one-screen, local, general) | `components/landingPages/pageTypeFilter.js`, `enhance/sales.js` (`categorizeTemplate`) | `tp20-studio-tools.spec.js` |
+| VP-110 | "Embed on your website": responsive or fixed, shape, width, frame title | `lib/landingPages/embed.js`, `components/landingPages/embedPanel.js` | `tp20-studio-tools.spec.js` |
+| VP-030, 031, 038, 039 | "Brand kits, saved sections and my templates" in the Design tab: first caller of `brandKits.js` and `library.js`; suggest a look from the saved profile | `components/landingPages/pageToolsPanel.js` | `tp20-studio-tools.spec.js` (suggest-a-look is unit-tested only, so VP-030 is not marked browser-verified) |
+
+Things to know, stated plainly:
+
+- **Library and kits are local only.** There is no server route for them in this repo (`netlify/functions/landing-pages-server.js` has no library action), so they are kept in this browser's `localStorage`, per owner id, and do not follow the owner to another computer. Account sync needs a server route and a table, which is a migration and deploy, so it was not started.
+- **Scoring rules are not secret.** The public page is handed the qualification questions only (`publicQualification`), so the rules are never drawn or used there, but the page row itself is publicly readable, so the rule text travels with it. The panel's help text says to keep anything private out of it. A real split needs a private table (migration).
+- **Picture-in-Picture** was checked against a stand-in browser API (headless Chromium offers no real floating window). The video in the player specs is an ffmpeg test clip.
+- **Styles file.** The CSS the editor really loads is the root `styles/page-editor-profile.css` (imported by `editor/designCss.js`). `src/styles/page-editor-profile.css` is not imported by anything; the slice 4 note that OHB's CSS went there was wrong for what is loaded. New rules went into the root file.
+- **VP-074 is a link, not a delivery service.** The download button points at an https file the owner hosts; nothing is emailed, stored or checked for existence.
+- **Embed.** The share row's "Copy embed" still copies the older fixed snippet; the new panel is where the controls are.
+
+Rows still not done, unchanged from slice 7: VP-012 (needs the shared profile bridge), VP-105 (custom slugs: migration and route), VP-111 (private pages: the database must refuse anonymous reads), VP-128 (responsive images need a CDN or resizing host).

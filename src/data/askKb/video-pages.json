@@ -48,7 +48,17 @@
     "Search and sharing: set the search title and description, the social card title, description and picture, and whether the page is public or anyone-with-the-link (asked to stay out of search). The link preview of a published page uses these settings once the page-meta function is deployed.",
     "Check this page: lists what must be fixed before publishing (the same checks the server runs), suggestions found by auditing the page at phone width (overflow, missing picture descriptions, headings, text contrast, keyboard use), pictures and videos that do not load, a picture shrinker that makes a smaller copy for download, and the browser's own speed timings for this device.",
     "Show or hide a section: every section has a 'Show this section only when' box with phone, tablet and desktop switches, 'only on a personal link' or 'only when it is not', one test on a personal value (first name, company, role, city, custom values) and a go-live and take-down date. In the editor a hidden section is still drawn, with a note saying when it is hidden.",
-    "After-send rules: in a form's Lead form options you can add up to five rules such as 'when the company box is Bigco, show this button or open this page'. The first rule that matches the visitor's own typed answer wins; any other answer gets the form's normal thank-you. The lead is stored either way."
+    "After-send rules: in a form's Lead form options you can add up to five rules such as 'when the company box is Bigco, show this button or open this page'. The first rule that matches the visitor's own typed answer wins; any other answer gets the form's normal thank-you. The lead is stored either way.",
+    "Picture fit and focal point: every picture block can fill its frame (cover) or show whole (contain), choose a shape (wide, square, tall) and a focal point so the important part stays in view when the frame is cropped. Pictures below the top of the page load lazily.",
+    "Questions over the video: add up to four questions that appear at a time you choose. A question can pause the video, offer answer buttons or a text box, and ask for a consent tick before the answer is sent. The answer is saved as a lead.",
+    "Player controls: turn on a speed menu, a quality menu (your own list of files, one per line as 'name | https link') and a Picture in picture button. Changing quality keeps the place and the speed. Picture in picture only shows in browsers that support it.",
+    "Steps and conditional boxes: each form box can sit on step 1 to 4 and can be shown only when an earlier box matches (equals, is one of, is filled in, and so on). A hidden box is never required and its answer is never sent.",
+    "Progressive profiling: in a form's options, switch on 'Skip boxes a personal link already answers'. A box such as name or company that the visitor's personal link already fills is not asked again, but its value is still sent with the lead.",
+    "Form and scoring panel (Design tab): add the standard budget, start date and interest questions or your own, set steps and show-when rules, write your own scoring rules (points from -100 to 100, up to 20) and try them with sample answers. Visitors only see the questions.",
+    "Lead magnet delivery: after the form is sent the visitor can get a download button for a file you host (https), a booking button for a supported calendar, or be scrolled to a section of the page, instead of only a thank-you message.",
+    "Page type filter: the design list in the Design tab can be narrowed to video sales letters, product demonstrations, service proposals, one-screen pages or local business pages. The design you are using always stays in the list.",
+    "Embed on your website: choose responsive (fills its space up to a width you set) or fixed size, the shape (16:9, 4:3, 1:1, 9:16, 4:5), the width and a frame title, then copy the code.",
+    "Brand kits, saved sections and my templates (Design tab): save this page's colours, fonts and logo as a named kit, save one section to add to another page, or save the whole design as a template. They are kept in this browser for your account only. 'Suggest a look' reads the page's saved business profile and applies colours only when you click."
   ],
   "featureExplanations": [
     {
@@ -164,6 +174,21 @@
       "explanation": "Rules compare what the visitor typed in one box (is, is not, contains, has any answer; case and extra spaces ignored). A rule sends the visitor to an https link as a thank-you button or a redirect. Incomplete or non-https rules are dropped when the page is saved.",
       "whyToUse": "Send high-value answers to a booking page and everyone else to the normal thank-you.",
       "inputRequired": "The form's box key, the test and an https link."
+    },
+    {
+      "feature": "Brand kits, saved sections and my templates",
+      "explanation": "Open 'Brand kits, saved sections and my templates' in the Design tab. Save under a name, then use it on this or another page. Private values such as keys and tracking ids are left out of saved sections and templates; text you typed is kept.",
+      "whyToUse": "Reuse your look and your best sections across pages without rebuilding them."
+    },
+    {
+      "feature": "Form and scoring",
+      "explanation": "The panel stores questions, steps, show-when rules and your scoring rules with the page. The sample preview adds up your points and shows the reason for each rule. The score is the total of points you chose; it is not a prediction.",
+      "whyToUse": "Sort leads by how well their answers match what you are looking for."
+    },
+    {
+      "feature": "Embed on your website",
+      "explanation": "Responsive keeps the shape and shrinks on a narrow screen; fixed uses the exact width and height and scrolls sideways on a narrower screen.",
+      "whyToUse": "Put the page on your own site at the right size."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -240,7 +265,11 @@
     "After the form is sent offers only the message, a button with a link or a redirect. There are no rules that depend on the visitor's answers, and no booking-link, download or scroll choices.",
     "Branded sharing pictures (social card SVG or PNG, QR in your accent colour) are downloads made in your browser from a published page's https link; they are not hosted for you, so the social picture setting still takes an https link. A custom link name and a private page (hidden even from people who hold the link) are not available.",
     "Check this page uses the browser's own measurements: contrast and layout checks are automatic and do not replace a manual accessibility review, and speed numbers describe the editor page on your device, not what every visitor sees.",
-    "A section hidden by a rule is not drawn for the visitor, but its text is still part of the saved page data, which can be read from the database. Do not put anything private in a section you hide."
+    "A section hidden by a rule is not drawn for the visitor, but its text is still part of the saved page data, which can be read from the database. Do not put anything private in a section you hide.",
+    "Brand kits, saved sections and templates are kept in the browser, not on your account, so they do not sync between computers.",
+    "Scoring rule text is saved with the page and is not a secret. A score adds up the points you set; it does not predict who will buy.",
+    "The quality menu switches between files you list; the page does not convert or resize video.",
+    "The picture focal point crops by browser; very small frames can still hide part of a picture."
   ],
   "limitationDetails": [
     {
@@ -406,6 +435,22 @@
     {
       "question": "Is there a branded share card to download?",
       "answer": "Yes, for a published page. Open Search and sharing, then Branded sharing pictures: download the 1200 x 630 social card (SVG or PNG) and a QR code in your accent colour. They are made in your browser from the page's title, colours and link; nothing is uploaded or hosted, so to use the card as the link-preview picture, host it yourself and paste its https link into the social card picture box."
+    },
+    {
+      "question": "Where are my brand kits, saved sections and templates stored?",
+      "answer": "In this browser, for your signed-in account only. They are not uploaded, so they do not appear on another computer or browser, and clearing the browser's site data removes them."
+    },
+    {
+      "question": "Can visitors see my scoring rules?",
+      "answer": "The public page only shows the questions, never the scores. The rule text is stored with the page, which anyone who can read the page data could see, so keep anything private out of the rules and their reasons."
+    },
+    {
+      "question": "Why does the Picture in picture button not show?",
+      "answer": "It shows only when the visitor's browser supports it for this video, and when you turned on the extra player controls."
+    },
+    {
+      "question": "Can the download button check that my file exists?",
+      "answer": "No. It is a plain link to the https address you give. Host the file yourself and test the button once on the published page."
     }
   ],
   "glossary": {
@@ -454,7 +499,9 @@
     "Turned-off personal links showing the standard page on every path: the stored database function only honours it after the migration 20261223100000 is applied (not applied yet); the server function path already does.",
     "Which areas of each design an approved logo fills, and the 'business name as text' fallback, for every one of the 77 designs.",
     "Whether the stored page-version check catches two saves made within the same few milliseconds (it reads the stored page, then writes).",
-    "Link previews using the Search and sharing settings need netlify/edge-functions/page-meta.js to be deployed; until then the previous title, sub-headline and poster are used."
+    "Link previews using the Search and sharing settings need netlify/edge-functions/page-meta.js to be deployed; until then the previous title, sub-headline and poster are used.",
+    "Brand kits, saved sections and templates are not synced to an account: no server route or table exists for them yet.",
+    "Picture in picture, quality switching and questions were checked in headless Chromium against stand-ins (a test clip and a stand-in picture-in-picture API), not on the live site."
   ],
   "sourceFiles": [
     "src/components/LandingPagesStudio.js",
@@ -503,11 +550,20 @@
     "src/lib/landingPages/editor/showWhenBounds.js",
     "src/lib/landingPages/enhance/ruleConstants.js",
     "src/lib/landingPages/enhance/sales.js",
-    "src/lib/landingPages/editor/formOptions.jsx"
+    "src/lib/landingPages/editor/formOptions.jsx",
+    "src/lib/landingPages/editor/imageLook.js",
+    "src/lib/landingPages/editor/QuestionView.jsx",
+    "src/lib/landingPages/editor/PlayerControls.jsx",
+    "src/lib/landingPages/editor/playerControls.js",
+    "src/lib/landingPages/embed.js",
+    "src/components/landingPages/qualificationPanel.js",
+    "src/components/landingPages/pageToolsPanel.js",
+    "src/components/landingPages/embedPanel.js",
+    "src/components/landingPages/pageTypeFilter.js"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production).",
+    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production). Slice 8 (picture fit, questions, player controls, steps, qualification, lead magnet, page type, embed, kits and library) checked in real Chromium against local stand-ins (e2e/video-pages tp17 to tp20), not production.",
     "verifiedAt": "2026-12-25",
     "verifiedBy": "Code review (LLM-assisted)"
   }
