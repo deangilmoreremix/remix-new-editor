@@ -114,6 +114,7 @@ export type ApplicableFact =
   | { kind: 'selling_point'; fact: ProfileSellingPoint }
   | { kind: 'about'; text: string }
   | { kind: 'slogan'; text: string }
+  | { kind: 'headline'; text: string }
   | { kind: 'location'; fact: ProfileLocation }
 
 export function isExpired(validUntil: Maybe<string>, now: Date = new Date()): boolean {
@@ -153,6 +154,7 @@ export function clientPatchForFact(item: ApplicableFact, current: { productServi
     case 'selling_point': return { ctaHeadline: clean(item.fact.text) }
     case 'about': return { brandDescription: clean(item.text) }
     case 'slogan': return { ctaHeadline: clean(item.text) }
+    case 'headline': return { ctaHeadline: clean(item.text) }
     case 'location': {
       // Picking a branch is the user's explicit choice, so its place replaces the current one. Its phone only
       // fills an empty phone: a number the user typed is never swapped out.

@@ -941,3 +941,13 @@ set('LANG', "Hebrew", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/
   set('VIS', 'Animated text sync', IV, { src: 'localAI/speech/applySpeech.ts (planVisualSync clears the entrance delay), preview/presets.ts (rescaleForFps), DemoPersonalizeProvider.tsx', ui: 'Personalization Modal > Add voiceover (items appear when spoken) and Preview > Smoothness', tests: 'tests/e2e/wave3-scrapling-visual.spec.js, __tests__/rescaleForFps.test.ts, __tests__/applySpeech.test.ts', ev: `${E}/R4-bright-offer-cta-frames/cue-frames.json (offer 5.53 s appears +0.20 s, call to action 7.20 s appears +0.20 s; before the fix +1.6 s and +2.0 s); frames and OCR read from the exported MP4`, rem: 'Real bug fixed: changing the frame rate (30 to 24) kept frame numbers, so every layer moved about 1.25 times later while the voice stayed put.' });
   set('VIS', 'Image overlay sync', IV, { src: 'localAI/speech/applySpeech.ts, preview/presets.ts (rescaleForFps)', ui: 'Personalization Modal > Add voiceover (items appear when spoken)', tests: 'tests/e2e/wave3-scrapling-visual.spec.js', ev: `${E}/R1-acme-product-frames, R2-acme-service-frames, R3-acme-screenshot-frames (product, service and website screenshot pictures appear +0.20 s after their cue in the exported MP4; pixel change and OCR of the shown word)` });
 }
+
+// Task 06: website findings used for the video, real Scrapling on a local fixture site, real Personalization Modal.
+{
+  const E = 'docs/evidence/smart-speech/wave4-website-personalization';
+  const T = 'tests/e2e/wave4-website-personalization.spec.js';
+  const ui = 'Personalization Modal > Find your business > What we found > Brand / Contact & hours, then Personalize step';
+  set('SCR', 'Brand colors', IV, { src: 'guided/FoundContentTabs.tsx (Use these colors), guided/StepFindBusiness.tsx, DemoPersonalizeProvider.tsx updatePreviewBrandColors', ui, tests: T, ev: `${E}/results.json (the site color #0b6e99 became the Primary brand color #0B6E99 in the Personalize step after one click; no paid host)`, rem: 'The accent color is applied only when the site states one.' });
+  set('SCR', 'Descriptions', IV, { src: 'guided/FoundContentTabs.tsx (Use as description), beamProfileContent.ts', ui, tests: T, ev: `${E}/results.json (the About text arrived exactly as written in the Tagline field after one click)` });
+  set('SCR', 'Headlines', IV, { src: 'beamProfileContent.ts (headline fact), guided/FoundContentTabs.tsx (Use on the headline row)', ui, tests: `${T}, __tests__/beamProfileContent.test.ts`, ev: `${E}/results.json (\"Gentle dental care for the whole family\" arrived exactly as written in the Headline field after one click)`, rem: 'New in this task: the headline row had no action before; only the slogan could be used.' });
+}

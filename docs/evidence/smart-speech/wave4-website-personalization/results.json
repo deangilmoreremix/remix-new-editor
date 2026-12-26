@@ -1,0 +1,20 @@
+{
+  "headline": "Gentle dental care for the whole family",
+  "description": "Family dental care in Springfield since 2009.",
+  "primary": "#0B6E99",
+  "siteBrand": {
+    "headline": "Gentle dental care for the whole family",
+    "primary": "#0b6e99"
+  },
+  "hosts": [
+    "127.0.0.1:3223",
+    "127.0.0.1:44853",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ],
+  "paid": []
+}

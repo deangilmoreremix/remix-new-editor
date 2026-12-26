@@ -62,4 +62,7 @@ describe('review-and-apply helpers', () => {
     expect(clientPatchForFact(f, { phone: '555-9999' })).toEqual({ location: '1 Main St, Austin' })
     expect(clientPatchForFact({ kind: 'location', fact: { location_id: 'l2', ...src } })).toEqual({})
   })
+  it('puts a headline the site states into the headline field, exactly as written', () => {
+    expect(clientPatchForFact({ kind: 'headline', text: '  Gentle dental care for the whole family ' })).toEqual({ ctaHeadline: 'Gentle dental care for the whole family' })
+  })
 })

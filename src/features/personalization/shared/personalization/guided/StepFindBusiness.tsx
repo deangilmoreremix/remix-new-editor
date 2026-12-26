@@ -540,6 +540,7 @@ export function StepFindBusiness({
                   onApply={!isAnonymous ? applyProfileFact : undefined}
                   client={clientForm}
                   onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                  onApplyColors={!isAnonymous ? (colors) => ctx.updatePreviewBrandColors(colors) : undefined}
                   photos={
                     <div data-testid="discovered-assets">
                       {/* The same grid and handlers as Advanced Editing, in its calmer presentation. */}

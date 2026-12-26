@@ -29,6 +29,8 @@ interface Props {
   onApply?: (item: ApplicableFact) => void
   client?: { businessName?: string; phone?: string; email?: string; website?: string; location?: string; brandDescription?: string }
   onApplyClient?: (patch: Record<string, string>) => void
+  /** Puts the colors found on the website straight on the video (primary first, then accent). */
+  onApplyColors?: (colors: { primary?: string; accent?: string }) => void
   /** Lets the footer say plainly what was not published on the pages we read. */
   assets?: readonly DiscoveredAsset[]
   /** When this business was saved before, and what changed since. */
@@ -52,7 +54,7 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function FoundContentTabs({ profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
+export function FoundContentTabs({ profile, photos, photoCount, onApply, client, onApplyClient, onApplyColors, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
   const [showExpired, setShowExpired] = useState(false)
@@ -188,6 +190,13 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
                 <li style={{ padding: '10px 0', display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
                   {colorsUnique.slice(0, 8).map(swatch)}
                   <span style={{ color: C.muted2, fontSize: 11, marginLeft: 6 }}>Applied together in Personalize → Prepare this video</span>
+                  {onApplyColors && (
+                    <button type="button" data-testid="use-site-colors" aria-label="Use these colors"
+                      onClick={() => { onApplyColors({ primary: colorsUnique[0], ...(colorsUnique[1] ? { accent: colorsUnique[1] } : {}) }); markUsed('colors') }}
+                      style={{ marginLeft: 10, padding: '4px 10px', borderRadius: 8, border: `1px solid ${C.borderStrong}`, background: 'transparent', color: C.text, fontSize: 12, cursor: 'pointer' }}>
+                      {used.has('colors') ? 'Colors used' : 'Use these colors'}
+                    </button>
+                  )}
                 </li>
               </FoundGroup>
             )}
@@ -199,7 +208,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             )}
             {(brand.headline || brand.slogan || brand.messaging) && (
               <FoundGroup title="Wording">
-                {brand.headline && <FoundRow value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
+                {brand.headline && <FoundRow value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} actions={[use('headline', brand.headline, { kind: 'headline', text: brand.headline })]} />}
                 {brand.slogan && <FoundRow value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
                 {brand.messaging && <FoundRow value={brand.messaging} note="how the site describes itself" sourceUrl={profile.about_source_url ?? undefined} />}
               </FoundGroup>
