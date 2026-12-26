@@ -14,6 +14,7 @@ import { ThanksContext, AfterSubmitContext, InteractiveContext } from './context
 import { interactiveField, formDefField, defaultFormDef } from './InteractiveFields.jsx';
 import { sanitizeInteractive } from '../interactive/cues.js';
 import { AFTER_SUBMIT_OPTIONS } from '../afterSubmit.js';
+import { imageLookFields } from './imageLook.js';
 import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
 import { videoResponseConfig } from './videoResponse.jsx';
@@ -192,13 +193,14 @@ export const editorConfig = {
         button2Url: T('Second button link'),
         image: T('Picture (https link)'),
         imageAlt: T('Picture description for screen readers'),
+        ...imageLookFields,
         background: T('Banner photo (https link)'),
         points: { type: 'array', label: 'Points beside a banner', arrayFields: { text: T('Text') }, getItemSummary: (i) => i.text || 'Point', defaultItemProps: { text: 'New point' } },
       },
       defaultProps: { variant: 'split', side: 'right', title: 'See it in [[action]]', text: 'Say what the picture shows in a sentence or two.', bullets: [{ text: 'First point' }, { text: 'Second point' }], buttonLabel: 'Watch the demo video', buttonUrl: '#video', button2Label: '', button2Url: '', image: '', imageAlt: '', background: '', points: [] },
       render: (p) => <C.Showcase {...p} />,
     },
-    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] } }, defaultProps: { src: '', alt: '', rounded: 'yes' }, render: (p) => <C.PageImage {...p} /> },
+    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] }, ...imageLookFields }, defaultProps: { src: '', alt: '', rounded: 'yes', fit: 'cover', ratio: '', focusX: 50, focusY: 50 }, render: (p) => <C.PageImage {...p} /> },
 
     Countdown: {
       label: 'Countdown to a deadline',

@@ -6,6 +6,7 @@
 import { parseChoices } from './choicesField.jsx';
 import { normalizeOptions, fieldRequired, personalizePage, hasTracking, gateSeen, markGateSeen, PointerHint } from './formOptions.jsx';
 import { PixelLoader } from './optinForm.jsx';
+import { imageLook } from './imageLook.js';
 import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
 import { outreachPlayerSrc } from '../../outreach/landingPage.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -755,15 +756,17 @@ export function ButtonCard({ columns, eyebrow, title, text, buttons }) {
   );
 }
 
-export function PageImage({ src, alt, rounded = 'yes' }) {
+export function PageImage({ src, alt, rounded = 'yes', fit, focusX, focusY, ratio }) {
   const url = safeImageUrl(src) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(src || '')) ? src : '');
   if (!url) return null;
-  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}`} src={url} alt={alt || ''} loading="lazy" />;
+  const look = imageLook({ fit, focusX, focusY, ratio });
+  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}${look.className}`} src={url} alt={alt || ''} style={look.style} loading="lazy" decoding="async" {...look.size} />;
 }
 
 /** Text with a tick list and a button next to a picture (e.g. "See it in action" with a laptop mock-up), or a banner with a photo behind it. */
-export function Showcase({ variant = 'split', title, text, bullets, buttonLabel, buttonUrl, button2Label, button2Url, image, imageAlt, background, side = 'right', points }) {
+export function Showcase({ variant = 'split', title, text, bullets, buttonLabel, buttonUrl, button2Label, button2Url, image, imageAlt, background, side = 'right', points, fit, focusX, focusY, ratio }) {
   const t = useTokens();
+  const look = imageLook({ fit, focusX, focusY, ratio });
   const img = safeImageUrl(image) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(image || '')) ? image : '');
   return (
     <section className={`pk-showcase pk-showcase--${variant === 'band' ? 'band' : 'split'} pk-showcase--${side === 'left' ? 'left' : 'right'}`} style={cssImage(background) ? { '--pk-showcase-bg': cssImage(background) } : undefined}>
@@ -776,7 +779,7 @@ export function Showcase({ variant = 'split', title, text, bullets, buttonLabel,
       </div>
       {variant === 'band' ? (
         asList(points).length ? <ul className="pk-showcase-points">{asList(points).map((b, i) => <li key={i}>{t(b.text)}</li>)}</ul> : null
-      ) : img ? <div className="pk-showcase-art"><img src={img} alt={imageAlt || ''} loading="lazy" /></div> : null}
+      ) : img ? <div className="pk-showcase-art"><img src={img} alt={imageAlt || ''} loading="lazy" decoding="async" {...look.size} {...(look.className ? { className: look.className.trim(), style: look.style } : {})} /></div> : null}
     </section>
   );
 }
@@ -827,7 +830,7 @@ export function OutreachActions({ senderName, senderTitle, senderPhoto, senderPh
       <div className="pk-outreach-row">
         {name ? (
           <div className="pk-outreach-sender">
-            {photo ? <img src={photo} alt={t(senderPhotoAlt) || ''} width="48" height="48" /> : <span className="pk-outreach-initial" aria-hidden="true">{name.slice(0, 1)}</span>}
+            {photo ? <img loading="lazy" decoding="async" src={photo} alt={t(senderPhotoAlt) || ''} width="48" height="48" /> : <span className="pk-outreach-initial" aria-hidden="true">{name.slice(0, 1)}</span>}
             <div><strong>{name}</strong>{senderTitle ? <span>{t(senderTitle)}</span> : null}</div>
           </div>
         ) : null}

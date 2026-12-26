@@ -71,3 +71,18 @@
 .pk-logo-img { display: block; max-width: 100%; }
 .pk-logo-chip { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; } .pk-logo-chip--light { background: #ffffff; } .pk-logo-chip--dark { background: #0f172a; }
 .pk-hero-logo, p.pk-footer-logo { margin: 0 0 12px; display: flex; }
+
+/* VP-041 Pictures: fit, the point that stays in view and the box shape come from inline variables set by editor/imageLook.js */
+.pk-image--ratio { width: 100%; height: auto; aspect-ratio: var(--pk-ar); object-fit: var(--pk-fit, cover); object-position: var(--pk-fx, 50%) var(--pk-fy, 50%); }
+.pk-image--fit, .pk-showcase-art img.pk-image--fit, .pk-showcase-art img.pk-image--ratio { object-fit: var(--pk-fit, cover); object-position: var(--pk-fx, 50%) var(--pk-fy, 50%); }
+.pk-showcase-art img.pk-image--ratio { width: 100%; height: auto; aspect-ratio: var(--pk-ar); }
+
+/* VP-133 Reduced motion: when the visitor asks for less movement, nothing on a page moves. This covers every design, block and
+   overlay (page, lightbox, interactive layer) in one place, so a new animated element is covered without its own rule. */
+@media (prefers-reduced-motion: reduce) {
+  .pk-page, .pk-page *, .pk-page *::before, .pk-page *::after, .pk-lightbox, .pk-lightbox *,
+  [data-vp-motion], [data-vp-motion] *, [data-vp-motion] *::before, [data-vp-motion] *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}
