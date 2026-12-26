@@ -134,13 +134,29 @@ describe('slice designs2: the 19 designs that differed more than 5% from their p
     }
   })
 
-  it('opacity groups: the faded cards/scenes carry the group marker in the export only (masonry, gallery, carousel, zoom-through, shatter, ink-spread, gradient-text-sweep)', async () => {
-    for (const [id, frame] of [['rve-masonry-gallery', 40], ['rve-gallery-grid', 40], ['rve-image-carousel', 40], ['rve-zoom-through', 20], ['shatter-reveal', 20], ['scene-shatter-reveal', 20], ['ink-spread-transition', 40], ['gradient-text-sweep', 20]] as const) {
+  it('opacity groups: the faded cards/scenes carry the group marker in the export only (masonry, gallery, carousel, zoom-through, ink-spread, gradient-text-sweep)', async () => {
+    for (const [id, frame] of [['rve-masonry-gallery', 40], ['rve-gallery-grid', 40], ['rve-image-carousel', 40], ['rve-zoom-through', 20], ['ink-spread-transition', 40], ['gradient-text-sweep', 20]] as const) {
       const preview = await html(id, frame, false)
       const exp = await html(id, frame, true)
       expect(exp).not.toContain('data-render-error')
       expect(preview).not.toContain('data-export-group-marker')
       expect(exp).toContain('data-export-group-marker')
+    }
+  })
+
+  it('shatter-reveal / scene-shatter-reveal: while the fragments move the export draws them on one canvas (hidden unrotated measuring tile in the DOM), the preview and the settled frames keep the DOM fragments', async () => {
+    for (const id of ['shatter-reveal', 'scene-shatter-reveal']) {
+      const preview = await html(id, 20, false)
+      const moving = await html(id, 20, true)
+      const settled = await html(id, 140, true)
+      expect(moving, id).not.toContain('data-render-error')
+      expect(preview, id).not.toContain('data-export-shatter-canvas')
+      expect(moving, id).toContain('data-export-shatter-canvas')
+      expect(moving, id).toContain('data-shatter-title')
+      // one measuring fragment instead of 36 rotated, clipped, faded ones
+      expect((preview.match(/overflow:\s*hidden/g) ?? []).length - (moving.match(/overflow:\s*hidden/g) ?? []).length, id).toBe(35)
+      expect(settled, id).not.toContain('data-export-shatter-canvas')
+      expect(settled, id).toContain('data-export-text-shadow')
     }
   })
 

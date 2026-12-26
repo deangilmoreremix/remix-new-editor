@@ -1,0 +1,121 @@
+[
+ {
+  "id": "scene-shatter-reveal",
+  "aspect": "16:9",
+  "frames": 270,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 6333,
+    "diffPct": 0.31,
+    "previewBright": 451156,
+    "exportBright": 452025
+   },
+   {
+    "frame": 25,
+    "diffPx": 18375,
+    "diffPct": 0.89,
+    "previewBright": 1308146,
+    "exportBright": 1311025
+   },
+   {
+    "frame": 42,
+    "diffPx": 17712,
+    "diffPct": 0.85,
+    "previewBright": 1560572,
+    "exportBright": 1563308
+   },
+   {
+    "frame": 59,
+    "diffPx": 9233,
+    "diffPct": 0.45,
+    "previewBright": 1619200,
+    "exportBright": 1619200
+   },
+   {
+    "frame": 76,
+    "diffPx": 9321,
+    "diffPct": 0.45,
+    "previewBright": 1620911,
+    "exportBright": 1620906
+   },
+   {
+    "frame": 92,
+    "diffPx": 9324,
+    "diffPct": 0.45,
+    "previewBright": 1620933,
+    "exportBright": 1620927
+   },
+   {
+    "frame": 109,
+    "diffPx": 9324,
+    "diffPct": 0.45,
+    "previewBright": 1620933,
+    "exportBright": 1620927
+   },
+   {
+    "frame": 126,
+    "diffPx": 7281,
+    "diffPct": 0.35,
+    "previewBright": 1305582,
+    "exportBright": 1305292
+   },
+   {
+    "frame": 143,
+    "diffPx": 7998,
+    "diffPct": 0.39,
+    "previewBright": 1335487,
+    "exportBright": 1335539
+   },
+   {
+    "frame": 160,
+    "diffPx": 7776,
+    "diffPct": 0.38,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   },
+   {
+    "frame": 177,
+    "diffPx": 7775,
+    "diffPct": 0.37,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   },
+   {
+    "frame": 193,
+    "diffPx": 7775,
+    "diffPct": 0.37,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   },
+   {
+    "frame": 210,
+    "diffPx": 7775,
+    "diffPct": 0.37,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   },
+   {
+    "frame": 227,
+    "diffPx": 7775,
+    "diffPct": 0.37,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   },
+   {
+    "frame": 244,
+    "diffPx": 7775,
+    "diffPct": 0.37,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   },
+   {
+    "frame": 261,
+    "diffPx": 7775,
+    "diffPct": 0.37,
+    "previewBright": 1335504,
+    "exportBright": 1335552
+   }
+  ]
+ }
+]

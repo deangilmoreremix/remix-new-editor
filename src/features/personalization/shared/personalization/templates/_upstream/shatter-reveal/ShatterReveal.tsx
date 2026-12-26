@@ -20,6 +20,7 @@ import {
 } from "remotion";
 import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 import { useWebExportCompat } from "../../designs/webExportCompat/compat";
+import { ShatterCanvasExport, parseTileFill } from "../../designs/webExportCompat/ShatterCanvasExport";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 120;
@@ -138,6 +139,10 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
   // frame, 0.02 % without the shadow). Once the fragments have converged, while exporting, the shadow is drawn by a separate blurred copy of the title BEHIND it (absolutely
   // positioned inside the same flex box, so it is laid out at the same place) and the title itself has no shadow.
   // Only once the fragments have converged (progress 1): while they move and rotate the plain text-shadow measured the same or better (1.09 % vs 1.11 %).
+  // ADDED (export only): while exporting, the fragments are drawn on one canvas (ShatterCanvasExport) and the DOM fragment is only a hidden, unrotated
+  // measuring copy of the tile. Falls back to the DOM fragments when the tile background is not a plain gradient or colour.
+  const measureRef = React.useRef<HTMLDivElement>(null);
+  const canvasMode = exporting && progress < 1 && parseTileFill(tileBackground) !== null;
   const separateShadow = exporting && progress >= 1;
   const titleStyle: React.CSSProperties = {
     fontFamily: FONT,
@@ -150,6 +155,7 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
   };
   const tileContent = (
     <div
+      ref={canvasMode ? measureRef : undefined}
       style={{
         position: "absolute",
         inset: 0,
@@ -174,7 +180,7 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
           {title}
         </div>
       ) : null}
-      <div style={titleStyle}>{title}</div>
+      <div data-shatter-title style={titleStyle}>{title}</div>
     </div>
   );
 
@@ -190,7 +196,7 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
         }}
       >
         <div style={{ position: "relative", width: "100%", height: "100%" }}>
-          {fragments.map((frag) => (
+          {(canvasMode ? fragments.slice(0, 1) : fragments).map((frag) => (
             <div
               key={frag.key}
               style={{
@@ -200,12 +206,12 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
                 width: `${pieceWidth}%`,
                 height: `${pieceHeight}%`,
                 overflow: "hidden",
-                opacity: progress,
-                transform: `translate(${frag.offsetX}px, ${frag.offsetY}px) rotate(${frag.rotation}deg)`,
+                opacity: canvasMode ? 0 : progress,
+                transform: canvasMode ? "none" : `translate(${frag.offsetX}px, ${frag.offsetY}px) rotate(${frag.rotation}deg)`,
               }}
             >
               {/* ADDED (export only): composite the faded fragment as a group (see ExportGroupMarker). */}
-              {progress < 1 ? <ExportGroupMarker /> : null}
+              {progress < 1 && !canvasMode ? <ExportGroupMarker /> : null}
               <div
                 style={{
                   position: "absolute",
@@ -221,6 +227,23 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
           ))}
         </div>
       </div>
+
+      {canvasMode ? (
+        <ShatterCanvasExport
+          width={width}
+          height={height}
+          originX={inset}
+          originY={inset}
+          boxWidth={width - inset * 2}
+          boxHeight={height - inset * 2}
+          cols={cols}
+          rows={rows}
+          fragments={fragments}
+          opacity={progress}
+          tileBackground={tileBackground}
+          measureRef={measureRef}
+        />
+      ) : null}
 
       <AbsoluteFill
         style={{
