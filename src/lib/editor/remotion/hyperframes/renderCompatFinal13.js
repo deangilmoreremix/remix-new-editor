@@ -8,6 +8,7 @@
 //                               fixed-width cell measured by the browser.
 //  4. applyTextWrapperSpanCompat  stylesheet rules for the tag `span` also style the renderer's own text wrapper span (avatar-group-hover, rgb-glitch-text, tilt-card).
 
+import { applyRenderCompatFinal14 } from './renderCompatFinal14.js';
 const MARKER_ATTR = 'data-hf-opacity-group';
 const SKIP_TAGS = /^(svg|path|rect|circle|ellipse|line|polyline|polygon|g|defs|use|image|text|tspan|clippath|mask|lineargradient|radialgradient|stop|filter|style|script|canvas|img|video|audio|i|br|source|link|meta)$/i;
 
@@ -202,5 +203,5 @@ export function applyHiddenSubtreeCompat(root) {
 
 /** All of the above, for BlockClip to call after applyRenderCompat while rendering. */
 export function applyRenderCompatFinal13(root, doc = typeof document !== 'undefined' ? document : null) {
-  return applyHiddenSubtreeCompat(root) + applyTextWrapperSpanCompat(root, doc) + applyTabularNumsCompat(root, doc) + applySvgVarPaintCompat(root) + applyHiddenDashCompat(root) + applyOpacityGroupCompat(root, doc);
+  return applyHiddenSubtreeCompat(root) + applyTextWrapperSpanCompat(root, doc) + applyTabularNumsCompat(root, doc) + applySvgVarPaintCompat(root) + applyHiddenDashCompat(root) + applyOpacityGroupCompat(root, doc) + applyRenderCompatFinal14(root, doc);
 }
