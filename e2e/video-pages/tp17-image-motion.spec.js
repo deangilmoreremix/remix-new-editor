@@ -1,3 +1,4 @@
+/* global document, getComputedStyle */
 // VP-041 picture fit and focal point, VP-126 lazy pictures, VP-133 reduced motion, on a published page.
 // Stand-in services only (e2e/video-pages/support/backend.js): NOT production verification.
 import { test, expect } from '@playwright/test';
