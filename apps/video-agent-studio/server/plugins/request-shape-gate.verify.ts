@@ -62,4 +62,19 @@ const externalMcp = req({
 });
 assert.equal(requestShapeAllowed(externalMcp), true, 'the exact MCP token reaches its own endpoint');
 
+{
+  // [smartvideo] The hosted editor's iframe navigation passes the shape gate; nothing else cross-site does.
+  const previous = process.env.OPENCHATCUT_EDITOR_URL;
+  process.env.OPENCHATCUT_EDITOR_URL = 'https://smartchat-test-5199.app.beam.cloud';
+  try {
+    const hosted = { host: 'smartchat-test-5199.app.beam.cloud', 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe' };
+    assert.equal(requestShapeAllowed(req({ method: 'GET', url: '/', headers: hosted })), true, 'hosted iframe shell navigation');
+    assert.equal(requestShapeAllowed(req({ method: 'GET', url: '/api/keys', headers: hosted })), false, 'hosted API read from another site');
+    assert.equal(requestShapeAllowed(req({ method: 'POST', url: '/', headers: hosted })), false, 'hosted cross-site write');
+  } finally {
+    if (previous === undefined) delete process.env.OPENCHATCUT_EDITOR_URL;
+    else process.env.OPENCHATCUT_EDITOR_URL = previous;
+  }
+}
+
 console.log('request-shape-gate.verify: ok');

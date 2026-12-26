@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { localReadAuthorized, projectStoreHttpAuthorized } from '../project-store-http-auth.ts';
+import { hostedShellNavigationAuthorized, localReadAuthorized, projectStoreHttpAuthorized } from '../project-store-http-auth.ts';
 import { externalMcpAuthorized } from '../editor-auth.ts';
 
 /**
@@ -10,7 +10,7 @@ import { externalMcpAuthorized } from '../editor-auth.ts';
  */
 export function requestShapeAllowed(req: IncomingMessage): boolean {
   const method = (req.method ?? 'GET').toUpperCase();
-  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return localReadAuthorized(req);
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return localReadAuthorized(req) || hostedShellNavigationAuthorized(req);
   const url = new URL(req.url ?? '/', 'http://localhost');
   if (url.pathname === '/api/external-mcp/mcp' && externalMcpAuthorized(req)) return true;
   // Upload slots carry a single-use, short-lived handoff token that the
