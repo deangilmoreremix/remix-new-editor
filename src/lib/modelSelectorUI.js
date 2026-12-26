@@ -78,6 +78,12 @@ function getProviderStyle(provider) {
       return { text: "KL", bg: "bg-rose-500/10 text-rose-400 border-rose-500/25" };
     case "vidu":
       return { text: "VD", bg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25" };
+    case "elevenlabs":
+      return { text: "11", bg: "bg-zinc-500/10 text-zinc-200 border-zinc-500/25" };
+    case "fishaudio":
+      return { text: "FA", bg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25" };
+    case "mmaudio":
+      return { text: "MM", bg: "bg-lime-500/10 text-lime-400 border-lime-500/25" };
     case "minimax":
       return { text: "MX", bg: "bg-pink-500/10 text-pink-400 border-pink-500/25" };
     case "ideogram":
@@ -135,7 +141,7 @@ function createModelItem(entry, isSelected, { isVideo = false, showProvider = fa
     : "flex w-full text-left items-center justify-between p-3 hover:bg-white/5 rounded-lg cursor-pointer transition-all border border-transparent hover:border-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
   const logoHtml = logo
     ? `<div class="w-8 h-8 ${isVideo ? "rounded-xl" : "rounded-full"} border border-white/5 overflow-hidden shrink-0 flex items-center justify-center bg-white/[0.02]"><img src="${logo}" alt="${family.provider_name || ""}" class="w-full h-full object-contain p-1 ${invert}" loading="lazy" /></div>`
-    : `<div class="${isVideo ? "w-9 h-9 rounded-xl font-black" : "w-8 h-8 rounded-full font-bold"} ${getProviderStyle(family.provider).bg} border flex items-center justify-center text-xs shadow-inner uppercase">${entry.name.charAt(0)}</div>`;
+    : `<div class="${isVideo ? "w-9 h-9 rounded-xl font-black" : "w-8 h-8 rounded-full font-bold"} ${getProviderStyle(family.provider).bg} border flex items-center justify-center text-xs shadow-inner uppercase">${entry.type !== undefined ? getProviderStyle(family.provider).text : entry.name.charAt(0)}</div>`;
   const checkSize = isVideo ? 16 : 14;
   return `<button type="button" data-entry-id="${entry.id}" data-variant-ids="${[...entry.variantIds].join(",")}" aria-pressed="${isSelected}" class="${rowClass} ${isSelected ? "bg-white/5 border-white/5" : ""}">
     <div class="flex items-center ${isVideo ? "gap-3.5" : "gap-3"} min-w-0">
