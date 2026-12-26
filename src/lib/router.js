@@ -34,6 +34,7 @@ const ROUTE_MAP = {
   'Video Agent Studio': 'video-agent-studio',
   'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
+  'MicroDrama Studio': 'microdrama',
   'SmartWarmupAI': 'smartwarmupai',
   'SmartReports': 'smartreports',
   'SmartAgentSDR': 'agentsdr',
@@ -138,6 +139,8 @@ const pageLoaders = {
   'video-agent-studio': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
   // SmartChat = the OpenChatCut editor (apps/video-agent-studio), framed by its own shell.
   smartchat: () => import('../components/VideoAgentStudioShell.js').then(m => m.VideoAgentStudioShell()),
+  microdrama: () => import('../components/studios/MicroDramaStudio/MicroDramaStudio.js').then(m => m.MicroDramaStudio()),
+  'microdrama-studio': () => import('../components/studios/MicroDramaStudio/MicroDramaStudio.js').then(m => m.MicroDramaStudio()),
   zackd: () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   'zackd-studio': () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   director: () => import('../components/DirectorPage.js').then(m => m.DirectorPage()),

@@ -3,6 +3,8 @@
 // Used by the studio (to build the request) AND by /api/smartsales/session (to validate it again: the browser is not trusted).
 export const CONTEXT_KEYS = [
   'source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId',
+  // The 40-scenario registry (src/data/smartsales/salesScenarios.js): its scenario id and a training deal size. `scenarioId` stays the pod's own integer id.
+  'playbookId', 'dealValue',
 ] as const
 export type PracticeContextKey = (typeof CONTEXT_KEYS)[number]
 export type PracticeContext = Partial<Record<PracticeContextKey, string>>

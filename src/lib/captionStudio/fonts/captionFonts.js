@@ -96,7 +96,13 @@ export async function loadEmbeddedFont(name, { weight = 500, italic = false, tex
       await document.fonts.load(`${weight} 16px "Capite ${FALLBACK_FONT.name}"`, text);
     }
     if (!(await register(font))) return false;
-    await document.fonts.load(`${italic ? 'italic ' : ''}${weight} 16px "Capite ${font.name}"`, text);
+    // A @font-face appended a moment ago is not in document.fonts until the browser has processed the stylesheet, so a load() issued at once
+    // can resolve with nothing and leave the face still "loading" (a caller then measures the fallback font). Iterating document.fonts
+    // flushes that, and each face of this family and style is then loaded explicitly.
+    const alias = `Capite ${font.name}`;
+    const faces = (typeof document.fonts[Symbol.iterator] === 'function' ? [...document.fonts] : []).filter((f) => String(f.family).replace(/["']/g, '') === alias && (f.style === 'italic') === !!italic);
+    await Promise.all(faces.map((f) => f.load().catch(() => null)));
+    await document.fonts.load(`${italic ? 'italic ' : ''}${weight} 16px "${alias}"`, text);
     return true;
   } catch { return false; }
 }

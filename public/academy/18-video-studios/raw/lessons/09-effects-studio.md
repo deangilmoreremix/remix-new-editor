@@ -75,9 +75,15 @@ Switch the top toggle to Motion graphics, choose 16:9 and 8s, describe the graph
 
 ## What it is
 
-Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, you choose a named effect (for example Angel Figurine, Dolly Zoom In, Cakeify or Kissing Pro), upload one image or video, optionally add a short prompt, and press Generate. The studio has six tabs: Image Effects, Nano Banana, Kontext Effects (these three output still images) and Video Effects, Motion Controls, Video FX v2 (these three output videos). Each tab shows its effect count and a thumbnail grid with a search box. After generating you can compare before and after, download, save to your library, insert into the timeline, add AI captions (videos only) or publish to social. A top toggle switches the page between Effects and Motion graphics, where you describe an animated graphic (kinetic text, charts, logo reveals) and can later remix a previous result. Generation runs through MuAPI and needs your MuAPI key plus an account with full access.
+Effects Studio is a catalog-driven studio. Instead of writing a long prompt, you choose a named effect, for example Angel Figurine, Dolly Zoom In, Cakeify or Kissing Pro. You upload one image or video, optionally add a short prompt, and press Generate.
 
-**Best for:** Beginners and social creators who want a one-click transformation (figurine looks, comic styles, decade looks, camera moves, kiss/hug style clips, melt/inflate style clips) without writing prompts, and anyone who wants to quickly try many looks on the same photo.
+The studio has six tabs. Image Effects, Nano Banana and Kontext Effects output still images. Video Effects, Motion Controls and Video FX v2 output videos. Each tab shows its effect count and a thumbnail grid with a search box.
+
+After generating, you can compare before and after, download, save to your library and insert into the timeline. You can also add AI captions (videos only) or publish to social.
+
+A top toggle switches the page between Effects and Motion graphics. In Motion graphics, you describe an animated graphic (kinetic text, charts, logo reveals) and can later remix a previous result. Generation runs through MuAPI and needs your MuAPI key plus an account with full access.
+
+**Best for:** Beginners and social creators who want a one-click transformation without writing prompts. Examples are figurine looks, comic styles, decade looks, camera moves, kiss and hug style clips, and melt and inflate style clips. It also suits anyone who wants to quickly try many looks on the same photo.
 
 ## When to use it
 
@@ -117,9 +123,9 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Image Effects tab
 
-18 still-image presets such as Acrylic Ornaments, Advanced Photography, American Comic Style, Angel Figurine, Blurry Selfie, Cyberpunk, Exotic Charm, Felt 3D Polaroid, Felt Keychain, Furry Dream Doll, Futuristic American Comics, Glass Ball, In The Stadium, Lofi Pixel Character, Lying On Fluffy Belly, Landscape Mini World, My World, Plastic Bubble Figure. The default effect in the model definition is Angel Figurine.
+This tab has 18 still-image presets. They are Acrylic Ornaments, Advanced Photography, American Comic Style, Angel Figurine, Blurry Selfie, Cyberpunk, Exotic Charm, Felt 3D Polaroid, Felt Keychain and Furry Dream Doll. The rest are Futuristic American Comics, Glass Ball, In The Stadium, Lofi Pixel Character, Lying On Fluffy Belly, Landscape Mini World, My World and Plastic Bubble Figure. The default effect in the model definition is Angel Figurine.
 
-**Why use it:** Fast stylised portraits, toy or figurine looks and comic looks from one photo.
+**Why use it:** Fast stylized portraits, toy or figurine looks and comic looks from one photo.
 
 **You need:** One image and one selected effect. Prompt is optional.
 
@@ -127,7 +133,7 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Nano Banana tab
 
-17 presets from Google's Nano Banana family: 3D Figurine, 16bit Game Character, Action Figure, decade looks (1920s, 1950s, 1970s, 1980s Decade), art looks (American Gothic Art, Famous Art, Mona Lisa Art, Persistent Memory Art, Vincent Van Gogh Art) and landmark scenes (Egypts Landmark, Eiffel Tower Landmark, Great Wall of China Landmark, Statue of Liberty Landmark, Taj Mahal Landmark).
+This tab has 17 presets from Google's Nano Banana family. The first group is 3D Figurine, 16bit Game Character and Action Figure. The decade looks are 1920s, 1950s, 1970s and 1980s Decade. The art looks are American Gothic Art, Famous Art, Mona Lisa Art, Persistent Memory Art and Vincent Van Gogh Art. The landmark scenes are Egypts Landmark, Eiffel Tower Landmark, Great Wall of China Landmark, Statue of Liberty Landmark and Taj Mahal Landmark.
 
 **Why use it:** Place yourself in a famous landmark or artwork, or restyle a photo as a decade look or a collectible figure.
 
@@ -137,7 +143,7 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Kontext Effects tab
 
-13 instruction-style edits powered by the Flux Kontext effects model: Age Progression, Background Change, Cartoonify, Color Correction, Expression Change, Face Enhancement, Hair Change, Object Removal, Professional Photo, Scene Composition, Style Transfer, Time of Day, Weather Effect.
+This tab has 13 instruction-style edits powered by the Flux Kontext effects model. They are Age Progression, Background Change, Cartoonify, Color Correction, Expression Change, Face Enhancement, Hair Change, Object Removal, Professional Photo, Scene Composition, Style Transfer, Time of Day and Weather Effect.
 
 **Why use it:** Targeted photo edits where you add a short instruction (the model's own example prompt is 20 years older).
 
@@ -147,7 +153,13 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Video Effects tab
 
-64 image-to-video effect presets that use the Wan AI effects endpoint. Examples: 360 Rotation, Abandoned Places, Angry, Animal Documentary, Assassin It, Baby It, Boxing, Bride It, Cakeify, Cartoon Jaw Drop, Cats, Crush It, Crying, Cyberpunk 2077, Deflate It, Disney Princess It, Dogs, Eye Close-Up, Fantasy Landscapes, Film Noir, Fire, Glamor, Goblin, Gun Reveal, Hulk Transformation, Inflate It, Jungle It, Jumpscare, Kamehameha, Kiss Cam, Kissing, Lego, Laughing, Little Planet, Live Wallpaper, Looping Pixel Art, Melt It, Mona Lisa It, Museum It, Muscle Show Off, Orc, Pixar, Pirate Captain, POV Driving, Samurai It, Sharingan Eyes, Skyrim Fus-Ro-Dah, Squish It, Steamboat Willie, Super Saiyan Transformation, Tsunami, Ultra Wide, VHS Footage, Wind Blast, Younger Self Selfie, Zen It, Zoom Call.
+This tab has 64 image-to-video effect presets. They use the Wan AI effects endpoint. Examples follow.
+
+The first group is 360 Rotation, Abandoned Places, Angry, Animal Documentary, Assassin It, Baby It, Boxing, Bride It, Cakeify, Cartoon Jaw Drop, Cats, Crush It, Crying, Cyberpunk 2077, Deflate It, Disney Princess It, Dogs, Eye Close-Up, Fantasy Landscapes, Film Noir, Fire, Glamor, Goblin and Gun Reveal.
+
+The next group is Hulk Transformation, Inflate It, Jungle It, Jumpscare, Kamehameha, Kiss Cam, Kissing, Lego, Laughing, Little Planet, Live Wallpaper, Looping Pixel Art, Melt It, Mona Lisa It, Museum It, Muscle Show Off and Orc.
+
+The last group is Pixar, Pirate Captain, POV Driving, Samurai It, Sharingan Eyes, Skyrim Fus-Ro-Dah, Squish It, Steamboat Willie, Super Saiyan Transformation, Tsunami, Ultra Wide, VHS Footage, Wind Blast, Younger Self Selfie, Zen It and Zoom Call.
 
 **Why use it:** Turn one photo into a short viral-style effect clip.
 
@@ -157,7 +169,13 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Motion Controls tab
 
-47 camera-move presets using the same Wan AI effects endpoint: 360 Orbit, Arc Shot, Car Chase, Car Mount Cam, Crash Zoom In, Crash Zoom Out, Crane Down, Crane Overhead, Crane Up, Dirty Lens, Dolly In, Dolly Left, Dolly Out, Dolly Right, Dolly Zoom In, Dolly Zoom Out, Dutch Angle, Fisheye Lens, Focus Shift, FPV Drone Cam, Handheld Cam, Head Tracking, Hero Run, Human Timelapse, Landscape Timelapse, Lazy Susan, Lens Crack, Lens Flare, Matrix Shot, Motion Blur, Object POV, Overhead, Rap Video Cam, Robotic Cam, Snorricam, Tilt Down, Tilt Up, Whip Pan, Wiggle, Zoom In, Zoom In Through Object, Zoom Into Mouth, Zoom Out, Zoom Out Through Object and more.
+This tab has 47 camera-move presets. They use the same Wan AI effects endpoint. More presets exist beyond those listed here.
+
+The first group is 360 Orbit, Arc Shot, Car Chase, Car Mount Cam, Crash Zoom In, Crash Zoom Out, Crane Down, Crane Overhead, Crane Up, Dirty Lens, Dolly In, Dolly Left, Dolly Out, Dolly Right, Dolly Zoom In and Dolly Zoom Out.
+
+The next group is Dutch Angle, Fisheye Lens, Focus Shift, FPV Drone Cam, Handheld Cam, Head Tracking, Hero Run, Human Timelapse, Landscape Timelapse, Lazy Susan, Lens Crack, Lens Flare, Matrix Shot and Motion Blur.
+
+The last group is Object POV, Overhead, Rap Video Cam, Robotic Cam, Snorricam, Tilt Down, Tilt Up, Whip Pan, Wiggle, Zoom In, Zoom In Through Object, Zoom Into Mouth, Zoom Out and Zoom Out Through Object.
 
 **Why use it:** Give a still photo a cinematic camera move without describing it in words.
 
@@ -167,7 +185,11 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Video FX v2 tab
 
-41 additional video presets, mostly people-focused transformations and moments: Balloon Flyaway, Blow Kiss, Body Shake, Break Glass, Carry Me, Cartoon Doll, Cheek Kiss, Child Memory, Couple Arrival, Fairy Me, Fashion Stride, Fisherman, Flower Receive, Flying, Gender Swap, Golden Epoch, Hair Swap, Hugging, Jiggle Up, Live Memory, Love Drop, Melt, Minecraft, Paperman, Pilot, Pinch, Pixel Me, Romantic Lift, Soul Depart, Squid Game, Toy Me, Walk Forward, Zoom In Fast, Zoom Out and more.
+This tab has 41 additional video presets. They are mostly people-focused transformations and moments. More presets exist beyond those listed here.
+
+The first group is Balloon Flyaway, Blow Kiss, Body Shake, Break Glass, Carry Me, Cartoon Doll, Cheek Kiss, Child Memory, Couple Arrival, Fairy Me, Fashion Stride, Fisherman, Flower Receive, Flying and Gender Swap.
+
+The last group is Golden Epoch, Hair Swap, Hugging, Jiggle Up, Live Memory, Love Drop, Melt, Minecraft, Paperman, Pilot, Pinch, Pixel Me, Romantic Lift, Soul Depart, Squid Game, Toy Me, Walk Forward, Zoom In Fast and Zoom Out.
 
 **Why use it:** Alternative video presets, especially for portraits and couples, that are not in the Video Effects tab.
 
@@ -177,7 +199,9 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 
 ### Advanced panel
 
-Press Advanced to open Guidance (1 to 20, default 7.5), Steps (1 to 50, default 20), Seed (default -1 means random, with a dice button to randomise), Negative Prompt, Effect Strength (0 to 100 percent, default 100 percent) and Denoise Strength (0 to 1, default 0.70). The button changes to Less when open. Press Reset to defaults to restore everything.
+Press Advanced to open these controls. Guidance ranges from 1 to 20 and defaults to 7.5. Steps ranges from 1 to 50 and defaults to 20. Seed defaults to -1, which means random, and has a dice button to randomize it. Negative Prompt is a text box. Effect Strength ranges from 0 to 100 percent and defaults to 100 percent. Denoise Strength ranges from 0 to 1 and defaults to 0.70.
+
+The button changes to Less when the controls are open. Press Reset to defaults to restore everything.
 
 **Why use it:** Reproduce a result with a fixed seed, steer away from unwanted looks, or soften an effect.
 
@@ -187,7 +211,7 @@ Press Advanced to open Guidance (1 to 20, default 7.5), Steps (1 to 50, default 
 
 ### Compare
 
-The Compare button (labelled Compare with a double arrow; Toggle Compare on mobile) shows your input and the output side by side after a result exists.
+The Compare button (labeled Compare with a double arrow; Toggle Compare on mobile) shows your input and the output side by side after a result exists.
 
 **Why use it:** Judge how strongly the effect changed your photo.
 
@@ -197,7 +221,7 @@ The Compare button (labelled Compare with a double arrow; Toggle Compare on mobi
 
 ### Result actions
 
-Download saves the file, Add to Library stores it in your media library, Insert into Timeline saves it and opens the Timeline with that asset, Add AI Captions appears only for video results, and Publish to Social opens the publishing dialog. Clicking the output preview opens a larger detail view.
+Download saves the file. Add to Library stores it in your media library. Insert into Timeline saves it and opens the Timeline with that asset. Add AI Captions appears only for video results. Publish to Social opens the publishing dialog. Clicking the output preview opens a larger detail view.
 
 **Why use it:** Move the result into the rest of your workflow.
 
@@ -207,7 +231,9 @@ Download saves the file, Add to Library stores it in your media library, Insert 
 
 ### Motion graphics (Vibe Motion) mode
 
-Switch the top toggle from Effects to Motion graphics (URL parameter ?mode=motion opens it directly). Type a description such as Animated sales dashboard with glowing bar charts and rising numbers, choose an aspect ratio (16:9, 9:16 or 1:1) and a duration (5, 6, 8, 10, 12, 15, 20, 25 or 30 seconds; default 6s), then press Generate. Use the Generate / Edit toggle or Remix this generation on a result to change it, for example change background to dark navy, make bars gold, add particles.
+Switch the top toggle from Effects to Motion graphics. The URL parameter ?mode=motion opens it directly. Type a description such as Animated sales dashboard with glowing bar charts and rising numbers. Choose an aspect ratio (16:9, 9:16 or 1:1) and a duration (5, 6, 8, 10, 12, 15, 20, 25 or 30 seconds; default 6s). Then press Generate.
+
+Use the Generate / Edit toggle or Remix this generation on a result to change it. For example, you can change the background to dark navy, make the bars gold, or add particles.
 
 **Why use it:** Animated titles, data charts, logo reveals and kinetic typography without a source photo.
 
@@ -217,7 +243,9 @@ Switch the top toggle from Effects to Motion graphics (URL parameter ?mode=motio
 
 ### Source media: upload, Pexels and reference attachments
 
-The Input panel (labelled 'Input') takes your own file through the upload button ('Upload image or video'), or a stock photo through the Pexels button (tooltip 'Browse stock photos from Pexels', window 'Select Reference Photo'), which also shows a photo credit chip. Next to the prompt box an attachment toolbar adds extra reference images and videos; each one shows the toast 'Reference uploaded'.
+The Input panel (labeled 'Input') takes your own file through the upload button ('Upload image or video'). It can also take a stock photo through the Pexels button. The button's tooltip is 'Browse stock photos from Pexels', and its window is 'Select Reference Photo'. It also shows a photo credit chip.
+
+Next to the prompt box, an attachment toolbar adds extra reference images and videos. Each one shows the toast 'Reference uploaded'.
 
 **Why use it:** Choose what the effect is applied to and give the model extra references.
 
@@ -257,7 +285,9 @@ The '🖼 Thumbnail' button opens the thumbnail creator (16:9, image output) and
 
 ### Landing page and Retarget buttons
 
-Beside the output actions are '▤ Landing page', which builds a landing page from the result, and '↻ Retarget', which turns the finished video into a tracked video with a shareable link, switches Retarget on for it and opens its Retarget view in Analytics (you must be signed in). With no result you see 'No result yet'; Retarget on an image shows 'Retarget works on videos.'
+Beside the output actions are two more buttons. '▤ Landing page' builds a landing page from the result. '↻ Retarget' turns the finished video into a tracked video with a shareable link. It also switches Retarget on for the video and opens its Retarget view in Analytics. You must be signed in.
+
+With no result, you see 'No result yet'. Retarget on an image shows 'Retarget works on videos.'
 
 **Why use it:** Turn a finished effect into a page or a new format.
 
@@ -267,7 +297,9 @@ Beside the output actions are '▤ Landing page', which builds a landing page fr
 
 ### Effect Layers
 
-Under the advanced area, '+ Add Layer' adds a layer row with an editable name, a blend mode menu (normal, multiply, screen, overlay, soft-light, hard-light, color-dodge, color-burn, darken, lighten, difference, exclusion, hue, saturation, color, luminosity), an opacity slider (0 to 1) and a remove button (✕). When any layer exists, Generate runs the base effect plus each layer and composites them. A small preview canvas appears once a source and layers exist.
+Under the advanced area, '+ Add Layer' adds a layer row. Each row has an editable name and a blend mode menu. The blend modes are normal, multiply, screen, overlay, soft-light, hard-light, color-dodge, color-burn, darken, lighten, difference, exclusion, hue, saturation, color and luminosity. Each row also has an opacity slider (0 to 1) and a remove button (✕).
+
+When any layer exists, Generate runs the base effect plus each layer and composites them. A small preview canvas appears once a source and layers exist.
 
 **Why use it:** Stack the same effect with different blend settings.
 
@@ -415,7 +447,7 @@ Each finished result is saved to your generation history. Press Add to Library t
 
 **What is Motion graphics mode?**
 
-It is a second mode on the same page (toggle at the top, or ?mode=motion in the URL) that generates animated graphics from a text description, with durations from 5 to 30 seconds and aspect ratios 16:9, 9:16 and 1:1. You can remix a previous result.
+It is a second mode on the same page. Use the toggle at the top, or ?mode=motion in the URL. It generates animated graphics from a text description. Durations run from 5 to 30 seconds, and aspect ratios are 16:9, 9:16 and 1:1. You can remix a previous result.
 
 **Why does Generate ask for a key or an upgrade?**
 

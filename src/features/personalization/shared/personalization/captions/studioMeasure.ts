@@ -4,8 +4,8 @@
  * Null where there is no document (server render) or no canvas.
  */
 import { fontStack, resolveWeight } from './studioFonts'
-import { HEAVY_WEIGHT, WEIGHT_MOTION } from './studioLayout'
-import type { StudioCaptionStyle } from './studioCaptions'
+import { HEAVY_WEIGHT, WEIGHT_MOTION, layoutCaptionFrame } from './studioLayout'
+import type { StudioCaptionStyle, StudioCaptions } from './studioCaptions'
 
 let scratch: CanvasRenderingContext2D | null | undefined
 
@@ -29,4 +29,13 @@ export function studioMeasurer(style: StudioCaptionStyle, height: number, fallba
   const motion = WEIGHT_MOTION[style.weightTransition as keyof typeof WEIGHT_MOTION]
   const fontPx = (Math.max(1, style.fontSize) / 100) * height
   return canvasMeasurer(`${style.italic ? 'italic ' : ''}${motion ? HEAVY_WEIGHT : weight} ${fontPx}px ${fontStack(style.fontFamily, fallbackStack)}`)
+}
+
+/**
+ * How many caption pages the line limit (`style.maxLines`) had to show piece by piece because even the smallest readable text did not fit
+ * the whole page in that many lines. 0 without a limit, without a canvas, or when every page fits.
+ */
+export function pagesShownInPieces(studio: StudioCaptions, width: number, height: number, measure: ((text: string) => number) | null = studioMeasurer(studio.style, height)): number {
+  if (!measure || !studio.style.maxLines) return 0
+  return studio.pages.filter((page) => layoutCaptionFrame({ page, style: studio.style, ms: page.tokens[0]?.fromMs ?? page.startMs, width, height, measure })?.regrouped).length
 }

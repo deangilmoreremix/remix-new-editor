@@ -42,4 +42,5 @@ export const INDUSTRIES = [
   { id: 'local-services', industry: 'local services', layout: 'business-introduction', logo: 'none', product: 'none', difficulty: ['almost every field missing'],
     brand: { businessName: "Dave's Handyman", cta: '' } },
 ]
-export const ASPECTS = ['16:9', '9:16', '1:1', '4:5']
+// ASPECTS=4:3,21:9 runs only the two newer shapes (default: the standard four).
+export const ASPECTS = process.env.ASPECTS ? process.env.ASPECTS.split(',') : ['16:9', '9:16', '1:1', '4:5']

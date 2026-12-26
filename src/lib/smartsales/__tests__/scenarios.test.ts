@@ -6,6 +6,8 @@ const EMPATHY_DISCOVERY = 'I understand, that is fair. What is going on with you
 const VALUE = 'So you can book more patients, we turn your own photos into short explainers, which means fewer unanswered questions on the phone and a measurable result.';
 const PRICE = 'The investment is $1,600 one-off compared to the cost of one lost customer, so the payback is quick.';
 const ASK = 'Can we book twenty minutes on Thursday to walk through two examples?';
+/** A price this industry's customer can approve: the top of their hidden budget, offered as a pilot. */
+const priceFor = (s: Scenario) => `The investment is $${s.hidden.budgetMax} for a pilot, compared to the cost of one lost customer, so the payback is quick.`;
 
 function run(s: Scenario, replies: string[]) {
   let st = startState(s);
@@ -72,7 +74,7 @@ describe('scenario generator: 25 industries x 12 objections x 3 difficulties', (
   it('lets a good path win and a pushy path lose in every combination', () => {
     for (const c of combos) {
       const s = buildScenario(c);
-      const good = run(s, [EMPATHY_DISCOVERY, EMPATHY_DISCOVERY.replace('right now', 'this quarter'), VALUE, PRICE, ASK]);
+      const good = run(s, [EMPATHY_DISCOVERY, EMPATHY_DISCOVERY.replace('right now', 'this quarter'), VALUE, priceFor(s), ASK]);
       expect(['booked', 'followup'], s.id).toContain(good.st.outcome);
       const bad = run(s, ['You have to sign today, last chance.', 'Trust me, decide now, you will regret it.']);
       expect(bad.st.outcome, s.id).toBe('lost');
@@ -115,9 +117,12 @@ describe('branching: responses differ meaningfully by what the rep says', () => 
   it('shares the hidden budget only after value is established', () => {
     const early = run(s, [EMPATHY_DISCOVERY, 'The price is $1,600 per month.']);
     expect(early.branches[1]).toBe('price-no-value');
-    const later = run(s, [EMPATHY_DISCOVERY, VALUE, PRICE]);
-    expect(later.branches[2]).toBe('price');
-    expect(later.lines[2]).toMatch(/\$1,500/);
+    // a price inside the budget is simply accepted; one the customer has to stretch for makes them say what they could approve
+    const fits = run(s, [EMPATHY_DISCOVERY, VALUE, PRICE]);
+    expect(fits.branches[2]).toBe('price-fits');
+    const stretch = run(s, [EMPATHY_DISCOVERY, VALUE, 'The investment is $3,300 for the pilot.']);
+    expect(stretch.branches[2]).toBe('price-negotiate');
+    expect(stretch.lines[2]).toMatch(/\$1,500/);
   });
   it('ends booked, follow-up or lost with matching customer lines', () => {
     const booked = run(s, [EMPATHY_DISCOVERY, VALUE + ' I understand your worry.', PRICE, ASK]);

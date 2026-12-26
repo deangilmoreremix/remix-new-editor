@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyLayoutPreset, createDefaultPreviewSettings } from '../../presets'
 import { buildPlacementInput, evaluateLayoutQuality, type LumaSample } from '..'
-import { canvasGlyphProbe, correctionFor, detectLayoutIssues, findMissingGlyphs, issueHelp, layoutQualityScore, minReadableTextPx, scoreBand, severeBeforeExport, withLayoutQa } from '../layoutQa'
+import { canvasGlyphProbe, correctionFor, worstCellContrast, detectLayoutIssues, findMissingGlyphs, issueHelp, layoutQualityScore, minReadableTextPx, scoreBand, severeBeforeExport, withLayoutQa } from '../layoutQa'
 import type { PersonalizationPreviewSettings, PreviewInputProps } from '../../types'
 
 const BRAND: PreviewInputProps['brand'] = { businessName: 'Acme Roofing', headline: 'Fast roofing', offer: '20% off', cta: 'Call now', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null }
@@ -91,6 +91,54 @@ describe('low contrast correction', () => {
     expect(fix?.patch.color).toBe('#111111')
     // dark footage: white text already fine, no issue to correct
     expect(evaluateLayoutQuality(input(s, { samples: [flat(0.05)] })).issues.some((i) => i.code === 'low-contrast')).toBe(false)
+  })
+})
+
+describe('low contrast correction never darkens text on dark or busy footage', () => {
+  /** Alternating bright/dark cells: the MEAN is mid-bright, but half the cells swallow dark text. */
+  const busy = (hi = 0.97, lo = 0.04, t = 1.5): LumaSample => ({ t, cols: 16, rows: 9, luma: Array.from({ length: 16 * 9 }, (_, i) => ((i % 16) + Math.floor(i / 16)) % 2 === 0 ? hi : lo) })
+  it('keeps light text light on busy footage and answers with the band (not a dark colour)', () => {
+    const s = patch(settings(), 'headline', { color: '#ffffff' })
+    const inp = input(s, { samples: [busy(0.9, 0.05)] })
+    // the sampled detector looks at the mean; the correction looks at the worst cell, so ask it directly
+    const issue = { code: 'low-contrast', severity: 'adjust', layerId: 'headline', message: '', fixable: true } as never
+    const fix = correctionFor(issue, inp)
+    expect(fix?.patch.color).toBeUndefined()
+    expect(fix?.patch.scrimStrength).toBeGreaterThan(0.3)
+    // applying it clears the issue (worst cell now clears the bar with the band as drawn)
+    const after = evaluateLayoutQuality(input(patch(s, 'headline', fix!.patch), { samples: [busy(0.9, 0.05)] }))
+    expect(after.issues.some((i) => i.code === 'low-contrast' && i.layerId === 'headline')).toBe(false)
+  })
+  it('does not pick near-black text when one dark cell would swallow it (mean luminance misleads)', () => {
+    const s = patch(settings(), 'headline', { color: '#ffffff' })
+    const inp = input(s, { samples: [busy(1, 0.02)] })
+    const issue = evaluateLayoutQuality(inp).issues.find((i) => i.code === 'low-contrast' && i.layerId === 'headline')
+    if (issue) {
+      const fix = correctionFor(issue, inp)
+      expect(fix?.patch.color === '#111111').toBe(false)
+    }
+  })
+  it('a correction never lowers the worst measured contrast', () => {
+    for (const luma of [0.1, 0.4, 0.7, 0.95]) {
+      for (const color of ['#ffffff', '#111111']) {
+        const s = patch(settings(), 'headline', { color })
+        const inp = input(s, { samples: [busy(Math.min(1, luma + 0.3), Math.max(0, luma - 0.3))] })
+        const issue = evaluateLayoutQuality(inp).issues.find((i) => i.code === 'low-contrast' && i.layerId === 'headline')
+        if (!issue) continue
+        const fix = correctionFor(issue, inp)
+        if (!fix) continue
+        const layer = inp.layers.find((l) => l.layer.id === 'headline')!
+        const before = worstCellContrast(layer, inp, color, layer.layer.scrimStrength)!
+        const nextColor = (fix.patch.color as string | undefined) ?? color
+        const after = worstCellContrast(layer, inp, nextColor, (fix.patch.scrimStrength as number | undefined) ?? layer.layer.scrimStrength)!
+        expect(after).toBeGreaterThan(before)
+      }
+    }
+  })
+  it('light text on uniformly dark footage is already readable: no issue, no correction', () => {
+    const s = patch(settings(), 'headline', { color: '#ffffff' })
+    const inp = input(s, { samples: [flat(0.04)] })
+    expect(evaluateLayoutQuality(inp).issues.some((i) => i.code === 'low-contrast')).toBe(false)
   })
 })
 

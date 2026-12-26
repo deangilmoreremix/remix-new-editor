@@ -9,4 +9,4 @@
 - Choose and check your video
 - Personalize
 - Captions and audio
-- The studio tour video, screenshots and a first-run checklist.
+- Step-by-step instructions and a first-run checklist.

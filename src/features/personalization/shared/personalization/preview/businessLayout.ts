@@ -28,6 +28,34 @@ const DANGLING_VERB = /^(?:call|visit|email|follow|text|book|order|shop|see|dial
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFEFF\u200B\u2060\u00AD]/g
 
+/** A strong right-to-left letter (Hebrew, Arabic, Syriac, Thaana, N'Ko). Same set as `isRtlText` in textLayout.ts (kept local: this module imports nothing from the layout engine). */
+const RTL_LETTER_ANY = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u
+/** U+2010 hyphen and U+2011 non-breaking hyphen: bidi class ON (neutral), so inside an RTL sentence the two halves of "555\u20110100" swap places. */
+const UNICODE_HYPHENS = /[\u2010\u2011]/g
+
+/**
+ * Digit groups joined by hyphens, spaces, dots or parentheses ("555-0100", "+971 4 555-0100", "(555) 010-0100"). After an Arabic letter the
+ * digits become Arabic-Indic numbers (rule W2) and a hyphen between them is a neutral, so the groups swap places in an RTL line
+ * ("0100-555"); after a Hebrew letter they are fine. An LTR isolate (U+2066 ... U+2069, zero width, default-ignorable) keeps the number in reading order.
+ */
+const NUMBER_RUN = /\+?\(?\d[\d\u00A0 ().\-]*\d\)?/g
+const LRI = '\u2066'
+const PDI = '\u2069'
+
+/**
+ * In text that has an RTL letter: (1) U+2010/U+2011 become the ASCII hyphen-minus (a neutral too, but one the isolate below handles and
+ * that every font draws), (2) a number made of several digit groups is wrapped in an LTR isolate so its groups keep their order.
+ * Text without an RTL letter is returned untouched (typographic hyphens kept). Idempotent.
+ */
+export function normalizeBidiHyphen(text: string): string {
+  if (!RTL_LETTER_ANY.test(text)) return text
+  const t = text.replace(UNICODE_HYPHENS, '-')
+  return t.replace(NUMBER_RUN, (m, offset: number) => {
+    if (!/[\u00A0 ().\-]/.test(m) || t[offset - 1] === LRI) return m
+    return `${LRI}${m.trimEnd()}${PDI}${m.slice(m.trimEnd().length)}`
+  })
+}
+
 export interface CleanOptions {
   /** Keep explicit line breaks (offers, addresses). Default false: line breaks become spaces. */
   multiline?: boolean
@@ -38,7 +66,7 @@ export interface CleanOptions {
 /** Raw text -> text that is safe to draw. Empty string = draw nothing. Idempotent. */
 export function cleanFieldText(raw: unknown, opts: CleanOptions = {}): string {
   if (typeof raw !== 'string') return ''
-  let t = raw.normalize('NFC').replace(CONTROL, '')
+  let t = normalizeBidiHyphen(raw.normalize('NFC').replace(CONTROL, ''))
   t = t.replace(TOKEN_RE, ' ').replace(JUNK_WORD, ' ')
   t = t.replace(/\r\n?/g, '\n')
   t = opts.multiline

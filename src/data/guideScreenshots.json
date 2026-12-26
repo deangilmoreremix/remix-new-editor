@@ -710,6 +710,10 @@
     },
     "overview": "/guides/workbench/overview.webp"
   },
+  "microdrama-studio": {
+    "features": {},
+    "overview": "/guides/microdrama-studio/overview.webp"
+  },
   "zack-d-studio": {
     "features": {
       "pipeline-button": "/guides/zack-d-studio/pipeline-button.webp",

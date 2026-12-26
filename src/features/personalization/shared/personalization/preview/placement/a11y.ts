@@ -15,6 +15,8 @@ import { endCardFrames } from '../endCard'
 import { resolveLayerText } from '../layerContent'
 import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer } from '../types'
 import { layoutQualityScore } from './layoutQa'
+import { hexLuminance } from './geometry'
+import { SCRIM_MAX, hasTextScrim } from '../scrim'
 import type { QualityIssue, QualityReport } from './types'
 
 /** WCAG large-text minimum; the overlay type is large and bold, so this is the fair bar. */
@@ -113,11 +115,13 @@ export function fixForIssue(
   const fps = settings.fps > 0 ? settings.fps : 30
 
   if (issue.code === 'text-contrast-bright') {
-    const backdrop = worstCaseBackdrop(settings.brandColors.backgroundDim)
-    const next = autoTextColor(backdrop)
-    // Only offer it when it really helps.
-    if (contrastBetween(next, backdrop) <= contrastBetween(textColorOf(layer, settings), backdrop)) return null
-    return { layerId: layer.id, patch: { color: next } }
+    // This check is a footage-agnostic worst case, so it must never recolour the text: near-black text chosen for an imagined white
+    // backdrop turns unreadable on the dark or busy footage the clip may really have. The fix is the soft dark band the render already
+    // draws behind light text, raised to its strongest adaptive level. Dark text gets no band (it would only darken what it sits on).
+    if (!hasTextScrim(layer.kind) || hexLuminance(textColorOf(layer, settings)) < 0.3) return null
+    const floor = SCRIM_MAX
+    if ((layer.scrimStrength ?? 0) >= floor) return null
+    return { layerId: layer.id, patch: { scrimStrength: floor } }
   }
 
   if (issue.code === 'reading-speed') {

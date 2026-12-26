@@ -27,7 +27,7 @@ export function buildPlacementInput(args: {
   const endCardStart = settings.showEndCard ? endCardFrames(settings.durationInFrames).start : null
   const fixedBoxes: FixedPlacementBox[] = listOverlayItems(settings).filter((i) => i.visible).map((i) => {
     const [tStart, tEnd] = itemWindowSeconds(i, settings.fps, settings.durationInFrames, endCardStart)
-    return { id: i.id, label: i.label, kind: i.source, rect: itemRect(i, settings.width, settings.height), tStart, tEnd, locked: i.locked, front: i.front }
+    return { id: i.id, label: i.label, kind: i.source === 'shape' ? 'shape' : 'lottie', rect: itemRect(i, settings.width, settings.height), tStart, tEnd, locked: i.locked, front: i.front }
   })
   return {
     ...(fixedBoxes.length ? { fixedBoxes } : {}),

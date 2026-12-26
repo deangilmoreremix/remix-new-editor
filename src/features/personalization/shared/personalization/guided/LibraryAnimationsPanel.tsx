@@ -5,6 +5,7 @@ import { Trash2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { MAX_LIBRARY_ANIMATIONS, placementOf, resolveLibraryItem } from '../preview/libraryAnimations'
 import type { LibraryPlacement } from '../preview/libraryAnimations'
+import { libraryCompat, libraryCompatText } from '../preview/libraryCompat'
 import { C, hintStyle, inputStyle, labelStyle, secondaryButtonStyle } from './tokens'
 import groupLabels from '../../../../../data/libraryGroupLabels.json'
 
@@ -127,6 +128,7 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
                   </button>
                 </div>
                 <p style={{ ...hintStyle, margin: 0 }}>{PLACEMENT_LABEL[placement]}</p>
+                {libraryCompatText(libraryCompat(a.blockId)) ? <p data-testid="library-added-compat" role="status" style={{ ...hintStyle, margin: 0, color: '#f59e0b' }}>{libraryCompatText(libraryCompat(a.blockId))}</p> : null}
                 {(textKeys[a.blockId] ?? []).map(({ key, label }) => (
                   <label key={key} style={{ display: 'grid', gap: 2, fontSize: 12 }}>
                     {label}
@@ -203,8 +205,12 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
       {full ? <p style={hintStyle}>You can add up to {MAX_LIBRARY_ANIMATIONS} library animations.</p> : null}
       {addError ? <p role="alert" data-testid="library-add-error" style={{ ...hintStyle, color: C.danger }}>{addError}</p> : null}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
-        {shown.map((i) => (
-          <div key={i.id} data-testid="library-card" style={{ border: `1px solid ${C.border ?? '#e4e4e7'}`, borderRadius: 8, overflow: 'hidden', display: 'grid' }}>
+        {shown.map((i) => {
+          const compat = libraryCompat(i.id)
+          const compatText = libraryCompatText(compat)
+          const blocked = compat.status === 'fail'
+          return (
+          <div key={i.id} data-testid="library-card" data-compat={compat.status} style={{ border: `1px solid ${C.border ?? '#e4e4e7'}`, borderRadius: 8, overflow: 'hidden', display: 'grid' }}>
             <img src={i.poster} alt="" loading="lazy" decoding="async" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', background: '#000' }} />
             <div style={{ padding: 6, display: 'grid', gap: 4 }}>
               <strong style={{ fontSize: 12 }}>{i.name}</strong>
@@ -212,23 +218,25 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
                 {labelFor(i.group)}
                 {i.mode === 'standalone' ? ' · full frame' : ''}
               </span>
+              {compatText ? <span data-testid="library-card-compat" role="note" style={{ ...hintStyle, margin: 0, color: blocked ? C.danger : '#f59e0b' }}>{compatText}</span> : null}
               {i.mode === 'overlay' ? (
-                <button type="button" data-testid="library-animation-add" data-help="add animation" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'overlay')}>
+                <button type="button" data-testid="library-animation-add" data-help="add animation" disabled={full || adding || blocked} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'overlay')}>
                   + Add
                 </button>
               ) : (
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <button type="button" data-testid="library-animation-add-intro" data-help="add as intro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'intro')}>
+                  <button type="button" data-testid="library-animation-add-intro" data-help="add as intro" disabled={full || adding || blocked} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'intro')}>
                     + Intro
                   </button>
-                  <button type="button" data-testid="library-animation-add-outro" data-help="add as outro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'outro')}>
+                  <button type="button" data-testid="library-animation-add-outro" data-help="add as outro" disabled={full || adding || blocked} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'outro')}>
                     + Outro
                   </button>
                 </div>
               )}
             </div>
           </div>
-        ))}
+          )
+        })}
       </div>
       {matching.length > shown.length ? (
         <button type="button" data-testid="library-show-more" data-help="show more animations" style={{ ...secondaryButtonStyle, marginTop: 8 }} onClick={() => setLimit((n) => n + PAGE)}>

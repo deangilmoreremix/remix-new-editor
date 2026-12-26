@@ -58,6 +58,7 @@ const FALLBACK_IMAGES = {
   cinema: '/thumbnails/studios/cinema.webp',
   'cinema-template': '/thumbnails/heroes/cinema.webp',
   storyboard: '/thumbnails/studios/storyboard.webp',
+  microdrama: '/thumbnails/studios/storyboard.webp',
   effects: '/thumbnails/studios/effects.webp',
   'ai-vfx': '/thumbnails/heroes/effects.webp',
   animate: '/thumbnails/heroes/v2v.webp.png',
@@ -185,7 +186,8 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       videos: extraVideos,
       // The studio's step-by-step reel (src/data/guideVideos.json, `reel`), shown above the tour.
       reel: tourInfo?.reel || null,
-      tour: tourInfo ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      // A studio with only a reel (no narrated tour uploaded yet, such as SmartSales AI) has no tour.
+      tour: tourInfo && tourInfo.seconds ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
       // The studio's sales promo video, when it has one (src/data/promoVideos.json).
       promo: promos?.studios?.[slug] || null,
       // The features that open the Personalization modal also show its walkthrough videos (src/data/personalizationTour.js).

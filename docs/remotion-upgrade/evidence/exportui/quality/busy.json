@@ -1,0 +1,30 @@
+{
+ "issues": [
+  {
+   "code": "text-contrast-bright",
+   "severity": "review",
+   "message": "This text may be hard to read on bright footage (contrast 1.0:1 in the worst case, 3:1 recommended)."
+  }
+ ],
+ "legacy": {
+  "issue": "text-contrast-bright",
+  "layerId": "headline",
+  "patch": {
+   "color": "#000000"
+  }
+ },
+ "fixed": {
+  "issue": "text-contrast-bright",
+  "layerId": "headline",
+  "patch": {
+   "scrimStrength": 0.6
+  }
+ },
+ "frameSamples": 12,
+ "before-colour": "#ffffff",
+ "before-scrimStrength": null,
+ "legacy-colour": "#000000",
+ "legacy-scrimStrength": null,
+ "fixed-colour": "#ffffff",
+ "fixed-scrimStrength": 0.6
+}

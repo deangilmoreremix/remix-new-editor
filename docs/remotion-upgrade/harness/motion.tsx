@@ -11,6 +11,7 @@ import { createDefaultPreviewSettings, applyDesignTemplate, totalDurationInFrame
 import { captureCompositionFrame } from '../../../src/features/personalization/shared/personalization/preview/webStill'
 import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
 import { listRemotionDesignTemplates } from '../../../src/features/personalization/shared/personalization/templates'
+import { DEFAULT_CAPTION_STYLE } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import type { PreviewInputProps, PreviewLayer } from '../../../src/features/personalization/shared/personalization/preview/types'
 
 type Case = {
@@ -27,6 +28,10 @@ type Case = {
   sceneTransition?: unknown
   videoUrl?: string | null
   durationInFrames?: number
+  /** Animate this layer kind (e.g. 'logo') instead of the headline; it gets an SVG picture. */
+  kind?: string
+  /** Plain captions with this caption animation instead of a layer (hidden = captions off). */
+  caption?: { animation: string; text?: string; words?: boolean }
 }
 
 function build(c: Case): PreviewInputProps {
@@ -39,6 +44,18 @@ function build(c: Case): PreviewInputProps {
     layers: settings.layers.map((l) => (l.kind === 'headline'
       ? { ...l, visible: !c.hide, startFrame: 0, animationDelay: 0, ...(c.layer ?? {}) }
       : { ...l, visible: false })),
+  }
+  if (c.kind && c.kind !== 'headline') {
+    const svg = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" rx="30" fill="#e11d48"/><circle cx="150" cy="150" r="90" fill="#fff"/><rect x="290" y="90" width="260" height="120" fill="#facc15"/></svg>')}`
+    ;(brand as unknown as Record<string, unknown>)[c.kind === 'logo' ? 'logoUrl' : c.kind === 'productImage' ? 'productUrl' : 'serviceUrl'] = svg
+    settings = { ...settings, layers: settings.layers.map((l) => (l.kind === c.kind ? { ...l, visible: !c.hide, startFrame: 0, animationDelay: 0, ...(c.layer ?? {}) } : { ...l, visible: false })) }
+  }
+  if (c.caption) {
+    settings = { ...settings, layers: settings.layers.map((l) => ({ ...l, visible: false })) }
+    const text = c.caption.text ?? 'We fix heating and cooling the same day'
+    const toks = text.split(' ')
+    const words = c.caption.words === false ? undefined : toks.map((t, i) => ({ text: (i ? ' ' : '') + t, startMs: i * 450, endMs: i * 450 + 450 }))
+    settings = { ...settings, captions: { enabled: !c.hide, style: { ...DEFAULT_CAPTION_STYLE, position: 'middle' as const, animation: c.caption.animation as never }, cues: [{ id: 'c1', start: 0, end: 5, text, ...(words ? { words } : {}) }] } as never }
   }
   for (const [slot, id] of [['intro', c.intro], ['outro', c.outro]] as const) {
     if (id) settings = applyDesignTemplate(settings, id, { businessName: 'Acme Roofing', headline: 'Welcome', offer: '', cta: '', tagline: '' } as never, slot)

@@ -400,6 +400,13 @@
     "video-analytics-retarget": {
       "seconds": 213,
       "base": "/guides"
+    },
+    "smartsales": {
+      "reel": {
+        "src": "/guide-reels/smartsales.mp4",
+        "poster": "/guide-reels/smartsales.poster.webp",
+        "seconds": 75
+      }
     }
   }
 }

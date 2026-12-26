@@ -50,6 +50,8 @@ export const SCOPED_TABLES: readonly ScopedTable[] = [
   snake("crm_meetings"),
   snake("crm_referrals"),
   snake("crm_board_views"),
+  snake("crm_record_tasks"),
+  snake("crm_record_fields"),
   // Legacy email CRM (Master Inbox)
   snake("crm_leads"),
   snake("crm_notes"),
@@ -64,6 +66,11 @@ export const SCOPED_TABLES: readonly ScopedTable[] = [
   snake("channel_settings"),
   // Public API keys
   snake("api_keys"),
+  // Meetings & calls (Google Calendar, Fathom): each person's connection,
+  // the calendar events and the recorded calls read through it
+  snake("member_connections"),
+  snake("calendar_events"),
+  snake("call_recordings"),
   // Calling and WhatsApp
   snake("call_campaigns"),
   snake("call_sessions"),
@@ -71,6 +78,10 @@ export const SCOPED_TABLES: readonly ScopedTable[] = [
   snake("calling_stations"),
   snake("call_messages"),
   snake("station_message_jobs"),
+  // Customer WhatsApp groups (docs/crm/whatsapp-groups-plan.md)
+  snake("crm_whatsapp_groups"),
+  snake("crm_whatsapp_group_members"),
+  snake("station_group_jobs"),
   snake("whatsapp_accounts"),
   snake("whatsapp_campaigns"),
   // LinkedIn (ex-Prisma, camelCase columns)
@@ -97,6 +108,9 @@ export const INHERITED: Readonly<Record<string, string>> = {
   crm_sequence_versions: "crm_sequences",
   crm_sequence_steps: "crm_sequence_versions",
   crm_subcategory_sequence_assignments: "crm_subcategories",
+  // Carries organization_id too (NOT NULL, indexed) for direct queries, but
+  // its scope is its stage's: a definition cannot outlive its subcategory.
+  crm_stage_tasks: "crm_subcategories",
   crm_record_sequence_overrides: "crm_records",
   crm_sequence_step_runs: "crm_sequence_runs",
   crm_drafts: "crm_records",

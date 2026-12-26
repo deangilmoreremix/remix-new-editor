@@ -75,7 +75,11 @@ Name each download by purpose and mix them in Timeline Studio. The built-in Audi
 
 ## What it is
 
-Audio Studio is one form for several kinds of audio. You choose a model (for example Suno for songs, MiniMax, ElevenLabs, Gemini or Fish Audio for speech, Lyria or MiniMax Music for music, Suno Generate Sounds or MM Audio for sound effects), type a prompt, set the controls the model offers, and click 'Generate Audio'. The form changes with the model: music models show a Style list, speech models show a Voice list, and many newer models show their own controls (voice, lyrics, tempo, reference audio, and so on) built from the model's options. Generated tracks appear in a waveform player with play, mute, volume, a Download Audio button and an Audio Editor panel, and are kept in a history grid. You can also drag an audio file onto the page to use as a reference input for models that accept audio.
+Audio Studio is one form for several kinds of audio. You choose a model, type a prompt, set the controls the model offers, and click 'Generate Audio'. Examples of models are Suno for songs, MiniMax, ElevenLabs, Gemini or Fish Audio for speech, Lyria or MiniMax Music for music, and Suno Generate Sounds or MM Audio for sound effects.
+
+The form changes with the model. Music models show a Style list, and speech models show a Voice list. Many newer models show their own controls, such as voice, lyrics, tempo and reference audio. These controls are built from the model's options.
+
+Generated tracks appear in a waveform player with play, mute, volume, a Download Audio button and an Audio Editor panel. They are also kept in a history grid. You can drag an audio file onto the page to use as a reference input for models that accept audio.
 
 **Best for:** Creators who need background music, a voice-over, a song, or sound effects for videos, and beginners who want to try several audio models from one place.
 
@@ -172,7 +176,7 @@ For MiniMax speech models (type tts) you get a Voice list (Female 1, Male Qingse
 
 ### Model-specific controls
 
-Newer models show their own options right under the prompt, for example ElevenLabs 'Voice' (voice_daniel, voice_liam), Suno 'Loop', 'Sound Tempo' and 'Sound Key', Suno vocal gender and style weight, MiniMax Music lyrics and instrumental toggle, and Gemini TTS speakers/scene settings.
+Newer models show their own options right under the prompt. ElevenLabs has 'Voice' (voice_daniel, voice_liam). Suno has 'Loop', 'Sound Tempo' and 'Sound Key', plus vocal gender and style weight. MiniMax Music has lyrics and an instrumental toggle. Gemini TTS has speaker and scene settings.
 
 **Why use it:** Get the most out of that particular model.
 
@@ -222,7 +226,9 @@ The 'Generate Audio' button starts the job. While it runs the button reads 'Gene
 
 ### Prompt tools menu (More tools)
 
-The three-dot 'More tools' menu next to the prompt box has three items: 'GTM Boost' (opens a prompt helper seeded with your current text and writes the result into the prompt box), 'Recipes' (opens the recipe picker for the audio studio) and 'Prompts' (opens the prompt gallery; choosing one fills the prompt box).
+The three-dot 'More tools' menu next to the prompt box has three items.
+
+'GTM Boost' opens a prompt helper seeded with your current text and writes the result into the prompt box. 'Recipes' opens the recipe picker for the audio studio. 'Prompts' opens the prompt gallery, and choosing a prompt fills the prompt box.
 
 **Why use it:** Get a ready-made or improved prompt instead of starting from a blank box.
 
@@ -234,7 +240,7 @@ The three-dot 'More tools' menu next to the prompt box has three items: 'GTM Boo
 
 The 'Personalize' button opens the personalization window (contact finder). When a contact is selected, placeholders such as {{firstName}} written in your prompt are replaced with that contact's details when you generate.
 
-**Why use it:** Make a personalised voice message or jingle for a specific person without retyping the text.
+**Why use it:** Make a personalized voice message or jingle for a specific person without retyping the text.
 
 **You need:** A selected contact and a prompt that uses placeholders.
 

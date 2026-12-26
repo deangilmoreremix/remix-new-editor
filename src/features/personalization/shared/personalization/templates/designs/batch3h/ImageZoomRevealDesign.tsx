@@ -13,6 +13,7 @@
 
 import React from 'react'
 import { ImageZoomReveal } from '../../_upstream/rve-image-zoom-reveal/ImageZoomReveal'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import { darkenColor, slotText, type DesignAdapterProps } from '../shared'
 import { RveDesignStage } from '../rveSharedDesign'
 import {
@@ -44,6 +45,7 @@ export const RveImageZoomRevealDesign: React.FC<DesignAdapterProps> = (props) =>
   return (
     <RveDesignStage designId="rve-image-zoom-reveal" props={props}>
       <ImageZoomReveal
+        exportCompat={useWebExportCompat()}
         background={sceneBackground(props)}
         frameRadius={`${Math.round(12 * f)}px`}
         frameBorder={`${Math.max(2, Math.round(3 * f))}px solid ${darkenColor(primary, 0.45)}`}

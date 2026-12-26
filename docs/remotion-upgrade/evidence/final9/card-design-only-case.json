@@ -1,0 +1,596 @@
+{
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 10256,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 1038,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1201,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32641,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 866,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5840,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 19.5,
+      "right": 97.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 103.1,
+      "right": 230.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast,",
+      "left": 19.5,
+      "right": 73.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "friendly",
+      "left": 78.4,
+      "right": 164.1,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "repairs",
+      "left": 168.7,
+      "right": 245.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 18.8,
+      "right": 229.8,
+      "top": 329.1,
+      "bottom": 363.1,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast, friendly repairs",
+      "left": 18.8,
+      "right": 267.1,
+      "top": 370.8,
+      "bottom": 400.8,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5374/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4a pick a design (recommended, add on top)",
+   "ok": true,
+   "ms": 3441,
+   "detail": {
+    "id": "design-rec-rve-animated-list",
+    "added": "ADDED TO YOUR VIDEO | Animated Bullets | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on th"
+   }
+  },
+  {
+   "step": "C1 settled end card: where are its pieces (stage px)?",
+   "ok": true,
+   "ms": 2078,
+   "detail": {
+    "pieces": [
+     {
+      "t": "Acme Plumbing",
+      "r": [
+       735,
+       505,
+       1185,
+       575
+      ]
+     },
+     {
+      "t": "acme-plumbing.example",
+      "r": [
+       743,
+       595,
+       1177,
+       637
+      ]
+     },
+     {
+      "t": "Call 555-0100",
+      "r": [
+       821,
+       673,
+       1099,
+       719
+      ]
+     },
+     {
+      "t": "IMG",
+      "r": [
+       749,
+       345,
+       1171,
+       486
+      ]
+     }
+    ],
+    "target": {
+     "t": "IMG",
+     "r": [
+      749,
+      345,
+      1171,
+      486
+     ]
+    }
+   }
+  },
+  {
+   "step": "C2 drag the headline (real mouse) onto a piece of the end card",
+   "ok": true,
+   "ms": 7,
+   "detail": {
+    "skipped": "design-only case: no layer is moved onto the card",
+    "headBefore": [
+     40,
+     794,
+     691,
+     852
+    ]
+   }
+  },
+  {
+   "step": "E1 the playhead stays AWAY from the end card (frame ~30); wait for the analytic probe (no scrubbing onto the ghost frame)",
+   "ok": true,
+   "ms": 6440,
+   "detail": {
+    "probe": {
+     "at": 1798021239763,
+     "asked": [
+      109
+     ],
+     "read": [
+      {
+       "frame": 109,
+       "items": 12,
+       "pieces": [
+        [
+         "picture",
+         0.47
+        ]
+       ]
+      }
+     ]
+    },
+    "playhead": 30,
+    "ghostIssues": [
+     {
+      "code": "design-collision",
+      "text": "ADJUST While the end card fades in, “Acme Plumbing” still shows through a picture (21% of the smaller line, both at least 30% visible). Move your layer away from the end card text, or shorten it. Text inside a design runs into other text or a layer you placed, as measured on the preview. Suggested fix: Move your text layer clear",
+      "fix": true
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST While the end card fades in, the design “Animated Bullets” draws “20% off this week”, which still shows through a picture (39% of the smaller line, both at least 30% visible). The end card's logo can enter 2 frames later, after it has faded out. Text inside a design runs into other text or a layer you placed, as measured ",
+      "fix": true
+     }
+    ]
+   }
+  },
+  {
+   "step": "E3 BEFORE the correction: every frame 104..121 (live stage, product detector)",
+   "ok": true,
+   "ms": 19735,
+   "detail": {
+    "frames": [
+     {
+      "at": 104,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 105,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 106,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 107,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 108,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 109,
+      "hits": 1,
+      "logoVis": [
+       0.47
+      ],
+      "what": [
+       "20% off this week x picture 39% joint 0.39"
+      ]
+     },
+     {
+      "at": 110,
+      "hits": 0,
+      "logoVis": [
+       0.69
+      ],
+      "what": []
+     },
+     {
+      "at": 111,
+      "hits": 0,
+      "logoVis": [
+       0.78
+      ],
+      "what": []
+     },
+     {
+      "at": 112,
+      "hits": 0,
+      "logoVis": [
+       0.85
+      ],
+      "what": []
+     },
+     {
+      "at": 113,
+      "hits": 0,
+      "logoVis": [
+       0.9
+      ],
+      "what": []
+     },
+     {
+      "at": 114,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 115,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 116,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 117,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 118,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 119,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 120,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 121,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     }
+    ],
+    "hitFrames": [
+     109
+    ]
+   }
+  },
+  {
+   "step": "E4 Apply all, Move it; then wait (no scrubbing) and see the issue is gone; then every frame again",
+   "ok": true,
+   "ms": 26721,
+   "detail": {
+    "previewShown": false,
+    "headBefore": [
+     40,
+     794,
+     691,
+     852
+    ],
+    "headAfter": [
+     40,
+     794,
+     691,
+     852
+    ],
+    "ghostIssuesAfterWithoutScrub": [],
+    "frames": [
+     {
+      "at": 104,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 105,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 106,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 107,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 108,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 109,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 110,
+      "hits": 0,
+      "logoVis": [
+       0.39
+      ],
+      "what": []
+     },
+     {
+      "at": 111,
+      "hits": 0,
+      "logoVis": [
+       0.61
+      ],
+      "what": []
+     },
+     {
+      "at": 112,
+      "hits": 0,
+      "logoVis": [
+       0.83
+      ],
+      "what": []
+     },
+     {
+      "at": 113,
+      "hits": 0,
+      "logoVis": [
+       0.9
+      ],
+      "what": []
+     },
+     {
+      "at": 114,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 115,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 116,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 117,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 118,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 119,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 120,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     },
+     {
+      "at": 121,
+      "hits": 0,
+      "logoVis": [],
+      "what": []
+     }
+    ],
+    "hitFrames": []
+   }
+  },
+  {
+   "step": "E5 Undo restores the headline exactly and the ghost is found again (still without scrubbing)",
+   "ok": true,
+   "ms": 10324,
+   "detail": {
+    "undoClicks": 0,
+    "restoredExactly": true,
+    "positionBeforeApply": [
+     40,
+     794,
+     691,
+     852
+    ],
+    "backBox": [
+     40,
+     794,
+     691,
+     852
+    ],
+    "ghostIssuesAfterUndo": [],
+    "probe": {
+     "at": 1798021239763,
+     "asked": [
+      109
+     ],
+     "read": [
+      {
+       "frame": 109,
+       "items": 12,
+       "pieces": [
+        [
+         "picture",
+         0.47
+        ]
+       ]
+      }
+     ]
+    },
+    "allCodes": [
+     "subject-unknown: REVIEW The subject area of the footage is not marked, so text and images cannot be checked",
+     "baked-in-unknown: REVIEW Nobody has checked this video for text, logos or watermarks already baked into it. ",
+     "rights-unverified: REVIEW No licence or ownership record exists for this clip, so commercial use is not verif",
+     "text-contrast-bright: REVIEW This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, ",
+     "text-contrast-bright: REVIEW This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, "
+    ],
+    "barText": "Layout check · 5 to review | REVIEW REQUIRED | SCORE 90/100 | The subject area of the footage is not marked, so text and images cannot be checked against it. Mark where the subject is. | HIDE DETAILS | LAYOUT QUALITY CHECK | REVIEW REQUIRED | SCORE 90/100 | Some things cannot be checked automaticall"
+   }
+  }
+ ],
+ "probeLog": [],
+ "log": {
+  "requests": [],
+  "external": [],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "workarounds": []
+ }
+}

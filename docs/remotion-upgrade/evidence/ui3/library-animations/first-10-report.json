@@ -1,0 +1,563 @@
+{
+ "base": {
+  "ms": 2122,
+  "frames": 90
+ },
+ "rows": [
+  {
+   "blockId": "lt-clean-bar",
+   "ok": true,
+   "pass": true,
+   "ms": 7072,
+   "bytes": 354432,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 51606,
+     "bbox": [
+      120,
+      830,
+      489,
+      969
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 51518,
+     "bbox": [
+      120,
+      830,
+      489,
+      969
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 51485,
+     "bbox": [
+      120,
+      830,
+      489,
+      969
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "lt-neon-border",
+   "ok": true,
+   "pass": true,
+   "ms": 10756,
+   "bytes": 599367,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 187133,
+     "bbox": [
+      178,
+      628,
+      1040,
+      910
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 184199,
+     "bbox": [
+      164,
+      651,
+      1054,
+      887
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 182661,
+     "bbox": [
+      180,
+      631,
+      1037,
+      905
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "news-ticker",
+   "ok": true,
+   "pass": true,
+   "ms": 11617,
+   "bytes": 846193,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 356667,
+     "bbox": [
+      96,
+      792,
+      1823,
+      1007
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 365115,
+     "bbox": [
+      96,
+      792,
+      1823,
+      1007
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 373663,
+     "bbox": [
+      96,
+      792,
+      1823,
+      1011
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "mk-callout-highlight",
+   "ok": true,
+   "pass": true,
+   "ms": 5579,
+   "bytes": 614284,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 23101,
+     "bbox": [
+      1032,
+      438,
+      1622,
+      652
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 22484,
+     "bbox": [
+      1032,
+      438,
+      1622,
+      652
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 20888,
+     "bbox": [
+      1032,
+      439,
+      1622,
+      652
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "yt-lower-third",
+   "ok": true,
+   "pass": true,
+   "ms": 5501,
+   "bytes": 443755,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 86044,
+     "bbox": [
+      634,
+      864,
+      1288,
+      999
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 85908,
+     "bbox": [
+      634,
+      864,
+      1288,
+      999
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 85815,
+     "bbox": [
+      634,
+      864,
+      1288,
+      999
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "instagram-follow",
+   "ok": false,
+   "error": "The animations could not be added: Could not draw image with src=\"http://localhost:5333/hyperframes/blocks/assets/avatar.jpg\" to canvas: The image is in a broken state. This usually means the image failed to load - check that the URL is valid and accessible.",
+   "ms": 2919
+  },
+  {
+   "blockId": "snow",
+   "ok": true,
+   "pass": true,
+   "ms": 8023,
+   "bytes": 1074587,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 9999,
+     "bbox": [
+      4,
+      0,
+      1900,
+      1079
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 9664,
+     "bbox": [
+      6,
+      7,
+      1915,
+      1079
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 9385,
+     "bbox": [
+      0,
+      0,
+      1913,
+      1079
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "rui:animated-bar-chart",
+   "ok": true,
+   "pass": true,
+   "ms": 5596,
+   "bytes": 441901,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 2073474,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 2073062,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 2072869,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "rui:arrow-annotate",
+   "ok": true,
+   "pass": false,
+   "ms": 6879,
+   "bytes": 348467,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 635,
+     "bbox": [
+      824,
+      444,
+      894,
+      519
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 1462,
+     "bbox": [
+      824,
+      443,
+      1053,
+      601
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 1733,
+     "bbox": [
+      824,
+      443,
+      1063,
+      601
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  },
+  {
+   "blockId": "tpl:free:brush-stroke-reveal",
+   "ok": true,
+   "pass": true,
+   "ms": 5837,
+   "bytes": 411059,
+   "changedPx": [
+    {
+     "t": 0.8,
+     "n": 2073600,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    },
+    {
+     "t": 1.6,
+     "n": 2073342,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    },
+    {
+     "t": 2.4,
+     "n": 2073149,
+     "bbox": [
+      0,
+      0,
+      1919,
+      1079
+     ]
+    }
+   ],
+   "streams": [
+    "video:h264 1920x1080",
+    "audio:aac"
+   ]
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "failed": [
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "http://localhost:5333/fixtures/ml-ramp.mp4",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point",
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

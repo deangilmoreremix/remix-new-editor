@@ -15,6 +15,8 @@
 //   upstream : } from "../../pixel-kit";
 //   this copy: } from "../pixel-kit";
 // No other byte of the upstream body differs.
+// EDITED COPY (slice designs4, hash re-pinned on purpose): the internal canvas height is derived from the frame (tallCanvasHeight), so taller
+// frames (9:16, 4:5, 1:1, 4:3) get more rows instead of a letterbox; at 16:9 the height is the original 270 and nothing else changes.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -24,26 +26,25 @@
 // latest price counts up in BitmapText. Pure-deterministic sample series ($0, seamless loop).
 // Horizontal 480x270 (finance / market-data / fintech catalog binding — candlestick, not line).
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   PixelStage, PixelDither, CrtScanlines, CrtVignette, CrtNoise,
-  BitmapText, cyclePalette, lerpRGB, rgb, quantizeToCell, seed, type RGB,
+  BitmapText, cyclePalette, lerpRGB, rgb, quantizeToCell, seed, tallCanvasHeight, type RGB,
 } from "../pixel-kit";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 180; // 6s
 
 const IW = 480;
-const IH = 270;
+const IH0 = 270;
 const snap = (n: number) => Math.round(n);
 
 // Chart plotting box (leave room for grid labels left / price tag right, header up top).
 const PLOT_X0 = 30;
 const PLOT_X1 = 462;
-const PLOT_Y0 = 52;   // top of price area
-const PLOT_Y1 = 232;  // bottom of price area
+const PLOT_Y00 = 52;   // top of price area
+const PLOT_Y10 = 232;  // bottom of price area
 const PLOT_W = PLOT_X1 - PLOT_X0;
-const PLOT_H = PLOT_Y1 - PLOT_Y0;
 
 const hexToRgb = (h: string): RGB => {
   const m = h.replace("#", "");
@@ -109,14 +110,24 @@ const seedFrac = (n: number) => seed(n);
 // seeded signed value in [-1,1)
 const seedSigned = (n: number) => seed(n) * 2 - 1;
 
-// Map a 0..1 price to a plot-y (inverted: high price = small y), quantized to a 3px cell.
-const priceToY = (p: number) => quantizeToCell(snap(PLOT_Y1 - p * PLOT_H), 3);
 
 export const PixelCandlestickOhlc: React.FC<PixelCandlestickOhlcProps> = ({
   backgroundColor, gridColor, bullColor, bearColor, accentColor,
   candleCount, volatility, cycleSpeed, ticker,
 }) => {
   const frame = useCurrentFrame();
+  // Tall frames: the canvas gains rows (no letterbox); the header drops below the top platform strip and the plot grows to use the height,
+  // ending above the bottom strip. 16:9 and wider: IH = 270, both pads 0, unchanged.
+  const { width: VW, height: VH } = useVideoConfig();
+  const IH = tallCanvasHeight(IW, IH0, VW, VH);
+  const extra = IH - IH0;
+  const topPad = Math.round(extra * 0.1);
+  const botPad = Math.round(extra * 0.22);
+  const PLOT_Y0 = PLOT_Y00 + topPad;
+  const PLOT_Y1 = PLOT_Y10 + extra - botPad;
+  const PLOT_H = PLOT_Y1 - PLOT_Y0;
+  // Map a 0..1 price to a plot-y (inverted: high price = small y), quantized to a 3px cell.
+  const priceToY = (p: number) => quantizeToCell(snap(PLOT_Y1 - p * PLOT_H), 3);
   const grid = hexToRgb(gridColor);
   const bull = hexToRgb(bullColor);
   const bear = hexToRgb(bearColor);
@@ -242,10 +253,10 @@ export const PixelCandlestickOhlc: React.FC<PixelCandlestickOhlcProps> = ({
           <rect x={PLOT_X0} y={PLOT_Y0} width={PLOT_W} height={PLOT_H} fill={rgb(lerpRGB(hexToRgb(backgroundColor), grid, 0.18), 0.5)} />
 
           {/* header: ticker (left) + live price (right, color-coded, counts up) */}
-          <BitmapText text={ticker.toUpperCase()} x={PLOT_X0} y={18} cell={2} color={rgb(accent)} align="left" />
-          <BitmapText text="OHLC" x={PLOT_X0} y={36} cell={1} color={rgb(lerpRGB(accent, grid, 0.5))} align="left" />
-          <BitmapText text={`$${dispPrice}`} x={PLOT_X1} y={16} cell={2} color={rgb(isUp ? bull : bear)} align="right" />
-          <BitmapText text={changeLabel} x={PLOT_X1} y={36} cell={1} color={rgb(isUp ? bull : bear, 0.85)} align="right" />
+          <BitmapText text={ticker.toUpperCase()} x={PLOT_X0} y={18 + topPad} cell={2} color={rgb(accent)} align="left" />
+          <BitmapText text="OHLC" x={PLOT_X0} y={36 + topPad} cell={1} color={rgb(lerpRGB(accent, grid, 0.5))} align="left" />
+          <BitmapText text={`$${dispPrice}`} x={PLOT_X1} y={16 + topPad} cell={2} color={rgb(isUp ? bull : bear)} align="right" />
+          <BitmapText text={changeLabel} x={PLOT_X1} y={36 + topPad} cell={1} color={rgb(isUp ? bull : bear, 0.85)} align="right" />
 
           {/* grid + candles + marker */}
           {gridNodes}

@@ -1,0 +1,45 @@
+{
+ "noise": 0.49,
+ "rows": [
+  {
+   "id": "look-light-leak",
+   "label": "look: light leak (frame 30 of 60)",
+   "group": null,
+   "baseline": "look-neutral-f30",
+   "parity": 0.41,
+   "noise_floor": 0.49,
+   "effect_preview": 46.6,
+   "effect_export": 46.62
+  },
+  {
+   "id": "look-light-leak-effects",
+   "label": "look: light leak, @remotion/effects engine (frame 30 of 60)",
+   "group": null,
+   "baseline": "look-neutral-f30",
+   "parity": 0.41,
+   "noise_floor": 0.49,
+   "effect_preview": 46.6,
+   "effect_export": 46.62
+  },
+  {
+   "id": "look-light-leak-effects-hue",
+   "label": "look: light leak, @remotion/effects engine, hue shift 180",
+   "group": null,
+   "baseline": "look-neutral-f30",
+   "parity": 0.38,
+   "noise_floor": 0.49,
+   "effect_preview": 48.63,
+   "effect_export": 48.65
+  },
+  {
+   "id": "look-neutral-f30",
+   "label": "look: none (frame 30)",
+   "group": null,
+   "baseline": "look-neutral-f30",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  }
+ ]
+}

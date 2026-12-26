@@ -35,7 +35,8 @@ export function findHelp(start) {
   for (let i = 0; el && i < 6; i++, el = el.parentElement) {
     if (el.closest(SKIP)) return null;
     // Sidebar items and Apps hub cards carry their route id: show that studio's own description.
-    const studio = el.dataset.sidebarItem || el.dataset.studio ? studioEntry(el.dataset.sidebarItem || el.dataset.studio) : null;
+    const cardId = el.dataset.sidebarItem || (el.dataset.studioRoot === undefined ? el.dataset.studio : '');
+    const studio = cardId ? studioEntry(cardId) : null;
     if (studio) return { el, entry: studio };
     // Copy supplied by the studio at render time: data-help-text is the sentence, data-help-name an optional heading.
     if (el.dataset.helpText) {

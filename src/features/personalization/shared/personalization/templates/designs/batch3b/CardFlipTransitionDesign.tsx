@@ -22,17 +22,21 @@ import React from 'react'
 import { CardFlipTransition } from '../../_upstream/card-flip-transition/CardFlipTransition'
 import { DesignStage, TRANSPARENT, pickColor, slotText, type DesignAdapterProps } from '../shared'
 import { charsPerLine, fitWords } from './shared'
+import { CardFlipTransitionExport } from '../webExportCompat/CardFlipTransitionExport'
+import { useWebExportCompat } from '../webExportCompat/compat'
 
 export const CARD_FLIP_END_FRAME = 75
 const LABEL_FONT_SIZE = 180
 
 export const CardFlipTransitionDesign: React.FC<DesignAdapterProps> = (props) => {
+  // Export only: the web renderer ignores `perspective` / `preserve-3d`, so it draws an equivalent structure (see webExportCompat).
+  const Flip = useWebExportCompat() ? CardFlipTransitionExport : CardFlipTransition
   const perLine = charsPerLine(props.width, LABEL_FONT_SIZE, { letterSpacing: 6 })
   const label = fitWords(slotText(props, 'businessName', ['headline']), perLine, 2)
 
   return (
     <DesignStage designId="card-flip-transition" props={props}>
-      <CardFlipTransition
+      <Flip
         colorBefore={pickColor([props.colors?.primary], '#22223b')}
         colorAfter={TRANSPARENT}
         labelBefore={label}

@@ -139,6 +139,7 @@ export type QualityIssueCode =
   | 'text-too-small'
   | 'missing-glyphs'
   | 'platform-safe-area'
+  | 'design-collision'
 
 export interface QualityIssue {
   code: QualityIssueCode
@@ -152,6 +153,10 @@ export interface QualityIssue {
   fixable: boolean
   /** `track` = found by following the subject through the video (can be fixed with keyframes). */
   source?: 'track' | 'ocr'
+  /** `design-collision` only: the planned move of the customer's own layer that clears the design (see designCollisionFix.ts). Absent when none fits. */
+  move?: import('./designCollisionFix').DesignCollisionMove
+  /** `design-collision` at the end card's cross-dissolve, where no layer move clears it: hold the card's logo back this many frames (`endCardLogoDelay`). */
+  endCardFix?: { logoDelay: number }
 }
 
 export interface QualityReport {

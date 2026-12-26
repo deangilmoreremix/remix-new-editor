@@ -44,5 +44,31 @@ Live `Player`, 60 edits of the business name / headline text (re-render + two an
 
 33 ms is the floor of this measurement (two `requestAnimationFrame` ticks at 60 Hz), so the preview kept up with the display in this headless run; the single 58 ms outlier in 9:16 is one slow edit. Headless Chromium has no real GPU compositing, and this is a simple composition (default layout, no video); a busy design with real video was not measured.
 
+## Long exports (slice export2, `harness/export2/`, `evidence/export2/avsync-long.txt`, `ffprobe.txt`)
+
+Same machine class (4 vCPU, no GPU), one run each, production `exportPersonalizedVideo`, synthetic source footage, only JS heap reported (process RSS/PSS sampling was unreliable on the shared machine).
+
+| Export | Frames | Wall time | JS heap peak | Decoded |
+|---|---|---|---|---|
+| 20 s, 1920x1080, 30 fps | 600 | 40-48 s | about 52 MB | h264 1920x1080 600 frames, container 20.0107 s, A/V onset offsets 0 ms |
+| 20 s, 1280x720, 60 fps | 1200 | 63 s | 66 MB | h264 1280x720 60/1 1200 frames, container 20.0107 s, A/V onset offsets 0 ms |
+| 4 s GIF 9:16, 24 fps, 480 px | 50 | not timed | not measured | 480x853 GIF89a, 4.000 s |
+| 3 s light-leak look: effects engine / classic / none | 90 | 15.8 s / 14.1 s / 4.8 s | not measured | frame differs from no-leak by 88.04 / 88.01 |
+
+JS heap peaks were 52 MB (20 s 1080p) and 66 MB (20 s 720p 60 fps), the same range as the 65 MB peak of the 100-video batch above; only two long runs exist, so no scaling claim is made. Library-animation sweep (slice ui3): 147 items at 3 s 1080p, timing not recorded per item; the exporter stalled on some items in three runs (a 100 s timeout and fresh page were added; cause not found).
+
+## Same export in three engines (slice browsers, `evidence/browsers/`)
+
+One 5 s, 1080p, 30 fps, 150-frame project, production `exportPersonalizedVideo` to MP4 (H.264 + AAC), single run each, same 4 vCPU machine, no GPU (software GL: Chromium SwiftShader, Firefox and WebKitGTK Mesa llvmpipe in Xvfb). Indicative only, not a statement about these browsers on real hardware.
+
+| Engine | Wall time | Output |
+|---|---|---|
+| Chromium 158 | **8.5 s** | 313 KB |
+| WebKitGTK 2.52.6 (not Safari; needs `AllowWebGLInWorkers`) | 29.0 s | 370 KB |
+| Firefox 162.0.1 (headed in Xvfb) | **61.8 s** (about 7 times Chromium) | 264 KB |
+
+## Library sweep (slice libanim)
+665 ids, 3 s 1080p export each through the production path; 3 heavy `mg:` items did not finish within the 150-420 s per-item test limit on this shared 4-core box (they are among the 7 FAIL ids); per-item timing was not recorded.
+
 ## Not measured
-Memory of a real source video / audio in a batch (the batch used an image poster as the source), Firefox/Safari timings, a GPU-backed browser, and batches above 100.
+Memory of a real source video / audio in a batch (the batch used an image poster as the source), process memory (RSS) of long exports, exports longer than 20 s, Safari timings, Firefox/WebKit batches or other aspect ratios, a GPU-backed browser, and batches above 100.

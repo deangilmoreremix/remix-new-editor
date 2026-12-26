@@ -108,17 +108,21 @@ describe('TextTypographyControls', () => {
     expect(onChange).toHaveBeenLastCalledWith({ anchor: 'bottom-right' })
   })
 
-  it('a call-to-action only gets the settings that apply to its pill (no outline, shadow, background, gradient, anchor or opacity)', () => {
+  it('a call-to-action gets the settings that apply to its pill (spacing, case, size, opacity, outline, shadow) and not background, gradient or anchor', () => {
     const cta = createLayer('cta', { id: 'cta' })
     render(<TextTypographyControls layer={cta} onChange={vi.fn()} brand={BRAND} />)
-    expect(screen.queryByTestId('typo-outline')).toBeNull()
+    expect(screen.getByTestId('typo-outline')).toBeTruthy()
+    expect(screen.getByTestId('typo-shadow')).toBeTruthy()
+    expect(screen.getByTestId('typo-text-opacity')).toBeTruthy()
     expect(screen.queryByTestId('typo-background')).toBeNull()
+    expect(screen.queryByTestId('typo-gradient')).toBeNull()
     expect(screen.queryByTestId('anchor-center')).toBeNull()
     expect(screen.getByTestId('typo-letter-spacing')).toBeTruthy()
   })
 
-  it('says why the outline is not drawn on gradient or see-through text', () => {
-    setup({ typography: { outline: { color: '#000000', width: 0.04 }, gradient: { from: '#ffffff', to: '#ffff00', angle: 90 } } })
-    expect(screen.getByTestId('outline-unavailable')).toBeTruthy()
+  it('no longer warns that the outline is unavailable on gradient or see-through text (it is drawn)', () => {
+    setup({ typography: { outline: { color: '#000000', width: 0.04 }, gradient: { from: '#ffffff', to: '#ffff00', angle: 90 }, textOpacity: 0.5 } })
+    expect(screen.queryByTestId('outline-unavailable')).toBeNull()
+    expect(screen.getByTestId('typo-outline-width')).toBeTruthy()
   })
 })

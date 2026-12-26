@@ -152,6 +152,7 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
     features: [
       f('batch-links', 'Per-contact personalized links', 'Existing per-recipient links and outputs.', 'local', 'ready', { existing: 'lib/editor/personalize/perContact.js' }),
       f('batch-queue', 'Batch spoken lines (pause, resume, retry, recovery)', 'Speak a personalized line for every saved contact with the free local voice, one at a time. Duplicates are skipped; an interrupted batch can be resumed. Spoken audio only: batch video rendering is not included.', 'local', 'ready', { requires: ['tts'], existing: 'localAI/batch/BatchPersonalizationQueue' }),
+      f('batch-overlay-video', 'Batch branded videos (one per contact)', 'Render the video you approved once per saved contact or business, with their own name, phone, website, offer and call to action, one after another in your browser. Free: no AI, no credits. Progress, cancel, retry failed, file naming and downloads included.', 'local', 'ready', { existing: 'localAI/batch/overlayVideoBatch' }),
       f('batch-video', 'Batch talking-photo videos', 'One authorized photo, one personalized video per saved contact, rendered one after another in your browser. Practice previews: basic 2D mouth animation, recorded in real time, not meant for sending to clients.', 'local', 'experimental', { requires: ['talking-photo'], existing: 'localAI/batch/videoBatch' }),
     ],
   },

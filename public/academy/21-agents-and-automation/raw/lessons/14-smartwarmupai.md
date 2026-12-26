@@ -83,7 +83,19 @@ Open Analytics for Emails sent, Open rate and Reply rate, then Deliverability fo
 
 ## What it is
 
-SmartWarmupAI (#/smartwarmupai, under Marketing & Outreach in the side menu) embeds a full email outreach dashboard with two tabs at the top: Dashboard and Help. It opens on Accounts (your mailboxes). The dashboard's own side menu has Inbox; an Email group (Accounts, Campaigns, Contacts, Lead finder, Forms, Analytics, Reports, Deliverability, Placement tests); a CRM group (Pipelines, Deals, Tasks, Meetings); a Resources group (Templates, Integrations, Automations, API Keys, Audit log); and Settings. Ask Remie in the header opens its AI assistant. Deep links open a view directly: #/smartwarmupai/mailboxes, /campaigns, /inbox, /contacts, /pipeline (Deals), /deliverability, /automations, /integrations, /dashboard (Analytics), /settings (Settings > Profile) and /help (the Help tab, optionally followed by a page path such as #/smartwarmupai/help/guides/warmup/). Header row: above the dashboard, next to the Dashboard and Help tabs, a 'Features' link on the right opens the public SmartWarmupAI feature pages at /email-warmup (a hub plus pages for warmup, mailboxes, campaigns, inbox, lead finder, CRM, automations, sending, analytics, deliverability, integrations and developers, and use-case pages for founders, agencies, sales teams, recruiters and fundraising). The same pages are linked as 'Feature pages →' under the SmartWarmupAI card in the Apps hub. Important: as built here, the dashboard is not in demo mode. It talks to the live SmartWarmupAI backend and uses your SmartVideo sign-in as its login, so there is no separate sign-in screen. After a quiet period the backend can need up to a minute to wake up; the studio then shows 'Starting SmartWarmupAI… this can take up to a minute after a quiet period.' A recorded sample-data mode (a sample workspace called Sunrise Labs, where nothing is really sent or saved and views without data say 'This view has no recorded demo data yet.') only appears when a copy of the app is built without the live settings. Real mailboxes, warmup and sending still depend on the mailboxes you connect, on Google or Microsoft sign-in being set up for the deployment, and on connected apps. The dashboard and Help are based on an open-source project and renamed to SmartWarmupAI; pages and labels about plans, billing, 'SmartWarmupAI Cloud', pricing or support describe the original project's hosted service, not a SmartWarmupAI plan.
+SmartWarmupAI (#/smartwarmupai, under Marketing & Outreach in the side menu) embeds a full email outreach dashboard with two tabs at the top: Dashboard and Help. It opens on Accounts, which lists your mailboxes. Ask Remie in the header opens its AI assistant.
+
+The dashboard's own side menu has Inbox and Settings, plus three groups. The Email group has Accounts, Campaigns, Contacts, Lead finder, Forms, Analytics, Reports, Deliverability and Placement tests. The CRM group has Pipelines, Deals, Tasks and Meetings. The Resources group has Templates, Integrations, Automations, API Keys and Audit log.
+
+Deep links open a view directly. They are #/smartwarmupai/mailboxes, /campaigns, /inbox, /contacts, /pipeline (Deals), /deliverability, /automations, /integrations, /dashboard (Analytics), /settings (Settings > Profile) and /help. The Help link opens the Help tab, and it can be followed by a page path such as #/smartwarmupai/help/guides/warmup/.
+
+In the header row above the dashboard, next to the Dashboard and Help tabs, a 'Features' link on the right opens the public SmartWarmupAI feature pages at /email-warmup. These include a hub and pages for warmup, mailboxes, campaigns, inbox, lead finder, CRM, automations, sending, analytics, deliverability, integrations and developers. They also include use-case pages for founders, agencies, sales teams, recruiters and fundraising. The same pages are linked as 'Feature pages →' under the SmartWarmupAI card in the Apps hub.
+
+Important: as built here, the dashboard is not in demo mode. It talks to the live SmartWarmupAI backend and uses your SmartVideo sign-in as its login, so there is no separate sign-in screen. After a quiet period, the backend can need up to a minute to wake up. The studio then shows 'Starting SmartWarmupAI… this can take up to a minute after a quiet period.'
+
+A recorded sample-data mode only appears when a copy of the app is built without the live settings. It uses a sample workspace called Sunrise Labs. Nothing is really sent or saved there, and views without data say 'This view has no recorded demo data yet.' Real mailboxes, warmup and sending still depend on the mailboxes you connect. They also depend on Google or Microsoft sign-in being set up for the deployment, and on connected apps.
+
+The dashboard and Help are based on an open-source project and renamed to SmartWarmupAI. Pages and labels about plans, billing, 'SmartWarmupAI Cloud', pricing or support describe the original project's hosted service. They do not describe a SmartWarmupAI plan.
 
 **Best for:** Teams and agencies who send cold email and want mailbox warmup, sequences, replies, contacts and simple CRM in one place.
 
@@ -120,7 +132,11 @@ SmartWarmupAI (#/smartwarmupai, under Marketing & Outreach in the side menu) emb
 
 ### Connect mailboxes (Accounts)
 
-Open Accounts in the side menu or go to #/smartwarmupai/mailboxes (the studio also opens here by default). The list shows each mailbox with Warmup, Inbox, Health and Last observed, and filters Healthy, Warming and Needs attention, plus Search by email… and Tags. Click Add account and choose Google (Sign in with Google for Workspace, App password for personal Gmail or any Workspace mailbox, or Workspace domain grant), Microsoft (Whole organization or Sign in one mailbox), Other (SMTP / IMAP), or Import mailboxes. Sending domains lists your domains; Invite client to connect sends a client a link to connect their own mailbox. Click a mailbox to open its drawer with tabs Overview, Deliverability, Analytics, Warmup, Sending and Settings.
+Open Accounts in the side menu or go to #/smartwarmupai/mailboxes. The studio also opens here by default. The list shows each mailbox with Warmup, Inbox, Health and Last observed. It has the filters Healthy, Warming and Needs attention, plus Search by email… and Tags.
+
+Click Add account and choose one of these options. Google offers Sign in with Google for Workspace, App password for personal Gmail or any Workspace mailbox, or Workspace domain grant. Microsoft offers Whole organization or Sign in one mailbox. The other options are Other (SMTP / IMAP) and Import mailboxes.
+
+Sending domains lists your domains. Invite client to connect sends a client a link to connect their own mailbox. Click a mailbox to open its drawer with the tabs Overview, Deliverability, Analytics, Warmup, Sending and Settings.
 
 **Why use it:** Every warmup, campaign and inbox feature works on the mailboxes you connect here.
 
@@ -130,7 +146,11 @@ Open Accounts in the side menu or go to #/smartwarmupai/mailboxes (the studio al
 
 ### Warmup
 
-Open a mailbox from Accounts and go to its Warmup tab, then click Start warmup (Resume warmup if paused; Pause stops it while keeping the ramp history). Ramp configuration sets Starting volume, Daily increase, Maximum volume and Reply rate; the Help guide gives defaults of 10 emails a day rising by 1 a day to 40. Sending window sets Start time and End time; Sending days offers Every day, Weekdays, Follow sending plan or single days. Where warmup mail goes chooses its own folder, leaving it in the inbox, or archiving it. The drawer also shows Warmup today, Reply target, Days warming and Warmup reputation, and Domain authentication checks SPF, DKIM and DMARC. Several mailboxes can be started at once from the list.
+Open a mailbox from Accounts and go to its Warmup tab. Click Start warmup, or Resume warmup if it is paused. Pause stops warmup while keeping the ramp history.
+
+Ramp configuration sets Starting volume, Daily increase, Maximum volume and Reply rate. The Help guide gives defaults of 10 emails a day, rising by 1 a day to 40. Sending window sets Start time and End time. Sending days offers Every day, Weekdays, Follow sending plan or single days. Where warmup mail goes lets you choose its own folder, leave it in the inbox, or archive it.
+
+The drawer also shows Warmup today, Reply target, Days warming and Warmup reputation. Domain authentication checks SPF, DKIM and DMARC. You can start several mailboxes at once from the list.
 
 **Why use it:** Warmup sends natural-looking emails between participating mailboxes and records where they land, so you can spot delivery problems before cold outreach.
 
@@ -140,7 +160,11 @@ Open a mailbox from Accounts and go to its Warmup tab, then click Start warmup (
 
 ### Campaigns and sequences
 
-Open Campaigns or go to #/smartwarmupai/campaigns. Click New campaign: enter the Campaign name, choose Who should get it? (a lead list, or Import new leads from a CSV), What will they receive? (the email steps), When, and from which mailboxes? (Start as soon as it launches or On a date, Sending window, Maximum per mailbox per day, and Tracking and replies switches: Stop on reply, Stop on meeting booked, Track opens, Track clicks, Add UTM parameters, Unsubscribe header), then Review and launch shows a Launch plan. Each campaign has tabs Overview, Leads, Steps, Schedule and Settings. Steps can be Email, If / else, If they reply, Switch, Go to a step or AI step; Write with AI suggests email copy and subject ideas. Folders groups campaigns.
+Open Campaigns or go to #/smartwarmupai/campaigns. Click New campaign and enter the Campaign name. Then choose these four things.
+
+Who should get it? Choose a lead list, or Import new leads from a CSV. What will they receive? These are the email steps. When, and from which mailboxes? This sets Start as soon as it launches or On a date, Sending window and Maximum per mailbox per day. It also has the Tracking and replies switches: Stop on reply, Stop on meeting booked, Track opens, Track clicks, Add UTM parameters and Unsubscribe header. Finally, Review and launch shows a Launch plan.
+
+Each campaign has the tabs Overview, Leads, Steps, Schedule and Settings. Steps can be Email, If / else, If they reply, Switch, Go to a step or AI step. Write with AI suggests email copy and subject ideas. Folders groups campaigns.
 
 **Why use it:** Sends a multi-step cold email sequence from several mailboxes and stops when someone replies.
 
@@ -150,7 +174,9 @@ Open Campaigns or go to #/smartwarmupai/campaigns. Click New campaign: enter the
 
 ### Inbox
 
-Open Inbox at the top of the side menu or go to #/smartwarmupai/inbox. It gathers replies from all your mailboxes. Views include Action required, Hot leads, Needs a reply, Follow up, Declined and Automated, with folders Drafts, Sent, Archive, Spam and Trash. Open a conversation to Reply or Forward, send later (up to 29 days out), Snooze, Mark as unread, Archive thread, pause the contact's follow-ups, insert a saved reply or booking link, or use Edit with AI. AI-drafted replies show Approve & send and Discard. A contact panel shows who you are talking to, with Add as contact.
+Open Inbox at the top of the side menu or go to #/smartwarmupai/inbox. It gathers replies from all your mailboxes. Views include Action required, Hot leads, Needs a reply, Follow up, Declined and Automated. The folders are Drafts, Sent, Archive, Spam and Trash.
+
+Open a conversation to Reply or Forward, or to send later (up to 29 days out). You can also Snooze, Mark as unread, Archive thread, pause the contact's follow-ups, insert a saved reply or booking link, or use Edit with AI. AI-drafted replies show Approve & send and Discard. A contact panel shows who you are talking to, with Add as contact.
 
 **Why use it:** Handle every prospect reply in one place instead of opening each mailbox.
 
@@ -180,7 +206,7 @@ Open Lead finder in the side menu (there is no studio deep link). Pick a categor
 
 ### CRM: Pipelines, Deals, Tasks, Meetings
 
-Under CRM in the side menu: Pipelines (stages a deal moves through; New pipeline), Deals (New deal; deep link #/smartwarmupai/pipeline), Tasks (follow-up to-dos) and Meetings / Calls (calls you schedule and calls prospects book, with Join call, Reschedule and Cancel).
+CRM is in the side menu. It has Pipelines, Deals, Tasks and Meetings / Calls. Pipelines are the stages a deal moves through, with New pipeline. Deals has New deal and the deep link #/smartwarmupai/pipeline. Tasks are follow-up to-dos. Meetings / Calls covers calls you schedule and calls prospects book, with Join call, Reschedule and Cancel.
 
 **Why use it:** Tracks interested prospects from first reply to closed deal.
 
@@ -240,9 +266,9 @@ Deliverability (#/smartwarmupai/deliverability) shows inbox placement, bounce an
 
 ### Settings
 
-Settings at the bottom of the side menu (deep link #/smartwarmupai/settings opens Profile). Groups: Account (Profile, Notifications, Security), Workspace (Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Billing, Limits), Developers (Mailbox sign-in, OAuth apps, Webhooks, Connections) and Advanced (SmartWarmupAI Cloud or Linked instances, Migrate from another tool, Data, Danger zone).
+Settings is at the bottom of the side menu. The deep link #/smartwarmupai/settings opens Profile. Settings has four groups. Account has Profile, Notifications and Security. Workspace has Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Billing and Limits. Developers has Mailbox sign-in, OAuth apps, Webhooks and Connections. Advanced has SmartWarmupAI Cloud or Linked instances, Migrate from another tool, Data and Danger zone.
 
-**Why use it:** Set your timezone, team, sending rules, branding and AI behaviour.
+**Why use it:** Set your timezone, team, sending rules, branding and AI behavior.
 
 **You need:** None to look around.
 
@@ -270,7 +296,13 @@ Click the Help tab above the dashboard, or go to #/smartwarmupai/help. It has Gu
 
 ### API Keys
 
-Under Resources in the dashboard's side menu, API Keys (only for people allowed to manage API keys) shows a summary strip (Active keys, Requests · 24h, Avg latency · 24h, Last call), a "Traffic · last 24h" chart split into 2xx, 4xx and 5xx, a "Quick start" curl snippet (copy it; the secret goes in a Bearer header, and responses carry X-RateLimit-Limit and X-RateLimit-Remaining headers) and the list of keys with a Search box and a refresh button. "Create key" opens "Create API key" with Name (required), optional Description, Permissions (Read-only, Full access or Custom scopes), Rate limit in requests per minute (stepper), Expires (Never, 30 days, 90 days, 365 days) and Advanced (IP allowlist) for allowed IPs or CIDR ranges. The new secret is shown once with a copy button and a warning that closing the dialog discards it. Click a key to open its drawer with created, last used and last IP, requests and errors for 24 hours, endpoint traffic and granted scopes; you can edit and Save it, Revoke it (requests using it fail at once) and, after revoking, Delete it for good.
+API Keys is under Resources in the dashboard's side menu. It is only for people allowed to manage API keys. The page shows a summary strip with Active keys, Requests · 24h, Avg latency · 24h and Last call. A "Traffic · last 24h" chart is split into 2xx, 4xx and 5xx.
+
+A "Quick start" curl snippet can be copied. The secret goes in a Bearer header, and responses carry X-RateLimit-Limit and X-RateLimit-Remaining headers. The list of keys has a Search box and a refresh button.
+
+"Create key" opens "Create API key". It has Name (required) and an optional Description. It also has Permissions (Read-only, Full access or Custom scopes), Rate limit in requests per minute (stepper) and Expires (Never, 30 days, 90 days, 365 days). Advanced (IP allowlist) is for allowed IPs or CIDR ranges. The new secret is shown once with a copy button, and a warning says that closing the dialog discards it.
+
+Click a key to open its drawer. It shows created, last used and last IP, requests and errors for 24 hours, endpoint traffic and granted scopes. You can edit and Save the key. You can Revoke it, and requests using it then fail at once. After revoking, you can Delete it for good.
 
 **Why use it:** Let your own scripts, servers or CI call the app's API with limited, trackable access.
 
@@ -280,7 +312,9 @@ Under Resources in the dashboard's side menu, API Keys (only for people allowed 
 
 ### Audit log
 
-Audit log (Resources, in the side menu) lists the changes made in the workspace over the last 90 days. A strip counts Total events, Creates, Updates and Deletes for the page you see. Filters: a Search box, an Action pick-list, an Entity pick-list and a date picker ("Any date"); "Clear (n)" resets them. The table has When, Action, Entity and a details arrow; opening a row shows its Changes, Metadata and the user agent. Use "← Prev" and "Next →" to move between pages, and the refresh button to reload.
+Audit log (under Resources in the side menu) lists the changes made in the workspace over the last 90 days. A strip counts Total events, Creates, Updates and Deletes for the page you see.
+
+The filters are a Search box, an Action pick-list, an Entity pick-list and a date picker ("Any date"). "Clear (n)" resets them. The table has When, Action, Entity and a details arrow. Opening a row shows its Changes, Metadata and the user agent. Use "← Prev" and "Next →" to move between pages, and the refresh button to reload.
 
 **Why use it:** See who changed what, for example before you undo a setting.
 
@@ -318,7 +352,7 @@ Audit log (Resources, in the side menu) lists the changes made in the workspace 
 
 ### Warm up and launch a first campaign
 
-1. In Accounts click Add account and  connect a mailbox.
+1. In Accounts click Add account and connect a mailbox.
 2. Open the mailbox, go to Warmup and click Start warmup.
 3. Import your prospects in Contacts.
 4. In Campaigns click New campaign, add two Email steps and turn on Stop on reply.

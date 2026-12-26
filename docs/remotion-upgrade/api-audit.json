@@ -1,9 +1,7 @@
 {
  "generated": "2026-12-16",
  "remotionVersion": "4.0.540",
- "notInstalledInSandbox": [
-  "@remotion/rounded-text-box"
- ],
+ "notInstalledInSandbox": [],
  "namespaceImports": {
   "remotion": [
    "personalization"
@@ -544,8 +542,8 @@
      "kind": "const",
      "runtime": true,
      "cls": "missing",
-     "note": "not imported anywhere in src/ or apps/",
-     "basis": "import analysis",
+     "note": "Official replacement for LightLeak, a canvas effect applied through the effects prop of <Solid>/<Img>/<Video>/<HtmlInCanvas> (docs_light-leaks.txt, docs_effects.txt). Probe effect-lightleak-solid (evidence/docsapi/probes): exports through renderStillOnWeb in Chromium 158, preview/export parity 0.00, effect 92.4 vs 92.4. Not wired into the product (needs WebGL2/WebGPU)",
+     "basis": "override",
      "areas": []
     },
     {
@@ -994,7 +992,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "custom-equivalent",
-     "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called",
+     "note": "layoutText (preview/textLayout.ts) is kept: measured against the official function on 21 strings in Chromium 158 (evidence/docsapi/layout-compare.json, REMOTION_DOCS_REVIEW.md section 1). Official fitTextOnNLines/fillTextBox split on spaces only (docs_layout-utils_*.txt); it cannot wrap CJK/Thai or hyphens, keep explicit line breaks or hold a minimum size. Not a drop-in",
      "basis": "override",
      "areas": [
       "recorder-studio"
@@ -1005,7 +1003,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "custom-equivalent",
-     "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called",
+     "note": "layoutText (preview/textLayout.ts) is kept: measured against the official function on 21 strings in Chromium 158 (evidence/docsapi/layout-compare.json, REMOTION_DOCS_REVIEW.md section 1). Official fitText returns a one-line font size only (docs_layout-utils_*.txt); it cannot wrap CJK/Thai or hyphens, keep explicit line breaks or hold a minimum size. Not a drop-in",
      "basis": "override",
      "areas": [
       "timeline-editor"
@@ -1016,7 +1014,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "custom-equivalent",
-     "note": "preview/textLayout.ts layoutText bisects on measureText with role limits and an injectable measurer; official functions not called",
+     "note": "layoutText (preview/textLayout.ts) is kept: measured against the official function on 21 strings in Chromium 158 (evidence/docsapi/layout-compare.json, REMOTION_DOCS_REVIEW.md section 1). Official fitTextOnNLines/fillTextBox split on spaces only (docs_layout-utils_*.txt); it cannot wrap CJK/Thai or hyphens, keep explicit line breaks or hold a minimum size. Not a drop-in",
      "basis": "override",
      "areas": []
     },
@@ -1073,8 +1071,8 @@
      "kind": "const",
      "runtime": true,
      "cls": "used",
-     "note": "",
-     "basis": "import analysis (personalization, non-test)",
+     "note": "Used by Look > Light leak. Deprecated in 4.0.540 (LightLeak.d.ts) in favour of lightLeak() from @remotion/effects/light-leak (docs_light-leaks.txt, docs_api.txt lists both). Export parity 0.00 measured (slice fx)",
+     "basis": "override",
      "areas": [
       "personalization",
       "timeline-editor"
@@ -1570,8 +1568,8 @@
     "partially": 0,
     "custom-equivalent": 0,
     "other-studio-only": 0,
-    "missing": 2,
-    "unsupported-web-renderer": 0,
+    "missing": 1,
+    "unsupported-web-renderer": 1,
     "not-relevant": 0,
     "type-only": 3
    },
@@ -1581,8 +1579,8 @@
      "kind": "const",
      "runtime": true,
      "cls": "used",
-     "note": "",
-     "basis": "import analysis (personalization, non-test)",
+     "note": "Used by the Motion look. docs_motion-blur.txt: \"not recommended anymore\" (colors and opacity can be inaccurate), works without HTML-in-canvas. Export measured earlier: slice fx camera-motion-blur parity 0.30",
+     "basis": "override",
      "areas": [
       "personalization",
       "apps"
@@ -1601,9 +1599,9 @@
      "name": "HtmlInCanvasMotionBlur",
      "kind": "const",
      "runtime": true,
-     "cls": "missing",
-     "note": "not imported anywhere in src/ or apps/",
-     "basis": "import analysis",
+     "cls": "unsupported-web-renderer",
+     "note": "docs_motion-blur.txt: \"In client-side rendering, HTML-in-canvas must be enabled, otherwise a render fails if it includes motion blur\" (renderMediaOnWeb allowHtmlInCanvas, docs_web-renderer_render-media-on-web.txt, default false). Probe motionblur-hic (evidence/docsapi/probes2, Chromium 158, option off): the export did NOT fail, it drew the box unblurred (same as the preview), so no motion blur reaches the file",
+     "basis": "override",
      "areas": []
     },
     {
@@ -1620,9 +1618,11 @@
      "kind": "const",
      "runtime": true,
      "cls": "missing",
-     "note": "not imported anywhere in src/ or apps/",
-     "basis": "import analysis",
-     "areas": []
+     "note": "docs_motion-blur.txt: \"not recommended anymore\" (repeats earlier positions, does not blend frames). Not imported by the product; the Motion look uses CameraMotionBlur and trail copies of its own",
+     "basis": "override",
+     "areas": [
+      "personalization"
+     ]
     },
     {
      "name": "TrailProps",
@@ -2182,6 +2182,61 @@
     }
    ]
   },
+  "@remotion/rounded-text-box": {
+   "version": "4.0.540",
+   "exportCount": 4,
+   "runtimeExports": 1,
+   "counts": {
+    "used": 1,
+    "partially": 0,
+    "custom-equivalent": 0,
+    "other-studio-only": 0,
+    "missing": 0,
+    "unsupported-web-renderer": 0,
+    "not-relevant": 0,
+    "type-only": 3
+   },
+   "exports": [
+    {
+     "name": "createRoundedTextBox",
+     "kind": "const",
+     "runtime": true,
+     "cls": "used",
+     "note": "Text background (preview/textTypography.ts, TextBackgroundBox.tsx); package not installed in this sandbox, so this row comes from imports only",
+     "basis": "override",
+     "areas": [
+      "personalization"
+     ]
+    },
+    {
+     "name": "CreateRoundedTextBoxProps",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "CreateRoundedTextBoxResult",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    },
+    {
+     "name": "TextAlign",
+     "kind": "type",
+     "runtime": false,
+     "cls": "type-only",
+     "note": "",
+     "basis": "declaration",
+     "areas": []
+    }
+   ]
+  },
   "@remotion/shapes": {
    "version": "4.0.540",
    "exportCount": 45,
@@ -2652,7 +2707,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "custom-equivalent",
-     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "note": "Official presentation flagged \"HTML-in-canvas\" (docs_transitions_presentations.txt). Probe trans-blurslide-official (evidence/docsapi/probes2): mid-transition export matches the preview, parity 0.00 in Chromium 158. Not offered by the product (scene transitions are fade/slide/wipe/clock-wipe/iris); Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
      "basis": "override",
      "areas": []
     },
@@ -2679,7 +2734,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "custom-equivalent",
-     "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
+     "note": "Official presentation flagged \"HTML-in-canvas\" (docs_transitions_presentations.txt). Probe trans-crosszoom-official (evidence/docsapi/probes2): mid-transition export matches the preview, parity 0.00 in Chromium 158. Not offered by the product (scene transitions are fade/slide/wipe/clock-wipe/iris); Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
      "basis": "override",
      "areas": []
     },
@@ -2781,6 +2836,7 @@
      "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
      "basis": "override",
      "areas": [
+      "personalization",
       "upstream-templates",
       "timeline-editor",
       "apps"
@@ -2823,6 +2879,7 @@
      "note": "Scene/overlay transitions are implemented by the library-animation system (preview/libraryAnimations.ts) and design add-ons; @remotion/transitions is only inside an imported template",
      "basis": "override",
      "areas": [
+      "personalization",
       "timeline-editor",
       "apps"
      ]
@@ -2835,6 +2892,7 @@
      "note": "",
      "basis": "declaration",
      "areas": [
+      "personalization",
       "timeline-editor"
      ]
     },
@@ -3318,7 +3376,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3336,7 +3394,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3345,7 +3403,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3390,7 +3448,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3399,7 +3457,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3408,7 +3466,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3426,7 +3484,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3435,7 +3493,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     },
@@ -3489,7 +3547,7 @@
      "kind": "enum",
      "runtime": true,
      "cls": "other-studio-only",
-     "note": "Template-generator captions worker; personalization has its own local engine (localAI)",
+     "note": "Template-generator captions worker; personalization has its own local engine (localAI) | docs_whisper-web.txt: package is deprecated and will no longer be published from Remotion 5.0; migrate to @remotion/whisper-webgpu",
      "basis": "override",
      "areas": []
     }
@@ -3885,13 +3943,13 @@
    "exportCount": 204,
    "runtimeExports": 62,
    "counts": {
-    "used": 20,
+    "used": 21,
     "partially": 0,
     "custom-equivalent": 2,
-    "other-studio-only": 2,
+    "other-studio-only": 1,
     "missing": 18,
-    "unsupported-web-renderer": 0,
-    "not-relevant": 20,
+    "unsupported-web-renderer": 6,
+    "not-relevant": 14,
     "type-only": 142
    },
    "exports": [
@@ -3954,7 +4012,9 @@
      "cls": "missing",
      "note": "No personalization feature built on it (see capability matrix for the related feature row)",
      "basis": "override",
-     "areas": []
+     "areas": [
+      "personalization"
+     ]
     },
     {
      "name": "AnimatedImageProps",
@@ -4043,8 +4103,8 @@
      "name": "Audio",
      "kind": "const",
      "runtime": true,
-     "cls": "not-relevant",
-     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "cls": "unsupported-web-renderer",
+     "note": "Deprecated alias exported next to Html5Audio (audio/index.d.ts); the docs name Html5Audio, not the alias (docs_client-side-rendering_limitations.txt). apps/video-agent-studio picks it only when not rendering in the browser (TimelineMediaLayer RuntimeAudio)",
      "basis": "override",
      "areas": [
       "apps"
@@ -4635,8 +4695,8 @@
      "name": "getInputProps",
      "kind": "const",
      "runtime": true,
-     "cls": "not-relevant",
-     "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
+     "cls": "unsupported-web-renderer",
+     "note": "Documented unsupported in client-side rendering: \"You cannot use getInputProps() to read input props in client-side rendering\" (docs_web-renderer_render-media-on-web.txt, docs_web-renderer_render-still-on-web.txt). Pass inputProps/defaultProps to the composition. apps/motion-agent DynamicComp.tsx calls it but its web export (helpers/use-rendering.ts) renders the compiled Component directly, not DynamicComp",
      "basis": "override",
      "areas": [
       "apps"
@@ -4685,8 +4745,8 @@
      "name": "Html5Audio",
      "kind": "const",
      "runtime": true,
-     "cls": "not-relevant",
-     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "cls": "unsupported-web-renderer",
+     "note": "Documented unsupported: \"<Html5Audio> is not supported. Use <Audio> instead\" (docs_client-side-rendering_limitations.txt). Personalization uses @remotion/media Audio",
      "basis": "override",
      "areas": []
     },
@@ -4694,8 +4754,8 @@
      "name": "Html5Video",
      "kind": "const",
      "runtime": true,
-     "cls": "not-relevant",
-     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "cls": "unsupported-web-renderer",
+     "note": "Documented unsupported: \"<Html5Video> is not supported. Use <Video> instead\" (docs_client-side-rendering_limitations.txt). Personalization uses @remotion/media Video",
      "basis": "override",
      "areas": []
     },
@@ -4704,7 +4764,7 @@
      "kind": "const",
      "runtime": true,
      "cls": "missing",
-     "note": "HTML-in-canvas / effect pipeline not evaluated against the web-renderer in this change",
+     "note": "Probe effect-blur-htmlincanvas (evidence/docsapi/probes): blur(8) from @remotion/effects on <HtmlInCanvas> exports with parity 0.00 in Chromium 158 (docs_effects.txt, docs_client-side-rendering_limitations.txt: HtmlInCanvas supported). Not used by the product",
      "basis": "override",
      "areas": []
     },
@@ -5060,8 +5120,8 @@
      "name": "OffthreadVideo",
      "kind": "const",
      "runtime": true,
-     "cls": "not-relevant",
-     "note": "Server-render video component; personalization uses @remotion/media Video. Web-renderer acceptance of OffthreadVideo was not tested here",
+     "cls": "unsupported-web-renderer",
+     "note": "Documented unsupported in client-side rendering: \"<OffthreadVideo> is not supported. Use <Video> instead\" (docs_client-side-rendering_limitations.txt, \"Supported elements\"). The product uses @remotion/media Video",
      "basis": "override",
      "areas": []
     },
@@ -5729,10 +5789,11 @@
      "name": "useRemotionEnvironment",
      "kind": "const",
      "runtime": true,
-     "cls": "other-studio-only",
-     "note": "recorder-studio, other-src, apps",
-     "basis": "import analysis",
+     "cls": "used",
+     "note": "",
+     "basis": "import analysis (personalization, non-test)",
      "areas": [
+      "personalization",
       "recorder-studio",
       "other-src",
       "apps"
@@ -5767,8 +5828,8 @@
      "name": "Video",
      "kind": "const",
      "runtime": true,
-     "cls": "not-relevant",
-     "note": "Deprecated/legacy media components; personalization renders audio/video with @remotion/media (Audio, Video)",
+     "cls": "unsupported-web-renderer",
+     "note": "Deprecated alias exported next to Html5Video (video/index.d.ts); the docs name Html5Video, not the alias (docs_client-side-rendering_limitations.txt). apps/video-agent-studio GlTransition.tsx uses it as a GL texture source: whether its web export path reaches it was not tested",
      "basis": "override",
      "areas": [
       "apps"
@@ -5863,34 +5924,6 @@
      "note": "CLI/Studio/internal API; the app passes props through Player inputProps / renderMediaOnWeb inputProps",
      "basis": "override",
      "areas": []
-    }
-   ]
-  },
-  "@remotion/rounded-text-box": {
-   "version": "4.0.540 (declared; not installed here)",
-   "exportCount": 1,
-   "runtimeExports": 1,
-   "counts": {
-    "used": 1,
-    "partially": 0,
-    "custom-equivalent": 0,
-    "other-studio-only": 0,
-    "missing": 0,
-    "unsupported-web-renderer": 0,
-    "not-relevant": 0,
-    "type-only": 0
-   },
-   "exports": [
-    {
-     "name": "createRoundedTextBox",
-     "kind": "unknown (package not installed in sandbox; name from imports)",
-     "runtime": true,
-     "cls": "used",
-     "note": "Text background (preview/textTypography.ts, TextBackgroundBox.tsx); package not installed in this sandbox, so this row comes from imports only",
-     "basis": "override",
-     "areas": [
-      "personalization"
-     ]
     }
    ]
   }

@@ -82,7 +82,11 @@ Click Generate, review the preview, then Download. Press Save so you can reopen 
 
 ## What it is
 
-Cinema Templates (page title 'CINEMATIC TEMPLATES', banner 'Cinema Template Studio') opens on a grid of template cards with filters for Favorites, Recent and My Templates. Opening a card shows a create screen with a Quick Mode and an Advanced mode, a Video Intent panel, the template's own fields, a model picker, Media Sources for a start image or source video, an AI Enhancer switch, a Generate button and an Output panel with editable tabs (Enhanced Prompt, Scene Beats, Voiceover, Negative Prompt). Video templates also show a Scene Timeline that is auto-built from the template, and some have a Scene Builder where you can add scenes or open the Storyboard. The studio assembles and enriches the prompt for you, then routes the run by the media you attached: text only goes to text-to-video, an image goes to image-to-video, a video goes to video-to-video. Results open in a preview with Open in new tab, Download, Publish to Social, a scrubber, Regenerate / Extend and a history strip.
+Cinema Templates (page title 'CINEMATIC TEMPLATES', banner 'Cinema Template Studio') opens on a grid of template cards. Filters for Favorites, Recent and My Templates sit above the grid.
+
+Opening a card shows a create screen. It has a Quick Mode and an Advanced mode, a Video Intent panel and the template's own fields. It also has a model picker, Media Sources for a start image or source video, an AI Enhancer switch and a Generate button. An Output panel has editable tabs: Enhanced Prompt, Scene Beats, Voiceover and Negative Prompt. Video templates also show a Scene Timeline that is auto-built from the template. Some have a Scene Builder where you can add scenes or open the Storyboard.
+
+The studio assembles and enriches the prompt for you. It then routes the run by the media you attached. Text only goes to text-to-video, an image goes to image-to-video, and a video goes to video-to-video. Results open in a preview with Open in new tab, Download, Publish to Social, a scrubber, Regenerate / Extend and a history strip.
 
 **Best for:** Beginners and small-business owners who want a polished cinematic result (brand film, ad, trailer, restaurant promo, real estate tour, and so on) without writing a technical prompt.
 
@@ -143,11 +147,15 @@ Quick Mode shows only the template's essential questions (for example Brand Film
 
 **You need:** Required fields are marked by the template.
 
-**Watch out:** If a required field is empty Generate shows 'Please fill in required fields: ...' with the field names.
+**Watch out:** If a required field is empty, Generate shows a message that starts 'Please fill in required fields:' and lists the field names.
 
 ### Video Intent panel
 
-A shared set of creative choices: Video Type (commercial, brand film, trailer, social reel, testimonial, documentary, short film, explainer), Aspect Ratio (16:9, 9:16, 1:1, 4:5), Tone (dramatic, cinematic, upbeat, luxury, gritty, minimal, emotional, humorous), Style Preset (None, Photorealistic, Cinematic, Noir, Anime, Watercolor, Oil Painting, Cyberpunk, Fantasy, Documentary), Lighting Preset (None, Golden Hour, Neon, Studio, Dramatic, Soft, Volumetric, High Key, Low Key), Color Grade (None, Warm, Cool, Desaturated, Vibrant, Monochrome, Sepia, Teal & Orange), plus Target Audience, CTA, Subject and Premise. The note 'Video intent is saved automatically' appears. The same intent is shared with Storyboard Studio. Reset clears it ('Video intent reset').
+The Video Intent panel holds a shared set of creative choices. Video Type offers commercial, brand film, trailer, social reel, testimonial, documentary, short film and explainer. Aspect Ratio offers 16:9, 9:16, 1:1 and 4:5. Tone offers dramatic, cinematic, upbeat, luxury, gritty, minimal, emotional and humorous.
+
+Style Preset offers None, Photorealistic, Cinematic, Noir, Anime, Watercolor, Oil Painting, Cyberpunk, Fantasy and Documentary. Lighting Preset offers None, Golden Hour, Neon, Studio, Dramatic, Soft, Volumetric, High Key and Low Key. Color Grade offers None, Warm, Cool, Desaturated, Vibrant, Monochrome, Sepia and Teal & Orange. The panel also has Target Audience, CTA, Subject and Premise.
+
+The note 'Video intent is saved automatically' appears. The same intent is shared with Storyboard Studio. Reset clears it ('Video intent reset').
 
 **Why use it:** Set the creative direction once and reuse it.
 
@@ -183,7 +191,7 @@ For video templates a start/reference image field and a source video field are s
 
 **You need:** An image when the route is image-driven ('Please upload an image before generating.'); a video when you chose video-to-video ('Please upload a video before generating.').
 
-**Watch out:** If you add an end frame but the chosen model has no end-frame input, a warning says the end frame is not used and suggests a model with start and end frames such as Seedance 2.5.
+**Watch out:** If you add an end frame but the chosen model has no end-frame input, a warning says the end frame is not used. It suggests a model with start and end frames, such as Seedance 2.5.
 
 ### Scene Timeline and Scene Builder
 
@@ -207,7 +215,7 @@ When you arrive from Storyboard Studio with 'Send to video studio', a 'Storyboar
 
 ### Result preview
 
-After generation you see the result with a frame scrubber for video, buttons for Open in new tab, Download and Publish to Social, Regenerate and Extend controls, and a history strip that is shared across Cinema Templates.
+After generation you see the result with a frame scrubber for video. Buttons for Open in new tab, Download and Publish to Social are shown. Regenerate and Extend controls are there too. A history strip is shared across Cinema Templates.
 
 **Why use it:** Review and export.
 
@@ -217,7 +225,9 @@ After generation you see the result with a frame scrubber for video, buttons for
 
 ### Template card tools: favorite and custom thumbnail
 
-Every template card has a heart button (tooltip 'Toggle favorite') that adds or removes it from Favorites, and a small 🖼 button (tooltip 'Set custom thumbnail') that opens the thumbnail creator for that template; applying a picture replaces the card image and is remembered for that template, Clear removes it. The header buttons Favorites, Recent and My Templates show counts. With nothing in a filter you see 'No favorites yet', 'No recent templates' or 'No custom templates yet' and a 'Browse All Templates' button.
+Every template card has a heart button (tooltip 'Toggle favorite') that adds or removes it from Favorites. A small 🖼 button (tooltip 'Set custom thumbnail') opens the thumbnail creator for that template. Applying a picture replaces the card image and is remembered for that template. Clear removes it.
+
+The header buttons Favorites, Recent and My Templates show counts. With nothing in a filter you see 'No favorites yet', 'No recent templates' or 'No custom templates yet'. A 'Browse All Templates' button is shown as well.
 
 **Why use it:** Keep your most used templates close and give them a cover you recognise.
 
@@ -227,7 +237,9 @@ Every template card has a heart button (tooltip 'Toggle favorite') that adds or 
 
 ### Try an example, Presets and Copy link
 
-Below the form, '✨ Try an example' fills empty fields with sample answers (toast 'Example filled in. Edit anything, then press Generate.'). The Presets menu has 'Save as…' (asks for a name; 'Fill in at least one field before saving a preset.' if the form is empty) and 'Delete' for the selected preset; choosing a preset loads its answers. '🔗 Copy link with these inputs' copies a link that reopens this template with your text and select answers filled in ('Link copied. Anyone who opens it gets these inputs filled in.'). The studio also remembers your last answers per template. Ctrl+Enter (or Cmd+Enter) in any field starts Generate.
+Below the form, '✨ Try an example' fills empty fields with sample answers (toast 'Example filled in. Edit anything, then press Generate.'). The Presets menu has 'Save as…', which asks for a name. If the form is empty, it shows 'Fill in at least one field before saving a preset.' The menu also has 'Delete' for the selected preset. Choosing a preset loads its answers.
+
+'🔗 Copy link with these inputs' copies a link that reopens this template with your text and select answers filled in ('Link copied. Anyone who opens it gets these inputs filled in.'). The studio also remembers your last answers per template. Ctrl+Enter (or Cmd+Enter) in any field starts Generate.
 
 **Why use it:** Reuse the same answers, share a setup or get started quickly.
 
@@ -247,7 +259,9 @@ Each text or text-area field has an 'Enhance' button that appends ', cinematic s
 
 ### Ratio, Advanced and Motion & Style (video templates)
 
-Under the media area, video templates show a 'Ratio' menu (limited to what the selected model accepts, hidden when the template has its own aspect-ratio field), an 'Advanced' button (tooltip 'Show advanced options') and a 'Motion & Style' button (tooltip 'Camera speed, guidance & style presets'). Advanced holds a 'Character Lock' switch (keeps the same character using your reference image) plus the model's own controls such as negative prompt and seed. Motion & Style has 'Camera Speed', 'Guidance Scale' and a Style Preset choice (None, Cinematic, Anime, Realistic, Watercolor, Noir); non-default values are added to the prompt as words such as 'slow camera speed (2/10)' or 'noir style'.
+Under the media area, video templates show a 'Ratio' menu. It is limited to what the selected model accepts, and hidden when the template has its own aspect-ratio field. They also show an 'Advanced' button (tooltip 'Show advanced options') and a 'Motion & Style' button (tooltip 'Camera speed, guidance & style presets').
+
+Advanced holds a 'Character Lock' switch, which keeps the same character using your reference image. It also holds the model's own controls, such as negative prompt and seed. Motion & Style has 'Camera Speed', 'Guidance Scale' and a Style Preset choice (None, Cinematic, Anime, Realistic, Watercolor, Noir). Non-default values are added to the prompt as words such as 'slow camera speed (2/10)' or 'noir style'.
 
 **Why use it:** Control camera feel, look and consistency like in Video Studio.
 
@@ -257,7 +271,11 @@ Under the media area, video templates show a 'Ratio' menu (limited to what the s
 
 ### Cost estimate and generation messages
 
-A line under the Generate button shows an estimated cost of one generation with the current model and settings (tooltip 'Estimated cost of one generation with these settings'); after a run a toast can show the actual spend. While running, the button shows 'Generating...' with a 'Cancel' button (cancelling shows 'Generation cancelled.'). A failed run shows the reason with a 'Retry' link, offered up to 2 times. A prompt over the limit warns 'Prompt is N characters — this may exceed model limits. Consider shortening.' and missing media shows 'Please upload an image before generating.' or 'Please upload a video before generating.' Missing required fields show 'Please fill in required fields: ...' and the fields are marked.
+A line under the Generate button shows an estimated cost of one generation with the current model and settings (tooltip 'Estimated cost of one generation with these settings'). After a run, a toast can show the actual spend.
+
+While running, the button shows 'Generating...' with a 'Cancel' button. Cancelling shows 'Generation cancelled.' A failed run shows the reason with a 'Retry' link, offered up to 2 times.
+
+Some problems are caught before the run. A prompt over the limit warns 'Prompt is N characters — this may exceed model limits. Consider shortening.' Missing media shows 'Please upload an image before generating.' or 'Please upload a video before generating.' Missing required fields show a message that starts 'Please fill in required fields:', and the fields are marked.
 
 **Why use it:** Know the cost before you spend and understand why a run did not start.
 
@@ -267,7 +285,11 @@ A line under the Generate button shows an estimated cost of one generation with 
 
 ### Result actions: Use these inputs, Retarget, Create landing page, Add AI Captions
 
-Under a result, '↻ Regenerate' re-runs that result's settings and '✎ Use these inputs' puts that result's form answers back into the form (if the result is from another template you see 'These inputs belong to another template. Open that template to reuse them.'). Video results also show 'Retarget' (turns the video into a tracked video with a link and opens its Retarget view in Analytics; sign-in required) and every result shows 'Create landing page'. On the create screen of video templates, '💬 Add AI Captions' stays disabled until a result exists, then captions it. The result history strip lets you open, download (title 'Download') or delete (title 'Delete') earlier results.
+Under a result, '↻ Regenerate' re-runs that result's settings. '✎ Use these inputs' puts that result's form answers back into the form. If the result is from another template, you see 'These inputs belong to another template. Open that template to reuse them.'
+
+Video results also show 'Retarget'. It turns the video into a tracked video with a link and opens its Retarget view in Analytics. Sign-in is required. Every result shows 'Create landing page'.
+
+On the create screen of video templates, '💬 Add AI Captions' stays disabled until a result exists, then captions it. The result history strip lets you open, download (title 'Download') or delete (title 'Delete') earlier results.
 
 **Why use it:** Reuse, repurpose and publish a result.
 

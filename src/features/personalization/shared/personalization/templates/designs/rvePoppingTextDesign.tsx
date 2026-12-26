@@ -20,7 +20,7 @@ import React from 'react'
 import { PoppingText } from '../_upstream/rve-popping-text/PoppingText'
 import { DESIGN_FONT_STACK } from './fonts'
 import { darkenColor, pickColor, slotText, truncateText, type DesignAdapterProps } from './shared'
-import { RveDesignStage, lightenColor, rveFontSizePx, rveMaxChars } from './rveSharedDesign'
+import { RveDesignStage, lightenColor, rveFontSizePx } from './rveSharedDesign'
 
 /**
  * The headline's size, as a fraction of the composition's short edge.
@@ -40,18 +40,29 @@ const FONT_SIZE_RATIO = 0.13
  */
 const MAX_HEADLINE_LENGTH = 12
 
+/**
+ * One glyph's advance, in em, as the upstream lays it out: the bold (900) letter itself (about 0.68 em for the bundled face), the
+ * `0.05em` letter spacing and the `0 0.1em` margin on each side. `rveMaxChars` assumes 0.62 em per character and ignores the margins and
+ * the spacing, so a ten-letter headline was drawn about 40 % wider than the frame in portrait and square frames and its first and last
+ * letters were cut off (template audit: `rve-popping-text` 9:16, 1:1, 4:5). The row never wraps (one flex line), so the font is shrunk
+ * until the whole row fits in 90 % of the width.
+ */
+export const POPPING_ADVANCE_EM = 0.68 + 0.05 + 0.2
+const ROW_WIDTH_SHARE = 0.9
+
 /** How far the palette's dark and light entries sit from the brand primary. */
 const PALETTE_DARKEN_FACTOR = 0.45
 const PALETTE_LIGHTEN_FACTOR = 0.45
 
-export const RvePoppingTextDesign: React.FC<DesignAdapterProps> = (props) => {
-  const fontSizePx = rveFontSizePx(props, FONT_SIZE_RATIO)
-  const maxChars = rveMaxChars(props, fontSizePx, MAX_HEADLINE_LENGTH)
+/** The design size, reduced only as far as needed for `chars` glyphs to fit on one line of a `width` px frame. */
+export function poppingFontSizePx(width: number, designSizePx: number, chars: number): number {
+  const fit = Math.floor((width * ROW_WIDTH_SHARE) / (Math.max(1, chars) * POPPING_ADVANCE_EM))
+  return Math.max(8, Math.min(designSizePx, fit))
+}
 
-  const text = truncateText(
-    slotText(props, 'headline', ['offer', 'businessName']),
-    maxChars,
-  )
+export const RvePoppingTextDesign: React.FC<DesignAdapterProps> = (props) => {
+  const text = truncateText(slotText(props, 'headline', ['offer', 'businessName']), MAX_HEADLINE_LENGTH)
+  const fontSizePx = poppingFontSizePx(props.width, rveFontSizePx(props, FONT_SIZE_RATIO), text.length)
 
   const primary = pickColor([props.colors?.primary], '#1e3a8a')
 

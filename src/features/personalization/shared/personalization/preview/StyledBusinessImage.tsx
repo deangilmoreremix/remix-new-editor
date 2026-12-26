@@ -2,6 +2,8 @@ import React from 'react'
 import { collageTiles } from './imagePresets'
 import { softMaskStyle } from './softMask'
 import {
+  coverPlacement,
+  isAnimatedImageUrl,
   borderPx,
   borderRadiusCss,
   frameRect,
@@ -40,6 +42,10 @@ export interface StyledBusinessImageProps {
   /** Cinematic reveal progress 0..1 (1 = fully shown) and the settle scale; frame-driven by the caller. */
   revealProgress?: number
   revealScale?: number
+  /** Frame-accurate renderer for animated GIF / WebP (Remotion's `AnimatedImage`). Only the composition passes it; other surfaces draw a plain `<img>` that animates by itself. */
+  AnimatedComponent?: React.ComponentType<{ src: string; width: number; height: number; fit: 'cover' | 'contain' | 'fill' }>
+  /** CSS transform of the picture itself for Ken Burns / flip (see `imageMotionTransform`); the frame, border and shadow do not move. */
+  motion?: string
 }
 
 const PlainImg: React.FC<StyledImageProps> = ({ src, alt = '', style }) => (
@@ -71,7 +77,7 @@ const Sparkle: React.FC<{ size: number }> = ({ size }) => (
  * a plain contained image, so logos and already-framed pictures are untouched.
  */
 export const StyledBusinessImage: React.FC<StyledBusinessImageProps> = ({
-  src, imageStyle, boxWidth, boxHeight, compHeight, compShort, factor = 1, brand, aspect, ImageComponent = PlainImg, testId, revealProgress = 1, revealScale = 1,
+  src, imageStyle, boxWidth, boxHeight, compHeight, compShort, factor = 1, brand, aspect, ImageComponent = PlainImg, testId, revealProgress = 1, revealScale = 1, motion, AnimatedComponent,
 }) => {
   const frame = frameRect(imageStyle, boxWidth, boxHeight, aspect)
   const comp = { short: compShort ?? compHeight, factor }
@@ -80,7 +86,23 @@ export const StyledBusinessImage: React.FC<StyledBusinessImageProps> = ({
   const shadow = shadowCss(imageStyle, compHeight, factor)
   const plain = imageStyle.shape === 'square' && !border && !shadow && !imageStyle.fill
 
-  const image = (
+  // A cover crop with a known picture size is placed explicitly (percent of the frame): the browser export ignores `object-position`.
+  const placed = imageStyle.fit === 'cover' ? coverPlacement(aspect, frame.width, frame.height, imageStyle.cropX, imageStyle.cropY) : null
+  const motionCss = motion ? { transform: motion, transformOrigin: 'center center' } : {}
+  const contentW = Math.max(1, frame.width - 2 * border), contentH = Math.max(1, frame.height - 2 * border)
+  const animated = AnimatedComponent && isAnimatedImageUrl(src)
+  const image = animated ? (
+    <div data-styled-image="animated" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...motionCss }}>
+      <AnimatedComponent src={src} width={contentW} height={contentH} fit={imageStyle.fit} />
+    </div>
+  ) : placed ? (
+    <div data-styled-image="placed" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...motionCss }}>
+      <ImageComponent
+        src={src}
+        style={{ position: 'absolute', left: `${placed.left}%`, top: `${placed.top}%`, width: `${placed.width}%`, height: `${placed.height}%`, objectFit: 'fill', display: 'block' }}
+      />
+    </div>
+  ) : (
     <ImageComponent
       src={src}
       style={{
@@ -89,6 +111,7 @@ export const StyledBusinessImage: React.FC<StyledBusinessImageProps> = ({
         objectFit: imageStyle.fit,
         objectPosition: objectPosition(imageStyle),
         display: 'block',
+        ...motionCss,
       }}
     />
   )
@@ -214,7 +237,7 @@ export const StyledBusinessImage: React.FC<StyledBusinessImageProps> = ({
 
   if (plain) {
     return (
-      <div data-styled-image="plain" data-testid={testId} style={{ position: 'absolute', left: frame.left, top: frame.top, width: frame.width, height: frame.height }}>
+      <div data-styled-image="plain" data-testid={testId} style={{ position: 'absolute', left: frame.left, top: frame.top, width: frame.width, height: frame.height, ...(motion ? { overflow: 'hidden' } : {}) }}>
         {image}
       </div>
     )
@@ -269,7 +292,10 @@ export const ImageCollage: React.FC<{
   brand: { primary: string; accent: string }
   ImageComponent?: React.ComponentType<StyledImageProps>
   testId?: string
-}> = ({ urls, imageStyle, boxWidth, boxHeight, compHeight, compShort, factor = 1, brand, ImageComponent = PlainImg, testId }) => {
+  motion?: string
+  /** Natural width / height of each picture when known (same order as `urls`). Lets the focal point survive the browser export, which ignores `object-position`. */
+  aspects?: (number | undefined)[]
+}> = ({ urls, imageStyle, boxWidth, boxHeight, compHeight, compShort, factor = 1, brand, ImageComponent = PlainImg, testId, motion, aspects }) => {
   const tiles = collageTiles(urls.length)
   const border = borderPx(imageStyle, compHeight, factor)
   const shadow = shadowCss(imageStyle, compHeight, factor)
@@ -280,10 +306,18 @@ export const ImageCollage: React.FC<{
         const w = t.w * boxWidth
         const h = t.h * boxHeight
         const radius = borderRadiusCss(imageStyle, { width: w, height: h }, comp)
+        // A known picture size places the picture explicitly (same as the single-picture focal point); otherwise CSS object-position as before.
+        const placed = coverPlacement(aspects?.[i], Math.max(1, w - 2 * border), Math.max(1, h - 2 * border), imageStyle.cropX, imageStyle.cropY)
         return (
           <div key={i} data-styled-image="tile" style={{ position: 'absolute', left: t.x * boxWidth, top: t.y * boxHeight, width: w, height: h, borderRadius: radius, boxShadow: shadow }}>
             <div style={{ width: '100%', height: '100%', borderRadius: radius, overflow: 'hidden', boxSizing: 'border-box', border: border ? `${border}px solid ${resolveBorderColor(imageStyle.borderColor, brand)}` : undefined }}>
-              <ImageComponent src={urls[i]} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: objectPosition(imageStyle), display: 'block' }} />
+              {placed ? (
+                <div data-styled-image="tile-placed" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }}>
+                  <ImageComponent src={urls[i]} style={{ position: 'absolute', left: `${placed.left}%`, top: `${placed.top}%`, width: `${placed.width}%`, height: `${placed.height}%`, objectFit: 'fill', display: 'block' }} />
+                </div>
+              ) : (
+                <ImageComponent src={urls[i]} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: objectPosition(imageStyle), display: 'block', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }} />
+              )}
             </div>
           </div>
         )
@@ -320,8 +354,12 @@ export const SplitPanel: React.FC<{
   compHeight: number
   ImageComponent?: React.ComponentType<StyledImageProps>
   testId?: string
-}> = ({ src, side, imageStyle, compWidth, compHeight, ImageComponent = PlainImg, testId }) => {
+  motion?: string
+  /** Natural width / height of the picture when known (lets the focal point survive the browser export). */
+  aspect?: number
+}> = ({ src, side, imageStyle, compWidth, compHeight, ImageComponent = PlainImg, testId, motion, aspect }) => {
   const { points, line } = splitPanelPolygon(side, compWidth, compHeight)
+  const splitPlaced = coverPlacement(aspect, compWidth, compHeight, imageStyle.cropX, imageStyle.cropY)
   const poly = `polygon(${points.map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`).join(', ')})`
   const [[x1, y1], [x2, y2]] = line
   const len = Math.hypot(x2 - x1, y2 - y1)
@@ -336,7 +374,13 @@ export const SplitPanel: React.FC<{
           filter: imageStyle.shadow === 'none' ? undefined : `drop-shadow(0 0 ${Math.round(compHeight * 0.02)}px rgba(0,0,0,0.35))`,
         }}
       >
-        <ImageComponent src={src} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: objectPosition(imageStyle), display: 'block' }} />
+        {splitPlaced ? (
+          <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }}>
+            <ImageComponent src={src} style={{ position: 'absolute', left: `${splitPlaced.left}%`, top: `${splitPlaced.top}%`, width: `${splitPlaced.width}%`, height: `${splitPlaced.height}%`, objectFit: 'fill', display: 'block' }} />
+          </div>
+        ) : (
+          <ImageComponent src={src} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: objectPosition(imageStyle), display: 'block', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }} />
+        )}
       </div>
       <div
         data-styled-image="split-line"

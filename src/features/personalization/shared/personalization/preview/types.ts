@@ -29,7 +29,8 @@ export type PreviewPositionId =
   | 'top-left' | 'top-center' | 'top-right' | 'center'
   | 'lower-third' | 'bottom-left' | 'bottom-center' | 'bottom-right'
 
-export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5'
+/** The four standard shapes, plus 4:3 (classic/tablet) and 21:9 (ultra-wide / cinematic). The extra two are additive: saved projects keep their own value. */
+export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'
 
 export interface PreviewLayer {
   /** Stable id: the layer kind, optionally suffixed (e.g. 'headline-2'). */
@@ -124,6 +125,8 @@ export interface PreviewLayer {
    * own; `recommended` = the placement engine. Absent = the template default.
    */
   placementSource?: 'manual' | 'recommended'
+  /** Optional floor (0..0.85) for the soft dark band behind this text: a readability correction that never changes the text colour. Absent = adaptive scrim only. */
+  scrimStrength?: number
 }
 
 /** A rectangle in normalized frame coordinates; (x, y) is the TOP-LEFT corner. */
@@ -194,7 +197,15 @@ export interface PersonalizationPreviewSettings {
   videoTrimStart?: number
   /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
   videoRate?: number
+  /** A freeze frame on the source video: from `at` seconds into the OUTPUT the picture holds for `hold` seconds (sound muted), then plays on from where it stopped. Absent = no freeze. */
+  videoFreeze?: { at: number; hold: number }
+  /** A cut list for the source video: stretches of the clip (source seconds, optional speed) played back to back in this order. When present it replaces trim, speed and freeze. Absent = the clip plays as one piece. */
+  videoSegments?: { start: number; end: number; rate?: number }[]
+  /** Extra video clips placed on the frame (picture-in-picture). Optional so saved projects restore unchanged. */
+  videoLayers?: import('./videoLayers').VideoLayer[]
   showEndCard: boolean
+  /** Frames the end card's logo is held back before it fades in (0 to 12). Set by the layout check when the logo would ghost over a design's text or a layer; absent = 0. */
+  endCardLogoDelay?: number
   /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
   brandFonts?: {
     heading?: string
@@ -336,3 +347,5 @@ export const DEFAULT_PREVIEW_BRAND_COLORS: PreviewBrandColors = {
 }
 
 export const PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5']
+/** Every shape the composition can be set to (the standard four plus 4:3 and 21:9). */
+export const ALL_PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9']

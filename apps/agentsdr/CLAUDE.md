@@ -46,6 +46,8 @@ Drizzle table definitions live in domain-scoped files, not one central schema:
 - `src/lib/scheduler/schema.ts` — the in-process scheduler's slot claims
   (`scheduled_job_runs`, platform-wide; see `src/lib/scheduler/`)
 - `src/lib/publicApi/schema.ts` - API keys for the public API (`api_keys`)
+- `src/lib/meetings/schema.ts` — each person's Google Calendar / Fathom
+  connection, calendar events, recorded calls (see "Meetings and calls")
 - `src/lib/auth/schema.ts` — Better Auth: users, sessions, accounts,
   verifications, organizations, members, invitations, teams, team_members
 
@@ -199,6 +201,15 @@ and turns failures into `isError` results the model can act on. Actions are
 attributed via `actorRef` = "<name> via AI assistant". Sending must stay its
 own scope and tool, annotated destructive/open-world.
 
+The MCP should cover every Action required group (Dec 2026): `crm.ts` holds
+the queue, record, draft, stage and task tools; `crmActions.ts` the rest —
+meeting answers (only on the user's word, never from a recording), referrals
+(start is `crm:send`), the WhatsApp group (`crm:send`), owner, uncertain
+sends, pause/resume/skip. Shared plumbing (`run`, scope check, errors) is in
+`tools/runtime.ts`. A new queue group or record-page feature needs its MCP
+read (in `shapeAction` / `crm_get_record`) and action, and a line in
+`docs/mcp.mdx`.
+
 The JWT signing key in `jwks` is encrypted with `BETTER_AUTH_SECRET`. The
 local dev server has its own secret but the production database, so OAuth
 tested locally leaves a key production cannot read: delete the `jwks` and
@@ -296,6 +307,15 @@ immediate reply. The rep may change the stage, then sends the reply from the
 CRM — AI draft or their own. That send (or confirming the stage after it)
 starts the stage's follow-ups; a reply typed outside AgentSDR does not.
 
+**Send and close** (Dec 2026): when the conversation is over (a last
+thank-you, a final no), the person picks "Send and close" instead of Send,
+with the usual close outcome + reason. The send route and the MCP
+`crm_send_draft` take an optional `close`; `closeAfterSend`
+(`src/lib/crm/sendAndClose.ts`) closes the record once the message is
+definitely sent, which stops the follow-ups the send started. A close that
+fails after the send is reported, never thrown. The person decides, never
+the AI; the MCP refuses it on an interested lead, like `crm_close_record`.
+
 A sequence with **Send follow-ups automatically** (`crm_sequences.
 auto_send_follow_ups`, off by default) hands its follow-up drafts to
 `src/lib/crm/autoFollowUps.ts` (`crm_drafts.auto_send_at`) instead of Action
@@ -323,6 +343,44 @@ a failure costs only the chaining). It may name itself — the **Long-term
 loop**, one useful touch every 21 days until they reply or say stop. Not for
 Do Not Contact, closed or paused records.
 
+**No lead goes quiet** (Dec 2026). Every classified record has a sub-stage:
+a stage written with only a category (classifier, UI, MCP, calling) gets the
+category's fallback (`src/lib/crm/fallbackStage.ts`: `interested_other`,
+held for review; `not_interested_other`; Other's `other`/`uncategorised`;
+else the category's only stage), resolved in `setRecordClassificationInTransaction`
+and its entry points; an explicit stop lands in `do_not_contact`. The date a
+reply names ("mid next week") is kept as `crm_classifications.suggested_next_action_at`
+and becomes the next action when we answer (`send.ts`, `leadNamedFollowUp.ts`;
+a sooner follow-up moves to it; out-of-office keeps its own flow).
+
+**Each stage says what happens when nothing is left to do** (Dec 2026).
+Sequences are only the planned messages. Every stage (Settings → Lead
+categories, one row each: Sequence | "When nothing is pending": [Close / Bring
+back to me / Long-term loop] after [N] days) has `crm_subcategories.when_quiet`
+(🔴 `close`, 🟡 `bring_back`, 🟢 `loop`) and `quiet_after_days`. Do Not
+Contact closes (the loop never starts for a Do Not Contact person); an
+out-of-office notice is not an unanswered reply, and the return day it names
+(the classification's `suggested_next_action_at`) counts as planned. Once
+nothing is planned (no due date, task, open draft, active run, upcoming
+meeting) and nothing has happened (our message, their reply, a stage change)
+for N days: `bring_back` puts the lead in Action required (group `next_step`,
+`crmNoReplyNeedsNextStepSql`, the row saying why via `nextStepWhyLabel`:
+"All N follow-ups sent · last on …", "They replied on … · nobody answered",
+"No follow-ups for this stage", "Nothing for N days in …"); `close` and `loop`
+are the job `crm-nothing-left` (`src/lib/crm/finishedClose.ts`, every 15 min,
+production only, `PAUSE_CRM_AUTOCLOSE`): lost / "No response" with a
+`record.auto_closed` event, or the organization's Long-term loop sequence
+(template marker `long_term_loop`, else by name) from its first follow-up
+(`startSequenceFollowUpsInTransaction`). A lead whose reply nobody answered
+always comes back, whatever the stage says. `crm_sequences.then_sequence_id`
+and `finish_action` are retired (cleared; never set) and "Flag as stuck"
+(`stale_after_days`) is gone; the stage dialog holds only Tasks. MCP list
+items carry `followUps` (sent / total / last sent / the stage's
+`whenFinished`) and `whyInQueue`; the MCP cannot close an Interested lead.
+Sequences are listed grouped by the category of the stages they serve.
+Migrations: `scripts/add-crm-fallback-stages-and-lead-dates.ts`,
+`scripts/add-crm-sequence-finish-action.ts`, `scripts/add-crm-stage-when-quiet.ts`.
+
 **Meetings** (`src/lib/crm/meetings.ts`, table `crm_meetings`). A draft may
 carry `{{booking_link}}`; `sendDraft` replaces it with the record's own
 Cal.com link (`crm_settings.booking_url` + a 5-character
@@ -337,10 +395,55 @@ moves the stage to `meeting_booked` (reply drafted); a cancellation goes back
 to `meeting_requested`. A step with `timing = 'before_meeting'` is due that
 long before the open meeting starts (`stepTiming.ts`; skipped with no meeting
 or when its time has passed; re-timed by `rescheduleMeetingStepsInTransaction`).
-Once a meeting's end passes with no outcome, the record is in Action required
-as "Did they show up?" (`meeting_outcome` group); the answer moves it to
-`meeting_done` or `meeting_no_show`. Stage keys are looked up by key; an
-organization that removed one just keeps the meeting row.
+Once a meeting's end passes with no answer, the record is in Action required
+as "What happened in the meeting?" (`meeting_outcome` group) and in Meetings →
+Needs an answer. **Nothing about a finished meeting is assumed**
+(`docs/crm/meeting-answers-plan.md`): only a person answers, through
+`answerMeeting` (`src/lib/crm/meetingAnswer.ts`; the contract and the answer →
+stage table are in `meetingAnswerRules.ts`). The answers are No-show,
+Rescheduled, Not interested (close as lost), Not interested right now (Pre-demo,
+follow-up date), Interested not decided, Will install, and App installed
+(Onboarding, where every stage offers "Create WhatsApp group" until one exists).
+On a later call with a lead past Pre-demo, "Moved to the next step" is offered
+too: the next ranked stage of its own pipeline (`findNextStage`). The
+Onboarding ladder is App installed (Meta connected) → Trial page created →
+Trial page shared → Plan approved (trial) → One-week results shared →
+Converted (`scripts/reshape-onboarding-ladder.ts`). Each answer
+moves or closes the lead and adds its tasks and the person's next steps.
+"Rescheduled" closes the meeting until its calendar event moves (`reopen`).
+Stage keys are looked up by key, in the lead's own pipeline first; a no-show of
+a lead already further along keeps its stage.
+
+**Case study link** (`src/lib/crm/caseStudyLink.ts`, pure half `caseStudyLinkToken.ts`).
+A draft may carry `{{case_study_link}}`; `sendDraft` replaces it (right after the
+booking link) with `crm_settings.case_study_url` (inherited per pipeline like
+`booking_url`; Settings, "Case study page") plus `?c=<the record's booking code>`
+— the SAME code `{{booking_link}}` uses. The public page (kandid.ai/dynamic-storefront)
+passes `c` into its Cal.com links as `metadata[c]`, so the existing Cal.com
+webhook matching books the record with no webhook change. A plain link to the
+page pasted by hand gets the code too. A send whose body links the page with the
+record's code counts in `crm_records.case_study_link_sent_count` /
+`case_study_link_first_sent_at`. The draft prompt names the token when a page is
+set (`case_study_link` flag in `crm/draft-system`). Migration:
+`scripts/add-crm-case-study-link.ts`.
+
+**Booking a time named in the thread** (`src/lib/crm/calendar.ts`,
+`calendar.server.ts`). With the Cal.com integration's API key and a booking
+page, every draft is shown the event type's real free times for 10 days
+(`calendar` in the context; never fails a draft — Cal.com down means no
+calendar). When the person proposes, accepts, moves or cancels a time, the
+writer answers from them and returns `meeting` ({book|reschedule|cancel,
+"YYYY-MM-DD HH:mm"}); the server keeps it only if it is one of the free starts
+shown (`crm_drafts.meeting_action`, `scripts/add-crm-draft-meeting-action.ts`),
+and books through Cal.com's API in `sendDraft` BEFORE the message goes out —
+a refusal (slot taken) throws and sends nothing; a claim keeps a retried send
+from booking twice. The event type requires an email, so a lead without one
+is asked for it first. The meeting row is written at booking (Cal.com's own
+webhook then finds it done), the stage moves after the send with follow-ups
+only (`moveRecordAfterSentMeeting`), since the sent message was the reply.
+`{{meeting_link}}` becomes the booking's join link. The draft shows "Sending
+this books …" with "Don't book"; `/crm/meetings` lists every meeting, and rows
+carry an upcoming-meeting badge.
 
 **The template** (`src/lib/crm/followUpTemplate.ts`): a new organization's
 pipeline is seeded with the ladder Interested → Meeting Booked → Meeting Done
@@ -359,6 +462,24 @@ in the conversation the writer was shown. Follow-ups keep going where our
 last message went. The record stays the Person's; the new contact's replies
 on the thread attach to it (`replyBridge.ts`). Both draft editors show To/Cc.
 
+**Call requested** (`src/lib/crm/callRequested.ts` pure, `.server.ts` the
+hook). A reply that asks us to phone them or gives their own number lands in
+the `call_requested` sub-stage (its classification guidance is stage data:
+stock in `defaults.ts`, for an existing organization
+`scripts/set-call-requested-guidance.ts --org <id> [--apply]`; rank-equal to
+Meeting Requested, so a record further up is not moved back). Entering it on
+ANY path (`stageHooks.ts`, after the stage's tasks exist) cancels the
+record's sequence runs and auto-send times (the stage has no sequence; the
+usual reply draft still goes to a person), saves the first number in their
+reply (organization's default phone country; never overwrites a different
+`people.phone`; `person.phone_found`), fills the stage task "Call them" (due
+15 min, a `crm_stage_tasks` definition) with a tel: link and their words, and
+— unless a person made the move — emails the record owner, else the
+pipeline's default owner, else owners/admins (`sendAuthEmail`, Resend), at
+most once per record per 12 h (`alert.call_requested`; sent after commit by an
+in-process timer, production only unless `CRM_CALL_ALERTS=on`, `=off` stops
+it). Action required labels the row "Call requested — call <number>".
+
 **Referrals** (`src/lib/crm/referrals.ts`, `crm_referrals`): people a
 reply points us to, read out after classification and shown in Action
 required ("Referral to review") and on the record. Approving one enrolls the
@@ -370,13 +491,104 @@ replying on the referrer's own Gmail thread (`outreach_leads.reply_thread`:
 every step keeps its subject and thread, strictly that mailbox) and copying
 the referrer on every step in Cc or Bcc (`cc_emails` / `bcc_emails`); never
 the thread or a copy for an anonymous referral. Approving also ends the
-referrer's "ask for the contact" follow-ups. A provider thread holds one CRM
+referrer's "ask for the contact" follow-ups, and so does dismissing the
+last pending one (`ASK_FOR_CONTACT_STAGE_KEYS`, `referralRules.ts`; keys must
+be the live ones). A contact repeated or completed in a later message fills in
+the pending referral instead of making a copy, and one already decided is not
+re-raised (`matchExistingReferral`). A provider thread holds one CRM
 conversation per PERSON (`crm_conversations_provider_thread_person_uq`), so
 the referred person's replies on the referrer's thread land on their own
 record (`replyBridge.ts` senderOwnsThread), with the campaign's emails beside
 them, and stop their outreach; a colleague merely copied in still joins the
 lead's conversation. `scripts/e2e/referral-campaign-thread.ts`
 proves it.
+
+A reply that copies in or names several people has one referral each.
+Starting one can start the others with the same campaigns and email
+settings ("Start outreach to all N", on by default; `referralStartFor`
+in `referralTypes.ts` trims the choice to what each allows, and a
+name-only one stays pending). The Action required row reads "Referral:
+<name> +N".
+
+A referring reply still gets its own reply draft, TO THE REFERRER, shown
+under the referral box in Action required. Referrals are read before the
+classification commits (`handlers.ts`), so the immediate reply's prompt gets
+`referrals` (`draftReferrals.ts`, via `withDraftReferrals` in `drafts.ts`):
+who was referred, what we know and what is `missing` (email / phone). The
+writer thanks them, asks only for what is missing, and does not address the
+referred person (the campaign does) unless they are copied in on the thread.
+
+**What a referral reply asks, and its kinds** (17 Dec 2026; email and
+LinkedIn only, a person still starts every referral). The reply to the
+referrer asks ONCE for what `referralAsk` (`draftReferrals.ts`, pure) decides
+— never the model, and no follow-up chases it: a phone → nothing (only the
+name if missing; the box offers **Create lead**: the person gets a record with
+a due "Call …" task, no campaign, `createLeadFromReferral`); an email →
+nothing on email, the phone on LinkedIn; a LinkedIn profile → email or phone;
+a name only → email or phone (on LinkedIn, or the profile); a team →
+a specific person; a shared inbox (`isSharedAddress`, marketing@) → a specific
+person, and starting it does not end the referrer's ask-for-contact
+follow-ups. `crm_referrals.kind` (person / team / shared_address /
+replacement / out_of_office) sets the box's defaults (email only with an
+email, LinkedIn only with a profile, never WhatsApp; a new thread for a shared
+inbox or a replacement). A reply is read for referrals on any "not me" stage,
+a new To or Cc, a contact label (`[Mentioned: … — profile not found]`,
+`[Shared a LinkedIn profile …]`, `[Attachment: …]`) or wording that points
+elsewhere; a contact we cannot read makes the reply say so
+(`unreadableContact`). `last_message_id` lets the reply to a later message
+see the referral it completed. A started referral whose campaign ended
+unanswered, with no phone, gets one "Follow up later" on the referrer's quiet
+record asking for the number (`referralReask.ts`, with `crm-nothing-left`).
+`referralScenarios.test.ts` runs every scenario; migration
+`scripts/add-crm-referral-kind.ts`.
+
+**"Not me" replies** (`src/lib/crm/wrongPersonStages.ts`, Dec 2026) land by
+what the person will do, because each needs different follow-ups: Connected
+to Different POC (named someone, even a first name: the referral flow), Will
+Share Contact (`will_share_contact`: offered or promised a contact; reply, two
+light reminders, then back to a person), Can't Help (key
+`did_not_connect_to_different_poc`: doesn't know, can't or won't share; one
+message, never pushed) and Left Company. Stage data, applied by
+`scripts/apply-crm-wrong-person-stages.ts --org <id> [--apply]`.
+
+**Several pipelines, owners, tasks** (`docs/crm/multi-pipeline-plan.md`).
+An organization has ordered pipelines (`crm_pipelines.position`); replies land
+in the default one. A person's ONE record moves between pipelines as the same
+row (`moveRecordToPipelineInTransaction`, `record.pipeline_moved`); events keep
+the pipeline they were written under. Anything that looks up "the person's
+record" without a pipeline finds it in any pipeline (`findPersonCrmRecord`,
+`upsertCrmRecord`) — never assume the default pipeline. A stage may hand off
+(`crm_subcategories.handoff_subcategory_id`, one hop): every stage write calls
+`afterStageWrittenInTransaction` before its own restart, and a hand-off's
+restart wins. `ai_moves_stages = false` makes a pipeline human-run: the AI
+still classifies and drafts, but never changes the stage there. Settings fall
+back field by field to the default pipeline (`loadPipelineSettingsInTransaction`).
+Records have an owner (`owner_user_id`; a pipeline's `default_owner_user_id`
+on entry). Rep tasks are `crm_record_tasks`, not sequence steps (a reply would
+cancel those): stage definitions (`crm_stage_tasks`) are created on entering
+the stage (`stageHooks.ts`) and cancelled on leaving it, close or Do Not
+Contact; a due task is the Action required group `task` (there is no Tasks
+page: one queue; "Mark done" on a row's next step takes an optional "What
+happened?" note, kept on the `task.completed` event). Closing needs an
+outcome + reason (`closeReasons.ts`). `scripts/apply-crm-pipeline-template.ts`
+sets up Pre-demo → Onboarding → Customers for an organization.
+
+**Deal fields and days in stage** (docs/crm/deal-fields-plan.md). An
+organization's own record fields live in `crm_record_fields` (their own
+registry, NOT the lead columns one): key `x_<slug>` (immutable), type
+text / long_text / number / money / date / url / select, `pipeline_ids`
+(null = all), and for dates `fill_on_stage_id` (today on entering that stage
+when empty, `stageHooks.ts`). Values are `crm_records.custom` (jsonb), written
+only through `setRecordFieldValues` (`dealFields.server.ts`): every key must
+match the registry and every value its type (`dealFields.ts`, pure, tested).
+`crm_records.stage_entered_at` is set by every stage write's own UPDATE
+(`stageEnteredAtOnWrite`; a pipeline move sets it outright) — a new stage
+write must do the same. `crm_subcategories.stale_after_days` puts a record
+past it, with no open task due later, in the Action required group `stuck`
+("Stuck in <stage> for N days", `crmStuckSql`, after `task`). Funnel list
+columns `inStage` and `field:<key>`; MCP `crm_update_fields`.
+`scripts/add-crm-deal-fields.ts` is the migration,
+`scripts/apply-crm-deal-fields-template.ts` Kandid's fields and limits.
 
 An **out-of-office** reply needs no answer and never reaches Action required
 (`src/lib/crm/outOfOffice.ts`). Ingest still stops the person's outreach on
@@ -401,6 +613,102 @@ not shown in the thread, no promises to send later, confirm a proposed time
 instead of sending a booking link, no repeating a follow-up's ask) are not
 tied to any stage; stage-specific behaviour belongs in the sequence step's
 instructions or the organization's draft instructions.
+
+## Meetings and calls: Google Calendar and Fathom
+
+Contract: `docs/crm/meetings-integrations-plan.md`; code in `src/lib/meetings/`,
+schema `scripts/create-meeting-integrations.ts`. Unlike platform integrations,
+these are **per person**: `member_connections` (scoped, unique per org + user
++ provider, credentials encrypted with `credential-crypto.ts`), connected on
+Settings → Meetings & calls. Google uses the app's own OAuth client
+(`GOOGLE_CLIENT_ID/SECRET`, env like sign-in; `calendar.readonly`, offline):
+`/api/integrations/google-calendar/connect` → `/callback` (signed-in, not
+public; HMAC state with `BETTER_AUTH_SECRET` + nonce cookie).
+
+`calendarSync.ts` reads `primary` (singleEvents, showDeleted, 180 days back,
+then the sync token; 410 → full sync; `invalid_grant` → status `error`) into
+`calendar_events` — platform job `meeting-sync` every 5 min (production only,
+`PAUSE_MEETING_SYNC`) and "Sync now" (`POST /api/integrations/sync`).
+`matching.ts`: an event with an outside attendee (domain not a member's;
+free-mail always outside) who has not declined matches the person by email,
+else by non-free company domain (one with a record first); found and not
+historical → the record (created as `first_meeting` if missing) gets the
+meeting through the same book / move / cancel core as Cal.com
+(`applyCalendarEventToRecordInTransaction`, `src/lib/crm/meetings.ts`).
+A Cal.com meeting within 30 min is linked, not doubled, and Cal.com keeps
+governing it; the same event on two calendars is one meeting. Historical
+(ended before connecting) only remembers the person. Unknown attendees wait
+in `review_state = 'pending'` (`/api/meetings/unmatched`, add-lead, ignore).
+A lead met only through a meeting (no reply, no stage) is put at Meeting
+Booked, even once it ended — the answer moves it (`stageMeetingOnlyRecordInTransaction`
+via `src/lib/crm/stageSet.ts`, the same no-reply stage write call-only
+records use, so hand-offs follow); a staged record keeps its stage.
+
+Fathom: each person pastes their API key (`POST /api/integrations/fathom`,
+verified with `GET /meetings`; `DELETE` disconnects). Connecting registers a
+Fathom webhook to `/api/webhooks/fathom?c=<connection id>` (public in
+`proxy.ts`; skipped on a localhost origin), keeps its `whsec_` secret in the
+encrypted credentials, and backfills 180 days in the background
+(`fathomSync.ts`; ≤ 30 heavy requests/min, 429 → Retry-After). The webhook
+loads the connection without a scope, verifies the Standard Webhooks
+signature, then runs in its organization. `meeting-sync` also reconciles
+each Fathom connection hourly (since last sync − 1 day), as does Sync now.
+`recordings.ts` upserts `call_recordings` by recording id and processes:
+outside invitees only (Fathom's `is_external` + member domains); the CRM
+meeting by a shared outside email within 30 min or the same call link, else
+the person (matching.ts) and their record; always one `call.recorded`
+crm_event (updated, never doubled) and `crm_meetings.recording_id`. A call on
+a lead that no booking or event stands for becomes a meeting of its own
+(`provider = 'fathom'`, not for history). A recording **never answers** the
+meeting and its action items never become tasks on their own: they, and the AI
+notes' `suggestedAnswer`, only prefill the answer form (`getMeetingAnswerContext`).
+Recordings with only our side on the invite (the lead joined by link) are
+listed in Meetings → Not linked to be linked or ignored
+(`call_recordings.review_state`). Meetings and Fathom invitees fill a
+person's missing name (`fillMissingPersonNames`).
+
+Every CRM draft reads the record's latest recorded meetings (≤ 3: Fathom's
+summary without its timestamp links, else the AI notes; ≤ 4k characters
+each) as `whatsapp_call` context (`loadRecordedMeetingMessages`,
+`src/lib/crm/callHistory.ts`), so a recap after a demo and the follow-ups
+after it are written from what was said and agreed. Onboarding's Meeting done
+stage (key `demo_done`) gets "Meeting done: recap and next step"
+(`scripts/apply-crm-demo-done-sequence.ts`): the recap is drafted the moment
+a lead enters the stage, then nudges on the agreed next step, each for a
+person to send from Action required.
+
+**There is one "Meeting done", and no "Demo done"** (17 Dec 2026): the
+meeting is the demo. Onboarding's first stage keeps the key `demo_done` but
+is named "Meeting done"; Pre-demo's old `meeting_done` stage, which only
+handed leads off to it, is archived
+(`scripts/rename-demo-done-to-meeting-done.ts`; the pipeline template does
+the same for a new organization). Never call a stage or label "Demo done";
+"Demo requested" stays.
+
+**Meetings log and AI notes** (`docs/crm/meetings-log-plan.md`, schema
+`scripts/add-meeting-notes.ts`). `log.ts` is one raw SQL over three kinds of
+entry — `ev:` calendar events with an outside attendee, deduped across
+calendars by (iCalUID, else Google id) + start; `mt:` CRM meetings no event
+stands for; `rec:` recordings matching neither — keyset-paged on (start, entry
+id) with per-tab counts (`/api/meetings/log`). `logLinks.ts` links / unlinks
+(every copy of the event; recordings via `linkRecordingToRecord`; unlink
+cancels a Google meeting made from it and is refused once its outcome is
+answered; Cal.com bookings never move). `notes.ts`: on click ("Write notes" /
+"Rewrite notes") and by `scripts/generate-meeting-notes.ts`; automatically
+after a new recording or on link, since they prefill the meeting's answer
+(`MEETING_NOTES_AUTO=off` or `PAUSE_MEETING_NOTES` stops that). Input is Fathom's
+summary and action items; the transcript (read once, ≤ 12k characters, in
+`transcript_text`) only for a call without a summary. Prompt `meetings/call-notes`, one structured call traced
+`meeting-call-notes`; `notesRules.ts` keeps only offered stages (forward /
+sideways / hand-off pipeline, never Do Not Contact), known deal fields with
+valid values, ≤ 6 steps. Apply: tasks, stage (changeRecordStage /
+moveRecordToPipeline / setStageWithoutReply), fields; tracked in
+`ai_notes.applied`. A recording folds into its event's row only through
+`call_recordings.calendar_event_id`: `recordingEvents.ts` sets it (rule in
+`recordingEventRules.ts`: outside email or call link shared, ±30 min, not
+cancelled / all-day, ambiguous → nothing) after a recording is processed and
+after an event syncs, for recordings with no event and no CRM meeting;
+`scripts/link-recordings-to-events.ts` did existing data.
 
 ## Drizzle is the only ORM
 
@@ -604,11 +912,26 @@ which has no realtime audio API. Move the key into an organization integration
 before this leaves the trial.
 
 **Cloud calling stations.** The same agent call can run with no rep's laptop.
-A *calling station* (`calling_stations`, Settings → WhatsApp → Calling numbers)
-is one WhatsApp number whose WhatsApp Web lives in a browser profile:
-CloakBrowser (`cloak`, the default: stealth Chromium whose profile folder on the
-worker keeps the number's login and a fixed fingerprint), GoLogin (the `gologin`
-platform integration) or Playwright's own Chromium (`local`, for testing). "AI agent → Call from: <station>" queues a `call_sessions` row with
+A *calling station* (`calling_stations`) is one WhatsApp number whose WhatsApp
+Web lives in a browser profile: GoLogin (the `gologin` platform integration;
+the default when it is connected), CloakBrowser (`cloak`, the default otherwise:
+stealth Chromium whose profile folder on the worker keeps the number's login
+and a fixed fingerprint) or Playwright's own Chromium (`local`, for testing).
+WhatsApp is dropping Unipile: every number is a station, so the UI says
+"WhatsApp number" / "number", never "station" or "calling number" (code names
+stay). Settings → WhatsApp → **Numbers** (`/settings/whatsapp-accounts`,
+`src/components/settings/whatsappNumbers/`) is the one list: every station with
+its "Used for" (outreach / customer), status in plain words (`numberWords.ts`),
+an outreach number's mirrored account's Default and New chats a day, and below
+them any Unipile-linked numbers still left; `/settings/whatsapp-stations`
+redirects there. Adding a number is phone + used for + Save, then the same
+dialog links it (the code typed on the phone). A GoLogin number created without
+a profile id gets one AgentSDR creates (`src/lib/calls/gologinProfiles.ts`,
+`POST /browser/custom` with the settings of a profile known to work for calls)
+and marks `gologin_profile_managed` (`scripts/add-station-gologin-managed.ts`):
+deleting the number deletes that profile (best effort; a failure is returned as
+a warning, never blocks the delete), and pointing the number at another profile
+or browser clears the flag. "AI agent → Call from: <station>" queues a `call_sessions` row with
 `mode = 'agent_cloud'`. The call worker (`services/call-worker`, its own
 package; Playwright) claims it over `/api/call-worker/*` (Bearer
 `CALL_WORKER_SECRET`, public in `proxy.ts`), opens the station's browser, and
@@ -818,6 +1141,20 @@ as the far end; if the loopback does not connect in 2 s it plays directly,
 and the bar asks for headphones either way. Extension 0.24.0+ (0.24.1+
 streams its uplink).
 
+### Customer WhatsApp groups
+
+After a demo a person creates the customer's WhatsApp group from the record
+(`docs/crm/whatsapp-groups-plan.md`; "Decided (7 Dec 2026)" wins). Only a
+**customer number** creates groups: a station with `purpose = 'customer'` (+
+`group_admins`, made admin). It never calls or does outreach — enforced on the
+server (cloud-call pick and claim, campaign numbers, dialer, incoming,
+`queueStationSend`); it has no `whatsapp_accounts` row and its inbound stores
+nothing yet. Tables `crm_whatsapp_groups` / `_members` / `station_group_jobs`
+(`scripts/create-crm-whatsapp-groups.ts`). Record routes
+(`/api/crm/records/:id/whatsapp-group`) queue a `create` / `add` job the worker
+claims like a message (`/api/call-worker/groups/*`); never re-run once claimed
+(a silent worker makes it `uncertain`). Rules: `src/lib/calls/groups.ts`.
+
 ### Incoming calls: the AI answers a lead who calls back
 
 A station's extension (0.22.0+, station mode only — a rep's WhatsApp Web
@@ -845,9 +1182,11 @@ recording work as on a placed call.
 
 ## WhatsApp messaging (Unipile)
 
-Reps link their WhatsApp number in the Unipile dashboard; AgentSDR reads it
-into `whatsapp_accounts` (`src/lib/whatsapp/accounts.ts`, "Sync from
-Unipile" on /calling/accounts). Unipile account reads are split by provider:
+Legacy: new numbers are stations (above); Unipile-linked numbers remain only
+until moved, listed under "Connected through Unipile" on Settings → WhatsApp →
+Numbers. Reps linked their WhatsApp number in the Unipile dashboard; AgentSDR
+reads it into `whatsapp_accounts` (`src/lib/whatsapp/accounts.ts`, "Sync from
+Unipile" in that section). Unipile account reads are split by provider:
 `src/functions/syncAllAccounts.ts` takes only type LINKEDIN,
 `src/services/unipile.whatsapp.ts` only WHATSAPP — keep them apart, and the
 account-status webhook runs each sync in its own try/catch.

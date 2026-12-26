@@ -37,7 +37,7 @@ final readonly class HostPracticeContext
     private const array SOURCES = ['leadfinder', 'video', 'academy', 'library', 'dashboard'];
 
     /** The frontend's CONTEXT_KEYS; anything else in the query string is dropped. */
-    private const array KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId'];
+    private const array KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId', 'playbookId', 'dealValue'];
 
     /** @param array<string, string> $values */
     private function __construct(
@@ -200,6 +200,18 @@ final readonly class HostPracticeContext
     /** An objection is the one studio label with a direct meeting type upstream; the rest let the writer choose. */
     public function meetingType(): ?MeetingType
     {
+        // A scenario from the studio's 40-scenario registry names the kind of call itself; the rest let the writer choose.
+        $scenario = isset($this->values['playbookId']) ? SmartSalesLibrary::scenario($this->values['playbookId']) : null;
+        if (null !== $scenario) {
+            return match ($scenario['category']) {
+                'discovery' => MeetingType::Discovery,
+                'objections' => MeetingType::Objection,
+                'negotiation' => MeetingType::Negotiation,
+                'closing' => MeetingType::Closing,
+                default => null,
+            };
+        }
+
         return isset($this->values['objectionId']) ? MeetingType::Objection : null;
     }
 
@@ -209,7 +221,7 @@ final readonly class HostPracticeContext
      */
     public function isSpecific(): bool
     {
-        foreach (['businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'lessonId'] as $key) {
+        foreach (['businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'lessonId', 'playbookId'] as $key) {
             if (isset($this->values[$key])) {
                 return true;
             }
@@ -249,6 +261,17 @@ final readonly class HostPracticeContext
         if (null !== ($lesson = $this->lessonId())) {
             $lines[] = 'Academy module reference: '.$lesson.'.';
         }
+        $scenario = isset($this->values['playbookId']) ? SmartSalesLibrary::scenario($this->values['playbookId']) : null;
+        if (null !== $scenario) {
+            $lines[] = 'Sales scenario from the studio ('.(SmartSalesLibrary::scenarioCategory($scenario['category']) ?? $scenario['category']).'): '.$scenario['name'].'.';
+            $lines[] = 'The buyer is: '.$scenario['role'].'. Situation: '.$scenario['situation'].'.';
+            $lines[] = 'What the seller is trying to achieve: '.$scenario['objective'];
+            $lines[] = 'A private concern the buyer must not volunteer, and only shows if the seller earns it: '.$scenario['hidden'].'.';
+            $lines[] = 'The buyer never agrees just because the seller asks for the sale.';
+            if (isset($this->values['dealValue']) && ctype_digit($this->values['dealValue'])) {
+                $lines[] = 'Training deal size: about $'.number_format((int) $this->values['dealValue']).' (a simulated figure for practice, not a real price or a guaranteed result).';
+            }
+        }
         $lines[] = 'The buyer is a simulated persona, not a real business; the seller must still discover their real situation through questions.';
 
         return implode("\n", $lines);
@@ -258,8 +281,18 @@ final readonly class HostPracticeContext
     private function label(string $key): ?string
     {
         $value = $this->values[$key] ?? null;
+        if (null === $value) {
+            return null;
+        }
+        // The studio's practice library ids resolve to its own names ("Dentists", "It's too expensive for us."); an id the library
+        // does not know keeps the plain slug label, as before.
+        $known = match ($key) {
+            'industryId' => SmartSalesLibrary::industry($value),
+            'objectionId' => SmartSalesLibrary::objection($value),
+            default => null,
+        };
 
-        return null !== $value ? trim((string) preg_replace('/[-_]+/', ' ', $value)) : null;
+        return $known ?? trim((string) preg_replace('/[-_]+/', ' ', $value));
     }
 
     /**
@@ -283,6 +316,8 @@ final readonly class HostPracticeContext
             'businessName' => '' !== ($name = trim(mb_substr(strip_tags($value), 0, self::MAX_NAME_LENGTH))) ? $name : null,
             'difficulty' => preg_match('/^[A-Za-z0-9-]{1,20}$/', $value) ? strtolower($value) : null,
             'scenarioId' => preg_match('/^[1-9][0-9]{0,17}$/', $value) ? $value : null,
+            'playbookId' => preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $value) && null !== SmartSalesLibrary::scenario($value) ? $value : null,
+            'dealValue' => preg_match('/^[1-9][0-9]{2,6}$/', $value) ? $value : null,
             default => preg_match('/^[A-Za-z0-9][A-Za-z0-9._:@-]{0,'.(self::MAX_ID_LENGTH - 1).'}$/', $value) ? $value : null,
         };
     }

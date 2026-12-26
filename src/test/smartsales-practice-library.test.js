@@ -391,3 +391,64 @@ describe('practice library UI: detail card and practice payload', () => {
     }
   });
 });
+
+describe('SmartSalesPracticeLibrary: the second view, the 40 sales scenarios', () => {
+  const tab = (root, name) => [...root.querySelectorAll('[role="tab"]')].find((b) => b.textContent.startsWith(name));
+
+  it('opens on the 25 industries, and the scenarios view is hidden and has loaded nothing yet', () => {
+    const mountScenarios = vi.fn();
+    const root = SmartSalesPracticeLibrary({ onPractice: vi.fn(), mountScenarios });
+    document.body.appendChild(root);
+    expect(tab(root, 'Industries').getAttribute('aria-selected')).toBe('true');
+    expect(tab(root, 'Sales scenarios').getAttribute('aria-selected')).toBe('false');
+    expect(root.querySelector('[data-ssl-view="industries"]').hidden).toBe(false);
+    expect(root.querySelector('[data-ssl-view="scenarios"]').hidden).toBe(true);
+    expect(root.querySelectorAll('[data-practice-card]').length).toBe(25);
+    // Nothing is mounted (and nothing is imported or requested) until the customer opens the view.
+    expect(mountScenarios).not.toHaveBeenCalled();
+    root.remove();
+  });
+
+  it('mounts the scenario view once, on first open, into its own host, and keeps the industries intact', async () => {
+    const mountScenarios = vi.fn(async (host) => { host.dataset.mounted = 'yes'; });
+    const root = SmartSalesPracticeLibrary({ onPractice: vi.fn(), mountScenarios });
+    document.body.appendChild(root);
+    tab(root, 'Sales scenarios').click();
+    await Promise.resolve();
+    const view = root.querySelector('[data-ssl-view="scenarios"]');
+    expect(view.hidden).toBe(false);
+    expect(root.querySelector('[data-ssl-view="industries"]').hidden).toBe(true);
+    expect(mountScenarios).toHaveBeenCalledTimes(1);
+    expect(mountScenarios.mock.calls[0][0]).toBe(view);
+    expect(view.dataset.mounted).toBe('yes');
+    tab(root, 'Industries').click();
+    tab(root, 'Sales scenarios').click();
+    expect(mountScenarios).toHaveBeenCalledTimes(1);
+    expect(root.querySelectorAll('[data-practice-card]').length).toBe(25);
+    root.remove();
+  });
+
+  it('says so when the scenarios cannot load, and when the host gives no way to open them', async () => {
+    const failing = SmartSalesPracticeLibrary({ mountScenarios: vi.fn(async () => { throw new Error('offline'); }) });
+    document.body.appendChild(failing);
+    tab(failing, 'Sales scenarios').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(failing.querySelector('[data-ssl-view="scenarios"]').textContent).toMatch(/Could not load the sales scenarios/);
+    failing.remove();
+    const bare = SmartSalesPracticeLibrary({});
+    document.body.appendChild(bare);
+    tab(bare, 'Sales scenarios').click();
+    expect(bare.querySelector('[data-ssl-view="scenarios"]').textContent).toMatch(/open from the SmartSales AI studio/);
+    bare.remove();
+  });
+
+  it('the Start practice button has dark text on its lime background (it was lime on lime)', () => {
+    const root = SmartSalesPracticeLibrary({});
+    document.body.appendChild(root);
+    const css = document.getElementById('smartsales-practice-library-styles')?.textContent || '';
+    root.remove();
+    const rule = css.match(/\.ssl-start \{[^}]*\}/)?.[0] || '';
+    expect(rule).toMatch(/background: var\(--ssl-accent\)/);
+    expect(rule).toMatch(/color: #050505/);
+  });
+});

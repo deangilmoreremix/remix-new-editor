@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { plan, apply, PATCHES } from './apply.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -22,6 +22,7 @@ const TOUCHED = [
   'templates/components/Brand.html.twig',
   'templates/base.html.twig',
   'templates/onboarding/waiting.html.twig',
+  'templates/onboarding/company.html.twig',
   'templates/team/board.html.twig',
   'assets/controllers/call_controller.js',
   'templates/progress/_stats.html.twig',
@@ -42,6 +43,7 @@ const TOUCHED = [
   'src/Controller/LibraryController.php',
   'src/Controller/OnboardingController.php',
   'src/Team/TeamManager.php',
+  'src/Scenario/SituationDrawer.php',
   'src/Command/InstallCommand.php',
   'src/Form/MissionType.php',
   'src/Mcp/TeamTools.php',
@@ -66,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 64, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 66, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -218,7 +220,7 @@ test('the sign-in exchange validates the practice context, stores it once and ha
 
   const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
   assert.ok(
-    context.includes("private const array KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId'];"),
+    context.includes("private const array KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId', 'playbookId', 'dealValue'];"),
     'only the studio CONTEXT_KEYS may be read from the query string',
   );
   assert.ok(
@@ -429,4 +431,61 @@ test('the call screen patch lands: captions start on, a saved choice still wins'
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a hosted instance never offers or loads the example company or its demo data', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+    const twig = readFileSync(join(dir, 'templates/onboarding/company.html.twig'), 'utf8');
+    assert.match(twig, /\{% if not smartsales_hosted\(\) %\}[\s\S]*value="example"[\s\S]*\{% endif %\}/);
+    const controller = readFileSync(join(dir, 'src/Controller/OnboardingController.php'), 'utf8');
+    assert.match(controller, /'example' === \$request->request->getString\('action'\) && '1' !== getenv\('SMARTSALES_HOSTED'\)/);
+    const entry = readFileSync(join(APP, 'docker/beam-entrypoint.sh'), 'utf8');
+    assert.doesNotMatch(entry, /app:install --demo/, 'the hosted image must never install the example data');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) and never drifts from them', async () => {
+  const { SALES_SCENARIOS, CATEGORIES } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/salesScenarios.js')).href);
+  const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
+  const unq = (t) => t.replace(/\\(['\\])/g, '$1');
+  const plain = (t) => String(t).replace(/\{pain\}/g, 'a problem the business has').replace(/\{biz\}/g, 'the business').replace(/\{offer\}/g, 'the offer');
+  const str = (k) => `'${k}' => '((?:[^'\\\\]|\\\\.)*)'`;
+  const rowRe = new RegExp(`^\\s+'([a-z0-9-]+)' => \\[${str('name')}, ${str('category')}, ${str('role')}, ${str('objective')}, ${str('situation')}, ${str('hidden')}, 'pod' => (null|'[a-z_]+')\\],$`, 'gm');
+  const section = php.slice(php.indexOf('const array SCENARIOS = ['), php.indexOf('\n    ];', php.indexOf('const array SCENARIOS = [')));
+  const rows = [...section.matchAll(rowRe)].map((m) => ({ id: m[1], name: unq(m[2]), category: unq(m[3]), role: unq(m[4]), objective: unq(m[5]), situation: unq(m[6]), hidden: unq(m[7]), pod: m[8] === 'null' ? null : m[8].slice(1, -1) }));
+  assert.equal(SALES_SCENARIOS.length, 40);
+  assert.equal(rows.length, 40, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
+  assert.deepEqual(rows, SALES_SCENARIOS.map((s) => ({ id: s.id, name: s.name, category: s.category, role: s.customerRole, objective: s.objective, situation: plain(s.situation), hidden: plain(s.hidden[0]), pod: s.podSituation || null })),
+    'SmartSalesLibrary::SCENARIOS drifted from src/data/smartsales/salesScenarios.js (regenerate it from the registry)');
+  const cats = [...php.slice(php.indexOf('const array SCENARIO_CATEGORIES = ['), php.indexOf('];', php.indexOf('const array SCENARIO_CATEGORIES = [')))
+    .matchAll(/^\s+'([a-z-]+)' => '([^']*)',$/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(cats, CATEGORIES.map((c) => [c.id, c.label]));
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  assert.match(context, /SmartSalesLibrary::scenario\(\$value\)/, 'an unknown scenario id must be dropped');
+  assert.match(context, /'dealValue' => preg_match\('\/\^\[1-9\]\[0-9\]\{2,6\}\$\/'/, 'the deal size is digits only');
+  assert.match(context, /The buyer never agrees just because the seller asks for the sale/);
+  assert.match(context, /MeetingType::Negotiation/);
+});
+
+test('the pod names the studio practice library by its own ids and never drifts from it (25 industries, 12 objections)', async () => {
+  const { INDUSTRIES, OBJECTIONS } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/industries.js')).href);
+  const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
+  const entries = (block) => [...block.matchAll(/^\s+'((?:[^'\\]|\\.)+)' => '((?:[^'\\]|\\.)*)',$/gm)].map((m) => [m[1], m[2].replace(/\\(['\\])/g, '$1')]);
+  const section = (name) => php.slice(php.indexOf(`const array ${name} = [`), php.indexOf('];', php.indexOf(`const array ${name} = [`)));
+  assert.deepEqual(entries(section('INDUSTRIES')), INDUSTRIES.map((i) => [i.id, i.name]), 'SmartSalesLibrary::INDUSTRIES drifted from src/data/smartsales/industries.js');
+  assert.deepEqual(entries(section('OBJECTIONS')), OBJECTIONS.map((o) => [o.id, o.label]), 'SmartSalesLibrary::OBJECTIONS drifted from src/data/smartsales/industries.js');
+  assert.equal(INDUSTRIES.length, 25);
+  assert.equal(OBJECTIONS.length, 12);
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  assert.match(context, /SmartSalesLibrary::industry\(\$value\)/);
+  assert.match(context, /SmartSalesLibrary::objection\(\$value\)/);
+  const dir = fixture();
+  try {
+    const r = plan({ target: dir });
+    assert.deepEqual(r.errors, []);
+    apply({ target: dir });
+    assert.match(readFileSync(join(dir, 'src/Scenario/SituationDrawer.php'), 'utf8'), /\$company->sectors \?: \('1' === getenv\('SMARTSALES_HOSTED'\) \? \\App\\Host\\SmartSalesLibrary::sectors\(\)/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -78,7 +78,13 @@ Once the test follows your script, raise Resolution to 1080p and set the final d
 
 ## What it is
 
-Product Shot Studio (route #/commercial, Image group of the side menu; the internal studio id is 'commercial') has two modes switched by a toggle at the top of the form: 'Product shot' and 'Ad video'. In Product shot mode you upload a product image or video, pick a Model (Product Shot or Product Photography), choose one of nine Scene Presets and one of four Output Formats, and click Generate Product Shot. In Ad video mode you upload a product image, write an ad script, optionally add an avatar and reference images, pick a video format preset, aspect ratio, resolution and duration, and click Generate Ad Video. Results show Download, Generate Again and Publish to Social. The studio is deliberately focused: it has no template rails or example galleries.
+Product Shot Studio (route #/commercial, Image group of the side menu) has two modes switched by a toggle at the top of the form. The internal studio id is 'commercial'. The modes are 'Product shot' and 'Ad video'.
+
+In Product shot mode, you upload a product image or video and pick a Model (Product Shot or Product Photography). You then choose one of nine Scene Presets and one of four Output Formats, and click Generate Product Shot.
+
+In Ad video mode, you upload a product image and write an ad script. You can optionally add an avatar and reference images. Then pick a video format preset, aspect ratio, resolution and duration, and click Generate Ad Video.
+
+Results show Download, Generate Again and Publish to Social. The studio is deliberately focused. It has no template rails or example galleries.
 
 **Best for:** Online sellers, small brands, agencies and marketers who have a plain product photo and want catalog, social or ad-ready imagery or a short UGC-style ad video without a photo shoot.
 
@@ -123,7 +129,7 @@ A two-button toggle at the top of the form. Product shot hides the ad controls; 
 
 ### Model (Product Shot / Product Photography)
 
-A dropdown labelled Model with two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs.' 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting.'
+A dropdown labeled Model with two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs.' 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting.'
 
 **Why use it:** Product Shot for fast catalog images; Product Photography when you want the format/aspect ratio applied and a lighting-focused result.
 
@@ -193,7 +199,7 @@ Two small upload slots: 'Avatar (optional) - shows up as @image2' and 'Reference
 
 ### Ad video: format, ratio, resolution, duration
 
-Pills for Video Format Presets (UGC default, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot), Aspect Ratio (9:16 default, 3:4, 4:3, 16:9, 1:1), Resolution (720p, 1080p; default 1080p) and Duration (4s to 15s in 1-second steps; default 5s).
+Pills cover four settings. Video Format Presets are UGC (default), Tutorial, Unboxing, Hyper Motion, Product Review and TV Spot. Aspect Ratio offers 9:16 (default), 3:4, 4:3, 16:9 and 1:1. Resolution offers 720p and 1080p, with a default of 1080p. Duration runs from 4s to 15s in 1-second steps, with a default of 5s.
 
 **Why use it:** Choose the ad style and delivery size.
 
@@ -223,7 +229,9 @@ After a product shot, the result card shows the image with Download, Generate Ag
 
 ### Ad video checks and messages
 
-Before an ad video is made the studio checks the form and shows a red toast: 'Please enter an ad script.' (empty script), 'Please upload a product image.' (no product) or 'Ad video needs a product image, not a video.'. While it works the button reads 'Making your ad...', and on success a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.
+Before an ad video is made, the studio checks the form and shows a red toast if something is missing. The toasts are 'Please enter an ad script.' (empty script) and 'Please upload a product image.' (no product). A third toast says 'Ad video needs a product image, not a video.'
+
+While it works, the button reads 'Making your ad...'. On success, a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.
 
 **Why use it:** Know why a click did nothing and what to fix.
 

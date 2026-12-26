@@ -15,6 +15,8 @@
 //   upstream : } from "../../pixel-kit";
 //   this copy: } from "../pixel-kit";
 // No other byte of the upstream body differs.
+// EDITED COPY (slice designs4, hash re-pinned on purpose): the internal canvas height is derived from the frame (tallCanvasHeight), so taller
+// frames (9:16, 4:5, 1:1, 4:3) get more rows instead of a letterbox; at 16:9 the height is the original 270 and nothing else changes.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -24,17 +26,17 @@
 // (NES attribute-clamp look) for the chunky mosaic dissolve. Pure-deterministic, $0, seamless A->B->A.
 // Horizontal 480x270 (transitions / scene-switch stinger / before-after reveal).
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   PixelStage, PixelDither, CrtScanlines, CrtVignette, CrtNoise,
-  quantizeToCell, lerpRGB, rgb, lerp, type RGB,
+  quantizeToCell, lerpRGB, rgb, lerp, tallCanvasHeight, type RGB,
 } from "../pixel-kit";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 90; // 3s: A coarsens (0-45) -> swap -> B refines (45-90). Loops A->A.
 
 const IW = 480;
-const IH = 270;
+const IH0 = 270;
 const snap = (n: number) => Math.round(n);
 
 export type PixelMosaicTransitionProps = {
@@ -73,7 +75,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2,
 function sceneField(
   state: "A" | "B",
   x: number, y: number,
-  primary: RGB, accent: RGB,
+  primary: RGB, accent: RGB, IH: number,
 ): RGB {
   const cx = IW * (state === "A" ? 0.5 : 0.62);
   const cy = state === "A" ? IH * 0.34 : IH * 0.30;
@@ -125,6 +127,9 @@ export const PixelMosaicTransition: React.FC<PixelMosaicTransitionProps> = ({
   maxCell, ditherOpacity,
 }) => {
   const frame = useCurrentFrame();
+  // Tall frames: the scene is evaluated on a canvas with more rows (no letterbox). 16:9 and wider: IH = 270, unchanged.
+  const { width: VW, height: VH } = useVideoConfig();
+  const IH = tallCanvasHeight(IW, IH0, VW, VH);
 
   const aP = hexToRgb(screenAColor);
   const aA = hexToRgb(screenAAccent);
@@ -151,7 +156,7 @@ export const PixelMosaicTransition: React.FC<PixelMosaicTransitionProps> = ({
     const h = Math.min(cell, IH - by);
     for (let bx = 0; bx < IW; bx += cell) {
       const sx = Math.min(IW - 1, quantizeToCell(bx + cell / 2, cell) + Math.floor(cell / 2));
-      const c = sceneField(state, sx, sy, primary, accent);
+      const c = sceneField(state, sx, sy, primary, accent, IH);
       const w = Math.min(cell, IW - bx);
       blocks.push(
         <rect key={`b-${bx}-${by}`} x={bx} y={by} width={w} height={h} fill={rgb(c)} />

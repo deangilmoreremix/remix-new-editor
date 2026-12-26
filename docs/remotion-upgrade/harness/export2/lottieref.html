@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lottie reference</title><style>body{margin:0;background:#fff}#a{width:512px;height:512px}</style></head>
+<body><div id="a"></div><script type="module">
+import lottie from 'lottie-web'
+window.__ref = (data, renderer, frame) => new Promise((resolve) => {
+  const el = document.getElementById('a'); el.innerHTML = ''
+  const anim = lottie.loadAnimation({ container: el, renderer, loop: false, autoplay: false, animationData: JSON.parse(JSON.stringify(data)) })
+  anim.addEventListener('DOMLoaded', () => { anim.goToAndStop(frame, true); setTimeout(resolve, 300) })
+})
+window.__ready = true
+</script></body></html>

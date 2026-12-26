@@ -1,0 +1,10 @@
+PASS rtl-ar-grad@90: true SVG stroke (not the ring) :: svg-stroke
+PASS rtl-ar-grad@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.306 text-region MAD=1.63 red IoU=0.915 entranceOpacity=None..None
+PASS rtl-ar-grad@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0001
+PASS mixed-grad@90: true SVG stroke (not the ring) :: svg-stroke
+PASS mixed-grad@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.392 text-region MAD=1.72 red IoU=0.920 entranceOpacity=None..None
+PASS mixed-grad@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS grad-word@90: true SVG stroke (not the ring) :: svg-stroke
+PASS grad-word@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.503 text-region MAD=1.97 red IoU=0.910 entranceOpacity=None..None
+PASS grad-word@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+9/9 passed

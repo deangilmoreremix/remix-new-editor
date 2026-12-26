@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/slide-wipe/SlideWipe.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Edited copy (slice designs4, hash re-pinned on purpose): the label size uses the shorter side of the frame; Upstream code is reproduced verbatim apart from this header comment and that edit.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -58,7 +58,10 @@ const PageLayer: React.FC<{
   label: string;
   textColor: string;
 }> = ({ bg, label, textColor }) => {
-  const { height } = useVideoConfig();
+  const { width, height } = useVideoConfig();
+  // Edited copy (slice designs4): the type is sized from the SHORTER side, so it is the same on 16:9 / 4:3 / 21:9 / 1:1 as before (the
+  // shorter side was the height) and stays 1:1-sized on 4:5 and 9:16 instead of growing with the height.
+  const basis = Math.min(width, height);
   return (
     <AbsoluteFill
       style={{
@@ -71,7 +74,8 @@ const PageLayer: React.FC<{
       <div
         style={{
           fontFamily: FONT,
-          fontSize: height * 0.166, // ~180px at 1080p, preserves the original ratio
+          fontSize: basis * 0.166,
+          ...(width / height < 1.2 ? { textAlign: "center" as const, padding: "0 5%" } : {}), // ~180px at 1080p, preserves the original ratio
           fontWeight: 800,
           letterSpacing: 6,
           color: textColor,

@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import './smartsales-theme.css';
 import { FreePractice } from './FreePractice';
 import { LocalAI } from './LocalAI';
+import { SalesScenarioLibrary, type ScenarioPracticeRequest } from './SalesScenarioLibrary';
 import { SmartSalesDashboard } from './SmartSalesDashboard';
 import { SmartSalesPreferencesPanel } from './SmartSalesPreferencesPanel';
 import { PracticeBriefingPanel } from './PracticeBriefingPanel';
@@ -18,9 +19,11 @@ import { clearBriefing, peekBriefing, type PracticeBriefing } from '../../lib/sm
 import { relevantObjectionIds } from '../../lib/smartsales/pitch';
 import { HOSTED_VIEWS, type HostedViewId } from '../../lib/smartsales/hostedRoutes';
 
-export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'settings';
+export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'settings' | 'scenarios';
 export interface LocalPanelProps {
   customerId: string;
+  /** Bumped by the page each time the Progress tab is opened, so it reads the calls saved since it was last shown (the panel stays mounted). */
+  shown?: number;
   /** `?intent=…` query of the deep link (or ''), read once. */
   search?: string;
   /** Context handed over by the Academy / Library / Progress tabs. */
@@ -110,8 +113,8 @@ function FreeTab({ customerId, search = '', context: external }: LocalPanelProps
   );
 }
 
-function HistoryTab({ customerId, onOpenLesson, onPractice }: LocalPanelProps) {
-  return <Wrap><SmartSalesDashboard customerId={customerId} onOpenLesson={onOpenLesson} onPractice={onPractice as never} /></Wrap>;
+function HistoryTab({ customerId, onOpenLesson, onPractice, shown }: LocalPanelProps) {
+  return <Wrap><SmartSalesDashboard key={shown ?? 0} customerId={customerId} onOpenLesson={onOpenLesson} onPractice={onPractice as never} /></Wrap>;
 }
 
 function SettingsTab({ customerId, keyState, onOpenHosted, onOpenApiSettings, onCheckKey, onRemoveKey }: LocalPanelProps) {
@@ -190,10 +193,12 @@ function Panel({ kind, ...props }: LocalPanelProps & { kind: LocalPanelKind }) {
     switch (kind) {
       case 'free': return <FreeTab {...props} />;
       case 'local': return <Wrap><LocalAI customerId={props.customerId} /></Wrap>;
+      // The Library's second view: lists the 40 sales scenarios and hands one to Free Practice. It starts nothing and makes no request.
+      case 'scenarios': return <div className="w-full text-ss-ink" data-smartsales-local><SalesScenarioLibrary onPractice={props.onPractice as ((req: ScenarioPracticeRequest) => void) | undefined} /></div>;
       case 'dashboard': return <HistoryTab {...props} />;
       default: return <SettingsTab {...props} />;
     }
-  }, [kind, props.customerId, props.search, props.context, props.keyState]);
+  }, [kind, props.customerId, props.search, props.context, props.keyState, props.shown]);
   return body;
 }
 

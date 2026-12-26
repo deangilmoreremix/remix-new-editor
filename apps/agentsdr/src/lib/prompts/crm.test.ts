@@ -7,7 +7,7 @@ const fill = (name: keyof typeof CRM_PROMPTS, variables: Parameters<typeof fillP
 describe("CRM prompts", () => {
   test("each uses only the variables the code passes", () => {
     const passed: Record<keyof typeof CRM_PROMPTS, string[]> = {
-      "crm/draft-system": ["booking_link", "instructions"],
+      "crm/draft-system": ["booking_link", "calendar", "case_study_link", "instructions", "referrals"],
       "crm/draft-channel-rules": ["email", "linkedin", "whatsapp"],
       "crm/draft-user": ["context_json", "revision"],
       "crm/draft-tool": [],
@@ -49,13 +49,51 @@ describe("CRM prompts", () => {
     expect(fill("crm/draft-system", { instructions: "Offer {{booking_link}}.", booking_link: true })).toContain("Offer {{booking_link}}.");
   });
 
+  test("the draft system prompt names the literal {{case_study_link}} only when there is a case study page", () => {
+    const plain = fill("crm/draft-system", { instructions: null, booking_link: true, case_study_link: false });
+    const withPage = fill("crm/draft-system", { instructions: null, booking_link: true, case_study_link: true });
+    expect(plain).not.toContain("case_study_link");
+    expect(withPage).toContain("write exactly {{case_study_link}} where the link goes");
+    expect(withPage).toContain("Never write the page's URL yourself");
+    expect(withPage.split("\n")).toHaveLength(plain.split("\n").length + 1);
+  });
+
+  test("with a calendar, the draft system prompt replaces 'cannot see a calendar' with booking rules", () => {
+    const plain = fill("crm/draft-system", { instructions: null, booking_link: true });
+    const withCalendar = fill("crm/draft-system", { instructions: null, booking_link: true, calendar: true });
+    expect(plain).toContain("You cannot see anyone's calendar");
+    expect(plain).not.toContain("meeting_link");
+    expect(plain).not.toContain("calendar rules above");
+    expect(withCalendar).not.toContain("You cannot see anyone's calendar");
+    expect(withCalendar).toContain(`set meeting to {"action": "book", "start": "YYYY-MM-DD HH:mm"}`);
+    expect(withCalendar).toContain("writing exactly {{meeting_link}}");
+    expect(withCalendar).toContain("unless the person already named or agreed a time");
+    expect(withCalendar).not.toContain("{{#");
+  });
+
+  test("the referral rules appear only when the reply referred someone", () => {
+    const plain = fill("crm/draft-system", { instructions: null });
+    const referred = fill("crm/draft-system", { instructions: null, referrals: true });
+    expect(plain).not.toContain("referrals lists");
+    expect(referred).toContain("referrals lists the people the person's latest message points us to");
+    expect(referred).toContain("Never ask for a detail that is already known");
+    expect(referred).toContain("for exactly what each referral's ask says and nothing more");
+    expect(referred).not.toContain("{{#");
+  });
+
   test("the channel rules hold only the chosen channel's lines", () => {
     const whatsapp = fill("crm/draft-channel-rules", { whatsapp: true });
-    expect(whatsapp.split("\n")).toHaveLength(5);
+    expect(whatsapp.split("\n")).toHaveLength(4);
     expect(whatsapp).toContain("This is a WhatsApp chat message");
     expect(whatsapp).not.toContain("LinkedIn");
     expect(fill("crm/draft-channel-rules", { email: true }).split("\n")[0]).toBe("Return a non-empty subject and plain-text body.");
     expect(fill("crm/draft-channel-rules", { linkedin: true }).split("\n")[0]).toBe("Return subject as null. LinkedIn drafts never have a subject.");
+  });
+
+  test("every draft is told what a call summary is, on any channel", () => {
+    const system = fill("crm/draft-system", {});
+    expect(system).toContain('channel "whatsapp_call" summarise a call we had with the person');
+    expect(system).toContain("recorded video meeting");
   });
 
   test("the draft user message leads in for a first draft or a rewrite", () => {

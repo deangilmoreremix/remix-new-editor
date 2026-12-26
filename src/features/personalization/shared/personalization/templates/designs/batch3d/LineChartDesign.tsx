@@ -19,10 +19,11 @@
  * white canvas is tinted with the brand colours through a scoped stylesheet
  * rule (a `data-visualization` intro card).
  *
- * FORMAT: 16:9 only. The upstream puts a 60 px title top-left and the legend
- * top-right on the same row; on a 1080-wide canvas (9:16, 1:1, 4:5) the
- * legend alone takes most of the row and the two collide. In 16:9 the title
- * is truncated to the room left beside the legend.
+ * FORMAT: the upstream puts a 60 px title top-left and the legend top-right
+ * on the same row; on a canvas narrower than `STACK_BELOW_WIDTH` (9:16, 1:1,
+ * 4:5) the two would collide, so there the legend is stacked under the title
+ * (upstream prop `stackLegend`) and the plot starts lower. On wider canvases
+ * the title is truncated to the room left beside the legend.
  *
  * FIXED DURATION: the upstream's `calculateMetadata` gives
  * (60 + steps x 8) + (series − 1) x 12 + 45; with 4 steps and 3 series that is
@@ -42,6 +43,9 @@ import {
 } from './britoShared'
 
 export const BRITO_LINE_CHART_ID = 'brito-line-chart'
+
+/** Below this width the legend is stacked under the title. */
+export const STACK_BELOW_WIDTH = 1300
 
 /** The line chart draws the first three placeholder series. */
 export const BRITO_LINE_CHART_PLACEHOLDER: Omit<ChartProps, 'title'> = {
@@ -77,7 +81,8 @@ export const BritoLineChartDesign: React.FC<ChartAdapterProps> = (props) => {
   const colors = britoSeriesColors(primary, accent, data.series.length)
 
   // Title starts at x = 130; the legend ends 90 px from the right edge.
-  const titleRoom = props.width - 130 - 90 - legendWidth(data.series) - 60
+  const stackLegend = props.width < STACK_BELOW_WIDTH
+  const titleRoom = props.width - 130 - 90 - (stackLegend ? 0 : legendWidth(data.series) + 60)
   const title = truncateText(
     slotText(props, 'title', ['businessName']),
     britoFitChars(titleRoom, 60, 48, 0.6),
@@ -93,6 +98,7 @@ export const BritoLineChartDesign: React.FC<ChartAdapterProps> = (props) => {
       <LineChart
         title={title}
         steps={data.steps}
+        stackLegend={stackLegend}
         series={data.series.map((s, i) => ({ ...s, color: colors[i] }))}
       />
     </BritoDesignStage>

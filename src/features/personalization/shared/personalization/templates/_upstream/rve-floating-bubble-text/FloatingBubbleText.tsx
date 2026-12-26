@@ -95,6 +95,11 @@ export type FloatingBubbleTextProps = {
   borderWidth?: string;
   /** Upstream literal: 20 (px of vertical bob). */
   floatDistance?: number;
+  /**
+   * ADDED (export only): do not draw the `zIndex: -1` rim. In a browser it sits BEHIND the parent's own padding-box fill and is clipped by
+   * `overflow: hidden`, so it is never visible; the web renderer ignores negative z-index and paints it ON TOP, covering the fill.
+   */
+  omitRim?: boolean;
 };
 
 export const defaultFloatingBubbleTextProps: Required<FloatingBubbleTextProps> = {
@@ -125,6 +130,7 @@ export const FloatingBubbleText: React.FC<FloatingBubbleTextProps> = ({
   borderRadius = defaultFloatingBubbleTextProps.borderRadius,
   borderWidth = defaultFloatingBubbleTextProps.borderWidth,
   floatDistance = defaultFloatingBubbleTextProps.floatDistance,
+  omitRim = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -165,7 +171,7 @@ export const FloatingBubbleText: React.FC<FloatingBubbleTextProps> = ({
           boxShadow,
         }}
       >
-        <div
+        {!omitRim && <div
           style={{
             position: "absolute",
             inset: `-${borderWidth}`,
@@ -173,7 +179,7 @@ export const FloatingBubbleText: React.FC<FloatingBubbleTextProps> = ({
             zIndex: -1,
             margin: "-2px",
           }}
-        />
+        />}
         {text}
       </div>
     </div>

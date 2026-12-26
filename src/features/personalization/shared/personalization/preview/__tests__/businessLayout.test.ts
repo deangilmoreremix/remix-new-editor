@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { classifyLogo, cleanCta, cleanFieldText, dedupeOffer, displayPhone, displayWebsite, endCardContactLine, endCardContactParts, endCardLogoBox, BUSINESS_FIELD_MAP } from '../businessLayout'
+import { normalizeBidiHyphen, phoneDigits, classifyLogo, cleanCta, cleanFieldText, dedupeOffer, displayPhone, displayWebsite, endCardContactLine, endCardContactParts, endCardLogoBox, BUSINESS_FIELD_MAP } from '../businessLayout'
 import { resolveLayerText } from '../layerContent'
 import { createLayer } from '../presets'
 import { hasUrlLikeRun, layoutText, setTextMeasurer, type TextFont, type TextMeasurer } from '../textLayout'
@@ -146,5 +146,29 @@ describe('long web addresses wrap at safe break points', () => {
   it('keeps the old behaviour for a plain over-long word', () => {
     const r = layoutText({ text: 'Supercalifragilisticexpialidocious'.repeat(2), maxWidthPx: 300, fontSizePx: 40, font, lineHeight: 1.1, minFontSizePx: 22 })
     expect(r.lines.length).toBeGreaterThan(1)
+  })
+})
+
+describe('normalizeBidiHyphen (U+2011 / multi-group numbers in RTL text)', () => {
+  const L = '\u2066', P = '\u2069'
+  it('turns U+2010/U+2011 into an ASCII hyphen and isolates the number when the text has an RTL letter', () => {
+    expect(normalizeBidiHyphen('اتصل 555\u20110100 الآن')).toBe(`اتصل ${L}555-0100${P} الآن`)
+    expect(normalizeBidiHyphen('شלום Wi\u2010Fi')).toBe('شלום Wi-Fi')
+  })
+  it('isolates spaced and bracketed phone numbers, leaves single numbers and LTR text alone', () => {
+    expect(normalizeBidiHyphen('اتصل +971 4 555-0100')).toBe(`اتصل ${L}+971 4 555-0100${P}`)
+    expect(normalizeBidiHyphen('اتصل (555) 010-0100 الآن')).toBe(`اتصل ${L}(555) 010-0100${P} الآن`)
+    expect(normalizeBidiHyphen('مقهى 2025')).toBe('مقهى 2025')
+    expect(normalizeBidiHyphen('Call 555\u20110100')).toBe('Call 555\u20110100')
+  })
+  it('is idempotent', () => {
+    const once = normalizeBidiHyphen('اتصل 555\u20110100 الآن')
+    expect(normalizeBidiHyphen(once)).toBe(once)
+  })
+  it('is applied by cleanFieldText and cleanCta; phone digits are unchanged', () => {
+    expect(cleanFieldText('مقهى Wi\u2011Fi')).toBe('مقهى Wi-Fi')
+    expect(cleanCta('اتصل 555\u20110100 الآن')).toBe(`اتصل ${L}555-0100${P} الآن`)
+    expect(phoneDigits(cleanCta('اتصل 555\u20110100 الآن'))).toBe('5550100')
+    expect(cleanFieldText('Open Wi\u2011Fi')).toBe('Open Wi\u2011Fi')
   })
 })

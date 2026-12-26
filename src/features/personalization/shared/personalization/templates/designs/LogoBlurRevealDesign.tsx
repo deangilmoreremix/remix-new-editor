@@ -28,6 +28,7 @@
 import React from 'react'
 import { LogoBlurReveal } from '../_upstream/logo-blur-reveal/LogoBlurReveal'
 import { useDesignFonts } from './fonts'
+import { useWebExportCompat } from './webExportCompat/compat'
 import {
   DesignStage,
   TRANSPARENT,
@@ -78,6 +79,7 @@ export const LogoBlurRevealDesign: React.FC<DesignAdapterProps> = (props) => {
   return (
     <DesignStage designId="logo-blur-reveal" props={props}>
       <LogoBlurReveal
+        exportCompat={useWebExportCompat()}
         logoText={wordmark}
         blurAmount={BLUR_AMOUNT}
         revealDuration={REVEAL_DURATION_SECONDS}

@@ -22,6 +22,22 @@ const cta = { ...createLayer('cta'), x: 0.5, y: 0.9, scale: 0.05, visible: true,
 const overlapsAny = (r: { left: number; right: number; top: number; bottom: number }, g: ReturnType<typeof geo>) =>
   layerBlockers(g.layers, brand, W, H, [{ startFrame: 0, endFrame: 90 }]).some((b) => rectsOverlap(r, b))
 
+describe('clearCaptions: Studio shrink', () => {
+  it('shrinks the Studio text when no position clears but a smaller size does', () => {
+    const wall = (id: string, y: number) => ({ ...cta, id, x: 0.5, y, scale: 0.14 })
+    const g = geo([wall('a', 0.17), wall('b', 0.83)])
+    const big = studioCaps({ fontSize: 20 })
+    const band = studioBandRect(big.studio!, W, H)
+    const blockers = layerBlockers(g.layers, brand, W, H, [{ startFrame: 0, endFrame: 90 }])
+    const gap = Math.min(...blockers.map((r) => r.top).filter((t) => t > 0.5)) - Math.max(...blockers.map((r) => r.bottom).filter((t) => t < 0.5))
+    // the band is taller than the clear gap between the two layers, so moving it cannot help
+    expect(band.bottom - band.top).toBeGreaterThan(gap)
+    const out = clearCaptions(big, brand, g)!
+    expect(out.studio!.style.fontSize).toBeLessThan(20)
+    expect(overlapsAny(studioBandRect(out.studio!, W, H), g)).toBe(false)
+  })
+})
+
 describe('clearCaptions', () => {
   it('leaves captions alone when nothing is covered, and returns the same object', () => {
     const c = studioCaps()

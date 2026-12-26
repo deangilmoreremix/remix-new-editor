@@ -1,0 +1,96 @@
+{
+ "rows": [
+  {
+   "id": "mg:2063446e-f68f-4284-ae99-aefd13bd4824",
+   "kind": "mg",
+   "exportMs": 469397,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.022,
+     "unionMad": 1.02,
+     "mismatchPx": 906,
+     "mismatchFrac": 0.0017
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518292,
+     "previewPx": 518299,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.023,
+     "unionMad": 1.02,
+     "mismatchPx": 475,
+     "mismatchFrac": 0.0009
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518141,
+     "previewPx": 518194,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.04,
+     "unionMad": 1.04,
+     "mismatchPx": 475,
+     "mismatchFrac": 0.0009
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.04,
+   "maxMismatchPx": 906,
+   "status": "PASS"
+  },
+  {
+   "id": "mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a",
+   "kind": "mg",
+   "exportMs": 547319,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.04,
+     "unionMad": 1.04,
+     "mismatchPx": 825,
+     "mismatchFrac": 0.0016
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518324,
+     "previewPx": 518259,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.064,
+     "unionMad": 1.06,
+     "mismatchPx": 470,
+     "mismatchFrac": 0.0009
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518187,
+     "previewPx": 518163,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.085,
+     "unionMad": 1.08,
+     "mismatchPx": 470,
+     "mismatchFrac": 0.0009
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.08,
+   "maxMismatchPx": 825,
+   "status": "PASS"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

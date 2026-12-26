@@ -161,6 +161,93 @@ describe('FreePractice', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows the three objectives before the call and judges each one, with the nine-point scorecard, in the debrief', async () => {
+    render(<FreePractice customerId="user_A" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    const brief = screen.getByText('Your brief').closest('details')!;
+    const listed = within(within(brief).getByTestId('objectives')).getAllByRole('listitem');
+    expect(listed).toHaveLength(3);
+    expect(brief.textContent).toMatch(/Simulated training material/);
+    expect(brief.textContent).toMatch(/Stage:/);
+    // The hidden budget and the hidden reason must not be in the brief.
+    expect(brief.textContent).not.toMatch(/\$\d{1,3},\d{3}\s*(a|per) month budget/i);
+    REPLIES.forEach(say);
+    fireEvent.click(await screen.findByRole('button', { name: 'See my coaching report' }));
+    const debrief = await screen.findByTestId('scenario-debrief');
+    expect(within(debrief).getByRole('heading', { name: 'The three objectives' })).toBeTruthy();
+    expect(within(debrief).getAllByText(/\((achieved|not achieved)\)/)).toHaveLength(3);
+    const labels = ['Discovery', 'Listening', 'Business problem', 'Value presentation', 'Pricing', 'Objection handling', 'Negotiation', 'Closing', 'The three objectives'];
+    labels.forEach((l) => expect(within(debrief).getAllByText((t) => t.toLowerCase().startsWith(l.toLowerCase().split(' ')[0])).length).toBeGreaterThan(0));
+    expect(within(debrief).getByRole('heading', { name: 'Scorecard' })).toBeTruthy();
+    expect(debrief.textContent).toMatch(/Simulated training material/);
+    expect(screen.getByText('Simulated prices')).toBeTruthy();
+  });
+
+  it('lets the customer pick one of the 40 sales scenarios, grouped by the eight stages, and the call is that scenario', async () => {
+    render(<FreePractice customerId="user_A" />);
+    const picker = screen.getByLabelText('Sales scenario') as HTMLSelectElement;
+    const groups = picker.querySelectorAll('optgroup');
+    expect(groups).toHaveLength(8);
+    expect(picker.querySelectorAll('optgroup option')).toHaveLength(40);
+    expect(Array.from(groups).map((g) => g.getAttribute('label'))).toEqual(['Prospecting (5)', 'Discovery (5)', 'Sales presentations (5)', 'Objection handling (10)', 'Negotiation (5)', 'Closing (5)', 'Follow-up (3)', 'Account growth (2)']);
+    // The original industry x objection practice is still the default.
+    expect(picker.value).toBe('');
+    fireEvent.change(picker, { target: { value: 'gatekeeper' } });
+    const info = screen.getByTestId('scenario-info');
+    expect(info.textContent).toMatch(/Your objective:/);
+    expect(info.textContent).toMatch(/Receptionist or assistant/);
+    expect(info.textContent).toMatch(/Simulated training material/);
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    const brief = screen.getByText('Your brief').closest('details')!;
+    expect(within(brief).getByTestId('playbook-brief').textContent).toMatch(/Getting past a gatekeeper/);
+    // Its own three objectives, not the stage defaults.
+    const listed = within(within(brief).getByTestId('objectives')).getAllByRole('listitem');
+    expect(listed.map((l) => l.textContent).join(' ')).toMatch(/honest, specific reason/i);
+    expect(listed.map((l) => l.textContent).join(' ')).toMatch(/access to the decision-maker/i);
+  });
+
+  it('a gatekeeper call is judged on access to the decision-maker, not on a booked appointment', async () => {
+    render(<FreePractice customerId="user_A" />);
+    fireEvent.change(screen.getByLabelText('Sales scenario'), { target: { value: 'gatekeeper' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    const send = (text: string) => { fireEvent.change(screen.getByLabelText('Your reply'), { target: { value: text } }); fireEvent.click(screen.getByRole('button', { name: 'Send reply' })); };
+    send("Hello, my name is Sam and I'm calling from SmartVideo about a short video I made for your business.");
+    send('Could you help me? Who handles marketing there, and what is the best way to reach them?');
+    send('Could you put me through, or tell me what time is best to call back?');
+    fireEvent.click(await screen.findByRole('button', { name: 'See my coaching report' }));
+    const debrief = await screen.findByTestId('scenario-debrief');
+    expect(debrief.textContent).toMatch(/3 of 3 achieved/);
+    expect(screen.getByText('Objective achieved')).toBeTruthy();
+    expect(screen.queryByText('Appointment booked')).toBeNull();
+    expect(within(debrief).getAllByText(/\(achieved\)/)).toHaveLength(3);
+  });
+
+  it('a scenario with a deal size lets the customer choose it, and it becomes the training budget', async () => {
+    render(<FreePractice customerId="user_A" />);
+    fireEvent.change(screen.getByLabelText('Sales scenario'), { target: { value: 'close-25000' } });
+    const info = screen.getByTestId('scenario-info');
+    expect(within(info).getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['1000', '5000', '10000', '25000']);
+    expect((within(info).getByDisplayValue('25000') as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(info).getByDisplayValue('10000'));
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    fireEvent.click(screen.getByText('Your brief'));
+    // The chosen size is the customer's hidden budget: it must not appear anywhere in the brief (the scenario's own name is public).
+    expect(document.body.textContent).not.toMatch(/\$10,000/);
+    expect(screen.getByTestId('playbook-brief').textContent).toMatch(/Closing a \$25,000 or higher contract/);
+  });
+
+  it('arrives with a scenario already chosen when the Library or Academy hands one over', () => {
+    render(<FreePractice customerId="user_A" context={{ source: 'library', playbookId: 'renewal-and-referrals', industryId: 'dentists', difficulty: 'easy', dealValue: '4000' }} />);
+    expect((screen.getByLabelText('Sales scenario') as HTMLSelectElement).value).toBe('renewal-and-referrals');
+    expect((screen.getByLabelText('Industry') as HTMLSelectElement).value).toBe('dentists');
+    expect((within(screen.getByTestId('scenario-info')).getByDisplayValue('4000') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('an unknown scenario in the context is ignored', () => {
+    render(<FreePractice customerId="user_A" context={{ source: 'library', playbookId: 'sell-me-a-pen' }} />);
+    expect((screen.getByLabelText('Sales scenario') as HTMLSelectElement).value).toBe('');
+  });
+
   it('a pushy rep loses the call', async () => {
     render(<FreePractice customerId="user_A" />);
     fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
@@ -310,5 +397,48 @@ describe('SmartSalesDashboard and Reports', () => {
     render(<SmartSalesReports customerId="user_A" />);
     expect((await screen.findByRole('alert')).textContent).toMatch(/95% full/);
     delete (navigator as unknown as Record<string, unknown>).storage;
+  });
+});
+
+describe('SmartSalesPracticeLibrary: the 40 sales scenarios', () => {
+  it('keeps the industries view by default and shows all 40 scenarios in eight stages in the second view', () => {
+    render(<SmartSalesPracticeLibrary customerId="user_A" onPractice={() => undefined} />);
+    expect(screen.getByRole('tab', { name: 'Industries (25)' }).getAttribute('aria-selected')).toBe('true');
+    expect(document.querySelectorAll('[data-practice-card]').length).toBe(25);
+    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (40)' }));
+    expect(document.querySelectorAll('[data-scenario-card]').length).toBe(40);
+    expect(document.querySelectorAll('[data-scenario-category]').length).toBe(8);
+    expect(screen.getByText('Showing 40 of 40 scenarios.')).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Simulated training material/);
+  });
+
+  it('searches, filters by stage and hands one scenario to practice with the business, difficulty and deal size', () => {
+    const onPractice = vi.fn();
+    render(<SmartSalesPracticeLibrary customerId="user_A" onPractice={onPractice} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (40)' }));
+    fireEvent.change(screen.getByLabelText('Stage of selling'), { target: { value: 'closing' } });
+    expect(document.querySelectorAll('[data-scenario-card]').length).toBe(5);
+    fireEvent.change(screen.getByLabelText('Search scenarios'), { target: { value: 'retainer' } });
+    expect(document.querySelectorAll('[data-scenario-card]').length).toBe(1);
+    fireEvent.change(screen.getByLabelText('Stage of selling'), { target: { value: 'all' } });
+    fireEvent.change(screen.getByLabelText('Search scenarios'), { target: { value: '25,000' } });
+    const card = document.querySelector('[data-scenario-id="close-25000"]') as HTMLElement;
+    expect(card).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('The customer\'s business'), { target: { value: 'restaurants' } });
+    fireEvent.change(screen.getByLabelText('Difficulty'), { target: { value: 'hard' } });
+    fireEvent.click(within(card).getByRole('button', { name: 'Practise this' }));
+    expect(onPractice).toHaveBeenCalledTimes(1);
+    expect(onPractice.mock.calls[0][0]).toMatchObject({ source: 'library', playbookId: 'close-25000', industryId: 'restaurants', difficulty: 'hard', dealValue: 25000 });
+  });
+
+  it('every scenario has a Practise button that names its own id', () => {
+    const onPractice = vi.fn();
+    render(<SmartSalesPracticeLibrary customerId="user_A" onPractice={onPractice} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (40)' }));
+    const buttons = Array.from(document.querySelectorAll('[data-scenario-start]')) as HTMLButtonElement[];
+    expect(buttons).toHaveLength(40);
+    buttons.forEach((b) => fireEvent.click(b));
+    const ids = onPractice.mock.calls.map((c) => c[0].playbookId);
+    expect(new Set(ids).size).toBe(40);
   });
 });

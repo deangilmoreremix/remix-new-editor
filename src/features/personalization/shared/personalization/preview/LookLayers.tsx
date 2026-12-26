@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef } from 'react'
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from 'remotion'
+import { AbsoluteFill, Solid, continueRender, delayRender, useCurrentFrame, useVideoConfig } from 'remotion'
 import { LightLeak } from '@remotion/light-leaks'
-import { lookOverlays, vignetteStops, type LookSettings } from './effects'
+import { lightLeak as lightLeakEffect } from '@remotion/effects/light-leak'
+import { lookOverlays, vignetteStops, type LightLeakSettings, type LookSettings } from './effects'
 
 /**
  * The parts of a look that are drawn OVER the footage rather than applied to it: flat color overlays (temperature, tint, an
@@ -23,11 +24,25 @@ export const LookLayers: React.FC<{ look: LookSettings | undefined }> = ({ look 
       {leak ? (
         // Screen blend (verified in the exporter) so the flare brightens the footage instead of covering it; it plays for `durationInFrames` from its start.
         <AbsoluteFill data-testid="look-layer-light-leak" style={{ mixBlendMode: 'screen', opacity: leak.strength, pointerEvents: 'none' }}>
-          <LightLeak from={leak.startFrame} durationInFrames={leak.durationInFrames} seed={leak.seed} hueShift={leak.hueShift} />
+          {leak.engine === 'effects' ? <EffectsLeak leak={leak} /> : <LightLeak from={leak.startFrame} durationInFrames={leak.durationInFrames} seed={leak.seed} hueShift={leak.hueShift} />}
         </AbsoluteFill>
       ) : null}
     </>
   )
+}
+
+/**
+ * The official `@remotion/effects` `lightLeak()` on a black `<Solid>` (the effect draws light on it; screen blend makes the black
+ * disappear). `progress` runs 0..1 across the leak's window, so it grows and retracts like the classic one; outside the window nothing is drawn.
+ */
+export const EffectsLeak: React.FC<{ leak: LightLeakSettings }> = ({ leak }) => {
+  const frame = useCurrentFrame()
+  const { width, height } = useVideoConfig()
+  const at = frame - leak.startFrame
+  // Same window and same 0..1 mapping as the classic flare (a <Sequence> of `durationInFrames` frames, frame / (length - 1)).
+  if (at < 0 || at >= leak.durationInFrames) return null
+  const progress = leak.durationInFrames <= 1 ? 0 : Math.min(1, Math.max(0, at / (leak.durationInFrames - 1)))
+  return <Solid color="#000000" width={width} height={height} effects={[lightLeakEffect({ seed: leak.seed, hueShift: leak.hueShift, progress })]} />
 }
 
 const Vignette: React.FC<{ strength: number }> = ({ strength }) => {

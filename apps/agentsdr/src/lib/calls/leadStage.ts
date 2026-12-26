@@ -1,7 +1,7 @@
 import "server-only";
 
 import { formatAiInstructions } from "@/lib/crm/ai/instructions";
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { companies, people } from "@/lib/leads/schema";
 import { classifyCrmReply } from "@/lib/crm/ai/classify";
@@ -14,8 +14,6 @@ import {
   getOrCreateCrmRecordForCall,
   lockCrmRecord,
   resolvePipelineId,
-  setRecordClassificationInTransaction,
-  transitionWorkflowInTransaction,
   type CrmRecord,
 } from "@/lib/crm/records";
 import {
@@ -26,20 +24,19 @@ import {
   withCrmTransaction,
 } from "@/lib/crm/repository";
 import { moveRecordStageInTransaction } from "@/lib/crm/operations";
+import { setStageWithoutReplyInTransaction } from "@/lib/crm/stageSet";
+import { loadPipelineSettingsInTransaction } from "@/lib/crm/pipelineSettings";
 import {
   crmCategories,
   crmClassifications,
-  crmDrafts,
   crmEvents,
   crmKnowledgeDocumentVersions,
   crmKnowledgeDocuments,
   crmPipelines,
   crmRecords,
-  crmSettings,
   crmSubcategories,
   type CrmCategoryKey,
 } from "@/lib/crm/schema";
-import { interruptActiveSequenceRunInTransaction } from "@/lib/crm/sequences";
 import { StaleCrmContextError, classificationApplicationDecision } from "@/lib/crm/stateMachine";
 import type { CampaignContactCrm, SetLeadStageRequest } from "./contract";
 import {
@@ -171,11 +168,8 @@ async function lastHumanStageAt(executor: CrmExecutor, recordId: string): Promis
 // --- writing ---------------------------------------------------------------
 
 /**
- * Sets the record's stage and leaves it idle. setRecordClassification is the
- * one CRM write that needs no inbound message (moveRecordStage and
- * applyHumanClassification both require one), and it always leaves the record
- * action_required; nothing in a call puts work on anyone's desk, so it goes
- * back to idle. A "Do Not Contact" stage also sets the person's global policy.
+ * Sets the record's stage and leaves it idle (src/lib/crm/stageSet.ts): a
+ * call puts no work on anyone's desk.
  */
 async function applyStageInTransaction(
   tx: CrmTransaction,
@@ -192,51 +186,10 @@ async function applyStageInTransaction(
     eventMeta: Record<string, unknown>;
   },
 ): Promise<void> {
-  const changed = record.categoryKey !== input.categoryKey || record.subcategoryId !== input.subcategoryId;
-  const updated = await setRecordClassificationInTransaction(tx, {
-    recordId: record.id,
-    categoryKey: input.categoryKey,
-    subcategoryId: input.subcategoryId,
-    source: input.source,
-    actorType: input.actorType,
-    actorRef: input.actorRef,
-    expectedContextVersion: record.contextVersion,
-    reason: input.reason,
-    eventMeta: input.eventMeta,
-  });
-
-  // The context moved on, so open drafts were written for a brief that no
-  // longer applies (as operations.ts restartRecordWork does); a changed stage
-  // also ends the old stage's sequence. Nothing new is started.
-  await tx.update(crmDrafts).set({ status: "stale", updatedAt: new Date() }).where(and(
-    eq(crmDrafts.crmRecordId, updated.id),
-    inArray(crmDrafts.status, ["generating", "awaiting_review", "failed"]),
-    ne(crmDrafts.expectedContextVersion, updated.contextVersion),
-  ));
-  if (changed) {
-    await interruptActiveSequenceRunInTransaction(tx, {
-      recordId: updated.id,
-      reason: "stage_set_from_call",
-      contextVersion: updated.contextVersion,
-    });
-  }
-
-  if (input.doNotContact) {
-    await setPersonDoNotContactInTransaction(tx, {
-      personId: updated.personId,
-      reason: input.doNotContactReason,
-      source: input.source,
-      actorType: input.actorType,
-      actorRef: input.actorRef,
-    });
-  }
-
-  await transitionWorkflowInTransaction(tx, {
-    recordId: updated.id,
-    to: "idle",
-    actorType: input.actorType,
-    actorRef: input.actorRef,
-    reason: "Stage set from Calling",
+  await setStageWithoutReplyInTransaction(tx, record, {
+    ...input,
+    interruptReason: "stage_set_from_call",
+    workflowReason: "Stage set from Calling",
   });
 }
 
@@ -388,7 +341,7 @@ async function classifyCallTranscriptUnsafe(callId: string): Promise<void> {
     db.select().from(crmSubcategories)
       .where(and(eq(crmSubcategories.pipelineId, pipelineId), eq(crmSubcategories.active, true)))
       .orderBy(asc(crmSubcategories.sortOrder)),
-    db.select().from(crmSettings).where(eq(crmSettings.pipelineId, pipelineId)).limit(1),
+    loadPipelineSettingsInTransaction(db, pipelineId),
     db.select({
       documentId: crmKnowledgeDocuments.id,
       title: crmKnowledgeDocuments.title,
@@ -406,9 +359,9 @@ async function classifyCallTranscriptUnsafe(callId: string): Promise<void> {
     ? subcategories.find((item) => item.id === current.record?.subcategoryId) ?? null
     : null;
   const policy = {
-    autoApplyConfidence: Number(settings[0]?.autoApplyConfidence ?? "0.85"),
-    reviewOther: settings[0]?.reviewOther ?? true,
-    customerRequiresReview: settings[0]?.customerRequiresReview ?? true,
+    autoApplyConfidence: Number(settings?.autoApplyConfidence ?? "0.85"),
+    reviewOther: settings?.reviewOther ?? true,
+    customerRequiresReview: settings?.customerRequiresReview ?? true,
   };
 
   const transcriptPrompt = await getPromptTemplate("crm/classify-call-transcript");
@@ -448,7 +401,7 @@ async function classifyCallTranscriptUnsafe(callId: string): Promise<void> {
       campaign: { id: campaign.id, name: campaign.name, description: campaign.description },
       knowledge,
       policy,
-      instructions: formatAiInstructions(settings[0]?.classificationInstructions),
+      instructions: formatAiInstructions(settings?.classificationInstructions),
       transcriptTemplate: transcriptPrompt.text,
     }),
     trace: { name: "crm-classify-call", prompts: [transcriptPrompt], sessionId: callId, metadata: { callId } },
@@ -504,6 +457,10 @@ async function applyTranscriptStage(input: {
     // for their current stage; moving them re-plans that thread, which the
     // CRM only does as a person's move. The rep sets it from the picker.
     if (record.latestInboundMessageId) return record.id;
+    // A human-run pipeline: the AI never changes the stage there.
+    const [pipeline] = await tx.select({ aiMovesStages: crmPipelines.aiMovesStages }).from(crmPipelines)
+      .where(and(inOrg(crmPipelines), eq(crmPipelines.id, record.pipelineId))).limit(1);
+    if (pipeline && !pipeline.aiMovesStages) return record.id;
 
     const [proposed, currentSubcategory] = await Promise.all([
       target.subcategoryId

@@ -82,7 +82,11 @@ Use Copy Prompt on the result and store the text with your settings so you can r
 
 ## What it is
 
-Cinema Studio is a prompt bar plus a set of cinematography controls. You describe your scene, choose a camera body, lens, focal length and aperture (from the summary card or the camera overlay), then choose a camera movement and film look (in the Quick camera builder). When you press the generate button the studio writes all of those choices into one long cinematic prompt and sends it to the video model you picked. You can start from text only (text-to-video), from a start-frame image (image-to-video), or from a start and end frame (first/last-frame video). A Video / Image switch lets you render a cinematic still instead of a video. Results appear on a result screen with Regenerate, Download, Copy Prompt, Copy Link/Image, + New Shot and Publish to Social, plus a History rail.
+Cinema Studio is a prompt bar plus a set of cinematography controls. You describe your scene and choose a camera body, lens, focal length and aperture. You can do this from the summary card or the camera overlay. Then choose a camera movement and film look in the Quick camera builder.
+
+When you press the generate button, the studio writes all of those choices into one long cinematic prompt. It sends the prompt to the video model you picked. You can start from text only (text-to-video), from a start-frame image (image-to-video), or from a start and end frame (first/last-frame video). A Video / Image switch lets you render a cinematic still instead of a video.
+
+Results appear on a result screen with Regenerate, Download, Copy Prompt, Copy Link/Image, + New Shot and Publish to Social. A History rail is also shown.
 
 **Best for:** Creators who want film-style shots with a specific camera and lens look, and who prefer picking cinematography options from lists rather than writing technical prompt wording by hand.
 
@@ -126,9 +130,13 @@ Cinema Studio is a prompt bar plus a set of cinematography controls. You describ
 
 ### Camera and lens controls
 
-Click the summary card to open the camera overlay. Choose a Camera (Modular 8K Digital, Full-Frame Cine Digital, Grand Format 70mm Film, Studio Digital S35, Classic 16mm Film, Premium Large Format Digital), a Lens (Creative Tilt Lens, Compact Anamorphic, Extreme Macro, 70s Cinema Prime, Classic Anamorphic, Premium Modern Prime, Warm Cinema Prime, Swirl Bokeh Portrait, Vintage Prime, Halation Diffusion, Clinical Sharp Prime), a Focal Length (8, 14, 24, 35, 50, 85) and an Aperture (f/1.4, f/4, f/11). Defaults are the first camera, the first lens, 35mm and f/1.4.
+Click the summary card to open the camera overlay. Choose a Camera, a Lens, a Focal Length and an Aperture.
 
-**Why use it:** Each choice is turned into plain-English camera wording in the prompt (for example 'shot on a grand format 70mm film camera', 'using a classic anamorphic lens at 35mm (natural cinematic perspective)', 'aperture f/1.4, shallow depth of field, creamy bokeh').
+The Camera choices are Modular 8K Digital, Full-Frame Cine Digital, Grand Format 70mm Film, Studio Digital S35, Classic 16mm Film and Premium Large Format Digital. The Lens choices are Creative Tilt Lens, Compact Anamorphic, Extreme Macro, 70s Cinema Prime, Classic Anamorphic and Premium Modern Prime. The lens list continues with Warm Cinema Prime, Swirl Bokeh Portrait, Vintage Prime, Halation Diffusion and Clinical Sharp Prime. The Focal Length choices are 8, 14, 24, 35, 50 and 85. The Aperture choices are f/1.4, f/4 and f/11.
+
+Defaults are the first camera, the first lens, 35mm and f/1.4.
+
+**Why use it:** Each choice is turned into plain-English camera wording in the prompt. Examples are 'shot on a grand format 70mm film camera' and 'using a classic anamorphic lens at 35mm (natural cinematic perspective)'. Another is 'aperture f/1.4, shallow depth of field, creamy bokeh'.
 
 **You need:** None. Defaults are filled in.
 
@@ -196,7 +204,7 @@ The attachment toolbar also lets you add extra reference images, videos and audi
 
 ### Character Lock
 
-A toggle labelled 'Character Lock'. When on, the studio reuses a stored character reference and after a successful result saves the new result as the stored reference.
+A toggle labeled 'Character Lock'. When on, the studio reuses a stored character reference and after a successful result saves the new result as the stored reference.
 
 **Why use it:** Keep the same character across shots.
 
@@ -206,7 +214,7 @@ A toggle labelled 'Character Lock'. When on, the studio reuses a stored characte
 
 ### Result screen
 
-↻ Regenerate runs again, ↓ Download saves the file, ⧉ Copy Prompt copies your prompt text, ⧉ Copy Link (videos) or ⧉ Copy Image (stills) copies the media link or image, + New Shot returns to the prompt bar, Add AI Captions captions a video, Publish to Social opens publishing.
+The result screen has these actions. ↻ Regenerate runs again. ↓ Download saves the file. ⧉ Copy Prompt copies your prompt text. ⧉ Copy Link (videos) or ⧉ Copy Image (stills) copies the media link or image. + New Shot returns to the prompt bar. Add AI Captions captions a video. Publish to Social opens publishing.
 
 **Why use it:** Finish and share your shot.
 
@@ -246,7 +254,7 @@ The three-dot menu at the left of the attachment toolbar (tooltip 'More tools') 
 
 ### Personalize
 
-The 'Personalize' button opens the Personalization and Lead Finder window. When you apply it, the studio shows 'Personalization assets ready for Cinema Studio' (or a warning message), and the personalization's first frame, last frame, reference images and reference audio are used at generation time when the selected model accepts them. Prompt tokens are also replaced from your active contact profile on generate.
+The 'Personalize' button opens the Personalization and Lead Finder window. When you apply it, the studio shows 'Personalization assets ready for Cinema Studio' (or a warning message). The personalization's first frame, last frame, reference images and reference audio are used at generation time when the selected model accepts them. Prompt tokens are also replaced from your active contact profile on generate.
 
 **Why use it:** Make shots for a specific person or lead.
 
@@ -276,7 +284,9 @@ A stock-photo button (tooltip 'Browse reference scene from Pexels') opens a Pexe
 
 ### History rail and reload recovery
 
-After your first result a History rail appears at the right edge with a thumbnail per result (up to 50 are kept in the browser). Click one to reload its prompt, camera settings, aspect ratio and resolution and show it again; hover shows 'Load' and a red Delete button (title 'Delete') that asks for confirmation. Results are also added to the shared library. A generation still running when you reload the page is picked up again and added to History with the toast 'Recovered a generation that finished while you were away'.
+After your first result, a History rail appears at the right edge with a thumbnail per result. Up to 50 are kept in the browser. Click one to reload its prompt, camera settings, aspect ratio and resolution and show it again. Hover shows 'Load' and a red Delete button (title 'Delete') that asks for confirmation.
+
+Results are also added to the shared library. A generation still running when you reload the page is picked up again. It is added to History with the toast 'Recovered a generation that finished while you were away'.
 
 **Why use it:** Go back to an earlier shot or get a finished result back after a reload.
 
@@ -286,7 +296,9 @@ After your first result a History rail appears at the right edge with a thumbnai
 
 ### Retarget and Create landing page
 
-On the result screen, videos also show a 'Retarget' button and every result shows a 'Create landing page' button. Retarget turns the finished video into a tracked video with a shareable link, switches Retarget on for it and opens its Retarget view in Analytics (you must be signed in); Create landing page builds a landing page from the shot. A video also gets '💬 Add AI Captions', which replaces the preview with the captioned version.
+On the result screen, videos also show a 'Retarget' button, and every result shows a 'Create landing page' button. Retarget turns the finished video into a tracked video with a shareable link. It switches Retarget on for it and opens its Retarget view in Analytics. You must be signed in. Create landing page builds a landing page from the shot.
+
+A video also gets '💬 Add AI Captions', which replaces the preview with the captioned version.
 
 **Why use it:** Repurpose or publish the shot elsewhere.
 
@@ -320,7 +332,7 @@ Pressing Escape closes the Quick camera builder and the camera settings overlay.
 - **Camera** (optional): Six camera bodies, first one is the default.
 - **Lens** (optional): Eleven lens looks, first one (Creative Tilt Lens) is the default.
 - **Focal Length** (optional): 8, 14, 24, 35, 50 or 85 mm. Default 35.
-- **Aperture** (optional): f/1.4 (shallow depth of field), f/4 (balanced), f/11 (deep focus). Default f/1.4.
+- **Aperture** (optional): The options are f/1.4 (shallow depth of field), f/4 (balanced) and f/11 (deep focus). The default is f/1.4.
 - **Aspect ratio** (optional): 16:9, 21:9, 9:16, 1:1 or 4:5. Default 16:9.
 - **Resolution** (optional): 1K, 2K, 4K in the picker; default label 2K. For video, if the model lists its own resolutions the first one is used unless you changed the resolution yourself.
 - **Start / End frame** (optional): Images used as first and last frame.

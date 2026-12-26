@@ -155,3 +155,13 @@ describe('hue, grayscale, sepia and grain (optional, back-compatible)', () => {
     for (const k of ['hue', 'grayscale', 'sepia', 'grain', 'lightLeak']) expect(k in old).toBe(false)
   })
 })
+
+describe('light leak engine', () => {
+  it('keeps only the effects engine and stays back-compatible', async () => {
+    const { normalizeLook } = await import('../effects')
+    const mk = (engine: unknown) => normalizeLook({ lightLeak: { startFrame: 0, durationInFrames: 30, strength: 0.5, engine } } as never)?.lightLeak
+    expect(mk('effects')?.engine).toBe('effects')
+    expect(mk('classic')?.engine).toBeUndefined()
+    expect(mk(undefined)?.engine).toBeUndefined()
+  })
+})

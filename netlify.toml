@@ -177,6 +177,12 @@
 
 # Zack D studio (curiosity-loop 3D shorts): script/trends (OpenAI) + media jobs (MuAPI), BYOK.
 [[redirects]]
+  from = "/api/microdrama"
+  to = "/.netlify/functions/microdrama"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/zackd"
   to = "/.netlify/functions/zackd"
   status = 200

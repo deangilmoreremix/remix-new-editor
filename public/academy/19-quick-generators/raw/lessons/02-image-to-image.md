@@ -73,7 +73,11 @@ Add what to protect to the prompt, click Generate and check the result against t
 
 ## What it is
 
-Image to Image (#/image-to-image) is a starting page, not an editor. It has a 'Ready to Transform?' section with 'Get Started Free', four 'Powerful Image Editing' highlight cards, an 'Available Models' grid ('21 featured models out of 92 image-to-image models'), five 'Example Transformations' cards, and a 'Start Editing Now' section with 'Start Editing' and '🎯 GTM Boost'. There is no upload, prompt box or Generate button here. 'Get Started Free' and 'Start Editing' open Edit Studio (#/edit), the photo editing tools. A model card, an example card and GTM Boost's Apply open Image Studio (#/image) instead: an example or GTM Boost prompt is placed in Image Studio's prompt box (and then cleared, so it does not reappear later), and a clicked model is selected only when Image Studio has a model with that exact name. Image Studio opens in text-to-image and switches to image-to-image models when you add a reference image.
+Image to Image (#/image-to-image) is a starting page, not an editor. It has a 'Ready to Transform?' section with 'Get Started Free'. It also has four 'Powerful Image Editing' highlight cards, an 'Available Models' grid ('21 featured models out of 92 image-to-image models') and five 'Example Transformations' cards. A 'Start Editing Now' section has 'Start Editing' and '🎯 GTM Boost'. There is no upload, prompt box or Generate button here.
+
+'Get Started Free' and 'Start Editing' open Edit Studio (#/edit), the photo editing tools. A model card, an example card and GTM Boost's Apply open Image Studio (#/image) instead.
+
+An example or GTM Boost prompt is placed in Image Studio's prompt box and then cleared, so it does not reappear later. A clicked model is selected only when Image Studio has a model with that exact name. Image Studio opens in text-to-image and switches to image-to-image models when you add a reference image.
 
 **Best for:** Users who want to see what kinds of image edits and models are available before opening Edit Studio or Image Studio.
 
@@ -119,7 +123,9 @@ Four information cards: 'Smart Transformations', '92 Models', 'Style Transfer' a
 
 ### Available Models
 
-A grid of 21 cards ('21 featured models out of 92 image-to-image models'): editing models (Nano Banana Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit, Ideogram Character) and AI tools (AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer, AI Product Shot). Clicking a card opens Image Studio (#/image).
+A grid of 21 cards ('21 featured models out of 92 image-to-image models'). The editing models are Nano Banana Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit and GPT Image 1.5 Edit. Others are Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character.
+
+The AI tools are AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot. Clicking a card opens Image Studio (#/image).
 
 **Why use it:** See which editing models and tools exist.
 
@@ -153,7 +159,7 @@ The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Image
 
 **Why use it:** Turn a rough marketing idea into a ready-to-use prompt before you start.
 
-**You need:** An idea in step 1 (otherwise the window says 'Add your ... idea first.').
+**You need:** An idea in step 1. Otherwise the window says 'Add your ... idea first.'
 
 **Watch out:** Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.' The prompt goes to Image Studio, not Edit Studio.
 
@@ -197,8 +203,8 @@ The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Image
 Compare editing models and AI tools before you start.
 
 1. Browse the grid
-2. Open Edit Studio or Image Studio
-3. Pick the tool or model
+2. Open Edit Studio or Image Studio.
+3. Pick the tool or model.
 
 **Result:** The right studio opened, ready for your image.
 

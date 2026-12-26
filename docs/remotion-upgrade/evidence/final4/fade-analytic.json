@@ -1,0 +1,195 @@
+{
+ "peak": {
+  "v": 0.394,
+  "frame": 4
+ },
+ "rows": [
+  {
+   "f": 0,
+   "cardOpacity": 0,
+   "beneathVisible": 1,
+   "jointPerPiece": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 1,
+   "cardOpacity": 0.187,
+   "beneathVisible": 0.813,
+   "jointPerPiece": [
+    0.018,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 2,
+   "cardOpacity": 0.349,
+   "beneathVisible": 0.651,
+   "jointPerPiece": [
+    0.108,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 3,
+   "cardOpacity": 0.488,
+   "beneathVisible": 0.512,
+   "jointPerPiece": [
+    0.268,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 4,
+   "cardOpacity": 0.606,
+   "beneathVisible": 0.394,
+   "jointPerPiece": [
+    0.394,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 5,
+   "cardOpacity": 0.704,
+   "beneathVisible": 0.296,
+   "jointPerPiece": [
+    0.296,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 6,
+   "cardOpacity": 0.784,
+   "beneathVisible": 0.216,
+   "jointPerPiece": [
+    0.216,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 7,
+   "cardOpacity": 0.848,
+   "beneathVisible": 0.152,
+   "jointPerPiece": [
+    0.152,
+    0.083,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 8,
+   "cardOpacity": 0.898,
+   "beneathVisible": 0.102,
+   "jointPerPiece": [
+    0.102,
+    0.102,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 9,
+   "cardOpacity": 0.936,
+   "beneathVisible": 0.064,
+   "jointPerPiece": [
+    0.064,
+    0.064,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 10,
+   "cardOpacity": 0.963,
+   "beneathVisible": 0.037,
+   "jointPerPiece": [
+    0.037,
+    0.037,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 11,
+   "cardOpacity": 0.981,
+   "beneathVisible": 0.019,
+   "jointPerPiece": [
+    0.019,
+    0.019,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 12,
+   "cardOpacity": 0.992,
+   "beneathVisible": 0.008,
+   "jointPerPiece": [
+    0.008,
+    0.008,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 13,
+   "cardOpacity": 0.998,
+   "beneathVisible": 0.002,
+   "jointPerPiece": [
+    0.002,
+    0.002,
+    0.002,
+    0
+   ]
+  },
+  {
+   "f": 14,
+   "cardOpacity": 1,
+   "beneathVisible": 0,
+   "jointPerPiece": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 15,
+   "cardOpacity": 1,
+   "beneathVisible": 0,
+   "jointPerPiece": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "f": 16,
+   "cardOpacity": 1,
+   "beneathVisible": 0,
+   "jointPerPiece": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -204,6 +204,7 @@ export const STUDIO_ACADEMY = {
   'video-agent': { tracks: [], lessons: [] },
   smartchat: { tracks: [], lessons: [] },
   zackd: { tracks: [T13], lessons: [] },
+  microdrama: { tracks: [T02], lessons: [{ track: T02, lesson: '02-storyboarding-and-shots', why: 'Understand the shots it plans.' }] },
   'motion-director': { tracks: [], lessons: [] },
   director: { tracks: [], lessons: [] },
   timeline: {

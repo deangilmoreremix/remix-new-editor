@@ -1,0 +1,401 @@
+[
+ {
+  "id": "base",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "font-anton",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Anton\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 184.8203125,
+   "right": 1735.1796875,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "font-playfair",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Playfair Display\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 163.6875,
+   "right": 1756.3203125,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "size-12",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 3,
+  "fontPx": 129.6,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -7.776px -7.776px 0px, rgb(0, 0, 0) 0px -7.776px 0px, rgb(0, 0, 0) 7.776px -7.776px 0px, rgb(0, 0, 0) -7.776px 0px 0px, rgb(0, 0, 0) 7.776px 0px 0px, rgb(0, 0, 0) -7.776px 7.776px 0px, rgb(0, 0, 0) 0px 7.776px 0px, rgb(0, 0, 0) 7.776px 7.776px 0px, rgba(0, 0, 0, 0.55) 0px 2px 25.92px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 147.359375,
+   "right": 1772.6328125,
+   "top": 572.390625,
+   "bottom": 1058.390625
+  }
+ },
+ {
+  "id": "size-5",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 1,
+  "fontPx": 54,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -3.24px -3.24px 0px, rgb(0, 0, 0) 0px -3.24px 0px, rgb(0, 0, 0) 3.24px -3.24px 0px, rgb(0, 0, 0) -3.24px 0px 0px, rgb(0, 0, 0) 3.24px 0px 0px, rgb(0, 0, 0) -3.24px 3.24px 0px, rgb(0, 0, 0) 0px 3.24px 0px, rgb(0, 0, 0) 3.24px 3.24px 0px, rgba(0, 0, 0, 0.55) 0px 2px 10.8px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 275.1171875,
+   "right": 1644.875,
+   "top": 851.84375,
+   "bottom": 919.34375
+  }
+ },
+ {
+  "id": "color-red",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 0, 0)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "outline-blue-thin",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 255) -2.592px -2.592px 0px, rgb(0, 0, 255) 0px -2.592px 0px, rgb(0, 0, 255) 2.592px -2.592px 0px, rgb(0, 0, 255) -2.592px 0px 0px, rgb(0, 0, 255) 2.592px 0px 0px, rgb(0, 0, 255) -2.592px 2.592px 0px, rgb(0, 0, 255) 0px 2.592px 0px, rgb(0, 0, 255) 2.592px 2.592px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "outline-blue-thick",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 255) -10.368px -10.368px 0px, rgb(0, 0, 255) 0px -10.368px 0px, rgb(0, 0, 255) 10.368px -10.368px 0px, rgb(0, 0, 255) -10.368px 0px 0px, rgb(0, 0, 255) 10.368px 0px 0px, rgb(0, 0, 255) -10.368px 10.368px 0px, rgb(0, 0, 255) 0px 10.368px 0px, rgb(0, 0, 255) 10.368px 10.368px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "outline-off",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "shadow-none",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "shadow-magenta",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(255, 0, 255) 8.64px 8.64px 0px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "bg-green",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "none",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "ls-0",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 189.3359375,
+   "right": 1730.6640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "ls-15",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "12.96px",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 120.5546875,
+   "right": 1799.4375,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "ls-neg",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "-3.456px",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We fix heating and cooling the same day you call us",
+  "union": {
+   "left": 168.40625,
+   "right": 1751.5859375,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "case-upper",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "WE FIX HEATING AND COOLING THE SAME DAY YOU CALL US",
+  "union": {
+   "left": 188.359375,
+   "right": 1731.640625,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "case-lower",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "we fix heating and cooling the same day you call us",
+  "union": {
+   "left": 196.171875,
+   "right": 1723.8203125,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "case-title",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 86.4,
+  "family": "\"Capite Inter\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "normal",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(0, 0, 0) -5.184px -5.184px 0px, rgb(0, 0, 0) 0px -5.184px 0px, rgb(0, 0, 0) 5.184px -5.184px 0px, rgb(0, 0, 0) -5.184px 0px 0px, rgb(0, 0, 0) 5.184px 0px 0px, rgb(0, 0, 0) -5.184px 5.184px 0px, rgb(0, 0, 0) 0px 5.184px 0px, rgb(0, 0, 0) 5.184px 5.184px 0px, rgba(0, 0, 0, 0.55) 0px 2px 17.28px",
+  "text": "We Fix Heating And Cooling The Same Day You Call Us",
+  "union": {
+   "left": 146.7890625,
+   "right": 1773.203125,
+   "top": 777.59375,
+   "bottom": 993.59375
+  }
+ },
+ {
+  "id": "combo",
+  "size": [
+   1920,
+   1080
+  ],
+  "scale": 2,
+  "lines": 2,
+  "fontPx": 97.2,
+  "family": "\"Capite Oswald\", \"Capite IBM Plex Sans\", \"Personalization Sans\", Inter, ui-sans-serif, system-ui, sans-serif",
+  "letterSpacingCss": "5.832px",
+  "color": "rgb(255, 255, 255)",
+  "shadowCss": "rgb(225, 29, 72) -8.748px -8.748px 0px, rgb(225, 29, 72) 0px -8.748px 0px, rgb(225, 29, 72) 8.748px -8.748px 0px, rgb(225, 29, 72) -8.748px 0px 0px, rgb(225, 29, 72) 8.748px 0px 0px, rgb(225, 29, 72) -8.748px 8.748px 0px, rgb(225, 29, 72) 0px 8.748px 0px, rgb(225, 29, 72) 8.748px 8.748px 0px, rgb(0, 0, 0) 5.832px 5.832px 29.16px",
+  "text": "WE FIX HEATING AND COOLING THE SAME DAY YOU CALL US",
+  "union": {
+   "left": 194.734375,
+   "right": 1725.265625,
+   "top": 764.09375,
+   "bottom": 1007.09375
+  }
+ }
+]

@@ -1171,5 +1171,103 @@ export default {
       "Medium: Write and approve a script for your own question with two edited beats. Success: it is approved and you explain each change.",
       "Hard: Produce one full short with at least one Redo and free captions. Success: the captioned MP4 and SRT download and you list what you redid."
     ]
+  },
+  "smartchat": {
+    "title": "Edit a Video by Chatting with an AI Agent",
+    "summary": "Open a project in SmartChat, describe the edit you want, refine it on the timeline and export an MP4.",
+    "time": "~30 minutes",
+    "problem": "You want a first cut done from a plain description, with a real timeline to fix the details yourself.",
+    "concept": [
+      "The agent chat and the timeline work on the same project.",
+      "The built-in agent and generation features need a provider set up in SmartChat's own Settings. Manual timeline editing does not.",
+      "SmartChat is a separate app: it does not use your SmartVideo credits or saved keys, and its projects are not stored in your SmartVideo Library.",
+      "It only opens on sites where a SmartChat address is set up."
+    ],
+    "steps": [
+      {
+        "title": "Open a project",
+        "body": "Open SmartChat from Editors in the side menu. Click New Project, or open the Sample Project.",
+        "expect": "The editor opens with the chat on the left and the timeline on the right."
+      },
+      {
+        "title": "Add your media",
+        "body": "Upload your video, audio or image files in the My Media tab.",
+        "expect": "Your files appear in the media pool.",
+        "feature": "my-media"
+      },
+      {
+        "title": "Describe the edit",
+        "body": "Type the change you want in the chat, or pick a starter workflow. This needs a provider set up in Settings.",
+        "example": "Clean talking-head edit",
+        "expect": "The agent applies the change to the open project.",
+        "feature": "agent-chat"
+      },
+      {
+        "title": "Refine on the timeline",
+        "body": "Review the result and adjust it with the selection, trim, slip and blade tools. Add captions, effects or transitions.",
+        "expect": "The preview shows your changes.",
+        "feature": "timeline"
+      },
+      {
+        "title": "Export",
+        "body": "Press Export MP4 and keep the file.",
+        "expect": "A rendered MP4.",
+        "feature": "export"
+      }
+    ],
+    "launchIt": [
+      "Start with a starter workflow, then refine by hand.",
+      "Use version history to compare earlier versions."
+    ],
+    "exercises": [
+      "Easy: open the Sample Project and trim one clip.",
+      "Medium: upload a clip of your own and add captions.",
+      "Hard: ask the agent for a first cut, refine it on the timeline and export it."
+    ]
+  },
+  "smartreports": {
+    "title": "Audit a Local Business and Export the Report",
+    "summary": "Run a SmartReports audit for a business, check what it covered and download the report.",
+    "time": "~25 minutes",
+    "problem": "You want to show a local business where it stands online without gathering the data by hand.",
+    "concept": [
+      "The New audit collects public data from a business name; the Free site audit starts from a website address and needs no API keys.",
+      "A module whose key is missing is marked unavailable. It is never filled with made-up data.",
+      "Reports and saved keys are shared by everyone who can open SmartReports, so do not save anything there you want to keep private.",
+      "Opening the service needs SmartVideo full access."
+    ],
+    "steps": [
+      {
+        "title": "Open SmartReports",
+        "body": "Open SmartReports from the side menu, under Marketing & Outreach.",
+        "expect": "The Audits page opens."
+      },
+      {
+        "title": "Run an audit",
+        "body": "Choose New audit and enter the business name, plus the city and state if you know them. For a check with no keys, choose Free site audit and enter the website.",
+        "expect": "The finished report appears.",
+        "feature": "run-an-audit"
+      },
+      {
+        "title": "Check the coverage",
+        "body": "Read the Audit Coverage section before you trust a score: it is still calculated when most sources are unavailable.",
+        "expect": "You know which sources were used."
+      },
+      {
+        "title": "Download the report",
+        "body": "Download it as PDF, DOCX, PPTX or XLSX.",
+        "expect": "The report file is saved on your device.",
+        "feature": "export"
+      }
+    ],
+    "launchIt": [
+      "Add the city and state to avoid auditing a business with the same name elsewhere.",
+      "Review every section before you send a report to a client."
+    ],
+    "exercises": [
+      "Easy: run a Free site audit on a website you manage.",
+      "Medium: run a New audit and list the unavailable sources.",
+      "Hard: export a report and write three fixes you would propose."
+    ]
   }
 };

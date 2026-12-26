@@ -45,6 +45,8 @@
 import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import { DesignStage, pickColor, type DesignAdapterProps } from './shared'
+import { ExportGroupMarker } from './webExportCompat/ExportGroupMarker'
+import { useWebExportCompat } from './webExportCompat/compat'
 
 /**
  * Number of discs.
@@ -57,6 +59,7 @@ const CIRCLE_COUNT = 16
 /** The upstream palette has four slots: accent, primary, accent, text. */
 const PALETTE_SIZE = 4
 
+
 /** The same pseudo-random the upstream uses, so the layout is identical. */
 function seededRandom(seed: number): number {
   const x = Math.sin(seed * 9301 + 49297) * 49297
@@ -68,6 +71,7 @@ export const VisualEffectDesign: React.FC<DesignAdapterProps> = (props) => {
   const primary = pickColor([props.colors?.primary], '#ffe6c7')
   const text = pickColor([props.colors?.text], '#fff3d6')
   const frame = props.frame ?? 0
+  const exporting = useWebExportCompat()
 
   // The upstream assigns a palette entry to each disc pseudo-randomly. Only
   // the seeded geometry and the palette SLOT are memoized: the colour itself
@@ -100,6 +104,37 @@ export const VisualEffectDesign: React.FC<DesignAdapterProps> = (props) => {
           const pulse = 1 + Math.sin(t * 1.2) * 0.15
           const size = c.sizeBase * pulse
           const color = palette[c.paletteSlot]
+          const spread = size * 0.22
+          const blur = size * 0.45
+          const pad = spread + blur * 1.5
+          if (exporting) {
+            // Export only: the web renderer draws a box-shadow's blur but IGNORES its spread radius (draw-box-shadow.ts reads offsetX, offsetY and
+            // blur only), so the glow came out as a thin halo around a crisp disc (visual-effect: 27 to 31 % of pixels differed). The same glow is
+            // a circle grown by the spread and Gaussian-blurred (CSS blur radius B = sigma B / 2) under the solid disc, composited as one faded group.
+            // It is an inline SVG with its own feGaussianBlur: a CSS `filter: blur()` on a rounded element is clipped to its border radius by the
+            // renderer (the soft edge is cut off), while an SVG's internal filter is rasterised by the browser itself.
+            return (
+              <div
+                key={i}
+                style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: '50%', backgroundColor: color, opacity: c.opacity }}
+              >
+                <ExportGroupMarker />
+                <svg
+                  width={size + pad * 2}
+                  height={size + pad * 2}
+                  viewBox={`0 0 ${size + pad * 2} ${size + pad * 2}`}
+                  style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible' }}
+                >
+                  <defs>
+                    <filter id={`ve-glow-${i}`} x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation={blur / 2} />
+                    </filter>
+                  </defs>
+                  <circle cx={pad + size / 2} cy={pad + size / 2} r={size / 2 + spread} fill={color} filter={`url(#ve-glow-${i})`} />
+                </svg>
+              </div>
+            )
+          }
           return (
             <div
               key={i}

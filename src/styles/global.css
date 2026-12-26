@@ -650,6 +650,13 @@ html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
     html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 104px; } /* after the 32px logo at left 64px */
 }
 
+/* Phones, full screen: keep the top of the studio clear of the hamburger and the Menu button. */
+@media (max-width: 767px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area [data-studio-root]:has(.studio-header) {
+        padding-top: 60px !important;
+    }
+}
+
 /* SmartWarmupAI's own tab bar starts at the very corner; leave room for the Menu tab, also while it expands on hover (desktop, full screen). */
 @media (min-width: 768px) {
     html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) [data-swai-bar] {

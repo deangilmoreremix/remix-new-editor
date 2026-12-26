@@ -44,7 +44,7 @@ export interface ImagePreset {
   style: Record<PreviewAspectRatio, Partial<ImageStyle>>
 }
 
-const ALL = (s: Partial<ImageStyle>): Record<PreviewAspectRatio, Partial<ImageStyle>> => ({ '16:9': s, '9:16': s, '1:1': s, '4:5': s })
+const ALL = (s: Partial<ImageStyle>): Record<PreviewAspectRatio, Partial<ImageStyle>> => ({ '16:9': s, '9:16': s, '1:1': s, '4:5': s, '4:3': s, '21:9': s })
 
 export const IMAGE_PRESETS: Readonly<Record<ImagePresetId, ImagePreset>> = Object.freeze({
   'rounded-floating-card': {
@@ -58,6 +58,8 @@ export const IMAGE_PRESETS: Readonly<Record<ImagePresetId, ImagePreset>> = Objec
       '9:16': { shape: 'rounded-rect', radius: 0.12, fit: 'contain', shadow: 'subtle' },
       '1:1': { shape: 'rounded-rect', radius: 0.12, fit: 'contain', shadow: 'subtle' },
       '4:5': { shape: 'rounded-rect', radius: 0.12, fit: 'contain', shadow: 'subtle' },
+      '4:3': { shape: 'rounded-rect', radius: 0.12, fit: 'contain', shadow: 'subtle' },
+      '21:9': { shape: 'rounded-rect', radius: 0.12, fit: 'contain', shadow: 'subtle' },
     },
   },
   'circular-portrait': {

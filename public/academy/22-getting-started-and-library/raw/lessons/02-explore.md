@@ -72,7 +72,19 @@ Go back to Explore and click a Trending Templates card. It opens in the Template
 
 ## What it is
 
-Explore (route #/explore) is headed "Explore" with the line "Discover curated prompts, trending templates, every studio, and creative inspiration". It has five sections. "Your favorites" lists the templates you starred, with your recently opened ones below; the star on any template card adds or removes a favorite, and when you are signed in favorites are saved to your account so they appear on every device (signed out, they stay in this browser). "Trending Templates" shows 8 template cards ranked by how many signed-in people opened or favorited them in the last 30 days; until enough people have used templates it shows a default set (TikTok Video Creator, Instagram Reel Generator, YouTube Thumbnail, Reaction Thumbnail, Short-Form Ad, Story Highlight Cover, Profile Picture Generator, Banner Creator). Clicking a card opens that template in the Template Studio. "Prompt Library" shows 12 curated prompts, each labelled with a category and a model name and a "Try this prompt" button that opens Image Studio with the prompt pre-filled. "Browse by Category" shows a row for every template category (the 8 standard ones plus the 12 industry ones), each with its real template count out of all 292 templates and its first four templates as cards with stars; "See all" on a row opens Templates already filtered to that category. "All studios" shows a card with a picture for every studio and app (37 of them); clicking one opens that studio. The old Community page now redirects to Explore. Explore does not generate anything itself.
+Explore (route #/explore) is headed "Explore" with the line "Discover curated prompts, trending templates, every studio, and creative inspiration". It has five sections.
+
+"Your favorites" lists the templates you starred, with your recently opened ones below. The star on any template card adds or removes a favorite. When you are signed in, favorites are saved to your account so they appear on every device. When you are signed out, they stay in this browser.
+
+"Trending Templates" shows 8 template cards. They are ranked by how many signed-in people opened or favorited them in the last 30 days. Until enough people have used templates, it shows a default set. The default set is TikTok Video Creator, Instagram Reel Generator, YouTube Thumbnail, Reaction Thumbnail, Short-Form Ad, Story Highlight Cover, Profile Picture Generator and Banner Creator. Clicking a card opens that template in the Template Studio.
+
+"Prompt Library" shows 12 curated prompts. Each is labeled with a category and a model name, and has a "Try this prompt" button. The button opens Image Studio with the prompt pre-filled.
+
+"Browse by Category" shows a row for every template category, which means the 8 standard ones plus the 12 industry ones. Each row shows its real template count out of all 292 templates. It also shows its first four templates as cards with stars. "See all" on a row opens Templates already filtered to that category.
+
+"All studios" shows a card with a picture for every studio and app (37 of them). Clicking one opens that studio.
+
+The old Community page now redirects to Explore. Explore does not generate anything itself.
 
 **Best for:** Getting ideas, copying a good starting prompt into Image Studio, or jumping into a popular template.
 
@@ -96,7 +108,9 @@ Explore (route #/explore) is headed "Explore" with the line "Discover curated pr
 
 ### Trending Templates
 
-8 template cards. When enough signed-in people have opened or favorited templates, the heading shows "Most opened and favorited in the last 30 days." and the cards are ranked by that usage; otherwise a default set is shown with no sub-line. Click a card to open it in the Template Studio at #/template/<template id>. Each card has a star button (see Your favorites).
+This section shows 8 template cards. When enough signed-in people have opened or favorited templates, the heading shows "Most opened and favorited in the last 30 days." and the cards are ranked by that usage. Otherwise a default set is shown with no sub-line.
+
+Click a card to open it in the Template Studio at #/template/<template id>. Each card has a star button (see Your favorites).
 
 **Why use it:** Fast route into popular formats like TikTok videos or thumbnails.
 
@@ -126,7 +140,11 @@ A row for every template category: the standard categories plus the industry one
 
 ### Your favorites and Recently opened
 
-The first section, "Your favorites", shows every template you starred, followed by a "Recently opened" row with up to four templates you opened lately that are not favorites. Every template card on the page has a star button at its corner (☆ to add, ★ to remove; its label reads "Add <name> to favorites" or "Remove <name> from favorites"). The sub-line says "Saved to your account, so they follow you to any device." when you are signed in, or "Star a template to keep it here. Sign in to have your favorites on every device." when not. With no favorites it shows "No favorites yet. Tap the ☆ on any template below."
+The first section, "Your favorites", shows every template you starred. It is followed by a "Recently opened" row with up to four templates you opened lately that are not favorites.
+
+Every template card on the page has a star button at its corner. Use ☆ to add and ★ to remove. Its label reads "Add <name> to favorites" or "Remove <name> from favorites".
+
+The sub-line says "Saved to your account, so they follow you to any device." when you are signed in. When you are not, it says "Star a template to keep it here. Sign in to have your favorites on every device." With no favorites it shows "No favorites yet. Tap the ☆ on any template below."
 
 **Why use it:** Keep the templates you reuse one click away.
 
@@ -136,7 +154,7 @@ The first section, "Your favorites", shows every template you starred, followed 
 
 ### Jump bar
 
-A sticky bar at the top of the page has buttons Favorites, Trending, Prompts, Categories and Studios that scroll smoothly to that section, and a "Category…" drop-down that scrolls to the row of the category you pick.
+A sticky bar at the top of the page has the buttons Favorites, Trending, Prompts, Categories and Studios. Each button scrolls smoothly to that section. The bar also has a "Category…" drop-down that scrolls to the row of the category you pick.
 
 **Why use it:** The page is long; jump straight to the part you want.
 
@@ -206,7 +224,13 @@ Read 12 examples covering cinematic, sci-fi, art, lifestyle, fashion, fantasy, c
 
 **What is in the Prompt Library?**
 
-12 prompts. 1. [Cinematic / nano-banana] A samurai standing in cherry blossom rain, cinematic lighting, epic composition 2. [Sci-Fi / flux-dev] Cyberpunk street market at night, neon signs, rain reflections, detailed 3. [Art / nano-banana] Oil painting of a lighthouse in a storm, dramatic waves, Turner style 4. [Lifestyle / nano-banana] Cozy cabin interior with fireplace, snow outside window, warm lighting 5. [Sci-Fi / flux-dev] Astronaut floating in space with Earth reflection in visor, photorealistic 6. [Fashion / nano-banana] Fashion editorial, model in avant-garde geometric dress, studio lighting 7. [Fantasy / nano-banana] Ancient temple ruins overgrown with jungle, volumetric light rays 8. [Commercial / nano-banana] Product photo of luxury perfume bottle on marble, golden hour light 9. [Nature / flux-dev] Underwater coral reef with tropical fish, crystal clear water, natural light 10. [Sci-Fi / nano-banana] Steampunk clockwork city with airships, brass and copper tones, detailed 11. [Nature / nano-banana] Minimalist Japanese garden, zen stones, morning mist, peaceful atmosphere 12. [Style / nano-banana] GTA V loading screen style illustration of a man with sunglasses in Miami
+There are 12 prompts.
+
+1. [Cinematic / nano-banana] "A samurai standing in cherry blossom rain, cinematic lighting, epic composition." 2. [Sci-Fi / flux-dev] "Cyberpunk street market at night, neon signs, rain reflections, detailed." 3. [Art / nano-banana] "Oil painting of a lighthouse in a storm, dramatic waves, Turner style." 4. [Lifestyle / nano-banana] "Cozy cabin interior with fireplace, snow outside window, warm lighting."
+
+5. [Sci-Fi / flux-dev] "Astronaut floating in space with Earth reflection in visor, photorealistic." 6. [Fashion / nano-banana] "Fashion editorial, model in avant-garde geometric dress, studio lighting." 7. [Fantasy / nano-banana] "Ancient temple ruins overgrown with jungle, volumetric light rays." 8. [Commercial / nano-banana] "Product photo of luxury perfume bottle on marble, golden hour light."
+
+9. [Nature / flux-dev] "Underwater coral reef with tropical fish, crystal clear water, natural light." 10. [Sci-Fi / nano-banana] "Steampunk clockwork city with airships, brass and copper tones, detailed." 11. [Nature / nano-banana] "Minimalist Japanese garden, zen stones, morning mist, peaceful atmosphere." 12. [Style / nano-banana] "GTA V loading screen style illustration of a man with sunglasses in Miami."
 
 **What does Try this prompt do?**
 

@@ -1,13 +1,14 @@
 /**
  * smartsales-session.test.js
  *
- * The SmartSales AI sign-in endpoint: only a customer who bought it (Clerk Billing feature `smartsalesai`) or has legacy
- * access, with a Clerk-verified email, gets a 60-second signed URL. Clerk's Backend API is faked. Tokens are checked with the
+ * The SmartSales AI sign-in endpoint: SmartSales AI is free, so any signed-in customer (no purchase, no billing feature, no
+ * legacy flag) with a Clerk-verified email gets a 60-second signed URL. Clerk's Backend API is faked. Tokens are checked with the
  * reference verifier that the PHP side mirrors (netlify/functions/_shared/smartsalesToken.js), so the two sides are held to one
  * documented format.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createHandler, hasSmartSalesAccess, platformUsageAllowed, smartsalesOrigin, SMARTSALES_FEATURE } from '../smartsales-session.js';
+import * as session from '../smartsales-session.js';
+import { createHandler, platformUsageAllowed, smartsalesOrigin } from '../smartsales-session.js';
 import { verifyToken, createTokenStore, AUDIENCE, AUDIENCE_KEY } from '../_shared/smartsalesToken.js';
 
 const SECRET = 'x'.repeat(48);
@@ -58,16 +59,24 @@ describe('smartsales-session', () => {
     }
   });
 
-  it('refuses a customer who has not bought it, including near-miss feature names', async () => {
+  it('is free: any signed-in customer with a verified email gets in, whatever their plan or billing features', async () => {
     const fetchImpl = fakeFetch(user());
-    for (const claims of [{}, { fea: 'u:smartvideo_full_access' }, { fea: 'o:smartsalesai_other' }, { fea: 'u:smartsalesai_pro' }]) {
+    for (const claims of [{}, { fea: 'u:smartvideo_full_access' }, { fea: 'o:smartsalesai_other' }, { fea: 'u:smartsalesai_pro' }, { fea: 'u:smartsalesai' }]) {
       const res = await call(createHandler({ fetchImpl }), { userId: 'user_123', claims });
-      expect(res.statusCode, JSON.stringify(claims)).toBe(403);
-      expect(JSON.parse(res.body).error).toBe('not_entitled');
+      expect(res.statusCode, JSON.stringify(claims)).toBe(200);
+      expect(JSON.parse(res.body).url).toMatch(/^https:\/\//);
     }
   });
 
-  it('refuses an unverified email even for a customer who bought it', async () => {
+  it('has no purchase gate left: no entitlement export, and no not_entitled answer for any signed-in customer', async () => {
+    expect(session.hasSmartSalesAccess).toBeUndefined();
+    expect(session.SMARTSALES_FEATURE).toBeUndefined();
+    const res = await call(createHandler({ fetchImpl: fakeFetch(user()) }), { userId: 'user_123', claims: {} });
+    expect(res.statusCode).not.toBe(403);
+    expect(res.body).not.toMatch(/not_entitled/);
+  });
+
+  it('refuses an unverified email, free or not', async () => {
     const u = user({ email_addresses: [{ id: 'em_1', email_address: 'a@b.test', verification: { status: 'unverified' } }] });
     const res = await call(createHandler({ fetchImpl: fakeFetch(u) }));
     expect(res.statusCode).toBe(403);
@@ -133,7 +142,7 @@ describe('smartsales-session', () => {
     expect(verifyToken(token, SECRET, NOW - 10 * 60_000).ok).toBe(false);
   });
 
-  it('allows legacy_access (the QA test accounts) without the billing feature', async () => {
+  it('still lets legacy_access accounts (the QA test accounts) in', async () => {
     const res = await call(createHandler({ fetchImpl: fakeFetch(user({ public_metadata: { legacy_access: true } })) }), {
       userId: 'user_123',
       claims: {},
@@ -169,24 +178,12 @@ describe('smartsales-session', () => {
 });
 
 describe('helpers', () => {
-  it('hasSmartSalesAccess reads the fea claim with scope prefixes', () => {
-    expect(hasSmartSalesAccess({ fea: 'u:smartsalesai,o:team' }, {})).toBe(true);
-    expect(hasSmartSalesAccess({ fea: ['smartsalesai'] }, {})).toBe(true);
-    expect(hasSmartSalesAccess({ fea: 'u:smartsalesai_pro' }, {})).toBe(false);
-    expect(hasSmartSalesAccess({}, { public_metadata: { legacy_access: 'true' } })).toBe(false);
-    expect(hasSmartSalesAccess({}, { public_metadata: { legacy_access: true } })).toBe(true);
-  });
-
   it('smartsalesOrigin accepts https, and localhost only outside production', () => {
     expect(smartsalesOrigin({ SMARTSALES_URL: 'https://a.test/x' })).toBe('https://a.test');
     expect(smartsalesOrigin({ VITE_SMARTSALES_URL: 'https://b.test' })).toBe('https://b.test');
     expect(smartsalesOrigin({ SMARTSALES_URL: 'http://localhost:8080' })).toBe('http://localhost:8080');
     expect(smartsalesOrigin({ SMARTSALES_URL: 'http://localhost:8080', CONTEXT: 'production' })).toBeNull();
     expect(smartsalesOrigin({ SMARTSALES_URL: 'http://evil.test' })).toBeNull();
-  });
-
-  it('uses the exact billing feature name the Clerk dashboard must carry', () => {
-    expect(SMARTSALES_FEATURE).toBe('smartsalesai');
   });
 
   it('platformUsageAllowed: empty list includes everyone, a list requires one of its features', () => {

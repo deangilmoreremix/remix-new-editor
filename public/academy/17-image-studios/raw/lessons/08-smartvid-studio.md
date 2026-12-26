@@ -76,7 +76,13 @@ Download every result you need. Approve and Reject labels and recent uploads liv
 
 ## What it is
 
-SmartVid Studio (address #/muapi-studio) is not a separate side-menu entry: the menu's top group has Smart Video Studio (#/smart-video-studio), and this page is reached by its address or a link. It has a left rail of eight modes: Image, Video, Audio, Avatar, 3D, Tools, Text and More. Each mode lists the models of that kind from the live MuAPI catalog (more than 800 in total, and the list changes as models are added). Choose a model and the studio builds the form that model needs: a prompt, reference images or videos, aspect ratio, resolution, duration and other options. The price for your exact settings is shown on the Generate button before you spend anything, and a batch of 1, 2, 4, 6 or 8 can be run in one click. In Image and Video modes a Models / Apps switch lets you pick one of 76 ready-made apps (such as camera angles, face swap, product shots and transitions) instead of a raw model. Results appear in My Generations on the right with download, approve, reject, reuse, re-run and copy-link actions. Everything runs with your own MuAPI API key, which you add in Settings; the studio asks for it the first time you open it.
+SmartVid Studio (address #/muapi-studio) is not a separate side-menu entry. The menu's top group has Smart Video Studio (#/smart-video-studio), and this page is reached by its address or a link. It has a left rail of eight modes: Image, Video, Audio, Avatar, 3D, Tools, Text and More. Each mode lists the models of that kind from the live MuAPI catalog. The catalog has more than 800 models in total, and the list changes as models are added.
+
+Choose a model and the studio builds the form that model needs. The form can include a prompt, reference images or videos, aspect ratio, resolution, duration and other options. The price for your exact settings is shown on the Generate button before you spend anything. A batch of 1, 2, 4, 6 or 8 can be run in one click.
+
+In Image and Video modes, a Models / Apps switch lets you pick one of 76 ready-made apps instead of a raw model. Examples are camera angles, face swap, product shots and transitions. Results appear in My Generations on the right with download, approve, reject, reuse, re-run and copy-link actions.
+
+Everything runs with your own MuAPI API key, which you add in Settings. The studio asks for it the first time you open it.
 
 **Best for:** Creators and teams who want to try many different AI models in one place, compare results side by side, and pay per generation with their own MuAPI account.
 
@@ -203,7 +209,7 @@ Results in .glb or .gltf format open in an inline 3D viewer on the result card.
 
 ### Your own MuAPI key
 
-The studio uses your own MuAPI API key. If no MuAPI key is saved on this device yet, opening the studio opens the same API keys window you see at sign-up; the studio loads by itself as soon as you save the key there. The Key button at the bottom of the rail opens Settings again whenever you want to change it.
+The studio uses your own MuAPI API key. If no MuAPI key is saved on this device yet, opening the studio opens the same API keys window you see at sign-up. The studio loads by itself as soon as you save the key there. The Key button at the bottom of the rail opens Settings again whenever you want to change it.
 
 **Why use it:** You pay MuAPI directly for what you generate, and your account's models and limits apply.
 
@@ -227,11 +233,13 @@ The left rail switches between eight modes: Image (Image Generator), Video (Vide
 
 **You need:** None.
 
-**Watch out:** A mode only shows models that are enabled in the live MuAPI catalog; if none are, it says 'No models available in this mode.' The Key button at the bottom of the rail changes your MuAPI key.
+**Watch out:** A mode only shows models that are enabled in the live MuAPI catalog. If none are, it says 'No models available in this mode.' The Key button at the bottom of the rail changes your MuAPI key.
 
 ### Favourites and sorting models
 
-In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favourites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favourites ('No favourites yet. Tap the heart on a model.'). My Most Used ranks models by how often you have generated with them ('No usage yet. Models you generate with appear here.'). The picker can also be filtered by provider (for example Google, OpenAI, Kling AI, ByteDance, Runway and many others) or 'All providers', and searched with 'Search models...'.
+In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favourites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favourites ('No favourites yet. Tap the heart on a model.'). My Most Used ranks models by how often you have generated with them ('No usage yet. Models you generate with appear here.').
+
+The picker can also be filtered by provider or 'All providers'. Providers include Google, OpenAI, Kling AI, ByteDance, Runway and many others. You can search with 'Search models...'.
 
 **Why use it:** Get back quickly to the few models you actually use, or find the cheapest one.
 
@@ -241,7 +249,9 @@ In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: 
 
 ### App controls
 
-Inside an app (opened from the Models / Apps switch) the form is a short list of controls that depend on the app: upload fields such as 'Your photo', 'Your selfie', 'Outfit reference' or 'Ending frame image', sliders with a 'Reset All' button (for example brightness, contrast, saturation, exposure, sharpness, film grain or color temperature in the color grading and relight apps), presets and angle choices, and an optional 'Prompt refinement' box ('e.g. cinematic lighting, detailed background...'). Many apps also offer Aspect Ratio, Resolution, Quality Level and Duration. Face swap apps add Target Face Index (and, for video, a gender filter). The Video Background Remover offers Background Color, Output Container & Codec (MP4, MOV, MKV or WebM with alpha) and an Audio Track switch. Each app's button is named for it, such as 'Generate Face Swap'.
+Inside an app (opened from the Models / Apps switch), the form is a short list of controls that depend on the app. These include upload fields such as 'Your photo', 'Your selfie', 'Outfit reference' or 'Ending frame image'. They also include sliders with a 'Reset All' button, for example brightness, contrast, saturation, exposure, sharpness, film grain or color temperature in the color grading and relight apps. Other controls are presets, angle choices and an optional 'Prompt refinement' box ('e.g. cinematic lighting, detailed background...').
+
+Many apps also offer Aspect Ratio, Resolution, Quality Level and Duration. Face swap apps add Target Face Index and, for video, a gender filter. The Video Background Remover offers Background Color, Output Container & Codec (MP4, MOV, MKV or WebM with alpha) and an Audio Track switch. Each app's button is named for it, such as 'Generate Face Swap'.
 
 **Why use it:** Get a finished effect, such as a headshot, outfit swap, camera angle or ad scene, with just a picture and a few choices.
 

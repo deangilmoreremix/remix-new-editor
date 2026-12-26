@@ -9,4 +9,4 @@
 - Bulk Create: import a spreadsheet or saved business profiles and map the columns to video layers.
 - Free mode creates videos in your browser with no paid AI generation.
 - Publishing only after you approve each post.
-- The studio tour video, screenshots and a first-run checklist.
+- Step-by-step instructions and a first-run checklist.

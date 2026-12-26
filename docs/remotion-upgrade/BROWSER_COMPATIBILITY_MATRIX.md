@@ -1,25 +1,90 @@
 # Browser compatibility
 
-Only Chromium 158 (headless, Linux, no GPU) was available. Firefox and Safari were NOT run; the rows for them say "not tested", not "works".
+Three engines were run for real in this container (Ubuntu 24.04, 4 vCPU, no GPU), all against the same Vite harness (`harness/vite.config.mjs`, the production `PersonalizationComposition`, the production `exportPersonalizedVideo`, `@remotion/web-renderer` 4.0.540):
 
-| Capability | Chromium 158 (headless, this container) | Firefox | Safari |
-|---|---|---|---|
-| `measureText` layout, explicit-row text drawing | verified | not tested | not tested |
-| `Intl.Segmenter` (CJK/Thai breaks, grapheme split) | verified (CJK DOM check); falls back to whitespace/`Array.from` if absent | not tested | not tested |
-| `direction: rtl` on text layers | verified | not tested | not tested |
-| Web-renderer still export (PNG) | verified, 1080p and 720p, 4 shapes | not tested | not tested |
-| WebCodecs `VideoEncoder` / `AudioEncoder` / `VideoDecoder` present | yes / yes / yes | not tested | not tested |
-| MP4 H.264 + AAC export | verified: 1080p, 720p, 24/30/60 fps, 4 shapes, ffmpeg full decode | not tested | not tested |
-| WebM VP9 + Opus export | verified (1080p and 720p), ffmpeg full decode | not tested | not tested |
-| WebM VP8 + Opus export | verified (1080p) but slow: 11.1 s for a 2 s clip vs 2.6 s for VP9 | not tested | not tested |
-| Encodable video per container (`getEncodableVideoCodecs`) | mp4: h264, vp8, vp9, av1; webm: vp8, vp9, av1; mkv/mov: h264, vp8, vp9, av1 | not tested | not tested |
-| Encodable audio per container | mp4: aac, opus, mp3, pcm, flac; webm: opus | not tested | not tested |
-| `MediaRecorder.isTypeSupported` mp4/avc1, webm/vp9, vp8, av1 | true, true, true, true | not tested | not tested |
-| Missing-encoder message (simulated by deleting `VideoEncoder`) | "This browser cannot encode video right now ..." returned in 66 ms, nothing rendered | not tested | not tested |
-| Missing audio encoder (simulated) | MP4 still produced with AAC (renderer's own encoder) | not tested | not tested |
-| Cancel mid-render releases the renderer | verified: slot free in 32 ms, next render ok | not tested | not tested |
-| `performance.memory` (heap numbers in PERFORMANCE_REPORT) | available (precise-memory flag) | not available in Firefox/Safari | not available |
-| `cross-origin isolated` (SharedArrayBuffer) | no (`crossOriginIsolated: false`); the export does not need it | not tested | not tested |
-| One blob URL leaked per render | yes (mediabunny AAC worker, third-party) | not tested | not tested |
+| Engine | Version | How it was run |
+|---|---|---|
+| Chromium | 158.0.8127.88 (Playwright build, `/opt/pw-browsers/chromium`) | headless, Playwright (`harness/browsers/run-browser.mjs chromium`) |
+| Firefox | 162.0.1, a real `.deb` from the Mozilla Team PPA (the Ubuntu `firefox` package is a snap and was not used). The PPA key `0AB215679C571D1C8325275B9BDB3D89CE49EC21` was fetched from keyserver.ubuntu.com and checked against the PPA's signed `InRelease` with `gpgv` ("Good signature from Launchpad PPA for Mozilla Team"); the apt source uses `signed-by=`, nothing was installed with `[trusted=yes]` | WebDriver (geckodriver from the PPA package `firefox-geckodriver`), headed inside Xvfb so Mesa llvmpipe gives WebGL (see "Firefox headless" below) |
+| **WebKitGTK 2.52.6** (MiniBrowser from Ubuntu `webkit2gtk-driver` / `libwebkit2gtk-4.1-0`) | 2.52.6 | WebKitWebDriver under Xvfb. **This is the WebKit engine as built for GTK on Linux. It is NOT Safari on macOS or iOS.** Its user agent says `Version/60.5 Safari/605.1.15` (a synthetic value). Anything below called "WebKit" is a result for WebKitGTK; no claim is made that Safari behaves the same. |
 
-Claims in the product's own error text ("Firefox for WebM/VP9", "Safari for MP4/H.264") come from `finalOutput.ts` and were not independently verified here.
+Driver: `harness/browsers/driver.mjs` (needs `selenium-webdriver`, installed in a scratch directory, not added to the repo), `run-browser.mjs` (per-feature run, writes `report.json`), probe page `harness/browsers.html` + `browsers.tsx`. Evidence: `evidence/browsers/<browser>/` (`report.json`, `probe.json`, `layoutcmp.json`, `still.png`, `lottie-*.png`, `player-preview.png`, `export.mp4`).
+
+## Results per browser and feature (same 5 s, 1080p, 30 fps, 150-frame project in all three)
+
+| Capability | Chromium 158 | Firefox 162.0.1 (headed, Xvfb, software GL) | WebKitGTK 2.52.6 default | WebKitGTK 2.52.6 with `--features=+AllowWebGLInWorkers` |
+|---|---|---|---|---|
+| Remotion `Player` preview of the production composition (text and images drawn) | works | works (text + 2 images in the stage, screenshot saved) | works | works |
+| Text layout: `layoutText` widest-line width vs Chromium, 21 strings (Latin, CJK, Thai, Arabic, Hebrew, mixed RTL, emoji), system Inter + fallbacks | baseline | max difference **13.6 px** (zh, ja, 635 vs 648.6: a CJK fallback font difference); every Latin/other string within 0.4 px; line breaks identical in 21 of 21 | max difference **22.0 px** (Arabic 703.1 vs 681.1); ko 10.4, mixed-rtl 10.0, he 7.5, url 5.5, Latin 0.5 to 2.5 px; line breaks identical in 21 of 21 | same numbers as default (layout does not depend on the flag) |
+| `Intl.Segmenter`, `OffscreenCanvas`, `FontFace`, `AudioContext`, `CompressionStream`, Worker | present | present | present | present |
+| `ImageDecoder` (animated WebP/GIF in `ExactAnimatedImage`) | yes | yes | **no** (the product falls back to Remotion `AnimatedImage`; that fallback was not run here) | no |
+| WebCodecs `VideoEncoder` config support h264 / h264-high / vp8 / vp9 / av1 | all true | all true | all true | all true |
+| WebCodecs `AudioEncoder` aac / opus | false / true | false / true (the renderer's own encoder still produces AAC) | true / true | true / true |
+| `VideoDecoder` h264 / vp9 | true / true | true / true | true / true | true / true |
+| `MediaRecorder.isTypeSupported` mp4-avc1 / webm-vp9 / vp8 / av1 | true / true / true / true | false / false / true / false | true / false / false / false | same |
+| `getEncodableVideoCodecs` mp4 / webm | h264 vp8 vp9 av1 / vp8 vp9 av1 | h264 vp8 vp9 av1 / vp8 vp9 av1 | h264 h265 vp8 vp9 av1 / vp8 vp9 av1 | same |
+| `getEncodableAudioCodecs` mp4 / webm | aac opus mp3 pcm flac / opus | aac opus mp3 vorbis pcm flac / opus vorbis | aac opus mp3 vorbis pcm flac / opus vorbis | same |
+| `canRenderMediaOnWeb` (mp4 h264 + aac, mp4 muted, webm vp9 + opus, webm vp8 + opus) | canRender true (4 of 4) | **true (4 of 4)**; **false (4 of 4, issue `webgl-unsupported`) when Firefox runs `-headless` without GL** | **false (4 of 4, issue `webgl-unsupported`)**: `OffscreenCanvas.getContext('webgl'/'webgl2')` returns null although a page `<canvas>` has WebGL (renderer string "Apple GPU") | **true** |
+| Real MP4 export (`exportPersonalizedVideo`, H.264 + AAC), decoded with ffprobe/ffmpeg | works: 8.5 s, 313 KB, 1920x1080, 150 frames, 5.013 s, full decode, 0 warnings | works: **61.8 s**, 264 KB, 1920x1080, 150 frames, 5.013 s, full decode, 0 warnings | **blocked** with a clear message (below), nothing rendered | works: 29.0 s, 370 KB, 1920x1080, 150 frames, 5.05 s, full decode but **84 ffmpeg warnings** ("non monotonically increasing dts" on the AAC stream: WebKitGTK's AudioEncoder yields repeated timestamps) |
+| Still PNG export (`captureCompositionFrame`), 1920x1080, mean abs RGB difference vs Chromium (0..255) | baseline | 0.598 | 0.849 (the still path does not call `canRenderMediaOnWeb`, so it works without the flag) | 0.849 |
+| Lottie (spinning square) in the export-path still, MAD vs Chromium | baseline | 0.192 | 0.401 | 0.401 |
+| Decoded MP4 frame at 1.5 s, MAD vs Chromium MP4 | baseline | 5.565: Firefox writes limited-range (`yuv420p`, tv, bt709) where Chromium writes full range (`yuvj420p`, pc); red square (100,100) decodes to (225,19,0) vs Chromium (209,0,1); about 25 of 255 per channel in saturated areas | blocked | 1.981; Constrained Baseline H.264; red (207,0,0) |
+| Audio in the exported MP4 (live-audio project: loop + fades + volume + ducking + voiceover) vs the product gain curve | max error 0.021 of 0.4 full scale, RMSE 0.0056, correlation 0.9991 | max 0.021, RMSE 0.0056, correlation 0.9991, voiceover onset 6 ms early (same as Chromium) | blocked | max 0.022, RMSE 0.0058, correlation 0.9990, **voiceover onset 48 ms late** (AAC priming/timestamps) |
+| Font loading (`document.fonts.load('800 40px Inter')`, status "loaded", system Inter 800) | works | works | works | works |
+| Missing-capability message | (simulated in an earlier slice) | shown for `-headless` (below) | shown (below) | n/a |
+| Typography harness assertions (`typo.mjs`, `ml.html`, outline probes), GIF export UI, in-browser background removal, `performance.memory` | verified in earlier slices | **not run** | **not run** | **not run** |
+
+Chromium-only rows from earlier slices (kept as they were; they are Chromium 158 results, not re-run in the other engines):
+
+| Capability | Chromium 158 (headless, this container) |
+|---|---|
+| `measureText` layout, explicit-row text drawing | verified |
+| `Intl.Segmenter` (CJK/Thai breaks, grapheme split) | verified (CJK DOM check); falls back to whitespace/`Array.from` if absent |
+| `direction: rtl` on text layers | verified |
+| Web-renderer still export (PNG) | verified, 1080p and 720p, 4 shapes |
+| WebCodecs `VideoEncoder` / `AudioEncoder` / `VideoDecoder` present | yes / yes / yes |
+| MP4 H.264 + AAC export | verified: 1080p, 720p, 24/30/60 fps, 4 shapes, ffmpeg full decode |
+| WebM VP9 + Opus export | verified (1080p and 720p), ffmpeg full decode |
+| WebM VP8 + Opus export | verified (1080p) but slow: 11.1 s for a 2 s clip vs 2.6 s for VP9 |
+| Encodable video per container (`getEncodableVideoCodecs`) | mp4: h264, vp8, vp9, av1; webm: vp8, vp9, av1; mkv/mov: h264, vp8, vp9, av1 |
+| Encodable audio per container | mp4: aac, opus, mp3, pcm, flac; webm: opus |
+| `MediaRecorder.isTypeSupported` mp4/avc1, webm/vp9, vp8, av1 | true, true, true, true |
+| Missing-encoder message (simulated by deleting `VideoEncoder`) | "This browser cannot encode video right now ..." returned in 66 ms, nothing rendered |
+| Missing audio encoder (simulated) | MP4 still produced with AAC (renderer's own encoder) |
+| Cancel mid-render releases the renderer | verified: slot free in 32 ms, next render ok |
+| `performance.memory` (heap numbers in PERFORMANCE_REPORT) | available (precise-memory flag) |
+| `cross-origin isolated` (SharedArrayBuffer) | no (`crossOriginIsolated: false`); the export does not need it |
+| One blob URL leaked per render | yes (mediabunny AAC worker, third-party) |
+| Animated GIF export (`renderFramesOnWeb` + `gifenc`, canvas frames) | verified by decode (480x270, 75 frames, 6.000 s); UI not clicked |
+| `ImageDecoder` (WebCodecs) for animated WebP/GIF frames (`ExactAnimatedImage`) | verified (red/blue/green timeline matches in a decoded MP4); falls back to Remotion `AnimatedImage` when absent |
+| `OffscreenCanvas` 2D in the library-animation runner | works for 145 of 147 items; camcorder-hud fails (zero-size OffscreenCanvas) |
+| `AudioContext.decodeAudioData` for the cut-list waveform strip | verified (waveform drawn in 427 of 427 columns) |
+| In-browser background removal (`@bg0/browser`, ONNX wasm, no WebGPU) | verified (wasm provider, model through the proxy) |
+| SVG `<text>` stroke (true text outline) drawn by the web renderer | verified (preview vs export MAD 0.13-0.34) |
+
+## Firefox headless and WebKitGTK default: what the product now says
+
+`canRenderMediaOnWeb` needs WebGL on an `OffscreenCanvas` (`checkWebGLSupport` in `@remotion/web-renderer`). Two environments here have the encoders but not that, and the product used to show green "MP4 / WebM available" in the export settings and then fail at render time with the renderer's raw text "WebGL is not supported. 3D CSS transforms will fail.".
+
+* Firefox 162 with `-headless` (no display, so no GL context): `OffscreenCanvas` WebGL null. The same Firefox headed under Xvfb gets Mesa llvmpipe WebGL and exports fine. (`MOZ_WEBRENDER=0` and `webgl.force-enabled` were not needed once headed.)
+* WebKitGTK 2.52.6 default: page-canvas WebGL works but `OffscreenCanvas` WebGL does not. Starting MiniBrowser with `--features=+AllowWebGLInWorkers` (the feature is listed as "stable", default off in this GTK build) makes it work. Whether macOS/iOS Safari ships that feature enabled was **not verified** (no Safari here).
+
+Change made (`browserCompat.ts`, `webExport.ts`): `probeWebExportSupport()` now also asks `canRenderMediaOnWeb` for the profile it would use and, on an environment issue (`webgl-unsupported`, `webcodecs-unavailable`), marks both formats unavailable and returns `environment.message`, which the Export settings panel already shows in red. `exportPersonalizedVideo` returns the same sentence as its error. Nothing falls back to server rendering and the sentence says so. Real output in the two browsers (from `evidence/browsers/webkit-default-nowebgl/probe.json` and `firefox-headless-nogl/probe.json`):
+
+> Safari cannot export video in the page: WebGL on an OffscreenCanvas is not available here (an older Safari, a WebKitGTK build, Lockdown Mode or a disabled setting), and the export draws 3D transforms with it. The video is not rendered on a server instead. Try a recent Chrome or Edge on a computer (or update Safari), or open this project there.
+
+> Firefox cannot export video in the page: WebGL is not available here (hardware acceleration is off, the graphics driver is blocklisted, or Firefox runs without a GPU or software GL), and the export draws 3D transforms with it. The video is not rendered on a server instead. Try a recent Chrome or Edge, or open this project there.
+
+Known imprecision: the message names the browser from its user agent, so WebKitGTK is reported as "Safari". The old `webRenderUnsupportedMessage` claim "Firefox for WebM/VP9, Safari for MP4/H.264" was wrong for Firefox 162 (it encodes H.264 MP4 too) and was replaced by "verified in current Chrome and Firefox".
+
+## Live audible playback (Chromium 158, headed in Xvfb, PulseAudio null sink)
+
+See `slice-browsers.md` and `evidence/browsers/live-audio/analysis.json`. Summary: the live Player was started with a real mouse click, its sound was recorded from the null sink monitor with `parec` (48 kHz stereo), and compared with the product's own per-frame gain curve and with the exported MP4 of the same settings. This found and fixed a real bug: looped tracks restarted their fade, volume points and ducking on every loop pass (preview and export).
+
+## Not run, and why
+
+* Safari on macOS or iOS: no Apple hardware or Safari build here. WebKitGTK is the closest engine available and is not the same product.
+* Firefox on Windows/macOS/Android, Edge, mobile browsers.
+* Real GPU rendering: all three engines used software rendering (Chromium SwiftShader, Firefox/WebKit Mesa llvmpipe). The Firefox export took 7 times as long as Chromium's here; that is not a statement about Firefox on a GPU.
+* The Firefox and WebKit runs used one project (product-showcase layout, 16:9). 9:16 and 1:1, WebM export, GIF, animated-WebP fallback in WebKit and the typography/multilingual assertion suites were not run in them.
+* Listening by ear: audio was captured from a virtual sink and analysed numerically; nobody listened to it.

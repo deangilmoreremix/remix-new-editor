@@ -1,0 +1,217 @@
+[
+ {
+  "name": "UI: \"Start cutting\" saves one piece covering the clip and sets the video length to it",
+  "pass": true,
+  "detail": {
+   "segs": [
+    {
+     "start": 0,
+     "end": 12
+    }
+   ],
+   "durationInFrames": 360
+  }
+ },
+ {
+  "name": "UI: split cuts the piece in the middle (two pieces 0-6, 6-12)",
+  "pass": true,
+  "detail": {
+   "segs": [
+    {
+     "start": 0,
+     "end": 6
+    },
+    {
+     "start": 6,
+     "end": 12
+    }
+   ]
+  }
+ },
+ {
+  "name": "UI: move later piece earlier reorders (6-12 first, then 0-6)",
+  "pass": true,
+  "detail": {
+   "segs": [
+    {
+     "start": 6,
+     "end": 12
+    },
+    {
+     "start": 0,
+     "end": 6
+    }
+   ]
+  }
+ },
+ {
+  "name": "UI: edited pieces saved as [6-8],[1-3],[9-11 at 2x] and the video length follows the total (150 frames)",
+  "pass": true,
+  "detail": {
+   "segs": [
+    {
+     "start": 6,
+     "end": 8
+    },
+    {
+     "start": 1,
+     "end": 3
+    },
+    {
+     "start": 9,
+     "end": 11,
+     "rate": 2
+    }
+   ],
+   "durationInFrames": 150
+  }
+ },
+ {
+  "name": "UI: delete removes a piece",
+  "pass": true
+ },
+ {
+  "name": "UI: \"Remove all cuts\" drops videoSegments from the saved settings",
+  "pass": true,
+  "detail": {
+   "has": false
+  }
+ },
+ {
+  "name": "UI: an unsafe address is refused with a message and nothing is saved",
+  "pass": true
+ },
+ {
+  "name": "UI: Add saves a video layer (muted by default) and selects it",
+  "pass": true,
+  "detail": {
+   "layer": {
+    "id": "videolayer-1",
+    "name": "vl-count.mp4",
+    "src": "/fixtures/vl-count.mp4",
+    "visible": true,
+    "x": 0.78,
+    "y": 0.76,
+    "width": 0.32,
+    "aspect": 1.7777777777777777,
+    "rotation": 0,
+    "opacity": 1,
+    "radius": 0.06,
+    "trimStart": 0,
+    "rate": 1,
+    "muted": true,
+    "volume": 1,
+    "startFrame": 0
+   }
+  }
+ },
+ {
+  "name": "stage: the video layer is an item on the stage with a hit box",
+  "pass": true
+ },
+ {
+  "name": "stage drag moves the video layer by the mouse distance (+-1.5% snap)",
+  "pass": true,
+  "detail": {
+   "before": [
+    0.78,
+    0.76
+   ],
+   "after": [
+    0.6667,
+    0.6418
+   ],
+   "expectedDelta": [
+    -0.111,
+    -0.1182
+   ]
+  }
+ },
+ {
+  "name": "stage resize handle enlarges the layer and keeps its aspect (height follows width)",
+  "pass": true,
+  "detail": {
+   "widthBefore": 0.32,
+   "widthAfter": 0.3747
+  }
+ },
+ {
+  "name": "UI: trim 4 s, appears 1 s, disappears 2.97 s, sound on saved",
+  "pass": true,
+  "detail": {
+   "trimStart": 4,
+   "startFrame": 30,
+   "endFrame": 89,
+   "muted": false
+  }
+ },
+ {
+  "name": "lock: drag is ignored on a locked video layer",
+  "pass": true
+ },
+ {
+  "name": "no page errors",
+  "pass": true,
+  "detail": {
+   "errors": []
+  }
+ },
+ {
+  "name": "export of the UI-saved cut list: decoded frames match the source at the predicted seconds",
+  "pass": true,
+  "detail": {
+   "rows": [
+    {
+     "t": 0.5,
+     "expectedSourceSeconds": 6.5,
+     "outBlue": 124,
+     "srcBlue": 125,
+     "outRed": 128,
+     "srcRed": 129
+    },
+    {
+     "t": 1.5,
+     "expectedSourceSeconds": 7.5,
+     "outBlue": 126,
+     "srcBlue": 124,
+     "outRed": 152,
+     "srcRed": 148
+    },
+    {
+     "t": 2.5,
+     "expectedSourceSeconds": 1.5,
+     "outBlue": 126,
+     "srcBlue": 126,
+     "outRed": 21,
+     "srcRed": 29
+    },
+    {
+     "t": 3.5,
+     "expectedSourceSeconds": 2.5,
+     "outBlue": 128,
+     "srcBlue": 126,
+     "outRed": 41,
+     "srcRed": 49
+    },
+    {
+     "t": 4.25,
+     "expectedSourceSeconds": 9.5,
+     "outBlue": 119,
+     "srcBlue": 125,
+     "outRed": 193,
+     "srcRed": 189
+    }
+   ]
+  }
+ },
+ {
+  "name": "export of the UI-saved video layer: PiP visible at 1.5 s (>100k changed px, shows clip second 4.5) and gone at 3.5 s",
+  "pass": true,
+  "detail": {
+   "changedAt1_5": 178726,
+   "changedAt3_5": 0,
+   "pipRed": 84,
+   "srcRedAt4_5": 88
+  }
+ }
+]

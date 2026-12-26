@@ -89,7 +89,13 @@ Click Edit on a card to fix copy and layout in the Asset Editor. Click View camp
 
 ## What it is
 
-Campaign Studio (#/campaign) is part of Brand Studio. It opens for one of your saved brands (the brand you came from, otherwise the brand you used last, otherwise your first brand). You pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales), can add an optional direction, and click Generate Concepts. The goal cards and direction box stay on the page, so you can change either before generating again to get 4 concepts written in your brand's voice. Select one concept, toggle the platforms you need (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click Generate Assets. Each asset gets a headline, body and call to action trimmed to that platform's word limits and a matching picture with no text baked in. Each goal's run is saved as a campaign: generating concepts again for the same goal updates that campaign, while picking a different goal starts a new one. The 'View campaign' button and the 'Past campaigns' cards on the Brand DNA page open the campaign page (#/campaign-page), which shows the saved goal, direction, concepts and assets with Edit and Animate buttons. Campaigns and assets are stored in your browser.
+Campaign Studio (#/campaign) is part of Brand Studio. It opens for one of your saved brands. This is the brand you came from, otherwise the brand you used last, otherwise your first brand.
+
+You pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales). You can add an optional direction, and then click Generate Concepts. The goal cards and direction box stay on the page, so you can change either before generating again. You get 4 concepts written in your brand's voice.
+
+Select one concept and toggle the platforms you need (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail). Then click Generate Assets. Each asset gets a headline, body and call to action trimmed to that platform's word limits. It also gets a matching picture with no text baked in.
+
+Each goal's run is saved as a campaign. Generating concepts again for the same goal updates that campaign, while picking a different goal starts a new one. The 'View campaign' button and the 'Past campaigns' cards on the Brand DNA page open the campaign page (#/campaign-page). That page shows the saved goal, direction, concepts and assets with Edit and Animate buttons. Campaigns and assets are stored in your browser.
 
 **Best for:** Marketers, founders and agencies who already have a Brand DNA and want matching campaign ideas and platform-sized creatives quickly.
 
@@ -109,6 +115,8 @@ Campaign Studio (#/campaign) is part of Brand Studio. It opens for one of your s
 - Assets generated up to three platforms at a time with running / done / error status rows.
 - Asset cards with Edit (Asset Editor) and Animate (Animate Studio) buttons.
 - Each goal's run saved as a campaign you can reopen from 'View campaign' or the Brand DNA page's 'Past campaigns'.
+- Content plan (suggestions): 30, 60 or 90 day plans with a calendar, promo calendar, seasonal campaigns, post ideas and captions and blog ideas
+- Competitor and social intel tab: public Open Graph, feeds, Bluesky and news reads for a competitor (sign in required)
 
 ## Modes
 
@@ -139,7 +147,9 @@ A text box below the goal cards (placeholder 'Optional direction or theme...'). 
 
 ### Generate Concepts
 
-In the Concepts step, the 'Generate Concepts' button asks the AI for exactly 4 distinct concepts for your brand and goal. While it runs the button reads 'Generating…' and an overlay says 'Generating campaign concepts...'. Each concept card shows its title, key message, CTA and Tone Notes. The concepts are written from your Brand DNA (name, industry, tagline, value proposition, audience, tone, personality, key messages, primary colors, imagery and layout style). The campaign is saved as soon as the concepts arrive.
+In the Concepts step, the 'Generate Concepts' button asks the AI for exactly 4 distinct concepts for your brand and goal. While it runs, the button reads 'Generating…' and an overlay says 'Generating campaign concepts...'. Each concept card shows its title, key message, CTA and Tone Notes.
+
+The concepts are written from your Brand DNA. This includes name, industry, tagline, value proposition, audience, tone, personality, key messages, primary colors, imagery and layout style. The campaign is saved as soon as the concepts arrive.
 
 **Why use it:** Get four different on-brand angles to choose from.
 
@@ -159,7 +169,9 @@ Each concept card has a 'Select' link. Clicking it marks that card 'Selected', o
 
 ### Platform chips
 
-Eight toggle chips: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail. A selected chip turns highlighted; click again to deselect. Each platform has its own picture shape (Instagram Feed, LinkedIn and Facebook Ad 1:1; Instagram Story 9:16; X / Twitter, Web Banner, Email Header and YouTube Thumbnail 16:9) and its own copy limits (for example Instagram Feed: headline 8, body 30, CTA 3 words; YouTube Thumbnail: headline 5 words, no body, CTA 2 words).
+Eight toggle chips are available: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail. A selected chip turns highlighted. Click it again to deselect.
+
+Each platform has its own picture shape. Instagram Feed, LinkedIn and Facebook Ad use 1:1. Instagram Story uses 9:16. X / Twitter, Web Banner, Email Header and YouTube Thumbnail use 16:9. Each platform also has its own copy limits. For example, Instagram Feed allows a headline of 8 words, a body of 30 words and a CTA of 3 words. YouTube Thumbnail allows a headline of 5 words, no body and a CTA of 2 words.
 
 **Why use it:** Get creatives sized and worded for where they will run.
 
@@ -169,7 +181,9 @@ Eight toggle chips: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / 
 
 ### Generate Assets
 
-Makes one asset per selected platform, up to three platforms at a time. A status row per platform shows running, done or error (with the error text). The overlay reads 'Generating platform assets...'. For each platform the AI writes a headline, body and CTA in your brand voice (cut to the platform's word limits) and makes a picture with no text in it, because the copy is laid over it later in the Asset Editor. If your brand has a PNG, JPG or WebP logo it is sent as a reference image; otherwise the picture is made from the text prompt alone. Toasts: 'Generated N assets' and 'N platform(s) failed'.
+This step makes one asset per selected platform, up to three platforms at a time. A status row per platform shows running, done or error (with the error text). The overlay reads 'Generating platform assets...'.
+
+For each platform, the AI writes a headline, body and CTA in your brand voice, cut to the platform's word limits. It also makes a picture with no text in it, because the copy is laid over it later in the Asset Editor. If your brand has a PNG, JPG or WebP logo, it is sent as a reference image. Otherwise the picture is made from the text prompt alone. Toasts read 'Generated N assets' and 'N platform(s) failed'.
 
 **Why use it:** Turn one concept into a full set of platform creatives in one go.
 
@@ -199,7 +213,9 @@ After at least one asset is made, a 'View campaign' button appears under the ass
 
 ### Campaign page (saved campaigns)
 
-The campaign page (#/campaign-page) shows a saved campaign: a 'Campaign' header with the brand name and goal (for example 'Product Launch'), Goal, Created and Direction cards, the Concepts (each with Concept number, title, theme, key message, hook, CTA and Tone notes) and the Assets ('N generated assets for this campaign.'), each card with its platform name, Edit and Animate buttons. Its 'Generate Assets' button opens Campaign Studio for the same brand and 'Back to Brand' opens the Brand DNA page. You reach it from 'View campaign' or from a card under 'Past campaigns' on the Brand DNA page.
+The campaign page (#/campaign-page) shows a saved campaign. It has a 'Campaign' header with the brand name and goal (for example 'Product Launch'), plus Goal, Created and Direction cards. It lists the Concepts, each with Concept number, title, theme, key message, hook, CTA and Tone notes.
+
+It also lists the Assets ('N generated assets for this campaign.'). Each card has its platform name, Edit and Animate buttons. Its 'Generate Assets' button opens Campaign Studio for the same brand, and 'Back to Brand' opens the Brand DNA page. You reach the page from 'View campaign' or from a card under 'Past campaigns' on the Brand DNA page.
 
 **Why use it:** Come back to an earlier campaign and keep working on its assets.
 
@@ -217,6 +233,26 @@ The 'Back to Brand' button in the header opens the Brand DNA page for the brand 
 
 **Watch out:** Concepts and assets are already saved when they are generated, but the selected concept and platform chips are not kept when you leave.
 
+### Content plan (suggestions)
+
+The 'Content plan (suggestions)' button opens a planner built from your brand profile with no outside calls. Choose Length (30, 60 or 90 days), Region (for holidays), Posts per week (1 to 7) and Start date. Tabs: Calendar (with 'Copy captions'), Promo calendar, Seasonal campaigns, Post ideas and captions, Blog ideas, Campaigns and Competitor and social intel.
+
+**Why use it:** Plan a quarter of posts and promotions without starting from a blank page.
+
+**You need:** A brand profile; the options above.
+
+**Watch out:** Everything is a suggestion to edit. Holidays and shopping dates come from a built-in list per region; lunar and religious holidays are not calculated. It shows nothing for a window with no dates.
+
+### Competitor and social report
+
+On the 'Competitor and social intel' tab, add a competitor website, optionally your own website, Bluesky handles and a brand name for news, then press 'Run public intel'. It reads public Open Graph tags, feeds, public Bluesky posts and GDELT news and gives reports.
+
+**Why use it:** See how a competitor presents itself and what is being said, from public sources.
+
+**You need:** A competitor website or handle; you must be signed in.
+
+**Watch out:** Only public information is read. Private analytics (reach, followers' details, ad spend) are not available. Sources that block reading or have nothing public return nothing.
+
 ## How to use it
 
 1. Open Campaign Studio from the Brand DNA page ('New campaign').
@@ -227,6 +263,8 @@ The 'Back to Brand' button in the header opens the Brand DNA page for the brand 
 6. Turn on platform chips.
 7. Click Generate Assets.
 8. Edit or Animate the results, or click View campaign.
+9. Optional: click 'Content plan (suggestions)', choose length, region, posts per week and start date, and read the tabs; use 'Copy captions' for the calendar.
+10. Optional: on 'Competitor and social intel', enter a competitor and click 'Run public intel' (sign in first).
 
 ## Inputs
 
@@ -238,9 +276,11 @@ The 'Back to Brand' button in the header opens the Brand DNA page for the brand 
 ## What you get
 
 - A saved campaign (goal, direction, 4 concepts)
-- One asset per selected platform: picture, headline, body, CTA and an editable layout
+- One asset per selected platform: picture, headline, body, CTA and an editable layout.
 - Generation history entries for asset pictures
 - A campaign page listing the concepts and assets
+- A 30, 60 or 90 day content plan with captions, promos, seasonal campaigns and blog ideas
+- A competitor and social report from public sources
 
 ## Example workflows
 
@@ -321,6 +361,18 @@ Yes, as a reference image when the logo is a PNG, JPG or WebP. SVG, ICO and GIF 
 **Can I change the goal after picking it?**
 
 Yes. The goal cards stay on the page; click another goal. That clears the current concepts and the next Generate Concepts saves a new campaign.
+
+**Does the content plan call an AI or outside service?**
+
+No. It is built from your brand profile with no outside calls, and is labelled Suggestions.
+
+**Which holidays are included?**
+
+Fixed and calendar-based holidays and shopping dates for the region you pick. Lunar and religious holidays are not calculated.
+
+**What does the competitor and social report use?**
+
+Public Open Graph tags, feeds, public Bluesky reads and GDELT news. Private analytics are not available, and you need to be signed in.
 
 ## Tips
 

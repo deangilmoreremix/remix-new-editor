@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Host;
 
 use App\Entity\Member;
+use App\Entity\Scenario;
 use App\Host\TenantContext;
 use App\Tests\Functional\FunctionalTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -124,6 +125,31 @@ final class HostHardeningTest extends FunctionalTestCase
         }
         self::assertSame(0, $this->members());
         $this->setEnv('SMARTSALES_PARENT_URL', null);
+    }
+
+    public function testAHostedWorkspaceNeverOffersOrLoadsTheExampleCompany(): void
+    {
+        $this->signInAs('user_demo');
+        $this->client->request('GET', '/welcome?lang=en');
+        $this->submit('Get started', ['language[language]' => 'en']);
+        $this->client->followRedirects();
+        $this->client->request('GET', '/welcome/company');
+        self::assertResponseIsSuccessful();
+        $html = (string) $this->client->getResponse()->getContent();
+        self::assertStringNotContainsString('value="example"', $html, 'No "Load the example" button in a customer workspace.');
+        self::assertStringNotContainsString('example company', mb_strtolower($html));
+
+        // A hand-made request that posts the example action with the real form fields and token is refused as an example.
+        $form = $this->client->getCrawler()->filter('form')->reduce(static fn ($n) => $n->filter('[name$="[name]"]')->count() > 0)->form();
+        $values = $form->getPhpValues();
+        $values['action'] = 'example';
+        $this->client->request($form->getMethod(), $form->getUri(), $values);
+        $em = $this->service(EntityManagerInterface::class);
+        self::assertSame(0, $em->getRepository(Scenario::class)->count([]), 'No example library may be created for a customer.');
+        $company = $em->getRepository(\App\Entity\Company::class)->findOneBy([]);
+        self::assertNotNull($company);
+        self::assertNull($company->website, 'No example website was copied into the workspace.');
+        self::assertSame(\App\Onboarding\OnboardingStep::Company, $company->step, 'The customer stays on their own company step.');
     }
 
     public function testTheHandoverStillSignsInAndOnboardingStaysOpenToThatCustomer(): void

@@ -4,7 +4,9 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/camera-shake/CameraShake.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Edited copy (slice designs4, hash re-pinned on purpose): the optional `exportRayOpacity` prop; Upstream code is reproduced verbatim apart from this header comment and that edit.
+// The prop moves the ray fade from the <svg> element's `opacity` to each line's `stroke-opacity`: the web renderer draws a faded <svg> dimmer and
+// offset (probe: preview-vs-export difference at the shake peak 3.13% -> 0.92%). Default (preview) markup is the upstream's.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -41,6 +43,8 @@ export type CameraShakeProps = {
   impactAt?: number;
   /** Duration of the shake (seconds) */
   shakeDuration?: number;
+  /** Export only (slice designs4): fade the rays with stroke-opacity instead of the svg's own opacity. */
+  exportRayOpacity?: boolean;
 };
 
 export const defaultCameraShakeProps: CameraShakeProps = {
@@ -65,7 +69,8 @@ const ImpactRays: React.FC<{
   progress: number;
   width: number;
   height: number;
-}> = ({ accentColor, progress, width, height }) => {
+  exportRayOpacity?: boolean;
+}> = ({ accentColor, progress, width, height, exportRayOpacity }) => {
   const rays = 12;
   const maxLen = Math.max(width, height) * 0.9;
   const len = progress * maxLen;
@@ -78,7 +83,7 @@ const ImpactRays: React.FC<{
         inset: 0,
         width: "100%",
         height: "100%",
-        opacity,
+        opacity: exportRayOpacity ? 1 : opacity,
       }}
     >
       {Array.from({ length: rays }).map((_, i) => {
@@ -93,6 +98,7 @@ const ImpactRays: React.FC<{
             x2={x}
             y2={y}
             stroke={accentColor}
+            strokeOpacity={exportRayOpacity ? opacity : undefined}
             strokeWidth={6}
             strokeLinecap="round"
           />
@@ -111,6 +117,7 @@ export const CameraShake: React.FC<CameraShakeProps> = ({
   maxIntensity = 28,
   impactAt = 0.9,
   shakeDuration = 1.6,
+  exportRayOpacity = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -193,6 +200,7 @@ export const CameraShake: React.FC<CameraShakeProps> = ({
               })}
               width={width}
               height={height}
+              exportRayOpacity={exportRayOpacity}
             />
           ) : null}
 

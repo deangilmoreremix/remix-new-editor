@@ -1,0 +1,51 @@
+PASS solid-svg: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.208
+PASS solid-svg: stroke width = 0.08em x 130px = 10.4px, no spikes :: p95 distance 10.05px, max 12.21px, pixels beyond r+3: 0
+PASS solid-svg: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS solid-svg: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 11 right 10 top 10 bottom 11 px (r=10.4)
+PASS solid-svg: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-thick: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.206
+PASS solid-thick: stroke width = 0.15em x 130px = 19.5px, no spikes :: p95 distance 18.87px, max 21.10px, pixels beyond r+3: 0
+PASS solid-thick: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS solid-thick: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 20 right 19 top 19 bottom 20 px (r=19.5)
+PASS solid-thick: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-wordmode-ring: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.245
+PASS grad-svg: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.196
+PASS grad-svg: stroke width = 0.08em x 130px = 10.4px, no spikes :: p95 distance 10.44px, max 12.21px, pixels beyond r+3: 0
+PASS grad-svg: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS grad-svg: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 11 right 11 top 10 bottom 11 px (r=10.4)
+PASS grad-svg: drawn by the SVG stroke underlay :: svg-stroke
+PASS grad-thick: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.194
+PASS grad-thick: stroke width = 0.15em x 130px = 19.5px, no spikes :: p95 distance 19.00px, max 21.63px, pixels beyond r+3: 0
+PASS grad-thick: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS grad-thick: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 20 right 20 top 19 bottom 20 px (r=19.5)
+PASS grad-thick: drawn by the SVG stroke underlay :: svg-stroke
+PASS grad-multi-left: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.343
+PASS grad-multi-left: stroke width = 0.06em x 86px = 5.2px, no spikes :: p95 distance 5.10px, max 8.00px, pixels beyond r+3: 0
+PASS grad-multi-left: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS grad-multi-left: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 5 right 5 top 5 bottom 8 px (r=5.2)
+PASS grad-multi-left: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-multi-center: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.391
+PASS solid-multi-center: stroke width = 0.06em x 86px = 5.2px, no spikes :: p95 distance 5.00px, max 6.40px, pixels beyond r+3: 0
+PASS solid-multi-center: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS solid-multi-center: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 5 right 4 top 5 bottom 5 px (r=5.2)
+PASS solid-multi-center: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-shadow: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.281
+PASS grad-shadow: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.268
+PASS solid-opacity: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.132
+PASS grad-opacity: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.126
+PASS solid-rot: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.143
+PASS solid-rot: stroke width = 0.08em x 130px = 10.4px, no spikes :: p95 distance 10.00px, max 12.37px, pixels beyond r+3: 0
+PASS solid-rot: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS solid-rot: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-spacing: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.244
+PASS solid-spacing: stroke width = 0.08em x 130px = 10.4px, no spikes :: p95 distance 10.30px, max 12.08px, pixels beyond r+3: 0
+PASS solid-spacing: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS solid-spacing: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 11 right 10 top 10 bottom 11 px (r=10.4)
+PASS solid-spacing: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-upper-lower: preview==export (blurred mean abs diff over the frame <= 1.0) :: MAD=0.183
+PASS solid-upper-lower: stroke width = 0.08em x 130px = 10.4px, no spikes :: p95 distance 10.05px, max 12.08px, pixels beyond r+3: 0
+PASS solid-upper-lower: ring has no holes next to the glyphs :: uncovered fraction 0.0000
+PASS solid-upper-lower: outline equally thick on all four sides (red bbox vs glyph bbox, each within 3.5 px of r; thin glyph tips are anti-aliased out of the glyph mask) :: left 11 right 10 top 10 bottom 11 px (r=10.4)
+PASS solid-upper-lower: drawn by the SVG stroke underlay :: svg-stroke
+PASS solid-wordmode-ring: word-by-word entrance keeps the ring (no SVG underlay) :: None
+50/50 passed

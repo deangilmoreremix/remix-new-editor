@@ -17,10 +17,27 @@ import React from 'react'
 import { BlindsTransition } from '../../_upstream/rve-blinds-transition/BlindsTransition'
 import type { RemotionDesignComponentProps } from '../../types'
 import { RveDesignStage } from '../rveSharedDesign'
+import { BlindsTransitionExport } from '../webExportCompat/BlindsTransitionExport'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import { BrandCardContent, TRANSPARENT_SCENE, brandPalette } from './batch3gShared'
 
 export const RveBlindsTransitionDesign: React.FC<RemotionDesignComponentProps> = (props) => {
   const palette = brandPalette(props)
+  const exportCompat = useWebExportCompat()
+  if (exportCompat) {
+    // Export only: the web renderer cannot draw a slat turned near edge-on at the design's perspective (see BROWSER_RENDERER_COMPAT.md).
+    return (
+      <RveDesignStage designId="rve-blinds-transition" props={props}>
+        <BlindsTransitionExport
+          backgroundColor="transparent"
+          blindCount={8}
+          perspectivePx={Math.round(props.width * 0.42)}
+          sceneA={{ background: palette.cardBackground, content: <BrandCardContent props={props} /> }}
+          sceneB={TRANSPARENT_SCENE}
+        />
+      </RveDesignStage>
+    )
+  }
   return (
     <RveDesignStage designId="rve-blinds-transition" props={props}>
       <BlindsTransition

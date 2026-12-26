@@ -22,7 +22,6 @@ import {
   RiRefreshLine,
   RiReplyLine,
   RiSaveLine,
-  RiSendPlaneLine,
   RiSkipForwardLine,
   RiSparklingLine,
   RiUserLine,
@@ -51,8 +50,16 @@ import {
 } from "./CrmLayout";
 import { RecordBody } from "./CrmSkeletons";
 import { asList, asObject, crmFetch, displayName, errorMessage, formatDate, relativeDate } from "./crm-utils";
-import { ClassificationPicker, DISCARD_LEAD_REASON, DISCARD_LEAD_SUCCESS, DiscardLeadDialog, formatMeetingRange, MeetingOutcomeButtons, FollowUpDialog, followUpSuccessMessage, RegenerateDraftDialog, humanize } from "./ActionRowTools";
+import { ClassificationPicker, CLOSE_LEAD_SUCCESS, CloseLeadDialog, SEND_AND_CLOSE_SUCCESS, FollowUpDialog, followUpSuccessMessage, DraftMeetingChip, RegenerateDraftDialog, SendButtonContent, humanize } from "./ActionRowTools";
 import { ReferralCard } from "./ReferralCard";
+import { DealFieldsCard } from "./DealFieldsCard";
+import { WhatsappGroupCard } from "./WhatsappGroupCard";
+import { daysInStage, isPastStaleLimit, stageAgeLabel, type CrmRecordDealFields, type DealFieldValues } from "@/lib/crm/dealFields";
+import { RecordMeetingsCard } from "@/components/meetings/RecordMeetingsCard";
+import { CRM_CLOSE_OUTCOME_LABELS, isCrmCloseOutcome } from "@/lib/crm/closeReasons";
+import type { CrmRecordTask } from "@/lib/crm/pipelineTypes";
+import { useMembers, usePipelines } from "./PipelineControls";
+import { MovePipelineMenu, OwnerPicker, PipelineName, RecordTasksCard } from "./RecordPipelineTools";
 import type { Referral } from "@/lib/crm/referralTypes";
 import { ContactAvatar } from "./ContactAvatar";
 import { takeRecordWorkspace } from "./recordPrefetch";
@@ -65,15 +72,29 @@ import { isCallFollowUpRecord } from "@/lib/crm/lastCall";
 type RecordAction = (path: string, body?: Data, method?: string, success?: string, onError?: (message: string) => void) => Promise<boolean>;
 
 type Data = Record<string, unknown>;
+/** The workspace as loaded: a record plus its deal fields (GET /api/crm/records/:id). */
+type RecordWorkspace = Data & Partial<CrmRecordDealFields>;
 type Channel = "email" | "linkedin" | "whatsapp";
 type TimelineFilter = "all" | Channel;
 
 const eventLabels: Record<string, string> = {
+  "task.completed": "Next step done",
+  "whatsapp_group.requested": "WhatsApp group requested",
+  "whatsapp_group.created": "WhatsApp group created",
+  "whatsapp_group.failed": "WhatsApp group failed",
+  "whatsapp_group.skipped": "No WhatsApp group",
+  "whatsapp_group.members_added": "People added to WhatsApp group",
+  "alert.call_requested": "Asked for a call: alert",
+  "alert.call_requested.sent": "Call request alert emailed",
+  "alert.call_requested.failed": "Call request alert failed",
+  "person.phone_found": "Phone number found in reply",
   "referral.detected": "Referral found",
   "referral.added": "Referral added",
   "referral.updated": "Referral edited",
   "referral.started": "Outreach started to referral",
   "referral.dismissed": "Referral dismissed",
+  "referral.lead_created": "Lead created for referral",
+  "referral.received": "Came as a referral",
   "record.created": "CRM record created",
   "reply.received": "Reply received",
   "message.recorded": "Message sent outside AgentSDR",
@@ -113,6 +134,7 @@ const eventLabels: Record<string, string> = {
   "record.follow_up_scheduled": "Follow-up scheduled",
   "record.reopened": "Record reopened",
   "stage.moved": "Stage moved",
+  "record.pipeline_moved": "Moved to another pipeline",
 };
 
 function text(value: unknown, fallback = ""): string {
@@ -144,18 +166,30 @@ function channelIcon(channel: unknown, className = "size-4") {
  * rather than the window.
  */
 export default function CrmRecordClient({ recordId, variant = "page" }: { recordId: string; variant?: "page" | "modal" }) {
-  const [data, setData] = useState<Data>({});
+  const [data, setData] = useState<RecordWorkspace>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [workspaceRef, workspaceHeight] = useWorkspaceHeight<HTMLDivElement>(Boolean(data.id));
   const [notice, setNotice] = useState("");
+  const [warning, setWarning] = useState("");
   // Bumped after a call starts so the Calls card below refetches without the
   // rest of the page reloading.
   const [callsRefreshKey, setCallsRefreshKey] = useState(0);
   // Shared by the stage controls in the reply header and the AI-proposal
   // notice, which both resolve subcategory names from it.
   const [categories, setCategories] = useState<Data[]>([]);
-  useEffect(() => { void crmFetch("/categories").then((result) => setCategories(asList<Data>(asObject(result).categories))).catch(() => setCategories([])); }, []);
+  const { pipelines } = usePipelines();
+  const members = useMembers();
+  // The record's own pipeline's stages: the stage picker changes stage inside it.
+  const recordPipelineId = data.id ? String(data.pipelineId ?? "") : null;
+  useEffect(() => {
+    if (recordPipelineId === null) return;
+    let live = true;
+    void crmFetch(recordPipelineId ? `/categories?pipelineId=${encodeURIComponent(recordPipelineId)}` : "/categories")
+      .then((result) => { if (live) setCategories(asList<Data>(asObject(result).categories)); })
+      .catch(() => { if (live) setCategories([]); });
+    return () => { live = false; };
+  }, [recordPipelineId]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -172,13 +206,18 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
   /** `onError`, when given, takes a failure's message instead of the page (a dialog showing it itself). */
   const mutate = async (path: string, body: Data = {}, method = "POST", success = "Changes saved", onError?: (message: string) => void): Promise<boolean> => {
     setNotice("");
+    setWarning("");
     setError("");
     try {
-      await crmFetch(path, { method, body: JSON.stringify(body) });
-      setNotice(success);
+      const result = await crmFetch(path, { method, body: JSON.stringify(body) });
+      // "Send and close": the message went out, but the lead may still be open.
+      const closeResult = asObject(asObject(result).close);
+      const closeError = closeResult.closed === false ? String(closeResult.error ?? "unknown error") : "";
+      if (!closeError) setNotice(success);
       // A list under the pop-up holding this record re-reads its row.
       announceRecordChanged(recordId);
       await load();
+      if (closeError) setWarning(`Reply sent, but the lead could not be closed: ${closeError}`);
       return true;
     } catch (cause) {
       if (onError) onError(errorMessage(cause));
@@ -229,6 +268,17 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
   const lastMessage = ([...messages] as Data[]).filter((message) => message.direction === "inbound")
     .sort((a, b) => String(b.sentAt ?? b.createdAt).localeCompare(String(a.sentAt ?? a.createdAt)))[0];
 
+  const pipelineName = text(asObject(data.pipeline).name) || pipelines.find((item) => item.id === recordPipelineId)?.name || "";
+  const closeOutcome = isCrmCloseOutcome(data.closeOutcome) ? data.closeOutcome : null;
+  const closedNote = data.workflowState === "closed" && (closeOutcome || text(data.closedReason))
+    ? [closeOutcome ? CRM_CLOSE_OUTCOME_LABELS[closeOutcome] : "Closed", text(data.closedReason)].filter(Boolean).join(" · ")
+    : null;
+  const tasks = asList<CrmRecordTask>(data.tasks);
+  const dealFields = data.fields ?? [];
+  const stageName = text(data.subcategory);
+  const stageDays = stageName ? daysInStage(data.stageEnteredAt) : null;
+  const stageStuck = isPastStaleLimit(stageDays, data.staleAfterDays);
+
   const referrals = asList<Referral>(data.referrals);
   const pendingReferral = referrals.some((referral) => referral.status === "pending");
   const referralCard = <ReferralCard recordId={recordId} referrals={referrals} onChanged={(message) => { setNotice(message); announceRecordChanged(recordId); void load(); }} />;
@@ -253,10 +303,12 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
     >
       <div className="contents xl:-mr-2 xl:flex xl:min-h-0 xl:flex-col xl:gap-5 xl:overflow-y-auto xl:overscroll-contain xl:pr-2">
       {/* The column's first screen: who, where they stand and the reply,
-          exactly the column's height (never under 34rem), so the reply gets
+          at least the column's height (never under 34rem), so the reply gets
           what is left and its own body scrolls with Approve & send pinned.
-          Meetings and calls start below, a scroll away. */}
-      <div className="contents xl:flex xl:h-full xl:min-h-[34rem] xl:shrink-0 xl:flex-col xl:gap-5">
+          The reply never gets less than 26rem: a tall referral card above it
+          once squeezed the draft down to its header, so the screen grows and
+          the column scrolls instead. Meetings and calls start below. */}
+      <div className="contents xl:flex xl:min-h-[max(34rem,100%)] xl:shrink-0 xl:flex-col xl:gap-5">
       <div className="order-1 space-y-4 xl:shrink-0">
       <RecordHeader
         stacked
@@ -273,12 +325,23 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
       />
 
       {notice && <div role="status" className="flex items-center gap-2 rounded-xl bg-success-lighter px-4 py-2.5 text-paragraph-sm text-success-dark ring-1 ring-inset ring-success-light"><RiCheckLine className="size-4 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1">{notice}</span><button type="button" onClick={() => setNotice("")} className="text-label-xs opacity-70 hover:opacity-100">Dismiss</button></div>}
+      {warning && <div role="status" className="flex items-center gap-2 rounded-xl bg-warning-lighter px-4 py-2.5 text-paragraph-sm text-warning-dark ring-1 ring-inset ring-warning-light"><RiErrorWarningLine className="size-4 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1">{warning}</span><button type="button" onClick={() => setWarning("")} className="text-label-xs opacity-70 hover:opacity-100">Dismiss</button></div>}
       {error && <ErrorState message={error} onRetry={() => void load()} />}
       {text(followUp.note) && <div className="flex items-start gap-2 rounded-xl bg-bg-weak-50 px-4 py-2.5 text-paragraph-sm text-text-sub-600 ring-1 ring-inset ring-stroke-soft-200"><RiCalendarScheduleLine className="mt-0.5 size-4 shrink-0 text-text-soft-400" aria-hidden="true" /><p className="min-w-0 flex-1"><span className="text-label-sm text-text-strong-950">Follow up {followUp.dueAt ? `on ${formatDate(followUp.dueAt)}` : "later"}:</span> {text(followUp.note)}{text(followUp.actorRef) ? <span className="text-text-soft-400"> — {text(followUp.actorRef)}</span> : null}</p></div>}
 
       {pendingReferral && referralCard}
       <RecordStatusLine
-        stage={<ClassificationSelect record={data} categories={categories} onAction={mutate} />}
+        stage={<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <ClassificationSelect record={data} categories={categories} onAction={mutate} />
+          {pipelineName && <PipelineName name={pipelineName} />}
+          {stageDays !== null && <span
+            className={cn("text-paragraph-xs", stageStuck ? "text-error-base" : "text-text-sub-600")}
+            title={stageStuck ? `Past this stage's stuck limit of ${data.staleAfterDays} days` : undefined}
+          >{stageAgeLabel(stageName, stageDays)}</span>}
+          <MovePipelineMenu record={data} currentPipelineId={recordPipelineId || null} pipelines={pipelines} onAction={mutate} />
+          <OwnerPicker record={data} members={members} onAction={mutate} />
+        </div>}
+        closedNote={closedNote}
         stageNotice={<ProposedClassificationNotice record={data} categories={categories} onAction={mutate} />}
         last={callFollowUp
           ? { icon: RiPhoneLine, label: lastCall.at ? `Last call ${[lastCallOutcome, relativeDate(lastCall.at).replace(" overdue", " ago")].filter(Boolean).join(" · ")}` : "No call yet", hint: lastCall.at ? [formatDate(lastCall.at), lastCallSummary].filter(Boolean).join(" — ") : undefined }
@@ -286,7 +349,7 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
       />
       </div>
 
-        <div className="order-2 min-w-0 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
+        <div className="order-2 min-w-0 xl:flex xl:min-h-[26rem] xl:flex-1 xl:flex-col">
           <ReplyComposer
             record={data}
             personEmail={text(person.email) || null}
@@ -308,11 +371,21 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
         </div>
         <div className="order-4 space-y-5 empty:hidden">
           {!pendingReferral && referralCard}
-          <MeetingsCard
+          <RecordTasksCard recordId={recordId} tasks={tasks} onAction={mutate} />
+          <DealFieldsCard
+            recordId={recordId}
+            fields={dealFields}
+            values={data.custom ?? {}}
+            onChange={(custom: DealFieldValues) => { setData((current) => ({ ...current, custom })); }}
+            onSaved={() => announceRecordChanged(recordId)}
+          />
+          <WhatsappGroupCard recordId={recordId} onChanged={() => { announceRecordChanged(recordId); void load(); }} />
+          <RecordMeetingsCard
             meetings={asList<Data>(data.meetings)}
             linkSentCount={Number(data.bookingLinkSentCount ?? 0)}
             linkFirstSentAt={data.bookingLinkFirstSentAt}
             onAction={mutate}
+            onChanged={() => { announceRecordChanged(recordId); void load(); }}
             recordId={recordId}
           />
           <CallsCard personId={String(person.id ?? data.personId)} refreshKey={callsRefreshKey} />
@@ -336,8 +409,10 @@ export default function CrmRecordClient({ recordId, variant = "page" }: { record
  * already says what the sequence is, the avatar's badge the channel, and the
  * draft below is the next step.
  */
-function RecordStatusLine({ stage, stageNotice, last }: {
+function RecordStatusLine({ stage, stageNotice, closedNote, last }: {
   stage: React.ReactNode;
+  /** Outcome and reason of a closed record. */
+  closedNote?: string | null;
   stageNotice: React.ReactNode;
   last: { icon: React.ComponentType<{ className?: string }>; label: string; hint?: string };
 }) {
@@ -351,56 +426,9 @@ function RecordStatusLine({ stage, stageNotice, last }: {
           <span className="truncate">{last.label}</span>
         </span>
       </div>
+      {closedNote && <p className="flex items-center gap-1.5 text-paragraph-xs text-text-sub-600"><RiCloseCircleLine className="size-3.5 shrink-0 text-text-soft-400" aria-hidden="true" /><span className="min-w-0 truncate" title={closedNote}>Closed: {closedNote}</span></p>}
       <div className="empty:hidden">{stageNotice}</div>
     </section>
-  );
-}
-
-/** Booked calls with the lead and how they went; hidden until there is a meeting or a booking link was sent. */
-function MeetingsCard({ meetings, linkSentCount, linkFirstSentAt, onAction, recordId }: {
-  meetings: Data[];
-  linkSentCount: number;
-  linkFirstSentAt: unknown;
-  onAction: RecordAction;
-  recordId: string;
-}) {
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [now] = useState(() => Date.now());
-  if (!meetings.length && !(linkSentCount > 0)) return null;
-  const answer = async (meetingId: string, outcome: "showed" | "no_show") => {
-    setBusyId(meetingId);
-    try { await onAction(`/records/${recordId}/meeting-outcome`, { meetingId, outcome }, "POST", outcome === "showed" ? "Marked as showed up" : "Marked as no-show"); }
-    finally { setBusyId(null); }
-  };
-  return (
-    <Frame>
-      <FrameHeader
-        title="Meetings"
-        description={linkSentCount > 0 ? `Booking link sent ${linkSentCount} ${linkSentCount === 1 ? "time" : "times"}${linkFirstSentAt ? `, first on ${formatDate(linkFirstSentAt)}` : ""}.` : undefined}
-      />
-      {meetings.length > 0 && <FramePanel className="divide-y divide-stroke-soft-200 p-0 sm:p-0">
-        {meetings.map((meeting) => {
-          const id = String(meeting.id);
-          const cancelled = meeting.status === "cancelled";
-          const past = new Date(String(meeting.endAt)).getTime() < now;
-          const outcome = meeting.outcome ? String(meeting.outcome) : null;
-          const needsAnswer = !cancelled && !outcome && past;
-          return (
-            <div key={id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="text-label-sm text-text-strong-950">{formatMeetingRange(meeting.startAt, meeting.endAt)}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-paragraph-xs text-text-sub-600">
-                  <span className={cn(cancelled && "text-error-base")}>{cancelled ? "Cancelled" : "Booked"}</span>
-                  {outcome && <><span aria-hidden="true">·</span><span>{outcome === "showed" ? "Showed up" : "No-show"}{meeting.outcomeBy ? `, answered by ${String(meeting.outcomeBy)}` : ""}</span></>}
-                  {needsAnswer && <><span aria-hidden="true">·</span><span>Not answered yet</span></>}
-                </p>
-              </div>
-              {needsAnswer && <MeetingOutcomeButtons busy={busyId === id} onAnswer={(value) => void answer(id, value)} />}
-            </div>
-          );
-        })}
-      </FramePanel>}
-    </Frame>
   );
 }
 
@@ -478,7 +506,7 @@ function RecordHeader({ back, stacked, data, person, name, avatarUrl, currentSte
 }) {
   const id = String(data.id);
   const [followUpOpen, setFollowUpOpen] = useState(false);
-  const [discardOpen, setDiscardOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
   const personId = String(person.id ?? data.personId);
   const dnc = Boolean(data.dnc);
   const workflowState = String(data.workflowState ?? "");
@@ -528,7 +556,7 @@ function RecordHeader({ back, stacked, data, person, name, avatarUrl, currentSte
         aria-label="Skip step"><Button.Icon as={RiSkipForwardLine} /><span className="hidden sm:inline">Skip step</span></Button.Root>}
         <div className="ml-auto flex items-center gap-2">
         {activity}
-        <DiscardLeadDialog open={discardOpen} onOpenChange={setDiscardOpen} name={name} onConfirm={async () => { await onAction(`/records/${id}/close`, { reason: DISCARD_LEAD_REASON }, "POST", DISCARD_LEAD_SUCCESS); return true; }} />
+        <CloseLeadDialog open={closeOpen} onOpenChange={setCloseOpen} name={name} onConfirm={(outcome, reason) => onAction(`/records/${id}/close`, { outcome, reason }, "POST", CLOSE_LEAD_SUCCESS)} />
         <FollowUpDialog open={followUpOpen} onOpenChange={setFollowUpOpen} onSubmit={(at, note, onError) => onAction(`/records/${id}/follow-up`, { at: at.toISOString(), note }, "POST", followUpSuccessMessage(at), onError)} />
         <Dropdown.Root>
           <Dropdown.Trigger asChild>
@@ -549,8 +577,8 @@ function RecordHeader({ back, stacked, data, person, name, avatarUrl, currentSte
             <Dropdown.Item onSelect={() => void onAction(`/people/${personId}/dnc`, { enabled: !dnc }, "POST", dnc ? "Do not contact removed" : "Contact marked as do not contact")}>
               <Dropdown.ItemIcon as={RiUserLine} />{dnc ? "Clear do not contact" : "Mark do not contact"}
             </Dropdown.Item>
-            <Dropdown.Item destructive={!closed} onSelect={() => { if (closed) void onAction(`/records/${id}/reopen`, {}, "POST", "Record reopened"); else setDiscardOpen(true); }}>
-              <Dropdown.ItemIcon as={closed ? RiPlayLine : RiCloseCircleLine} />{closed ? "Reopen record" : "Discard lead"}
+            <Dropdown.Item destructive={!closed} onSelect={() => { if (closed) void onAction(`/records/${id}/reopen`, {}, "POST", "Record reopened"); else setCloseOpen(true); }}>
+              <Dropdown.ItemIcon as={closed ? RiPlayLine : RiCloseCircleLine} />{closed ? "Reopen record" : "Close lead…"}
             </Dropdown.Item>
           </Dropdown.Content>
         </Dropdown.Root>
@@ -761,6 +789,10 @@ function ReplyComposer({ record, personEmail, draft, conversations, citations, u
   const [reconciliationNote, setReconciliationNote] = useState("");
   const [providerMessageId, setProviderMessageId] = useState("");
   const [regenerateOpen, setRegenerateOpen] = useState(false);
+  const [sendCloseOpen, setSendCloseOpen] = useState(false);
+  // From the click until the send and the reload after it finish: the button
+  // shows a spinner and cannot be pressed twice.
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     setConversationId(String((conversations.find((item) => item.id === draft.conversationId) ?? conversations.find((item) => item.channel === record.activeChannel) ?? conversations[0])?.id ?? ""));
@@ -785,6 +817,11 @@ function ReplyComposer({ record, personEmail, draft, conversations, citations, u
   const revision = Number(draft.revision ?? 1);
   const ready = Boolean(body.trim() && (channel !== "email" || subject.trim()) && conversationId && !record.dnc && (!editingCurrentDraft || !stale));
   const requestSubject = channel === "email" ? subject : null;
+  const send = async () => {
+    setSending(true);
+    try { await onAction(`/drafts/${String(draft.id)}/send`, { subject: requestSubject, body, revision }, "POST", "Reply queued for sending"); }
+    finally { setSending(false); }
+  };
 
   const changeConversation = (value: string) => {
     setConversationId(value);
@@ -838,8 +875,10 @@ function ReplyComposer({ record, personEmail, draft, conversations, citations, u
             </span>
             {editingCurrentDraft && <button type="button" className={cn(secondaryButtonClass, "h-7 gap-1.5 whitespace-nowrap px-2.5 text-label-xs")} onClick={() => setRegenerateOpen(true)} aria-label="Regenerate draft"><RiRefreshLine className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">Regenerate draft</span></button>}
           </div>
-          <textarea id="crm-reply-body" className={cn(fieldClass, "min-h-32 flex-1 resize-y leading-6")} value={body} onChange={(event) => setBody(event.target.value)} placeholder={`Write a ${channelLabel(channel)} reply…`} />
+          <textarea id="crm-reply-body" className={cn(fieldClass, "min-h-32 flex-1 resize-y leading-6")} disabled={sending} value={body} onChange={(event) => setBody(event.target.value)} placeholder={`Write a ${channelLabel(channel)} reply…`} />
         </div>
+
+        {editingCurrentDraft && <DraftMeetingChip draft={draft} onMutate={onAction} />}
 
         {citations.length > 0 && editingCurrentDraft && <details className="shrink-0 rounded-lg bg-bg-weak-50 p-3 ring-1 ring-inset ring-stroke-soft-200"><summary className="cursor-pointer text-label-xs text-text-sub-600">Knowledge used ({citations.length})</summary>{citations.map((citation, index) => <blockquote key={String(citation.id ?? index)} className="mt-2 border-l-2 border-primary-alpha-24 pl-2 text-paragraph-xs text-text-sub-600">{String(citation.excerpt ?? "")}</blockquote>)}</details>}
 
@@ -861,8 +900,10 @@ function ReplyComposer({ record, personEmail, draft, conversations, citations, u
             <div className="ml-auto flex shrink-0 items-center gap-2">
               {editingCurrentDraft ? <>
                 <RegenerateDraftDialog open={regenerateOpen} onOpenChange={setRegenerateOpen} onSubmit={async (feedback) => { await onAction(`/drafts/${String(draft.id)}/regenerate`, { feedback }, "POST", "Draft rewritten with your notes"); return true; }} />
-                <button type="button" disabled={!ready} className={secondaryButtonClass} onClick={() => void onAction(`/drafts/${String(draft.id)}`, { subject: requestSubject, body, revision }, "PATCH", "Draft saved")}><RiSaveLine className="size-4" aria-hidden="true" />Save</button>
-                <button type="button" disabled={!ready} className={primaryButtonClass} onClick={() => void onAction(`/drafts/${String(draft.id)}/send`, { subject: requestSubject, body, revision }, "POST", "Reply queued for sending")}><RiSendPlaneLine className="size-4" aria-hidden="true" />Approve &amp; send</button>
+                <button type="button" disabled={!ready || sending} className={secondaryButtonClass} onClick={() => void onAction(`/drafts/${String(draft.id)}`, { subject: requestSubject, body, revision }, "PATCH", "Draft saved")}><RiSaveLine className="size-4" aria-hidden="true" />Save</button>
+                <button type="button" disabled={!ready || sending} aria-busy={sending || undefined} className={primaryButtonClass} onClick={() => void send()}><SendButtonContent sending={sending} label="Approve & send" /></button>
+                <button type="button" disabled={!ready || sending || stale} className={secondaryButtonClass} onClick={() => setSendCloseOpen(true)}>Send and close</button>
+                <CloseLeadDialog open={sendCloseOpen} onOpenChange={setSendCloseOpen} mode="send" name={displayName(record)} onConfirm={(outcome, reason) => onAction(`/drafts/${String(draft.id)}/send`, { subject: requestSubject, body, revision, close: { outcome, reason } }, "POST", SEND_AND_CLOSE_SUCCESS)} />
               </> : <button type="button" disabled={!ready} className={primaryButtonClass} onClick={() => void onAction(`/records/${String(record.id)}/draft`, { conversationId, subject: requestSubject, bodyText: body, bodyHtml: null }, "POST", "Draft created and ready for review")}><RiSaveLine className="size-4" aria-hidden="true" />Create draft</button>}
             </div>
           </div>
@@ -1060,6 +1101,22 @@ function ActivityDrawer({ events, drafts, sendAttempts }: { events: Data[]; draf
   );
 }
 
+/** A WhatsApp group event's one-line detail: its name, and who was added or needs the invite link. */
+function whatsappGroupDetail(type: string, to: Data): string {
+  const names = (value: unknown) => (Array.isArray(value) ? value.map((item) => String(item)).filter(Boolean) : []);
+  const added = names(to.added);
+  const invite = names(to.inviteNeeded);
+  const missing = names(to.notOnWhatsapp);
+  return [
+    type === "whatsapp_group.members_added" ? "" : text(to.name),
+    type === "whatsapp_group.failed" ? text(to.error) : "",
+    type === "whatsapp_group.skipped" ? text(to.reason) : "",
+    added.length ? `Added: ${added.join(", ")}` : "",
+    invite.length ? `Invite needed: ${invite.join(", ")}` : "",
+    missing.length ? `Not on WhatsApp: ${missing.join(", ")}` : "",
+  ].filter(Boolean).join(" · ");
+}
+
 function EventRow({ event }: { event: Data }) {
   const type = String(event.eventType ?? "event");
   const from = asObject(event.fromData);
@@ -1069,9 +1126,13 @@ function EventRow({ event }: { event: Data }) {
   const destination = text(to.workflowState ?? to.status ?? to.categoryKey);
   const detail = type === "record.follow_up_scheduled" && text(to.note)
     ? text(to.note)
+    : type === "task.completed"
+    ? [text(to.title), text(to.note)].filter(Boolean).join(" — ")
+    : type.startsWith("whatsapp_group.")
+    ? whatsappGroupDetail(type, to)
     : transition && destination && transition !== destination
     ? `${humanize(transition)} → ${humanize(destination)}`
     : text(meta.reason ?? meta.error ?? to.reason ?? event.error);
   const failed = type.includes("failed") || type.includes("error") || type.includes("uncertain");
-  return <div className="grid gap-3 px-5 py-4 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center"><span className={cn("flex size-9 items-center justify-center rounded-full", failed ? "bg-error-lighter text-error-base" : "bg-bg-weak-50 text-text-soft-400")}><RiCheckboxCircleLine className="size-4" aria-hidden="true" /></span><div className="min-w-0"><p className="text-label-sm text-text-strong-950">{eventLabels[type] ?? humanize(type)}</p><p className="mt-0.5 truncate text-paragraph-xs text-text-sub-600">{detail || `${humanize(event.actorType)}${event.actorRef ? ` · ${String(event.actorRef)}` : ""}`}</p></div><div className="text-left sm:text-right"><time className="text-paragraph-xs text-text-soft-400">{formatDate(event.createdAt)}</time><p className="mt-0.5 text-subheading-2xs uppercase tracking-wider text-text-soft-400">{humanize(event.actorType)}</p></div></div>;
+  return <div className="grid gap-3 px-5 py-4 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center"><span className={cn("flex size-9 items-center justify-center rounded-full", failed ? "bg-error-lighter text-error-base" : "bg-bg-weak-50 text-text-soft-400")}><RiCheckboxCircleLine className="size-4" aria-hidden="true" /></span><div className="min-w-0"><p className="text-label-sm text-text-strong-950">{eventLabels[type] ?? humanize(type)}</p><p className={cn("mt-0.5 text-paragraph-xs text-text-sub-600", type === "task.completed" ? "whitespace-pre-line" : "truncate")}>{detail || `${humanize(event.actorType)}${event.actorRef ? ` · ${String(event.actorRef)}` : ""}`}</p></div><div className="text-left sm:text-right"><time className="text-paragraph-xs text-text-soft-400">{formatDate(event.createdAt)}</time><p className="mt-0.5 text-subheading-2xs uppercase tracking-wider text-text-soft-400">{humanize(event.actorType)}</p></div></div>;
 }

@@ -20,6 +20,7 @@
 import React from 'react'
 import { CommunityChat, type CommunityChatMessage } from '../../_upstream/community-chat/CommunityChat'
 import { useDesignFonts } from '../fonts'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { ScopedUpstream, brandPalette, deepShade, scopeSelector, useScopeId } from './batch3aShared'
 
@@ -30,6 +31,8 @@ export const CommunityChatDesign: React.FC<DesignAdapterProps> = (props) => {
   useDesignFonts()
   const scopeId = useScopeId('community-chat')
   const palette = brandPalette(props)
+  // Export only: the web renderer ignores a parent's `perspective` property, so the tilt is written with `perspective()` on the window itself.
+  const exportCompat = useWebExportCompat()
   // The upstream's app background is a module constant; a stylesheet scoped
   // to this instance swaps it for a deep shade of the brand colour.
   const css = `${scopeSelector(scopeId)} > div:first-child { background: ${deepShade(palette.primary, 0.86)} !important; }`
@@ -60,6 +63,7 @@ export const CommunityChatDesign: React.FC<DesignAdapterProps> = (props) => {
           workspaceName={author}
           channelName="announcements"
           messages={messages}
+          exportCompat={exportCompat}
         />
       </ScopedUpstream>
     </DesignStage>

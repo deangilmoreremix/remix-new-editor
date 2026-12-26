@@ -1,0 +1,585 @@
+{
+ "note": "EXPERIMENT (registry check bypassed temporarily, reverted): the 9 designs with blocked aspects rendered in 9:16, 1:1, 4:5, audit assertions + preview-vs-export compare",
+ "audit": {
+  "pass": 80,
+  "fail": 1,
+  "failing": [
+   {
+    "id": "slide-wipe",
+    "aspect": "9:16",
+    "message": "token substitution: none of the supplied values appears in the drawn text"
+   }
+  ]
+ },
+ "results": [
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "ink-spread-transition",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "fail",
+   "failures": [
+    "token substitution: none of the supplied values appears in the drawn text"
+   ]
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "slide-wipe",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-line-chart",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "9:16",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "9:16",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "9:16",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "1:1",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "1:1",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "1:1",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "4:5",
+   "data": "short",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "4:5",
+   "data": "medium",
+   "status": "pass",
+   "failures": []
+  },
+  {
+   "id": "brito-promo",
+   "aspect": "4:5",
+   "data": "long",
+   "status": "pass",
+   "failures": []
+  }
+ ]
+}

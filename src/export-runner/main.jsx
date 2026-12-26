@@ -42,6 +42,7 @@ function materializeBlobs(v, urls) {
   return v;
 }
 
+const QUALITY_PRESETS = ['very-low', 'low', 'medium', 'high', 'very-high'];
 const BITRATE = { '720p': 'high', '1080p': 'high', '4k': 'very-high' };
 
 async function render(id, rawModel, options = {}) {
@@ -79,7 +80,9 @@ async function render(id, rawModel, options = {}) {
       ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
       ...(typeof options.muted === 'boolean' ? { muted: options.muted } : {}),
       // [remix] explicit bitrate (OpenChatCut export/bitrate.ts) overrides the quality preset
-      videoBitrate: Number.isFinite(options.videoBitrate) ? options.videoBitrate : (BITRATE[options.quality] || 'high'),
+      videoBitrate: Number.isFinite(options.videoBitrate) ? options.videoBitrate : (QUALITY_PRESETS.includes(options.videoQuality) ? options.videoQuality : (BITRATE[options.quality] || 'high')),
+      // [personalization] optional output size factor (0.25..1): the model is laid out at its own size and the renderer scales the result
+      ...(Number.isFinite(options.scale) && options.scale > 0 && options.scale < 1 ? { scale: Math.max(0.25, options.scale) } : {}),
       signal: controller.signal,
       licenseKey: 'free-license',
       onProgress: (p) => post({ type: 'progress', id, progress: p.progress, encodedFrames: p.encodedFrames }),
