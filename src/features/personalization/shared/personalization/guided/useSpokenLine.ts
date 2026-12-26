@@ -154,7 +154,7 @@ export function useSpokenLine() {
         const url: string = await generateAudio('tts', request, { signal: opts?.signal, onProgress: opts?.onProgress })
         return { url, duration: (await probeDuration(url)) || 3 }
       },
-      async add({ url, tts, name, fit, target: roomTarget, startSec: at, cueSec, fitSummary, review, timingWarnings }: { startSec?: number; target?: { startSec: number; source: string }; cueSec?: number; fitSummary?: string; review?: boolean; timingWarnings?: string[]; url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
+      async add({ url, tts, name, volume: levelWanted, fit, target: roomTarget, startSec: at, cueSec, fitSummary, review, timingWarnings }: { volume?: number; startSec?: number; target?: { startSec: number; source: string }; cueSec?: number; fitSummary?: string; review?: boolean; timingWarnings?: string[]; url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
         // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
         const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
         const existing = live.current.previewSettings.audioTracks ?? []
@@ -182,6 +182,7 @@ export function useSpokenLine() {
           // the file name becomes a storage object name and shows in network logs, so it never carries the script; the track keeps its readable name
           await addAudioTrack(new File([blob], `Speech.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {
             ...(name.trim() ? { name: name.slice(0, 60) } : {}),
+            ...(Number.isFinite(levelWanted) && (levelWanted as number) < 1 ? { volume: Math.max(0, levelWanted as number) } : {}),
             start: startSec,
             ...(fit?.trimStartSec ? { trimStart: fit.trimStartSec } : {}),
             ...(fit?.lengthSec ? { length: fit.lengthSec } : {}),

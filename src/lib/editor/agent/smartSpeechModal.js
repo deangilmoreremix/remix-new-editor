@@ -18,6 +18,7 @@ import { ctcModelFor, editWordTiming } from './ctcAlignCore.js';
 import { buildTtsTiming, TIMING_MODEL_LABEL, TIMING_MODEL_MB } from './speechTiming.js';
 import { withSceneLock, describeFit, protectedPhrases, protectedCut } from './speechTarget.js';
 import { nativeTimingFor } from './speechNativeTiming.js';
+import { splitSentences, createSentenceVoicer, decodeUrlToMono, encodeWav } from './speechSentences.js';
 import { planSpeechFit, shiftTiming, scaleTiming, DEFAULT_MAX_STRETCH } from './speechFit.js';
 import { shortenCandidates } from '../../../features/personalization/shared/personalization/localAI/fitting/shortenLine';
 import { qaForLine, listenLine } from './speechQaRun.js';
@@ -79,6 +80,16 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', exec: 'auto', projectId, businessName: String(services.getBrand?.()?.businessName || ''), speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, hold: '', maxSpeedUp: 1.25, lengthMode: 'fixed', shortenUndo: null, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
+  // Volume of the finished line (0..1) and the optional sentence-by-sentence voicing (free engines only): each sentence can be heard on its own,
+  // voiced again alone, and the pause between sentences is real silence in the audio.
+  Object.assign(d, { volume: 1, bySentence: false, pause: 0.4 });
+  const sentenceVoicer = createSentenceVoicer({
+    generate: (text, o) => services.generate({ ...speechRequest(d, mc.speakable(text)), ...(ui.raw ? { noDictionary: true } : {}) }, o),
+    decode: decodeUrlToMono,
+  });
+  const sentenceMode = () => !!d.bySentence && FREE_PROVIDERS.has(d.provider);
+  const sentenceSettingsKey = () => { try { return JSON.stringify({ ...speechRequest(d, ''), ...(ui.raw ? { noDictionary: true } : {}) }); } catch { return ''; } };
+  const sentenceList = () => { try { return splitSentences(mc.speakable(previewLine(d, services.resolveTokens))); } catch { return []; } };
   // The person's default voice for this project (else for this language), set in the voice library. Said out loud, never silent.
   if (services.initialLanguage) d.language = String(services.initialLanguage); // a caller's preset (Timeline Editor simple mode, Regenerate narration) beats the stored defaults
   const dv = (services.initialVoice || services.initialProvider) ? null : defaultVoiceFor({ language: d.language, projectId }, storage);
@@ -101,6 +112,32 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   }
   const voices = () => voicesFor(d.provider, d.language); // the registry: voices of this provider in this language, minus voices a verification run turned off
   const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && !PROVIDER_SETTINGS[d.provider].worker && services.hasKey && !services.hasKey(d.provider);
+
+  /** Volume, the sentence-by-sentence switch, the pause, and one row per sentence with Hear / Voice again. Free engines only: each sentence is a separate (free) voicing. */
+  function sentenceControlsHtml() {
+    const free = FREE_PROVIDERS.has(d.provider);
+    const vol = `<label class="speech-modal__field"><span>Volume <output data-out="volume">${Math.round(d.volume * 100)}%</output></span>
+      <input type="range" data-k="volume" data-testid="speech-volume" min="0" max="1" step="0.05" value="${d.volume}"/><small>How loud the line is when it is added. It can be changed later in the audio mix.</small></label>`;
+    if (!free) return `<div class="speech-modal__sentences">${vol}<p class="speech-modal__hint">Sentence-by-sentence voicing and pauses are for the free voices on this device. Paid voices are asked once for the whole line.</p></div>`;
+    const sents = d.bySentence ? sentenceList() : [];
+    const sk = sentenceSettingsKey();
+    const rows = sents.map((t, i) => {
+      const dur = sentenceVoicer.durationOf(t, sk);
+      const busy = ui.sentBusy === i;
+      return `<li data-sentence="${i}" data-voiced="${dur != null}"><span class="speech-modal__sent-text">${esc(t)}</span>
+        <small data-sentence-status>${busy ? 'Voicing…' : dur != null ? `Voiced · ${dur.toFixed(2)} s` : 'Not voiced yet'}</small>
+        <button type="button" class="speech-modal__ghost" data-act="sent-hear" data-i="${i}"${ui.busy || ui.sentBusy != null ? ' disabled' : ''}>▶ Hear this sentence</button>
+        <button type="button" class="speech-modal__ghost" data-act="sent-redo" data-i="${i}"${ui.busy || ui.sentBusy != null ? ' disabled' : ''}>↻ Voice again</button></li>`;
+    }).join('');
+    const r = ui.sentenceReport;
+    return `<div class="speech-modal__sentences" data-sentences>${vol}
+      <label><input type="checkbox" data-k="bySentence" data-testid="by-sentence"${d.bySentence ? ' checked' : ''}/> Voice sentence by sentence</label>
+      ${d.bySentence ? `<label class="speech-modal__field"><span>Pause between sentences <output data-out="pause">${Number(d.pause).toFixed(1)} s</output></span>
+        <input type="range" data-k="pause" data-testid="speech-pause" min="0" max="1.5" step="0.1" value="${d.pause}"/></label>
+        <ol class="speech-modal__sentlist" data-testid="sentence-list">${rows}</ol>
+        ${r ? `<small data-sentence-report>${r.total} sentence${r.total === 1 ? '' : 's'} · ${r.voiced} voiced now · ${r.reused} reused · ${r.pause.toFixed(1)} s pause</small>` : ''}` : '<small>Hear one sentence before voicing the whole line, voice a single sentence again, and choose the pause between them.</small>'}
+    </div>`;
+  }
 
   function humanBodyHtml() {
     return `
@@ -267,6 +304,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             ${p.pitch ? `<label class="speech-modal__field"><span>Pitch <output data-out="pitch">${d.pitch > 0 ? '+' : ''}${d.pitch}</output></span>
               <input type="range" data-k="pitch" min="-12" max="12" step="1" value="${d.pitch}"/></label>` : ''}
           </div>
+          ${sentenceControlsHtml()}
           ${(p.extras || []).map((x) => `<label class="speech-modal__field"><span>${esc(x.label)} <output data-out="${x.key}">${Number(d[x.key] ?? x.def).toFixed(2)}</output></span>
             <input type="range" data-k="${x.key}" min="${x.min}" max="${x.max}" step="${x.step}" value="${d[x.key] ?? x.def}"/><small>${esc(x.hint)}</small></label>`).join('')}
           ${p.instructions ? `<label class="speech-modal__field"><span>Delivery</span>
@@ -545,7 +583,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  function previewKey() { try { return JSON.stringify({ ...speechRequest(d, mc.speakable(previewLine(d, services.resolveTokens))), ...(ui.raw ? { noDictionary: true } : {}) }); } catch { return null; } }
+  function previewKey() { try { return JSON.stringify({ ...speechRequest(d, mc.speakable(previewLine(d, services.resolveTokens))), ...(ui.raw ? { noDictionary: true } : {}), ...(sentenceMode() ? { bySentence: true, pause: Number(d.pause) || 0 } : {}) }); } catch { return null; } }
   async function ensureAudio(forTimeline) {
     const errors = validateSpeech(d);
     if (errors.length) { setErrors(errors); return null; }
@@ -553,7 +591,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     try { spoken = mc.speakable(forTimeline && hasTokens(d.text) ? String(d.fallback).trim() : previewLine(d, services.resolveTokens)); } catch (err) { setErrors([err.message]); return null; }
     const req = speechRequest(d, spoken);
     if (ui.raw && !forTimeline) req.noDictionary = true;
-    const key = JSON.stringify(req);
+    const key = JSON.stringify({ ...req, ...(sentenceMode() ? { bySentence: true, pause: Number(d.pause) || 0 } : {}) });
     if (last?.key === key) return last;
     ui.busy = true;
     ui.genController = new AbortController();
@@ -569,7 +607,16 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (pct != null) ui.progressPct = pct;
       };
       ui.progressPct = null;
-      const out = await services.generate(req, { signal: ui.genController.signal, onProgress });
+      let out;
+      if (sentenceMode()) {
+        const sentences = splitSentences(spoken);
+        const line = await sentenceVoicer.voiceLine(sentences, {
+          pauseSec: d.pause, settingsKey: sentenceSettingsKey(), signal: ui.genController.signal,
+          onProgress: ({ done, total }) => { const li = backdrop.querySelector('.is-busy'); if (li) li.textContent = `Voicing sentence ${done} of ${total}…`; },
+        });
+        out = { url: URL.createObjectURL(line.blob), duration: line.duration };
+        ui.sentenceReport = { total: sentences.length, voiced: line.voiced, reused: line.reused, pause: Number(d.pause) || 0, bounds: line.bounds };
+      } else { out = await services.generate(req, { signal: ui.genController.signal, onProgress }); ui.sentenceReport = null; }
       last = { key, ...out };
       last.report = await describeFinished(out, req, (Date.now() - t0) / 1000, [...steps]);
       ui.report = last.report;
@@ -681,10 +728,12 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (mc.onInput(e)) return;
     const k = e.target.dataset?.k;
     if (k === 'glossary') { setGlossaryText(ui.xlang, e.target.value, storage); return; }
-    if (!k || k === 'voice' || k === 'localize') return;
-    d[k] = ['speed', 'pitch', ...(p0().extras || []).map((x) => x.key)].includes(k) ? Number(e.target.value) : e.target.value;
+    if (!k || k === 'voice' || k === 'localize' || k === 'bySentence') return;
+    d[k] = ['speed', 'pitch', 'volume', 'pause', ...(p0().extras || []).map((x) => x.key)].includes(k) ? Number(e.target.value) : e.target.value;
     if ((p0().extras || []).some((x) => x.key === k)) backdrop.querySelector(`[data-out="${k}"]`).textContent = Number(d[k]).toFixed(2);
     if (k === 'speed') backdrop.querySelector('[data-out="speed"]').textContent = `${Number(d.speed).toFixed(2)}×`;
+    if (k === 'volume') { backdrop.querySelector('[data-out="volume"]').textContent = `${Math.round(d.volume * 100)}%`; const a = backdrop.querySelector('.speech-modal__audio'); if (a) a.volume = d.volume; }
+    if (k === 'pause') backdrop.querySelector('[data-out="pause"]').textContent = `${Number(d.pause).toFixed(1)} s`;
     if (k === 'pitch') backdrop.querySelector('[data-out="pitch"]').textContent = `${d.pitch > 0 ? '+' : ''}${d.pitch}`;
     if (k === 'text' && !!backdrop.querySelector('[data-k="fallback"]') !== hasTokens(d.text)) { draw(); return; }
     if (k === 'text' || k === 'fallback') {
@@ -713,6 +762,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; if (ui.glossaryOpen) draw(); return; }
     if (e.target.dataset?.k === 'localize') { ui.localize = !!e.target.checked; return; }
+    if (e.target.dataset?.k === 'bySentence') { d.bySentence = !!e.target.checked; ui.sentenceReport = null; draw(); return; }
     if (e.target.dataset?.wordI !== undefined && ui.timing) {
       const i = Number(e.target.dataset.wordI), v = Number(e.target.value);
       ui.timing = editWordTiming(ui.timing, i, e.target.dataset.wordEdge === 'start' ? { startSec: v } : { endSec: v });
@@ -826,6 +876,27 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     // "Hear it as written": the same Preview, with no pronunciation changes, so the two can be compared by ear
     if (act === 'preview-raw') { act = 'preview'; ui.raw = true; } else if (act === 'preview' || act === 'add') ui.raw = false;
     if (act === 'tokens') { ui.tokenMenu = !ui.tokenMenu; draw(); return; }
+    if (act === 'sent-hear' || act === 'sent-redo') {
+      // One sentence only: heard before the whole line is voiced, or voiced again on its own. The other sentences are not touched.
+      const i = Number(t.closest('[data-act]')?.dataset.i);
+      const text = sentenceList()[i];
+      if (!text || ui.busy || ui.sentBusy != null) return;
+      const errors = validateSpeech({ ...d, text });
+      if (errors.length) { ui.errors = errors; draw(); return; }
+      ui.sentBusy = i; ui.errors = []; ui.genController = new AbortController(); draw();
+      try {
+        const r = await sentenceVoicer.voice(text, { settingsKey: sentenceSettingsKey(), signal: ui.genController.signal, fresh: act === 'sent-redo' });
+        if (act === 'sent-redo') last = null; // the joined line is stale until it is voiced again (the other sentences are reused)
+        ui.sentenceReport = null;
+        ui.sentHeard = { i, seconds: r.durationSec, cached: r.cached, redo: act === 'sent-redo' };
+        const a = new Audio(URL.createObjectURL(encodeWav(r.samples, r.sampleRate)));
+        a.volume = d.volume;
+        Promise.resolve(a.play?.()).catch(() => {});
+      } catch (err) {
+        ui.errors = [err?.name === 'AbortError' ? 'Stopped.' : (err?.message || 'Could not voice this sentence')];
+      } finally { ui.sentBusy = null; if (!closed) draw(); }
+      return;
+    }
     if (act === 'save') {
       const v = voiceInfo(d.provider, d.voice);
       const name = (globalThis.prompt?.('Name this voice', `${v.name} ${Number(d.speed).toFixed(2)}×`) || '').trim().slice(0, 40);
@@ -926,7 +997,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       if (act === 'preview') {
         const el = backdrop.querySelector('.speech-modal__audio');
         ui.previewUrl = audio.url; // kept in the markup so the player survives the redraw below
-        if (el) { el.hidden = false; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
+        if (el) { el.hidden = false; el.volume = d.volume; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
         // A voice that times itself (HeadTTS) has real timing already; others are measured only when the clip is added.
         const own = nativeTimingFor(audio.url) ? await buildTtsTiming({ url: audio.url, script: previewLine(d, services.resolveTokens) }) : null;
         await runQa({ url: audio.url, script: previewLine(d, services.resolveTokens), timing: own });
@@ -1010,7 +1081,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (fit) tts.fit = { rate: fit.rate, ...(fit.stretchRate > 1.001 ? { stretchRate: fit.stretchRate } : {}), extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
         const timingWarnings = [...issues, ...(timing && !timing.verified ? ['The word timing is an estimate, so it is not shown as verified.'] : [])];
         noteUsed(voiceKey(d.provider, d.voice), d.language, storage);
-        services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, tts, fit, target, cueSec: ui.cueSec || undefined, review: shown?.status === 'needs-review', fitSummary: shown?.headline, timingWarnings, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
+        services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, volume: d.volume, tts, fit, target, cueSec: ui.cueSec || undefined, review: shown?.status === 'needs-review', fitSummary: shown?.headline, timingWarnings, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
         mc.afterTextAdd();
         close();
       }

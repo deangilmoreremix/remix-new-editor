@@ -208,7 +208,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
         const sceneLocked = tl.clips.some((c) => c.sceneLocked && (sel.some((x) => x.id === c.id) || (ph >= c.startTime && ph < clipEndTime(c))));
         return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? sel[0].id : undefined, ...(sceneLocked ? { locked: true } : {}) };
       },
-      add: async ({ url, duration, tts, name, startSec, target, fit }) => {
+      add: async ({ url, duration, tts, name, startSec, target, fit, volume }) => {
         // where the line goes: an explicit start (modes), else where the window fitted it, else the playhead
         const at = Number.isFinite(startSec) ? Math.max(0, startSec as number) : Number.isFinite(target?.startSec) ? (target as { startSec: number }).startSec : currentTime;
         // TLN-018: the narration is drawn as a waveform on its clip (the peaks of the file itself, read here once)
@@ -240,7 +240,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
         if (track.name !== 'Smart Speech' && !tl.clips.some((c) => c.trackId === track!.id)) { const tid = track.id; tl = { ...tl, tracks: tl.tracks.map((t) => (t.id === tid ? { ...t, name: 'Smart Speech' } : t)) }; track = tl.tracks.find((t) => t.id === tid)!; }
         const next = addClipToTrack(tl, track.id, asset, at);
         const added = next.clips.find((c) => c.assetId === asset.id);
-        setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts } : c)) });
+        setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts, ...(Number.isFinite(volume) && (volume as number) < 1 ? { volume: Math.max(0, volume as number) } : {}) } : c)) });
         // the quality check runs on what was just added; it opens only when something needs attention (see timeline-qa-dialog.tsx)
         window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
       },
