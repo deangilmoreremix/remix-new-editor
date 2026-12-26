@@ -1,0 +1,61 @@
+/**
+ * Probe (final15): is the exporter-side rewrite of a paragraph (`analyzeRuns` + `realRuns`: a mirrored character written as its counterpart in a left-to-right isolate)
+ * the same picture the browser draws for the ORIGINAL text? Row 3k is the original string, row 3k+1 the rewritten one, row 3k+2 the rewritten one with every mirror decision inverted; bidiprobe.mjs screenshots both and compares pixels.
+ * Any difference means a character was mirrored (or not) differently from the browser's bidi algorithm.
+ */
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { analyzeRuns, realRuns } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
+import { isRtlText } from '../../../src/features/personalization/shared/personalization/preview/textLayout'
+
+/** The same analysis with every mirrored character's decision inverted: what the export would draw if each decision were wrong (the yardstick for sub-pixel residue). */
+const MIRRORED = '()[]{}<>\u00AB\u00BB\u2039\u203A'
+function flipped(text: string, rtl: boolean) {
+  const a = analyzeRuns(text, rtl)
+  let n = 0
+  const swap = a.swap.slice()
+  for (const ch of text) { if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(ch)) continue; if (MIRRORED.includes(ch)) swap[n] = !swap[n]; n++ }
+  return { ...a, swap }
+}
+/**
+ * The paragraph as the EXPORTER sees it: it never mirrors, so every mirrored character is drawn as it is written. A character the analysis says is at an odd level is written
+ * as its counterpart (`realRuns`); one at an even level is written as itself inside a left-to-right isolate (the browser cannot mirror it there). Without this second branch
+ * the probe could not catch an even-level decision that is wrong, because plain text is mirrored by the browser anyway.
+ */
+function exporterView(text: string, a: ReturnType<typeof analyzeRuns>): React.ReactNode {
+  const out: React.ReactNode[] = []
+  let seg = ''
+  let segStart = 0
+  let n = 0
+  const flush = () => { if (seg) out.push(<React.Fragment key={out.length}>{realRuns(seg, segStart, a)}</React.Fragment>); seg = '' }
+  for (const ch of text) {
+    if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(ch)) { seg += ch; continue }
+    if (MIRRORED.includes(ch) && !a.swap[n]) {
+      flush()
+      out.push(<React.Fragment key={out.length}>{'\u200e'}<span style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{ch}</span>{'\u200e'}</React.Fragment>)
+      n++; segStart = n
+      continue
+    }
+    if (!seg) segStart = n
+    seg += ch; n++
+  }
+  flush()
+  return <>{out}</>
+}
+const w = window as unknown as Record<string, unknown>
+w.__render = (texts: Array<{ text: string; rtl?: boolean }>) => new Promise<void>((resolve) => {
+  const root = document.getElementById('root')!
+  root.innerHTML = ''
+  const el = document.createElement('div'); root.appendChild(el)
+  createRoot(el).render(<>{texts.map((t, i) => {
+    const rtl = t.rtl ?? isRtlText(t.text)
+    const dir = rtl ? 'rtl' : 'ltr'
+    return <React.Fragment key={i}>
+      <div className="row" data-k={i} dir={dir} style={{ direction: dir }}>{t.text}</div>
+      <div className="row" data-k={i} dir={dir} style={{ direction: dir }}>{exporterView(t.text, analyzeRuns(t.text, rtl))}</div>
+      <div className="row" data-k={i} dir={dir} style={{ direction: dir }}>{exporterView(t.text, flipped(t.text, rtl))}</div>
+    </React.Fragment>
+  })}</>)
+  setTimeout(resolve, 600)
+})
+w.__ready = true

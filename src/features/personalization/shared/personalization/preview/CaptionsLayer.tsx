@@ -13,6 +13,7 @@ import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
+import { analyzeRuns, pieceStarts, realRuns } from './OutlineStrokeUnderlay'
 import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
 
 /**
@@ -88,6 +89,9 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   const words = captionWords(cue, frame, fps, st.highlight)
   const activeIdx = words.findIndex((w) => w.active)
   const [from, to] = st.windowed ? visibleWordRange(words.length, activeIdx) : [0, words.length]
+  // What the exporter draws differently in a right-to-left line (mirrored brackets, letter-spacing on numbers, see `realRuns`), decided once for the whole cue.
+  const runAnalysis = analyzeRuns(words.map((w) => w.text).join(' '), script.rtl)
+  const wordStarts = pieceStarts(words.map((w) => w.text))
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
   const { opacity, rise } = cueEntrance(cue, frame, fps)
   const edge = Math.round(compH * 0.07)
@@ -149,7 +153,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
                     ...(karaoke ? { background: `linear-gradient(90deg, ${st.highlightColor} ${pct}%, ${st.color} ${pct}%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } : {}),
                   }}
                 >
-                  {w.text}
+                  {realRuns(w.text, wordStarts[i] ?? 0, runAnalysis)}
                 </span>
               </React.Fragment>
             )

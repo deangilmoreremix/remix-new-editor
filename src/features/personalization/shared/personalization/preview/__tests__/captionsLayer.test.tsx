@@ -78,3 +78,25 @@ describe('CaptionsLayer: the customizer', () => {
     expect(line(c).style.transform).toBe('translateY(-108px)')
   })
 })
+
+describe('CaptionsLayer: right-to-left brackets reach the exporter mirrored (final15)', () => {
+  it('writes the brackets of an Arabic or Hebrew caption as their mirror image in a left-to-right isolate, word by word', () => {
+    const el = line(caps('خدمات (التدفئة) والتبريد «الموثوقة»', 'ar'))
+    const mirrored = Array.from(el.querySelectorAll('[data-testid="mirrored-char"]')).map((n) => n.textContent)
+    expect(mirrored).toEqual([')', '(', '»', '«'])
+    // the words themselves are intact
+    expect(el.textContent?.replace(/[\u200e\u200f]/g, '')).toContain('التدفئة')
+    const he = line(caps('שירותי (חימום) וקירור', 'he'))
+    expect(Array.from(he.querySelectorAll('[data-testid="mirrored-char"]')).map((n) => n.textContent)).toEqual([')', '('])
+  })
+  it('leaves Latin captions and brackets that resolve left to right alone', () => {
+    expect(line(caps('Call us (today) for a quote')).querySelectorAll('[data-testid="mirrored-char"]').length).toBe(0)
+    expect(line(caps('Call (555) 010-0100 today')).querySelectorAll('[data-testid="mirrored-char"]').length).toBe(0)
+  })
+  it('the highlighted word keeps its mirrored brackets', () => {
+    const c = caps('خدمات (التدفئة) والتبريد', 'ar')
+    FRAME = 60
+    const el = line({ ...c, style: { ...c.style, highlight: 'word' } as never })
+    expect(el.querySelectorAll('[data-testid="mirrored-char"]').length).toBe(2)
+  })
+})

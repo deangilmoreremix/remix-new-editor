@@ -201,8 +201,72 @@ const BRACKET_PAIRS: Readonly<Record<string, string>> = {
 }
 const canonicalBracket = (ch: string): string => (ch === '\u2329' ? '\u3008' : ch === '\u232A' ? '\u3009' : ch)
 const CLOSERS = new Set(Object.values(BRACKET_PAIRS).filter(Boolean).map(canonicalBracket))
-const isEuropeanOrArabicNumber = (ch: string) => /\p{Nd}/u.test(ch)
-export function resolveBrackets(text: string, paragraphRtl?: boolean): Array<'L' | 'R' | null> {
+/** Unicode bidi classes the weak and neutral rules need (UAX #9 table 4, the classes of the characters text in this product actually holds). */
+type BidiClass = 'L' | 'R' | 'AL' | 'EN' | 'AN' | 'ES' | 'ET' | 'CS' | 'NSM' | 'WS' | 'ON'
+const EN_CHAR = /[0-9\u00B2\u00B3\u00B9\u06F0-\u06F9\u2070\u2074-\u2079\u2080-\u2089\uFF10-\uFF19]/
+const AN_CHAR = /[\u0660-\u0669\u066B\u066C]/
+const ES_CHAR = /[+\-\u207A\u207B\u208A\u208B\u2212\uFB29\uFE62\uFE63\uFF0B\uFF0D]/
+const ET_CHAR = /[#%\u00A2-\u00A5\u00B0\u00B1\u0609\u060A\u066A\u2030-\u2034\u20A0-\u20CF\uFE5F\uFF03-\uFF05\uFFE0\uFFE1\uFFE5\uFFE6$]/
+const CS_CHAR = /[,.\/:\u00A0\u060C\u202F\u2044\uFE10\uFE13\uFE14\uFE50\uFE52\uFE55\uFF0C\uFF0E\uFF0F\uFF1A]/
+export function bidiClassOf(ch: string): BidiClass {
+  if (ch === '\u061b' || ch === '\u061f') return 'AL'
+  const s = strongClass(ch)
+  if (s) return s
+  if (AN_CHAR.test(ch)) return 'AN'
+  if (EN_CHAR.test(ch)) return 'EN'
+  if (/\p{Nd}/u.test(ch)) return 'L'
+  if (ES_CHAR.test(ch)) return 'ES'
+  if (ET_CHAR.test(ch) || /\p{Sc}/u.test(ch)) return 'ET'
+  if (CS_CHAR.test(ch)) return 'CS'
+  if (/[\p{Mn}\p{Me}]/u.test(ch)) return 'NSM'
+  if (/\s/u.test(ch)) return 'WS'
+  return 'ON'
+}
+/**
+ * Rules W1 to W7 of the Unicode bidi algorithm for one isolating run sequence (`skip` marks characters the algorithm does not see, as inside an isolate):
+ * marks take the type before them, a European number after an Arabic letter is an Arabic number, Arabic letters count as R, a single separator between two numbers
+ * joins them, a terminator next to a European number is one, other separators become neutral, and a European number after a Latin letter is Latin (W7).
+ */
+function weakTypes(classes: readonly BidiClass[], skip: readonly boolean[], e: 'L' | 'R'): BidiClass[] {
+  const idx: number[] = []
+  classes.forEach((_, i) => { if (!skip[i]) idx.push(i) })
+  const t = classes.slice() as BidiClass[]
+  const sos: BidiClass = e
+  // W1
+  idx.forEach((i, k) => { if (t[i] === 'NSM') t[i] = k === 0 ? sos : t[idx[k - 1]] })
+  // W2
+  let lastStrong: BidiClass = sos
+  for (const i of idx) { if (t[i] === 'L' || t[i] === 'R' || t[i] === 'AL') lastStrong = t[i]; else if (t[i] === 'EN' && lastStrong === 'AL') t[i] = 'AN' }
+  // W3
+  for (const i of idx) if (t[i] === 'AL') t[i] = 'R'
+  // W4
+  for (let k = 1; k < idx.length - 1; k++) {
+    const i = idx[k]
+    const before = t[idx[k - 1]]
+    const after = t[idx[k + 1]]
+    if (t[i] === 'ES' && before === 'EN' && after === 'EN') t[i] = 'EN'
+    else if (t[i] === 'CS' && before === after && (before === 'EN' || before === 'AN')) t[i] = before
+  }
+  // W5
+  for (let k = 0; k < idx.length; k++) {
+    if (t[idx[k]] !== 'ET') continue
+    let end = k
+    while (end + 1 < idx.length && t[idx[end + 1]] === 'ET') end++
+    const touchesEn = (k > 0 && t[idx[k - 1]] === 'EN') || (end + 1 < idx.length && t[idx[end + 1]] === 'EN')
+    if (touchesEn) for (let m = k; m <= end; m++) t[idx[m]] = 'EN'
+    k = end
+  }
+  // W6
+  for (const i of idx) if (t[i] === 'ES' || t[i] === 'ET' || t[i] === 'CS') t[i] = 'ON'
+  // W7
+  lastStrong = sos
+  for (const i of idx) { if (t[i] === 'L' || t[i] === 'R') lastStrong = t[i]; else if (t[i] === 'EN' && lastStrong === 'L') t[i] = 'L' }
+  return t
+}
+interface ParagraphBidi { chars: string[]; skip: boolean[]; types: BidiClass[]; paired: Array<'L' | 'R' | null>; e: 'L' | 'R' }
+/** Direction a character of this resolved type counts as for rules N0 to N2 (numbers count as R), or null for a neutral. */
+const strongOf = (t: BidiClass): 'L' | 'R' | null => (t === 'L' ? 'L' : t === 'R' || t === 'EN' || t === 'AN' ? 'R' : null)
+function analyzeParagraph(text: string, paragraphRtl?: boolean): ParagraphBidi {
   const chars = [...text]
   const rtl = paragraphRtl ?? isRtlText(text)
   const e: 'L' | 'R' = rtl ? 'R' : 'L'
@@ -211,6 +275,7 @@ export function resolveBrackets(text: string, paragraphRtl?: boolean): Array<'L'
   const hidden: boolean[] = []
   let depth = 0
   chars.forEach((c, i) => { if (c === '\u2066' || c === '\u2067' || c === '\u2068') { hidden[i] = depth > 0; depth++ } else if (c === '\u2069') { depth = Math.max(0, depth - 1); hidden[i] = depth > 0 } else hidden[i] = depth > 0 })
+  const types = weakTypes(chars.map((c) => (c === '\u2066' || c === '\u2067' || c === '\u2068' || c === '\u2069' ? 'ON' : bidiClassOf(c))), hidden, e)
   // BD16: pair the brackets with a stack of at most 63 openers.
   const stack: Array<{ closer: string; at: number }> = []
   const pairs: Array<[number, number]> = []
@@ -224,13 +289,7 @@ export function resolveBrackets(text: string, paragraphRtl?: boolean): Array<'L'
     }
   }
   pairs.sort((a, b) => a[0] - b[0])
-  const strongAt = (i: number): 'L' | 'R' | null => {
-    if (hidden[i]) return null
-    if (out[i]) return out[i]
-    const c = strongClass(chars[i])
-    if (c) return c === 'L' ? 'L' : 'R'
-    return isEuropeanOrArabicNumber(chars[i]) ? 'R' : null
-  }
+  const strongAt = (i: number): 'L' | 'R' | null => (hidden[i] ? null : out[i] ?? strongOf(types[i]))
   for (const [open, close] of pairs) {
     let inside: 'L' | 'R' | null = null
     for (let i = open + 1; i < close; i++) { const t = strongAt(i); if (t === e) { inside = e; break } if (t) inside = inside ?? t }
@@ -244,7 +303,36 @@ export function resolveBrackets(text: string, paragraphRtl?: boolean): Array<'L'
     out[open] = dir
     out[close] = dir
   }
-  return out
+  return { chars, skip: hidden, types, paired: out, e }
+}
+/** Direction of each paired bracket (rule N0), null for every other character. */
+export function resolveBrackets(text: string, paragraphRtl?: boolean): Array<'L' | 'R' | null> {
+  return analyzeParagraph(text, paragraphRtl).paired
+}
+/**
+ * The direction every neutral character (brackets, quotes, punctuation, symbols, spaces) ends up with: rule N0 for paired brackets, then N1 (a run of neutrals
+ * between two strong characters of one direction takes it; numbers count as R) and N2 (otherwise the paragraph's direction), on the types W1 to W7 left.
+ * Characters that are not neutral give null.
+ */
+export function resolveNeutrals(text: string, paragraphRtl?: boolean): Array<'L' | 'R' | null> {
+  const { chars, skip, types, paired, e } = analyzeParagraph(text, paragraphRtl)
+  const dirs: Array<'L' | 'R' | null> = chars.map(() => null)
+  const live: number[] = []
+  chars.forEach((_, i) => { if (!skip[i]) live.push(i) })
+  const strong = (i: number): 'L' | 'R' | null => paired[i] ?? strongOf(types[i])
+  for (let k = 0; k < live.length; k++) {
+    const first = live[k]
+    if (paired[first] || strong(first)) continue
+    let end = k
+    while (end + 1 < live.length && !paired[live[end + 1]] && !strong(live[end + 1])) end++
+    const lead = k === 0 ? e : strong(live[k - 1]) ?? e
+    const trail = end === live.length - 1 ? e : strong(live[end + 1]) ?? e
+    const dir = lead === trail ? lead : e
+    for (let m = k; m <= end; m++) dirs[live[m]] = dir
+    k = end
+  }
+  paired.forEach((d, i) => { if (d) dirs[i] = d })
+  return dirs
 }
 const bracketCache = new WeakMap<readonly string[], Array<'L' | 'R' | null>>()
 const bracketsOf = (parts: readonly string[]): Array<'L' | 'R' | null> => {
@@ -295,7 +383,7 @@ export function pieceStarts(pieces: readonly string[]): number[] {
   for (const t of pieces) { out.push(n); for (const ch of t) if (!SPACE_OR_MARK.test(ch)) n++ }
   return out
 }
-export function analyzeRuns(text: string): RunAnalysis {
+export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
   const all = [...text]
   const compact: number[] = all.map(() => -1)
   let n = 0
@@ -319,32 +407,24 @@ export function analyzeRuns(text: string): RunAnalysis {
         const end = depth === 0 ? j - 1 : to
         walk(i + 1, end, ch === '\u2067' ? true : ch === '\u2066' ? false : isRtlText(all.slice(i + 1, end).join('')))
         i = depth === 0 ? j - 1 : to
+        idx.push(-1)
         continue
       }
-      if (compact[i] >= 0) idx.push(i)
+      if (ch === '\u2069') continue
+      idx.push(i)
     }
     sequences.push({ idx, rtl })
   }
   let top = ''
   { let depth = 0; for (const ch of all) { if (ch === '\u2066' || ch === '\u2067' || ch === '\u2068') depth++; else if (ch === '\u2069') depth = Math.max(0, depth - 1); else if (!depth) top += ch } }
-  walk(0, all.length, isRtlText(top))
+  walk(0, all.length, paragraphRtl ?? isRtlText(top))
   for (const { idx, rtl } of sequences) {
-    const chars = idx.map((i) => all[i])
-    const e: 'L' | 'R' = rtl ? 'R' : 'L'
-    const paired = resolveBrackets(chars.join(''), rtl)
-    const dirAt = (i: number): 'L' | 'R' | null => { const c = strongClass(chars[i]); if (c) return c === 'L' ? 'L' : 'R'; return /\p{Nd}/u.test(chars[i]) ? 'R' : paired[i] }
-    chars.forEach((ch, i) => {
-      if (!MIRROR[ch]) return
-      let dir = paired[i]
-      if (!dir) {
-        // Rules N1 and N2: a neutral between two strong characters of one direction takes it, otherwise the paragraph's.
-        let before: 'L' | 'R' = e
-        let after: 'L' | 'R' = e
-        for (let k = i - 1; k >= 0; k--) { const t = dirAt(k); if (t) { before = t; break } }
-        for (let k = i + 1; k < chars.length; k++) { const t = dirAt(k); if (t) { after = t; break } }
-        dir = before === after ? before : e
-      }
-      swap[compact[idx[i]]] = dir === 'R'
+    // The whole sequence goes through the bidi rules, white space included (it separates numbers); an isolate left out of it stays as one neutral.
+    const chars = idx.map((i) => (i < 0 ? '\uFFFC' : all[i]))
+    const dirs = resolveNeutrals(chars.join(''), rtl)
+    chars.forEach((ch, k) => {
+      if (!MIRROR[ch] || idx[k] < 0 || compact[idx[k]] < 0) return
+      swap[compact[idx[k]]] = dirs[k] === 'R'
     })
   }
   return { unspaced, swap }
