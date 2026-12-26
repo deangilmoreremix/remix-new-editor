@@ -1,6 +1,8 @@
 import { abs, baseOf, clip, finding as f, pathAndQuery, readable, result, sameSite } from '../util.mjs';
 
 const BLOCKS_BOTS = new Set([401, 403, 429, 999]); // answers that mean "I won't tell a robot", not "this is broken"
+// A request that timed out or failed on our side says nothing about the link, so it is reported as "could not be verified" and never counted as broken.
+const UNVERIFIED = new Set(['TIMEOUT', 'ERROR', 'DECODE_FAILED']);
 
 /** Broken links, and whether a made-up address gets a proper "not found" page. */
 export async function links(ctx) {
@@ -24,6 +26,7 @@ export async function links(ctx) {
   const queue = [...internal.filter(([u]) => !crawled.has(u) && allowed([u])), ...external].slice(0, ctx.linkLimit || 45);
 
   const broken = [];
+  const unverified = [];
   // A page can be both crawled (under its final address) and probed (under the address that was linked, before a redirect), so count by a normalized key.
   const blockedKeys = new Set();
   const noteBlocked = (u) => blockedKeys.add(String(u).replace(/#.*$/, '').replace(/\/+$/, ''));
@@ -42,6 +45,7 @@ export async function links(ctx) {
       const s = await probe(u);
       if (s === 'skipped') continue;
       if (typeof s === 'number' && BLOCKS_BOTS.has(s)) noteBlocked(u);
+      else if (UNVERIFIED.has(s)) unverified.push({ url: u, from, reason: s });
       else if (typeof s !== 'number' || s >= 400) broken.push({ url: u, status: s, from, internal: sameSite(u, home.url) });
     }
   }));
@@ -49,6 +53,7 @@ export async function links(ctx) {
     if (p.status >= 400 || p.error) {
       // A crawled page gets the same benefit of the doubt as a probed link: "I won't tell a robot" is not "broken".
       if (BLOCKS_BOTS.has(p.status)) noteBlocked(p.url);
+      else if (UNVERIFIED.has(p.error)) unverified.push({ url: p.url, from: home.url, reason: p.error });
       else broken.push({ url: p.url, status: p.status || p.error, from: home.url, internal: true });
     }
   }
@@ -57,8 +62,9 @@ export async function links(ctx) {
   if (!broken.length) out.push(f('pass', `No broken links found (${queue.length} checked${all.length > queue.length ? ` of ${all.length}` : ''}).`, undefined, 3));
   else {
     out.push(f(broken.length > 3 ? 'fail' : 'warn', `${broken.length} broken link${broken.length > 1 ? 's' : ''} found.`, 'Fix or remove each broken link; they cost visitors’ trust and search ranking.', 3));
-    for (const b of broken.slice(0, 8)) out.push(f('info', `${b.internal ? 'Internal' : 'External'} link ${clip(b.url, 90)} answers ${b.status} (found on ${clip(b.from, 60)}).`));
+    for (const b of broken.slice(0, 8)) out.push(f('info', `${b.internal ? 'Internal' : 'External'} link ${clip(b.url, 90)} answers ${b.status} (found on ${clip(b.from, 60)}).`, undefined, 1, b.from));
   }
+  if (unverified.length) out.push(f('info', `${unverified.length} link${unverified.length > 1 ? 's' : ''} did not answer in time (or the check failed), so ${unverified.length > 1 ? 'they were' : 'it was'} not counted as broken. Try again later to confirm.`, undefined, 1, unverified[0].from));
   if (blockedKeys.size) out.push(f('info', `${blockedKeys.size} link${blockedKeys.size > 1 ? 's' : ''} refuse automated checks (LinkedIn and some others always do), so could not be verified.`));
 
   try {
@@ -66,5 +72,5 @@ export async function links(ctx) {
     out.push(r.status === 404 || r.status === 410 ? f('pass', 'Unknown addresses return a proper “not found” page.') : r.status === 200 ? f('warn', 'Unknown addresses return a normal page (a “soft 404”), which confuses search engines.', 'Make missing pages answer with a 404 status.') : f('info', `Unknown addresses answer ${r.status}.`));
   } catch { /* skip */ }
 
-  return result('links', 'Broken links', out, { checked: queue.length, found: all.length, broken, blocked: blockedKeys.size });
+  return result('links', 'Broken links', out, { checked: queue.length, found: all.length, broken, unverified: unverified.slice(0, 20), blocked: blockedKeys.size });
 }

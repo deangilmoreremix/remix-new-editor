@@ -57,6 +57,23 @@ export function createBrowserClient({ url = process.env.BROWSER_WORKER_URL, time
     const revive = (side) => (side ? { ...side, shots: side.shots.map(({ b64, ...s }) => ({ ...s, buffer: Buffer.from(b64, 'base64') })) } : undefined);
     return { ...out, desktop: revive(out.desktop), mobile: revive(out.mobile) };
   };
+  // A light speed-and-phone-layout probe of one page (used to compare competitors). It takes its turn in the same queue as the renders, and a short wait: a
+  // probe that cannot get the browser soon is skipped, since the comparison does not need it.
+  render.probe = async (target, { maxWait = 45_000 } = {}) => {
+    const out = await new Promise((resolve, reject) => {
+      let waiting = true;
+      const timer = setTimeout(() => { if (waiting) { waiting = false; reject(new Error('The browser was busy with another audit for too long.')); } }, maxWait);
+      timer.unref?.();
+      inTurn(async () => {
+        clearTimeout(timer);
+        if (!waiting) return null;
+        waiting = false;
+        return call('POST', '/v1/probe', { url: target });
+      }).then(resolve, reject);
+    });
+    if (!out) throw new Error('The browser was busy with another audit for too long.');
+    return out;
+  };
   render.health = () => call('GET', '/health');
   return render;
 }

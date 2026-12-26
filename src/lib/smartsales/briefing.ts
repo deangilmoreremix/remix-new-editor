@@ -10,8 +10,8 @@
 import { CONTEXT_VALUE_MAX } from '../smartsalesContext';
 
 export type Provenance = 'discovered' | 'assumed';
-export type BriefingSource = 'leadfinder' | 'scrapling' | 'assetfinder' | 'video';
-export const BRIEFING_SOURCES: readonly BriefingSource[] = ['leadfinder', 'scrapling', 'assetfinder', 'video'];
+export type BriefingSource = 'leadfinder' | 'scrapling' | 'assetfinder' | 'video' | 'smartreports';
+export const BRIEFING_SOURCES: readonly BriefingSource[] = ['leadfinder', 'scrapling', 'assetfinder', 'video', 'smartreports'];
 
 export interface BriefingFact {
   text: string;

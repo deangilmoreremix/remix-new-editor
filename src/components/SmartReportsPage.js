@@ -10,10 +10,62 @@
 import { createEditorBanner } from '../lib/thumbnails.js';
 import { hasPaidAccess, waitForClerkLoaded } from '../lib/clerkEntitlements.js';
 import { openaiKeyHeader } from '../lib/openaiKeyHeader.js';
+import { parseLocation } from '../lib/routeUrl.js';
+import { saveBriefing } from '../lib/smartsales/briefing.ts';
+import { openBusinessPractice } from '../lib/smartsalesLinks.js';
+import { addProspectToDraft, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, thumbDataFromHandoff, withAuditParams, HANDOFF_TYPE } from '../lib/smartreports/handoff.ts';
+import { goTo } from '../lib/routeUrl.js';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/remix-new-editor/tree/develop/apps/smartreports';
 const SESSION_ENDPOINT = '/.netlify/functions/smartreports-session';
 const REAUTH_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
+const HANDOFF_LIMIT = 10; // direct actions per minute from the frame
+// What this site can open from an audit. Only these are announced to the frame, so it only shows buttons that lead somewhere. Video Pages is not here:
+// this site's picker has no "create from a website" start, so there is nothing to hand a business profile to. The Personalized Image Designer is the thumbnail action.
+export const HOST_ACTIONS = ['practice', 'thumbnail', 'personalize', 'outreach'];
+
+/**
+ * Does what a framed audit asked for: open one studio with the business filled in. Nothing is created, published or sent here; the person decides next.
+ * `deps` lets tests replace the studios. Returns a short notice to show, or '' when it worked.
+ */
+export async function runHandoff({ action, payload }, deps = {}) {
+  const goPractice = deps.openPractice || ((a) => openBusinessPractice(a));
+  const designer = deps.openDesigner || (async (ctx) => (await import('./thumbnail-free/designerDialog.js')).openThumbnailDesigner(ctx));
+  if (action === 'practice') {
+    const briefing = briefingFromHandoff(payload);
+    if (!briefing) return 'This audit has no business name to practise with.';
+    // SmartSales AI asks for its own plan when the person has none; nothing is sent to the business.
+    (deps.save || saveBriefing)(briefing);
+    goPractice({ source: 'smartreports', businessName: briefing.businessName });
+    return '';
+  }
+  if (action === 'thumbnail') {
+    designer({ source: 'smartreports', personalization: thumbDataFromHandoff(payload) });
+    return '';
+  }
+  if (action === 'personalize') {
+    // The Personalization modal, opened with no picture or video: the audited business fills its client form and the person adds the media. Nothing is generated here.
+    const open = deps.openPersonalization || (async (o) => (await import('../features/personalization/mount.jsx')).openPersonalization(o));
+    await open({
+      source: personalizeSourceFromHandoff(payload), access: 'authenticated', originStudio: 'smartreports',
+      initialClient: clientFromHandoff(payload), initialGuidedStep: 1,   // this site's modal has no brand-colour option: colours reach it only through the client form's own fields
+    });
+    return '';
+  }
+  if (action === 'outreach') {
+    // The audited business joins the Video Outreach campaign DRAFT as a prospect (it needs the business email the website published). Nothing is generated, scheduled or sent:
+    // the person uses the studio's own buttons. A campaign that has already been generated is left exactly as it is.
+    const added = (deps.addProspect || addProspectToDraft)(payload);
+    if (!added.ok) {
+      return added.reason === 'no-email' ? 'This website published no business email, so there is nothing to add to a campaign. Add the contact in Video Outreach.'
+        : added.reason === 'campaign' ? 'Your current Video Outreach campaign is already generated, so it was left as it is. Finish or clear it, then try again.'
+        : added.reason === 'full' ? 'Your Video Outreach campaign is full.' : 'This browser would not keep the contact for Video Outreach.';
+    }
+    (deps.goOutreach || (() => goTo('outreach')))();
+    return added.status === 'exists' ? 'That business is already a contact in your Video Outreach draft.' : 'Added to your Video Outreach draft as a prospect. Nothing has been sent.';
+  }
+  return 'That action is not available here.';
+}
 
 /** What the session endpoint's answer means: { url } to open, or { problem } = 'locked' | 'not_configured' | 'unavailable'. */
 export function readSessionAnswer(status, body) {
@@ -82,7 +134,11 @@ export function SmartReportsPage() {
   source.rel = 'noopener noreferrer';
   source.textContent = 'Source code (AGPL-3.0)';
   Object.assign(source.style, { marginLeft: 'auto', color: 'inherit', opacity: '.7' });
-  bar.append(source);
+  const noticeEl = document.createElement('span');
+  noticeEl.setAttribute('role', 'status');
+  Object.assign(noticeEl.style, { color: '#f5c542' });
+  const setNotice = (text) => { noticeEl.textContent = text || ''; };
+  bar.append(noticeEl, source);
 
   const stage = document.createElement('div');
   Object.assign(stage.style, { position: 'relative', flex: '1 1 0%', minHeight: '0', display: 'flex' });
@@ -94,6 +150,7 @@ export function SmartReportsPage() {
   let frameUser = '';
   let inFlight = false;
   let recent = [];
+  let recentHandoffs = [];
   const userId = () => globalThis.window?.Clerk?.user?.id || '';
   const show = (el) => { stage.replaceChildren(el); frame = null; };
   const dropFrame = () => { frame = null; frameOrigin = ''; frameUser = ''; };
@@ -118,10 +175,12 @@ export function SmartReportsPage() {
     if (answer.url) {
       frameOrigin = answer.origin;
       frameUser = user;
-      if (frame) { frame.src = answer.url; return; }
+      // A business from Lead Finder rides in the address (website, name, place): the service lands on its free audit with the form filled in. Nothing starts by itself.
+      const framed = withAuditParams(answer.url, new URLSearchParams(parseLocation().params).toString());
+      if (frame) { frame.src = framed; return; }
       frame = document.createElement('iframe');
       frame.title = 'SmartReports';
-      frame.src = answer.url;
+      frame.src = framed;
       frame.setAttribute('allow', 'clipboard-write; fullscreen');
       Object.assign(frame.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', border: '0', background: '#111214' });
       stage.replaceChildren(frame);
@@ -148,7 +207,20 @@ export function SmartReportsPage() {
 
   // The frame says "ask SmartVideo for a new way in" when its session has ended. Only that frame, from the service's origin, a few times a minute.
   const onMessage = (e) => {
-    if (!frame || e.source !== frame.contentWindow || e.origin !== frameOrigin || e.data?.type !== 'smartreports:reauth') return;
+    if (!frame || e.source !== frame.contentWindow || e.origin !== frameOrigin) return;
+    // The frame asks what this site can open; the answer goes to its origin only, never '*'.
+    if (isHello(e.data)) { try { frame.contentWindow.postMessage(hostMessage(HOST_ACTIONS), frameOrigin); } catch { /* the frame went away */ } return; }
+    if (e.data?.type === HANDOFF_TYPE) {
+      const request = parseHandoff(e.data, HOST_ACTIONS);
+      if (!request) return;
+      const at = Date.now();
+      recentHandoffs = recentHandoffs.filter((x) => at - x < 60_000);
+      if (recentHandoffs.length >= HANDOFF_LIMIT) return;
+      recentHandoffs.push(at);
+      Promise.resolve(runHandoff(request)).then(setNotice, () => setNotice('Could not open that studio. Try again.'));
+      return;
+    }
+    if (e.data?.type !== 'smartreports:reauth') return;
     const t = Date.now();
     recent = recent.filter((x) => t - x < 60_000);
     if (recent.length >= REAUTH_LIMIT) { dropFrame(); show(note('SmartReports did not accept the sign-in.', { label: 'Try again', run: open })); return; }
