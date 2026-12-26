@@ -329,5 +329,17 @@
     "save-workflow": "Save as workflow keeps this space as a reusable template",
     "load-workflow": "Right-click a workflow and choose Load into New Space to open it as a new space",
     "close-panel": "The X closes the side panel"
+  },
+  "spaces-music-composition": {
+    "add-music-node": "Press Space on the canvas, search Music Prompt and click it to place the node",
+    "genre-mood": "Type a genre and a mood for the music",
+    "style-tempo": "Add a musical style and a tempo",
+    "direction": "Write the direction: how the music should build and end",
+    "write-button": "Write music direction turns these notes into a prompt. It is not pressed here",
+    "add-plan-node": "A Composition Plan node lays the music out section by section",
+    "global-styles": "Global Styles set the sound for the whole piece. Exclude Styles rules sounds out",
+    "first-section": "Give each section its own styles and a length",
+    "add-section": "Add section appends more parts, such as a verse and an outro",
+    "remove-section": "The x button removes a section you do not need"
   }
 }
