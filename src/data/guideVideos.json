@@ -265,10 +265,20 @@
       "seconds": 120
     },
     "smartviddownloader": {
-      "seconds": 151
+      "seconds": 151,
+      "reel": {
+        "src": "/guide-reels/smartviddownloader.mp4",
+        "poster": "/guide-reels/smartviddownloader.poster.webp",
+        "seconds": 32
+      }
     },
     "smartwarmupai": {
-      "seconds": 137
+      "seconds": 137,
+      "reel": {
+        "src": "/guide-reels/smartwarmupai.mp4",
+        "poster": "/guide-reels/smartwarmupai.poster.webp",
+        "seconds": 41
+      }
     },
     "storyboard-studio": {
       "seconds": 129,
@@ -336,7 +346,12 @@
     },
     "video-pages": {
       "seconds": 66,
-      "base": "/guides"
+      "base": "/guides",
+      "reel": {
+        "src": "/guide-reels/video-pages.mp4",
+        "poster": "/guide-reels/video-pages.poster.webp",
+        "seconds": 37
+      }
     },
     "video-render": {
       "seconds": 132,
@@ -379,7 +394,12 @@
       }
     },
     "website-builder": {
-      "seconds": 112
+      "seconds": 112,
+      "reel": {
+        "src": "/guide-reels/website-builder.mp4",
+        "poster": "/guide-reels/website-builder.poster.webp",
+        "seconds": 41
+      }
     },
     "workbench": {
       "seconds": 140,
@@ -399,7 +419,12 @@
     },
     "video-analytics-retarget": {
       "seconds": 213,
-      "base": "/guides"
+      "base": "/guides",
+      "reel": {
+        "src": "/guide-reels/video-analytics-retarget.mp4",
+        "poster": "/guide-reels/video-analytics-retarget.poster.webp",
+        "seconds": 37
+      }
     },
     "smartsales": {
       "reel": {
@@ -412,7 +437,12 @@
     },
     "personalizer": {
       "seconds": 155,
-      "base": "/guides"
+      "base": "/guides",
+      "reel": {
+        "src": "/guide-reels/personalizer.mp4",
+        "poster": "/guide-reels/personalizer.poster.webp",
+        "seconds": 41
+      }
     }
   }
 }

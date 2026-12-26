@@ -1,0 +1,176 @@
+WEBVTT
+
+00:04.300 --> 00:07.266
+This is the Personalizer on Smart Video.
+
+00:07.266 --> 00:12.600
+Its personalization window takes one video and makes a version for one particular
+
+00:12.600 --> 00:13.494
+business.
+
+00:13.494 --> 00:16.644
+The page behind also has a canvas builder,
+
+00:16.644 --> 00:19.596
+but we open the window with the Personalize button.
+
+00:20.700 --> 00:24.215
+Simple mode has four steps, shown across the top.
+
+00:24.215 --> 00:29.219
+Find your business, your video, personalize, then preview and approve.
+
+00:29.219 --> 00:33.287
+For this walkthrough we'll use a made-up shop, Harbor Street Bakery.
+
+00:34.400 --> 00:36.526
+Step one collects the business.
+
+00:36.526 --> 00:42.099
+You can search by name and location, or enter the business website yourself.
+
+00:42.099 --> 00:44.085
+Here we type the bakery's name.
+
+00:45.200 --> 00:50.605
+With a real website, Find business assets reads its public pages for the logo,
+
+00:50.605 --> 00:52.580
+photos and details.
+
+00:52.580 --> 00:56.024
+You can choose Quick, Deep or Complete profile.
+
+00:56.024 --> 00:59.387
+Our bakery has no website, so we leave that empty.
+
+01:00.500 --> 01:02.250
+Step two is the video.
+
+01:02.250 --> 01:06.775
+Among the sample demos, Personalizer recommends some for this business.
+
+01:06.775 --> 01:11.977
+Each card says what the clip can carry, and what is still missing, such as a logo.
+
+01:13.067 --> 01:15.313
+The suggestions only suggest.
+
+01:15.313 --> 01:20.342
+Your video stays as it is until you press Use this video on the one you want.
+
+01:21.433 --> 01:24.733
+Before adding anything, run Analyze video.
+
+01:24.733 --> 01:28.209
+It samples frames and sound on your own device,
+
+01:28.209 --> 01:32.057
+so the video does not leave your browser and no credits are used.
+
+01:33.167 --> 01:37.336
+It reports the size and length, the number of scenes, brightness,
+
+01:37.336 --> 01:42.356
+loudness and long pauses, and offers fixes you can choose to apply.
+
+01:42.356 --> 01:44.772
+Reading the report changes nothing.
+
+01:45.900 --> 01:48.083
+Step three is where it becomes theirs.
+
+01:48.083 --> 01:50.997
+Fill in the tagline and the call to action.
+
+01:50.997 --> 01:54.604
+Leave the offer empty unless the business really has one.
+
+01:55.733 --> 02:00.692
+Further down are layouts, from a business introduction to a special offer.
+
+02:00.692 --> 02:03.690
+Pick the one that fits the message you want to send.
+
+02:04.900 --> 02:06.356
+Captions are optional.
+
+02:06.356 --> 02:11.296
+Caption Studio works on your device from the video's speech,
+
+02:11.296 --> 02:14.884
+or you can import an SRT or VTT subtitle file.
+
+02:16.000 --> 02:17.710
+Step four is the preview.
+
+02:17.710 --> 02:20.796
+First choose the video shape for where it will be posted.
+
+02:20.796 --> 02:22.592
+Wide suits YouTube.
+
+02:23.700 --> 02:28.779
+Switch to tall for Reels, TikTok and Shorts, and the preview changes shape with it.
+
+02:28.779 --> 02:30.356
+We'll go back to wide.
+
+02:34.333 --> 02:37.135
+Press play to watch the personalized result.
+
+02:37.135 --> 02:40.438
+The bakery's name and words sit over the footage.
+
+02:40.438 --> 02:45.341
+Watch it through, and check that the text is easy to read before going on.
+
+02:46.467 --> 02:49.599
+When you're happy, you approve this personalization.
+
+02:49.599 --> 02:52.680
+Rendering uses exactly what you approved,
+
+02:52.680 --> 02:56.500
+and changing anything afterwards asks you to approve again.
+
+02:56.500 --> 02:58.520
+We stop short of approving here.
+
+02:59.633 --> 03:01.994
+Notice the difference between the buttons.
+
+03:01.994 --> 03:07.929
+Render branded video bakes your overlays onto the chosen video without AI credits.
+
+03:07.929 --> 03:13.542
+Generate with AI and Remove branding use AI, so they can cost money.
+
+03:14.667 --> 03:18.344
+For more control, Advanced Editing opens every tab,
+
+03:18.344 --> 03:21.954
+including Client, Assets and Full Body Recast.
+
+03:21.954 --> 03:24.544
+Your choices carry over when you switch.
+
+03:25.633 --> 03:28.721
+And if you lose a feature, press the question mark.
+
+03:28.721 --> 03:32.844
+It lists what the window can do in plain words, and you can search it.
+
+03:33.933 --> 03:35.589
+So that's Personalizer.
+
+03:35.589 --> 03:38.526
+Find the business, choose and check the video,
+
+03:38.526 --> 03:41.508
+add their details, then preview and approve.
+
+03:41.508 --> 03:46.712
+One business at a time, and you have the last look before anything is rendered.
+

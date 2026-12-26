@@ -18,7 +18,9 @@ const APP_CLIPS = {
   effects: ['loop-effects-studio', 'Effects Studio: a step-by-step walkthrough'],
   'video-agent': ['loop-video-agent', 'The Video Agent: a step-by-step walkthrough'],
   'website-builder': ['c14-website-builder', 'Website Builder studio prompt screen'],
-  templates: ['loop-templates', 'Templates: a step-by-step walkthrough']
+  templates: ['loop-templates', 'Templates: a step-by-step walkthrough'],
+  smartsales: ['loop-smartsales', 'SmartSales AI: a practice sales call and its coaching score'],
+  personalizer: ['loop-personalizer', 'Personalizer: one video made for each business']
 };
 
 export function AppsGridSection({ apps }) {

@@ -21,11 +21,12 @@ describe('feature videos on guide pages', () => {
   });
 
   it('the feature guide and the pages that cover the feature show every video; other guides show none', () => {
-    const all = Object.keys(FEATURE_VIDEOS.videos);
+    // Studios with their own deep dive show just that; the retarget pages show every retarget video.
+    const all = Object.keys(FEATURE_VIDEOS.videos).filter((id) => !id.endsWith('-deep-dive'));
     for (const g of GUIDES) {
       if (PAGES.includes(g.slug)) {
         expect(g.videos.map((v) => v.id), g.slug).toEqual(FEATURE_VIDEOS.pages[g.slug]);
-        expect(new Set(g.videos.map((v) => v.id)), g.slug).toEqual(new Set(all));
+        if (!FEATURE_VIDEOS.pages[g.slug].every((id) => id.endsWith('-deep-dive'))) expect(new Set(g.videos.map((v) => v.id)), g.slug).toEqual(new Set(all));
       } else {
         expect(g.videos, g.slug).toEqual([]);
       }
@@ -74,7 +75,7 @@ describe('Studio Guides Academy track', () => {
     const lesson = getLessonById(LESSON_ID);
     expect(lesson.trackSlug).toBe('studio-guides');
     const assets = getAssetsForLesson(LESSON_ID);
-    expect(assets.map((a) => a.videoSrc).sort()).toEqual(Object.values(FEATURE_VIDEOS.videos).map((v) => v.src).sort());
+    expect(assets.map((a) => a.videoSrc).sort()).toEqual(Object.entries(FEATURE_VIDEOS.videos).filter(([id]) => !id.endsWith('-deep-dive')).map(([, v]) => v.src).sort());
     expect(new Set(track.assetIds)).toEqual(new Set(assets.map((a) => a.id)));
     expect(new Set(lesson.relatedAssetIds)).toEqual(new Set(assets.map((a) => a.id)));
     for (const a of assets) expect(a.walkthrough, a.id).toBe(true);

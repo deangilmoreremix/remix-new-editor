@@ -78,6 +78,20 @@
       "poster": "/landing-videos/retarget-05-alert-audience.poster.webp",
       "seconds": 29,
       "group": "retarget"
+    },
+    "smartsales-deep-dive": {
+      "title": "SmartSales AI: the deep dive",
+      "description": "A narrated walk through the whole studio: a full practice call and its coaching report, then Progress, the Academy, the scenario Library, Local AI, Advanced AI and Settings.",
+      "src": "/guides/smartsales/deep-dive.mp4",
+      "poster": "/guides/smartsales/deep-dive.webp",
+      "seconds": 292
+    },
+    "personalizer-deep-dive": {
+      "title": "Personalizer: the deep dive",
+      "description": "A narrated walk through the personalization window: find the business, choose and check a video, personalize it, preview and approve, then advanced editing and help.",
+      "src": "/guides/personalizer/deep-dive.mp4",
+      "poster": "/guides/personalizer/deep-dive.webp",
+      "seconds": 231
     }
   },
   "pages": {
@@ -140,6 +154,12 @@
       "retarget-viewer",
       "retarget-stats",
       "retarget-alert-audience"
+    ],
+    "smartsales": [
+      "smartsales-deep-dive"
+    ],
+    "personalizer": [
+      "personalizer-deep-dive"
     ]
   }
 }
