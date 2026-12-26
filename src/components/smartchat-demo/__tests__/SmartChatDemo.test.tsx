@@ -16,6 +16,16 @@ describe('SmartChat demo page', () => {
     expect(screen.getByRole('link', { name: 'About SmartChat' }).getAttribute('href')).toBe('/x-about/');
   });
 
+  it('shows the AI header image with the title over it, and a plain title without one', () => {
+    const { unmount } = render(<SmartChatDemo headerSrc="/h.webp" />);
+    expect(screen.getByTestId('demo-header').getAttribute('style')).toContain('/h.webp');
+    expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
+    unmount();
+    render(<SmartChatDemo />);
+    expect(screen.queryByTestId('demo-header')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Try SmartChat');
+  });
+
   it('chat: each message adds a reply and moves the sample timeline; the finished edit matches the real run', () => {
     render(<SmartChatDemo />);
     expect(screen.getByTestId('chip-length').textContent).toMatch(/empty/);

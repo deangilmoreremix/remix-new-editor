@@ -16,6 +16,8 @@ export interface SmartChatDemoProps {
   aboutUrl?: string;
   /** The app's accent colour for outlines and highlights. */
   accent?: string;
+  /** The AI-generated header image (same artwork as the studio card). Without it the page opens with a plain title. */
+  headerSrc?: string;
 }
 
 type TabId = 'chat' | 'silence' | 'review' | 'product';
@@ -219,6 +221,8 @@ const CSS = `
 .scd h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:28px 0 8px;letter-spacing:-.02em}
 .scd h2{font-size:22px;margin:24px 0 4px}
 .scd-lead{color:#aab1c2;max-width:64ch;margin:0 0 6px}
+.scd-hero{position:relative;margin:18px 0 8px;border:1px solid #232734;border-radius:16px;overflow:hidden;aspect-ratio:16/6;background:#0b0d12 center/cover no-repeat}
+.scd-hero-text{position:absolute;left:32px;bottom:28px;max-width:34%}.scd-hero h1{margin:0}.scd-hero h1 b{color:var(--scd-accent)}.scd-hero p{margin:8px 0 0;color:#aab1c2}
 .scd-banner{margin:16px 0;padding:10px 14px;border:1px solid #2c3550;background:#121829;border-radius:10px;color:#c9d2ee;font-size:14px}
 .scd-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
 .scd-steps li{border:1px solid #232734;border-radius:12px;padding:12px 14px;background:#10131b}.scd-steps strong{display:block;margin-bottom:2px}.scd-steps span{color:#aab1c2;font-size:14px}
@@ -254,21 +258,30 @@ const CSS = `
 .scd-brief{border:1px solid var(--scd-accent);border-radius:10px;padding:10px 14px;margin:14px 0 0}
 .scd-cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
 .scd-foot{margin-top:30px;color:#8b93a7;font-size:13px;border-top:1px solid #232734;padding-top:16px}
+@media (max-width:700px){.scd-hero{aspect-ratio:16/10}.scd-hero-text{left:18px;bottom:16px;max-width:90%}}
 @media (max-width:560px){.scd-product{grid-template-columns:1fr}.scd-lane{grid-template-columns:56px 1fr}}
 @media (prefers-reduced-motion:no-preference){.scd-btn,.scd-tab{transition:box-shadow .15s}}
 `;
 
-export default function SmartChatDemo({ openUrl = '/studio/smartchat', aboutUrl = '/studios/smartchat/', accent = '#d9ff00' }: SmartChatDemoProps) {
+export default function SmartChatDemo({ openUrl = '/studio/smartchat', aboutUrl = '/studios/smartchat/', accent = '#d9ff00', headerSrc }: SmartChatDemoProps) {
   const [tab, setTab] = useState<TabId>('chat');
   return (
     <div className="scd" data-testid="smartchat-demo" style={{ ['--scd-accent' as string]: accent }}>
       <style>{CSS}</style>
       <div className="scd-wrap">
         <header className="scd-top">
-          <div className="scd-brand">Smart<b>Chat</b></div>
+          <div className="scd-brand"><span>Smart<b>Chat</b></span></div>
           <a className="scd-btn" href={openUrl}>Open SmartChat</a>
         </header>
-        <h1>Try SmartChat</h1>
+        {headerSrc && (
+          <div className="scd-hero" data-testid="demo-header" style={{ backgroundImage: `url(${headerSrc})` }}>
+            <div className="scd-hero-text">
+              <h1>Try Smart<b>Chat</b></h1>
+              <p>Say what you want. The agent edits the timeline.</p>
+            </div>
+          </div>
+        )}
+        {!headerSrc && <h1>Try SmartChat</h1>}
         <p className="scd-lead">Four small working samples of the chat-driven video editor: build a short video by chatting, cut the dead air, get a second opinion from review agents and keep product videos on message.</p>
         <p className="scd-banner" data-testid="demo-banner">This is a demo with made-up sample data. Nothing is uploaded, edited, generated or exported, and you do not need to sign in.</p>
         <ol className="scd-steps">{STEPS.map((s) => <li key={s.title}><strong>{s.title}</strong><span>{s.body}</span></li>)}</ol>

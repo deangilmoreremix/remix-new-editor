@@ -12,7 +12,7 @@ export function SmartChatDemoPage() {
   const host = document.createElement('div');
   page.appendChild(host);
   let root = createRoot(host);
-  flushSync(() => root.render(React.createElement(SmartChatDemo, { openUrl: '/#/smartchat', aboutUrl: '/studios/smartchat/', accent: '#d9ff00' })));
+  flushSync(() => root.render(React.createElement(SmartChatDemo, { openUrl: '/#/smartchat', aboutUrl: '/studios/smartchat/', accent: '#d9ff00', headerSrc: '/thumbnails/studios/smartchat.webp' })));
   page.cleanup = () => { const r = root; root = null; setTimeout(() => { try { r?.unmount(); } catch { /* already gone */ } }, 0); };
   return page;
 }
