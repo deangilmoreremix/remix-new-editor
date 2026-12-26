@@ -161,6 +161,21 @@ describe('publish gate and saved profile', () => {
     expect(() => assertPublishable({ config: cfg, page: { video_url: 'https://x.io/v.mp4', title: 'Acme' } })).not.toThrow();
     expect(() => assertPublishable({ config: { ...cfg, editor: { content: [], root: { props: {} } } }, page: { video_url: 'https://x.io/v.mp4', title: 'Acme' } })).toThrow(/no sections/);
   });
+  it('a classic template page (no config.editor) can be published; only editor pages are checked for sections (found while porting the quality panel: every classic publish was refused as "no sections")', async () => {
+    const { TEMPLATES, defaultConfig, sanitizeConfig } = await import('../templates.js');
+    const classic = TEMPLATES.filter((t) => !t.editable);
+    expect(classic.length).toBeGreaterThan(0);
+    for (const t of classic) {
+      const cfg = sanitizeConfig(defaultConfig(t.id, { title: 'Acme' }));
+      expect(cfg.editor, `${t.id} carries no editor data`).toBeFalsy();
+      expect(() => assertPublishable({ config: cfg, page: { video_url: 'https://x.io/v.mp4', title: 'Acme' } }), t.id).not.toThrow();
+      expect(() => assertNoNewCritical({ before: cfg, after: { ...cfg, headline: 'New' }, page: { video_url: 'https://x.io/v.mp4', title: 'Acme' } }), t.id).not.toThrow();
+    }
+    // an editor page with no sections is still refused
+    expect(() => assertPublishable({ config: { editor: { content: [], root: { props: {} } } }, page: { video_url: 'https://x.io/v.mp4', title: 'T' } })).toThrow(/no sections/);
+    // and a classic page with a bad expiry link is still refused by the settings check
+    expect(() => assertPublishSettings({ expiredUrl: 'http://x.co' })).toThrow(/https/);
+  });
   it('a save to a live page runs the gate; an unpublish or draft is not blocked', async () => {
     const live = page({ config: {} });
     const db = fakeDb({ tables: { landing_pages: [live] } });

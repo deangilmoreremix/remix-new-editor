@@ -20,6 +20,7 @@ import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { publishPanel } from './landingPages/publishPanel.js';
+import { qualityPanel } from './landingPages/qualityPanel.js';
 import { createAutosave } from '../lib/landingPages/autosave.js';
 import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
@@ -1188,7 +1189,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       pageUrl,
       makeQr: async (u) => (await import('../lib/outreach/qrPack.js')).qrSvg(u),
     });
-    inner.replaceChildren(top, shareRow, shareBox, schedBox, historyBox, tabs, body);
+    // Check this page: the publish checks (the server runs the same ones), a phone-width audit, broken files, picture size, speed.
+    const checkBox = qualityPanel({ getPage: () => ({ ...current, title: titleInput.value }) });
+    inner.replaceChildren(top, shareRow, shareBox, checkBox, schedBox, historyBox, tabs, body);
   }
 
   showList();
