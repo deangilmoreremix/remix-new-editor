@@ -4,7 +4,8 @@ import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.j
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { audioModels } from '../lib/models.js';
-import { modelHasField, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
+import { createObjectListField } from './studio/objectListField.js';
+import { modelHasField, takesPrompt, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
 import { AuthModal } from './AuthModal.js';
 import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
 import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
@@ -247,6 +248,13 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       return;
     }
 
+    if (schema.type === 'array' && schema.items?.type === 'object') {
+      controlsContainer.appendChild(createObjectListField(key, schema, schemaParams[key], (rows) => {
+        setSchemaParams(prev => ({ ...prev, [key]: rows }));
+      }));
+      return;
+    }
+
     if (schema.type === 'boolean') {
       const wrapper = document.createElement('div');
       wrapper.className = 'flex items-center justify-between bg-zinc-900 border border-zinc-700/80 rounded p-4 transition-all hover:border-zinc-600';
@@ -269,8 +277,21 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       const isOn = schemaParams[key] !== undefined ? schemaParams[key] : (schema.default || false);
       toggle.className = `w-11 h-6 rounded-full p-1 transition-all duration-300 relative shrink-0 ${isOn ? 'bg-primary' : 'bg-zinc-800'}`;
       toggle.innerHTML = `<div class="w-4 h-4 rounded-full bg-black shadow-md transform transition-all duration-300 ${isOn ? 'translate-x-5 bg-white' : 'translate-x-0'}"></div>`;
+      toggle.dataset.toggle = key;
+      toggle.setAttribute('role', 'switch');
+      toggle.setAttribute('aria-label', schema.title || key);
+      toggle.setAttribute('aria-checked', String(isOn));
+      let on = isOn;
       toggle.addEventListener('click', () => {
-        setSchemaParams(prev => ({ ...prev, [key]: !prev[key] }));
+        on = !on;
+        setSchemaParams(prev => ({ ...prev, [key]: on }));
+        toggle.setAttribute('aria-checked', String(on));
+        toggle.classList.toggle('bg-primary', on);
+        toggle.classList.toggle('bg-zinc-800', !on);
+        toggle.firstElementChild.classList.toggle('translate-x-5', on);
+        toggle.firstElementChild.classList.toggle('bg-white', on);
+        toggle.firstElementChild.classList.toggle('translate-x-0', !on);
+        toggle.firstElementChild.classList.toggle('bg-black', !on);
       });
       wrapper.appendChild(toggle);
       controlsContainer.appendChild(wrapper);
@@ -1122,7 +1143,7 @@ export function AudioStudio() {
 
   function updateFormVisibility() {
     const modelType = selectedModel.type;
-    const supportsPrompt = selectedModel.hasPrompt !== false;
+    const supportsPrompt = takesPrompt(selectedModel);
     promptGroup.classList.toggle('hidden', !supportsPrompt);
 
     const supportsStyles = selectedModel.supportsStyles || modelType === 'music';
@@ -1408,7 +1429,7 @@ export function AudioStudio() {
   // Generate button handler
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (selectedModel.hasPrompt !== false && !prompt.trim()) {
+    if (takesPrompt(selectedModel) && !prompt.trim()) {
       showToast('Please enter a prompt for this model.', 'error');
       return;
     }
@@ -1446,6 +1467,11 @@ export function AudioStudio() {
       for (let i = 0; i < schemaKeys.length; i += 1) {
         const key = schemaKeys[i];
         const value = schemaParams[key];
+        // Lists of objects (speakers, lines) are data, not media references.
+        if (Array.isArray(value) && value.some((item) => item && typeof item === 'object' && !item.assetId && !item.url)) {
+          resolvedSchemaParams[key] = value;
+          continue;
+        }
         if (Array.isArray(value)) {
           const resolvedList = await resolveMuapiMediaRefs(value.map(asRef));
           if (resolvedList.length) resolvedSchemaParams[key] = resolvedList;
