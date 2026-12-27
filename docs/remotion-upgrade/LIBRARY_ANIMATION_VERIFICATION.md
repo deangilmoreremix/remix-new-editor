@@ -2,6 +2,15 @@
 
 Generated 2026-12-23 by `docs/remotion-upgrade/harness/libverify.mjs` + `libverify-merge.mjs`. libverify.mjs: export (exportPersonalizedVideo -> addLibraryAnimationsToVideo, 1080p, 3 s) decoded with ffmpeg vs the production LibraryAnimationsLayer preview frame, at 0.8 / 1.6 / 2.4 s, compared at 960x540 against the background alone.
 
+## Additional measures (slice final26, `libverify.mjs`)
+
+The strict rule above is unchanged and still writes `status` / `strictStatus`. Two OPTIONAL measures are recorded next to it for an id whose strict comparison is dominated by something other than the export; they never change `status`, they write `effectiveStatus` and `effectiveRule`, and an id counts as PASS under them only when the row says so. Thresholds are the strict ones (more than 120 px AND more than 3 % of the drawn area after the 5x5 blur, parity 0.6); nothing is relaxed for any other id.
+
+- **Codec round trip** (`CODEC_RT=1`, or `CODEC_RT=weak` for WEAK rows only): the PREVIEW frame itself is encoded with x264 the way the exporter tags its MP4 (yuvj420p, bt709, full range, the export's own bitrate class: bytes x 8 / 3 s), decoded the way the harness decodes, and the export is judged against that round-tripped frame with the same mismatch and parity rule. Row field `codecRoundTrip` (kbps, mismatch px per time, parity, mask px of the preview and of its round trip). Reason: a soft, nearly-uniform wash that sits on the 40-level changed-pixel threshold is "changed" or "unchanged" per codec noise (tpl:free:lower-third-glass-card: 39877 changed px in the PNG preview, 321213 after an H.264 round trip of that same PNG, 347844 in the export), so the strict count compares noise. Passing needs parity of at least 0.6 on the round-tripped frame and no frame over the mismatch gate.
+- **Full-size preview** (`FULL_PREVIEW=1`, or `FULL_PREVIEW_IDS=id,id`): the sandboxed preview frame is re-taken at 1920x1080 css px (Player scale 1.0, no `transform: scale(.5)`), area-downscaled to 960x540 and the export is judged against it. Row field `fullPreview`. Reason: Chrome draws mirrored backdrop fragments for `backdrop-filter: blur` under an ancestor `scale(.5)` (mg:c6508fa2-0507-45af-b0a4-9859f49fec0d, 14 k px at 1.6 s and 2.4 s in the 960 preview only); the export is the correct picture.
+
+Result (46 ids, `evidence/final25/sweep-h.json`): mg:c6508fa2 strict WEAK -> full-size preview mismatch 0 / 0 / 0 px, parity 1.0, effective PASS; tpl:free:lower-third-glass-card strict WEAK (parity 0.118) -> round-trip mismatch 0 / 0 / 0 px, parity 0.939, effective PASS. mg:53dd0f34 and hw-title are WEAK under every measure.
+
 | kind | items | PASS | WEAK | FAIL |
 |---|---|---|---|---|
 | mg | 232 | 230 | 2 | 0 |

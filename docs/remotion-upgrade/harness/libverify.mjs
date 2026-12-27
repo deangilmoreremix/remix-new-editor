@@ -31,6 +31,10 @@ let previewPage = await newPage('libprev.html', { width: 960, height: 540 })
 // state (cursor-drag-drop, avatar-group-hover looked 6 % different for that reason only).
 const STABLE = process.env.STABLE === '1'
 const settle = async (f, bare = null) => { const t0 = Date.now(); let prev = null, same = 0; if (bare) { while (Date.now() - t0 < 12000) { if (Buffer.compare(await previewPage.locator('#stage').screenshot(), bare) !== 0) break; await previewPage.waitForTimeout(500) } } while (Date.now() - t0 < Number(process.env.STABLE_MAX_MS ?? 25000)) { const b = await previewPage.locator('#stage').screenshot(); if (prev && Buffer.compare(prev, b) === 0) { if (++same >= 2) return } else same = 0; prev = b; await previewPage.waitForTimeout(600) } }
+const fullIds = new Set((process.env.FULL_PREVIEW_IDS ?? '').split(',').filter(Boolean))
+let fullPg = null
+const fullPage = async () => { if (!fullPg) { fullPg = await browser.newPage({ viewport: { width: 1920, height: 1080 } }); await fullPg.goto(`http://localhost:${PORT}/libprev.html`, { waitUntil: 'networkidle', timeout: 180000 }); await fullPg.waitForFunction(() => window.__ready === true); await fullPg.addStyleTag({ content: '#stage{width:1920px!important;height:1080px!important}' }) } return fullPg }
+const settleOn = async (pg) => { let prev = null, same = 0; const t0 = Date.now(); while (Date.now() - t0 < Number(process.env.STABLE_MAX_MS ?? 25000)) { const b = await pg.locator('#stage').screenshot(); if (prev && Buffer.compare(prev, b) === 0) { if (++same >= 2) return } else same = 0; prev = b; await pg.waitForTimeout(600) } }
 const PER_ITEM_MS = Number(process.env.ITEM_TIMEOUT_MS ?? 150000)
 const exp = async (id, patch) => {
   const timeout = new Promise((res) => setTimeout(() => res({ ok: false, error: `timed out after ${PER_ITEM_MS} ms (no result from the exporter)`, reason: 'timeout' }), PER_ITEM_MS))
@@ -102,21 +106,30 @@ for (const id of IDS) {
       const f = `${outDir}/_p${i}.png`; await previewPage.locator('#stage').screenshot({ path: f }); prev.push(PNG.sync.read(fs.readFileSync(f)))
     }
   break } catch (e) { row.previewError = String(e.message).slice(0, 200); await previewPage.close({ runBeforeUnload: false }).catch(() => {}); previewPage = await newPage('libprev.html', { width: 960, height: 540 }) } }
-  row.times = TS.map((t, i) => {
-    const e = diffMask(expFrames[i], baseFrames[i].png); const p = prev[i] ? diffMask(prev[i], baseFrames[i].png) : { m: new Uint8Array(W * H), n: 0 }
-    const eD = dilate(e.m, 4), pD = dilate(p.m, 4)
-    return { t, exportPx: e.n, previewPx: p.n, previewCoveredByExport: covered(p.m, eD), exportCoveredByPreview: covered(e.m, pD), mad: prev[i] ? +mad(expFrames[i], prev[i]).toFixed(3) : null, unionMad: prev[i] ? +unionMad(expFrames[i], prev[i], e.m, p.m).toFixed(2) : null, ...(prev[i] ? (() => { const q = mismatch(expFrames[i], prev[i], e.m, p.m); return { mismatchPx: q.n, mismatchFrac: +q.frac.toFixed(4), mismatchPx0: q.n0, mismatchFrac0: +q.frac0.toFixed(4), shift: q.sh } })() : {}) }
-  })
+  // Slice final26: the judgement is a function of (export frames, preview frames) so the same rule can be applied to an ADDITIONAL comparison (a full-size preview,
+  // or the preview after an H.264 round trip). The default judgement (row.status) is unchanged.
+  const judge = (prevF, tag = '') => {
+    const times = TS.map((t, i) => {
+      const e = diffMask(expFrames[i], baseFrames[i].png); const p = prevF[i] ? diffMask(prevF[i], baseFrames[i].png) : { m: new Uint8Array(W * H), n: 0 }
+      const eD = dilate(e.m, 4), pD = dilate(p.m, 4)
+      return { t, exportPx: e.n, previewPx: p.n, previewCoveredByExport: covered(p.m, eD), exportCoveredByPreview: covered(e.m, pD), mad: prevF[i] ? +mad(expFrames[i], prevF[i]).toFixed(3) : null, unionMad: prevF[i] ? +unionMad(expFrames[i], prevF[i], e.m, p.m).toFixed(2) : null, ...(prevF[i] ? (() => { const q = mismatch(expFrames[i], prevF[i], e.m, p.m); return { mismatchPx: q.n, mismatchFrac: +q.frac.toFixed(4), mismatchPx0: q.n0, mismatchFrac0: +q.frac0.toFixed(4), shift: q.sh } })() : {}) }
+    })
+    const MIN = 40
+    const both = times.filter((x) => x.previewPx >= MIN && x.exportPx >= MIN)
+    const par = both.length ? Math.min(...both.map((x) => Math.min(x.previewCoveredByExport ?? 1, x.exportCoveredByPreview ?? 1))) : null
+    const MM_PX = Number(process.env.MM_PX ?? 120), MM_FRAC = Number(process.env.MM_FRAC ?? 0.03)
+    const bad = both.filter((x) => (x.mismatchPx ?? 0) > MM_PX && (x.mismatchFrac ?? 0) > MM_FRAC)
+    const bad0 = both.filter((x) => (x.mismatchPx0 ?? 0) > MM_PX && (x.mismatchFrac0 ?? 0) > MM_FRAC)
+    return { times, both, par, bad, bad0, maxMismatchPx: both.length ? Math.max(...both.map((x) => x.mismatchPx ?? 0)) : null, maxUnionMad: both.length ? Math.max(...both.map((x) => x.unionMad ?? 0)) : null }
+  }
+  const J = judge(prev)
+  row.times = J.times
   const MIN = 40
   const expMax = Math.max(...row.times.map((x) => x.exportPx)), prevMax = Math.max(...row.times.map((x) => x.previewPx))
-  const both = row.times.filter((x) => x.previewPx >= MIN && x.exportPx >= MIN)
-  const par = both.length ? Math.min(...both.map((x) => Math.min(x.previewCoveredByExport ?? 1, x.exportCoveredByPreview ?? 1))) : null
+  const { both, par, bad, bad0 } = J
   row.parity = par === null ? null : +par.toFixed(3)
-  row.maxUnionMad = both.length ? Math.max(...both.map((x) => x.unionMad ?? 0)) : null
-  const MM_PX = Number(process.env.MM_PX ?? 120), MM_FRAC = Number(process.env.MM_FRAC ?? 0.03)
-  row.maxMismatchPx = both.length ? Math.max(...both.map((x) => x.mismatchPx ?? 0)) : null
-  const bad = both.filter((x) => (x.mismatchPx ?? 0) > MM_PX && (x.mismatchFrac ?? 0) > MM_FRAC)
-  const bad0 = both.filter((x) => (x.mismatchPx0 ?? 0) > MM_PX && (x.mismatchFrac0 ?? 0) > MM_FRAC) // the strict (no shift allowed) judgement
+  row.maxUnionMad = J.maxUnionMad
+  row.maxMismatchPx = J.maxMismatchPx
   if (row.previewError) { row.status = expMax >= MIN ? 'WEAK' : 'FAIL'; row.reason = `preview: ${row.previewError}` }
   else if (expMax < MIN && prevMax >= MIN) { row.status = 'FAIL'; row.reason = 'the export drew nothing visible where the preview shows the animation' }
   else if (expMax < MIN) { row.status = 'WEAK'; row.reason = 'nothing visible at the three sampled times in preview or export (late start or empty frame)' }
@@ -124,6 +137,45 @@ for (const id of IDS) {
   else if (par !== null && par < 0.6) { row.status = 'WEAK'; row.reason = `preview and export disagree (coverage ${row.parity})` }
   else if (bad.length) { row.status = 'WEAK'; row.reason = `export differs from the preview in ${Math.max(...bad.map((x) => x.mismatchPx))} px (${Math.round(Math.max(...bad.map((x) => x.mismatchFrac)) * 100)}% of the drawn area) after blurring away anti-aliasing` }
   else { row.status = 'PASS' }
+  // ---- ADDITIONAL measures (never replace row.status; `effectiveStatus` records which rule made an id PASS):
+  //  CODEC_RT=1 (or on every WEAK row when CODEC_RT=weak): compare the export with an H.264 round trip of the PREVIEW frame itself (same bitrate class as the export,
+  //    yuvj420p / bt709 / full range, the way the exporter tags its MP4), so codec noise on a soft wash is not counted as a render difference.
+  //  FULL_PREVIEW=1 or FULL_PREVIEW_IDS=id,id: re-take the preview at css-pixel size 1920x1080 and area-downscale it to 960x540 (device scale where Chrome's
+  //    `transform: scale(.5)` + backdrop-filter artefact is absent) and judge the export against that.
+  row.effectiveStatus = row.status
+  const wantRt = process.env.CODEC_RT === '1' || (process.env.CODEC_RT === 'weak' && row.status === 'WEAK')
+  if (wantRt && prev.length === TS.length) {
+    const kbps = Math.max(300, Math.round((r.bytes * 8) / 3 / 1000))
+    const rtFrames = TS.map((t, i) => { const mp4 = `${outDir}/_rt.mp4`, out = `${outDir}/_rt${i}.png`
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', `${outDir}/_p${i}.png`, '-vf', 'scale=1920:1080:flags=bicubic,format=yuvj420p', '-t', '3.5', '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuvj420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-color_range', 'pc', '-b:v', `${kbps}k`, mp4])
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(t), '-i', mp4, '-frames:v', '1', '-vf', `scale=${W}:${H}:flags=area`, out]); fs.rmSync(mp4, { force: true }); return PNG.sync.read(fs.readFileSync(out)) })
+    const K = judge(rtFrames)
+    // the preview-vs-roundtripped-preview figure shows how much of the difference is the codec alone
+    const selfDiff = TS.map((t, i) => { const e = diffMask(rtFrames[i], baseFrames[i].png), p = diffMask(prev[i], baseFrames[i].png); return { t, maskPxPreview: p.n, maskPxRoundTripped: e.n } })
+    const pass = K.both.length > 0 && (K.par === null || K.par >= 0.6) && !K.bad.length
+    row.codecRoundTrip = { kbps, maxMismatchPx: K.maxMismatchPx, parity: K.par === null ? null : +K.par.toFixed(3), mismatchPx: K.times.map((x) => x.mismatchPx ?? null), previewMaskPx: selfDiff, status: pass ? 'PASS' : 'WEAK' }
+    if (row.status === 'WEAK' && pass && !row.previewError) { row.effectiveStatus = 'PASS'; row.effectiveRule = 'codec-roundtrip: the export matches an H.264 round trip of the preview frame (same bitrate class); strict preview-vs-export fails only on codec noise' }
+  }
+  if ((process.env.FULL_PREVIEW === '1' || fullIds.has(id)) && !row.previewError) {
+    try {
+      const fp = await fullPage(); const fprev = []
+      await fp.evaluate((u) => window.__setBg(u), b64(baseFrames[0].f))
+      await fp.evaluate(([a, f]) => window.__show(a, f), [[], 0]); await fp.waitForTimeout(700)
+      await fp.evaluate(([a, f]) => window.__show(a, f), [[anim], 0]); await fp.waitForTimeout(Number(process.env.PREVIEW_MOUNT_MS ?? 3500)); await settleOn(fp)
+      for (let i = -1; i < TS.length; i++) {
+        const wi = i < 0 ? TS.length - 1 : i
+        await fp.evaluate((u) => window.__setBg(u), b64(baseFrames[wi].f))
+        await fp.evaluate(([a, f]) => window.__show(a, f), [[anim], Math.round(TS[wi] * 30)]); await fp.waitForTimeout(Number(process.env.PREVIEW_SEEK_MS ?? 900)); await settleOn(fp)
+        if (i < 0) continue
+        const big = `${outDir}/_pf${i}.png`, small = `${outDir}/_pfs${i}.png`; await fp.locator('#stage').screenshot({ path: big })
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', big, '-vf', `scale=${W}:${H}:flags=area`, small]); fprev.push(PNG.sync.read(fs.readFileSync(small))); fs.rmSync(big, { force: true })
+      }
+      const F = judge(fprev)
+      const fpass = F.both.length > 0 && (F.par === null || F.par >= 0.6) && !F.bad.length
+      row.fullPreview = { maxMismatchPx: F.maxMismatchPx, parity: F.par === null ? null : +F.par.toFixed(3), mismatchPx: F.times.map((x) => x.mismatchPx ?? null), previewPx: F.times.map((x) => x.previewPx), status: fpass ? 'PASS' : 'WEAK' }
+      if (row.status === 'WEAK' && fpass) { row.effectiveStatus = 'PASS'; row.effectiveRule = 'full-size-preview: the sandboxed preview frame rendered at 1920x1080 css px (no Player scale(.5)) and area-downscaled equals the export; the 960 preview shows a Chrome backdrop-filter-under-scale(.5) artefact' }
+    } catch (e) { row.fullPreview = { error: String(e.message).slice(0, 200) } }
+  }
   row.strictStatus = row.status === 'PASS' && bad0.length ? 'WEAK' : row.status
   rows.push(row)
   console.log(row.status, id, `${r.ms}ms`, JSON.stringify(row.times.map((x) => [x.exportPx, x.previewPx, x.mismatchPx, x.mismatchFrac])), row.parity ?? '')
@@ -133,5 +185,6 @@ for (const id of IDS) {
 }
 flush()
 const c = (s) => rows.filter((r) => r.status === s).length
+console.log('effective PASS', rows.filter((r) => r.effectiveStatus === 'PASS').length)
 console.log('done', rows.length, 'PASS', c('PASS'), 'WEAK', c('WEAK'), 'FAIL', c('FAIL'), 'external', external.size)
 await browser.close(); process.exit(0)

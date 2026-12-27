@@ -1,5 +1,6 @@
 import { applyRenderCompatFinal14 } from './renderCompatFinal14.js';
 import { maskCanvasUrl } from './renderCompatFinal20.js';
+import { registerMaskImage } from './renderCompatFinal21.js';
 /**
  * Render compat for the things Remotion's web renderer does not paint like a browser (they are only applied while rendering the video):
  * radial-gradient and SVG masks (below) and `repeating-linear-gradient` backgrounds (`applyGradientCompat`).
@@ -136,6 +137,7 @@ const PNG_CACHE = new Map(); // `${mask value}|${w}x${h}` -> png data URL (SVG m
 const PENDING = new Set();
 
 const setMask = (el, url) => {
+  registerMaskImage(url);
   el.style.maskImage = `url("${url}")`; el.style.webkitMaskImage = `url("${url}")`;
   el.style.maskSize = '100% 100%'; el.style.webkitMaskSize = '100% 100%'; el.style.maskRepeat = 'no-repeat'; el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskPosition = '0% 0%'; el.style.webkitMaskPosition = '0% 0%';
 };
