@@ -18,6 +18,7 @@ import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
 import { trapFocus } from '../../../lib/outreach/focusTrap.js'
+import { collectBlobUrls, normalizeSeededPreviewSettings } from '../shared/personalization/preview/seedSettings'
 import { MAX_FIELD_LENGTH } from '../../../components/demos/personalizeLiveRecipes.js'
 
 const live = new WeakMap() // frame -> { root, host }
@@ -387,12 +388,35 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
   // Opens the full editor seeded with exactly what is on screen. The studio closes only once that worked; if not, it stays open with the edits intact.
+  // While it is pending the media tabs are frozen (a swapped music or photo file would be freed under the pending seed), and closing the
+  // studio cancels the hand-off so the editor can never open on files that were already released.
+  const mounted = useRef(true)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  const pendingHandoff = useRef(false)
+  const [handingOff, setHandingOff] = useState(false)
   const handOff = async () => {
+    if (pendingHandoff.current) return
+    pendingHandoff.current = true
+    setHandingOff(true)
     setHandoffNote('')
     try {
-      if (await onFullEditor({ previewSettings: inputProps.settings })) { handedOff.current = true; onClose(); return }
+      const studioSeed = { previewSettings: inputProps.settings, isCancelled: () => !mounted.current }
+      const opened = await onFullEditor(studioSeed)
+      if (!mounted.current) return
+      if (opened) {
+        // Files the editor adopted stay alive; any other file this studio made (for example a voice-over the seed dropped) is released now.
+        const adopted = new Set(collectBlobUrls(normalizeSeededPreviewSettings(inputProps.settings)))
+        for (const u of Object.values(owned.current)) if (u && !adopted.has(u)) URL.revokeObjectURL(u)
+        handedOff.current = true
+        onClose()
+        return
+      }
     } catch { /* falls through to the note */ }
-    setHandoffNote("Could not open the full editor. Your edits are still here: download your video first, then try again.")
+    finally {
+      pendingHandoff.current = false
+      if (mounted.current) setHandingOff(false)
+    }
+    if (mounted.current) setHandoffNote("Could not open the full editor. Your edits are still here: download your video first, then try again.")
   }
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
@@ -431,6 +455,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={BTN}>{name}</button>
             ))}
           </div>
+          <div inert={handingOff || undefined}>
           {tab === 'style' && (
             <div>
               <div style={label}>Your details</div>
@@ -460,6 +485,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} state={state} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={handOff} handoffNote={handoffNote} />}
+          </div>
         </div>
       )}
     </div>,

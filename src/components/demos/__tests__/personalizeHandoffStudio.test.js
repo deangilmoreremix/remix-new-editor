@@ -35,4 +35,14 @@ describe('hand-off from the practice studio', () => {
     expect(Object.keys(opts).sort()).toEqual(['access', 'initialAssets', 'initialClient', 'initialGuidedStep', 'source', 'trigger']);
     expect(opts).toMatchObject({ initialGuidedStep: 4, access: 'anonymous', initialClient: { name: 'Dana' } });
   });
+  it('never opens the modal when the studio was closed while the hand-off was pending', async () => {
+    const clip = { videoUrl: '/v.mp4', title: 'Demo', width: 1920, height: 1080, duration: 10 };
+    const { settings } = buildPracticeInput(clip, state, { headline: 'Hi' });
+    let closed = false;
+    const studio = { previewSettings: settings, isCancelled: () => closed };
+    const pending = openPreviewAndApprove(frame(), state, null, studio);
+    closed = true;
+    expect(await pending).toBe(false);
+    expect(opened.calls).toHaveLength(0);
+  });
 });
