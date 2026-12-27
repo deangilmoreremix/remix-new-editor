@@ -22,7 +22,7 @@ export function studiosWithVideos() {
       out.push({
         slug: g.slug, name: g.name, shortDescription: g.shortDescription, features: g.features,
         seconds: tour?.seconds || 0,
-        poster: tour ? `${GUIDE_VIDEOS.base}/${g.slug}/poster.webp` : clips[0]?.poster,
+        poster: tour ? `${tour.base || GUIDE_VIDEOS.base}/${g.slug}/poster.webp` : clips[0]?.poster,
         thumbnail: g.thumbnail, clips: clips.length,
       });
     }

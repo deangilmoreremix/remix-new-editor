@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:10.015
+This is SmartChat, a video editor you drive by chatting with an AI agent, with a full timeline beside it. Start with a new project.
+
+00:00:10.894 --> 00:00:17.145
+Upload your files in My Media. Here we add a short sample clip and drag it onto the timeline.
+
+00:00:27.679 --> 00:00:34.911
+The tools include selection, trim, slip, rate stretch, blade and keyframe pen. Hover one to see what it does.
+
+00:00:38.623 --> 00:00:43.743
+The Library has effects, transitions and templates you can drop onto your clips.
+
+00:00:44.742 --> 00:00:52.614
+The Transcript and Captions tabs let you work with the spoken words. Transcription needs a speech model, set up in Settings.
+
+00:00:53.483 --> 00:01:01.334
+On the left, describe the edit you want or pick a starter. The built in agent needs a model provider set up in Settings.
+
+00:01:02.225 --> 00:01:06.598
+When you are happy with the cut, Export MP4 renders the video.
+

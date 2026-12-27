@@ -5,6 +5,7 @@
  * returns their signed URL and the pod wakes. The academy and the industry library are readable without signing in; practising from either
  * asks for a sign-in. These tests fake Clerk and the function (no network) and check the shared UpgradePrompt is never used.
  */
+import 'fake-indexeddb/auto';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../lib/studioChrome.js', () => ({ mountStudioChrome: vi.fn() }));
@@ -112,16 +113,20 @@ describe('SmartSalesPage: visitors who are not signed in', () => {
   it('keeps the academy and the practice library readable, but practising asks for a sign-in', async () => {
     window.Clerk = fakeClerk({ signedIn: false });
     vi.stubGlobal('fetch', vi.fn());
-    await mount();
+    await mount({ openAdvanced: false });
+    tab('academy').click();
+    await vi.waitFor(() => expect(panel('academy').querySelector('[data-practice]')).not.toBeNull(), { timeout: 15000 });
     expect(panel('academy').textContent.length).toBeGreaterThan(100);
     expect(panel('library').textContent.length).toBeGreaterThan(100);
-    const practiceButton = panel('academy').querySelector('[data-practice-start], [data-lesson-practise]');
-    if (practiceButton) {
-      practiceButton.click();
-      await flush();
-      expect(window.Clerk.openSignIn).toHaveBeenCalled();
-      expect(upgradePrompt()).not.toHaveBeenCalled();
-    }
+    panel('academy').querySelector('[data-practice]').click();
+    await flush();
+    // practising lands on Free Practice, which asks a signed-out visitor to sign in (the card's button opens Clerk's own sign-in)
+    expect(tab('free').getAttribute('aria-selected')).toBe('true');
+    const lock = page.querySelector('[data-smartsales-locked="free"]');
+    expect(lock).not.toBeNull();
+    lock.querySelector('button').click();
+    expect(window.Clerk.openSignIn).toHaveBeenCalled();
+    expect(upgradePrompt()).not.toHaveBeenCalled();
     expect(frame()).toBeNull();
   });
 

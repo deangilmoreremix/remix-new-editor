@@ -48,7 +48,7 @@ function DreamFeatures({ items, sectionName }) {
       <ul>
         {asList(items).map((it, i) => (
           <li key={i}>
-            {art(it.image) ? <img src={art(it.image)} alt="" /> : null}
+            {art(it.image) ? <img loading="lazy" decoding="async" src={art(it.image)} alt="" /> : null}
             <span>{t(it.text)}</span>
           </li>
         ))}
@@ -67,7 +67,7 @@ function DreamProof({ title, quotes }) {
           const n = Math.max(0, Math.min(5, Number(q.stars) || 0));
           return (
             <figure key={i} className="dh-quote">
-              {art(q.photo) ? <img className="dh-avatar" src={art(q.photo)} alt={t(q.photoAlt) || ''} width="84" height="84" /> : <i className="dh-avatar dh-avatar--blank">{String(q.name || '?').slice(0, 1).toUpperCase()}</i>}
+              {art(q.photo) ? <img loading="lazy" decoding="async" className="dh-avatar" src={art(q.photo)} alt={t(q.photoAlt) || ''} width="84" height="84" /> : <i className="dh-avatar dh-avatar--blank">{String(q.name || '?').slice(0, 1).toUpperCase()}</i>}
               <div className="dh-quote-body">
                 <blockquote>{`“${t(q.text)}”`}</blockquote>
                 <figcaption><b>{t(q.name)}</b><small>{t(q.role)}</small></figcaption>
@@ -90,7 +90,7 @@ function DreamCta({ title, text, buttonLabel, buttonUrl, image, imageAlt }) {
         {text ? <p>{t(text)}</p> : null}
         {buttonLabel ? <SafeLink className="dh-cta-btn" href={buttonUrl || '#lead'}>{t(buttonLabel)}<Icon name="arrow" className="pk-ico" /></SafeLink> : null}
       </div>
-      {art(image) ? <img className="dh-cta-art" src={art(image)} alt={t(imageAlt) || ''} /> : null}
+      {art(image) ? <img loading="lazy" decoding="async" className="dh-cta-art" src={art(image)} alt={t(imageAlt) || ''} /> : null}
     </section>
   );
 }

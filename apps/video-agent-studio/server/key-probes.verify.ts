@@ -25,6 +25,7 @@ const {
 // Synchronize this list when adding other capability pages.
 const EXPECTED_PAGES = [
   ...LLM_PROVIDER_PRESETS.map((preset) => `llm/${preset.id}`),
+  'jev/typesafe', 'jev/liquid', 'jev/cloudflare', 'jev/openrouter',
   'image/openai', 'image/gemini', 'image/minimax', 'image/wavespeed', 'image/byteplus', 'image/xai', 'image/agnes',
   'image/fal', 'video/fal', 'video/gemini-omni', 'transcription/local',
   'sound/elevenlabs', 'sound/sonilo',
@@ -40,8 +41,6 @@ const EXPECTED_PAGES = [
   'web/keenable',
   'publish/upload-post',
   'storage/r2', 'storage/local',
-  // [smartvideo] upstream 0.2.18 added these decision-service probes without listing them here.
-  'jev/typesafe', 'jev/liquid', 'jev/cloudflare', 'jev/openrouter',
 ];
 for (const page of EXPECTED_PAGES) assert.ok(PROBES[page], `probe missing for ${page}`);
 assert.equal(Object.keys(PROBES).length, EXPECTED_PAGES.length, 'PROBES 有清单外的多余页');
@@ -350,6 +349,59 @@ assert.match(networkMessage(Object.assign(new Error('The operation was aborted d
     assert.match(pinned.message, /固定/);
   } finally {
     delete process.env.OPENCHATCUT_DATA_DIR;
+  }
+}
+
+// Directory pages follow provider cursors, never a response-supplied URL.
+{
+  const original = globalThis.fetch;
+  const calls: URL[] = [];
+  let mode = 'google';
+  try {
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      calls.push(url);
+      assert.equal(init?.redirect, 'error');
+      const headers = new Headers(init?.headers);
+      if (mode === 'google') {
+        assert.equal(headers.get('x-goog-api-key'), 'fixture');
+        if (url.searchParams.has('pageToken')) return Response.json({ models: [
+          { name: 'models/second' }, { name: 'models/first' }, { name: 'models/veo-3' }, null,
+        ] });
+        return Response.json({ nextPageToken: 'https://other.invalid/?x=1&y=2', models: [
+          { name: 'models/first', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/no-chat', supportedGenerationMethods: ['embedContent'] },
+        ] });
+      }
+      if (mode === 'anthropic' || mode === 'loop') {
+        assert.equal(headers.get('x-api-key'), 'fixture');
+        if (mode === 'anthropic' && url.searchParams.has('after_id')) {
+          return Response.json({ data: [{ id: 'claude-next' }], has_more: false });
+        }
+        return Response.json({ data: [{ id: 'claude-first' }], has_more: true, last_id: 'cursor' });
+      }
+      return Response.json({ data: [
+        { id: 'openai/gpt-image-2' }, { id: 'whisper-1' }, { id: 'text-embedding-3-small' },
+        { id: 'vision-chat', architecture: { output_modalities: ['text', 'image'] } },
+        { id: 'music', architecture: { output_modalities: ['audio'] } },
+        { id: 'local/alias:v2' }, { id: 'local/alias:v2' }, {}, null,
+      ] });
+    }) as typeof fetch;
+    const google = await runProbe('llm/gemini', { LLM_GEMINI_API_KEY: 'fixture' });
+    assert.deepEqual(google.models, ['first', 'second']);
+    assert.equal(calls[0]!.origin, calls[1]!.origin);
+    assert.equal(calls[1]!.searchParams.get('pageToken'), 'https://other.invalid/?x=1&y=2');
+    mode = 'anthropic';
+    const anthropic = await runProbe('llm/anthropic', { LLM_ANTHROPIC_API_KEY: 'fixture' });
+    assert.deepEqual(anthropic.models, ['claude-first', 'claude-next']);
+    assert.equal(calls[3]!.searchParams.get('after_id'), 'cursor');
+    mode = 'loop';
+    assert.equal((await runProbe('llm/anthropic', { LLM_ANTHROPIC_API_KEY: 'fixture' })).ok, false);
+    mode = 'gateway';
+    assert.deepEqual((await runProbe('llm/openai', { LLM_OPENAI_API_KEY: 'fixture' })).models,
+      ['local/alias:v2', 'vision-chat']);
+  } finally {
+    globalThis.fetch = original;
   }
 }
 

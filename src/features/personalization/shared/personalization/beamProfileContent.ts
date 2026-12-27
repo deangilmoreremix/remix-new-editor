@@ -8,7 +8,7 @@
 import type { AutoFilledValues } from './businessContentFromResearch'
 
 type Maybe<T> = T | null | undefined
-interface Sourced { value?: Maybe<string> }
+interface Sourced { value?: Maybe<string>; source_url?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
@@ -56,6 +56,8 @@ export interface ProfileTestimonial extends Sourcing {
 export interface ProfileRatingSummary extends Sourcing { value: number; count?: Maybe<number>; best?: Maybe<number> }
 export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
 export interface ProfileFaq extends Sourcing { question: string; answer: string }
+/** A question the site published with no answer text. Never has an answer: the customer supplies it (a `faq_answer` edit) or it stays open. */
+export interface ProfileUnansweredQuestion extends Sourcing { question: string }
 export interface ProfileEvent extends Sourcing { name: string; start_date?: Maybe<string>; end_date?: Maybe<string>; location?: Maybe<string>; url?: Maybe<string> }
 export interface ProfileHours extends Sourcing { day: string; open?: Maybe<string>; close?: Maybe<string> }
 export interface ProfileLocation extends Sourcing { location_id: string; name?: Maybe<string>; address?: Maybe<string>; city?: Maybe<string>; phone?: Maybe<string> }
@@ -78,6 +80,8 @@ export interface BeamBusinessProfile {
   rating_summary?: Maybe<ProfileRatingSummary>
   selling_points?: Maybe<ProfileSellingPoint[]>
   faqs?: Maybe<ProfileFaq[]>
+  /** Questions found with no answer ("question found, answer needed"). Additive; absent on a worker that has not been redeployed. */
+  unanswered_questions?: Maybe<ProfileUnansweredQuestion[]>
   events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
   history?: Maybe<ProfileHistory[]>

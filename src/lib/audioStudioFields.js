@@ -5,6 +5,10 @@
 
 export const modelHasField = (model, name) => Boolean(model?.inputs) && Object.prototype.hasOwnProperty.call(model.inputs, name);
 
+/** Whether the studio shows (and requires) its prompt box for this model. */
+export const takesPrompt = (model) => model?.hasPrompt !== false
+  && (!model?.inputs || Object.keys(model.inputs).length === 0 || modelHasField(model, 'prompt'));
+
 export const DELIVERY_HINT = 'Tone, emotion and pitch aren\'t supported by this model. Describe the delivery in your prompt instead (for example: "in a warm, slow, cheerful voice").';
 
 /** Request fields for the delivery controls, only for fields this model's schema has. */

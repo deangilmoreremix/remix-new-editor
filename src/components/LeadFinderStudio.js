@@ -13,6 +13,7 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createStudioHeader, demoteBannerHeading } from '../lib/thumbnails.js';
 import { installPersonalizationApiAuth } from '../features/personalization/lib/apiAuth.ts';
 import { openLeadPractice } from '../lib/smartsalesLinks.js';
+import { briefingFromLead, saveBriefing } from '../lib/smartsales/briefing.ts';
 
 const STAGES = ['New', 'Qualified', 'Shortlisted', 'Demo Created', 'Contacted', 'Responded', 'Converted', 'Not Interested'];
 
@@ -86,7 +87,11 @@ function renderLeadRow(lead) {
   practiceBtn.type = 'button';
   practiceBtn.setAttribute('data-practice-call', '');
   practiceBtn.title = 'Rehearse a sales call for this business in SmartSales AI';
-  practiceBtn.addEventListener('click', (e) => { e.stopPropagation(); openLeadPractice(lead); });
+  practiceBtn.addEventListener('click', (e) => { e.stopPropagation();
+    // Hand over what the listing already says (labelled 'discovered'); nothing is looked up and nobody is contacted.
+    try { saveBriefing(briefingFromLead(lead, 'leadfinder')); } catch { /* storage blocked: the practice still opens with the id and name */ }
+    openLeadPractice(lead);
+  });
 
   row.append(nameCol, contactCol, badge, practiceBtn);
   return row;
