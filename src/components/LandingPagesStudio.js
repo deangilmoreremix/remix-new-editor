@@ -397,10 +397,24 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       draftTimer = setTimeout(() => { pageDrafts.saveDraft(current.id, { title: titleInput.value, config: current.config }); }, 600);
       if (!current.published) autosave.schedule();
     };
+    // Publish blocked: a visible, persistent message (a toast alone can be missed) that lists why and opens "Check this page".
+    const publishNotice = el('div', 'rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white flex flex-col gap-2');
+    publishNotice.hidden = true; publishNotice.dataset.publishBlocked = ''; publishNotice.setAttribute('aria-live', 'assertive');
+    const clearPublishNotice = () => { publishNotice.hidden = true; publishNotice.replaceChildren(); };
+    const showPublishBlocked = (title, reasons = []) => {
+      const list = el('ul', 'list-disc pl-5 text-xs text-white/80');
+      reasons.filter(Boolean).slice(0, 8).forEach((r) => list.append(el('li', '', String(r))));
+      const open = el('button', BTN, 'Open Check this page'); open.type = 'button'; open.dataset.openChecks = '';
+      open.addEventListener('click', () => { checkBox.open = true; checkBox.scrollIntoView?.({ block: 'center' }); try { void checkBox.run?.(); } catch { /* the panel shows its own errors */ } });
+      publishNotice.replaceChildren(el('p', 'font-bold', `Not published: ${title}`), ...(list.childElementCount ? [list] : []), open);
+      publishNotice.hidden = false;
+      publishNotice.scrollIntoView?.({ block: 'nearest' });
+      showToast(`Not published: ${title}`, 'warning', 5000);
+    };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
     const save = async (patch = {}, { quiet = false, overwrite = false } = {}) => {
       const opts = { overwrite };
-      if (schedError) { if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
+      if (schedError) { if (patch.published === true) showPublishBlocked('the schedule needs fixing', [schedError]); else if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
       saveBtn.disabled = publishBtn.disabled = true;
       let ok = false;
       try {
@@ -446,7 +460,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           // A refusal that belongs to one field (a taken link name, a private page the database cannot hide yet) is shown next to that field too.
           const where = err?.code === 'PRIVATE_UNAVAILABLE' ? 'visibility' : publishErrorFor(err).field;
           if (where === 'slug' || where === 'visibility') shareBox?.showError?.(where, err.message);
-          if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
+          if (patch.published === true) showPublishBlocked(err.message || 'the page did not pass the checks', publishErrorFor(err).issues.map((i) => i.message));
+          else if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
         }
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
@@ -462,18 +477,20 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
     const setPublished = async (want) => {
       if (publishBtn.disabled) { showToast('Saving. Try again in a moment.', 'info', 2500); return; }
+      clearPublishNotice();
       const wasPublished = current.published;
       if (want && !wasPublished && current.config.editor) {
         const tpl = getTemplate(current.config.template);
         const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
           // Declined: keep their edits as a draft (published unchanged, so a live page is never taken offline) and never publish.
-          if (await save({})) showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
+          if (await save({})) showPublishBlocked('sample content from the design is still on the page', left.map((x) => x.title || x.type));
           return;
         }
       }
       // Already live and asked to publish: keep it live and save the edits, never take it offline.
       await save(want === wasPublished ? {} : { published: want });
+      if (want !== wasPublished && current.published === want) clearPublishNotice();
       if (want !== wasPublished && current.published === want) showToast(want ? 'Published. Your link is ready.' : 'Unpublished', 'success', 3000);
     };
     publishBtn.addEventListener('click', () => setPublished(!current.published));
@@ -1246,7 +1263,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const checkBox = qualityPanel({ getPage: () => ({ ...current, title: titleInput.value }) });
     // Embed on your own website: responsive or fixed size, shape and frame title (VP-110).
     const embedBox = embedPanel({ getId: () => current.id, published: () => !!current.published, copy });
-    inner.replaceChildren(top, shareRow, embedBox, shareBox, checkBox, schedBox, historyBox, tabs, body);
+    inner.replaceChildren(top, publishNotice, shareRow, embedBox, shareBox, checkBox, schedBox, historyBox, tabs, body);
   }
 
   showList();
