@@ -50,7 +50,8 @@
     "Customer reputation panel: paste reviews or import a CSV, see an indicative sentiment summary with evidence quotes and nine written outputs",
     "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
     "Brand and visual tools in the thumbnail designer: brand colour roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates",
-    "Export as an animated WebP (480 pixels wide, no sound, made in your browser) next to MP4, WebM and GIF, and choose Flip or Cube turn (2D look) as the opening or closing scene transition"
+    "Export as an animated WebP (480 pixels wide, no sound, made in your browser) next to MP4, WebM and GIF (a batch of videos is saved in the same format, as .webp or .gif files), and choose Flip or Cube turn (2D look) as the opening or closing scene transition",
+    "Draw plain caption lines in the Studio caption look with one button (Captions panel, \"Draw these lines in the Studio look\")"
   ],
   "featureExplanations": [
     {
@@ -293,7 +294,8 @@
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
     "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote.",
-    "Free AI (on this device) uses a small model; output needs review, and it falls back to built-in rules if your device cannot run it."
+    "Free AI (on this device) uses a small model; output needs review, and it falls back to built-in rules if your device cannot run it.",
+    "Animated WebP needs a browser that can save WebP pictures (Chrome, Edge, Firefox). Where it cannot, the option is greyed out with a message; choose Animated GIF or MP4 instead."
   ],
   "limitationDetails": [
     {

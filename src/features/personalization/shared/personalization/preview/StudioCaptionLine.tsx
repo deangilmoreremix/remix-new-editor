@@ -5,6 +5,7 @@ import { activePageAt, layoutCaptionFrame, WEIGHT_MOTION, HEAVY_WEIGHT } from '.
 import type { StudioCaptions } from '../captions/studioCaptions'
 import { canvasMeasurer } from '../captions/studioMeasure'
 import { analyzeRuns, realRuns } from './OutlineStrokeUnderlay'
+import { placeForOverrides } from './studioBidi'
 
 /**
  * Inter (the studio's default face) raises a bracket that touches a capital letter with a contextual alternate ("(HVAC)", "[Smart"): the browser shapes the word whole and
@@ -54,6 +55,8 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
   if (!measure) return null
   const frame = layoutCaptionFrame({ page, style: st, ms, width, height, measure })
   if (!frame) return null
+  // A forced direction typed into the text (LRO / RLO) also orders the words of a line and reaches the words after it.
+  const placed = placeForOverrides(frame.words, frame.lineH)
   // frame.fontPx is the size the words are laid out at: smaller than `fontPx` when the style limits the lines (maxLines).
   const text: React.CSSProperties = {
     position: 'absolute', left: 0, top: 0, whiteSpace: 'nowrap', fontFamily: stack, fontSize: frame.fontPx, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal', lineHeight: `${frame.lineH}px`, height: frame.lineH,
@@ -64,11 +67,11 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
         {frame.lineBoxes.map((b, i) => (
           <div key={`lb${i}`} style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r, background: b.color }} />
         ))}
-        {frame.words.map((w, i) => {
+        {(placed?.words ?? frame.words).map((w, i) => {
           const shadow = textShadow(w.outlinePx, w.outlineColor, w.shadow)
           // Each word is a paragraph of its own here (left to right); an explicit embedding in it can still put a bracket at an odd level, which the exporter would not mirror (see `realRuns`).
           const wordText = w.text
-          const shown = realRuns(wordText, 0, analyzeRuns(wordText, false))
+          const shown = placed?.forcedWord[i] ? realRuns(wordText, placed.starts[i] ?? 0, placed.analysis) : realRuns(wordText, 0, analyzeRuns(wordText, false))
           const plainBrackets = CAPS_BRACKET.test(wordText) ? NO_CONTEXTUAL : undefined
           return (
             <div key={`w${i}`} style={{ position: 'absolute', left: w.cx, top: w.cy, width: w.width, height: frame.lineH, transform: `translate(-50%, -50%) scale(${w.scale})` }}>

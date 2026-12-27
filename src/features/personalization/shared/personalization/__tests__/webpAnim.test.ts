@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAnimatedWebp, parseStillWebp } from '../webpAnim'
+import { buildAnimatedWebp, canvasEncodesWebp, parseStillWebp, WEBP_UNSUPPORTED_MESSAGE } from '../webpAnim'
 
 const ascii = (s: string) => Array.from(s).map((c) => c.charCodeAt(0))
 const le32 = (n: number) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]
@@ -35,5 +35,18 @@ describe('animated WebP muxer', () => {
   it('rejects empty input and mixed sizes', () => {
     expect(() => buildAnimatedWebp([])).toThrow()
     expect(() => buildAnimatedWebp([{ bytes: stillWebp(48, 27), durationMs: 80 }, { bytes: stillWebp(40, 27), durationMs: 80 }])).toThrow()
+  })
+})
+
+describe('WebP encoding capability (final27)', () => {
+  const canvas = (answer: string | (() => string)) => () => ({ width: 0, height: 0, toDataURL: () => (typeof answer === 'function' ? answer() : answer) })
+  it('is true only when the canvas hands back a WebP data URL', () => {
+    expect(canvasEncodesWebp(canvas('data:image/webp;base64,UklGRg=='))).toBe(true)
+    expect(canvasEncodesWebp(canvas('data:image/png;base64,iVBOR'))).toBe(false) // Safari answers with a PNG
+    expect(canvasEncodesWebp(canvas(() => { throw new Error('SecurityError') }))).toBe(false)
+    expect(canvasEncodesWebp(() => null)).toBe(false) // no DOM
+  })
+  it('has a clear message that names the alternatives', () => {
+    expect(WEBP_UNSUPPORTED_MESSAGE).toMatch(/Animated GIF or MP4/)
   })
 })

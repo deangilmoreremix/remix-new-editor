@@ -8,6 +8,7 @@ import {
   type ExportFormatChoice, type ExportQualityChoice,
 } from '../exportPrefs'
 import { gifBlocker } from '../gifPlan'
+import { canvasEncodesWebp, WEBP_UNSUPPORTED_MESSAGE } from '../webpAnim'
 import { STILL_FORMATS, pngBlobToJpeg, stillFileName, type StillFormat } from '../preview/stillFormats'
 import { captureCompositionFrame } from '../preview/webStill'
 import type { PreviewInputProps } from '../preview/types'
@@ -41,12 +42,14 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
   const seconds = settings.durationInFrames / Math.max(1, settings.fps)
   const noEncoder = support && !support.mp4.ok && !support.webm.ok
   // GIF needs no video encoder (frames are drawn by the renderer and written by a small JavaScript encoder), only a project that fits in one.
-  const formatOk = (id: ExportFormatChoice) => ((id === 'gif' || id === 'webp') ? !gifReason : !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok))
-  const formatReason = (id: ExportFormatChoice) => ((id === 'gif' || id === 'webp') ? gifReason : !support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
+  // Animated WebP also needs a canvas that can save WebP (Safari cannot): the choice is greyed out with the reason instead of failing after the render.
+  const webpReason = gifReason ?? (canvasEncodesWebp() ? null : WEBP_UNSUPPORTED_MESSAGE)
+  const formatOk = (id: ExportFormatChoice) => (id === 'webp' ? !webpReason : id === 'gif' ? !gifReason : !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok))
+  const formatReason = (id: ExportFormatChoice) => (id === 'webp' ? webpReason : id === 'gif' ? gifReason : !support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
   const unsupported = (['mp4', 'webm'] as const).filter((id) => !formatOk(id)).map((id) => formatReason(id)).filter(Boolean) as string[]
   // An explicitly chosen format this browser cannot make: say so before the render, not after.
   const chosenMissing = prefs.format !== 'auto' && !formatOk(prefs.format)
-  const missingReason = isGif ? gifReason : null
+  const missingReason = prefs.format === 'webp' ? webpReason : isGif ? gifReason : null
 
   return (
     <div data-testid="export-settings" style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>

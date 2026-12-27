@@ -17,7 +17,7 @@ import { totalDurationInFrames } from './preview/presets'
 import { GIF_EXPORT_FPS, GIF_EXPORT_LIMITS, gifBlocker, planGifExport } from './gifPlan'
 import type { PreviewInputProps } from './preview/types'
 import { keepViewerAdjustments, stripViewerOverride } from './preview/viewerOverride'
-import { buildAnimatedWebp, type WebpFrame } from './webpAnim'
+import { buildAnimatedWebp, canvasEncodesWebp, WEBP_UNSUPPORTED_MESSAGE, type WebpFrame } from './webpAnim'
 import { claimRenderSlot, clampProgress, friendlyRenderError, rasterizeSvgImages, type WebExportOptions, type WebExportResult } from './webExport'
 
 type RenderFrames = (options: {
@@ -52,6 +52,8 @@ export async function exportPersonalizedGif(options: GifExportOptions): Promise<
   const { onProgress, signal } = options
   if (typeof window === 'undefined' || typeof document === 'undefined') return { ok: false, reason: 'unsupported-browser', error: 'The GIF is made in your browser, which is not available right now.' }
   if (signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled before it started.' }
+  // An animated WebP is made of canvas-encoded WebP frames: say so before rendering anything when the browser cannot (a test seam replaces the encoder).
+  if (options.animated === 'webp' && !options.encodeWebpFrame && !canvasEncodesWebp()) return { ok: false, reason: 'unsupported-codec', error: WEBP_UNSUPPORTED_MESSAGE }
   const slot = claimRenderSlot()
   if (!slot) return { ok: false, reason: 'busy', error: 'Another render is still running or finishing. Try again in a moment.' }
   const forwardAbort = () => slot.controller.abort()

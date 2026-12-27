@@ -34,13 +34,15 @@ interface Props {
 export function SceneTransitionSide({ id, direction, progress, durationFrames, width, height, children }: Props): React.JSX.Element {
   const presentation = React.useMemo(() => presentationFor(id, width, height), [id, width, height])
   if (id === 'flip-2d' || id === 'cube-2d') {
+    // The shade sits above every overlay (their zIndex runs into the thousands): the preview honours z-index and the web renderer paints
+    // in tree order, so without an explicit top zIndex the preview left logo and text unshaded while the export darkened them.
     // 2D look only (scaleX + skew + a dark overlay): no CSS perspective, so the web renderer draws what the preview draws.
     const st = twoDTransitionStyle(id, direction, progress)
     return (
       <div data-scene-transition={id} style={{ position: 'absolute', inset: 0, overflow: 'hidden', opacity: st.visible ? 1 : 0 }}>
         <div style={{ position: 'absolute', inset: 0, transformOrigin: `${st.originX} 50%`, transform: `scaleX(${st.scaleX}) skewY(${st.skewYDeg}deg)` }}>
           {children}
-          <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: st.shade, pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: st.shade, pointerEvents: 'none', zIndex: 1000000 }} />
         </div>
       </div>
     )
