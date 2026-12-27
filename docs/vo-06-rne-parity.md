@@ -5,10 +5,11 @@ Source of the work: OpenHiggsBolt branch `feat/vo-06-complete`, commit `eb344804
 first (path mapping `apps/video-outreach/src/` to `src/`); only what was missing or broken is ported. RNE keeps its own
 architecture (journal in `src/lib/outreach/recordingRecovery.js`, `storageGuard.js`, `rnnoise*.js`, Transformers.js 4.3.1 untouched).
 
-Evidence levels used below: **unit** = vitest (jsdom, fakes), **lint** = eslint, **build** = `npm run build` (see the end for
-what actually ran). **Nothing here was run in a real browser and nothing was run in production.** Behaviour that needs a real
-camera, microphone, AudioWorklet, WebCodecs encoder, File System Access dialog, MediaInfo wasm or Web Locks across real tabs
-is covered only by unit tests with fakes.
+Evidence levels used below: **implemented** (code present), **unit** (vitest, jsdom/fakes), **build** (production build of the final tree),
+**browser (synthetic)** (real Chromium against the real studio with Chromium's fake camera/microphone and ffmpeg-made clips; nothing
+real was recorded) and **production = none**: nothing here was run in production. The browser run used the Vite dev server, not the
+built `dist` (the build was run separately). Real hardware (a physical microphone, a screen share from a person, other browsers,
+Safari/Firefox) was not exercised.
 
 No new dependencies, tables, migrations, pricing or entitlement changes. No paid APIs, keys or server processing.
 
@@ -17,7 +18,7 @@ No new dependencies, tables, migrations, pricing or entitlement changes. No paid
 | Item | Where in RNE | Evidence |
 | --- | --- | --- |
 | One recording at a time across tabs (Web Lock `smartvideo-recording-session`, refused with a plain message; other studios without recovery are not held to it) | `acquireRecordingSession` in `src/lib/outreach/recordingRecovery.js`; taken in `RecorderModal.startRecording`, released in `stopAllStreams` | unit (`recordingSession.test.js`, `RecorderVo06.test.js`) |
-| Only one window may recover or delete a given unfinished take | `claimRecovery` (library function) | unit; **not yet called from the Videos-page recover/discard buttons in `OutreachStudio.js`** (see gaps) |
+| Only one window may recover or delete a given unfinished take | `claimRecovery` (library function) | unit; wired to the Videos-page Recover/Discard buttons (browser, synthetic) |
 | Forced checkpoints when the page is hidden, frozen, closed or errors | `onCheckpointEvents`, `session.checkpoint()`, `startMediaRecorder().checkpoint` (`recorder.requestData()`); registered while a recovery take runs | unit |
 | Microphone input gain -12..+12 dB with limiter, saved setting `micGain`, slider in Settings | `src/lib/recorder/gainStream.js`, `audio.js`, `RecorderModal.jsx` (applied before noise removal and the leveler; falls back to the plain mic) | unit |
 | Original-vs-enhanced A/B in "Test my microphone" | `src/lib/recorder/micChain.js` (adapted to RNE's `rnnoiseStream`/`levelStream`), `RecorderModal.testMic` | unit (chain order, skipped stages, markup) |
@@ -66,13 +67,41 @@ No new dependencies, tables, migrations, pricing or entitlement changes. No paid
 5. **Intro/outro clips were lost on reload** (kept as local blob URLs). Fixed by uploading them.
 6. **Combined-render scratch files** accumulated in the browser's private storage. Fixed.
 
+## Repairs after review (this branch, second round)
+
+| Defect | Fix | Regression test (failed before the fix) | Browser (synthetic) |
+| --- | --- | --- | --- |
+| Intro/outro clips lost when a campaign was opened or saved before the editor tools loaded | `savedClip` moved to `savedClip.js`, `persist` uses it directly | `outreach-studio-vo06-repairs.test.js` (2; 1 failed before) | |
+| Undo/redo lost states after branching from an undone state; redo ignored the limit | `editHistory.js` compares with the real top of the past stack; redo goes through the cap | `editHistory.test.js` (+5; 3 failed before) | |
+| A finished export stayed downloadable after switching campaign, recording or project | export owner/epoch; `dropExport()` on open/replace/add video; Download uses `currentExport()` | covered in `exportPlan.test.js`; browser check | download button absent in the other campaign: passed |
+| Stop did not release the job guard, so Retry did nothing; the editor had no visible Stop | `createJobGuard.cancel()` frees the slot; Stop button in the editor's apply bar | `exportPlan.test.js` (+4; 4 failed before) | Stop then Retry produced a valid WebM: passed |
+| A failed write left a partial file and the original error was replaced by a close error | `writeBlobToWritable` aborts the writable and rethrows the first error; no fallback download after a write failure | `exportPlan.test.js`, `teleprompterPresenter.test.js` (failed before) | picker write failure: original error shown, `abort()` once, no download: passed |
+| A failed HTTP response was handed to MediaInfo | `readMediaDetails` checks `res.ok`; unknown tracks stay unknown (`null`) | `mediaDetails.test.js` (5; 2 failed before) | |
+| The last recorder piece could be dropped when a timed piece was in flight at Stop | every `dataavailable` is written until the recorder's `stop` event | `stopTail.test.js` (3; 2 failed before) | |
+| Videos-page Recover/Discard could run in two tabs | `withRecoveryClaim` around Recover and Discard | `recordingRecovery.test.js` (+9) | second window holds the lock: Recover refused, nothing deleted, then recovered: passed |
+| A Screen + Camera take reopened as the camera file only | `recoverCombined` composes both files, falls back to camera with a note; the combined file keeps `hasAudio` | `recordingRecovery.test.js` | recovered 1920x1080 H.264 + AAC: passed |
+| Voiceovers were mixed before the finishing pass, so reorder/freeze moved them off the picture | voiceovers mixed after the pass (`voiceoverMixArgs`) | `mediaTools.test.js` (new, no earlier state) | |
+| Preview of the presenter window differed from the final video (`presenterFrameCss` unused) | the live preview uses `presenterFrameCss`, `container-type: inline-size` | `RecorderVo06.test.js` (3; failed before) | style uses `cqw`: passed |
+| Presenter placement shared by every studio | storage key `recorder-presenter:<studio>`; the old shared key is only read as a fallback, never changed | `presenterLayout.test.js` (2; failed before) | scoped key written, shared key untouched: passed |
+| Live sound ran 30 to about 97 ms behind the picture (one AudioContext and one stream hop per stage) | `liveChain.js`: gain + RNNoise + leveler in ONE context, chain delay told, picture held back by it (`delayVideo.js`, insertable streams, Chromium; elsewhere the picture is not delayed and the old offset remains) | `liveChain.test.js` (12, ported from the sibling app and adapted) | synthetic flash+tone fixture through the real recorder, sound-late vs chain-off: before +35 ms (noise) / +82 ms (all stages); after +0.4 (gain), +3.9 (noise), -5.7 (leveler), +3.0 ms (all); one run per setting, Chromium headless |
+| Export runner idle release / FFmpeg abort branches had no dedicated tests; a silent runner never went idle after Stop | `CANCEL_GRACE_MS` rejects after 5 s | `exportClientIdle.test.js` (5; 1 failed before), `mediaToolsLoad.test.js` (4), `mediaTools.test.js` (abort, +3) | |
+
+### Evidence of the checks on the final tree
+
+See the pull request description for the exact commands, counts and exit codes. In short: full `npm run lint` exit 0; the full
+`npm run build` (not stubbed by this branch; the build's own `stub-legacy-unresolved` plugin stubs 8 imports that are unresolved on
+`develop` too) exit 0 in a worktree that has `public/` (minus about 1.35 GB of media folders, left out for disk space) and `apps/`;
+vitest suites listed in the PR; Chromium (synthetic) 7 of 7.
+
 ## Remaining gaps (not done, not claimed)
 
-- `claimRecovery` is ported and tested but not yet wired to the Videos-page recover/discard buttons; the existing duplicate guard in `OutreachStudio.js` still applies.
-- `presenterFrameCss` (preview proportions identical to the finished video) is ported but RNE's preview still uses `camWindowStyle`.
-- The saved presenter location is shared by every studio that opens the recorder (localStorage key `recorder-presenter`).
-- No real-browser run of any item (camera/mic, WebCodecs probing, File System Access, MediaInfo wasm, real multi-tab Web Locks, the export runner). Browser compatibility is as documented per API (Web Locks, File System Access and Document Picture-in-Picture are Chromium-only or partial; each has a fallback in the code: no lock = every tab allowed, no picker = normal download).
-- Export offers MP4/WebM at 720p/1080p only (what OHB verified); 4K, MOV, MKV are not offered.
+- Draft persistence: existing storage (localStorage draft and library, IndexedDB backup, account sync) was inspected; no table or
+  migration is needed for unpublished drafts, so none was created or proposed.
+- Mic gain ordering against computer audio, voice-follow re-matching when the prospect changes, releasing the recording lock when the
+  modal is destroyed late, and keeping the voiceover recipe key across edits were noted in review and not changed.
+- The live-sync fix needs `MediaStreamTrackProcessor`/`Generator` (Chromium); Firefox and Safari record as before. The hop estimate (2.5 x the context's `baseLatency`) was calibrated on one synthetic Chromium run per setting, not on real devices.
+- Real hardware and other browsers were not tested; the browser run used synthetic media on Chromium and the Vite dev server.
+- Export offers MP4/WebM at 720p/1080p only; 4K, MOV, MKV are not offered.
 - WebGPU, OffscreenCanvas and WebAssembly SIMD were not evaluated for new integration here.
 
 ## Free APIs and libraries used by this port
