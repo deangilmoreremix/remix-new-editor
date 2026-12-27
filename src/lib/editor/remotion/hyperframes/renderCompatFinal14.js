@@ -16,6 +16,7 @@
 //                                   (rui:counter, rui:donut-chart, conic-progress-ring).
 
 import { INTER_TNUM_DIGITS } from './interTnumDigits.js';
+import { applyRenderCompatFinal17 } from './renderCompatFinal17.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const A_CM = 'data-hf14-cm', A_CM_OV = 'data-hf14-cm-ov', A_BD = 'data-hf14-bd', A_BD_EL = 'data-hf14-bd-el', A_INS = 'data-hf14-ins', A_INS_EL = 'data-hf14-ins-el', A_ONE = 'data-hf14-one';
@@ -338,5 +339,5 @@ export function applyMixedBorderCompat(root, doc = typeof document !== 'undefine
 }
 
 export function applyRenderCompatFinal14(root, doc = typeof document !== 'undefined' ? document : null) {
-  return applyColorMatrixFilterCompat(root, doc) + applyBackdropFilterCompat(root, doc) + applyInsetShadowCompat(root, doc) + applyMixedBorderCompat(root, doc) + applyTabularOneGlyphCompat(root, doc);
+  return applyColorMatrixFilterCompat(root, doc) + applyBackdropFilterCompat(root, doc) + applyInsetShadowCompat(root, doc) + applyMixedBorderCompat(root, doc) + applyTabularOneGlyphCompat(root, doc) + applyRenderCompatFinal17(root, doc);
 }
