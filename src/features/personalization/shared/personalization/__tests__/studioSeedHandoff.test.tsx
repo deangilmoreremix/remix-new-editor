@@ -76,13 +76,16 @@ describe('studio preview settings seeded into the modal', () => {
     const original = (URL as any).revokeObjectURL
     const revoke = vi.fn()
     ;(URL as any).revokeObjectURL = revoke
-    await act(async () => { ctx().openPersonalize({ source, initialGuidedStep: 4, initialPreviewSettings: studioSettings() }) })
-    await settle()
-    expect(revoke).not.toHaveBeenCalledWith('blob:http://localhost/music')
-    await act(async () => { ctx().closePersonalize() })
-    await settle()
-    expect(revoke).toHaveBeenCalledWith('blob:http://localhost/music')
-    ;(URL as any).revokeObjectURL = original
+    try {
+      await act(async () => { ctx().openPersonalize({ source, initialGuidedStep: 4, initialPreviewSettings: studioSettings() }) })
+      await settle()
+      expect(revoke).not.toHaveBeenCalledWith('blob:http://localhost/music')
+      await act(async () => { ctx().closePersonalize() })
+      await settle()
+      expect(revoke).toHaveBeenCalledWith('blob:http://localhost/music')
+    } finally {
+      ;(URL as any).revokeObjectURL = original
+    }
   })
 
   it('ignores unknown or malformed fields in the seed', async () => {

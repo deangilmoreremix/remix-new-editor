@@ -32,7 +32,8 @@ export function normalizeSeededPreviewSettings(raw: unknown): PersonalizationPre
   if (!blobs.length) return normalized
   return swap(normalized, (s) => {
     if (!s.startsWith(PLACEHOLDER)) return null
-    return blobs[Number(s.slice(PLACEHOLDER.length))] ?? null
+    const index = Number(s.slice(PLACEHOLDER.length))
+    return Number.isInteger(index) && index >= 0 && index < blobs.length ? blobs[index] : null
   }) as PersonalizationPreviewSettings
 }
 
