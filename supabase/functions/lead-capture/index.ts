@@ -27,9 +27,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
-  isForwardableWebhook, isPrivateAddress, sanitizeData, looksAutomated, emailProblem, verifyTurnstile, parseExtraDomains, emailKeyOf, emailDomain, domainAcceptsMail, isGuestOwner, needsHumanCheck, insertLeadRow, type DnsResolver, declaredEmailKeys, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, autoReplyReplyTo, sanitizeSource, attributionOf, savedWebhooks, savedNotifyEmails, uniqueEmails, isValidEmail, buildLeadEmail,
+  isForwardableWebhook, isPrivateAddress, sanitizeData, looksAutomated, emailProblem, pageEmailProblem, verifyTurnstile, parseExtraDomains, emailKeyOf, emailDomain, domainAcceptsMail, isGuestOwner, needsHumanCheck, insertLeadRow, type DnsResolver, declaredEmailKeys, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, autoReplyReplyTo, sanitizeSource, attributionOf, savedWebhooks, savedNotifyEmails, uniqueEmails, isValidEmail, buildLeadEmail,
   isCallClip, leadConfigFor, hashKey, MAX_WEBHOOKS, MAX_ATTEMPTS, hostOf, deriveSigningSecret,
   savedEsp, leadContact, espRequests, espCheckRequest, encryptSecret, decryptSecret, ESP_PROVIDERS, deliverWebhook, keyResolver, type Delivery, type DeliverDeps, type HttpCall, type Json,
+  pageTakesLeads, isQuickResend, RESEND_WINDOW_MS,
 } from "./logic.ts";
 export { isForwardableWebhook, savedWebhooks, isCallClip, leadConfigFor };
 
@@ -335,6 +336,8 @@ Deno.serve(async (req: Request) => {
     if (!SUPABASE_SERVICE_ROLE_KEY) return json(req, { ok: false, error: "Lead backend not configured" }, 500);
     const leadData = sanitizeData(body.data);
     if (!Object.keys(leadData).length) return json(req, { ok: false, error: "Empty submission" }, 400);
+    const pageEmailIssue = pageEmailProblem(leadData, body.kind);
+    if (pageEmailIssue) return json(req, { ok: false, error: pageEmailIssue }, 400);
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: pageRow, error: pageError } = await admin.from("landing_pages")
       .select("id, clerk_user_id, config, go_live_at, expires_at").eq("id", pageId).eq("published", true).maybeSingle();
@@ -344,9 +347,8 @@ Deno.serve(async (req: Request) => {
     if ((pageRow.go_live_at && new Date(pageRow.go_live_at as string).getTime() > nowMs) || (pageRow.expires_at && new Date(pageRow.expires_at as string).getTime() <= nowMs)) {
       return json(req, { ok: false, error: "Unknown page" }, 404);
     }
-    const form = ((pageRow.config as Json | null)?.form ?? null) as Json | null;
-    // A Puck page keeps its forms inside the design (no config.form); only the old template pages can switch the form off.
-    if (form && form.enabled === false) return json(req, { ok: false, error: "This page has no form" }, 400);
+    // An editable-design page keeps its forms inside the design; only the old template pages can switch their form off.
+    if (!pageTakesLeads(pageRow.config as Json | null)) return json(req, { ok: false, error: "This page has no form" }, 400);
     // The same kinds as the timeline: Lead Generator = lead-form, List Builder = list-builder, Personalizer = personalizer.
     const pageKind = typeof body.kind === "string" && KINDS.has(body.kind) && body.kind !== "call-attempt" ? body.kind : "lead-form";
     const pageClip = pageKind === "list-builder" || pageKind === "personalizer" ? "list-builder" : "landing-page";
@@ -367,6 +369,15 @@ Deno.serve(async (req: Request) => {
     const attribution = attributionOf(sanitizeSource(body.source));
     let insertError: { code?: string } | null = null;
     if (!deliverOnly) {
+      // An identical resend (double click, retry after a timeout) by the same visitor within 10 minutes is stored once. An email lead is also
+      // protected by the email_key index below; this covers leads with no email. A failed lookup never loses a lead.
+      try {
+        const since = new Date(Date.now() - RESEND_WINDOW_MS).toISOString();
+        const { data: recent, error: recentError } = await admin.from("video_leads").select("data, kind, source, created_at").eq("project_id", pageId).gte("created_at", since).order("created_at", { ascending: false }).limit(25);
+        if (!recentError && isQuickResend(recent, { data: leadData, kind: pageKind, contactId, userAgent: typeof src.userAgent === "string" ? src.userAgent.slice(0, 512) : null })) {
+          return json(req, { ok: true, stored: true, duplicate: true });
+        }
+      } catch { /* best effort */ }
       // The same repeat-sign-up rule as the published-video path: the same email on the same page is stored (and delivered) once.
       const r = await insertLeadRow((row) => admin.from("video_leads").insert(row), {
         clerk_user_id: pageRow.clerk_user_id,

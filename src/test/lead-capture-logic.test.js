@@ -5,7 +5,7 @@ import {
   isValidEmail, savedNotifyEmail, savedNotifyEmails, uniqueEmails, buildLeadEmail,
   isRetryable, backoffMs, hostOf, deriveSigningSecret, signWebhook, MAX_ATTEMPTS,
   savedEsp, leadContact, keyResolver, espRequests, espCheckRequest, encryptSecret, decryptSecret,
-  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
+  sanitizeSource, attributionOf, looksAutomated, MIN_FILL_MS, isDisposableEmail, emailProblem, pageEmailProblem, pageTakesLeads, isQuickResend, RESEND_WINDOW_MS, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, AUTO_REPLY_DEFAULT_SUBJECT, declaredEmailKeys, autoReplyReplyTo,
 } from '../../supabase/functions/lead-capture/logic.ts';
 
 describe('lead-capture webhook safety', () => {
@@ -437,5 +437,52 @@ describe('keyResolver', () => {
     const get = keyResolver('', fetchStored);
     expect(await get()).toBe('');
     expect(await get()).toBe('stored');
+  });
+});
+
+describe('page lead route email format', () => {
+  it('refuses a filled email field that is not an address', () => {
+    expect(pageEmailProblem({ Email: 'not-an-email' })).toMatch(/valid email/i);
+    expect(pageEmailProblem({ Name: 'Ann', 'E-mail': 'a@b' })).toMatch(/valid email/i);
+  });
+  it('accepts a good address, a blank optional one, other fields and call-attempts', () => {
+    expect(pageEmailProblem({ Email: 'ann@example.com', Name: 'Ann' })).toBe('');
+    expect(pageEmailProblem({ Email: '  ' })).toBe('');
+    expect(pageEmailProblem({ Phone: 'abc' })).toBe('');
+    expect(pageEmailProblem({ Email: 'bad' }, 'call-attempt')).toBe('');
+  });
+});
+
+describe('pageTakesLeads (found by the browser run: every editable-design page refused its own form)', () => {
+  it('an old template page can switch its form off', () => {
+    expect(pageTakesLeads({ form: { enabled: false } })).toBe(false);
+    expect(pageTakesLeads({ form: { enabled: true } })).toBe(true);
+    expect(pageTakesLeads({})).toBe(true);
+    expect(pageTakesLeads(null)).toBe(true);
+  });
+  it('an editable-design page keeps its forms in the design, even though its saved config carries form.enabled=false', () => {
+    expect(pageTakesLeads({ form: { enabled: false }, editor: { content: [{ type: 'Hero', props: {} }], root: { props: {} } } })).toBe(true);
+    expect(pageTakesLeads({ form: { enabled: false }, editor: null })).toBe(false);
+  });
+});
+
+describe('isQuickResend (leadStore dedupe, equivalent for video_leads)', () => {
+  const NOW = Date.parse('2026-12-24T12:00:00Z');
+  const ack = (name, at) => ({ 'ACKNOWLEDGED BY': name, 'ACKNOWLEDGED AT': at, 'PROPOSAL VERSION': '3', 'PROPOSAL TEXT ID': 'abc12345' });
+  const row = (data, ago, over = {}) => ({ data, kind: 'lead-form', created_at: new Date(NOW - ago).toISOString(), source: { contactId: 'c1', userAgent: 'UA' }, ...over });
+  const sub = (data, over = {}) => ({ data, kind: 'lead-form', contactId: 'c1', userAgent: 'UA', ...over });
+  it('a double click on a lead with no email is one inquiry, even though the timestamp answer differs', () => {
+    expect(isQuickResend([row(ack('Maya Chen', '2026-12-24T11:59:00.000Z'), 60_000)], sub(ack('maya chen', '2026-12-24T11:59:59.000Z')), NOW)).toBe(true);
+  });
+  it('is not a resend after the window, for other answers, another link, another browser, another kind, or with nothing stored', () => {
+    const a = ack('Maya Chen', 'x');
+    expect(isQuickResend([row(a, RESEND_WINDOW_MS + 1000)], sub(a), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub(ack('Sam Lee', 'x')), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub(a, { contactId: 'c2' }), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub(a, { userAgent: 'other' }), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000, { kind: 'list-builder' })], sub(a), NOW)).toBe(false);
+    expect(isQuickResend([row({ ...a, 'PROPOSAL VERSION': '4' }, 1000)], sub(a), NOW)).toBe(false);   // the text changed: a new acknowledgment
+    expect(isQuickResend([], sub(a), NOW)).toBe(false); expect(isQuickResend(null, sub(a), NOW)).toBe(false);
+    expect(isQuickResend([row(a, 1000)], sub({}), NOW)).toBe(false);
   });
 });
