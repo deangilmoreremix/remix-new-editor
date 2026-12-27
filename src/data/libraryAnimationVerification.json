@@ -236,6 +236,7 @@
     "mg:c430c730-8ff2-4a4b-86af-230563431c49",
     "mg:c480c5c8-9812-49ab-a04b-1dfef0405aa8",
     "mg:c63df7ef-fc63-491b-ae4b-30a34d88d8ae",
+    "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d",
     "mg:c70deeb4-4dbd-4b99-b755-ef391932da88",
     "mg:c77f1306-07a0-400c-aa05-303538c87ea0",
     "mg:c8675840-2115-4060-be44-0d6be2fc8827",
@@ -540,6 +541,7 @@
     "tpl:free:logo-split-reveal",
     "tpl:free:logo-stroke-draw",
     "tpl:free:loop-grid-wave",
+    "tpl:free:lower-third-glass-card",
     "tpl:free:neon-sign",
     "tpl:free:parallax-pan",
     "tpl:free:particle-snow",
@@ -665,10 +667,8 @@
     "zoom-through-transition"
   ],
   "weak": {
-    "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d": "part of it looks different in the downloaded video (up to about 3% of the animation area differs from the preview).",
     "mg:53dd0f34-fa25-4999-b317-5122f11d258c": "part of it looks different in the downloaded video (up to about 9% of the animation area differs from the preview).",
-    "hw-title": "part of it looks different in the downloaded video (up to about 30% of the animation area differs from the preview).",
-    "tpl:free:lower-third-glass-card": "part of it looks different in the downloaded video (up to about 0% of the animation area differs from the preview)."
+    "hw-title": "part of it looks different in the downloaded video (up to about 30% of the animation area differs from the preview)."
   },
   "fail": {}
 }

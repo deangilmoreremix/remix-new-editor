@@ -138,3 +138,8 @@ Still open:
 - Designs: social-reel 21:9 24.01% -> 0.22% and rve-title-split 21:9 1.06 -> 0.21, 4:3 0.83 -> 0.20 fixed. Still above 1% and not fixed (causes measured, slice-final23.md): rve-masonry-gallery 0.97-1.19 at all six ratios (Chromium snaps a transformed box in local space; the renderer's canvas clip() is not anti-aliased), scene-gradient-text-sweep 9:16 1.56 / 4:5 1.09, social-reel 9:16 1.52 (text y rounding explains the plain case only). 4:5, 4:3 and 21:9 swept over the catalog: all 146 designs render at every ratio.
 - Live audio: voice-over lateness after a stall was a measurement artefact; gain automation freezing during a stall is a Remotion limit (see AUD-004).
 - Bidi: see TXT-007.
+
+## Round 12 (final25 to final27)
+- Designs: rve-masonry-gallery is below 1.0 at all six ratios on the sampled frames (0.73-0.97; the canvas falls back to DOM cards in a scaled stage or with unsupported card content); social-reel 9:16 1.52 -> 0.91 on 4 frames but frames 28, 47 and 102 of an 8-frame check are 1.05, 1.05 and 1.16; scene-gradient-text-sweep 9:16 1.56 -> 0.54 and 4:5 1.09 -> 0.58, but its entrance spring (frames 14-30) is unchanged at 1.46-1.72 (9:16) and 1.17 (4:5 frame 22).
+- Library: 663 effective pass / 2 weak / 0 fail (661 strict); hw-title and mg:53dd0f34 remain weak (causes in ANI-006).
+- Bidi: see TXT-007. WebP and 2D transitions: see EXP-016 and TRN-003.
