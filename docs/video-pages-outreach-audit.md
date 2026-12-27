@@ -53,7 +53,7 @@ requires enhancement), **Missing**.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Puck editor, templates, picker, My Pages | Working | `src/lib/landingPages/editor/*` (alias `@page-editor/core`), 76 designs, 49 test files |
+| page editor, templates, picker, My Pages | Working | `src/lib/landingPages/editor/*` (alias `@page-editor/core`), 76 designs, 49 test files |
 | Create from existing video, from Outreach prospect | Working | `sourceRegistry.js`, `ingest.js`, `lib/outreach/landingPage.js` |
 | Create from business profile, brand kit | Enhance | `customerProfile.js` patches only name, logo, accent, links |
 | Create from website | Enhance | only already-scraped data; no paste-a-URL flow |
@@ -61,14 +61,14 @@ requires enhancement), **Missing**.
 | Generate sections from a business record | Missing | no product gallery, hours or locations components |
 | Template recommendation and industry fallback | Missing | no scoring; `pc-*`/`pd-*` names are an informal grouping |
 | Automatic branding and asset assignment | Enhance | accent and logo only; fonts, hero and galleries are manual |
-| Desktop, tablet, mobile preview; undo and redo; section duplication | Not verified | probably Puck defaults; no custom code |
+| Desktop, tablet, mobile preview; undo and redo; section duplication | Not verified | probably editor defaults; no custom code |
 | Autosave, draft recovery, version history | Implemented and tested (jsdom, real studio code) | a draft page saves itself 2.5 s after the last edit, with retry; a live page never autosaves (its edits stay a local draft until Save/Publish); unsaved edits are offered back after a refresh; the last 20 saves are kept in this browser's IndexedDB with Restore. **Per browser, not synced**; a server-side history needs a table and migration that is not written. `pageDrafts.js`, `autosave.js`, `LandingPagesStudio.js`; 16 tests |
 | Reusable sections and user templates, conditional sections, image cropping | Missing | |
 | Pre-publish quality checks | Missing | only a sample-content confirm |
 | Per-contact personalization with whitelisted tokens | Working | `landing_page_contact_tokens` RPC; no leakage between contacts |
 | Business variants and a master design | Missing | same page with different token values |
 | Interactive video on `/watch` (timed CTAs, hotspots, chapters, clickable transcript, path choices, fullscreen) | Working | `publish/interactivePlayer.js`, `viewerOverlays.js`, `WatchPage.jsx` |
-| Interactive video inside a landing page | Enhance | the Puck `VideoPlayer` has none of it |
+| Interactive video inside a landing page | Enhance | the editor `VideoPlayer` has none of it |
 | Picture-in-picture, playlists, end screens, branching beyond path choices, WebVTT `<track>` | Missing | |
 | Lead forms, webhooks, MailerLite and Kit handoff, spam checks | Working | `lead-capture`, `leadPipeline.js` |
 | Lead scoring from owner-written rules (score + reasons in Leads, sort/filter, CSV column; never a prediction) | Implemented, tested (unit + jsdom), not run in a real browser | `leadScoring.js`, rules stored in `landing_page_form_settings`, `leadsPanel.js` |
@@ -104,7 +104,7 @@ requires enhancement), **Missing**.
 
 ## 5. Dependencies (phase 25)
 
-Already present in RNE: Puck, Remotion, Mediabunny, Fontsource, Transformers.js, onnxruntime-web, Kokoro, Whisper wrappers, MediaPipe,
+Already present in RNE: page editor, Remotion, Mediabunny, Fontsource, Transformers.js, onnxruntime-web, Kokoro, Whisper wrappers, MediaPipe,
 idb-keyval, Supabase, Cheerio, Crawlee, Playwright, qrcode, gifenc, axe-core (test only).
 Not present anywhere: web-vitals, Fuse.js, MiniSearch, Culori, Color Thief, Papa Parse. `hash-wasm` is in OHB only.
 No new dependency is justified yet. Each addition needs the written case the brief asks for first.
@@ -141,7 +141,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 |---|---|---|
 | 01A | Fix the Pages button and modal loading | **Done: verified in a real browser; no source change was needed** (see below) |
 | 01B | Connect the existing Video Pages template library | **Already working and proven** (test `01B`) |
-| 01C | Connect the existing Puck editor | **Already working and proven** (test `01C`) |
+| 01C | Connect the existing page editor | **Already working and proven** (test `01C`) |
 | 01D | Connect the selected outreach video to Video Pages | **Already working and proven** (test `01D/01F/01H/01J`) |
 | 01E | Fix Personalized Image Designer integration | **Blocked** (product question below) |
 | 01F | Fix Personalized Thumbnail Designer integration | **Already working and proven** (tests `01D/01F/01H/01J`, `outreach-layouts-studio`, `outreach-layouts`) |
@@ -162,7 +162,7 @@ The tracker file named in the brief (`SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_T
 - **Finding: already connected.** Outreach's "Choose landing page" (`chooseLandingPage`, `src/components/OutreachStudio.js:3505`, on the Page step) opens the Video Pages chooser (`src/components/landing/TemplateChooser.js`) with `TEMPLATES.filter((t) => t.editable)` from `src/lib/landingPages/templates.js` (`OutreachStudio.js:3451`). The Video Pages window's own design grid uses the same list (`src/lib/landingPages/pickerModal.js:252`). There is no second library. No source change was needed.
 - **Proof:** `tests/e2e/outreach-scale/outreach-task01.spec.js`, test `01B`, in real Chromium against the real studio (stand-in backend, nothing paid, nothing leaves localhost): the chooser shows exactly the 77 editable designs Video Pages offers (none added, none missing) plus the plain video page card; picking one saves it on the campaign draft; picking the plain card drops it; neither saves anything in Video Pages.
 
-### 01C: the Puck editor
+### 01C: the page editor
 
 - **Finding: already connected.** "Edit page" (`openPageEditor`, `src/components/OutreachStudio.js:3523`) calls the Video Pages window's edit-only mode, `openLandingPagePicker({ template, data, onEdit })` (`OutreachStudio.js:3526`), which mounts the one existing page editor (`mountPageEditor`, `src/lib/landingPages/editor/mount.jsx`, loaded at `pickerModal.js:538`). "Save page" hands the edited page back through `onEdit` (`pickerModal.js:564`) into `draft.page.editor`. There is no second editor. No source change was needed.
 - **Proof:** test `01C` in `outreach-task01.spec.js` (real Chromium): choose a design, click Edit page, exactly one Video Pages window opens and the editor fills in, Save page closes it, and the edited page (same sections) is on the campaign draft; nothing was saved in Video Pages and the browser console stayed clean (apart from refused font files in this sandbox).

@@ -3,7 +3,7 @@
  * One pure module, mirrored byte for byte in both repos; each repo's quality gate adapts the result to its own issue shape.
  * Everything here is advice (warning/info), never a publish blocker.
  *
- *   pageModelFromPuck({ puck, page }) -> model     read title, description, calls to action, forms, phone/booking links
+ *   pageModelFromEditor({ editor, page }) -> model     read title, description, calls to action, forms, phone/booking links
  *   selfAuditRules(model)             -> rule hits [{ id, group:'seo'|'conversion', level:'warning'|'info', message, fix }]
  */
 export const BOOKING_HOSTS = /(^|\.)(calendly\.com|cal\.com|acuityscheduling\.com|as\.me|squareup\.com|square\.site|booksy\.com|vagaro\.com|setmore\.com|simplybook\.(me|it)|mindbodyonline\.com|fresha\.com|zocdoc\.com|opentable\.com|resy\.com|tidycal\.com|youcanbook\.me|appointlet\.com|schedulicity\.com|jane\.app|10to8\.com|meetings\.hubspot\.com|tock\.com)$/i;
@@ -27,12 +27,12 @@ export function isBookingUrl(url) {
   try { const u = new URL(String(url)); return BOOKING_HOSTS.test(u.hostname) || BOOKING_PATH.test(u.pathname); } catch { return false; }
 }
 
-/** Plain facts about a page, from its editor data (Puck) and saved page record. Tolerant of missing pieces. */
-export function pageModelFromPuck({ puck, page = {} } = {}) {
+/** Plain facts about a page, from its editor data (page editor) and saved page record. Tolerant of missing pieces. */
+export function pageModelFromEditor({ editor, page = {} } = {}) {
   const publish = page?.config?.publish || {};
   const model = { title: String(publish.seoTitle || page?.title || '').trim(), description: String(publish.metaDescription || page?.config?.subhead || '').trim(), ogImage: String(publish.ogImage || page?.poster_url || '').trim(), ctaCount: 0, formCount: 0, hasPhoneLink: false, hasBookingLink: false, hasContactLink: false, imageCount: 0, imagesWithoutAlt: 0, sections: 0 };
   const links = [];
-  for (const c of components(puck?.content)) {
+  for (const c of components(editor?.content)) {
     model.sections += 1; const p = c.props;
     for (const [k, v] of Object.entries(p)) if (typeof v === 'string' && v.trim() && LINK_KEY.test(k)) links.push({ url: v.trim(), label: '' });
     for (const key of ['buttons', 'links']) if (Array.isArray(p[key])) p[key].forEach((b) => { if (b && typeof b === 'object' && !isComponent(b) && typeof b.url === 'string' && b.url.trim()) links.push({ url: b.url.trim(), label: String(b.label || ''), cta: key === 'buttons' }); });
@@ -53,7 +53,7 @@ export function pageModelFromPuck({ puck, page = {} } = {}) {
 
 const hit = (id, group, level, message, fix) => ({ id, group, level, message, fix });
 
-/** @param {ReturnType<typeof pageModelFromPuck>} m */
+/** @param {ReturnType<typeof pageModelFromEditor>} m */
 export function selfAuditRules(m) {
   const out = [];
   const tl = (m.title || '').length; const dl = (m.description || '').length;

@@ -25,13 +25,18 @@ describe('landing header: All studios menu', () => {
   it('lists the outreach and sales studios together, with the add-ons tagged', () => {
     for (const id of ['smartwarmupai', 'smartreports', 'agentsdr', 'smartsales']) expect(ids, id).toContain(id);
     // the paid add-ons carry the tag; SmartWarmupAI is one of them
-    ['outreach', 'smartwarmupai', 'agentsdr', 'viral', 'smartsales'].forEach((id) => expect(STUDIO_MENU_ITEMS[id][2], id).toBe('Upgrade'));
+    ['outreach', 'smartwarmupai', 'agentsdr', 'viral'].forEach((id) => expect(STUDIO_MENU_ITEMS[id][2], id).toBe('Upgrade'));
     const header = LandingHeader();
     document.body.appendChild(header);
     const row = (id) => header.querySelector(`a[data-studio="${id}"]`);
     expect(row('smartsales')).toBeTruthy();
     expect(row('smartwarmupai').textContent).toMatch(/Upgrade/);
     header.remove();
+  });
+
+  it('tags the bonus studios', () => {
+    ['smartsales', 'smartreports', 'smartchat', 'media-hub', 'smart-video-studio']
+      .forEach((id) => expect(STUDIO_MENU_ITEMS[id][2], id).toBe('Bonus'));
   });
 
   it('opens and closes with the button, Escape and an outside click', () => {
