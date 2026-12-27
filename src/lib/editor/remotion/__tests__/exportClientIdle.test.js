@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { exportModel, releaseExportRunner, exportRunnerState, RUNNER_IDLE_MS, CANCEL_GRACE_MS } from '../exportClient.js';
 
 const frame = () => document.querySelector('iframe[title="Video export"]');
-const say = (data) => window.dispatchEvent(new MessageEvent('message', { data, source: frame().contentWindow }));
+const say = (data) => window.dispatchEvent(new window.MessageEvent('message', { data, source: frame().contentWindow }));
 const tick = async (ms = 0) => { await vi.advanceTimersByTimeAsync(ms); };
 
 describe('export runner lifetime', () => {

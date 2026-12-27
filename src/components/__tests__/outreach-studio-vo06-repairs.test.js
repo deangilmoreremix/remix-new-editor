@@ -6,7 +6,11 @@ const flush = () => new Promise((r) => setTimeout(r, 30));
 const CLIP = (n) => ({ src: `https://cdn.example/${n}.mp4`, duration: 3.5, name: n });
 
 describe('Video Outreach studio: repairs found in review (VO-06)', () => {
-  beforeEach(() => { document.body.innerHTML = ''; localStorage.clear(); });
+  beforeEach(() => {
+    document.body.innerHTML = ''; localStorage.clear();
+    // jsdom has no canvas: opening a campaign draws its thumbnail, so give it a context that accepts every call.
+    HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ width: 0, addColorStop() {} })), set: (t, k, v) => { t[k] = v; return true; } });
+  });
 
   it('keeps uploaded intro and outro clips when a saved campaign is opened before the editor tools have loaded', async () => {
     const draft = { name: 'Saved', campaign: { id: 'c1', links: [] }, contacts: [], video: { url: 'https://cdn.example/v.mp4', duration: 10, hasAudio: true, type: 'upload' }, edit: { trimStart: 0, trimEnd: null, cuts: [], before: CLIP('intro'), after: CLIP('outro') } };

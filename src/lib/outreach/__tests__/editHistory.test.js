@@ -41,7 +41,7 @@ describe('edit undo / redo', () => {
   it('keeps the restored state when a new change is made after an undo (A -> B, undo, A -> C)', () => {
     const h = createEditHistory(); const A = E(); const B = E({ trimStart: 1 }); const C = E({ trimStart: 2 });
     h.push(A); // about to change A to B
-    let cur = h.undo(B); expect(cur).toEqual(A); // back at A
+    const cur = h.undo(B); expect(cur).toEqual(A); // back at A
     h.push(cur); // about to change A to C: A must be remembered
     expect(h.canUndo()).toBe(true);
     expect(h.undo(C)).toEqual(A);
