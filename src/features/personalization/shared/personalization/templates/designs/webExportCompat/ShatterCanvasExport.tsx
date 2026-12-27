@@ -10,7 +10,7 @@
  * words are drawn at the same places, with the same baseline rule the renderer uses.
  */
 import React from 'react'
-import { fragmentBounds, gradientLine, parseFirstTextShadow, parseLinearGradient, type ParsedLinearGradient } from './shatterCanvas'
+import { fragmentBounds, gradientLine, parseFirstTextShadow, parseLinearGradient, snapFragmentWindow, splitLineRuns, type ParsedLinearGradient } from './shatterCanvas'
 
 export interface ShatterCanvasFragment {
   col: number
@@ -65,18 +65,22 @@ function measureTitle(root: HTMLElement): { words: Word[]; font: string; letterS
   const fontHeight = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent
   const words: Word[] = []
   const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node.textContent ?? ''
-    const re = /\S+/g
-    for (let match = re.exec(text); match; match = re.exec(text)) {
-      const range = document.createRange()
-      range.setStart(node, match.index)
-      range.setEnd(node, match.index + match[0].length)
-      const r = range.getBoundingClientRect()
-      const halfLeading = (r.height / ratio - fontHeight) / 2
+    // One segment per run of characters on the same line: a word that wraps (at a hyphen, or in a narrow 9:16 tile) is two segments.
+    const rects: DOMRect[] = []
+    for (let i = 0; i < text.length; i++) {
+      range.setStart(node, i)
+      range.setEnd(node, i + 1)
+      rects.push(range.getBoundingClientRect())
+    }
+    for (const run of splitLineRuns(text, rects.map((r) => r.top))) {
+      const first = rects[run.start]
+      const halfLeading = (first.height / ratio - fontHeight) / 2
       // Same baseline rule as the renderer, then snapped to a whole pixel in the tile's own space like a browser does (measured: 1.00 % -> 0.88 %).
-      const baseline = Math.round((r.top - rootRect.top) / ratio + m.fontBoundingBoxAscent + halfLeading)
-      words.push({ text: match[0], x: (r.left - rootRect.left) / ratio, y: baseline })
+      const baseline = Math.round((first.top - rootRect.top) / ratio + m.fontBoundingBoxAscent + halfLeading)
+      words.push({ text: text.slice(run.start, run.end), x: (first.left - rootRect.left) / ratio, y: baseline })
     }
   }
   return {
@@ -139,20 +143,16 @@ export const ShatterCanvasExport: React.FC<ShatterCanvasProps> = ({ width, heigh
       lctx.translate(cx, cy)
       lctx.rotate((frag.rotation * Math.PI) / 180)
       lctx.translate(-cx, -cy)
-      // A browser snaps the overflow clip (and the tile box) to whole pixels in the element's own space and then rotates the snapped rect.
-      const cl = Math.round(x0)
-      const ct = Math.round(y0)
+      // A browser snaps a transformed element's box in its OWN space (see snapFragmentWindow: right = round(left) + round(width)).
+      const snapped = snapFragmentWindow(x0, y0, fw, fh, frag.col, frag.row, boxWidth, boxHeight)
       lctx.beginPath()
-      lctx.rect(cl, ct, Math.round(x0 + fw) - cl, Math.round(y0 + fh) - ct)
+      lctx.rect(snapped.clip.x, snapped.clip.y, snapped.clip.w, snapped.clip.h)
       lctx.clip()
-      const tl = Math.round(originX)
-      const tt = Math.round(originY)
-      const tw = Math.round(originX + boxWidth) - tl
-      const th = Math.round(originY + boxHeight) - tt
-      lctx.translate(tl, tt)
+      lctx.translate(snapped.tile.x, snapped.tile.y)
+      const tw = snapped.tile.w
+      const th = snapped.tile.h
       lctx.fillStyle = fillStyleFor(lctx, fill, tw, th)
       lctx.fillRect(0, 0, tw, th)
-      lctx.translate(originX - tl, originY - tt)
       lctx.font = text.font
       lctx.letterSpacing = text.letterSpacing
       if (text.kerning) lctx.fontKerning = text.kerning as CanvasFontKerning

@@ -23,6 +23,8 @@ const report = []
 for (const id of ids) {
   const info = await page.evaluate((c) => window.__cmpInfo(c), { id, aspect })
   if (!(await page.evaluate(([i, a]) => window.__auditSupported(i, a), [id, aspect])).supported) { report.push({ id, aspect, blocked: true }); continue }
+  // slice final19: the viewport must hold the whole composition (a 9:16 frame is 1920 tall; at 1200 only the top 62% was compared before)
+  await page.setViewportSize({ width: Math.max(2000, info.width + 40), height: Math.max(1200, info.height + 40) })
   const rows = []
   const span = opt('span', '120') === 'full' ? info.frames - 1 : Math.min(info.frames - 1, 120) // full: entrance, settled and exit all sampled
   const explicit = opt('frames', '') ? opt('frames', '').split(',').map(Number) : null

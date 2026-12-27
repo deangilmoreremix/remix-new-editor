@@ -28,6 +28,9 @@ export const DURATION_FRAMES = 120;
 // ADDED (export only): CSS text-shadow blur radius 30px is a Gaussian of sigma 15px.
 const SHADOW_SIGMA = 15;
 
+// ADDED (export only): once converged the canvas draws the tile as ONE window (no seams, no per-fragment clip).
+const SETTLED_FRAGMENT = [{ col: 0, row: 0, offsetX: 0, offsetY: 0, rotation: 0 }];
+
 const FONT = '-apple-system, "Segoe UI", Roboto, sans-serif';
 
 // Deterministic seeded PRNG (LCG) so the scatter layout is stable per render.
@@ -142,8 +145,8 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
   // ADDED (export only): while exporting, the fragments are drawn on one canvas (ShatterCanvasExport) and the DOM fragment is only a hidden, unrotated
   // measuring copy of the tile. Falls back to the DOM fragments when the tile background is not a plain gradient or colour.
   const measureRef = React.useRef<HTMLDivElement>(null);
-  const canvasMode = exporting && progress < 1 && parseTileFill(tileBackground) !== null;
-  const separateShadow = exporting && progress >= 1;
+  const canvasMode = exporting && parseTileFill(tileBackground) !== null;
+  const separateShadow = exporting && progress >= 1 && !canvasMode;
   const titleStyle: React.CSSProperties = {
     fontFamily: FONT,
     fontSize: scale * 0.26,
@@ -236,9 +239,9 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
           originY={inset}
           boxWidth={width - inset * 2}
           boxHeight={height - inset * 2}
-          cols={cols}
-          rows={rows}
-          fragments={fragments}
+          cols={progress >= 1 ? 1 : cols}
+          rows={progress >= 1 ? 1 : rows}
+          fragments={progress >= 1 ? SETTLED_FRAGMENT : fragments}
           opacity={progress}
           tileBackground={tileBackground}
           measureRef={measureRef}

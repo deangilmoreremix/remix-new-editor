@@ -140,3 +140,58 @@ export function fragmentBounds(f: FragmentTransformInput): { left: number; top: 
   }
   return { left, top, right, bottom }
 }
+
+export interface LineRun {
+  start: number
+  /** Exclusive. */
+  end: number
+}
+
+/**
+ * Splits text into drawable runs: a run ends at white space or where the next character sits on another line (its top differs by more than
+ * 1 px from the run's first character), so a word that wraps (at a hyphen, or in a narrow 9:16 tile) is drawn as two runs where the browser put them.
+ * `tops[i]` is the measured top of character i (ignored for white space).
+ */
+export function splitLineRuns(text: string, tops: number[]): LineRun[] {
+  const runs: LineRun[] = []
+  let start = -1
+  let lineTop = 0
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text[i])) {
+      if (start >= 0) runs.push({ start, end: i })
+      start = -1
+      continue
+    }
+    if (start >= 0 && Math.abs(tops[i] - lineTop) > 1) {
+      runs.push({ start, end: i })
+      start = -1
+    }
+    if (start < 0) {
+      start = i
+      lineTop = tops[i]
+    }
+  }
+  if (start >= 0) runs.push({ start, end: text.length })
+  return runs
+}
+
+export interface SnappedWindow {
+  clip: { x: number; y: number; w: number; h: number }
+  /** The tile inside the window: position (page) and size. */
+  tile: { x: number; y: number; w: number; h: number }
+}
+
+/**
+ * Pixel snapping of a transformed fragment window, as measured in Chromium (36 windows, frame 48 of scene-shatter-reveal): the element's origin
+ * is rounded, and its size is rounded by itself, so right = round(left) + round(width) (NOT round(left + width), which is 1 px wider in about a
+ * third of the windows and hid the hairline gaps the browser shows between neighbours). The tile inside sits at (-col * w, -row * h) from the
+ * window origin, snapped the same way.
+ */
+export function snapFragmentWindow(x0: number, y0: number, fw: number, fh: number, col: number, row: number, boxWidth: number, boxHeight: number): SnappedWindow {
+  const cl = Math.round(x0)
+  const ct = Math.round(y0)
+  return {
+    clip: { x: cl, y: ct, w: Math.round(fw), h: Math.round(fh) },
+    tile: { x: cl + Math.round(-col * fw), y: ct + Math.round(-row * fh), w: Math.round(boxWidth), h: Math.round(boxHeight) },
+  }
+}

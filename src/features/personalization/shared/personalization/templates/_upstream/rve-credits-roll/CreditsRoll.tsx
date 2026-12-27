@@ -44,6 +44,8 @@
 // `CreditsRollEntry` / props types, the `defaultCreditsRollProps` object and
 // a trailing default export.
 //
+// ADDED (slice final19): the two edge-fade divs come after the list in DOM order (see the comment in the JSX).
+//
 // NOT TOUCHED: the scroll formula `height - frame * scrollSpeed` (line 21,
 // still reading the composition height from `useVideoConfig()`), the
 // z-index of the fades, the weights, the letter spacing and the uppercase
@@ -139,28 +141,6 @@ export const CreditsRoll: React.FC<CreditsRollProps> = ({
     >
       <div
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: fadeHeight,
-          background: `linear-gradient(to bottom, ${backgroundColor}, transparent)`,
-          zIndex: 2,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: fadeHeight,
-          background: `linear-gradient(to top, ${backgroundColor}, transparent)`,
-          zIndex: 2,
-        }}
-      />
-      <div
-        style={{
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -204,6 +184,31 @@ export const CreditsRoll: React.FC<CreditsRollProps> = ({
           </div>
         ))}
       </div>
+      {/* ADDED (slice final19): the two edge fades are painted AFTER the scrolling list in DOM order (same stacking in a browser: they are positioned with
+          z-index 2 and the list is not; the web renderer ignores z-index and paints in DOM order, so before this the fades were under the text and the
+          lines that scroll through the top and bottom edge were not faded in the export). */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: fadeHeight,
+          background: `linear-gradient(to bottom, ${backgroundColor}, transparent)`,
+          zIndex: 2,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: fadeHeight,
+          background: `linear-gradient(to top, ${backgroundColor}, transparent)`,
+          zIndex: 2,
+        }}
+      />
     </div>
   );
 };
