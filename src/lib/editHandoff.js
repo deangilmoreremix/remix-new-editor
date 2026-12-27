@@ -9,7 +9,6 @@ export const EDIT_GROUPS = [
   { title: 'Cut and arrange', editors: [
     { id: 'timeline', label: 'Timeline' },
     { id: 'workbench', label: 'Workbench' },
-    { id: 'smartchat', label: 'SmartChat' },
   ] },
   { title: 'Change with AI', editors: [
     { id: 'video', label: 'Video Studio' },

@@ -31,7 +31,7 @@ describe('editHandoff', () => {
     expect(sessionStorage.getItem('smartvid_workbench_handoff')).toContain(item.url);
   });
 
-  it('offers the six editors', () => {
-    expect(EDIT_GROUPS.flatMap((g) => g.editors.map((e) => e.id))).toEqual(['timeline', 'workbench', 'smartchat', 'video', 'lipsync', 'videotools']);
+  it('offers the five editors', () => {
+    expect(EDIT_GROUPS.flatMap((g) => g.editors.map((e) => e.id))).toEqual(['timeline', 'workbench', 'video', 'lipsync', 'videotools']);
   });
 });
