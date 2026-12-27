@@ -691,6 +691,13 @@ export function OutreachStudio() {
     apply.setAttribute('data-edit-apply', '');
     apply.disabled = !total.changed || !!busy;
     apply.addEventListener('click', () => applyEdits());
+    if (busy && abort) {
+      // The editor covers the page, so its own Stop is here: it cancels the render and frees the job guard, then Retry works.
+      const stopRender = button('Stop', { small: true });
+      stopRender.setAttribute('data-edit-stop', '');
+      stopRender.addEventListener('click', stopWork);
+      row.append(stopRender);
+    }
     const personal = tools ? edit.overlays.filter(tools.isPersonal).length + edit.broll.filter(tools.isPersonal).length : 0;
     if (currentExport() && !busy) {
       const dl = button('Download edited video', { small: true });
@@ -1621,7 +1628,7 @@ export function OutreachStudio() {
         if (got.note) notice = got.note;
         let blob = got.blob;
         try { blob = await (await import('../lib/recorder/webmDuration.js')).withWebmDuration(blob, group.durationMs); } catch { /* the file plays without it */ }
-        const hasAudio = /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
+        const hasAudio = got.combined ? got.hasAudio !== false : /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
         const ok = group.kind === 'audio'
           ? await voiceSampleFrom(blob)
           : await addVideo(blob, { duration: Math.max(1, Math.round(group.durationMs / 1000)), hasAudio, type: got.combined ? 'both' : group.kind === 'both' ? 'camera' : group.kind, name: `recovered.${/mp4/.test(got.blob.type) ? 'mp4' : 'webm'}` });

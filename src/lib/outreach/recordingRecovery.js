@@ -194,7 +194,8 @@ export async function recoverCombined(group, { store = defaultStore(), compose }
   if (cam.truncated || scr.truncated) return { ...cam, combined: false, note: 'Part of this recording could not be read, so the camera recording (with your voice) was recovered on its own.' };
   try {
     const out = await compose({ screen: scr.blob, camera: cam.blob, seconds });
-    return { blob: out.blob, chunks: cam.chunks, expected: cam.expected, truncated: false, combined: true, note: '' };
+    // The composed file carries the camera's sound (the screen track has none of its own), so its type says nothing: the camera file does.
+    return { blob: out.blob, chunks: cam.chunks, expected: cam.expected, truncated: false, combined: true, note: '', hasAudio: /opus|vorbis|mp4a|aac/i.test(cam.blob.type) };
   } catch (err) {
     return { ...cam, combined: false, note: `${err?.message || 'Screen and camera could not be combined.'} The camera recording (with your voice) was recovered on its own.` };
   }

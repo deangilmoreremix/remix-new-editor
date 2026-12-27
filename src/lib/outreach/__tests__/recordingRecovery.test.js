@@ -174,6 +174,15 @@ describe('a Screen + Camera take is recovered as the combined recording', () => 
     expect(r.combined).toBe(true); expect(await blobText(r.blob)).toBe('combined');
     expect(seen).toEqual({ screen: 'scr1-scr2', camera: 'cam1-cam2', seconds: 3 });
   });
+  it('says the combined recording has sound when the camera file does (the composed file carries the camera sound)', async () => {
+    const store = memoryStore();
+    const w = await openJournal({ id: 'webcam2000', prefix: 'webcam', mimeType: 'video/webm;codecs=vp8,opus', startedAt: 2000, store, nav: roomy, now: () => 5000 });
+    const d = await openJournal({ id: 'display2000', prefix: 'display', mimeType: 'video/webm;codecs=vp8', startedAt: 2000, store, nav: roomy, now: () => 5000 });
+    await w.append(new Blob(['c'])); await d.append(new Blob(['s']));
+    const g = (await listUnfinished({ store, now: 1e6 }))[0];
+    const r = await recoverCombined(g, { store, compose: async () => ({ blob: new Blob(['x'], { type: 'video/mp4' }) }) });
+    expect(r.combined).toBe(true); expect(r.hasAudio).toBe(true);
+  });
   it('falls back to the camera file, with a note, when composing fails or a file is incomplete', async () => {
     const store = memoryStore(); const g = await both(store);
     const failed = await recoverCombined(g, { store, compose: async () => { throw new Error('renderer missing'); } });
