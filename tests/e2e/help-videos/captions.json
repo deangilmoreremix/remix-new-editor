@@ -341,5 +341,20 @@
     "first-section": "Give each section its own styles and a length",
     "add-section": "Add section appends more parts, such as a verse and an outro",
     "remove-section": "The x button removes a section you do not need"
+  },
+  "llm-skill-builder-more": {
+    "open-skills": "Skills are saved instructions. New skill opens the start page",
+    "blank-skill": "Blank skill makes an empty skill you fill in yourself",
+    "fill-blank": "Give it a name and say when the assistant should use it",
+    "copy-skill": "Copy SKILL.md copies the skill as text. Nothing leaves this page",
+    "import-skill": "Import SKILL.md asks for pasted text and adds it as a new skill",
+    "delete-skill": "Delete removes a custom skill from your list"
+  },
+  "edit-multicam-cut": {
+    "two-cameras": "Two video clips overlap, one on each track",
+    "select": "Select one camera. The Multicam section appears in the inspector",
+    "length": "Length sets how many seconds from the playhead to switch",
+    "cut": "Cut to this camera switches that stretch to this camera",
+    "result": "The other camera is removed for that stretch, so this camera now covers it"
   }
 }

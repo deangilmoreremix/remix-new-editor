@@ -261,6 +261,7 @@ export const CLIPS: Record<string, string> = {
   'edit caption export txt': 'edit-captions',
   'edit multicam length': 'edit-multicam',
   'edit multicam ungroup': 'edit-multicam',
+  'edit multicam cut to camera': 'edit-multicam-cut',
   'edit pack file': 'edit-packs-health',
   'edit pack url': 'edit-packs-health',
   'edit pack install url': 'edit-packs-health',

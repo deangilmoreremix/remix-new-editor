@@ -21,5 +21,4 @@ One bullet per feature. Hover cards for these controls exist but have no demo cl
 - Edit / Mask tool (partial): the object list, Accept and a real mask need a model run.
 - Edit / Transitions and zoom (partial): Follow subject > Start tracking and Apply (fails on production, see HELP_VIDEOS_RECORDED.md).
 - Edit / Captions (partial): Add translation sends the lines out and was not pressed.
-- Edit / Multicam (partial): Cut to this camera is not shown.
 - Edit / Plugin packs, media health and local AI models (partial): an actual install, Relink with a real missing file, and download or delete of a local model were not done.

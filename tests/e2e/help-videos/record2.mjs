@@ -16,6 +16,7 @@
 //   covers edit-, spaces-, sets- and assistant- chapters (own GET /assets/* chunks are let through). edit-captions hides the floating Ask SmartVideo bubble because it
 //   covers the Captions controls at the bottom of the inspector.
 // Batch 6 (Spaces chapter spaces-music-composition): OUT_NAME=out6. Adds Music Prompt and Composition Plan nodes from the canvas palette and fills their fields; Write music direction is only pointed at.
+// Batch 7 (chapters llm-skill-builder-more, edit-multicam-cut): OUT_NAME=out7. Local only: Blank skill, Copy SKILL.md (clipboard), Import SKILL.md (short typed text answers the paste box), Delete, and Cut to this camera.
 // Env: CHAPTERS=id1,id2 records only those. Usage: node tests/e2e/help-videos/record2.mjs   (setup2.mjs first, cleanup2.mjs after)
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -758,6 +759,37 @@ const CHAPTERS = [
     await step('add-section', async () => { await press(page, H(page, 'spaces node plan add section')); await sleep(900); await press(page, H(page, 'spaces node plan add section')); await sleep(1200); });
     await step('remove-section', async () => { await press(page, H(page, 'spaces node plan remove section').last()); await sleep(1500); });
   } },
+
+  // Batch 7: the Skill builder items batch 3 did not show (Blank skill, Copy SKILL.md, Import SKILL.md, Delete) and Multicam's Cut to this camera.
+  // Everything is local: the skill list lives in the browser, Copy SKILL.md only fills the clipboard, and Import SKILL.md reads a short SKILL.md typed into the browser's own paste box.
+  { id: 'llm-skill-builder-more', title: 'Skill builder: blank skill, copy, import and delete', prep: async (page) => { await llmTab(page); }, body: async ({ page, step }) => {
+    await step('open-skills', async () => { await llmTab(page); await press(page, page.locator('button').filter({ hasText: /^\s*Skills\s*$/ }), { pause: 300 }); await sleep(900); await press(page, H(page, 'llm new skill'), { pause: 250 }); });
+    await step('blank-skill', async () => { await press(page, H(page, 'llm blank skill'), { pause: 400 }); await sleep(1200); });
+    await step('fill-blank', async () => {
+      await typeIn(page, H(page, 'llm skill name'), 'quick-gap-check', { delay: 30 });
+      await typeIn(page, H(page, 'llm skill description'), 'Looks for gaps in the timeline. Use before a final export.', { delay: 12 });
+      await press(page, H(page, 'llm save skill'), { pause: 250 });
+    });
+    await step('copy-skill', async () => { await press(page, H(page, 'llm copy skill md'), { pause: 450 }); await sleep(900); });
+    await step('import-skill', async () => {
+      // window.prompt is the app's own paste box; it is not part of the page, so it is answered here with a short local SKILL.md.
+      page.removeAllListeners('dialog');
+      page.once('dialog', (d) => d.accept('---\nname: caption-check\ndescription: Checks that every caption fits on screen. Use before export.\n---\n# Caption check\n\nList the captions that run past the frame.').catch(() => {}));
+      await press(page, H(page, 'llm import skill'), { pause: 450 }); await sleep(1800);
+    });
+    await step('delete-skill', async () => { page.on('dialog', (d) => d.dismiss().catch(() => {})); await press(page, H(page, 'llm delete skill'), { pause: 450 }); await sleep(1500); });
+  } },
+
+  { id: 'edit-multicam-cut', title: 'Edit: multicam, Cut to this camera', prep: async (page) => {
+    await editTab(page); await secondCamera(page);
+    await clipOn(page, 0).click().catch(() => {}); await sleep(500); await openInspector(page);
+  }, body: async ({ page, step }) => {
+    await step('two-cameras', async () => { await point(page, clipOn(page, 0), { pause: 800 }); await point(page, clipOn(page, 1), { pause: 1200 }); });
+    await step('select', async () => { await press(page, clipOn(page, 0)); await sleep(600); await scrollInspector(page, 'end'); await sleep(500); await point(page, page.locator('[data-testid="clip-multicam"]'), { pause: 900 }); });
+    await step('length', async () => { await slideEdit(page, H(page, 'edit multicam length'), 0.3); await sleep(800); });
+    await step('cut', async () => { await scrollInspector(page, 'end'); await press(page, H(page, 'edit multicam cut to camera')); await sleep(2000); });
+    await step('result', async () => { await point(page, clipOn(page, 1), { pause: 1500 }); });
+  } },
 ];
 
 // ------------------------------------------------------------------------------------------------ runner
@@ -797,8 +829,8 @@ for (const [index, chapter] of CHAPTERS.entries()) {
   if (chapter.viewport) await ctx.addInitScript(() => { const s = document.createElement('style'); s.textContent = '#__cap{font-size:22px!important;max-width:92vw!important;padding:10px 16px!important;bottom:18px!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
   if (chapter.capTop) await ctx.addInitScript(() => { const s = document.createElement('style'); s.textContent = '#__cap{bottom:auto!important;top:6px!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
   // Director chapters: abort (and say so) any request to a function or to an LLM / generation host. None is expected; this is the safety net.
-  if (chapter.id.startsWith('director-')) await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: SITE }); // Copy Claude prompt only fills the clipboard
-  if (/^(director|edit|sets|spaces|assistant)-/.test(chapter.id)) await ctx.route(/\/functions\/v1\/|api\.openai\.com|api\.anthropic\.com|fal\.(run|ai)|muapi|runpod|higgsfield|elevenlabs|replicate\.com|generativelanguage\.googleapis/i, (route) => { const u = new URL(route.request().url()); if (u.host === new URL(SITE).host && route.request().method() === 'GET' && /^\/assets\//.test(u.pathname)) return route.continue(); /* the app's own script chunks (some have "muapi" in their file name) are not provider calls */ console.log(`    BLOCKED ${route.request().method()} ${u.host}${u.pathname.slice(0, 60)}`); return route.abort(); });
+  if (chapter.id.startsWith('director-') || chapter.id === 'llm-skill-builder-more') await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: SITE }); // Copy Claude prompt only fills the clipboard
+  if ((/^(director|edit|sets|spaces|assistant)-/.test(chapter.id) || chapter.id === 'llm-skill-builder-more')) await ctx.route(/\/functions\/v1\/|api\.openai\.com|api\.anthropic\.com|fal\.(run|ai)|muapi|runpod|higgsfield|elevenlabs|replicate\.com|generativelanguage\.googleapis/i, (route) => { const u = new URL(route.request().url()); if (u.host === new URL(SITE).host && route.request().method() === 'GET' && /^\/assets\//.test(u.pathname)) return route.continue(); /* the app's own script chunks (some have "muapi" in their file name) are not provider calls */ console.log(`    BLOCKED ${route.request().method()} ${u.host}${u.pathname.slice(0, 60)}`); return route.abort(); });
   const page = await ctx.newPage();
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
   if (process.env.LOG_NET) page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'OPTIONS') console.log(`    net ${r.method()} ${new URL(r.url()).host}${new URL(r.url()).pathname.slice(0, 60)}`); });
