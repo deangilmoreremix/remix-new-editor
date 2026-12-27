@@ -1893,12 +1893,13 @@ export class PreviewMediaModal extends BaseModal {
     try {
       const { default: WaveSurfer } = await import('wavesurfer.js');
       host.textContent = '';
+      // create() starts the load itself; a second ws.load() would abort it and fail the waveform.
       const ws = WaveSurfer.create({
-        container: host, media: this.media, height: 56, normalize: true,
+        container: host, media: this.media, url: this.media.currentSrc || this.media.src, height: 56, normalize: true,
         waveColor: 'rgba(255,255,255,0.35)', progressColor: '#d9ff00', cursorColor: '#d9ff00', barWidth: 2, barGap: 1, barRadius: 2,
       });
       this._wavesurfer = ws;
-      await ws.load(this.media.currentSrc || this.media.src);
+      await new Promise((resolve, reject) => { ws.once('ready', resolve); ws.once('error', reject); });
       host.dataset.state = 'ready';
     } catch (err) {
       try { this._wavesurfer?.destroy(); } catch { /* ignore */ }

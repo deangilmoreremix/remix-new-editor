@@ -267,12 +267,7 @@ export function LibraryPage() {
         }
       }
       mk('Delete', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>', () => {
-        if (!confirmDeleteGeneration(item.url, item.type)) return;
-        // Keep MuAPI's own history from restoring it on the next load.
-        import('../lib/serverHistory.js').then((m) => m.rememberDeletedUrl(item.url)).catch(() => {});
-        historyCache = (historyCache || []).filter((i) => i.url !== item.url);
-        updateCounts(historyCache);
-        renderGrid();
+        deleteResult(item);
       });
       card.appendChild(quick);
 
@@ -490,6 +485,17 @@ export function LibraryPage() {
     }
   }
 
+  // Asks first; used by the card and the viewer. False when the person cancels.
+  function deleteResult(item) {
+    if (!confirmDeleteGeneration(item.url, item.type)) return false;
+    // Keep MuAPI's own history from restoring it on the next load.
+    import('../lib/serverHistory.js').then((m) => m.rememberDeletedUrl(item.url)).catch(() => {});
+    historyCache = (historyCache || []).filter((i) => i.url !== item.url);
+    updateCounts(historyCache);
+    renderGrid();
+    return true;
+  }
+
   function formatDate(value) {
     const d = new Date(value || '');
     return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -579,6 +585,11 @@ export function LibraryPage() {
             openPersonalization({ studioId: item.studio || 'video', mediaUrl: item.url, mediaType: 'video', prompt: item.prompt || '' });
           },
         }] : []),
+        {
+          id: 'delete',
+          label: 'Delete',
+          onClick: () => { if (deleteResult(item)) detailView.hide(); },
+        },
       ],
     });
     detailView.show();
