@@ -1,3 +1,8 @@
+import { ProductLibrary } from '../../products/ProductLibrary';
+import { applyPreset, replaceBrief } from '../../products/catalog';
+import { TeamReview } from '../../agent/team/TeamReview';
+import { teamModel } from '../../agent/team/model';
+import { captureTeamTimeline } from '../../agent/team/timeline';
 import { createPortal } from 'react-dom';
 import { theme } from '../../theme';
 import { BrandMark, Icon, OpenChatCutWordmark } from '../icons';
@@ -24,6 +29,8 @@ function ChangeLogPortal({ controller }: { controller: ChatPanelController }) {
   return createPortal(
     <AgentChangeLogMenu
       changeLog={agent.changeLog}
+      currentDoc={controller.props.ctx.getDoc()}
+      pause={controller.props.pauseForReview}
       running={agent.running}
       canRollback={agent.canRollbackChangeSession}
       onRollback={agent.rollbackChangeSession}
@@ -57,6 +64,9 @@ function ChatHeader({ controller }: { controller: ChatPanelController }) {
         <small>{t('Agent 工作台')}</small>
       </span>
     </div>
+    {composer.mode !== 'ask' && <TeamReview key={props.projectId} busy={agent.running || !!agent.proposal} projectId={props.projectId}
+      model={() => teamModel(props.projectId)}
+      capture={selected => captureTeamTimeline(props.ctx, selected)} />}
     <AgentRunInspector projectId={props.projectId} />
     <button type="button" onClick={() => {
       agent.clearHistory();
@@ -81,7 +91,7 @@ function ChatOnboarding({ controller }: { controller: ChatPanelController }) {
     <div className="cc-chat-starter-list">
       {EMPTY_PROJECT_STARTERS.map((starter) => (
         <button type="button" key={starter.label} onClick={() => {
-          composer.setInput(t(starter.prompt));
+          composer.setInput(draft => applyPreset({ draft, prompt: t(starter.prompt) }));
           requestAnimationFrame(() => composer.taRef.current?.focus());
         }}>
           <span className="cc-chat-starter-icon"><Icon name={starter.icon} size={16} /></span>
@@ -172,7 +182,7 @@ function AgentRunCards({ controller }: { controller: ChatPanelController }) {
     {showProposal && agent.proposal && (
       <ProposalCard proposal={agent.proposal} onApply={agent.applyProposal} onReject={agent.rejectProposal}
         stale={agent.proposalStale} onForceApply={agent.forceApplyProposal} onRePropose={agent.reProposeStale}
-        onPreview={(on) => props.onPreviewState(on ? agent.proposal?.resultState ?? null : null)} />
+        onPreview={props.onPreviewState} />
     )}
     <ExternalProposalCard external={externalProposal} onPreviewState={props.onPreviewState} />
   </>;
@@ -214,10 +224,10 @@ function QuickActionSelect({ controller }: { controller: ChatPanelController }) 
       if (!event.target.value) return;
       const action = QUICK_ACTIONS[Number(event.target.value)];
       if (!action) return;
-      composer.setInput(t(action.prompt));
+      composer.setInput(draft => applyPreset({ draft, prompt: t(action.prompt) }));
       requestAnimationFrame(() => composer.taRef.current?.focus());
     }}
-    style={{ width: '100%', marginBottom: 8, border: `0.5px solid ${theme.border}`, borderRadius: 6, padding: '6px 8px', background: theme.panelAlt, color: theme.text, fontSize: 12 }}>
+    style={{ flex: 1, minWidth: 0, border: `0.5px solid ${theme.border}`, borderRadius: 6, padding: '6px 8px', background: theme.panelAlt, color: theme.text, fontSize: 12 }}>
     <option value="">{t('快速操作…')}</option>
     {QUICK_ACTIONS.map((action, index) => (
       <option key={action.label} value={index}>{t(action.label)}</option>
@@ -252,7 +262,19 @@ function ComposerInput({ controller }: { controller: ChatPanelController }) {
 
 function ComposerSection({ controller }: { controller: ChatPanelController }) {
   return <div style={{ padding: 12, borderTop: `0.5px solid ${theme.border}`, minWidth: 0, flexShrink: 0, boxSizing: 'border-box' }}>
-    <QuickActionSelect controller={controller} />
+    <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+      <QuickActionSelect controller={controller} />
+      <ProductLibrary key={controller.props.projectId} mode="chat"
+        disabled={controller.agent.running || controller.composer.enhancing || !!controller.composer.pendingAttachmentCount}
+        insert={({ brief }) => {
+          const draft = replaceBrief({ draft: controller.composer.input, brief });
+          controller.actions.onComposerChange(draft);
+          requestAnimationFrame(() => controller.composer.taRef.current?.focus());
+        }}
+        importPhotos={async files => {
+          for (const image of files) await controller.props.onImportMedia(image);
+        }} />
+    </div>
     <ComposerInput controller={controller} />
   </div>;
 }

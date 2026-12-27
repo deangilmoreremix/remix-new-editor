@@ -5,6 +5,7 @@
 // The provider's error copy is flattened and truncated before entering the message. Align the endpoints and authentication headers of each provider call one by one
 // (Doubao audio-generation X-Api-Key / MiniMax base_resp / Gemini x-goog-api-key...).
 import { proxyDispatcher } from './outbound-proxy.ts';
+import { parseChatModels, readModelPages } from './llm-model-directory.ts';
 import { getKey, KEY_NAMES, type KeyName } from './keystore.ts';
 import { r2Probe } from './r2.ts';
 import { mediaDirProbe, mediaDirPostCheck, mediaDirOkText } from './media-dir.ts';
@@ -31,12 +32,11 @@ import {
   parseModelCatalog,
   parseOpperChatModelCatalog,
   parseTextModelCatalog,
-  sanitizeProbeText,
   type ProbeResult,
 } from './key-probe-result.ts';
 import { PROBE_TIMEOUT_MS, runDataDirProbe, runProxyProbe } from './key-probe-local.ts';
 import { falProbe, jevProbe, localAsrProbe } from './key-probe-media.ts';
-export { classifyStatus, networkMessage, parseModelCatalog, type ProbeResult } from './key-probe-result.ts';
+export { classifyStatus, networkMessage, parseModelCatalog, sanitizeProbeText as sanitize, type ProbeResult } from './key-probe-result.ts';
 export { doubaoPostCheck, minimaxPostCheck } from './key-probe-result.ts';
 export { runDataDirProbe, runProxyProbe } from './key-probe-local.ts';
 // Proxy-aware fetch: attaches the configured outbound proxy (keystore
@@ -106,15 +106,12 @@ function llmProbe(provider: LlmProvider): ProbeDef {
           ? { 'x-goog-api-key': key }
           : key ? bearer(key) : {};
       const root = resolveLlmBaseUrl(provider, get(baseUrlName), AI_SDK_BASE_URL_FORMAT);
-      return fetchWithProxy(`${root}/models`, { signal: t(), headers });
+      const signal = t();
+      return readModelPages(`${root}/models`, protocol, (url) =>
+        fetchWithProxy(url, { signal, headers, redirect: 'error', cache: 'no-store' }));
     },
-    models: parseModelCatalog,
+    models: (text) => parseChatModels(text, protocol === 'google'),
   };
-}
-
-/** The provider's error copy is flattened before entering the results: line breaks and truncation are removed. Never splice any key values.*/
-export function sanitize(text: string): string {
-  return sanitizeProbeText(text);
 }
 
 // The four capability pages of MiniMax share one detection: POST /v1/get_voice (free read-only;

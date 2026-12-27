@@ -2,6 +2,8 @@
 // view_asset_frames can use editor-local bytes before remoteUrl exists; this is
 // Browser fallback: <video> seek + canvas → tile via /api is unavailable for
 // blob URLs, so we assemble a simple grid with Canvas 2D in the page.
+import { DETAIL_HEIGHT, narrowPreview, refineOverview } from '../../../shared/observation-detail';
+import { observationGrid, previewSize, SHEET_BASE64_LIMIT } from '../../../shared/observation-grid';
 import type { MediaAsset } from '../../editor/types';
 
 const MAX_SAMPLES = 16;
@@ -9,9 +11,9 @@ const MAX_SAMPLES = 16;
 function sampleTimesMs(durationMs: number, count: number, fromMs = 0, toMs?: number): number[] {
   const n = Math.max(1, Math.min(MAX_SAMPLES, Math.round(count)));
   const lo = Math.max(0, fromMs);
-  const hi = Math.max(lo + 1, toMs ?? durationMs);
+  const hi = Math.max(lo + 1, Math.min(durationMs, toMs ?? durationMs));
   const span = hi - lo;
-  return Array.from({ length: n }, (_, i) => Math.round(lo + ((i + 0.5) / n) * span));
+  return Array.from({ length: n }, (_, i) => Math.min(Math.ceil(hi) - 1, Math.round(lo + ((i + 0.5) / n) * span)));
 }
 
 function formatLabel(ms: number): string {
@@ -31,42 +33,41 @@ function loadVideo(src: string): Promise<HTMLVideoElement> {
     v.crossOrigin = 'anonymous';
     const onErr = () => reject(new Error('video load failed'));
     v.addEventListener('error', onErr, { once: true });
-    v.addEventListener('loadedmetadata', () => resolve(v), { once: true });
+    v.addEventListener('loadeddata', () => {
+      v.removeEventListener('error', onErr);
+      resolve(v);
+    }, { once: true });
     v.src = src;
   });
 }
 
-function seekTo(v: HTMLVideoElement, timeSec: number): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const onSeek = () => {
-      v.removeEventListener('seeked', onSeek);
-      resolve();
-    };
-    const onErr = () => {
-      v.removeEventListener('error', onErr);
-      reject(new Error('seek failed'));
-    };
-    v.addEventListener('seeked', onSeek, { once: true });
-    v.addEventListener('error', onErr, { once: true });
-    const t = Math.min(Math.max(0, timeSec), Math.max(0, (v.duration || 0) - 0.05));
-    if (Math.abs(v.currentTime - t) < 0.01) {
-      v.removeEventListener('seeked', onSeek);
-      resolve();
-      return;
-    }
-    v.currentTime = t;
-  });
+async function seekTo(v: HTMLVideoElement, timeSec: number): Promise<void> {
+  // HTML video displays the frame covering the requested instant. A fixed
+  // 50ms margin skips up to three frames at 60fps.
+  const target = Math.min(timeSec, Math.max(0, v.duration - 0.000001));
+  if (v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - target) < 0.000001) return;
+  const events = new AbortController();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      v.addEventListener('seeked', () => resolve(), { signal: events.signal });
+      v.addEventListener('error', () => reject(new Error('seek failed')), { signal: events.signal });
+      v.currentTime = target;
+    });
+  } finally {
+    events.abort();
+  }
 }
 
 /**
  * Build a labeled contact sheet from a blob:/data: video URL.
- * Returns base64 JPEG (no data: prefix) + labels, or null if not in browser / not video.
+ * Returns a base64 image (no data: prefix) + labels, or null if not in browser / not video.
  */
 export async function extractBlobContactSheet(
   src: string,
   opts: {
     sourceTimesMs?: number[];
     count?: number;
+    adaptive?: boolean;
     fromMs?: number;
     toMs?: number;
   } = {},
@@ -81,71 +82,92 @@ export async function extractBlobContactSheet(
     return null;
   }
 
-  const durationMs = Math.max(1, Math.round((video.duration || 1) * 1000));
-  const times = opts.sourceTimesMs?.length
-    ? opts.sourceTimesMs.filter((t) => Number.isFinite(t) && t >= 0).slice(0, MAX_SAMPLES)
-    : sampleTimesMs(durationMs, opts.count ?? 12, opts.fromMs ?? 0, opts.toMs);
-
-  if (!times.length) return null;
-
-  const cellW = times.length > 9 ? 280 : 320;
-  const cellH = Math.round(cellW * 9 / 16) & ~1;
-  const cols = Math.ceil(Math.sqrt(times.length));
-  const rows = Math.ceil(times.length / cols);
-  const canvas = document.createElement('canvas');
-  canvas.width = cols * cellW;
-  canvas.height = rows * cellH;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const labels: string[] = [];
-  for (let i = 0; i < times.length; i += 1) {
-    const ms = times[i]!;
-    try {
-      await seekTo(video, ms / 1000);
-    } catch {
-      continue;
+  try {
+    const durationMs = Math.round(video.duration * 1000);
+    if (!Number.isFinite(durationMs) || durationMs <= 0) return null;
+    const times = opts.sourceTimesMs?.length
+      ? opts.sourceTimesMs.filter(t => Number.isFinite(t) && t >= 0).slice(0, MAX_SAMPLES)
+      : sampleTimesMs(durationMs, opts.count ?? 12, opts.fromMs ?? 0, opts.toMs);
+    const adaptive = opts.adaptive && !opts.sourceTimesMs?.length && opts.count === 6
+      && narrowPreview(video.videoWidth, video.videoHeight);
+    const draw = (height?: number) => {
+      const size = previewSize(video.videoWidth, video.videoHeight, times.length > 9 ? 280 : 320, height);
+      const image = document.createElement('canvas');
+      image.width = size.width;
+      image.height = size.height;
+      const ctx = image.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(video, 0, 0, size.width, size.height);
+      return image;
+    };
+    type Sample = { timeMs: number; image: HTMLCanvasElement; fine?: HTMLCanvasElement };
+    const decoded = new Map<number, Sample>();
+    const read = async (timeMs: number): Promise<Sample> => {
+      const cached = decoded.get(timeMs);
+      if (cached) return cached;
+      await seekTo(video, timeMs / 1000);
+      const sample: Sample = { timeMs, image: draw() };
+      if (adaptive) {
+        try { sample.fine = draw(DETAIL_HEIGHT); } catch { /* Keep the standard preview. */ }
+      }
+      decoded.set(timeMs, sample);
+      return sample;
+    };
+    let samples: Sample[] = [];
+    for (const ms of times) {
+      if (ms > durationMs) continue;
+      try { samples.push(await read(ms)); } catch { /* Skip only the failed seek. */ }
     }
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const x = col * cellW;
-    const y = row * cellH;
-    // letterbox draw
-    const vw = video.videoWidth || cellW;
-    const vh = video.videoHeight || cellH;
-    const scale = Math.min(cellW / vw, cellH / vh);
-    const dw = Math.round(vw * scale);
-    const dh = Math.round(vh * scale);
-    const dx = x + Math.round((cellW - dw) / 2);
-    const dy = y + Math.round((cellH - dh) / 2);
-    ctx.drawImage(video, dx, dy, dw, dh);
-    const label = formatLabel(ms);
-    labels.push(label);
-    // label bar
-    ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillRect(x + 4, y + 4, Math.min(cellW - 8, 12 + label.length * 9), 22);
+    if (!samples.length) return null;
+    if (adaptive) {
+      const refined = await refineOverview(samples, Math.max(0, opts.fromMs ?? 0),
+        Math.min(durationMs, opts.toMs ?? durationMs), async ({ fine }) => {
+          const ctx = fine?.getContext('2d');
+          if (!fine || !ctx) throw new Error('Detail preview unavailable');
+          const { width, height } = fine;
+          const { data } = ctx.getImageData(0, 0, width, height);
+          const pixels = new Uint8Array(width * height);
+          for (let i = 0; i < pixels.length; i++) {
+            const j = i * 4;
+            pixels[i] = (54 * data[j]! + 183 * data[j + 1]! + 19 * data[j + 2]!) >> 8;
+          }
+          return { width, pixels };
+        }, read).catch(() => null);
+      if (refined?.detail) samples = refined.samples.map(s => ({ timeMs: s.timeMs, image: s.fine ?? s.image }));
+    }
+    const grid = observationGrid(samples.length, Math.max(...samples.map(s => s.image.width)),
+      Math.max(...samples.map(s => s.image.height)));
+    const canvas = document.createElement('canvas');
+    canvas.width = grid.cols * grid.width;
+    canvas.height = grid.rows * grid.height;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return null;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 14px system-ui,sans-serif';
-    ctx.fillText(label, x + 10, y + 20);
+    ctx.font = '10px monospace';
+    const labels = samples.map(({ timeMs, image }, i) => {
+      const x = (i % grid.cols) * grid.width;
+      const y = Math.floor(i / grid.cols) * grid.height;
+      ctx.drawImage(image, x + Math.floor((grid.width - image.width) / 2),
+        y + Math.floor((grid.height - 12 - image.height) / 2));
+      const label = formatLabel(timeMs);
+      ctx.fillText(label, x + 2, y + grid.height - 2, grid.width - 4);
+      return label;
+    });
+    let base64 = canvas.toDataURL('image/png').split(',')[1]!;
+    for (const quality of [0.94, 0.84, 0.72]) {
+      if (base64.length <= SHEET_BASE64_LIMIT) break;
+      base64 = canvas.toDataURL('image/jpeg', quality).split(',')[1]!;
+    }
+    return { base64, labels, sourceTimesMs: samples.map(s => s.timeMs), sampleCount: samples.length };
+  } finally {
+    video.removeAttribute('src');
+    video.load();
   }
-
-  video.removeAttribute('src');
-  video.load();
-
-  if (!labels.length) return null;
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-  const base64 = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
-  return {
-    base64,
-    labels,
-    sourceTimesMs: times.slice(0, labels.length),
-    sampleCount: labels.length,
-  };
 }
 
-/** Still image blob:/data: → single-cell preview as base64 JPEG. */
 export async function extractBlobImagePreview(src: string): Promise<string | null> {
   if (typeof document === 'undefined') return null;
   if (!src.startsWith('blob:') && !src.startsWith('data:')) return null;

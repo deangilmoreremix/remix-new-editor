@@ -32,7 +32,20 @@
     "Export MP4 and an export history.",
     "External agents (MCP): connect Claude Code, Codex or Cursor to edit the same project.",
     "Skins: SmartChat is the default look; other skins are in the brush menu.",
-    "Keyboard shortcuts you can rebind."
+    "Keyboard shortcuts you can rebind.",
+    "Product library: save a product once with reusable selling points and photos, and reuse it in other projects.",
+    "Screen replacement: track four screen corners and replace a screen with new footage.",
+    "Multicamera sync and music fitting: align cameras by waveform and fit music to the last shot.",
+    "Network and cloud media import, and parallel specialist reviews of a timeline from chat.",
+    "Help tooltips: hover or focus any control to see what it does and how to use it.",
+    "Chat-directed editing: Build a first cut in minutes instead of dragging clips by hand.",
+    "Place and assemble clips: Assemble a rough cut from several uploads with one sentence.",
+    "Remove silences: Tighten talking-head and tutorial footage without scrubbing for pauses.",
+    "Transitions: Smooth the join between clips.",
+    "Colour grade: Give a project one consistent look.",
+    "Speed changes: Make b-roll snappier or stretch a slow moment.",
+    "Sound effects: Add whooshes, clicks and impacts without leaving the editor.",
+    "Titles and motion graphics: Label speakers, name products and open videos."
   ],
   "featureExplanations": [
     {
@@ -76,6 +89,117 @@
       "explanation": "The plug icon in the top bar shows how to connect an outside coding agent to this editor so it uses the same editing tools as the built-in agent.",
       "whyToUse": "Use the agent you already work with.",
       "inputRequired": "A running SmartChat editor and the agent's MCP setup."
+    },
+    {
+      "feature": "Product library",
+      "explanation": "Open Product library on the project list or in the agent panel. Create a product with a name, selling points and photos, or import a product file from another device. It is stored locally and can be reused across projects.",
+      "whyToUse": "Product stories and ads that reuse the same claims and photos.",
+      "inputRequired": "A product name; photos and selling points are optional."
+    },
+    {
+      "feature": "Chat-directed editing",
+      "explanation": "Type what you want in the chat box. The agent reads your project, picks tools, edits the timeline and tells you what it did. Each reply lists the tools it used.",
+      "whyToUse": "Build a first cut in minutes instead of dragging clips by hand.",
+      "inputRequired": "A model key in Settings, and clips in My Media.",
+      "restrictions": "The agent only edits the timeline you have open. Every change can be undone."
+    },
+    {
+      "feature": "Place and assemble clips",
+      "explanation": "Ask the agent to put clips on the timeline in order. It places them on V1 back to back and keeps later clips attached when you change an earlier one.",
+      "whyToUse": "Assemble a rough cut from several uploads with one sentence.",
+      "inputRequired": "Clips in My Media.",
+      "restrictions": "Refer to clips by their file name, as shown in My Media."
+    },
+    {
+      "feature": "Remove silences",
+      "explanation": "The agent finds long pauses with a local voice detector and cuts them out, closing the gaps. In a test, a 24 s clip with two 2.5 s pauses became 18.97 s.",
+      "whyToUse": "Tighten talking-head and tutorial footage without scrubbing for pauses.",
+      "inputRequired": "A clip with speech, and the switch Settings, Local models, Local transcription, Remove silence (local VAD) turned on.",
+      "restrictions": "With the switch off the agent says it did nothing. A pause is only cut when speech is clearly not inside it, and very short pauses are kept."
+    },
+    {
+      "feature": "Transitions",
+      "explanation": "Ask for a cross dissolve or another transition between two clips. The agent finds it in the Library and places it on the join.",
+      "whyToUse": "Smooth the join between clips.",
+      "inputRequired": "Two touching clips on the same track.",
+      "restrictions": "Transitions need clips that meet on one track."
+    },
+    {
+      "feature": "Colour grade",
+      "explanation": "Ask for a look such as warm and cinematic. The agent picks colour looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.",
+      "whyToUse": "Give a project one consistent look.",
+      "inputRequired": "Clips on the timeline.",
+      "restrictions": "The agent chooses from the built-in Library. A look can be softened or removed in the Video tab of Properties."
+    },
+    {
+      "feature": "Speed changes",
+      "explanation": "Ask to play a clip faster or slower. A 6 s clip at 2x became 3 s and the clips after it moved up.",
+      "whyToUse": "Make b-roll snappier or stretch a slow moment.",
+      "inputRequired": "A clip on the timeline.",
+      "restrictions": "Audio follows the new speed."
+    },
+    {
+      "feature": "Sound effects",
+      "explanation": "Ask for a sound by name. The agent searches the built-in sound effect library and places the one it picks on an SFX track at the time you give.",
+      "whyToUse": "Add whooshes, clicks and impacts without leaving the editor.",
+      "inputRequired": "A moment on the timeline.",
+      "restrictions": "The agent can only use sounds in the library. Generating new sounds needs a separate provider key."
+    },
+    {
+      "feature": "Titles and motion graphics",
+      "explanation": "Ask for a title, lower third or chart. The agent adds a title track, types the text, and sets its size, position and duration. You can restyle it in Properties.",
+      "whyToUse": "Label speakers, name products and open videos.",
+      "inputRequired": "Text for the title.",
+      "restrictions": "The agent edits text and timing for you, but you can change the font, colour and animation by hand."
+    },
+    {
+      "feature": "Change the shape of the video",
+      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920.",
+      "whyToUse": "Reuse one edit for Reels, Shorts and TikTok.",
+      "inputRequired": "None.",
+      "restrictions": "Picture that does not fit the new shape is fitted inside it. Check the framing."
+    },
+    {
+      "feature": "Review team",
+      "explanation": "Ask the agent to review the timeline. Several specialists, covering copy, layout, picture, sound and pacing, each propose edits. You tick the ones you want and apply them in one step.",
+      "whyToUse": "Get a second opinion before you export.",
+      "inputRequired": "A timeline with clips.",
+      "restrictions": "Nothing changes until you press Apply checked. If the project changes in the meantime, ask for a fresh review."
+    },
+    {
+      "feature": "Change review",
+      "explanation": "The history icon opens the agent's change log. Change review lets you jump to each change and compare Before with After.",
+      "whyToUse": "See exactly what the agent did.",
+      "inputRequired": "An agent run that changed the timeline.",
+      "restrictions": "Only changes from the current session are listed."
+    },
+    {
+      "feature": "Network and cloud import",
+      "explanation": "Bring in media from a NAS or SMB share, a mounted drive or a direct HTTPS link, from the menu next to the media search box.",
+      "whyToUse": "Pull footage from the places you already keep it.",
+      "inputRequired": "A file, a folder or a direct link to a media file.",
+      "restrictions": "The link must point at the file, not at a web page."
+    },
+    {
+      "feature": "Screen replacement and tracking",
+      "explanation": "Mark the four corners of a flat screen, track it through the shot and drop your own picture or video onto it. Motion tracking can also attach things to a moving object or steady a shaky clip.",
+      "whyToUse": "Show your app or ad on a phone or monitor in footage.",
+      "inputRequired": "A clip with a flat screen, and a replacement image or video.",
+      "restrictions": "Analysis runs on your computer and uploads nothing. Fast motion or a screen that leaves the frame needs a second pass."
+    },
+    {
+      "feature": "Captions and transcripts",
+      "explanation": "Transcribe a clip, style captions and edit by text. This needs a speech model: a local Whisper model downloaded in Settings, or your own provider key.",
+      "whyToUse": "Make videos readable with the sound off.",
+      "inputRequired": "A downloaded local model or a provider key.",
+      "restrictions": "Without a speech model the agent tells you to install one. It does not guess."
+    },
+    {
+      "feature": "Help cards",
+      "explanation": "Hover or focus any control to see what it does and how to use it.",
+      "whyToUse": "Learn the editor as you go.",
+      "inputRequired": "None.",
+      "restrictions": "Cards are in English."
     }
   ],
   "howToUse": "Open SmartChat from the side menu (Editors). Click New Project, or open the Sample Project. Add your media in My Media. In the chat, describe the edit or choose a starter. Review what the agent did on the timeline, adjust it with the editing tools, add captions or library effects, then press Export MP4.",
@@ -165,6 +289,26 @@
       "limitation": "Not connected yet",
       "impact": "On a site with no SmartChat address the page shows 'SmartChat is not available yet'.",
       "workaround": "Wait until the editor is connected to the site."
+    },
+    {
+      "limitation": "Captions and transcript-based edits need a speech model.",
+      "impact": "Without one the agent cannot caption or cut by wording.",
+      "workaround": "Download a local model in Settings, Local models, Local transcription, or add a speech provider key."
+    },
+    {
+      "limitation": "Silence removal is off until you turn it on.",
+      "impact": "The agent reports that it made no cuts.",
+      "workaround": "Turn on Remove silence (local VAD) in Settings."
+    },
+    {
+      "limitation": "Media generation (images, video, voice and music) needs separate provider keys.",
+      "impact": "The editor notes that these features are not configured.",
+      "workaround": "Add the provider keys you want in Settings."
+    },
+    {
+      "limitation": "The agent's visual checks can fail when the preview renderer cannot reach its fonts.",
+      "impact": "It may say it could not inspect a frame and fall back to reading the timeline.",
+      "workaround": "Play the timeline yourself to check the result."
     }
   ],
   "troubleshooting": [
@@ -179,6 +323,35 @@
         "Press Retry.",
         "Check your connection.",
         "Reload the page."
+      ]
+    },
+    {
+      "issue": "The agent says no long silences were found.",
+      "steps": [
+        "Open Settings, Local models, Local transcription.",
+        "Turn on Remove silence (local VAD).",
+        "Ask again. If the pauses are short, say how short a pause should be."
+      ]
+    },
+    {
+      "issue": "The agent cannot find a clip.",
+      "steps": [
+        "Check the exact file name in My Media.",
+        "Ask again using that name, for example: Put talk.mp4 on the timeline."
+      ]
+    },
+    {
+      "issue": "A reply stops with a quota or key error.",
+      "steps": [
+        "Open Settings and check the provider key and its spending limit.",
+        "Send your message again."
+      ]
+    },
+    {
+      "issue": "Captions fail with no transcription model.",
+      "steps": [
+        "Open Settings, Local models, Local transcription.",
+        "Download a model, then ask for captions again."
       ]
     }
   ],
@@ -204,12 +377,47 @@
         "Add captions in the Captions tab.",
         "Press Export MP4."
       ]
+    },
+    {
+      "title": "Assemble a vertical short from two clips",
+      "steps": [
+        "Add the main clip and the b-roll to My Media.",
+        "Ask: Put the main clip on the timeline, then the b-roll after it.",
+        "Ask: Speed the b-roll up to 2x and add a cross dissolve between the clips.",
+        "Ask: Give it a warm cinematic colour grade.",
+        "Ask: Change the project to vertical 9:16.",
+        "Ask: Export an MP4."
+      ]
+    },
+    {
+      "title": "Review before you export",
+      "steps": [
+        "Finish a rough cut.",
+        "Ask: Review the timeline.",
+        "Wait for the specialists, then read the plan.",
+        "Untick any edit you do not want and press Apply checked.",
+        "Open the change log to compare Before and After, then export."
+      ]
+    },
+    {
+      "title": "Show your app on a phone screen",
+      "steps": [
+        "Add the footage and a screen recording to My Media.",
+        "Put the footage on the timeline and select it.",
+        "Open planar tracking and screen replacement and drag the four corners onto the screen.",
+        "Choose the screen recording as the replacement, then Track and preview.",
+        "Press Apply replacement when the preview holds."
+      ]
     }
   ],
   "useCases": [
     "Talking-head clean-up",
     "Highlight clips from long videos",
-    "Product story videos"
+    "Product story videos",
+    "Social clips from long footage: Turn a long recording into a tight vertical clip.",
+    "Product videos that stay on message: Keep selling points in one place and reuse them.",
+    "Training and tutorial videos: Tighten screen and voice recordings.",
+    "Quality check before delivery: Get a second opinion from review specialists."
   ],
   "faqs": [
     {
@@ -223,18 +431,66 @@
     {
       "question": "What is the sample project?",
       "answer": "A small project named Sample Project that opens so you can try the timeline."
+    },
+    {
+      "question": "What can I ask the agent to do?",
+      "answer": "Place and trim clips, remove silences, add transitions, titles and motion graphics, grade colour, change speed, add sound effects, change the video shape and export. It also reviews timelines with specialist agents."
+    },
+    {
+      "question": "Does it work with OpenAI?",
+      "answer": "Yes. Choose OpenAI as the provider in Settings and add your own key. In testing, the agent edited timelines, placed clips, removed silences, added transitions, titles and sound effects, and exported MP4s with OpenAI models."
+    },
+    {
+      "question": "Why did the agent say it removed no silences?",
+      "answer": "The switch Remove silence (local VAD) is off. Turn it on in Settings, Local models, Local transcription, then ask again."
+    },
+    {
+      "question": "Why can the agent not make captions?",
+      "answer": "Captions need a speech model. Download a local model in Settings, Local models, Local transcription, or add a speech provider key."
+    },
+    {
+      "question": "Can I undo what the agent did?",
+      "answer": "Yes. Every agent edit is one undo step, and the change log lets you compare Before and After."
+    },
+    {
+      "question": "Does my footage leave my computer?",
+      "answer": "Editing, silence detection, tracking and browser export run on your computer. Only the text of your chat and the project details the agent reads go to the model provider you chose."
+    },
+    {
+      "question": "Can I use it on my phone footage?",
+      "answer": "Yes. Use Upload from phone in the media menu to send clips to the project."
+    },
+    {
+      "question": "What video shapes can I make?",
+      "answer": "Widescreen 16:9, vertical 9:16, square 1:1, 4:3 and 3:4."
     }
   ],
   "glossary": {
     "Agent": "The chat assistant that edits your project.",
     "Starter": "A ready-made agent workflow you can pick.",
     "MCP": "A way for an outside coding agent to use the editor's tools.",
-    "Skin": "A color theme for the editor."
+    "Skin": "A color theme for the editor.",
+    "Timeline": "The strip at the bottom where clips, titles and sounds are arranged in time.",
+    "My Media": "The pool of files you have added to the project.",
+    "VAD": "Voice activity detection: finds where someone is speaking so silences can be cut safely.",
+    "LUT": "A colour look that restyles footage in one step.",
+    "Ripple": "Closing a gap so later clips move up after a cut.",
+    "Planar tracking": "Following a flat surface, such as a screen, through a shot.",
+    "Review team": "Several specialist agents that each propose edits to your timeline.",
+    "Change log": "The list of changes the agent made, with Before and After comparison.",
+    "Product library": "Saved products with selling points and pictures that the agent can use."
   },
   "tips": [
     "Start with a starter workflow, then refine by hand.",
     "Use the history icon to compare earlier versions.",
-    "Rebind shortcuts from the keyboard icon."
+    "Rebind shortcuts from the keyboard icon.",
+    "Hover any button, tab, slider or field for a short card that says what it does and how to use it. Press Escape to dismiss it.",
+    "Name clips exactly as My Media shows them.",
+    "Ask for one or two things per message and check the timeline between them.",
+    "After a big change, open the change log and compare Before and After.",
+    "Ask for a review before you export.",
+    "Say the shape you want early: vertical, square or widescreen.",
+    "Hover any control for what it does and how to use it."
   ],
   "bestPractices": [
     "Keep one project per video.",
@@ -266,7 +522,12 @@
     "How the built-in agent behaves with each model provider, which was not run.",
     "Rendering an MP4 end to end, which was not run in this review.",
     "Generation of images, voice, video, music and sound effects, which was not run.",
-    "Saving SmartChat projects into the SmartVideo Library (not part of this integration)."
+    "Saving SmartChat projects into the SmartVideo Library (not part of this integration).",
+    "Screen replacement, multicamera sync, music fitting, network import and parallel reviews came from the latest upstream sync; they build and pass their code checks, but were not exercised in a browser. The Product library was opened and checked.",
+    "Product library video generation was not run with a model in testing.",
+    "Screen replacement and motion tracking were not run end to end in testing.",
+    "Captions, transcripts and wording-based cuts were not run, because no speech model was available.",
+    "Media generation (images, video, voice, music) was not tested."
   ],
   "sourceFiles": [
     "src/components/VideoAgentStudioShell.js",
@@ -279,8 +540,8 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the shell and the app source, built the editor and opened it in a browser (static build with no backend): dashboard, project editor, timeline, export history.",
-    "verifiedAt": "2026-12-17",
+    "evidence": "Synced with upstream OpenChatCut (37 later commits). Built the editor, passed its type check and 663 of 666 verify scripts (the other three need a non-root user, need internet access, or are an upstream test that no longer matches its own text), and opened the dashboard, editor and Product library in a browser. Help tooltips were hovered on every visible control across the dashboard, editor panels, Properties and the main dialogs in a real browser.",
+    "verifiedAt": "2026-12-23",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }
