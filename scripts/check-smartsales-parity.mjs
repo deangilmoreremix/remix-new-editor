@@ -61,7 +61,7 @@ const POD_SKIP = /^(vendor|var|node_modules|\.phpunit\.cache|\.git|\.github|publ
 const LIB_ALLOWED = {
   'browserAI/capabilities.ts': { maxDiff: 24, why: 'OpenHiggsBolt imports the storage-quota helpers from the shared personalization runtime; remix has no such module, so it carries them inline' },
   'browserAI/workers.ts': { maxDiff: 24, why: 'Next (webpack) vs Vite worker bundling; remix serves one onnxruntime-web folder per engine because its two engines ship different versions' },
-  'handoffs.ts': { maxDiff: 16, why: 'remix renames applyPageCopyToPuck to applyPageCopyToEditor (that repo forbids the old editor name in source); behaviour is the same' },
+  'handoffs.ts': { maxDiff: 16, why: 'remix names this handoff applyPageCopyToEditor (that repo forbids the old editor name in source); behaviour is the same' },
   'teleprompterTransfer.ts': { maxDiff: 8, why: 'the video recorder module lives at a different path in each repo' },
   'reports/pdf.ts': { maxDiff: 2, why: 'one lint comment' },
 };

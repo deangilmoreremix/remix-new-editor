@@ -63,7 +63,7 @@ export function applyPageVariant(config, ab, variant) {
   };
 }
 
-/** Same override for editable (Puck) page data: the Hero headline and any video CTA label. Never mutates. */
+/** Same override for editable (page editor) page data: the Hero headline and any video CTA label. Never mutates. */
 export function applyPageVariantToEditor(data, ab, variant) {
   if (variant !== 'B' || !abActive(ab) || !data || !Array.isArray(data.content)) return data;
   let headlineDone = false;

@@ -80,7 +80,7 @@ describe('form fields', () => {
 });
 
 describe('page lookup, paths and the live window', () => {
-  it('finds the component anywhere in the Puck data and ignores pages without it', () => {
+  it('finds the component anywhere in the editor data and ignores pages without it', () => {
     const cfg = { editor: { content: [{ type: 'Hero', props: {} }, { type: 'Grid', props: { items: [{ type: 'VideoResponse', props: { maxSeconds: 45 } }] } }] } };
     expect(S.findVideoResponseProps(cfg)).toEqual({ maxSeconds: 45 });
     expect(S.findVideoResponseProps({ editor: { content: [{ type: 'Hero', props: {} }] } })).toBeNull();
