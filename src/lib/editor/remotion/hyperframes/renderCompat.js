@@ -1,4 +1,5 @@
 import { applyRenderCompatFinal14 } from './renderCompatFinal14.js';
+import { maskCanvasUrl } from './renderCompatFinal20.js';
 /**
  * Render compat for the things Remotion's web renderer does not paint like a browser (they are only applied while rendering the video):
  * radial-gradient and SVG masks (below) and `repeating-linear-gradient` backgrounds (`applyGradientCompat`).
@@ -227,7 +228,7 @@ export function applyMaskCompat(root, hooks = {}, doc = typeof document !== 'und
       const mine = el.style.maskSize === '100% 100%' && el.hasAttribute('data-hf-mask-orig');
       const orig = mine ? JSON.parse(el.getAttribute('data-hf-mask-orig')) : { size: cs.maskSize, pos: cs.maskPosition, rep: cs.maskRepeat };
       const c = bakeMaskLayers(v, orig.size, orig.pos, orig.rep, w, h, doc);
-      if (c) { el.setAttribute('data-hf-mask-orig', JSON.stringify(orig)); setMask(el, c.toDataURL('image/png')); n++; }
+      if (c) { el.setAttribute('data-hf-mask-orig', JSON.stringify(orig)); setMask(el, maskCanvasUrl(el, c, w, h, doc)); n++; }
     } else if (v.startsWith('linear-gradient(') && splitTop(v).length === 1) {
       // The renderer draws a hard-stop linear mask as one smooth ramp (a solid band becomes a gradient): bake it 1:1.
       const p = parseLinearLayer(v, w, h);
@@ -235,7 +236,7 @@ export function applyMaskCompat(root, hooks = {}, doc = typeof document !== 'und
       // was not applied by the renderer; transcript-scroll: `calc(100% - 80px)` stops).
       if (p) {
         const c = bakeGradientLayers([v], w, h, doc);
-        if (c) { setMask(el, c.toDataURL('image/png')); n++; }
+        if (c) { setMask(el, maskCanvasUrl(el, c, w, h, doc)); n++; }
       }
     } else if (/^url\(\s*["']?data:image\/svg\+xml/i.test(v)) {
       const key = `${v}|${w}x${h}`;

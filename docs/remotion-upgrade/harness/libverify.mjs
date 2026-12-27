@@ -73,7 +73,7 @@ const KEEP = new Set((process.env.KEEP_IDS ?? '').split(',').filter(Boolean))
 const flush = () => fs.writeFileSync(report, JSON.stringify({ rows, errors: errors.slice(0, 30), external: [...external] }, null, 1))
 for (const id of IDS) {
   if (done.has(id)) continue
-  const anim = { id: `la-${id.replace(/\W/g, '_')}`, blockId: id, placement: 'overlay', title: id, startFrame: 0, durationInFrames: 90, props: {} }
+  const anim = { id: `la-${id.replace(/\W/g, '_')}`, blockId: id, placement: 'overlay', title: id, startFrame: 0, durationInFrames: 90, props: process.env.ANIM_PROPS ? JSON.parse(process.env.ANIM_PROPS) : {} }
   const row = { id, kind: id.startsWith('mg:') ? 'mg' : id.startsWith('rui:') ? 'rui' : id.startsWith('tpl:') ? 'tpl' : 'hf' }
   const safe = id.replace(/\W/g, '_')
   // ---- export
@@ -128,6 +128,7 @@ for (const id of IDS) {
   rows.push(row)
   console.log(row.status, id, `${r.ms}ms`, JSON.stringify(row.times.map((x) => [x.exportPx, x.previewPx, x.mismatchPx, x.mismatchFrac])), row.parity ?? '')
   if (row.status !== 'PASS' || KEEP.has(id)) for (let i = 0; i < TS.length; i++) { fs.copyFileSync(`${outDir}/_e${i}.png`, `${outDir}/${safe}-export-${TS[i]}.png`); if (prev[i]) fs.copyFileSync(`${outDir}/_p${i}.png`, `${outDir}/${safe}-preview-${TS[i]}.png`) }
+  if (process.env.KEEP_MP4 && (process.env.KEEP_MP4 === '1' || process.env.KEEP_MP4.split(',').includes(id))) fs.copyFileSync(r.f, `${outDir}/${safe}.mp4`)
   fs.rmSync(r.f, { force: true }); flush()
 }
 flush()
