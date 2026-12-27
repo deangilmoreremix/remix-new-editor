@@ -10,6 +10,8 @@
 //   - one job at a time (createJobGuard), so a second click cannot start a second render.
 //   - saving: the File System Access picker where the browser has one (large files are written straight to disk), else a normal download.
 
+import { writeBlobToWritable } from '../recorder/saveFile.js';
+
 export const EXPORT_FORMATS = Object.freeze([
   { id: 'mp4', label: 'MP4 (H.264)', mime: 'video/mp4', ext: 'mp4', videoCodec: 'h264', webcodecs: (w, h, fps) => ({ codec: h >= 1080 || w >= 1920 ? 'avc1.640028' : 'avc1.64001f', width: w, height: h, framerate: fps, bitrate: 4e6 }) },
   { id: 'webm', label: 'WebM (VP9)', mime: 'video/webm', ext: 'webm', videoCodec: 'vp9', webcodecs: (w, h, fps) => ({ codec: h >= 1080 || w >= 1920 ? 'vp09.00.40.08' : 'vp09.00.31.08', width: w, height: h, framerate: fps, bitrate: 4e6 }) },
@@ -147,7 +149,8 @@ export function createJobGuard() {
       current = Object.assign(job, { controller });
       return job;
     },
-    cancel() { current?.controller.abort(); },
+    // Cancelling also releases the guard, so the next click (Retry) starts a new job even if the cancelled one never reaches its own done().
+    cancel() { const job = current; current = null; job?.controller.abort(); },
     get active() { return current ? current.label : ''; },
   };
 }
@@ -172,15 +175,15 @@ export const formatOfBlob = (blob) => (/webm/.test(blob?.type || '') ? 'webm' : 
 export async function saveExport(blob, fileName, { env = globalThis, download } = {}) {
   const ext = fileName.split('.').pop();
   if (typeof env.showSaveFilePicker === 'function') {
+    let w = null;
     try {
       const handle = await env.showSaveFilePicker({ suggestedName: fileName, types: [{ description: ext === 'webm' ? 'WebM video' : 'MP4 video', accept: { [blob.type || (ext === 'webm' ? 'video/webm' : 'video/mp4')]: [`.${ext}`] } }] });
-      const w = await handle.createWritable();
-      try { await w.write(blob); } finally { await w.close(); }
-      return { via: 'picker' };
+      w = await handle.createWritable();
     } catch (err) {
       if (err?.name === 'AbortError') return { via: 'cancelled' };
       // Anything else (blocked, no permission): fall back to a normal download below.
     }
+    if (w) { await writeBlobToWritable(w, blob); return { via: 'picker' }; } // a failed write throws the original error and leaves no partial file
   }
   const d = download || ((await import('../editor/remotion/exportClient.js')).downloadBlob);
   d(blob, fileName);

@@ -121,6 +121,13 @@ describe('one job at a time', () => {
     const b = g.start('retry');
     expect(b).toBeTruthy(); expect(b.signal.aborted).toBe(false); // a retry gets a fresh signal
   });
+  it('cancel releases the guard even when the cancelled job never calls done(), so Retry starts a new job', () => {
+    const g = createJobGuard(); const a = g.start('apply');
+    g.cancel(); expect(a.signal.aborted).toBe(true); expect(g.active).toBe('');
+    const b = g.start('retry'); expect(b).toBeTruthy(); expect(b.signal.aborted).toBe(false);
+    a.done(); expect(g.active).toBe('retry'); // the cancelled job finishing late does not release the retry
+    g.cancel(); g.cancel(); expect(g.start('third')).toBeTruthy(); // cancelling with nothing running is harmless
+  });
   it('a stale done() from an older job does not release a newer one', () => {
     const g = createJobGuard(); const a = g.start(); a.done(); const b = g.start(); a.done(); expect(g.start()).toBeNull(); b.done();
   });
@@ -146,9 +153,25 @@ describe('saving', () => {
     expect(await saveExport(blob, 'a.webm', { env: {}, download })).toEqual({ via: 'download' });
     expect(download).toHaveBeenCalledTimes(2);
   });
-  it('closes the file even when writing fails', async () => {
-    const close = vi.fn();
-    const r = await saveExport(new Blob(['x']), 'a.mp4', { env: { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw new Error('disk full'); }, close }) }) }, download: () => {} });
-    expect(close).toHaveBeenCalled(); expect(r.via).toBe('download');
+  it('a failed write aborts the file (no partial file), is not closed as if it worked, and throws the ORIGINAL error without a second download', async () => {
+    const close = vi.fn(); const abort = vi.fn(); const download = vi.fn();
+    const env = { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw new Error('disk full'); }, close, abort }) }) };
+    await expect(saveExport(new Blob(['x']), 'a.mp4', { env, download })).rejects.toThrow('disk full');
+    expect(abort).toHaveBeenCalledTimes(1); expect(close).not.toHaveBeenCalled(); expect(download).not.toHaveBeenCalled();
+  });
+  it('an error from close() or abort() never replaces the write error', async () => {
+    const env = { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw new Error('write failed'); }, close: async () => { throw new Error('close failed'); }, abort: async () => { throw new Error('abort failed'); } }) }) };
+    await expect(saveExport(new Blob(['x']), 'a.mp4', { env, download: () => {} })).rejects.toThrow('write failed');
+  });
+  it('a failing close (the commit) aborts the writable and is thrown', async () => {
+    const abort = vi.fn();
+    const env = { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => {}, close: async () => { throw new Error('commit failed'); }, abort }) }) };
+    await expect(saveExport(new Blob(['x']), 'a.mp4', { env, download: () => {} })).rejects.toThrow('commit failed');
+    expect(abort).toHaveBeenCalled();
+  });
+  it('falls back to a download when the writable cannot even be created', async () => {
+    const download = vi.fn();
+    const env = { showSaveFilePicker: async () => ({ createWritable: async () => { throw new Error('NotAllowed'); } }) };
+    expect(await saveExport(new Blob(['x']), 'a.mp4', { env, download })).toEqual({ via: 'download' });
   });
 });

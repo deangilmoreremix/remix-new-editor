@@ -23,9 +23,11 @@ export function detailRows(m = {}) {
   ];
 }
 
-/** Read the details of a video by URL (blob:, https:, or same-site). Rejects when it cannot be fetched. */
+/** Read the details of a video by URL (blob:, https:, or same-site). Rejects when it cannot be fetched (a 404/500 page is never handed to MediaInfo as if it were a video). */
 export async function readMediaDetails(url, { fetchFn = globalThis.fetch?.bind(globalThis), extract } = {}) {
-  const blob = await (await fetchFn(url)).blob();
+  const res = await fetchFn(url);
+  if (!res || res.ok === false) throw new Error(`The video could not be read (${res?.status ? `HTTP ${res.status}` : 'no answer'}).`);
+  const blob = await res.blob();
   const file = new File([blob], 'video', { type: blob.type });
   const run = extract || (await import('../editor/metadataExtractor.js')).extractVideoMetadata;
   return run(file);

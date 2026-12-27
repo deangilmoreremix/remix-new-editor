@@ -58,6 +58,13 @@ describe('saving a take to the device (File System Access API with a download fa
     expect(await saveBlobToDevice(blob, 'r.webm', { win })).toBe('picker');
     expect(written).toEqual(['r.webm', blob, 'closed']);
   });
+  it('a failed write aborts the file, keeps the original error and does not fall back to a second download', async () => {
+    const calls = []; const clicks = [];
+    const doc = { createElement: () => ({ click() { clicks.push(1); } }) };
+    const win = { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw new Error('quota exceeded'); }, close: async () => { calls.push('close'); throw new Error('close failed'); }, abort: async () => { calls.push('abort'); } }) }) };
+    await expect(saveBlobToDevice(blob, 'r.webm', { win, doc, makeUrl: () => 'blob:x', revokeUrl: () => {} })).rejects.toThrow('quota exceeded');
+    expect(calls).toEqual(['abort']); expect(clicks).toEqual([]);
+  });
   it('closing the dialog saves nothing and is not an error', async () => {
     const win = { showSaveFilePicker: async () => { throw Object.assign(new Error('x'), { name: 'AbortError' }); } };
     expect(await saveBlobToDevice(blob, 'r.webm', { win })).toBe('cancelled');

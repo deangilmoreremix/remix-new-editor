@@ -29,7 +29,7 @@ import { mediaWorker } from '../media-worker-manager.js';
  */
 export function summarizeMediaInfo(metadata, { size = 0 } = {}) {
   const out = { duration: 0, width: 0, height: 0, fps: 0, codec: '', bitrate: 0, container: '', rotation: 0,
-    videoCodec: '', audioCodec: '', sampleRate: 0, channels: 0, audioBitrate: 0, fileSize: size || 0, hasAudio: false, hasVideo: false };
+    videoCodec: '', audioCodec: '', sampleRate: 0, channels: 0, audioBitrate: 0, fileSize: size || 0, hasAudio: null, hasVideo: null }; // null = not known (not read yet)
   const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
   let audioDuration = 0;
   for (const track of metadata?.media?.track || []) {
@@ -57,6 +57,9 @@ export function summarizeMediaInfo(metadata, { size = 0 } = {}) {
   // MediaInfo reports seconds; the studio keeps milliseconds out of it.
   out.duration = out.duration || audioDuration;
   out.codec = out.videoCodec || out.audioCodec;
+  // The tracks were really listed (a General track came back): a missing Video/Audio track now means "none". Otherwise it stays unknown.
+  const listed = (metadata?.media?.track || []).some((t) => t?.['@type'] === 'General');
+  if (listed) { out.hasVideo = !!out.hasVideo; out.hasAudio = !!out.hasAudio; }
   return out;
 }
 
@@ -84,8 +87,8 @@ export async function extractVideoMetadata(file) {
     channels: 0,
     audioBitrate: 0,
     fileSize: file?.size || 0,
-    hasAudio: false,
-    hasVideo: false,
+    hasAudio: null, // null = not known: it only becomes true/false once the tracks were really read
+    hasVideo: null,
   };
 
   if (!file) return result;

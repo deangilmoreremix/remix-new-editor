@@ -52,7 +52,7 @@ describe('checkpoints', () => {
   it('pieces are handed to the recovery journal at most every 5 s, so a crash costs at most that much', () => {
     expect(JOURNAL_SLICE_MS).toBeLessThanOrEqual(5000);
   });
-  it('a checkpoint flushes the running recorders only', async () => {
+  it('a checkpoint flushes the running and the paused recorders (pause() does not emit what was recorded since the last piece)', async () => {
     const asked = [];
     class R extends FakeRecorder { requestData() { asked.push(this.state); } }
     const mk = (kinds) => new FakeStream(kinds.map((k) => new FakeTrack(k)));
@@ -61,7 +61,7 @@ describe('checkpoints', () => {
     expect(asked).toEqual(['recording', 'recording']);
     session.pause();
     session.checkpoint();
-    expect(asked).toHaveLength(2); // a paused recorder has nothing new
+    expect(asked).toEqual(['recording', 'recording', 'paused', 'paused']); // a paused recorder still holds media since its last piece
   });
   it('startMediaRecorder returns a checkpoint that survives a recorder that is stopping', async () => {
     class R extends FakeRecorder { requestData() { throw new Error('InvalidStateError'); } }

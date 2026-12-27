@@ -2013,8 +2013,13 @@ export class RecorderModal extends BaseModal {
     const ext = /mp4/.test(blob.type) ? (/^audio/.test(blob.type) ? 'm4a' : 'mp4') : 'webm';
     // Where the browser has the File System Access picker (Chrome, Edge) the person picks the place and the bytes are streamed to the file; else a normal download.
     const { saveBlobToDevice } = await import('../../lib/recorder/saveFile.js');
-    const how = await saveBlobToDevice(blob, `recording-${Date.now()}.${ext}`);
-    if (how === 'picker') this.notice = 'Saved to the place you chose.';
+    try {
+      const how = await saveBlobToDevice(blob, `recording-${Date.now()}.${ext}`);
+      if (how === 'picker') this.notice = 'Saved to the place you chose.';
+    } catch (err) {
+      // The write failed part-way: nothing was left at the chosen place and the take is still here to save again.
+      this.notice = `The take could not be saved: ${err?.message || err}. It is still here, so you can try again.`;
+    }
     this.rerender();
   }
 
