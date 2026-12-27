@@ -31,12 +31,17 @@ interface EligibleInput { typography: LayerTypography | undefined; lines: readon
  * text only (its words are plain inline spans that fade, so the SVG fades the same words with per-word tspans, see `rowWords`).
  */
 export function strokeUnderlayEligible(o: EligibleInput): boolean {
-  return Boolean(o.typography?.outline && o.lines && o.lines.length > 0 && o.align !== 'justify' && (!o.unitMode || o.mixed) && (!o.wordMode || o.mixed))
+  // An explicit embedding or override (LRE RLE LRO RLO) reaches across words; a stroke drawn per word would lose it, so such text only takes the row stroke.
+  const perWord = o.unitMode || o.wordMode || o.align === 'justify'
+  return Boolean(o.typography?.outline && o.lines && o.lines.length > 0 && o.align !== 'justify' && (!o.unitMode || o.mixed) && (!o.wordMode || o.mixed) && !(perWord && hasEmbedding(o.lines)))
 }
+const hasEmbedding = (lines: readonly string[] | null | undefined): boolean => Boolean(lines && lines.some((l) => /[\u202A-\u202E]/.test(l)))
 
 /** Text drawn as per-word / per-character / per-line units (entrance, stagger) or justified: the stroke is drawn per unit (`UnitStroke`). */
 export function strokeUnitEligible(o: EligibleInput): boolean {
   if (!o.typography?.outline) return false
+  // Explicit embeddings and overrides cannot be stroked word by word (see strokeUnderlayEligible): the ring of hard shadows draws the same text in the same place.
+  if (hasEmbedding(o.lines)) return false
   // Text with both directions: only JUSTIFIED text needs the per-word stroke (static and staggered mixed text use the row `<text>`); its words stay plain
   // inline spans (see `UnitStroke inline`), so the browser justifies and orders the stroke copy exactly like the real text.
   if (o.mixed) return o.align === 'justify'
@@ -334,6 +339,168 @@ export function resolveNeutrals(text: string, paragraphRtl?: boolean): Array<'L'
   paired.forEach((d, i) => { if (d) dirs[i] = d })
   return dirs
 }
+
+/**
+ * The full Unicode bidi algorithm (UAX #9) for one paragraph: explicit embeddings, overrides and isolates (rules X1 to X10: LRE RLE LRO RLO PDF LRI RLI FSI PDI), isolating run
+ * sequences with their sos / eos, then the weak, neutral and implicit rules. Returns the resolved embedding level of every code point (a removed control takes the level of the
+ * character before it). A character is drawn mirrored (rule L4) exactly when its level is odd, which is what `analyzeRuns` needs: the export draws each word alone and cannot do it.
+ */
+const MAX_DEPTH = 125
+const isInitiator = (c: string): boolean => c === '\u2066' || c === '\u2067' || c === '\u2068'
+const isEmbedding = (c: string): boolean => c >= '\u202A' && c <= '\u202E'
+const BN_CHAR = /[\u00AD\u200B-\u200D\u2060\uFEFF]/
+/**
+ * User-typed text can carry the bidi OVERRIDES (U+202D LRO, U+202E RLO). An override forces every character after it, across later words, to one direction. The browser
+ * draws that; the exporter draws each word as a token of its own (and the word segmenter attaches a control to the character before it, never to the word it governs),
+ * so the real text exported unforced while the stroke copy, drawn by the browser, followed the override: a misplaced stroke. They are also what "Trojan Source" text uses
+ * to show characters in a different order than they are read. Both the preview and the export therefore treat them as the matching EMBEDDING (LRE / RLE: same nesting,
+ * letters keep their own direction), which the exporter does follow. Everything else is returned unchanged.
+ */
+export const neutralizeBidiOverrides = (text: string): string => (text && /[\u202D\u202E]/.test(text) ? text.replace(/\u202D/g, '\u202A').replace(/\u202E/g, '\u202B') : text)
+/** True when the text holds an explicit embedding, override or isolate control (U+202A to U+202E, U+2066 to U+2069). */
+export const hasExplicitBidi = (text: string): boolean => /[\u202A-\u202E\u2066-\u2069]/.test(text)
+export function resolveLevels(text: string, paragraphRtl?: boolean): number[] {
+  const chars = [...text]
+  const n = chars.length
+  const matchPdi: number[] = chars.map(() => -1)
+  const matchInit: number[] = chars.map(() => -1)
+  { const open: number[] = []; chars.forEach((c, i) => { if (isInitiator(c)) open.push(i); else if (c === '\u2069' && open.length) { const o = open.pop() as number; matchPdi[o] = i; matchInit[i] = o } }) }
+  // The first strong character outside any isolate decides the paragraph (P2, P3); an FSI decides the same way over its own span.
+  const firstStrongRtl = (from: number, to: number): boolean | null => {
+    for (let i = from; i < to; i++) {
+      const c = chars[i]
+      if (isInitiator(c)) { i = matchPdi[i] >= 0 ? matchPdi[i] : to; continue }
+      const s = strongClass(c)
+      if (s) return s !== 'L'
+    }
+    return null
+  }
+  const baseRtl = paragraphRtl ?? firstStrongRtl(0, n) ?? false
+  const base = baseRtl ? 1 : 0
+  const level: number[] = chars.map(() => base)
+  const type: BidiClass[] = chars.map((c) => (isInitiator(c) || c === '\u2069' ? 'ON' : bidiClassOf(c)))
+  const removed: boolean[] = chars.map((c) => isEmbedding(c) || BN_CHAR.test(c))
+  // X1 to X8
+  type Entry = { level: number; override: 'L' | 'R' | null; isolate: boolean }
+  const stack: Entry[] = [{ level: base, override: null, isolate: false }]
+  let overflowIsolate = 0
+  let overflowEmbedding = 0
+  let validIsolate = 0
+  const next = (from: number, rtl: boolean): number => (rtl ? (from % 2 ? from + 2 : from + 1) : (from % 2 ? from + 1 : from + 2))
+  for (let i = 0; i < n; i++) {
+    const c = chars[i]
+    const top = stack[stack.length - 1]
+    level[i] = top.level
+    if (c === '\u202A' || c === '\u202B' || c === '\u202D' || c === '\u202E') {
+      const nl = next(top.level, c === '\u202B' || c === '\u202E')
+      if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) stack.push({ level: nl, override: c === '\u202D' ? 'L' : c === '\u202E' ? 'R' : null, isolate: false })
+      else if (overflowIsolate === 0) overflowEmbedding++
+    } else if (c === '\u202C') {
+      if (overflowIsolate > 0) { /* nothing */ } else if (overflowEmbedding > 0) overflowEmbedding--
+      else if (!top.isolate && stack.length >= 2) stack.pop()
+    } else if (isInitiator(c)) {
+      if (top.override) type[i] = top.override
+      const rtl = c === '\u2067' || (c === '\u2068' && (firstStrongRtl(i + 1, matchPdi[i] >= 0 ? matchPdi[i] : n) ?? false))
+      const nl = next(top.level, rtl)
+      if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) { validIsolate++; stack.push({ level: nl, override: null, isolate: true }) } else overflowIsolate++
+    } else if (c === '\u2069') {
+      if (overflowIsolate > 0) overflowIsolate--
+      else if (validIsolate > 0) {
+        overflowEmbedding = 0
+        while (!stack[stack.length - 1].isolate) stack.pop()
+        stack.pop()
+        validIsolate--
+      }
+      const now = stack[stack.length - 1]
+      level[i] = now.level
+      if (now.override) type[i] = now.override
+    } else if (!removed[i] && top.override) type[i] = top.override
+  }
+  // X9, X10: what is left is cut into level runs, and the runs joined across matching isolates into isolating run sequences.
+  const vis: number[] = []
+  chars.forEach((_, i) => { if (!removed[i]) vis.push(i) })
+  const runs: number[][] = []
+  vis.forEach((i) => { const last = runs[runs.length - 1]; if (last && level[last[last.length - 1]] === level[i]) last.push(i); else runs.push([i]) })
+  const runStartingAt = new Map<number, number>()
+  runs.forEach((r, k) => runStartingAt.set(r[0], k))
+  const endsRun = new Set(runs.map((r) => r[r.length - 1]))
+  const visPos = new Map<number, number>()
+  vis.forEach((i, k) => visPos.set(i, k))
+  const out: number[] = level.slice()
+  for (const r of runs) {
+    const first = r[0]
+    if (chars[first] === '\u2069' && matchInit[first] >= 0 && endsRun.has(matchInit[first])) continue
+    const seq: number[] = []
+    let cur: number[] | undefined = r
+    while (cur) {
+      seq.push(...cur)
+      const last = cur[cur.length - 1]
+      const nextRun: number | undefined = isInitiator(chars[last]) && matchPdi[last] >= 0 ? runStartingAt.get(matchPdi[last]) : undefined
+      cur = nextRun === undefined ? undefined : runs[nextRun]
+    }
+    const lvl = level[seq[0]]
+    const e: 'L' | 'R' = lvl % 2 ? 'R' : 'L'
+    const before = visPos.get(seq[0]) as number
+    const prevLevel = before > 0 ? level[vis[before - 1]] : base
+    const lastCh = seq[seq.length - 1]
+    const after = (visPos.get(lastCh) as number) + 1
+    const nextLevel = isInitiator(chars[lastCh]) || after >= vis.length ? base : level[vis[after]]
+    const sos: 'L' | 'R' = Math.max(lvl, prevLevel) % 2 ? 'R' : 'L'
+    const eos: 'L' | 'R' = Math.max(lvl, nextLevel) % 2 ? 'R' : 'L'
+    const original = seq.map((i) => type[i])
+    const t = weakTypes(original, original.map(() => false), sos)
+    // N0: paired brackets of this sequence (only characters that are still neutral).
+    const dirOf: Array<'L' | 'R' | null> = seq.map(() => null)
+    const open: Array<{ closer: string; at: number }> = []
+    const pairs: Array<[number, number]> = []
+    for (let k = 0; k < seq.length; k++) {
+      if (t[k] !== 'ON') continue
+      const ch = chars[seq[k]]
+      const closer = BRACKET_PAIRS[ch]
+      if (closer) { if (open.length >= 63) break; open.push({ closer: canonicalBracket(closer), at: k }); continue }
+      if (CLOSERS.has(canonicalBracket(ch))) for (let m = open.length - 1; m >= 0; m--) if (open[m].closer === canonicalBracket(ch)) { pairs.push([open[m].at, k]); open.length = m; break }
+    }
+    pairs.sort((a, b) => a[0] - b[0])
+    const strongAt = (k: number): 'L' | 'R' | null => dirOf[k] ?? strongOf(t[k])
+    for (const [o, c] of pairs) {
+      let inside: 'L' | 'R' | null = null
+      for (let k = o + 1; k < c; k++) { const s = strongAt(k); if (s === e) { inside = e; break } if (s) inside = inside ?? s }
+      if (!inside) continue
+      let dir: 'L' | 'R' = e
+      if (inside !== e) {
+        let ctx: 'L' | 'R' = sos
+        for (let k = o - 1; k >= 0; k--) { const s = strongAt(k); if (s) { ctx = s; break } }
+        dir = ctx === inside ? inside : e
+      }
+      dirOf[o] = dir
+      dirOf[c] = dir
+      // A combining mark that followed a bracket takes the bracket's direction.
+      for (const b of [o, c]) for (let k = b + 1; k < seq.length && original[k] === 'NSM'; k++) dirOf[k] = dir
+    }
+    // N1, N2
+    const resolved: Array<'L' | 'R' | 'EN' | 'AN' | null> = seq.map((_, k) => dirOf[k] ?? (t[k] === 'L' || t[k] === 'R' || t[k] === 'EN' || t[k] === 'AN' ? t[k] : null) as 'L' | 'R' | 'EN' | 'AN' | null)
+    for (let k = 0; k < seq.length; k++) {
+      if (resolved[k]) continue
+      let end = k
+      while (end + 1 < seq.length && !resolved[end + 1]) end++
+      const prev = resolved[k - 1]
+      const following = resolved[end + 1]
+      const lead = k === 0 || !prev ? sos : strongOf(prev) ?? sos
+      const trail = end === seq.length - 1 || !following ? eos : strongOf(following) ?? eos
+      const dir = lead === trail ? lead : e
+      for (let m = k; m <= end; m++) resolved[m] = dir
+      k = end
+    }
+    // I1, I2
+    seq.forEach((i, k) => {
+      const r2 = resolved[k] ?? e
+      out[i] = lvl % 2 ? (r2 === 'R' ? lvl : lvl + 1) : r2 === 'L' ? lvl : r2 === 'R' ? lvl + 1 : lvl + 2
+    })
+  }
+  // A removed control takes the level of the character before it.
+  for (let i = 0; i < n; i++) if (removed[i]) out[i] = i > 0 ? out[i - 1] : base
+  return out
+}
 const bracketCache = new WeakMap<readonly string[], Array<'L' | 'R' | null>>()
 const bracketsOf = (parts: readonly string[]): Array<'L' | 'R' | null> => {
   let hit = bracketCache.get(parts)
@@ -371,11 +538,17 @@ const NO_CONTEXTUAL = { fontFeatureSettings: '"calt" 0', fontVariantLigatures: '
 export interface RunAnalysis { unspaced: boolean[]; swap: boolean[] }
 const unspacedStyle = { letterSpacing: 0 } as const
 const SPACE_OR_MARK = /[\s\u200e\u200f\u061c\u2066-\u2069]/
+const MATH_MIRROR = '∈∋∉∌∊∍∋∈∌∉∍∊∼∽∽∼≃⋍≅≌≌≅≒≓≓≒≔≕≕≔≤≥≥≤≦≧≧≦≨≩≩≨≪≫≫≪≲≳≳≲≴≵≵≴≶≷≷≶≸≹≹≸≺≻≻≺≼≽≽≼≾≿≿≾⊀⊁⊁⊀⊂⊃⊃⊂⊄⊅⊅⊄⊆⊇⊇⊆⊈⊉⊉⊈⊊⊋⊋⊊⊏⊐⊐⊏⊑⊒⊒⊑⊢⊣⊣⊢⊰⊱⊱⊰⊲⊳⊳⊲⊴⊵⊵⊴⊶⊷⊷⊶⋉⋊⋊⋉⋋⋌⋌⋋⋍≃⋐⋑⋑⋐⋖⋗⋗⋖⋘⋙⋙⋘⋚⋛⋛⋚⋜⋝⋝⋜⋞⋟⋟⋞⋠⋡⋡⋠⋢⋣⋣⋢⋤⋥⋥⋤⋦⋧⋧⋦⋨⋩⋩⋨⋪⋫⋫⋪⋬⋭⋭⋬⋰⋱⋱⋰⋲⋺⋳⋻⋴⋼⋶⋽⋷⋾⋺⋲⋻⋳⋼⋴⋽⋶⋾⋷⟜⊸⦛∡⦠∢⦣∠⧏⧐⧐⧏⧑⧒⧒⧑⧔⧕⧕⧔⧵∕⩽⩾⩾⩽⩿⪀⪀⩿⪁⪂⪂⪁⪃⪄⪄⪃⪅⪆⪆⪅⪇⪈⪈⪇⪉⪊⪊⪉⪋⪌⪌⪋⪍⪎⪎⪍⪏⪐⪐⪏⪑⪒⪒⪑⪓⪔⪔⪓⪕⪖⪖⪕⪗⪘⪘⪗⪙⪚⪚⪙⪛⪜⪜⪛⪝⪞⪞⪝⪟⪠⪠⪟⪯⪰⪰⪯⪱⪲⪲⪱⪳⪴⪴⪳⪵⪶⪶⪵⪷⪸⪸⪷⪹⪺⪺⪹⫞⊦⫣⊩⫤⊨⫥⊫⫮∤⫹⫺⫺⫹⯾∟⸢⸣⸣⸢⸤⸥⸥⸤﹙﹚﹚﹙﹛﹜﹜﹛﹝﹞﹞﹝﹤﹥﹥﹤＜＞＞＜'
 const MIRROR: Readonly<Record<string, string>> = (() => {
   const m: Record<string, string> = { '<': '>', '>': '<', '\u00AB': '\u00BB', '\u00BB': '\u00AB', '\u2039': '\u203A', '\u203A': '\u2039' }
   for (const [open, close] of Object.entries(BRACKET_PAIRS)) if (open && close) { m[open] = close; m[close] = open }
+  // Mathematical and other mirrored symbols (relations, set and logic operators, ceilings, angle forms): pairs "character, mirror image", the ones the browser really mirrors with
+  // a glyph of its own (checked against Chromium; Bidi_Mirrored characters whose font has no counterpart glyph are left out).
+  for (let i = 0; i + 1 < MATH_MIRROR.length; i += 2) m[MATH_MIRROR[i]] = MATH_MIRROR[i + 1]
   return m
 })()
+/** The mirror image of a character the browser draws mirrored at an odd bidi level, or undefined. */
+export const mirrorOf = (ch: string): string | undefined => MIRROR[ch]
 /** Positions of the paragraph's characters, white space and direction marks left out: the running count a piece starts at. */
 export function pieceStarts(pieces: readonly string[]): number[] {
   const out: number[] = []
@@ -390,42 +563,16 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
   all.forEach((ch, i) => { if (!SPACE_OR_MARK.test(ch)) compact[i] = n++ })
   const unspaced = Array.from({ length: n }, () => false)
   const swap = Array.from({ length: n }, () => false)
-  if (!all.some((c) => strongClass(c) === 'AL' || strongClass(c) === 'R')) return { unspaced, swap }
+  if (!all.some((ch) => MIRROR[ch])) {
+    // Nothing to mirror: only the letter-spacing runs after Arabic text are left to find.
+    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap }
+  }
   let arabic = false
   all.forEach((ch, i) => { if (compact[i] < 0) return; const c = strongClass(ch); if (c) arabic = c === 'AL'; else if (arabic && /[\p{N}\p{P}\p{S}]/u.test(ch)) unspaced[compact[i]] = true })
-  // An isolate (LRI / RLI / FSI ... PDI, e.g. a phone number the text normaliser keeps in reading order) is its own paragraph for the bidi algorithm: its characters resolve among
-  // themselves with its own direction, and from outside it is one neutral.
-  const sequences: Array<{ idx: number[]; rtl: boolean }> = []
-  const walk = (from: number, to: number, rtl: boolean) => {
-    const idx: number[] = []
-    for (let i = from; i < to; i++) {
-      const ch = all[i]
-      if (ch === '\u2066' || ch === '\u2067' || ch === '\u2068') {
-        let depth = 1
-        let j = i + 1
-        for (; j < to && depth > 0; j++) { if (all[j] === '\u2066' || all[j] === '\u2067' || all[j] === '\u2068') depth++; else if (all[j] === '\u2069') depth-- }
-        const end = depth === 0 ? j - 1 : to
-        walk(i + 1, end, ch === '\u2067' ? true : ch === '\u2066' ? false : isRtlText(all.slice(i + 1, end).join('')))
-        i = depth === 0 ? j - 1 : to
-        idx.push(-1)
-        continue
-      }
-      if (ch === '\u2069') continue
-      idx.push(i)
-    }
-    sequences.push({ idx, rtl })
-  }
-  let top = ''
-  { let depth = 0; for (const ch of all) { if (ch === '\u2066' || ch === '\u2067' || ch === '\u2068') depth++; else if (ch === '\u2069') depth = Math.max(0, depth - 1); else if (!depth) top += ch } }
-  walk(0, all.length, paragraphRtl ?? isRtlText(top))
-  for (const { idx, rtl } of sequences) {
-    // The whole sequence goes through the bidi rules, white space included (it separates numbers); an isolate left out of it stays as one neutral.
-    const chars = idx.map((i) => (i < 0 ? '\uFFFC' : all[i]))
-    const dirs = resolveNeutrals(chars.join(''), rtl)
-    chars.forEach((ch, k) => {
-      if (!MIRROR[ch] || idx[k] < 0 || compact[idx[k]] < 0) return
-      swap[compact[idx[k]]] = dirs[k] === 'R'
-    })
+  // Mirroring (rule L4): a character drawn at an odd embedding level, which the whole algorithm (explicit embeddings, overrides and isolates included) decides.
+  if (all.some((ch) => MIRROR[ch])) {
+    const levels = resolveLevels(text, paragraphRtl)
+    all.forEach((ch, i) => { if (MIRROR[ch] && compact[i] >= 0) swap[compact[i]] = levels[i] % 2 === 1 })
   }
   return { unspaced, swap }
 }

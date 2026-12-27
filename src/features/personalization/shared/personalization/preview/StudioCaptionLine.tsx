@@ -4,6 +4,15 @@ import { embeddedFont, fontStack, loadEmbeddedFont, resolveWeight } from '../cap
 import { activePageAt, layoutCaptionFrame, WEIGHT_MOTION, HEAVY_WEIGHT } from '../captions/studioLayout'
 import type { StudioCaptions } from '../captions/studioCaptions'
 import { canvasMeasurer } from '../captions/studioMeasure'
+import { analyzeRuns, neutralizeBidiOverrides, realRuns } from './OutlineStrokeUnderlay'
+
+/**
+ * Inter (the studio's default face) raises a bracket that touches a capital letter with a contextual alternate ("(HVAC)", "[Smart"): the browser shapes the word whole and
+ * does it, the exporter draws "(", "HVAC" and ")" as three tokens of their own and cannot, so the export drew the brackets about 2.6% of the font size lower than the preview
+ * (measured: 4 px at 1080p, the 107 sub-pixel "hot pixels" of the final15 studio check). A word where it can happen is drawn without contextual alternates in both.
+ */
+export const CAPS_BRACKET = /[(\[{<\u00AB\u2039)\]}>\u00BB\u203A]\p{Lu}|\p{Lu}[(\[{<\u00AB\u2039)\]}>\u00BB\u203A]/u
+const NO_CONTEXTUAL = { fontFeatureSettings: '"calt" 0', fontVariantLigatures: 'no-contextual' } as const
 
 /** Hard 8-direction outline (no filters, so it rasterizes reliably in the browser exporter), plus the soft shadow. */
 function textShadow(outlinePx: number, outlineColor: string | null, shadow: { color: string; blur: number; offsetY: number; offsetX?: number } | null): string | undefined {
@@ -57,13 +66,17 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
         ))}
         {frame.words.map((w, i) => {
           const shadow = textShadow(w.outlinePx, w.outlineColor, w.shadow)
+          // Each word is a paragraph of its own here (left to right); an explicit embedding in it can still put a bracket at an odd level, which the exporter would not mirror (see `realRuns`).
+          const wordText = neutralizeBidiOverrides(w.text)
+          const shown = realRuns(wordText, 0, analyzeRuns(wordText, false))
+          const plainBrackets = CAPS_BRACKET.test(wordText) ? NO_CONTEXTUAL : undefined
           return (
             <div key={`w${i}`} style={{ position: 'absolute', left: w.cx, top: w.cy, width: w.width, height: frame.lineH, transform: `translate(-50%, -50%) scale(${w.scale})` }}>
               {w.box && <div style={{ position: 'absolute', left: w.width / 2 + w.box.x, top: frame.lineH / 2 + w.box.y, width: w.box.w, height: w.box.h, borderRadius: w.box.r, background: w.box.color }} />}
-              <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), color: w.color, textShadow: shadow, ...(w.spacingPx ? { letterSpacing: w.spacingPx } : {}) }}>{w.text}</span>
+              <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), color: w.color, textShadow: shadow, ...plainBrackets, ...(w.spacingPx ? { letterSpacing: w.spacingPx } : {}) }}>{shown}</span>
               {w.wipe && (
                 <div style={{ position: 'absolute', ...(w.rtl ? { right: 0 } : { left: 0 }), top: 0, width: w.width * w.wipe.fraction, height: frame.lineH, overflow: 'hidden' }}>
-                  <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), ...(w.rtl ? { left: 'auto', right: 0 } : {}), color: w.wipe.color, textShadow: shadow, ...(w.spacingPx ? { letterSpacing: w.spacingPx } : {}) }}>{w.text}</span>
+                  <span style={{ ...text, ...(w.weight ? { fontWeight: w.weight, width: '100%', textAlign: 'center' as const } : {}), ...(w.rtl ? { left: 'auto', right: 0 } : {}), color: w.wipe.color, textShadow: shadow, ...plainBrackets, ...(w.spacingPx ? { letterSpacing: w.spacingPx } : {}) }}>{shown}</span>
                 </div>
               )}
             </div>

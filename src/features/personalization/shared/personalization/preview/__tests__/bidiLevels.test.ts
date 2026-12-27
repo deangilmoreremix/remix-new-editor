@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
+
+const LRE = '\u202A', RLE = '\u202B', PDF = '\u202C', LRO = '\u202D', RLO = '\u202E', LRI = '\u2066', RLI = '\u2067', FSI = '\u2068', PDI = '\u2069', RLM = '\u200F', LRM = '\u200E'
+const AR = 'خ'
+
+describe('resolveLevels: the full Unicode bidi algorithm (final18)', () => {
+  it('plain text sits at the paragraph level, strong letters of the other direction one level up', () => {
+    expect(resolveLevels('ab', false)).toEqual([0, 0])
+    expect(resolveLevels(`a${AR}`, false)).toEqual([0, 1])
+    expect(resolveLevels(`${AR}a`, true)).toEqual([1, 2])
+  })
+  it('explicit embeddings raise the level; the controls take the level before them', () => {
+    expect(resolveLevels(`a${RLE}b${PDF}c`, false)).toEqual([0, 0, 2, 2, 0])
+    expect(resolveLevels(`${RLE}ab${PDF}`, false).slice(1, 3)).toEqual([2, 2])
+    expect(resolveLevels(`${LRE}${AR}${PDF}`, false)[1]).toBe(3)
+  })
+  it('an override makes every character strong, whatever it is', () => {
+    expect(resolveLevels(`${RLO}ab(c)${PDF}`, false).slice(1, 6)).toEqual([1, 1, 1, 1, 1])
+    expect(resolveLevels(`${LRO}${AR}${AR}${PDF}`, true).slice(1, 3)).toEqual([2, 2])
+  })
+  it('an isolate hides its content from the text around it, and an unmatched PDF or PDI changes nothing', () => {
+    const l = resolveLevels(`a ${RLI}(b)${PDI} c`, false)
+    expect(l[0]).toBe(0)
+    expect(l[4]).toBe(2)
+    expect(resolveLevels(`${PDF}${PDI}a`, false)).toEqual([0, 0, 0])
+  })
+  it('FSI takes the direction of its first strong character', () => {
+    expect(resolveLevels(`${FSI}${AR}${PDI}`, false)[1]).toBe(1)
+    expect(resolveLevels(`${FSI}a${PDI}`, true)[1]).toBe(2)
+  })
+  it('never throws on deep nesting, lone controls or an empty string', () => {
+    expect(resolveLevels('', true)).toEqual([])
+    const deep = (RLE + LRE).repeat(80) + 'a' + PDF.repeat(200)
+    expect(resolveLevels(deep, false).length).toBe([...deep].length)
+    const iso = (RLI + LRI).repeat(80) + 'a' + PDI.repeat(10)
+    expect(resolveLevels(iso, false).every((v) => v >= 0 && v <= 126)).toBe(true)
+    expect(resolveLevels(`${RLO}${RLO}${RLO}`, false).length).toBe(3)
+  })
+  it('matches the reference implementation (bidi-js) on random strings, when it is installed', async () => {
+    let ref: { getEmbeddingLevels: (t: string, d: 'ltr' | 'rtl') => { levels: Uint8Array | number[] } } | null = null
+    try { ref = ((await import(/* @vite-ignore */ 'bidi-js')) as { default: () => typeof ref }).default() as typeof ref } catch { ref = null }
+    if (!ref) return
+    const alphabet = ['a', 'b', 'x', AR, 'ب', 'א', '1', '2', '٣', ' ', ' ', '(', ')', '[', ']', '<', '>', '«', '»', ',', '.', '-', '+', '$', '%', '≤', '∈', LRE, RLE, PDF, LRO, RLO, LRI, RLI, FSI, PDI, PDI, PDF, LRM, RLM]
+    let seed = 12345
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }
+    let bad = 0
+    for (let n = 0; n < 3000; n++) {
+      const len = 1 + Math.floor(rnd() * 14)
+      let s = ''
+      for (let i = 0; i < len; i++) s += alphabet[Math.floor(rnd() * alphabet.length)]
+      const rtl = rnd() < 0.5
+      const want = Array.from(ref.getEmbeddingLevels(s, rtl ? 'rtl' : 'ltr').levels)
+      const got = resolveLevels(s, rtl)
+      // Not compared: the controls the algorithm removes, and the white space and isolate controls at the end of the line (rule L1 resets those to the paragraph level, a line concern).
+      const chars = [...s]
+      let end = chars.length - 1
+      while (end >= 0 && /[\s\u2066-\u2069\u202A-\u202E]/.test(chars[end])) end--
+      for (let i = 0; i <= end; i++) if (!/[\u202A-\u202E]/.test(chars[i]) && got[i] !== want[i]) { bad++; break }
+    }
+    expect(bad).toBe(0)
+  })
+})
+
+describe('analyzeRuns with explicit bidi controls and math symbols (final18)', () => {
+  const swapAt = (text: string, ch: string, rtl?: boolean): boolean[] => {
+    const a = analyzeRuns(text, rtl)
+    const out: boolean[] = []
+    let n = 0
+    for (const c of text) { if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(c)) continue; if (c === ch) out.push(a.swap[n]); n++ }
+    return out
+  }
+  it('a bracket inside a right-to-left embedding is mirrored, inside a left-to-right one it is not', () => {
+    expect(swapAt(`a ${RLE}(b)${PDF} c`, '(')).toEqual([true])
+    expect(swapAt(`${AR} ${LRE}(b)${PDF} ${AR}`, '(')).toEqual([false])
+  })
+  it('an override decides by itself: right-to-left override mirrors, left-to-right override does not', () => {
+    expect(swapAt(`a ${RLO}(bc)${PDF} d`, '(')).toEqual([true])
+    expect(swapAt(`${AR} ${LRO}(${AR})${PDF}`, '(')).toEqual([false])
+  })
+  it('mirrors math symbols the way the browser does', () => {
+    expect(mirrorOf('≤')).toBe('≥')
+    expect(mirrorOf('∈')).toBe('∋')
+    expect(swapAt(`${AR} x ≤ ${AR}`, '≤')).toEqual([true])
+    expect(swapAt('a ≤ b', '≤')).toEqual([false])
+  })
+  it('an unmirrored character counts the same wherever the control sits, so piece positions stay aligned', () => {
+    const text = `a ${RLE}(b)${PDF} c`
+    const a = analyzeRuns(text)
+    const word = '(b)'
+    expect(realRuns(word, 2 + 0, a)).not.toBe(word)
+    expect(hasExplicitBidi(text)).toBe(true)
+    expect(hasExplicitBidi('plain')).toBe(false)
+  })
+  it('lone, nested and unterminated controls do not throw', () => {
+    for (const s of [RLO, PDF, `${RLO}(`, `(${RLE}`, `${PDI}${PDI}(`, RLE.repeat(200) + '(a)', `${FSI}(${PDI})${PDI}`]) {
+      expect(() => analyzeRuns(s)).not.toThrow()
+      expect(() => realRuns(s, 0, analyzeRuns(s))).not.toThrow()
+    }
+  })
+})
+
+describe('overrides and the stroke (final18)', () => {
+  it('overrides become the matching embedding, everything else is untouched', () => {
+    expect(neutralizeBidiOverrides(`a${RLO}b${PDF}`)).toBe(`a${RLE}b${PDF}`)
+    expect(neutralizeBidiOverrides(`${LRO}x${PDF}`)).toBe(`${LRE}x${PDF}`)
+    expect(neutralizeBidiOverrides('plain (text)')).toBe('plain (text)')
+    expect(neutralizeBidiOverrides('')).toBe('')
+  })
+  const typography = { outline: { color: '#f00', width: 0.05 } } as never
+  const base = { typography, align: 'center', rtl: false, mixed: false, wordMode: false, unitMode: false }
+  it('text with an explicit embedding takes the row stroke when static and the ring of shadows when drawn word by word', () => {
+    const lines = [`Call ${RLE}(a)${PDF} now`]
+    expect(strokeUnderlayEligible({ ...base, lines })).toBe(true)
+    expect(strokeUnderlayEligible({ ...base, lines, mixed: true, wordMode: true })).toBe(false)
+    expect(strokeUnitEligible({ ...base, lines, wordMode: true })).toBe(false)
+    expect(strokeUnitEligible({ ...base, lines: ['Call now'], wordMode: true })).toBe(true)
+  })
+})

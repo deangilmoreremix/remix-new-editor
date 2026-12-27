@@ -5,16 +5,16 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { analyzeRuns, realRuns } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
+import { analyzeRuns, mirrorOf, realRuns } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
 import { isRtlText } from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 
 /** The same analysis with every mirrored character's decision inverted: what the export would draw if each decision were wrong (the yardstick for sub-pixel residue). */
-const MIRRORED = '()[]{}<>\u00AB\u00BB\u2039\u203A'
+const isMirrored = (ch: string): boolean => mirrorOf(ch) !== undefined
 function flipped(text: string, rtl: boolean) {
   const a = analyzeRuns(text, rtl)
   let n = 0
   const swap = a.swap.slice()
-  for (const ch of text) { if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(ch)) continue; if (MIRRORED.includes(ch)) swap[n] = !swap[n]; n++ }
+  for (const ch of text) { if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(ch)) continue; if (isMirrored(ch)) swap[n] = !swap[n]; n++ }
   return { ...a, swap }
 }
 /**
@@ -30,7 +30,7 @@ function exporterView(text: string, a: ReturnType<typeof analyzeRuns>): React.Re
   const flush = () => { if (seg) out.push(<React.Fragment key={out.length}>{realRuns(seg, segStart, a)}</React.Fragment>); seg = '' }
   for (const ch of text) {
     if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(ch)) { seg += ch; continue }
-    if (MIRRORED.includes(ch) && !a.swap[n]) {
+    if (isMirrored(ch) && !a.swap[n]) {
       flush()
       out.push(<React.Fragment key={out.length}>{'\u200e'}<span style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{ch}</span>{'\u200e'}</React.Fragment>)
       n++; segStart = n
