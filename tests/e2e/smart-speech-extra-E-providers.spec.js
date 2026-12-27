@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { withBrowserLock } from '../../scripts/speech-live/browserLock.mjs';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/real-app-extra/E-providers');
@@ -82,7 +82,7 @@ test('E: switching provider changes the engine actually used and each makes real
   fs.writeFileSync(path.join(OUT, `results-${TAG}.json`), JSON.stringify(results, null, 2));
   fs.writeFileSync(path.join(OUT, `network-hosts-${TAG}.json`), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, `run-log-${TAG}.json`), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
   });
 });

@@ -102,6 +102,13 @@ describe('runProjectQa', () => {
     const right = layer({ id: 'b', kind: 'businessName', text: 'Acme Dental', startFrame: Math.round((1.7 - 0.08) * 30) })
     expect(by(runProjectQa(base({ tracks: [t], layers: [right] })), 'cues-v')?.status).toBe('pass')
   })
+  it('checks a logo or business-name layer that has no text of its own against the business name the person typed', () => {
+    const t = track('v', { speech: speech() })
+    const late = layer({ id: 'logo', kind: 'logo', text: undefined, startFrame: 0 })
+    expect(by(runProjectQa(base({ tracks: [t], layers: [late], recipient: { name: 'Sarah', business: 'Acme Dental' } })), 'cues-v')?.status).toBe('warn')
+    const right = layer({ id: 'logo', kind: 'logo', text: undefined, startFrame: Math.round((1.7 - 0.08) * 30) })
+    expect(by(runProjectQa(base({ tracks: [t], layers: [right], recipient: { name: 'Sarah', business: 'Acme Dental' } })), 'cues-v')?.status).toBe('pass')
+  })
   it('checks the output language, translation quality and right-to-left text; never passes a pair no person has read', () => {
     const ar = track('ar', { speech: speech('مرحبا سارة', { language: 'ar' }) })
     expect(by(runProjectQa(base({ tracks: [ar] })), 'lang-ar')?.status).toBe('pass')

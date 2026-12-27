@@ -28,8 +28,10 @@ export function watchNetwork(context) {
   const seen = new Set();
   const paid = [];
   const urls = [];
+  const failed = []; // requests the browser could not complete (url + the browser's reason): the evidence for a network flake
+  context.on('requestfailed', (r) => { failed.push({ url: r.url(), error: r.failure()?.errorText || 'unknown', t: new Date().toISOString() }); });
   context.on('request', (r) => { urls.push(r.url()); try { seen.add(new URL(r.url()).host); } catch { /* ignore */ } if (isInference(r.url())) paid.push(r.url()); });
-  return { seen, paid, urls };
+  return { seen, paid, urls, failed };
 }
 
 /**

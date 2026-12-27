@@ -1028,6 +1028,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             try {
               const faster = await services.generate(speechRequest({ ...d, speed: Math.min(speedMax, d.speed * fit.rate) }, spoken));
               place = { ...faster };
+              // hand-corrected word times belong to the audio they were made on: the faster audio is timed again, and the person is told
+              if (reuse && ui.timing?.edited) issues.push(`Your ${ui.timing.edited} word-time correction${ui.timing.edited > 1 ? 's were' : ' was'} made on the earlier, slower audio. The line was spoken again ${fit.rate.toFixed(2)}x faster, so its words were timed again; check the Word times table.`);
               timing = await buildTtsTiming({ url: place.url, ...timingOpts2 });
               const after = planSpeechFit({ audioSec: place.duration, timing, target, speed: speedMax, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: 1, allowExtendSec: extendLimit(), hold: ui.hold });
               fit = { ...after, rate: fit.rate, steps: [...fit.steps.filter((x) => !/^Scene extended|^Last frame held|^The video plays again|^Narration is/.test(x)), ...after.steps] };

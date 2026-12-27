@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, openPersonalizationModal, goToStep3, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, openPersonalizationModal, goToStep3, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-qa-batch-tests/translate-memory');
@@ -52,7 +52,7 @@ async function run(browser, tag, gb) {
   const r = { tag, deviceMemoryReportedToPage: seen, question: asked, status, errors, modelRequests: [...modelHosts] };
   fs.writeFileSync(path.join(OUT, `${tag}.json`), JSON.stringify({ ...r, hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   console.log('[TM]', JSON.stringify(r));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
   return r;
 }

@@ -8,7 +8,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, probeFile, volume, run } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, probeFile, volume, run, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3214';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/translation-captions-v2/caption-translation');
@@ -244,7 +244,7 @@ test('M: caption translation (the fixed control), bilingual burn-in, Arabic and 
 
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ ...R, hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   expect(Math.max(...R.renders.arabic.arabicLettersRead), 'Arabic letters read in the Arabic-only frames').toBeGreaterThan(3);
   expect(Math.max(...R.renders.chinese.cjkRead), 'Chinese characters read in the exported frames').toBeGreaterThan(2);
   await ctx.close();

@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, heardName, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, heardName, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-qa-batch-tests/batch');
@@ -150,6 +150,6 @@ test('W1: CSV file chooser, voice + pronunciation columns, duplicate and missing
   fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify({ sample: { text: sampleRes, ...sp }, jobs: rowsInfo, rows, voices: [...new Set(voicesInManifest)] }, null, 2));
   fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

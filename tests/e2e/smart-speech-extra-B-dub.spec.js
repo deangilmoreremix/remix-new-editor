@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, run } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, run, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/real-app-extra/B-dub');
@@ -99,6 +99,6 @@ test('B: dub an English MP4 into Spanish in the real modal; the exported MP4 is 
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ analyzeSec, dubSec, segTexts, spanishLines, summary, timing, probe: { v: p.v, a: p.a, duration: p.duration }, vol, videoStreamCopied: same, whisper: row }, null, 2));
   fs.writeFileSync(path.join(OUT, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

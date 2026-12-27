@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3203';
 const EV = process.env.SS_EVIDENCE || path.join(process.cwd(), 'docs/evidence/smart-speech/alignment-analyzer-scrapling');
@@ -92,5 +92,5 @@ test('forced alignment: consent, download, run in a worker, compare with Whisper
   fs.writeFileSync(path.join(EV, 'browser-forced-vs-whisper.json'), JSON.stringify({ app: 'real Chromium, onnxruntime-web WASM worker', results: results.map(({ asked, asked2, ...r }) => ({ ...r, asked, asked2 })) }, null, 2));
   fs.writeFileSync(path.join(EV, 'browser-network-hosts.json'), JSON.stringify([...net.seen].sort(), null, 2));
   fs.writeFileSync(path.join(EV, 'browser-console.json'), JSON.stringify(logs.slice(0, 40), null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
 });

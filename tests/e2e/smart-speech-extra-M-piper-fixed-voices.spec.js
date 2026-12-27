@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, renderFromStep3, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, renderFromStep3, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
 import { PIPER_LINES } from '../../scripts/speech-live/piperLines.mjs';
 
@@ -108,7 +108,7 @@ for (const voice of VOICES) {
     const heard = whisperFiles(dir, 'mp4', [{ id: 'v', file: mp4, text: line, lang }])[0];
     note('whisper heard the MP4', heard);
     expect(heard.similarity, `Whisper must hear the line in the MP4 (agreement ${heard.similarity}): ${heard.heard}`).toBeGreaterThanOrEqual(MIN_AGREEMENT);
-    expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+    expectNoPaid(net);
     fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ voice, lang, line, genSeconds, preview: { duration: pv.duration, ...pvol }, dispatched: { prev, add }, mp4: { codecs: `${p.v.codec_name}/${p.a.codec_name}`, duration: p.duration, ...vol }, whisper: heard, hosts: [...net.seen].sort() }, null, 2));
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     await ctx.close();

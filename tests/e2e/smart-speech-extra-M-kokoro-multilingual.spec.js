@@ -21,7 +21,7 @@ const simplify = async (t) => { const { Converter } = await import('opencc-js');
 const norm = async (t, l) => (l === 'zh' ? await simplify(t) : t).normalize('NFKC').replace(/\d/g, (d) => '〇一二三四五六七八九'[+d]).toLowerCase().replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
 const cer = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
 const charSimilarity = async (a, b, l) => { const x = await norm(a, l), y = await norm(b, l); return 1 - cer(x, y) / Math.max(x.length, y.length, 1); };
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, volume, whisperFiles, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, volume, whisperFiles, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3208';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/kokoro-multilingual');
@@ -184,7 +184,7 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
 
     // ---- no paid host --------------------------------------------------------------------------------------------------------------------------------
     const hosts = [...net.seen].sort();
-    expect(net.paid, `paid inference hosts contacted: ${net.paid}`).toEqual([]);
+    expectNoPaid(net);
     expect(hosts.filter((h) => /openai|minimax|elevenlabs|^api\.muapi|beam\.cloud/i.test(h)), 'no paid voice host').toEqual([]);
     fs.writeFileSync(path.join(OUT, `results-${LANGS.join('-')}.json`), JSON.stringify({ at: new Date().toISOString(), app: APP, failures, results, consent: results.length ? { firstPrompt: first, firstPhonemizerRequestMs: firstData?.ms ?? null, modelPrompt } : null, hosts, paid: net.paid }, null, 2));
     fs.writeFileSync(path.join(OUT, `run-log-${LANGS.join('-')}.json`), JSON.stringify(log, null, 2));

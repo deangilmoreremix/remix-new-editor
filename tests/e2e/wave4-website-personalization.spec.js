@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, warmDevServer, watchNetwork } from './smart-speech-helpers.js';
+import { disableTours, warmDevServer, watchNetwork, expectNoPaid } from './smart-speech-helpers.js';
 import { startFixtureSite, scrapeWithScrapling, routeBackend, openModalStep1 } from './wave3-helpers.js';
 const APP = process.env.APP || 'http://127.0.0.1:3223';
 const OUT = process.env.SS_EVIDENCE_OUT || path.resolve('docs/evidence/smart-speech/wave4-website-personalization');
@@ -101,6 +101,6 @@ test('a video the website publishes is downloaded only when the person presses i
   console.log('[w4v]', JSON.stringify({ siteVideos, requests: videoRequests.length, playing }));
   // the app's own analyzer read the website's file (320x180, 1.0 s, one scene), not a demo video
   expect(panelText).toContain('320×180, 1.0s · 1 scene');
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await site.close();
 });

@@ -1,0 +1,6329 @@
+{
+  "results": {
+    "freeze": {
+      "E": 5.033,
+      "shift": {
+        "clipB": 5.033,
+        "clipBEnd": 5.033,
+        "captionStartMs": 5033,
+        "captionEndMs": 5033,
+        "overlayStart": 5.033,
+        "overlayEnd": 5.033,
+        "dissolveStart": 5.033,
+        "dissolveEnd": 5.033
+      },
+      "videoSec": 12.533333,
+      "audioSec": 12.544,
+      "expectedEnd": 12.533,
+      "ocr": {
+        "caption-inside": {
+          "t": 9.13,
+          "text": "00:00:62.583 Ll 62 - . . . » . . . . 0 5 g - 5 £ 5 5 ° : | + EE uN BE. ny ER Be wn EE Ce SE = REE Ee on EE SPEAKEASY,"
+        },
+        "caption-before-shifted-start": {
+          "t": 8.13,
+          "text": "| c LIE Em ime DCT 2 TL Be Te a, RR, a hae _- EER Cr"
+        },
+        "caption-after-shifted-end": {
+          "t": 10.43,
+          "text": "00:00:03.875 a Ll L] 93 - bh : - L Ll . M . . ‘ pC fi . x EE BF Eo a ed oC 0 ve © a CE es LER SE) 3 EI"
+        },
+        "caption-at-OLD-time": {
+          "t": 4.25,
+          "text": "y 11]"
+        },
+        "overlay-inside": {
+          "t": 10.83,
+          "text": "OVERLAYWORD"
+        },
+        "overlay-before-shifted-start": {
+          "t": 9.53,
+          "text": ""
+        },
+        "overlay-at-OLD-time": {
+          "t": 6,
+          "text": ""
+        }
+      },
+      "dissolve": {
+        "os": 7.533,
+        "oe": 8.033,
+        "ssimToScene": [
+          0.720181,
+          0.544945,
+          0.240942
+        ],
+        "ssimToNextClip": [
+          0.285734,
+          0.524855,
+          0.722752
+        ]
+      }
+    },
+    "loop": {
+      "E": 5.167,
+      "shift": {
+        "clipB": 5.167,
+        "clipBEnd": 5.167,
+        "captionStartMs": 5167,
+        "captionEndMs": 5167,
+        "overlayStart": 5.167,
+        "overlayEnd": 5.167,
+        "dissolveStart": 5.167,
+        "dissolveEnd": 5.167
+      },
+      "videoSec": 12.666667,
+      "audioSec": 12.672,
+      "expectedEnd": 12.667,
+      "ocr": {
+        "caption-inside": {
+          "t": 9.27,
+          "text": "00:00:62.583 L| 62 $ - 5 ‘ 5 : . : . 3 B J - p - . a 5 » i ER BN we 27 RN ER Bs i — CA Tr A ER Ee SPEAKEASY"
+        },
+        "caption-before-shifted-start": {
+          "t": 8.27,
+          "text": ") 38! Ll CRY LC Nam Ra ene | = HL Elan SLE ET Sl ei el Teel El g 2s ER"
+        },
+        "caption-after-shifted-end": {
+          "t": 10.57,
+          "text": "00:00:63.875 ipa, by - 93 L] L] = u n a a . . a L] LJ] BS Se n = . Ed oc 0 Ce ERE EE Co EER 1 EEE oe"
+        },
+        "caption-at-OLD-time": {
+          "t": 4.25,
+          "text": "an)"
+        },
+        "overlay-inside": {
+          "t": 10.97,
+          "text": "OVERLAYWORD"
+        },
+        "overlay-before-shifted-start": {
+          "t": 9.67,
+          "text": ""
+        },
+        "overlay-at-OLD-time": {
+          "t": 6,
+          "text": ""
+        }
+      },
+      "dissolve": {
+        "os": 7.667,
+        "oe": 8.167,
+        "ssimToScene": [
+          0.779182,
+          0.546133,
+          0.250542
+        ],
+        "ssimToNextClip": [
+          0.26235,
+          0.532688,
+          0.733801
+        ]
+      }
+    }
+  },
+  "log": [
+    {
+      "t": "2026-12-27T17:39:02.320Z",
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://localhost:8888 https://*.sup"
+    },
+    {
+      "t": "2026-12-27T17:39:02.321Z",
+      "k": "console.error",
+      "v": "Fetch API cannot load http://127.0.0.1:54321/functions/v1/muapi-proxy. Refused to connect because it violates the document's Content Security Policy."
+    },
+    {
+      "t": "2026-12-27T17:39:10.917Z",
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393150913_j5t6tayl.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://l"
+    },
+    {
+      "t": "2026-12-27T17:39:10.917Z",
+      "k": "console.error",
+      "v": "Fetch API cannot load http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393150913_j5t6tayl.mp4. Refused to connect because it violates the document's Content Security Policy."
+    },
+    {
+      "t": "2026-12-27T17:39:11.757Z",
+      "k": "console.error",
+      "v": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "t": "2026-12-27T17:39:24.534Z",
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393164532_jbi97bok.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://l"
+    },
+    {
+      "t": "2026-12-27T17:39:24.534Z",
+      "k": "console.error",
+      "v": "Fetch API cannot load http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393164532_jbi97bok.mp4. Refused to connect because it violates the document's Content Security Policy."
+    },
+    {
+      "t": "2026-12-27T17:39:24.718Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/e6916c0f-b4f5-46ef-b36d-43fb768e3a28",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:26.133Z",
+      "k": "console.error",
+      "v": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "t": "2026-12-27T17:39:37.487Z",
+      "k": "freeze: after trims and butting",
+      "v": {
+        "A": {
+          "id": "d70738cb-32c2-4c1b-a047-0ef7be40dddc",
+          "start": 0,
+          "end": 3,
+          "trimStart": 0,
+          "trimEnd": 4,
+          "w": 150
+        },
+        "B": {
+          "id": "41225240-492f-4c61-bffc-35596dbe3fa1",
+          "start": 3,
+          "end": 8,
+          "trimStart": 1,
+          "trimEnd": 0,
+          "w": 250
+        },
+        "pps": 50
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:40.636Z",
+      "k": "freeze: dissolve added",
+      "v": {
+        "A": {
+          "id": "d70738cb-32c2-4c1b-a047-0ef7be40dddc",
+          "start": 0,
+          "end": 3,
+          "trimStart": 0,
+          "trimEnd": 4,
+          "w": 150
+        },
+        "B": {
+          "id": "41225240-492f-4c61-bffc-35596dbe3fa1",
+          "start": 2.5,
+          "end": 7.5,
+          "trimStart": 1,
+          "trimEnd": 0,
+          "w": 250
+        },
+        "tr": [
+          {
+            "type": "dissolve",
+            "a": "d70738cb-32c2-4c1b-a047-0ef7be40dddc",
+            "b": "41225240-492f-4c61-bffc-35596dbe3fa1",
+            "dur": 0.5,
+            "os": 2.5,
+            "oe": 3
+          }
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:43.276Z",
+      "k": "freeze: caption cues after import",
+      "v": [
+        {
+          "t": "SPEAKEASY×",
+          "s": 3500,
+          "e": 5000
+        }
+      ]
+    },
+    {
+      "t": "2026-12-27T17:39:44.735Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:44.737Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:44.738Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:44.768Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:44.776Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:44.806Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:44.829Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:45.008Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:45.027Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:39:46.554Z",
+      "k": "freeze: add modal",
+      "v": [
+        "Clear",
+        "✕",
+        "✕",
+        "Open API keys",
+        "Send",
+        "×",
+        "▦All754",
+        "✦Animations433",
+        "✺Motion graphics232",
+        "▭Overlays & forms76",
+        "▶End screens & connect forms13",
+        "🎬Template videos539",
+        "▤Landing pages34",
+        "👤Personalized layouts4",
+        "★My presets0",
+        "▦All433",
+        "•Headlines47",
+        "•Logo reveals6",
+        "▭Lower thirds18",
+        "•Callouts & highlights9",
+        "•Social pop-ups10",
+        "•Effects13",
+        "•Charts47",
+        "•Motion presets24",
+        "•Backgrounds15",
+        "</>Code9",
+        "•App & UI23",
+        "▣Scenes58",
+        "⇄Transitions58",
+        "TTitles & text38",
+        "◎Social & UI26",
+        "▤Data & charts17",
+        "▨Backgrounds & effects15",
+        "AnimationBar Chart Race12s · 16:9",
+        "+",
+        "AnimationCamcorder HUD4s · 16:9",
+        "+",
+        "AnimationCode Snippet - Apple Terminal P",
+        "+",
+        "AnimationText Along a Path6s · 16:9",
+        "+",
+        "AnimationHandwritten Title6s · 16:9",
+        "+",
+        "AnimationHandwritten Write-On Title6s · ",
+        "+",
+        "AnimationInstagram Follow5s · 9:16",
+        "+",
+        "AnimationLogo Outro6s · 16:9",
+        "+",
+        "AnimationLower Third — BILD Style8s · 16",
+        "+",
+        "AnimationLower Third — Accent Underline5",
+        "+",
+        "AnimationLower Third — Bold Block5s · 16",
+        "+",
+        "AnimationLower Third — Clean Bar5s · 16:",
+        "+",
+        "AnimationLower Third — Color Block5s · 1",
+        "+",
+        "AnimationLower Third — Dark Card5s · 16:",
+        "+",
+        "AnimationLower Third — Kicker Name5s · 1",
+        "+",
+        "AnimationLower Third — Mask Reveal5s · 1",
+        "+",
+        "AnimationNeon Border5s · 16:9",
+        "+",
+        "AnimationLower Third — Side Rule5s · 16:",
+        "+",
+        "AnimationLower Third — Soft Pill5s · 16:",
+        "+",
+        "AnimationLower Third — Stack Bars5s · 16",
+        "+",
+        "AnimationmacOS Notification5s · 16:9",
+        "+",
+        "AnimationMinimal Gradient Background10s ",
+        "+",
+        "AnimationWord-Sweep Highlight8s · 16:9",
+        "+",
+        "AnimationRounded Media Grid8s · 16:9"
+      ]
+    },
+    {
+      "t": "2026-12-27T17:39:46.856Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/colorPipeline.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.858Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/sourceOpacity.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.858Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/uniforms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.858Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.858Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/lut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.858Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/shaderEffects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.858Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/lutEffects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/aspectTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/clipTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/designTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/markerTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/mediaTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/multicamTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/projectTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/timelineTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/trackTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/transitionTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/catalog.generated.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/buildFrag.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/identity.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/manualCaptions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/resolve.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/sourceOrder.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/styles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/googleFontCatalog.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.859Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/text-motion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/page-curl.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/rack-focus.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/organic-dissolve.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/impact-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/anticipation-zoom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/clean-line-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/cross-dissolve.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-black.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/flash.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/luma-blend.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/soft-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/whip-pan.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/circle-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/radial-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/glitch-cut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-color.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/validate.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/customZooms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.860Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-56UDRKJW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NNCDYCVZ.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NDAZS2PW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-5KOMSZ3V.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsCatalog.data.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsLoaders.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/catalog.enabled.json?import",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/hyperframes/host.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/placement.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/react_jsx-runtime.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtime.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/cube.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtimeSlot.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaderFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/previewAdapter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glSupport.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/easing.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/modifiers.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/transform.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage11/lottie-extra.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.861Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_captions.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/transitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/customTransitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/index.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/styledFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/store.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/install.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/lanes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionPages.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/renderStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionWordRuns.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionLines.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.862Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionMotion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-4A2HK4TB.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/captions.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/captionStudio/fonts/captionFonts.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/captionStudio/layout.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/hyperframes/HyperframesLayer.jsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/ClipFx.tsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/zoom.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/anim.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/lottie-edit.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/backgroundFill.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/keyframes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/clipFade.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/CaptionsLayer.tsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/GlTransitionLayer.tsx?t=1798392721119",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/GroupLayer.tsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/glSideLook.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/user-luts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/plugins.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/addons/ctaLottie.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NPEIGZA6.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-3BMBUXP3.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-UGI2LVBS.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NNCDYCVZ.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-56UDRKJW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NDAZS2PW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-5KOMSZ3V.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsCatalog.data.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsLoaders.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.863Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-teal-orange.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-mono.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-warm.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cool.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-sunset.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cyber.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-bleach.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-chrome.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-portra.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-velvia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-ricoh-gr.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-kodak-gold.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-disposable.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cinestill.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/luma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/local-mosaic.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/magnify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rect-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/circle-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/crt.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/camera-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass1.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass2.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-composite.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/chroma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/color-wheels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/levels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/highlights-shadows.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/clarity.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/hsl-qualify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/vignette.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/film-grain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rgb-split.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glitch.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/bloom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/pixelate.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/posterize.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/duotone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/mirror.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/fisheye.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/kaleidoscope.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/edge-glow.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/soft-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/light-leak.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/sepia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/invert.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/halftone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/motion-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s35Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s9/s9Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s10/pixelSort.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenterData.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/localFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/systemFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/edit.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/variants.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.864Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/luma-blend.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/soft-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/whip-pan.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/circle-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/radial-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/glitch-cut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-color.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/catalog.generated.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/buildFrag.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/text-motion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/validate.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/customZooms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.869Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-teal-orange.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-mono.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-warm.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cool.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-sunset.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cyber.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-bleach.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-chrome.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-portra.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-velvia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-ricoh-gr.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-kodak-gold.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-disposable.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cinestill.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/luma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/local-mosaic.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/magnify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rect-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/circle-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/crt.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/camera-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass1.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass2.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-composite.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/chroma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/color-wheels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/levels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/highlights-shadows.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/clarity.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/hsl-qualify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/vignette.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/film-grain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rgb-split.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.870Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glitch.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/bloom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/pixelate.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/posterize.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/duotone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/mirror.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/fisheye.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/kaleidoscope.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/edge-glow.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/soft-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/light-leak.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/sepia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/invert.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/halftone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/motion-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s35Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s9/s9Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s10/pixelSort.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenterData.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.873Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/edit.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/variants.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/localFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/systemFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/colorPipeline.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/uniforms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/sourceOpacity.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/lut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/shaderEffects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/lutEffects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/aspectTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/clipTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/designTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/markerTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/mediaTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/multicamTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/projectTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/timelineTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/trackTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/transitionTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/identity.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/manualCaptions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/resolve.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/sourceOrder.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/styles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/googleFontCatalog.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/text-motion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/page-curl.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/rack-focus.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/organic-dissolve.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/impact-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/anticipation-zoom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/clean-line-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/cross-dissolve.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-black.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/flash.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/luma-blend.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/soft-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/whip-pan.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/circle-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/radial-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/glitch-cut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-color.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/catalog.generated.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/buildFrag.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/validate.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:46.874Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/customZooms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:49.785Z",
+      "k": "freeze: overlays after add",
+      "v": [
+        {
+          "id": "overlay-card-ov-my64vcx9-27px",
+          "type": "overlay-text",
+          "s": 5,
+          "e": 10
+        }
+      ]
+    },
+    {
+      "t": "2026-12-27T17:39:49.911Z",
+      "k": "freeze: text controls",
+      "v": {
+        "tag": "DIV",
+        "ce": "true",
+        "cls": "addon-rich",
+        "ph": null
+      }
+    },
+    {
+      "t": "2026-12-27T17:39:51.283Z",
+      "k": "freeze: overlay after text and end",
+      "v": [
+        {
+          "id": "overlay-card-ov-my64vcx9-27px",
+          "type": "overlay-text",
+          "s": 5,
+          "e": 7
+        }
+      ]
+    },
+    {
+      "t": "2026-12-27T17:39:52.297Z",
+      "k": "freeze: BEFORE",
+      "v": {
+        "A": {
+          "id": "d70738cb-32c2-4c1b-a047-0ef7be40dddc",
+          "start": 0,
+          "end": 3,
+          "trimStart": 0,
+          "trimEnd": 4,
+          "w": 150
+        },
+        "B": {
+          "id": "41225240-492f-4c61-bffc-35596dbe3fa1",
+          "start": 2.5,
+          "end": 7.5,
+          "trimStart": 1,
+          "trimEnd": 0,
+          "w": 250
+        },
+        "caps": [
+          {
+            "t": "SPEAKEASY×",
+            "s": 3500,
+            "e": 5000
+          }
+        ],
+        "ov": [
+          {
+            "id": "overlay-card-ov-my64vcx9-27px",
+            "type": "overlay-text",
+            "s": 5,
+            "e": 7
+          }
+        ],
+        "tr": [
+          {
+            "type": "dissolve",
+            "a": "d70738cb-32c2-4c1b-a047-0ef7be40dddc",
+            "b": "41225240-492f-4c61-bffc-35596dbe3fa1",
+            "dur": 0.5,
+            "os": 2.5,
+            "oe": 3
+          }
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:01.181Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:01.319Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:02.974Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:02.997Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:03.002Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:03.491Z",
+      "k": "freeze: fit status",
+      "v": "Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.5 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."
+    },
+    {
+      "t": "2026-12-27T17:40:03.716Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:08.287Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/14b26f8c-3e8b-445f-8527-f3e1565952ba",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:08.352Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:08.354Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:08.530Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/9add9e44-b9e5-4b09-aeda-58d41d035d9c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:08.821Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/e6916c0f-b4f5-46ef-b36d-43fb768e3a28",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:10.345Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/e6916c0f-b4f5-46ef-b36d-43fb768e3a28",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:13.151Z",
+      "k": "freeze: added line",
+      "v": "Added 8.04 s of narration (measured from the audio); the scene is 5.03 s longer, later clips moved by the same amount."
+    },
+    {
+      "t": "2026-12-27T17:40:19.200Z",
+      "k": "freeze: AFTER",
+      "v": {
+        "E": 5.033,
+        "sceneEnd": 8.033,
+        "after": {
+          "A": {
+            "id": "d70738cb-32c2-4c1b-a047-0ef7be40dddc",
+            "start": 0,
+            "end": 3,
+            "trimStart": 0,
+            "trimEnd": 4,
+            "w": 150
+          },
+          "B": {
+            "id": "41225240-492f-4c61-bffc-35596dbe3fa1",
+            "start": 7.533,
+            "end": 12.533,
+            "trimStart": 1,
+            "trimEnd": 0,
+            "w": 250
+          },
+          "caps": [
+            {
+              "t": "SPEAKEASY×",
+              "s": 8533,
+              "e": 10033
+            }
+          ],
+          "ov": [
+            {
+              "id": "overlay-card-ov-my64vcx9-27px",
+              "type": "overlay-text",
+              "s": 10.033,
+              "e": 12.033
+            }
+          ],
+          "tr": [
+            {
+              "type": "dissolve",
+              "a": "3f575516-0f71-4389-9198-eaf1c1598833",
+              "b": "41225240-492f-4c61-bffc-35596dbe3fa1",
+              "dur": 0.5,
+              "os": 7.533,
+              "oe": 8.033
+            }
+          ]
+        },
+        "pieces": [
+          "source-video.mp40:03×|0-3",
+          "source-video-2.mp40:05|7.533-12.533",
+          "source-video.mp4 (held|3-8.033",
+          "source-video.mp4 (audi|0-3",
+          "source-video-2.mp4 (au|2.5-7.5",
+          "Speech: Hi Sarah, welc|0-8.038|tts"
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:19.202Z",
+      "k": "freeze: shifts vs extension",
+      "v": {
+        "E": 5.033,
+        "clipB": 5.033,
+        "clipBEnd": 5.033,
+        "captionStartMs": 5033,
+        "captionEndMs": 5033,
+        "overlayStart": 5.033,
+        "overlayEnd": 5.033,
+        "dissolveStart": 5.033,
+        "dissolveEnd": 5.033
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:22.952Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:40:33.233Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:33.234Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:40:34.247Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:34.248Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:40:36.255Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:36.256Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:40:40.517Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:40:40.517Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:40:40.520Z",
+      "k": "console.error",
+      "v": "Failed to send usage event TypeError: Failed to fetch\n    at Object.internalRegisterUsageEvent (http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_web-renderer.js?v=6f926b2c:1927:25)\n    at async sendUsageEvent (http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_web-renderer.js?v=6f926b2c:"
+    },
+    {
+      "t": "2026-12-27T17:41:08.004Z",
+      "k": "freeze: export panel",
+      "v": "or, 0 warnings\n1280×720 · 12.54s · audio peak -1.0 dBFS\n✕ A still/frozen span lasts 4.50s; verify that it is intentional. (3.3s–7.8s)\nChecked the finished video 10 passed · 1 not checked\nRead back from the exported file itself, not from the timeline.\n–\nSpoken words in the finished video. Not checked. Nobody has listened to the finished file yet, so what it says is not confirmed.\nListen to the exported file and compare it with the narration script.\nLISTEN AND CHECK THE VIDEO (DOWNLOADS WHISPER IF NEEDED, 80 MB)\n10 passed\nAsk SmartVideo\ngiItT1WQy@!-/#\ngiItT1WQy@!-/#\ngiItT1WQy@!-/#\ngiItT1WQy@!-/#"
+    },
+    {
+      "t": "2026-12-27T17:41:08.025Z",
+      "k": "freeze: paid-request check",
+      "v": {
+        "captured": 3130,
+        "hosts": [
+          "127.0.0.1:3281",
+          "cdn.jsdelivr.net",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co",
+          "us.aws.cdn.hf.co",
+          "www.remotion.pro"
+        ],
+        "paid": []
+      }
+    },
+    {
+      "t": "2026-12-27T17:41:08.211Z",
+      "k": "freeze: exported",
+      "v": {
+        "videoSec": 12.533333,
+        "audioSec": 12.544,
+        "expectedEnd": 12.533
+      }
+    },
+    {
+      "t": "2026-12-27T17:41:11.856Z",
+      "k": "freeze: OCR at probe times",
+      "v": {
+        "caption-inside": {
+          "t": 9.13,
+          "text": "00:00:62.583 Ll 62 - . . . » . . . . 0 5 g - 5 £ 5 5 ° : | + EE uN BE. ny ER Be wn EE Ce SE = REE Ee on EE SPEAKEASY,"
+        },
+        "caption-before-shifted-start": {
+          "t": 8.13,
+          "text": "| c LIE Em ime DCT 2 TL Be Te a, RR, a hae _- EER Cr"
+        },
+        "caption-after-shifted-end": {
+          "t": 10.43,
+          "text": "00:00:03.875 a Ll L] 93 - bh : - L Ll . M . . ‘ pC fi . x EE BF Eo a ed oC 0 ve © a CE es LER SE) 3 EI"
+        },
+        "caption-at-OLD-time": {
+          "t": 4.25,
+          "text": "y 11]"
+        },
+        "overlay-inside": {
+          "t": 10.83,
+          "text": "OVERLAYWORD"
+        },
+        "overlay-before-shifted-start": {
+          "t": 9.53,
+          "text": ""
+        },
+        "overlay-at-OLD-time": {
+          "t": 6,
+          "text": ""
+        }
+      }
+    },
+    {
+      "t": "2026-12-27T17:41:13.221Z",
+      "k": "freeze: dissolve frames",
+      "v": {
+        "os": 7.533,
+        "oe": 8.033,
+        "ssimToScene": [
+          0.720181,
+          0.544945,
+          0.240942
+        ],
+        "ssimToNextClip": [
+          0.285734,
+          0.524855,
+          0.722752
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:41:22.647Z",
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://localhost:8888 https://*.sup"
+    },
+    {
+      "t": "2026-12-27T17:41:22.647Z",
+      "k": "console.error",
+      "v": "Fetch API cannot load http://127.0.0.1:54321/functions/v1/muapi-proxy. Refused to connect because it violates the document's Content Security Policy."
+    },
+    {
+      "t": "2026-12-27T17:41:31.270Z",
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393291267_6qbx94go.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://l"
+    },
+    {
+      "t": "2026-12-27T17:41:31.271Z",
+      "k": "console.error",
+      "v": "Fetch API cannot load http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393291267_6qbx94go.mp4. Refused to connect because it violates the document's Content Security Policy."
+    },
+    {
+      "t": "2026-12-27T17:41:32.181Z",
+      "k": "console.error",
+      "v": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "t": "2026-12-27T17:41:45.070Z",
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393305068_wxdt6zvt.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://l"
+    },
+    {
+      "t": "2026-12-27T17:41:45.070Z",
+      "k": "console.error",
+      "v": "Fetch API cannot load http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1798393305068_wxdt6zvt.mp4. Refused to connect because it violates the document's Content Security Policy."
+    },
+    {
+      "t": "2026-12-27T17:41:45.172Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/4f45ee77-bee3-4d95-8cea-c1b3586c96f6",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:41:46.510Z",
+      "k": "console.error",
+      "v": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "t": "2026-12-27T17:41:57.974Z",
+      "k": "loop: after trims and butting",
+      "v": {
+        "A": {
+          "id": "4bda6bdd-36a1-4ed5-b27a-fc57b9789a3d",
+          "start": 0,
+          "end": 3,
+          "trimStart": 0,
+          "trimEnd": 4,
+          "w": 150
+        },
+        "B": {
+          "id": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+          "start": 3,
+          "end": 8,
+          "trimStart": 1,
+          "trimEnd": 0,
+          "w": 250
+        },
+        "pps": 50
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:01.191Z",
+      "k": "loop: dissolve added",
+      "v": {
+        "A": {
+          "id": "4bda6bdd-36a1-4ed5-b27a-fc57b9789a3d",
+          "start": 0,
+          "end": 3,
+          "trimStart": 0,
+          "trimEnd": 4,
+          "w": 150
+        },
+        "B": {
+          "id": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+          "start": 2.5,
+          "end": 7.5,
+          "trimStart": 1,
+          "trimEnd": 0,
+          "w": 250
+        },
+        "tr": [
+          {
+            "type": "dissolve",
+            "a": "4bda6bdd-36a1-4ed5-b27a-fc57b9789a3d",
+            "b": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+            "dur": 0.5,
+            "os": 2.5,
+            "oe": 3
+          }
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:03.822Z",
+      "k": "loop: caption cues after import",
+      "v": [
+        {
+          "t": "SPEAKEASY×",
+          "s": 3500,
+          "e": 5000
+        }
+      ]
+    },
+    {
+      "t": "2026-12-27T17:42:05.374Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.384Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.475Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.488Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.496Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.496Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.501Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.536Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.557Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.559Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:05.660Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:07.158Z",
+      "k": "loop: add modal",
+      "v": [
+        "Clear",
+        "✕",
+        "✕",
+        "Open API keys",
+        "Send",
+        "×",
+        "▦All754",
+        "✦Animations433",
+        "✺Motion graphics232",
+        "▭Overlays & forms76",
+        "▶End screens & connect forms13",
+        "🎬Template videos539",
+        "▤Landing pages34",
+        "👤Personalized layouts4",
+        "★My presets0",
+        "▦All433",
+        "•Headlines47",
+        "•Logo reveals6",
+        "▭Lower thirds18",
+        "•Callouts & highlights9",
+        "•Social pop-ups10",
+        "•Effects13",
+        "•Charts47",
+        "•Motion presets24",
+        "•Backgrounds15",
+        "</>Code9",
+        "•App & UI23",
+        "▣Scenes58",
+        "⇄Transitions58",
+        "TTitles & text38",
+        "◎Social & UI26",
+        "▤Data & charts17",
+        "▨Backgrounds & effects15",
+        "AnimationBar Chart Race12s · 16:9",
+        "+",
+        "AnimationCamcorder HUD4s · 16:9",
+        "+",
+        "AnimationCode Snippet - Apple Terminal P",
+        "+",
+        "AnimationText Along a Path6s · 16:9",
+        "+",
+        "AnimationHandwritten Title6s · 16:9",
+        "+",
+        "AnimationHandwritten Write-On Title6s · ",
+        "+",
+        "AnimationInstagram Follow5s · 9:16",
+        "+",
+        "AnimationLogo Outro6s · 16:9",
+        "+",
+        "AnimationLower Third — BILD Style8s · 16",
+        "+",
+        "AnimationLower Third — Accent Underline5",
+        "+",
+        "AnimationLower Third — Bold Block5s · 16",
+        "+",
+        "AnimationLower Third — Clean Bar5s · 16:",
+        "+",
+        "AnimationLower Third — Color Block5s · 1",
+        "+",
+        "AnimationLower Third — Dark Card5s · 16:",
+        "+",
+        "AnimationLower Third — Kicker Name5s · 1",
+        "+",
+        "AnimationLower Third — Mask Reveal5s · 1",
+        "+",
+        "AnimationNeon Border5s · 16:9",
+        "+",
+        "AnimationLower Third — Side Rule5s · 16:",
+        "+",
+        "AnimationLower Third — Soft Pill5s · 16:",
+        "+",
+        "AnimationLower Third — Stack Bars5s · 16",
+        "+",
+        "AnimationmacOS Notification5s · 16:9",
+        "+",
+        "AnimationMinimal Gradient Background10s ",
+        "+",
+        "AnimationWord-Sweep Highlight8s · 16:9",
+        "+",
+        "AnimationRounded Media Grid8s · 16:9"
+      ]
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NNCDYCVZ.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/colorPipeline.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/sourceOpacity.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/uniforms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/lut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/shaderEffects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/lutEffects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/aspectTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/clipTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/designTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/markerTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/mediaTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/multicamTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/projectTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/timelineTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/trackTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.384Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/transitionTypes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/identity.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/manualCaptions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/resolve.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/sourceOrder.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/styles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/googleFontCatalog.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/text-motion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/page-curl.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/rack-focus.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/organic-dissolve.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/impact-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/anticipation-zoom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/clean-line-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/cross-dissolve.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-black.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/flash.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/luma-blend.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/soft-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/whip-pan.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/circle-wipe.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/radial-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/glitch-cut.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaders/dip-to-color.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/catalog.generated.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/buildFrag.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/validate.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/customZooms.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/luma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/local-mosaic.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/magnify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rect-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/circle-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/crt.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.385Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/camera-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.386Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass1.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass2.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-composite.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/chroma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/color-wheels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/levels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/highlights-shadows.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/clarity.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/hsl-qualify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/vignette.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/film-grain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rgb-split.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glitch.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/bloom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/pixelate.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/posterize.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/duotone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/mirror.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/fisheye.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/kaleidoscope.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/edge-glow.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/soft-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/light-leak.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/sepia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/invert.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/halftone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/motion-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s35Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s9/s9Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.387Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s10/pixelSort.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-teal-orange.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-mono.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-warm.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cool.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-sunset.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cyber.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-bleach.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-chrome.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-portra.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-velvia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-ricoh-gr.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-kodak-gold.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-disposable.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cinestill.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/edit.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/variants.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/localFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/systemFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenterData.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-4A2HK4TB.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NPEIGZA6.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-3BMBUXP3.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-UGI2LVBS.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/websiteCursor.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/scroll.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/remotion.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_media.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_lottie.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_layout-utils.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_fade.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_slide.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_wipe.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_flip.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_clock-wipe.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.388Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_iris.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_cube.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions_push-cut.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_fonts.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/overlayAnimations.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effects.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/addons/lowerThirds.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/keyframes.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/captions.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/captionStudio/fonts/captionFonts.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/captionStudio/layout.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/hyperframes/HyperframesLayer.jsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/ClipFx.tsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/zoom.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/anim.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/lottie-edit.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/backgroundFill.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/keyframes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/clipFade.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/CaptionsLayer.tsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/GlTransitionLayer.tsx?t=1798392721119",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/GroupLayer.tsx",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/glSideLook.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/user-luts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/plugins.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/addons/ctaLottie.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_transitions.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/agent/codeGate.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-56UDRKJW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NDAZS2PW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-5KOMSZ3V.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsCatalog.data.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsLoaders.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_captions.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/catalog.enabled.json?import",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/hyperframes/host.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/placement.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/react_jsx-runtime.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtime.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/cube.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.389Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtimeSlot.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.390Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaderFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.390Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/previewAdapter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glSupport.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/easing.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/modifiers.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/transform.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NNCDYCVZ.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage11/lottie-extra.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.391Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/lanes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionPages.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/renderStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionWordRuns.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionLines.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionMotion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/transitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/customTransitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/index.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/styledFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/store.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/install.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-56UDRKJW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NNCDYCVZ.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NDAZS2PW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-5KOMSZ3V.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsCatalog.data.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.392Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsLoaders.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_captions.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/catalog.enabled.json?import",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/hyperframes/host.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/placement.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/react_jsx-runtime.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtime.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/cube.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtimeSlot.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaderFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/previewAdapter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glSupport.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage11/lottie-extra.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/easing.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/modifiers.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/transform.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/lanes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionPages.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/renderStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionWordRuns.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionLines.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionMotion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/transitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/customTransitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/index.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/styledFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/store.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/install.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-teal-orange.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-mono.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-warm.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.393Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cool.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-sunset.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cyber.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-bleach.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-chrome.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-portra.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-fuji-velvia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-ricoh-gr.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-kodak-gold.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-disposable.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/look-cinestill.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/luma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/local-mosaic.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/magnify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rect-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/circle-mask.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/crt.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/camera-shake.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass1.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/tilt-shift-pass2.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/ascii-rain-composite.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/chroma-key.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/color-wheels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/levels.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/highlights-shadows.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/clarity.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/hsl-qualify.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/vignette.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/film-grain.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/rgb-split.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glitch.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/bloom.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/pixelate.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/posterize.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/duotone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/mirror.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/fisheye.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/kaleidoscope.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/edge-glow.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/soft-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/light-leak.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.394Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/sepia.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/invert.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/halftone.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/motion-blur.frag?import&raw",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s35Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s9/s9Effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/s10/pixelSort.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/segmenterData.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/edit.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/transcript/variants.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/localFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/fonts/systemFonts.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-56UDRKJW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NDAZS2PW.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-5KOMSZ3V.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/chunk-NNCDYCVZ.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsCatalog.data.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/effectsLoaders.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/captions/capiteStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_captions.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.395Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/catalog.enabled.json?import",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/editor/remotion/hyperframes/host.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/lib/hyperframes/placement.js",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/node_modules/.vite/deps/react_jsx-runtime.js?v=6f926b2c",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtime.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/cube.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/runtimeSlot.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/shaderFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/previewAdapter.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/effects.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/fx/glSupport.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage11/lottie-extra.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/editor/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/easing.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/editor/stage2/modifiers.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/cinegen/lib/occ/transform.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/lanes.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionPages.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/renderStyles.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionWordRuns.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionLines.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/captions/captionMotion.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/styledFrame.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/transitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/customTransitions.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/gl/glt/index.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/store.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/types.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:07.396Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "http://127.0.0.1:3281/src/openchatcut/plugins/install.ts",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:10.412Z",
+      "k": "loop: overlays after add",
+      "v": [
+        {
+          "id": "overlay-card-ov-my64ydg0-2htj",
+          "type": "overlay-text",
+          "s": 5,
+          "e": 10
+        }
+      ]
+    },
+    {
+      "t": "2026-12-27T17:42:10.527Z",
+      "k": "loop: text controls",
+      "v": {
+        "tag": "DIV",
+        "ce": "true",
+        "cls": "addon-rich",
+        "ph": null
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:11.853Z",
+      "k": "loop: overlay after text and end",
+      "v": [
+        {
+          "id": "overlay-card-ov-my64ydg0-2htj",
+          "type": "overlay-text",
+          "s": 5,
+          "e": 7
+        }
+      ]
+    },
+    {
+      "t": "2026-12-27T17:42:12.857Z",
+      "k": "loop: BEFORE",
+      "v": {
+        "A": {
+          "id": "4bda6bdd-36a1-4ed5-b27a-fc57b9789a3d",
+          "start": 0,
+          "end": 3,
+          "trimStart": 0,
+          "trimEnd": 4,
+          "w": 150
+        },
+        "B": {
+          "id": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+          "start": 2.5,
+          "end": 7.5,
+          "trimStart": 1,
+          "trimEnd": 0,
+          "w": 250
+        },
+        "caps": [
+          {
+            "t": "SPEAKEASY×",
+            "s": 3500,
+            "e": 5000
+          }
+        ],
+        "ov": [
+          {
+            "id": "overlay-card-ov-my64ydg0-2htj",
+            "type": "overlay-text",
+            "s": 5,
+            "e": 7
+          }
+        ],
+        "tr": [
+          {
+            "type": "dissolve",
+            "a": "4bda6bdd-36a1-4ed5-b27a-fc57b9789a3d",
+            "b": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+            "dur": 0.5,
+            "os": 2.5,
+            "oe": 3
+          }
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:21.230Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:21.372Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:21.508Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:21.532Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:21.558Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:22.047Z",
+      "k": "loop: fit status",
+      "v": "Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.5 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."
+    },
+    {
+      "t": "2026-12-27T17:42:22.264Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:26.099Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/37866ed5-95ab-4a31-8035-4da7929beb8f",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:26.162Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:26.165Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:26.319Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/fb31d05f-4ce5-4e85-8df0-445ffff29a0d",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:26.529Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/4f45ee77-bee3-4d95-8cea-c1b3586c96f6",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:26.893Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "blob:http://127.0.0.1:3281/4f45ee77-bee3-4d95-8cea-c1b3586c96f6",
+        "error": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:30.624Z",
+      "k": "loop: added line",
+      "v": "Added 8.17 s of narration (measured from the audio); the scene is 5.17 s longer, later clips moved by the same amount."
+    },
+    {
+      "t": "2026-12-27T17:42:36.655Z",
+      "k": "loop: AFTER",
+      "v": {
+        "E": 5.167,
+        "sceneEnd": 8.167,
+        "after": {
+          "A": {
+            "id": "4bda6bdd-36a1-4ed5-b27a-fc57b9789a3d",
+            "start": 0,
+            "end": 3,
+            "trimStart": 0,
+            "trimEnd": 4,
+            "w": 150
+          },
+          "B": {
+            "id": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+            "start": 7.667,
+            "end": 12.667,
+            "trimStart": 1,
+            "trimEnd": 0,
+            "w": 250
+          },
+          "caps": [
+            {
+              "t": "SPEAKEASY×",
+              "s": 8667,
+              "e": 10167
+            }
+          ],
+          "ov": [
+            {
+              "id": "overlay-card-ov-my64ydg0-2htj",
+              "type": "overlay-text",
+              "s": 10.167,
+              "e": 12.167
+            }
+          ],
+          "tr": [
+            {
+              "type": "dissolve",
+              "a": "9c967dc5-1da7-4f3f-ac08-db0bb925aa8a",
+              "b": "f6a88e2e-c184-484c-b4cf-5c7b1698f9bb",
+              "dur": 0.5,
+              "os": 7.667,
+              "oe": 8.167
+            }
+          ]
+        },
+        "pieces": [
+          "source-video.mp40:03×|0-3",
+          "source-video-2.mp40:05|7.667-12.667",
+          "source-video.mp40:03×|3-6",
+          "source-video.mp40:02×|6-8.167",
+          "source-video.mp4 (audi|0-3",
+          "source-video-2.mp4 (au|2.5-7.5",
+          "source-video.mp4 (audi|3-6",
+          "source-video.mp4 (audi|6-8.167",
+          "Speech: Hi Sarah, welc|0-8.166|tts"
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:36.655Z",
+      "k": "loop: shifts vs extension",
+      "v": {
+        "E": 5.167,
+        "clipB": 5.167,
+        "clipBEnd": 5.167,
+        "captionStartMs": 5167,
+        "captionEndMs": 5167,
+        "overlayStart": 5.167,
+        "overlayEnd": 5.167,
+        "dissolveStart": 5.167,
+        "dissolveEnd": 5.167
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:40.255Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T17:42:50.316Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:50.316Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:42:51.328Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:51.329Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:42:53.339Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:53.339Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:42:57.607Z",
+      "k": "requestfailed",
+      "v": {
+        "url": "https://www.remotion.pro/api/track/register-usage-point",
+        "error": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    },
+    {
+      "t": "2026-12-27T17:42:57.608Z",
+      "k": "console.error",
+      "v": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-27T17:42:57.609Z",
+      "k": "console.error",
+      "v": "Failed to send usage event TypeError: Failed to fetch\n    at Object.internalRegisterUsageEvent (http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_web-renderer.js?v=6f926b2c:1927:25)\n    at async sendUsageEvent (http://127.0.0.1:3281/node_modules/.vite/deps/@remotion_web-renderer.js?v=6f926b2c:"
+    },
+    {
+      "t": "2026-12-27T17:43:25.296Z",
+      "k": "loop: export panel",
+      "v": "re)\n3.1 MB\n100%\nOpen Export\n\nMade with the full render. Frame 1280x720.\n\nExport check passed\n1280×720 · 12.67s · audio peak -0.9 dBFS\nChecked the finished video 10 passed · 1 not checked\nRead back from the exported file itself, not from the timeline.\n–\nSpoken words in the finished video. Not checked. Nobody has listened to the finished file yet, so what it says is not confirmed.\nListen to the exported file and compare it with the narration script.\nLISTEN AND CHECK THE VIDEO (DOWNLOADS WHISPER IF NEEDED, 80 MB)\n10 passed\nAsk SmartVideo\ngiItT1WQy@!-/#\ngiItT1WQy@!-/#\ngiItT1WQy@!-/#\ngiItT1WQy@!-/#"
+    },
+    {
+      "t": "2026-12-27T17:43:25.316Z",
+      "k": "loop: paid-request check",
+      "v": {
+        "captured": 3175,
+        "hosts": [
+          "127.0.0.1:3281",
+          "cdn.jsdelivr.net",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co",
+          "us.aws.cdn.hf.co",
+          "www.remotion.pro"
+        ],
+        "paid": []
+      }
+    },
+    {
+      "t": "2026-12-27T17:43:25.475Z",
+      "k": "loop: exported",
+      "v": {
+        "videoSec": 12.666667,
+        "audioSec": 12.672,
+        "expectedEnd": 12.667
+      }
+    },
+    {
+      "t": "2026-12-27T17:43:28.774Z",
+      "k": "loop: OCR at probe times",
+      "v": {
+        "caption-inside": {
+          "t": 9.27,
+          "text": "00:00:62.583 L| 62 $ - 5 ‘ 5 : . : . 3 B J - p - . a 5 » i ER BN we 27 RN ER Bs i — CA Tr A ER Ee SPEAKEASY"
+        },
+        "caption-before-shifted-start": {
+          "t": 8.27,
+          "text": ") 38! Ll CRY LC Nam Ra ene | = HL Elan SLE ET Sl ei el Teel El g 2s ER"
+        },
+        "caption-after-shifted-end": {
+          "t": 10.57,
+          "text": "00:00:63.875 ipa, by - 93 L] L] = u n a a . . a L] LJ] BS Se n = . Ed oc 0 Ce ERE EE Co EER 1 EEE oe"
+        },
+        "caption-at-OLD-time": {
+          "t": 4.25,
+          "text": "an)"
+        },
+        "overlay-inside": {
+          "t": 10.97,
+          "text": "OVERLAYWORD"
+        },
+        "overlay-before-shifted-start": {
+          "t": 9.67,
+          "text": ""
+        },
+        "overlay-at-OLD-time": {
+          "t": 6,
+          "text": ""
+        }
+      }
+    },
+    {
+      "t": "2026-12-27T17:43:30.029Z",
+      "k": "loop: dissolve frames",
+      "v": {
+        "os": 7.667,
+        "oe": 8.167,
+        "ssimToScene": [
+          0.779182,
+          0.546133,
+          0.250542
+        ],
+        "ssimToNextClip": [
+          0.26235,
+          0.532688,
+          0.733801
+        ]
+      }
+    }
+  ]
+}

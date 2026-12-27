@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, renderFromStep3, verifyMp4, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, renderFromStep3, verifyMp4, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3223';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave5-recipient-pronunciation');
@@ -68,6 +68,6 @@ test('recipient pronunciation: the recipient hears "win", the fallback keeps "Ng
   note('transcript', said.slice(0, 300));
   expect(said, 'the recipient hears the spelling written for them').toContain('win');
   expect(said, 'the recipient does not hear the unadjusted name').not.toContain('nguyen');
-  expect(net.paid, 'no paid host was contacted').toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ entries: saved, transcript: v.whisper, paid: net.paid, log }, null, 2));
 });

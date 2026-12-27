@@ -7,7 +7,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, run } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, run, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3206';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/translation-captions-variables');
@@ -312,7 +312,7 @@ test('J: variables, translation, captions and the exported MP4 through the real 
 
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ ...R, dialogs, hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   expect(R.captionsBurnedIn, `words in the exported frames: ${drawn}`).toBe(true);
   await ctx.close();
 });

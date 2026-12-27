@@ -104,7 +104,7 @@ export function CaptionLane({ clips, pxPerSecond, scrollLeft, labelWidth, sequen
           {cues.map((c) => {
             const on = selected.has(c.key); const s = shift(c);
             return (
-              <div key={c.key} role="button" tabIndex={-1} className="caption-lane__item" data-testid="caption-cue" title={`${c.text} · ${(s.start / 1000).toFixed(2)}s–${(s.end / 1000).toFixed(2)}s`}
+              <div key={c.key} role="button" tabIndex={-1} className="caption-lane__item" data-testid="caption-cue" data-start-ms={Math.round(s.start)} data-end-ms={Math.round(s.end)} data-clip-id={c.clipId} title={`${c.text} · ${(s.start / 1000).toFixed(2)}s–${(s.end / 1000).toFixed(2)}s`}
                 onPointerDown={(e) => begin(e, c, 'move')}
                 style={{ position: 'absolute', top: 4, bottom: 4, left: (s.start / 1000) * pxPerSecond, width: Math.max(8, ((s.end - s.start) / 1000) * pxPerSecond), borderRadius: 5, background: on ? 'rgba(217, 255, 0,.45)' : 'rgba(217, 255, 0,.22)', border: `1px solid ${on ? '#d9ff00' : 'rgba(217, 255, 0,.5)'}`, color: '#e5f9ff', fontSize: 10, padding: '0 8px', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', overflow: 'hidden', cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' }}>
                 <span onPointerDown={(e) => begin(e, c, 'start')} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, cursor: 'ew-resize' }} />

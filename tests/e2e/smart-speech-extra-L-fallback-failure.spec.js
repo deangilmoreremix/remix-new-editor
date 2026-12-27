@@ -13,7 +13,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, addSpeechFromStep3, probeFile, volume, whisperFiles } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, addSpeechFromStep3, probeFile, volume, whisperFiles, expectNoPaid } from './smart-speech-helpers.js';
 import { withBrowserLock } from '../../scripts/speech-live/browserLock.mjs';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
@@ -79,7 +79,7 @@ test('O1: no WebGPU -> actionable note, the free local voice still finishes on W
     const heard = whisperFiles(dir, 'o1', [{ id: 'local', file, text: LINE }]);
     note('whisper', heard); expect(heard[0].similarity).toBeGreaterThan(0.7);
     fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ gpu, hwText, seconds: r.seconds, duration: p.duration, ...vol, heard: heard[0], workers, dialogs, paid: net.paid }, null, 2));
-    expect(net.paid).toEqual([]);
+    expectNoPaid(net);
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     await ctx.close();
   });
@@ -118,7 +118,7 @@ test('O2: the browser cannot encode H.264 / AAC -> an actionable message or a fi
     fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ probe, outcome, message: msg, visibleTail: visible.slice(-700), file: made && { video: made.v?.codec_name, audio: made.a?.codec_name, duration: made.duration } }, null, 2));
     expect(Boolean(msg) || Boolean(made), 'either an actionable message is shown or a file in another codec was made').toBe(true);
     if (made) expect(made.v?.codec_name, 'the file is not H.264 when H.264 is unavailable').not.toBe('h264');
-    expect(net.paid).toEqual([]);
+    expectNoPaid(net);
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     await ctx.close();
   });

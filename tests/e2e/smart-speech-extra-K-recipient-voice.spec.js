@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, heardName } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, heardName, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/provider-registry-voice-library/recipient-voice');
@@ -83,6 +83,6 @@ test('K: per-recipient voice from the CSV reaches the engine and the exported MP
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ calls, rows }, null, 2));
   fs.writeFileSync(path.join(OUT, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

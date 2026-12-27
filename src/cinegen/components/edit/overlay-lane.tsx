@@ -151,7 +151,7 @@ export function OverlayLane({ overlays, pxPerSecond, scrollLeft, labelWidth, seq
             const roomy = w >= 190;
             const showText = w >= 90;
             return (
-              <div key={o.id} role="button" tabIndex={0} data-testid={`overlay-card-${o.id}`}
+              <div key={o.id} role="button" tabIndex={0} data-testid={`overlay-card-${o.id}`} data-overlay-start={o.start.toFixed(3)} data-overlay-end={o.end.toFixed(3)} data-overlay-type={String(o.type)}
                 className={`overlay-lane__item overlay-card${on ? ' overlay-lane__item--selected overlay-card--selected' : ''}${open ? '' : ' overlay-card--compact'}`}
                 title={gate ? `${o.name} · viewers fill this in before the video plays` : `${o.name} · ${o.start.toFixed(1)}s–${o.end.toFixed(1)}s`}
                 onPointerDown={(e) => begin(e, o, 'move')}

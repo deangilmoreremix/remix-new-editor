@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, probeFile, volume, whisperFiles, warmDevServer, makeTestVideo, disableTours, run } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, probeFile, volume, whisperFiles, warmDevServer, makeTestVideo, disableTours, run, expectNoPaid } from './smart-speech-helpers.js';
 import { GRID_LINES } from '../../scripts/speech-live/supertonicGridLines.mjs';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
@@ -172,7 +172,7 @@ for (const [i, code] of LANGS.entries()) {
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     console.log(`[M] ${code} ${voice} similarity ${sc}`);
     expect(sc, `${code}: Whisper (language forced) hears the exported MP4`).toBeGreaterThanOrEqual(0.7);
-    expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+    expectNoPaid(net);
   });
 }
 
@@ -266,7 +266,7 @@ test('M2: a mixed-language project: each line has its own language and its own S
     lines: [A, B].map((x, i) => ({ language: x.code, voice: x.voice, expected: x.text, heard: heard[i].heard, similarity: +sim(heard[i].heard, x.text, x.spoken).toFixed(2) })) };
   save();
   for (const l of results.mixed.lines) expect(l.similarity, `${l.language} heard in the mixed export`).toBeGreaterThanOrEqual(0.7);
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
   await context.close();
 });

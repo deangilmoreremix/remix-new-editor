@@ -4,7 +4,7 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import type { Clip, ToolType, TrackKind } from '@cinegen/types/timeline';
 import type { Asset } from '@cinegen/types/project';
 import { snapToHalfSecond } from '@cinegen/lib/editor/timeline-operations';
-import { clipEffectiveDuration } from '@cinegen/types/timeline';
+import { clipEffectiveDuration, clipEndTime } from '@cinegen/types/timeline';
 import { WaveformCanvas } from './waveform-canvas';
 import { KeyframeTrack } from './keyframe-track';
 import { FilmstripBackground } from './filmstrip-background';
@@ -430,6 +430,9 @@ export const ClipCard = memo(function ClipCard({
       data-clip-id={clip.id}
       data-tts={clip.tts ? 'true' : undefined}
       data-start={clip.startTime.toFixed(3)}
+      data-end={clipEndTime(clip).toFixed(3)}
+      data-trim-start={clip.trimStart.toFixed(3)}
+      data-trim-end={clip.trimEnd.toFixed(3)}
       data-scene-locked={clip.sceneLocked ? 'true' : undefined}
       style={{ width: renderWidth, left: renderLeft, ...(trackColor && !selected && !isError ? { borderColor: trackColor } : {}) }}
       onPointerDown={handleMoveDown}

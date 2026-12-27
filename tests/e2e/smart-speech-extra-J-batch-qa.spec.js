@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { disableTours, watchNetwork, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, heardName, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, heardName, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 import { withBrowserLock } from '../../scripts/speech-live/browserLock.mjs';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
@@ -128,7 +128,7 @@ test('J1: hostile CSV through the file chooser; per-recipient quality check; iso
     PEOPLE.forEach(([n], i) => { expect(heardName(heard[i].heard, n), `${n}: "${heard[i].heard}"`).toBe(true); PEOPLE.forEach(([n2], j) => { if (i !== j) expect(heardName(heard[i].heard, n2, 0), `video ${i + 1} must not say ${n2}`).toBe(false); }); });
     files.forEach((f) => { const p = probeFile(f); expect(p.v.codec_name).toBe('h264'); expect(p.a.codec_name).toBe('aac'); expect(volume(f).mean).toBeGreaterThan(-50); });
     fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...S.net.seen].sort(), paid: S.net.paid }, null, 2));
-    expect(S.net.paid).toEqual([]);
+    expectNoPaid(S.net);
     const text = sink.console.join('\n');
     for (const needle of ['Sarah', 'Marcus', 'Priya', 'Maple Dental', 'Blue Lake', 'Iron Anchor', 'example.test']) expect(text, `console contains "${needle}"`).not.toContain(needle);
     fs.writeFileSync(path.join(dir, 'console-lines.txt'), sink.console.map((l) => l.slice(0, 300)).join('\n'));
@@ -174,7 +174,7 @@ test('J2: a genuinely failed run (the voice-model download is refused) -> per-re
     heard.forEach((h, i) => expect(heardName(h.heard, people[i][0]), `${people[i][0]}: "${h.heard}"`).toBe(true));
     files.forEach((f) => { const p = probeFile(f); expect(p.v.codec_name).toBe('h264'); expect(p.a.codec_name).toBe('aac'); });
     fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...S.net.seen].sort(), paid: S.net.paid }, null, 2));
-    expect(S.net.paid).toEqual([]);
+    expectNoPaid(S.net);
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     await S.ctx.close();
   });

@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, makeTestVideo, verifyMp4, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, volume } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, makeTestVideo, verifyMp4, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, volume, expectNoPaid } from './smart-speech-helpers.js';
 import { withBrowserLock } from '../../scripts/speech-live/browserLock.mjs';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
@@ -90,7 +90,7 @@ test('I1a: Smart Speech window: paid-request line, Listen and check (asks first)
     await modal.locator('.speech-modal__close, [aria-label="Close"], button:has-text("✕")').first().click();
     await modal.waitFor({ state: 'detached', timeout: 30000 });
     fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
-    expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+    expectNoPaid(net);
     noScriptInConsole(sink, note);
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     fs.writeFileSync(path.join(dir, 'console-lines.txt'), sink.console.map((l) => l.slice(0, 300)).join('\n'));
@@ -157,7 +157,7 @@ test('I1b: Smart Speech add -> project list (listen) -> Render -> export panel (
     const v = verifyMp4(path.join(dir, 'i1.mp4'), dir, LINE, 'i1', note, ['sarah', 'dental']);
     note('independent check of the MP4', { whisper: v.whisper });
     fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
-    expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+    expectNoPaid(net);
     noScriptInConsole(sink, note);
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     fs.writeFileSync(path.join(dir, 'console-lines.txt'), sink.console.map((l) => l.slice(0, 300)).join('\n'));
@@ -245,7 +245,7 @@ test('I2: Timeline Editor quality dialog and Export tab check the finished file'
     expect(after.some((x) => /heard-agree/.test(x.id))).toBe(true);
     expect(after.some((x) => /pass-container/.test(x.id) && /File can be opened/.test(x.text)), 'the exported file was read back').toBe(true);
     fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
-    expect(net.paid).toEqual([]);
+    expectNoPaid(net);
     noScriptInConsole(sink, note);
     fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
     await ctx.close();

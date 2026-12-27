@@ -1,15 +1,12 @@
 #!/usr/bin/env node
-/**
- * Reads the words drawn in video frames with Tesseract (local; English data by default, OCR_LANG=eng+spa|ara|chi_sim for others; Latin letters including accents are read, other scripts are not).
- *   node scripts/speech-live/ocr-frames.mjs <langDir with eng.traineddata> <frame.png> [more.png ...]   -> JSON { file: text }
- */
+/** OCR a list of image files: node scripts/speech-live/ocr-frames.mjs <langDir with eng.traineddata> <out.json> <file>...  (prints and writes [{file, text}]). */
 import fs from 'node:fs';
 import { createWorker } from 'tesseract.js';
-
-const [langDir, ...files] = process.argv.slice(2);
-if (!langDir || !files.length) { console.error('usage: ocr-frames.mjs <langDir> <frame.png>...'); process.exit(2); }
-const worker = await createWorker((process.env.OCR_LANG || 'eng').split('+'), 1, { langPath: langDir, gzip: false, cachePath: langDir, logger: () => {} });
-const out = {};
-for (const f of files) { const r = await worker.recognize(fs.readFileSync(f)); out[f] = r.data.text.replace(/\s+/g, " ").trim(); }
+const [langDir, out, ...files] = process.argv.slice(2);
+if (!langDir || !out || !files.length) { console.error('usage: ocr-frames.mjs <langDir> <out.json> <file>...'); process.exit(2); }
+const worker = await createWorker(['eng'], 1, { langPath: langDir, gzip: false, cachePath: langDir, logger: () => {} });
+const res = [];
+for (const f of files) { const { data } = await worker.recognize(f); res.push({ file: f, text: data.text.replace(/\s+/g, ' ').trim() }); }
 await worker.terminate();
-console.log(JSON.stringify(out, null, 2));
+fs.writeFileSync(out, JSON.stringify(res, null, 2));
+console.log(JSON.stringify(res));

@@ -70,6 +70,13 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '', preset:
     tokens: (TOKEN_DEFS as Array<{ key: string; label: string }>).map((d) => [d.key, d.label]),
     resolveTokens: (text: string) => text,
     toast: host.toast,
+    // Word timing needs a speech recogniser; it is downloaded once, only after a yes that names the model and its size (the guided flow asks the same way)
+    confirmTimingDownload: ({ sizeMB, model, forced, license, purpose }: { sizeMB: number; model?: string; forced?: boolean; license?: string; purpose?: string }) => !!globalThis.confirm?.(
+      purpose === 'listen'
+        ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.`
+        : forced
+          ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.`
+          : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
     // the older playhead-only `target` is used only when the host gives no `getTarget` (it carries the voiceover windows)
     ...(!host.getTarget && host.target ? { getTarget: () => host.target!() } : {}),
     // "From the video" / "Scene by scene": every clip on the timeline is a scene, and a title over it is its on-screen text.

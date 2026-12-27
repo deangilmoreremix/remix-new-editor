@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3222';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-languages-library/library');
@@ -120,7 +120,7 @@ test('R: speed measured on real audio, styles only where producible, download pr
   R.pitch.minimax = (await modal.locator('[data-k="pitch"]').count()) ? 'slider shown' : 'no slider';
   expect(R.pitch.minimax).toBe('slider shown');
   for (const p of ['head', 'multi']) { await modal.locator(`[data-provider="${p}"]`).click(); R.pitch[p] = (await modal.locator('[data-k="pitch"]').count()) ? 'slider shown' : 'no slider'; expect(R.pitch[p]).toBe('no slider'); }
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, 'results-R.json'), JSON.stringify(R, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log-R.json'), JSON.stringify(log, null, 2));
   await ctx.close();

@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3223';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave5-speech-controls');
@@ -110,6 +110,6 @@ test('speech controls: hear a sentence first, pauses, voice one sentence again, 
   expect(level).toBeCloseTo(0.4, 2);
   await page.screenshot({ path: path.join(OUT, '4-volume-in-audio-mix.png') });
 
-  expect(net.paid, 'no paid host was contacted').toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ heardSentenceSec: heard, noPause: none, onePausePerGap: one, pauseAddedSec: gain, afterEdit: after, voicedAgain: again, trackVolume: level, paid: net.paid, log }, null, 2));
 });

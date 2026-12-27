@@ -9,7 +9,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, run } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, run, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3214';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/translation-captions-v2/recipient-language');
@@ -156,7 +156,7 @@ test('N: per-recipient language (CSV Language column) -> translated speech, on-s
   results[2].onScreenArabic = (all(results[2]).match(/[؀-ۿ]/g) || []).length;
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ results: results.map(({ item, ...r }) => ({ ...r, translation: item?.translation, voice: item?.voice, onScreen: item?.onScreen })), jobTexts, hostsAdded: [...net.seen].filter((h) => !hostsBefore.has(h)).sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   expect(results[1].onScreenSpanish, 'Spanish words drawn in the Spanish recipient frames: ' + all(results[1])).toBe(true);
   expect(results[2].onScreenArabic, 'Arabic letters drawn in the Arabic recipient frames').toBeGreaterThan(3);
   await ctx.close();

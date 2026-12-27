@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3203';
 const EV = process.env.SS_EVIDENCE || path.join(process.cwd(), 'docs/evidence/smart-speech/alignment-analyzer-scrapling');
@@ -103,5 +103,5 @@ test('analyzer: the Timeline Editor reads the uploaded clip (scenes + on-screen 
   await page.screenshot({ path: path.join(EV, 'timeline-scene-by-scene.png') });
   const report = { app: 'real Chromium, Timeline Editor (/?dev#/timeline), uploaded multi-scene.mp4 (14 s, cuts at 6.0 s and 10.0 s)', before, after: count, status, heads, lines: lines.map((l) => l.slice(0, 80)), consent: asked, sceneByScene: sceneLines, workers: workers.filter((w) => /structure|ocr|tesseract/i.test(w)), hosts: [...net.seen].sort(), log };
   fs.writeFileSync(path.join(EV, 'timeline-analyzer-run.json'), JSON.stringify(report, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
 });

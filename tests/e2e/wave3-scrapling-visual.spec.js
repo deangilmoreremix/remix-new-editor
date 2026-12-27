@@ -9,7 +9,7 @@ import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { disableTours, watchNetwork, run } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, run, expectNoPaid } from './smart-speech-helpers.js';
 import { startFixtureSite, scrapeWithScrapling, routeBackend, openModalStep1 } from './wave3-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3223';
@@ -202,6 +202,6 @@ test('Scrapling business profile -> narration + cues -> exported MP4s: Whisper +
     }
   }
   fs.writeFileSync(path.join(OUT, 'run.json'), JSON.stringify({ result, dialogs, hosts: net ? [...net.seen].sort() : [], paid: net?.paid ?? [] }, null, 2));
-  expect(net.paid, `paid hosts contacted: ${net.paid.join(', ')}`).toEqual([]);
+  expectNoPaid(net);
   for (const sc of SCEN) expect(result[sc.label]?.file, `${sc.label} rendered`).toBeTruthy();
 });

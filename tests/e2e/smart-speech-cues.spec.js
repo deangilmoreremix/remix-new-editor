@@ -12,7 +12,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, run, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, run, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3150';
 const LINE = 'Hi Sarah, welcome to Acme Dental. Book your appointment today.';
@@ -154,7 +154,7 @@ test('target, fit result, Verify timing, cue length -> a rendered MP4 whose pict
   expect(Math.abs(cc.changeAtSec - Number(cueMatch[1])), 'and at the time the app planned').toBeLessThanOrEqual(0.5);
   fs.writeFileSync(path.join(OUT, 'cues-network-hosts.json'), JSON.stringify([...net.seen].sort(), null, 2));
   fs.writeFileSync(path.join(OUT, 'cues-run-log.json'), JSON.stringify({ expectedCueSec: cueMatch ? Number(cueMatch[1]) : null, log }, null, 2));
-  expect(net.paid, `paid hosts contacted: ${net.paid.join(', ')}`).toEqual([]);
+  expectNoPaid(net);
 });
 
 test('a real audio decode failure is a visible warning, and nothing is labelled verified', async ({ browser }) => {

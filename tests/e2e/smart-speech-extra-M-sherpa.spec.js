@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, renderFromStep3, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles, renderFromStep3, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/sherpa-onnx');
@@ -139,7 +139,7 @@ for (const c of CASES.filter((x) => WANT.includes(x.id))) {
       expect(heard[0].similarity, `Whisper agreement on the exported MP4: ${heard[0].heard}`).toBeGreaterThanOrEqual(0.7);
       const said = heard[0].heard.toLowerCase();
       for (const w of c.words) expect(said, `transcript contains "${w}"`).toContain(w);
-      expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+      expectNoPaid(net);
       fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ case: c, dialogs, seconds, preview: { duration: p.duration, ...vol }, dispatched: calls, mp4: { v: mp.v?.codec_name, a: mp.a?.codec_name, duration: mp.duration, ...mv }, whisper: heard[0], hosts: [...net.seen].sort(), evidence: [...seen] }, null, 2));
       fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
       await ctx.close();

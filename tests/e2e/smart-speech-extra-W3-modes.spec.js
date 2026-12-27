@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, tickFeature, whisperFiles, makeTestVideo } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, tickFeature, whisperFiles, makeTestVideo, expectNoPaid } from './smart-speech-helpers.js';
 import { openEditor, uploadViaCard } from './tln-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3224';
@@ -171,7 +171,7 @@ test('MODE write: eight script kinds, create for me, call-to-action lines, rewri
   note('whisper', w);
   fs.writeFileSync(path.join(OUT, 'mode-write-results.json'), JSON.stringify({ written, auto, cta, regen: { before: before[0], after: after[0] }, shorten: { wordsBefore: wc(wordy), wordsAfter: wc(shortText), shortText, shortNote }, expand: { wordsAfter: wc(longText), longText, expandNote }, whisper: w }, null, 2));
   fs.writeFileSync(path.join(OUT, 'mode-write-run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });
 
@@ -219,6 +219,6 @@ test('MODE hand-off: Translate and dub and Personalized in several languages ope
   await page.screenshot({ path: path.join(OUT, 'mode-handoff-batch.png') });
   expect(await batch.isVisible()).toBe(true);
   fs.writeFileSync(path.join(OUT, 'mode-handoff-run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

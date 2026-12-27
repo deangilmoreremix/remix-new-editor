@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, warmDevServer } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3222';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-languages-library/provider-card');
@@ -155,7 +155,7 @@ test('P: provider card, measured output, progress, cancel, error, retry and auto
   expect(afterErr.errors.join(' ').length).toBeGreaterThan(10);
   expect(afterErr.provider).toBe('true'); expect(afterErr.voice).toBe(fresh); expect(afterErr.audio).toBe(false); expect(afterErr.status).toBe('not-downloaded');
   await page.screenshot({ path: path.join(OUT, 'error-blocked.png') });
-  expect(net.paid, 'no paid host was called by the failure').toEqual([]);
+  expectNoPaid(net);
   await ctx.unroute(/huggingface\.co|hf\.co/);
   // retry: the same click now works
   await modal.locator('[data-act="preview"]').click();
@@ -240,7 +240,7 @@ test('P: provider card, measured output, progress, cancel, error, retry and auto
   expect(R.auto.lowMemory).toMatch(/reports 2 GB of memory, so models over 200 MB are ranked last/);
   await lowPage.screenshot({ path: path.join(OUT, 'low-memory-pick.png') });
   R.auto.lowMemoryEnginePick = await modal2.locator('[data-provider][aria-checked="true"]').getAttribute('data-provider');
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, 'results-P.json'), JSON.stringify(R, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log-P.json'), JSON.stringify(log, null, 2));
   fs.writeFileSync(path.join(OUT, 'network-hosts-P.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));

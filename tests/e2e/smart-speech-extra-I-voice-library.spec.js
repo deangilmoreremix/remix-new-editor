@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, verifyMp4, renderFromStep3 } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, verifyMp4, renderFromStep3, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/provider-registry-voice-library');
@@ -167,7 +167,7 @@ test('I: the registry drives the window and the voice library choice reaches pre
   await r.approveAndRender();
   const v = verifyMp4(mp4, OUT, LINE, 'final', note, ['sarah', 'acme', 'dental']);
   results.final = { provider: libProv, voice: target, previewCalls: prevCalls, addCalls, mp4: v };
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, `results-I-${PROVS.join('-')}.json`), JSON.stringify(results, null, 2));
   fs.writeFileSync(path.join(OUT, `network-hosts-I-${PROVS.join('-')}.json`), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, `run-log-I-${PROVS.join('-')}.json`), JSON.stringify(log, null, 2));

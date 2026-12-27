@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, whisperFiles } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, whisperFiles, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3224';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-modes-align-audio/fit');
@@ -139,7 +139,7 @@ for (const mode of ['freeze', 'loop', '']) {
     const w = whisperFiles(OUT, `fit-${tag}`, [{ id: tag, file: mp4, text: LINE, lang: 'en' }]);
     note('whisper', w);
     fs.writeFileSync(path.join(OUT, `fit-${tag}-run-log.json`), JSON.stringify(log, null, 2));
-    expect(net.paid).toEqual([]);
+    expectNoPaid(net);
     await ctx.close();
   });
 }

@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, makeTestVideo } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, makeTestVideo, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/real-app-extra/D-persist');
@@ -133,6 +133,6 @@ test('D: save a project with speech, reload, narration / timing / captions are r
   const ok = playable.filter((p) => p.dur && Math.abs(p.dur - bClip.duration) < 0.2);
   note('restored narration audio length matches', ok.length);
   expect(ok.length, 'the restored narration audio still decodes and has its saved length').toBeGreaterThan(0);
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
 });

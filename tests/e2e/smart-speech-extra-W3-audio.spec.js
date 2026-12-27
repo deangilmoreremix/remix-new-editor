@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, run, probeFile, whisperFiles } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, renderFromStep3, run, probeFile, whisperFiles, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3224';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-modes-align-audio/aud');
@@ -185,7 +185,7 @@ for (const part of ['a', 'b']) test(`AUD 1${part}: sound shaping changes the exp
   fs.writeFileSync(path.join(OUT, `aud1${part}-results.json`), JSON.stringify(result, null, 2));
   fs.writeFileSync(path.join(OUT, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, `aud1${part}-run-log.json`), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });
 
@@ -294,7 +294,7 @@ test('AUD 2: enhance speech, voice / music separation with quality report, wavef
   expect(monoQuality, 'a mono recording cannot be separated: quality low').toBe('low');
   expect(repA).toMatch(/Separation quality/);
   fs.writeFileSync(path.join(OUT, 'aud2-run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });
 
@@ -434,6 +434,6 @@ test('AUD 3: remove silence, split, duplicate, crossfade, detections, final soun
   expect(heard[1].similarity, 'Whisper hears the second sentence right after it').toBeGreaterThanOrEqual(0.7);
   void wavSoundtrack;
   fs.writeFileSync(path.join(OUT, 'aud3-run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

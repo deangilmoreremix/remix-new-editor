@@ -7,7 +7,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 import { openModalStep1 } from './wave3-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3223';
@@ -105,6 +105,6 @@ test('variables: defaults, resolver, spoken forms, global pronunciation, resolve
     expect(out.resolved).toMatch(/win/);
     expect(out.hearBusiness).toMatch(/Acme Dental/);
     expect(out.hearFirst).toMatch(/no value/i);
-    expect(net.paid).toEqual([]);
+    expectNoPaid(net);
   } finally { await context.close(); }
 });

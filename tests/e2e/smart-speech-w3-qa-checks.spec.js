@@ -16,7 +16,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, run, renderFromStep3, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, run, renderFromStep3, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-qa-batch-tests/qa-checks');
@@ -224,6 +224,6 @@ test('Q: each quality check is broken with a real control, shown in the panel, f
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 2));
   fs.writeFileSync(path.join(OUT, 'network-hosts.json'), JSON.stringify({ hosts: results.hosts, paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, 'free path: no paid request').toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

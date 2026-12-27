@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, makeTestVideo, verifyMp4, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, makeTestVideo, verifyMp4, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 import { activeSpan, astats, dur, medianF0, readF32 } from '../../scripts/speech-live/audio-stretch-rnnoise/audioMetrics.mjs';
 import { managedDir, assertFreeMB, removeManaged, cleanManaged } from '../../scripts/speech-live/tempDirs.mjs';
 
@@ -158,7 +158,7 @@ test('I1: a line the voice cannot fit is stretched with the pitch kept; the expo
   expect(Math.abs(semitones), 'pitch did not move (under half a semitone)').toBeLessThan(0.5);
   fs.writeFileSync(path.join(OUT, 'i1-network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'i1-run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await context.close();
   removeManaged(tmp); // only the directory this test made; other agents' temp dirs and the browser lock are never touched
 });
@@ -198,7 +198,7 @@ test('I2: "Reduce background noise" on a real noisy recording lowers the noise f
     const speech = astats(file, `atrim=start=${(1.4).toFixed(2)}:end=${(1.2 + lineSec - 0.2).toFixed(2)}`);
     results[variant] = { noiseOnlyLeadRmsDb: lead.rmsDb, noiseOnlyTailRmsDb: tail.rmsDb, noiseFloorMeanDb: +((lead.rmsDb + tail.rmsDb) / 2).toFixed(2), speechRmsDb: speech.rmsDb, wholeFile: astats(file), exportDurationSec: Number(res.probe.format.duration), whisper: res.whisper.rows?.map((r) => ({ similarity: r.similarity, heard: r.heard })) };
     note(`${variant}: measured`, results[variant]);
-    expect(net.paid).toEqual([]);
+    expectNoPaid(net);
     fs.writeFileSync(path.join(OUT, `i2-${variant}-network-hosts.json`), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
     await context.close();
   }

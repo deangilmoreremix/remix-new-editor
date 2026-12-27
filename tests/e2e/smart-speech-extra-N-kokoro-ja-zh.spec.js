@@ -12,7 +12,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, renderFromStep3, warmDevServer, whisperFiles } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, renderFromStep3, warmDevServer, whisperFiles, expectNoPaid } from './smart-speech-helpers.js';
 import { JAZH_TEST_LINES, KOKORO_JA_VOICES, KOKORO_ZH_VOICES } from '../../src/lib/editor/agent/kokoroJaZhVoices.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3211';
@@ -176,7 +176,7 @@ test('N: Japanese and Mandarin Kokoro voices through the real window, consent, p
       expect(score, `${NAME[lang]} ${row.id}: Whisper heard "${row.heard}"`).toBeGreaterThanOrEqual(0.7);
     }
   }
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   fs.writeFileSync(path.join(OUT, `results-N-${LANGS.join('-')}.json`), JSON.stringify(results, null, 2));
   fs.writeFileSync(path.join(OUT, `network-hosts-N-${LANGS.join('-')}.json`), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, `run-log-N-${LANGS.join('-')}.json`), JSON.stringify(log, null, 2));

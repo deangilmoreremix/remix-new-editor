@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, addSpeechFromStep3, renderFromStep3, probeFile, volume, run, verifyMp4 } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, addSpeechFromStep3, renderFromStep3, probeFile, volume, run, verifyMp4, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/real-app-extra/C-qa');
@@ -96,7 +96,7 @@ test('C1: bad project is flagged by the panel and by the exported MP4', async ({
   expect(eq.find((c) => c.id === 'export-qa-exportSilent')?.status, 'the exported-file check says the audio is silent').toBe('fail');
   fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify({ bad, fixed, exportQa: eq, ffmpeg: vol, preRenderDialog: done.warning }, null, 2));
   fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });
 
@@ -137,6 +137,6 @@ test('C2: good project passes the panel and the exported MP4 check', async ({ br
   verifyMp4(file, dir, LINE, 'c2', note);
   fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify({ good, exportQa: eq, exportSummary: passedText.slice(0, 400) }, null, 2));
   fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

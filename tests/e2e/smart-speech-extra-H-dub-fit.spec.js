@@ -10,7 +10,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { watchNetwork, watchPage, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, run, disableTours, warmDevServer, lev } from './smart-speech-helpers.js';
+import { watchNetwork, watchPage, openPersonalizationModal, goToStep3, tickFeature, probeFile, volume, whisperFiles, run, disableTours, warmDevServer, lev, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/duration-fit/run');
@@ -208,7 +208,7 @@ test(`dub an English MP4 into ${TARGETS.join(', ')} in the real modal; the expor
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ targets: TARGETS, analyzeSec, dubSec, segTexts, offered, plan, bigText, failedMsgs, results, outcomes }, null, 2));
   fs.writeFileSync(path.join(OUT, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
   fs.writeFileSync(path.join(OUT, 'run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+  expectNoPaid(net);
   // every language is reported; the run fails if any language failed (the failure is in results.json / outcomes)
   for (const c of TARGETS) expect(outcomes[c].ok, `${c}: ${JSON.stringify(outcomes[c]).slice(0, 600)}`).toBe(true);
   await ctx.close();

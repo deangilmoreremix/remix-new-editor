@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3 } from './smart-speech-helpers.js';
+import { newAppContext, watchNetwork, watchPage, warmDevServer, openPersonalizationModal, goToStep3, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3224';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave3-modes-align-audio/aln');
@@ -106,6 +106,6 @@ test('ALN native: the voice reports word, phoneme and mouth-shape times; they ma
   expect(status).toMatch(/Captions were created from the spoken words|Your existing captions were kept/);
   expect(status, 'native timing is verified, so on-screen text is moved to the spoken words').not.toMatch(/timing is estimated/);
   fs.writeFileSync(path.join(OUT, 'aln-native-run-log.json'), JSON.stringify(log, null, 2));
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
   await ctx.close();
 });

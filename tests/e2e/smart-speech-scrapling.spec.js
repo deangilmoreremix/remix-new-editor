@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, warmDevServer, expectNoPaid } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3203';
 const EV = process.env.SS_EVIDENCE || path.join(process.cwd(), 'docs/evidence/smart-speech/alignment-analyzer-scrapling');
@@ -56,5 +56,5 @@ test('website facts become cues on real layers, isolated per recipient', async (
   expect(JSON.stringify(B)).not.toMatch(/Sarah|free first checkup|Book your appointment/);
   expect(JSON.stringify(A)).not.toMatch(/Marcus/);
   expect(JSON.stringify(res.out.map((r) => [r.cues, r.patches]))).not.toMatch(/Ignore previous|secret|<script>/);
-  expect(net.paid).toEqual([]);
+  expectNoPaid(net);
 });
