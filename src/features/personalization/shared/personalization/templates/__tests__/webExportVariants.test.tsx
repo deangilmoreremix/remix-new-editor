@@ -244,6 +244,21 @@ describe('slice designs3 export-only variants and headline caps', () => {
     expect(exp).toContain('-webkit-text-stroke')
   })
 
+  it('slice final22 rve-title-split: the blurred glow copy is kept on one line in the export when the headline fits (it wrapped a word early on 21:9); the preview has no copy', async () => {
+    const exp = await html('rve-title-split', 60, true)
+    expect(exp).toMatch(/aria-hidden="true"[^>]*style="[^"]*white-space: nowrap/)
+    expect((await html('rve-title-split', 60, false))).not.toContain('white-space: nowrap')
+  })
+
+  it('slice final22 social-reel: the brand-tinted backdrop beside the stage is a sized gradient in the export (21:9 showed the default stage colour, 24% off), the preview keeps the off-centre gradient', async () => {
+    const preview = await html('social-reel', 30, false)
+    const exp = await html('social-reel', 30, true)
+    expect(preview).toMatch(/background: radial-gradient\(120% 120% at 50% 0%[^>]*data-batch3a-backdrop/)
+    expect(exp).toContain('data-batch3a-backdrop')
+    expect(exp).not.toMatch(/background: radial-gradient\(120% 120% at 50% 0%[^>]*data-batch3a-backdrop/)
+    expect(exp).toMatch(/data-batch3a-backdrop="true"><div style="position: absolute; left: -[\d.]+px; top: -[\d.]+px; [^"]*background: radial-gradient\(rgb/)
+  })
+
   it('social-reel, gradient-text-sweep, floating-bubble-text and shatter-reveal show a 39-character headline in full', async () => {
     for (const [id, frame] of [['social-reel', 40], ['gradient-text-sweep', 120], ['rve-floating-bubble-text', 120], ['shatter-reveal', 140]] as const) {
       const text = (await html(id, frame, false, LONG)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')

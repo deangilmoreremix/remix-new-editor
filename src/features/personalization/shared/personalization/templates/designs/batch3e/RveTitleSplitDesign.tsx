@@ -78,6 +78,7 @@ export const RveTitleSplitDesign: React.FC<DesignAdapterProps> = (props) => {
         travel={120 * unit}
         fontFamily={DESIGN_FONT_STACK}
         exportGlowCopy={exporting}
+        exportGlowNoWrap={exporting && fontPx * longest * SPACED_CAPS_RATIO <= props.width * 0.88 + 0.5}
       />
     </RveDesignStage>
   )

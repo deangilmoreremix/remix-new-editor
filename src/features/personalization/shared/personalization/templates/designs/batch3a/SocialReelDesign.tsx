@@ -26,7 +26,7 @@ import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import { SocialReel } from '../../_upstream/social-reel/SocialReel'
 import { useDesignFonts } from '../fonts'
-import { useWebExportCompat } from '../webExportCompat/compat'
+import { sizedRadial, useWebExportCompat } from '../webExportCompat/compat'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { brandPalette, deepShade, mixHex, ScopedUpstream, scopeSelector, useScopeId } from './batch3aShared'
 
@@ -76,12 +76,22 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
   const exportRadials = useWebExportCompat()
   return (
     <DesignStage designId="social-reel" props={props}>
-      <AbsoluteFill
-        data-batch3a-backdrop
-        style={{
-          background: `radial-gradient(120% 120% at 50% 0%, ${mixHex(backdrop, '#ffffff', 0.08)} 0%, ${backdrop} 60%, #08090d 100%)`,
-        }}
-      />
+      {exportRadials ? (
+        // Export only: the same backdrop as a centred, sized gradient in a moved box. It shows beside the stage on frames wider than 16:9 (21:9 was 24% off before).
+        <AbsoluteFill data-batch3a-backdrop style={{ background: '#08090d', overflow: 'hidden' }}>
+          {(() => {
+            const g = sizedRadial({ radiusX: props.width * 1.2, radiusY: props.height * 1.2, cx: props.width / 2, cy: 0, stops: [{ color: mixHex(backdrop, '#ffffff', 0.08), at: 0 }, { color: backdrop, at: 0.6 }, { color: '#08090d', at: 1 }] })
+            return <div style={{ position: 'absolute', left: g.left, top: g.top, width: g.width, height: g.height, background: g.background }} />
+          })()}
+        </AbsoluteFill>
+      ) : (
+        <AbsoluteFill
+          data-batch3a-backdrop
+          style={{
+            background: `radial-gradient(120% 120% at 50% 0%, ${mixHex(backdrop, '#ffffff', 0.08)} 0%, ${backdrop} 60%, #08090d 100%)`,
+          }}
+        />
+      )}
       <div
         style={{
           position: 'absolute',
