@@ -91,7 +91,7 @@ The Spaces Find nodes search no longer exists in the app (the toolbar that mount
 
 These 2 clips were recorded on smartvid.app as the QA account, SILENT (no audio track), 1920x1080 source, captions held about 60 ms per character and at least 2.5 s, by the same recorder (`tests/e2e/help-videos/record2.mjs`, `OUT_NAME=out7`, chapters `llm-skill-builder-more` and `edit-multicam-cut`). Nothing was generated or sent: the guard that aborts any `/functions/v1/` or provider request printed no `BLOCKED` line. Copy SKILL.md only fills the clipboard. Import SKILL.md asks for pasted text in the browser's own paste box (a native dialog, which does not show in the recording); the recorder answers it with a short local SKILL.md, and the clip's caption says so. The skills live in the browser-local copy, not on the account.
 
-- llm-skill-builder-more: New skill, Blank skill, name and describe it and Save, Copy SKILL.md, Import SKILL.md, Delete.
+- llm-skill-builder-more: New skill, Blank skill, name and describe it and Save, Copy SKILL.md, Import SKILL.md (the recorder checks the imported skill appears in the list), then the imported custom skill is selected and Delete removes it (the recorder checks it is gone). The recorder answers only the browser paste box and dismisses any other dialog.
 - edit-multicam-cut: two overlapping cameras, select one, Length, Cut to this camera (the other camera is removed for that stretch; the Multicam section then disappears because the cameras no longer overlap).
 
 Checked and NOT recordable without spend or something the app does not offer (cards stay text-only):

@@ -348,7 +348,7 @@
     "fill-blank": "Give it a name and say when the assistant should use it",
     "copy-skill": "Copy SKILL.md copies the skill as text. Nothing leaves this page",
     "import-skill": "Import SKILL.md asks for pasted text and adds it as a new skill",
-    "delete-skill": "Delete removes a custom skill from your list"
+    "delete-skill": "Select the skill you imported, then Delete removes it from your list"
   },
   "edit-multicam-cut": {
     "two-cameras": "Two video clips overlap, one on each track",

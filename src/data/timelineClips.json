@@ -1373,7 +1373,7 @@
     {
       "id": "llm-skill-builder-more",
       "title": "Skill builder: blank skill, copy, import and delete",
-      "summary": "In the Skill builder, start a Blank skill, name and save it, copy it as SKILL.md (clipboard only), import a short SKILL.md typed into the paste box, and delete a skill. Nothing is sent to a model.",
+      "summary": "In the Skill builder, start a Blank skill, name and save it, copy it as SKILL.md (clipboard only), import a short SKILL.md typed into the paste box, and delete the imported skill. Nothing is sent to a model.",
       "keywords": [
         "blank skill",
         "copy skill.md",
@@ -1383,7 +1383,7 @@
       ],
       "file": "llm-skill-builder-more.mp4",
       "poster": "llm-skill-builder-more.poster.webp",
-      "seconds": 52,
+      "seconds": 53,
       "featureIds": [
         "skill-builder"
       ]

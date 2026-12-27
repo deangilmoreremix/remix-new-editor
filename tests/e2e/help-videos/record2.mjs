@@ -773,11 +773,32 @@ const CHAPTERS = [
     await step('copy-skill', async () => { await press(page, H(page, 'llm copy skill md'), { pause: 450 }); await sleep(900); });
     await step('import-skill', async () => {
       // window.prompt is the app's own paste box; it is not part of the page, so it is answered here with a short local SKILL.md.
-      page.removeAllListeners('dialog');
-      page.once('dialog', (d) => d.accept('---\nname: caption-check\ndescription: Checks that every caption fits on screen. Use before export.\n---\n# Caption check\n\nList the captions that run past the frame.').catch(() => {}));
-      await press(page, H(page, 'llm import skill'), { pause: 450 }); await sleep(1800);
+      // Only a prompt is answered; any other dialog is dismissed. The handler is removed when the step ends.
+      const SKILL_MD = '---\nname: caption-check\ndescription: Checks that every caption fits on screen. Use before export.\n---\n# Caption check\n\nList the captions that run past the frame.';
+      const onDialog = (d) => (d.type() === 'prompt' ? d.accept(SKILL_MD) : d.dismiss()).catch(() => {});
+      page.removeAllListeners('dialog'); page.on('dialog', onDialog);
+      try {
+        await press(page, H(page, 'llm import skill'), { pause: 450 }); await sleep(1800);
+      } finally { page.off('dialog', onDialog); }
+      // the imported skill must now be in the skills list (the app selects it and shows its name)
+      const imported = H(page, 'llm skill list item').filter({ hasText: 'caption-check' });
+      if (!(await imported.first().isVisible().catch(() => false))) throw new Error('import-skill: "caption-check" is not in the skills list after Import SKILL.md');
+      await sleep(700);
     });
-    await step('delete-skill', async () => { page.on('dialog', (d) => d.dismiss().catch(() => {})); await press(page, H(page, 'llm delete skill'), { pause: 450 }); await sleep(1500); });
+    await step('delete-skill', async () => {
+      // Select the custom skill made in this run (not a built-in) first, then press Delete. A custom skill is deleted without a confirmation;
+      // if a confirmation does appear it is accepted only when it asks to delete, otherwise dismissed. The handler is removed afterwards.
+      const item = H(page, 'llm skill list item').filter({ hasText: 'caption-check' });
+      const onDialog = (d) => (d.type() === 'confirm' && /delete/i.test(d.message()) ? d.accept() : d.dismiss()).catch(() => {});
+      page.removeAllListeners('dialog'); page.on('dialog', onDialog);
+      try {
+        await press(page, item.first(), { pause: 700 }); await sleep(900);
+        if (!(await H(page, 'llm skill name').first().inputValue().then((v) => v === 'caption-check').catch(() => false))) throw new Error('delete-skill: the custom skill caption-check is not the selected skill');
+        await press(page, H(page, 'llm delete skill'), { pause: 450 }); await sleep(1500);
+      } finally { page.off('dialog', onDialog); }
+      if (await H(page, 'llm skill list item').filter({ hasText: 'caption-check' }).count()) throw new Error('delete-skill: "caption-check" is still in the skills list after Delete');
+      await sleep(1200);
+    });
   } },
 
   { id: 'edit-multicam-cut', title: 'Edit: multicam, Cut to this camera', prep: async (page) => {
