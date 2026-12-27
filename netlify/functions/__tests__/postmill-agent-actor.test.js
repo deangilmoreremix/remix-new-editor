@@ -175,6 +175,8 @@ describe('personalization-api accepts the actor token only on its read routes', 
     process.env.POSTMILL_AGENT_ACTOR_PUBLIC_KEY = K.pub;
     process.env.POSTMILL_AGENT_ACTOR_ORIGINS = ORIGIN;
     vi.doMock('../_shared/paidAccess.js', () => ({ checkPaidAccess: async ({ userId }) => paidFake({ userId }), hasPaidAccess: async () => false, claimsHaveFeature: () => false }));
+    // The actor path's paid provider adds a Clerk Billing lookup (billingPaidAccess.js, tested in postmill-billing-access.test.js); here it answers like the fake so nothing reaches a network.
+    vi.doMock('../_shared/billingPaidAccess.js', () => ({ checkServerPaidAccess: async ({ userId }) => paidFake({ userId }), billingAccess: async () => ({ paid: false, checkFailed: false }) }));
     vi.doMock('../_shared/clerkAuth.js', () => ({ verifyClerkToken: vi.fn(async () => null) }));
     return (await import('../personalization-api.mts')).default;
   };

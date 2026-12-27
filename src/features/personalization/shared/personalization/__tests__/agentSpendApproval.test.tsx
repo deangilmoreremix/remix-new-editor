@@ -131,3 +131,57 @@ describe('agent job runner (fake server, FAKE MuAPI executor)', () => {
     expect(buildPlanFromRequest(body, USER).ok).toBe(true)
   })
 })
+
+describe('uncertain agent jobs in the approval panel (fake in-memory server)', () => {
+  /** An approved job whose browser took it (claimed) and then never reported: a closed tab, a crash. */
+  async function abandoned(w: ReturnType<typeof world>) {
+    const plan = await w.port.plan(actor, REQ)
+    await w.host.service.handle(USER, { action: 'approve_agent_spend', planHash: plan.planHash, maxSpendUsd: 0.25 })
+    const auth = (await w.stores.requests.findApproved(USER, plan.planHash, new Date(w.host.clock.now()).toISOString()))!
+    await w.stores.requests.consume(USER, plan.planHash, auth, new Date(w.host.clock.now()).toISOString())
+    const q = await w.port.generate(actor, REQ, auth, plan)
+    await w.client.claimJob(q.jobId)
+    return q.jobId
+  }
+  const held = async (w: ReturnType<typeof world>) => (await w.host.ledger!.usage(USER)).day.reservedUsd
+  it('shows nothing while the job is recent; after 15 minutes it asks, and "did not run" gives the budget back', async () => {
+    const w = world()
+    const jobId = await abandoned(w)
+    const { container } = render(<AgentSpendApprovalPanel client={w.client} pollMs={60_000} />)
+    await waitFor(() => expect(container.innerHTML).toBe(''))
+    cleanup()
+    w.host.clock.advance(16 * 60_000)
+    render(<AgentSpendApprovalPanel client={w.client} pollMs={60_000} />)
+    await screen.findByTestId('agent-spend-uncertain')
+    expect(screen.getByText(/never reported back/)).toBeTruthy()
+    expect(screen.getByText(/\$0\.25 stays counted/)).toBeTruthy()
+    expect(await held(w)).toBe(0.25)
+    fireEvent.click(screen.getByText('It did not run: free the budget'))
+    await waitFor(() => expect(screen.getByTestId('agent-spend-message').textContent).toMatch(/budget is free again/))
+    expect(await held(w)).toBe(0)
+    expect(w.stores.jobs.all.get(jobId)).toMatchObject({ status: 'failed', error: 'marked_not_started' })
+    await waitFor(() => expect(screen.queryByTestId('agent-spend-uncertain')).toBeNull())
+  })
+  it('"it ran" closes the question and keeps the budget counted', async () => {
+    const w = world()
+    const jobId = await abandoned(w)
+    w.host.clock.advance(16 * 60_000)
+    render(<AgentSpendApprovalPanel client={w.client} pollMs={60_000} />)
+    await screen.findByTestId('agent-spend-uncertain')
+    fireEvent.click(screen.getByText('It ran: keep the budget used'))
+    await waitFor(() => expect(screen.getByTestId('agent-spend-message').textContent).toMatch(/budget stays counted/))
+    expect(await held(w)).toBe(0.25)
+    expect(w.stores.jobs.all.get(jobId)).toMatchObject({ status: 'failed', error: 'marked_ran' })
+    await waitFor(() => expect(screen.queryByTestId('agent-spend-uncertain')).toBeNull())
+  })
+  it('an old server answer without the field, or a client that cannot settle jobs, still renders safely', async () => {
+    const client = { list: async () => ({ ok: true, requests: [], maxSpendUsdPerCall: 5, maxSpendUsdLimit: 100, usage: null }), approve: vi.fn(), reject: vi.fn() }
+    const { container } = render(<AgentSpendApprovalPanel client={client as never} pollMs={60_000} />)
+    await waitFor(() => expect(container.innerHTML).toBe(''))
+    cleanup()
+    const noResolve = { ...client, list: async () => ({ ok: true, requests: [], uncertainJobs: [{ jobId: 'j', planHash: 'h', startedAt: new Date().toISOString(), estimatedUsd: 0.1, maxSpendUsd: 0.25, model: 'm', prompt: 'p' }], maxSpendUsdPerCall: 5, maxSpendUsdLimit: 100, usage: null }) }
+    render(<AgentSpendApprovalPanel client={noResolve as never} pollMs={60_000} />)
+    await screen.findByTestId('agent-spend-uncertain')
+    expect((screen.getByText('It did not run: free the budget') as HTMLButtonElement).disabled).toBe(true)
+  })
+})

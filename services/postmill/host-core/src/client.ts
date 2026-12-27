@@ -77,6 +77,8 @@ export interface AgentSpendView {
   createdAt: string
   expiresAt: string
 }
+/** A job this browser took and never reported on: the customer says whether it ran (the panel's "It ran" / "It did not run"). */
+export interface AgentUncertainJob { jobId: string; planHash: string; startedAt: string; estimatedUsd: number | null; maxSpendUsd: number | null; model: string; prompt: string }
 export interface AgentJobToRun { jobId: string; planHash: string; request: GenerationRequest; authorization: SpendAuthorization; plan: PlanSummary }
 
 /**
@@ -87,11 +89,12 @@ export interface AgentJobToRun { jobId: string; planHash: string; request: Gener
 export function createAgentSpendClient(opts: ApprovalClientOptions) {
   const call = createPoster(opts)
   return {
-    list: () => call<{ ok: true; requests: AgentSpendView[]; maxSpendUsdPerCall: number; maxSpendUsdLimit: number; usage: LedgerUsage | null }>({ action: 'list_agent_spend' }),
+    list: () => call<{ ok: true; requests: AgentSpendView[]; uncertainJobs?: AgentUncertainJob[]; maxSpendUsdPerCall: number; maxSpendUsdLimit: number; usage: LedgerUsage | null }>({ action: 'list_agent_spend' }),
     approve: (planHash: string, maxSpendUsd?: number) => call<{ ok: true; plan: PlanSummary; expiresAt: string; maxSpendUsd: number; usage: LedgerUsage | null }>({ action: 'approve_agent_spend', planHash, ...(maxSpendUsd === undefined ? {} : { maxSpendUsd }) }),
     reject: (planHash: string) => call<{ ok: true }>({ action: 'reject_agent_spend', planHash }),
     listJobs: () => call<{ ok: true; jobs: Array<{ jobId: string; planHash: string; status: string; createdAt: string }> }>({ action: 'list_agent_jobs' }),
     claimJob: (jobId: string) => call<{ ok: true; job: AgentJobToRun }>({ action: 'claim_agent_job', jobId }),
+    resolveJob: (jobId: string, outcome: 'not_started' | 'ran') => call<{ ok: true; status: string; budget: 'released' | 'kept'; usage?: LedgerUsage }>({ action: 'resolve_agent_job', jobId, outcome }),
     reportJob: (jobId: string, outcome: 'succeeded' | 'failed' | 'not_started', extra: { outputUrls?: string[]; error?: string } = {}) => call<{ ok: true; status: string }>({ action: 'report_agent_job', jobId, outcome, ...extra }),
   }
 }

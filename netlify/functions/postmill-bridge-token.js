@@ -24,6 +24,8 @@
 //      (POSTMILL_SPEND_DAILY_CAP_USD / POSTMILL_SPEND_MONTHLY_CAP_USD, table postmill.spend_ledger_*, migration 0005). No ledger configured,
 //      a cap passed, or a ledger error = the token is render-only (never an error page: rendering still works) and the response says why in
 //      `spendRefused`. Nothing is billed by this function; a reservation is an authorization counted, not money spent.
+//      With POSTMILL_AGENT_PAID_GENERATION=1, expired or abandoned AI-agent reservations of this customer are released first (release on read,
+//      host-core/src/agentReservations.ts), so an old unused one is not what makes a new batch pass a cap. Best effort: it never blocks a token.
 //
 // Environment (Netlify):
 //   CLERK_SECRET_KEY (+ the Clerk settings used by _shared/clerkAuth.js)
@@ -42,6 +44,7 @@ import { BRIDGE_AUDIENCE, normalizeOrigin } from '../../services/postmill/bridge
 import { grantSpend } from '../../services/postmill/bridge/src/spendPolicy.ts';
 import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv } from '../../services/postmill/host-core/src/spendLedger.ts';
 import { postgrestConfigFromEnv } from '../../services/postmill/host-core/src/postgrestStore.ts';
+import { createAgentSweeperFromEnv } from '../../services/postmill/host-core/src/config.ts';
 
 /** This host's id in the bridge. The other app ('go') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID = 'smartvid';
@@ -109,7 +112,14 @@ function defaultGetLedger() {
   return cachedLedger;
 }
 
-export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLedger = defaultGetLedger } = {}) {
+let cachedSweeper;
+/** The agent reservation sweep for this deployment (null unless agent paid generation is on). Built once per warm instance. */
+function defaultGetSweeper(ledger) {
+  if (cachedSweeper === undefined) cachedSweeper = createAgentSweeperFromEnv(process.env, ledger);
+  return cachedSweeper;
+}
+
+export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLedger = defaultGetLedger, getSweeper = defaultGetSweeper } = {}) {
   return async function postmillBridgeToken(event) {
     if (event.httpMethod && event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
@@ -156,6 +166,7 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLe
         spendRefused = 'ledger_not_configured';
       } else {
         try {
+          try { await getSweeper(ledger)?.sweep(userId); } catch (err) { console.error('[postmill-bridge-token] reservation sweep skipped:', err?.message); }
           const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' });
           if (!r.ok) { spend = null; spendRefused = r.code; }
         } catch (err) {

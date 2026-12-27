@@ -57,6 +57,8 @@ export interface AgentSpendRequestStore extends AgentSpendRequestWriter {
   get(userId: string, planHash: string): Promise<AgentSpendRequest | null>
   /** Atomic: true only for the caller that moved a pending, unexpired request to `to`. */
   decide(userId: string, planHash: string, to: 'approved' | 'rejected', nowIso: string, authorization?: SpendAuthorization): Promise<boolean>
+  /** Newest requests that still carry a signed authorization (any status), at most `limit`. Read only: the reservation sweep uses it to learn when an unused authorization expires. */
+  listWithAuthorization(userId: string, limit: number): Promise<AgentSpendRequest[]>
 }
 
 export type AgentJobStatus = 'queued' | 'running' | 'succeeded' | 'failed'
@@ -83,6 +85,8 @@ export interface AgentJobWriter {
 }
 export interface AgentJobStore extends AgentJobWriter {
   listOpen(userId: string): Promise<AgentJob[]>
+  /** The one job a given authorization started (auth_hash is unique), or null. */
+  getByAuthHash(userId: string, authHash: string): Promise<AgentJob | null>
   /** Atomic queued -> running: true for exactly one caller. */
   claim(userId: string, jobId: string, nowIso: string): Promise<boolean>
   /** Atomic running (or queued, for a refusal) -> final. */
@@ -130,6 +134,7 @@ export function createInMemoryAgentStores(opts: { now?: () => number } = {}) {
     },
     async listPending(u, nowIso) { return [...reqs.values()].filter((r) => r.userId === u && r.status === 'pending' && Date.parse(r.expiresAt) > Date.parse(nowIso)).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).map((r) => ({ ...r })) },
     async get(u, h) { const r = reqs.get(rk(u, h)); return r ? { ...r } : null },
+    async listWithAuthorization(u, limit) { return [...reqs.values()].filter((r) => r.userId === u && !!r.authorization).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, limit).map((r) => ({ ...r })) },
     async decide(u, h, to, nowIso, authorization) {
       const r = reqs.get(rk(u, h))
       if (!r || r.status !== 'pending' || !(Date.parse(r.expiresAt) > Date.parse(nowIso))) return false
@@ -147,6 +152,7 @@ export function createInMemoryAgentStores(opts: { now?: () => number } = {}) {
     },
     async get(u, id) { const j = jobs.get(id); return j && j.userId === u ? { ...j } : null },
     async listOpen(u) { return [...jobs.values()].filter((j) => j.userId === u && (j.status === 'queued' || j.status === 'running')).map((j) => ({ ...j })) },
+    async getByAuthHash(u, h) { for (const j of jobs.values()) if (j.userId === u && j.authHash === h) return { ...j }; return null },
     async claim(u, id, nowIso) { const j = jobs.get(id); if (!j || j.userId !== u || j.status !== 'queued') return false; j.status = 'running'; j.updatedAt = nowIso; return true },
     async finish(u, id, from, to, patch, nowIso) {
       const j = jobs.get(id)
@@ -202,6 +208,11 @@ export function createPostgrestAgentStores(cfg: LedgerPostgrestConfig) {
       if (!r.ok) throw failed('agent request read', r.status)
       return Array.isArray(r.data) && r.data[0] ? toRequest(r.data[0]) : null
     },
+    async listWithAuthorization(u, limit) {
+      const r = await call(`agent_spend_request?user_id=eq.${enc(u)}&authorization=not.is.null&order=created_at.desc&limit=${Math.max(1, Math.min(100, Math.floor(limit)))}&select=*`, 'GET')
+      if (!r.ok) throw failed('agent request list', r.status)
+      return Array.isArray(r.data) ? r.data.map(toRequest) : []
+    },
     async decide(u, h, to, nowIso, authorization) {
       if (!SAFE.test(h)) return false
       const r = await call(`agent_spend_request?user_id=eq.${enc(u)}&plan_hash=eq.${enc(h)}&status=eq.pending&expires_at=gt.${enc(nowIso)}`, 'PATCH', { status: to, ...(to === 'approved' ? { authorization: authorization ?? null } : {}) }, 'return=representation')
@@ -229,6 +240,12 @@ export function createPostgrestAgentStores(cfg: LedgerPostgrestConfig) {
       const r = await call(`agent_generation_job?user_id=eq.${enc(u)}&status=in.(queued,running)&order=created_at.asc&limit=20&select=*`, 'GET')
       if (!r.ok) throw failed('agent job list', r.status)
       return Array.isArray(r.data) ? r.data.map(toJob) : []
+    },
+    async getByAuthHash(u, h) {
+      if (!SAFE.test(h)) return null
+      const r = await call(`agent_generation_job?user_id=eq.${enc(u)}&auth_hash=eq.${enc(h)}&select=*&limit=1`, 'GET')
+      if (!r.ok) throw failed('agent job read', r.status)
+      return Array.isArray(r.data) && r.data[0] ? toJob(r.data[0]) : null
     },
     async claim(u, id, nowIso) {
       if (!SAFE.test(id)) return false

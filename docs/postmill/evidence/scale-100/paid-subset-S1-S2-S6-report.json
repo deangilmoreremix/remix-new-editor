@@ -1,0 +1,460 @@
+{
+  "startedAt": "2026-12-27T00:36:59.511Z",
+  "repo": "remix-new-editor",
+  "scenarios": {
+    "S1": {
+      "title": "Free: zero provider requests even with the hook installed",
+      "rowDone": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ],
+      "errors": [],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 4,
+          "ready": 4,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 4,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "modes": {
+        "free": true,
+        "hybrid": true,
+        "full": true
+      },
+      "seconds": 34,
+      "newMp4Files": 4,
+      "providerRequests": 0
+    },
+    "S2": {
+      "title": "Hybrid: one approved request reused by every row",
+      "rowDone": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ],
+      "errors": [],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 3,
+          "ready": 3,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 3,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "caps": {
+        "modes": {
+          "free": true,
+          "hybrid": true,
+          "full": true
+        },
+        "spend": {
+          "approved": true,
+          "maxJobs": 3,
+          "maxSpendUsd": 1,
+          "authorizationId": "6baa3ad9-0108-4c94-aa58-2d3f8153594c"
+        }
+      },
+      "usage": {
+        "mode": "hybrid",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 3,
+        "rowsGenerated": 3,
+        "requests": 1,
+        "providerCalls": 1,
+        "reused": 0,
+        "estimatedSpendUsd": 0.04,
+        "maxJobs": 3,
+        "maxSpendUsd": 1,
+        "authorizationId": "6baa3ad9-0108-4c94-aa58-2d3f8153594c"
+      },
+      "seconds": 25,
+      "newMp4Files": 3,
+      "providerRequests": 1
+    },
+    "S6": {
+      "title": "Free: cancel mid-batch, then retry the cancelled rows one by one",
+      "afterCancel": {
+        "done": 1,
+        "statuses": [
+          {
+            "row": 0,
+            "status": "done",
+            "delivery": "uploaded"
+          },
+          {
+            "row": 1,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 2,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 3,
+            "status": "cancelled",
+            "delivery": null
+          }
+        ]
+      },
+      "cancelledRows": [
+        1,
+        2,
+        3
+      ],
+      "finalCounts": {
+        "items": 4,
+        "done": 4,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 4
+      },
+      "items": [
+        {
+          "row": 1,
+          "status": "done",
+          "attempts": 1,
+          "hasOutput": true
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "attempts": 2,
+          "hasOutput": true
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "attempts": 1,
+          "hasOutput": true
+        },
+        {
+          "row": 4,
+          "status": "done",
+          "attempts": 1,
+          "hasOutput": true
+        }
+      ],
+      "seconds": 32,
+      "newMp4Files": 4,
+      "providerRequests": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 free: 4 rows done",
+      "pass": true,
+      "detail": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ]
+    },
+    {
+      "name": "S2 hybrid: 3 rows done",
+      "pass": true,
+      "detail": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ]
+    },
+    {
+      "name": "S6 cancel kept finished rows and cancelled the rest",
+      "pass": true,
+      "detail": {
+        "done": 1,
+        "statuses": [
+          {
+            "row": 0,
+            "status": "done",
+            "delivery": "uploaded"
+          },
+          {
+            "row": 1,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 2,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 3,
+            "status": "cancelled",
+            "delivery": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "S6 retry finished every row, 4 saved files",
+      "pass": true,
+      "detail": {
+        "items": 4,
+        "done": 4,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 4
+      }
+    },
+    {
+      "name": "S1 free: 0 provider requests",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "S2 hybrid: exactly 1 provider request for 3 rows",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "S2 hybrid: usage reports 1 call, 3 rows reused",
+      "pass": true,
+      "detail": {
+        "mode": "hybrid",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 3,
+        "rowsGenerated": 3,
+        "requests": 1,
+        "providerCalls": 1,
+        "reused": 0,
+        "estimatedSpendUsd": 0.04,
+        "maxJobs": 3,
+        "maxSpendUsd": 1,
+        "authorizationId": "6baa3ad9-0108-4c94-aa58-2d3f8153594c"
+      }
+    },
+    {
+      "name": "every MP4 on disk is playable (h264 + aac, > 4 s, full decode clean)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "every MP4 has the frame size of its aspect ratio",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "stand_ins": [
+    "The \"Postmill window\" is a same-origin iframe driven with real bridge envelopes. It is NOT the Postmill dialog.",
+    "The token endpoint is a local stand-in for the Netlify function (EdDSA, grants spend only when asked and within a ceiling). The page verifies the token with the real verifier.",
+    "The provider is a local stand-in that returns a local picture. It is NOT a MuAPI model, and no real provider, key or network was used.",
+    "Uploads go to a local sink, not the production uploader."
+  ],
+  "stand_in_note": "S7 uses a persistent browser profile only because Chromium cannot read IndexedDB blobs after a reload in an ephemeral context (see evidence/batch-100).",
+  "providerLog": [
+    {
+      "n": 1,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Bright storefront photo, product centered, clean background"
+    }
+  ],
+  "mp4": {
+    "onDisk": 11,
+    "playable": 11,
+    "distinctSha256": 11,
+    "totalBytes": 20917216,
+    "files": [
+      {
+        "file": "batch_cancel_00001-row01-16x9.mp4",
+        "bytes": 1896537,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row02-16x9.mp4",
+        "bytes": 1883005,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row03-16x9.mp4",
+        "bytes": 1894350,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row04-16x9.mp4",
+        "bytes": 1853114,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row01-16x9.mp4",
+        "bytes": 1925922,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row02-16x9.mp4",
+        "bytes": 1900948,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row03-16x9.mp4",
+        "bytes": 1922877,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row04-16x9.mp4",
+        "bytes": 1902422,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_hybrid_00001-row01-16x9.mp4",
+        "bytes": 1905036,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_hybrid_00001-row02-16x9.mp4",
+        "bytes": 1920237,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_hybrid_00001-row03-16x9.mp4",
+        "bytes": 1912768,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      }
+    ]
+  },
+  "passed": true,
+  "finishedAt": "2026-12-27T00:38:42.049Z"
+}

@@ -6,6 +6,8 @@ import { MAX_BRIDGE_TOKEN_TTL_SEC, verifyBridgeToken } from '../../../services/p
 import { createHostVerifier } from '../../../services/postmill/bridge/src/verifier.ts';
 import { buildEnvelope } from '../../../services/postmill/bridge/src/protocol.ts';
 import { createInMemoryLedgerStore, createSpendLedger } from '../../../services/postmill/host-core/src/spendLedger.ts';
+import { createInMemoryAgentStores } from '../../../services/postmill/host-core/src/agentSpend.ts';
+import { createAgentReservationSweeper } from '../../../services/postmill/host-core/src/agentReservations.ts';
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const other = generateKeyPairSync('ed25519');
@@ -36,7 +38,9 @@ describe('postmill-bridge-token', () => {
   });
   afterEach(() => { process.env = { ...env }; });
   // The ledger is an in-memory fake with the database's compare-and-swap semantics (NOT Supabase). default caps are far above the test amounts.
-  const ledgerFor = (caps = { dailyUsd: 50, monthlyUsd: 100 }) => createSpendLedger({ store: createInMemoryLedgerStore(), caps, now: () => NOW_MS });
+  const stores = new WeakMap();
+  const ledgerFor = (caps = { dailyUsd: 50, monthlyUsd: 100 }) => { const store = createInMemoryLedgerStore(); const l = createSpendLedger({ store, caps, now: () => NOW_MS }); stores.set(l, store); return l; };
+  const ledger_store_of = (l) => stores.get(l);
   const handler = (fetchImpl = clerk(user()), getLedger = () => ledgerFor()) => createHandler({ fetchImpl, now: () => NOW_MS, getLedger });
 
   it('rejects anonymous and non-POST callers', async () => {
@@ -238,6 +242,27 @@ describe('postmill-bridge-token', () => {
         expect(down.json.spendRefused).toBe('ledger_unavailable');
         expect(down.json.spend).toBeUndefined();
         expect(down.statusCode).toBe(200);
+      });
+      it('releases this customer\'s expired, unused AI-agent reservations first (release on read), best effort: a failing sweep never blocks the token', async () => {
+        on('20', '10');
+        const ledger = ledgerFor({ dailyUsd: 4, monthlyUsd: 6 });
+        const stores = createInMemoryAgentStores();
+        // an agent approval from 2 hours ago that nobody turned into a job; its authorization (1 hour) has expired
+        const created = new Date(NOW_MS - 2 * 3_600_000);
+        const stale = createSpendLedger({ store: ledger_store_of(ledger), caps: { dailyUsd: 4, monthlyUsd: 6 }, now: () => created.getTime() });
+        expect((await stale.reserve({ userId: 'user_9', ref: 'spend:' + 'a'.repeat(64), amountUsd: 3, source: 'agent' })).ok).toBe(true);
+        const sweeper = createAgentReservationSweeper({ ledger, requests: stores.requests, jobs: stores.jobs, maxAuthorizationTtlMs: 3_600_000, now: () => NOW_MS });
+        const withSweeper = (getSweeper) => createHandler({ fetchImpl: clerk(user()), now: () => NOW_MS, getLedger: () => ledger, getSweeper });
+        // a sweep that throws is ignored: the grant is judged by the caps alone (3 reserved + 3 asked > 4)
+        const broken = await ask({ maxJobs: 2, maxSpendUsd: 3 }, withSweeper(() => { throw new Error('sweep down'); }));
+        expect(broken.statusCode).toBe(200);
+        expect(broken.json.spendRefused).toBe('daily_cap');
+        const ok = await ask({ maxJobs: 2, maxSpendUsd: 3 }, withSweeper(() => sweeper));
+        expect(ok.json.spend).toMatchObject({ maxSpendUsd: 3 });
+        expect((await ledger.usage('user_9')).day.reservedUsd).toBe(3);
+        // a bridge or bulk-dialog reservation is not the sweep's to give back
+        await ledger.reserve({ userId: 'user_9', ref: 'bridge:old', amountUsd: 0.5, source: 'bridge' });
+        expect((await sweeper.sweep('user_9', { force: true })).released).toBe(0);
       });
       it('a render-only request touches no ledger at all', async () => {
         on();

@@ -23,7 +23,8 @@ const GET_ROUTES: RegExp[] = [
   /^\/api\/personalization\/project$/,
   /^\/api\/postmill\/agent-entitlement$/,
 ];
-const POST_ROUTES: RegExp[] = [/^\/api\/personalization\/find-businesses$/];
+// Slice H: the saved-project upsert, used only by `saveFactoryProjects` (the host scopes the row to the acting customer).
+const POST_ROUTES: RegExp[] = [/^\/api\/personalization\/find-businesses$/, /^\/api\/personalization\/project$/];
 
 export interface SmartVideoHttpConfig {
   /** Origin of the SmartVideo host app, e.g. https://smartvid.app */

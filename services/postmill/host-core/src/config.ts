@@ -16,6 +16,7 @@ import { createApprovalStore } from './store'
 import { ApprovalConfigError, type ApprovalRowStore } from './types'
 import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv, type SpendLedger, type SpendLedgerStore } from './spendLedger'
 import { createPostgrestAgentStores, type AgentJobStore, type AgentSpendRequestStore } from './agentSpend'
+import { createAgentReservationSweeper, type AgentReservationSweeper } from './agentReservations'
 
 type Env = Record<string, string | undefined>
 
@@ -61,3 +62,13 @@ export function createApprovalServiceFromEnv(env: Env = process.env, opts: Creat
 }
 
 export { ApprovalConfigError }
+
+/**
+ * The agent reservation sweep for a route that has its own ledger (the paid bridge-token mint): null unless agent paid generation is on and a
+ * ledger exists, so a deployment without it behaves exactly as before. Same stores and rules as the approval service's own sweep.
+ */
+export function createAgentSweeperFromEnv(env: Env, ledger: SpendLedger | null | undefined, opts: Pick<CreateFromEnvOptions, 'fetchImpl' | 'now' | 'agentStores'> = {}): AgentReservationSweeper | null {
+  if (!ledger || String(env.POSTMILL_AGENT_PAID_GENERATION ?? '').trim() !== '1') return null
+  const stores = opts.agentStores ?? createPostgrestAgentStores({ ...postgrestConfigFromEnv(env), fetchImpl: opts.fetchImpl })
+  return createAgentReservationSweeper({ ledger, requests: stores.requests, jobs: stores.jobs, maxAuthorizationTtlMs: limitsFromEnv(env).spendMaxTtlMs, now: opts.now })
+}

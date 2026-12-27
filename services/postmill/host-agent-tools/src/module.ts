@@ -11,7 +11,8 @@
  *   approvals       -> the host approval store (durable, atomic single use): `consume` and `findApprovedSpend`
  *   muapi           -> planner / adapter over the CUSTOMER'S OWN key (`transportFor`); no key = nothing generated    [muapiPort.ts]
  *   projects        -> the host's bulkVideoFactory and saved-project store (passed in: they live in each host app)
- *   postmill        -> Postmill's own services (draft, campaign, planning note), passed in
+ *   postmill        -> Postmill's own services: the in-process `SmartVideoAgentPortService` that patch 0050 passes to `createSmartVideoTools` as
+ *                      `postmill` (draft, campaign, draft read; see postmillPort.ts). Without it, `cfg.postmill` (the refusing port in production).
  *   verifyCompletedVideo -> a draft's video must be a file in this customer's library or on one of their Video Pages
  *
  * There is no publishing port and no publishing tool: publishing stays with the host-signed approval gate and MuAPI.
@@ -20,6 +21,7 @@ import { createSmartVideoToolBundle, type SmartVideoToolBundle } from '../../age
 import { DEFAULT_MAX_SPEND_USD_PER_CALL, FEATURES, type ActorRef, type EntitlementsPort, type MuapiPort, type PostmillPort, type ProjectsPort, type SmartVideoToolDeps } from '../../agent-tools/ports'
 import type { ApprovalStore, CreateToolFn, SpendAuthorization } from '../../agent-tools/types'
 import { createSmartVideoHttpFor, type SmartVideoHttpConfig } from './smartvideoHttp'
+import { createPostmillPort, isPostmillServices } from './postmillPort'
 
 /** The slice of host-core's `createApprovalStore(...)` the tools use. */
 export interface HostSpendApprovals {
@@ -60,7 +62,7 @@ export function createVideoVerifier(smartvideoFor: SmartVideoToolDeps['smartvide
   }
 }
 
-export function buildHostDeps(cfg: HostAgentToolsConfig, createTool?: CreateToolFn): SmartVideoToolDeps {
+export function buildHostDeps(cfg: HostAgentToolsConfig, createTool?: CreateToolFn, postmillServices?: unknown): SmartVideoToolDeps {
   for (const k of ['approvals', 'projects', 'postmill', 'muapi', 'smartvideo'] as const) if (!cfg?.[k]) throw new Error(`SmartVideo host agent tools: missing "${k}"`)
   const smartvideoFor = createSmartVideoHttpFor(cfg.smartvideo)
   const entitlements: EntitlementsPort = {
@@ -73,7 +75,7 @@ export function buildHostDeps(cfg: HostAgentToolsConfig, createTool?: CreateTool
   const cap = cfg.maxSpendUsdPerCall ?? DEFAULT_MAX_SPEND_USD_PER_CALL
   if (!(cap > 0) || !Number.isFinite(cap)) throw new Error('SmartVideo host agent tools: maxSpendUsdPerCall must be a positive number')
   return {
-    smartvideoFor, projects: cfg.projects, postmill: cfg.postmill, muapi: cfg.muapi, entitlements, approvals,
+    smartvideoFor, projects: cfg.projects, postmill: isPostmillServices(postmillServices) ? createPostmillPort(postmillServices) : cfg.postmill, muapi: cfg.muapi, entitlements, approvals,
     findApprovedSpend: (actor, planHash) => cfg.approvals.findApprovedSpend(actor.userId, planHash),
     verifyCompletedVideo: createVideoVerifier(smartvideoFor),
     maxSpendUsdPerCall: cap, resolveActor: cfg.resolveActor, audit: cfg.audit, resolveHost: cfg.resolveHost, now: cfg.now, createTool,
@@ -81,8 +83,8 @@ export function buildHostDeps(cfg: HostAgentToolsConfig, createTool?: CreateTool
 }
 
 /** What Postmill's hook calls: `createSmartVideoTools({ createTool })` returns `{ tools, policies, assignment }`. */
-export function createHostAgentTools(cfg: HostAgentToolsConfig): (args: { createTool: CreateToolFn }) => Promise<SmartVideoToolBundle> {
+export function createHostAgentTools(cfg: HostAgentToolsConfig): (args: { createTool: CreateToolFn; postmill?: unknown }) => Promise<SmartVideoToolBundle> {
   // Validate once at module load so a bad configuration stops the backend from booting instead of registering half a set.
   buildHostDeps(cfg)
-  return async ({ createTool }) => createSmartVideoToolBundle(buildHostDeps(cfg, createTool))
+  return async ({ createTool, postmill }) => createSmartVideoToolBundle(buildHostDeps(cfg, createTool, postmill))
 }

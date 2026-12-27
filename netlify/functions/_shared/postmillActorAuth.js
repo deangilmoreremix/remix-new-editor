@@ -6,20 +6,19 @@
 // Postmill side). Here: POSTMILL_AGENT_ACTOR_PUBLIC_KEY (SPKI PEM) and POSTMILL_AGENT_ACTOR_ORIGINS (or POSTMILL_URL). Unset = 503.
 // Signature, audience, issuer, origin, scope and lifetime are checked by services/postmill/host-core/src/actorToken.ts (the same code
 // OpenHiggsBolt uses). This file adds the three host-specific parts:
-//   1. checkUser: the subject must hold the paid entitlement, through the existing paid-access provider (_shared/paidAccess.js).
+//   1. checkUser: the subject must hold the paid entitlement: legacy access (_shared/paidAccess.js) or an active Clerk Billing subscription (_shared/billingPaidAccess.js).
 //      Unpaid, unknown user or a failed lookup are all refusals (fail closed).
 //   2. A jti replay guard (below).
 //   3. WHERE an actor token is accepted: ACTOR_READ_ROUTES, an exact method + path allow-list of read routes. Nothing else: every
 //      write, publish, spend and bridge-token route keeps its own Clerk-only check and never calls this file.
 //
-// Billing-only customers: OpenHiggsBolt denies them (its paid check there is `public_metadata.legacy_access` only, because the Billing
-// `fea` claim lives in the customer's own session token, which the server does not have). The same is true here: the actor token has no
-// session claims, so checkPaidAccess({ claims: {}, userId }) answers from Clerk's `legacy_access` only. A customer whose access is
-// ONLY Clerk Billing is therefore DENIED (fail closed) until a server-side Billing check exists. No difference from OHB.
+// Billing-only customers: the actor token has no session claims (the Billing `fea` claim lives in the customer's own session token), so the
+// check looks the Billing subscription up server side with this app's own Clerk secret (_shared/billingPaidAccess.js, keyed by the verified
+// Clerk subject, never by email). Legacy access still counts. A failed or unknown lookup is a refusal.
 
 import { actorVerifyConfigFromEnv, bearerOf, verifyActorToken } from '../../../services/postmill/host-core/src/actorToken.ts';
 import { BRIDGE_AUDIENCE } from '../../../services/postmill/bridge/src/protocol.ts';
-import { checkPaidAccess } from './paidAccess.js';
+import { checkServerPaidAccess } from './billingPaidAccess.js';
 
 export const ACTOR_APP_ID = 'smartvid';
 
@@ -84,7 +83,7 @@ const defaultGuard = createReplayGuard();
  * Verify an actor token. Returns { ok: true, userId } or { ok: false, status, code }.
  * `paid` and `replay` are injectable for tests; production uses paidAccess.js and the module-level guard.
  */
-export async function verifyActorRequest(authorization, { env = process.env, now = Date.now, fetchImpl, paid = checkPaidAccess, replay = defaultGuard } = {}) {
+export async function verifyActorRequest(authorization, { env = process.env, now = Date.now, fetchImpl, paid = checkServerPaidAccess, replay = defaultGuard } = {}) {
   const checkUser = async (userId) => {
     let r;
     try { r = await paid({ claims: {}, userId }, fetchImpl ? { fetchImpl } : {}); } catch { return { ok: false, code: 'check_failed' }; }

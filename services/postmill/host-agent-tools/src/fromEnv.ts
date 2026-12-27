@@ -12,6 +12,8 @@
  *   DATABASE_URL                          used by the entry to open the pool (runtime role, `postmill` schema); not read here
  *   POSTMILL_AGENT_PAID_GENERATION=1      allow agents to PROPOSE paid generations (the host also needs the ledger caps, see host-core config.ts)
  *   POSTMILL_AGENT_MAX_SPEND_USD_PER_CALL hard ceiling per paid request (default 5)
+ *   POSTMILL_AGENT_PROJECT_STORE=1        bind saveFactoryProjects / existingProjectIds over the host's saved-project routes; set ONLY once the host
+ *                                         accepts the actor token on `GET` and `POST /api/personalization/project` (it does not yet)
  * No MuAPI key, no Clerk secret, no Supabase service key and no approval signing key is read or needed here.
  */
 import { createActorTokenMinter, hostUserFromProviderId } from '../../host-core/src/actorToken'
@@ -96,7 +98,7 @@ export function createFromEnv(d: EntryDeps) {
   const cfg: HostAgentToolsConfig = {
     smartvideo: { baseUrl, mintActorToken: mint, fetchImpl: d.fetchImpl },
     approvals,
-    projects: createProjectsPort({ smartvideoFor, buildFactoryProjects: d.buildFactoryProjects, rowToMaster: d.rowToMaster }),
+    projects: createProjectsPort({ smartvideoFor, buildFactoryProjects: d.buildFactoryProjects, rowToMaster: d.rowToMaster, withStore: String(env.POSTMILL_AGENT_PROJECT_STORE ?? '').trim() === '1' }),
     postmill: unboundPostmillPort,
     muapi,
     checkFeature: createEntitlementChecker(smartvideoFor),

@@ -48,6 +48,8 @@ export interface SpendLedgerStore {
   insertEntry(entry: LedgerEntry): Promise<boolean>
   /** True only for the one caller that flipped an unreleased entry to released. */
   releaseEntry(userId: string, ref: string, releasedAt: string): Promise<boolean>
+  /** This customer's reservations of one `source` that have not been released, oldest first, at most `limit`. Read only (the reservation sweep, agentReservations.ts). */
+  listUnreleased(userId: string, source: string, limit: number): Promise<LedgerEntry[]>
 }
 
 export interface LedgerCaps {
@@ -165,6 +167,11 @@ export function createSpendLedger(deps: { store: SpendLedgerStore; caps: LedgerC
       return { ok: true, duplicate: false, usage: await usage(userId, t) }
     },
 
+    /** This customer's unreleased reservations of one source, oldest first (used only by the agent reservation sweep). */
+    async openEntries(userId: string, source: string, limit = 50): Promise<LedgerEntry[]> {
+      return store.listUnreleased(userId, source, Math.max(1, Math.min(200, Math.floor(limit))))
+    },
+
     /** Give a reservation back (only when nothing was sent to the provider). Once per ref; false when unknown or already released. */
     async release(userId: string, ref: string): Promise<boolean> {
       const entry = await store.getEntry(userId, ref)
@@ -199,6 +206,9 @@ export function createInMemoryLedgerStore(): SpendLedgerStore & { periods: Map<s
     async getEntry(u, ref) { const e = entries.get(`${u}|${ref}`); return e ? { ...e } : null },
     async insertEntry(e) { const k = `${e.userId}|${e.ref}`; if (entries.has(k)) return false; entries.set(k, { ...e }); return true },
     async releaseEntry(u, ref, at) { const e = entries.get(`${u}|${ref}`); if (!e || e.releasedAt) return false; e.releasedAt = at; return true },
+    async listUnreleased(u, source, limit) {
+      return [...entries.values()].filter((e) => e.userId === u && e.source === source && !e.releasedAt).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).slice(0, limit).map((e) => ({ ...e }))
+    },
   }
 }
 
@@ -269,6 +279,12 @@ export function createPostgrestLedgerStore(cfg: LedgerPostgrestConfig, caller: C
       const r = await caller(`spend_ledger_entry?user_id=eq.${enc(u)}&ref=eq.${enc(ref)}&released_at=is.null`, 'PATCH', { released_at: at }, 'return=representation')
       if (!r.ok) throw failed('ledger release', r.status)
       return Array.isArray(r.data) && r.data.length === 1
+    },
+    async listUnreleased(u, source, limit) {
+      if (!/^[a-z_]{1,24}$/.test(source)) return []
+      const r = await caller(`spend_ledger_entry?user_id=eq.${enc(u)}&source=eq.${enc(source)}&released_at=is.null&order=created_at.asc&limit=${Math.max(1, Math.min(200, Math.floor(limit)))}&select=*`, 'GET')
+      if (!r.ok) throw failed('ledger list', r.status)
+      return Array.isArray(r.data) ? r.data.map(toEntry) : []
     },
   }
 }
