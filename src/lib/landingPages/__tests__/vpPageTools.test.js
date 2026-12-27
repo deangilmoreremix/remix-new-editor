@@ -13,7 +13,7 @@ const known = Object.keys(editorConfig.components);
 
 let storage; let config; let setConfig; let say;
 const mount = (extra = {}) => {
-  const p = pageToolsPanel({ getConfig: () => config, setConfig, ownerId: () => 'user_A', storage, knownTypes: () => known, templates: TEMPLATES.filter((t) => t.editable), confirm: () => true, say, ...extra });
+  const p = pageToolsPanel({ getConfig: () => config, setConfig, ownerId: () => 'user_A', storage, sync: false, knownTypes: () => known, templates: TEMPLATES.filter((t) => t.editable), confirm: () => true, say, ...extra });
   document.body.replaceChildren(p); p.open = true; return p;
 };
 beforeEach(() => {
@@ -130,9 +130,75 @@ describe('my templates (VP-039)', () => {
     expect(newPageFromTemplate.mock.calls[0][0].editor).toBeTruthy();
     expect(newPageFromTemplate.mock.calls[0][1]).toBe('Luna look');
   });
-  it('says it is kept in this browser only, with a help button on each part', () => {
-    const p = mount();
-    expect(p.textContent).toContain('kept in this browser');
+  it('says it is kept in this browser when there is no account sync, with a help button on each part', () => {
+    const p = mount({ sync: false });
+    expect(p.textContent).toMatch(/kept in this browser/i);
     ['libraryPanel', 'brandKit', 'savedSections', 'myTemplates'].forEach((id) => expect(p.querySelector(`[data-vp-tip="${id}"]`), id).toBeTruthy());
+  });
+});
+
+describe('account sync of the library (VP-031/038/039)', () => {
+  const reply = (status, body) => ({ status, json: async () => body });
+  /** The `library` action of the server function, in memory. */
+  const server = (mode = {}) => {
+    const db = { section: [], template: [], brand_kit: [], calls: [] };
+    const fetchImpl = async (url, init) => {
+      const b = JSON.parse(init.body); db.calls.push(`${b.op}:${b.kind || ''}`);
+      if (mode.down) return reply(503, { ok: false });
+      if (b.op === 'list') return reply(200, { ok: true, sections: db.section, templates: db.template, kits: db.brand_kit });
+      if (b.op === 'save') { db[b.kind] = [...db[b.kind].filter((x) => x.id !== b.item.id), b.item]; return reply(200, { ok: true }); }
+      db[b.kind] = db[b.kind].filter((x) => x.id !== b.id); return reply(200, { ok: true });
+    };
+    return { db, fetchImpl };
+  };
+  const flush = async () => { for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 0)); };
+  const click2 = (n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  it('saving a brand kit sends it to the account and says so', async () => {
+    const s = server();
+    const p = mount({ sync: { fetchImpl: s.fetchImpl, getToken: async () => 'tok' } });
+    await flush();
+    p.querySelector('[aria-label="Kit name"]').value = 'Joe brand';
+    click2(p.querySelector('[data-save-kit]'));
+    await flush();
+    expect(s.db.brand_kit.map((k) => k.name)).toEqual(['Joe brand']);
+    expect(p.querySelector('[data-library-sync-note]').textContent).toMatch(/saved to your account too/i);
+    expect(p.querySelector('[data-library-sync-note]').dataset.librarySyncState).toBe('synced');
+  });
+  it('items saved on another computer appear after the first pass', async () => {
+    const s = server();
+    const a = mount({ sync: { fetchImpl: s.fetchImpl, getToken: async () => 'tok' } });
+    await flush();
+    a.querySelector('[aria-label="Kit name"]').value = 'Shared kit';
+    click2(a.querySelector('[data-save-kit]')); await flush();
+    storage = mem(); // another computer: empty browser storage
+    const b = mount({ sync: { fetchImpl: s.fetchImpl, getToken: async () => 'tok' } });
+    await flush();
+    expect(b.textContent).toContain('Shared kit');
+  });
+  it('deleting removes it from the account too', async () => {
+    const s = server();
+    const p = mount({ sync: { fetchImpl: s.fetchImpl, getToken: async () => 'tok' } });
+    await flush();
+    p.querySelector('[aria-label="Kit name"]').value = 'Gone soon';
+    click2(p.querySelector('[data-save-kit]')); await flush();
+    click2(p.querySelector('[data-delete-kit]')); await flush();
+    expect(s.db.brand_kit).toEqual([]);
+  });
+  it('with the server down (or the table missing) everything still works in this browser and the note says so', async () => {
+    const s = server({ down: true });
+    const p = mount({ sync: { fetchImpl: s.fetchImpl, getToken: async () => 'tok' } });
+    await flush();
+    p.querySelector('[aria-label="Kit name"]').value = 'Local only';
+    click2(p.querySelector('[data-save-kit]')); await flush();
+    expect(p.textContent).toContain('Local only');
+    expect(p.querySelector('[data-library-sync-note]').textContent).toMatch(/kept in this browser for now/i);
+  });
+  it('signed out (no owner id) never contacts the server', async () => {
+    const s = server();
+    const p = pageToolsPanel({ getConfig: () => config, setConfig, ownerId: () => 'anonymous', storage, knownTypes: () => known, templates: [], confirm: () => true, say, sync: { fetchImpl: s.fetchImpl, getToken: async () => 'tok' } });
+    document.body.replaceChildren(p); await flush();
+    expect(s.db.calls).toEqual([]);
+    expect(p.querySelector('[data-library-sync-note]').dataset.librarySyncState).toBe('idle');
   });
 });

@@ -45,11 +45,15 @@ export const kitForPage = (saved) => ({ ...sanitizeKit(saved?.kit), name: clip(s
 /** @param {any} rootProps @param {any} saved @returns {any} */
 export const applySavedKit = (rootProps, saved) => applyBrandKitToRoot(rootProps, sanitizeKit(saved?.kit));
 
-const revalidate = (raw) => (Array.isArray(raw) ? raw : []).map((s) => {
-  if (!s || typeof s.id !== 'string') return null;
+/** One saved kit, re-checked: null when it is not a usable kit. Used for storage reads and for items that arrive from the server. */
+/** @param {any} s @returns {any} */
+export function cleanSavedKit(s) {
+  if (!s || typeof s.id !== 'string' || !s.id || s.id.length > 80) return null;
   const kit = sanitizeKit(s.kit);
   return { id: s.id, kind: 'kit', name: clip(s.name, KIT_LIMITS.name) || 'My brand kit', version: Math.max(1, Math.round(Number(s.version)) || 1), savedAt: Number(s.savedAt) || 0, kit };
-}).filter(Boolean).slice(0, KIT_LIMITS.kits);
+}
+
+const revalidate = (raw) => (Array.isArray(raw) ? raw : []).map(cleanSavedKit).filter(Boolean).slice(0, KIT_LIMITS.kits);
 
 /** @param {any} storage anything with getItem/setItem @param {any} ownerId @returns {any} */
 export function createKitStore(storage, ownerId) {
@@ -72,5 +76,7 @@ export function createKitStore(storage, ownerId) {
       const w = write(next); return w.ok ? { ok: true, replaced: i >= 0, kits: read() } : w;
     },
     remove(id) { const w = write(read().filter((k) => k.id !== id)); return w.ok ? { ok: true, kits: read() } : w; },
+    /** Replace all kits (after a merge with the server's copy); everything is re-checked and capped again. */
+    importAll(list) { const w = write(revalidate(list)); return w.ok ? { ok: true, kits: read() } : w; },
   };
 }

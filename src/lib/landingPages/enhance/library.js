@@ -172,21 +172,31 @@ const keyFor = (ownerId) => `vp-library:${String(ownerId || 'anonymous').replace
 
 const emptyLibrary = () => ({ schema: LIBRARY_SCHEMA, sections: [], templates: [] });
 
+/** One saved section, re-checked: null when it is not a usable section. Used for storage reads and for items that arrive from the server. */
+/** @param {any} raw @returns {any} */
+export function cleanSavedSection(raw) {
+  const sec = obj(raw);
+  if (!isItem(sec.item) || typeof sec.id !== 'string' || !sec.id || sec.id.length > 80) return null;
+  const { value } = scrubPrivate(sec.item);
+  if (JSON.stringify(value).length > LIBRARY_LIMITS.itemBytes) return null;
+  return { ...sec, kind: 'section', name: cleanName(sec.name, 'Saved section'), type: value.type, version: Math.max(1, Math.round(Number(sec.version)) || 1), types: typesIn(value), item: value };
+}
+
+/** One saved template, re-checked: null when it is not a usable template. */
+/** @param {any} raw @returns {any} */
+export function cleanSavedTemplate(raw) {
+  const tpl = obj(raw);
+  if (typeof tpl.id !== 'string' || !tpl.id || tpl.id.length > 80 || !Array.isArray(tpl.config?.puck?.content)) return null;
+  const { value } = scrubPrivate(tpl.config);
+  if (JSON.stringify(value).length > 140000) return null;
+  return { ...tpl, kind: 'template', name: cleanName(tpl.name, 'My template'), version: Math.max(1, Math.round(Number(tpl.version)) || 1), config: value };
+}
+
 /** Re-check everything read back from storage: it may have been edited by hand or by an older version. */
 function revalidate(raw) {
   const r = obj(raw);
-  const sections = (Array.isArray(r.sections) ? r.sections : []).map((s) => {
-    const sec = obj(s);
-    if (!isItem(sec.item) || typeof sec.id !== 'string') return null;
-    const { value } = scrubPrivate(sec.item);
-    return { ...sec, kind: 'section', name: cleanName(sec.name, 'Saved section'), type: value.type, version: Math.max(1, Math.round(Number(sec.version)) || 1), types: typesIn(value), item: value };
-  }).filter(Boolean).slice(0, LIBRARY_LIMITS.sections);
-  const templates = (Array.isArray(r.templates) ? r.templates : []).map((t) => {
-    const tpl = obj(t);
-    if (typeof tpl.id !== 'string' || !Array.isArray(tpl.config?.puck?.content)) return null;
-    const { value } = scrubPrivate(tpl.config);
-    return { ...tpl, kind: 'template', name: cleanName(tpl.name, 'My template'), version: Math.max(1, Math.round(Number(tpl.version)) || 1), config: value };
-  }).filter(Boolean).slice(0, LIBRARY_LIMITS.templates);
+  const sections = (Array.isArray(r.sections) ? r.sections : []).map(cleanSavedSection).filter(Boolean).slice(0, LIBRARY_LIMITS.sections);
+  const templates = (Array.isArray(r.templates) ? r.templates : []).map(cleanSavedTemplate).filter(Boolean).slice(0, LIBRARY_LIMITS.templates);
   return { schema: LIBRARY_SCHEMA, sections, templates };
 }
 
@@ -224,6 +234,8 @@ export function createLibraryStore(storage, ownerId) {
       const w = write({ ...lib, templates: r.list });
       return w.ok ? { ok: true, replaced: r.replaced, library: read() } : w;
     },
+    /** Replace the whole library (after a merge with the server's copy). Everything is re-checked and capped again. */
+    importLibrary(next) { const w = write(revalidate(next)); return w.ok ? { ok: true, library: read() } : w; },
     removeSection(id) { const lib = read(); const w = write({ ...lib, sections: lib.sections.filter((s) => s.id !== id) }); return w.ok ? { ok: true, library: read() } : w; },
     removeTemplate(id) { const lib = read(); const w = write({ ...lib, templates: lib.templates.filter((t) => t.id !== id) }); return w.ok ? { ok: true, library: read() } : w; },
   };
