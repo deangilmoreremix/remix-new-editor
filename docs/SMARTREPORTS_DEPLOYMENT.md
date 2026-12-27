@@ -27,7 +27,7 @@ Beam secrets are shared by the whole workspace, which is why the name is specifi
 ```bash
 beam deploy apps/smartreports-brand/beam/app.py:pod
 ```
-Run from the repository root. The build context is `apps/` and `apps/.dockerignore` lets only `smartreports` and `smartreports-brand` through. The pod: 1 CPU on the **shared** tier, 2 GiB, a 5 GiB durable disk at `/data`, port 3000, `keep_warm_seconds=600`. **Exactly one instance** (the data is one SQLite file): to change anything, stop the old deployment before deploying the new one (`beam deployment list`, then `beam deployment stop <id>`).
+Run from the repository root. The build context is `apps/` and `apps/.dockerignore` lets only `smartreports` and `smartreports-brand` through. The pod: 1 CPU on the **shared** tier, **4 GiB** (Chromium, used for screenshots and Lighthouse, needs room next to the server; 2 GiB is enough only with `BROWSER_WORKER=0`), a 5 GiB durable disk at `/data`, port 3000, `keep_warm_seconds=600`. **Exactly one instance** (the data is one SQLite file): to change anything, stop the old deployment before deploying the new one (`beam deployment list`, then `beam deployment stop <id>`).
 
 An audit keeps running **inside the server** after the request that started it returns. Closing the tab does not stop it, but the pod must stay up: if it scales to zero mid-audit, that report stays "processing" (upstream does not recover it). The 10-minute warm window covers normal audits; raise `keep_warm_seconds` if yours run longer.
 
@@ -70,8 +70,24 @@ SmartReports' own executive summary and recommendations also use the signed-in p
 
 A second build-time patch (`apps/smartreports-brand/patches/smartreports-branding.mjs`) shows the SmartReports name wherever the vendored app shows its own, in the sidebar, page titles, share image and the PDF, Word, PowerPoint and Excel exports. It has an exact match count per edit, so an upstream update that moves a string fails the build and `npm run verify:smartreports` instead of leaving the old name in a client's report.
 
-## Optional keys for the free audit's market context
-Set any of these as Beam secrets/env if you want the extra figures (all free tiers; off when unset; shared by everyone using the pod): `YOUTUBE_API_KEY` (channel stats when the site links a channel), `CENSUS_API_KEY` and optionally `CENSUS_ACS_YEAR` (ZIP population and income, US only), `GEONAMES_USERNAME` (nearest place), `FRED_API_KEY` (US unemployment and consumer sentiment), `BLS_API_KEY` (inflation figure; it also works with no key at lower limits). Each service's own terms and quotas apply, and none of these could be called from the sandbox.
+## Optional keys and settings for the pod
+**Nothing here is needed for the core audit, the free site audit or the six reports.** The pod only sees what `apps/smartreports-brand/beam/app.py` hands it: today the secret list is exactly `SMARTREPORTS_SSO_SECRET`, and the environment is `HOST_ORIGINS`. Creating a Beam secret is not enough: **to use an optional one, create the Beam secret and also add its name to `SECRETS` in `app.py` (or a fixed value to `env`) before `beam deploy`.** Do not list a name in `SECRETS` until you have created that secret, or the deploy fails. All of these are shared by everyone using the pod, off when unset, and none could be called from the sandbox. Each service's own terms and quotas apply.
+
+| Name | Kind | What it adds | Without it |
+|---|---|---|---|
+| `SMARTREPORTS_SSO_SECRET` | Beam secret, **required** | Verifies the sign-in token. At least 32 characters, the same value on both sites. | Sign-in tokens cannot be verified, so nobody gets in. |
+| `YOUTUBE_API_KEY` | Beam secret | Channel stats when the audited site links a YouTube channel. | Card skipped. |
+| `CENSUS_API_KEY` | Beam secret | ZIP population and income (US only). Optional `CENSUS_ACS_YEAR` (plain setting). | Census figures that need no key still work, at lower limits. |
+| `GEONAMES_USERNAME` | Beam secret | Nearest place and region details. | Skipped. |
+| `FRED_API_KEY` | Beam secret | US unemployment and consumer sentiment. | Skipped. |
+| `BLS_API_KEY` | Beam secret | Higher limits for the inflation figure. | Works with no key at lower limits. |
+| `SEC_EDGAR_CONTACT` | Plain setting (not a key) | A name and an email in the form the SEC requires, to read SEC EDGAR filings. | The SEC source stays off. |
+| `REMOTION_LICENSE_KEY` | Beam secret | Your company's Remotion licence for the video report. | The video page uses `free-license`. |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Plain settings | An operator-run local model for the written summary. Must be reachable at a public address. | Only a person's own OpenAI key can write summaries. |
+| `OPENAI_MODEL`, `OPENAI_TTS_MODEL` | Plain settings | Model names for the summary (default `gpt-4o-mini`) and the voiceover (default `gpt-4o-mini-tts`). The key is always the signed-in person's own; there is no platform key. | Defaults. |
+| `NOMINATIM_URL`, `OVERPASS_URL`, `OSM_GAP_MS` | Plain settings | Your own or a permitted OpenStreetMap server and request spacing (see "Market scan and public data"). | Public OpenStreetMap servers, light use only. |
+| `FREE_AUDIT_DIR` | Plain setting | Where audits and agency logos are kept (default `/data/free-audits`). | Default. |
+| `BROWSER_WORKER=0` | Plain setting | Turns off Chromium (no screenshots, Lighthouse or competitor speed and phone comparison); 2 GiB then suffices. | Chromium on. |
 
 ## Market scan and public data
 **Map servers.** Address lookups and nearby competitors use OpenStreetMap's public Nominatim and Overpass servers by default, which allow light use only. For more, set `NOMINATIM_URL`, `OVERPASS_URL` and `OSM_GAP_MS` on the pod to a server you run (or one whose terms allow it). The server must be reachable at a public address (the pod refuses private network addresses for every outside call).
