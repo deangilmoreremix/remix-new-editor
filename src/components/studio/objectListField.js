@@ -29,17 +29,26 @@ export function createObjectListField(key, schema, value, onChange) {
       const box = document.createElement('div');
       box.className = 'space-y-2 border border-zinc-700/80 rounded p-3';
       for (const [name, prop] of fields) {
-        const input = document.createElement(prop.enum ? 'select' : 'input');
+        // `typing` means the listed values are suggestions, not the only choices.
+        const closed = prop.enum && !prop.typing;
+        const input = document.createElement(closed ? 'select' : 'input');
+        let choices = closed ? input : null;
+        if (prop.enum && !closed) {
+          choices = document.createElement('datalist');
+          choices.id = `${key}-${name}-${index}-choices`;
+          input.setAttribute('list', choices.id);
+          box.appendChild(choices);
+        }
         for (const option of prop.enum || []) {
           const el = document.createElement('option');
           el.value = typeof option === 'object' ? option.value : option;
           el.textContent = typeof option === 'object' ? (option.label || option.value) : option;
-          input.appendChild(el);
+          choices.appendChild(el);
         }
         input.dataset.field = name;
         input.className = inputClass;
         input.setAttribute('aria-label', prop.title || name);
-        if (!prop.enum) input.placeholder = prop.title || name;
+        if (!closed) input.placeholder = prop.title || name;
         input.value = row[name] ?? '';
         const save = () => { row[name] = input.value; emit(); };
         input.addEventListener('input', save);
@@ -61,7 +70,11 @@ export function createObjectListField(key, schema, value, onChange) {
     // A new row starts on each list's first choice (or its default), as shown in the form.
     rows.push(Object.fromEntries(fields.map(([name, prop]) => {
       // The voice models expect "Speaker N": number new speakers, start lines on the first.
-      if (name === 'speaker_id') return [name, `Speaker ${key === 'speakers' ? rows.length + 1 : 1}`];
+      if (name === 'speaker_id') {
+        let n = 1;
+        while (key === 'speakers' && rows.some((row) => row.speaker_id === `Speaker ${n}`)) n += 1;
+        return [name, `Speaker ${n}`];
+      }
       const first = prop.default ?? prop.enum?.[0];
       return [name, (typeof first === 'object' ? first?.value : first) ?? ''];
     })));

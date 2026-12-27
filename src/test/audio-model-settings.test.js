@@ -76,6 +76,26 @@ describe('Audio Studio form', () => {
     expect(body.speakers[0]).toMatchObject({ speaker_id: 'Speaker 1' });
     expect(body.dialogue_turns[0]).toMatchObject({ speaker_id: 'Speaker 1', text: 'Hello' });
   });
+  it('lets you type a custom voice ID where the model allows it', async () => {
+    const el = await mount('elevenlabs-text-to-dialogue-v3');
+    const list = el.querySelector('[data-list="dialogue"]');
+    list.querySelector('[data-add-row]').click();
+    const voice = list.querySelector('[data-field="voice_id"]');
+    expect(voice.tagName).toBe('INPUT');
+    expect(voice.list.options.length).toBeGreaterThan(0);
+    type(voice, 'my-own-voice');
+    expect((await generate(el)).dialogue[0].voice_id).toBe('my-own-voice');
+  });
+  it('never gives a new speaker an ID already in use', async () => {
+    const el = await mount('gemini-2-5-pro-tts');
+    const list = el.querySelector('[data-list="speakers"]');
+    const add = () => list.querySelector('[data-add-row]').click();
+    add(); add();
+    [...list.querySelectorAll('button')].find((b) => b.textContent === 'Remove').click();
+    add();
+    const ids = [...list.querySelectorAll('[data-field="speaker_id"]')].map((i) => i.value);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
   it('flips a switch that starts on', async () => {
     const el = await mount('suno-generate-mashup');
     const toggle = el.querySelector('[data-toggle="instrumental"]');
