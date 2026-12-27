@@ -76,10 +76,12 @@ export async function content(ctx) {
   let latest = null;
   let posts = 0;
   let cadence = null;
+  let feedRead = false;
   if (feedHref) {
     try {
       const r = await ctx.fetch(abs(feedHref, baseOf(home)), { maxBytes: 600_000, timeoutMs: 8000 });
       if (r.status === 200) {
+        feedRead = true;
         const x = cheerio.load(r.text, { xmlMode: true });
         const dates = feedDates(x);
         posts = x('item, entry').length;
@@ -121,5 +123,5 @@ export async function content(ctx) {
   if (!videos) out.push(f('info', 'Video opportunities: an explainer, a demonstration of the main service and short customer testimonials are the three that convert best for local businesses.'));
   if (videos && !videoCta) out.push(f('info', 'No button or link invites visitors to watch a video (for example “Watch how it works”).'));
 
-  return result('content', 'Content and video', out, { pages: counts, readingEase: ease, keywords, blog: { feed: feedHref || null, posts, latest: latest ? new Date(latest).toISOString() : null, cadence }, videos: { embeds, files, home: homeVideos, kinds: [...kinds], cta: videoCta }, videoOpportunity: !videos, duplicates: { titles: dupes.titles.length, descriptions: dupes.descriptions.length, near: dupes.near.slice(0, 5) } });
+  return result('content', 'Content and video', out, { pages: counts, readingEase: ease, keywords, blog: { feed: feedHref || null, feedRead, posts, latest: latest ? new Date(latest).toISOString() : null, cadence }, videos: { embeds, files, home: homeVideos, kinds: [...kinds], cta: videoCta }, videoOpportunity: !videos, duplicates: { titles: dupes.titles.length, descriptions: dupes.descriptions.length, near: dupes.near.slice(0, 5) } });
 }
