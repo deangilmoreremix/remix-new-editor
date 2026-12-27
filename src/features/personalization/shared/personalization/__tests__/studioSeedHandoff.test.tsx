@@ -72,6 +72,19 @@ describe('studio preview settings seeded into the modal', () => {
     expect(ctx().previewSettings.layout).toBe('minimal')
   })
 
+  it('takes ownership of the studio blob URLs and releases them when the editor closes', async () => {
+    const original = (URL as any).revokeObjectURL
+    const revoke = vi.fn()
+    ;(URL as any).revokeObjectURL = revoke
+    await act(async () => { ctx().openPersonalize({ source, initialGuidedStep: 4, initialPreviewSettings: studioSettings() }) })
+    await settle()
+    expect(revoke).not.toHaveBeenCalledWith('blob:http://localhost/music')
+    await act(async () => { ctx().closePersonalize() })
+    await settle()
+    expect(revoke).toHaveBeenCalledWith('blob:http://localhost/music')
+    ;(URL as any).revokeObjectURL = original
+  })
+
   it('ignores unknown or malformed fields in the seed', async () => {
     await act(async () => { ctx().openPersonalize({ source, initialPreviewSettings: { layout: 'nope', durationInFrames: 'x', bogus: 1, videoTrimStart: 4 } }) })
     await settle()

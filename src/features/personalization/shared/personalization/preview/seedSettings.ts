@@ -35,3 +35,11 @@ export function normalizeSeededPreviewSettings(raw: unknown): PersonalizationPre
     return blobs[Number(s.slice(PLACEHOLDER.length))] ?? null
   }) as PersonalizationPreviewSettings
 }
+
+/** Every `blob:` URL inside a settings object, so the editor that receives a seed can take ownership of them. */
+export function collectBlobUrls(value: unknown, into: string[] = []): string[] {
+  if (typeof value === 'string') { if (value.startsWith('blob:')) into.push(value) }
+  else if (Array.isArray(value)) value.forEach((v) => collectBlobUrls(v, into))
+  else if (value && typeof value === 'object') Object.values(value as Record<string, unknown>).forEach((v) => collectBlobUrls(v, into))
+  return into
+}
