@@ -78,7 +78,7 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
 
       <div role="tablist" aria-label="Library view" className="flex flex-wrap gap-2">
         <button type="button" role="tab" id="pl-tab-industries" aria-selected={view === 'industries'} onClick={() => setView('industries')} className={`${toggle} ${view === 'industries' ? on : off}`}>Industries (25)</button>
-        <button type="button" role="tab" id="pl-tab-scenarios" aria-selected={view === 'scenarios'} onClick={() => setView('scenarios')} className={`${toggle} ${view === 'scenarios' ? on : off}`}>Sales scenarios (40)</button>
+        <button type="button" role="tab" id="pl-tab-scenarios" aria-selected={view === 'scenarios'} onClick={() => setView('scenarios')} className={`${toggle} ${view === 'scenarios' ? on : off}`}>Sales scenarios (56)</button>
       </div>
       {view === 'scenarios' ? <SalesScenarioLibrary onPractice={onPractice ? startScenario : undefined} /> : (
       <>
