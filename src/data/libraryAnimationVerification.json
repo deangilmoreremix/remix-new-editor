@@ -83,6 +83,7 @@
     "mg:10d5638b-dc0f-4362-8cf8-f6bb14340331",
     "mg:14209866-efb6-4b54-bead-d8927d9bdf75",
     "mg:145263b5-d513-4612-80fd-db56effa77f8",
+    "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5",
     "mg:19f4b9ff-8768-4c87-8e94-a5e5a9569cd7",
     "mg:1a4cd0c3-ba36-4457-8428-49e57c61292f",
     "mg:1afea496-4002-4a6e-9a22-2e8da948f086",
@@ -218,6 +219,7 @@
     "mg:a7b5e885-25ae-4970-9d5e-d451e9d8da7a",
     "mg:a8881761-23dc-4cb7-ac6e-11aa29aa6df7",
     "mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b",
+    "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117",
     "mg:ab423e37-dbc8-4e05-944a-8f0a1895332e",
     "mg:afe39099-fba4-4b59-ad48-31a2bf55bc61",
     "mg:b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e",
@@ -663,12 +665,10 @@
     "zoom-through-transition"
   ],
   "weak": {
-    "tpl:free:lower-third-glass-card": "part of it looks different in the downloaded video (up to about 0% of the animation area differs from the preview).",
     "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d": "part of it looks different in the downloaded video (up to about 3% of the animation area differs from the preview).",
-    "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5": "part of it looks different in the downloaded video (up to about 7% of the animation area differs from the preview).",
     "mg:53dd0f34-fa25-4999-b317-5122f11d258c": "part of it looks different in the downloaded video (up to about 9% of the animation area differs from the preview).",
-    "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117": "part of it looks different in the downloaded video (up to about 3% of the animation area differs from the preview).",
-    "hw-title": "part of it looks different in the downloaded video (up to about 30% of the animation area differs from the preview)."
+    "hw-title": "part of it looks different in the downloaded video (up to about 30% of the animation area differs from the preview).",
+    "tpl:free:lower-third-glass-card": "part of it looks different in the downloaded video (up to about 0% of the animation area differs from the preview)."
   },
   "fail": {}
 }
