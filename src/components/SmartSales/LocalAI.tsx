@@ -11,6 +11,7 @@ import { fmtBytes } from '../../lib/smartsales/browserAI/capabilities';
 import { buildCoachMessages, buildMessages, cleanReply, type Difficulty, type Persona, type Turn } from '../../lib/smartsales/browserAI/conversation';
 import { buildScenarioSystemPrompt } from '../../lib/smartsales/browserAI/scenarioPrompt';
 import { ScenarioPicker, NO_SCENARIO } from './ScenarioPicker';
+import { PlaybookCloseNotes } from './PlaybookCloseNotes';
 import { assessObjectives, buildScenario, buildPlaybookScenario, getSalesScenario, getIndustry, getObjection, industryIds, objectionIds, scenarioScorecard, startState, step, type DialogueState, type ObjectiveResult, type ScorecardItem } from '../../lib/smartsales/scenarios';
 import { downloadBytes, dtypeFor } from '../../lib/smartsales/browserAI/modelRegistry';
 import { SCRIPTED_OPENER, scriptedCoaching, scriptedReply } from '../../lib/smartsales/browserAI/scripted';
@@ -321,6 +322,7 @@ function LocalAIInner({ customerId, context, briefing }: { customerId: string; c
               <div className="font-medium">The three objectives</div>
               <ul className="space-y-1">{coach.objectives.map((o) => <li key={o.id}><span aria-hidden="true" className={o.met ? 'text-ss-good' : 'text-ss-bad'}>{o.met ? '✓' : '✗'}</span> {o.label}<span className="sr-only">{o.met ? ' (achieved)' : ' (not achieved)'}</span><span className="block pl-5 text-xs opacity-70">{o.evidence}</span></li>)}</ul>
               <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2">{coach.scorecard.map((it) => <div key={it.id} className="flex justify-between gap-2"><dt className="opacity-70">{it.label}</dt><dd>{it.score == null ? 'n/a' : `${Math.round(it.score)}/100`}</dd></div>)}</dl>
+              {scenario.playbook ? <dl className="space-y-1 text-sm"><PlaybookCloseNotes playbook={scenario.playbook} /></dl> : null}
               <p className="text-xs opacity-60">Simulated training material: the customer, the budget and the prices are made up for practice.</p>
             </div>
           )}

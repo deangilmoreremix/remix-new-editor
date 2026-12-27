@@ -21,6 +21,7 @@ import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary.js';
 import { installSmartSalesKeySync, removeSmartSalesKey, maskKey } from '../lib/smartsalesKeySync.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { peekBriefing } from '../lib/smartsales/briefing.ts';
+import { discoveredFromBriefing, encodeDiscovered } from '../lib/smartsales/discovered.ts';
 import { HOSTED_GROUPS, HOSTED_VIEWS, hostedUrl } from '../lib/smartsales/hostedRoutes.ts';
 import './SmartSales/smartsales-theme.css';
 
@@ -539,6 +540,15 @@ export function SmartSalesPage() {
     }
   })();
   let pendingContext = practiceContext(params);
+  // The facts the customer already discovered for THIS business travel to Advanced AI, labelled discovered/simulated (never contact data or keys).
+  try {
+    const saved = peekBriefing();
+    const name = String(params.businessName || '').toLowerCase();
+    if (pendingContext.source && saved && name && saved.businessName.toLowerCase() === name) {
+      const discovered = encodeDiscovered(discoveredFromBriefing(saved));
+      if (discovered) pendingContext = { ...pendingContext, discovered };
+    }
+  } catch { /* a briefing never costs the customer their sign-in */ }
 
   let closed = false;
   let started = false; // set once the page finished wiring, so showTab() may start the hosted app

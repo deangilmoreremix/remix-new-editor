@@ -12,6 +12,7 @@ import { buildScenario, buildPlaybookScenario, getSalesScenario, outcomeLabel, s
 import { ScenarioPicker, NO_SCENARIO } from './ScenarioPicker';
 import type { Difficulty, Scenario } from '../../lib/smartsales/scenarios';
 import { METRIC_IDS, formatTime, type CoachingReport } from './CoachingEngine';
+import { PlaybookCloseNotes } from './PlaybookCloseNotes';
 import { PracticeSimulator, type SimulatorResult } from './PracticeSimulator';
 import { AudioRecorder } from './AudioRecorder';
 import { VoiceProvider, useVoice, useVoiceOptional } from './VoiceProvider';
@@ -362,8 +363,7 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
               <div><dt className="font-semibold text-ss-ink">What they wanted</dt><dd>{scenario.deal.customer.outcome}</dd></div>
               <div><dt className="font-semibold text-ss-ink">Their earlier experience</dt><dd>{scenario.deal.customer.history}</dd></div>
               <div><dt className="font-semibold text-ss-ink">What would make them say yes</dt><dd>{scenario.deal.customer.conditions.join(' ')}</dd></div>
-              {scenario.playbook?.recommendedClose ? <div data-testid="recommended-close"><dt className="font-semibold text-ss-ink">Recommended closing strategy</dt><dd>{scenario.playbook.recommendedClose}</dd></div> : null}
-              {scenario.playbook?.offer ? <div data-testid="offer-roi"><dt className="font-semibold text-ss-ink">What to say about results</dt><dd>{scenario.playbook.offer.roi}</dd></div> : null}
+              <PlaybookCloseNotes playbook={scenario.playbook} />
             </dl>
           </section>
           {report.strengths.length || report.improvements.length ? (

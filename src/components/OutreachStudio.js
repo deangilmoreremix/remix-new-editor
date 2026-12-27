@@ -1,5 +1,6 @@
 import { goTo } from '../lib/routeUrl.js';
 import { peekPitch, takePitch } from '../lib/smartsalesHandoff.js';
+import { practiceFromStudio } from '../lib/smartsalesStudioPractice.js';
 // src/components/OutreachStudio.js
 //
 // Video Outreach studio (route: #/outreach), a standalone studio: record one
@@ -1268,7 +1269,16 @@ export function OutreachStudio() {
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });
-    box.append(ta, toggle, localWriter.render());
+    // Practice Sales Call: rehearse this script in SmartSales AI. The business is handed over only when the campaign has exactly one
+    // prospect with a company name; the script is saved as a draft (simulated). Nothing is sent to anyone.
+    const practice = button('Practice Sales Call', { small: true });
+    practice.setAttribute('data-practice-call', '');
+    practice.title = 'Rehearse a sales call in SmartSales AI (nothing is sent to your prospects)';
+    practice.addEventListener('click', () => {
+      const only = (draft.contacts || []).length === 1 ? draft.contacts[0] : null;
+      practiceFromStudio({ businessName: only?.company, website: only?.website, businessId: only?.id, script: draft.script, videoTitle: draft.name });
+    });
+    box.append(ta, toggle, practice, localWriter.render());
     if (!writer.open) return box;
 
     const w = el('div', 'flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3');

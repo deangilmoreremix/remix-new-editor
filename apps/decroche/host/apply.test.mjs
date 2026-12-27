@@ -68,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 66, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 67, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -467,6 +467,23 @@ test('the pod mirrors the studio sales scenarios (56 scenarios, 9 categories) an
   assert.match(context, /'dealValue' => preg_match\('\/\^\[1-9\]\[0-9\]\{2,6\}\$\/'/, 'the deal size is digits only');
   assert.match(context, /The buyer never agrees just because the seller asks for the sale/);
   assert.match(context, /MeetingType::Negotiation/);
+});
+
+test('the discovered business facts: same limits, allow-list and labels on the studio and the pod (no drift)', async () => {
+  const ts = await import(pathToFileURL(join(APP, '../../src/lib/smartsales/discovered.ts')).href).catch(() => null);
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  const tsSource = readFileSync(join(APP, '../../src/lib/smartsales/discovered.ts'), 'utf8');
+  const num = (src, re) => Number(src.match(re)?.[1]);
+  assert.equal(num(context, /MAX_DISCOVERED_LENGTH = (\d+);/), num(tsSource, /DISCOVERED_TOTAL_MAX = (\d+);/), 'total cap');
+  assert.equal(num(context, /MAX_DISCOVERED_NAME = (\d+);/), num(tsSource, /DISCOVERED_NAME_MAX = (\d+);/), 'name cap');
+  assert.equal(num(context, /MAX_DISCOVERED_WEBSITE = (\d+);/), num(tsSource, /DISCOVERED_WEBSITE_MAX = (\d+);/), 'website cap');
+  assert.equal(num(context, /MAX_DISCOVERED_ITEM = (\d+);/), num(tsSource, /DISCOVERED_ITEM_MAX = (\d+);/), 'item cap');
+  assert.equal(num(context, /MAX_DISCOVERED_ITEMS = (\d+);/), num(tsSource, /DISCOVERED_ITEMS_MAX = (\d+);/), 'item count');
+  void ts;
+  assert.ok(context.includes("\"Discovered from the business's own website (real):\""));
+  assert.ok(context.includes("'Simulated by the trainer (not real):'"));
+  assert.ok(!/KEYS = \[[^\]]*discovered/.test(context), 'discovered is validated on its own, not as a 200-character key');
+  assert.match(context, /looksSensitive/, 'emails, phones and keys are dropped');
 });
 
 test('the pod names the studio practice library by its own ids and never drifts from it (25 industries, 12 objections)', async () => {
