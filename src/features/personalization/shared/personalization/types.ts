@@ -148,6 +148,8 @@ export interface ClientProfile {
   callToAction: string
   phone: string
   website: string
+  /** The business's own tagline, kept with the saved client so the account record and every studio read the same words. */
+  tagline?: string
   /**
    * Contact details found on the business's OWN website by the finder's enrichment (never invented, never
    * verified). Optional so older saved projects and every existing consumer keep working.

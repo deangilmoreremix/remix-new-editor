@@ -170,11 +170,20 @@ export function saveProfileToClients(ownerId: string | null | undefined, vpProfi
       assets: assetRefsFromVideoPages(vpProfile),
     }
     if (JSON.stringify(snapshot).length > MAX_SNAPSHOT_CHARS) return { ok: false, reason: 'too-big' }
-    if (mine) { saveClient({ ...mine, savedProfile: snapshot }); return { ok: true, clientId: mine.id, created: false, changes: preview.changes, status: preview.status } }
+    const cc = clean as any
+    // The approved facts the owner typed or confirmed also fill the client's own form fields (what the account record and the Personalizer read), never blanking one.
+    const fill = (have: string | undefined, next: unknown): string => (typeof next === 'string' && next.trim() ? next : (have || ''))
+    if (mine) {
+      saveClient({
+        ...mine, savedProfile: snapshot,
+        businessName: fill(mine.businessName, cc.name), industry: fill(mine.industry, cc.category), location: fill(mine.location, cc.address),
+        phone: fill(mine.phone, cc.phone?.value), brandDescription: fill(mine.brandDescription, cc.about_text), tagline: fill(mine.tagline, cc.brand?.slogan),
+      })
+      return { ok: true, clientId: mine.id, created: false, changes: preview.changes, status: preview.status } }
     const c = clean as any
     const created = createClient({
       name: c.name || host, businessName: c.name || '', industry: c.category || '', location: c.address || '', phone: c.phone?.value || '',
-      website: (vpProfile as any).website, brandDescription: c.about_text || '', savedProfile: snapshot,
+      website: (vpProfile as any).website, brandDescription: c.about_text || '', tagline: c.brand?.slogan || '', savedProfile: snapshot,
     })
     return { ok: true, clientId: created.id, created: true, changes: [], status: 'new' }
   } catch {
