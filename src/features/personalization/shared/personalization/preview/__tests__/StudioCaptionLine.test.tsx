@@ -115,11 +115,10 @@ describe('StudioCaptionLine: what the exporter cannot reproduce word by word (fi
     expect(CAPS_BRACKET.test('(HVAC)')).toBe(true)
     expect(CAPS_BRACKET.test('(hvac)')).toBe(false)
   })
-  it('a typed override is drawn as the matching embedding and an embedded bracket is mirrored for the exporter', () => {
-    const el = line(words(['\u202E(\u062E)\u202C']), 100)
-    const span = el.querySelector('span') as HTMLElement
-    expect(span.textContent).not.toContain('\u202E')
-    expect(span.textContent).toContain('\u202B')
-    expect(span.querySelector('[data-testid="mirrored-char"]')).not.toBeNull()
+  it('a typed override is written in its on-screen order for the exporter (a bracket under RLO is mirrored)', () => {
+    const el = line(words(['\u202E(ab)\u202C']), 100)
+    const run = el.querySelector('[data-testid="override-run"]') as HTMLElement
+    expect(run).not.toBeNull()
+    expect(run.textContent).toBe('(ba)')
   })
 })

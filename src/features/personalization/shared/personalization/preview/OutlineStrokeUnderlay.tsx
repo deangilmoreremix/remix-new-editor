@@ -359,7 +359,7 @@ const BN_CHAR = /[\u00AD\u200B-\u200D\u2060\uFEFF]/
 export const neutralizeBidiOverrides = (text: string): string => (text && /[\u202D\u202E]/.test(text) ? text.replace(/\u202D/g, '\u202A').replace(/\u202E/g, '\u202B') : text)
 /** True when the text holds an explicit embedding, override or isolate control (U+202A to U+202E, U+2066 to U+2069). */
 export const hasExplicitBidi = (text: string): boolean => /[\u202A-\u202E\u2066-\u2069]/.test(text)
-export function resolveLevels(text: string, paragraphRtl?: boolean): number[] {
+export function resolveLevels(text: string, paragraphRtl?: boolean, forcedOut?: Array<'L' | 'R' | null>): number[] {
   const chars = [...text]
   const n = chars.length
   const matchPdi: number[] = chars.map(() => -1)
@@ -391,6 +391,7 @@ export function resolveLevels(text: string, paragraphRtl?: boolean): number[] {
     const c = chars[i]
     const top = stack[stack.length - 1]
     level[i] = top.level
+    if (forcedOut) forcedOut[i] = top.override && !isEmbedding(c) && !isInitiator(c) && c !== '\u2069' && !BN_CHAR.test(c) ? top.override : null
     if (c === '\u202A' || c === '\u202B' || c === '\u202D' || c === '\u202E') {
       const nl = next(top.level, c === '\u202B' || c === '\u202E')
       if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) stack.push({ level: nl, override: c === '\u202D' ? 'L' : c === '\u202E' ? 'R' : null, isolate: false })
@@ -535,7 +536,7 @@ const NO_CONTEXTUAL = { fontFeatureSettings: '"calt" 0', fontVariantLigatures: '
  *    its counterpart inside a left-to-right isolate (drawn as it is, in the browser and in the canvas) between two right-to-left marks, so it keeps the place the pair gave it.
  * `analyzeRuns` decides it once for the whole paragraph (white space left out), `realRuns` writes a piece of it (a line, word, unit or part) starting at `start` characters in.
  */
-export interface RunAnalysis { unspaced: boolean[]; swap: boolean[] }
+export interface RunAnalysis { unspaced: boolean[]; swap: boolean[]; /** Per character: the direction an override (LRO / RLO) forces on it, or null. */ forced?: Array<'L' | 'R' | null> }
 const unspacedStyle = { letterSpacing: 0 } as const
 const SPACE_OR_MARK = /[\s\u200e\u200f\u061c\u2066-\u2069]/
 const MATH_MIRROR = '∈∋∉∌∊∍∋∈∌∉∍∊∼∽∽∼≃⋍≅≌≌≅≒≓≓≒≔≕≕≔≤≥≥≤≦≧≧≦≨≩≩≨≪≫≫≪≲≳≳≲≴≵≵≴≶≷≷≶≸≹≹≸≺≻≻≺≼≽≽≼≾≿≿≾⊀⊁⊁⊀⊂⊃⊃⊂⊄⊅⊅⊄⊆⊇⊇⊆⊈⊉⊉⊈⊊⊋⊋⊊⊏⊐⊐⊏⊑⊒⊒⊑⊢⊣⊣⊢⊰⊱⊱⊰⊲⊳⊳⊲⊴⊵⊵⊴⊶⊷⊷⊶⋉⋊⋊⋉⋋⋌⋌⋋⋍≃⋐⋑⋑⋐⋖⋗⋗⋖⋘⋙⋙⋘⋚⋛⋛⋚⋜⋝⋝⋜⋞⋟⋟⋞⋠⋡⋡⋠⋢⋣⋣⋢⋤⋥⋥⋤⋦⋧⋧⋦⋨⋩⋩⋨⋪⋫⋫⋪⋬⋭⋭⋬⋰⋱⋱⋰⋲⋺⋳⋻⋴⋼⋶⋽⋷⋾⋺⋲⋻⋳⋼⋴⋽⋶⋾⋷⟜⊸⦛∡⦠∢⦣∠⧏⧐⧐⧏⧑⧒⧒⧑⧔⧕⧕⧔⧵∕⩽⩾⩾⩽⩿⪀⪀⩿⪁⪂⪂⪁⪃⪄⪄⪃⪅⪆⪆⪅⪇⪈⪈⪇⪉⪊⪊⪉⪋⪌⪌⪋⪍⪎⪎⪍⪏⪐⪐⪏⪑⪒⪒⪑⪓⪔⪔⪓⪕⪖⪖⪕⪗⪘⪘⪗⪙⪚⪚⪙⪛⪜⪜⪛⪝⪞⪞⪝⪟⪠⪠⪟⪯⪰⪰⪯⪱⪲⪲⪱⪳⪴⪴⪳⪵⪶⪶⪵⪷⪸⪸⪷⪹⪺⪺⪹⫞⊦⫣⊩⫤⊨⫥⊫⫮∤⫹⫺⫺⫹⯾∟⸢⸣⸣⸢⸤⸥⸥⸤﹙﹚﹚﹙﹛﹜﹜﹛﹝﹞﹞﹝﹤﹥﹥﹤＜＞＞＜'
@@ -563,9 +564,19 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
   all.forEach((ch, i) => { if (!SPACE_OR_MARK.test(ch)) compact[i] = n++ })
   const unspaced = Array.from({ length: n }, () => false)
   const swap = Array.from({ length: n }, () => false)
+  // Overrides (LRO / RLO): the exporter draws each word as a token of its own, so a forced character carries its own override control in `realRuns`.
+  let forced: Array<'L' | 'R' | null> | undefined
+  if (/[\u202D\u202E]/.test(text)) {
+    const raw: Array<'L' | 'R' | null> = all.map(() => null)
+    resolveLevels(text, paragraphRtl, raw)
+    forced = Array.from({ length: n }, () => null)
+    all.forEach((_, i) => { if (compact[i] >= 0) (forced as Array<'L' | 'R' | null>)[compact[i]] = raw[i] })
+    // A left-to-right override in a left-to-right paragraph with no right-to-left letter anywhere changes nothing the exporter could get wrong: the text is left as it is.
+    if (!(paragraphRtl ?? isRtlText(text)) && !all.some((c) => strongClass(c) === 'R' || strongClass(c) === 'AL')) forced = forced.map((d) => (d === 'L' ? null : d))
+  }
   if (!all.some((ch) => MIRROR[ch])) {
     // Nothing to mirror: only the letter-spacing runs after Arabic text are left to find.
-    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap }
+    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap, forced }
   }
   let arabic = false
   all.forEach((ch, i) => { if (compact[i] < 0) return; const c = strongClass(ch); if (c) arabic = c === 'AL'; else if (arabic && /[\p{N}\p{P}\p{S}]/u.test(ch)) unspaced[compact[i]] = true })
@@ -574,7 +585,89 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
     const levels = resolveLevels(text, paragraphRtl)
     all.forEach((ch, i) => { if (MIRROR[ch] && compact[i] >= 0) swap[compact[i]] = levels[i] % 2 === 1 })
   }
-  return { unspaced, swap }
+  return { unspaced, swap, forced }
+}
+/**
+ * Arabic joining type of a character (D dual-joining, R right-joining, T transparent mark, U none): what a letter needs from its neighbours to keep the shape the browser
+ * gives it when the letters are drawn one at a time (see `overrideRun`).
+ */
+const ARABIC_RIGHT_JOINING = new Set([0x622, 0x623, 0x624, 0x625, 0x627, 0x629, 0x62F, 0x630, 0x631, 0x632, 0x648, 0x671, 0x672, 0x673, 0x675, 0x676, 0x677, 0x698, 0x6C0, 0x6C3, 0x6D5, 0x6D2, 0x6D3, 0x6CF, 0x6CD])
+function joinType(ch: string): 'D' | 'R' | 'T' | 'U' {
+  const c = ch.codePointAt(0) as number
+  if ((c >= 0x64B && c <= 0x65F) || c === 0x670 || (c >= 0x6D6 && c <= 0x6ED && c !== 0x6D9 && c !== 0x6DD && c !== 0x6DE && c !== 0x6E5 && c !== 0x6E6 && c !== 0x6E9)) return 'T'
+  if (c === 0x621) return 'U'
+  if (ARABIC_RIGHT_JOINING.has(c) || (c >= 0x688 && c <= 0x699) || (c >= 0x6C4 && c <= 0x6CB)) return 'R'
+  if ((c >= 0x620 && c <= 0x64A) || c === 0x640 || (c >= 0x66E && c <= 0x66F) || (c >= 0x671 && c <= 0x6D3) || (c >= 0x6FA && c <= 0x6FC) || (c >= 0x750 && c <= 0x77F)) return 'D'
+  return 'U'
+}
+const GRAPHEMES = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
+const graphemesOf = (t: string): string[] => (GRAPHEMES ? [...GRAPHEMES.segment(t)].map((g) => g.segment) : t.match(/\P{M}\p{M}*/gu) ?? [])
+/**
+ * Arabic presentation forms (U+FE70 to U+FEFC) by base letter: [isolated, final, initial, medial] (right-joining letters have the first two). Built once from the block's
+ * order and its compatibility decompositions, so nothing is typed by hand. Lam + alef ligatures are keyed by the two letters.
+ */
+let PRESENTATION: Map<string, string[]> | undefined
+function presentationForms(): Map<string, string[]> {
+  if (PRESENTATION) return PRESENTATION
+  const m = new Map<string, string[]>()
+  for (let cp = 0xFE80; cp <= 0xFEFC; cp++) {
+    const ch = String.fromCodePoint(cp)
+    const base = ch.normalize('NFKC')
+    if (base === ch) continue
+    const list = m.get(base) ?? []
+    list.push(ch)
+    m.set(base, list)
+  }
+  PRESENTATION = m
+  return m
+}
+/**
+ * A word of text inside an override (LRO forces every character to read left to right, RLO right to left), written so the exporter draws it as the browser draws the real
+ * run. The exporter draws each word as a token of its own and ignores the override (and a joiner cannot reach across tokens), so the characters are written in the order
+ * they appear on screen (reversed for RLO, brackets mirrored: an RLO character sits at an odd level) in a left-to-right isolate. A group of right-to-left letters would be put
+ * back in its own order by the browser and the canvas, so it is written reversed, and Arabic letters as their presentation forms chosen from the letters around them
+ * (reversing a shaped string would join the wrong sides), each group in an isolate of its own so a neighbour cannot reorder it.
+ */
+export function overrideRun(run: string, dir: 'L' | 'R', key: number): React.ReactNode {
+  const clusters = graphemesOf(run)
+  const strongR = clusters.map((g) => strongClass(g[0]) === 'R' || strongClass(g[0]) === 'AL')
+  const kind = clusters.map((g) => joinType(g[0]))
+  const prevBase = (k: number): number => { for (let m = k - 1; m >= 0; m--) if (kind[m] !== 'T') return m; return -1 }
+  const nextBase = (k: number): number => { for (let m = k + 1; m < clusters.length; m++) if (kind[m] !== 'T') return m; return -1 }
+  const forms = presentationForms()
+  const shown: string[] = []
+  for (let k = 0; k < clusters.length; k++) {
+    const g = clusters[k]
+    if (!strongR[k]) { shown.push(dir === 'R' ? (MIRROR[g] ?? g) : g); continue }
+    if (strongClass(g[0]) !== 'AL' || kind[k] === 'T') { shown.push(g); continue }
+    const p = prevBase(k)
+    const n = nextBase(k)
+    // lam + alef is one ligature glyph
+    if (g[0] === '\u0644' && n === k + 1 && 'آأإا'.includes(clusters[n][0])) {
+      const lig = forms.get(g[0] + clusters[n][0])
+      if (lig) { const joinsPrevL = p >= 0 && kind[p] === 'D'; shown.push(lig[joinsPrevL && lig[1] ? 1 : 0] ?? g); shown.push(''); k++; continue }
+    }
+    const joinsPrev = p >= 0 && kind[p] === 'D' && (kind[k] === 'D' || kind[k] === 'R')
+    const joinsNext = n >= 0 && kind[k] === 'D' && (kind[n] === 'D' || kind[n] === 'R')
+    const f = forms.get(g[0])
+    if (!f) { shown.push(g); continue }
+    const marks = g.slice(1)
+    const idx = f.length >= 4 ? (joinsPrev && joinsNext ? 3 : joinsNext ? 2 : joinsPrev ? 1 : 0) : joinsPrev ? 1 : 0
+    shown.push((f[idx] ?? f[0]) + marks)
+  }
+  // visual (screen, left to right) order of the shown clusters
+  const idxs = shown.map((_, k) => k).filter((k) => shown[k] !== '' || clusters[k] === undefined)
+  const visual = (dir === 'R' ? idxs.slice().reverse() : idxs)
+  const kids: React.ReactNode[] = []
+  let text = ''
+  let group: number[] = []
+  const flushGroup = () => { if (group.length) { kids.push(<span key={kids.length} style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{group.map((k) => shown[k]).reverse().join('')}</span>); group = [] } }
+  for (const k of visual) {
+    if (strongR[k]) { if (text) { kids.push(text); text = '' } group.push(k) } else { if (group.length) flushGroup(); text += shown[k] }
+  }
+  flushGroup()
+  if (text) kids.push(text)
+  return <span key={key} data-testid="override-run" style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{kids}</span>
 }
 /** A piece of the paragraph written for the exporter's drawing; the piece itself when nothing in it needs it. */
 export function realRuns(piece: string, start: number, a: RunAnalysis | undefined): React.ReactNode {
@@ -585,14 +678,21 @@ export function realRuns(piece: string, start: number, a: RunAnalysis | undefine
   let at = start
   const flush = () => { if (plain) out.push(plain); plain = '' }
   const flushRun = () => { if (run) { flush(); out.push(<span key={out.length} data-testid="unspaced-run" style={unspacedStyle}>{run}</span>); run = '' } }
+  let forcedRun = ''
+  let forcedDir: 'L' | 'R' | null = null
+  const flushForced = () => { if (forcedRun && forcedDir) { flush(); out.push(overrideRun(forcedRun, forcedDir, out.length)) } forcedRun = ''; forcedDir = null }
   for (const ch of piece) {
-    if (SPACE_OR_MARK.test(ch)) { flushRun(); plain += ch; continue }
+    if (SPACE_OR_MARK.test(ch)) { flushForced(); flushRun(); plain += ch; continue }
     const i = at++
+    // An override forces the character's direction; the word's own copy of the override makes the exporter's canvas draw it the way the browser draws the real run (order, mirroring).
+    const f = a.forced?.[i] ?? null
+    if (f) { flushRun(); flush(); if (forcedDir !== f) flushForced(); forcedDir = f; forcedRun += ch; continue }
+    flushForced()
     if (a.swap[i]) { flushRun(); plain += '\u200f'; flush(); out.push(<span key={out.length} data-testid="mirrored-char" style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{MIRROR[ch]}</span>); plain += '\u200f'; continue }
     if (a.unspaced[i]) { run += ch; continue }
     flushRun(); plain += ch
   }
-  flushRun(); flush()
+  flushForced(); flushRun(); flush()
   return out.length === 1 && typeof out[0] === 'string' ? out[0] : out.length === 0 ? '' : <>{out}</>
 }
 /**

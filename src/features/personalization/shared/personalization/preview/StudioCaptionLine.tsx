@@ -4,7 +4,7 @@ import { embeddedFont, fontStack, loadEmbeddedFont, resolveWeight } from '../cap
 import { activePageAt, layoutCaptionFrame, WEIGHT_MOTION, HEAVY_WEIGHT } from '../captions/studioLayout'
 import type { StudioCaptions } from '../captions/studioCaptions'
 import { canvasMeasurer } from '../captions/studioMeasure'
-import { analyzeRuns, neutralizeBidiOverrides, realRuns } from './OutlineStrokeUnderlay'
+import { analyzeRuns, realRuns } from './OutlineStrokeUnderlay'
 
 /**
  * Inter (the studio's default face) raises a bracket that touches a capital letter with a contextual alternate ("(HVAC)", "[Smart"): the browser shapes the word whole and
@@ -67,7 +67,7 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
         {frame.words.map((w, i) => {
           const shadow = textShadow(w.outlinePx, w.outlineColor, w.shadow)
           // Each word is a paragraph of its own here (left to right); an explicit embedding in it can still put a bracket at an odd level, which the exporter would not mirror (see `realRuns`).
-          const wordText = neutralizeBidiOverrides(w.text)
+          const wordText = w.text
           const shown = realRuns(wordText, 0, analyzeRuns(wordText, false))
           const plainBrackets = CAPS_BRACKET.test(wordText) ? NO_CONTEXTUAL : undefined
           return (
