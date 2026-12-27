@@ -63,7 +63,7 @@ final readonly class LanguageModel
     public function stream(string $system, array $messages, float $temperature = 0.8): \Generator
     {
         $model = self::name($this->personaModel, 'AI_PERSONA_MODEL');
-        $execution = $this->persona->call(self::bag($system, $messages), ['stream' => true] + self::options($model, $temperature, $this->personaReasoning));
+        $execution = $this->persona->call(self::bag($system, $messages), ['stream' => true] + self::options($model, $temperature, $this->personaReasoning, true));
         $rounds = 0;
         foreach ($execution as $update) {
             if (!$update instanceof Progress) {
@@ -105,7 +105,7 @@ final readonly class LanguageModel
         try {
             $execution = $worker->call(
                 self::bag($system."\n\nFirst, investigate with your tools. Then answer with your findings only, as short notes: what you will use, quoted exactly where it matters. Do not write the final answer yet.", [['role' => 'user', 'content' => $user]]),
-                self::options($model, $temperature, $reasoning),
+                self::options($model, $temperature, $reasoning, true),
             );
             // Each tool the agent really calls is a step the user sees, once: checking ten quotes is one step.
             $told = [];
@@ -193,21 +193,26 @@ final readonly class LanguageModel
 
     /**
      * The request's options. The reasoning effort is said the way each model family understands it, and left out for
-     * the others, which would reject it.
+     * the others, which would reject it. Chat Completions refuses a gpt-5 request that has both function tools and a
+     * reasoning effort ("function tools conflict with the requested 'reasoning_effort'"), so with tools it is 'none'.
      *
      * @return array<string, mixed>
      */
-    private static function options(string $model, float $temperature, string $reasoning): array
+    private static function options(string $model, float $temperature, string $reasoning, bool $tools = false): array
     {
         $model = strtolower($model);
         $reasoning = \in_array($reasoning, ['none', 'low', 'medium', 'high'], true) ? $reasoning : 'low';
 
-        return ['temperature' => $temperature] + match (true) {
+        // The gpt-5 family rejects any temperature but the default (1): "Unsupported value: 'temperature' does not support 0.3
+        // with this model", so it is left out for them.
+        $gpt5 = str_starts_with($model, 'gpt-5') || str_starts_with($model, 'openai/gpt-5');
+
+        return ($gpt5 ? [] : ['temperature' => $temperature]) + match (true) {
             // DeepSeek thinks or not, and cuts long answers short by default.
             str_contains($model, 'deepseek') => ['max_tokens' => 32000] + (\in_array($reasoning, ['none', 'low'], true) ? ['thinking' => ['type' => 'disabled']] : []),
             // gpt-oss always reasons a little ("low" is its least), and its reasoning counts in the output budget.
             str_contains($model, 'gpt-oss') => ['reasoning_effort' => 'none' === $reasoning ? 'low' : $reasoning, 'max_tokens' => 32000],
-            str_starts_with($model, 'gpt-5') || str_starts_with($model, 'openai/gpt-5') => ['reasoning_effort' => 'none' === $reasoning ? 'minimal' : $reasoning],
+            str_starts_with($model, 'gpt-5') || str_starts_with($model, 'openai/gpt-5') => ['reasoning_effort' => $tools ? 'none' : ('none' === $reasoning ? 'minimal' : $reasoning)],
             default => [],
         };
     }
