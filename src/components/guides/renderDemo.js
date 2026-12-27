@@ -4,7 +4,7 @@
 import { SITE_NAME } from '../../data/studioGuides.core.js';
 import { esc, img, section, featureCard, topBar, footer, isoDuration, videoUploadDate } from './renderGuide.js';
 
-const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+const clock = (s) => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
 const demoHref = (slug) => `/demos/${encodeURIComponent(slug)}/`;
 const catId = (id) => `demos-${id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
@@ -40,6 +40,7 @@ export function renderDemosHubHtml(groups, guideCount, notFound = '') {
 /** Body HTML of one demo page. The studio must have a video (demoVideo). */
 export function renderDemoHtml(g, steps = [], guideCount = 0, groups = []) {
   const v = demoVideo(g);
+  if (!v) return '';
   const len = clock(v.seconds);
   const open = esc(`/${g.openRoute || g.route}`);
   const guide = esc(`/studios/${encodeURIComponent(g.slug)}/`);
@@ -82,6 +83,8 @@ export function demoHead(g, origin) {
   const o = String(origin || '').replace(/\/$/, '');
   const abs = (p) => (/^https?:/.test(p) ? p : o + p);
   const v = demoVideo(g);
+  if (!v) return null;
+  const poster = abs(v.poster || g.thumbnail);
   const url = `${o}${demoHref(g.slug)}`;
   const description = `Watch a ${clock(v.seconds)} demo of ${g.name}. ${g.shortDescription}`.trim();
   return {
@@ -89,9 +92,9 @@ export function demoHead(g, origin) {
     description,
     keywords: `${g.name.toLowerCase()} demo, ${g.name.toLowerCase()} video`,
     canonical: url,
-    image: abs(v.poster),
+    image: poster,
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'VideoObject', name: `${g.name} demo`, description, thumbnailUrl: abs(v.poster), uploadDate: videoUploadDate(), duration: isoDuration(v.seconds), contentUrl: abs(v.src), embedUrl: url, inLanguage: 'en' },
+      { '@context': 'https://schema.org', '@type': 'VideoObject', name: `${g.name} demo`, description, thumbnailUrl: poster, uploadDate: videoUploadDate(), duration: isoDuration(v.seconds), contentUrl: abs(v.src), embedUrl: url, inLanguage: 'en' },
       crumbs(o, [[`${g.name} demo`, url]]),
     ],
   };
