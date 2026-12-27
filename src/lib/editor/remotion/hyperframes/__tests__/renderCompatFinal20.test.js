@@ -59,13 +59,8 @@ describe('final20: the pass (jsdom has no layout, so it must be a safe no-op the
 });
 
 describe('final20: masks under a scaled ancestor', () => {
-  it('only an up-scale needs the larger mask canvas, and it stays within sane limits', () => {
-    expect(maskCanvasSize(584, 92, 1)).toBeNull();
-    expect(maskCanvasSize(584, 92, 0.5)).toBeNull();
-    expect(maskCanvasSize(584, 92, 1.2)).toEqual({ cw: 701, ch: 111 });
-    expect(maskCanvasSize(584, 92, 1.5)).toEqual({ cw: 876, ch: 138 });
-    expect(maskCanvasSize(584, 92, 2.4)).toBeNull();
-    expect(maskCanvasSize(9000, 9000, 2)).toBeNull();
+  it('the baked-larger-mask correction is superseded by the final21 draw guard (no size change for any scale)', () => {
+    for (const S of [0.5, 1, 1.2, 1.5, 2.13, 2.4]) expect(maskCanvasSize(584, 92, S)).toBeNull();
   });
   it('maskScaleFor reads 1 without layout / transforms', () => {
     const el = document.createElement('div'); document.body.appendChild(el);

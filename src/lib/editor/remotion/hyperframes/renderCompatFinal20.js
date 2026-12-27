@@ -9,7 +9,7 @@
 //                                  (800 x 450 scaled by 2.4, the `mg:` templates) sat up to half a design pixel x the scale off, in either direction line by
 //                                  line (mg:17a91a44: "Quit" exact, "For Wagging Tails" 2 px high at 1920 wide: 5.4 to 7.2 % mismatch against the preview that
 //                                  no global shift can remove). A text-only element gets `position: relative; top: <snap - baseline>` for the pass.
-//  2. maskCanvasUrl                 the renderer fills a mask image into the element's TRANSFORMED rectangle (scale * width) inside a layer that is laid out in
+//  2. (superseded by renderCompatFinal21's mask draw guard, slice final26) the renderer fills a mask image into the element's TRANSFORMED rectangle (scale * width) inside a layer that is laid out in
 //                                  local, untransformed pixels and is scaled afterwards, so a mask on an element under `transform: scale(S)` lands S times too
 //                                  large (probe: S = 1.2 and 2, the edge of a `black 16%, transparent 16%` mask sat at 0.16 * W * S * S; mg:aa69b6e7 keyword
 //                                  highlight at 16 % reveal drew 94 instead of 77 px). The baked mask PNG is drawn into the top-left 1/S of a canvas S times as
@@ -18,6 +18,8 @@
 //                                  on the card), but was sized and offset for the scale of the backdrop root only, so the scene behind a card that is not at
 //                                  scale 1 came out at the card's scale (mg:c6508fa2 at 0.8 s: the purple circle and the pink pill showed inside a card that
 //                                  does not overlap them, 4003 px). The clone is scaled by (root scale / wrapper scale) and its offsets use the wrapper's.
+
+import { applyRenderCompatFinal21 } from './renderCompatFinal21.js';
 
 const A_BS = 'data-hf20-bs';
 const A_BD_WRAP = 'data-hf14-bd', A_BD_ORIG = 'data-hf14-bd-el', A_BD_FIX = 'data-hf20-bdscale';
@@ -142,25 +144,16 @@ export function maskScaleFor(el) {
   return Number.isFinite(s) && s > 0 ? s : 1;
 }
 
-/** Size of the canvas a mask baked at w x h needs under scale S (S > 1 only: for S < 1 the renderer's rectangle is smaller than the layer, nothing to do). */
-// Validated range: S = 1.2 (mg:aa69b6e7, fixed) and standalone probes at 1.2 / 2. mg:b30d07d4 (S = 2.13, mask on an overflow:hidden flex box that grows) is drawn
-// correctly WITHOUT the correction and is cut to 1/S of its width with it (4213 px, parity .37), so the correction is limited to S <= 1.5 until that is understood.
-export function maskCanvasSize(w, h, S) {
-  if (!(S > 1.005 && S <= 1.5)) return null;
-  const cw = Math.ceil(w * S), ch = Math.ceil(h * S);
-  return cw * ch > 8192 * 8192 || cw > 16384 || ch > 16384 ? null : { cw, ch };
+/** Superseded in slice final26: the mask was baked S times larger for an S-scaled ancestor, which is right only where the renderer leaves its layer transform at
+ * scale(layerScale) (a masked subtree with an <svg> or a rounded overflow:hidden child) and wrong everywhere else (mg:b30d07d4 at S = 2.13), so it covered S <= 1.5 only.
+ * renderCompatFinal21.registerMaskImage now makes the renderer's own mask fill exact for every S (also S < 1). Kept as null for callers / tests. */
+export function maskCanvasSize() {
+  return null;
 }
 
-/** `canvas.toDataURL('image/png')` for a mask baked for a box of w x h, corrected for the scale the element sits under. */
-export function maskCanvasUrl(el, canvas, w, h, doc = typeof document !== 'undefined' ? document : null) {
-  const plain = () => canvas.toDataURL('image/png');
-  if (!doc || !(w > 0 && h > 0)) return plain();
-  const size = maskCanvasSize(w, h, maskScaleFor(el));
-  if (!size) return plain();
-  const c2 = doc.createElement('canvas'); c2.width = size.cw; c2.height = size.ch;
-  const g = c2.getContext('2d'); if (!g) return plain();
-  g.drawImage(canvas, 0, 0, w, h);
-  return c2.toDataURL('image/png');
+/** `canvas.toDataURL('image/png')` for a mask baked for a box of w x h (the scale handling lives in renderCompatFinal21's draw guard). */
+export function maskCanvasUrl(el, canvas) {
+  return canvas.toDataURL('image/png');
 }
 
 // ---- 3. backdrop picture under a scaled glass element ------------------------------------------------------------------------------------------------
@@ -205,5 +198,5 @@ export function applyBackdropScaleCompat(root, doc = typeof document !== 'undefi
 /** All of the above, called at the end of applyRenderCompatFinal14. */
 export function applyRenderCompatFinal20(root, doc = typeof document !== 'undefined' ? document : null) {
   if (!root) return 0;
-  return applyBackdropScaleCompat(root, doc) + applyTextBaselineSnapCompat(root, doc);
+  return applyBackdropScaleCompat(root, doc) + applyTextBaselineSnapCompat(root, doc) + applyRenderCompatFinal21(root, doc);
 }
