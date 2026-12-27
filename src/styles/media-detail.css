@@ -943,3 +943,12 @@
   }
   .mdv-panel-has-viewer .mdv-media-wrap { height: auto; }
 }
+
+/* Library videos: the Download / Get link / Publish bar gets its own full-width row. */
+.mdv-actions > [data-result-bar] { flex: 0 0 100%; align-items: flex-start; }
+.mdv-actions > [data-result-bar] > div:first-child { justify-content: flex-start; }
+
+/* Phones: keep the close button clear of the viewer's tools. */
+@media (max-width: 767px) {
+  .mdv-panel-has-viewer { padding-top: 56px; }
+}

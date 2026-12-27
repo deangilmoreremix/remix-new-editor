@@ -104,3 +104,29 @@ describe('layout scoping classes', () => {
     expect(q('.mdv-media-badge')).not.toBeNull();
   });
 });
+
+describe('MediaDetailView action bar and more videos', () => {
+  const bar = () => { const d = document.createElement('div'); d.id = 'bar'; d.textContent = 'Get link'; return d; };
+  it('puts the action bar in the actions and drops the second Download button', () => {
+    open({ actionsElement: bar() });
+    expect(q('.mdv-actions > #bar')).not.toBeNull();
+    expect(q('.mdv-actions [data-action="download"]')).toBeNull();
+  });
+  it('keeps the built-in Download when there is no action bar', () => {
+    open();
+    expect(q('.mdv-actions [data-action="download"]')).not.toBeNull();
+  });
+  it('keeps the action bar when the prompt is filled in later', () => {
+    const view = open({ actionsElement: bar() });
+    view.setPrompt('loaded later');
+    expect(q('.mdv-actions > #bar')).not.toBeNull();
+  });
+  it('shows other videos with a video frame and opens the one picked', () => {
+    const onRelatedClick = vi.fn();
+    open({ relatedTitle: 'More of your videos', relatedItems: [{ url: 'https://cdn.example.com/b.mp4', type: 'video', title: 'B' }], onRelatedClick });
+    expect(q('.mdv-related-title').textContent).toBe('More of your videos');
+    expect(q('.mdv-related-item video').getAttribute('src')).toBe('https://cdn.example.com/b.mp4#t=0.1');
+    q('.mdv-related-item').click();
+    expect(onRelatedClick).toHaveBeenCalledWith(0);
+  });
+});

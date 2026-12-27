@@ -3,6 +3,7 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { loadGenerationHistory, confirmDeleteGeneration, setGenerationThumbnail } from '../lib/generationHistory.js';
 import { showToast } from '../lib/loading.js';import { createSafeImage, createSafeVideo, safeSetText } from '../lib/security.js';
 import { MediaDetailView } from './MediaDetailView.js';
+import { createResultBar } from './studio/resultBar.js';
 import { queueAssetForStudio } from './UploadPicker.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
@@ -485,7 +486,18 @@ export function LibraryPage() {
     }
   }
 
+  function formatDate(value) {
+    const d = new Date(value || '');
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
   function showPreview(item) {
+    const isVideo = item.type === 'video';
+    // The person's other videos, newest first, shown under the details so they can move between them.
+    const others = isVideo ? (historyCache || []).filter((i) => i.type === 'video' && i.url !== item.url).slice(0, 12) : [];
+    const resultBar = isVideo
+      ? createResultBar({ kind: 'video', url: item.url, filename: 'video', title: item.prompt || '', studio: item.studio || 'library' })
+      : null;
     const detailView = new MediaDetailView({
       mediaUrl: item.url,
       mediaType: item.type === 'video' ? 'video' : 'image',
@@ -495,15 +507,19 @@ export function LibraryPage() {
       source: item.template || '',
       author: item.author || '',
       category: item.category || '',
-      date: item.timestamp || '',
+      date: formatDate(item.timestamp),
       tags: item.tags || [],
-      relatedItems: [],
+      relatedTitle: 'More of your videos',
+      relatedItems: others.map((i) => ({ url: i.url, type: 'video', thumbnail: customThumb(i), title: i.prompt || i.template || 'Generated' })),
+      onRelatedClick: (index) => showPreview(others[index]),
+      actionsElement: resultBar?.el,
       actions: [
-        {
+        // Videos get Download from the result bar above.
+        ...(isVideo ? [] : [{
           id: 'download',
           label: 'Download',
           onClick: () => downloadItem(item),
-        },
+        }]),
         ...(typeOf(item) !== 'audio' ? [{
           id: 'thumbnail',
           label: customThumb(item) ? 'Change thumbnail' : 'Add thumbnail',

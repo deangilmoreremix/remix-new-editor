@@ -24,6 +24,9 @@ export class MediaDetailView {
     this.relatedItems = options.relatedItems || [];
     this.onRelatedClick = options.onRelatedClick || null;
     this.autoCollapsePrompt = options.autoCollapsePrompt !== false;
+    this.relatedTitle = options.relatedTitle || '';
+    // A ready-made action bar (Download, Get link, Publish to Social). It replaces the built-in Download button.
+    this.actionsElement = options.actionsElement || null;
     this.promptLoading = Boolean(options.promptLoading);
     // Videos play in the shared viewer (picture, captions, zoom, capture...). `sharedViewer: false` keeps the plain video.
     this.sharedViewer = options.sharedViewer !== false;
@@ -100,6 +103,7 @@ export class MediaDetailView {
     if (!newPanel) return;
     oldPanel.replaceWith(newPanel);
     this._bindEvents(newPanel);
+    this._mountActionsElement();
     const newScroll = newPanel.querySelector('.mdv-detail-scroll');
     if (newScroll) newScroll.scrollTop = scrollTop;
   }
@@ -173,7 +177,21 @@ export class MediaDetailView {
 
     this.overlay.appendChild(this.container);
     this._bindEvents();
+    this._mountActionsElement();
     this._mountSharedViewer();
+  }
+
+  _mountActionsElement() {
+    if (!this.actionsElement) return;
+    this.container?.querySelector('.mdv-actions')?.prepend(this.actionsElement);
+  }
+
+  _renderRelatedThumb(item) {
+    if (item.type === 'video' && !item.thumbnail) {
+      // #t=0.1 makes the browser paint a first frame instead of a black box.
+      return `<video src="${escapeHtml(item.url)}#t=0.1" muted playsinline preload="metadata" class="mdv-related-img" aria-hidden="true" tabindex="-1"></video>`;
+    }
+    return `<img src="${escapeHtml(item.thumbnail || item.url || '')}" alt="" class="mdv-related-img" loading="lazy" />`;
   }
 
   _renderHTML() {
@@ -283,11 +301,11 @@ export class MediaDetailView {
 
             ${this.relatedItems.length > 0 ? `
               <div class="mdv-related-section">
-                <div class="mdv-related-title">More from ${escapeHtml(this.source || this.category || 'this collection')}</div>
+                <div class="mdv-related-title">${escapeHtml(this.relatedTitle || `More from ${this.source || this.category || 'this collection'}`)}</div>
                 <div class="mdv-related-row">
                   ${this.relatedItems.map((item, idx) => `
                     <button class="mdv-related-item" data-action="related" data-index="${idx}" aria-label="${escapeHtml(item.title || 'Related')}">
-                      <img src="${escapeHtml(item.thumbnail || item.url || '')}" alt="" class="mdv-related-img" loading="lazy" />
+                      ${this._renderRelatedThumb(item)}
                       <div class="mdv-related-label">${escapeHtml(item.title || 'Related')}</div>
                     </button>
                   `).join('')}
@@ -306,7 +324,7 @@ export class MediaDetailView {
 
   _renderActions() {
     const actions = [];
-    if (this.mediaUrl) {
+    if (this.mediaUrl && !this.actionsElement) {
       actions.push(`
         <a href="${this.mediaUrl}" download class="mdv-action-btn mdv-action-primary" data-action="download">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
