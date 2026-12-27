@@ -25,7 +25,7 @@ const BUSINESS_KEYS = ['name', 'tagline', 'description', 'industry', 'phone', 'e
 const list = (v) => (Array.isArray(v) ? v : []);
 const json = (v) => JSON.stringify(v ?? null);
 const blank = (v) => v == null || v === '' || (Array.isArray(v) && !v.length);
-const pageKey = (cfg) => (cfg?.editor !== undefined || cfg?.puck === undefined ? 'editor' : 'puck');
+const pageKey = () => 'editor';
 
 /** Pure: does an entry match the search words (name, host or website)? */
 export function matchesSearch(entry, query) {
@@ -45,12 +45,12 @@ export function previewRows(profile) {
 /** Pure: the proposals for `profile` on the page's data, each marked `kept` when the owner edited that spot by hand (so it is left alone). */
 export function planApply(config, rawProfile, tickedIds, { replaceManual = false } = {}) {
   const key = pageKey(config);
-  const puck = config?.[key];
-  if (!puck) return { proposals: [], manualPaths: [], profile: null, view: null };
+  const page = config?.[key];
+  if (!page) return { proposals: [], manualPaths: [], profile: null, view: null };
   const profile = approveProfile(rawProfile, tickedIds);
   const view = approvedView(profile);
   const opts = (v) => ({ insert: true, catalog: catalogSelections(v) });
-  const { proposals } = buildProposals(view, puck, opts(view));
+  const { proposals } = buildProposals(view, page, opts(view));
   const tpl = getTemplate(config.template);
   const prevNext = new Map();
   if (config.businessProfile && tpl?.editorData) {
@@ -58,7 +58,7 @@ export function planApply(config, rawProfile, tickedIds, { replaceManual = false
     if (pv) buildProposals(pv, tpl.editorData, opts(pv)).proposals.forEach((p) => prevNext.set(p.path, p.next));
   }
   const manualPaths = proposals.filter((p) => {
-    const cur = getAt(puck, p.path);
+    const cur = getAt(page, p.path);
     if (blank(cur)) return false;
     return json(cur) !== json(tpl?.editorData ? getAt(tpl.editorData, p.path) : undefined) && json(cur) !== json(prevNext.get(p.path)) && json(cur) !== json(p.next);
   }).map((p) => p.path);

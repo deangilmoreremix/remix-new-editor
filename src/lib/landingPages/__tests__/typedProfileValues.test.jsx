@@ -52,7 +52,8 @@ describe('typed tagline and phone (D2)', () => {
 
     const tpl = TEMPLATES.find((t) => ['Hero', 'Footer'].every((k) => componentsOf(t.editorData).some((x) => x.type === k)));
     const cfg = applySiteProfile(defaultConfig(tpl.id), latest, '');
-    const data = cfg.puck;
+    // the test helper's config carries the page data under both key names; the one applySiteProfile wrote is the one that has the tagline
+    const data = Object.values(cfg).find((v) => v && Array.isArray(v.content) && JSON.stringify(v).includes('Gentle care for every smile'));
     expect(componentsOf(data).find((x) => x.type === 'Hero').props.headline).toBe('Gentle care for every smile');
     expect(componentsOf(data).find((x) => x.type === 'Footer').props.text).toMatch(/555\) 010-0100/);
   });

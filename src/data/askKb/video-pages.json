@@ -62,7 +62,8 @@
     "Custom link name: your page opens at /p/<name> as well as by its id (names are unique, not case sensitive, some words are reserved).",
     "Private pages: hidden even from people who hold the link, offered only when the database confirms it can enforce this.",
     "Brand kits, saved sections and my templates follow you to another computer when you are signed in.",
-    "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients."
+    "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients.",
+    "Business profile control in the editor's Design tab: search your saved businesses, preview them, tick what to use and apply it to the page. Text you edited by hand is kept unless you choose Replace, and Undo restores the page. Choosing a business reads no website; Refresh re-reads your account copy only when you press it."
   ],
   "featureExplanations": [
     {
@@ -285,7 +286,8 @@
     "Brand kits, saved sections and my templates are saved to your account when you are signed in and the service is reachable; otherwise they stay in this browser and the panel says so.",
     "Scoring rule text is saved with the page and is not a secret. A score adds up the points you set; it does not predict who will buy.",
     "The quality menu switches between files you list; the page does not convert or resize video.",
-    "The picture focal point crops by browser; very small frames can still hide part of a picture."
+    "The picture focal point crops by browser; very small frames can still hide part of a picture.",
+    "The Business profile control in the editor applies text facts (name, tagline, description, phone, services, products, offers, questions, locations). Pictures, videos and quotes need your rights or permission decision, so they are added from the full-profile website flow."
   ],
   "limitationDetails": [
     {
@@ -467,6 +469,14 @@
     {
       "question": "Can the download button check that my file exists?",
       "answer": "No. It is a plain link to the https address you give. Host the file yourself and test the button once on the published page."
+    },
+    {
+      "question": "Why does Publish say it was not published?",
+      "answer": "A message appears under the top bar listing why (the publish checks, the schedule, or sample content still on the page) with a button that opens Check this page."
+    },
+    {
+      "question": "Does choosing a saved business read its website again?",
+      "answer": "No. Choosing a business only previews it. Nothing is read from the website; Refresh only re-reads your account copy when you press it."
     }
   ],
   "glossary": {

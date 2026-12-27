@@ -402,7 +402,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const publishNotice = el('div', 'rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white flex flex-col gap-2');
     publishNotice.hidden = true; publishNotice.dataset.publishBlocked = ''; publishNotice.setAttribute('aria-live', 'assertive');
     const clearPublishNotice = () => { publishNotice.hidden = true; publishNotice.replaceChildren(); };
-    const showPublishBlocked = (title, reasons = []) => {
+    const showPublishBlocked = (title, reasons = [], { toast = true } = {}) => {
       const list = el('ul', 'list-disc pl-5 text-xs text-white/80');
       reasons.filter(Boolean).slice(0, 8).forEach((r) => list.append(el('li', '', String(r))));
       const open = el('button', BTN, 'Open Check this page'); open.type = 'button'; open.dataset.openChecks = '';
@@ -410,7 +410,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       publishNotice.replaceChildren(el('p', 'font-bold', `Not published: ${title}`), ...(list.childElementCount ? [list] : []), open);
       publishNotice.hidden = false;
       publishNotice.scrollIntoView?.({ block: 'nearest' });
-      showToast(`Not published: ${title}`, 'warning', 5000);
+      if (toast) showToast(`Not published: ${title}`, 'warning', 5000);
     };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
     const save = async (patch = {}, { quiet = false, overwrite = false } = {}) => {
@@ -485,7 +485,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
           // Declined: keep their edits as a draft (published unchanged, so a live page is never taken offline) and never publish.
-          if (await save({})) showPublishBlocked('sample content from the design is still on the page', left.map((x) => x.title || x.type));
+          if (await save({})) { showPublishBlocked('sample content from the design is still on the page', left.map((x) => x.title || x.type), { toast: false }); showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500); }
           return;
         }
       }
