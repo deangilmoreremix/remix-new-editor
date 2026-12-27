@@ -26,6 +26,7 @@
 
 import Store from '../../stores/base/Store.js';
 import { useSyncExternalStore } from 'react';
+import { loadClients as loadBridgeClients, deleteClient as deleteBridgeClient } from '../../features/personalization/shared/personalization/clientProfile';
 
 const CLIENTS_KEY = 'remix_personalization_clients_v1';
 const CURRENT_KEY = 'remix_personalization_current_client_v1';
@@ -82,6 +83,27 @@ function writeCurrentToStorage(id) {
   }
 }
 
+/**
+ * Clients the Video Pages bridge keeps (the shared profile store, `smartvideo_clients`, mirrored to the account route
+ * /api/personalization/business-profiles). The hub lists them next to its own, so a business saved from Video Pages or the account shows
+ * up in the Personalizer. The hub never writes to the bridge store except to forget a client the owner removed here. One owner only:
+ * a client stamped for another account is never shown.
+ */
+function bridgeClientsFor(ownerId) {
+  try {
+    return loadBridgeClients().filter((c) => c && typeof c.id === 'string' && c.id && (!c.savedProfile?.ownerId || !ownerId || c.savedProfile.ownerId === ownerId));
+  } catch {
+    return [];
+  }
+}
+
+/** Adds the clients the hub does not know yet (by id); the hub's own copy wins when both exist. */
+function mergeMissing(local, incoming) {
+  const have = new Set(local.map((c) => c.id));
+  const add = incoming.filter((c) => !have.has(c.id));
+  return add.length ? { next: [...local, ...add], added: add.length } : { next: local, added: 0 };
+}
+
 function sortByUpdatedDesc(clients) {
   return [...clients].sort((a, b) => {
     const aT = a?.updatedAt || '';
@@ -104,7 +126,7 @@ class ClientProfileStore extends Store {
   hydrate() {
     if (this.get('hydrated')) return;
     this.setState({
-      clients: sortByUpdatedDesc(readClientsFromStorage()),
+      clients: sortByUpdatedDesc(mergeMissing(readClientsFromStorage(), bridgeClientsFor(null)).next),
       currentClientId: readCurrentFromStorage(),
       hydrated: true,
     });
@@ -160,8 +182,28 @@ class ClientProfileStore extends Store {
     return updated;
   }
 
+  /**
+   * Pull the signed-in owner's saved businesses from the account (one merge pass of the shared bridge) and list them with the local ones.
+   * Resolves to the number of clients added. Never throws; signed out or offline adds only what this device already holds.
+   */
+  async syncFromAccount(ownerId, { pull } = {}) {
+    try {
+      const owner = typeof ownerId === 'string' ? ownerId.trim() : '';
+      if (owner) {
+        const pullFn = pull || (await import('../../shared/profileBridge/profileServerSync.ts')).pullSavedClients;
+        await pullFn(owner);
+      }
+      const { next, added } = mergeMissing(this.get('clients'), bridgeClientsFor(owner || null));
+      if (added) { this.setState({ clients: sortByUpdatedDesc(next) }); this._persist(); }
+      return added;
+    } catch {
+      return 0;
+    }
+  }
+
   /** Remove a client by id. Clears currentClientId if it matched. */
   removeClient(id) {
+    try { deleteBridgeClient(id); } catch { /* the bridge copy is best effort */ }
     const next = this.get('clients').filter((c) => c.id !== id);
     const current = this.get('currentClientId');
     const patch = { clients: next };
