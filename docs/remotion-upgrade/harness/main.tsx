@@ -20,6 +20,7 @@ import { layerBlockers } from '../../../src/features/personalization/shared/pers
 import { plainCaptionBand, clearCaptions } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
 import { addLibraryAnimationsToVideo } from '../../../src/features/personalization/shared/personalization/preview/libraryAnimations'
 import { exportPersonalizedVideo, exportScaleForResolution } from '../../../src/features/personalization/shared/personalization/webExport'
+import { studioFromPlainCaptions } from '../../../src/features/personalization/shared/personalization/captions/officialCaptions'
 import { cleanStudioCaptions } from '../../../src/features/personalization/shared/personalization/captions/studioCaptions'
 import * as AM from '../../../src/features/personalization/shared/personalization/preview/audioMix'
 import { itemEntrance } from '../../../src/features/personalization/shared/personalization/preview/motion'
@@ -27,7 +28,7 @@ import * as EC from '../../../src/features/personalization/shared/personalizatio
 import { cancelActiveExport, isExportActive } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; audioUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; audioUrl?: string | null; capPlainToStudio?: Array<{ id: string; start: number; end: number; text: string }>; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
@@ -53,6 +54,11 @@ function build(c: Case): PreviewInputProps {
     const studio = cleanStudioCaptions({ pages: ps, style: { fontSize: 7, position: 'bottom', ...(c.capStudio.style ?? {}) } })
     settings = { ...settings, captions: { enabled: true, style: { ...DEFAULT_CAPTION_STYLE }, cues: [], studio } as never }
     if (c.capStudio.pinned) settings = { ...settings, captions: { ...settings.captions!, style: { ...settings.captions!.style, keepClear: false } } as never }
+  }
+  if (c.capPlainToStudio) {
+    // final27 (CAPT-009): plain caption lines drawn in the Studio look, pages made by the official @remotion/captions page maker
+    const plain = { enabled: true, style: { ...DEFAULT_CAPTION_STYLE }, cues: c.capPlainToStudio } as never
+    settings = { ...settings, captions: { ...(plain as object), studio: studioFromPlainCaptions(plain) } as never }
   }
   if (c.patch) settings = { ...settings, ...c.patch } as typeof settings
   if (c.reflow) {

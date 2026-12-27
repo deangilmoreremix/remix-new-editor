@@ -3,7 +3,7 @@
 import { chromium } from 'playwright'
 import fs from 'node:fs'
 const file = process.argv[2] ?? new URL('./bidiprobe-cases.json', import.meta.url).pathname
-const cases = JSON.parse(fs.readFileSync(file, 'utf8'))
+const cases = JSON.parse(fs.readFileSync(file, 'utf8')).flatMap((c) => (c.modes ? c.modes.map((m) => ({ ...c, mode: m, modes: undefined })) : [c]))
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 920, height: 800 }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
@@ -42,7 +42,7 @@ for (let s = 0; s < cases.length; s += CH) {
     if (chunk[i].wrap) console.log('  lines:', JSON.stringify(await page.evaluate((k) => window.__lines[k], i)))
     const verdict = diff === 0 ? 'same' : diff <= 150 ? 'residue' : diff < flip * 0.5 ? 'residue' : 'WRONG'
     if (verdict === 'WRONG') bad++
-    console.log(verdict.padEnd(7), 'rewrite diff px', String(diff).padStart(5), 'inverted-rewrite diff px', String(flip).padStart(5), JSON.stringify(chunk[i].text), chunk[i].rtl === undefined ? '' : chunk[i].rtl ? 'rtl' : 'ltr')
+    console.log(verdict.padEnd(7), 'rewrite diff px', String(diff).padStart(5), 'inverted-rewrite diff px', String(flip).padStart(5), JSON.stringify(chunk[i].text), chunk[i].rtl === undefined ? '' : chunk[i].rtl ? 'rtl' : 'ltr', chunk[i].mode ?? '')
   }
 }
 console.log('wrong:', bad, 'of', cases.length)

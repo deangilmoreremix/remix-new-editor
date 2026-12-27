@@ -687,6 +687,45 @@ export function openAtLines(lines: readonly string[]): string[] {
   const starts = pieceStarts(lines)
   return lines.map((_, i) => a.open?.[starts[i]] ?? '')
 }
+/**
+ * The on-screen (left to right) order of the words of ONE line, by the bidi algorithm (rule L2 over the words and the spaces between them: each takes the level of its first
+ * visible character, a space its own). `carry` is the explicit controls still open where the line starts (see `openAtLines`). Used where every word is placed on its own
+ * (studio captions), so an override (LRO / RLO) orders the words the way the browser orders them in a paragraph. Entries are word indexes; with `gaps` the space after
+ * word `i` is listed as `-(i + 1)` (a space inside an override sits at the other edge of it, which shows as a double gap).
+ */
+export function visualWordOrder(words: readonly string[], paragraphRtl: boolean, carry = '', gaps = false): number[] {
+  const text = carry + words.join(' ')
+  const levels = resolveLevels(text, paragraphRtl)
+  const items: number[] = []
+  const lv: Record<number, number> = {}
+  let at = [...carry].length
+  words.forEach((w, i) => {
+    const cs = [...w]
+    let k = cs.findIndex((c) => !isEmbedding(c) && !/[\u2066-\u2069\u200e\u200f\u061c]/.test(c))
+    if (k < 0) k = 0
+    items.push(i)
+    lv[i] = levels[at + k] ?? (paragraphRtl ? 1 : 0)
+    at += cs.length
+    if (i < words.length - 1) { items.push(-(i + 1)); lv[-(i + 1)] = levels[at] ?? (paragraphRtl ? 1 : 0); at += 1 }
+  })
+  const order = items.slice()
+  const all = order.map((x) => lv[x])
+  const max = Math.max(0, ...all)
+  const minOdd = all.filter((x) => x % 2 === 1).reduce((m, x) => Math.min(m, x), Infinity)
+  for (let level = max; Number.isFinite(minOdd) && level >= minOdd; level--) {
+    let i = 0
+    while (i < order.length) {
+      if (lv[order[i]] >= level) {
+        let j = i
+        while (j + 1 < order.length && lv[order[j + 1]] >= level) j++
+        const part = order.slice(i, j + 1).reverse()
+        part.forEach((v, k) => { order[i + k] = v })
+        i = j + 1
+      } else i++
+    }
+  }
+  return gaps ? order : order.filter((x) => x >= 0)
+}
 /** A piece of the paragraph written for the exporter's drawing; the piece itself when nothing in it needs it. */
 export function realRuns(piece: string, start: number, a: RunAnalysis | undefined, carry = false): React.ReactNode {
   if (!a) return piece

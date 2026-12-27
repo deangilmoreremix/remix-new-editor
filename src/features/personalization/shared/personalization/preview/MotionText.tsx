@@ -55,13 +55,16 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
   let flatAt = 0
   // What the exporter draws differently in the real text of a right-to-left paragraph (see `realRuns`), decided once for the whole text.
   const unitTexts = plan.lines.flatMap((l) => l.units.filter((x) => !x.space).map((x) => x.text))
-  const analysis = analyzeRuns(unitTexts.join(''))
+  // The whole paragraph, white space included (the rows are lines of one text): neutrals and numbers are decided from the words around them.
+  const analysis = analyzeRuns(plan.lines.map((l) => l.units.map((x) => x.text).join('')).join(' '))
   const unitStarts = pieceStarts(unitTexts)
   let unitAt = 0
   const renderLine = (units: (typeof plan.lines)[number]['units'], rowIndex = 0) => {
     const row = units.map((x) => x.text).join('')
     let before = ''
-    return units.map((u, i) => {
+    // A wrapped row starts with the forced direction still open from the rows before it (plain inline units only: an atomic box cannot be reordered by it).
+    const carried = plain ? analysis.open?.[unitStarts[unitAt] ?? -1] : undefined
+    const cells = units.map((u, i) => {
       const prefix = before
       before += u.text
       if (u.space) return <React.Fragment key={i}>{u.text}</React.Fragment>
@@ -91,6 +94,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
         </span>
       )
     })
+    return carried ? <>{carried}{cells}</> : cells
   }
   if (rows) {
     return (

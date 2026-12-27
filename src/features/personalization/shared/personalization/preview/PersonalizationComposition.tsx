@@ -1081,7 +1081,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // A text with both directions keeps its words as plain inline spans (fade only, no lift) so the browser's bidi ordering still sees
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
           // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
-          const mixedText = hasMixedDirection(text)
+          // A forced direction (LRO / RLO) also needs the plain inline spans: an atomic word box would end the override at its own edge and the row could not reorder its words.
+          const mixedText = hasMixedDirection(text) || Boolean(runAnalysis.open)
           // Every break-able part of every word of the text, and where a word's parts start in that list (the bidi context of a stroked part comes from its neighbours).
           const allParts = mixedText ? words.flatMap((x) => breakParts(x)) : []
           const partStart = (wordIndex: number) => words.slice(0, wordIndex).reduce((n, x) => n + breakParts(x).length, 0)
@@ -1091,6 +1092,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
               return (
                 <React.Fragment key={offset + i}>
+                  {/* A wrapped row starts with the override still open from the rows before it. */}
+                  {i === 0 && mixed ? runAnalysis.open?.[wordStarts[offset] ?? 0] ?? null : null}
                   {i > 0 ? ' ' : null}
                   <span
                     data-testid={decorative ? undefined : 'entrance-word'}

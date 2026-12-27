@@ -7,6 +7,7 @@ import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, parseSubtitl
 import { cuesToVttFile, parseSubtitleFile } from '../captions/subtitleFiles'
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
+import { studioFromPlainCaptions } from '../captions/officialCaptions'
 import { transcriptText } from '../captions/textTools'
 import { clearCaptions } from '../captions/captionReflow'
 import { pagesShownInPieces } from '../captions/studioMeasure'
@@ -161,6 +162,14 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
       setNotice((err as Error)?.message || 'The Caption Studio could not open.')
     }
   }
+  /** Draws the plain lines in the Studio look (pages made by the official @remotion/captions page maker), with no video or transcription needed. */
+  const useStudioLook = () => {
+    if (!caps) return
+    const studio = studioFromPlainCaptions(caps)
+    if (!studio) { setNotice('There are no caption lines to draw.'); return }
+    set({ ...caps, studio })
+    setNotice(`${studio.pages.length} caption page${studio.pages.length > 1 ? 's' : ''} made from your lines. Open the Caption Studio to restyle them.`)
+  }
   const copy = async () => {
     try { await navigator.clipboard.writeText(transcriptText((caps?.cues ?? []).map((c) => c.text))); setCopied('copied') } catch { setCopied('failed') }
   }
@@ -179,6 +188,11 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
           <FileUp size={12} /> Import .srt / .vtt
         </button>
         <input ref={fileRef} type="file" hidden data-testid="captions-import-file" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = '' }} />
+        {caps && !caps.studio && caps.cues.length > 0 && (
+          <button type="button" data-testid="captions-to-studio" onClick={useStudioLook} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Captions size={12} /> Draw these lines in the Studio look
+          </button>
+        )}
         <span style={{ ...hintStyle, margin: 0 }}>Free, on this device. Transcribe, edit, restyle and recolour in one window.</span>
       </div>
       {notice && <p data-testid="captions-notice" style={{ ...hintStyle, margin: '6px 0 0' }}>{notice}</p>}

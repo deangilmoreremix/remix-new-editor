@@ -5,7 +5,8 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { analyzeRuns, mirrorOf, pieceStarts, realRuns } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
+import { analyzeRuns, mirrorOf, pieceStarts, realRuns, visualWordOrder } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
+import { staggerPlan } from '../../../src/features/personalization/shared/personalization/preview/motionPlan'
 import { isRtlText } from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 
 /** The same analysis with every mirrored character's decision inverted: what the export would draw if each decision were wrong (the yardstick for sub-pixel residue). */
@@ -64,13 +65,65 @@ function wrapLines(text: string, wrap: number, dir: string): string[] {
 }
 const w = window as unknown as Record<string, unknown>
 w.__lines = [] as string[][]
-w.__render = (texts: Array<{ text: string; rtl?: boolean; wrap?: number }>) => new Promise<void>((resolve) => {
+/**
+ * final27: the structures the product really draws, not the whole-line rewrite: caption cue ('words': one span per word, natural wrapping), headline word entrance ('rowwords':
+ * the browser's own lines as rows, one span per word, the open override carried to each row), per-character / per-unit stagger ('rowunits': one span per unit) and studio
+ * captions ('studio': every word placed on its own, the words of the line put in `visualWordOrder`). Row 0 is always the browser drawing the original string.
+ */
+function structured(t: { text: string; rtl?: boolean; wrap?: number; mode?: string }, rtl: boolean, a: ReturnType<typeof analyzeRuns>): React.ReactNode {
+  const mode = t.mode as string
+  const wordsAll = t.text.split(/\s+/).filter(Boolean)
+  if (mode === 'words') {
+    const starts = pieceStarts(wordsAll)
+    return wordsAll.map((wd, i) => <React.Fragment key={i}>{i > 0 ? ' ' : null}<span>{realRuns(wd, starts[i], a)}</span></React.Fragment>)
+  }
+  if (mode === 'studio') {
+    // the product: a word holding a forced character is written against the page, every other word on its own (left to right) as before
+    const starts = pieceStarts(wordsAll)
+    const order = visualWordOrder(wordsAll, rtl, '', true)
+    const forcedWord = wordsAll.map((wd, i) => { const n = [...wd].filter((c) => !/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(c)).length; return (a.forced ?? []).slice(starts[i], starts[i] + n).some(Boolean) })
+    return order.map((k, n) => (k < 0 ? ' ' : <span key={n} style={{ display: 'inline-block', direction: 'ltr', unicodeBidi: 'isolate' }}>{forcedWord[k] ? realRuns(wordsAll[k], starts[k], a) : realRuns(wordsAll[k], 0, analyzeRuns(wordsAll[k], false))}</span>))
+  }
+  const dir = rtl ? 'rtl' : 'ltr'
+  const lines = t.wrap ? wrapLines(t.text, t.wrap, dir) : [t.text]
+  const all = lines.flatMap((l) => l.split(/\s+/).filter(Boolean))
+  const wStarts = pieceStarts(all)
+  const unitTexts = mode === 'rowunits' ? lines.flatMap((l) => staggerPlan([l], 'char').lines[0].units.filter((u) => !u.space).map((u) => u.text)) : []
+  const uStarts = pieceStarts(unitTexts)
+  let wi = 0
+  let ui = 0
+  return lines.map((l, k) => {
+    const ws = l.split(/\s+/).filter(Boolean)
+    const first = wi
+    const open = mode === 'rowwords' ? a.open?.[wStarts[first]] ?? '' : a.open?.[uStarts[ui]] ?? ''
+    let kids: React.ReactNode
+    if (mode === 'rowwords') kids = ws.map((wd, i) => <React.Fragment key={i}>{i > 0 ? ' ' : null}<span>{realRuns(wd, wStarts[wi++], a)}</span></React.Fragment>)
+    else { kids = staggerPlan([l], 'char').lines[0].units.map((u, i) => (u.space ? <React.Fragment key={i}>{u.text}</React.Fragment> : <span key={i}>{realRuns(u.text, uStarts[ui++], a)}</span>)); wi += ws.length }
+    return <div key={k} style={{ whiteSpace: 'pre' }}>{open}{kids}</div>
+  })
+}
+w.__render = (texts: Array<{ text: string; rtl?: boolean; wrap?: number; mode?: string }>) => new Promise<void>((resolve) => {
   const root = document.getElementById('root')!
   root.innerHTML = ''
   const el = document.createElement('div'); root.appendChild(el)
   createRoot(el).render(<>{texts.map((t, i) => {
     const rtl = t.rtl ?? isRtlText(t.text)
     const dir = rtl ? 'rtl' : 'ltr'
+    if (t.mode) {
+      const wrapStyle: React.CSSProperties = { direction: dir, ...(t.wrap ? { width: t.wrap, whiteSpace: 'normal', height: 'auto', lineHeight: '50px' } : { whiteSpace: 'pre' }) }
+      // the analysis the product makes: the paragraph (rows joined by a space), or the units' text for per-unit stagger
+      const mk = (flip: boolean) => {
+        let paragraph = t.text
+        if (t.wrap && (t.mode === 'rowwords' || t.mode === 'rowunits')) paragraph = wrapLines(t.text, t.wrap, dir).join(' ')
+        return flip ? flipped(paragraph, rtl) : analyzeRuns(paragraph, rtl)
+      }
+      return <React.Fragment key={i}>
+        <div className="row" data-k={i} dir={dir} style={wrapStyle}>{t.text}</div>
+        {/* studio captions place the words themselves, left to right, in the visual order: the same line, anchored at the paragraph's own edge */}
+        <div className="row" data-k={i} dir={t.mode === 'studio' ? 'ltr' : dir} style={t.mode === 'studio' ? { ...wrapStyle, direction: 'ltr', textAlign: rtl ? 'right' : 'left' } : wrapStyle}>{structured(t, rtl, mk(false))}</div>
+        <div className="row" data-k={i} dir={t.mode === 'studio' ? 'ltr' : dir} style={t.mode === 'studio' ? { ...wrapStyle, direction: 'ltr', textAlign: rtl ? 'right' : 'left' } : wrapStyle}>{structured(t, rtl, mk(true))}</div>
+      </React.Fragment>
+    }
     if (t.wrap) {
       const lines = wrapLines(t.text, t.wrap, dir)
       ;(w.__lines as string[][])[i] = lines

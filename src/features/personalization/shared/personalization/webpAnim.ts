@@ -59,3 +59,19 @@ export function buildAnimatedWebp(frames: WebpFrame[], loopCount = 0): Uint8Arra
   })
   return out
 }
+
+/** Why the Animated WebP choice is off in a browser whose canvas cannot save WebP (Safari writes PNG instead). */
+export const WEBP_UNSUPPORTED_MESSAGE = 'This browser cannot save WebP pictures, so Animated WebP is not available here (Safari and some older browsers). Choose Animated GIF or MP4.'
+
+/**
+ * Whether this browser's canvas can ENCODE WebP (the frames of an animated WebP are made that way). Browsers that cannot give a PNG data URL back when WebP is asked for,
+ * so the answer is read from the type of what comes back. `makeCanvas` is replaceable for tests; without a DOM the answer is false.
+ */
+export function canvasEncodesWebp(makeCanvas: () => { width: number; height: number; toDataURL: (type?: string, quality?: number) => string } | null = () => (typeof document === 'undefined' ? null : document.createElement('canvas'))): boolean {
+  try {
+    const c = makeCanvas()
+    if (!c) return false
+    c.width = 2; c.height = 2
+    return c.toDataURL('image/webp', 0.5).startsWith('data:image/webp')
+  } catch { return false }
+}

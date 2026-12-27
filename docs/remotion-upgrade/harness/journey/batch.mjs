@@ -45,6 +45,7 @@ const playerShot = async (n) => { const h = await page.evaluateHandle(() => { le
 const inside = (m) => m.texts.filter((t) => t.left < -0.5 || t.top < -0.5 || t.right > m.frame.w + 0.5 || t.bottom > m.frame.h + 0.5)
 const cont = () => page.getByRole('button', { name: /^continue/i }).click()
 
+if (process.env.EXPORT_FORMAT) await page.addInitScript((f) => { localStorage.setItem('smartvideo.exportPrefs.v1', JSON.stringify({ resolution: 'source', format: f })) }, process.env.EXPORT_FORMAT)
 await page.addInitScript(() => { localStorage.setItem('remix_contact_profiles', JSON.stringify([
   { id: 'c1', name: 'Acme Plumbing', variables: { businessName: 'Acme Plumbing', phone: '555-0101' } },
   { id: 'c2', name: 'سباكة النور', variables: { businessName: 'سباكة النور', phone: '555-0102' } },
