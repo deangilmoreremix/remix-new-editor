@@ -12,6 +12,25 @@ import { ErrorBoundary } from '@cinegen/components/error-boundary';
 import { WebApp } from './WebApp';
 import { hydratePlugins } from '@cinegen/lib/occ/plugins';
 import { createEditorBanner } from '../lib/thumbnails.js';
+import { assetToRow } from '@cinegen/lib/db-converters';
+import { takeEditVideo } from '../lib/editHandoff.js';
+
+// "Edit video" from the Library: make a project that already holds the video, and open it.
+async function openEditVideo(): Promise<void> {
+  const video = takeEditVideo('timeline') as { url: string; name: string } | null;
+  if (!video) return;
+  try {
+    const db = window.electronAPI.db;
+    const { project } = await db.createProject(video.name) as { project: { id: string } };
+    await db.insertAsset(assetToRow({ id: crypto.randomUUID(), name: video.name, type: 'video', url: video.url, sourceUrl: video.url, createdAt: new Date().toISOString() }, project.id));
+    const url = new URL(window.location.href);
+    url.searchParams.set('project', project.id);
+    url.searchParams.set('storage', 'db');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  } catch (error) {
+    console.warn('[edit-video] could not open it in the timeline:', error);
+  }
+}
 
 export function CineGenEditorPage(): HTMLElement {
   installElectronShim();
@@ -39,7 +58,7 @@ export function CineGenEditorPage(): HTMLElement {
   el.appendChild(host);
   const root = createRoot(host);
   // Bring over projects saved by the earlier build (once), then show the project manager.
-  void importLegacyProjects().finally(() => root.render(<ErrorBoundary><WebApp /></ErrorBoundary>));
+  void importLegacyProjects().then(openEditVideo).finally(() => root.render(<ErrorBoundary><WebApp /></ErrorBoundary>));
   (el as HTMLElement & { cleanup?: () => void }).cleanup = () => { setTimeout(() => root.unmount(), 0); };
   return el;
 }
