@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from schemas import BusinessProfile  # noqa: E402
+from schemas import BusinessProfile, FaqItem  # noqa: E402
 from structured_facts import page_facts, structured_facts  # noqa: E402
 
 HOME = "https://luigis.example/"
@@ -49,8 +49,8 @@ def test_the_same_fact_on_two_pages_appears_once_and_keeps_its_first_page():
 def test_the_business_profile_carries_the_fields_and_defaults_to_empty():
     prof = BusinessProfile(website=HOME)
     assert prof.faqs == [] and prof.jobs == [] and prof.menu_items == [] and prof.listings == [] and prof.credentials == []
-    prof.faqs = structured_facts({HOME: STRUCTURED})["faqs"]
-    assert BusinessProfile(**prof.model_dump()).faqs[0]["question"] == "Do you take bookings?"
+    prof.faqs = [FaqItem(**f) for f in structured_facts({HOME: STRUCTURED})["faqs"]]  # the profile's typed FAQ rows take these rows as they are
+    assert BusinessProfile(**prof.model_dump()).faqs[0].question == "Do you take bookings?"
 
 
 def test_a_page_with_odd_credential_values_is_read_not_an_error():

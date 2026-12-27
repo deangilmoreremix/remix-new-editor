@@ -10,6 +10,9 @@ Optional, for checkpoints that survive a container restart (otherwise they sit o
 Optional, for pages that are empty without JavaScript: set SCRAPLING_RENDER_JS=1 on the pod (headless Chromium, at most 6 pages a crawl).
 
 Exactly one container: job state is held in memory, so a second replica could not answer status polls for jobs the first one started.
+Optional pod settings read by the worker (VO-05; none is required, none adds a secret): SCRAPLING_RESULT_CACHE_TTL_SECONDS (finished results are reused for
+this long, default 21600, 0 = off), SCRAPLING_MAX_BROWSERS (headless browsers at once, default 1), SCRAPLING_MAX_CONCURRENT_JOBS (3), SCRAPLING_MAX_JOB_SECONDS (300).
+Cost controls in this file as of VO-05: cpu=2 shared, no GPU, one container, keep_warm_seconds=10 (idle time before the container is released). Not verified on Beam.
 Never raise keep_warm_seconds a lot: that is the idle time you pay for after the last request.
 """
 import os
