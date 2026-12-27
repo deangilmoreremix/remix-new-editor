@@ -21,6 +21,7 @@ import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { publishPanel } from './landingPages/publishPanel.js';
+import { businessProfilePanel } from './landingPages/businessProfilePanel.js';
 import { publishErrorFor } from '../lib/landingPages/enhance/publishing.js';
 import { qualityPanel } from './landingPages/qualityPanel.js';
 import { qualificationPanel } from './landingPages/qualificationPanel.js';
@@ -613,7 +614,18 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         },
         say: (m) => showToast(m, 'info', 2500),
       }));
-      box.append(bar, media, tools, host);
+      // Business profile: pick a saved business, preview it and apply it to this page (VP-012). Reads no website.
+      const profileBox = businessProfilePanel({
+        getConfig: () => current.config,
+        setConfig: (config, { remount } = {}) => {
+          const cleaned = sanitizeConfig(config);
+          current.config = cleaned;
+          if (remount && cleaned.editor && mountPageEditorFn) setEditorData(cleaned.editor); else markDirty();
+        },
+        ownerId: () => getClerkUserId() || null,
+        say: (m) => showToast(m, 'info', 2500),
+      });
+      box.append(bar, media, profileBox, tools, host);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');
       danger.type = 'button';
       danger.addEventListener('click', async () => {
