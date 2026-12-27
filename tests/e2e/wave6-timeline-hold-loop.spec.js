@@ -132,6 +132,9 @@ async function scenario(browser, kind, note) {
   await modal.locator('[data-testid="fit-hold"]').selectOption(kind);
   await page.waitForTimeout(500);
   const status = await modal.locator('[data-fit-status]').innerText();
+  const estimateNote = await modal.locator('[data-fit-estimate]').count();
+  note(`${kind}: estimate note shown with the preview figure`, { estimateNote, status });
+  expect(estimateNote, 'the preview figure is labelled an estimate when the line will be spoken again').toBeGreaterThan(0);
   note(`${kind}: fit status`, status);
   const extendSec = Number((/Scene extended ([\d.]+) s/.exec(status) || [])[1]);
   expect(extendSec, 'the fit report says how long the scene was made').toBeGreaterThan(2);

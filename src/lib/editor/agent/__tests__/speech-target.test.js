@@ -112,6 +112,25 @@ describe('the Smart Speech window with a target', () => {
     expect(el.dataset.fitStatus).toBe('adjusted');
     expect(el.textContent).toMatch(/Sped up 1\.50×|Sped up/);
   });
+  it('says the scene growth shown before Add is an estimate when the line will be spoken again, faster', async () => {
+    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 9 }) });
+    const mode = m.el.querySelector('[data-fit="lengthMode"]');
+    mode.value = 'flexible'; mode.dispatchEvent(new Event('change', { bubbles: true }));
+    const ext = m.el.querySelector('[data-k="allowExtend"]');
+    ext.value = '5'; ext.dispatchEvent(new Event('change', { bubbles: true }));
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-fit-status]'));
+    const st = m.el.querySelector('[data-fit-status]').textContent;
+    expect(st).toMatch(/Sped up/);
+    expect(st).toMatch(/Scene extended/);
+    expect(m.el.querySelector('[data-fit-estimate]').textContent).toMatch(/estimate.*measured on the new audio/);
+  });
+  it('shows no estimate note when the line already fits', async () => {
+    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 3 }) });
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-fit-status]'));
+    expect(m.el.querySelector('[data-fit-estimate]')).toBeNull();
+  });
   it('scene lock turns the line into "needs review" instead of extending, and the lock is passed on', async () => {
     const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 6.5 }), maxStretch: 1 }); // stretching off: this test is about extending
     m.el.querySelector('[data-act="preview"]').click();
