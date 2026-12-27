@@ -103,15 +103,20 @@ export function presenterFrameCss(shape, layout, aspect = 16 / 9) {
 }
 
 const PRESENTER_KEY = 'recorder-presenter';
+// The recorder opens from several studios. Each studio keeps its own place and shape (`recorder-presenter:<studio>`), so moving the
+// window in one does not move it in another. The older shared key is only READ (never changed or deleted) as the starting point of a studio
+// that has not saved its own yet, so nothing a person already set is lost.
+const keyFor = (studio) => (studio ? `${PRESENTER_KEY}:${String(studio).replace(/[^\w-]/g, '').slice(0, 40)}` : PRESENTER_KEY);
 
-/** The shape and place of the presenter window you last used, so the next take starts there. */
-export function loadPresenter(storage = globalThis.localStorage, aspect = 16 / 9) {
+/** The shape and place of the presenter window you last used (in this studio), so the next take starts there. */
+export function loadPresenter(storage = globalThis.localStorage, aspect = 16 / 9, studio = '') {
   try {
-    const p = JSON.parse(storage?.getItem(PRESENTER_KEY) || '{}');
+    const own = studio ? storage?.getItem(keyFor(studio)) : null;
+    const p = JSON.parse(own || storage?.getItem(PRESENTER_KEY) || '{}');
     return { shape: shapeId(p.shape), layout: clampLayout(p.layout || presetLayout('bottom-left', DEFAULT_SIZE, aspect), aspect) };
   } catch { return { shape: 'circle', layout: presetLayout('bottom-left', DEFAULT_SIZE, aspect) }; }
 }
 
-export function savePresenter({ shape, layout }, storage = globalThis.localStorage) {
-  try { storage?.setItem(PRESENTER_KEY, JSON.stringify({ shape: shapeId(shape), layout: clampLayout(layout) })); } catch { /* blocked */ }
+export function savePresenter({ shape, layout }, storage = globalThis.localStorage, studio = '') {
+  try { storage?.setItem(keyFor(studio), JSON.stringify({ shape: shapeId(shape), layout: clampLayout(layout) })); } catch { /* blocked */ }
 }

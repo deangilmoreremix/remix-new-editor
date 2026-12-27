@@ -55,16 +55,34 @@ export async function claimRecovery(id, { locks = globalThis.navigator?.locks } 
 }
 
 /**
+ * Run `action` on an unfinished take while this window alone holds its claim (Recover and Discard both go through this, so two tabs or a
+ * double click cannot both act on one take). Resolves to { status: 'busy' } when another window holds the claim, { status: 'gone' } when
+ * the take was already recovered or deleted meanwhile (checked after the claim, so a window that listed it earlier does not act on stale
+ * pieces), else { status: 'done', value }. The claim is released even when the action throws.
+ */
+export async function withRecoveryClaim(group, action, { store = defaultStore(), locks = globalThis.navigator?.locks, scope = 'outreach' } = {}) {
+  const release = await claimRecovery(`take${group?.startedAt}`, { locks });
+  if (!release) return { status: 'busy' };
+  try {
+    const left = await listUnfinished({ store, scope, liveWithinMs: 0 });
+    if (!left.some((g) => g.startedAt === group?.startedAt)) return { status: 'gone' };
+    return { status: 'done', value: await action() };
+  } finally { release(); }
+}
+
+/**
  * Save what has been recorded so far when the page is hidden, frozen or closed, or when something throws: `fn` is called on each.
  * Returns a function that removes the listeners.
  */
 export function onCheckpointEvents(fn, target = globalThis.window) {
   if (!target?.addEventListener) return () => {};
   const hidden = () => { if (target.document?.visibilityState === 'hidden') fn(); };
-  const events = [['pagehide', fn], ['freeze', fn], ['error', fn], ['unhandledrejection', fn]];
+  const events = [['pagehide', fn], ['error', fn], ['unhandledrejection', fn]];
   events.forEach(([e, h]) => target.addEventListener(e, h));
+  // `freeze` (Page Lifecycle) is fired on the Document and does not bubble to the window, so it is listened for on the document.
   target.document?.addEventListener?.('visibilitychange', hidden);
-  return () => { events.forEach(([e, h]) => target.removeEventListener(e, h)); target.document?.removeEventListener?.('visibilitychange', hidden); };
+  target.document?.addEventListener?.('freeze', fn);
+  return () => { events.forEach(([e, h]) => target.removeEventListener(e, h)); target.document?.removeEventListener?.('visibilitychange', hidden); target.document?.removeEventListener?.('freeze', fn); };
 }
 
 /** The browser's IndexedDB through idb-keyval (the same helper the draft backup uses). Tests pass their own store. */
@@ -148,12 +166,38 @@ export async function listUnfinished({ store = defaultStore(), scope = 'outreach
   for (const m of metas) byStart.set(m.startedAt, [...(byStart.get(m.startedAt) || []), m]);
   return [...byStart.entries()].sort((a, b) => b[0] - a[0]).map(([startedAt, tracks]) => {
     const main = [...tracks].sort((a, b) => MAIN_ORDER.indexOf(a.prefix) - MAIN_ORDER.indexOf(b.prefix))[0];
-    const kind = main.prefix === 'webcam' ? 'camera' : main.prefix === 'display' ? 'screen' : 'audio';
+    // A take recorded as Screen + Camera has a webcam file and a display file with the same start: it is offered, and recovered, as that combined recording.
+    const both = tracks.some((t) => t.prefix === 'webcam') && tracks.some((t) => t.prefix === 'display');
+    const kind = both ? 'both' : main.prefix === 'webcam' ? 'camera' : main.prefix === 'display' ? 'screen' : 'audio';
     const durationMs = Math.max(0, Math.max(...tracks.map((t) => t.lastChunkAt || startedAt)) - startedAt);
     const bytes = main.bytes || 0;
     const live = tracks.some((t) => now - (t.lastChunkAt || startedAt) < liveWithinMs);
-    return { live, startedAt, ids: tracks.map((t) => t.id), tracks, main, kind, durationMs, bytes, text: `${kind === 'audio' ? 'Audio' : kind === 'screen' ? 'Screen' : 'Camera'} recording from ${new Date(startedAt).toLocaleString()}: about ${clock(durationMs)} long, ${sizeOf(bytes)}.` };
+    return { live, startedAt, ids: tracks.map((t) => t.id), tracks, main, kind, durationMs, bytes, text: `${kind === 'audio' ? 'Audio' : kind === 'screen' ? 'Screen' : kind === 'both' ? 'Screen + camera' : 'Camera'} recording from ${new Date(startedAt).toLocaleString()}: about ${clock(durationMs)} long, ${sizeOf(bytes)}.` };
   });
+}
+
+/**
+ * Recover a Screen + Camera take the way it was meant to come back: the screen with the camera in its window, as one video.
+ * `compose({ screen, camera, seconds })` is the same renderer a live take uses (composeBoth). When a file cannot be read in full, or the
+ * renderer fails, the camera file (it carries the microphone) is returned on its own with a `note` saying so; the pieces are never deleted here.
+ * @returns {Promise<{ blob:Blob, chunks:number, expected:number, truncated:boolean, combined:boolean, note:string }>}
+ */
+export async function recoverCombined(group, { store = defaultStore(), compose } = {}) {
+  const track = (prefix) => (group?.tracks || []).find((t) => t.prefix === prefix);
+  const camMeta = track('webcam'); const scrMeta = track('display');
+  if (!camMeta || !scrMeta || typeof compose !== 'function') return { ...(await recoverRecording(group, { store })), combined: false, note: '' };
+  const cam = await recoverRecording(camMeta, { store });
+  let scr = null;
+  try { scr = await recoverRecording(scrMeta, { store }); } catch { scr = null; }
+  const seconds = Math.max(1, Math.round((group.durationMs || 0) / 1000));
+  if (!scr) return { ...cam, combined: false, note: 'The screen part of this recording could not be read, so the camera recording (with your voice) was recovered on its own.' };
+  if (cam.truncated || scr.truncated) return { ...cam, combined: false, note: 'Part of this recording could not be read, so the camera recording (with your voice) was recovered on its own.' };
+  try {
+    const out = await compose({ screen: scr.blob, camera: cam.blob, seconds });
+    return { blob: out.blob, chunks: cam.chunks, expected: cam.expected, truncated: false, combined: true, note: '' };
+  } catch (err) {
+    return { ...cam, combined: false, note: `${err?.message || 'Screen and camera could not be combined.'} The camera recording (with your voice) was recovered on its own.` };
+  }
 }
 
 /**

@@ -1,5 +1,5 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
-import { loadPresenter, savePresenter, SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, shapeRadius, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
+import { loadPresenter, savePresenter, presenterFrameCss, SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
 import { BaseModal } from './BaseModal.jsx';
 import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
@@ -84,6 +84,7 @@ const RECORDER_STYLES = `
   .preview-viewport .screen-choice { object-fit: contain; }
   .preview-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; color: var(--muted); font-size: 14px; }
   .preview-placeholder svg { opacity: .7; }
+  .combined-preview { container-type: inline-size; }
   .combined-preview .screen-area { position: absolute; inset: 0; }
   .audio-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--muted); font-size: 14px; }
   .rec-big-meter { width: 60%; height: 14px; border-radius: 999px; border: 1px solid var(--border); overflow: hidden; }
@@ -181,7 +182,9 @@ export class RecorderModal extends BaseModal {
     // 'circle' is the face bubble used by video-outreach tools; 'rounded' is a
     // plain picture-in-picture rectangle. Only used by the Both (screen + cam) mode.
     // The shape and place you used last time are remembered (presenterLayout.js).
-    const presenter = loadPresenter();
+    // Each studio that opens the recorder keeps its own presenter place (`options.studio`); see presenterLayout.js.
+    this.studio = typeof options.studio === 'string' ? options.studio : '';
+    const presenter = loadPresenter(undefined, undefined, this.studio);
     this.camShape = presenter.shape;
     // Where the presenter window sits and how big it is (presenterLayout.js): drag it, resize it or pick a corner.
     this.camLayout = presenter.layout;
@@ -321,11 +324,11 @@ export class RecorderModal extends BaseModal {
   }
 
   // Inline style of the presenter window in the Both preview: from the layout, shape and (while setting up) a drag cursor.
+  // The look comes from presenterFrameCss (presenterLayout.js), so the preview has the same proportions as the finished video (border,
+  // corner radius and shadow are fractions of the frame width, in cqw of the .combined-preview size container).
   camWindowStyle() {
-    const l = this.camLayout;
-    const radius = shapeRadius(this.camShape, 100);
-    const css = typeof radius === 'string' ? radius : `${radius}%`; // 100 px reference: radius is the percentage
-    return `position:absolute;left:${(l.left * 100).toFixed(2)}%;bottom:${(l.bottom * 100).toFixed(2)}%;width:${(l.size * 100).toFixed(2)}%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${css};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
+    const c = presenterFrameCss(this.camShape, this.camLayout);
+    return `position:absolute;left:${c.left};bottom:${c.bottom};width:${c.width};aspect-ratio:1/1;overflow:hidden;box-sizing:border-box;border:${c.border};border-radius:${c.borderRadius};box-shadow:${c.boxShadow};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
   }
 
   // The corner handle that resizes the presenter window. A circle or rounded frame clips its corner, so the handle sits inside.
@@ -791,7 +794,7 @@ export class RecorderModal extends BaseModal {
     win.onpointercancel = end;
   }
 
-  savePresenterLook() { savePresenter({ shape: this.camShape, layout: this.camLayout }); }
+  savePresenterLook() { savePresenter({ shape: this.camShape, layout: this.camLayout }, undefined, this.studio); }
 
   // Delete: stop and throw the take away. Restart: the same, then record again.
   async discardTake({ restart = false } = {}) {
@@ -1157,6 +1160,7 @@ export class RecorderModal extends BaseModal {
       const w = this.overlay.querySelector('[data-cam-window]');
       if (w) w.style.cssText = this.camWindowStyle();
     });
+    on('[data-cam-size]', 'change', () => this.savePresenterLook()); // the size slider is saved when released, like a drag or a shape change
     this.attachCamWindowDrag();
     onAll('[data-fps]', 'click', (btn) => { this.selectedFps = Number(btn.dataset.fps); this.rerender(); });
     onAll('.quality-btn', 'click', (btn) => { this.selectedQuality = btn.dataset.quality; this.rerender(); });

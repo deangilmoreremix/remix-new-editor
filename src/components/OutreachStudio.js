@@ -519,6 +519,8 @@ export function OutreachStudio() {
       notes: research.recordingNotesFor(),
       // The script's {{firstname}} and {{company}} are filled in with the chosen prospect while you read (the recording is the same for all).
       prospects: draft.contacts || [],
+      fallbacks: draft.fallbacks, // the campaign's own fallback words, so {{firstname}} reads the same as in the campaign
+      studio: 'outreach', // the presenter window's place is remembered per studio
       recovery: true, // every piece is also kept in IndexedDB, so an interrupted take can be recovered (recordingRecovery.js)
       onComplete: async (result) => {
         const saved = result?.type === 'audio'
@@ -1591,22 +1593,45 @@ export function OutreachStudio() {
       if (changed && container.isConnected && !busy && (step === STEPS.length || step === 1)) render();
     } catch { /* no IndexedDB: nothing to recover */ }
   }
+  // Recover and Discard both go through withRecoveryClaim (recordingRecovery.js): one window at a time acts on a take, and a take another
+  // window already recovered or deleted is not acted on again.
+  const claimNotice = (r, group) => {
+    busy = '';
+    if (r.status === 'busy') notice = 'Another window is recovering or deleting this recording. Wait for it to finish.';
+    else { recoveries = recoveries.filter((g) => g.startedAt !== group.startedAt); notice = 'This recording was already recovered or deleted in another window.'; }
+    render();
+  };
   async function recoverTake(group) {
     setBusy('Recovering your recording…');
     try {
       const m = await import('../lib/outreach/recordingRecovery.js');
-      const got = await m.recoverRecording(group);
-      let blob = got.blob;
-      try { blob = await (await import('../lib/recorder/webmDuration.js')).withWebmDuration(blob, group.durationMs); } catch { /* the file plays without it */ }
-      const hasAudio = /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
-      const ok = group.kind === 'audio'
-        ? await voiceSampleFrom(blob)
-        : await addVideo(blob, { duration: Math.max(1, Math.round(group.durationMs / 1000)), hasAudio, type: group.kind, name: `recovered.${/mp4/.test(got.blob.type) ? 'mp4' : 'webm'}` });
-      if (!ok) return; // the save failed and said why; the pieces stay, so Recover can be tried again
-      await m.discardGroup(group);
+      const r = await m.withRecoveryClaim(group, async () => {
+        // A Screen + Camera take comes back as the combined video (the same renderer a live take uses); otherwise the main file.
+        const compose = group.kind === 'both'
+          ? async ({ screen, camera, seconds }) => {
+            const [{ composeBoth }, { loadPresenter }] = await Promise.all([import('../lib/recorder/composeBoth.jsx'), import('../lib/recorder/presenterLayout.js')]);
+            const look = loadPresenter(undefined, undefined, 'outreach');
+            return composeBoth({ screen, camera, shape: look.shape, layout: look.layout, spotlights: [], seconds });
+          }
+          : undefined;
+        const got = await m.recoverCombined(group, { compose });
+        if (got.note) notice = got.note;
+        let blob = got.blob;
+        try { blob = await (await import('../lib/recorder/webmDuration.js')).withWebmDuration(blob, group.durationMs); } catch { /* the file plays without it */ }
+        const hasAudio = /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
+        const ok = group.kind === 'audio'
+          ? await voiceSampleFrom(blob)
+          : await addVideo(blob, { duration: Math.max(1, Math.round(group.durationMs / 1000)), hasAudio, type: got.combined ? 'both' : group.kind === 'both' ? 'camera' : group.kind, name: `recovered.${/mp4/.test(got.blob.type) ? 'mp4' : 'webm'}` });
+        if (!ok) return null; // the save failed and said why; the pieces stay, so Recover can be tried again
+        await m.discardGroup(group);
+        return got;
+      });
+      if (r.status !== 'done') { claimNotice(r, group); return; }
+      const got = r.value;
+      if (!got) return;
       recoveries = recoveries.filter((g) => g.startedAt !== group.startedAt);
       busy = '';
-      notice = got.truncated ? `Recovered the first part of your recording (${got.chunks} of ${got.expected} pieces could be read). The rest was not saved.` : 'Your unfinished recording was recovered.';
+      notice = got.note ? got.note : got.truncated ? `Recovered the first part of your recording (${got.chunks} of ${got.expected} pieces could be read). The rest was not saved.` : 'Your unfinished recording was recovered.';
       render();
     } catch (err) { fail(err); }
   }
@@ -1627,7 +1652,9 @@ export function OutreachStudio() {
         const { askConfirm } = await import('./outreach/AskDialog.js');
         const sure = await askConfirm({ title: 'Discard this recording?', message: 'The unfinished recording will be deleted from this browser. This cannot be undone.', details: [g.text], confirmLabel: 'Discard it', cancelLabel: 'Keep it' });
         if (!sure) return;
-        await (await import('../lib/outreach/recordingRecovery.js')).discardGroup(g);
+        const m = await import('../lib/outreach/recordingRecovery.js');
+        const r = await m.withRecoveryClaim(g, () => m.discardGroup(g)).catch(() => ({ status: 'busy' }));
+        if (r.status !== 'done') { claimNotice(r, g); return; }
         recoveries = recoveries.filter((x) => x.startedAt !== g.startedAt);
         notice = 'The unfinished recording was discarded.'; render();
       });

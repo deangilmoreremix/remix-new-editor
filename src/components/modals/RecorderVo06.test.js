@@ -124,3 +124,31 @@ describe('teleprompter and presenter', () => {
     expect(html).toContain('data-fx-zoom'); expect(html).toContain('data-fx-mebright');
   });
 });
+
+describe('presenter window (VO-06 repairs)', () => {
+  test('the live preview takes its look from presenterFrameCss, so it matches the finished video', () => {
+    const m = makeModal('both');
+    const css = m.camWindowStyle();
+    expect(css).toContain('cqw'); // border and shadow are fractions of the frame, like the render
+    expect(css).toContain('box-sizing:border-box');
+    expect(css).not.toContain('border:3px solid');
+  });
+  test('each studio remembers its own presenter place; the old shared value is only a starting point', () => {
+    localStorage.setItem('recorder-presenter', JSON.stringify({ shape: 'rounded', layout: { size: 0.25, left: 0.4, bottom: 0.2 } }));
+    const outreach = makeModal('both', { studio: 'outreach' });
+    expect(outreach.camShape).toBe('rounded'); // starts from what the person had
+    outreach.camShape = 'rect'; outreach.savePresenterLook();
+    expect(makeModal('both', { studio: 'outreach' }).camShape).toBe('rect');
+    expect(makeModal('both', { studio: 'timeline' }).camShape).toBe('rounded'); // not moved by the other studio
+    expect(JSON.parse(localStorage.getItem('recorder-presenter')).shape).toBe('rounded'); // the old value is untouched
+  });
+  test('changing only the size slider is saved for the next take', () => {
+    const m = makeModal('both', { studio: 'outreach' });
+    m.overlay.innerHTML = '<input data-cam-size type="range"><div data-cam-window></div>';
+    m.setupEventListeners = RecorderModal.prototype.setupEventListeners;
+    m.setupEventListeners();
+    const range = m.overlay.querySelector('[data-cam-size]');
+    range.value = '0.35'; range.dispatchEvent(new Event('input')); range.dispatchEvent(new Event('change'));
+    expect(makeModal('both', { studio: 'outreach' }).camLayout.size).toBeCloseTo(0.35);
+  });
+});

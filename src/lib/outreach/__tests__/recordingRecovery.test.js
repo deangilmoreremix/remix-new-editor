@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { openJournal, listUnfinished, recoverRecording, discardGroup, discardJournal, NS } from '../recordingRecovery.js';
+import { openJournal, listUnfinished, recoverRecording, discardGroup, discardJournal, withRecoveryClaim, recoverCombined, NS } from '../recordingRecovery.js';
 
 const memoryStore = () => {
   const m = new Map();
@@ -50,14 +50,14 @@ describe('recording recovery journal', () => {
     expect((await listUnfinished({ store, now: 52_000 }))[0].live).toBe(true);
     expect((await listUnfinished({ store, now: 70_000 }))[0].live).toBe(false);
   });
-  it('groups the files of one take (camera and screen) and recovers the camera; newest take first', async () => {
+  it('groups the files of one take (camera and screen) as one Screen + Camera take; the camera is its main (fallback) file; newest take first', async () => {
     const store = memoryStore();
     const cam = await open(store); const scr = await open(store, { id: 'display1000', prefix: 'display' });
     const old = await open(store, { id: 'audio500', prefix: 'audio', startedAt: 500, mimeType: 'audio/webm' });
     await cam.append(new Blob(['c'])); await scr.append(new Blob(['ss'])); await old.append(new Blob(['o']));
     const list = await listUnfinished({ store, now: 1e6 });
     expect(list.map((g) => g.startedAt)).toEqual([1000, 500]);
-    expect(list[0].ids.sort()).toEqual(['display1000', 'webcam1000']); expect(list[0].main.prefix).toBe('webcam'); expect(list[0].kind).toBe('camera');
+    expect(list[0].ids.sort()).toEqual(['display1000', 'webcam1000']); expect(list[0].main.prefix).toBe('webcam'); expect(list[0].kind).toBe('both'); // used to be listed as a plain camera take, so the screen was lost on recovery
     expect(list[1].kind).toBe('audio');
     expect(await discardGroup(list[0], { store })).toBe(true);
     expect((await listUnfinished({ store, now: 1e6 })).map((g) => g.startedAt)).toEqual([500]);
@@ -106,5 +106,89 @@ describe('recording recovery journal', () => {
     const broken = { get: async () => { throw new Error('x'); }, set: async () => { throw new Error('x'); }, del: async () => { throw new Error('x'); }, keys: async () => { throw new Error('x'); } };
     expect(await listUnfinished({ store: broken })).toEqual([]);
     expect(await discardJournal('webcam1', { store: broken, chunks: 2 })).toBe(false);
+  });
+});
+
+// One lock per name, exclusive, ifAvailable supported (the parts of Web Locks the claim uses).
+const fakeLocks = () => {
+  const held = new Set();
+  return { request(name, opts, cb) {
+    if (held.has(name)) return Promise.resolve(cb(null));
+    held.add(name);
+    return Promise.resolve(cb({ name })).finally(() => held.delete(name));
+  } };
+};
+
+describe('two windows cannot recover or delete the same take (Videos-page buttons use withRecoveryClaim)', () => {
+  it('the second window is told it is busy while the first acts, and the take is only acted on once', async () => {
+    const store = memoryStore(); const j = await open(store); await j.append(new Blob(['abc']));
+    const [g] = await listUnfinished({ store, now: 1e6 });
+    const locks = fakeLocks(); const seen = [];
+    let finish; const gate = new Promise((r) => { finish = r; });
+    const first = withRecoveryClaim(g, async () => { seen.push('first'); await gate; await discardGroup(g, { store }); return 'recovered'; }, { store, locks });
+    await new Promise((r) => setTimeout(r, 5));
+    const second = await withRecoveryClaim(g, async () => { seen.push('second'); }, { store, locks });
+    expect(second).toEqual({ status: 'busy' });
+    finish();
+    expect(await first).toEqual({ status: 'done', value: 'recovered' });
+    expect(seen).toEqual(['first']);
+  });
+  it('a window that listed the take earlier does not act on it after another window already recovered it', async () => {
+    const store = memoryStore(); const j = await open(store); await j.append(new Blob(['abc']));
+    const [g] = await listUnfinished({ store, now: 1e6 });
+    await discardGroup(g, { store }); // the other window finished
+    const ran = vi.fn();
+    expect(await withRecoveryClaim(g, ran, { store, locks: fakeLocks() })).toEqual({ status: 'gone' });
+    expect(ran).not.toHaveBeenCalled();
+  });
+  it('releases the claim when the action throws, so Recover can be tried again', async () => {
+    const store = memoryStore(); const j = await open(store); await j.append(new Blob(['abc']));
+    const [g] = await listUnfinished({ store, now: 1e6 });
+    const locks = fakeLocks();
+    await expect(withRecoveryClaim(g, async () => { throw new Error('save failed'); }, { store, locks })).rejects.toThrow('save failed');
+    expect(await withRecoveryClaim(g, async () => 'ok', { store, locks })).toEqual({ status: 'done', value: 'ok' });
+  });
+  it('without Web Locks every window is allowed (the guarantee needs Web Locks)', async () => {
+    const store = memoryStore(); const j = await open(store); await j.append(new Blob(['abc']));
+    const [g] = await listUnfinished({ store, now: 1e6 });
+    expect(await withRecoveryClaim(g, async () => 1, { store, locks: undefined })).toEqual({ status: 'done', value: 1 });
+  });
+});
+
+describe('a Screen + Camera take is recovered as the combined recording', () => {
+  const both = async (store, { camPieces = ['cam1-', 'cam2'], scrPieces = ['scr1-', 'scr2'] } = {}) => {
+    const w = await openJournal({ id: 'webcam1000', prefix: 'webcam', mimeType: 'video/webm', startedAt: 1000, store, nav: roomy, now: () => 4000 });
+    const d = await openJournal({ id: 'display1000', prefix: 'display', mimeType: 'video/webm', startedAt: 1000, store, nav: roomy, now: () => 4000 });
+    for (const x of camPieces) await w.append(new Blob([x]));
+    for (const x of scrPieces) await d.append(new Blob([x]));
+    return (await listUnfinished({ store, now: 1e6 }))[0];
+  };
+  it('is listed as one Screen + camera recording', async () => {
+    const g = await both(memoryStore());
+    expect(g.kind).toBe('both'); expect(g.text).toMatch(/Screen \+ camera recording/); expect(g.ids.sort()).toEqual(['display1000', 'webcam1000']);
+  });
+  it('composes the screen and the camera file, not just the camera', async () => {
+    const store = memoryStore(); const g = await both(store);
+    const seen = {};
+    const r = await recoverCombined(g, { store, compose: async ({ screen, camera, seconds }) => { seen.screen = await blobText(screen); seen.camera = await blobText(camera); seen.seconds = seconds; return { blob: new Blob(['combined']) }; } });
+    expect(r.combined).toBe(true); expect(await blobText(r.blob)).toBe('combined');
+    expect(seen).toEqual({ screen: 'scr1-scr2', camera: 'cam1-cam2', seconds: 3 });
+  });
+  it('falls back to the camera file, with a note, when composing fails or a file is incomplete', async () => {
+    const store = memoryStore(); const g = await both(store);
+    const failed = await recoverCombined(g, { store, compose: async () => { throw new Error('renderer missing'); } });
+    expect(failed.combined).toBe(false); expect(await blobText(failed.blob)).toBe('cam1-cam2'); expect(failed.note).toMatch(/renderer missing/);
+    store.m.delete(`${NS}:chunk:display1000:1`); // a piece of the screen file is gone
+    const g2 = (await listUnfinished({ store, now: 1e6 }))[0];
+    const compose = vi.fn();
+    const cut = await recoverCombined(g2, { store, compose });
+    expect(compose).not.toHaveBeenCalled(); expect(cut.combined).toBe(false); expect(cut.note).toMatch(/could not be read/);
+  });
+  it('a camera-only take is unchanged', async () => {
+    const store = memoryStore(); const j = await open(store); await j.append(new Blob(['one']));
+    const [g] = await listUnfinished({ store, now: 1e6 });
+    expect(g.kind).toBe('camera');
+    const r = await recoverCombined(g, { store, compose: vi.fn() });
+    expect(r.combined).toBe(false); expect(await blobText(r.blob)).toBe('one');
   });
 });

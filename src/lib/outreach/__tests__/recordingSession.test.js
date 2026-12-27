@@ -74,7 +74,10 @@ describe('checkpoints', () => {
     target.document = Object.assign(new globalThis.EventTarget(), { visibilityState: 'visible' });
     const fn = vi.fn();
     const off = onCheckpointEvents(fn, target);
-    for (const e of ['pagehide', 'freeze', 'error', 'unhandledrejection']) target.dispatchEvent(new Event(e));
+    for (const e of ['pagehide', 'error', 'unhandledrejection']) target.dispatchEvent(new Event(e));
+    target.document.dispatchEvent(new Event('freeze')); // `freeze` is fired on the Document and does not bubble to the window
+    expect(fn).toHaveBeenCalledTimes(4);
+    target.dispatchEvent(new Event('freeze')); // never reaches a window listener in a real browser, so none is registered
     expect(fn).toHaveBeenCalledTimes(4);
     target.document.dispatchEvent(new Event('visibilitychange'));
     expect(fn).toHaveBeenCalledTimes(4);
@@ -82,7 +85,7 @@ describe('checkpoints', () => {
     target.document.dispatchEvent(new Event('visibilitychange'));
     expect(fn).toHaveBeenCalledTimes(5);
     off();
-    target.dispatchEvent(new Event('pagehide'));
+    target.dispatchEvent(new Event('pagehide')); target.document.dispatchEvent(new Event('freeze'));
     expect(fn).toHaveBeenCalledTimes(5);
   });
 });
