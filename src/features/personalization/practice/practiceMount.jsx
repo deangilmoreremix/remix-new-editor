@@ -411,7 +411,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
         const adopted = new Set(collectBlobUrls(normalizeSeededPreviewSettings(inputProps.settings)))
         for (const u of Object.values(owned.current)) if (u && !adopted.has(u)) URL.revokeObjectURL(u)
         handedOff.current = true
-        onClose()
+        onClose({ resume: false })
         return
       }
     } catch { /* falls through to the note */ }
@@ -495,15 +495,21 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   )
 }
 
-export function closePractice(frame) {
+/** Hands the card video back after the studio closes. `resume: false` leaves it paused (used after a hand-off, when the full editor has just paused the page's videos). */
+export function restoreCardVideo(video, resume = true) {
+  if (!video || !video.dataset.pzPaused) return
+  delete video.dataset.pzPaused
+  if (resume) video.play?.().catch(() => {})
+}
+
+export function closePractice(frame, { resume = true } = {}) {
   const entry = live.get(frame)
   if (!entry) return
   live.delete(frame)
   clearInterval(entry.watch)
   entry.root.unmount()
   entry.host.remove()
-  const video = frame.querySelector('video')
-  if (video && video.dataset.pzPaused) { delete video.dataset.pzPaused; video.play?.().catch(() => {}) }
+  restoreCardVideo(frame.querySelector('video'), resume)
 }
 
 export async function openPractice(frame, store) {
@@ -540,5 +546,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={(studio) => import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null, studio))} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={(opts) => closePractice(frame, opts?.resume === false ? { resume: false } : undefined)} onFullEditor={(studio) => import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null, studio))} />)
 }
