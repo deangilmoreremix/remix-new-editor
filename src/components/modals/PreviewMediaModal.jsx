@@ -1527,6 +1527,7 @@ export class PreviewMediaModal extends BaseModal {
     if (this.remember && this.media && this.duration > 0) saveResume(this.userId, this.mediaKey, this.media.currentTime, this.duration);
     try { this._wavesurfer?.destroy(); } catch { /* already gone */ }
     this._wavesurfer = null;
+    this._waveLoading = false; // destroy() mid-load emits neither ready nor error, so the wait never ends
     try { this.media?.pause(); } catch { /* ignore */ }
     document.removeEventListener('fullscreenchange', this._onFsChange);
     document.removeEventListener('webkitfullscreenchange', this._onFsChange);
