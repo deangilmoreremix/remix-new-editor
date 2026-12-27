@@ -4,8 +4,8 @@ Generated 2026-12-23 by `docs/remotion-upgrade/harness/libverify.mjs` + `libveri
 
 | kind | items | PASS | WEAK | FAIL |
 |---|---|---|---|---|
-| mg | 232 | 226 | 6 | 0 |
-| rui | 168 | 164 | 4 | 0 |
+| mg | 232 | 228 | 4 | 0 |
+| rui | 168 | 168 | 0 | 0 |
 | tpl | 118 | 117 | 1 | 0 |
 | hf | 147 | 146 | 1 | 0 |
 
@@ -58,7 +58,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | hw-path-text | PASS | 781 / 3076 / 5718 | 779 / 3079 / 5720 | 1 | 7.21 |  |
 | hw-scribble-transition | PASS | 459527 / 305314 / 0 | 458951 / 304376 / 0 | 1 | 1.26 |  |
 | hw-text-cloud | PASS | 1218 / 24952 / 24725 | 1292 / 25084 / 24883 | 0.954 | 4.39 |  |
-| hw-title | WEAK | 6227 / 6473 / 6786 | 6213 / 6385 / 6654 | 0.996 | 35.64 | export differs from the preview in 2291 px (30% of the drawn area) after blurring away anti-aliasing |
+| hw-title | WEAK | 6221 / 6469 / 6773 | 6213 / 6385 / 6654 | 0.996 | 35.7 | export differs from the preview in 2291 px (30% of the drawn area) after blurring away anti-aliasing |
 | hw-write-title | PASS | 415 / 1143 / 1754 | 408 / 1138 / 1739 | 1 | 4.42 |  |
 | icon-morph-beat | PASS | 12454 / 2799 / 2635 | 18160 / 5706 / 7439 | 0.626 | 12.19 |  |
 | input-feedback | PASS | 518400 / 518271 / 518197 | 518400 / 518268 / 518213 | 1 | 0.48 |  |
@@ -95,7 +95,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:10d5638b-dc0f-4362-8cf8-f6bb14340331 | PASS | 42827 / 42596 / 42434 | 43126 / 42932 / 42792 | 1 | 7.78 |  |
 | mg:14209866-efb6-4b54-bead-d8927d9bdf75 | PASS | 148796 / 146522 / 146285 | 150377 / 150258 / 148353 | 1 | 3.56 |  |
 | mg:145263b5-d513-4612-80fd-db56effa77f8 (carried, not re-swept) | PASS | 518400 / 518341 / 517530 | 518400 / 518310 / 518075 | 1 | 1.83 |  |
-| mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5 | WEAK | 21509 / 76387 / 93421 | 21537 / 74860 / 92294 | 1 | 8.53 | export differs from the preview in 5604 px (7% of the drawn area) after blurring away anti-aliasing |
+| mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5 | WEAK | 21483 / 76434 / 93348 | 21537 / 74860 / 92293 | 1 | 8.53 | export differs from the preview in 5604 px (7% of the drawn area) after blurring away anti-aliasing |
 | mg:19f4b9ff-8768-4c87-8e94-a5e5a9569cd7 (carried, not re-swept) | PASS | 518400 / 518295 / 517899 | 518400 / 518288 / 518094 | 1 | 6.97 |  |
 | mg:1a4cd0c3-ba36-4457-8428-49e57c61292f | PASS | 518400 / 517598 / 517023 | 518400 / 517587 / 517028 | 1 | 3.03 |  |
 | mg:1afea496-4002-4a6e-9a22-2e8da948f086 (carried, not re-swept) | PASS | 518400 / 518351 / 518128 | 518324 / 518201 / 518149 | 1 | 3.38 |  |
@@ -150,7 +150,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:4de08f53-df3a-47ed-bd45-e541386b27fa (carried, not re-swept) | PASS | 422827 / 360380 / 517232 | 380245 / 329717 / 516627 | 0.925 | 1.64 |  |
 | mg:4dfa6822-7089-4908-a4e5-3e4d5720f2df (carried, not re-swept) | PASS | 3293 / 3300 / 3329 | 3256 / 3297 / 3314 | 1 | 6.04 |  |
 | mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a | PASS | 518400 / 518290 / 518130 | 518400 / 518259 / 518163 | 1 | 1.61 |  |
-| mg:53dd0f34-fa25-4999-b317-5122f11d258c | WEAK | 12847 / 69455 / 71525 | 12978 / 73522 / 76414 | 0.964 | 11.64 | export differs from the preview in 1313 px (9% of the drawn area) after blurring away anti-aliasing |
+| mg:53dd0f34-fa25-4999-b317-5122f11d258c | WEAK | 12825 / 69493 / 71536 | 12978 / 73522 / 76411 | 0.964 | 11.66 | export differs from the preview in 1316 px (9% of the drawn area) after blurring away anti-aliasing |
 | mg:588b4fb1-6178-4e49-a8f9-42e947c0e4fc (carried, not re-swept) | PASS | 518400 / 518343 / 517917 | 518400 / 518330 / 517842 | 1 | 6.11 |  |
 | mg:58b32a8f-8d9e-4521-85d6-277dfb37fd68 (carried, not re-swept) | PASS | 2867 / 3096 / 6665 | 2894 / 3016 / 6574 | 1 | 26.15 |  |
 | mg:5957f338-1913-4571-8f5d-07304f691bec (carried, not re-swept) | PASS | 518400 / 518399 / 518358 | 518400 / 518400 / 518383 | 1 | 6.48 |  |
@@ -224,7 +224,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:9e4ffbcc-ec05-4a3b-b54f-0ffe7f571efd (carried, not re-swept) | PASS | 518400 / 518400 / 423157 | 518400 / 518400 / 464009 | 0.929 | 1.29 |  |
 | mg:9e649199-8bda-434b-a208-862e88829668 | PASS | 518400 / 518090 / 516236 | 518400 / 518040 / 515278 | 1 | 1.79 |  |
 | mg:9f4d7811-0ee5-4b92-b8cb-35e980edf8ac | PASS | 416988 / 513218 / 515885 | 414149 / 512024 / 515441 | 1 | 1.83 |  |
-| mg:a2abdfc4-c794-4224-b89a-07c0f4009129 | WEAK | 518315 / 517649 / 517510 | 518400 / 517878 / 517601 | 1 | 6.8 | export differs from the preview in 25994 px (5% of the drawn area) after blurring away anti-aliasing |
+| mg:a2abdfc4-c794-4224-b89a-07c0f4009129 | PASS | 518319 / 517647 / 517507 | 518400 / 517878 / 517601 | 1 | 1.26 |  |
 | mg:a456f6df-9683-4ff9-b4be-d80208b92d16 (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.07 |  |
 | mg:a6e86e59-c544-4ee5-8c49-e8bfed68712b | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 3.24 |  |
 | mg:a73aa354-9e8c-459a-a94a-78b0547d9a67 | PASS | 518400 / 456050 / 463155 | 518400 / 420092 / 434425 | 0.952 | 9.02 |  |
@@ -232,12 +232,12 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:a7b5e885-25ae-4970-9d5e-d451e9d8da7a (carried, not re-swept) | PASS | 518400 / 517150 / 517123 | 518400 / 517139 / 517123 | 1 | 0.88 |  |
 | mg:a8881761-23dc-4cb7-ac6e-11aa29aa6df7 (carried, not re-swept) | PASS | 182384 / 182081 / 179053 | 182400 / 182145 / 178173 | 1 | 1.75 |  |
 | mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b | PASS | 518400 / 439452 / 427802 | 518400 / 461611 / 441854 | 0.964 | 2.44 |  |
-| mg:aa69b6e7-ef97-4baf-8594-c614d4d12117 | WEAK | 15219 / 33178 / 55683 | 15058 / 32111 / 55403 | 0.988 | 11.93 | export differs from the preview in 1185 px (4% of the drawn area) after blurring away anti-aliasing |
+| mg:aa69b6e7-ef97-4baf-8594-c614d4d12117 | WEAK | 15215 / 33177 / 55673 | 15058 / 32111 / 55403 | 0.988 | 11.93 | export differs from the preview in 1179 px (3% of the drawn area) after blurring away anti-aliasing |
 | mg:ab423e37-dbc8-4e05-944a-8f0a1895332e (carried, not re-swept) | PASS | 7618 / 13672 / 18998 | 7612 / 13660 / 18981 | 1 | 1.41 |  |
 | mg:afe39099-fba4-4b59-ad48-31a2bf55bc61 | PASS | 9060 / 10387 / 9812 | 8580 / 9722 / 9698 | 1 | 17.41 |  |
 | mg:b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e (carried, not re-swept) | PASS | 211429 / 210541 / 210465 | 211450 / 210545 / 210457 | 1 | 1.25 |  |
 | mg:b18138db-db81-4e97-8eec-30e69ca071b3 (carried, not re-swept) | PASS | 518400 / 518173 / 515925 | 518400 / 518377 / 515780 | 1 | 1.17 |  |
-| mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7 | WEAK | 4946 / 14917 / 23372 | 5349 / 16584 / 26218 | 1 | 51.63 | export differs from the preview in 6004 px (45% of the drawn area) after blurring away anti-aliasing |
+| mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7 | PASS | 5407 / 16427 / 26092 | 5349 / 16584 / 26218 | 1 | 5.11 |  |
 | mg:b5cb1e75-4e94-4f37-b5c6-4c309320b2bd (carried, not re-swept) | PASS | 518400 / 518252 / 516390 | 518400 / 518268 / 518070 | 1 | 6.18 |  |
 | mg:b6ed6fcb-f11c-4209-8f45-9217ccb9d03c (carried, not re-swept) | PASS | 27687 / 26824 / 27468 | 27748 / 26749 / 27501 | 1 | 3.53 |  |
 | mg:b820ad1e-f2e5-4a49-93de-28add26db506 (carried, not re-swept) | PASS | 16144 / 16135 / 16090 | 16102 / 16071 / 16070 | 1 | 3.38 |  |
@@ -249,7 +249,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:c430c730-8ff2-4a4b-86af-230563431c49 (carried, not re-swept) | PASS | 518400 / 517033 / 517011 | 518400 / 516990 / 516960 | 1 | 0.82 |  |
 | mg:c480c5c8-9812-49ab-a04b-1dfef0405aa8 (carried, not re-swept) | PASS | 168148 / 167929 / 166068 | 168174 / 165898 / 164945 | 1 | 2.63 |  |
 | mg:c63df7ef-fc63-491b-ae4b-30a34d88d8ae (carried, not re-swept) | PASS | 518400 / 516570 / 516532 | 518400 / 516569 / 516529 | 1 | 0.81 |  |
-| mg:c6508fa2-0507-45af-b0a4-9859f49fec0d | WEAK | 518287 / 437708 / 434932 | 518400 / 435914 / 432828 | 0.987 | 4.36 | export differs from the preview in 14013 px (3% of the drawn area) after blurring away anti-aliasing |
+| mg:c6508fa2-0507-45af-b0a4-9859f49fec0d | WEAK | 518288 / 437718 / 434926 | 518400 / 435914 / 432827 | 0.987 | 4.35 | export differs from the preview in 14015 px (3% of the drawn area) after blurring away anti-aliasing |
 | mg:c70deeb4-4dbd-4b99-b755-ef391932da88 | PASS | 518400 / 517896 / 517760 | 518400 / 518035 / 517814 | 1 | 1.57 |  |
 | mg:c77f1306-07a0-400c-aa05-303538c87ea0 (carried, not re-swept) | PASS | 518400 / 518367 / 518015 | 518400 / 518367 / 518305 | 1 | 1.77 |  |
 | mg:c8675840-2115-4060-be44-0d6be2fc8827 | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.88 |  |
@@ -376,7 +376,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:confetti-burst | PASS | 1252 / 0 / 0 | 1222 / 0 / 0 | 1 | 52.9 |  |
 | rui:connector-lines (carried, not re-swept) | PASS | 259 / 342 / 333 | 209 / 291 / 287 | 1 | 24.05 |  |
 | rui:countdown-timer (carried, not re-swept) | PASS | 518392 / 518281 / 518234 | 518398 / 518277 / 518267 | 1 | 1.24 |  |
-| rui:counter | WEAK | 10366 / 9158 / 10468 | 10347 / 9115 / 10435 | 1 | 11.63 | export differs from the preview in 365 px (4% of the drawn area) after blurring away anti-aliasing |
+| rui:counter | PASS | 10358 / 9151 / 10469 | 10347 / 9115 / 10435 | 1 | 9.22 |  |
 | rui:cursor-path | PASS | 341 / 437 / 543 | 339 / 416 / 542 | 1 | 83.62 |  |
 | rui:dashboard-populate (carried, not re-swept) | PASS | 518400 / 517758 / 517598 | 518400 / 518017 / 517747 | 1 | 3.07 |  |
 | rui:dashed-path-travel (carried, not re-swept) | PASS | 282 / 324 / 350 | 284 / 321 / 343 | 1 | 9.82 |  |
@@ -384,7 +384,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:data-story (carried, not re-swept) | PASS | 518360 / 517421 / 518399 | 518400 / 517846 / 518400 | 1 | 3.3 |  |
 | rui:depth-of-field-blur (carried, not re-swept) | PASS | 518399 / 517231 / 516288 | 518400 / 517076 / 515947 | 1 | 1.43 |  |
 | rui:directional-wipe (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 1.38 |  |
-| rui:donut-chart | WEAK | 13536 / 14198 / 14205 | 13395 / 14043 / 14005 | 1 | 9.39 | export differs from the preview in 549 px (4% of the drawn area) after blurring away anti-aliasing |
+| rui:donut-chart | PASS | 13533 / 14204 / 14202 | 13395 / 14043 / 14005 | 1 | 6.66 |  |
 | rui:drag-drop-flow (carried, not re-swept) | PASS | 518336 / 517271 / 516611 | 518380 / 517375 / 517207 | 1 | 3.7 |  |
 | rui:dynamic-grid (carried, not re-swept) | PASS | 518400 / 518400 / 517411 | 518400 / 518400 / 518400 | 0.999 | 1.56 |  |
 | rui:ecosystem-orbit (carried, not re-swept) | PASS | 512923 / 512737 / 517310 | 512600 / 512616 / 516990 | 1 | 3.26 |  |
@@ -396,7 +396,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:file-tree-reveal (carried, not re-swept) | PASS | 518340 / 518106 / 517923 | 518361 / 518161 / 518023 | 1 | 1.17 |  |
 | rui:follow-through (carried, not re-swept) | PASS | 1334 / 391 / 211 | 1378 / 407 / 217 | 1 | 9.4 |  |
 | rui:form-fill-sequence (carried, not re-swept) | PASS | 518365 / 516197 / 515153 | 518387 / 516294 / 515207 | 1 | 1.46 |  |
-| rui:frosted-glass-wipe | WEAK | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 10.48 | export differs from the preview in 41263 px (8% of the drawn area) after blurring away anti-aliasing |
+| rui:frosted-glass-wipe | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 2.37 |  |
 | rui:funnel-chart | PASS | 16307 / 17714 / 17697 | 16216 / 17602 / 17587 | 1 | 3.79 |  |
 | rui:gantt-timeline (carried, not re-swept) | PASS | 2975 / 2983 / 2989 | 3032 / 3051 / 3045 | 1 | 14.21 |  |
 | rui:gauge-dial | PASS | 6572 / 6698 / 6674 | 6460 / 6583 / 6572 | 0.999 | 7.43 |  |
@@ -416,7 +416,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:light-sweep-text (carried, not re-swept) | PASS | 9454 / 9276 / 9241 | 9336 / 9211 / 9178 | 1 | 5.53 |  |
 | rui:light-tunnel-bg (carried, not re-swept) | PASS | 518400 / 518400 / 518400 | 518400 / 518400 / 518400 | 1 | 0.96 |  |
 | rui:line-chart-draw (carried, not re-swept) | PASS | 46376 / 48553 / 45978 | 45443 / 50093 / 48289 | 1 | 4.1 |  |
-| rui:liquid-text-morph | WEAK | 8370 / 8716 / 8996 | 5008 / 8109 / 8179 | 0.746 | 46.17 | export differs from the preview in 5005 px (59% of the drawn area) after blurring away anti-aliasing |
+| rui:liquid-text-morph | PASS | 5131 / 8532 / 8640 | 5008 / 8109 / 8179 | 1 | 8.07 |  |
 | rui:live-code-split (carried, not re-swept) | PASS | 518382 / 517782 / 517186 | 518386 / 517891 / 517524 | 1 | 2.49 |  |
 | rui:logo-reveal (carried, not re-swept) | PASS | 518400 / 518277 / 517663 | 518400 / 518219 / 518042 | 1 | 2.35 |  |
 | rui:logo-wall | PASS | 518390 / 517458 / 517832 | 518400 / 517520 / 517344 | 1 | 1.39 |  |
@@ -554,7 +554,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | tpl:free:logo-split-reveal (carried, not re-swept) | PASS | 518340 / 517930 / 517962 | 518288 / 517970 / 518038 | 1 | 0.49 |  |
 | tpl:free:logo-stroke-draw (carried, not re-swept) | PASS | 518400 / 518400 / 518303 | 518400 / 518400 / 518304 | 1 | 2.08 |  |
 | tpl:free:loop-grid-wave (carried, not re-swept) | PASS | 511247 / 508044 / 510830 | 510520 / 507983 / 510520 | 1 | 1.05 |  |
-| tpl:free:lower-third-glass-card | WEAK | 348070 / 495494 / 508221 | 39877 / 476169 / 510057 | 0.117 | 1.16 | preview and export disagree (coverage 0.117) |
+| tpl:free:lower-third-glass-card | WEAK | 348122 / 495605 / 508330 | 39877 / 476169 / 510058 | 0.117 | 1.16 | preview and export disagree (coverage 0.117) |
 | tpl:free:neon-sign (carried, not re-swept) | PASS | 518400 / 518025 / 513111 | 518400 / 518109 / 512694 | 1 | 0.22 |  |
 | tpl:free:parallax-pan (carried, not re-swept) | PASS | 413046 / 410250 / 326119 | 412257 / 410294 / 328270 | 0.999 | 1.42 |  |
 | tpl:free:particle-snow (carried, not re-swept) | PASS | 148298 / 293387 / 517837 | 131506 / 261618 / 517947 | 0.953 | 1.81 |  |
