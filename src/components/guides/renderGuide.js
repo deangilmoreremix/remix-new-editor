@@ -372,7 +372,7 @@ export function renderGuideHtml(g, allCount, groups = []) {
     `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(g.reel.poster)}" src="${esc(g.reel.src)}" aria-label="${esc(g.name)} step-by-step reel"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} reel, ${reelMm}"></button><span class="sg-tour-len">VIDEO · ${reelMm}</span></div>`));
 
   add('demos', `Feature demos (${(g.clips || []).length})`, g.clips && g.clips.length && section('demos', `${g.name} feature demos`,
-    `${g.clips.length} short silent screen recordings, one per feature, made in the real editor with real typing. Each one also appears next to its feature below.`,
+    g.clipsSubset ? `${g.clips.length} short screen recordings with a voice-over, made in the real editor. Press play and turn your sound on.` : `${g.clips.length} short silent screen recordings, one per feature, made in the real editor with real typing. Each one also appears next to its feature below.`,
     `<div class="sg-clips">${g.clips.map(clipCard).join('')}</div>`));
   add('walkthrough', 'Walkthrough', g.walkthrough && walkthroughSection(g));
   // Walkthrough videos for the feature (src/data/featureVideos.json). Same player as the tour; the wiring handles every .sg-tour.
