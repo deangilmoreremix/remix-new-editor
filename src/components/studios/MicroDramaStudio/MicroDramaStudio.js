@@ -9,7 +9,10 @@ import { createDropdown } from './dropdown.js';
 import { createComposer } from './composer.js';
 import { createJobs } from './jobs.js';
 import { createProjectStore } from './project.js';
-import { scriptStep, assetsStep, storyboardStep } from './stepsStory.js';
+import { scriptStep, assetsStep, storyboardProps } from './stepsStory.js';
+import { createIsland } from './aid/island.js';
+import { StepStrip } from './aid/StepStrip.jsx';
+import { StoryboardStep } from './aid/StoryboardStep.jsx';
 import { videoStep, voiceStep, exportStep } from './stepsMedia.js';
 
 const STEPS = [
@@ -21,7 +24,24 @@ const STEPS = [
   ['voice', 'Voice', 'Spoken lines and lip sync.'],
   ['export', 'Export', 'One joined video with subtitles.'],
 ];
-const RENDERERS = { script: scriptStep, assets: assetsStep, storyboard: storyboardStep, video: videoStep, voice: voiceStep, export: exportStep };
+const RENDERERS = { script: scriptStep, assets: assetsStep, video: videoStep, voice: voiceStep, export: exportStep };
+// Which running action belongs to which step, for the step bar's spinner.
+const ACTION_STEP = { script: 'script', rewrite: 'script', assets: 'assets', images: 'assets', storyboard: 'storyboard', frames: 'storyboard', videos: 'video', voices: 'voice', lipsync: 'voice', export: 'export' };
+
+function doneSteps(p) {
+  if (!p) return {};
+  const all = (list, test) => list.length > 0 && list.every(test);
+  const clips = all(p.shots, (s) => s.video_url);
+  return {
+    settings: true,
+    script: all(p.scenes, (s) => s.script?.trim()),
+    assets: all(p.assets, (a) => a.image_url),
+    storyboard: all(p.shots, (s) => s.frame_url),
+    video: clips,
+    voice: clips && p.shots.every((s) => !s.dialogue?.trim() || s.voice_url),
+    export: !!p.export?.video_url,
+  };
+}
 
 export function MicroDramaStudio() {
   const container = el('div', 'w-full h-full flex flex-col items-center justify-start bg-app-bg relative p-4 md:p-6 overflow-y-auto custom-scrollbar overflow-x-hidden');
@@ -33,8 +53,10 @@ export function MicroDramaStudio() {
   const hero = el('div', 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up w-full');
   hero.appendChild(createStudioHeader('microdrama', 'MicroDrama Studio', 'Turn one story idea into a short drama'));
 
-  const nav = el('nav', 'w-full flex gap-2 overflow-x-auto no-scrollbar pb-3');
+  const nav = el('nav', 'w-full pb-3');
   nav.setAttribute('aria-label', 'Steps');
+  const stepBar = createIsland(nav, StepStrip);
+  const storyboard = createIsland(el('div', 'w-full'), StoryboardStep);
   const status = el('div', 'w-full text-xs text-white/70');
   status.setAttribute('role', 'status');
   const saveBar = el('div', 'hidden w-full flex-wrap items-center gap-2 py-2');
@@ -104,15 +126,18 @@ export function MicroDramaStudio() {
     for (const sync of registry) sync();
   }
 
+  function go(id) { step = id; render(); }
+
   function render() {
     const project = store.draft;
     if (!project) step = 'settings';
-    nav.replaceChildren(...STEPS.map(([id, label, help]) => {
-      const b = button(label, `${CONTROL_BTN} text-xs font-bold ${id === step ? 'text-primary border-primary/45' : 'text-white'}`, `${label} step`, help, () => { step = id; render(); });
-      b.disabled = id !== 'settings' && !project;
-      if (id === step) b.setAttribute('aria-current', 'step');
-      return b;
-    }));
+    const done = doneSteps(project);
+    const running = project?.task?.running ? ACTION_STEP[project.task.action] : null;
+    stepBar.render({
+      current: step,
+      steps: STEPS.map(([id, label, help]) => ({ id, label, help, done: !!done[id], disabled: id !== 'settings' && !project, generating: running === id })),
+      onStep: go,
+    });
     if (project && filled !== project.id) composer.fill(project.settings);
     filled = project?.id || null;
 
@@ -124,12 +149,20 @@ export function MicroDramaStudio() {
     registry = [];
     settingsView.classList.toggle('hidden', step !== 'settings');
     settingsView.classList.toggle('flex', step === 'settings');
-    body.replaceChildren(...(step === 'settings' ? [] : RENDERERS[step]({ store, registry, rerender: render })));
+    const context = { store, registry, rerender: render, go };
+    if (step === 'storyboard') {
+      // The React view stays mounted across renders, so the chosen view and the open editor survive.
+      if (body.firstChild !== storyboard.host) body.replaceChildren(storyboard.host);
+      storyboard.render({ key: project.id, ...storyboardProps(context) });
+    } else {
+      storyboard.unmount();
+      body.replaceChildren(...(step === 'settings' ? [] : RENDERERS[step](context)));
+    }
     syncComposer();
     syncDirty();
   }
 
-  container.cleanup = () => { jobs.dispose(); store.dispose(); dropdown.close(); };
+  container.cleanup = () => { jobs.dispose(); store.dispose(); dropdown.close(); stepBar.unmount(); storyboard.unmount(); };
 
   render();
   jobs.init();

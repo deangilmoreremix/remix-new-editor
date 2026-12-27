@@ -309,7 +309,7 @@
         "name": "MicroDrama Studio",
         "route": "microdrama",
         "shortDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
-        "features": 9,
+        "features": 10,
         "thumbnail": "/guides/microdrama-studio/overview.webp"
       },
       {

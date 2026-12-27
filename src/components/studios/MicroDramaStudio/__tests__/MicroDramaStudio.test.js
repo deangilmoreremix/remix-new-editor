@@ -182,3 +182,66 @@ describe('MicroDrama Studio', () => {
     });
   });
 });
+
+describe('MicroDrama Studio storyboard view', () => {
+  const id = 'd'.repeat(32);
+  const shot = (sid, extra) => ({ id: sid, scene_id: 's1', visual: `visual ${sid}`, motion: '', audio: '', speaker: '', dialogue: '', asset_ids: [], ...extra });
+  const project = {
+    id, settings: { mode: 'idea2video', idea: 'a story', style: 'Cinematic', aspect_ratio: '16:9', clip_seconds: 5, video_model: 'seedance' },
+    story: '', scenes: [{ id: 's1', title: 'One', script: 'x' }], assets: [], shots: [shot('a', { frame_url: 'https://x/media/a.png' }), shot('b')], export: {}, task: { running: false },
+  };
+  let studio;
+  const tick = () => vi.advanceTimersByTimeAsync(0);
+  beforeEach(async () => {
+    vi.clearAllMocks(); vi.useFakeTimers(); document.body.innerHTML = '';
+    studio = MicroDramaStudio(); document.body.appendChild(studio);
+    projects.create.mockResolvedValue(JSON.parse(JSON.stringify(project)));
+    projects.estimate.mockResolvedValue({ total: 0.2, items: 1, unpriced: 0 });
+    type('a story');
+    button('Step by step').click();
+    await tick();
+    button('Next step').click(); // Script -> Assets
+    button('Next step').click(); // Assets -> Storyboard
+    await tick();
+  });
+  afterEach(() => { studio.cleanup(); vi.useRealTimers(); });
+
+  it('ticks finished steps, counts frames and switches between list and cards', async () => {
+    expect($('[aria-current="step"]').textContent).toBe('Storyboard');
+    expect(button('Script').dataset.done).toBe('true');
+    expect(button('Storyboard').dataset.done).toBeUndefined();
+    expect(studio.textContent).toContain('Storyboard progress: 1/2');
+    expect(studio.querySelectorAll('.storyboard-list-item')).toHaveLength(2);
+    button('▦ Cards').click();
+    await tick();
+    expect(studio.querySelectorAll('.storyboard-card')).toHaveLength(2);
+    for (const c of studio.querySelectorAll('nav button, .md-aid button, .md-aid a, .md-aid summary')) expect(findHelp(c)?.entry.summary, c.textContent).toBeTruthy();
+  });
+
+  it('shows the estimate before making a frame and runs it only on Confirm', async () => {
+    button('Make frame').click();
+    await tick();
+    expect(projects.action).not.toHaveBeenCalled();
+    projects.action.mockResolvedValue(JSON.parse(JSON.stringify(project)));
+    button('Confirm make frame ($0.20)').click();
+    await tick();
+    expect(projects.action).toHaveBeenCalledWith(id, { action: 'frames', ids: ['b'] });
+  });
+
+  it('edits, copies and deletes shots, then saves them', async () => {
+    button('Edit script').click();
+    await tick();
+    expect($('textarea[aria-label="Visual"]').value).toBe('visual a');
+    button('Copy shot').click();
+    expect(studio.querySelectorAll('.storyboard-list-item')).toHaveLength(3);
+    expect(button('Make missing frames').disabled).toBe(true);
+    button('Delete shot').click();
+    projects.patch.mockResolvedValue(JSON.parse(JSON.stringify(project)));
+    button('Save changes').click();
+    await tick();
+    const saved = projects.patch.mock.calls[0][1].shots;
+    expect(saved.map((s) => s.visual)).toEqual(['visual a', 'visual b']);
+    expect(saved[0].id).not.toBe('a');
+    expect(saved[0].frame_url).toBeUndefined();
+  });
+});

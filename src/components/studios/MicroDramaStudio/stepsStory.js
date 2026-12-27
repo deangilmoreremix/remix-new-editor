@@ -1,5 +1,5 @@
-// Script, Assets and Storyboard steps.
-import { el, button, CONTROL_BTN, PANEL, GRID, FIELD, SECTION_LABEL, tip } from './ui.js';
+// Script and Assets steps, and the data behind the Storyboard step.
+import { el, button, CONTROL_BTN, PANEL, GRID, FIELD, tip } from './ui.js';
 import { newId } from './project.js';
 import { field, media, failure, paidBar, redoButton, removeButton } from './widgets.js';
 
@@ -68,46 +68,43 @@ export function assetsStep({ store, registry, rerender }) {
   return nodes;
 }
 
-export function storyboardStep({ store, registry, rerender }) {
+/** Data, actions and paid buttons for the Storyboard step's React view (aid/StoryboardStep.jsx). */
+export function storyboardProps({ store, registry, rerender, go }) {
   const p = store.draft;
-  const nodes = [
-    paidBar(store, registry, { label: p.shots.length ? 'Fill missing shots' : 'Make storyboard', hint: 'Plans the shots for each scene that has none.', action: 'storyboard', empty: p.scenes.length ? null : 'Write the script first.' }),
-    paidBar(store, registry, { label: 'Make missing frames', hint: 'Makes the first frame of each shot from its assets\' images.', action: 'frames', empty: p.shots.some((s) => !s.frame_url) ? null : 'No frames are missing.' }),
-  ];
-  const characters = p.assets.filter((a) => a.kind === 'character' && a.name).map((a) => [a.name, a.name]);
-  p.scenes.forEach((scene, i) => {
-    const head = el('div', 'flex items-center gap-3 flex-wrap');
-    head.append(el('h3', SECTION_LABEL, scene.title || `Scene ${i + 1}`), redoButton(store, registry, { label: 'Redo scene shots', hint: 'Plans this scene\'s shots again, replacing them.', action: 'storyboard', id: scene.id }));
-    const grid = el('div', GRID);
-    for (const shot of p.shots.filter((s) => s.scene_id === scene.id)) {
-      const card = el('div', PANEL);
-      if (shot.frame_url) card.appendChild(media('img', shot.frame_url, 'First frame'));
-      const chips = el('div', 'flex flex-wrap gap-2');
-      for (const asset of p.assets) {
-        const box = el('input');
-        box.type = 'checkbox';
-        box.checked = shot.asset_ids?.includes(asset.id);
-        box.disabled = store.busy();
-        box.onchange = () => { shot.asset_ids = box.checked ? [...(shot.asset_ids || []), asset.id] : shot.asset_ids.filter((x) => x !== asset.id); store.edit(); };
-        const label = el('label', 'flex items-center gap-1 text-xs text-white/70');
-        label.append(tip(box, asset.name || 'Asset', 'Uses this asset\'s image in the shot\'s frame.'), el('span', '', asset.name || 'Unnamed'));
-        chips.appendChild(label);
-      }
-      const speakers = [['', 'Nobody'], ...characters];
-      if (shot.speaker && !speakers.some(([v]) => v === shot.speaker)) speakers.push([shot.speaker, shot.speaker]);
-      card.append(...[failure(shot),
-        field(store, shot, 'visual', 'Visual', 'What the first frame shows. Changing this clears the frame and clips.', { rows: 3 }),
-        field(store, shot, 'motion', 'Motion', 'What moves in the clip. Changing this clears the clips.', { rows: 2 }),
-        field(store, shot, 'audio', 'Sound', 'What is heard. Changing this clears the clips.'),
-        field(store, shot, 'speaker', 'Speaker', 'Who says the line.', { options: speakers }),
-        field(store, shot, 'dialogue', 'Dialogue', 'The spoken line. Changing this clears voice and lip sync.', { rows: 2 }),
-        chips,
-        redoButton(store, registry, { label: shot.frame_url ? 'Redo frame' : 'Make frame', hint: 'Makes this shot\'s first frame.', action: 'frames', id: shot.id }),
-        removeButton(store, p.shots, shot, 'shot', rerender),
-      ].filter(Boolean));
-      grid.appendChild(card);
-    }
-    nodes.push(head, grid, addButton(store, 'shot', () => { p.shots.push({ id: newId(), scene_id: scene.id, visual: '', motion: '', audio: '', speaker: '', dialogue: '', asset_ids: [] }); store.edit(); rerender(); }));
-  });
-  return nodes;
+  const changed = () => { store.edit(); rerender(); };
+  const tools = {
+    batch: [
+      paidBar(store, registry, { label: p.shots.length ? 'Fill missing shots' : 'Make storyboard', hint: 'Plans the shots for each scene that has none.', action: 'storyboard', empty: p.scenes.length ? null : 'Write the script first.' }),
+      paidBar(store, registry, { label: 'Make missing frames', hint: 'Makes the first frame of each shot from its assets\' images.', action: 'frames', empty: p.shots.some((s) => !s.frame_url) ? null : 'No frames are missing.' }),
+    ],
+    scene: new Map(p.scenes.map((scene) => [scene.id, redoButton(store, registry, { label: 'Redo scene shots', hint: 'Plans this scene\'s shots again, replacing them.', action: 'storyboard', id: scene.id })])),
+    frame: new Map(p.shots.map((shot) => [shot.id, redoButton(store, registry, { label: shot.frame_url ? 'Redo frame' : 'Make frame', hint: 'Makes this shot\'s first frame.', action: 'frames', id: shot.id })])),
+  };
+  const blank = (sceneId) => ({ id: newId(), scene_id: sceneId, visual: '', motion: '', audio: '', speaker: '', dialogue: '', asset_ids: [] });
+  const ops = {
+    go,
+    edit: () => store.edit(),
+    /** Before the shot `beforeId`, or after the scene's last shot. */
+    insert(sceneId, beforeId) {
+      let at = p.shots.findIndex((s) => s.id === beforeId);
+      if (at < 0) at = p.shots.findLastIndex((s) => s.scene_id === sceneId) + 1 || p.shots.length;
+      p.shots.splice(at, 0, blank(sceneId));
+      changed();
+    },
+    copy(shot) {
+      const { scene_id: sceneId, visual, motion, audio, speaker, dialogue, asset_ids: ids } = shot;
+      p.shots.splice(p.shots.indexOf(shot) + 1, 0, { ...blank(sceneId), visual, motion, audio, speaker, dialogue, asset_ids: [...(ids || [])] });
+      changed();
+    },
+    remove(shot) { p.shots.splice(p.shots.indexOf(shot), 1); changed(); },
+    /** Reorders within one scene; the gateway orders shots by scene. */
+    move(fromId, toId) {
+      const from = p.shots.findIndex((s) => s.id === fromId);
+      const to = p.shots.findIndex((s) => s.id === toId);
+      if (from < 0 || to < 0 || from === to || p.shots[from].scene_id !== p.shots[to].scene_id) return;
+      p.shots.splice(to, 0, ...p.shots.splice(from, 1));
+      changed();
+    },
+  };
+  return { project: p, busy: store.busy(), tools, ops };
 }
