@@ -6902,7 +6902,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
       const brandedResult: GenerationResult = {
         // An animated GIF is shown and saved as a picture (a <video> cannot play it).
-        type: exported.extension === 'gif' ? 'image' : 'video',
+        type: (exported.extension === 'gif' || exported.extension === 'webp') ? 'image' : 'video',
         url: objectUrl,
         metadata: {
           source: 'branded-render',
@@ -6915,14 +6915,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       lastResultRef.current = brandedResult
       setResult(brandedResult)
-      setResultTab(exported.extension === 'gif' ? 'images' : 'videos')
+      setResultTab((exported.extension === 'gif' || exported.extension === 'webp') ? 'images' : 'videos')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'complete',
         progress: 100,
         progressMessage: 'Branded video ready',
       })
-      notice.complete({ kind: exported.extension === 'gif' ? 'image' : 'video', downloaded: true }) // the file was handed to the device above
+      notice.complete({ kind: (exported.extension === 'gif' || exported.extension === 'webp') ? 'image' : 'video', downloaded: true }) // the file was handed to the device above
       // Hand the rendered result back to whoever opened the modal (studio
       // hand-off) and, when a return destination was requested, to that studio.
       completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original, {

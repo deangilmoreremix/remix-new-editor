@@ -17,6 +17,7 @@ import { totalDurationInFrames } from './preview/presets'
 import { GIF_EXPORT_FPS, GIF_EXPORT_LIMITS, gifBlocker, planGifExport } from './gifPlan'
 import type { PreviewInputProps } from './preview/types'
 import { keepViewerAdjustments, stripViewerOverride } from './preview/viewerOverride'
+import { buildAnimatedWebp, type WebpFrame } from './webpAnim'
 import { claimRenderSlot, clampProgress, friendlyRenderError, rasterizeSvgImages, type WebExportOptions, type WebExportResult } from './webExport'
 
 type RenderFrames = (options: {
@@ -34,6 +35,16 @@ export type { GifExportPlan } from './gifPlan'
 export interface GifExportOptions extends Pick<WebExportOptions, 'inputProps' | 'onProgress' | 'signal' | 'applyViewerAdjustments'> {
   /** Test seam: the frame renderer to use instead of @remotion/web-renderer. */
   renderFrames?: RenderFrames
+  /** 'webp' writes an animated WebP (same frames, plan and limits as the GIF; frames encoded by the browser, muxed by `webpAnim.ts`). */
+  animated?: 'gif' | 'webp'
+  /** Test seam: encodes the scratch canvas as a still WebP. */
+  encodeWebpFrame?: (canvas: HTMLCanvasElement) => Promise<Uint8Array>
+}
+
+async function canvasToWebp(canvas: HTMLCanvasElement): Promise<Uint8Array> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85))
+  if (!blob || blob.type !== 'image/webp') throw new Error('This browser cannot encode WebP frames.')
+  return new Uint8Array(await blob.arrayBuffer())
 }
 
 /** Never throws: every failure is a classified result, like `exportPersonalizedVideo`. */
@@ -70,12 +81,14 @@ export async function exportPersonalizedGif(options: GifExportOptions): Promise<
       return { ok: false, reason: 'unsupported-browser', error: `Could not load the in-browser renderer: ${error instanceof Error ? error.message : String(error)}` }
     }
 
-    const writer = await createGifWriter()
+    const asWebp = options.animated === 'webp'
+    const writer = asWebp ? null : await createGifWriter()
+    const webpFrames: WebpFrame[] = []
     const fps = settings.fps > 0 ? settings.fps : 30
     const composition = { id: PERSONALIZATION_COMPOSITION_ID, component: PersonalizationComposition, width: settings.width, height: settings.height, fps, durationInFrames: total, defaultProps: inputProps }
     const scratch = document.createElement('canvas')
     scratch.width = plan.width; scratch.height = plan.height
-    const ctx = scratch.getContext('2d', { willReadFrequently: true })
+    const ctx = scratch.getContext('2d', { willReadFrequently: !asWebp })
     if (!ctx) return { ok: false, reason: 'unsupported-browser', error: 'This browser cannot read frames for a GIF.' }
     let done = 0
     for (let at = 0; at < plan.frames.length; at += GIF_EXPORT_LIMITS.chunk) {
@@ -86,15 +99,17 @@ export async function exportPersonalizedGif(options: GifExportOptions): Promise<
         const canvas = await shot.canvas()
         ctx.clearRect(0, 0, plan.width, plan.height)
         ctx.drawImage(canvas as unknown as CanvasImageSource, 0, 0, plan.width, plan.height)
-        writer.add(ctx.getImageData(0, 0, plan.width, plan.height).data, plan.width, plan.height, GIF_EXPORT_LIMITS.delayMs)
+        if (asWebp) webpFrames.push({ bytes: await (options.encodeWebpFrame ?? canvasToWebp)(scratch), durationMs: GIF_EXPORT_LIMITS.delayMs })
+        else writer!.add(ctx.getImageData(0, 0, plan.width, plan.height).data, plan.width, plan.height, GIF_EXPORT_LIMITS.delayMs)
         done += 1
       }
       onProgress?.(clampProgress(done / plan.frames.length) * 0.98)
     }
     if (slot.controller.signal.aborted) return cancelled()
-    const bytes = writer.finish()
+    const bytes = asWebp ? buildAnimatedWebp(webpFrames) : writer!.finish()
     onProgress?.(1)
-    return { ok: true, blob: new Blob([bytes as BlobPart], { type: 'image/gif' }), mimeType: 'image/gif', extension: 'gif', warning: inputProps.audioUrl || settings.audioTracks?.length ? 'A GIF has no sound, so the audio was left out.' : null }
+    const mimeType = asWebp ? 'image/webp' : 'image/gif'
+    return { ok: true, blob: new Blob([bytes as BlobPart], { type: mimeType }), mimeType, extension: asWebp ? 'webp' : 'gif', warning: inputProps.audioUrl || settings.audioTracks?.length ? `${asWebp ? 'An animated WebP' : 'A GIF'} has no sound, so the audio was left out.` : null }
   } catch (error) {
     if (slot.controller.signal.aborted) return cancelled()
     return { ok: false, reason: 'render-failed', error: friendlyRenderError(error) }

@@ -5,7 +5,7 @@ import { slide } from '@remotion/transitions/slide'
 import { wipe } from '@remotion/transitions/wipe'
 import { clockWipe } from '@remotion/transitions/clock-wipe'
 import { iris } from '@remotion/transitions/iris'
-import { sceneTransitionFrames, sceneTransitionProgress, type SceneTransition, type SceneTransitionId } from './sceneTransition'
+import { sceneTransitionFrames, sceneTransitionProgress, twoDTransitionStyle, type SceneTransition, type SceneTransitionId } from './sceneTransition'
 
 const noop = () => {}
 
@@ -33,6 +33,18 @@ interface Props {
 /** One side of a scene transition: draws `children` the way the presentation shows the entering / exiting scene at `progress`. */
 export function SceneTransitionSide({ id, direction, progress, durationFrames, width, height, children }: Props): React.JSX.Element {
   const presentation = React.useMemo(() => presentationFor(id, width, height), [id, width, height])
+  if (id === 'flip-2d' || id === 'cube-2d') {
+    // 2D look only (scaleX + skew + a dark overlay): no CSS perspective, so the web renderer draws what the preview draws.
+    const st = twoDTransitionStyle(id, direction, progress)
+    return (
+      <div data-scene-transition={id} style={{ position: 'absolute', inset: 0, overflow: 'hidden', opacity: st.visible ? 1 : 0 }}>
+        <div style={{ position: 'absolute', inset: 0, transformOrigin: `${st.originX} 50%`, transform: `scaleX(${st.scaleX}) skewY(${st.skewYDeg}deg)` }}>
+          {children}
+          <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: st.shade, pointerEvents: 'none' }} />
+        </div>
+      </div>
+    )
+  }
   const Component = presentation.component as React.ComponentType<Record<string, unknown>>
   return (
     <Component

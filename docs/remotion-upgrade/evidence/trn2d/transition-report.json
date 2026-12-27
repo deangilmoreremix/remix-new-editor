@@ -1,0 +1,75 @@
+{
+  "intro": "scene-logo-intro",
+  "outro": "scene-kinetic-text",
+  "introLen": 90,
+  "outroLen": 150,
+  "D": 24,
+  "MAIN": 90,
+  "totalPixels": 2073600,
+  "report": [
+    {
+      "id": "flip-2d",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 0,
+          "previewVsHardCutPx": 31991,
+          "exportVsHardCutPx": 32099,
+          "previewVsIntroOnlyPx": 2073600,
+          "previewVsMainOnlyPx": 31991
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 0,
+          "previewVsHardCutPx": 31991,
+          "exportVsHardCutPx": 32099
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    },
+    {
+      "id": "cube-2d",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 6456,
+          "previewVsHardCutPx": 1061281,
+          "exportVsHardCutPx": 1061484,
+          "previewVsIntroOnlyPx": 1884400,
+          "previewVsMainOnlyPx": 1061281
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 9484,
+          "previewVsHardCutPx": 1068405,
+          "exportVsHardCutPx": 1071176
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    }
+  ]
+}

@@ -65,3 +65,14 @@ describe('animated GIF format', () => {
     expect(m.exportOutputSize(n, { width: 1920, height: 1080 })?.width).toBe(m.GIF_MAX_WIDTH)
   })
 })
+
+describe('animated WebP format', () => {
+  it('is accepted (old stored values still load), resolves to the webp path and caps the width', async () => {
+    const m = await import('../exportPrefs')
+    const n = m.normalizeExportPrefs({ ...m.DEFAULT_EXPORT_PREFS, format: 'webp' } as never)
+    expect(n.format).toBe('webp')
+    expect(m.resolveExportOptions(n, { width: 1920, height: 1080 } as never)).toMatchObject({ webp: true })
+    expect(m.exportOutputSize(n, { width: 1920, height: 1080 })?.width).toBe(m.GIF_MAX_WIDTH)
+    expect(m.normalizeExportPrefs({ format: 'bogus' } as never).format).toBe('auto')
+  })
+})

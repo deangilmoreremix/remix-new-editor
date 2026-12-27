@@ -37,16 +37,16 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
   const size = exportOutputSize(prefs, settings)
   if (!settings || !size) return null // no project settings yet (nothing to export)
   const gifReason = gifBlocker(settings)
-  const isGif = prefs.format === 'gif'
+  const isGif = prefs.format === 'gif' || prefs.format === 'webp'
   const seconds = settings.durationInFrames / Math.max(1, settings.fps)
   const noEncoder = support && !support.mp4.ok && !support.webm.ok
   // GIF needs no video encoder (frames are drawn by the renderer and written by a small JavaScript encoder), only a project that fits in one.
-  const formatOk = (id: ExportFormatChoice) => (id === 'gif' ? !gifReason : !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok))
-  const formatReason = (id: ExportFormatChoice) => (id === 'gif' ? gifReason : !support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
+  const formatOk = (id: ExportFormatChoice) => ((id === 'gif' || id === 'webp') ? !gifReason : !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok))
+  const formatReason = (id: ExportFormatChoice) => ((id === 'gif' || id === 'webp') ? gifReason : !support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
   const unsupported = (['mp4', 'webm'] as const).filter((id) => !formatOk(id)).map((id) => formatReason(id)).filter(Boolean) as string[]
   // An explicitly chosen format this browser cannot make: say so before the render, not after.
   const chosenMissing = prefs.format !== 'auto' && !formatOk(prefs.format)
-  const missingReason = prefs.format === 'gif' ? gifReason : null
+  const missingReason = isGif ? gifReason : null
 
   return (
     <div data-testid="export-settings" style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -91,7 +91,7 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
         )}
         {chosenMissing && <p data-testid="export-format-missing" role="alert" style={{ ...hintStyle, margin: '4px 0 0', color: C.danger }}>{missingReason ?? 'The chosen format is not available in this browser. Choose Automatic or the other format.'}</p>}
         {!chosenMissing && gifReason && <p data-testid="export-gif-unavailable" style={{ ...hintStyle, margin: '4px 0 0' }}>Animated GIF: {gifReason}</p>}
-        {isGif && !gifReason && <p data-testid="export-gif-note" style={{ ...hintStyle, margin: '4px 0 0' }}>Animated GIF: no sound, 480 pixels wide at most, 12.5 frames a second, up to 32 seconds. Files are larger than MP4 for the same length.</p>}
+        {isGif && !gifReason && <p data-testid="export-gif-note" style={{ ...hintStyle, margin: '4px 0 0' }}>{prefs.format === 'webp' ? 'Animated WebP' : 'Animated GIF'}: no sound, 480 pixels wide at most, 12.5 frames a second, up to 32 seconds. Files are larger than MP4 for the same length.</p>}
         {support && !unsupported.length && <p style={{ ...hintStyle, margin: '4px 0 0' }}>Automatic gives MP4 (H.264) when this browser can encode it, otherwise WebM. Both formats are available here.</p>}
       </div>
 

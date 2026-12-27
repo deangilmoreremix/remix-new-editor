@@ -95,6 +95,8 @@ export interface WebExportOptions {
   videoBitrate?: WebExportQuality
   /** Make an animated GIF instead of a video (see `gifExport.ts`): 480 px wide at most, no sound, same length as the video. Codec/quality/scale are ignored. */
   gif?: boolean
+  /** Make an animated WebP instead (same frames and limits as the GIF, see `gifExport.ts` / `webpAnim.ts`). */
+  webp?: boolean
 }
 
 /** The renderer's video quality presets, lowest to highest bitrate. */
@@ -471,9 +473,9 @@ async function exportPersonalizedVideoPrepared(
     return { ok: false, reason: 'cancelled', error: 'Render cancelled before it started.' }
   }
 
-  if (options.gif) {
+  if (options.gif || options.webp) {
     const { exportPersonalizedGif } = await import('./gifExport')
-    return exportPersonalizedGif({ inputProps: rawInputProps, onProgress, signal, applyViewerAdjustments: options.applyViewerAdjustments })
+    return exportPersonalizedGif({ animated: options.webp ? 'webp' : 'gif', inputProps: rawInputProps, onProgress, signal, applyViewerAdjustments: options.applyViewerAdjustments })
   }
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are

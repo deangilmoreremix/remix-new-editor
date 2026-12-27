@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { MAX_SCENE_TRANSITION_FRAMES, SCENE_TRANSITIONS, normalizeSceneTransition, sceneTransitionFrames, sceneTransitionProgress } from '../sceneTransition'
+import { MAX_SCENE_TRANSITION_FRAMES, SCENE_TRANSITIONS, normalizeSceneTransition, sceneTransitionFrames, sceneTransitionProgress, twoDTransitionStyle } from '../sceneTransition'
 import { createDefaultPreviewSettings, normalizePreviewSettings, totalDurationInFrames } from '../presets'
 import { videoGainAt } from '../audioMix'
 
 describe('scene transition settings', () => {
   it('lists the @remotion/transitions presentations used', () => {
-    expect(SCENE_TRANSITIONS.map((t) => t.id)).toEqual(['fade', 'slide', 'wipe', 'clock-wipe', 'iris'])
+    expect(SCENE_TRANSITIONS.map((t) => t.id)).toEqual(['fade', 'slide', 'wipe', 'clock-wipe', 'iris', 'flip-2d', 'cube-2d'])
   })
   it('normalizes saved data and drops junk', () => {
     expect(normalizeSceneTransition(undefined)).toBeUndefined()
@@ -20,6 +20,23 @@ describe('scene transition settings', () => {
     expect(normalizePreviewSettings(JSON.parse(JSON.stringify(s))).sceneTransition).toBeUndefined()
     const back = normalizePreviewSettings(JSON.parse(JSON.stringify({ ...s, sceneTransition: { id: 'wipe', durationFrames: 20, timing: 'linear' } })))
     expect(back.sceneTransition).toEqual({ id: 'wipe', durationFrames: 20, timing: 'linear' })
+  })
+})
+
+describe('2D flip / cube approximations', () => {
+  it('are accepted under their own ids; the 3D ids stay rejected', () => {
+    expect(normalizeSceneTransition({ id: 'flip-2d', durationFrames: 20 })).toEqual({ id: 'flip-2d', durationFrames: 20, timing: 'linear' })
+    expect(normalizeSceneTransition({ id: 'cube-2d' })?.id).toBe('cube-2d')
+    expect(normalizeSceneTransition({ id: 'cube' })).toBeUndefined()
+  })
+  it('entering grows from edge-on to full and exiting shrinks, with matching shading', () => {
+    for (const id of ['flip-2d', 'cube-2d'] as const) {
+      const a = twoDTransitionStyle(id, 'entering', 0), z = twoDTransitionStyle(id, 'entering', 1)
+      expect(a.visible).toBe(false); expect(z).toMatchObject({ scaleX: 1, shade: 0, visible: true })
+      expect(twoDTransitionStyle(id, 'exiting', 0).scaleX).toBe(1); expect(twoDTransitionStyle(id, 'exiting', 1).visible).toBe(false)
+      let prev = 0
+      for (let i = 0; i <= 20; i++) { const s = twoDTransitionStyle(id, 'entering', i / 20).scaleX; expect(s).toBeGreaterThanOrEqual(prev - 1e-9); prev = s }
+    }
   })
 })
 
