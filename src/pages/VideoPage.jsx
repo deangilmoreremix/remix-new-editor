@@ -10,15 +10,25 @@
  */
 import '../../styles/video-page.css';
 import {
-  fetchPublicPage, fetchPageAvailability, fetchContactTokens, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, CONTACT_ID_RE,
+  fetchPublicPage, fetchPageAvailability, fetchContactPage, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, CONTACT_ID_RE,
 } from '../lib/landingPages/client.js';
 import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { createInteractionQueue } from '../lib/landingPages/interactive/interactionQueue.js';
+import { visitSession } from '../lib/landingPages/visitSession.js';
+import { clickEvent } from '../lib/landingPages/clickTracking.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
+import { publicQualification } from '../lib/landingPages/enhance/formRules.js';
+import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
+import { claimedSlug } from '../lib/landingPages/enhance/publishing.js';
+import { filterHiddenSections } from '../lib/landingPages/editor/visibilityRules.js';
+import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '../lib/landingPages/enhance/offerWindow.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
 import { assignVariant, abActive, applyPageVariant, applyPageVariantToEditor } from '../lib/landingPages/pageAbTest.js';
 import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
+
+// VP-072: the page is given the questions only, so the scoring rules are never drawn or used on the public page.
+const withPublicQualification = (c) => (c && c.qualification ? { ...c, qualification: publicQualification(c.qualification) } : c);
 
 function message(container, title, text) {
   container.replaceChildren();
@@ -66,10 +76,22 @@ export async function mountVideoPage(container, id, deps = {}) {
     return null;
   }
 
+  // Custom link name (VP-105): a page opened by its id (or the name in another case) is shown at its claimed /p/<name> address. Only the
+  // address bar changes; the id keeps working for every link already shared, and nothing is reloaded.
+  const canonical = claimedSlug(page);
+  if (canonical && id !== canonical) {
+    try { (deps.replaceUrl || ((u) => globalThis.history?.replaceState?.(null, '', u)))(`/p/${encodeURIComponent(canonical)}${globalThis.location?.search || ''}${globalThis.location?.hash || ''}`); } catch { /* the address bar is cosmetic */ }
+  }
+
   const rawContact = params.get('c');
   const contactId = rawContact && CONTACT_ID_RE.test(rawContact) ? rawContact : null;
   const fromUrl = tokensFromQuery(globalThis.location?.search || '');
-  const fromContact = contactId ? await (deps.fetchTokens || fetchContactTokens)(page.id, contactId) : {};
+  // The contact's tokens and its approved variant (server `contact` action: allow-listed fields only, never other contacts' data).
+  let contactVariant = null; let fromContact = {};
+  if (contactId) {
+    if (deps.fetchTokens) fromContact = await deps.fetchTokens(page.id, contactId);
+    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId); fromContact = r.tokens; contactVariant = r.variant; }
+  }
   const tokens = { ...fromUrl, ...fromContact };
 
   document.title = page.title || 'Video';
@@ -77,7 +99,15 @@ export async function mountVideoPage(container, id, deps = {}) {
   // essential-only choice events are counted but not tied to the contact. The page itself still personalizes and the lead form still works.
   const consent = (deps.consent || consentMode)();
   const trackContact = consent === 'full' ? contactId : null;
-  const track = (kind) => (consent === 'off' ? undefined : (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId: trackContact }));
+  const isEmbed = /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '');
+  // The per-visit counters (the owner's headline numbers) also go to the stored visit events, once per kind per page load.
+  const VISIT_KINDS = ['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete'];
+  const sentVisit = new Set();
+  const track = (kind) => {
+    if (consent === 'off') return undefined;
+    if (VISIT_KINDS.includes(kind) && !isEmbed && !sentVisit.has(kind)) { sentVisit.add(kind); interactions.push({ kind }, { now: kind === 'view' }); }  // the visit is sent at once so a quick reload or close never loses it
+    return (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId: trackContact });
+  };
   // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
   // and Retarget read (only for pages whose video was linked when the page was made).
   const videoId = pageVideoId(page);
@@ -91,9 +121,18 @@ export async function mountVideoPage(container, id, deps = {}) {
   }
   const abKind = (what) => (abActive(ab) && consent !== 'off' ? `ab_${what}_${variant === 'B' ? 'b' : 'a'}` : null);
   // Interactive-video cue events (shown, clicked, seek, form step): counters and ids only, batched. Off with consent=off; contact only with full consent.
-  const interactionSession = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0');
+  // One id per browser visit (kept in sessionStorage, so a reload is the same visitor): random, no cookie, no fingerprint, never tied to a person.
+  const interactionSession = consent === 'off' ? '' : visitSession(page.id); // Do Not Track / consent=off: no id is even created
   const interactions = createInteractionQueue({ send: (events) => (deps.recordInteraction || recordPageInteraction)(page.id, { session: interactionSession, events, contactId: trackContact }) });
   globalThis.addEventListener?.('pagehide', () => interactions.flush());
+  // A calendar link is a booking click, a hosted-checkout link a purchase click, any other page button a button click (each stored on its own).
+  if (consent !== 'off' && !isEmbed) {
+    container.addEventListener('click', (e) => {
+      const a = e.target?.closest?.('a[href]');
+      const ev = a ? clickEvent(a, container, globalThis.location?.href) : null;
+      if (ev) interactions.push(ev, { now: true });
+    }, true);
+  }
   const handlers = {
     onInteraction: (ev, opts) => { if (consent !== 'off' && !/(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) interactions.push(ev, opts); },
     onPlayerChange: (state) => analytics?.onPlayerChange(state),
@@ -122,13 +161,29 @@ export async function mountVideoPage(container, id, deps = {}) {
     container.replaceChildren();
     const host = document.createElement('div');
     container.appendChild(host);
-    const view = mountEditablePage(host, { page, data: applyPageVariantToEditor(cfg.editor, ab, variant), tokens, handlers });
+    // The contact's approved variant, then the A/B version, then the offer windows (an offer that ended after publishing stops showing).
+    const withVariant = contactVariant ? applyVariantToPuck(cfg.editor, contactVariant).data : cfg.editor;
+    // A personal link: the contact's own tokens or approved variant came back (a turned-off link comes back empty and counts as the generic page).
+    const personalLink = !!contactId && (Object.keys(fromContact || {}).length > 0 || !!contactVariant);
+    // Sections the visitor must not see (personal-link, personal-value and date rules) are taken out before drawing; device rules are CSS.
+    const dataAt = (now) => filterHiddenSections(applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now), { tokens, personalLink, now });
+    let current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers, personalLink });
+    let timer = null;
+    // A page left open across the start or end of an offer is mounted again once at that moment.
+    const arm = () => {
+      if (!hasOfferWindows(withVariant)) return;
+      const wait = nextOfferBoundary(withVariant, Date.now()) - Date.now();
+      if (!Number.isFinite(wait) || wait > 2 ** 31 - 1) return;
+      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers, personalLink }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
+    };
+    arm();
+    const view = { destroy: () => { clearTimeout(timer); current.destroy(); } };
     track('view');
     abView();
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, config: applyPageVariant(cfg, ab, variant) }, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
 
   container.replaceChildren(view.root);
   track('view');

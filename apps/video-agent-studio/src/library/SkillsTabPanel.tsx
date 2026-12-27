@@ -82,6 +82,7 @@ export function SkillsTabPanel({
               type="button"
               onClick={() => onCreativeModeChange(creativeMode === skill.id ? null : skill.id)}
               className="cc-creative-mode-row cc-creative-mode-card"
+              data-help="skill card"
               data-active={creativeMode === skill.id}
               aria-pressed={creativeMode === skill.id}
               title={t(skill.summary)}

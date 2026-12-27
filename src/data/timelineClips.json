@@ -1346,6 +1346,65 @@
       "featureIds": [
         "spaces-tab-sidebar-and-canvas"
       ]
+    },
+    {
+      "id": "spaces-music-composition",
+      "title": "Spaces: Music prompt and Composition plan nodes",
+      "summary": "Add a Music Prompt node and fill genre, mood, style, tempo and the direction (Write music direction is only pointed at), then add a Composition Plan node, set global and excluded styles, style and length a section, add sections and remove one.",
+      "keywords": [
+        "music prompt",
+        "composition plan",
+        "genre",
+        "mood",
+        "style",
+        "tempo",
+        "sections",
+        "global styles",
+        "add section",
+        "remove section"
+      ],
+      "file": "spaces-music-composition.mp4",
+      "poster": "spaces-music-composition.poster.webp",
+      "seconds": 59,
+      "featureIds": [
+        "spaces-tab-sidebar-and-canvas"
+      ]
+    },
+    {
+      "id": "llm-skill-builder-more",
+      "title": "Skill builder: blank skill, copy, import and delete",
+      "summary": "In the Skill builder, start a Blank skill, name and save it, copy it as SKILL.md (clipboard only), import a short SKILL.md typed into the paste box, and delete the imported skill. Nothing is sent to a model.",
+      "keywords": [
+        "blank skill",
+        "copy skill.md",
+        "import skill.md",
+        "delete skill",
+        "skill builder"
+      ],
+      "file": "llm-skill-builder-more.mp4",
+      "poster": "llm-skill-builder-more.poster.webp",
+      "seconds": 53,
+      "featureIds": [
+        "skill-builder"
+      ]
+    },
+    {
+      "id": "edit-multicam-cut",
+      "title": "Edit: multicam, Cut to this camera",
+      "summary": "With two overlapping cameras on two tracks, select one, set the Length and press Cut to this camera: the other camera is removed for that stretch.",
+      "keywords": [
+        "cut to this camera",
+        "multicam",
+        "switch camera",
+        "camera switch",
+        "length"
+      ],
+      "file": "edit-multicam-cut.mp4",
+      "poster": "edit-multicam-cut.poster.webp",
+      "seconds": 28,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
     }
   ]
 }

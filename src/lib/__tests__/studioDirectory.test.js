@@ -43,7 +43,8 @@ describe('studio directory (the 46)', () => {
     for (const id of noGuide) expect(getStudio(id).image).toBe(getStudio(id).fallback);
   });
   it('matches the screenshots folder: every slug is a folder with an overview, and every feature image exists', () => {
-    const folders = readdirSync(pub('guides')).filter((f) => !f.startsWith('.'));
+    // A folder that holds only videos (a hover-preview clip, or a tour with its poster and captions) is not a screenshot guide.
+    const folders = readdirSync(pub('guides')).filter((f) => !f.startsWith('.') && readdirSync(pub(`guides/${f}`)).some((x) => !x.endsWith('.mp4') && !['poster.webp', 'captions.vtt'].includes(x)));
     expect(folders.sort()).toEqual(guideSlugs().sort());
     for (const slug of guideSlugs()) {
       expect(existsSync(pub(getGuideOverview(slug))), slug).toBe(true);

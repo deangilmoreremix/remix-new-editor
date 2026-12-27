@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:12.703
+This is MicroDrama Studio. It turns a story idea, or your own scene script, into a short drama. This tour uses sample data, so nothing is generated or billed.
+
+00:00:13.595 --> 00:00:20.422
+Choose Idea to Video to have the story written for you, or Script to Video to start from your own scene script.
+
+00:00:22.178 --> 00:00:29.367
+Pick a visual style, such as Cinematic, Anime or Documentary, and a shape: widescreen, vertical or square.
+
+00:00:34.590 --> 00:00:41.374
+Advanced shows the clip length, the video model and a box for extra requirements such as mood or pacing.
+
+00:00:44.970 --> 00:00:52.202
+Click an example idea to fill the prompt, or type your own. Nothing is generated until you press Generate.
+
+00:00:53.131 --> 00:01:06.784
+After you press Generate, a card shows each stage: story, characters, storyboard, portraits, frames and video. With a real MuAPI key this uses paid credits and can take many minutes.
+
+00:01:07.702 --> 00:01:15.958
+When it finishes you can play it, open it or download it. Download it soon, because the server only keeps it for a short time.
+

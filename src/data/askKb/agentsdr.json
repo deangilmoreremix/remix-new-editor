@@ -47,9 +47,9 @@
     {
       "feature": "Action required queue",
       "explanation": "Open Action required, under CRM. It lists the replies and tasks that need a human decision, such as an AI-drafted reply waiting for approval or a positive reply to book.",
-      "whyToUse": "Nothing the AI drafts is sent without you; this is where you approve it.",
+      "whyToUse": "This is where you approve drafts; only drafts covered by an auto-send switch go without you.",
       "inputRequired": "Replies or drafts from a running campaign.",
-      "restrictions": "Drafted replies are held for approval, so an empty queue means nothing is waiting."
+      "restrictions": "Drafts are held for approval unless the sequence sends them automatically, so automatic sends never appear in this queue."
     },
     {
       "feature": "Pipeline board",
@@ -218,7 +218,7 @@
     "It is sold separately and needs the SmartAgentSDR add-on on your account.",
     "Sending needs your own connected mailbox.",
     "LinkedIn and WhatsApp need account connections that the app owner has set up.",
-    "Nothing the AI drafts is sent until you approve it."
+    "AI drafts wait for your approval unless you turn on automatic sending."
   ],
   "limitationDetails": [
     {

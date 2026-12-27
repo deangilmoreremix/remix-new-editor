@@ -18,8 +18,10 @@ const BUDGET: Record<string, number> = {
   // [remix] 240: the Landing pages tab, Template videos modal and desktop drop-to-track were added to this file after the 220 budget was set.
   'components/edit/timeline-editor.tsx': 240,
   // [remix] 270: Lead Generator / List Builder designs (onAddOverlay takes a design id and reuses the one List Builder a video has) were added after the 260 budget was set.
-  'components/edit/edit-tab.tsx': 270,
-  'lib/editor/playback-engine.ts': 80,
+  // [remix] 275: the Retarget follow-up clip chooser in the Projects overview (#566, #577) was added after the 270 budget was set.
+  'components/edit/edit-tab.tsx': 275,
+  // [remix] 90: playback stops at the end the viewer shows, and the range loop keeps the padded stop (#577) after the 80 budget was set.
+  'lib/editor/playback-engine.ts': 90,
 };
 
 function changedLines(a: string[], b: string[]): number {

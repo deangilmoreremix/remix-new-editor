@@ -1,0 +1,16 @@
+/*
+ * Owner screens of Video Pages (the My Video Pages window: design, contacts and campaign, leads, analytics, schedule, history) on a phone.
+ * Every control a thumb has to hit is at least 44 x 44 px (WCAG 2.5.8 / 2.5.5), so the small inputs, selects, summaries, icon buttons and
+ * the editor's own toolbar are raised here instead of one by one in each panel. Phones only: the desktop layout is unchanged.
+ * Found by e2e/video-pages/t10-owner-gaps.spec.js (T10e).
+ */
+@media (max-width: 640px) {
+  [data-my-video-pages] :is(button, select, textarea, input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=hidden])) { min-height: 44px; }
+  [data-my-video-pages] :is(button, [role=button]) { min-width: 44px; }
+  [data-my-video-pages] summary { display: flex; align-items: center; min-height: 44px; }
+  /* a link standing on its own line (not a word inside a sentence) */
+  [data-my-video-pages] a[href]:not(:is(p, li, span, small, label, td) > a) { display: inline-flex; align-items: center; min-height: 44px; }
+  /* the page editor's own toolbar (viewport buttons, zoom, menu toggle) */
+  [data-my-video-pages] [class*="_IconButton_"] { min-width: 44px; min-height: 44px; }
+  [data-my-video-pages] [class*="zoomSelect"] { min-height: 44px; }
+}

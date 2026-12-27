@@ -18,11 +18,13 @@ async function loadPrompt(asset, source, info) {
   }
 }
 
-export async function personalizeDemoAsset(asset, { source = 'minimax', trigger = null, access = 'authenticated', initialGuidedStep, initialClient, initialAssets } = {}) {
+export async function personalizeDemoAsset(asset, { source = 'minimax', trigger = null, access = 'authenticated', initialGuidedStep, initialClient, initialAssets, initialPreviewSettings, isCancelled } = {}) {
   const info = describeAsset(asset);
   const media = toMediaDemo(asset);
   const prompt = await loadPrompt(asset, source, info);
   const { openDemoPersonalization } = await import('../../features/personalization/mount.jsx');
+  // A caller that was closed while the prompt and the modal were loading says so here, so nothing opens on files it already released.
+  if (isCancelled?.()) return false;
   openDemoPersonalization(
     {
       ...asset,
@@ -35,6 +37,7 @@ export async function personalizeDemoAsset(asset, { source = 'minimax', trigger 
       tags: info.tags,
       sourceUrl: info.sourceUrl || undefined,
     },
-    { access, trigger, initialGuidedStep, initialClient, initialAssets },
+    { access, trigger, initialGuidedStep, initialClient, initialAssets, initialPreviewSettings },
   );
+  return true;
 }

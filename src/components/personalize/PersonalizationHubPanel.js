@@ -42,6 +42,7 @@ import {
 } from './studioBridge.js';
 import { getPersonalizationAccessToken } from '../../lib/personalizationAuth.js';
 import { openVideoPractice } from '../../lib/smartsalesLinks.js';
+import { briefingFromProfile, saveBriefing } from '../../lib/smartsales/briefing.ts';
 
 /**
  * The six spec roles the hub manages, with their display labels.
@@ -385,7 +386,13 @@ function renderClientSection(body) {
     practice.dataset.practiceVideo = '';
     practice.textContent = 'Practice selling this video';
     practice.title = 'Rehearse pitching the video you made for this business in SmartSales AI';
-    practice.addEventListener('click', () => openVideoPractice(current));
+    practice.addEventListener('click', () => {
+      // The saved profile's own facts travel as a local briefing (nothing is fetched, nobody is contacted).
+      try {
+        saveBriefing(briefingFromProfile(current, { source: 'video', name: current.businessName || current.name, category: current.industry || current.category, website: current.website, businessId: current.id }));
+      } catch { /* storage blocked: practice still opens with the id and name */ }
+      openVideoPractice(current);
+    });
     summary.appendChild(practice);
     body.appendChild(summary);
   } else {

@@ -113,9 +113,32 @@ export interface PlaybookInfo {
   /** The scenario-specific evaluation criteria handed to the coaching engine. */
   evaluation: string[];
   podSituation: string | null;
-  /** A configurable deal value (training figure), when the scenario has one. */
-  dealValue: { amount: number; unit: 'one-time' | 'monthly'; options: number[] } | null;
+  /** A configurable deal value (training figure), when the scenario has one. A range has min/max and `options` are the steps between them. */
+  dealValue: { amount: number; unit: DealUnit; options: number[]; min?: number; max?: number } | null;
+  /** SmartVideo Sales Playbook offers: what is sold, to whom, and how the call should end. Never a guaranteed result. */
+  offer?: PlaybookOffer | null;
+  /** The recommended closing strategy for this scenario, shown in the debrief. */
+  recommendedClose?: string | null;
   simulated: true;
+}
+
+export type DealUnit = 'one-time' | 'monthly' | 'annual';
+
+export interface PlaybookOffer {
+  short: string;
+  /** The price as the library states it (a range for most offers), e.g. "$2,000-$4,000 a month". Simulated. */
+  priceLabel: string;
+  /** The price of the chosen deal size, e.g. "$3,000 a month". */
+  chosenPrice: string;
+  deliverables: string[];
+  idealCustomer: string;
+  businessProblem: string;
+  pricing: string;
+  negotiation: string;
+  /** Discusses expected outcomes without guaranteeing them. */
+  roi: string;
+  hiddenBudget: string;
+  decisionAuthority: string;
 }
 
 export interface DialogueState {
@@ -139,6 +162,8 @@ export interface DialogueState {
   /** Quotes the customer refused as far above what they could approve. */
   priceRejected: number;
   nextStepAsked: boolean;
+  /** Playbook offers: replies that guaranteed a result or an income (each costs trust and points). */
+  overPromises?: number;
   discoveryCount: number;
   warnings: number;
   ended: boolean;

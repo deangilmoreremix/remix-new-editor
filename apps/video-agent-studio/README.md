@@ -86,20 +86,6 @@ OfoxAI is a unified API platform for text, image, and video AI, with video model
 
 <br />
 
-<p align="center">
-  <a href="https://apixo.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_logo"><img src="assets/readme-pic/apixo-seedream-en.svg" width="170" alt="APIXO AI" /></a>
-</p>
-
-**[APIXO AI](https://apixo.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_brand): AI Image & Video Creation in One Place**
-
-Create cover images and video assets with **APIXO AI**. Work directly in your browser with no coding required, or connect your apps and automated workflows through the API.
-
-**[Seedream 5.5](https://apixo.ai/models/seedream-5-5?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_model) text-to-image API: from $0.014/image, 30% off the official starting price for a limited time.** The discount applies automatically; no promo code needed.
-
-[Explore APIXO AI Models & Deals →](https://apixo.ai/deals/black-friday?utm_source=github&utm_medium=sponsorship&utm_campaign=0xsline&utm_content=openchatcut_text_deals)
-
-<br />
-
 If OpenChatCut helps you, you can support its continued development on Ko-fi or Afdian.
 
 <p align="center">
@@ -213,6 +199,8 @@ Describe the goal → Agent reads the project → Produces verifiable edits → 
 ---
 
 ## Core Capabilities
+
+[Review an edit plan, move projects and use studio tools](STUDIO-TOOLS.md)
 
 | Area | Implemented capabilities |
 |---|---|
@@ -358,6 +346,8 @@ docker run --rm -v openchatcut_openchatcut-data:/data -v "$PWD":/backup busybox 
 - **ChatGPT subscription:** install the official Codex CLI 0.146.0 or newer, then open **Settings → Agent model → OpenAI · Codex**. Sign in through the browser or device-code flow, load the account's models, choose a model-specific reasoning effort (or keep its default), and select Codex from the chat model picker. OpenChatCut uses a dedicated Codex profile; the official CLI owns credential storage, token renewal, and logout, while OAuth tokens are never exposed to the browser.
 - **Claude subscription:** OpenChatCut does not collect Claude OAuth credentials. Use Claude Code through the local MCP connection below. The built-in Agent can use Anthropic through an API key.
 
+**Model directory.** Opening a provider in Settings or the model picker in chat loads available models from configured API endpoints. Visible pickers refresh on focus and every minute. Use **Refresh list** for an immediate update or **Test connection** to try an unsaved key or URL. The list uses the last successful response when a request fails, then falls back to suggestions from Pi AI and the bundled capability catalog. You can also enter an ID manually. Chat selections leave the provider's saved default unchanged.
+
 The built-in Agent always runs the model loop on the local server. Chat, drafts, and proposals survive page refreshes and local service restarts. Timeline changes still go through the active editor's validated, undoable commands.
 
 If an API or Codex task stops with an error, send another message to continue the **same run**. The next attempt keeps the original task, draft, structured model history and confirmed tool results, and adds your new instruction—for example, “Continue, and use English subtitles.” A paused task waits for your message after a page refresh or service restart; it does not automatically repeat the failed attempt. Each attempt records its error and continuation identity, so retrying a message after a lost response cannot start the same attempt twice.
@@ -365,6 +355,12 @@ If an API or Codex task stops with an error, send another message to continue th
 Confirmed operations remain in the task history. When a tool's effects are uncertain, the task waits for reconciliation before any continuation can run. The chat offers **Recheck** and **End task**; end the unfinished task before starting a different one. Completed or explicitly ended tasks close normally, and subsequent messages create new runs. Runs interrupted by a service restart while still executing can also recover from their durable checkpoints.
 
 Keep both the server data and the browser's local run records. Recovery and attempt records live in the profile's `run-recovery-v1.sqlite3`, outside project exports. Completing or ending a task clears its replay input; deleting the project or clearing the chat session removes its recovery records. Earlier runs whose checkpoints were already cleared cannot be resumed.
+
+### Automatic timeline reviews
+
+In Agent mode, try “Check the title for typos, review the font size and music volume, and let me approve each change.” The main agent decides when to delegate. It handles simple writing and single tasks directly. Advice appears in chat. For changes that need approval, the editor opens an unchecked list. Apply just the items you want and undo them together.
+
+For a source review, try “Check the first ten seconds of the selected clip. What does the sign say and what do you hear?” When the source and scope match, a capable model can inspect the sampled frames and audio together in one read-only request. Ask for independent reviewers to split the work. See [sampling limits and reuse](STUDIO-TOOLS.md#review-an-edit-plan). Pending checklists live in the current editor. Request another review if the project or selection changes.
 
 ### Optional decision models
 

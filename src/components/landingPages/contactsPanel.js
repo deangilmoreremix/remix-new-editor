@@ -3,7 +3,8 @@
 
 import { parseCsv, guessMapping, buildContacts, exportLinksCsv, contactLabel, CONTACT_FIELDS, MAX_CONTACTS_PER_IMPORT } from '../../lib/landingPages/csv.js';
 import { syncPanel } from './syncPanel.js';
-import { addContacts, listContacts, removeContact, fetchContactStats, personalUrl } from '../../lib/landingPages/client.js';
+import { createTip } from '../../lib/landingPages/tip.js';
+import { addContacts, listContacts, removeContact, fetchContactStats, personalUrl, setContactLinkOff } from '../../lib/landingPages/client.js';
 
 const INPUT = 'rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary/50';
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary transition-colors disabled:opacity-50';
@@ -50,7 +51,7 @@ function download(name, text) {
  * @param {object} o { page, getClient(): Promise<supabase>, toast(msg, type), copy(text, label) }
  * @returns {HTMLElement}
  */
-export function contactsPanel({ page, getClient, toast, copy }) {
+export function contactsPanel({ page, getClient, toast, copy, setLinkOff = setContactLinkOff }) {
   const root = el('div', 'flex flex-col gap-4');
   const state = { contacts: [], stats: new Map(), filter: 'all' };
 
@@ -71,12 +72,14 @@ export function contactsPanel({ page, getClient, toast, copy }) {
   const importArea = el('div');
   const tableArea = el('div', 'rounded-2xl border border-white/10 bg-panel-bg overflow-x-auto');
   const sync = syncPanel({ page, getContacts: () => state.contacts, getClient, toast });
-  root.append(notice, bar, importArea, tableArea, sync);
+  const campaignHost = el('div');
+  root.append(notice, bar, importArea, tableArea, campaignHost, sync);
 
   const refreshNotice = () => {
     notice.textContent = page.published
       ? `Each contact gets their own link. Their name and company fill the {{tokens}} on the page; email stays private. Up to ${MAX_CONTACTS_PER_IMPORT} per import.`
       : 'Publish this page first: personal links only work once the page is live.';
+    notice.appendChild(createTip('personalLinks'));
   };
 
   async function load() {
@@ -90,6 +93,7 @@ export function contactsPanel({ page, getClient, toast, copy }) {
       state.contacts = contacts;
       state.stats = new Map(stats.map((s) => [s.contactId, s]));
       drawTable();
+      campaignHost.firstElementChild?.refresh?.();   // contacts added by a CSV import (or anywhere else) show up in the campaign panel at once
     } catch (err) {
       tableArea.replaceChildren(el('p', 'p-4 text-sm text-red-300', err.message || 'Could not load contacts.'));
     }
@@ -124,6 +128,8 @@ export function contactsPanel({ page, getClient, toast, copy }) {
       const name = el('td', 'px-3 py-2');
       name.append(el('div', 'font-bold', contactLabel(c)));
       if (c.fields?.email) name.append(el('div', 'text-xs text-secondary', c.fields.email));
+      const off = !!c.fields?.linkRevoked;
+      if (off) name.append(el('div', 'text-xs text-amber-300', 'Personal link is off: visitors see the generic page'));
       const cells = [
         c.fields?.company || '',
         String(s.views || 0),
@@ -138,13 +144,26 @@ export function contactsPanel({ page, getClient, toast, copy }) {
       const link = el('button', BTN_SM, 'Copy link');
       link.type = 'button';
       link.addEventListener('click', () => copy(personalUrl(page.id, c.id), 'Personal link'));
+      const toggle = el('button', `${BTN_SM} ml-2`, off ? 'Turn link on' : 'Turn link off');
+      toggle.type = 'button';
+      toggle.addEventListener('click', async () => {
+        toggle.disabled = true;
+        try {
+          const nowOff = await setLinkOff(page.id, c.id, !off);
+          toast(nowOff ? 'Personal link turned off' : 'Personal link turned on', 'success');
+          await load();
+        } catch (err) {
+          toast(err.message || 'Could not change the link', 'error'); // the link is unchanged: say so, never pretend
+          toggle.disabled = false;
+        }
+      });
       const del = el('button', `${BTN_SM} ml-2 text-red-300`, 'Remove');
       del.type = 'button';
       del.addEventListener('click', async () => {
         if (!window.confirm(`Remove ${contactLabel(c)}? Their link will stop personalizing.`)) return;
         try { await removeContact(await getClient(), c.id); await load(); } catch (err) { toast(err.message, 'error'); }
       });
-      actions.append(link, del);
+      actions.append(link, toggle, del);
       tr.appendChild(actions);
       tbody.appendChild(tr);
     });
@@ -159,7 +178,7 @@ export function contactsPanel({ page, getClient, toast, copy }) {
     if (!headers.length || !rows.length) { toast('That file has no rows.', 'warning'); return; }
     const mapping = guessMapping(headers);
     const box = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-3');
-    box.appendChild(el('h3', 'text-sm font-extrabold uppercase tracking-wide', `Match your columns (${rows.length} rows)`));
+    { const hr = el('div', 'flex items-center gap-1'); hr.append(el('h3', 'text-sm font-extrabold uppercase tracking-wide', `Match your columns (${rows.length} rows)`), createTip('csvImport')); box.appendChild(hr); }
     const grid = el('div', 'grid gap-2 sm:grid-cols-2 lg:grid-cols-3');
     headers.forEach((h, i) => {
       const w = el('label', 'flex flex-col gap-1 text-xs font-bold text-secondary');
@@ -222,6 +241,16 @@ export function contactsPanel({ page, getClient, toast, copy }) {
     download(`video-page-${page.id}-links.csv`, exportLinksCsv(state.contacts, page.id, window.location.origin));
   });
   filterSel.addEventListener('change', () => { state.filter = filterSel.value; drawTable(); });
+
+  // Bulk personalized pages from the saved business profiles (loaded on demand: it reads the customers saved in this browser).
+  import('./campaignPanel.js').then(({ campaignPanel }) => {
+    campaignHost.replaceChildren(campaignPanel({
+      page, getClient, toast,
+      getContacts: () => state.contacts,
+      reloadContacts: load,
+      ownerId: String(globalThis.Clerk?.user?.id || 'local'),
+    }));
+  }).catch(() => { /* the contacts tab works without it */ });
 
   refreshNotice();
   load();

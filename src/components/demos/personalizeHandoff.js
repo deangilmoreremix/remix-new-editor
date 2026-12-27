@@ -77,18 +77,27 @@ export async function withClipShape(asset, video = null) {
   return next;
 }
 
-export async function openPreviewAndApprove(frame, state, trigger = null) {
+/**
+ * @param {{previewSettings?: object}} [studio]  what the practice studio already built (its PersonalizationPreviewSettings).
+ *   Seeds the modal's preview once, so the visitor's headline, trim, music and look carry over. The rail passes nothing and
+ *   opens exactly as before. Resolves false when the modal could not be opened.
+ *   `studio.isCancelled()` lets the studio say it was closed meanwhile; the modal is then never opened.
+ */
+export async function openPreviewAndApprove(frame, state, trigger = null, studio = null) {
+  const cancelled = () => Boolean(studio?.isCancelled?.());
   const found = await assetForFrame(frame);
-  if (!found) return false;
+  if (!found || cancelled()) return false;
   const asset = await withClipShape(found.asset, frame.querySelector('video'));
   const { personalizeDemoAsset } = await import('./personalizeDemo.js');
-  await personalizeDemoAsset(asset, {
+  if (cancelled()) return false;
+  const opened = await personalizeDemoAsset(asset, {
     source: found.source,
     trigger,
     access: 'anonymous',
     initialGuidedStep: 4,
     initialClient: clientFromDetails(state),
     initialAssets: assetsFromDetails(state),
+    ...(studio?.previewSettings ? { initialPreviewSettings: studio.previewSettings, isCancelled: cancelled } : {}),
   });
-  return true;
+  return opened !== false;
 }
