@@ -3,14 +3,13 @@ import { el, tip, button, CONTROL_BTN, PRIMARY_BTN, FIELD, SECTION_LABEL } from 
 import { money } from './project.js';
 
 /** A labelled input bound to obj[key]. */
-export function field(store, obj, key, label, help, { rows, options } = {}) {
-  const input = el(options ? 'select' : rows ? 'textarea' : 'input', FIELD);
-  if (options) for (const [value, text] of options) { const o = el('option', 'bg-black', text); o.value = value; input.appendChild(o); }
-  else if (rows) input.rows = rows;
+export function field(store, obj, key, label, help, { rows } = {}) {
+  const input = el(rows ? 'textarea' : 'input', FIELD);
+  if (rows) input.rows = rows;
   input.value = obj[key] || '';
   input.disabled = store.busy();
   input.setAttribute('aria-label', label);
-  input[options ? 'onchange' : 'oninput'] = () => { obj[key] = input.value; store.edit(); };
+  input.oninput = () => { obj[key] = input.value; store.edit(); };
   const wrap = el('label', 'flex flex-col gap-1');
   wrap.append(el('span', SECTION_LABEL, label), tip(input, label, help));
   return wrap;
@@ -24,8 +23,6 @@ export function media(tag, url, alt) {
   return node;
 }
 
-export const failure = (item) => (item.status === 'failed' ? el('p', 'text-xs text-red-300 break-words', `Failed: ${item.error || 'no reason given'}`) : null);
-
 export const removeButton = (store, list, item, what, rerender) => {
   const b = button('Remove', `${CONTROL_BTN} text-xs text-white/60 self-start`, `Remove ${what}`, `Takes this ${what} out of the project when you save.`, () => {
     list.splice(list.indexOf(item), 1);
@@ -37,10 +34,18 @@ export const removeButton = (store, list, item, what, rerender) => {
 };
 
 /** A step's main paid button, with the estimate shown beside it before it can be clicked. */
-export function paidBar(store, registry, { label, hint, action, ids, empty }) {
+export function paidBar(store, registry, { label, hint, action, ids, empty, warning }) {
   const wrap = el('div', 'flex flex-col sm:flex-row sm:items-center gap-2');
   const cost = el('p', 'text-xs text-white/60');
-  const run = button(label, PRIMARY_BTN, label, `${hint} It is paid with your MuAPI key.`, () => store.run({ action, ...(ids && { ids }) }));
+  const caution = el('p', 'text-xs text-red-300');
+  caution.setAttribute('role', 'alert');
+  let armed = !warning; // with a warning, the first click only shows it
+  const run = button(label, PRIMARY_BTN, label, `${hint} It is paid with your MuAPI key.`, () => {
+    if (armed) { store.run({ action, ...(ids && { ids }) }); return; }
+    armed = true;
+    caution.textContent = warning;
+    run.textContent = `Confirm ${label.toLowerCase()}`;
+  });
   let ready = false;
   const sync = () => { run.disabled = !!empty || store.locked() || !ready; };
   registry.push(sync);
@@ -50,7 +55,7 @@ export function paidBar(store, registry, { label, hint, action, ids, empty }) {
     cost.textContent = 'Estimating cost…';
     store.estimate(action, ids).then((e) => { cost.textContent = e.error ? `Cost estimate not available: ${e.error}` : money(e); ready = true; sync(); });
   }
-  wrap.append(run, cost);
+  wrap.append(run, cost, caution);
   return wrap;
 }
 

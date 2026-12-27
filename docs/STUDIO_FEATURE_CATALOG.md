@@ -858,7 +858,7 @@ Turns a story idea, or your own scene script, into a short drama on your MuAPI k
 | Make my drama: the whole drama in one click | Make my drama: the whole drama in one click |
 | Step by step: Settings, Script, Assets, Storyboard, Video, Voice, Export | Step by step: Settings, Script, Assets, Storyboard, Video, Voice, Export |
 | Edit the story, scenes, assets and shots, and ask AI to rewrite a scene | Edit the story, scenes, assets and shots, and ask AI to rewrite a scene |
-| Storyboard list and card views with a progress count, shot copy, delete and drag reorder within a scene; step bar with completed ticks and Next step | The Storyboard step shows each shot with its frame, reference images and script, or a grid of frames. |
+| Assets, Storyboard, Video and Voice screens from aid-studio, with list and card views, progress counts, shot copy, delete and drag reorder; step bar with completed ticks and Next step | Each shot is listed with its frame, reference images and script, clip or voice line, or shown as cards. |
 | Reusable characters, locations and props with reference images | Reusable characters, locations and props with reference images |
 | Redo a single image, frame, clip, voice or lip sync | Redo a single image, frame, clip, voice or lip sync |
 | Voices for characters and lip sync | Voices for characters and lip sync |

@@ -17,8 +17,8 @@ export function getPanelStoryboardVideo(
   return {
     id: `final-video-fallback`,
     url: finalUrl,
-    title: panel.title || '分镜视频',
-    source: '生成记录',
+    title: panel.title || 'Shot video',
+    source: 'History',
     isStoryboardVideo: true
   } as StoryboardVideoPanelVideoItem
 }

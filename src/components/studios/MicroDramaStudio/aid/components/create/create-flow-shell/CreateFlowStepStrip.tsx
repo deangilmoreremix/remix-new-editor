@@ -124,7 +124,7 @@ export function CreateFlowStepStrip({
   }, [flowStepIndex, displaySteps.length])
 
   return (
-    <nav className="create-workflow" data-onboarding="create-step-bar" aria-label="创作流程">
+    <nav className="create-workflow" data-onboarding="create-step-bar" aria-label="Steps">
       <div className="create-workflow__scroll flow-rail" ref={scrollRef}>
         <span className="flow-rail__thumb" aria-hidden="true" />
         {displaySteps.map((step) => {
@@ -139,14 +139,14 @@ export function CreateFlowStepStrip({
                 ? 'done'
                 : 'open'
           const statusText = loading
-            ? '生成中'
+            ? 'Generating'
             : state === 'done'
-              ? '已完成'
+              ? 'Done'
               : state === 'locked'
-                ? '完成上一步后解锁'
+                ? 'Unlocks after the previous step'
                 : state === 'active'
-                  ? '当前步骤'
-                  : '可进入'
+                  ? 'Current step'
+                  : 'Open'
           const guideHere = Boolean(publishGuideTooltipOpen && isActive)
           const classes = [
             'flow-step',
@@ -158,7 +158,7 @@ export function CreateFlowStepStrip({
             <Tooltip
               key={step.key}
               open={guideHere ? true : undefined}
-              title={guideHere ? '请先完成作品' : `${step.description} · ${statusText}`}
+              title={guideHere ? 'Finish your work first' : `${step.description} · ${statusText}`}
               placement="bottom"
               classNames={guideHere ? { root: 'publish-guide-tooltip' } : undefined}
             >
@@ -169,7 +169,7 @@ export function CreateFlowStepStrip({
                   data-state={state}
                   aria-current={isActive ? 'step' : undefined}
                   aria-busy={loading}
-                  aria-label={`${step.title}，${statusText}`}
+                  aria-label={`${step.title}, ${statusText}`}
                   disabled={isPillDisabled(realIndex)}
                   onPointerEnter={() => onPillIntent(step.key)}
                   onPointerDown={() => onPillIntent(step.key)}

@@ -9,37 +9,27 @@ import { createDropdown } from './dropdown.js';
 import { createComposer } from './composer.js';
 import { createJobs } from './jobs.js';
 import { createProjectStore } from './project.js';
-import { scriptStep, assetsStep, storyboardProps } from './stepsStory.js';
-import { createIsland } from './aid/island.js';
-import { StepStrip } from './aid/StepStrip.jsx';
-import { StoryboardStep } from './aid/StoryboardStep.jsx';
-import { videoStep, voiceStep, exportStep } from './stepsMedia.js';
+import { scriptStep } from './stepsStory.js';
+import { exportStep } from './stepsMedia.js';
+import { createIsland } from './island.js';
+import { createStudioAdapter } from './studioAdapter.js';
 
-const STEPS = [
-  ['settings', 'Settings', 'The idea or script, style and video options.'],
-  ['script', 'Script', 'Write and edit the story and scenes.'],
-  ['assets', 'Assets', 'Characters, locations and props, reused in every shot.'],
-  ['storyboard', 'Storyboard', 'Shots and their first frames.'],
-  ['video', 'Video', 'A clip for each shot.'],
-  ['voice', 'Voice', 'Spoken lines and lip sync.'],
-  ['export', 'Export', 'One joined video with subtitles.'],
-];
-const RENDERERS = { script: scriptStep, assets: assetsStep, video: videoStep, voice: voiceStep, export: exportStep };
-// Which running action belongs to which step, for the step bar's spinner.
-const ACTION_STEP = { script: 'script', rewrite: 'script', assets: 'assets', images: 'assets', storyboard: 'storyboard', frames: 'storyboard', videos: 'video', voices: 'voice', lipsync: 'voice', export: 'export' };
-
+const STEPS = ['Settings', 'Script', 'Assets', 'Storyboard', 'Video', 'Voice', 'Export'];
+// Steps drawn here; the others are aid-studio's views (aid/), loaded lazily.
+const RENDERERS = { script: scriptStep, export: exportStep };
+/** Which steps have all their output. */
 function doneSteps(p) {
   if (!p) return {};
   const all = (list, test) => list.length > 0 && list.every(test);
   const clips = all(p.shots, (s) => s.video_url);
   return {
-    settings: true,
-    script: all(p.scenes, (s) => s.script?.trim()),
-    assets: all(p.assets, (a) => a.image_url),
-    storyboard: all(p.shots, (s) => s.frame_url),
-    video: clips,
-    voice: clips && p.shots.every((s) => !s.dialogue?.trim() || s.voice_url),
-    export: !!p.export?.video_url,
+    Settings: true,
+    Script: all(p.scenes, (s) => s.script?.trim()),
+    Assets: all(p.assets, (a) => a.image_url),
+    Storyboard: all(p.shots, (s) => s.frame_url),
+    Video: clips,
+    Voice: clips && p.shots.every((s) => !s.dialogue?.trim() || s.voice_url),
+    Export: !!p.export?.video_url,
   };
 }
 
@@ -53,10 +43,12 @@ export function MicroDramaStudio() {
   const hero = el('div', 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up w-full');
   hero.appendChild(createStudioHeader('microdrama', 'MicroDrama Studio', 'Turn one story idea into a short drama'));
 
-  const nav = el('nav', 'w-full pb-3');
-  nav.setAttribute('aria-label', 'Steps');
-  const stepBar = createIsland(nav, StepStrip);
-  const storyboard = createIsland(el('div', 'w-full'), StoryboardStep);
+  const nav = el('div', 'w-full pb-3 flex flex-col gap-2');
+  const stepBar = createIsland(el('div', 'w-full'));
+  const view = createIsland(el('div', 'w-full'));
+  const next = button('Next step', `${CONTROL_BTN} text-xs font-bold text-white self-end`, 'Next step', 'Opens the following step. Nothing is run or charged.',
+    () => go(STEPS[STEPS.findIndex((name) => name.toLowerCase() === step) + 1].toLowerCase()));
+  nav.append(next, stepBar.host);
   const status = el('div', 'w-full text-xs text-white/70');
   status.setAttribute('role', 'status');
   const saveBar = el('div', 'hidden w-full flex-wrap items-center gap-2 py-2');
@@ -67,6 +59,7 @@ export function MicroDramaStudio() {
   const body = el('div', 'w-full flex flex-col gap-4 mt-3');
 
   const store = createProjectStore({ onRender: () => render(), onDirty: () => syncDirty() });
+  const studio = createStudioAdapter(store);
   const dropdown = createDropdown(container);
   const jobs = createJobs({ onChange: () => syncComposer() });
   const composer = createComposer(dropdown, {
@@ -131,13 +124,15 @@ export function MicroDramaStudio() {
   function render() {
     const project = store.draft;
     if (!project) step = 'settings';
-    const done = doneSteps(project);
-    const running = project?.task?.running ? ACTION_STEP[project.task.action] : null;
-    stepBar.render({
-      current: step,
-      steps: STEPS.map(([id, label, help]) => ({ id, label, help, done: !!done[id], disabled: id !== 'settings' && !project, generating: running === id })),
-      onStep: go,
+    stepBar.render('StepBar', {
+      steps: STEPS,
+      step: STEPS.find((name) => name.toLowerCase() === step),
+      done: doneSteps(project),
+      action: project?.task?.running ? project.task.action : null,
+      locked: !project,
+      onStep: (name) => go(name.toLowerCase()),
     });
+    next.classList.toggle('hidden', !project || step === 'export');
     if (project && filled !== project.id) composer.fill(project.settings);
     filled = project?.id || null;
 
@@ -149,20 +144,20 @@ export function MicroDramaStudio() {
     registry = [];
     settingsView.classList.toggle('hidden', step !== 'settings');
     settingsView.classList.toggle('flex', step === 'settings');
-    const context = { store, registry, rerender: render, go };
-    if (step === 'storyboard') {
-      // The React view stays mounted across renders, so the chosen view and the open editor survive.
-      if (body.firstChild !== storyboard.host) body.replaceChildren(storyboard.host);
-      storyboard.render({ key: project.id, ...storyboardProps(context) });
+    const renderer = RENDERERS[step];
+    if (renderer || step === 'settings') {
+      view.unmount();
+      body.replaceChildren(...(renderer ? renderer({ store, registry, rerender: render }) : []));
     } else {
-      storyboard.unmount();
-      body.replaceChildren(...(step === 'settings' ? [] : RENDERERS[step](context)));
+      // The view stays mounted across renders, so the chosen view and the open editor survive; the key resets it per step.
+      if (body.firstChild !== view.host) body.replaceChildren(view.host);
+      view.render(step, { key: `${project.id}-${step}`, studio: studio(), goStep: (name) => go(name.toLowerCase()) });
     }
     syncComposer();
     syncDirty();
   }
 
-  container.cleanup = () => { jobs.dispose(); store.dispose(); dropdown.close(); stepBar.unmount(); storyboard.unmount(); };
+  container.cleanup = () => { jobs.dispose(); store.dispose(); dropdown.close(); stepBar.unmount(); view.unmount(); };
 
   render();
   jobs.init();

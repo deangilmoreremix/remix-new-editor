@@ -30,10 +30,10 @@ export function DubbingVideoRequiredOverlay({
           icon={variant === 'card' ? <VideoCameraOutlined /> : undefined}
           aria-describedby={descriptionId}
         >
-          前往视频生成
+          Go to Video
         </Button>
         <p id={descriptionId} className="dubbing-mask-tip">
-          添加分镜视频后即可进行音画同步
+          Add a shot video first to lip sync
         </p>
       </div>
     </div>

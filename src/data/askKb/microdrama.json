@@ -7,7 +7,7 @@
     "Make my drama: the whole drama in one click",
     "Step by step: Settings, Script, Assets, Storyboard, Video, Voice, Export",
     "Edit the story, scenes, assets and shots, and ask AI to rewrite a scene",
-    "Storyboard list and card views with a progress count, shot copy, delete and drag reorder within a scene; step bar with completed ticks and Next step",
+    "Assets, Storyboard, Video and Voice screens from aid-studio, with list and card views, progress counts, shot copy, delete and drag reorder; step bar with completed ticks and Next step",
     "Reusable characters, locations and props with reference images",
     "Redo a single image, frame, clip, voice or lip sync",
     "Voices for characters and lip sync",
@@ -21,8 +21,8 @@
     "Type your story idea or paste your script, then choose the mode, style and shape.",
     "Click Make my drama for a one-click video (no cost estimate), or Step by step to create a project.",
     "Script: click Write script, then edit the scenes or ask AI to rewrite one. Save changes.",
-    "Assets: list the characters, locations and props, make their images and choose each character's voice.",
-    "Storyboard: switch between List and Cards, plan shots and make frames from Batch actions, edit a shot's script, then Save changes. Video: make the clips.",
+    "Assets: list the characters, locations and props, make their images and choose each character's voice. Each paid button shows the cost, then Confirm runs it.",
+    "Storyboard: switch between List and Cards, plan shots and make frames from the toolbar, and edit a shot's script. Edits here save by themselves. Video: make the clips.",
     "Voice: make the voices, then lip sync.",
     "Export: export the video, then download the MP4 and the subtitles."
   ],
@@ -77,13 +77,15 @@
     "src/components/studios/MicroDramaStudio/ui.js",
     "src/lib/microdrama/api.js",
     "netlify/functions/microdrama.js",
-    "src/components/studios/MicroDramaStudio/aid/StepStrip.jsx",
-    "src/components/studios/MicroDramaStudio/aid/StoryboardStep.jsx",
-    "src/components/studios/MicroDramaStudio/aid/StoryboardScriptListView.jsx",
-    "src/components/studios/MicroDramaStudio/aid/StoryboardScriptCardView.jsx",
-    "src/components/studios/MicroDramaStudio/aid/shared.jsx",
-    "src/components/studios/MicroDramaStudio/aid/island.js",
-    "src/components/studios/MicroDramaStudio/aid/aid.css"
+    "src/components/studios/MicroDramaStudio/island.js",
+    "src/components/studios/MicroDramaStudio/studioAdapter.js",
+    "src/components/studios/MicroDramaStudio/aidViews/views.jsx",
+    "src/components/studios/MicroDramaStudio/StepBar.jsx",
+    "src/components/studios/MicroDramaStudio/AssetsStep.jsx",
+    "src/components/studios/MicroDramaStudio/StoryboardStep.jsx",
+    "src/components/studios/MicroDramaStudio/VideoStep.jsx",
+    "src/components/studios/MicroDramaStudio/VoiceStep.jsx",
+    "src/components/studios/MicroDramaStudio/aid.scoped.css"
   ],
   "verification": {
     "status": "code-review",
@@ -120,8 +122,8 @@
       "inputRequired": "An idea or script."
     },
     {
-      "feature": "Storyboard list and card views with a progress count, shot copy, delete and drag reorder within a scene; step bar with completed ticks and Next step",
-      "explanation": "The Storyboard step shows each shot with its frame, reference images and script, or a grid of frames.",
+      "feature": "Assets, Storyboard, Video and Voice screens from aid-studio, with list and card views, progress counts, shot copy, delete and drag reorder; step bar with completed ticks and Next step",
+      "explanation": "Each shot is listed with its frame, reference images and script, clip or voice line, or shown as cards.",
       "whyToUse": "Review and fix shots before paying for clips.",
       "inputRequired": "A written script."
     },

@@ -1,6 +1,6 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import { Button, Dropdown } from 'antd'
 import type { MenuProps } from 'antd'
@@ -10,7 +10,7 @@ import {
   UserOutlined,
   LoadingOutlined
 } from '@ant-design/icons'
-import { ShimmerVideo } from '~/components/common/ShimmerVideo'
+import { ShimmerVideo } from '../../common/ShimmerVideo'
 import type { DubbingViewSharedProps } from './dubbingViewShared'
 import { DubbingVideoRequiredOverlay } from './DubbingVideoRequiredOverlay'
 
@@ -35,8 +35,8 @@ export function DubbingCardView({
 }: DubbingCardViewProps) {
   function cardMenuItems(index: number): MenuProps['items'] {
     return [
-      { key: 'go-storyboard', label: '@分镜设计' },
-      { key: 'go-video', label: '@视频生成' },
+      { key: 'go-storyboard', label: '@Storyboard' },
+      { key: 'go-video', label: '@Video' },
       {
         key: 'edit-dubbing',
         label: (
@@ -44,12 +44,12 @@ export function DubbingCardView({
             {isDubbingBatchGenerating(index) ? (
               <LoadingOutlined spin className="dubbing-edit-btn-loading" />
             ) : null}
-            编辑分镜配音
+            Edit voice
           </>
         )
       },
-      { key: 'copy-panel', label: '复制分镜' },
-      { key: 'remove-panel', label: '删除分镜', danger: true }
+      { key: 'copy-panel', label: 'Copy shot' },
+      { key: 'remove-panel', label: 'Delete shot', danger: true }
     ]
   }
 
@@ -95,7 +95,7 @@ export function DubbingCardView({
           <div className="dubbing-card-body-shell">
             <div className="storyboard-card-body dubbing-card-body-inner">
               <div className="dubbing-video-block dubbing-video-block--card">
-                <div className="storyboard-block-title dubbing-card-video-title">音画同步：</div>
+                <div className="storyboard-block-title dubbing-card-video-title">Lip sync:</div>
                 <div
                   className={`dubbing-video-area card-video-area dubbing-video-area--card${
                     hasVideoForIndex(index) ? ' has-video' : ''
@@ -104,7 +104,7 @@ export function DubbingCardView({
                   {isDubbingBatchGenerating(index) ? (
                     <div className="dubbing-video-generating">
                       <LoadingOutlined spin className="dubbing-video-generating-icon flow-generation-spinner" />
-                      <span>生成中...</span>
+                      <span>Generating...</span>
                     </div>
                   ) : hasVideoForIndex(index) ? (
                     <>
@@ -120,8 +120,8 @@ export function DubbingCardView({
                       <button
                         type="button"
                         className="dubbing-video-play-btn dubbing-video-play-btn--card"
-                        title="预览视频"
-                        aria-label="预览视频"
+                        title="Preview video"
+                        aria-label="Preview video"
                         onClick={(e) => {
                           e.stopPropagation()
                           onPreviewDubbingVideo(index)
@@ -133,7 +133,7 @@ export function DubbingCardView({
                   )}
                 </div>
               </div>
-              <div className="storyboard-block-title dubbing-card-subtitle">台词：</div>
+              <div className="storyboard-block-title dubbing-card-subtitle">Dialogue:</div>
               {isDubbingBatchGenerating(index) ? (
                 <div className="dubbing-skeleton dubbing-skeleton--card">
                   <div className="dubbing-skeleton-line dubbing-skeleton-line--lg" />
@@ -157,11 +157,11 @@ export function DubbingCardView({
               className={`dubbing-status-value ${panel.status === 'done' ? 'done' : 'pending'}`}
             >
               <InfoCircleOutlined className="dubbing-footer-icon" />
-              {panel.status === 'done' ? '已配音' : '未配音'}
+              {panel.status === 'done' ? 'Voiced' : 'Not voiced'}
             </span>
             <span className="dubbing-card-role">
               <UserOutlined className="dubbing-footer-icon" />
-              发言角色: {panel.speakerRole || '艾米'}
+              Speaker: {panel.speakerRole || 'Nobody'}
             </span>
           </div>
         </div>

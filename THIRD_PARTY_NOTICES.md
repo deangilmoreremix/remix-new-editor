@@ -100,10 +100,12 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
 It runs on the server inside the SmartReports container and calls no paid or keyed API of its own. Optional lookups use free-tier keys the operator sets on the pod (YouTube Data API, US Census Bureau, GeoNames, FRED, BLS; each used under its own terms), and the voiceover and written summary use the signed-in person's own OpenAI key.
 Public data the audit can read, each from its own public endpoint with no key and a generic client name, never any contact detail: OpenStreetMap (Nominatim and Overpass; map data © OpenStreetMap contributors, ODbL, shown with that credit), Wikidata (CC0), GLEIF, GDELT, and the public read endpoints of Bluesky and Mastodon. SEC EDGAR is off unless an operator supplies a contact string. Calls are spaced and cached to respect each service's usage policy.
 
-## aid-studio (MicroDrama Studio storyboard step and step bar)
+## aid-studio (MicroDrama Studio storyboard, assets, video and voice screens, and step bar)
 
-`src/components/studios/MicroDramaStudio/aid/` contains UI components and styles ported and adapted from
-https://github.com/shijue-aid/aid-studio (MIT). Its logo and artwork are not used.
+`src/components/studios/MicroDramaStudio/aid/` holds view components, stylesheets, icons and small helpers copied from
+https://github.com/shijue-aid/aid-studio (MIT, commit bef4539), with the text translated to English and some controls removed.
+`aid.scoped.css` beside it is generated from those stylesheets by `scripts/build-microdrama-aid-css.mjs`. The files in `shim/` stand in
+for modules those views import. Its logo is not used.
 
 ```
 MIT License

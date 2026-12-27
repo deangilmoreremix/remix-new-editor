@@ -5,7 +5,7 @@
  */
 
 export const STEP3_EDIT_IMAGE_GENERATING_TOOLTIP =
-  '图片正在生成中，请等待生成完成后再编辑'
+  'The image is being made. Edit it when it finishes'
 
 /** 列表自动生成进行中 → 禁用编辑图入口 */
 export function isStep3ListEditImageDisabled(status: unknown): boolean {

@@ -8,7 +8,7 @@ import type {
   ReactNode,
   SyntheticEvent
 } from 'react'
-import { acquireMediaLoadSlot } from '~/utils/mediaLoadGate'
+import { acquireMediaLoadSlot } from '../../utils/mediaLoadGate'
 
 type RevealPhase = 'waiting' | 'revealing' | 'done'
 type RevealDirection = 'vertical' | 'horizontal' | 'fade'

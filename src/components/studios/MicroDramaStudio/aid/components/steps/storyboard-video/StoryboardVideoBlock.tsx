@@ -1,20 +1,19 @@
 'use client'
 
-import { FlowActionIcon } from '~/components/common/FlowActionIcon'
+import { FlowActionIcon } from '../../common/FlowActionIcon'
 
 import { FullscreenOutlined,LoadingOutlined } from '@ant-design/icons'
 import { Button } from 'antd'
-import iconPreviewRaw from '~/assets/img/icon/Preview.svg'
-import iconReplaceRaw from '~/assets/img/icon/Replace.svg'
-import iconDownloadRaw from '~/assets/img/icon/download.svg'
-import iconEmptyFailRaw from '~/assets/img/icon/empty_fail.svg'
-import pencilIconRaw from '~/assets/img/icon/pencil.svg'
-import { AssetCardCancelIcon } from '~/components/common/AssetCardCancelIcon'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { ShimmerVideo } from '~/components/common/ShimmerVideo'
+import iconPreviewRaw from '../../../assets/img/icon/Preview.svg'
+import iconReplaceRaw from '../../../assets/img/icon/Replace.svg'
+import iconDownloadRaw from '../../../assets/img/icon/download.svg'
+import iconEmptyFailRaw from '../../../assets/img/icon/empty_fail.svg'
+import pencilIconRaw from '../../../assets/img/icon/pencil.svg'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { ShimmerVideo } from '../../common/ShimmerVideo'
 import type { StoryboardVideoPanel } from '~/types'
 import type { BillingQuoteRequest } from '~/types/business-api'
-import { assetUrl } from '~/utils/assetUrl'
+import { assetUrl } from '../../../utils/assetUrl'
 import { getPanelStoryboardVideo } from './storyboardVideoViewShared'
 const iconPreview = assetUrl(iconPreviewRaw)
 const iconReplace = assetUrl(iconReplaceRaw)
@@ -75,7 +74,7 @@ export function StoryboardVideoBlock({
         <div className="asset-visual-generating-block" role="status" aria-live="polite">
           <div className="asset-visual-generating-block__shimmer" aria-hidden="true" />
           <LoadingOutlined spin className="asset-visual-generating-block__icon flow-generation-spinner" />
-          <p className="asset-visual-generating-block__text">正在生成分镜视频…</p>
+          <p className="asset-visual-generating-block__text">Generating video…</p>
         </div>
       </div>
     )
@@ -88,18 +87,18 @@ export function StoryboardVideoBlock({
           <div className="scene-card-failed-icon">
             <img src={iconEmptyFail} alt="" className="scene-card-failed-icon-image" />
           </div>
-          <div className="scene-card-failed-text">生成失败</div>
+          <div className="scene-card-failed-text">Generation failed</div>
           <BillingQuoteConfirm
             resolveRequest={() => resolveRegeneratePanelBillingRequest(index)}
             onConfirm={() => onRegeneratePanel(index)}
-            title="确认重新生成该分镜视频？"
+            title="Make this video again?"
           >
             <Button
               type="primary"
               className="scene-card-failed-retry"
               onClick={(e) => e.stopPropagation()}
             >
-              重新生成
+              Regenerate
             </Button>
           </BillingQuoteConfirm>
         </div>
@@ -111,8 +110,7 @@ export function StoryboardVideoBlock({
     return (
       <div className="storyboard-block-card storyboard-video-set has-image">
         <div className="storyboard-block-card-header">
-          <span className="storyboard-block-image-title">{mainVideo.title || '分镜视频'}</span>
-          <AssetCardCancelIcon label="取消分镜视频" onClick={() => onCancelStoryboardVideo(index)} />
+          <span className="storyboard-block-image-title">{mainVideo.title || 'Shot video'}</span>
         </div>
         <div className="storyboard-video-preview-wrap">
           <ShimmerVideo
@@ -131,8 +129,8 @@ export function StoryboardVideoBlock({
             <button
               type="button"
               className="dubbing-video-play-btn dubbing-video-play-btn--card"
-              title="播放视频"
-              aria-label="播放视频"
+              title="Play video"
+              aria-label="Play video"
               onClick={(e) => {
                 e.stopPropagation()
                 onPlayPanelVideo(index)
@@ -162,7 +160,7 @@ export function StoryboardVideoBlock({
               }}
               icon={<FlowActionIcon src={iconPreview} className="footer-action-icon" />}
             >
-              预览
+              Preview
             </Button>
             <Button
               onClick={(e) => {
@@ -171,7 +169,7 @@ export function StoryboardVideoBlock({
               }}
               icon={<FlowActionIcon src={iconReplace} className="footer-action-icon" />}
             >
-              替换
+              Replace
             </Button>
             <Button
               onClick={(e) => {
@@ -180,7 +178,7 @@ export function StoryboardVideoBlock({
               }}
               icon={<FlowActionIcon src={iconDownload} className="footer-action-icon" />}
             >
-              下载
+              Download
             </Button>
           </div>
         </div>
@@ -194,8 +192,8 @@ export function StoryboardVideoBlock({
       onClick={() => onOpenEditVideoModal(index)}
     >
       <img src={pencilIcon} alt="" />
-      <div className="storyboard-block-text">编辑分镜视频</div>
-      <div className="storyboard-block-sub">点击去创建此分镜视频</div>
+      <div className="storyboard-block-text">Edit video</div>
+      <div className="storyboard-block-sub">Click to create this shot video</div>
     </div>
   )
 }

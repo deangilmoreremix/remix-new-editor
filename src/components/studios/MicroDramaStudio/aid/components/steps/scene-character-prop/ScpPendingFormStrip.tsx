@@ -3,8 +3,8 @@
 import type { ComponentType, ReactNode } from 'react'
 import { Button, Dropdown, Input } from 'antd'
 import { DeleteOutlined, MoreOutlined } from '@ant-design/icons'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { resolveScpFormGenerateBillingRequest } from './scpBillingQuote'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { resolveScpFormGenerateBillingRequest } from '../../../../shim/scpBillingQuote'
 import type { PendingFormCardItem, ScpCtx } from './types'
 
 /**
@@ -64,7 +64,7 @@ export function ScpPendingFormStrip(props: {
                 danger: true,
                 label: (
                   <span>
-                    <DeleteOutlined /> 删除
+                    <DeleteOutlined /> Delete
                   </span>
                 ),
                 onClick: () => ctx.handleDeletePendingFormCard(card)
@@ -85,7 +85,7 @@ export function ScpPendingFormStrip(props: {
       <div className="scp-pending-form-card__body">
         <BillingQuoteConfirm
           disabled={!!ctx.pendingFormGenBusy.value[card.assetId]}
-          title={`确认生成「${card.title}」的形态？`}
+          title={`Create a look for “${card.title}”?`}
           resolveRequest={() =>
             resolveScpFormGenerateBillingRequest(ctx, card.assetType, [card.assetId])
           }
@@ -98,7 +98,7 @@ export function ScpPendingFormStrip(props: {
             disabled={!!ctx.pendingFormGenBusy.value[card.assetId]}
             aria-busy={!!ctx.pendingFormGenBusy.value[card.assetId]}
           >
-            生成形态
+            Create look
           </Button>
         </BillingQuoteConfirm>
       </div>

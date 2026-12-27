@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
+import { fireEvent, waitFor, screen } from '@testing-library/react';
 
 const store = vi.hoisted(() => ({ jobs: [] }));
 vi.mock('../../../../lib/microdrama/api.js', () => ({ call: vi.fn(), loadJobs: () => store.jobs, saveJobs: vi.fn(),
@@ -17,6 +18,14 @@ const pick = (btn, label) => {
   $(btn).click();
   [...document.querySelectorAll('button[aria-pressed]')].find((r) => r.querySelector('span').textContent === label).click();
 };
+// Loads React and antd once; jsdom has no ResizeObserver, which antd needs.
+beforeAll(async () => {
+  globalThis.ResizeObserver ||= class { observe() {} unobserve() {} disconnect() {} };
+  await import('../aidViews/views.jsx');
+}, 60000);
+const loaded = () => waitFor(() => expect($('.create-workflow')).toBeTruthy());
+const step = (name) => fireEvent.click($(`.create-workflow button[aria-label^="${name},"]`));
+const press = (name) => fireEvent.click(screen.getByRole('button', { name, hidden: true }));
 const type = (text) => { const t = $('#md-prompt-textarea'); t.value = text; t.dispatchEvent(new Event('input')); };
 
 describe('MicroDrama Studio', () => {
@@ -123,18 +132,35 @@ describe('MicroDrama Studio', () => {
       projects.action.mockRejectedValue(new Error('timed out'));
       projects.get.mockResolvedValue(project({ task: { running: true, message: 'Writing' } }));
       button('Write script again').click();
+      expect(studio.textContent).toContain('This replaces your scenes.');
+      expect(projects.action).not.toHaveBeenCalled();
+      button('Confirm write script again').click();
       await tick();
       expect(studio.textContent).toContain('Writing');
-      expect(button('Write script again').disabled).toBe(true);
+      expect(button('Confirm write script again') || button('Write script again')).toHaveProperty('disabled', true);
+    });
+
+    it('warns that writing again also clears the shots', async () => {
+      projects.create.mockResolvedValue(project({ shots: [{ id: 'a', scene_id: 's1', asset_ids: [] }] }));
+      projects.estimate.mockResolvedValue({ total: 0.5, items: 1, unpriced: 0 });
+      type('a story');
+      button('Step by step').click();
+      await tick();
+      button('Write script again').click();
+      expect(studio.textContent).toContain('This replaces your scenes and clears all shots, with their frames, clips and voices.');
+      expect(projects.action).not.toHaveBeenCalled();
     });
 
     it('will not export with missing clips unless asked, and gives every control hover help', async () => {
       await start();
       projects.get.mockResolvedValue(project());
+      vi.useRealTimers();
+      await loaded();
       for (const name of ['Script', 'Assets', 'Storyboard', 'Video', 'Voice', 'Export']) {
-        button(name).click();
-        for (const c of studio.querySelectorAll('nav button, input, textarea, select, button')) {
-          if (!c.closest('.hidden')) expect(findHelp(c)?.entry.summary, `${name}: ${c.textContent}`).toBeTruthy();
+        step(name);
+        // The step strip has aid-studio's own antd tooltips.
+        for (const c of studio.querySelectorAll('input, textarea, select, button')) {
+          if (!c.closest('.hidden, .create-workflow')) expect(findHelp(c)?.entry.summary, `${name}: ${c.outerHTML}`).toBeTruthy();
         }
       }
       expect(button('Export video').disabled).toBe(true);
@@ -183,65 +209,84 @@ describe('MicroDrama Studio', () => {
   });
 });
 
-describe('MicroDrama Studio storyboard view', () => {
+describe('MicroDrama Studio aid-studio views', () => {
   const id = 'd'.repeat(32);
-  const shot = (sid, extra) => ({ id: sid, scene_id: 's1', visual: `visual ${sid}`, motion: '', audio: '', speaker: '', dialogue: '', asset_ids: [], ...extra });
-  const project = {
+  const shot = (sid, extra) => ({ id: sid, scene_id: 's1', visual: `view ${sid} <b>`, motion: '', audio: '', speaker: '', dialogue: '', asset_ids: ['a1'], ...extra });
+  const base = {
     id, settings: { mode: 'idea2video', idea: 'a story', style: 'Cinematic', aspect_ratio: '16:9', clip_seconds: 5, video_model: 'seedance' },
-    story: '', scenes: [{ id: 's1', title: 'One', script: 'x' }], assets: [], shots: [shot('a', { frame_url: 'https://x/media/a.png' }), shot('b')], export: {}, task: { running: false },
+    story: '', scenes: [{ id: 's1', title: 'One', script: 'x' }], assets: [{ id: 'a1', kind: 'character', name: 'Mo', description: 'd', outfit: '', voice_id: '', image_url: null, status: 'failed', error: 'model said no' }],
+    shots: [shot('a', { frame_url: 'https://x/media/a.png' }), shot('b')], export: {}, task: { running: false },
   };
+  const copy = (v) => JSON.parse(JSON.stringify(v));
   let studio;
-  const tick = () => vi.advanceTimersByTimeAsync(0);
+  let server;
+  const open = async (name) => {
+    step(name);
+    await waitFor(() => expect($('[aria-current="step"]').textContent).toBe(name));
+  };
   beforeEach(async () => {
-    vi.clearAllMocks(); vi.useFakeTimers(); document.body.innerHTML = '';
+    vi.clearAllMocks(); document.body.innerHTML = '';
+    server = copy(base);
     studio = MicroDramaStudio(); document.body.appendChild(studio);
-    projects.create.mockResolvedValue(JSON.parse(JSON.stringify(project)));
-    projects.estimate.mockResolvedValue({ total: 0.2, items: 1, unpriced: 0 });
+    projects.create.mockImplementation(async () => copy(server));
+    projects.patch.mockImplementation(async (_, changes) => { server = { ...server, ...copy(changes) }; return copy(server); });
+    projects.action.mockImplementation(async (_, { action }) => copy({ ...server, task: { running: true, action, message: 'Drawing', done: 0, total: 1 } }));
+    projects.get.mockImplementation(async () => copy(server));
+    projects.estimate.mockResolvedValue({ total: 0.25, items: 1, unpriced: 0 });
     type('a story');
     button('Step by step').click();
-    await tick();
-    button('Next step').click(); // Script -> Assets
-    button('Next step').click(); // Assets -> Storyboard
-    await tick();
+    await loaded();
   });
-  afterEach(() => { studio.cleanup(); vi.useRealTimers(); });
+  afterEach(() => studio.cleanup());
 
-  it('ticks finished steps, counts frames and switches between list and cards', async () => {
-    expect($('[aria-current="step"]').textContent).toBe('Storyboard');
-    expect(button('Script').dataset.done).toBe('true');
-    expect(button('Storyboard').dataset.done).toBeUndefined();
-    expect(studio.textContent).toContain('Storyboard progress: 1/2');
-    expect(studio.querySelectorAll('.storyboard-list-item')).toHaveLength(2);
-    button('▦ Cards').click();
-    await tick();
-    expect(studio.querySelectorAll('.storyboard-card')).toHaveLength(2);
-    for (const c of studio.querySelectorAll('nav button, .md-aid button, .md-aid a, .md-aid summary')) expect(findHelp(c)?.entry.summary, c.textContent).toBeTruthy();
-  });
-
-  it('shows the estimate before making a frame and runs it only on Confirm', async () => {
-    button('Make frame').click();
-    await tick();
+  it("shows aid-studio's storyboard list and cards, escaping shot text, and Next step", async () => {
+    await open('Storyboard');
+    screen.getByText('Storyboard progress: 1/2');
+    expect($('button[aria-label="Script, Done"]')).toBeTruthy();
+    expect(screen.getAllByLabelText('Drag to reorder')).toHaveLength(2);
+    expect(screen.getAllByText('Visual: view a <b>')).toHaveLength(1);
+    fireEvent.click(screen.getByText('Cards'));
+    expect(screen.queryByLabelText('Drag to reorder')).toBeNull();
+    button('Next step').click();
+    await screen.findByText('Video progress: 0/2');
+    await open('Voice');
+    await screen.findByText('Voice progress: 0/0');
     expect(projects.action).not.toHaveBeenCalled();
-    projects.action.mockResolvedValue(JSON.parse(JSON.stringify(project)));
-    button('Confirm make frame ($0.20)').click();
-    await tick();
-    expect(projects.action).toHaveBeenCalledWith(id, { action: 'frames', ids: ['b'] });
   });
 
-  it('edits, copies and deletes shots, then saves them', async () => {
-    button('Edit script').click();
-    await tick();
-    expect($('textarea[aria-label="Visual"]').value).toBe('visual a');
-    button('Copy shot').click();
-    expect(studio.querySelectorAll('.storyboard-list-item')).toHaveLength(3);
-    expect(button('Make missing frames').disabled).toBe(true);
-    button('Delete shot').click();
-    projects.patch.mockResolvedValue(JSON.parse(JSON.stringify(project)));
-    button('Save changes').click();
-    await tick();
-    const saved = projects.patch.mock.calls[0][1].shots;
-    expect(saved.map((s) => s.visual)).toEqual(['visual a', 'visual b']);
-    expect(saved[0].id).not.toBe('a');
-    expect(saved[0].frame_url).toBeUndefined();
+  it('saves an edit before asking the cost, and runs only after Confirm', async () => {
+    await open('Assets');
+    screen.getByText('Failed: model said no');
+    fireEvent.click(screen.getByText('Mo'));
+    const name = screen.getByDisplayValue('Mo');
+    fireEvent.change(name, { target: { value: 'Moe' } });
+    fireEvent.blur(name);
+    press('Regenerate');
+    await screen.findByText('About $0.25 for 1 item');
+    expect(projects.action).not.toHaveBeenCalled();
+    expect(projects.patch.mock.invocationCallOrder[0]).toBeLessThan(projects.estimate.mock.invocationCallOrder.at(-1));
+    expect(projects.estimate.mock.calls.at(-1)[1]).toEqual({ action: 'images', ids: ['a1'] });
+    expect(projects.patch.mock.calls[0][1].assets[0]).toMatchObject({ id: 'a1', name: 'Moe' });
+    press('Confirm');
+    await waitFor(() => expect(projects.action).toHaveBeenCalledWith(id, { action: 'images', ids: ['a1'] }));
+  });
+
+  it('copies a shot, then makes frames only after Confirm', async () => {
+    await open('Storyboard');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Copy shot', hidden: true })[0]);
+    await waitFor(() => expect(projects.patch).toHaveBeenCalled());
+    expect(projects.patch.mock.calls[0][1].shots).toHaveLength(3);
+    expect(projects.patch.mock.calls[0][1].shots[1]).toEqual({ id: '', scene_id: 's1', visual: 'view a <b>', motion: '', audio: '', speaker: '', dialogue: '', asset_ids: ['a1'] });
+    press('Make all missing frames');
+    await screen.findByText('About $0.25 for 1 item');
+    expect(projects.action).not.toHaveBeenCalled();
+    press('Confirm');
+    await waitFor(() => expect(projects.action).toHaveBeenCalledWith(id, { action: 'frames', ids: undefined }));
+  });
+
+  it('removes its React roots on cleanup', async () => {
+    await open('Storyboard');
+    studio.cleanup();
+    expect(studio.querySelector('.aid-studio')).toBeNull();
   });
 });

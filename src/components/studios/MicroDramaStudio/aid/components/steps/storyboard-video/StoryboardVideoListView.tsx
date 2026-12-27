@@ -1,6 +1,6 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import type { MutableRefObject } from 'react'
 import { ReactSortable } from 'react-sortablejs'
@@ -85,11 +85,11 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
           >
             <div className={insertUiClass(activeInsertSlot === index)}>
               <div className="storyboard-insert-dash-line" aria-hidden="true" />
-              <Tooltip title="插入空白卡片">
+              <Tooltip title="Insert blank shot">
                 <button
                   type="button"
                   className="storyboard-insert-plus"
-                  aria-label="插入空白卡片"
+                  aria-label="Insert blank shot"
                   onClick={(e) => {
                     e.stopPropagation()
                     onInsertBlankPanelAt(index)
@@ -98,7 +98,7 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
                   <PlusOutlined />
                 </button>
               </Tooltip>
-              <span className="storyboard-insert-label">插入空白卡片</span>
+              <span className="storyboard-insert-label">Insert blank shot</span>
             </div>
           </div>
         ) : null}
@@ -106,8 +106,8 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
           <div className="storyboard-list-header">
             <span
               className="storyboard-drag-handle"
-              aria-label="拖动排序"
-              title="拖动排序"
+              aria-label="Drag to reorder"
+              title="Drag to reorder"
               onClick={(e) => e.stopPropagation()}
             >
               <HolderOutlined />
@@ -135,7 +135,7 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
                 type="button"
                 onClick={() => onJumpToScriptWithImageModal(index)}
               >
-                分镜设计
+                Storyboard
               </button>
               {getPanelStoryboardVideo(panel) ? (
                 <><button
@@ -143,18 +143,17 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
                   type="button"
                   onClick={() => onJumpToDubbingWithModal(index)}
                 >
-                  音画同步
-                </button><button className="storyboard-action-link" type="button"
-                  onClick={() => props.onOpenSoundtrack(index)}>视频配音与翻配</button></>
+                  Lip sync
+                </button></>
               ) : null}
               <Button size="small" onClick={() => onOpenEditVideoModal(index)}>
-                编辑分镜视频
+                Edit video
               </Button>
               <Button size="small" onClick={() => onCopyPanel(index)}>
-                复制分镜
+                Copy shot
               </Button>
               <Button size="small" danger onClick={() => onRemovePanel(index)}>
-                删除分镜
+                Delete shot
               </Button>
             </div>
           </div>
@@ -168,7 +167,7 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
                 />
               ) : null}
               <div className="storyboard-video-insert-mid" onMouseEnter={onClearInsertSlotImmediate}>
-                <div className="storyboard-block-title">分镜视频：</div>
+                <div className="storyboard-block-title">Shot video:</div>
                 <StoryboardVideoBlock
                   panel={panel}
                   index={index}
@@ -245,7 +244,7 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
             }}
           >
             <PlusOutlined />
-            <div className="text-gradient">添加分镜视频</div>
+            <div className="text-gradient">Add shot video</div>
           </div>
         </div>
       </div>

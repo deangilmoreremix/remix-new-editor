@@ -1,12 +1,12 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import { ReactSortable } from 'react-sortablejs'
 import type { SortableEvent } from 'sortablejs'
 import { Button, Input } from 'antd'
 import { HolderOutlined, LoadingOutlined } from '@ant-design/icons'
-import { ShimmerVideo } from '~/components/common/ShimmerVideo'
+import { ShimmerVideo } from '../../common/ShimmerVideo'
 import type { DubbingPanel } from '~/types'
 import type { DubbingViewSharedProps } from './dubbingViewShared'
 import { DubbingVideoRequiredOverlay } from './DubbingVideoRequiredOverlay'
@@ -97,8 +97,8 @@ export function DubbingListView({
               <div className="storyboard-list-header">
                 <span
                   className="storyboard-drag-handle"
-                  aria-label="拖动排序"
-                  title="拖动排序"
+                  aria-label="Drag to reorder"
+                  title="Drag to reorder"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <HolderOutlined />
@@ -122,22 +122,22 @@ export function DubbingListView({
                 </div>
                 <div className="storyboard-list-actions">
                   <button className="storyboard-action-link" type="button" onClick={() => onGoStep(3)}>
-                    分镜设计
+                    Storyboard
                   </button>
                   <button className="storyboard-action-link" type="button" onClick={() => onGoStep(4)}>
-                    视频生成
+                    Video
                   </button>
                   <Button size="small" onClick={() => onEditDubbing(index)}>
                     {isDubbingBatchGenerating(index) ? (
                       <LoadingOutlined spin className="dubbing-edit-btn-loading" />
                     ) : null}
-                    <span>编辑分镜配音</span>
+                    <span>Edit voice</span>
                   </Button>
                   <Button size="small" onClick={() => onCopyPanel(index)}>
-                    复制分镜
+                    Copy shot
                   </Button>
                   <Button size="small" danger onClick={() => onRemovePanel(index)}>
-                    删除分镜
+                    Delete shot
                   </Button>
                 </div>
               </div>
@@ -146,7 +146,7 @@ export function DubbingListView({
                 <div className="storyboard-list-body dubbing-list-body dubbing-list-body--compact">
                   <div className="storyboard-block dubbing-video-block">
                     <div className="storyboard-block-title" data-onboarding="dubbing-lipsync">
-                      音画同步：
+                      Lip sync:
                     </div>
                     <div
                       className={`storyboard-list-media dubbing-video-area dubbing-video-area--list${
@@ -156,7 +156,7 @@ export function DubbingListView({
                       {isDubbingBatchGenerating(index) ? (
                         <div className="dubbing-video-generating">
                           <LoadingOutlined spin className="dubbing-video-generating-icon flow-generation-spinner" />
-                          <span>生成中...</span>
+                          <span>Generating...</span>
                         </div>
                       ) : hasVideoForIndex(index) ? (
                         <>
@@ -172,8 +172,8 @@ export function DubbingListView({
                           <button
                             type="button"
                             className="dubbing-video-play-btn"
-                            title="预览视频"
-                            aria-label="预览视频"
+                            title="Preview video"
+                            aria-label="Preview video"
                             onClick={(e) => {
                               e.stopPropagation()
                               onPreviewDubbingVideo(index)
@@ -186,7 +186,7 @@ export function DubbingListView({
                     </div>
                   </div>
                   <div className="storyboard-block dubbing-info-block dubbing-info-block--list">
-                    <div className="storyboard-block-title">台词：</div>
+                    <div className="storyboard-block-title">Dialogue:</div>
                     {isDubbingBatchGenerating(index) ? (
                       <div className="dubbing-skeleton">
                         <div className="dubbing-skeleton-line dubbing-skeleton-line--lg" />
@@ -198,24 +198,24 @@ export function DubbingListView({
                         <div className="dubbing-dialogue-render">{getRenderedDialogue(index)}</div>
                         <div className="dubbing-meta dubbing-meta--inline">
                           <div className="dubbing-meta-item">
-                            <span className="dubbing-meta-label">配音类型：</span>
+                            <span className="dubbing-meta-label">Voice type: </span>
                             <span className="dubbing-meta-value">
-                              {panel.dubbingType || '旁白/画外音'}
+                              {panel.dubbingType || 'Narration'}
                             </span>
                           </div>
                           <div className="dubbing-meta-item">
-                            <span className="dubbing-meta-label">发言角色：</span>
-                            <span className="dubbing-meta-value">{panel.speakerRole || '艾米'}</span>
+                            <span className="dubbing-meta-label">Speaker:</span>
+                            <span className="dubbing-meta-value">{panel.speakerRole || 'Nobody'}</span>
                           </div>
                         </div>
                         <div className="dubbing-status dubbing-status--list">
-                          <span className="dubbing-status-label">状态：</span>
+                          <span className="dubbing-status-label">Status: </span>
                           <span
                             className={`dubbing-status-value ${
                               panel.status === 'done' ? 'done' : 'pending'
                             }`}
                           >
-                            {panel.status === 'done' ? '已配音' : '未配音'}
+                            {panel.status === 'done' ? 'Voiced' : 'Not voiced'}
                           </span>
                         </div>
                       </>
