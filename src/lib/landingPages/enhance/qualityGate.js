@@ -16,7 +16,7 @@ import { componentsOf } from './profilePatch.js';
 import { auditExtras } from './a11yAudit.js';
 import { groupNearDuplicates } from './assetIntel.js';
 import { publishable } from './businessProfile.js';
-import { pageModelFromPuck, selfAuditRules } from '../../bizintel/audit/selfAuditRules.js';
+import { pageModelFromEditor, selfAuditRules } from '../../bizintel/audit/selfAuditRules.js';
 
 export const SEVERITY = Object.freeze({ critical: 'critical', warning: 'warning', info: 'info' });
 const OWN_TOKENS = new Set(['sender', 'brand', 'duration']);
@@ -132,7 +132,7 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [], prof
   if (comps.filter((c) => c.type === 'Hero').length > 1) issues.push(issue(SEVERITY.warning, 'multiple-main-headings', 'More than one Hero section: screen-reader users get several main headings.'));
 
   // ---- SEO metadata and conversion basics: advice only (shared rules module, mirrored in the remix app)
-  selfAuditRules(pageModelFromPuck({ puck, page })).forEach((r) => issues.push(issue(r.level === 'warning' ? SEVERITY.warning : SEVERITY.info, r.id, r.message, { group: r.group, fix: r.fix })));
+  selfAuditRules(pageModelFromEditor({ editor: puck, page })).forEach((r) => issues.push(issue(r.level === 'warning' ? SEVERITY.warning : SEVERITY.info, r.id, r.message, { group: r.group, fix: r.fix })));
 
   // ---- forms and consent
   comps.forEach((c) => {
