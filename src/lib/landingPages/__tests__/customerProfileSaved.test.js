@@ -37,15 +37,15 @@ describe('saved Personalization profile -> landing page suggestions (item 23)', 
     expect(profileForPage(c).testimonials).toEqual([]);
   });
   it('applyConfirmedFacts writes only what was confirmed, with author and source', () => {
-    const puck = { content: [{ type: 'QuoteCard', props: { quotes: [{ text: 'Add a quote you have permission to use.', name: 'Name' }] } }, { type: 'Footer', props: { text: 'Riverside · 555 0100' } }] };
-    const none = applyConfirmedFacts(puck, {});
+    const editor = { content: [{ type: 'QuoteCard', props: { quotes: [{ text: 'Add a quote you have permission to use.', name: 'Name' }] } }, { type: 'Footer', props: { text: 'Riverside · 555 0100' } }] };
+    const none = applyConfirmedFacts(editor, {});
     expect(none.applied).toEqual([]);
-    expect(none.data).toEqual(puck);
-    const r = applyConfirmedFacts(puck, { testimonials: [{ text: 'Fixed our boiler in an hour', author: 'Sam', source: S }, { text: 'No author', author: '', source: S }], hours: { lines: ['Mon–Fri 9:00–17:00'], source: S } });
+    expect(none.data).toEqual(editor);
+    const r = applyConfirmedFacts(editor, { testimonials: [{ text: 'Fixed our boiler in an hour', author: 'Sam', source: S }, { text: 'No author', author: '', source: S }], hours: { lines: ['Mon–Fri 9:00–17:00'], source: S } });
     expect(r.data.content[0].props.quotes).toEqual([{ text: 'Fixed our boiler in an hour', name: 'Sam', role: 'From riversideplumbing.com' }]);
     expect(r.data.content[1].props.text).toBe('Riverside · 555 0100 · Hours: Mon–Fri 9:00–17:00');
     expect(r.applied).toEqual(['testimonials', 'opening hours']);
-    expect(puck.content[0].props.quotes[0].name).toBe('Name'); // input not mutated
+    expect(editor.content[0].props.quotes[0].name).toBe('Name'); // input not mutated
   });
   it('applyConfirmedFacts leaves a page without a quote card alone and never adds hours twice', () => {
     const r = applyConfirmedFacts({ content: [{ type: 'Footer', props: { text: 'X · Hours: Mon 9–5' } }] }, { testimonials: [{ text: 'Fixed our boiler in an hour', author: 'Sam', source: S }], hours: { lines: ['Mon 9:00–17:00'], source: S } });
