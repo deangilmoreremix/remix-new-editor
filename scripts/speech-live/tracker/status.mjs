@@ -987,3 +987,22 @@ set('LANG', "Hebrew", BL, { src: 'speechRegistry.js voice catalogue', ev: 'docs/
 
 // Task 09: Timeline Editor ripple of later clips, checked in the real browser and in the exported MP4
 set('FIT', 'Timeline ripple updates', IV, { src: 'agent/speechRipple.js planRipple, cinegen/components/edit/timeline-host-actions.ts rippleTimeline', ui: 'Timeline Editor > Smart Speech > Video length: Flexible (a second clip after the scene)', tests: 'tests/e2e/wave6-timeline-hold-loop.spec.js, cinegen/__tests__/workspace-history-background.test.ts', ev: 'docs/evidence/smart-speech/wave6-timeline-hold-loop/results.json (a clip placed after the scene moved right by exactly the scene extension, picture and sound together, for Hold the last frame (5.233 s) and Play the video again (5.033 s); one undo and one redo move it back and forth; the exported MP4 ends at the moved clip end by ffprobe)', rem: 'Clips and layers are verified in the browser; caption and transition recalculation rows are separate.' });
+
+// Finalization Task 02: speech and visual synchronization (two recipients, exported MP4s; timing tied to its audio; ripple of captions/overlays/transitions)
+{
+  const E = 'docs/evidence/smart-speech/wave7-sync';
+  const T = 'tests/e2e/wave7-two-recipients.spec.js, scripts/speech-live/sync-measure.mjs';
+  const src = 'agent/speechBusinessCues.js cuePatches (animationDelay 0), guided/useSpokenLine.ts addCues, applySpeech.ts planVisualSync';
+  const ui = 'Personalization Modal > step 3 > Smart Speech (Special offer layout) > Add > render';
+  set('VIS', 'Offer when announced', IV, { src, ui, tests: T + ', agent/__tests__/speech-business-cues.test.js', ev: `${E}/two-recipients/results.json (two recipients, exported MP4s: offer text first visible -0.33 s and -0.25 s from the word heard by Whisper, never before its plan time by more than one frame step)` });
+  set('VIS', 'CTA when spoken', IV, { src, ui, tests: T + ', agent/__tests__/speech-business-cues.test.js', ev: `${E}/two-recipients/ (call to action text first visible 0.00 s from the word heard, both recipients); ${E}/website-cues/R4-cue-frames.json (website path: +0.20 s, one sample step)` });
+  const U = 'cinegen/__tests__/speech-hold.test.ts';
+  const rem = 'Unit-tested on the real functions (words, overlays, markers and dissolve targets move by exactly the extension); not yet checked in a browser export of a caption layer, overlay or transition.';
+  set('FIT', 'Caption recalculation', CN, { src: 'cinegen/lib/occ/speech-hold.ts shiftClipCaptions, applyRippleToTimeline', tests: U, ev: `${E}/timeline-hold-loop-results.json`, rem });
+  set('FIT', 'Transition recalculation', CN, { src: 'cinegen/lib/occ/speech-hold.ts retargetTransitionsToHeldEnd, applyRippleToTimeline', tests: U, ev: `${E}/timeline-hold-loop-results.json`, rem });
+  set('FIT', 'Visual layer recalculation', CN, { src: 'cinegen/lib/occ/speech-hold.ts applyRippleToTimeline', tests: U, ev: `${E}/timeline-hold-loop-results.json`, rem });
+  const al = 'Timing is stamped with the request it was made for (speechTimingGuard.js) and ignored by captions, auto-sync and sidecars when the narration was replaced; a failing-then-passing unit test shows it. Not driven through the browser.';
+  for (const l of ['Realign after script edit', 'Timestamp recalculation', 'Realign after voice change'])
+    set('ALN', l, CN, { src: 'agent/speechTimingGuard.js, agent/smartSpeechModal.js, cinegen/lib/editor/auto-sync.ts', tests: 'agent/__tests__/speech-timing-guard.test.js, cinegen/__tests__/auto-sync.test.ts', ev: `${E}/timeline-hold-loop-results.json`, rem: al });
+  set('ALN', 'Audio-video drift detection', CN, { src: 'localAI/qa/speechQa.ts', tests: 'localAI/qa/__tests__/speechQa.test.ts', ev: `${E}/two-recipients/results.json`, rem: 'A cue more than 0.3 s from its word is flagged (unit test, 2 s late warns, 0.2 s passes); the exported-file audio/video length drift (0.011 s) is measured by the two-recipient spec; not shown as a message in the Smart Speech window in a browser run.' });
+}

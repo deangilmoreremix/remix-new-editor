@@ -46,3 +46,29 @@ The old check in `OpenHiggsBolt/e2e/smart-speech-batch-live.spec.ts` ran as a se
 - `paidRequestCheck` (a pure function; remix `scripts/speech-live/paidRequestCheck.mjs`, OHB `e2e/helpers/paidRequestCheck.ts`) fails on an empty capture, on any paid speech host or route, and (strict, used by OHB) on any host outside the free allow-list.
 - OHB: the check runs inside each generation (`batch()`), on the requests that page made, and a negative-control test fulfils a request to `api.elevenlabs.io` on the page and requires the same checker to flag it. Unit tests with injected paid endpoints: `tests/smartSpeechPaidRequestCheck.test.ts`.
 - remix: `watchNetwork` now also keeps `urls`; `expectNoPaid(net)` requires a non-empty capture. Used by `wave6-timeline-hold-loop.spec.js` and `wave7-two-recipients.spec.js`. Older specs still assert `net.paid` equals `[]` in the same test as their generation (not in a separate test); they can switch to `expectNoPaid` when next touched.
+
+## Measurements (Finalization Task 02)
+
+All from exported MP4s, Piper en_US-ryan-medium, Whisper-base word times, frame OCR (`scripts/speech-live/sync-measure.mjs`, `tests/e2e/wave7-two-recipients.spec.js`, evidence `docs/evidence/smart-speech/wave7-sync/two-recipients/`). Offset = first frame whose text reads as the item minus the second its first word was heard (12 frames per second); negative means the picture came a little before the word, which is how the plan is built (cue at the word start minus a small lead).
+
+| Recipient | Item | Heard | First visible | Offset | Plan time |
+|---|---|---|---|---|---|
+| A (Sarah, Brightside Dental) | headline | 2.16 s | 2.16 s | 0.00 s | 2.07 s |
+| A | offer "Free whitening kit" | 3.50 s | 3.17 s | -0.33 s | 3.43 s |
+| A | call to action "Book online today" | 4.40 s | 4.40 s | 0.00 s | 4.30 s |
+| B (Marcus, Redwood Roofing) | headline | 2.04 s | 2.12 s | +0.08 s | 2.00 s |
+| B | offer "Free roof inspection" | 3.60 s | 3.35 s | -0.25 s | 3.53 s |
+| B | call to action "Call us tomorrow" | 4.74 s | 4.74 s | 0.00 s | 4.63 s |
+
+- Every item was absent in the frame before its first-visible frame (OCR), and no item was more than 0.7 s after its word (largest +0.08 s). The earlier 2 s offer/CTA delay no longer occurs.
+- Leak sweep (one OCR frame per second plus the Whisper transcript): recipient A's video and transcript hold nothing of B and the reverse; both transcripts say the recipient's own name, business, offer and call to action.
+- Durations (ffprobe): A and B both video 12.000 s, audio 12.010667 s (drift 0.011 s, under one frame at 24 fps).
+- Website-profile path re-run (`website-cues/`): R1 logo/product/offer +0.20 s (one 0.2 s sample), R4 offer +0.20 s, CTA +0.20 s, video 18.000 s, audio 18.005 s.
+- Timeline hold/loop (`timeline-hold-loop-results.json`): freeze: scene +5.23 s, later clips +5.233 s, export video 13.733 s / audio 13.739 s; loop: +5.167 s, export 13.667 s / 13.675 s. Undo restores 4 clip cards, Redo 6.
+- Paid requests: the two-recipient run captured 3964 requests; hosts 127.0.0.1:3281, cdn.jsdelivr.net, cdn.muapi.ai, fonts.googleapis.com, fonts.gstatic.com, huggingface.co, us.aws.cdn.hf.co, www.remotion.pro; paid list empty. `cdn.muapi.ai` (a stock-asset CDN the app's own page loads, not a speech endpoint) and the Remotion licence host are not in the strict free-speech allow-list, so remix runs the non-strict check (paid hosts/routes only); OHB runs the strict check and its hosts were all on the list.
+
+## Remaining
+- Caption layer, overlay and transition ripple are verified by unit tests on the real functions, not by a browser export (no existing UI automation creates them; the Timeline Editor spec covers clips and linked sound).
+- Business logo upload was not driven in the browser in this task; logo cue timing is from the earlier run (`cues/cue-check.json`, +0.06 s) and website R1/R2 (+0.20 s).
+- Prices have no separate layer; they are spoken and shown within the offer/headline text.
+- About 25 older remix specs still use `expect(net.paid).toEqual([])`; they run in the same test as their generation but do not require a non-empty capture. Switch them to `expectNoPaid(net)` when touched.
