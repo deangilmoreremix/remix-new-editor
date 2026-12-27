@@ -4,6 +4,9 @@ import { loadGenerationHistory, confirmDeleteGeneration, setGenerationThumbnail 
 import { showToast } from '../lib/loading.js';import { createSafeImage, createSafeVideo, safeSetText } from '../lib/security.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { createResultBar } from './studio/resultBar.js';
+import { stageStudioPrefill } from '../lib/studioPrefill.js';
+import { resolvePrefillModel } from '../lib/prefillModel.js';
+import { t2vModels } from '../lib/models.js';
 import { queueAssetForStudio } from './UploadPicker.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
@@ -513,6 +516,7 @@ export function LibraryPage() {
       relatedItems: others.map((i) => ({ url: i.url, type: 'video', thumbnail: customThumb(i), title: i.prompt || i.template || 'Generated' })),
       onRelatedClick: (index) => showPreview(others[index]),
       actionsElement: resultBar?.el,
+      captionsLabel: '💬 Add AI Captions',
       actions: [
         // Videos get Download from the result bar above.
         ...(isVideo ? [] : [{
@@ -540,6 +544,32 @@ export function LibraryPage() {
             if (!toPickerVideo(item)) { showToast('This video has no shareable link yet.', 'warning', 3000); return; }
             detailView.hide();
             openLandingPagePicker({ video: item });
+          },
+        }] : []),
+        // Opens Video Studio with this prompt filled in; nothing is generated until the person presses Generate.
+        ...(isVideo && item.prompt ? [{
+          id: 'regenerate',
+          label: 'Regenerate',
+          onClick: async () => {
+            detailView.hide();
+            stageStudioPrefill({
+              route: 'video',
+              prompt: item.prompt,
+              model: resolvePrefillModel(t2vModels, item.model)?.id,
+              params: { aspectRatio: item.aspectRatio || item.aspect_ratio || item.parameters?.aspect_ratio },
+              ref: 'library',
+            });
+            const { navigate } = await import('../lib/router.js');
+            navigate('video');
+          },
+        }] : []),
+        ...(isVideo ? [{
+          id: 'personalize',
+          label: 'Personalize',
+          onClick: async () => {
+            detailView.hide();
+            const { openPersonalization } = await import('../features/personalization/mount.jsx');
+            openPersonalization({ studioId: item.studio || 'video', mediaUrl: item.url, mediaType: 'video', prompt: item.prompt || '' });
           },
         }] : []),
       ],

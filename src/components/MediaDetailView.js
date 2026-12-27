@@ -27,6 +27,7 @@ export class MediaDetailView {
     this.relatedTitle = options.relatedTitle || '';
     // A ready-made action bar (Download, Get link, Publish to Social). It replaces the built-in Download button.
     this.actionsElement = options.actionsElement || null;
+    this.captionsLabel = options.captionsLabel || '💬 Free Captions';
     this.promptLoading = Boolean(options.promptLoading);
     // Videos play in the shared viewer (picture, captions, zoom, capture...). `sharedViewer: false` keeps the plain video.
     this.sharedViewer = options.sharedViewer !== false;
@@ -335,7 +336,7 @@ export class MediaDetailView {
     if (this.mediaUrl && this.mediaType === 'video') {
       actions.push(`
         <button class="mdv-action-btn" data-action="free-captions">
-          <span>💬 Free Captions</span>
+          <span>${escapeHtml(this.captionsLabel)}</span>
         </button>
       `);
     }
