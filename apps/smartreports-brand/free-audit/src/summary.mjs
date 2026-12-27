@@ -3,7 +3,7 @@
 // A written narrative from a language model (the person's own OpenAI key, or a local model the operator runs) can be added on top (narrate.mjs).
 
 // Weak area -> what an agency would offer to fix it.
-const PITCH = {
+export const PITCH = {
   seo: ['Local SEO tune-up', 'Fix titles, descriptions, headings and structured data so the business shows up for searches in its area.'],
   security: ['Security and trust clean-up', 'Serve every page over https and add the standard security headers so browsers stop warning visitors.'],
   accessibility: ['Accessibility fixes', 'Fix the issues that stop some visitors using the site and reduce legal risk.'],
@@ -21,6 +21,7 @@ const PITCH = {
   structured: ['Structured data (schema) setup', 'Add valid business, service, product and FAQ markup so search engines can show rich results for the business.'],
   offerings: ['Service and pricing pages', 'Give each service its own page with a clear description, price guide and call to action so the site sells what the business sells.'],
   technology: ['Website platform upgrade', 'Replace outdated libraries and platform versions and switch on compression and caching so the site is faster and safer.'],
+  experience: ['Navigation and trust upgrade', 'Simplify the menu, add the About, team and policy pages visitors look for, give every service and town its own page, and link the pages to each other.'],
   footprint: ['Local citation clean-up', 'Make the address and details match the business’s map and directory listings.'],
 };
 const WEEK = (n) => `Week${n > 1 ? 's' : ''} ${n === 1 ? '1' : n === 2 ? '2–3' : '4–6'}`;
@@ -57,6 +58,14 @@ export function buildSummary(report) {
   return { source: 'built-in', headline, strengths, weaknesses, topFixes: top.map((f) => ({ category: f.categoryTitle, text: f.text, fix: f.fix })), quickWins, opportunities, proposal, narrative: null };
 }
 
+/** The top recommendations, as facts for a model: what to do, how much it matters, how hard it is, and the one finding it rests on. */
+function recommendationFacts(report) {
+  const r = report.recommendations;
+  if (!r) return [];
+  const items = Object.values(r.sections).flatMap((s) => s.items).sort((a, b) => ({ high: 3, medium: 2, low: 1 }[b.priority] - { high: 3, medium: 2, low: 1 }[a.priority])).slice(0, 8);
+  return items.map((x) => ({ id: x.id, area: x.area, action: x.action, impact: x.impact, effort: x.effort, priority: x.priority, service: x.service, evidence: x.evidence[0] ? x.evidence[0].text : null }));
+}
+
 /** The facts a language model is allowed to see: the summary and scores, nothing else from the site. */
 export function factsFor(report) {
   const s = report.summary || buildSummary(report);
@@ -64,6 +73,7 @@ export function factsFor(report) {
     site: report.host, score: report.overall, grade: report.grade,
     areas: report.categories.filter((c) => c.score !== null).map((c) => ({ area: name(c), score: c.score })),
     biggestProblems: s.topFixes, quickWins: s.quickWins, serviceOpportunities: s.opportunities.map(({ service, evidence }) => ({ service, evidence })),
+    recommendations: recommendationFacts(report),
     nearbyCompetitorsFound: ((report.categories.find((c) => c.id === 'footprint') || {}).data || {}).competitors ? report.categories.find((c) => c.id === 'footprint').data.competitors.length : null,
   };
 }

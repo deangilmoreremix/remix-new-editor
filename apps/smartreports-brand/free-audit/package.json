@@ -17,10 +17,12 @@
     "docx": "^9.17.0",
     "exceljs": "^4.4.0",
     "jsdom": "^26.1.0",
+    "jszip": "^3.10.2",
     "lighthouse": "^12.8.2",
     "pixelmatch": "^8.0.0",
     "playwright-core": "^1.66.0",
     "pptxgenjs": "^4.0.1",
+    "qrcode": "^1.5.4",
     "sharp": "^0.34.5",
     "vader-sentiment": "^1.1.3"
   },

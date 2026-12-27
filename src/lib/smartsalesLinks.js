@@ -83,7 +83,7 @@ export function openVideoPractice(profile) {
 // ---- Cross-studio workflows -----------------------------------------------------------------------------------------------------
 // The sources a briefing can come from. `leadfinder` and `video` are the original two; Scrapling (the website profile) and Asset Finder
 // reuse the same contract. Only ids travel in the URL: the business facts go through src/lib/smartsales/briefing.ts (one local slot).
-export const PRACTICE_SOURCES = ['leadfinder', 'scrapling', 'assetfinder', 'video'];
+export const PRACTICE_SOURCES = ['leadfinder', 'scrapling', 'assetfinder', 'video', 'smartreports'];
 
 /** Practice a sales call for a business whose facts a studio already holds. */
 export function businessPracticeParams({ source = 'leadfinder', businessId, businessName, videoId } = {}) {
