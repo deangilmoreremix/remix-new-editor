@@ -17,8 +17,13 @@ const compare = ([x, y]) => new Promise((resolve) => {
     const px = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, im.width, im.height).data }
     const da = px(A), db = px(B)
     if (da.length !== db.length) return resolve(-1)
+    // Sub-pixel tolerant: a pixel counts as different only when it differs from every pixel of the other picture within +-1 px (both axes, both ways), so a fraction-of-a-pixel
+    // shift (kerning lost at an isolate edge, drift over a long line) is not counted, while a mirrored, missing or misplaced glyph (whole pixels off) still is.
+    const W = A.width, H = A.height
+    // value of pixel i of `q` lies within the range (+-24) of the 3x3 neighbourhood of `p`
+    const near = (p, q, i) => { const x = i % W, y = (i / W) | 0; let lo = 255, hi = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || xx >= W || yy < 0 || yy >= H) continue; const v = p[(yy * W + xx) * 4]; if (v < lo) lo = v; if (v > hi) hi = v } const v = q[i * 4]; return v >= lo - 24 && v <= hi + 24 }
     let n = 0
-    for (let k = 0; k < da.length; k += 4) if (Math.abs(da[k] - db[k]) > 24) n++
+    for (let i = 0; i < da.length / 4; i++) if (Math.abs(da[i * 4] - db[i * 4]) > 24 && (!near(db, da, i) || !near(da, db, i))) n++
     resolve(n)
   })
 })
@@ -33,6 +38,8 @@ for (let s = 0; s < cases.length; s += CH) {
     const diff = await d(a, b)
     const flip = await d(a, c)
     // a real mirroring error is a whole glyph (and the inverted rewrite would be the better match); a sub-pixel residue (kerning lost at an isolate edge) is far smaller than the inverted rewrite's error
+    // (pixel counts are sub-pixel tolerant, see compare)
+    if (chunk[i].wrap) console.log('  lines:', JSON.stringify(await page.evaluate((k) => window.__lines[k], i)))
     const verdict = diff === 0 ? 'same' : diff <= 150 ? 'residue' : diff < flip * 0.5 ? 'residue' : 'WRONG'
     if (verdict === 'WRONG') bad++
     console.log(verdict.padEnd(7), 'rewrite diff px', String(diff).padStart(5), 'inverted-rewrite diff px', String(flip).padStart(5), JSON.stringify(chunk[i].text), chunk[i].rtl === undefined ? '' : chunk[i].rtl ? 'rtl' : 'ltr')

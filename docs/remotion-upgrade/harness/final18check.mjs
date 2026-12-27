@@ -38,6 +38,11 @@ const cases = [
   studio('studio-rlo', `Save ${RLO}(20%) today${PDF} now`),
   studio('studio-rle', `${A} ${RLE}(${A})${PDF} ${A}`),
   studio('studio-math', `${A} x ≤ y ${A}`),
+  // final24: an override opened on one wrapped line closes on a later one (the headline wraps into 3+ lines at this size)
+  head('h-wrap-lro', `${A} ${LRO}(${A}) [x] ${A} (b) ${A} ${A} ${A} (c) ${A}${PDF} (d) ${A}`),
+  head('h-wrap-rlo', `Save big ${RLO}(20%) today only (really) for every one of our loyal customers ${PDF}now (c)`),
+  head('h-wrap-rlo-ar', `${A} ${RLO}(${A}) [x] ${A} (b) ${A} ${A} ${A} (c) ${A}${PDF} (d)`),
+  head('h-wrap-lro-noout', `${A} ${LRO}(${A}) [x] ${A} (b) ${A} ${A} ${A} (c) ${A}${PDF} (d) ${A}`, { typography: {} }),
 ]
 const todo = filter ? cases.filter((c) => c.id.includes(filter)) : cases
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
