@@ -44,7 +44,7 @@ const LOOK_ITEMS = [{ id: 'none', label: 'Original' }, ...LOOK_PRESETS.map((l) =
 const SHAPE_ITEMS = PREVIEW_ASPECT_RATIOS.map((a) => ({ id: a, label: a }))
 
 /** Free in-browser render of exactly what the visitor sees, then a normal file download. */
-function MakeTab({ inputProps, clipTitle, onFullEditor }) {
+function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote = '' }) {
   const seconds = inputProps.settings.durationInFrames / (inputProps.settings.fps || 30)
   const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
   const abortRef = useRef(null)
@@ -84,7 +84,8 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
         {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
       </div>
       <button type="button" onClick={onFullEditor} className={BTN} style={{ ...full, marginTop: 12 }}>Open the full editor with my details</button>
-      <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
+      <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>Your edits here (headline, trim, speed, layout, look, scenes, music and captions) carry over to the full editor, along with your name, company, offer and brand.</div>
+      {handoffNote && <div role="status" style={{ marginTop: 6, font: '12px/1.4 system-ui', color: '#ff9a9a' }}>{handoffNote}</div>}
     </div>
   )
 }
@@ -340,7 +341,10 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // Object URLs outlive the React root, so the studio releases the music, voice and photo it created when it closes.
   const owned = useRef({})
   useEffect(() => { owned.current = { music: opts.music?.url, voice: opts.voice?.url, photo: photoUrl } })
-  useEffect(() => () => { for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
+  // After a successful hand-off the full editor's preview is using these same object URLs, so they are left alive.
+  const handedOff = useRef(false)
+  useEffect(() => () => { if (handedOff.current) return; for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
+  const [handoffNote, setHandoffNote] = useState('')
   const choosePhoto = (url) => { if (photoUrl) URL.revokeObjectURL(photoUrl); setPhotoUrl(url) }
   // Photos found on the visitor's website, and the free on-device background removal. Only one job runs at a time.
   const [photo, setPhoto] = useState({ busy: '', note: '', ask: false, message: '' })
@@ -382,6 +386,14 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
+  // Opens the full editor seeded with exactly what is on screen. The studio closes only once that worked; if not, it stays open with the edits intact.
+  const handOff = async () => {
+    setHandoffNote('')
+    try {
+      if (await onFullEditor({ previewSettings: inputProps.settings })) { handedOff.current = true; onClose(); return }
+    } catch { /* falls through to the note */ }
+    setHandoffNote("Could not open the full editor. Your edits are still here: download your video first, then try again.")
+  }
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
@@ -447,7 +459,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} sitePhotos={state.brand?.photos || []} onSitePhoto={pickSitePhoto} photo={photo} onCutout={cutout} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} state={state} />}
-          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
+          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={handOff} handoffNote={handoffNote} />}
         </div>
       )}
     </div>,
@@ -499,5 +511,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => { closePractice(frame); import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null)) }} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={(studio) => import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null, studio))} />)
 }
