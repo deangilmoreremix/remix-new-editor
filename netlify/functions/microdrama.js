@@ -5,7 +5,8 @@
  * (github.com/Anil-matcha/Open-AI-Micro-Drama-Generator). The gateway and its deploy files live in the OpenHiggsBolt
  * repo under apps/microdrama; both apps share that one deployment.
  *
- * POST /api/microdrama            { mode, style, idea, script, user_requirement }  → { job_id }
+ * POST /api/microdrama            { mode, style, idea, script, user_requirement, characters?, images? }  → { job_id }
+ *   characters/images: up to 3 each of { name, url }, url being a MuAPI upload made by the browser. Never fetched here.
  * GET  /api/microdrama?job=<id>                                                    → { status, progress, message, video_url? }
  * Clerk session + paid access; generation runs on the user's own MuAPI key (X-MuAPI-Key).
  */
@@ -13,6 +14,7 @@
 import { withClerkAuth } from './_shared/clerkAuth.js';
 import { hasPaidAccess } from './_shared/paidAccess.js';
 import { userMuapiKey, NEED_MUAPI_KEY } from './_shared/byok.js';
+import { uploadPayload, uploadsError } from '../../src/lib/microdrama/uploads.js';
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const fail = (statusCode, error) => json(statusCode, { error });
@@ -33,9 +35,11 @@ export async function handle(event, { fetchImpl = fetch, paid = hasPaidAccess } 
     if (!key) return fail(400, NEED_MUAPI_KEY);
     let body;
     try { body = JSON.parse(event.body || ''); } catch { return fail(400, 'Invalid request'); }
-    const { idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model } = body || {};
+    const { idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, characters = [], images = [] } = body || {};
+    const bad = uploadsError(characters, images);
+    if (bad) return fail(400, bad);
     url = `${base}/jobs`;
-    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, owner, muapi_key: key }) };
+    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, characters: uploadPayload(characters), images: uploadPayload(images), owner, muapi_key: key }) };
   } else {
     const job = event.queryStringParameters?.job || '';
     if (event.httpMethod !== 'GET' || !/^[0-9a-f]{32}$/.test(job)) return fail(404, 'Not found');

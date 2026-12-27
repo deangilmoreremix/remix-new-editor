@@ -817,6 +817,7 @@ export default {
       "Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.",
       "The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.",
       "The video shape is 16:9, 9:16 or 1:1. Under Advanced, you can change the clip length. The video model is LTX 2 19B at 720p unless you pick another; there is no fallback to another model.",
+      "You can use your own cast: up to 3 character photos and up to 3 product, place or object pictures (JPG, PNG or WebP, up to 10 MB), each with a name. A photo replaces that character's generated portrait; a picture is used in shots that mention its name. Only upload photos of yourself or of people who agreed to it.",
       "A drama is at most 6 shots (6 video clips) with at most 3 character portraits.",
       "Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.",
       "You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.",
@@ -828,6 +829,12 @@ export default {
         "body": "Add your MuAPI key in Settings first. Then pick Idea to Video and type one clear story idea, or pick Script to Video and paste your scene script (a brief title is optional).",
         "example": "A night-shift nurse finds a letter dated ten years from now",
         "expect": "The Generate button becomes active."
+      },
+      {
+        "title": "Add your own characters and pictures (optional)",
+        "body": "Click Cast & pictures, add photos, give each a short name and use those names in your story. If a shot cannot be drawn from your upload, the drama stops with a message instead of leaving it out.",
+        "example": "Character: Maya. Picture: Red Mug",
+        "expect": "A thumbnail with its name for each upload, and a remove button."
       },
       {
         "title": "Pick the style and shape",

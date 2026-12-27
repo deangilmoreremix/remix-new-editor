@@ -8,15 +8,17 @@
     "Script to Video: starts from your own scene script",
     "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
     "Optional extra requirements for the story",
-  "Model picker with every image-to-video model that can animate a single frame",
+    "Model picker with every image-to-video model that can animate a single frame",
     "Live progress for each stage",
-    "Watch and download the finished video"
+    "Watch and download the finished video",
+    "Characters and pictures: upload up to 3 character photos and up to 3 product, place or object pictures, each with a name"
   ],
   "howToUse": "Open AI Micro Drama at #/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
   "howToSteps": [
     "Open AI Micro Drama from the side menu, or go to #/microdrama.",
     "Choose Idea to Video or Script to Video.",
     "Type your story idea, or paste your scene script.",
+    "To use your own people or things, click Cast & pictures, add up to 3 character photos and up to 3 pictures, give each a name, and use those names in your story. Only upload photos of yourself or of people who agreed to it.",
     "Pick a visual style and, if you want, another video model. Open Advanced for clip length and extra requirements.",
     "Click Generate. This uses paid credits on your MuAPI key and can take many minutes.",
     "Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long."
@@ -24,14 +26,16 @@
   "inputs": [
     "story idea or scene script",
     "visual style",
-    "extra requirements"
+    "extra requirements",
+    "character photos and pictures"
   ],
   "requiredInputs": [
     "story idea or scene script"
   ],
   "optionalInputs": [
     "visual style",
-    "extra requirements"
+    "extra requirements",
+    "character photos and pictures"
   ],
   "generationModes": [
     "Idea to Video",
@@ -47,11 +51,14 @@
     "No voiceover, captions or editing of the script or shots",
     "One drama at a time per user",
     "Finished videos are kept on the server for a short time only",
-    "Generation uses your MuAPI credits"
+    "Generation uses your MuAPI credits",
+    "Up to 3 character photos and 3 pictures, each JPG, PNG or WebP up to 10 MB",
+    "A frame can reference at most 4 uploaded pictures or portraits at once"
   ],
   "troubleshooting": [
     "It says the studio is not set up",
-    "Generation fails"
+    "Generation fails",
+    "An upload is refused or a shot cannot be drawn from it"
   ],
   "relatedStudios": [
     "storyboard",
@@ -114,6 +121,12 @@
       "explanation": "Watch and download the finished video",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Characters and pictures: upload up to 3 character photos and up to 3 product, place or object pictures, each with a name",
+      "explanation": "A character photo is used instead of a generated portrait, and that character is written into the story. A picture is used as the reference in shots that mention its name. Only the name and the MuAPI upload link are sent to the drama server.",
+      "whyToUse": "Put your own cast or product in the drama.",
+      "inputRequired": "A JPG, PNG or WebP up to 10 MB and a name."
     }
   ],
   "inputDetails": [
@@ -121,6 +134,11 @@
       "name": "story idea",
       "description": "The text box at the bottom. In Script to Video mode it takes your scene script.",
       "required": true
+    },
+    {
+      "name": "characters and pictures",
+      "description": "Cast & pictures button. Only upload photos of yourself or of people who agreed to it. Uploads are not saved with the drama, only their names.",
+      "required": false
     }
   ],
   "modeExplanations": [
@@ -162,6 +180,13 @@
         "Read the message on the card.",
         "Check your MuAPI key and credit, then generate again."
       ]
+    },
+    {
+      "issue": "MuAPI could not draw a shot from your uploaded picture",
+      "steps": [
+        "Remove the picture and upload it again, or use a clearer one.",
+        "Generate again."
+      ]
     }
   ],
   "limitationDetails": [
@@ -194,6 +219,11 @@
       "limitation": "Generation uses your MuAPI credits",
       "impact": "Generation uses your MuAPI credits",
       "workaround": "Plan around it."
+    },
+    {
+      "limitation": "A frame can reference at most 4 uploaded pictures or portraits at once",
+      "impact": "In a crowded shot, some are left out of that frame; each upload is still used in some shot.",
+      "workaround": "Keep the cast small."
     }
   ],
   "relatedStudioGuidance": [
@@ -212,6 +242,10 @@
     {
       "question": "Can it be vertical?",
       "answer": "Yes, choose 9:16 under Video shape."
+    },
+    {
+      "question": "Can I use my own face or product?",
+      "answer": "Yes. Open Cast & pictures, upload the photo and name it. Only upload photos of yourself or of people who agreed to it."
     }
   ],
   "gettingStarted": [

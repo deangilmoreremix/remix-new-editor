@@ -2802,6 +2802,7 @@ export const LESSONS_STUDIO = [
    "Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.",
    "The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.",
    "The video shape is 16:9, 9:16 or 1:1. Under Advanced, you can change the clip length. The video model is LTX 2 19B at 720p unless you pick another; there is no fallback to another model.",
+   "You can use your own cast: up to 3 character photos and up to 3 product, place or object pictures (JPG, PNG or WebP, up to 10 MB), each with a name. A photo replaces that character's generated portrait; a picture is used in shots that mention its name. Only upload photos of yourself or of people who agreed to it.",
    "A drama is at most 6 shots (6 video clips) with at most 3 character portraits.",
    "Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.",
    "You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.",
@@ -2809,6 +2810,7 @@ export const LESSONS_STUDIO = [
   ],
   "doIt": [
    "Choose the mode and write your story",
+   "Add your own characters and pictures (optional)",
    "Pick the style and shape",
    "Set the advanced options",
    "Generate and follow the progress",
@@ -2842,26 +2844,33 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 2,
+    "title": "Add your own characters and pictures (optional)",
+    "body": "Click Cast & pictures, add photos, give each a short name and use those names in your story. If a shot cannot be drawn from your upload, the drama stops with a message instead of leaving it out.",
+    "example": "Character: Maya. Picture: Red Mug",
+    "expect": "A thumbnail with its name for each upload, and a remove button."
+   },
+   {
+    "n": 3,
     "title": "Pick the style and shape",
     "body": "Choose a visual style, then 16:9 for widescreen, 9:16 for phones or 1:1 for square.",
     "example": "Cinematic, 9:16",
     "expect": "The buttons show your choices."
    },
    {
-    "n": 3,
+    "n": 4,
     "title": "Set the advanced options",
     "body": "Choose the video model in the model picker. Open Advanced to choose the clip length and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.",
     "example": "5s clips, LTX 2 19B",
     "expect": "Your clip length and model are shown."
    },
    {
-    "n": 4,
+    "n": 5,
     "title": "Generate and follow the progress",
     "body": "Click Generate. This spends credits on your MuAPI key and can take many minutes. The card shows the stages from Story to Done, a percentage and a pipeline log.",
     "expect": "A new card with a progress bar; then the finished video."
    },
    {
-    "n": 5,
+    "n": 6,
     "title": "Download straight away",
     "body": "Play the video, then click Download to save it. Open shows it in a new tab. Videos are removed soon after you leave, so do not rely on the card as your copy.",
     "expect": "The video file is saved on your device."

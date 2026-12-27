@@ -26,6 +26,30 @@ describe('microdrama function', () => {
     expect(JSON.parse(fetchImpl.mock.calls[0][1].body).owner).toBe('user_1');
   });
 
+  it('forwards only the name and MuAPI link of an upload', async () => {
+    const fetchImpl = reply({ job_id: 'x' });
+    const event = { ...post({ 'x-muapi-key': 'k'.repeat(32) }), body: JSON.stringify({ idea: 'a', characters: [{ name: ' Maya ', url: 'https://cdn.muapi.ai/a.png', extra: 1 }] }) };
+    await handle(event, { fetchImpl, paid });
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body).characters).toEqual([{ name: 'Maya', url: 'https://cdn.muapi.ai/a.png' }]);
+  });
+
+  it('refuses links that are not MuAPI uploads, bad names and too many', async () => {
+    const url = 'https://cdn.muapi.ai/a.png';
+    const fetchImpl = vi.fn();
+    for (const body of [
+      { characters: [{ name: 'A', url: 'https://evil.example/a.png' }] },
+      { images: [{ name: 'A', url: 'http://cdn.muapi.ai/a.png' }] },
+      { characters: [{ name: '', url }] },
+      { images: [{ name: 'x'.repeat(41), url }] },
+      { characters: ['A', 'B', 'C', 'D'].map((name) => ({ name, url })) },
+      { characters: 'nope' },
+    ]) {
+      const res = await handle({ ...post({ 'x-muapi-key': 'k'.repeat(32) }), body: JSON.stringify({ idea: 'a', ...body }) }, { fetchImpl, paid });
+      expect(res.statusCode, JSON.stringify(body)).toBe(400);
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it('turns the gateway video path into a link', async () => {
     const fetchImpl = reply({ status: 'completed', video_path: '/jobs/a/video?sig=1' });
     const res = await handle({ auth, httpMethod: 'GET', queryStringParameters: { job: 'a'.repeat(32) } }, { fetchImpl, paid });

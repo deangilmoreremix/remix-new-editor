@@ -4,10 +4,13 @@ import { flushSync } from 'react-dom';
 const store = vi.hoisted(() => ({ jobs: [] }));
 vi.mock('../../../../lib/microdrama/api.js', () => ({ call: vi.fn(), loadJobs: () => store.jobs, saveJobs: vi.fn() }));
 vi.mock('../../../../lib/loading.js', () => ({ showToast: vi.fn() }));
+vi.mock('../../../../lib/muapiUpload.js', () => ({ uploadImageToMuAPI: vi.fn() }));
+vi.mock('../../../../lib/apiKeyManager.js', () => ({ apiKeyManager: { getMuapiKey: () => 'user-key' } }));
 
 import { MicroDramaStudio } from '../MicroDramaStudio.js';
-import { call } from '../../../../lib/microdrama/api.js';
+import { call, saveJobs } from '../../../../lib/microdrama/api.js';
 import { showToast } from '../../../../lib/loading.js';
+import { uploadImageToMuAPI } from '../../../../lib/muapiUpload.js';
 import { findHelp } from '../../../studio/tooltipLayer.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -30,8 +33,8 @@ describe('AI Micro Drama', () => {
   afterEach(() => { studio.cleanup(); vi.useRealTimers(); });
 
   it('gives every control its own hover help', () => {
-    const controls = [...studio.querySelectorAll('textarea, input, #md-mode-btn, #md-style-btn, #md-ratio-btn, #md-ideas-btn, #md-advanced-btn, #md-length-btn, #md-model-btn'), button('Generate')];
-    expect(controls).toHaveLength(11);
+    const controls = [...studio.querySelectorAll('textarea, input, #md-mode-btn, #md-style-btn, #md-ratio-btn, #md-ideas-btn, #md-advanced-btn, #md-cast-btn, #md-length-btn, #md-model-btn'), button('Generate')];
+    expect(controls).toHaveLength(14); // includes the Cast button and the two hidden file inputs
     for (const c of controls) expect(findHelp(c)?.entry.summary, c.id || c.textContent).toBeTruthy();
   });
 
@@ -104,6 +107,53 @@ describe('AI Micro Drama', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(showToast.mock.calls[0][0]).toContain('not set up');
     expect(button('Generate').disabled).toBe(false);
+  });
+
+  const photo = (name = 'me.png', type = 'image/png', size = 10) => Object.defineProperty(new File(['x'], name, { type }), 'size', { value: size });
+  const addFile = async (kind, file) => {
+    const input = $(`#md-${kind}-file`);
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  const nameIt = (label, value) => { const i = studio.querySelector(`input[aria-label="${label}"]`); i.value = value; i.dispatchEvent(new Event('input')); };
+
+  it('uploads a character and a picture with the user key and sends only their names and links', async () => {
+    uploadImageToMuAPI.mockResolvedValueOnce({ url: 'https://cdn.muapi.ai/uploads/me.png' }).mockResolvedValueOnce({ url: 'https://cdn.muapi.ai/uploads/mug.png' });
+    call.mockResolvedValue({ job_id: 'a'.repeat(32) });
+    $('#md-cast-btn').click();
+    expect(studio.textContent).toContain('Only upload photos of yourself or of people who agreed');
+    for (const c of studio.querySelectorAll('#md-cast-panel button')) expect(findHelp(c)?.entry.summary, c.textContent).toBeTruthy();
+    await addFile('characters', photo());
+    await addFile('images', photo('mug.png'));
+    expect(studio.querySelector('img[src="https://cdn.muapi.ai/uploads/me.png"]')).toBeTruthy();
+    expect(uploadImageToMuAPI.mock.calls[0][1].muapiKey).toBe('user-key');
+    type('a story');
+    button('Generate').click();
+    expect(call).not.toHaveBeenCalled(); // names are still empty
+    nameIt('Character 1 name', 'Maya');
+    nameIt('Picture 1 name', 'Red Mug');
+    button('Generate').click();
+    expect(call.mock.calls[0][0].body).toMatchObject({ characters: [{ name: 'Maya', url: 'https://cdn.muapi.ai/uploads/me.png' }], images: [{ name: 'Red Mug', url: 'https://cdn.muapi.ai/uploads/mug.png' }] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(studio.textContent).toContain('Maya, Red Mug');
+    expect(JSON.stringify(saveJobs.mock.calls)).not.toContain('uploads/me.png');
+    studio.querySelector('button[aria-label="Remove Maya"]').click();
+    expect(studio.querySelector('input[aria-label="Character 1 name"]')).toBeNull();
+  });
+
+  it('refuses the wrong type or size before uploading, and says when an upload fails', async () => {
+    $('#md-cast-btn').click();
+    const error = () => studio.querySelector('[role="alert"]').textContent;
+    await addFile('characters', photo('a.gif', 'image/gif'));
+    expect(error()).toBe('a.gif: use a JPG, PNG or WebP picture.');
+    await addFile('characters', photo('big.png', 'image/png', 11 * 1024 * 1024));
+    expect(error()).toContain('larger than 10 MB');
+    expect(uploadImageToMuAPI).not.toHaveBeenCalled();
+    uploadImageToMuAPI.mockRejectedValueOnce(Object.assign(new Error('x'), { userMessage: 'Your MuAPI key was refused.' }));
+    await addFile('characters', photo());
+    expect(error()).toBe('Could not upload me.png: Your MuAPI key was refused.');
+    expect(studio.querySelector('input[aria-label="Character 1 name"]')).toBeNull();
   });
 
   describe('saved dramas', () => {

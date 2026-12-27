@@ -9,6 +9,9 @@ import { call, loadJobs, saveJobs } from '../../../lib/microdrama/api.js';
 import { DRAMA_DEFAULT_MODEL, DRAMA_RATIOS, dramaPickerEntries, dramaSpecs, fitLength, fitRatio } from '../../../lib/microdrama/models.js';
 import { i2vModels } from '../../../lib/models.js';
 import { videoModelPickerEntries, videoModelPickerEntryByVariantId } from '../../../lib/modelFamilies.js';
+import { uploadImageToMuAPI } from '../../../lib/muapiUpload.js';
+import { apiKeyManager } from '../../../lib/apiKeyManager.js';
+import { fileError, isUploadUrl, MAX_UPLOADS, NAME_MAX, UPLOAD_TYPES, uploadPayload, uploadsError } from '../../../lib/microdrama/uploads.js';
 import { mountUpstreamModelPicker } from '../../upstream-picker/mountUpstreamModelPicker.jsx';
 
 // Upstream's own choices (client/components/IdeaForm.js).
@@ -37,9 +40,18 @@ const TIPS = {
   prompt: ['Your story', 'Describe the story, or paste your scene script in Script to Video mode.'],
   title: ['Brief title', 'A short title or concept for your script. Optional.'],
   notes: ['Extra requirements', 'Mood, pacing, colours or character details. Optional.'],
+  cast: ['Cast and pictures', 'Upload photos of up to 3 characters and up to 3 pictures (a product, place or object) to use in the drama.'],
+  characters: ['Add character', 'Upload a photo of a person. It is used as their portrait. JPG, PNG or WebP, up to 10 MB.'],
+  images: ['Add picture', 'Upload a product, place or object to show in shots that mention its name. JPG, PNG or WebP, up to 10 MB.'],
+  name: ['Name', 'What the story calls them. Use this name in your idea or script.'],
+  remove: ['Remove', 'Takes this upload out of the drama.'],
   idea: ['Example idea', 'Puts this idea in the prompt. Nothing is generated until you press Generate.'],
 };
 const tip = (node, key) => { [node.dataset.helpName, node.dataset.helpText] = TIPS[key]; return node; };
+const KINDS = [
+  { id: 'characters', heading: 'Characters', add: 'Add character photo', label: 'Character', placeholder: 'Their name' },
+  { id: 'images', heading: 'Product, place or object pictures', add: 'Add picture', label: 'Picture', placeholder: 'What it is, e.g. Red Mug' },
+];
 const POLL_MS = 3000;
 
 const el = (tag, cls = '', text = '') => {
@@ -180,6 +192,100 @@ export function MicroDramaStudio() {
   advancedPills.append(lengthBtn);
   advanced.append(el('div', SECTION_LABEL, 'Clips and extra requirements'), advancedPills, notes);
 
+  // Character photos and pictures. Kept in memory only: MuAPI upload links are temporary.
+  const uploads = { characters: [], images: [] };
+  const uploading = () => [...uploads.characters, ...uploads.images].some((u) => !u.url);
+  const castPanel = el('div', 'hidden flex-col gap-3 px-2 pt-3 border-t border-white/5 max-h-[40vh] overflow-y-auto custom-scrollbar');
+  castPanel.id = 'md-cast-panel';
+  const uploadAlert = el('p', 'hidden text-xs text-red-300 px-2');
+  uploadAlert.setAttribute('role', 'alert');
+  const uploadError = (message = '') => { uploadAlert.textContent = message; uploadAlert.classList.toggle('hidden', !message); };
+  const groups = KINDS.map((kind) => {
+    const heading = el('h2', SECTION_LABEL);
+    const row = el('div', 'flex flex-wrap gap-2');
+    const fileInput = tip(el('input', 'hidden'), kind.id);
+    fileInput.type = 'file';
+    fileInput.id = `md-${kind.id}-file`;
+    fileInput.accept = UPLOAD_TYPES.join(',');
+    fileInput.multiple = true;
+    fileInput.setAttribute('aria-label', kind.add);
+    fileInput.onchange = () => { const files = [...fileInput.files]; fileInput.value = ''; addFiles(kind.id, files); };
+    const add = tip(el('button', CONTROL_BTN), kind.id);
+    add.type = 'button';
+    add.appendChild(el('span', 'text-xs font-bold text-white group-hover:text-primary', `+ ${kind.add}`));
+    add.onclick = () => fileInput.click();
+    const node = el('div', 'flex flex-col gap-2');
+    node.append(heading, row, fileInput);
+    castPanel.appendChild(node);
+    return { kind, heading, row, add };
+  });
+  castPanel.appendChild(el('p', 'text-[11px] text-white/40', 'JPG, PNG or WebP, up to 10 MB. Only upload photos of yourself or of people who agreed to it.'));
+  // Rebuilt only when an upload is added, finishes or is removed, so typing a name keeps its focus.
+  const renderCast = () => {
+    for (const { kind, heading, row, add } of groups) {
+      heading.textContent = `${kind.heading} ${uploads[kind.id].length}/${MAX_UPLOADS}`;
+      const chips = uploads[kind.id].map((item, i) => {
+        const chip = el('div', 'flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1.5');
+        let thumb;
+        if (item.url) {
+          thumb = el('img', 'w-10 h-10 rounded-lg object-cover');
+          thumb.src = item.url;
+          thumb.alt = item.name || `${kind.label} ${i + 1}`;
+        } else {
+          thumb = el('span', 'w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-[9px] text-white/50 animate-pulse', 'Upload');
+          thumb.setAttribute('role', 'status');
+        }
+        const name = tip(el('input', 'w-36 sm:w-44 bg-transparent text-sm text-white placeholder:text-muted focus:outline-none border-b border-white/10 focus:border-primary/45'), 'name');
+        name.value = item.name;
+        name.maxLength = NAME_MAX;
+        name.placeholder = kind.placeholder;
+        name.setAttribute('aria-label', `${kind.label} ${i + 1} name`);
+        const remove = tip(el('button', 'px-2 text-white/40 hover:text-white', '×'), 'remove');
+        remove.type = 'button';
+        const label = () => remove.setAttribute('aria-label', `Remove ${item.name || `${kind.label.toLowerCase()} ${i + 1}`}`);
+        label();
+        name.oninput = () => { item.name = name.value; label(); uploadError(); };
+        remove.onclick = (e) => { e.stopPropagation(); uploads[kind.id] = uploads[kind.id].filter((u) => u !== item); renderCast(); };
+        item.input = name;
+        chip.append(thumb, name, remove);
+        return chip;
+      });
+      if (uploads[kind.id].length < MAX_UPLOADS) chips.push(add);
+      row.replaceChildren(...chips);
+    }
+    updateAction();
+  };
+  const showCast = (open) => { castPanel.classList.toggle('hidden', !open); castPanel.classList.toggle('flex', open); castBtn.setAttribute('aria-expanded', String(open)); };
+  const castBtn = tip(pill('md-cast-btn', 'Cast & pictures'), 'cast');
+  castBtn.setAttribute('aria-expanded', 'false');
+  castBtn.onclick = (e) => { e.stopPropagation(); showCast(castPanel.classList.contains('hidden')); };
+
+  async function addFiles(kind, files) {
+    uploadError();
+    const muapiKey = apiKeyManager.getMuapiKey();
+    if (!muapiKey || muapiKey === 'dev') { uploadError('Add your MuAPI key in Settings before uploading pictures.'); return; }
+    for (const file of files.slice(0, MAX_UPLOADS - uploads[kind].length)) {
+      const bad = fileError(file);
+      if (bad) { uploadError(bad); continue; }
+      const item = { name: '', url: '' };
+      uploads[kind].push(item);
+      renderCast();
+      try {
+        // The shared MuAPI adapter, without muapi.uploadFile's storage fallback: a person's photo goes to MuAPI only.
+        const { url } = await uploadImageToMuAPI(file, { userId: '', workspaceId: '', muapiKey });
+        if (!isUploadUrl(url)) throw new Error('MuAPI did not accept the file. Try again.');
+        item.url = url;
+      } catch (e) {
+        uploads[kind] = uploads[kind].filter((u) => u !== item);
+        uploadError(`Could not upload ${file.name}: ${e.userMessage || e.message}`);
+      }
+      // Keep the cursor if the user was naming another upload meanwhile.
+      const typing = [...uploads.characters, ...uploads.images].find((u) => u.input === document.activeElement);
+      renderCast();
+      typing?.input.focus();
+    }
+  }
+
   const ideasBtn = tip(pill('md-ideas-btn', 'Ideas'), 'ideas');
   const useIdea = (text) => { textarea.value = text; updateAction(); textarea.focus(); };
   ideasBtn.onclick = (e) => { e.stopPropagation(); openDropdown('ideas', ideasBtn, 'Ideas', IDEAS.map((t) => ({ id: t, label: t })), (it) => useIdea(it.label)); };
@@ -195,10 +301,10 @@ export function MicroDramaStudio() {
   generate.dataset.helpText = 'Starts the whole drama, up to 6 shots. It uses credits from your MuAPI key; no cost estimate is shown.';
   const controls = el('div', 'flex items-center gap-1.5 md:gap-2.5 relative overflow-x-auto no-scrollbar pb-1 md:pb-0');
   const ratioBtn = picker('ratio', 'md-ratio-btn', 'Video shape', ratioOptions);
-  controls.append(picker('mode', 'md-mode-btn', 'Mode', MODES), picker('style', 'md-style-btn', 'Visual style', STYLES), modelBtn, ratioBtn, ideasBtn, advancedBtn);
+  controls.append(picker('mode', 'md-mode-btn', 'Mode', MODES), picker('style', 'md-style-btn', 'Visual style', STYLES), modelBtn, ratioBtn, ideasBtn, castBtn, advancedBtn);
   const bottom = el('div', 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 px-2 pt-4 border-t border-white/5');
   bottom.append(controls, generate);
-  bar.append(topRow, title, advanced, bottom);
+  bar.append(topRow, title, castPanel, uploadAlert, advanced, bottom);
   promptWrapper.appendChild(bar);
 
   const stage = el('div', 'w-full mt-8 flex flex-col gap-3 pb-24');
@@ -226,8 +332,8 @@ export function MicroDramaStudio() {
   const grow = () => { textarea.style.height = 'auto'; textarea.style.height = `${Math.min(textarea.scrollHeight, window.innerWidth < 768 ? 150 : 250)}px`; };
   function updateAction() {
     const busy = starting || !!running();
-    generate.textContent = busy ? 'Working' : 'Generate';
-    generate.disabled = busy || !textarea.value.trim();
+    generate.textContent = busy ? 'Working' : uploading() ? 'Uploading' : 'Generate';
+    generate.disabled = busy || uploading() || !textarea.value.trim();
   }
 
   // Cards are updated in place so a finished video keeps playing while another job reports progress.
@@ -277,7 +383,7 @@ export function MicroDramaStudio() {
       }
       const footer = el('div', 'p-3 bg-black/80 border-t border-white/5 flex items-start justify-between gap-3');
       const about = el('div', 'min-w-0');
-      about.append(el('p', 'text-white/70 text-xs line-clamp-3', job.prompt), el('p', 'text-white/30 text-[10px] mt-1 truncate', [job.style, job.ratio, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')));
+      about.append(el('p', 'text-white/70 text-xs line-clamp-3', job.prompt), el('p', 'text-white/30 text-[10px] mt-1 truncate', [job.style, job.ratio, job.cast, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')));
       footer.appendChild(about);
       if (playable) {
         const links = el('div', 'flex gap-3 shrink-0 text-xs text-primary');
@@ -318,12 +424,16 @@ export function MicroDramaStudio() {
 
   generate.onclick = async () => {
     const value = textarea.value.trim();
+    const bad = uploadsError(uploads.characters, uploads.images);
+    if (bad) { showCast(true); uploadError(bad); return; }
+    uploadError();
+    const names = [...uploads.characters, ...uploads.images].map((u) => u.name.trim());
     starting = true; updateAction();
     try {
       const script = settings.mode === 'script2video';
       const { mode, style, ratio, model } = settings;
-      const { job_id: id } = await call({ body: { mode, style, user_requirement: notes.value.trim(), aspect_ratio: ratio, clip_seconds: SPECS[model].durations.length ? settings.seconds : null, video_model: model, idea: script ? title.value.trim() : value, script: script ? value : '' } });
-      jobs = [{ id, prompt: value, style, ratio, status: 'running', progress: 0 }, ...jobs].slice(0, 12);
+      const { job_id: id } = await call({ body: { mode, style, user_requirement: notes.value.trim(), aspect_ratio: ratio, clip_seconds: SPECS[model].durations.length ? settings.seconds : null, video_model: model, characters: uploadPayload(uploads.characters), images: uploadPayload(uploads.images), idea: script ? title.value.trim() : value, script: script ? value : '' } });
+      jobs = [{ id, prompt: value, style, ratio, ...(names.length ? { cast: names.join(', ') } : {}), status: 'running', progress: 0 }, ...jobs].slice(0, 12);
       saveJobs(jobs);
     } catch (e) {
       showToast(e.message, 'error');
@@ -345,6 +455,7 @@ export function MicroDramaStudio() {
   });
 
   updateMode();
+  renderCast();
   render();
   refresh();
   poll();
