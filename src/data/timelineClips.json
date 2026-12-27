@@ -1,6 +1,9 @@
 {
   "studio": "timeline-editor",
   "base": "/timeline-demo",
+  "pages": {
+    "video-analytics-retarget": ["analytics-views", "analytics-overview", "analytics-engagement", "analytics-heatmaps", "analytics-demo-videos"]
+  },
   "clips": [
     {
       "id": "project-and-media",
