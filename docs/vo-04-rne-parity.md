@@ -40,3 +40,17 @@ A small harness page built from the real modules (`localVoiceover.speakLocal`, `
 - Audio element `currentTime` advanced during playback. Stop returned in 1 ms with an AbortError. Release returned true.
 - Writer (SmolLM2-360M-Instruct, WASM): intro in 51.7 s, CTA in 42 s; model reuse across new pages made 0 requests; page gap during generation 4 ms.
 - Not verified: WebGPU, other browsers, the full studio flow (teleprompter, editor insert, save/reload, MP4 export) which depends on the Supabase-backed path.
+
+## End-to-end fixes
+
+Five defects found when the whole workflow was run end to end in OpenHiggsBolt (commit `d83cfd586`) were checked against RNE; all five were present and are fixed here.
+
+| Fix | Where | Test |
+|---|---|---|
+| An accepted greeting stores `{{company}}`, not the one prospect's business name (one template serves every prospect) | `tokenizeCompany` in `localWriter.js`; `accept` in `LocalWriterPanel.js` | `localWriter.vo04.test.js`, `LocalWriterPanel.test.js` |
+| The Generate step names the free local voice instead of the unused stock voice | `voiceSummary` in `draft.js`; `OutreachStudio.js` | `localVoiceover.test.js` |
+| "Try the model anyway" is remembered while the model is installed and forgotten when it is deleted | `LocalWriterPanel.js` (localStorage key `ov-local-writer-force-v1`) | `LocalWriterPanel.test.js` |
+| Installed size is never below what was downloaded (it once recorded "1 MB" for a 372 MB model) | `cinegen/lib/local-ai/manager.ts` | `localManager.vo04.test.js` |
+| No "(1 MB)" flash when a download finishes: the progress handler copies the installed size | `LocalWriterPanel.js` | `LocalWriterPanel.test.js` |
+
+RNE stays on Transformers.js 4.3.1. These were checked by unit tests only; they were not re-run in a browser here.

@@ -10,7 +10,7 @@
 //   - The download is yours to start: it shows the size and licence, a progress bar, Cancel, and a Delete button removes it from this device.
 //   - A device that cannot run it well gets the built-in templates and a plain message, not a slow model.
 //   - No paid service is called and no credits are used. The only network requests fetch the model files (huggingface.co) and the ONNX Runtime WebAssembly files (cdn.jsdelivr.net).
-import { LOCAL_TASKS, LOCAL_TASK_IDS, collectFacts, writeLocalDraft, fitText, spokenScript } from '../../lib/outreach/localWriter.js';
+import { LOCAL_TASKS, LOCAL_TASK_IDS, collectFacts, writeLocalDraft, fitText, spokenScript, tokenizeCompany } from '../../lib/outreach/localWriter.js';
 import { templateDraft } from '../../lib/outreach/localWriterFallback.js';
 import { LOCAL_MODEL_ID, localRuntime, assessDevice, makeGenerator } from '../../lib/outreach/localLlm.js';
 import { clock } from '../../lib/outreach/transcript.js';
@@ -18,6 +18,9 @@ import { clock } from '../../lib/outreach/transcript.js';
 const fmtMb = (b) => `${Math.max(1, Math.round(b / 1048576))} MB`;
 // The browser's own words for a dropped connection are "network error" / "Failed to fetch": say what happened and what to do.
 const friendly = (err) => (/network|failed to fetch|load failed|connection|timed? ?out/i.test(String(err?.message)) ? 'The download was interrupted by a network problem. Nothing was kept. Check your connection and press Download to try again.' : (err?.message || 'The download failed.'));
+const FORCE_KEY = 'ov-local-writer-force-v1';
+const rememberedForce = () => { try { return globalThis.localStorage?.getItem(FORCE_KEY) === '1'; } catch { return false; } };
+const rememberForce = (on) => { try { if (on) globalThis.localStorage?.setItem(FORCE_KEY, '1'); else globalThis.localStorage?.removeItem(FORCE_KEY); } catch { /* storage blocked: it is asked again next time */ } };
 const asMs = (at) => { const [m, s] = String(at).split(':').map(Number); return ((m || 0) * 60 + (s || 0)) * 1000; };
 
 /**
@@ -41,6 +44,8 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
       const assess = assessDevice(caps, { deviceMemory: globalThis.navigator?.deviceMemory ?? null }, r.model);
       await r.rt.manager.refresh();
       const st = r.rt.manager.state(LOCAL_MODEL_ID);
+      // "Try the model anyway" is a choice the person made once on a processor-only device: remember it while the model is on this device, so a later visit does not ask again.
+      if (st?.status === 'installed' && assess.mode === 'templates' && assess.canTry && rememberedForce()) s.force = true;
       s.env = { assess, status: st?.status || 'not-installed', progress: st?.progress || 0, loaded: st?.loadedBytes || 0, total: st?.totalBytes || 0, installedBytes: st?.installedBytes || 0, error: st?.error || '' };
     } catch (err) {
       s.env = { assess: { mode: 'templates', canTry: false, message: 'The local model code could not be loaded here. The built-in templates are used instead.' }, status: 'unavailable', progress: 0, error: err?.message || '' };
@@ -51,7 +56,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
   async function download() {
     const r = s.runtime; if (!r) return;
     s.note = '';
-    const unsub = r.rt.manager.subscribe(() => { const st = r.rt.manager.state(LOCAL_MODEL_ID); if (st && s.env) { Object.assign(s.env, { status: st.status, progress: st.progress, loaded: st.loadedBytes, total: st.totalBytes, error: st.error || '' }); rerender(); } });
+    const unsub = r.rt.manager.subscribe(() => { const st = r.rt.manager.state(LOCAL_MODEL_ID); if (st && s.env) { Object.assign(s.env, { status: st.status, progress: st.progress, loaded: st.loadedBytes, total: st.totalBytes, installedBytes: st.installedBytes || s.env.installedBytes || 0, error: st.error || '' }); rerender(); } });
     try {
       // `acceptedLicence` is passed only by this click, after the size, source and licence were shown above the button.
       await r.rt.manager.download(LOCAL_MODEL_ID, { acceptedLicence: true, backend: s.env?.assess?.backend || undefined });
@@ -62,7 +67,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
   }
   const cancelDownload = () => { s.runtime?.rt.manager.cancel(LOCAL_MODEL_ID); };
   async function removeModel() {
-    try { await s.runtime.rt.manager.remove(LOCAL_MODEL_ID); s.note = 'The model was deleted from this device. You will be asked before it downloads again.'; } catch (err) { s.note = err?.message || 'Could not delete it.'; }
+    try { await s.runtime.rt.manager.remove(LOCAL_MODEL_ID); s.force = false; rememberForce(false); s.note = 'The model was deleted from this device. You will be asked before it downloads again.'; } catch (err) { s.note = err?.message || 'Could not delete it.'; }
     await refresh();
   }
 
@@ -92,9 +97,14 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
   const accept = () => {
     const out = s.result; if (!out) return;
     const limit = LOCAL_TASKS[out.task].limit;
-    const text = limit ? fitText(out.text, limit) : out.text;
+    let base = out.text;
+    if (out.task === 'intro') { // one greeting template for every prospect: the prospect it was written for must not be named in it
+      const d = getDraft(); const contact = (d.contacts || []).find((c) => String(c.id) === String(s.contactId)) || {};
+      base = tokenizeCompany(base, { contact, facts: collectFacts({ contact, research: d.research?.[String(contact.id)] || null }).facts });
+    }
+    const text = limit ? fitText(base, limit) : base;
     applyDraft(out.task, text, out.chapters ? out.chapters.map((c) => ({ startMs: asMs(c.at), title: c.title })) : null);
-    s.note = `${LOCAL_TASKS[out.task].label} added${text.length < out.text.trim().length ? ` (shortened to fit the ${limit} character limit)` : ''}. Nothing was sent.`; s.result = null; s.checked = false; clearAudio(); rerender();
+    s.note = `${LOCAL_TASKS[out.task].label} added${text.length < base.trim().length ? ` (shortened to fit the ${limit} character limit)` : ''}. Nothing was sent.`; s.result = null; s.checked = false; clearAudio(); rerender();
   };
 
   function clearAudio() { s.speakAbort?.abort(); s.speakAbort = null; s.speaking = false; if (s.audio?.url) URL.revokeObjectURL(s.audio.url); s.audio = null; }
@@ -140,7 +150,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
       dev.setAttribute('data-local-writer-fallback', '');
       if (assess.canTry && !s.force) {
         const tryIt = button('Try the model anyway', { small: true }); tryIt.setAttribute('data-local-writer-force', '');
-        tryIt.addEventListener('click', () => { s.force = true; rerender(); });
+        tryIt.addEventListener('click', () => { s.force = true; rememberForce(true); rerender(); });
         dev.append(' ', tryIt);
       }
       box.appendChild(dev);

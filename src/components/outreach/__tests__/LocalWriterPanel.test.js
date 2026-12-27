@@ -40,7 +40,7 @@ function setup(draftOver = {}, extra = {}) {
 const open = async (t) => { t.q('[data-local-writer-toggle]').click(); await flush(); };
 
 beforeEach(() => {
-  document.body.innerHTML = ''; Object.assign(state, { status: 'not-installed', backend: 'webgpu', progress: 0, installedBytes: 0 });
+  try { localStorage.clear(); } catch { /* none */ } document.body.innerHTML = ''; Object.assign(state, { status: 'not-installed', backend: 'webgpu', progress: 0, installedBytes: 0 });
   device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: true }; reply = 'Hi {{firstname}}, we have helped 500 clinics.';
   request.mockClear(); dispose.mockClear(); manager.download.mockClear(); manager.remove.mockClear(); manager.cancel.mockClear(); manager.requireInstalled.mockReset();
 });
@@ -148,6 +148,42 @@ describe('Write with a model on this device', () => {
     expect(t.applied[0][0]).toBe('intro');
     expect(t.applied[0][1]).toBe('Hi {{firstname}}, I made this short video for Harbor Dental.');
     expect(t.host.textContent).toMatch(/shortened to fit the 70 character limit/);
+  });
+  it('"Try the model anyway" is remembered while the model is on the device, so a later visit does not ask again', async () => {
+    device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: false };
+    Object.assign(state, { status: 'installed', installedBytes: 390e6 }); reply = 'Book a 15 minute call';
+    const first = setup(); await open(first);
+    first.q('[data-local-writer-force]').click(); await flush();
+    document.body.innerHTML = '';
+    const t = setup(); await open(t);
+    expect(t.q('[data-local-writer-force]')).toBeNull();
+    expect(t.q('[data-local-writer-model]').textContent).toMatch(/is on this device/);
+    t.q('[data-local-writer-task=cta]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    expect(request).toHaveBeenCalledTimes(1);
+    t.q('[data-local-writer-delete]').click(); await flush();
+    document.body.innerHTML = ''; Object.assign(state, { status: 'installed' });
+    const t3 = setup(); await open(t3); expect(t3.q('[data-local-writer-force]')).toBeTruthy(); // deleting the model forgets the choice
+  });
+  it('the size shown the moment a download finishes is the real size (it once flashed "1 MB")', async () => {
+    const t = setup(); await open(t);
+    manager.download.mockImplementationOnce(async () => { Object.assign(state, { status: 'downloading', progress: 0.5, loadedBytes: 195e6, totalBytes: 390e6 }); listeners.forEach((f) => f()); Object.assign(state, { status: 'installed', progress: 1, installedBytes: 390e6 }); listeners.forEach((f) => f()); await new Promise(() => {}); });
+    t.q('[data-local-writer-download]').click(); await flush();
+    expect(t.q('[data-local-writer-model]').textContent).toMatch(/is on this device \(372 MB\)/);
+  });
+  it('a processor-only device with no model yet still asks first', async () => {
+    device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: false };
+    const t = setup(); await open(t);
+    expect(t.q('[data-local-writer-force]')).toBeTruthy();
+  });
+  it('an accepted intro names {{company}}, not the prospect it was written for (one greeting template serves every prospect)', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 });
+    reply = 'Hi {{firstname}}, I made this short video for Harbor Dental.';
+    const t = setup(); await open(t);
+    t.q('[data-local-writer-contact]').value = '1'; t.q('[data-local-writer-contact]').dispatchEvent(new Event('change'));
+    t.q('[data-local-writer-task=intro]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    const box = t.q('[data-local-writer-checked]'); if (box) { box.checked = true; box.dispatchEvent(new Event('change')); }
+    t.q('[data-local-writer-accept]').click();
+    expect(t.applied[0][1]).toBe('Hi {{firstname}}, I made this short video for {{company}}.');
   });
   it('hands a script to the free local voice and plays it; [pause] and {{link}} are not spoken and the name is filled in', async () => {
     Object.assign(state, { status: 'installed', installedBytes: 277e6 }); reply = '[pause]\nI made this for Harbor Dental.\nHi {{firstname}}, pick a time.\n{{link}}';

@@ -120,6 +120,18 @@ export function buildLocalMessages(task, { facts = [], userText = '', language =
 }
 
 /**
+ * The greeting is ONE template spoken to every prospect ({{firstname}}, {{company}}). A draft written for one prospect names that prospect's business
+ * in plain words; kept as it is, every other prospect would hear the wrong company. Swap the prospect's own business name (contact company and
+ * approved business name) for {{company}} so each prospect hears their own.
+ */
+export function tokenizeCompany(text, { contact = {}, facts = [] } = {}) {
+  const names = [...new Set([contact?.company, ...facts.filter((f) => f.key === 'businessname' || f.key === 'company').map((f) => f.value)].map(norm).filter((n) => n.length >= 3))].sort((a, b) => b.length - a.length);
+  let out = String(text ?? '');
+  for (const n of names) out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu'), '{{company}}');
+  return out;
+}
+
+/**
  * Fit text into a field that holds `limit` characters without cutting a word, a {{token}} or (when a whole sentence fits) a sentence in half.
  * Returns the text unchanged when it already fits.
  */

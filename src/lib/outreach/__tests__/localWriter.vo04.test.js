@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { LOCAL_TASKS, collectFacts, buildLocalMessages, cleanReply, groundingCheck, writeLocalDraft, fitText, spokenScript } from '../localWriter.js';
+import { LOCAL_TASKS, collectFacts, buildLocalMessages, cleanReply, groundingCheck, writeLocalDraft, fitText, spokenScript, tokenizeCompany } from '../localWriter.js';
 import { templateDraft } from '../localWriterFallback.js';
 import { makeGenerator, assessDevice } from '../localLlm.js';
 import { probeEnvironment, describeCapabilities } from '../../../cinegen/lib/local-ai/capabilities';
@@ -164,5 +164,20 @@ describe('which backend the writer offers', () => {
     expect(await probeEnvironment(g(true))).toMatchObject({ hasWebGpu: true, hasShaderF16: true });
     expect(await probeEnvironment(g(false))).toMatchObject({ hasWebGpu: true, hasShaderF16: false });
     expect(describeCapabilities(await probeEnvironment(g(false))).backends).toContain('webgpu'); // other models (Whisper) still use WebGPU
+  });
+});
+
+describe('tokenizeCompany: the greeting is one template for every prospect', () => {
+  const contact = { firstName: 'Dana', company: 'Harbor Dental' };
+  const facts = [{ key: 'businessname', value: 'Harbor Dental Group' }, { key: 'city', value: 'Tampa' }];
+  it('swaps the prospect\'s own business name (longest first, any case) for {{company}}', () => {
+    expect(tokenizeCompany('Hi {{firstname}}, I made this for Harbor Dental Group and harbor dental.', { contact, facts })).toBe('Hi {{firstname}}, I made this for {{company}} and {{company}}.');
+  });
+  it('leaves other words, other places and words that merely contain the name alone', () => {
+    expect(tokenizeCompany('In Tampa, Harbor Dentalcare is not it.', { contact, facts })).toBe('In Tampa, Harbor Dentalcare is not it.');
+    expect(tokenizeCompany('Hi there', { contact: {}, facts: [] })).toBe('Hi there');
+  });
+  it('escapes regex characters in a business name', () => {
+    expect(tokenizeCompany('Visit A+B (Pty) Ltd today', { contact: { company: 'A+B (Pty) Ltd' } })).toBe('Visit {{company}} today');
   });
 });
