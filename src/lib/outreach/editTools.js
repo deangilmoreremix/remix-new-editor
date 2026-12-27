@@ -395,7 +395,7 @@ const aspectRatio = (a) => { const [w, h] = String(a).split(':').map(Number); re
  * @param o.lines  caption lines in the main video's time (draft.captions.lines), for burned-in captions
  * @returns {{ project, segs, seconds, aspect }}
  */
-export function editProject({ main, edit, lines = [] }) {
+export function editProject({ main, edit, lines = [], voiceovers = true }) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   if (!segs.length) throw new Error('Nothing is left to keep. Undo a cut or the trim.');
@@ -441,7 +441,9 @@ export function editProject({ main, edit, lines = [] }) {
     const len = e.audio.music.duration > 0 ? Math.min(seconds, e.audio.music.duration) : seconds;
     tracks.push({ id: 'track-music', type: 'audio', name: 'Music', muted: false, solo: false, items: [{ id: 'music', type: 'audio', src: e.audio.music.src, start: 0, end: round(len), volume: e.audio.music.volume }] });
   }
-  tracks.push(...voiceoverTracks(e, seconds));
+  // With `voiceovers: false` they are left out of the render: when parts are re-ordered or a freeze frame is added they are mixed in after
+  // the finishing pass instead (mediaTools.finishVideo), so they play in one piece.
+  if (voiceovers) tracks.push(...voiceoverTracks(e, seconds));
   return { project: { title: 'Outreach edit', timelineSeconds: seconds, tracks }, segs, seconds, aspect };
 }
 
