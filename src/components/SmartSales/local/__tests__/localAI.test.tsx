@@ -109,12 +109,12 @@ describe('LocalAI', () => {
     expect(prompts[1]).toMatch(/Never mention a budget/);
   });
 
-  it('offers the 40 sales scenarios, and the chosen scenario changes the opening, what the model is told and what it may reveal', async () => {
+  it('offers the 56 sales scenarios, and the chosen scenario changes the opening, what the model is told and what it may reveal', async () => {
     caps.value = supportedCaps;
     cacheState.cached = true;
     await mount();
     const picker = screen.getByLabelText('Sales scenario') as HTMLSelectElement;
-    expect(picker.querySelectorAll('optgroup option').length).toBe(40);
+    expect(picker.querySelectorAll('optgroup option').length).toBe(56);
     expect(picker.value).toBe('');
     fireEvent.click(await screen.findByText('Load model'));
     await waitFor(() => expect(screen.getByTestId('engine-status').textContent).toMatch(/on-device AI/));

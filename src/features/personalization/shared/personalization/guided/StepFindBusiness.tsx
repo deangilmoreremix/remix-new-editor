@@ -39,6 +39,8 @@ const SIMPLE_MODE_DROP_ZONES: DiscoveredAssetDropZone[] = [
 ]
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { AssetIntelligencePanel } from './SmartTools'
+import { PracticeCallAction } from './PracticeCallAction'
+import { briefingFromLead, briefingFromProfile } from '../../../../../lib/smartsales/briefing'
 import { SiteAuditPanel } from '../../../../../components/bizintel/audit/SiteAuditPanel'
 
 const RADIUS_OPTIONS = [5, 15, 50]
@@ -350,7 +352,7 @@ export function StepFindBusiness({
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
                   onUse={() => selectBusiness(business)}
-                  extra={<BusinessEnrichmentDetail business={business} />}
+                  extra={<><PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact /><BusinessEnrichmentDetail business={business} /></>}
                 />
               ))}
             </ul>
@@ -545,6 +547,21 @@ export function StepFindBusiness({
                 onCancel={discoveryStatus === 'discovering' && discoveryDepth !== 'quick' ? cancelDiscovery : undefined}
                 pagesScanned={discoveryPagesCrawled}
               />
+              {/* Scrapling profile / Asset Finder results already in memory -> SmartSales AI. No new discovery request. */}
+              {!isAnonymous && (discoveredProfile || discoveredCount > 0) && businessName.trim() && (
+                <div style={{ marginTop: 10 }}>
+                  <PracticeCallAction
+                    briefing={briefingFromProfile(discoveredProfile, {
+                      source: discoveredProfile ? 'scrapling' : 'assetfinder',
+                      name: businessName,
+                      businessId: selectedBusiness?.id ?? null,
+                      category: clientForm.industry,
+                      website,
+                      assetCount: discoveredCount,
+                    })}
+                  />
+                </div>
+              )}
             </div>
 
             {showFoundTabs && (

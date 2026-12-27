@@ -29,7 +29,7 @@
     "Tone list (Neutral, Cheerful, Serious, Excited, Calm, Empathetic, Warm, Authoritative): shown only for a model whose settings include a tone field. No current model has one.",
     "Emotion list (None, Happy, Sad, Angry, Surprised, Fearful, Disgusted, Neutral): shown only for a model whose settings include an emotion field. No current model has one.",
     "Speed slider (0.5x to 2.0x) for speech models. A Pitch slider appears only for a model whose settings include a pitch field; for speech models without one, the studio shows a hint to describe the delivery in the prompt.",
-    "Model-specific controls built from each model's options: toggles, dropdowns, sliders, audio uploaders.",
+    "Model-specific controls built from each model's options: toggles, dropdowns, sliders, audio uploaders, and rows for speakers and dialogue lines (click '+ Add to …').",
     "Reference attachments: upload an audio track (or drop an audio file on the page).",
     "Waveform player with Play, Mute, Volume, time display and 'Download Audio'.",
     "Audio Editor with Trim and End sliders, Fade In, Fade Out, Apply Edits and Reset.",
