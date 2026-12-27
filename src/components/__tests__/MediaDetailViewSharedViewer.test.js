@@ -130,3 +130,25 @@ describe('MediaDetailView action bar and more videos', () => {
     expect(onRelatedClick).toHaveBeenCalledWith(0);
   });
 });
+
+describe('MediaDetailView "Edit video"', () => {
+  it('keeps the editors hidden until the button is pressed', () => {
+    const onEdit = vi.fn();
+    const view = new MediaDetailView({
+      mediaUrl: 'https://cdn.example.com/a.mp4',
+      mediaType: 'video',
+      title: 'Clip',
+      editGroups: [{ title: 'Change with AI', editors: [{ id: 'video', label: 'Video Studio' }] }],
+      onEdit,
+    });
+    view.show();
+    const menu = document.querySelector('.mdv-edit-menu');
+    expect(menu.hidden).toBe(true);
+    document.querySelector('.mdv-edit-toggle').click();
+    expect(menu.hidden).toBe(false);
+    menu.querySelector('[data-editor="video"]').click();
+    expect(onEdit).toHaveBeenCalledWith('video');
+    view.hide();
+    document.body.innerHTML = '';
+  });
+});

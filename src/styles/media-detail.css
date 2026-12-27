@@ -952,3 +952,10 @@
 @media (max-width: 767px) {
   .mdv-panel-has-viewer { padding-top: 56px; }
 }
+
+/* "Edit video": the editors sit in their own block under the actions. */
+.mdv-edit-toggle { border-color: #d9ff00; color: #d9ff00; }
+.mdv-edit-menu { flex: 0 0 100%; padding: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
+.mdv-edit-title { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+.mdv-edit-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mdv-edit-row:last-child { margin-bottom: 0; }

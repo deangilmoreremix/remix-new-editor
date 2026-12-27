@@ -1,3 +1,4 @@
+import { useSmartvideoMedia } from '../media/smartvideoHandoff';
 import { cleanupActions } from '../decision/cleanup';
 import { enqueueVisualAnalysis } from '../agent/progress/visual-analysis-jobs';
 import { useAutoMusicAnalysis } from '../audio/intelligence/useAutoMusicAnalysis';
@@ -146,5 +147,6 @@ export function useEditorController(props: EditorProps): EditorWorkspaceViewProp
   const base = useEditorBaseStage(props);
   const environment = useEditorEnvironmentStage(props, base);
   const ui = useEditorUiStage(props, base, environment);
+  useSmartvideoMedia(ui.ingest.importToPool);
   return buildEditorWorkspaceViewProps(props, base, environment, ui);
 }

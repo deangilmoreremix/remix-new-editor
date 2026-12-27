@@ -4,6 +4,7 @@ import { loadGenerationHistory, confirmDeleteGeneration, setGenerationThumbnail 
 import { showToast } from '../lib/loading.js';import { createSafeImage, createSafeVideo, safeSetText } from '../lib/security.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { createResultBar } from './studio/resultBar.js';
+import { EDIT_GROUPS, openVideoInEditor } from '../lib/editHandoff.js';
 import { stageStudioPrefill } from '../lib/studioPrefill.js';
 import { resolvePrefillModel } from '../lib/prefillModel.js';
 import { t2vModels } from '../lib/models.js';
@@ -517,6 +518,12 @@ export function LibraryPage() {
       onRelatedClick: (index) => showPreview(others[index]),
       actionsElement: resultBar?.el,
       captionsLabel: '💬 Add AI Captions',
+      editGroups: isVideo ? EDIT_GROUPS : [],
+      onEdit: async (editor) => {
+        detailView.hide();
+        const { navigate } = await import('../lib/router.js');
+        openVideoInEditor(editor, item, navigate);
+      },
       actions: [
         // Videos get Download from the result bar above.
         ...(isVideo ? [] : [{

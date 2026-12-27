@@ -3,6 +3,7 @@ import './smartchat-buttons.css'; // [smartvideo]
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { listenForSmartvideoMedia } from './media/smartvideoHandoff';
 import { TranscriptWindowRoot } from './media/TranscriptWindowRoot';
 import { loadProjectFonts } from './fonts/googleFonts';
 import { hydratePlugins } from './plugins/store';
@@ -16,6 +17,7 @@ const localeReady = ensureLocaleDict(getLocale());
 
 // Inject skin variables and apply persistent skin before rendering to avoid flashing the default color in the first frame.
 initSkins();
+listenForSmartvideoMedia();
 
 // Register local font faces; TimelineComposition loads used Google faces on demand.
 loadProjectFonts();

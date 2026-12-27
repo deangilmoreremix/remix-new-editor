@@ -1,3 +1,4 @@
+import { takeEditVideo } from '../lib/editHandoff.js';
 import { muapi } from '../lib/muapi.js';
 import { formatErrorMessage } from '../lib/errorMessages.js';
 import { saveGeneration, confirmDeleteGeneration } from '../lib/generationHistory.js';
@@ -1254,6 +1255,13 @@ export function LipSyncStudio() {
 
     // Leaving the studio releases the result viewer (its listeners and mini-player).
     container.cleanup = () => { releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
+
+    const editVideo = takeEditVideo('lipsync');
+    if (editVideo) {
+        videoModeBtn.onclick();
+        uploadedVideoUrl = editVideo.url;
+        updateVideoUploadState('ready', editVideo.name);
+    }
 
     return container;
 }

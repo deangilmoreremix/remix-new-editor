@@ -1,3 +1,5 @@
+import { takeEditVideo, sendVideoToFrame } from '../lib/editHandoff.js';
+import { showToast } from '../lib/loading.js';
 import { goTo } from '../lib/routeUrl.js';
 // SmartChat (OpenChatCut) — integration shell.
 //
@@ -235,6 +237,11 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   };
   window.addEventListener('message', onMessage);
 
+  // A video sent here with "Edit video" goes into the editor's own upload.
+  const editVideo = takeEditVideo('smartchat');
+  const videoSend = editVideo ? sendVideoToFrame(iframe, editVideo) : null;
+  videoSend?.done.catch(() => showToast('Could not send that video to SmartChat. Upload it there instead.', 'error'));
+
   iframe.addEventListener('load', () => {
     // The OpenChatCut dev server can take a while to compile the
     // first time. Defer reveal a tick to allow postMessage readiness
@@ -288,6 +295,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     window.clearTimeout(readyTimeout);
     window.clearTimeout(healthPing);
     window.removeEventListener('message', onMessage);
+    videoSend?.stop();
     window.removeEventListener('resize', fit);
     window.removeEventListener('sv:chrome-changed', fit);
     try {

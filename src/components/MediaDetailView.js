@@ -28,6 +28,9 @@ export class MediaDetailView {
     // A ready-made action bar (Download, Get link, Publish to Social). It replaces the built-in Download button.
     this.actionsElement = options.actionsElement || null;
     this.captionsLabel = options.captionsLabel || '💬 Free Captions';
+    // Editors offered behind one "Edit video" button: [{ title, editors: [{ id, label }] }].
+    this.editGroups = options.editGroups || [];
+    this.onEdit = options.onEdit || null;
     this.promptLoading = Boolean(options.promptLoading);
     // Videos play in the shared viewer (picture, captions, zoom, capture...). `sharedViewer: false` keeps the plain video.
     this.sharedViewer = options.sharedViewer !== false;
@@ -105,6 +108,7 @@ export class MediaDetailView {
     oldPanel.replaceWith(newPanel);
     this._bindEvents(newPanel);
     this._mountActionsElement();
+    this._mountEditMenu();
     const newScroll = newPanel.querySelector('.mdv-detail-scroll');
     if (newScroll) newScroll.scrollTop = scrollTop;
   }
@@ -179,12 +183,50 @@ export class MediaDetailView {
     this.overlay.appendChild(this.container);
     this._bindEvents();
     this._mountActionsElement();
+    this._mountEditMenu();
     this._mountSharedViewer();
   }
 
   _mountActionsElement() {
     if (!this.actionsElement) return;
     this.container?.querySelector('.mdv-actions')?.prepend(this.actionsElement);
+  }
+
+  // One button in Actions; the editors stay hidden until it is pressed.
+  _mountEditMenu() {
+    const actions = this.container?.querySelector('.mdv-actions');
+    if (!actions || !this.editGroups.length) return;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'mdv-action-btn mdv-edit-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.textContent = 'Edit video ▾';
+    const menu = document.createElement('div');
+    menu.className = 'mdv-edit-menu';
+    menu.hidden = true;
+    for (const group of this.editGroups) {
+      const title = document.createElement('div');
+      title.className = 'mdv-edit-title';
+      title.textContent = group.title;
+      const row = document.createElement('div');
+      row.className = 'mdv-edit-row';
+      for (const editor of group.editors) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'mdv-action-btn mdv-action-ghost';
+        button.dataset.editor = editor.id;
+        button.textContent = editor.label;
+        button.addEventListener('click', () => this.onEdit?.(editor.id));
+        row.appendChild(button);
+      }
+      menu.append(title, row);
+    }
+    toggle.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute('aria-expanded', String(!menu.hidden));
+      toggle.textContent = menu.hidden ? 'Edit video ▾' : 'Edit video ▴';
+    });
+    actions.append(toggle, menu);
   }
 
   _renderRelatedThumb(item) {
