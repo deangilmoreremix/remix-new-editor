@@ -15,6 +15,7 @@ import { TEMPLATES, defaultConfig } from '../templates.js';
 import { createPage } from '../client.js';
 import { showToast } from '../../loading.js';
 import { createSavedProfilePicker } from './savedProfilePicker.js';
+import { isEmptyProfile, pageTitleFor, EMPTY_PROFILE_WARNING } from './emptyProfile.js';
 
 const INPUT = 'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:border-primary/50';
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary disabled:opacity-50';
@@ -22,7 +23,7 @@ const MODE_ORDER = ['quick', 'deep', 'complete_profile'];
 
 /** Pure: the page config built from the owner-reviewed profile. Only approved things are used; the config carries the whole private profile. */
 export function buildPageConfig(profile, designId, { tone } = {}) {
-  const base = defaultConfig(designId, { title: profile?.business?.name?.value || 'Your page' });
+  const base = defaultConfig(designId, { title: pageTitleFor(profile) });
   return applySiteProfile({ ...base, template: designId }, profile, tone || suggestTone(approvedView(profile)));
 }
 
@@ -93,15 +94,18 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
         });
       };
       drawDesigns();
+      reviewUi.el.addEventListener('change', () => { if (makeBtn.dataset.confirmEmpty) { delete makeBtn.dataset.confirmEmpty; makeBtn.textContent = 'Create draft page'; } });
       makeBtn.addEventListener('click', async () => {
         const videoUrl = String(video.value || '').trim();
         if (!/^https:\/\//i.test(videoUrl)) { showToast('Add a link to your video that starts with https://', 'warning', 4000); return; }
+        const profile = reviewUi.getProfile();
+        // Nothing approved: say so first. A second press creates it anyway (the owner may only want the design).
+        if (isEmptyProfile(profile) && !makeBtn.dataset.confirmEmpty) { makeBtn.dataset.confirmEmpty = '1'; makeBtn.textContent = 'Create it anyway'; status.textContent = EMPTY_PROFILE_WARNING; showToast('Nothing is approved yet. Check the warning before creating the page.', 'warning', 4500); return; }
         makeBtn.disabled = true; status.textContent = 'Creating the draft...';
         try {
-          const profile = reviewUi.getProfile();
           const config = buildPageConfig(profile, design);
           const client = getClient ? await getClient() : (await import('../../supabase.js')).supabase;
-          const page = await create(client, { title: profile.business?.name?.value || 'New page', videoUrl, source: { from: 'website', website: profile.website || site.value }, config });
+          const page = await create(client, { title: pageTitleFor(profile, profile.website || site.value), videoUrl, source: { from: 'website', website: profile.website || site.value }, config });
           d.forget();
           showToast('Draft created. Review it, then publish when you are ready.', 'success', 3500);
           onCreated?.(page); close();
