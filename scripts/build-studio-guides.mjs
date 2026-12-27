@@ -2,6 +2,7 @@
 // Prerenders the public studio guide pages after `vite build`:
 //   dist/studios/index.html            hub
 //   dist/studios/<slug>/index.html     one per studio
+//   dist/demos/index.html, dist/demos/<slug>/index.html   demo pages (studios with a video)
 //   dist/sitemap.xml, dist/robots.txt
 //   src/data/studioGuideIndex.json   small index for the landing page
 //                                    (`--index-only` writes just this)
@@ -19,6 +20,7 @@ import { studioGoalsInner, STUDIO_GOALS_ATTRS } from '../src/components/landing/
 import { studioGuidesFooterInner, STUDIO_GUIDES_FOOTER_ATTRS } from '../src/components/landing/studioGuidesFooterHtml.js';
 import { LEGAL_PAGES } from '../src/data/legalPages.js';
 import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_CSS, smartsocialIconLinksHtml } from '../src/components/guides/renderSmartSocial.js';
+import { demoVideo, demoHead, demosHubHead, renderDemoHtml, renderDemosHubHtml } from '../src/components/guides/renderDemo.js';
 import { GUIDE_CSS, LEGAL_CSS, videoUploadDate, renderGuideHtml, renderHubHtml, renderLegalHtml, legalHead, renderOutcomesHtml, outcomesHead, guideHead, headTagsHtml } from '../src/components/guides/renderGuide.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,6 +40,8 @@ const featureVideos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/featu
 const clipsManifest = JSON.parse(fs.readFileSync(path.join(root, 'src/data/timelineClips.json'), 'utf8'));
 const guides = buildGuides(kb, shots, {}, videos, appsMap, featureVideos, clipsManifest, promos);
 const groups = groupByCategory(guides);
+const demoSteps = JSON.parse(fs.readFileSync(path.join(root, 'src/data/demoSteps.json'), 'utf8'));
+const demos = guides.filter((g) => demoVideo(g));
 const featuresTotal = guides.reduce((n, g) => n + g.features.length, 0);
 
 // Small index for the landing page section (the full guide data is ~1MB).
@@ -95,6 +99,9 @@ write('smartsocial', page(smartsocialHead(origin), renderSmartSocialHtml())
 write('outcomes', page(outcomesHead(origin, STUDIO_GOALS, groups), renderOutcomesHtml(STUDIO_GOALS, groups, videos.studios)));
 for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, groups), renderGuideHtml(g, guides.length, groups)));
 
+write('demos', page(demosHubHead(origin, groups), renderDemosHubHtml(groups, guides.length)));
+for (const g of demos) write(`demos/${g.slug}`, page(demoHead(g, origin), renderDemoHtml(g, demoSteps[g.slug], guides.length, groups)));
+
 // Landing page: dist/index.html has an empty #app that the SPA fills, so crawlers that
 // skip JavaScript would see none of the footer guide links. Add them as <noscript>
 // (no flash for users; the SPA renders the same footer itself). The head also gets a
@@ -134,7 +141,7 @@ for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, gro
 
 const today = new Date().toISOString().slice(0, 10);
 // Trailing slashes: each guide is a folder with index.html, which the host serves at /studios/<slug>/.
-const urls = [`${origin}/`, `${origin}/studios/`, `${origin}/outcomes/`, `${origin}/smartsocial/`, ...guides.map((g) => `${origin}/studios/${g.slug}/`), ...Object.keys(LEGAL_PAGES).map((s) => `${origin}/${s}/`)];
+const urls = [`${origin}/`, `${origin}/studios/`, `${origin}/outcomes/`, `${origin}/smartsocial/`, ...guides.map((g) => `${origin}/studios/${g.slug}/`), `${origin}/demos/`, ...demos.map((g) => `${origin}/demos/${g.slug}/`), ...Object.keys(LEGAL_PAGES).map((s) => `${origin}/${s}/`)];
 fs.writeFileSync(path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${u === `${origin}/` ? '1.0' : u.endsWith('/studios/') || u.endsWith('/outcomes/') ? '0.9' : /\/(privacy|terms)\/$/.test(u) ? '0.3' : '0.8'}</priority></url>`)
@@ -154,7 +161,7 @@ const llmsIntro = `# ${SITE_NAME}\n\n> ${SITE_NAME} is an all-in-one AI video an
 const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 fs.writeFileSync(path.join(dist, 'llms.txt'), `${llmsIntro}\n${groups
   .map((c) => `## ${c.title}\n\n${c.guides.map((g) => `- [${g.name}](${origin}/studios/${g.slug}/): ${one(g.shortDescription || g.description)}`).join('\n')}\n`)
-  .join('\n')}\n## Optional\n\n- [All studio guides](${origin}/studios/)\n- [Sitemap](${origin}/sitemap.xml)\n`);
+  .join('\n')}\n## Optional\n\n- [All studio guides](${origin}/studios/)\n- [Studio demos](${origin}/demos/)\n- [Sitemap](${origin}/sitemap.xml)\n`);
 fs.writeFileSync(path.join(dist, 'llms-full.txt'), `${llmsIntro}\n${guides
   .map((g) => `## ${g.name}\n\nURL: ${origin}/studios/${g.slug}/\n\n${one(g.description)}\n${g.bestFor ? `\nBest for: ${one(g.bestFor)}\n` : ''}\nFeatures:\n${g.features.map((f) => `- ${one(f.name)}: ${one(f.definition)}`).join('\n')}\n`)
   .join('\n')}`);
@@ -166,4 +173,4 @@ if (fs.existsSync(robots)) {
   fs.writeFileSync(robots, r);
 }
 
-console.log(`[studio-guides] wrote ${guides.length} guides + hub + sitemap (${urls.length} URLs) for ${origin}`);
+console.log(`[studio-guides] wrote ${guides.length} guides + hub + ${demos.length} demos + sitemap (${urls.length} URLs) for ${origin}`);
