@@ -92,6 +92,7 @@ export function profileFromSaved(saved) {
     hours: hoursFromSaved(p.opening_hours),
     slogan: clip(p.brand?.slogan, 160),
     headline: clip(p.brand?.headline, 160),
+    brandColor: hexColor((Array.isArray(p.brand?.colors) ? p.brand.colors[0] : '') || p.brand?.primary_color),
   };
   const any = out.testimonials.length || out.hours || out.products.length || out.services.length || out.offers.length || out.ctas.length || out.sellingPoints.length || out.slogan || out.headline;
   return any ? out : null;

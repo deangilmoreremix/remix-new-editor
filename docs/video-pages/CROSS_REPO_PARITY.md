@@ -1,0 +1,291 @@
+# Video Pages cross-repo parity (slice 1: logic library)
+
+Source of truth: OpenHiggsBolt branch `claude/sleepy-carson-v83qg0`, HEAD `75b230723c2287f2ae1dedfdeef9c026d569322a` (range b500011b..75b23072).
+Remix keeps its own architecture (Vite vanilla JS). Slice 1 adds only the framework-independent logic; no UI, server routes or migrations.
+
+## Where it lives in remix
+
+- `src/lib/landingPages/enhance/*` (46 OHB files + `sanitizePuck.js`, a port of OHB `templates.js` sanitizePuck, since remix `templates.js` is unchanged).
+- `src/lib/landingPages/ids.js`, `src/lib/landingPages/puck/fontChoices.js`, `src/lib/bizintel/audit/selfAuditRules.js` (small pure helpers the logic imports).
+- `campaign.js` carries a local `cell()` CSV helper (remix `csv.js` does not export it).
+- Dependency added: `libphonenumber-js` (used by `enhance/factUtils.js` phone validation).
+- Tests: 24 files under `src/lib/landingPages/__tests__/` (380 pass, 34 skipped; skipped tests need OHB Puck templates, see below).
+
+## Per feature
+
+| IDs | Area | Logic (slice 1) | Pending |
+|---|---|---|---|
+| VP-001..027 | Business profile, discovery, approval, saved profile, worker mapping | Ported: businessProfile, approvedView, savedProfile, workerProfile, factUtils, discoveryModes, profilePatch, applySiteProfile, profileImages, profileVideos. Tests pass. | Review UI, server discover route, scrapling worker |
+| VP-046..056 | Brand, fonts, brand kits, logos, catalog/extra/contact sections, locations, testimonials | Ported: brand, brandFonts, brandKits, logos, catalogItems/Sections, extraSections, contactSections, locations, testimonials, offerWindow, profileBlocks. Brand/kit tests pass; section tests not ported (need OHB Puck designs) | UI, Puck designs in remix |
+| VP-078/079 | Template match and recommend | Ported: templateMatch, templateRecommend. templateMatch partly tested | Remix has no `puck-starter` design set |
+| VP-091..100 | Variants, experiments, analytics, campaign batches, drafts | Ported and tested: variants, experiments, analyticsModel, campaign, drafts, performance, interactive, cueModel, formRules, sales | Server persistence, UI |
+| VP-105..113 | Publishing gate, quality, a11y, descriptions/headlines | Ported: publishing, qualityGate, a11yAudit, pageDescriptions, pageHeadlines, selfAuditRules. a11y tests pass | Their OHB tests need server/puck modules |
+| VP-117 | Library, create-from, creation summary | Ported: library, createFrom, creationSummary | Tests need Puck config |
+| VP-134 | Quality gate on shipped designs | Ported: qualityGate (design-wide regression test skipped) | Needs OHB designs |
+
+## Not ported in slice 1
+
+- `src/shared/profileBridge/*.ts`: depends on OHB host modules (`src/shared/personalization/*`, `@vo/lib/outreach/review/sharedProfile.js`), not pure. Pending a later slice with the personalization types.
+- OHB tests dropped (import `puck/config.jsx`, `server/*`, or fail wholesale on missing Puck templates): enhanceLibrary, enhancePublishing, pageDescriptions, pageHeadlines, profileGate, catalogSections, contactSections, extraSections, logos, templateRecommend, creationSummary, conversionPath.
+- Skipped (`it.skip`) inside kept files: tests that need `puck-starter` and OHB designs, or read OHB-only source files.
+
+## Slice 3: server-side behaviours (ported from OHB `src/lib/landingPages/server/*`)
+
+Remix is Vite + Supabase (RLS, RPCs, the `lead-capture` edge function), not Next. The OHB logic is kept as db-injected modules in `src/lib/landingPages/server/` and exposed through ONE Netlify function, `netlify/functions/landing-pages-server.js` (service role on the shared Supabase project). No new tables or dependencies.
+
+| Behaviour | Where in remix | Notes |
+|---|---|---|
+| Personalised links: public allow-list, stripped unapproved assets, revoke/restore | `server/contactVariant.js`, `contactVariantAdmin.js`, function actions `contact`, `revoke`, `restore`, `variant` | Allow-list is `PUBLIC_TOKEN_KEYS`; scheduled/ended/unpublished pages resolve to nothing; revoke is owner-only (404 for others). Migration `20261223100000_landing_contact_tokens_honour_revoked_link.sql` makes the existing public RPC `landing_page_contact_tokens` honour `linkRevoked`. **NOT APPLIED.** Until applied, the RPC path (used by the current browser client) still returns tokens for a revoked link; the function path is correct. |
+| Lead de-duplication, attribution sanitising | `server/leadStore.js`, `server/attribution.js` | Library only (same-submission-id and 10-minute identical-resend rules, repeat flags). Remix's live lead route (`supabase/functions/lead-capture`) already stores one lead per email per page via the `email_key` unique index and has its own `sanitizeSource`, rate limits and 404 for scheduled/ended pages, so it was NOT changed. |
+| Analytics events: validation, rate limit, nothing stored for closed pages | `server/interactions.js`, function action `events` | 1200/min per page and 120/min per address+page via `rate_limit_check`; the existing `record_page_interaction` RPC already refuses non-live pages in the database; this adds the server-side validation and limits. The browser still posts to the RPC directly until slice 2 switches it. |
+| Publish gate on saves to a live page | `server/publishGate.js`, function action `save` | `assertPublishable` on publish, `assertNoNewCritical` on saves to a live page, `assertPublishSettings`. Not yet called by the editor (it saves through RLS); callers must use the function to be gated. |
+| Saved business profile persistence | `server/pages.js` `prepareOwnerConfig` | Kept when a save omits it, removed only by explicit null, revision never down; stripped from public rows (`publicRow`). Remix's `sanitizeConfig` drops it, so direct client saves still lose it. |
+
+Tests: `src/lib/landingPages/__tests__/serverSlice3.test.js` (17). Not ported: OHB `serverPages`, `serverVisibility`, `serverDrafts`, `leadsHeatServer`, `profileGate` (need Next routes or puck-starter).
+Known gap: remix's `landing_pages` public read policy returns the whole `config`, so a published page's saved business profile is readable by anon through PostgREST; closing it needs a column/view migration (not written).
+
+## Slice 3 wiring into the customer paths
+
+Client helper: `src/lib/landingPages/serverClient.js` (`callPagesServer`). Rule everywhere: the function's own JSON answer (`{ ok: boolean }`) is final, including a refusal; the older path runs ONLY when the function is unreachable (fetch error, HTTP 404/502/503/504, or a non-JSON reply).
+
+| Path | Now | Fallback |
+|---|---|---|
+| Public `/p/<id>?c=` (`fetchContactTokens`, used by `VideoPage.jsx`) | `contact` action: allow-listed fields, a turned-off link gives the generic page | Existing `landing_page_contact_tokens` RPC, only when unreachable. The RPC still returns tokens for a revoked link until migration `20261223100000` is applied, so with the function down a revoked link is not honoured. |
+| Interaction batches (`recordPageInteraction`) | `events` action (validation, 1200/min per page, 120/min per address) | `record_page_interaction` RPC only when unreachable. 429/400 drop the batch. |
+| Editor save (`updatePage`, used by the studio Save/Publish, autosave and the picker) | `save` action when a Clerk session token exists: publish gate on publish and on saves to a live page, profile preservation. `videoUrl` and the schedule fields are not part of the action; they are written directly after the gate accepted. | Direct row-security write when unreachable, when there is no token (guest or signed out) or when the function answers 401. A gate rejection (422) throws its message into the existing save error toast and writes nothing. |
+| Contacts table | "Turn link off/on" button calls `revoke`/`restore` (`setContactLinkOff`) and shows the state | None by design: unreachable, refused or signed out shows an error and the link is unchanged. |
+
+NOT wired, and why:
+- `recordPageEvent` (view, play, progress, cta, lead, ab_*) stays on the `record_page_event` RPC. The `events` action writes to `landing_page_interactions` through `record_page_interaction`, a different table from the one that feeds Funnel, Stats and A/B, and its allow-list excludes `lead`, `form_submit` and the `ab_*` kinds. Switching would empty the owner's existing totals.
+- `recordPageHeat` stays on `record_page_heat`: the function has no heat action.
+- Lead submissions: `submitPageLead` posts `{ pageId, contactId, kind, data, source }` to the `lead-capture` edge function, which stores a `video_leads` row (`project_id` = page id, `source.contactId`), one per email per page (`email_key` unique index), with its own `sanitizeSource`/`attributionOf`, rate limits and a 404 for unpublished, scheduled or ended pages. `leadStore.js` targets `landing_page_leads` with `submission_id` and `attribution` columns that no remix migration creates, and remix leads are not stored there. Applying it needs a migration plus a change of the store, so it was left alone. (Email format is now checked server-side, see slice 4.)
+- The contact `variant` is rendered by `VideoPage.jsx` since slice 4.
+- Function-side caveat: `getOwnedPage` reads `landing_pages` only; once migration `20261223110000` (private profile) is applied, the `save` action must read the private row before relying on profile preservation.
+
+Tests: `src/lib/landingPages/__tests__/serverWiring.test.js` (25, fake fetch). `render.js` form now shows "Please fill in the required fields and check your email address." and sends nothing when the form is invalid.
+
+## Slice 2 (editor blocks and customer UI), ported into remix
+
+Mapping used: OHB `puck/` = remix `editor/`, `puckConfig` = `editorConfig`, `config.puck` = `config.editor`, `puck-*` design ids = `editable-*`. The slice-1 logic reads either shape (`applySiteProfile`, `creationSummary`, `templateMatch`, `templateRecommend`, `qualityGate`, `sales`, `brand`). `__tests__/helpers/ohbShape.js` lets the OHB tests run unchanged against remix data.
+
+- Blocks (added to `editor/config.jsx`, category "Business info (from a website)"; no existing block or design was replaced): `ProfileCards`, `ImageGallery` (lightbox), `FaqSection`, `ContactDetails`, `Countdown` (`editor/profileBlocks.jsx`, `editor/salesBlocks.jsx`, styles in `styles/page-editor-profile.css`). Logo props (`logo`, `logoAlt`, `logoW/H/Max/MaxW/Backing/Mode`) on NavBar, Hero and Footer.
+- Video block: YouTube, Vimeo and Wistia play from a facade (`editor/embedPlayer.jsx`, `editor/embedAdapters.js`); the player events carry the provider, watch segments are reported; HLS is unchanged. The video field shows an embed summary with Remove.
+- Approved business pictures and videos are offered at the top of the picture and video pickers (`ProfileImagesContext`, `ProfileVideosContext`, fed from `config.businessProfile` in `mountPageEditor`).
+- `templates.js`: `sanitizeEditorData` also sanitizes profile blocks; `sanitizeConfig` now round-trips `imports`, `publish`, `brandKit`, `businessProfile`, `profileRevision` (through `enhance/configExtras.js`) only when the config carries them.
+- Customer UI (vanilla DOM, `src/lib/landingPages/discovery/`): `controller.js` (Quick / Deep / Complete reads, progress, cancel, retry, refresh, cache, partial results labelled), `recovery.js` (IndexedDB recovery of an unfinished read and unsaved edits), `review.js` (approve / edit / remove / reject for business facts, services, products, offers, pictures, logos, videos, contacts, locations, testimonials, FAQs, brand colours and fonts; nothing is ticked for the owner), `websitePageModal.js` (URL, mode, status, review, design choice, draft page through `applySiteProfile`). Entry: "+ From a website (full profile)" in `LandingPagesStudio.js`, next to the existing "+ From a website".
+- Tests: all 34 slice-1 skips re-enabled except 3 (below); restored enhanceLibrary, enhancePublishing, pageDescriptions, pageHeadlines, catalogSections, contactSections, extraSections, logos, templateRecommend, creationSummary, embeddedVideos (5 skipped), profilePipeline; new `websiteFlow.test.js` (controller, review, page creation).
+
+Still not ported or still skipped:
+- Server pieces (slice 3): `profileGate.test.js`, `conversionPath.test.js`, the server-slug test in enhancePublishing, the tracker / `cleanBrowserEvent` / page CSP parts of embeddedVideos.
+- discoveryModes worker-parser test (remix `structured_facts.py` has no `"method": "json-ld"`); experiments `sanitizeConfig` test (remix `sanitizeConfig` has no `experiments`); embed cues test (remix interactive layer drives a `<video>` element).
+- `useImageIndex` registry, LogoVariants / AssetChecks panels, and the React review components (the review is a vanilla DOM rewrite with the same rules).
+
+## Privacy follow-up: saved business profile no longer public
+
+`supabase/migrations/20261223110000_landing_pages_private_profile.sql` (NOT APPLIED) moves `config.businessProfile` and `config.imports` into the owner-only table `landing_page_private` on every save and backfills existing pages. `src/lib/landingPages/client.js` (`withPrivateData`) puts them back for the owner's own reads, so the editor is unchanged. Tested against a throwaway local Postgres 16 with stand-in roles (insert, update that omits the keys, explicit null, other user, anon); not run against the live project. Rollback steps are in the migration header.
+
+## Slice 4: featured item, public offer expiry, contact variant, packages, lead email check
+
+- Featured item (OHB b1a5f4ce): `enhance/featuredItem.js` ported, plus `sanitizeFeatured` in `savedProfile.js`, the featured step in `applySiteProfile.js` (reads `site.featured`, keeps remix's `cfg.editor` key), the featured refresh in `catalogSections.js` and the hero offer badge in `offerWindow.js`. The review screen (`discovery/review.js`) has a "Featured item and video" section: two pickers that list approved products, services and videos only and save `profile.featured`; the website-page modal builds the draft from that profile, so the choice drives the Hero headline, text, price chip, picture, primary button and video. Nothing is invented; typed words are kept; an ended offer drops its words. Test: `featuredItem.test.js` (16, includes the picker and draft).
+- Public offer expiry: `pages/VideoPage.jsx` runs `applyOfferWindows` on the editor data at view time (after the contact variant and A/B) and remounts once at the next offer boundary if the page stays open.
+- Contact variant: `client.js` `fetchContactPage` returns `{ tokens, variant }` from the server `contact` action (allow-listed only; the RPC fallback has no variant); `VideoPage.jsx` applies it with `applyVariantToPuck`. `fetchContactTokens` is unchanged for callers. Test: `publicPageOffersVariant.test.jsx`.
+- `PackagesCard` ported (`editor/salesBlocks.jsx`, `editor/config.jsx`, styles in `page-editor-profile.css`, which `designCss.js` imports but slice 2 never committed; it is now the OHB `puck-enhance.css`); the existing offer-window and profile-patch logic already drives its offer clock. Plans are entered by the owner (checkout links on allow-listed hosts only); it is not auto-filled from products.
+- `CalculatorBlock` and `ProposalAcceptance` were skipped here and are ported in slice 5 (below).
+- `supabase/functions/lead-capture`: the page lead route now refuses a filled email-named field that is not an address (`pageEmailProblem` in `logic.ts`, 400). No migration; NOT deployed. Test in `src/test/lead-capture-logic.test.js`.
+
+## Browser verification (real Chromium, stand-in services; NOT production)
+
+What this is: Playwright specs in `e2e/video-pages/` drive remix's own app (Vite dev server, port 3199) in real headless Chromium. Everything external is a stand-in in `e2e/video-pages/support/backend.js`: an in-memory PostgREST with owner row rules by JWT subject, storage, the real `netlify/functions/landing-pages-server.js` `handle()` on top of it, a stand-in for `lead-capture` that uses the real helpers from `supabase/functions/lead-capture/logic.ts`, a discovery stand-in, a fake Clerk session and a fake `supabase-token`. It is not the deployed Supabase, Clerk, Netlify, worker or edge function, and it proves nothing about production, migrations, RLS policies as written in SQL, or the real discovery worker. `landing_page_private` is treated as absent (migration 20261223110000 is not applied).
+
+Run: `PW_CHROMIUM_PATH=<chromium or headless-shell binary> npx playwright test --config=playwright.video-pages-local.config.js` (config starts Vite with fake `VITE_*` env; the https fake Supabase host is needed because the app CSP only allows https connections). This run used Chromium headless shell 1248 because the Playwright pinned build was not installed. Screenshots: `docs/video-pages/browser-results/`.
+
+| Task | Specs | Result |
+| --- | --- | --- |
+| T01 discovery, review, approve, reload | 2 | 2 pass |
+| T02 brand colours and fonts | 2 | 2 pass |
+| T03 draft from profile, chosen design, edit, save, reopen, publish | 1 | 1 pass |
+| T04 variant vs generic, no cross-business leak, revoked link | 2 | 2 pass |
+| T05 featured item and video, expired offer | 2 | 2 pass |
+| T06 lifecycle, undo/redo, in-flight save, picker from navigation, templates | 3 | 3 pass |
+| T07 lead form, invalid email, approved destinations, owner isolation | 3 | 3 pass |
+| Mobile 390 px (every editable design on the public page; owner screens) | 2 | 2 pass |
+
+Defects found by the browser run and fixed (each has a regression assertion):
+- `server/publishGate.js` read `config.puck`; remix stores sections in `config.editor`, so every server publish was refused as "no sections" (test in `serverSlice3.test.js`).
+- `enhance/featuredItem.js` treated the design's starter hero button (`#video`) as the sender's own, so the featured item's buy link was never written (`featuredItem.test.js`, T05).
+- `supabase/functions/lead-capture` refused every editable-design page with "This page has no form", because the saved config carries `form.enabled=false` next to the design's own forms. New `pageTakesLeads` in `logic.ts` (`lead-capture-logic.test.js`, T07). NOT deployed.
+- A refused email showed the generic "Could not send" line; the page now says "Please enter a valid email address." (`editor/components.jsx`, T07).
+- Phone tap targets under 44 px on published designs (new `styles/page-editor-touch.css`, loaded by `editor/designCss.js`) and in the owner's My Video Pages window (`LandingPagesStudio.js`, `modals/MyVideoPagesModal.js`).
+
+Not run, or gaps:
+- Nothing ran against production services, real Clerk, real Supabase RLS, the deployed lead-capture function, or the real discovery worker (Quick/Deep/Complete outputs are fixtures).
+- Per-contact variants are authored only through the bulk campaign panel (see slice 5); T04 creates one through the server `variant` action with a signed-in fetch.
+- (Closed in slice 5: save conflict detection and the newer-local-draft restore path are now browser-tested.)
+- The anon read of `landing_pages` still returns `businessProfile` until the private-profile migration is applied.
+- (Closed in slice 5: the owner editor tabs were audited at 390 px.)
+
+## Tasks 08 (analytics) and 09 (bulk personalized pages)
+
+Ported from OpenHiggsBolt Task 08 (`af8870b4`) and Task 09 (`fcff6b3c`). The OHB commit diffs could not be opened with git from this working copy, so the changes were derived by comparing the current OHB files, specs and tests with remix; remix files were adapted, not copied (OHB `puck/` is remix `editor/`, `config.puck` is `config.editor`).
+
+### Task 08: analytics headline numbers
+- `enhance/analyticsModel.js`: `performanceSummary(rows)` (views, unique visitors, plays, completes, milestones, button/booking/purchase clicks, leads, completion rate, lead conversion rate). `enhance/checkoutHosts.js` is the checkout host allow-list (`sales.js` re-exports it).
+- Numbers come only from rows the server stored in `landing_page_interactions`, read by the owner through a new owner action `interactions` in `landing-pages-server` (ownership checked first). `components/landingPages/performancePanel.js` renders them in the existing analytics modal; a dash means no data.
+- The public page now pushes one `view`/`play`/`progress_*`/`complete` per page load, and a delegated click listener stores calendar clicks as `booking_click` (`booking-N`), checkout-host clicks as `cta_click` with a `purchase-N` component id and other buttons as `button-N`. A unique visitor is one `vp-s-<pageId>` browser visit; Do Not Track and consent-off create no id and store nothing.
+- The events path refuses `lead`, `booking_confirmed` and `purchase_confirmed` from a browser (400, nothing stored) and stores a repeated `eventId` once. Appointments and sales are not counted: no calendar or checkout integration is verified.
+- Differences from OHB: OHB writes a server `lead` interaction; remix's `lead-capture` edge function stores only `video_leads`, so leads are the stored `video_leads` rows of the last 30 days and the lead conversion rate is leads divided by unique visitors (OHB's own spec expects a different figure for the same traffic). The edge function was not changed.
+- Not closed: the older `record_page_event` RPC (coarse counters) still accepts a browser-sent `lead`; closing that needs a migration, which was out of scope. The dashboard no longer reads leads from it. `landing_page_interactions` has no creating migration in remix (the code answers "not available" when the table is missing); this task added no migration.
+
+### Task 09: bulk personalized pages
+- `enhance/campaign.js` (OHB version): business-link opt-in, `profileFromCustomer`, `profilesByBusinessKey` (two saved businesses with the same name fill neither page and are named), variants carry colour, subheading, offer, booking and purchase links. `enhance/variants.js` keeps `bookingUrl` only for calendar links and `purchaseUrl` only for allow-listed checkout hosts and swaps links only on buttons that already point to a calendar or allow-listed checkout. `customerProfile.js` reads the saved brand colour.
+- New `components/landingPages/campaignPanel.js` (vanilla DOM port of OHB `CampaignPanel.tsx`), mounted in the Personal links tab: choose businesses (all/none/each), add as contacts in chunks of 5 (so at most 5 requests at once), cancel/resume/retry without duplicates, approve and save, export links. It uses the saved profiles only and makes no discovery call. Existing personal pages are never overwritten. No Papa Parse or p-limit was added; the existing CSV code is reused.
+- Per-contact video assignment: ported in slice 5 (below).
+
+### Verification (stand-ins only; NOT production verification)
+- Real Chromium through `playwright.video-pages-local.config.js` with the stand-in backend, fake Clerk and fixture pictures: `e2e/video-pages/tp08-analytics.spec.js` (2 tests: known visits, plays, clicks and leads equal the dashboard; forged events refused; duplicates stored once; DNT stores nothing; dashes with no data) and `e2e/video-pages/tp09-bulk.spec.js` (2 tests: 5 businesses with all 12 ordered pairs checked, lost-reply retry without duplicates, hand-edited page kept, link swap only when on; 30 businesses, max 5 in flight, cancel and resume). Screenshots in `browser-results/tp08-*` and `tp09-*`.
+- Not run: real Clerk, real Supabase (row security, the missing `landing_page_interactions` table), real calendar or checkout providers, a live discovery worker.
+
+## Slice 5: remaining gaps from the OHB final report
+
+Source: `/home/user/OpenHiggsBolt/docs/video-pages/FINAL_PARITY_REPORT.md` "Not done". OHB files were read from the working tree and adapted (OHB `puck/` is remix `editor/`). Nothing was pushed, deployed or migrated.
+
+| Gap | Result | Where |
+|---|---|---|
+| Per-contact video assignment (OHB Task 09) | Closed. The campaign panel has a "Videos" step (one select per contact) driving `assignVideos` and `needsVideo`; the chosen https video goes into the saved variant (`variant.video` -> hero `slotVideo`). Only the owner's library videos are offered, https only, never matched to a company on their own (same as OHB's library path). A video made for a company (`businessKey`) is supported by the logic but nothing in remix produces one. | `components/landingPages/campaignPanel.js` (`loadLibraryVideos`), tests in `campaignPanel.test.js`, Chromium T10a |
+| Calculator block | Closed. `CalculatorBlock` in the editor config (Business info group), public render, formula parsed as JSON and evaluated by the allow-listed `runCalculator` (no eval), saved props bounded (`boundSalesBlockProps`: 6 inputs, 4000-char formula, 5 assumptions). | `editor/salesBlocks.jsx`, `editor/config.jsx`, `enhance/profileBlocks.js`, `calculatorBlock.test.jsx` |
+| Proposal acceptance block | Closed. Name + tick box -> `onLead` with the acknowledgment record (who, when, version, text id, "not a legally binding signature" notice); props bounded. It goes through the existing page lead route like any form. | same files, `proposalAcceptance.test.jsx` (OHB test adapted, plus a bounds test) |
+| `leadStore` dedupe | Closed without a migration, in the lead route. `leadStore` targets `landing_page_leads` (`submission_id`, `attribution`), which remix does not have, so it was not ported. Remix leads are `video_leads` with `email_key`: one lead per email per page was already enforced by the unique index (stricter than OHB). The gap was leads with NO email (a proposal acknowledgment, a name-only form): a double click stored two rows. `isQuickResend` in `supabase/functions/lead-capture/logic.ts` treats an identical resend (same kind, same answers ignoring a timestamp answer, same personal link and browser) within 10 minutes as a duplicate; the page route answers `{ ok: true, stored: true, duplicate: true }`. NOT deployed. | `lead-capture/logic.ts`, `index.ts`, `src/test/lead-capture-logic.test.js` |
+| Per-contact variant authoring screen | Not applicable. OHB has no such screen either: its only authoring path is the bulk `CampaignPanel` (its own docs say the editor side is not built). Remix already has that panel (Task 09). Nothing to port. | n/a |
+| Save conflict detection | Closed. The server `save` action takes `expectedVersion` (and `overwrite`) and answers 409 `STALE_PAGE` when the stored title+config is no longer what the editor opened; the direct (function unreachable) path does the same check. The studio refuses, keeps the owner's edits, shows "Changed elsewhere. Not saved." (autosave does not retry) and Save offers to replace the other version. DEFECT AVOIDED: the guidance was to compare `updated_at`, but the `landing_pages_guard` trigger sets `updated_at = now()` on every update and every counted view of a live page (`view_count + 1`) is an update, so a live page with traffic would refuse nearly every save. The token (`pageVersion.js`) is a hash of title and config instead (private-profile keys left out). Limits: read-then-write, not atomic (two saves in the same few milliseconds can both pass); callers that send no version (OutreachStudio, the A/B panel) are not checked; a change to only `published`, the schedule or the video is not a conflict. | `pageVersion.js`, `netlify/functions/landing-pages-server.js` (`savePage`), `client.js` `updatePage`, `LandingPagesStudio.js`, `saveConflict.test.js`, Chromium T10b, T10c |
+| Newer local draft restore | Browser-tested (no code change). | Chromium T10d |
+| CSV import of 5 businesses into the bulk panel | Browser-tested. DEFECT FOUND AND FIXED: after Import CSV the Contacts tab reloaded its list but the campaign panel never redrew, so the five new contacts did not appear (it said "No contacts yet") until something else was clicked. `contactsPanel.load()` now calls the panel's `refresh()`. Regression: `campaignPanel.test.js` (refresh) and T10a. | `contactsPanel.js`, `campaignPanel.js` |
+| Tap targets of the remaining owner editor screens at 390 px | Audited (Design, Contacts + campaign, Leads, Analytics tabs, schedule box, the page editor toolbar). DEFECTS FOUND: about 70 controls from 26 to 43 px high (inputs, selects, summaries, small buttons, the editor's icon toolbar, a few standalone links). Fixed with one phone-only stylesheet. Regression: T10e (fails without it). | `src/styles/video-pages-owner-touch.css`, T10e |
+
+Test counts: vitest on `src/lib/landingPages`, the studio and modal tests, `landing-*` wiring tests and `lead-capture-logic`: 127 files, 3462 pass, 8 skipped. Chromium (stand-ins): the whole `e2e/video-pages` suite, 26 of 26 pass (21 earlier + the 5 below). `eslint` on every file changed in this slice: 0 errors; the whole-repo `npm run lint` was killed for memory in this sandbox, `check:docs` passes.
+
+### Chromium results for this slice (stand-in services only; NOT production verification)
+
+| Spec | Tests | Result |
+|---|---|---|
+| T10a CSV of 5 businesses, bulk panel, video per contact, save, public link plays the chosen video | 1 | pass |
+| T10b stale save refused, no autosave retry, replace on purpose, next save needs no question | 1 | pass |
+| T10c a view of a live page (moves `updated_at`) is not a conflict | 1 | pass |
+| T10d newer local draft: restore, decline (dropped for good), older draft ignored | 1 | pass |
+| T10e owner editor tabs at 390 px: no overflow, every control 44 px | 1 | pass |
+
+The media library in T10a is a stand-in (`/rest/v1/media` answered by the test). The real `media` table, Clerk and Supabase row security were not exercised.
+
+### Still open, with the exact blocker
+
+- `record_page_event` still accepts a browser-sent `lead`: needs a database migration (`create or replace function public.record_page_event` refusing `lead`). NOT written here; the function body lives in `20261216100000_page_form_funnel_ab_events.sql` and the change must be reviewed with the owner. Dashboard numbers already read leads from `video_leads`.
+- `landing_page_interactions` has no creating migration in remix (the analytics code answers "not available" when it is missing). Needs a migration plus `record_page_interaction`; not written.
+- Privacy table (`20261223110000_landing_pages_private_profile.sql`) and `20261223100000_landing_contact_tokens_honour_revoked_link.sql` stay UNAPPLIED; both wait for OpenHiggsBolt to be merged and deployed.
+- `lead-capture` (new resend rule and the earlier email checks) is NOT deployed.
+- Calculator and Proposal blocks are not in any shipped design; owners add them from the Business info group. Proposal acknowledgments are leads without an email, so they appear in the Leads tab but cannot trigger an email auto-reply.
+- Production verification (real Clerk, Supabase RLS, deployed functions, discovery worker) was not done.
+
+## Slice 6: demo surfaces and help tips (ported from OpenHiggsBolt `9b8fc170` and `tooltipCopy.ts`)
+
+Remix keeps its own architecture: the Video Pages guide is a studio guide built from `src/data/askKb/video-pages.json` (public page `/studios/video-pages`, pictures in `public/guides/video-pages/` listed in `src/data/guideScreenshots.json`), not OHB's `shots.json`. The free demo is `src/components/FindMyBrandPage.js` (route `#/find-my-brand`), the counterpart of OHB's `FreeDemoDetails.tsx`.
+
+### A. Demo surfaces
+
+| OHB item | Remix | Status |
+|---|---|---|
+| Key features, steps, workflows, tips, FAQs, feature entries, not-confirmed items in `video-pages.json` | Same file in remix. Added 5 key features plus a help-tips line, 6 feature entries, 4 workflows, 5 tips, 6 FAQs, 2 limitations, 3 not-confirmed items. Remix already documented website-to-page, featured item and video, bulk campaign, analytics numbers and save protection in earlier slices, so those got dedicated entries and pictures rather than new claims. | Done |
+| Website to page with approved profile review | "Website review and approval" entry and workflow (Read the website, Review what was found, Use on my page, rights answers, Create draft page). | Done |
+| Featured item and video, branding | "Featured item and video" entry; brand colours and fonts (tick which found colours and fonts the page may use; a logo only after you approve it). | Done |
+| Bulk personalized pages (retry/cancel) | "Bulk personalized pages" entry: groups of 5, up to 200 a batch, Cancel/Resume/Retry failed, 3 tries, per-contact video, own booking/checkout links off by default. | Done |
+| Lead form after-submit rules | NOT in remix. Remix has only message / button with link / redirect (`afterSubmit.js`). Documented as exactly that, with a limitation saying there are no answer-based rules, no booking-link, download or scroll choices. | Partial by design |
+| Booking vs purchase clicks, analytics headline numbers | "Analytics headline numbers and click kinds" entry; booking and purchase clicks are interest only. | Done |
+| Share card and QR | Remix has Copy link, Copy embed and Download QR (SVG). There is NO branded 1200 x 630 share card. Documented as QR only, with a limitation and a FAQ saying there is no share card. | Partial by design |
+| Save conflict (409 STALE_PAGE, replace option) | "Save protection" entry and FAQ. | Done |
+| 4 stand-in screenshots | 5 pictures made from the Chromium stand-in run (`docs/video-pages/browser-results`, converted to WebP, 20 to 42 KB each): review, featured item/video + brand section, campaign review, analytics, conflict status. Each entry says the picture shows stand-in sample data. No picture for "After the form is sent". | Done |
+| "From a found brand to a Video Page" in the free demo | New section on the Find My Brand page: 3 steps, says the free preview builds nothing and Video Pages needs sign-in, links to `/studios/video-pages`. | Done |
+
+Not confirmed or dependent on something not applied: turned-off personal links showing the standard page on the database-function path needs migration `20261223100000` (NOT APPLIED); the save-conflict check reads then writes, so two saves in the same few milliseconds can both pass; which design areas an approved logo fills was not checked per design.
+
+### B. Help tips
+
+`src/lib/landingPages/tooltipCopy.js` (30 entries, one module), `src/lib/landingPages/tip.js` (vanilla DOM: hover for the mouse only, keyboard focus, tap; Escape, blur and tap-away close; `aria-describedby`; bubble fixed to the viewport and clamped; 44 px button with negative margins; SVG "i" so a label's text is unchanged; no animation; no library). Wired in `discovery/review.js`, `campaignPanel.js`, `performancePanel.js`, `contactsPanel.js` and `LandingPagesStudio.js`.
+
+| OHB tip (35) | Remix |
+|---|---|
+| featuredItem, featuredVideo | Ported (review step). |
+| brandColor, brandFont | Ported but reworded: remix has "Use this colour" / "Use these fonts" ticks, not hex or font pickers. |
+| brandLogo, applyBrand | Dropped: remix has no logo-link fields and no Apply brand kit button. |
+| personalLinks, personalPageApproval, bulkSelect, bulkVideos, csvImport, bulkRetryCancel, bulkConcurrency, bulkSameName, bulkBusinessLinks | Ported (numbers checked against `CHUNK_SIZE` 5, `MAX_BATCH` 200, `MAX_ATTEMPTS` 3, `MAX_CONTACTS_PER_IMPORT` 1000 and the 5 MB file limit by the unit test). |
+| afterSubmit | Ported, reworded to remix's three choices. afterRules dropped (no rules). |
+| statViews, statUnique, statPlays, statCompleted, statCompletion, statClicks, statLeads, statLeadRate, statBookingPurchase | Ported and corrected to remix's definitions (plays and completed count visits; lead rate is saved leads / unique visitors). statPlayRate dropped: remix shows no play-rate card. statPeople added. |
+| publishQr | Ported (SVG, made in the browser). publishShareCard dropped (no share card). |
+| saveConflict | Ported, reworded to remix's message and the "replace the other version" choice; the tip appears beside the status only while a conflict is showing. |
+| scheduleGoLive, scheduleExpiry | Ported. expiryMessage added (remix has a message and a redirect after expiry). offerWindow dropped: no offer-date control in remix's editor. |
+| useOnMyPage | Added (remix review step). |
+
+Tests: `src/lib/landingPages/__tests__/tooltipCopy.test.js` (9: every wired control has copy, every copy is wired, none empty, no sales words, numbers match the code, tip behaviour in jsdom) and `src/components/__tests__/FindMyBrandVideoPages.test.js` (7). Chromium, stand-ins only: `e2e/video-pages/tp11-tooltips.spec.js` (2: 1280 px with mouse and keyboard, 390 px with touch) and `e2e/video-pages/tp12-demo-pages.spec.js` (2: free demo section at 1280 and 390, guide page). Whole `e2e/video-pages` suite: 30 of 30 pass (26 earlier + 4). Screenshots: `tp11-tooltip-phone.png`, `tp12-free-demo-desktop.png`, `tp12-free-demo-phone.png`, `tp12-guide-featured.png`, `t05-featured-section.png` (all under 300 KB). Not covered in Chromium: the save-conflict tip bubble itself (the conflict flow is covered by T10b; the tip is unit-tested only), the campaign and after-the-form-is-sent tips (unit-tested wiring only).
+
+These Chromium runs use local stand-in services (in-memory database, fake Clerk). They are NOT production verification.
+
+## Slice 7: per-row parity matrix and ports (VP-001 to VP-134)
+
+The full row-by-row matrix is in [`PARITY_MATRIX_VP_001_134.md`](PARITY_MATRIX_VP_001_134.md): OHB status, remix status, the remix files (read, not guessed), the stand-in Chromium spec and the exact gap for each of the 134 rows. It replaces the older "essential tasks" view as the source of truth. No row claims production verification.
+
+Ported in this slice (each with unit tests, a Chromium stand-in spec, an askKb entry and `npm run docs:studios` / `check:docs` clean):
+
+| Rows | What | Main files | Spec |
+|---|---|---|---|
+| VP-106, 107, 108, 109, 114 | "Search and sharing" panel: search title, description, share title/description/picture, public or unlisted, branded 1200 x 630 share card and branded QR (downloads made in the browser) | `src/components/landingPages/publishPanel.js`, `src/lib/landingPages/enhance/shareAssets.js`, `netlify/edge-functions/page-meta.js` (`previewFacts`) | `tp13-publish-share.spec.js` |
+| VP-044, 132, 134 (VP-042, 043 present, not browser-asserted per check) | "Check this page": must-fix and advice list, accessibility and layout audit, broken-asset probe, picture optimiser, speed measure | `src/components/landingPages/qualityPanel.js` | `tp14-quality-check.spec.js` |
+| VP-040, 054 | Section visibility: device, personal link, personal value, date window | `editor/visibility.jsx`, `editor/visibilityRules.js`, `editor/showWhenBounds.js`, `enhance/ruleConstants.js`, `pages/VideoPage.jsx` | `tp15-visibility.spec.js` |
+| VP-090 | After-send rules on lead forms | `enhance/sales.js`, `editor/formOptions.jsx`, `editor/components.jsx` | `tp16-after-rules.spec.js` |
+
+Defect fixed: the server publish gate (`server/publishGate.js`) reported "The page has no sections" for every classic template page (clean, dark, hero, minimal, sales), so publishing one was refused. A classic page now passes through the gate with an empty report. Regression tests: `serverSlice3.test.js` and the Chromium `tp14` classic-page test (it fails with the fix removed).
+
+Changed expectations (not weakened): the tooltip banned-claims list no longer bans "share card", "1200" and "png", because the share card now exists; it still bans claims of hosting. The Find My Brand limitation text now says the pictures are downloads made in the browser and not hosted.
+
+### Rows left, with the exact blocker
+
+- Migration files written and tested on a local Postgres 16 but NOT APPLIED: VP-105 custom slugs (`20261227000000_landing_page_slugs.sql`), VP-111 private pages (`20261227010000_landing_pages_private_visibility.sql`). Needs a migration that is not applied here: VP-035 private server-side drafts, the interactions table behind VP-078, 079, 088, 089, 091 to 096, 098 to 100 (no creating migration for `landing_page_interactions` exists in this repo), and `20261216090000`, `20261216110000`, `20261223100000`, `20261223110000` for schedule, expiry, revisions, revoked links and private profile.
+- Needs a deployment: `netlify/edge-functions/page-meta.js` (link previews for VP-106 to 108), the `lead-capture` function, the discovery worker (VP-001 to 011 and 032 run against fixtures only).
+- Needs a CDN or resizing host: VP-128 responsive images.
+- VP-012 shared profile bridge: ported (see slice 9).
+- Implementable but not done in this pass: all of these were done in slice 8 below (the matrix has the current status of every row).
+
+Chromium (stand-ins only, NOT production): tp13 2, tp14 2, tp15 2, tp16 1, all passing; the earlier 30 specs were passing before this slice (see the Chromium sections above).
+
+## Slice 8: the implementable rows that slice 7 left (VP-030, 031, 038, 039, 041, 064, 067, 068, 069, 071, 072, 074, 081..083, 110, 126, 133)
+
+Ported from OpenHiggsBolt (read only, branch `claude/sleepy-carson-v83qg0`) with `puck` mapped to `editor`, `puckConfig` to `editorConfig` and `config.puck` to `config.editor`. Where OHB had no UI (VP-110, the library panel) the controls were written for this studio in plain DOM. Each batch has unit tests and a real-Chromium spec against local stand-ins (Vite dev server and the in-memory backend in `e2e/video-pages/support/`). **None of this was run against the deployed site, a live database or deployed functions.**
+
+| Rows | What | Main files | Specs |
+|---|---|---|---|
+| VP-041, 126, 133 | Picture fit (cover / contain), focal point, shape; every content picture `loading="lazy" decoding="async"`; one global `prefers-reduced-motion` rule | `editor/imageLook.js`, `editor/components.jsx`, `editor/config.jsx`, `editor/extensions/*`, `styles/page-editor-profile.css` | `tp17-image-motion.spec.js` (2) |
+| VP-064, 067, 068 | Questions asked over the video (choices or text, consent tick, pause), Picture-in-Picture button, speed and quality menus (quality keeps the place and the speed) | `interactive/cues.js`, `editor/QuestionView.jsx`, `editor/InteractiveLayer.jsx`, `editor/InteractiveFields.jsx`, `editor/playerControls.js`, `editor/PlayerControls.jsx` | `tp18-player.spec.js` (3) |
+| VP-069, 071, 072, 074 | Steps, "only show when" boxes, progressive profiling (opt-in), qualification presets and the "Form and scoring" panel, lead magnet delivery (download button, booking button, scroll to a section) | `editor/components.jsx` (LeadFormBody), `editor/config.jsx`, `editor/formOptions.jsx`, `afterSubmit.js`, `components/landingPages/qualificationPanel.js`, `pages/VideoPage.jsx`, `templates.js` (`qualification` is now kept by `sanitizeConfig`) | `tp19-forms.spec.js` (3), `tp20-studio-tools.spec.js` |
+| VP-081, 082, 083 | "Page type" filter on the design list (video sales letter, product demonstration, service proposal, one-screen, local, general) | `components/landingPages/pageTypeFilter.js`, `enhance/sales.js` (`categorizeTemplate`) | `tp20-studio-tools.spec.js` |
+| VP-110 | "Embed on your website": responsive or fixed, shape, width, frame title | `lib/landingPages/embed.js`, `components/landingPages/embedPanel.js` | `tp20-studio-tools.spec.js` |
+| VP-030, 031, 038, 039 | "Brand kits, saved sections and my templates" in the Design tab: first caller of `brandKits.js` and `library.js`; suggest a look from the saved profile | `components/landingPages/pageToolsPanel.js` | `tp20-studio-tools.spec.js` (suggest-a-look is unit-tested only, so VP-030 is not marked browser-verified) |
+
+Things to know, stated plainly:
+
+- **Library and kits** were local only in slice 8; slice 9 adds account sync (see below).
+- **Scoring rules are not secret.** The public page is handed the qualification questions only (`publicQualification`), so the rules are never drawn or used there, but the page row itself is publicly readable, so the rule text travels with it. The panel's help text says to keep anything private out of it. A real split needs a private table (migration).
+- **Picture-in-Picture** was checked against a stand-in browser API (headless Chromium offers no real floating window). The video in the player specs is an ffmpeg test clip.
+- **Styles file.** The CSS the editor really loads is the root `styles/page-editor-profile.css` (imported by `editor/designCss.js`). `src/styles/page-editor-profile.css` is not imported by anything; the slice 4 note that OHB's CSS went there was wrong for what is loaded. New rules went into the root file.
+- **VP-074 is a link, not a delivery service.** The download button points at an https file the owner hosts; nothing is emailed, stored or checked for existence.
+- **Embed.** The share row's "Copy embed" still copies the older fixed snippet; the new panel is where the controls are.
+
+Rows still not done, unchanged from slice 7: VP-012 (needs the shared profile bridge), VP-105 (custom slugs: migration and route), VP-111 (private pages: the database must refuse anonymous reads), VP-128 (responsive images need a CDN or resizing host).
+
+## Slice 9: custom link names, private pages, account library, shared profile bridge
+
+Ported from OpenHiggsBolt (read only). Everything is verified against stand-in services in Chromium (`tp21`, `tp22`), unit tests and a throwaway local Postgres 16; nothing was applied to any database or deployed.
+
+| Row | What now exists | Honest state |
+|---|---|---|
+| VP-105 | `landing_pages.slug` (check, case-insensitive unique index, reserved names, backfill), server claim/refusal in `landing-pages-server.js`, Link name field, `/p/<name>` resolve plus canonical address, edge `page-meta` | Migration file NOT APPLIED. Before it is, the name stays in the page settings and the panel says so |
+| VP-111 | `landing_page_is_private`, `landing_page_private_enforced()` and a rebuilt public-read policy; "Private" offered only when enforced | Migration file NOT APPLIED. Before it is, the option is hidden and a direct request is refused |
+| VP-031, 038, 039 | `library` action (list/save/remove) over the owner-only table `landing_page_library_items`; panel pushes and pulls, merges with tombstones, falls back to this browser | Table already applied on the live database; the migration file here matches it and is idempotent |
+| VP-012 | `src/shared/profileBridge` and `profileContext.ts` ported onto the Personalization saved-client store; saved-business picker and "Save to my clients" in "Page from a website (full profile)" | Remix has no Video Outreach campaign editor, so nothing here reads `window.__ovSharedProfile`; `enhance/sharedProfileContract.js` is the copied contract |
+
+Rows still not done: VP-128 (responsive images need a CDN or resizing host), VP-035 and the interactions-table rows (no creating migration in this repo). Needs applying by a person: the two migrations above, then deploy the Netlify functions and edge function.

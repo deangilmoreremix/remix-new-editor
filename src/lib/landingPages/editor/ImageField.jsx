@@ -5,7 +5,8 @@ import { rememberPictureLabel } from './altFill.js';
  * value through its own safe-image check when it renders.
  */
 import { useEffect, useState } from 'react';
-import { usePage } from './context.js';
+import { parseEmbed, readEmbedMeta, EMBED_LABEL } from '../enhance/embedProviders.js';
+import { usePage, useProfileImages, useProfileVideos } from './context.js';
 import { readBrief } from './tokenFields.jsx';
 
 const labelStyle = { display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 };
@@ -21,6 +22,8 @@ export const isHttpsVideo = (e) => e && e.type === 'video' && typeof e.url === '
 function Library({ onPick, onClose, kind = 'image' }) {
   const [items, setItems] = useState(null);
   const [err, setErr] = useState('');
+  const profilePics = useProfileImages();   // approved, rights-cleared pictures of the business profile (images only)
+  const profileVideos = useProfileVideos();   // approved, rights-cleared videos of the business profile (video fields only)
   if (items === null && !err) {
     import('../../generationHistory.js')
       .then((m) => m.loadGenerationHistory())
@@ -29,8 +32,35 @@ function Library({ onPick, onClose, kind = 'image' }) {
   }
   return (
     <div style={{ marginTop: 8, padding: 8, border: '1px solid var(--lp-field-border, #e2e8f0)', borderRadius: 8, background: 'var(--lp-field-bg, #fff)' }}>
+      {kind === 'image' && profilePics.length ? (
+        <div data-profile-images style={{ marginBottom: 8 }}>
+          <p style={{ fontSize: 12, fontWeight: 600, margin: '0 0 4px' }}>From your business profile</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
+            {profilePics.map((e) => (
+              <button key={e.id} type="button" data-profile-image={e.id} onClick={() => onPick(e.url, { prompt: e.alt || e.name })} title={e.name || ''} style={{ padding: 0, border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden', cursor: 'pointer', background: '#f1f5f9' }}>
+                <img src={e.url} alt={e.name || 'Business picture'} loading="lazy" style={{ display: 'block', width: '100%', height: 64, objectFit: 'cover' }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {kind === 'video' && profileVideos.length ? (
+        <div data-profile-videos style={{ marginBottom: 8 }}>
+          <p style={{ fontSize: 12, fontWeight: 600, margin: '0 0 4px' }}>From your business profile (approved, rights confirmed)</p>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+            {profileVideos.map((v) => (
+              <li key={v.id} data-profile-video={v.id} data-playable={v.playable ? 'true' : 'false'} style={{ display: 'flex', gap: 8, alignItems: 'center', border: '1px solid #e2e8f0', borderRadius: 6, padding: 4, background: '#f8fafc' }}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 12, overflowWrap: 'anywhere' }}><strong>{v.name}</strong><span style={{ display: 'block', color: '#64748b' }} data-profile-video-source>{v.kind === 'embed' ? `${EMBED_LABEL[v.provider] || 'Embedded'} video` : 'Video file'}{v.sourcePage ? <> · from <a href={v.sourcePage} target="_blank" rel="noopener noreferrer">{(() => { try { return new URL(v.sourcePage).hostname.replace(/^www\./, ''); } catch { return 'its page'; } })()}</a></> : null}</span></span>
+                {v.playable
+                  ? <button type="button" data-use-profile-video={v.id} onClick={() => onPick(v.useUrl || v.url, { title: v.name })} style={{ ...btnStyle, marginTop: 0 }}>Use</button>
+                  : <a href={v.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }} title="The page's video player cannot play this address, so it is offered as a link.">Open link</a>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {err ? <p style={{ fontSize: 12, color: '#f87171' }}>{err}</p> : null}
-      {items && !items.length ? <p style={{ fontSize: 12 }}>No {kind === 'video' ? 'videos' : 'images'} in your library yet. Make one in any studio and it will appear here.</p> : null}
+      {items && !items.length && !(kind === 'image' && profilePics.length) && !(kind === 'video' && profileVideos.length) ? <p style={{ fontSize: 12 }}>No {kind === 'video' ? 'videos' : 'images'} in your library yet. Make one in any studio and it will appear here.</p> : null}
       {items === null && !err ? <p style={{ fontSize: 12 }}>Loading…</p> : null}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
         {(items || []).map((e) => (
@@ -91,6 +121,20 @@ function EarlierThumbs({ page, field, current, onUse }) {
   );
 }
 
+/** What the video slot holds when it is a YouTube / Vimeo / Wistia video: which one, where it came from, and a way to take it out. */
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+function EmbedSummary({ value, onRemove }) {
+  const e = parseEmbed(value); const meta = readEmbedMeta(value);
+  if (!e) return null;
+  return (
+    <p data-embed-summary style={{ fontSize: 12, margin: '6px 0 0', overflowWrap: 'anywhere' }}>
+      {EMBED_LABEL[e.provider]} video{meta.title ? `: ${meta.title}` : ''}. Plays on the page after the visitor presses play.
+      {meta.sourcePage ? <> Source: <a href={meta.sourcePage} target="_blank" rel="noopener noreferrer">{hostOf(meta.sourcePage) || 'source page'}</a>.</> : null}
+      {' '}<button type="button" data-remove-embed onClick={onRemove} style={{ ...btnStyle, marginTop: 0 }}>Remove video</button>
+    </p>
+  );
+}
+
 export function imageField(label, kind = 'image') {
   return {
     type: 'custom',
@@ -121,6 +165,7 @@ export function imageField(label, kind = 'image') {
           <label style={labelStyle} htmlFor={name}>{label}</label>
           <input id={name} style={inputStyle} value={value || ''} placeholder={kind === 'video' ? 'https://…/video.mp4 or choose from your library' : 'https://… or choose from your library'} onChange={(e) => onChange(e.target.value)} />
           {tray.length ? <TrayRow items={tray} current={value} saving={saving} onUse={useItem} /> : null}
+          {kind === 'video' && parseEmbed(value)?.https ? <EmbedSummary value={value} onRemove={() => onChange('')} /> : null}
           {trayError ? <p data-tray-error style={{ margin: '6px 0 0', fontSize: 12, color: '#f87171' }}>{trayError}</p> : null}
           <button type="button" style={btnStyle} onClick={() => setOpen((o) => !o)}>{open ? 'Hide library' : kind === 'video' ? 'Choose a video I made' : 'Choose from my library'}</button>
           {kind !== 'video' ? <button type="button" data-ai-image style={aiBtnStyle} onClick={() => { import('../aiImageModal.js').then((mod) => mod.openAiImageModal({ label, pageTitle: page?.title || '', brief: readBrief(page), style: getStyle?.() || null, onUse: (url, info) => { rememberPictureLabel(url, info?.prompt); onChange(url); } })); }}>Create with AI</button> : null}

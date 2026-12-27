@@ -1,0 +1,6 @@
+/* Section visibility (VP-040/054): the device rules are CSS, so a section is hidden before any script runs. */
+.pk-vis { display: contents; }
+@media (max-width: 639px) { .pk-vis[data-hide-mobile="1"] { display: none; } }
+@media (min-width: 640px) and (max-width: 1023px) { .pk-vis[data-hide-tablet="1"] { display: none; } }
+@media (min-width: 1024px) { .pk-vis[data-hide-desktop="1"] { display: none; } }
+.pk-vis-badge { margin: 0; padding: 4px 10px; background: #fef3c7; color: #78350f; border: 1px dashed #b45309; font: 600 12px/1.4 system-ui, sans-serif; }
