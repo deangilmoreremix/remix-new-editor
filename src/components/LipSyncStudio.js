@@ -1257,10 +1257,13 @@ export function LipSyncStudio() {
     container.cleanup = () => { releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
 
     const editVideo = takeEditVideo('lipsync');
+    // Deferred: switching to video mode looks elements up in the page, so the studio must be in it first.
     if (editVideo) {
-        videoModeBtn.onclick();
-        uploadedVideoUrl = editVideo.url;
-        updateVideoUploadState('ready', editVideo.name);
+        setTimeout(() => {
+            videoModeBtn.onclick();
+            uploadedVideoUrl = editVideo.url;
+            updateVideoUploadState('ready', editVideo.name);
+        }, 0);
     }
 
     return container;
