@@ -5,6 +5,7 @@
 // form and analytics. Data layer: src/lib/landingPages/*; public page:
 // src/pages/VideoPage.jsx.
 
+import { practiceFromStudio } from '../lib/smartsalesStudioPractice.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { showToast } from '../lib/loading.js';
@@ -201,7 +202,17 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     historyBtn.title = 'Restore an earlier save of this page (kept on this device)';
     const publishBtn = el('button', BTN_PRIMARY, current.published ? 'Unpublish' : 'Publish');
     [saveBtn, historyBtn, publishBtn].forEach((b) => { b.type = 'button'; });
-    top.append(back, titleInput, dirtyTag, saveBtn, historyBtn, publishBtn);
+    // Practice Sales Call: rehearse selling this page in SmartSales AI. Pages made from a business website carry that site and
+    // the business name as the title; any other page hands over only its title (as the video title). Nothing is sent to anyone.
+    const practiceBtn = el('button', BTN, 'Practice Sales Call');
+    practiceBtn.type = 'button';
+    practiceBtn.setAttribute('data-practice-call', '');
+    practiceBtn.title = 'Rehearse a sales call for this page in SmartSales AI';
+    practiceBtn.addEventListener('click', () => {
+      const fromSite = current.source?.from === 'website' && current.source?.website;
+      practiceFromStudio({ businessName: fromSite ? titleInput.value : '', website: fromSite ? current.source.website : '', videoTitle: titleInput.value });
+    });
+    top.append(back, titleInput, dirtyTag, saveBtn, historyBtn, publishBtn, practiceBtn);
     const historyBox = el('div', 'hidden flex-col gap-1 rounded-lg border border-white/10 p-3 text-xs');
 
     const tabs = el('div', 'flex gap-1 border-b border-white/10');

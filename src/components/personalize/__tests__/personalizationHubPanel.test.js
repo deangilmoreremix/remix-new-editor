@@ -629,3 +629,22 @@ describe('send to studio section', () => {
     expect(sectionBody('Send to studio').textContent).toContain('Personalization data active');
   });
 });
+
+// ─── SmartSales hand-off ──────────────────────────────────────────────────
+
+describe('Practice selling this video', () => {
+  it('saves the profile facts as a local briefing (discovered) before opening SmartSales, and sends nothing', async () => {
+    const { peekBriefing, clearBriefing } = await import('../../../lib/smartsales/briefing.ts');
+    clearBriefing();
+    clientState = { clients: [{ id: 'c1', businessName: 'Acme Plumbing', industry: 'Plumber', website: 'https://acme.example', services: [{ name: 'Boiler repair' }] }], currentClientId: 'c1', hydrated: true };
+    clientStore.getState = () => clientState;
+    mountHub();
+    const btn = container.querySelector('[data-practice-video]');
+    expect(btn).toBeTruthy();
+    btn.click();
+    const saved = peekBriefing();
+    expect(saved).toMatchObject({ source: 'video', businessName: 'Acme Plumbing', businessId: 'c1' });
+    expect(saved.facts.some((f) => /Boiler repair/.test(f.text) && f.provenance === 'discovered')).toBe(true);
+    clearBriefing();
+  });
+});

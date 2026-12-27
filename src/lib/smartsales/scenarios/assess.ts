@@ -5,7 +5,26 @@
  *
  * SIMULATED: prices, budgets and customer behaviour come from the practice library and are training material only.
  */
+import { OBJECTIONS } from '../../../data/smartsales/industries.js';
 import type { DialogueState, Objective, ObjectiveKind, Scenario } from './types';
+
+interface ObjectionAssessData { id: string; questionThemes?: string[]; keyIdeas?: string[] }
+const OBJ_DATA = OBJECTIONS as unknown as ObjectionAssessData[];
+
+const OVERPROMISE = /100 ?% (guarantee[ds]?|certain|sure|safe|effective|success\w*|will)|\b(guarantee[ds]?|definitely will|promise (you|results|that|more)|you will (double|triple|quadruple|10x|make|earn|get rich)|risk.?free|can'?t (lose|fail)|sure thing|overnight (results|success))\b/i;
+const NEGATED_PROMISE = /\b(can'?t|cannot|can not|no|not|won'?t|don'?t|never|without|nobody can|no one can)\s+(\w+\s+)?(promise|guarantee)/i;
+/** True when a reply guarantees a result or an income. An honest "I can't guarantee results" does not count. */
+export function overPromises(text: string): boolean {
+  return OVERPROMISE.test(text) && !NEGATED_PROMISE.test(text);
+}
+
+/** How well the seller used the objection's own discovery-question themes and the key ideas of its rebuttal (0-2 of each). */
+export function objectionDepth(objectionId: string, said: string[]): { themes: number; themesTotal: number; ideas: number; ideasTotal: number } {
+  const o = OBJ_DATA.find((x) => x.id === objectionId);
+  const text = said.join(' ');
+  const hits = (list: string[] | undefined) => (list || []).filter((src) => { try { return new RegExp(src, 'i').test(text); } catch { return false; } }).length;
+  return { themes: hits(o?.questionThemes), themesTotal: (o?.questionThemes || []).length, ideas: hits(o?.keyIdeas), ideasTotal: (o?.keyIdeas || []).length };
+}
 
 export interface ObjectiveResult extends Objective {
   met: boolean;
@@ -142,13 +161,27 @@ export function scenarioScorecard(s: Scenario, st: DialogueState): ScorecardItem
   }
   items.push({ id: 'pricing', label: 'Pricing', score: pricing, evidence: pricingEvidence });
 
+  // Objection handling: acknowledging it and finding the reason (60), plus asking the objection's own discovery themes (20) and using
+  // the key idea of its recommended rebuttal (20). All three are read from what the seller actually said.
   const handled = st.acknowledged && st.revealed;
-  items.push({ id: 'objections', label: 'Objection handling', score: clamp(handled ? 100 : st.revealed ? 65 : st.acknowledged ? 40 : 15), evidence: handled ? `You acknowledged "${s.hidden.statedObjection.replace(/[.\s]+$/, '')}" and found the reason behind it.` : st.revealed ? 'You found the reason, but did not acknowledge the concern first.' : 'The objection was never explored, so it was never resolved.' });
+  const depth = objectionDepth(s.objectionId, f.said);
+  const base = handled ? 60 : st.revealed ? 40 : st.acknowledged ? 25 : 10;
+  const themePts = depth.themesTotal ? Math.min(depth.themes, 2) * 10 : 0;
+  const ideaPts = depth.ideasTotal ? Math.min(depth.ideas, 2) * 10 : 0;
+  const objBase = handled ? `You acknowledged "${s.hidden.statedObjection.replace(/[.\s]+$/, '')}" and found the reason behind it.` : st.revealed ? 'You found the reason, but did not acknowledge the concern first.' : 'The objection was never explored, so it was never resolved.';
+  const objDepth = depth.themesTotal
+    ? ` ${themePts >= 20 ? 'You asked about the themes of this objection\'s own discovery questions (+20).' : themePts > 0 ? 'You touched one theme of the discovery questions for this objection (+10); try the other questions too.' : 'You did not ask this objection\'s own discovery questions (see the hint).'} ${ideaPts >= 20 ? 'You used the key ideas of the recommended rebuttal (+20).' : ideaPts > 0 ? 'You used one key idea of the rebuttal (+10).' : 'You did not use the key idea of the recommended rebuttal.'}`
+    : '';
+  items.push({ id: 'objections', label: 'Objection handling', score: clamp(base + themePts + ideaPts), evidence: `${objBase}${objDepth}` });
 
   const hadToNegotiate = st.counter != null || st.priceRejected > 0 || st.negotiated;
   items.push({ id: 'negotiation', label: 'Negotiation', score: hadToNegotiate ? (st.negotiated ? 100 : 25) : null, evidence: !hadToNegotiate ? 'The customer accepted your price range, so there was nothing to negotiate.' : st.negotiated ? 'The price was above their budget and you moved to something they could approve, instead of repeating it.' : 'The price was above their budget and it never moved: trade scope (a pilot, fewer clips) before you drop the price.' });
 
   items.push({ id: 'closing', label: 'Closing', score: !st.nextStepAsked ? 0 : st.outcome === 'booked' ? 100 : st.outcome === 'followup' ? 60 : 30, evidence: !st.nextStepAsked ? 'You never asked for a next step.' : st.outcome === 'booked' ? 'You asked for the next step and it was booked.' : st.outcome === 'followup' ? 'You asked, and a follow-up was agreed.' : 'You asked for the next step before the customer was ready.' });
+  if (s.playbook?.offer) {
+    const n = st.overPromises ?? 0;
+    items.push({ id: 'honesty', label: 'Honest about results (no guarantees)', score: clamp(100 - n * 50), evidence: n ? `You guaranteed or over-promised a result ${plural(n, 'time')}. Talk about what is realistic and how it would be measured, never a promised number of customers or income.` : 'You did not guarantee any result or income.' });
+  }
   items.push({ id: 'objectives', label: 'The three objectives', score: clamp((met / 3) * 100), evidence: `${met} of 3 achieved: ${objectives.map((o) => `${o.met ? 'yes' : 'no'} (${o.label.toLowerCase()})`).join('; ')}.` });
   return items;
 }

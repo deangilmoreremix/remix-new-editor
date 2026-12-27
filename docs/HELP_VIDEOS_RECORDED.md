@@ -85,7 +85,7 @@ This clip was recorded on smartvid.app as the QA account, SILENT (no audio track
 
 - spaces-music-composition: Space bar on the canvas opens the node palette; Music Prompt node (genre, mood, style, tempo, direction; Write music direction is only pointed at, never pressed); Composition Plan node (global and excluded styles, section styles and length, add two sections, remove one). The Music prompt result box and the section name and lyrics fields are not shown (the result only appears after Write music direction).
 
-Not recordable: the Spaces Find nodes search. Its panel is only mounted by `ToolbarStrip`, which nothing renders any more, so there is no way to open it in the live app (see `docs/help-audit-needs-clip/spaces-sets-edit.md`). Those cards (`spaces toolbar search`, `spaces panel find nodes`, `spaces panel node result`) stay text-only until the panel is reachable again or is removed.
+The Spaces Find nodes search no longer exists in the app (the toolbar that mounted it was not carried into the sidebar), so its three help cards and the unused `ToolbarStrip` and `SearchPanel` components were removed.
 
 # Batch 7: silent clips (Skill builder, Multicam)
 
@@ -97,7 +97,7 @@ These 2 clips were recorded on smartvid.app as the QA account, SILENT (no audio 
 Checked and NOT recordable without spend or something the app does not offer (cards stay text-only):
 
 - Settings / API keys: typing into the key fields would mean typing a key (an invented one is not done, a real one is not available); the fields stay shown empty by settings-api-keys.
-- Spaces Find nodes search: its panel is not mounted anywhere in the live app (see batch 6).
+- Spaces Find nodes search: no longer exists in the app; its help cards and unused components were removed (see batch 6 note).
 - Edit / Plugin packs: Install from file or URL downloads and installs; only the empty fields are shown (edit-packs-health).
 - Edit / Media health Relink with a real missing file: needs a media file removed from storage or the browser, which the recording rules for the QA account do not allow.
 - Edit / Local AI models: Download and delete a model fetch or remove a model on this machine.

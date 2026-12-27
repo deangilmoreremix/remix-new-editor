@@ -11,9 +11,11 @@ import { fmtBytes } from '../../lib/smartsales/browserAI/capabilities';
 import { buildCoachMessages, buildMessages, cleanReply, type Difficulty, type Persona, type Turn } from '../../lib/smartsales/browserAI/conversation';
 import { buildScenarioSystemPrompt } from '../../lib/smartsales/browserAI/scenarioPrompt';
 import { ScenarioPicker, NO_SCENARIO } from './ScenarioPicker';
+import { PlaybookCloseNotes } from './PlaybookCloseNotes';
 import { assessObjectives, buildScenario, buildPlaybookScenario, getSalesScenario, getIndustry, getObjection, industryIds, objectionIds, scenarioScorecard, startState, step, type DialogueState, type ObjectiveResult, type ScorecardItem } from '../../lib/smartsales/scenarios';
 import { downloadBytes, dtypeFor } from '../../lib/smartsales/browserAI/modelRegistry';
 import { SCRIPTED_OPENER, scriptedCoaching, scriptedReply } from '../../lib/smartsales/browserAI/scripted';
+import { LESSONS } from '../../data/smartsales/lessons.js';
 import { useLocalLLM } from './local/useLocalLLM';
 import { MicrophoneControls, useSpeechRecognition } from './SpeechRecognition';
 import { useVoiceOptional, VoiceProvider, VoiceSettings } from './VoiceProvider';
@@ -56,7 +58,31 @@ function restorePersona(saved: Partial<Persona> | null): Persona | null {
   return { ...personaFor(ind, obj, difficulty), ...(playbookId ? { playbookId } : {}), ...(playbookId && Number(saved.dealValue) > 0 ? { dealValue: Number(saved.dealValue) } : {}) };
 }
 
-function LocalAIInner({ customerId }: { customerId: string }) {
+/** What a deep link, the Academy, the Library or a studio hand-off asks for: the same keys Free Practice reads. */
+export interface LocalAIContext { industryId?: string; objectionId?: string; difficulty?: string; lessonId?: string; businessName?: string; source?: string; playbookId?: string; dealValue?: string | number }
+/** The briefing a studio saved for the business (only what the pickers need). */
+export interface LocalAIBriefing { businessName?: string; industryId?: string }
+const LESSON_PRACTICE = new Map((LESSONS as unknown as Array<{ id: string; practice: { industry: string; objection: string; difficulty: string } }>).map((l) => [l.id, l.practice]));
+
+/** The persona a context asks for, or null when it asks for nothing. Unknown ids are ignored; a lesson fills what the context leaves out. */
+export function personaFromContext(base: Persona, ctx?: LocalAIContext | null, briefing?: LocalAIBriefing | null): Persona | null {
+  if (!ctx) return null;
+  const lesson = LESSON_PRACTICE.get(ctx.lessonId || '');
+  const industryId = IND_IDS.includes(ctx.industryId || '') ? ctx.industryId : IND_IDS.includes(lesson?.industry || '') ? lesson?.industry : IND_IDS.includes(briefing?.industryId || '') ? briefing?.industryId : undefined;
+  const objectionId = OBJ_IDS.includes(ctx.objectionId || '') ? ctx.objectionId : OBJ_IDS.includes(lesson?.objection || '') ? lesson?.objection : undefined;
+  const raw = ctx.difficulty || lesson?.difficulty;
+  const difficulty: Difficulty | undefined = raw === 'easy' || raw === 'medium' || raw === 'hard' ? raw : undefined;
+  const playbookId = getSalesScenario(ctx.playbookId || '') ? (ctx.playbookId as string) : undefined;
+  const deal = Number(ctx.dealValue);
+  if (!industryId && !objectionId && !difficulty && !playbookId) return null;
+  return {
+    ...personaFor(industryId || base.industryId || IND_IDS[0], objectionId || base.objectionId || OBJ_IDS[0], difficulty || base.difficulty),
+    ...(playbookId ? { playbookId } : {}),
+    ...(playbookId && deal > 0 ? { dealValue: deal } : {}),
+  };
+}
+
+function LocalAIInner({ customerId, context, briefing }: { customerId: string; context?: LocalAIContext; briefing?: LocalAIBriefing | null }) {
   const llm = useLocalLLM();
   const voice = useVoiceOptional();
   const [persona, setPersona] = useState<Persona>(() => personaFor(IND_IDS[0], OBJ_IDS[0], 'medium'));
@@ -81,6 +107,9 @@ function LocalAIInner({ customerId }: { customerId: string }) {
   // remember the practice setup per customer (preferences only; no transcripts are stored)
   const storeKey = `smartsales.localai.persona.${customerId}`;
   useEffect(() => { try { const p = restorePersona(JSON.parse(localStorage.getItem(storeKey) || 'null')); if (p) setPersona(p); } catch { /* ignore */ } }, [storeKey]);
+  // A request from the Academy, Library, a studio hand-off or a deep link fills the pickers (after the saved setup, so it wins). It starts no call.
+  const ctxKey = [context?.industryId, context?.objectionId, context?.difficulty, context?.lessonId, context?.playbookId, context?.dealValue, briefing?.industryId].join('|');
+  useEffect(() => { setPersona((cur) => personaFromContext(cur, context, briefing) ?? cur); }, [ctxKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { localStorage.setItem(storeKey, JSON.stringify(persona)); } catch { /* ignore */ } }, [persona, storeKey]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [turns, streaming]);
 
@@ -227,6 +256,10 @@ function LocalAIInner({ customerId }: { customerId: string }) {
         {llm.lastStats && llm.engine.engine === 'local-llm' && <span className="opacity-70"> · {llm.lastStats.tokensPerSec} tokens/s</span>}
       </div>
 
+      {(context?.businessName || briefing?.businessName) && (
+        <p className="text-xs text-ss-ink2" data-testid="localai-business">Practising for <strong>{context?.businessName || briefing?.businessName}</strong>. This is a rehearsal only: no one is contacted.</p>
+      )}
+
       <section aria-label="Practice setup" className="grid gap-2 sm:grid-cols-3 text-sm">
         <div className="sm:col-span-3">
           <ScenarioPicker
@@ -289,6 +322,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
               <div className="font-medium">The three objectives</div>
               <ul className="space-y-1">{coach.objectives.map((o) => <li key={o.id}><span aria-hidden="true" className={o.met ? 'text-ss-good' : 'text-ss-bad'}>{o.met ? '✓' : '✗'}</span> {o.label}<span className="sr-only">{o.met ? ' (achieved)' : ' (not achieved)'}</span><span className="block pl-5 text-xs opacity-70">{o.evidence}</span></li>)}</ul>
               <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2">{coach.scorecard.map((it) => <div key={it.id} className="flex justify-between gap-2"><dt className="opacity-70">{it.label}</dt><dd>{it.score == null ? 'n/a' : `${Math.round(it.score)}/100`}</dd></div>)}</dl>
+              {scenario.playbook ? <dl className="space-y-1 text-sm"><PlaybookCloseNotes playbook={scenario.playbook} /></dl> : null}
               <p className="text-xs opacity-60">Simulated training material: the customer, the budget and the prices are made up for practice.</p>
             </div>
           )}
@@ -298,10 +332,10 @@ function LocalAIInner({ customerId }: { customerId: string }) {
   );
 }
 
-export function LocalAI({ customerId }: { customerId: string }) {
+export function LocalAI({ customerId, context, briefing }: { customerId: string; context?: LocalAIContext; briefing?: LocalAIBriefing | null }) {
   // a VoiceProvider higher up is reused (shared voice choice); otherwise this view brings its own
   const ambient = useVoiceOptional();
-  const inner = useMemo(() => <LocalAIInner customerId={customerId} />, [customerId]);
+  const inner = useMemo(() => <LocalAIInner customerId={customerId} context={context} briefing={briefing} />, [customerId, context, briefing]);
   return ambient ? inner : <VoiceProvider>{inner}</VoiceProvider>;
 }
 
