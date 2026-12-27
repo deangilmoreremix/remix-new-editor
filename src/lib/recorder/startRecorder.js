@@ -60,5 +60,7 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   for (const track of stream.getTracks()) track.addEventListener('ended', () => { stopAndWaitUntilDone().catch(() => {}); }, { once: true });
 
   recorder.start(kept ? sliceMs : SAVE_EVERY_MS);
-  return { recorder, stream, mimeType, stopAndWaitUntilDone };
+  // Save what has been recorded so far now (the page is being hidden or closed, or something went wrong), instead of waiting for the next piece.
+  const checkpoint = () => { try { if (recorder.state === 'recording') recorder.requestData(); } catch { /* the recorder is stopping */ } };
+  return { recorder, stream, mimeType, stopAndWaitUntilDone, checkpoint };
 }

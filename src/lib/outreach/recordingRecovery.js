@@ -16,6 +16,56 @@ const metaKey = (id) => `${NS}:meta:${id}`;
 const chunkKey = (id, n) => `${NS}:chunk:${id}:${n}`;
 const META_PREFIX = `${NS}:meta:`;
 const MAIN_ORDER = ['webcam', 'display', 'audio'];
+const SESSION_LOCK = 'smartvideo-recording-session';
+const RECOVER_LOCK = 'smartvideo-recover:';
+
+/**
+ * One recording at a time across every tab of this site (Web Locks). Resolves to { ok: true, release } when this tab may record,
+ * or { ok: false } when another tab holds the lock. Without Web Locks every tab is allowed: the browser cannot tell.
+ */
+export async function acquireRecordingSession({ locks = globalThis.navigator?.locks } = {}) {
+  if (!locks?.request) return { ok: true, release() {} };
+  return new Promise((resolve) => {
+    let release = () => {};
+    const held = new Promise((r) => { release = r; });
+    try {
+      locks.request(SESSION_LOCK, { ifAvailable: true }, (lock) => {
+        if (!lock) { resolve({ ok: false, release() {} }); return undefined; }
+        resolve({ ok: true, release: () => release() });
+        return held;
+      }).catch(() => resolve({ ok: true, release() {} }));
+    } catch { resolve({ ok: true, release() {} }); }
+  });
+}
+
+/** Claim one unfinished take for recovery or deletion, so two tabs (or a double click) cannot both act on it. Returns a release function, or null when someone else has it. */
+export async function claimRecovery(id, { locks = globalThis.navigator?.locks } = {}) {
+  if (!locks?.request) return () => {};
+  return new Promise((resolve) => {
+    let release = () => {};
+    const held = new Promise((r) => { release = r; });
+    try {
+      locks.request(RECOVER_LOCK + id, { ifAvailable: true }, (lock) => {
+        if (!lock) { resolve(null); return undefined; }
+        resolve(() => release());
+        return held;
+      }).catch(() => resolve(() => {}));
+    } catch { resolve(() => {}); }
+  });
+}
+
+/**
+ * Save what has been recorded so far when the page is hidden, frozen or closed, or when something throws: `fn` is called on each.
+ * Returns a function that removes the listeners.
+ */
+export function onCheckpointEvents(fn, target = globalThis.window) {
+  if (!target?.addEventListener) return () => {};
+  const hidden = () => { if (target.document?.visibilityState === 'hidden') fn(); };
+  const events = [['pagehide', fn], ['freeze', fn], ['error', fn], ['unhandledrejection', fn]];
+  events.forEach(([e, h]) => target.addEventListener(e, h));
+  target.document?.addEventListener?.('visibilitychange', hidden);
+  return () => { events.forEach(([e, h]) => target.removeEventListener(e, h)); target.document?.removeEventListener?.('visibilitychange', hidden); };
+}
 
 /** The browser's IndexedDB through idb-keyval (the same helper the draft backup uses). Tests pass their own store. */
 export const defaultStore = () => ({

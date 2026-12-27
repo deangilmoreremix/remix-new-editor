@@ -1,13 +1,14 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
-import { SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, shapeRadius, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
+import { loadPresenter, savePresenter, SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, shapeRadius, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
 import { BaseModal } from './BaseModal.jsx';
 import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
-import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings } from '../../lib/recorder/teleprompter.js';
+import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
+import { clampGain, gainLabel } from '../../lib/recorder/gainStream.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
 import { createPresenterAssist, loadCoach, saveCoach } from '../../lib/recorder/presenterAssist.js';
 import { ACTIONS, GESTURES, GESTURE_LABEL, loadSettings as loadGestureSettings, saveSettings as saveGestureSettings } from '../../lib/outreach/gestureControls.js';
@@ -156,6 +157,10 @@ export class RecorderModal extends BaseModal {
 
     // Video Outreach turns this on: every piece of a take is also kept in IndexedDB, so an interrupted take can be recovered
     // (src/lib/outreach/recordingRecovery.js). Off for every other studio.
+    // Prospect variables ({{firstname}}, {{company}}…): the script is shown with one prospect's values filled in. The stored script keeps the {{tokens}}.
+    this.prospects = Array.isArray(options.prospects) ? options.prospects.filter(Boolean).slice(0, 500) : [];
+    this.prospectFallbacks = options.fallbacks || {};
+    this.prospectIndex = 0;
     this.recovery = !!options.recovery;
     this.recoveryJournals = [];
     this.recoveryHandedOff = false;
@@ -175,9 +180,11 @@ export class RecorderModal extends BaseModal {
     this.countValue = 0;
     // 'circle' is the face bubble used by video-outreach tools; 'rounded' is a
     // plain picture-in-picture rectangle. Only used by the Both (screen + cam) mode.
-    this.camShape = 'circle';
+    // The shape and place you used last time are remembered (presenterLayout.js).
+    const presenter = loadPresenter();
+    this.camShape = presenter.shape;
     // Where the presenter window sits and how big it is (presenterLayout.js): drag it, resize it or pick a corner.
-    this.camLayout = presetLayout('bottom-left');
+    this.camLayout = presenter.layout;
     // Camera effects (src/lib/recorder/effects.js): blur, virtual background, touch-up, mirror.
     this.effects = loadEffects();
     this.showEffects = false;
@@ -437,6 +444,7 @@ export class RecorderModal extends BaseModal {
           <div class="rec-meter" data-mic-meter style="flex:1;width:auto;height:10px;"><span data-mic-level></span></div>
         </div>
         <span class="rec-hint" data-mic-hint></span>
+        <label class="rec-switch" style="flex-direction:column;align-items:stretch;gap:2px;"><span>Microphone gain: ${gainLabel(a.micGain ?? 1)}</span><input type="range" min="-12" max="12" step="1" value="${Math.round(20 * Math.log10(clampGain(a.micGain ?? 1)))}" data-audio-gain aria-label="Microphone gain"><small>Turn a quiet microphone up. A limiter after it stops loud moments from clipping. Watch the level bar above.</small></label>
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
@@ -446,7 +454,7 @@ export class RecorderModal extends BaseModal {
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
           <button type="button" class="preview-toggle" data-action="mic-test" ${this.micTesting ? 'disabled' : ''} style="align-self:flex-start;">${icon('audio', 14)} ${this.micTesting ? 'Recording… speak now' : 'Test my microphone'}</button>
-          ${this.micTestUrl ? `<audio src="${this.micTestUrl}" controls data-mic-test-playback style="width:100%;"></audio><small style="color:var(--muted);font-size:11px;">This is how you will sound. Try the switches above and test again.</small>` : ''}
+          ${this.micTestUrl ? `${this.micTestRawUrl ? `<small style="color:var(--muted);font-size:11px;">Original (the microphone as it is)</small><audio src="${this.micTestRawUrl}" controls data-mic-test-original style="width:100%;"></audio><small style="color:var(--muted);font-size:11px;">Enhanced (with your switches${this.micTestApplied?.length ? `: ${this.micTestApplied.join(', ')}` : ''})</small>` : ''}<audio src="${this.micTestUrl}" controls data-mic-test-playback style="width:100%;"></audio><small style="color:var(--muted);font-size:11px;">${this.micTestRawUrl ? 'Both were recorded at the same time from the same microphone, so you can compare them.' : 'This is how you will sound.'} ${this.micTestSkipped?.length ? `Not available here: ${this.micTestSkipped.join('; ')}. ` : ''}Try the switches above and test again.</small>` : ''}
         </div>
         ${this.usesCamera() ? `
           <h4>Camera quality</h4>
@@ -581,7 +589,7 @@ export class RecorderModal extends BaseModal {
 
   // Gesture "move the teleprompter on": jump to the start of the next line.
   advanceTeleprompter() {
-    const lines = scriptLines(this.prompter.script);
+    const lines = scriptLines(this.promptText());
     if (!lines.length) return;
     if (this.prompter.follow) {
       import('../../lib/recorder/voiceFollow.js').then((m) => {
@@ -679,8 +687,12 @@ export class RecorderModal extends BaseModal {
           <input type="file" accept="image/*" data-fx-upload hidden>
           <input type="file" accept="video/*" data-fx-upload-video hidden>
         </div>
+        ${[
+    slider('Zoom in on me', 'zoom', 1, 2.5, 0.05, 'data-fx-zoom'),
+    slider('My brightness', 'brightness', 0.5, 1.5, 0.05, 'data-fx-mebright'),
+  ].join('')}
         ${fx.mode === 'background' ? [
-    slider('Brightness', 'bgBrightness', 0.2, 1.8, 0.05, 'data-fx-bgbright'),
+    slider('Backdrop light', 'bgBrightness', 0.2, 1.8, 0.05, 'data-fx-bgbright'),
     slider('Zoom', 'bgScale', 1, 3, 0.05, 'data-fx-bgscale'),
     slider('Slide left/right', 'bgX', -1, 1, 0.05, 'data-fx-bgx'),
     slider('Slide up/down', 'bgY', -1, 1, 0.05, 'data-fx-bgy'),
@@ -774,10 +786,12 @@ export class RecorderModal extends BaseModal {
       const range = this.overlay.querySelector('[data-cam-size]');
       if (range) range.value = String(this.camLayout.size);
     };
-    const end = () => { if (drag) { drag = null; this.rerender(); } };
+    const end = () => { if (drag) { drag = null; this.savePresenterLook(); this.rerender(); } };
     win.onpointerup = end;
     win.onpointercancel = end;
   }
+
+  savePresenterLook() { savePresenter({ shape: this.camShape, layout: this.camLayout }); }
 
   // Delete: stop and throw the take away. Restart: the same, then record again.
   async discardTake({ restart = false } = {}) {
@@ -805,12 +819,29 @@ export class RecorderModal extends BaseModal {
     if (restart) await this.startRecording();
   }
 
-  renderPrompterOverlay() {
+  // The script as it will be read: with the chosen prospect's {{variables}} filled in (the stored script keeps the tokens).
+  promptText() {
+    const who = this.prospects?.[this.prospectIndex];
+    return who ? personalizeScript(this.prompter.script, who, this.prospectFallbacks) : this.prompter.script;
+  }
+
+  // Which prospect's values fill the {{variables}} in the script, and which variables the script uses.
+  renderProspectPicker() {
+    const used = scriptVariables(this.prompter.script);
+    if (!used.length && !this.prospects.length) return '';
+    const name = (c) => [c.firstName ?? c.firstname, c.lastName ?? c.lastname].filter(Boolean).join(' ') || c.company || c.email || 'Prospect';
+    return `<div data-tp-prospect-box style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+      ${this.prospects.length ? `<label style="display:flex;gap:8px;align-items:center;"><span style="opacity:.7;width:84px;">Read as</span><select class="rec-select" data-tp-prospect style="flex:1;max-width:none;" aria-label="Fill the script with this prospect">${this.prospects.map((c, i) => `<option value="${i}" ${i === this.prospectIndex ? 'selected' : ''}>${escAttr(name(c))}${c.company ? ` (${escAttr(c.company)})` : ''}</option>`).join('')}</select></label>` : ''}
+      <span style="font-size:11px;opacity:.6;">${used.length ? `Variables in this script: ${used.map((v) => `{{${v}}}`).join(' ')}. ${this.prospects.length ? 'They are filled in with the prospect above while you read; the recorded video is the same for everyone, so say the name out loud only in the personalised greeting.' : 'Add prospects to fill them in.'}` : 'Use {{firstname}} or {{company}} in the script to read a prospect\u2019s own details.'}</span>
+    </div>`;
+  }
+
+  renderPrompterOverlay(floating = false) {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const lines = scriptLines(this.prompter.script);
+    const lines = scriptLines(this.promptText());
     return `
-      <div class="tp-overlay" data-teleprompter style="inset:auto;top:0;left:0;right:0;height:42%;overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
-        <div class="tp-lines" style="position:absolute;left:6%;right:6%;top:30%;transition:transform .25s linear;font-size:${this.prompter.fontSize}px;line-height:1.35;font-weight:700;text-align:center;">
+      <div class="tp-overlay" data-teleprompter data-tp-at="${this.prompter.position}" style="${floating ? 'inset:0;' : prompterBoxStyle(this.prompter.position)}overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
+        <div class="tp-lines" style="position:absolute;left:6%;right:6%;top:${floating ? '38%' : '30%'};transition:transform .25s linear;font-size:${this.prompter.fontSize}px;line-height:1.35;font-weight:700;text-align:center;">
           ${lines.map((l, i) => `<div class="tp-line" data-tp-line="${i}" style="color:rgba(255,255,255,.45);">${esc(l)}</div>`).join('')}
         </div>
       </div>`;
@@ -823,10 +854,12 @@ export class RecorderModal extends BaseModal {
         <textarea data-tp-script rows="5" placeholder="Paste or write your script. Start with [pause] where the personalized greeting goes." style="width:100%;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;">${String(p.script).replace(/</g, '&lt;')}</textarea>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Speed</span><input type="range" min="60" max="260" step="10" value="${p.wpm}" data-tp-wpm style="flex:1;"><span data-tp-wpm-label style="width:70px;text-align:right;opacity:.7;">${p.wpm} wpm</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Font size</span><input type="range" min="14" max="48" step="1" value="${p.fontSize}" data-tp-size style="flex:1;"><span style="width:70px;text-align:right;opacity:.7;">${p.fontSize}px</span></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Position</span><select class="rec-select" data-tp-position style="flex:1;max-width:none;" aria-label="Where the script sits">${PROMPTER_POSITIONS.map((o) => `<option value="${o.id}" ${p.position === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
+        ${this.renderProspectPicker()}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input type="checkbox" data-tp-follow ${p.follow ? 'checked' : ''}> Follow my voice: scroll as I speak (speech is recognised on this device; the model downloads once, about 50 MB)</label>
         <span data-tp-follow-status style="font-size:11px;opacity:.6;">${this.followStatus || ''}</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;white-space:nowrap;">
-          <button class="preview-toggle" data-tp-practice>${this.prompterRunning ? 'Pause scrolling' : 'Practice'}</button>
+          <button class="preview-toggle" data-tp-practice>${this.prompterRunning ? 'Pause script' : this.isRecording ? 'Resume script' : 'Practice'}</button>
           <button class="preview-toggle" data-tp-reset>Back to start</button>
           ${typeof window !== 'undefined' && 'documentPictureInPicture' in window ? `<button class="preview-toggle" data-tp-popout>${this.pipWin ? 'Close floating script' : 'Float over other windows'}</button>` : ''}
         </div>
@@ -845,7 +878,7 @@ export class RecorderModal extends BaseModal {
       const w = await api.requestWindow({ width: 520, height: 240 });
       w.document.title = 'Teleprompter';
       w.document.body.style.cssText = 'margin:0;background:#000;color:#fff;font-family:Inter,Arial,sans-serif;overflow:hidden;';
-      w.document.body.innerHTML = this.renderPrompterOverlay().replace('height:42%', 'height:100%').replace('top:30%', 'top:38%');
+      w.document.body.innerHTML = this.renderPrompterOverlay(true);
       w.document.body.firstElementChild?.setAttribute('data-teleprompter-window', '');
       w.addEventListener('pagehide', () => { this.pipWin = null; this.rerender(); });
       this.pipWin = w;
@@ -868,7 +901,7 @@ export class RecorderModal extends BaseModal {
   }
 
   paintPrompterBox(box, ms) {
-    const lines = scriptLines(this.prompter.script);
+    const lines = scriptLines(this.promptText());
     let { index, progress } = readingPosition(lines, ms, this.prompter.wpm);
     if (this.prompter.follow) {
       // Follow my voice: the line you are reading, from what the microphone heard.
@@ -890,7 +923,7 @@ export class RecorderModal extends BaseModal {
       let track = this.liveStreams?.flatMap((st) => st.getAudioTracks())[0] || null;
       if (!track) { this.followMic = await navigator.mediaDevices.getUserMedia({ audio: true }); track = this.followMic.getAudioTracks()[0]; }
       const { listen, advance, scriptWords } = await import('../../lib/recorder/voiceFollow.js');
-      const words = scriptWords(scriptLines(this.prompter.script));
+      const words = scriptWords(scriptLines(this.promptText()));
       this.followWords = words;
       this.follower = await listen(track, {
         onHeard: (text) => { this.followAt = advance(words, this.followAt || 0, text); this.paintPrompter(this.prompterClock.elapsed()); },
@@ -1036,6 +1069,8 @@ export class RecorderModal extends BaseModal {
       this.setPrompter({ follow: e.target.checked }, { rerender: true });
       if (e.target.checked) import('../../lib/recorder/voiceFollow.js').then((m) => m.preloadFollow()).catch(() => {});
     });
+    on('[data-tp-position]', 'change', (e) => this.setPrompter({ position: e.target.value }, { rerender: true }));
+    on('[data-tp-prospect]', 'change', (e) => { this.prospectIndex = Number(e.target.value) || 0; this.followWords = null; this.followAt = 0; this.rerender(); });
     on('[data-tp-size]', 'change', (e) => this.setPrompter({ fontSize: Number(e.target.value) }, { rerender: true }));
     on('[data-tp-practice]', 'click', () => {
       if (this.prompterRunning) { this.prompterClock.pause(); this.prompterRunning = false; this.stopFollowing(); } else { this.prompterClock.start(); this.prompterRunning = true; this.startFollowing(); }
@@ -1043,7 +1078,11 @@ export class RecorderModal extends BaseModal {
       this.rerender();
     });
     on('[data-tp-popout]', 'click', () => (this.pipWin ? this.closePrompterWindow() : this.openPrompterWindow()));
-    on('[data-tp-reset]', 'click', () => { this.prompterClock.reset(); this.prompterRunning = false; this.followAt = 0; this.stopFollowing(); this.syncWakeLock(); this.rerender(); });
+    on('[data-tp-reset]', 'click', () => {
+      this.prompterClock.reset(); this.prompterRunning = false; this.followAt = 0; this.stopFollowing();
+      if (this.isRecording && !this.isPaused) { this.prompterClock.start(); this.prompterRunning = true; this.startFollowing(); } // back to the start while recording: keep reading from there
+      this.syncWakeLock(); this.rerender();
+    });
 
     on('[data-action="toggle-effects"]', 'click', () => {
       this.showEffects = !this.showEffects;
@@ -1072,7 +1111,7 @@ export class RecorderModal extends BaseModal {
       this.fxVideoUrl = URL.createObjectURL(file);
       this.setEffects({ mode: 'background', bgKind: 'video', background: this.fxVideoUrl });
     });
-    [['bgbright', 'bgBrightness'], ['bgscale', 'bgScale'], ['bgx', 'bgX'], ['bgy', 'bgY'], ['shadow', 'shadow'], ['edge', 'edge'], ['smooth', 'smooth']]
+    [['zoom', 'zoom'], ['mebright', 'brightness'], ['bgbright', 'bgBrightness'], ['bgscale', 'bgScale'], ['bgx', 'bgX'], ['bgy', 'bgY'], ['shadow', 'shadow'], ['edge', 'edge'], ['smooth', 'smooth']]
       .forEach(([attr, key]) => on(`[data-fx-${attr}]`, 'input', (e) => this.setEffects({ [key]: Number(e.target.value) }, { rerender: false })));
     on('[data-fx-compare]', 'change', (e) => this.setEffects({ compare: e.target.checked }));
     on('[data-fx-blur]', 'input', (e) => this.setEffects({ blur: Number(e.target.value) }, { rerender: false }));
@@ -1096,6 +1135,7 @@ export class RecorderModal extends BaseModal {
       }
       this.setAudio({ [key]: el.checked });
     });
+    onAll('[data-audio-gain]', 'change', (el) => this.setAudio({ micGain: clampGain(10 ** (Number(el.value) / 20)) }));
     onAll('[data-audio-amount]', 'change', (el) => this.setAudio({ [el.dataset.audioAmount]: Math.min(1, Math.max(0, Number(el.value) / 100)) }));
     onAll('[data-assist]', 'change', (el) => this.setAssist(el.dataset.assist, el.checked));
     onAll('[data-gesture-map]', 'change', (el) => this.setGestureMap(el.dataset.gestureMap, el.value));
@@ -1110,8 +1150,8 @@ export class RecorderModal extends BaseModal {
       if (this.phase !== 'setup' || btn.dataset.type === this.recordingType) return;
       this.setRecordingType(btn.dataset.type);
     });
-    onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.rerender(); });
-    on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.rerender(); } });
+    onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.savePresenterLook(); this.rerender(); });
+    on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.savePresenterLook(); this.rerender(); } });
     on('[data-cam-size]', 'input', (e) => {
       this.camLayout = clampLayout({ ...this.camLayout, size: Number(e.target.value) });
       const w = this.overlay.querySelector('[data-cam-window]');
@@ -1331,7 +1371,7 @@ export class RecorderModal extends BaseModal {
       if (patch.systemAudio) this.notice = 'Choose what to share again so its sound can be included.';
     }
     this.releaseMeter();
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     this.rerender();
   }
 
@@ -1339,7 +1379,7 @@ export class RecorderModal extends BaseModal {
   async testMic() {
     if (this.micTesting) return;
     this.micTesting = true;
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     this.rerender();
     let own = null;
     try {
@@ -1348,8 +1388,29 @@ export class RecorderModal extends BaseModal {
         const { getMicStream } = await import('../../lib/recorder/streams.js');
         stream = own = await getMicStream({ selectedAudioSource: this.selectedMic, audioSettings: this.audio });
       }
-      const blob = await recordMicTest(stream, 4000);
-      this.micTestUrl = URL.createObjectURL(blob);
+      // Original vs enhanced: the same microphone is recorded twice at once, plain and through the take's chain (gain, noise removal,
+      // voice leveler), so the two can be compared by ear. When no stage is on (or none can run) only the plain clip is made.
+      const wantsChain = Math.abs((this.audio.micGain ?? 1) - 1) >= 0.01 || this.audio.rnnoise || this.audio.voiceLeveler;
+      let chain = null; let spare = null;
+      if (wantsChain && stream.getAudioTracks()[0]) {
+        try {
+          const { buildMicChain } = await import('../../lib/recorder/micChain.js');
+          spare = stream.getAudioTracks()[0].clone();
+          const { agreedToDownload, isCached } = await import('../../lib/outreach/rnnoise.js');
+          const agreed = this.audio.rnnoise ? (agreedToDownload() || await isCached()) : undefined;
+          chain = await buildMicChain(new globalThis.MediaStream([spare]), this.audio, agreed === undefined ? {} : { agreed });
+        } catch { chain = null; }
+      }
+      try {
+        if (chain?.applied.length) {
+          const [raw, enhanced] = await Promise.all([recordMicTest(stream, 4000), recordMicTest(chain.stream, 4000)]);
+          this.micTestRawUrl = URL.createObjectURL(raw); this.micTestUrl = URL.createObjectURL(enhanced);
+          this.micTestApplied = chain.applied; this.micTestSkipped = chain.skipped;
+        } else {
+          this.micTestUrl = URL.createObjectURL(await recordMicTest(stream, 4000));
+          this.micTestApplied = []; this.micTestSkipped = chain?.skipped || [];
+        }
+      } finally { chain?.stop(); spare?.stop(); }
     } catch (err) {
       this.notice = permissionMessage({ need: ['microphone'], perms: await mediaPermissions(), err }) || `The microphone test failed: ${err?.message || err}`;
     } finally {
@@ -1516,16 +1577,33 @@ export class RecorderModal extends BaseModal {
         if (!room.allow) { this.notice = room.text; this.starting = false; this.rerender(); return; }
         lowStorageWarning = room.warn;
       } catch { /* no estimate: record anyway */ }
+      // One recording at a time across this site's tabs (Web Locks): two takes at once would fight over the camera and the recovery copies.
+      try {
+        const lock = await (await import('../../lib/outreach/recordingRecovery.js')).acquireRecordingSession();
+        if (!lock.ok) { this.notice = 'Another tab of this site is recording right now. Finish or stop that recording first, then start here.'; this.starting = false; this.rerender(); return; }
+        this.sessionLock = lock;
+      } catch { /* no Web Locks: carry on */ }
     }
     this.stopPreviewCamera();
     this.releaseMeter();
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     try {
       let sources = await this.buildSources();
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
       this.rnnoiseStops?.forEach((f) => f()); this.rnnoiseStops = [];
+      this.gainStops?.forEach((f) => f()); this.gainStops = [];
+      // Optional input gain (with a limiter, so a boosted microphone cannot clip). Runs first, so noise removal and the leveler see the boosted voice.
+      if (Math.abs((this.audio.micGain ?? 1) - 1) >= 0.01 && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        try {
+          const { gainSources } = await import('../../lib/recorder/gainStream.js');
+          const gained = await gainSources(sources, this.audio.micGain);
+          if (this.destroyed) { gained.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = gained.sources; this.gainStops = gained.stops;
+          this.liveStreams = sources.map(s => s.stream);
+        } catch { /* gain is optional: record the plain microphone */ }
+      }
       if (this.audio.rnnoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         // Noise removal first, so the leveler below works on cleaned sound (it would otherwise lift the noise with the voice).
         try {
@@ -1579,6 +1657,8 @@ export class RecorderModal extends BaseModal {
       if (this.destroyed) { this.stopAllStreams(); return; }
       this.session = await startSession(sources, this.recovery ? { journal: this.recoveryJournal(), sliceMs: (await import('../../lib/outreach/recordingRecovery.js')).JOURNAL_SLICE_MS } : undefined);
       if (lowStorageWarning) this.notice = lowStorageWarning;
+      // Hidden, frozen, closed or crashing page: save what is recorded so far now, instead of waiting for the next piece.
+      if (this.recovery) this.stopCheckpointEvents = (await import('../../lib/outreach/recordingRecovery.js')).onCheckpointEvents(() => this.session?.checkpoint?.());
       // Like Recorder: when any track ends (e.g. the browser's "Stop sharing" button), stop everything.
       // A leveled stream has a processed track, so also watch the original microphone: if it is unplugged, the take stops instead of recording silence.
       for (const s of this.liveStreams) for (const t of [...s.getTracks(), ...(s.sourceTracks || [])]) t.addEventListener('ended', () => { if (this.isRecording) this.stopRecording(); }, { once: true });
@@ -1761,6 +1841,10 @@ export class RecorderModal extends BaseModal {
     this.levelerStops = [];
     this.rnnoiseStops?.forEach((f) => f());
     this.rnnoiseStops = [];
+    this.gainStops?.forEach((f) => f());
+    this.gainStops = [];
+    this.stopCheckpointEvents?.(); this.stopCheckpointEvents = null;
+    this.sessionLock?.release(); this.sessionLock = null;
     this.annotator?.stop();
     this.annotator = null;
     [...(this.liveStreams || []), ...(this.extraStreams || []), this.webcamStream].forEach((s) => {
@@ -1812,7 +1896,7 @@ export class RecorderModal extends BaseModal {
       URL.revokeObjectURL(this.previewUrl);
       this.previewUrl = null;
     }
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     super.destroy();
   }
 
@@ -1926,13 +2010,11 @@ export class RecorderModal extends BaseModal {
       this.rerender();
       return;
     }
-    const url = blob === this.recordedBlob ? this.getPreviewUrl() : URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
     const ext = /mp4/.test(blob.type) ? (/^audio/.test(blob.type) ? 'm4a' : 'mp4') : 'webm';
-    a.download = `recording-${Date.now()}.${ext}`;
-    a.click();
-    if (url !== this.previewUrl) setTimeout(() => URL.revokeObjectURL(url), 10000);
+    // Where the browser has the File System Access picker (Chrome, Edge) the person picks the place and the bytes are streamed to the file; else a normal download.
+    const { saveBlobToDevice } = await import('../../lib/recorder/saveFile.js');
+    const how = await saveBlobToDevice(blob, `recording-${Date.now()}.${ext}`);
+    if (how === 'picker') this.notice = 'Saved to the place you chose.';
     this.rerender();
   }
 

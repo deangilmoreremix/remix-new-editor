@@ -8,6 +8,20 @@ import { localMediaBlob } from './localMedia.js';
 export const RUNNER_URL = '/export-runner.html';
 
 let runner = null; // { iframe, ready: Promise }
+// [VO-06] The runner holds the renderer, its decoders and fonts. It is reused for back-to-back exports, then removed after a minute without work so a
+// finished (or cancelled) export does not keep that memory for the rest of the session. A running export is never interrupted.
+export const RUNNER_IDLE_MS = 60_000;
+let active = 0; let idleTimer = null;
+const acquire = () => { active++; clearTimeout(idleTimer); idleTimer = null; };
+const release = () => { active = Math.max(0, active - 1); if (!active && runner) { clearTimeout(idleTimer); idleTimer = setTimeout(() => releaseExportRunner(), RUNNER_IDLE_MS); } };
+/** Remove the runner frame if no export or still is running. @returns {boolean} whether it was removed */
+export function releaseExportRunner() {
+  if (active || !runner) return false;
+  clearTimeout(idleTimer); idleTimer = null;
+  runner.iframe.remove(); runner = null;
+  return true;
+}
+export const exportRunnerState = () => ({ present: !!runner, active });
 
 function ensureRunner() {
   if (runner && runner.iframe.isConnected) return runner;
@@ -63,7 +77,7 @@ export async function inlineLocalMedia(model) {
  * Render `model` to a video Blob.
  * @returns {Promise<Blob>}
  */
-export async function exportModel(model, { container = 'mp4', videoCodec, audioCodec, muted, strictCode, quality = '1080p', videoBitrate, videoQuality, scale, onProgress, signal } = {}) {
+async function runExport(model, { container = 'mp4', videoCodec, audioCodec, muted, strictCode, quality = '1080p', videoBitrate, videoQuality, scale, onProgress, signal } = {}) {
   const r = ensureRunner();
   const payload = await inlineLocalMedia(model);
   await r.ready;
@@ -98,7 +112,7 @@ export async function exportModel(model, { container = 'mp4', videoCodec, audioC
  * Render one frame (JPEG) in the sandboxed runner.
  * @returns {Promise<{ blob: Blob, codeErrors: object }>}
  */
-export async function renderStill(model, frame) {
+async function runStill(model, frame) {
   const r = ensureRunner();
   const payload = await inlineLocalMedia(model);
   await r.ready;
@@ -116,6 +130,9 @@ export async function renderStill(model, frame) {
     r.iframe.contentWindow.postMessage({ type: 'still', id, model: payload, frame }, '*');
   });
 }
+
+export async function exportModel(model, options) { acquire(); try { return await runExport(model, options); } finally { release(); } }
+export async function renderStill(model, frame) { acquire(); try { return await runStill(model, frame); } finally { release(); } }
 
 export const EXTENSIONS = { mp4: 'mp4', webm: 'webm', mov: 'mov' };
 

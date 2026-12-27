@@ -38,6 +38,8 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary } from '../lib/outreach/modelManager.js';
 import { createExportRetry, webmFallbackNote } from '../lib/outreach/exportRecovery.js';
 import { checkRoom } from '../lib/outreach/storageGuard.js';
+import { createEditHistory } from '../lib/outreach/editHistory.js';
+import { normalizeOutput, isDefaultOutput, detectExportSupport, pickFormat, estimateOutput, exportWarnings, readEnvironment, createJobGuard, exportFileName, saveExport, frameFor } from '../lib/outreach/exportPlan.js';
 import { downloadTracker, interruptedDownloads, forgetDownload, checkRoomForModel, describeDownloadError } from '../lib/outreach/modelRecovery.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
@@ -281,7 +283,7 @@ export function OutreachStudio() {
   // kept for this session only.
   const persist = () => {
     if (!guard.active()) return; // another tab is editing this campaign: don't overwrite its work
-    draft.edit = { ...edit, before: null, after: null }; saveDraft(draft); if (draft.campaign) saveToLibrary(draft);
+    draft.edit = { ...edit, before: tools?.savedClip(edit.before) ?? null, after: tools?.savedClip(edit.after) ?? null }; saveDraft(draft); if (draft.campaign) saveToLibrary(draft);
     guard.saved();
     backupSoon();
     syncSoon();
@@ -332,7 +334,7 @@ export function OutreachStudio() {
   const adoptDraft = (fresh) => {
     for (const k of Object.keys(draft)) delete draft[k];
     Object.assign(draft, fresh);
-    edit = startEdit(draft.edit); stopPreview(); pendingCsv = null; pendingLeads = null;
+    edit = startEdit(draft.edit); editHistory?.clear?.(); stopPreview(); pendingCsv = null; pendingLeads = null;
   };
   const reloadDraft = () => adoptDraft(loadDraft());
   // One tab edits at a time (src/lib/outreach/tabGuard.js). The other shows a banner and follows the
@@ -457,7 +459,7 @@ export function OutreachStudio() {
     if (list.length) hostLine = createHostLine({ campaigns: list, hostName: String(draft.sender?.name || '').trim().split(/\s+/)[0], onUpdate: onHostUpdate, onCallLog: saveLiveCall });
   }
   cleanups.push(() => { hostKey = ''; hostLine?.destroy(); hostLine = null; ringBox?.close(); ringBox = null; callWin?.destroy(); callWin = null; });
-  const replaceDraft = (next) => { for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; persist(); };
+  const replaceDraft = (next) => { for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); editHistory?.clear?.(); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; persist(); };
   const setBusy = (label) => { busy = label; render(); };
   const fail = (err) => { busy = ''; notice = err?.message || String(err); render(); };
   // Everyone can look around Video Outreach; recording, generating and sharing need SmartVideo full access.
@@ -512,6 +514,8 @@ export function OutreachStudio() {
       script: draft.script || '',
       onScriptChange: (script) => { draft.script = script; persist(); },
       notes: research.recordingNotesFor(),
+      // The script's {{firstname}} and {{company}} are filled in with the chosen prospect while you read (the recording is the same for all).
+      prospects: draft.contacts || [],
       recovery: true, // every piece is also kept in IndexedDB, so an interrupted take can be recovered (recordingRecovery.js)
       onComplete: async (result) => {
         const saved = result?.type === 'audio'
@@ -538,8 +542,23 @@ export function OutreachStudio() {
   // ---- Edit: trim, cut, add a clip before/after (src/lib/outreach/videoEdit.jsx) -------------
   let tools = null; // src/lib/outreach/editTools.js, loaded with the editor
   let toolsUi = null; // src/components/outreach/EditorTools.js
-  const startEdit = (saved) => (tools ? tools.normalizeEdit(saved || {}) : { ...{ trimStart: 0, trimEnd: null, cuts: [], before: null, after: null }, ...(saved || {}), before: null, after: null });
+  // An intro or outro clip comes back after a reload only if it was uploaded (https); a local file (blob:) is session-only.
+  const uploadedClip = (c) => (c && /^https:\/\/[^\s/]+/i.test(String(c.src || '')) ? c : null);
+  const startEdit = (saved) => (tools ? { ...tools.normalizeEdit(saved || {}), before: uploadedClip(saved?.before), after: uploadedClip(saved?.after) } : { ...{ trimStart: 0, trimEnd: null, cuts: [], before: null, after: null }, ...(saved || {}), before: uploadedClip(saved?.before), after: uploadedClip(saved?.after) });
   let edit = startEdit(draft.edit);
+  // Undo / redo of the recipe (src/lib/outreach/editHistory.js). A slider drag is one step: the state before the drag is remembered once.
+  const editHistory = createEditHistory();
+  // remember(soft): call BEFORE changing `edit`. Slider drags (soft) within 0.7 s of each other are one step.
+  let lastRemember = 0;
+  const remember = (soft = false) => { const t = Date.now(); if (!soft || t - lastRemember > 700) editHistory.push(edit); lastRemember = soft ? t : 0; };
+  const restoreEdit = (snap) => {
+    if (!snap) return;
+    edit = { ...tools.normalizeEdit(snap), before: edit.before, after: edit.after };
+    persist(); render();
+  };
+  const editHistoryApi = { canUndo: () => editHistory.canUndo(), canRedo: () => editHistory.canRedo(), undo: () => restoreEdit(editHistory.undo(edit)), redo: () => restoreEdit(editHistory.redo(edit)) };
+  const exportGuard = createJobGuard(); // one render at a time
+  let lastExport = null; // { blob, name }: the finished edit, kept in memory (until the next render or "Back to the original") so it can be downloaded
   // Drafts from before editing kept the original: their video is the original.
   if (draft.video?.url && !draft.sourceVideo?.url) draft.sourceVideo = { ...draft.video };
   const source = () => draft.sourceVideo || draft.video;
@@ -578,8 +597,8 @@ export function OutreachStudio() {
     };
     const seekPreview = (t) => { if (preview?.engine) { persist(); refreshPreview(); return; } const v = container.querySelector('[data-editor-video] video'); if (v) v.currentTime = t; };
     box.append(
-      slider('Start at', edit.trimStart, (t) => { edit.trimStart = Math.min(t, (edit.trimEnd ?? dur) - 0.5); seekPreview(t); }, 'data-edit-start'),
-      slider('End at', end, (t) => { edit.trimEnd = Math.max(t, edit.trimStart + 0.5); seekPreview(t); }, 'data-edit-end'),
+      slider('Start at', edit.trimStart, (t) => { remember(true); edit.trimStart = Math.min(t, (edit.trimEnd ?? dur) - 0.5); seekPreview(t); }, 'data-edit-start'),
+      slider('End at', end, (t) => { remember(true); edit.trimEnd = Math.max(t, edit.trimStart + 0.5); seekPreview(t); }, 'data-edit-end'),
     );
     // Cuts from the middle.
     const cutRow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
@@ -591,7 +610,7 @@ export function OutreachStudio() {
     addCut.addEventListener('click', () => {
       const a = Number(from.value); const b = Number(to.value);
       if (!(b > a)) { notice = 'Set where the cut starts and ends (seconds).'; render(); return; }
-      edit.cuts = [...edit.cuts, [a, Math.min(b, dur)]]; persist(); render();
+      remember(); edit.cuts = [...edit.cuts, [a, Math.min(b, dur)]]; persist(); render();
     });
     cutRow.append(el('span', 'w-24 text-secondary', 'Cut a section'), from, to, addCut);
     box.appendChild(cutRow);
@@ -608,7 +627,7 @@ export function OutreachStudio() {
         r.appendChild(go);
         if (m.kind === 'edit') {
           const cut = button('Cut the next 3 seconds', { small: true }); cut.setAttribute('data-mark-cut', String(m.t));
-          cut.addEventListener('click', () => { edit.cuts = [...edit.cuts, [m.t, Math.min(m.t + 3, dur)]]; persist(); render(); });
+          cut.addEventListener('click', () => { remember(); edit.cuts = [...edit.cuts, [m.t, Math.min(m.t + 3, dur)]]; persist(); render(); });
           r.appendChild(cut);
         }
         list.appendChild(r);
@@ -618,7 +637,7 @@ export function OutreachStudio() {
     edit.cuts.forEach(([a, b], i) => {
       const r = el('div', 'flex items-center gap-2 text-xs text-white/70');
       const rm = button('Undo', { small: true });
-      rm.addEventListener('click', () => { edit.cuts = edit.cuts.filter((_, j) => j !== i); persist(); render(); });
+      rm.addEventListener('click', () => { remember(); edit.cuts = edit.cuts.filter((_, j) => j !== i); persist(); render(); });
       r.append(el('span', '', `Cut ${fmtS(a)} – ${fmtS(b)}`), rm);
       box.appendChild(r);
     });
@@ -630,13 +649,19 @@ export function OutreachStudio() {
       f.addEventListener('change', async () => {
         const file = f.files?.[0]; f.value = '';
         if (!file) return;
-        const src = URL.createObjectURL(file);
-        edit[where] = { src, duration: await videoDuration(src), name: file.name };
+        const local = URL.createObjectURL(file);
+        const duration = await videoDuration(local);
+        // Upload it with the same uploader as the recording so the clip is still there after a reload (and a render does not depend on a local file).
+        // If the upload cannot be made, the local file is used for this session and the user is told it will not be saved.
+        try { setBusy(`Uploading ${file.name}…`); const url = await uploadWithRetry(file); URL.revokeObjectURL(local); edit[where] = { src: url, duration, name: file.name }; busy = ''; persist(); } catch (err) {
+          busy = ''; edit[where] = { src: local, duration, name: file.name };
+          notice = `${file.name} could not be uploaded (${err?.message || 'upload failed'}). It is used for this session only and will not be saved with the project.`;
+        }
         render();
       });
       const b = button(edit[where] ? `${where === 'before' ? 'Before' : 'After'}: ${edit[where].name.slice(0, 18)} ✕` : `Add a clip ${where}`, { small: true });
       b.setAttribute(`data-edit-${where}`, '');
-      b.addEventListener('click', () => { if (edit[where]) { URL.revokeObjectURL(edit[where].src); edit[where] = null; render(); } else f.click(); });
+      b.addEventListener('click', () => { if (edit[where]) { if (String(edit[where].src).startsWith('blob:')) URL.revokeObjectURL(edit[where].src); edit[where] = null; persist(); render(); } else f.click(); });
       clipRow.append(b, f);
     }
     box.appendChild(clipRow);
@@ -653,6 +678,12 @@ export function OutreachStudio() {
     apply.disabled = !total.changed || !!busy;
     apply.addEventListener('click', () => applyEdits());
     const personal = tools ? edit.overlays.filter(tools.isPersonal).length + edit.broll.filter(tools.isPersonal).length : 0;
+    if (lastExport && !busy) {
+      const dl = button('Download edited video', { small: true });
+      dl.setAttribute('data-edit-download', '');
+      dl.addEventListener('click', downloadEdit);
+      row.append(dl);
+    }
     if (exportRetry.pending) {
       // A failed or cancelled render: the settings are kept, so Retry repeats it (as WebM when this browser cannot make MP4).
       const retry = button(exportRetry.pending.info.kind === 'codec' ? 'Retry as WebM' : 'Retry export', { primary: true, small: true });
@@ -712,7 +743,8 @@ export function OutreachStudio() {
   const onlyCuts = () => {
     const b = tools.blankEdit();
     return JSON.stringify([edit.look, edit.audio, edit.captions.burn, edit.transition, edit.quality, finishWanted(edit.finish)]) === JSON.stringify([b.look, b.audio, false, 'none', 'standard', false])
-      && !edit.overlays.some((o) => !tools.isPersonal(o)) && !edit.broll.some((o) => !tools.isPersonal(o));
+      && !edit.overlays.some((o) => !tools.isPersonal(o)) && !edit.broll.some((o) => !tools.isPersonal(o))
+      && isDefaultOutput(edit.output); // a non-default format, size or frame rate needs the full renderer
   };
   const busyText = (t) => { busy = t; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; };
   const uploadWithRetry = (file) => uploadToStorage(file, {
@@ -725,11 +757,15 @@ export function OutreachStudio() {
   // captions and graphics stay sharp.
   // The last failed or cancelled render (src/lib/outreach/exportRecovery.js): what was asked and why it stopped, for Retry.
   const exportRetry = createExportRetry();
-  async function applyEdits({ container: wanted = 'mp4' } = {}) {
+  async function applyEdits({ container: wanted } = {}) {
     if (!editModule || !tools) return;
-    abort = new AbortController();
+    // One render at a time: a second click cannot start another; Stop cancels this one.
+    const job = exportGuard.start('apply edits');
+    if (!job) { notice = 'Your edits are already being applied. Wait for it to finish, or press Stop.'; render(); return; }
+    abort = job.controller;
     stopPreview();
-    const container = wanted === 'webm' ? 'webm' : 'mp4';
+    const out = normalizeOutput(edit.output);
+    let container = wanted === 'webm' ? 'webm' : wanted === 'mp4' ? 'mp4' : out.format; // an explicit choice is a retry; otherwise the Export tab's format
     try {
       // Rendering needs room for the video before it is saved: say so now instead of failing at the end.
       const room = await checkRoom({ needBytes: Math.max(50e6, (source().duration || 0) * 4e6) });
@@ -755,7 +791,7 @@ export function OutreachStudio() {
       const segs = editModule.buildSegments({ main, edits: edit, before: edit.before, after: edit.after });
       const { frameForAspect } = await import('../lib/editor/remotion/timelineToComposition.js');
       let blob; let duration;
-      const size = frameForAspect('1080p', tools.resolveAspect(edit.look.aspect, original));
+      const size = frameForAspect(out.resolution, tools.resolveAspect(edit.look.aspect, original));
       if (onlyCuts() && editModule.segmentsDuration(segs) > 0) {
         const out = await editModule.renderSegments(segs, { ...size, signal: abort.signal, onProgress: (p) => busyText(`Applying edits… ${Math.round(p * 100)}%`) });
         ({ blob, duration } = out);
@@ -766,8 +802,18 @@ export function OutreachStudio() {
           import('../lib/outreach/mediaTools.js'),
         ]);
         const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
-        const model = timelineToComposition(project, { quality: '1080p', aspect });
-        blob = await exportModel(model, { container, signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
+        // Ask this browser what it can encode at the chosen size and frame rate; a format it cannot make is replaced by the other one, and said so.
+        if (!wanted) {
+          const support = await detectExportSupport({ width: size.width, height: size.height, fps: out.fps });
+          const picked = pickFormat(out, support);
+          if (!picked.format) throw new Error(support.formats[out.format]?.reason || 'This browser cannot encode video. Use Chrome or Edge.');
+          if (picked.changed) finishNote = `${out.format.toUpperCase()} is not available in this browser at ${out.resolution}, ${out.fps} fps, so a ${picked.format.toUpperCase()} was made instead.`;
+          container = picked.format;
+        }
+        const blocker = exportWarnings({ seconds, ...size, fps: out.fps, bytes: estimateOutput({ seconds, ...size, fps: out.fps, quality: edit.quality, format: container }).bytes }, await readEnvironment()).find((w) => w.severity === 'blocker');
+        if (blocker) throw Object.assign(new Error(blocker.message), { name: 'StorageLowError' });
+        const model = timelineToComposition(project, { quality: out.resolution, aspect, fps: out.fps });
+        blob = await exportModel(model, { container, quality: out.resolution, signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
           blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
@@ -784,12 +830,21 @@ export function OutreachStudio() {
       if (err?.name === 'StorageLowError') { busy = ''; notice = err.message; render(); return; }
       const info = exportRetry.fail(err, { container });
       busy = ''; notice = info.kind === 'cancelled' ? `Stopped. ${info.message}` : info.message; render();
-    }
+    } finally { job.done(); }
+  }
+
+  // Save the finished edit on this device (File System Access picker where there is one, else a download).
+  async function downloadEdit() {
+    if (!lastExport) return;
+    const r = await saveExport(lastExport.blob, lastExport.name).catch((e) => ({ via: 'error', message: e?.message }));
+    notice = r.via === 'picker' ? 'Saved.' : r.via === 'download' ? 'Downloading…' : r.via === 'cancelled' ? '' : `Could not save the file: ${r.message || 'unknown error'}`;
+    render();
   }
 
   // The campaign video becomes the rendered edit (or the original again when blob is null).
   async function setEditedVideo(blob, { key, duration = 0, videoSegs = null, size = null }) {
     const original = source();
+    lastExport = blob ? { blob, name: exportFileName(draft.name, edit.output).replace(/\.(mp4|webm)$/, `.${/webm/.test(blob.type) ? 'webm' : 'mp4'}`) } : null;
     if (blob) {
       const name = `edited.${/webm/.test(blob.type) ? 'webm' : 'mp4'}`;
       const url = await uploadWithRetry(new File([blob], name, { type: blob.type || 'video/mp4' }));
@@ -875,6 +930,7 @@ export function OutreachStudio() {
   }
 
   const editUpdate = (fn, { soft = false } = {}) => {
+    remember(soft);
     fn(edit);
     if (tools) edit = { ...tools.normalizeEdit(edit), before: edit.before, after: edit.after };
     persist();
@@ -887,6 +943,23 @@ export function OutreachStudio() {
 
   const SILENCE = { light: { thresholdDb: -45, minSec: 1.5 }, normal: { thresholdDb: -40, minSec: 0.7 }, tight: { thresholdDb: -36, minSec: 0.4 } };
   const editActions = {
+    // Edit > Audio > Voiceovers: speak a line with the free local voice (Kokoro, in the browser) and keep it as an uploaded clip.
+    speakVoiceover: async (text) => {
+      try {
+        setBusy('Speaking the line (free voice on this device)…');
+        const lv = await import('../lib/outreach/localVoiceover.js');
+        const r = await lv.speakLocal({ text, voice: draft.voice?.localVoice, speed: draft.voice?.speed });
+        const url = await uploadWithRetry(new File([r.blob], 'voiceover.wav', { type: 'audio/wav' }));
+        busy = ''; render();
+        return { src: url, duration: r.durationSec };
+      } catch (err) { if (err?.name === 'AbortError') { busy = ''; render(); return null; } fail(err); return null; }
+    },
+    // Edit > Cut > Video details: MediaInfo (WebAssembly, in the browser) on the recording or imported video the edit starts from.
+    mediaDetails: async () => {
+      const { readMediaDetails, detailRows } = await import('../lib/outreach/mediaDetails.js');
+      const meta = await readMediaDetails(source().url);
+      return { src: source().url, meta, rows: detailRows(meta) };
+    },
     upload: uploadPicked,
     mediaDuration: (file) => videoDuration(URL.createObjectURL(file)).catch(() => 0),
     picture: async (file, opts = {}) => {
@@ -932,7 +1005,7 @@ export function OutreachStudio() {
         // The greeting plays in the opening pause: keep it.
         const keepStart = draft.kind === 'same' ? 0 : speechStart(silences);
         const cuts = tools.silencesToCuts(silences, { minSec: opt.minSec, keepStart, duration: source().duration });
-        edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration);
+        remember(); edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration);
         abort = null; busy = '';
         const how = method === 'voice' ? ' Found by listening for your voice.' : ` Found by sound level (${why}).`;
         notice = cuts.length ? `Cut ${cuts.length} pause${cuts.length === 1 ? '' : 's'} (${fmtS(cuts.reduce((n, [a, b]) => n + b - a, 0))}). Undo any of them in the list.${how}` : `No long pauses found.${how}`;
@@ -1002,6 +1075,23 @@ export function OutreachStudio() {
     },
   };
 
+  // What the Export tab shows: what this browser can make at the chosen size, the estimated file size and any memory or storage warning.
+  let exportProbe = ''; let exportSupport = null; let exportEnv = {};
+  function exportInfo() {
+    const out = normalizeOutput(edit.output);
+    const aspect = tools.resolveAspect(edit.look.aspect, sourceMain());
+    const size = frameFor(out.resolution, aspect);
+    const key = `${out.resolution}/${out.fps}/${aspect}`;
+    if (exportProbe !== key) {
+      exportProbe = key; exportSupport = null;
+      Promise.all([detectExportSupport({ ...size, fps: out.fps }), readEnvironment()]).then(([sup, e]) => { if (exportProbe === key) { exportSupport = sup; exportEnv = e; if (editTab === 'export') render(); } }).catch(() => {});
+    }
+    const seconds = editSegmentsInfo().seconds || source().duration || 0;
+    const format = pickFormat(out, exportSupport).format || out.format;
+    const est = estimateOutput({ seconds, ...size, fps: out.fps, quality: edit.quality, format });
+    return { output: out, size, seconds, support: exportSupport, format, estimate: est, warnings: exportWarnings({ seconds, ...size, fps: out.fps, bytes: est.bytes }, exportEnv) };
+  }
+
   function renderTools() {
     const wrap = el('div', 'flex flex-col gap-3');
     if (!tools || !toolsUi) { editSegmentsInfo(); wrap.appendChild(el('p', 'text-xs text-white/50', 'Loading the editor…')); return wrap; }
@@ -1010,7 +1100,7 @@ export function OutreachStudio() {
       edit, update: editUpdate, now: previewTime, fps: clipFps(), seconds: editSegmentsInfo().seconds || source().duration,
       sender: draft.sender || {},
       lines: draft.captions?.lines || [], chapters: draft.chapters || [], setChapters: (list) => { draft.chapters = list; persist(); render(); },
-      actions: editActions, cutPanel: renderEditPanel(),
+      actions: editActions, cutPanel: renderEditPanel(), history: editHistoryApi, sourceUrl: source().url, exportInfo: editTab === 'export' ? exportInfo : null,
     }));
     wrap.appendChild(renderApplyBar());
     return wrap;

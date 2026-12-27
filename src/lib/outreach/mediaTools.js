@@ -221,6 +221,10 @@ export async function finishVideo(blob, { louder = false, quality = 'standard', 
     if (code) throw new Error('The finishing step (FFmpeg) failed.');
     const out = await ff.readFile('out.mp4');
     return new Blob([out], { type: 'video/mp4' });
+  } catch (err) {
+    // Stop terminates FFmpeg's worker, which rejects the running command with "called FFmpeg.terminate()": that is a cancel, not a failure.
+    if (signal?.aborted) throw abortError();
+    throw err;
   } finally {
     signal?.removeEventListener('abort', onAbort);
     if (!deps.ffmpeg) { try { ff.terminate(); } catch { /* gone */ } }
@@ -246,9 +250,18 @@ async function loadFfmpeg(signal) {
   if (signal?.aborted) throw abortError();
   const [{ FFmpeg }, { toBlobURL }] = await Promise.all([import('@ffmpeg/ffmpeg'), import('@ffmpeg/util')]);
   const ff = new FFmpeg();
-  await ff.load({
-    coreURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'),
-  });
+  const urls = [];
+  try {
+    const coreURL = await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'); urls.push(coreURL);
+    const wasmURL = await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'); urls.push(wasmURL);
+    await ff.load({ coreURL, wasmURL });
+  } catch (err) {
+    try { ff.terminate(); } catch { /* gone */ } // do not leave the worker behind
+    throw Object.assign(new Error('The finishing tool (FFmpeg) could not be loaded. Check your connection and try again; your rendered video is unchanged.'), { cause: err });
+  } finally {
+    urls.forEach((u) => URL.revokeObjectURL(u)); // the 30 MB core is in the worker now; do not keep a second copy in memory
+  }
+  // Stop pressed while the 30 MB core was downloading: nothing may run afterwards.
+  if (signal?.aborted) { try { ff.terminate(); } catch { /* gone */ } throw abortError(); }
   return ff;
 }

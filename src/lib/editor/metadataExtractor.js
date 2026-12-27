@@ -21,6 +21,45 @@
 
 import { mediaWorker } from '../media-worker-manager.js';
 
+/**
+ * Turn a MediaInfo.js ("object" format) result into the fields the studio shows: duration (s), size, container, overall bitrate,
+ * video codec / width / height / frame rate / rotation, audio codec / sample rate / channels / bitrate. Pure, so it is unit tested
+ * against real MediaInfo output. `codec` stays the VIDEO codec (the audio codec is only used for it when the file has no picture),
+ * and the audio track's own bitrate no longer overwrites the file's overall bitrate.
+ */
+export function summarizeMediaInfo(metadata, { size = 0 } = {}) {
+  const out = { duration: 0, width: 0, height: 0, fps: 0, codec: '', bitrate: 0, container: '', rotation: 0,
+    videoCodec: '', audioCodec: '', sampleRate: 0, channels: 0, audioBitrate: 0, fileSize: size || 0, hasAudio: false, hasVideo: false };
+  const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+  let audioDuration = 0;
+  for (const track of metadata?.media?.track || []) {
+    const type = track['@type'];
+    if (type === 'General') {
+      out.duration = num(track.Duration);
+      out.bitrate = Math.round(num(track.OverallBitRate));
+      if (track.Format) out.container = String(track.Format);
+      if (!out.fileSize && track.FileSize) out.fileSize = Math.round(num(track.FileSize));
+    } else if (type === 'Video' && !out.hasVideo) {
+      out.hasVideo = true;
+      out.width = Math.round(num(track.Width)); out.height = Math.round(num(track.Height));
+      out.fps = num(track.FrameRate);
+      if (track.Format) out.videoCodec = String(track.Format);
+      out.rotation = num(track.Rotation);
+    } else if (type === 'Audio' && !out.hasAudio) {
+      out.hasAudio = true;
+      audioDuration = num(track.Duration);
+      if (track.Format) out.audioCodec = String(track.Format);
+      out.sampleRate = Math.round(num(track.SamplingRate));
+      out.channels = Math.round(num(track.Channels));
+      out.audioBitrate = Math.round(num(track.BitRate));
+    }
+  }
+  // MediaInfo reports seconds; the studio keeps milliseconds out of it.
+  out.duration = out.duration || audioDuration;
+  out.codec = out.videoCodec || out.audioCodec;
+  return out;
+}
+
 // ============================================================================
 // VIDEO: mediainfo.js + mp4box
 // ============================================================================
@@ -38,7 +77,15 @@ export async function extractVideoMetadata(file) {
     codec: '',
     bitrate: 0,
     container: '',
-    rotation: 0
+    rotation: 0,
+    videoCodec: '',
+    audioCodec: '',
+    sampleRate: 0,
+    channels: 0,
+    audioBitrate: 0,
+    fileSize: file?.size || 0,
+    hasAudio: false,
+    hasVideo: false,
   };
 
   if (!file) return result;
@@ -53,7 +100,8 @@ export async function extractVideoMetadata(file) {
       const wasmUrl = (await import('mediainfo.js/MediaInfoModule.wasm?url')).default;
       const mi = await MediaInfo({ format: 'object', locateFile: () => wasmUrl });
       const getSize = () => file.size;
-      const readChunk = async (offset, length) => {
+      // mediainfo.js calls readChunk(size, offset): size first. (This used to be (offset, length), so MediaInfo read the wrong bytes.)
+      const readChunk = async (length, offset) => {
         const slice = file.slice(offset, offset + length);
         const ab = await slice.arrayBuffer();
         return new Uint8Array(ab);
@@ -61,23 +109,7 @@ export async function extractVideoMetadata(file) {
       try {
         const metadata = await mi.analyzeData(getSize, readChunk);
         if (metadata && metadata.media && metadata.media.track) {
-          for (const track of metadata.media.track) {
-            if (track['@type'] === 'General') {
-              if (track.Duration) result.duration = parseFloat(track.Duration) / 1000;
-              if (track.OverallBitRate) result.bitrate = parseInt(track.OverallBitRate, 10);
-              if (track.Format) result.container = String(track.Format);
-            } else if (track['@type'] === 'Video') {
-              if (track.Width) result.width = parseInt(track.Width, 10);
-              if (track.Height) result.height = parseInt(track.Height, 10);
-              if (track.FrameRate) result.fps = parseFloat(track.FrameRate);
-              if (track.Format) result.codec = String(track.Format);
-              if (track.Rotation) result.rotation = parseFloat(track.Rotation);
-            } else if (track['@type'] === 'Audio') {
-              if (!result.duration && track.Duration) result.duration = parseFloat(track.Duration) / 1000;
-              if (track.Format) result.codec = result.codec || String(track.Format);
-              if (track.BitRate) result.bitrate = parseInt(track.BitRate, 10);
-            }
-          }
+          Object.assign(result, summarizeMediaInfo(metadata, { size: file.size }));
         }
         try { mi.close(); } catch (e) { /* best-effort */ }
       } catch (e) {
