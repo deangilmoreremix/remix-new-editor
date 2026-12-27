@@ -15,6 +15,7 @@
 //   tool's Preview/Auto/frame click, Add translation, Follow subject's Start tracking, Download (local AI) and Install are only pointed at or never pressed. The guard also
 //   covers edit-, spaces-, sets- and assistant- chapters (own GET /assets/* chunks are let through). edit-captions hides the floating Ask SmartVideo bubble because it
 //   covers the Captions controls at the bottom of the inspector.
+// Batch 6 (Spaces chapter spaces-music-composition): OUT_NAME=out6. Adds Music Prompt and Composition Plan nodes from the canvas palette and fills their fields; Write music direction is only pointed at.
 // Env: CHAPTERS=id1,id2 records only those. Usage: node tests/e2e/help-videos/record2.mjs   (setup2.mjs first, cleanup2.mjs after)
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -741,6 +742,21 @@ const CHAPTERS = [
     await step('save-workflow', async () => { await press(page, H(page, 'spaces workflow save')); await sleep(1200); await page.keyboard.press('Control+a'); await page.keyboard.type('Flux still', { delay: 90 }); await page.keyboard.press('Enter'); await sleep(1500); });
     await step('load-workflow', async () => { await rightClick(page, page.getByText('Flux still', { exact: true }).first()); await press(page, H(page, 'spaces workflow load').first()); await sleep(3000); });
     await step('close-panel', async () => { await press(page, H(page, 'spaces close side panel')); await sleep(1200); });
+  } },
+  // Batch 6: Spaces / Music prompt and Composition plan nodes. Both are utility nodes added from the canvas palette (Space bar); only text fields, a length list and
+  // section buttons are used. "Write music direction" (an LLM call) is only pointed at, never pressed; the node has no Run button of its own.
+  { id: 'spaces-music-composition', title: 'Spaces: Music prompt and Composition plan nodes', prep: async (page) => { await page.locator('button.top-nav__tab').filter({ hasText: /^\s*Spaces\s*$/i }).click(); await sleep(5500); }, body: async ({ page, step }) => {
+    const addNode = async (label, x, y) => { await page.mouse.move(x, y, { steps: 20 }); await page.mouse.click(x, y); await sleep(500); await page.keyboard.press('Space'); await sleep(900); await typeIn(page, H(page, 'spaces palette search'), label, { delay: 80 }); await sleep(600); await press(page, page.locator('.np__item', { hasText: label }).first()); await sleep(1800); await page.mouse.move(1000, 900, { steps: 12 }); };
+    await step('add-music-node', async () => { await addNode('Music Prompt', 600, 170); });
+    await step('genre-mood', async () => { await typeIn(page, H(page, 'spaces node music genre'), 'cinematic', { delay: 70 }); await typeIn(page, H(page, 'spaces node music mood'), 'hopeful', { delay: 70 }); });
+    await step('style-tempo', async () => { await typeIn(page, H(page, 'spaces node music style'), 'orchestral', { delay: 70 }); await typeIn(page, H(page, 'spaces node music tempo'), '92 bpm', { delay: 70 }); });
+    await step('direction', async () => { await typeIn(page, H(page, 'spaces node music notes'), 'Soft strings build to a warm finish', { delay: 60 }); });
+    await step('write-button', async () => { await point(page, H(page, 'spaces node music write'), { pause: 900 }); });
+    await step('add-plan-node', async () => { await addNode('Composition Plan', 1250, 170); });
+    await step('global-styles', async () => { await typeIn(page, H(page, 'spaces node plan global styles'), 'orchestral, cinematic', { delay: 70 }); await typeIn(page, H(page, 'spaces node plan avoid styles'), 'electronic', { delay: 70 }); });
+    await step('first-section', async () => { await typeIn(page, H(page, 'spaces node plan section styles'), 'quiet, mysterious', { delay: 70 }); await selectBy(page, H(page, 'spaces node plan section length'), '10s'); });
+    await step('add-section', async () => { await press(page, H(page, 'spaces node plan add section')); await sleep(900); await press(page, H(page, 'spaces node plan add section')); await sleep(1200); });
+    await step('remove-section', async () => { await press(page, H(page, 'spaces node plan remove section').last()); await sleep(1500); });
   } },
 ];
 
