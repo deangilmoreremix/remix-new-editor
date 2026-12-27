@@ -85,4 +85,4 @@ This clip was recorded on smartvid.app as the QA account, SILENT (no audio track
 
 - spaces-music-composition: Space bar on the canvas opens the node palette; Music Prompt node (genre, mood, style, tempo, direction; Write music direction is only pointed at, never pressed); Composition Plan node (global and excluded styles, section styles and length, add two sections, remove one). The Music prompt result box and the section name and lyrics fields are not shown (the result only appears after Write music direction).
 
-Not recordable: the Spaces Find nodes search. Its panel is only mounted by `ToolbarStrip`, which nothing renders any more, so there is no way to open it in the live app (see `docs/help-audit-needs-clip/spaces-sets-edit.md`). Those cards (`spaces toolbar search`, `spaces panel find nodes`, `spaces panel node result`) stay text-only until the panel is reachable again or is removed.
+The Spaces Find nodes search no longer exists in the app (the toolbar that mounted it was not carried into the sidebar), so its three help cards and the unused `ToolbarStrip` and `SearchPanel` components were removed.
