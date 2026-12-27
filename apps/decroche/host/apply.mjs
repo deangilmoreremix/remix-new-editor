@@ -219,6 +219,36 @@ export const PATCHES = [
     replace: 'SmartSales AI',
     why: 'every French interface string (the verb "Décrocher" is untouched)',
   },
+  // ---- Hosted wording for the key problems: the customer's OpenAI key is managed in SmartVideo (Settings, API keys), not in this app's
+  // own settings page, so the messages say where to go. One text for every AI request (call, onboarding analysis, /prepare).
+  {
+    id: 'ai-problem-key-missing-en',
+    file: 'translations/messages.en.yaml',
+    find: `        key_missing: 'No OpenAI key is saved for this account: add yours in Settings, then try again.'`,
+    replace: `        key_missing: 'Add your OpenAI key in SmartVideo Settings (API keys) to use Advanced AI. Free Practice, Local AI and the Academy never need a key.'`,
+    why: 'a hosted customer adds the key in SmartVideo, not in a pod-native settings page',
+  },
+  {
+    id: 'ai-problem-key-rejected-en',
+    file: 'translations/messages.en.yaml',
+    find: `        key_rejected: 'OpenAI refused your API key. Check it in Settings (OpenAI key), then try again.'`,
+    replace: `        key_rejected: 'OpenAI refused your API key. Check it in SmartVideo Settings (API keys), then try again.'`,
+    why: 'a hosted customer fixes the key in SmartVideo',
+  },
+  {
+    id: 'ai-problem-key-missing-fr',
+    file: 'translations/messages.fr.yaml',
+    find: `        key_missing: 'Aucune clé OpenAI n''est enregistrée pour ce compte : ajoutez la vôtre dans les réglages, puis réessayez.'`,
+    replace: `        key_missing: 'Ajoutez votre clé OpenAI dans les Réglages de SmartVideo (Clés API) pour utiliser l''IA avancée. L''entraînement gratuit, l''IA locale et l''Académie n''ont jamais besoin de clé.'`,
+    why: 'a hosted customer adds the key in SmartVideo, not in a pod-native settings page',
+  },
+  {
+    id: 'ai-problem-key-rejected-fr',
+    file: 'translations/messages.fr.yaml',
+    find: `        key_rejected: 'OpenAI a refusé votre clé d''API. Vérifiez-la dans les réglages (clé OpenAI), puis réessayez.'`,
+    replace: `        key_rejected: 'OpenAI a refusé votre clé d''API. Vérifiez-la dans les Réglages de SmartVideo (Clés API), puis réessayez.'`,
+    why: 'a hosted customer fixes the key in SmartVideo',
+  },
   {
     id: 'brand-theme-color',
     file: 'templates/base.html.twig',
