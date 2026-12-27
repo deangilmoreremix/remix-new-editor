@@ -25,7 +25,9 @@ export const slotFields = () => ({
   viewerCtaAt: { type: 'number', label: 'Show a button at (seconds, 0 = off; always shown here in the editor)', min: 0 },
   viewerCtaLabel: { type: 'text', label: 'Button text on the video' },
   viewerCtaUrl: { type: 'text', label: 'Button link on the video (web link, mailto: or #lead)' },
+  viewerExtras: { type: 'radio', label: 'Speed menu and Picture-in-Picture button under the video', options: [{ label: 'No', value: 'no' }, { label: 'Yes', value: 'yes' }] },
+  viewerQualities: { type: 'textarea', label: 'Other versions of the video for a Quality menu (one per line: 720p | https://link-to-the-video-file; the page\'s own video is always the first choice)' },
   bakedPlay: { type: 'radio', label: "The design's picture already shows a play button", options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
 });
 
-export const SLOT_DEFAULTS = { slotImage: '', slotVideo: '', bakedPlay: 'no', viewerType: 'auto', viewerCover: '', viewerAlt: '', viewerAspect: '', viewerControls: 'yes', viewerAutoplay: 'no', viewerLoop: 'no', viewerCaption: '', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '' };
+export const SLOT_DEFAULTS = { slotImage: '', slotVideo: '', bakedPlay: 'no', viewerType: 'auto', viewerCover: '', viewerAlt: '', viewerAspect: '', viewerControls: 'yes', viewerAutoplay: 'no', viewerLoop: 'no', viewerCaption: '', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerExtras: 'no', viewerQualities: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '' };

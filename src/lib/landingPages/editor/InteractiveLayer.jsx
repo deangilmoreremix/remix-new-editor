@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import '../../../../styles/interactive-video.css';
 import { activeAt, chapterAt, clampTime, captionAt, crossed, buildVtt } from '../interactive/cues.js';
 import { MultiStepFormView } from './MultiStepForm.jsx';
+import { QuestionView } from './QuestionView.jsx';
 import { setPreviewVideo } from '../interactive/playhead.js';
 
 /** Where the picture really is inside a letterboxed <video> (object-fit: contain), so percent hotspots sit on the picture, not the black bars. */
@@ -105,13 +106,13 @@ export function InteractiveLayer({ video, cues, handlers = {}, preview = false, 
   // Timed forms and branch prompts open when the playhead crosses their start; a seek back past the start re-arms them (replay).
   useEffect(() => {
     const prev = prevT.current; prevT.current = t;
-    const timed = [...(cues.forms || []).map((c) => ({ k: 'form', c })), ...(cues.branches || []).map((c) => ({ k: 'branch', c }))];
-    timed.forEach(({ c }) => { if (t < c.start - 0.3) fired.current.delete(c.id); });
+    const timed = [...(cues.forms || []).map((c) => ({ k: 'form', c })), ...(cues.questions || []).map((c) => ({ k: 'question', c })), ...(cues.branches || []).map((c) => ({ k: 'branch', c }))];
+    timed.forEach(({ k, c }) => { if (t < c.start - 0.3) fired.current.delete(`${k}:${c.id}`); });
     if (preview || !live || dialog) return;
-    const hit = timed.find(({ c }) => !fired.current.has(c.id) && crossed(c, prev, t));
+    const hit = timed.find(({ k, c }) => !fired.current.has(`${k}:${c.id}`) && crossed(c, prev, t));
     if (!hit) return;
-    fired.current.add(hit.c.id);
-    if (hit.k === 'branch' || hit.c.pause) video?.pause?.();
+    fired.current.add(`${hit.k}:${hit.c.id}`);
+    if (hit.k === 'branch' || hit.c.pause) video?.pause?.();   // forms and questions pause unless the owner unticked Pause
     setDialog(hit);
     emit({ kind: 'cue_shown', componentId: `${hit.k}-${hit.c.id}`, value: t });
   }, [t]);
@@ -219,7 +220,7 @@ export function InteractiveLayer({ video, cues, handlers = {}, preview = false, 
           </div>
         ) : null}
         {dialog ? (
-          <div className="pk-iv-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label={dialog.k === 'form' ? (dialog.c.form.title || 'Form') : dialog.c.prompt}>
+          <div className="pk-iv-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label={dialog.k === 'form' ? (dialog.c.form.title || 'Form') : dialog.k === 'question' ? dialog.c.label : dialog.c.prompt}>
             {dialog.k === 'branch' ? (
               <div className="pk-iv-panel">
                 <h3 className="pk-iv-h">{dialog.c.prompt}</h3>
@@ -229,6 +230,11 @@ export function InteractiveLayer({ video, cues, handlers = {}, preview = false, 
                   ))}
                 </div>
                 <button type="button" className="pk-iv-skip" onClick={() => closeDialog(true)}>Keep watching</button>
+              </div>
+            ) : dialog.k === 'question' ? (
+              <div className="pk-iv-panel">
+                <QuestionView cue={dialog.c} preview={preview} onClose={() => closeDialog(true)}
+                  onSubmit={(fields) => handlers.onLead?.(fields, { kind: 'lead-form' }) ?? { error: 'Your answer could not be sent.' }} />
               </div>
             ) : (
               <div className="pk-iv-panel">

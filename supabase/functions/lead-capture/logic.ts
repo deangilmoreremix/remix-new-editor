@@ -403,6 +403,17 @@ export function emailProblem(data: Record<string, string>, opts: { blockDisposab
   return "";
 }
 
+/**
+ * Page lead route (/p/<slug>): the format of any filled-in field whose name looks like an email. A blank optional field is fine (the
+ * form's own required check is in the browser); a non-blank value that is not an address is refused. Not used for call-attempt.
+ */
+export function pageEmailProblem(data: Record<string, string>, kind?: unknown): string {
+  if (kind === "call-attempt") return "";
+  const filled: Record<string, string> = {};
+  for (const [k, v] of Object.entries(data)) if (/e-?mail/i.test(k) && String(v ?? "").trim() !== "") filled[k] = v;
+  return emailProblem(filled);
+}
+
 /** The owner of a published page or video is a guest (a visitor with no account). Guests may not have leads relayed to webhooks. */
 export function isGuestOwner(ownerId: unknown): boolean {
   return String(ownerId ?? "").startsWith("guest_");
@@ -420,6 +431,38 @@ export function needsHumanCheck(kind: unknown): boolean {
 /** Extra throwaway domains an operator can add without a code change (comma-separated, e.g. env LEAD_EXTRA_DISPOSABLE_DOMAINS). */
 export function parseExtraDomains(raw: string | undefined | null): string[] {
   return String(raw ?? "").split(",").map((d) => d.trim().toLowerCase().replace(/^@/, "")).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
+}
+
+/** An identical resend by the same visitor within this window is one inquiry, not two (VP-078, ported from OpenHiggsBolt leadStore). */
+export const RESEND_WINDOW_MS = 10 * 60_000;
+/** Answers that change on every press of Send (a timestamp), so they do not make a resend look different. */
+const VOLATILE_ANSWERS = new Set(["ACKNOWLEDGED AT"]);
+const comparable = (d: Record<string, unknown>): Record<string, string> =>
+  Object.fromEntries(Object.entries(d ?? {}).filter(([k]) => !VOLATILE_ANSWERS.has(k)).map(([k, v]) => [k, String(v ?? "").trim().toLowerCase()]));
+/**
+ * Whether this submission repeats one stored in the last RESEND_WINDOW_MS: the same kind, the same answers (case-insensitive, a timestamp
+ * answer ignored), from the same personal link and browser. A lead with an email is already handled by the email_key unique index, so this
+ * covers the leads that have none (a proposal acknowledgment, a name-only form): a double click or a retry stores one row, not two.
+ * A different answer, a different person (link or browser) or the same one after the window is never a resend. Best effort: no rows -> false.
+ */
+export function isQuickResend(
+  recent: { data?: Record<string, unknown> | null; kind?: string | null; source?: Record<string, unknown> | null; created_at?: string | null }[] | null | undefined,
+  submission: { data: Record<string, string>; kind: string; contactId: string | null; userAgent: string | null },
+  now: number = Date.now(),
+): boolean {
+  const mine = comparable(submission.data);
+  const keys = Object.keys(mine).sort();
+  if (!keys.length) return false;
+  return (recent ?? []).some((r) => {
+    const at = Date.parse(String(r?.created_at ?? ""));
+    if (!Number.isFinite(at) || now - at > RESEND_WINDOW_MS || at > now + 60_000) return false;
+    if ((r.kind || submission.kind) !== submission.kind) return false;
+    const src = (r.source ?? {}) as Record<string, unknown>;
+    if ((src.contactId ?? null) !== submission.contactId || (src.userAgent ?? null) !== submission.userAgent) return false;
+    const theirs = comparable((r.data ?? {}) as Record<string, unknown>);
+    const tk = Object.keys(theirs).sort();
+    return tk.length === keys.length && tk.every((k, i) => k === keys[i] && theirs[k] === mine[k]);
+  });
 }
 
 /** The email lead (first valid email answer) as a case-insensitive key, or "" when the lead gave none. */
@@ -715,3 +758,15 @@ export function leadConfigFor(project: Json, kind: string, clipId: string | null
   return { config: null, listBuilder: false };
 }
 
+
+/**
+ * Does a landing page's saved config take lead submissions? The old template pages can switch their one form off
+ * (`config.form.enabled === false`). An editable-design page keeps its forms inside the design (`config.editor`), but its saved config
+ * still carries the base `form` block with `enabled: false` (templates.js defaultConfig), so that flag must not refuse its forms.
+ */
+export function pageTakesLeads(config: Json | null | undefined): boolean {
+  const form = (config?.form ?? null) as Json | null;
+  if (!form || form.enabled !== false) return true;
+  const editor = config?.editor as Json | null | undefined;
+  return !!(editor && typeof editor === "object" && Array.isArray((editor as Json).content));
+}
