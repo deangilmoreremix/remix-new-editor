@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
+import { render } from '@testing-library/react'
+import React from 'react'
+import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, overrideRun, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
 
 const LRE = '\u202A', RLE = '\u202B', PDF = '\u202C', LRO = '\u202D', RLO = '\u202E', LRI = '\u2066', RLI = '\u2067', FSI = '\u2068', PDI = '\u2069', RLM = '\u200F', LRM = '\u200E'
 const AR = 'خ'
@@ -115,5 +117,39 @@ describe('overrides and the stroke (final18)', () => {
     expect(strokeUnderlayEligible({ ...base, lines, mixed: true, wordMode: true })).toBe(false)
     expect(strokeUnitEligible({ ...base, lines, wordMode: true })).toBe(false)
     expect(strokeUnitEligible({ ...base, lines: ['Call now'], wordMode: true })).toBe(true)
+  })
+})
+
+describe('overrides drawn exactly for the exporter (final21)', () => {
+  const text = (node: React.ReactNode) => render(React.createElement('div', null, node)).container.textContent
+  it('analyzeRuns marks the characters an override forces, nothing else', () => {
+    const a = analyzeRuns(`a ${RLO}(bc)${PDF} d`)
+    expect(a.forced).toEqual([null, null, 'R', 'R', 'R', 'R', null, null])
+    expect(analyzeRuns(`a ${LRE}(b)${PDF}`).forced).toBeUndefined()
+    // a left-to-right override in plain left-to-right text changes nothing, so it is left alone; with a right-to-left letter in the line it is kept
+    expect(analyzeRuns(`${LRO}x(y)${PDF}z`).forced?.filter(Boolean).length).toBe(0)
+    expect(analyzeRuns(`${AR} ${LRO}x(y)${PDF}z`).forced?.filter(Boolean).length).toBe(4)
+  })
+  it('RLO reverses the run and mirrors its brackets, LRO keeps the order', () => {
+    expect(text(overrideRun('(20%)', 'R', 0))).toBe('(%02)')
+    expect(text(overrideRun('[ab]', 'R', 0))).toBe('[ba]')
+    expect(text(overrideRun('(20%)', 'L', 0))).toBe('(20%)')
+  })
+  it('letters of a right-to-left script are written reversed in an isolate of their own, as presentation forms for Arabic', () => {
+    const hebrew = render(React.createElement('div', null, overrideRun('אבג', 'L', 0))).container
+    expect(hebrew.textContent).toBe('גבא')
+    const arabic = render(React.createElement('div', null, overrideRun('خدمة', 'L', 0))).container.textContent as string
+    expect(arabic).toBe('\uFE94\uFEE3\uFEAA\uFEA7')
+  })
+  it('realRuns wraps each forced word and leaves the rest of the line alone', () => {
+    const t = `Save ${RLO}(20%) today${PDF} now`
+    const a = analyzeRuns(t)
+    const out = render(React.createElement('div', null, realRuns(t, 0, a))).container
+    const runs = [...out.querySelectorAll('[data-testid="override-run"]')].map((n) => n.textContent)
+    expect(runs).toEqual(['(%02)', 'yadot'])
+    expect(out.textContent?.startsWith('Save ')).toBe(true)
+  })
+  it('never throws on odd input', () => {
+    for (const t of [`${RLO}`, `${LRO}${PDF}${PDF}`, `${RLO}${'(' .repeat(200)}`, `${LRO}${AR}${AR}\u064E${AR}`]) expect(() => realRuns(t, 0, analyzeRuns(t))).not.toThrow()
   })
 })

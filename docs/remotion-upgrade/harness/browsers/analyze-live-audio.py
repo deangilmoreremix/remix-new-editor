@@ -52,6 +52,14 @@ def vo_onset(x):
     return None if t4 is None else t4 - 0.1
 t_vo_rec = vo_onset(rec); t_vo_exp = vo_onset(exp_)
 t0_rec = t_vo_rec - 3.0; t0_exp = t_vo_exp - 3.0
+# T0=music: anchor on the MUSIC instead (the loop tone switches 1000 -> 1500 Hz at media 2.0 s). Needed after a main-thread stall: the voice-over then
+# correctly joins mid-file (media ~0.3 s, the 2 kHz pip and the first carrier cycles are skipped) so the pip / carrier anchor above lands 0.2-0.3 s late.
+if os.environ.get('T0') == 'music':
+    def music_t0(x):
+        t = onset(x, 1500, 0.1, start=2.0)
+        return None if t is None else t - 2.0
+    t0_rec = music_t0(rec); t0_exp = music_t0(exp_)
+    t_vo_rec = t0_rec + 3.0; t_vo_exp = t0_exp + 3.0
 res['alignment'] = {'voiceover pip onset in recording (s)': t_vo_rec, 'implied video t=0 in recording (s)': t0_rec, 'pip onset in export (s)': t_vo_exp, 'export offset vs 3.000 (ms)': (t_vo_exp - 3.0) * 1000}
 # the first audible music sample: fade starts at gain 0, so use 1000 Hz amp > 0.01
 t_m_rec = onset(rec, 1000, 0.01, start=max(t0_rec - 0.5, 0)); t_m_exp = onset(exp_, 1000, 0.01)

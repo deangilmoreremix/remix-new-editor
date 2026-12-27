@@ -51,7 +51,7 @@ import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpaci
 import { audioClockLeadFrames } from './audioClock'
 import { lookStyleEffects } from './lookStyleEffects'
 import { makeUnitGradient } from './unitGradient'
-import { OutlineStrokeUnderlay, StrokedCtaLabel, analyzeRuns, breakParts, neutralizeBidiOverrides, pieceStarts, realRuns, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, analyzeRuns, breakParts, pieceStarts, realRuns, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
 import { BlurGroupMark, TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
@@ -800,7 +800,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const isText = TEXT_LAYER_KINDS.includes(layer.kind)
           const isDesign = layer.kind === 'design'
           if (!isImage && !isText && !isDesign) return null
-          const text = isText ? neutralizeBidiOverrides(applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase)) : ''
+          const text = isText ? applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase) : ''
           const imageUrl = isImage ? resolveLayerImageUrl(layer, brand) : ''
           if (isText && !text.trim()) return null
           // An offer that only falls back to a value identical to the headline or the name adds nothing (businessLayout.ts).
