@@ -1346,6 +1346,29 @@
       "featureIds": [
         "spaces-tab-sidebar-and-canvas"
       ]
+    },
+    {
+      "id": "spaces-music-composition",
+      "title": "Spaces: Music prompt and Composition plan nodes",
+      "summary": "Add a Music Prompt node and fill genre, mood, style, tempo and the direction (Write music direction is only pointed at), then add a Composition Plan node, set global and excluded styles, style and length a section, add sections and remove one.",
+      "keywords": [
+        "music prompt",
+        "composition plan",
+        "genre",
+        "mood",
+        "style",
+        "tempo",
+        "sections",
+        "global styles",
+        "add section",
+        "remove section"
+      ],
+      "file": "spaces-music-composition.mp4",
+      "poster": "spaces-music-composition.poster.webp",
+      "seconds": 59,
+      "featureIds": [
+        "spaces-tab-sidebar-and-canvas"
+      ]
     }
   ]
 }
