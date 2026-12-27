@@ -17,13 +17,16 @@ const SHAPE_TOLERANCE = 0.05; // within 5% of a common shape counts as that shap
 // (427:240, 92:39, 40:17), which reads as noise; show the nearest common shape (16:9, 21:9, ...)
 // and keep the raw string only when nothing is close.
 export function aspectLabel(aspectRatio) {
-  const m = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*$/.exec(aspectRatio || '');
-  if (!m) return aspectRatio || '';
+  const raw = String(aspectRatio ?? '').trim();
+  const m = /^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/.exec(raw);
+  if (!m) return raw;
   const ratio = Number(m[1]) / Number(m[2]);
-  if (!(ratio > 0) || !Number.isFinite(ratio)) return aspectRatio;
+  if (!(ratio > 0) || !Number.isFinite(ratio)) return raw;
+  // The nearest shape is picked by log distance (symmetric for wide and tall); it is accepted only
+  // when the ratio is within 5% of that shape, measured relative to the shape.
   let best = SHAPES[0];
   for (const s of SHAPES) if (Math.abs(Math.log(s[1] / ratio)) < Math.abs(Math.log(best[1] / ratio))) best = s;
-  return Math.abs(Math.log(best[1] / ratio)) <= SHAPE_TOLERANCE ? best[0] : String(aspectRatio).trim();
+  return Math.abs(ratio - best[1]) / best[1] <= SHAPE_TOLERANCE ? best[0] : raw;
 }
 
 const keyOf = (demo) => `${demo.sourceRepo || demo._source || ''}|${demo.slug}`;

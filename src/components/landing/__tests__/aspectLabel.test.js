@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { aspectLabel } from '../sections/minimax/relatedDemos.js';
+import { aspectLabel, pickRelatedDemos } from '../sections/minimax/relatedDemos.js';
 
 describe('aspectLabel', () => {
   it('maps unreduced ultrawide ratios to 21:9', () => {
@@ -16,5 +16,20 @@ describe('aspectLabel', () => {
     expect(aspectLabel('')).toBe('');
     expect(aspectLabel(undefined)).toBe('');
     expect(aspectLabel('auto')).toBe('auto');
+  });
+  it('accepts a ratio within 5% of a shape and rejects one just outside it', () => {
+    expect(aspectLabel('951:1000')).toBe('1:1');
+    expect(aspectLabel('1051:1000')).toBe('1051:1000');
+  });
+  it('trims padded values on every path', () => {
+    expect(aspectLabel(' auto ')).toBe('auto');
+    expect(aspectLabel(' 40:17 ')).toBe('21:9');
+    expect(aspectLabel(' 8:9 ')).toBe('8:9');
+  });
+  it('fills related demos with ones whose raw ratio reduces to the same common shape', () => {
+    const entry = (slug, aspectRatio) => ({ demo: { slug, aspectRatio, videoSrc: `/${slug}.mp4`, category: `c-${slug}`, _source: `s-${slug}` }, options: {} });
+    const me = entry('me', '40:17');
+    const list = [me, entry('ultrawide', '21:9'), entry('portrait', '9:16')];
+    expect(pickRelatedDemos(me.demo, list).map((e) => e.demo.slug)).toEqual(['ultrawide']);
   });
 });
