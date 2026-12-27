@@ -156,10 +156,18 @@ export function buildProposals(profile, puckData, opts = {}) {
     add({ path: `${lp.id}#logo`, label: lp.slot === 'header' ? 'Menu bar: logo' : `${LOGO_SLOT_LABEL[lp.slot]}: logo`, group: 'brand', next: lp.props.logo, source: provenanceOf(a?.provenance), itemIds: [lp.assetId], also,
       warnings: hand ? ['This replaces a logo address you put in this design.'] : [], notes: lp.warnings, logo: { slot: lp.slot, assetId: lp.assetId, by: lp.by, reason: lp.reason, backing: lp.props.logoBacking || '' } });
   });
+  // No approved logo for a slot: a design's own SAMPLE logo picture (the stock "/landing-art/" brand mark) must not stand in for the business, so it is replaced by the
+  // business name (the menu bar shows its brand text when there is no logo). A logo the owner typed, a {{companylogo}} token and a slot with an approved logo are never touched.
+  if (name) {
+    const planned = new Set(logoPlan.map((l) => l.id));
+    comps.filter((c) => ['NavBar', 'Hero', 'Footer'].includes(c.type) && c.props?.id && !planned.has(c.props.id) && /^\/landing-art\//.test(String(c.props.logo || '').trim())).forEach((c) => {
+      add({ path: `${c.props.id}#logo`, label: `${c.type === 'NavBar' ? 'Menu bar' : c.type}: sample logo replaced by the business name`, group: 'brand', next: '', source: provenanceOf(biz.name), notes: ['No approved logo was found, so the business name is shown instead of the design\'s sample logo.'] });
+    });
+  }
   const offColours = (profile?.brand?.rejectedColors || []).map((x) => String(x).toLowerCase());
   const colourPlan = planBrandColours((profile?.brand?.colors || []).filter((c) => !offColours.includes(String(c).toLowerCase())), puckData?.root?.props || {});
   if (colourPlan.accent && puckData?.root?.props) {
-    // VP-025: a site colour that already reads is used as is; otherwise the primary colour is darkened (or lightened on a dark page) just enough to reach 3:1.
+    // VP-025: a site colour that already reads is used as is; otherwise the primary colour is darkened (or lightened on a dark page) just enough to reach 4.5:1 (it is also used as text).
     add({ path: 'root#accent', label: 'Page accent colour', group: 'brand', next: colourPlan.accent.toLowerCase(), source: provenanceOf({ ...biz.name, method: 'css', kind: 'observed' }), warnings: colourPlan.adjusted ? [`Your site colour ${colourPlan.from} was too hard to read on this page, so it was adjusted to ${colourPlan.accent} (${colourPlan.contrast}:1).`] : [] });
   }
 
@@ -347,6 +355,21 @@ export function buildProposals(profile, puckData, opts = {}) {
     const alt = clip(a.alt || a.context, 120);
     if (ok && alt) add({ path: `${gallery[i].props.id}#alt`, label: `Picture ${i + 1} description`, group: 'gallery', next: alt, source: provenanceOf(a.provenance), itemIds: [a.id] });
   });
+  // ---- hero and about pictures (VP-006 / VP-027): the best approved, rights-cleared main picture for the Hero (behind the headline in the photo-story
+  // arrangement, else the picture shown before the video plays) and a different one for the first Text + picture section. The Hero and About pictures may also appear in the gallery (a small set of pictures still gives a gallery). Only pictures in `profile.assets` (already reduced to approved + rights-cleared by approvedView) are ever used.
+  const imageAssets = (profile?.assets || []).filter((a) => a.type === 'image' && !a.isSiteLogo && a.category !== 'logo' && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights) && httpsLink(a.url));
+  const usedPics = [];
+  const pictureProposal = (comp, field, role, label, notIds) => {
+    if (!comp) return;
+    const ranked = rankAssetsForRole(imageAssets.filter((a) => !notIds.includes(a.id)), role, { profile }).filter((r) => !r.duplicateOf).map((r) => r.asset);
+    const a = ranked[0];
+    if (!a) return;
+    add({ path: `${comp.props.id}#${field}`, label, group: 'gallery', next: httpsLink(a.url), source: provenanceOf(a.provenance), itemIds: [a.id], warnings: a.alt || a.context ? [] : ['No description for screen readers was found. Add one after applying.'] });
+    usedPics.push(a.id);
+  };
+  pictureProposal(hero, hero?.props?.variant === 'story' ? 'background' : 'photo', 'hero', 'Hero picture', usedPics);
+  const aboutBlock = first('Showcase')[0];
+  if (aboutBlock) pictureProposal(aboutBlock, aboutBlock.props.variant === 'band' ? 'background' : 'image', 'gallery', 'About picture', usedPics);
   // The other approved pictures go into one gallery section (the owner picks which, in what order and the layout; the ones above are not repeated).
   const placedIds = pics.slice(0, gallery.length).map((a) => a.id);
   if (!extraSection('gallery', { exclude: placedIds }) && pics.length && !gallery.length && !insert) unplaced.push({ what: 'Pictures', why: 'This design has no picture section. Use the picture picker in a section instead.' });

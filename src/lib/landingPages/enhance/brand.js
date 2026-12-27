@@ -90,22 +90,28 @@ const mixHex = (hex, target, t) => {
 };
 
 /**
- * VP-025: the page accent from the APPROVED site colours, reliably. The first colour that already reads (3:1) on the page background wins untouched.
- * When none does, the first (primary) colour is darkened (or lightened on a dark page) in small steps until it reaches 3:1, so the brand hue is kept
- * instead of being dropped for the design's default. `adjusted` says so, and `from` keeps the original for the review screen. Never throws.
+ * VP-025: the page accent from the APPROVED site colours, reliably. The brand's primary (first) colour is used as is when it reads on the page background,
+ * else it is darkened (or lightened on a dark page) in small steps until it does, so the brand hue is kept instead of being dropped for the design's default;
+ * a later colour is used only when the primary cannot be made to read. `adjusted` says so, and `from` keeps the original for the review screen. Never throws.
+ * The accent is also used as TEXT (links, big numbers, highlighted headline words), so it must reach the 4.5:1 of normal text, not only the 3:1 of large type.
  */
+export const ACCENT_MIN = 4.5;
 export function planBrandColours(colors, rootProps = {}) {
   const bg = HEX6.test(rootProps?.background || '') ? rootProps.background : '#ffffff';
   const list = [...new Set((colors || []).filter((c) => typeof c === 'string' && HEX6.test(c)).map((c) => c.toLowerCase()))];
-  const ok = list.find((c) => contrastRatio(c, bg) >= 3);
-  if (ok) return { accent: ok, from: ok, adjusted: false, background: bg, contrast: Number(contrastRatio(ok, bg).toFixed(2)) };
   if (!list.length) return { accent: '', from: '', adjusted: false, background: bg, contrast: 0 };
+  // The brand's primary colour (the first) is kept: as is when it already reads, else darkened (or lightened on a dark page) in small steps until it does.
   const dark = contrastRatio('#000000', bg) > contrastRatio('#ffffff', bg) ? false : true;   // dark page -> lighten, light page -> darken
   const target = dark ? '#ffffff' : '#000000';
-  for (let i = 1; i <= 20; i += 1) {
-    const c = mixHex(list[0], target, i / 20);
-    if (contrastRatio(c, bg) >= 3) return { accent: c, from: list[0], adjusted: true, background: bg, contrast: Number(contrastRatio(c, bg).toFixed(2)) };
-  }
+  const fit = (hex) => {
+    if (contrastRatio(hex, bg) >= ACCENT_MIN) return { accent: hex, from: hex, adjusted: false, background: bg, contrast: Number(contrastRatio(hex, bg).toFixed(2)) };
+    for (let i = 1; i <= 20; i += 1) {
+      const c = mixHex(hex, target, i / 20);
+      if (contrastRatio(c, bg) >= ACCENT_MIN) return { accent: c, from: hex, adjusted: true, background: bg, contrast: Number(contrastRatio(c, bg).toFixed(2)) };
+    }
+    return null;
+  };
+  for (const hex of list) { const r = fit(hex); if (r) return r; }   // the primary first; a later colour only when the primary cannot be made to read
   return { accent: '', from: list[0], adjusted: false, background: bg, contrast: 0 };
 }
 
@@ -189,12 +195,43 @@ export function brandKitFrom(profile, { tone } = {}) {
   };
 }
 
-/** Apply a brand kit to a page's root props (accent + fonts); returns a new root-props object. */
-export function applyBrandKitToRoot(rootProps, kit) {
-  const next = { ...(rootProps || {}) };
-  const accent = planBrandColours(kit?.colors, next).accent;
-  if (accent) next.accent = accent;
-  if (kit?.fonts?.[0] && SUPPORTED_FONTS.has(kit.fonts[0])) next.headingFont = kit.fonts[0];
-  if (kit?.fonts?.[1] && SUPPORTED_FONTS.has(kit.fonts[1])) next.bodyFont = kit.fonts[1];
-  return next;
+const ROOT_LABEL = { accent: 'accent colour', secondary: 'secondary colour', headingFont: 'heading font', bodyFont: 'body font', text: 'text colour' };
+const sameVal = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+
+/**
+ * What a brand kit would put on a page's root (accent, secondary, fonts, and a readable text colour), and what it must leave alone.
+ * `applied` is what the kit last wrote (kept in the kit as `applied`): a value the owner has changed since is theirs and is `kept`, never
+ * overwritten, unless `force` lists it. Without `applied` (first time) nothing counts as hand-made. Pure.
+ * @returns {{props:object, applied:object, changed:string[], kept:string[]}}
+ */
+export function planBrandRoot(rootProps, kit, { applied = null, force = [] } = {}) {
+  const cur = { ...(rootProps || {}) };
+  const next = { ...cur };
+  const changed = []; const kept = []; const wrote = { ...(applied || {}) };
+  const set = (key, value) => {
+    if (!value) return;
+    const mine = applied && applied[key] !== undefined;
+    const manual = mine && cur[key] && !sameVal(cur[key], applied[key]) && !sameVal(cur[key], value);
+    if (manual && !force.includes(key)) { kept.push(key); return; }
+    if (!sameVal(cur[key], value)) changed.push(key);
+    next[key] = value; wrote[key] = value;
+  };
+  const acc = planBrandColours(kit?.colors, cur);
+  set('accent', acc.accent);
+  // The secondary colour: the next site colour that is not the accent, kept readable the same way.
+  const rest = (kit?.colors || []).filter((c) => !sameVal(c, acc.from) && !sameVal(c, acc.accent));
+  const sec = rest.length ? planBrandColours(rest, cur).accent : '';
+  set('secondary', sec);
+  set('headingFont', kit?.fonts?.[0] && SUPPORTED_FONTS.has(kit.fonts[0]) ? kit.fonts[0] : '');
+  set('bodyFont', kit?.fonts?.[1] && SUPPORTED_FONTS.has(kit.fonts[1]) ? kit.fonts[1] : '');
+  // Page text must stay readable on the page background (4.5:1); a text colour that does not read is replaced by the best of black and white.
+  const bg = HEX6.test(next.background || '') ? next.background : '#ffffff';
+  const txt = HEX6.test(next.text || '') ? next.text : '#0f172a';
+  if (contrastRatio(txt, bg) < 4.5) { const fix = readableOn(bg); if (fix && !(applied && cur.text && !sameVal(cur.text, applied.text) && applied.text !== undefined)) { next.text = fix; changed.push('text'); wrote.text = fix; } }
+  return { props: next, applied: wrote, changed, kept, labels: ROOT_LABEL };
+}
+
+/** Apply a brand kit to a page's root props (accent, secondary, fonts); returns a new root-props object. Hand-made values recorded against `opts.applied` are kept. */
+export function applyBrandKitToRoot(rootProps, kit, opts = {}) {
+  return planBrandRoot(rootProps, kit, opts).props;
 }

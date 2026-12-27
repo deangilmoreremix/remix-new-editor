@@ -104,6 +104,11 @@ function sanitizeBrandKit(raw) {
     tone: typeof r.tone === 'string' ? clip(r.tone, 40) : null,
     sourceProfileRevision: Math.max(0, Math.floor(Number(r.sourceProfileRevision)) || 0),
   };
+  // What the brand last wrote on the page's root (so a colour or font the owner changed since is never overwritten): hex colours and font keys only.
+  const ap = obj(r.applied); const applied = {};
+  ['accent', 'secondary', 'text'].forEach((k) => { if (HEX6.test(String(ap[k] || ''))) applied[k] = String(ap[k]).toLowerCase(); });
+  ['headingFont', 'bodyFont'].forEach((k) => { const v = clip(ap[k], 40).replace(/[^a-z0-9-]/gi, ''); if (v) applied[k] = v; });
+  if (Object.keys(applied).length) kit.applied = applied;
   return kit.name || kit.colors.length || kit.logoUrl || kit.tagline ? kit : null;
 }
 
