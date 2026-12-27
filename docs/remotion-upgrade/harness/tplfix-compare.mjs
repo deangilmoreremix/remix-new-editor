@@ -12,6 +12,21 @@ const aspect = opt('aspect', '16:9'), N = Number(opt('n', 8)), shard = opt('shar
 const PORT = process.env.PORT ?? 5312
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } })
+if (process.env.MODE) await page.addInitScript((mode) => {
+  // slice final23: snap the baseline of every fillText in LOCAL space (the space of the scaled ancestor) with a candidate rule
+  const log = (window.__fl = [])
+  for (const K of [CanvasRenderingContext2D, self.OffscreenCanvasRenderingContext2D].filter(Boolean)) { const o = K.prototype.fillText
+    K.prototype.fillText = function (t, x, y, w) {
+      const m = this.getTransform(); let ny = y
+      const A = this.measureText(t).fontBoundingBoxAscent
+      if (mode === 'round') ny = Math.round(y)
+      else if (mode === 'top') ny = Math.round(y - A) + A
+      else if (mode === 'topint') ny = Math.round(y - A) + Math.round(A)
+      else if (mode === 'ceilA') ny = Math.round(y - A) + Math.ceil(A)
+      else if (mode === 'floorA') ny = Math.round(y - A) + Math.floor(A)
+      if (log.length < 3) log.push([t.slice(0, 12), +y.toFixed(3), +A.toFixed(3), +ny.toFixed(3), m.d])
+      return o.call(this, t, x, ny, w) } }
+}, process.env.MODE)
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)
