@@ -8,6 +8,7 @@ import { createProject } from '../persist/projectStore';
 let pending: File | null = null;
 let seen = '';
 let listener: ((file: File) => void) | null = null;
+let onPending: (() => void) | null = null;
 
 export function listenForSmartvideoMedia(): void {
   window.addEventListener('message', (event: MessageEvent) => {
@@ -20,11 +21,27 @@ export function listenForSmartvideoMedia(): void {
     seen = data.id;
     if (listener) { listener(data.file); return; }
     pending = data.file;
-    // No project is open yet: make one, so the editor has somewhere to put the video.
-    if (!/^#\/editor\//.test(window.location.hash)) {
-      void createProject(data.file.name, emptyProjectDoc()).then((project) => navigateTo(`#/editor/${project.id}`));
-    }
+    onPending?.();
   });
+}
+
+/** With no project open, make one for the handed-over video. The project list is refreshed before opening it. */
+export function useSmartvideoProject(refresh: () => Promise<unknown>): void {
+  const latest = useRef(refresh);
+  latest.current = refresh;
+  useEffect(() => {
+    let creating = false;
+    const open = async () => {
+      if (!pending || creating || /^#\/editor\//.test(window.location.hash)) return;
+      creating = true;
+      const project = await createProject(pending.name, emptyProjectDoc());
+      await latest.current();
+      navigateTo(`#/editor/${project.id}`);
+    };
+    onPending = () => { void open(); };
+    onPending();
+    return () => { onPending = null; };
+  }, []);
 }
 
 /** The open editor imports whatever was handed over, now or later. */

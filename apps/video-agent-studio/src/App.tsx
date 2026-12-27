@@ -8,6 +8,7 @@ import {
 import { AppSplash, DashboardRoute, EditorRoute } from './app/AppViews';
 import { useInferenceWarmup } from './hooks/useInferenceWarmup';
 import { useUiScaleShortcuts } from './hooks/useUiScaleShortcuts';
+import { useSmartvideoProject } from './media/smartvideoHandoff';
 
 export default function App() {
   const t = useT();
@@ -17,6 +18,7 @@ export default function App() {
   useInferenceWarmup(route.name === 'editor' && window.isSecureContext);
   useUiScaleShortcuts();
   const { projects, refresh } = useProjects();
+  useSmartvideoProject(refresh); // [smartvideo] "Edit video" from the Library
 
   if (!projects) return <AppSplash text={t('加载中…')} />;
   if (route.name === 'editor') {
