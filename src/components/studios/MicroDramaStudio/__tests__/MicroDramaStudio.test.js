@@ -113,6 +113,21 @@ describe('MicroDrama Studio', () => {
       expect(button('Write script again').disabled).toBe(false);
     });
 
+    it('treats unsaved settings as edits and reloads after a failed action', async () => {
+      await start();
+      type('another story');
+      button('Script').click();
+      expect(button('Write script again').disabled).toBe(true);
+      button('Discard').click();
+      await tick();
+      projects.action.mockRejectedValue(new Error('timed out'));
+      projects.get.mockResolvedValue(project({ task: { running: true, message: 'Writing' } }));
+      button('Write script again').click();
+      await tick();
+      expect(studio.textContent).toContain('Writing');
+      expect(button('Write script again').disabled).toBe(true);
+    });
+
     it('will not export with missing clips unless asked, and gives every control hover help', async () => {
       await start();
       projects.get.mockResolvedValue(project());

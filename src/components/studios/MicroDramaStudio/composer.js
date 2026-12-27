@@ -12,7 +12,7 @@ const IDEAS = ['A lone astronaut discovers an alien structure on Mars', 'A night
 const CHEVRON = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" class="opacity-20 group-hover:opacity-100 transition-opacity"><path d="M6 9l6 6 6-6"/></svg>';
 const DEFAULTS = { mode: 'idea2video', style: 'Cinematic', ratio: '16:9', seconds: '5', model: 'seedance' };
 
-export function createComposer(dropdown, { onMake, onSteps, onSave, onNew }) {
+export function createComposer(dropdown, { onMake, onSteps, onSave, onNew, onEdit }) {
   const settings = { ...DEFAULTS };
   let state = { busy: false, saving: false, editing: false, locked: false };
   const node = el('div', 'w-full relative z-40 animate-fade-in-up');
@@ -49,7 +49,7 @@ export function createComposer(dropdown, { onMake, onSteps, onSave, onNew }) {
     pickers.push(show);
     btn.onclick = (e) => {
       e.stopPropagation();
-      dropdown.open(key, btn, heading, options, settings[key], (it) => { settings[key] = it.id; show(); updateMode(); });
+      dropdown.open(key, btn, heading, options, settings[key], (it) => { settings[key] = it.id; show(); updateMode(); onEdit(); });
     };
     return btn;
   };
@@ -64,7 +64,7 @@ export function createComposer(dropdown, { onMake, onSteps, onSave, onNew }) {
   advanced.append(el('div', SECTION_LABEL, 'Clips and extra requirements'), advancedPills, notes);
 
   const ideasBtn = pill('md-ideas-btn', 'Ideas', 'Ideas', 'Fills the prompt with an example story idea.');
-  const useIdea = (text) => { textarea.value = text; refresh(); textarea.focus(); };
+  const useIdea = (text) => { textarea.value = text; refresh(); textarea.focus(); onEdit(); };
   ideasBtn.onclick = (e) => { e.stopPropagation(); dropdown.open('ideas', ideasBtn, 'Ideas', IDEAS.map((t) => ({ id: t, label: t })), null, (it) => useIdea(it.label)); };
   const advancedBtn = pill('md-advanced-btn', 'Advanced', 'Advanced', 'Shows clip length, video model and extra requirements.');
   advancedBtn.onclick = (e) => {
@@ -112,7 +112,8 @@ export function createComposer(dropdown, { onMake, onSteps, onSave, onNew }) {
     steps.disabled = saving || empty;
     save.disabled = saving || locked || empty;
   }
-  textarea.oninput = () => { grow(); refresh(); };
+  textarea.oninput = () => { grow(); refresh(); onEdit(); };
+  title.oninput = notes.oninput = () => onEdit();
 
   updateMode();
   refresh();

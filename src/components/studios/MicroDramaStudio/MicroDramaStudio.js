@@ -39,7 +39,7 @@ export function MicroDramaStudio() {
   status.setAttribute('role', 'status');
   const saveBar = el('div', 'hidden w-full flex-wrap items-center gap-2 py-2');
   const saveBtn = button('Save changes', PRIMARY_BTN, 'Save changes', 'Saves your edits. Generated media that no longer matches an edit is cleared.', () => store.save());
-  const discardBtn = button('Discard', CONTROL_BTN, 'Discard', 'Throws away your unsaved edits.', () => store.discard());
+  const discardBtn = button('Discard', CONTROL_BTN, 'Discard', 'Throws away your unsaved edits.', () => { filled = null; store.discard(); });
   discardBtn.classList.add('text-xs', 'text-white');
   saveBar.append(saveBtn, discardBtn, el('span', 'text-xs text-yellow-200', 'Unsaved changes. Save before generating.'));
   const body = el('div', 'w-full flex flex-col gap-4 mt-3');
@@ -56,6 +56,12 @@ export function MicroDramaStudio() {
       loadProjects();
     },
     onSave: () => store.save({ settings: composer.projectSettings() }),
+    // Unsaved settings count as edits, so nothing is generated with the old ones by surprise.
+    onEdit: () => {
+      if (!store.draft || store.busy()) return;
+      store.draft.settings = composer.projectSettings();
+      store.edit();
+    },
     onNew: () => { step = 'settings'; store.close(); composer.fill(null); },
   });
 

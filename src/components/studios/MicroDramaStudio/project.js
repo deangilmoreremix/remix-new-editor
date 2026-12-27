@@ -3,7 +3,7 @@ import { showToast } from '../../../lib/loading.js';
 import { projects } from '../../../lib/microdrama/api.js';
 
 const POLL_MS = 3000;
-const LISTS = ['story', 'scenes', 'assets', 'shots'];
+const LISTS = ['settings', 'story', 'scenes', 'assets', 'shots'];
 const clone = (v) => JSON.parse(JSON.stringify(v));
 // Media links are re-signed on every read; that alone must not rebuild the players.
 const signature = (p) => JSON.stringify(p, (k, v) => (typeof v === 'string' && v.includes('/media/') ? v.split('?')[0] : k === 'updated' ? undefined : v));
@@ -86,7 +86,11 @@ export function createProjectStore({ onRender, onDirty }) {
         store.sending = false;
         if (!disposed && saved?.id === id) store.accept(project);
       } catch (e) {
-        store.sending = false; showToast(e.message, 'error');
+        showToast(e.message, 'error');
+        // The server may have started the step before the request failed: look, so it is not paid for twice.
+        const project = await projects.get(id).catch(() => null);
+        store.sending = false;
+        if (project && !disposed && saved?.id === id) store.accept(project);
       }
       onRender();
     },
