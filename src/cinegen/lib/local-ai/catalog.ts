@@ -95,8 +95,9 @@ export const MODEL_CATALOG: readonly ModelEntry[] = [
     id: 'smollm2-360m-instruct', kind: 'text', name: 'SmolLM2 360M Instruct (writing helper)', repo: 'HuggingFaceTB/SmolLM2-360M-Instruct',
     purpose: 'Drafts short outreach text (scripts, headlines, email intros) from facts you approved. Runs on this device; nothing is sent anywhere. English works best.',
     sourceUrl: 'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct',
-    // webgpu: onnx/model_q4f16.onnx (272.7 MB) + tokenizer/config (~3.5 MB); wasm: onnx/model_q4.onnx (387.9 MB) + the same small files (sizes from the repo file listing, 2026-12-16)
-    sizeBytes: { wasm: 392 * MB, webgpu: 277 * MB }, languages: 'en', enabled: true, dtype: { wasm: 'q4', webgpu: 'q4f16' },
+    // Exact byte counts (the UI divides by 1024 * 1024). webgpu: onnx/model_q4f16.onnx 272,737,275 + tokenizer/config 2,130,984; wasm: onnx/model_q4.onnx 387,943,246 + the same small files.
+    // Measured in Chromium on 2026-12-27 from the Content-Length of each request and the stored size (the earlier "392 / 277 MB" mixed decimal MB with MiB and overstated both by about 5%).
+    sizeBytes: { wasm: 390_074_230, webgpu: 274_868_259 }, languages: 'en', enabled: true, dtype: { wasm: 'q4', webgpu: 'q4f16' },
     licence: { name: 'Apache-2.0', spdx: 'Apache-2.0', url: 'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct', status: 'verified',
       how: 'Model card front matter of the downloaded repo says license: apache-2.0 (base model HuggingFaceTB/SmolLM2-360M, also Apache-2.0); the ONNX files are in the same repo. Read from the Hugging Face API on 2026-12-16.', checkedOn: '2026-12-16' },
   },

@@ -12,10 +12,11 @@ const model = { id: 'smollm2-360M', name: 'SmolLM2 360M Instruct (writing helper
 let device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: true };
 let reply = 'Hi {{firstname}}, we have helped 500 clinics.';
 const request = vi.fn(async () => ({ text: reply }));
+const dispose = vi.fn();
 
 vi.mock('../../../lib/outreach/localLlm.js', async () => {
   const real = await vi.importActual('../../../lib/outreach/localLlm.js');
-  return { ...real, LOCAL_MODEL_ID: 'smollm2-360M', localRuntime: async () => ({ rt: { manager, client: { request } }, model, refOf: (m, backend) => ({ id: m.id, backend }) }) };
+  return { ...real, LOCAL_MODEL_ID: 'smollm2-360M', localRuntime: async () => ({ rt: { manager, client: { request, dispose } }, model, refOf: (m, backend) => ({ id: m.id, backend }) }) };
 });
 vi.mock('../../../cinegen/lib/local-ai/capabilities', () => ({ detectCapabilities: async () => device }));
 
@@ -26,13 +27,13 @@ const button = (label) => { const b = el('button', '', label); b.type = 'button'
 const field = (label, input) => { const w = el('label'); w.append(el('span', '', label), input); return w; };
 const flush = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 0)); };
 
-function setup(draftOver = {}) {
+function setup(draftOver = {}, extra = {}) {
   const draft = { contacts: [{ id: 1, firstName: 'Dana', company: 'Harbor Dental' }], research: { 1: { approved: { city: 'Tampa' }, overrides: {} } }, captions: null, ...draftOver };
   const applied = [];
   const host = el('div'); document.body.appendChild(host);
   const holder = {};
   const rerender = () => { host.replaceChildren(holder.panel.render()); };
-  holder.panel = createLocalWriterPanel({ getDraft: () => draft, applyDraft: (...a) => applied.push(a), rerender, ui: { el, button, field } });
+  holder.panel = createLocalWriterPanel({ getDraft: () => draft, applyDraft: (...a) => applied.push(a), rerender, ui: { el, button, field }, ...extra });
   rerender();
   return { host, applied, rerender, q: (sel) => host.querySelector(sel), qa: (sel) => [...host.querySelectorAll(sel)] };
 }
@@ -41,7 +42,7 @@ const open = async (t) => { t.q('[data-local-writer-toggle]').click(); await flu
 beforeEach(() => {
   document.body.innerHTML = ''; Object.assign(state, { status: 'not-installed', backend: 'webgpu', progress: 0, installedBytes: 0 });
   device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: true }; reply = 'Hi {{firstname}}, we have helped 500 clinics.';
-  request.mockClear(); manager.download.mockClear(); manager.requireInstalled.mockReset();
+  request.mockClear(); dispose.mockClear(); manager.download.mockClear(); manager.remove.mockClear(); manager.cancel.mockClear(); manager.requireInstalled.mockReset();
 });
 
 describe('Write with a model on this device', () => {
@@ -107,5 +108,85 @@ describe('Write with a model on this device', () => {
     const t = setup(); await open(t);
     t.q('[data-local-writer-task=summary]').click(); t.q('[data-local-writer-go]').click(); await flush();
     expect(t.host.textContent).toMatch(/captions first/);
+  });
+
+  // ---- VO-04: tone, write again, fitting the field, hearing the script, freeing memory
+  it('sends the brand tone to the model as a tone, not a fact, and keeps it out of the facts list', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 }); reply = 'Hi {{firstname}}, I made this for Harbor Dental.';
+    const t = setup(); await open(t);
+    t.q('[data-local-writer-contact]').value = '1'; t.q('[data-local-writer-contact]').dispatchEvent(new Event('change'));
+    const tone = t.q('[data-local-writer-tone]'); tone.value = 'warm and plain-spoken'; tone.dispatchEvent(new Event('input'));
+    t.q('[data-local-writer-task=intro]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    const msgs = request.mock.calls[0][0].messages; const last = msgs[msgs.length - 1].content;
+    expect(last).toMatch(/Tone of voice: warm and plain-spoken/);
+    expect(msgs.slice(0, -1).map((m) => m.content).join('\n')).not.toMatch(/warm and plain-spoken/);
+    expect(t.q('[data-local-writer-facts]').textContent).not.toMatch(/warm/);
+  });
+  it('Write again asks for a different wording (variant above 0); the first try is repeatable (variant 0)', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 }); reply = 'Book a call';
+    const t = setup(); await open(t);
+    t.q('[data-local-writer-task=cta]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    expect(request.mock.calls[0][0].variant).toBe(0);
+    t.q('[data-local-writer-again]').click(); await flush();
+    expect(request.mock.calls[1][0].variant).toBe(1);
+    t.q('[data-local-writer-again]').click(); await flush();
+    expect(request.mock.calls[2][0].variant).toBe(2);
+  });
+  it('a template draft has no Write again (it would be the same text)', async () => {
+    device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: false };
+    const t = setup(); await open(t); t.q('[data-local-writer-go]').click(); await flush();
+    expect(t.q('[data-local-writer-draft]')).toBeTruthy(); expect(t.q('[data-local-writer-again]')).toBeNull();
+  });
+  it('fits an intro to the 70 character greeting without cutting a word or a {{token}}, and says so', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 });
+    reply = 'Hi {{firstname}}, I made this short video for Harbor Dental. I would like to ask you for a call about it next week.';
+    const t = setup(); await open(t);
+    t.q('[data-local-writer-task=intro]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    expect(t.host.textContent).toMatch(/holds 70 characters/);
+    const box = t.q('[data-local-writer-checked]'); if (box) { box.checked = true; box.dispatchEvent(new Event('change')); }
+    t.q('[data-local-writer-accept]').click();
+    expect(t.applied[0][0]).toBe('intro');
+    expect(t.applied[0][1]).toBe('Hi {{firstname}}, I made this short video for Harbor Dental.');
+    expect(t.host.textContent).toMatch(/shortened to fit the 70 character limit/);
+  });
+  it('hands a script to the free local voice and plays it; [pause] and {{link}} are not spoken and the name is filled in', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 }); reply = '[pause]\nI made this for Harbor Dental.\nHi {{firstname}}, pick a time.\n{{link}}';
+    const speak = vi.fn(async () => new Blob([new Uint8Array(8)], { type: 'audio/wav' }));
+    URL.createObjectURL = vi.fn(() => 'blob:fake'); URL.revokeObjectURL = vi.fn();
+    const t = setup({}, { speak }); await open(t);
+    t.q('[data-local-writer-contact]').value = '1'; t.q('[data-local-writer-contact]').dispatchEvent(new Event('change'));
+    t.q('[data-local-writer-task=script]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    const box = t.q('[data-local-writer-checked]'); if (box) { box.checked = true; box.dispatchEvent(new Event('change')); }
+    t.q('[data-local-writer-hear]').click(); await flush();
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak.mock.calls[0][0]).toBe('I made this for Harbor Dental. Hi Dana, pick a time.');
+    expect(t.q('[data-local-writer-audio]').getAttribute('src')).toBe('blob:fake');
+    expect(t.applied).toEqual([]); // hearing it applies nothing
+  });
+  it('shows no voice button when the app gives the panel no voice', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 }); reply = 'Book a call';
+    const t = setup(); await open(t); t.q('[data-local-writer-go]').click(); await flush();
+    expect(t.q('[data-local-writer-hear]')).toBeNull();
+  });
+  it('Free memory stops the worker but keeps the download', async () => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 });
+    const t = setup(); await open(t);
+    t.q('[data-local-writer-free]').click(); await flush();
+    expect(dispose).toHaveBeenCalledTimes(1); expect(manager.remove).not.toHaveBeenCalled();
+    expect(t.host.textContent).toMatch(/stays downloaded/);
+  });
+  it('a dropped connection is explained in plain words, nothing is kept, and the Download button comes back for a retry', async () => {
+    manager.download.mockImplementationOnce(async () => { throw new Error('network error'); });
+    const t = setup(); await open(t);
+    t.q('[data-local-writer-download]').click(); await flush();
+    expect(t.host.textContent).toMatch(/interrupted by a network problem. Nothing was kept/);
+    expect(t.q('[data-local-writer-download]')).toBeTruthy();
+    t.q('[data-local-writer-download]').click(); await flush(); // the retry works
+    expect(manager.download).toHaveBeenCalledTimes(2); expect(t.q('[data-local-writer-delete]')).toBeTruthy();
+  });
+  it('an unrelated download error keeps its own message', async () => {
+    manager.download.mockImplementationOnce(async () => { throw new Error('Not enough browser storage: 372 MB needed, about 100 MB free.'); });
+    const t = setup(); await open(t); t.q('[data-local-writer-download]').click(); await flush();
+    expect(t.host.textContent).toMatch(/Not enough browser storage/);
   });
 });
