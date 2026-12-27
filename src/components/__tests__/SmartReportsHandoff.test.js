@@ -64,6 +64,34 @@ describe('SmartReports page: messages from its frame', () => {
     expect(go.calls).toEqual([{ source: 'smartreports', businessName: 'Acme Plumbing' }]);
   });
 
+  it('practice does not open SmartSales when the browser would not keep the briefing, and passes the audited industry when it did', async () => {
+    go.calls.length = 0;
+    expect(await runHandoff({ action: 'practice', payload: body() }, { save: () => null })).toMatch(/would not keep the business for SmartSales AI/);
+    expect(go.calls).toEqual([]);
+    const saved = []; await runHandoff({ action: 'practice', payload: body({ business: { name: 'Acme Coaching', website: 'https://acme.example/', industry: 'Business coach', place: 'Austin', category: 'Business coach' } }) }, { save: (b) => { saved.push(b); return b; } });
+    expect(saved[0]).toMatchObject({ category: 'Business coach', industryId: 'coaches' }); expect(go.calls).toHaveLength(1);
+  });
+
+  it('thumbnail waits for the designer, so a designer that cannot load reaches the caller instead of vanishing', async () => {
+    await expect(runHandoff({ action: 'thumbnail', payload: body() }, { openDesigner: async () => { throw new Error('chunk failed'); } })).rejects.toThrow('chunk failed');
+  });
+
+  it('outreach adds nothing while another tab holds the Video Outreach draft lock, and says so', async () => {
+    const request = vi.fn(async (_n, _o, cb) => cb(null));   // ifAvailable: not granted
+    vi.stubGlobal('navigator', Object.assign(Object.create(window.navigator), { locks: { request } }));
+    let opened = 0;
+    const withMail = body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber', email: "o'brien@acme.example" } });
+    expect(await runHandoff({ action: 'outreach', payload: withMail }, { goOutreach: () => { opened += 1; } })).toMatch(/open for editing in another tab/);
+    expect(request).toHaveBeenCalledWith('smartvideo-outreach-draft', { ifAvailable: true }, expect.any(Function));
+    expect(localStorage.getItem('outreach-draft-v1')).toBeNull(); expect(opened).toBe(0);
+    vi.unstubAllGlobals();
+    // lock free: written inside it, with an apostrophe address kept
+    vi.stubGlobal('navigator', Object.assign(Object.create(window.navigator), { locks: { request: async (_n, _o, cb) => cb({}) } }));
+    expect(await runHandoff({ action: 'outreach', payload: withMail }, { goOutreach: () => { opened += 1; } })).toMatch(/draft as a prospect/);
+    expect(JSON.parse(localStorage.getItem('outreach-draft-v1')).contacts[0].email).toBe("o'brien@acme.example"); expect(opened).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
   it('thumbnail opens the designer with the business as its personalization', async () => {
     const opened = [];
     await runHandoff({ action: 'thumbnail', payload: body() }, { openDesigner: (ctx) => { opened.push(ctx); } });

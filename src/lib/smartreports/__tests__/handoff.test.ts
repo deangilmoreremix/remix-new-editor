@@ -128,6 +128,12 @@ describe('sending a person to the audit with a business filled in', () => {
     expect(smartreportsAuditHref({ website: 'javascript:alert(1)' })).toBeNull(); expect(smartreportsAuditHref({ website: '' })).toBeNull(); expect(smartreportsAuditHref({})).toBeNull();
     expect(smartreportsAuditHref({ website: 'http://a.example', name: 'n'.repeat(500) })!.length).toBeLessThan(200);
   });
+  it('never carries a user name or password in the audit link (http stays allowed: an http-only site is what the audit flags)', () => {
+    expect(smartreportsAuditHref({ website: 'https://user:pw@acme.example/' })).toBeNull(); expect(smartreportsAuditHref({ website: 'http://user@acme.example/' })).toBeNull();
+    expect(smartreportsAuditHref({ website: 'http://acme.example/' })).toMatch(/website=http%3A%2F%2Facme\.example%2F/);
+    const url = 'https://smartreports.example.com/_gate/exchange?token=T';
+    expect(withAuditParams(url, '?website=https%3A%2F%2Fu%3Ap%40acme.example%2F')).toBe(url);
+  });
   it('adds the business to the sign-in address only for a usable website, leaving everything else unchanged', () => {
     const url = 'https://smartreports.example.com/_gate/exchange?token=T';
     const out = new URL(withAuditParams(url, '?website=https%3A%2F%2Facme.example%2F&name=Acme%20Co&place=Austin'));

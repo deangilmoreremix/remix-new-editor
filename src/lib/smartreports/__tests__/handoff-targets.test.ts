@@ -2,7 +2,7 @@
 // Gap C, host side: the Personalization modal and Video Outreach entry points. The message is not trusted (injection strings, junk, bad types are cleaned or refused),
 // the modal gets only what the audit read, and Video Outreach gets the audited business as a prospect in its campaign draft, never touching a generated campaign.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { addProspectToDraft, clientFromHandoff, parseHandoff, personalizeSourceFromHandoff, prospectFromHandoff, sanitizePayload } from '../handoff';
+import { addProspectToDraft, addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, parseHandoff, personalizeSourceFromHandoff, prospectFromHandoff, sanitizePayload } from '../handoff';
 import { normalizePersonalizationSource } from '../../../features/personalization/shared/personalization/sourceNormalizer';
 
 const base = (over: Record<string, unknown> = {}) => ({
@@ -44,6 +44,41 @@ describe('Personalization modal', () => {
   it('leaves fields empty rather than inventing them', () => {
     const c = clientFromHandoff(P({ services: [], offers: [], ctas: [], brand: { colors: [], logoUrl: '' } }));
     expect(c).toMatchObject({ productService: '', offer: '', callToAction: '', ctaHeadline: '' }); expect('brandColors' in c).toBe(false);
+  });
+});
+
+describe('review findings: the practice briefing carries the audited industry', () => {
+  it('maps the category to SmartSales\' industry id (coach and consultant differ), and leaves it out when nothing matches', () => {
+    const b = (category: string) => briefingFromHandoff(P({ business: { name: 'Acme', website: 'https://acme.example/', industry: category, place: 'Austin', category } }))!;
+    expect(b('Business coach').industryId).toBe('coaches'); expect(b('Management consultant').industryId).toBe('consultants'); expect(b('Hotel').industryId).toBe('hotels');
+    expect(b('Quidditch pitch').industryId).toBeUndefined(); expect(b('').industryId).toBeUndefined();
+    expect(b('Business coach').category).toBe('Business coach');
+  });
+});
+
+describe('review findings: addresses and the locked draft write', () => {
+  const withMail = (email: string) => P({ business: { name: 'Acme Plumbing', website: 'https://www.acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber', email } });
+  it('keeps a valid address with an apostrophe in the local part, and still refuses markup, quotes and an apostrophe in the domain', () => {
+    expect(withMail("O'Brien@Acme.example").business.email).toBe("o'brien@acme.example");
+    for (const bad of ['a@b.c', 'x"y@acme.example', '<a@acme.example', 'a@acme.exa\'mple', 'a b@acme.example', 'a@acme']) expect(withMail(bad).business.email, bad).toBe('');
+    expect(prospectFromHandoff(withMail("o'brien@acme.example"))!.email).toBe("o'brien@acme.example");
+  });
+  it('writes only when it can take the draft lock, and reports busy otherwise', async () => {
+    const free = { request: async (_n: string, _o: { ifAvailable: boolean }, cb: (l: unknown) => unknown) => cb({}) };
+    const taken = { request: async (_n: string, _o: { ifAvailable: boolean }, cb: (l: unknown) => unknown) => cb(null) };
+    const none = undefined;
+    expect(await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, taken, none)).toEqual({ ok: false, reason: 'busy' });
+    expect(localStorage.getItem('outreach-draft-v1')).toBeNull();
+    expect(await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, free, none)).toEqual({ ok: true, status: 'added', contacts: 1 });
+    expect(await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, null, none)).toEqual({ ok: true, status: 'exists', contacts: 1 });   // no Web Locks: the plain write, still not duplicated
+    expect(await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, { request: async () => { throw new Error('x'); } }, none)).toEqual({ ok: false, reason: 'storage' });
+  });
+  it('does not tell other tabs about a write that did not happen', async () => {
+    const sent: unknown[] = []; class Chan { constructor(_n: string) {} postMessage(m: unknown) { sent.push(m); } close() {} }
+    const taken = { request: async (_n: string, _o: { ifAvailable: boolean }, cb: (l: unknown) => unknown) => cb(null) };
+    await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, taken, Chan as unknown as typeof BroadcastChannel); expect(sent).toEqual([]);
+    await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, null, Chan as unknown as typeof BroadcastChannel); expect(sent).toEqual([{ type: 'saved', from: 'smartreports' }]);
+    await addProspectToDraftLocked(withMail('office@acme.example'), localStorage, null, Chan as unknown as typeof BroadcastChannel); expect(sent).toHaveLength(1);   // 'exists': nothing changed
   });
 });
 

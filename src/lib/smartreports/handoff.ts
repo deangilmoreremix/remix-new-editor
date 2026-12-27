@@ -4,7 +4,7 @@
 // validated, capped and cleaned HERE (the sender is not trusted: it is a different origin and renders text from websites strangers wrote). Nothing in this file makes a
 // request, creates anything, publishes or sends: the studios open with the business filled in and the person decides what happens next. Pictures and files never
 // travel (they stay behind the service's sign-in); only https addresses are kept.
-import { BRIEFING_SOURCES, type BriefingFact, type PracticeBriefing } from '../smartsales/briefing';
+import { BRIEFING_SOURCES, industryIdFor, type BriefingFact, type PracticeBriefing } from '../smartsales/briefing';
 
 export const HELLO_TYPE = 'smartreports:hello';
 export const HOST_TYPE = 'smartreports:host';
@@ -36,7 +36,8 @@ const text = (v: unknown, n: number): string => (typeof v === 'string' || typeof
 const https = (v: unknown): string => {
   try { const u = new URL(String(v)); return u.protocol === 'https:' && !u.username && !u.password ? u.href.slice(0, 300) : ''; } catch { return ''; }
 };
-const email = (v: unknown): string => { const t = text(v, 100); return /^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]{2,}$/.test(t) ? t.toLowerCase() : ''; };
+// An apostrophe is legal in the local part (o'brien@…) and the producer keeps it; the domain still refuses it. Addresses are only ever shown as text, never as markup.
+const email = (v: unknown): string => { const t = text(v, 100); return /^[^\s@<>"()]+@[^\s@<>"'()]+\.[^\s@<>"'()]{2,}$/.test(t) ? t.toLowerCase() : ''; };
 const hex = (v: unknown): string => (typeof v === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v.toLowerCase() : '');
 const rec = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -98,9 +99,12 @@ export function briefingFromHandoff(p: HandoffPayload, now: () => string = () =>
     ...p.facts.map((f) => fact(f.text, 'discovered', 'website')),
     ...p.findings.slice(0, 3).map((f) => fact(`Audit recommendation to test: ${f.action || f.title}`, 'assumed')),
   ].slice(0, 12);
+  // SmartSales practice reads industryId (not category) to pick the industry; without it every audit would start on the first industry. Same mapping the other briefing adapters use,
+  // and no industryId when the category matches nothing (the practice page then keeps its own default).
+  const industryId = industryIdFor(p.business.category);
   return {
     v: 1, source: 'smartreports', businessName: p.business.name,
-    ...(p.business.category ? { category: p.business.category } : {}), ...(p.business.website ? { website: p.business.website } : {}),
+    ...(p.business.category ? { category: p.business.category } : {}), ...(industryId ? { industryId } : {}), ...(p.business.website ? { website: p.business.website } : {}),
     facts, at: now(),
   };
 }
@@ -161,7 +165,7 @@ export function personalizeSourceFromHandoff(p: HandoffPayload): PromptOnlySourc
 export const OUTREACH_DRAFT_KEY = 'outreach-draft-v1';   // the key both Video Outreach apps keep their campaign draft under (same browser origin as this app)
 export const OUTREACH_MAX_CONTACTS = 500;
 export interface ProspectContact { id: string; firstName: ''; lastName: ''; email: string; company: string; jobTitle: ''; website: string; address: string; backgroundImage: ''; linkedin: '' }
-export type ProspectResult = { ok: true; status: 'added' | 'exists'; contacts: number } | { ok: false; reason: 'no-email' | 'campaign' | 'full' | 'storage' };
+export type ProspectResult = { ok: true; status: 'added' | 'exists'; contacts: number } | { ok: false; reason: 'no-email' | 'campaign' | 'full' | 'storage' | 'busy' };
 
 export function prospectFromHandoff(p: HandoffPayload, id = `c${Math.floor(Math.random() * 2 ** 40).toString(36)}`): ProspectContact | null {
   if (!p.business.email) return null;
@@ -184,6 +188,30 @@ export function addProspectToDraft(p: HandoffPayload, store: Pick<Storage, 'getI
   return { ok: true, status: 'added', contacts: contacts.length + 1 };
 }
 const storage2 = (): Storage | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
+
+/** The Web Lock and channel name Video Outreach's own tab guard uses (apps/video-outreach/src/lib/outreach/tabGuard.js). One tab edits the draft at a time. */
+export const OUTREACH_LOCK = 'smartvideo-outreach-draft';
+type LockApi = { request: (name: string, opts: { ifAvailable: boolean }, cb: (lock: unknown) => unknown) => Promise<unknown> };
+const lockApi = (): LockApi | null => { try { const l = (globalThis as { navigator?: { locks?: LockApi } }).navigator?.locks; return l && typeof l.request === 'function' ? l : null; } catch { return null; } };
+
+/**
+ * The same write, made the way Video Outreach expects. Its draft is one storage key that the tab holding the Web Lock keeps in memory and rewrites on every save, so a write
+ * made behind that tab's back would be silently overwritten while we reported success. So: take the lock only if nobody holds it (ifAvailable). If another tab is editing the
+ * campaign, add nothing and say so (`busy`). After a successful write, tell any waiting Video Outreach tab on its own channel so it reloads the draft. Without Web Locks the
+ * studio itself does not block either, so the plain write stands, followed by the same notice.
+ */
+export async function addProspectToDraftLocked(
+  p: HandoffPayload, store: Pick<Storage, 'getItem' | 'setItem'> | null = storage2(), locks: LockApi | null = lockApi(), Channel: typeof BroadcastChannel | undefined = (globalThis as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel,
+): Promise<ProspectResult> {
+  let out: ProspectResult | null;
+  if (!locks) out = addProspectToDraft(p, store);
+  else {
+    try { out = (await locks.request(OUTREACH_LOCK, { ifAvailable: true }, (lock) => (lock ? addProspectToDraft(p, store) : null))) as ProspectResult | null; } catch { return { ok: false, reason: 'storage' }; }
+    if (out === null) return { ok: false, reason: 'busy' };
+  }
+  if (out.ok && out.status === 'added' && Channel) { try { const c = new Channel(OUTREACH_LOCK); c.postMessage({ type: 'saved', from: 'smartreports' }); c.close(); } catch { /* the draft is saved either way */ } }
+  return out;
+}
 
 const storage = (): Storage | null => { try { return typeof sessionStorage === 'undefined' ? null : sessionStorage; } catch { return null; } };
 /** One slot, for the studio that opens next (it reads and clears it once). Session storage, so it never outlives the tab. */
@@ -214,8 +242,15 @@ export function takeHandoffSlot(action: HandoffAction): HandoffPayload | null {
 // ---- The other direction: a studio (Lead Finder) sends a person to the SmartReports audit with a business filled in -----------------------------------------------
 export const SMARTREPORTS_ROUTE = '/studio/smartreports';
 /** `/studio/smartreports?website=…&name=…&place=…` for a business a studio already holds. Only the website is needed; nothing here starts an audit. */
+/** A website to audit: http or https (an http-only site is exactly what the audit exists to flag, and the address is only data for the audit form, never a link this app opens),
+ *  but never one that carries a user name or password, which would travel in the address and end up in logs. Returns '' when unusable. */
+export function auditWebsite(v: unknown): string {
+  const t = String(v || '').trim();
+  if (!/^https?:\/\/\S{1,2040}$/i.test(t)) return '';
+  try { const u = new URL(t); return u.username || u.password ? '' : t; } catch { return ''; }
+}
 export function smartreportsAuditHref(b: { website?: unknown; name?: unknown; place?: unknown }): string | null {
-  const website = /^https?:\/\/\S+$/i.test(String(b.website || '').trim()) ? String(b.website).trim().slice(0, 2000) : '';
+  const website = auditWebsite(b.website);
   if (!website) return null;
   const q = new URLSearchParams({ website });
   const name = text(b.name, 80); if (name) q.set('name', name);
@@ -225,8 +260,8 @@ export function smartreportsAuditHref(b: { website?: unknown; name?: unknown; pl
 /** The sign-in address with the business appended (`audit`, `name`, `place`), so the service lands on the free audit with the form filled in. Unchanged when the link carries no usable website. */
 export function withAuditParams(frameUrl: string, search: string): string {
   const p = new URLSearchParams(search);
-  const website = String(p.get('website') || '').trim();
-  if (!/^https?:\/\/\S{1,2040}$/i.test(website)) return frameUrl;
+  const website = auditWebsite(p.get('website'));
+  if (!website) return frameUrl;
   try {
     const u = new URL(frameUrl);
     u.searchParams.set('audit', website);

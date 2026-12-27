@@ -13,7 +13,7 @@ import { openaiKeyHeader } from '../lib/openaiKeyHeader.js';
 import { parseLocation } from '../lib/routeUrl.js';
 import { saveBriefing } from '../lib/smartsales/briefing.ts';
 import { openBusinessPractice } from '../lib/smartsalesLinks.js';
-import { addProspectToDraft, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, thumbDataFromHandoff, withAuditParams, HANDOFF_TYPE } from '../lib/smartreports/handoff.ts';
+import { addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, thumbDataFromHandoff, withAuditParams, HANDOFF_TYPE } from '../lib/smartreports/handoff.ts';
 import { goTo } from '../lib/routeUrl.js';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/remix-new-editor/tree/develop/apps/smartreports';
@@ -34,13 +34,14 @@ export async function runHandoff({ action, payload }, deps = {}) {
   if (action === 'practice') {
     const briefing = briefingFromHandoff(payload);
     if (!briefing) return 'This audit has no business name to practise with.';
-    // SmartSales AI asks for its own plan when the person has none; nothing is sent to the business.
-    (deps.save || saveBriefing)(briefing);
+    // SmartSales AI asks for its own plan when the person has none; nothing is sent to the business. saveBriefing keeps the older briefing when the browser will not store a
+    // new one, and SmartSales would then practise with that business's facts instead (or none), so it opens only after a save.
+    if (!(deps.save || saveBriefing)(briefing)) return 'This browser would not keep the business for SmartSales AI, so practice was not opened.';
     goPractice({ source: 'smartreports', businessName: briefing.businessName });
     return '';
   }
   if (action === 'thumbnail') {
-    designer({ source: 'smartreports', personalization: thumbDataFromHandoff(payload) });
+    await designer({ source: 'smartreports', personalization: thumbDataFromHandoff(payload) });   // awaited: if the designer cannot load, the caller's error notice shows
     return '';
   }
   if (action === 'personalize') {
@@ -55,11 +56,14 @@ export async function runHandoff({ action, payload }, deps = {}) {
   if (action === 'outreach') {
     // The audited business joins the Video Outreach campaign DRAFT as a prospect (it needs the business email the website published). Nothing is generated, scheduled or sent:
     // the person uses the studio's own buttons. A campaign that has already been generated is left exactly as it is.
-    const added = (deps.addProspect || addProspectToDraft)(payload);
+    // Written the way Video Outreach's own tab guard expects (inside its Web Lock): if another tab is editing the campaign nothing is added, because that tab would overwrite it.
+    const added = await (deps.addProspect || addProspectToDraftLocked)(payload);
     if (!added.ok) {
       return added.reason === 'no-email' ? 'This website published no business email, so there is nothing to add to a campaign. Add the contact in Video Outreach.'
         : added.reason === 'campaign' ? 'Your current Video Outreach campaign is already generated, so it was left as it is. Finish or clear it, then try again.'
-        : added.reason === 'full' ? 'Your Video Outreach campaign is full.' : 'This browser would not keep the contact for Video Outreach.';
+        : added.reason === 'full' ? 'Your Video Outreach campaign is full.'
+        : added.reason === 'busy' ? 'Video Outreach is open for editing in another tab, so nothing was added (it would be overwritten). Close that tab, or add the contact there, then try again.'
+        : 'This browser would not keep the contact for Video Outreach.';
     }
     (deps.goOutreach || (() => goTo('outreach')))();
     return added.status === 'exists' ? 'That business is already a contact in your Video Outreach draft.' : 'Added to your Video Outreach draft as a prospect. Nothing has been sent.';
