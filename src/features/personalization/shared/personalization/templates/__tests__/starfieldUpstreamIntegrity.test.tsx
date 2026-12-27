@@ -111,7 +111,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-comparison-chart/ComparisonChart.tsx': { file: '0519ad0c58ba27c81747da20255ca9f97d1bbf816797b677af2f1c4479c84262' },
   'rve-countdown-intro/CountdownIntro.tsx': { file: 'c3bd78e65b152eccd5ba02dc393faf6d3a908bd804f2af9583f389ecaca7abd9' },
   'rve-countdown-timer/CountdownTimer.tsx': { file: 'ac801128cb0de5d005d15a3d6189ce255a18610fb354e0a0d0253b9d2dcf4f66' },
-  'rve-credits-roll/CreditsRoll.tsx': { file: 'b8ce1e876017a19b221651b25b05db5d3b3a167e0a3c32469101723d6200ab55' },
+  'rve-credits-roll/CreditsRoll.tsx': { file: 'edb3540166637819b9df94bbf8e7dbefc74c4c52e8941a755aee176fcb84cd78' }, // edited copy: the two edge fades come after the list in DOM order, re-pinned on purpose (slice final19)
   'rve-cross-dissolve/CrossDissolve.tsx': { file: '335edd756e63e24be54f39e0f269be4e233999c5023653d1f7ad4ff5c9f5de54' },
   'rve-donut-chart/DonutChart.tsx': { file: '6cd8d5634f4069009c638852578fc906e614a5724b5cda446da3e6ea98483eb4' },
   'rve-fade-through-black/FadeThroughBlack.tsx': { file: 'afa056a234f65bff1a33c441bda8f200ea7af7ac9264eccfef1b8dcd0c6501d1' },
@@ -164,7 +164,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-zoom-pulse/ZoomPulse.tsx': { file: '51bb502c95f63eebc7e50cd6b9ab10c2724a33321cb9e7ff3b1b7baf4a35a54c' },
   'rve-zoom-through/ZoomThrough.tsx': { file: '11d06a9afe11b62b5e8de05c1c99edabd00eb1690e0e76b701d37b745397bcf4' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
   'scramble-text/ScrambleText.tsx': { file: '2736aeed88bf7f33c391091e37dff423a2ae99895de94539fe640315d538ecc2', upstream: '8ae774eb0434ee67f98f4b30b2ac1695190a08e97595476db05b61d41ded486e' },
-  'shatter-reveal/ShatterReveal.tsx': { file: '2b03463d076883267a6c3b35ce72887a07d61f9c90ba1c317486045dadd2ca27' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
+  'shatter-reveal/ShatterReveal.tsx': { file: '5cf9256f690f3fbf4d8da8134cdf0be4aa750ab3811d27ae66bb6c26533c604c' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2, final19)
   'slide-wipe/SlideWipe.tsx': { file: 'fa2875e0ebc9de623394763a33dfb8e84e0c6208b70526804e85663fd85bd25a' }, // edited copy: export-only/aspect additions, re-pinned on purpose (slice designs4)
   'social-reel/SocialReel.tsx': { file: '0c22afa370b969a4197e77343bff4f929d381ba4d6ea3ad6e95a2589e3b6eddf' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2)
   'split-screen/SplitScreen.tsx': { file: 'fd292b7b862de0b2b23923020122029b02bf8f8981d44c7d60e3046b36f8825a', upstream: '744a291d361ed11d6ceefdad3339018d5663eb3a7ce21c374853af1bdbaf2b3a' },

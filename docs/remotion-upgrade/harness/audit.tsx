@@ -9,6 +9,7 @@ import { Player } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
 import { PersonalizationComposition } from '../../../src/features/personalization/shared/personalization/preview/PersonalizationComposition'
 import { createDefaultPreviewSettings, applyDesignTemplate, totalDurationInFrames, sceneWindow } from '../../../src/features/personalization/shared/personalization/preview/presets'
+import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
 import { captureCompositionFrame } from '../../../src/features/personalization/shared/personalization/preview/webStill'
 import { listRemotionDesignTemplates, getRemotionDesignTemplate, isRemotionDesignTemplateSupported } from '../../../src/features/personalization/shared/personalization/templates'
 import { DesignGallery } from '../../../src/features/personalization/shared/personalization/guided/DesignGallery'
@@ -295,6 +296,16 @@ w.__cmpMount = (c: { id: string; aspect: string; data?: string; frame: number })
   cmpRoot.render(<Player component={PersonalizationComposition as never} inputProps={b.props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={c.frame} style={{ width: s.width, height: s.height }} controls={false} acknowledgeRemotionLicense />)
   setTimeout(() => resolve(true), 900)
 })
+// Slice final19: the real MP4 through the production exportPersonalizedVideo (optional export scale), returned as base64.
+w.__cmpExportMp4 = async (c: { id: string; aspect: string; data?: string; scale?: number; quality?: string }) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+  if (!b) return { ok: false, error: 'unknown design' }
+  const r = await exportPersonalizedVideo({ inputProps: b.props, ...(c.scale ? { scale: c.scale } : {}), ...(c.quality ? { videoBitrate: c.quality as never } : {}) })
+  if (!r.ok) return { ok: false, error: r.error }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, b64: btoa(bin) }
+}
 w.__cmpCapture = async (c: { id: string; aspect: string; data?: string; frame: number }) => {
   const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
   if (!b) return { ok: false, error: 'unknown design' }

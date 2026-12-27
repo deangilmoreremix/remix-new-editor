@@ -1,0 +1,99 @@
+{
+ "id": "scene-shatter-reveal",
+ "aspect": "9:16",
+ "scale": 1,
+ "probe": {
+  "codec_name": "h264",
+  "width": 1080,
+  "height": 1920,
+  "r_frame_rate": "30/1",
+  "bit_rate": "2673881",
+  "nb_read_frames": "270"
+ },
+ "rows": [
+  {
+   "scaleVsOne": null,
+   "offsetCheckBlurMp4VsStill": {
+    "1": 9.53,
+    "-1": 9.8
+   },
+   "frame": 20,
+   "mp4VsPreview": {
+    "pct": 1,
+    "mad": 2.07
+   },
+   "stillVsPreview": {
+    "pct": 0.38,
+    "mad": 0.423
+   },
+   "mp4VsStill": {
+    "pct": 0.68,
+    "mad": 1.823
+   },
+   "blurMp4VsPreview": {
+    "pct": 0.06,
+    "mad": 1.741
+   },
+   "blurStillVsPreview": {
+    "pct": 0.04,
+    "mad": 0.391
+   }
+  },
+  {
+   "scaleVsOne": null,
+   "offsetCheckBlurMp4VsStill": {
+    "1": 1.86,
+    "-1": 3.36
+   },
+   "frame": 48,
+   "mp4VsPreview": {
+    "pct": 1.14,
+    "mad": 1.573
+   },
+   "stillVsPreview": {
+    "pct": 0.25,
+    "mad": 0.26
+   },
+   "mp4VsStill": {
+    "pct": 1.04,
+    "mad": 1.519
+   },
+   "blurMp4VsPreview": {
+    "pct": 0.11,
+    "mad": 1.302
+   },
+   "blurStillVsPreview": {
+    "pct": 0.08,
+    "mad": 0.176
+   }
+  },
+  {
+   "scaleVsOne": null,
+   "offsetCheckBlurMp4VsStill": {
+    "1": 0,
+    "-1": 0
+   },
+   "frame": 110,
+   "mp4VsPreview": {
+    "pct": 0.62,
+    "mad": 1.395
+   },
+   "stillVsPreview": {
+    "pct": 0.24,
+    "mad": 0.175
+   },
+   "mp4VsStill": {
+    "pct": 0.56,
+    "mad": 1.374
+   },
+   "blurMp4VsPreview": {
+    "pct": 0,
+    "mad": 1.243
+   },
+   "blurStillVsPreview": {
+    "pct": 0,
+    "mad": 0.13
+   }
+  }
+ ]
+}

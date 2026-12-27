@@ -144,7 +144,7 @@ describe('slice designs2: the 19 designs that differed more than 5% from their p
     }
   })
 
-  it('shatter-reveal / scene-shatter-reveal: while the fragments move the export draws them on one canvas (hidden unrotated measuring tile in the DOM), the preview and the settled frames keep the DOM fragments', async () => {
+  it('shatter-reveal / scene-shatter-reveal: while the fragments move the export draws them on one canvas (hidden unrotated measuring tile in the DOM), and so are the settled frames (one window, the shadow drawn once by the canvas); the preview keeps the DOM fragments', async () => {
     for (const id of ['shatter-reveal', 'scene-shatter-reveal']) {
       const preview = await html(id, 20, false)
       const moving = await html(id, 20, true)
@@ -155,8 +155,24 @@ describe('slice designs2: the 19 designs that differed more than 5% from their p
       expect(moving, id).toContain('data-shatter-title')
       // one measuring fragment instead of 36 rotated, clipped, faded ones
       expect((preview.match(/overflow:\s*hidden/g) ?? []).length - (moving.match(/overflow:\s*hidden/g) ?? []).length, id).toBe(35)
-      expect(settled, id).not.toContain('data-export-shatter-canvas')
-      expect(settled, id).toContain('data-export-text-shadow')
+      expect(settled, id).toContain('data-export-shatter-canvas')
+      expect(settled, id).not.toContain('data-export-text-shadow')
+      expect(((await html(id, 140, false)).match(/data-shatter-title/g) ?? []).length, id).toBe(36)
+      expect((settled.match(/data-shatter-title/g) ?? []).length, id).toBe(1)
+    }
+  })
+
+  it('rve-credits-roll: the two edge fades come after the scrolling list in DOM order (the renderer ignores z-index), in the preview too (same stacking there: z-index 2)', async () => {
+    for (const compat of [false, true]) {
+      const out = await html('rve-credits-roll', 60, compat)
+      expect(out).not.toContain('data-render-error')
+      const list = out.indexOf('translateY(')
+      const fadeTop = out.indexOf('linear-gradient(rgb')
+      const fadeBottom = out.indexOf('linear-gradient(to top')
+      expect(list).toBeGreaterThan(-1)
+      expect(fadeTop).toBeGreaterThan(list)
+      expect(fadeBottom).toBeGreaterThan(fadeTop)
+      expect((out.match(/z-index:\s*2/g) ?? []).length).toBe(2)
     }
   })
 
