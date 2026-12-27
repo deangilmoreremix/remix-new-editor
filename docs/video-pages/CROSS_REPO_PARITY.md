@@ -245,10 +245,10 @@ Changed expectations (not weakened): the tooltip banned-claims list no longer ba
 
 ### Rows left, with the exact blocker
 
-- Needs a migration that is not applied here: VP-105 custom slugs (`landing_page_slugs`, route), VP-111 private pages (database must refuse anonymous reads), VP-035 private server-side drafts, the interactions table behind VP-078, 079, 088, 089, 091 to 096, 098 to 100 (no creating migration for `landing_page_interactions` exists in this repo), and `20261216090000`, `20261216110000`, `20261223100000`, `20261223110000` for schedule, expiry, revisions, revoked links and private profile.
+- Migration files written and tested on a local Postgres 16 but NOT APPLIED: VP-105 custom slugs (`20261227000000_landing_page_slugs.sql`), VP-111 private pages (`20261227010000_landing_pages_private_visibility.sql`). Needs a migration that is not applied here: VP-035 private server-side drafts, the interactions table behind VP-078, 079, 088, 089, 091 to 096, 098 to 100 (no creating migration for `landing_page_interactions` exists in this repo), and `20261216090000`, `20261216110000`, `20261223100000`, `20261223110000` for schedule, expiry, revisions, revoked links and private profile.
 - Needs a deployment: `netlify/edge-functions/page-meta.js` (link previews for VP-106 to 108), the `lead-capture` function, the discovery worker (VP-001 to 011 and 032 run against fixtures only).
 - Needs a CDN or resizing host: VP-128 responsive images.
-- Needs the shared profile bridge: VP-012.
+- VP-012 shared profile bridge: ported (see slice 9).
 - Implementable but not done in this pass: all of these were done in slice 8 below (the matrix has the current status of every row).
 
 Chromium (stand-ins only, NOT production): tp13 2, tp14 2, tp15 2, tp16 1, all passing; the earlier 30 specs were passing before this slice (see the Chromium sections above).
@@ -268,7 +268,7 @@ Ported from OpenHiggsBolt (read only, branch `claude/sleepy-carson-v83qg0`) with
 
 Things to know, stated plainly:
 
-- **Library and kits are local only.** There is no server route for them in this repo (`netlify/functions/landing-pages-server.js` has no library action), so they are kept in this browser's `localStorage`, per owner id, and do not follow the owner to another computer. Account sync needs a server route and a table, which is a migration and deploy, so it was not started.
+- **Library and kits** were local only in slice 8; slice 9 adds account sync (see below).
 - **Scoring rules are not secret.** The public page is handed the qualification questions only (`publicQualification`), so the rules are never drawn or used there, but the page row itself is publicly readable, so the rule text travels with it. The panel's help text says to keep anything private out of it. A real split needs a private table (migration).
 - **Picture-in-Picture** was checked against a stand-in browser API (headless Chromium offers no real floating window). The video in the player specs is an ffmpeg test clip.
 - **Styles file.** The CSS the editor really loads is the root `styles/page-editor-profile.css` (imported by `editor/designCss.js`). `src/styles/page-editor-profile.css` is not imported by anything; the slice 4 note that OHB's CSS went there was wrong for what is loaded. New rules went into the root file.
@@ -276,3 +276,16 @@ Things to know, stated plainly:
 - **Embed.** The share row's "Copy embed" still copies the older fixed snippet; the new panel is where the controls are.
 
 Rows still not done, unchanged from slice 7: VP-012 (needs the shared profile bridge), VP-105 (custom slugs: migration and route), VP-111 (private pages: the database must refuse anonymous reads), VP-128 (responsive images need a CDN or resizing host).
+
+## Slice 9: custom link names, private pages, account library, shared profile bridge
+
+Ported from OpenHiggsBolt (read only). Everything is verified against stand-in services in Chromium (`tp21`, `tp22`), unit tests and a throwaway local Postgres 16; nothing was applied to any database or deployed.
+
+| Row | What now exists | Honest state |
+|---|---|---|
+| VP-105 | `landing_pages.slug` (check, case-insensitive unique index, reserved names, backfill), server claim/refusal in `landing-pages-server.js`, Link name field, `/p/<name>` resolve plus canonical address, edge `page-meta` | Migration file NOT APPLIED. Before it is, the name stays in the page settings and the panel says so |
+| VP-111 | `landing_page_is_private`, `landing_page_private_enforced()` and a rebuilt public-read policy; "Private" offered only when enforced | Migration file NOT APPLIED. Before it is, the option is hidden and a direct request is refused |
+| VP-031, 038, 039 | `library` action (list/save/remove) over the owner-only table `landing_page_library_items`; panel pushes and pulls, merges with tombstones, falls back to this browser | Table already applied on the live database; the migration file here matches it and is idempotent |
+| VP-012 | `src/shared/profileBridge` and `profileContext.ts` ported onto the Personalization saved-client store; saved-business picker and "Save to my clients" in "Page from a website (full profile)" | Remix has no Video Outreach campaign editor, so nothing here reads `window.__ovSharedProfile`; `enhance/sharedProfileContract.js` is the copied contract |
+
+Rows still not done: VP-128 (responsive images need a CDN or resizing host), VP-035 and the interactions-table rows (no creating migration in this repo). Needs applying by a person: the two migrations above, then deploy the Netlify functions and edge function.

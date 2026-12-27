@@ -8,13 +8,14 @@ import { sanitizeConfig } from '../templates.js';
 const mk = (over = {}) => ({ id: 'abcd1234efgh', title: 'Winter menu', published: true, poster_url: 'https://cdn.example.com/p.jpg', ...over, config: { subhead: 'Ring 555 123 4567 or mail me@x.com', ...(over.config || {}) } });
 
 describe('publish settings', () => {
-  it('stores each field bounded, and never offers private or a slug', () => {
+  it('stores each field bounded; private only when the database can hide it', () => {
     const c = withPublishField({}, 'seoTitle', 'x'.repeat(200));
     expect(c.publish.seoTitle.length).toBe(70);
     expect(withPublishField(c, 'visibility', 'unlisted').publish.visibility).toBe('unlisted');
     expect(withPublishField(c, 'visibility', 'private').publish.visibility).toBe('public');
     expect(withPublishField(c, 'ogImage', 'http://x.test/a.png').publish.ogImage).toBe('');
-    expect(withPublishField(c, 'slug', 'my-page').publish.slug).toBe('my-page'); // sanitizePublish allows it; the panel simply has no slug box
+    expect(withPublishField(c, 'visibility', 'private', { allowPrivate: true }).publish.visibility).toBe('private');
+    expect(withPublishField(c, 'slug', 'my-page').publish.slug).toBe('my-page');
     expect(OFFERED_VISIBILITY).toEqual(['public', 'unlisted']);
   });
   it('survives the page save round trip', () => {

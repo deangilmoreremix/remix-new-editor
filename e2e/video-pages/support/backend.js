@@ -25,7 +25,7 @@ async function loadServerModules() {
   const server = await vite.ssrLoadModule('/netlify/functions/landing-pages-server.js');
   const lead = await vite.ssrLoadModule('/supabase/functions/lead-capture/logic.ts');
   const templates = await vite.ssrLoadModule('/src/lib/landingPages/templates.js');
-  return { handle: server.handle, ...lead, templates };
+  return { handle: server.handle, resetCapabilityCache: server.resetCapabilityCache, ...lead, templates };
 }
 export async function closeServerModules() { if (ssr) { const v = await ssr; ssr = null; await v.close(); } }
 
@@ -33,7 +33,10 @@ export const SUPABASE_URL = 'https://fake-supabase.test';
 export const ANON_KEY = 'anon-test';
 export const SERVICE_KEY = 'service-test';
 
-const OWNER_TABLES = { landing_pages: 'clerk_user_id', landing_page_contacts: 'clerk_user_id', video_leads: 'clerk_user_id', published_videos: 'clerk_user_id' };
+const OWNER_TABLES = { landing_pages: 'clerk_user_id', landing_page_contacts: 'clerk_user_id', video_leads: 'clerk_user_id', published_videos: 'clerk_user_id', landing_page_library_items: 'clerk_user_id' };
+// Optional migrations, all NOT applied unless a test switches them on (backend.features): the page's slug column (20261227000000), the private-page
+// read rule (20261227010000) and the owner library table (20261226000000). Off = the database answers exactly as it does without the migration.
+const RESERVED = ['api', 'admin', 'studio', 'p', 'sign-in', 'sign-up', 'login', 'logout', 'dashboard', 'pricing', 'academy', 'static', 'assets', 'public', 'new', 'edit', 'embed', 'preview', 'www', 'app', 'help', 'support', 'null', 'undefined'];
 const ABSENT_TABLES = new Set(['landing_page_private']); // migration 20261223110000 is not applied
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -55,6 +58,7 @@ function matcher(key, spec) {
     case 'eq': return (r) => String(val(r)) === raw;
     case 'neq': return (r) => String(val(r)) !== raw;
     case 'is': return (r) => (raw === 'null' ? val(r) == null : String(val(r)) === raw);
+    case 'ilike': return (r) => String(val(r) ?? '').toLowerCase() === raw.toLowerCase();
     case 'in': { const set = new Set(raw.replace(/^\(|\)$/g, '').split(',').map((s) => s.replace(/^"|"$/g, ''))); return (r) => set.has(String(val(r))); }
     case 'gte': return (r) => val(r) != null && cmp(val(r), num(raw)) >= 0;
     case 'lte': return (r) => val(r) != null && cmp(val(r), num(raw)) <= 0;
@@ -65,17 +69,19 @@ function matcher(key, spec) {
 }
 
 export async function createBackend({ now = () => Date.now() } = {}) {
-  const { handle, sanitizeData, pageEmailProblem, emailKeyOf, pageTakesLeads, templates } = await loadServerModules();
-  const t = { landing_pages: [], landing_page_contacts: [], video_leads: [], published_videos: [], landing_page_form_settings: [], landing_page_interactions: [], page_events: [] };
+  const { handle, resetCapabilityCache, sanitizeData, pageEmailProblem, emailKeyOf, pageTakesLeads, templates } = await loadServerModules();
+  const features = { slugs: false, privateOn: false, library: false };
+  const t = { landing_page_library_items: [], landing_pages: [], landing_page_contacts: [], video_leads: [], published_videos: [], landing_page_form_settings: [], landing_page_interactions: [], page_events: [] };
   const log = []; // every request, for assertions
   const discovery = { jobs: new Map(), next: null, calls: [] };
   const files = new Map(); // storage bucket `uploads`: path -> { type, body: Buffer }
   let counter = 0;
 
   const live = (p) => p.published === true && !(p.go_live_at && Date.parse(p.go_live_at) > now()) && !(p.expires_at && Date.parse(p.expires_at) <= now());
+  const isPrivate = (p) => features.privateOn && p.config?.publish?.visibility === 'private'; // policy: published AND live AND NOT private (migration 20261227010000)
   const visible = (table, row, who) => {
     if (who.service) return true;
-    if (table === 'landing_pages') return who.sub ? row.clerk_user_id === who.sub || live(row) : live(row);
+    if (table === 'landing_pages') return who.sub ? row.clerk_user_id === who.sub || (live(row) && !isPrivate(row)) : live(row) && !isPrivate(row);
     const col = OWNER_TABLES[table];
     if (col) return !!who.sub && row[col] === who.sub;
     if (table === 'landing_page_form_settings') return !!who.sub && t.landing_pages.some((p) => p.id === row.page_id && p.clerk_user_id === who.sub);
@@ -104,6 +110,8 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const body = bodyText ? JSON.parse(bodyText) : null;
     if (path.startsWith('rpc/')) return rpc(path.slice(4), body || {}, who);
     if (ABSENT_TABLES.has(path)) return pgErr(404, 'PGRST205', `Could not find the table 'public.${path}' in the schema cache`);
+    if (path === 'landing_page_library_items' && !features.library) return pgErr(404, 'PGRST205', `Could not find the table 'public.${path}' in the schema cache`);
+    if (path === 'landing_pages' && !features.slugs && (/(^|[,(])slug([,)]|$)/.test(u.searchParams.get('select') || '') || u.searchParams.has('slug') || (body && (Array.isArray(body) ? body : [body]).some((r) => r && 'slug' in r)))) return pgErr(400, '42703', 'column landing_pages.slug does not exist');
     if (!t[path]) return pgErr(404, 'PGRST205', `Could not find the table 'public.${path}' in the schema cache`);
     const rows = t[path];
     const filters = [];
@@ -133,6 +141,11 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     }
     if (method === 'PATCH') {
       const hit = selected().filter((r) => writable(path, r, who));
+      if (path === 'landing_pages' && body && body.slug) {
+        // landing_pages_slug_format / _not_reserved / _lower_uniq (migration 20261227000000)
+        if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(body.slug) || body.slug.length < 3 || body.slug.length > 60 || RESERVED.includes(body.slug)) return pgErr(400, '23514', 'new row for relation "landing_pages" violates check constraint "landing_pages_slug_format"');
+        if (rows.some((r) => String(r.slug || '').toLowerCase() === body.slug && !hit.includes(r))) return pgErr(409, '23505', 'duplicate key value violates unique constraint "landing_pages_slug_lower_uniq"');
+      }
       hit.forEach((r) => Object.assign(r, body, { ...(rows === t.landing_pages ? { updated_at: new Date(now()).toISOString() } : {}) }));
       return wantRows ? respond(hit) : json(204, null);
     }
@@ -195,6 +208,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
         return json(200, ids);
       }
       case 'rate_limit_check': return json(200, { allowed: true });
+      case 'landing_page_private_enforced': return features.privateOn ? json(200, true) : pgErr(404, 'PGRST202', 'Could not find the function public.landing_page_private_enforced');
       case 'record_page_heat': case 'page_heat_clicks': case 'page_heat_scroll': case 'page_heat_watch': case 'page_heat_by_contact': case 'page_events_by_contact': return json(200, []);
       case 'page_stats': {
         // mirrors public.page_stats over the stored coarse events (record_page_event)
@@ -223,7 +237,8 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const body = JSON.parse(req.postData() || '{}');
     const auth = req.headers().authorization || '';
     const token = auth.replace(/^Bearer\s+/i, '');
-    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
+    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
+    resetCapabilityCache();   // the stand-in database changes under the 60 second cache when a test switches a feature
     const out = await handle(body, { db: serviceClient, userId, addressKey: '203.0.113.9' });
     return { status: out.statusCode, headers: out.headers, body: out.body };
   }
@@ -310,7 +325,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     });
   }
 
-  return { tables: t, log, discovery, files, install, templates, live, serviceClient, rest, setNow(fn) { now = fn; } };
+  return { tables: t, features, log, discovery, files, install, templates, live, serviceClient, rest, setNow(fn) { now = fn; } };
 }
 
 /** Init script (runs in the page): a signed-in Clerk stand-in. The "session token" is `clerk-session:<userId>`. */

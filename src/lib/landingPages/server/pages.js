@@ -36,6 +36,7 @@ export async function getOwnedPage(db, userId, id) {
 /** Is the page open to an ordinary visitor at `now`? published AND past go_live_at AND before expires_at. */
 export function isLiveNow(page, now = Date.now()) {
   if (!page || page.published !== true) return false;
+  if (page.config?.publish?.visibility === 'private') return false; // private: only the owner (in the editor) sees it, no public events or leads
   if (page.go_live_at && Date.parse(page.go_live_at) > now) return false;
   if (page.expires_at && Date.parse(page.expires_at) <= now) return false;
   return true;

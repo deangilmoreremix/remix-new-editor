@@ -58,7 +58,11 @@
     "Lead magnet delivery: after the form is sent the visitor can get a download button for a file you host (https), a booking button for a supported calendar, or be scrolled to a section of the page, instead of only a thank-you message.",
     "Page type filter: the design list in the Design tab can be narrowed to video sales letters, product demonstrations, service proposals, one-screen pages or local business pages. The design you are using always stays in the list.",
     "Embed on your website: choose responsive (fills its space up to a width you set) or fixed size, the shape (16:9, 4:3, 1:1, 9:16, 4:5), the width and a frame title, then copy the code.",
-    "Brand kits, saved sections and my templates (Design tab): save this page's colours, fonts and logo as a named kit, save one section to add to another page, or save the whole design as a template. They are kept in this browser for your account only. 'Suggest a look' reads the page's saved business profile and applies colours only when you click."
+    "Brand kits, saved sections and my templates (Design tab): save this page's colours, fonts and logo as a named kit, save one section to add to another page, or save the whole design as a template. They are kept in this browser for your account only. 'Suggest a look' reads the page's saved business profile and applies colours only when you click.",
+    "Custom link name: your page opens at /p/<name> as well as by its id (names are unique, not case sensitive, some words are reserved).",
+    "Private pages: hidden even from people who hold the link, offered only when the database confirms it can enforce this.",
+    "Brand kits, saved sections and my templates follow you to another computer when you are signed in.",
+    "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients."
   ],
   "featureExplanations": [
     {
@@ -189,6 +193,18 @@
       "feature": "Embed on your website",
       "explanation": "Responsive keeps the shape and shrinks on a narrow screen; fixed uses the exact width and height and scrolls sideways on a narrower screen.",
       "whyToUse": "Put the page on your own site at the right size."
+    },
+    {
+      "feature": "Link name",
+      "explanation": "In Publish settings, type a short name (letters, numbers and hyphens, 3 to 60 characters). The page then opens at /p/<name>; the old id link keeps working.",
+      "whyToUse": "A link people can read and remember.",
+      "inputRequired": "A published page."
+    },
+    {
+      "feature": "Saved business",
+      "explanation": "In Page from a website, pick a business already saved in your clients to start from it without reading the website again. You still check and approve every fact and picture.",
+      "whyToUse": "Reuse work you already did.",
+      "inputRequired": "A signed-in account with a saved business."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -263,10 +279,10 @@
     "Lead conversion rate is stored leads divided by visits in the last 30 days. Leads come from the lead form's saved leads, never from an event a browser sends.",
     "Prepare a campaign reads only the businesses saved in this browser and the signed-in user's saved leads. Two saved businesses with the same name fill neither page until one is renamed. A business's own booking or checkout link replaces only a calendar or hosted-checkout button that is already on the page, and only when you turn that option on.",
     "After the form is sent offers only the message, a button with a link or a redirect. There are no rules that depend on the visitor's answers, and no booking-link, download or scroll choices.",
-    "Branded sharing pictures (social card SVG or PNG, QR in your accent colour) are downloads made in your browser from a published page's https link; they are not hosted for you, so the social picture setting still takes an https link. A custom link name and a private page (hidden even from people who hold the link) are not available.",
+    "Branded sharing pictures (social card SVG or PNG, QR in your accent colour) are downloads made in your browser from a published page's https link; they are not hosted for you, so the social picture setting still takes an https link. A custom link name and a private page only work once the database update for them has been applied; until then the link name is kept in the page settings and \"Private\" is not offered.",
     "Check this page uses the browser's own measurements: contrast and layout checks are automatic and do not replace a manual accessibility review, and speed numbers describe the editor page on your device, not what every visitor sees.",
     "A section hidden by a rule is not drawn for the visitor, but its text is still part of the saved page data, which can be read from the database. Do not put anything private in a section you hide.",
-    "Brand kits, saved sections and templates are kept in the browser, not on your account, so they do not sync between computers.",
+    "Brand kits, saved sections and my templates are saved to your account when you are signed in and the service is reachable; otherwise they stay in this browser and the panel says so.",
     "Scoring rule text is saved with the page and is not a secret. A score adds up the points you set; it does not predict who will buy.",
     "The quality menu switches between files you list; the page does not convert or resize video.",
     "The picture focal point crops by browser; very small frames can still hide part of a picture."
@@ -500,8 +516,8 @@
     "Which areas of each design an approved logo fills, and the 'business name as text' fallback, for every one of the 77 designs.",
     "Whether the stored page-version check catches two saves made within the same few milliseconds (it reads the stored page, then writes).",
     "Link previews using the Search and sharing settings need netlify/edge-functions/page-meta.js to be deployed; until then the previous title, sub-headline and poster are used.",
-    "Brand kits, saved sections and templates are not synced to an account: no server route or table exists for them yet.",
-    "Picture in picture, quality switching and questions were checked in headless Chromium against stand-ins (a test clip and a stand-in picture-in-picture API), not on the live site."
+    "Picture in picture, quality switching and questions were checked in headless Chromium against stand-ins (a test clip and a stand-in picture-in-picture API), not on the live site.",
+    "Custom link names and private pages depend on two database updates that are written but not applied; they have been checked only on a test database and against stand-in services."
   ],
   "sourceFiles": [
     "src/components/LandingPagesStudio.js",

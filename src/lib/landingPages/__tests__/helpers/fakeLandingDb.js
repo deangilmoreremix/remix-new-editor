@@ -7,7 +7,7 @@ export function fakeDb({ tables: seed = {}, rpc = {} } = {}) {
     let op = 'select'; let payload = null; let opts = {}; let wantRows = false; const filters = [];
     const run = () => {
       const rows = tables[name] || (tables[name] = []);
-      const match = (r) => filters.every(([t, k, v]) => (t === 'eq' ? r[k] === v : String(r[k]) >= v));
+      const match = (r) => filters.every(([t, k, v]) => (t === 'eq' ? r[k] === v : t === 'neq' ? r[k] !== v : t === 'ilike' ? String(r[k] ?? '').toLowerCase() === String(v).toLowerCase() : String(r[k]) >= v));
       if (op === 'insert' || op === 'upsert') {
         const row = { id: nextId++, created_at: new Date().toISOString(), ...payload };
         if (op === 'upsert' && opts.ignoreDuplicates && rows.some((r) => r.page_id === row.page_id && r.submission_id && r.submission_id === row.submission_id)) return { data: [], error: null };
@@ -22,6 +22,8 @@ export function fakeDb({ tables: seed = {}, rpc = {} } = {}) {
       upsert: (p, o) => { op = 'upsert'; payload = p; opts = o || {}; return api; },
       update: (p) => { op = 'update'; payload = p; return api; },
       eq: (k, v) => { filters.push(['eq', k, v]); return api; },
+      neq: (k, v) => { filters.push(['neq', k, v]); return api; },
+      ilike: (k, v) => { filters.push(['ilike', k, v]); return api; },
       gte: (k, v) => { filters.push(['gte', k, v]); return api; },
       maybeSingle: () => Promise.resolve({ data: run().data?.[0] || null, error: null }),
       single: () => { const r = run().data?.[0] || null; return Promise.resolve({ data: r, error: r ? null : { message: 'no rows' } }); },

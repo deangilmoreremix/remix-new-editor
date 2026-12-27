@@ -1,16 +1,25 @@
 // "Search and sharing" box in the Video Pages studio (VP-106, 107, 108, 111, 114).
 //   - search title and description, social card title / description / picture: stored in config.publish (sanitizePublish keeps them bounded)
-//   - who can see it: "public" or "unlisted" (anyone with the link, asked to stay out of search). "private" is NOT offered: hiding a page from
-//     people who hold its link needs the database to refuse it (a migration), which this change does not apply.
+//   - who can see it: "public", "unlisted" (anyone with the link, asked to stay out of search) or "private" (VP-111, only the owner). "private" is
+//     offered ONLY when the server reports that the database refuses anonymous reads of a private page (migration
+//     20261227010000_landing_pages_private_visibility.sql); before that the choice is not shown, so no page is ever promised privacy it does not have.
+//   - link name (VP-105): /p/<name>, claimed by the server when the page is saved (migration 20261227000000_landing_page_slugs.sql); until that is
+//     applied the typed name is kept in the settings and the panel says so.
 //   - branded sharing pictures made in the browser: a 1200 x 630 social card (SVG or PNG) and a QR in the accent colour (SVG or PNG).
 // Nothing is uploaded or hosted. The public page's link-preview tags are written by netlify/edge-functions/page-meta.js from the same settings.
-import { sanitizePublish, buildMetadata, VISIBILITY } from '../../lib/landingPages/enhance/publishing.js';
+import {
+  sanitizePublish, buildMetadata, VISIBILITY, validateSlug, slugify, claimedSlug, publicPath, SLUG_PENDING_NOTE, SLUG_UNSAVED_NOTE,
+} from '../../lib/landingPages/enhance/publishing.js';
 import { brandColors, qrInk, recolorQr, shareCardSvg } from '../../lib/landingPages/enhance/shareAssets.js';
 import { safeImageUrl } from '../../lib/landingPages/templates.js';
 import { createTip } from '../../lib/landingPages/tip.js';
 
-/** The visibility choices this studio offers. `private` is left out on purpose (see the header). */
+/** The visibility choices this studio offers when the database does NOT yet refuse private pages: `private` is left out on purpose (see the header). */
 export const OFFERED_VISIBILITY = Object.freeze(VISIBILITY.filter((v) => v !== 'private'));
+/** The choices to offer now. A page that is already private keeps its choice visible so the owner can see and change it. */
+export const offeredVisibility = (caps, current) => (caps?.private || current === 'private' ? [...VISIBILITY] : [...OFFERED_VISIBILITY]);
+export const PRIVATE_NOT_YET_NOTE = 'Hiding a page from people who have its link is not available yet.';
+export const PRIVATE_LABEL = 'Only me (hidden from every visitor)';
 export const NEEDS_HTTPS_NOTE = 'Needs a secure (https) link; available on your live site.';
 export const VISIBILITY_LABEL = Object.freeze({ public: 'Public (may appear in search)', unlisted: 'Anyone with the link (asked to stay out of search)' });
 
@@ -25,10 +34,12 @@ function el(tag, className, text) {
 }
 
 /** Pure: the next config.publish after one field changed. Unknown fields are dropped by sanitizePublish. */
-export function withPublishField(config, field, value) {
+export function withPublishField(config, field, value, { allowPrivate = false } = {}) {
   const cur = sanitizePublish(config?.publish);
   const next = { ...cur, [field]: value };
-  if (field === 'visibility' && !OFFERED_VISIBILITY.includes(value)) next.visibility = cur.visibility === 'private' ? 'private' : 'public';
+  // `private` is stored only when the caller says the database can hide it (allowPrivate, from the server's capabilities) or the page already is private.
+  // The server refuses it again (409 PRIVATE_UNAVAILABLE) when it cannot be enforced.
+  if (field === 'visibility' && !(allowPrivate ? VISIBILITY : OFFERED_VISIBILITY).includes(value)) next.visibility = cur.visibility === 'private' ? 'private' : 'public';
   return { ...(config || {}), publish: sanitizePublish(next) };
 }
 
@@ -85,7 +96,7 @@ const downloadPng = (svg, w, h, name, background = '') => { void svgToPngBlob(sv
  * @param {{ getPage: () => object, onChange: (config: object) => void, getTitle?: () => string, pageUrl: (id: string) => string, makeQr?: (url: string) => Promise<string> }} o
  * @returns {HTMLElement & { refresh: () => void }}
  */
-export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, makeQr }) {
+export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, makeQr, getCaps = () => ({}), origin = () => globalThis.location?.origin || '' }) {
   const box = el('details', 'rounded-lg border border-white/10 p-3 text-xs');
   box.dataset.publishPanel = '';
   const sum = el('summary', 'cursor-pointer min-h-[44px] flex items-center font-bold text-white', 'Search and sharing');
@@ -109,18 +120,56 @@ export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, 
   const ogt = text('ogTitle', 'Social card title', 70);
   const ogd = text('ogDescription', 'Social card description', 200, true);
   const ogi = el('input', INPUT); ogi.type = 'url'; ogi.placeholder = 'https://... picture link'; ogi.setAttribute('aria-label', 'Social card picture (https link)'); ogi.dataset.publishField = 'ogImage';
-  const ogiErr = el('span', 'text-red-300'); ogiErr.setAttribute('role', 'alert');
+  const ogiErr = el('span', 'text-red-300');
   ogi.addEventListener('change', () => {
     const v = ogi.value.trim();
-    if (v && !safeImageUrl(v)) { ogiErr.textContent = 'Use an https picture link.'; return; }
-    ogiErr.textContent = '';
+    if (v && !safeImageUrl(v)) { ogiErr.textContent = 'Use an https picture link.'; ogiErr.setAttribute('role', 'alert'); return; }
+    ogiErr.textContent = ''; ogiErr.removeAttribute('role');
     onChange(withPublishField(getPage().config, 'ogImage', v)); drawPreview();
   });
   const vis = el('select', INPUT); vis.setAttribute('aria-label', 'Who can see it'); vis.dataset.publishField = 'visibility';
-  OFFERED_VISIBILITY.forEach((v) => { const o = el('option', '', VISIBILITY_LABEL[v]); o.value = v; vis.append(o); });
-  vis.addEventListener('change', () => { onChange(withPublishField(getPage().config, 'visibility', vis.value)); drawPreview(); });
+  const drawVisOptions = () => {
+    const cur = sanitizePublish(getPage().config?.publish).visibility;
+    vis.replaceChildren();
+    offeredVisibility(getCaps(), cur).forEach((v) => { const o = el('option', '', v === 'private' ? PRIVATE_LABEL : VISIBILITY_LABEL[v]); o.value = v; vis.append(o); });
+    vis.value = cur;
+  };
+  vis.addEventListener('change', () => { setMsg(visErr, ''); onChange(withPublishField(getPage().config, 'visibility', vis.value, { allowPrivate: !!getCaps().private })); drawPreview(); });
+  // role="alert" only while there is a message, so an empty error line is not announced (or counted) as an alert
+  const setMsg = (node, msg) => { node.textContent = msg; if (msg) node.setAttribute('role', 'alert'); else node.removeAttribute('role'); };
+  const visErr = el('span', 'text-red-300'); visErr.dataset.publishError = 'visibility';
+  const visHint = el('span', 'text-secondary');
+  const visLabel = field('Who can see it', vis);
+  visLabel.append(visHint, visErr);
+  visLabel.firstChild.append(createTip('publishVisibility') || '');
 
-  const visLabel = field('Who can see it', vis, 'Unlisted is not private: anyone who has the link can open it. Hiding a page from people with the link is not available yet.');
+  // Link name (VP-105)
+  const slugIn = el('input', INPUT); slugIn.type = 'text'; slugIn.maxLength = 60; slugIn.placeholder = 'joes-pizza'; slugIn.setAttribute('aria-label', 'Link name'); slugIn.dataset.publishField = 'slug';
+  slugIn.autocapitalize = 'none'; slugIn.spellcheck = false;
+  const slugMsg = el('span', 'text-secondary'); slugMsg.dataset.slugStatus = ''; slugMsg.setAttribute('role', 'status');
+  const slugErr = el('span', 'text-red-300'); slugErr.dataset.publishError = 'slug';
+  const slugSuggest = el('button', BTN, 'Suggest one from the title'); slugSuggest.type = 'button'; slugSuggest.dataset.slugSuggest = '';
+  slugSuggest.addEventListener('click', () => { slugIn.value = slugify(getTitle() || getPage().title || ''); slugIn.dispatchEvent(new Event('input')); });
+  slugIn.addEventListener('input', () => {
+    setMsg(slugErr, '');
+    const v = slugIn.value.trim();
+    const check = v ? validateSlug(v) : { ok: true, slug: '' };
+    if (!check.ok) { setMsg(slugErr, check.error); drawSlug(); return; }
+    onChange(withPublishField(getPage().config, 'slug', check.slug)); drawPreview();
+  });
+  const slugLabel = field('Link name', slugIn);
+  slugLabel.firstChild.append(createTip('publishSlug') || '');
+  slugLabel.append(slugMsg, slugErr, slugSuggest);
+  function drawSlug() {
+    const page = getPage();
+    const typed = sanitizePublish(page.config?.publish).slug;
+    const claimed = claimedSlug(page);
+    const base = origin();
+    if (typed && claimed === typed) slugMsg.textContent = `Your link: ${base}${publicPath(page)}`;
+    else if (typed && getCaps().slugs) slugMsg.textContent = `${SLUG_UNSAVED_NOTE} It will read ${base}/p/${typed}.`;
+    else if (typed) slugMsg.textContent = SLUG_PENDING_NOTE;
+    else slugMsg.textContent = `Without a name the link is ${base}/p/${page.id}.`;
+  }
   const counts = el('p', 'text-secondary');
   const preview = el('div', 'rounded-lg border border-white/10 p-2 flex flex-col gap-1'); preview.dataset.metaPreview = '';
   const pTitle = el('p', 'text-sky-300 text-sm'); pTitle.dataset.metaTitle = '';
@@ -144,13 +193,16 @@ export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, 
 
   inner.append(
     field('Search title', seo), field('Search description', desc), counts, field('Social card title', ogt), field('Social card description', ogd),
-    field('Social card picture', ogi), ogiErr, visLabel, preview, pics,
+    field('Social card picture', ogi), ogiErr, slugLabel, visLabel, preview, pics,
   );
 
   let qrSeq = 0;
   function drawPreview() {
     const page = getPage();
     const pub = sanitizePublish(page.config?.publish);
+    visHint.textContent = pub.visibility === 'private' ? 'Only you can see this page. Visitors get "page not found"; you still see it in the editor.'
+      : (getCaps().private ? 'Unlisted is not private: anyone who has the link can open it. Choose "Only me" to hide it from every visitor.' : `Unlisted is not private: anyone who has the link can open it. ${PRIVATE_NOT_YET_NOTE}`);
+    drawSlug();
     counts.textContent = `Search title ${pub.seoTitle.length}/70, description ${pub.metaDescription.length}/160. Left empty, the page title and sub-headline are used.`;
     const meta = previewMeta({ ...page, title: getTitle() || page.title }, '');
     pTitle.textContent = meta.title;
@@ -161,7 +213,7 @@ export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, 
   function drawPictures() {
     const page = getPage();
     const published = !!page.published;
-    const url = published ? pageUrl(page.id) : '';
+    const url = published ? pageUrl(page.id, page) : '';
     const my = ++qrSeq;
     const finish = (qrSvg) => {
       if (my !== qrSeq) return;
@@ -181,8 +233,17 @@ export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, 
   box.refresh = () => {
     const pub = sanitizePublish(getPage().config?.publish);
     seo.value = pub.seoTitle; desc.value = pub.metaDescription; ogt.value = pub.ogTitle; ogd.value = pub.ogDescription; ogi.value = pub.ogImage;
-    vis.value = OFFERED_VISIBILITY.includes(pub.visibility) ? pub.visibility : 'public';
+    slugIn.value = pub.slug;
+    drawVisOptions();
     drawPreview();
+  };
+  /** Show a server refusal next to the field it belongs to ('slug' | 'visibility'). Returns false when the field has no place in this panel. */
+  box.showError = (fieldName, message) => {
+    const target = fieldName === 'slug' ? slugErr : fieldName === 'visibility' ? visErr : null;
+    if (!target) return false;
+    setMsg(target, String(message || ''));
+    box.open = true;
+    return true;
   };
   box.refresh();
   return box;

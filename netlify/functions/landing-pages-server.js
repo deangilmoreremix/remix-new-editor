@@ -10,7 +10,13 @@
 //     POST { action: 'revoke' | 'restore', pageId, contactId } -> { ok, revoked }
 //     POST { action: 'variant', pageId, contactId, variant }   -> { ok }   (variant null clears it)
 //     POST { action: 'save', pageId, patch, expectedVersion?, overwrite? } -> { ok, page, version }  publish quality gate, also on saves to a live page;
-//                                                              a stale expectedVersion (title+config changed elsewhere) -> 409 STALE_PAGE unless overwrite:true
+//                                                              a stale expectedVersion (title+config changed elsewhere) -> 409 STALE_PAGE unless overwrite:true.
+//                                                              A custom link name in config.publish.slug is claimed in the same statement (VP-105): taken -> 409 SLUG_TAKEN;
+//                                                              visibility 'private' is refused with 409 PRIVATE_UNAVAILABLE until the database enforces it (VP-111).
+//     POST { action: 'capabilities' }                          -> { ok, slugs, private, library }  which optional database updates are applied (the editor hides what is not)
+//     POST { action: 'library', op: 'list' }                   -> { ok, sections, templates, kits }  the owner's saved sections / templates / brand kits (VP-031/038/039)
+//     POST { action: 'library', op: 'save', kind, item }       -> { ok, item, replaced }
+//     POST { action: 'library', op: 'remove', kind, id }       -> { ok }          503 LIBRARY_UNAVAILABLE until the library table exists: the editor keeps this-browser storage
 //
 // Rate limits (public.rate_limit_check): events 1200/min per page and 120/min per address+page.
 
@@ -22,6 +28,12 @@ import { recordInteractions, listInteractions } from '../../src/lib/landingPages
 import { HttpError } from '../../src/lib/landingPages/server/errors.js';
 import { getOwnedPage, prepareOwnerConfig, validPageId } from '../../src/lib/landingPages/server/pages.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from '../../src/lib/landingPages/server/publishGate.js';
+import { listLibrary, saveLibraryItem, removeLibraryItem } from '../../src/lib/landingPages/server/library.js';
+import {
+  assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugOfConfig,
+  readClaimedSlug, withClaimedSlug, SLUG_TAKEN_MESSAGE,
+} from '../../src/lib/landingPages/server/slugs.js';
+import { sanitizePublish } from '../../src/lib/landingPages/enhance/publishing.js';
 import { safeImageUrl } from '../../src/lib/landingPages/templates.js';
 import { pageVersion, STALE_PAGE_MESSAGE } from '../../src/lib/landingPages/pageVersion.js';
 
@@ -49,6 +61,31 @@ export async function underEventLimits(db, pageId, addressKey) {
   } catch { return true; }
 }
 
+// ---- which optional database updates are applied (each read fails soft: a missing function or column simply means "not yet")
+const CAP_RECHECK_MS = 60_000;
+const capCache = { at: 0, value: null };
+export const PRIVATE_UNAVAILABLE_MESSAGE = 'Private pages are not available yet. Choose "Anyone with the link" for now.';
+
+/** True only when the database function that ships with the private-visibility migration answers true (anonymous reads of private pages are then refused by the database). */
+export async function privateEnforced(db) {
+  try {
+    const { data, error } = await db.rpc('landing_page_private_enforced');
+    return !error && data === true;
+  } catch { return false; }
+}
+
+/** { slugs, private, library }: what this database can do right now. Cached for a minute; never throws. */
+export async function capabilities(db, now = Date.now()) {
+  if (capCache.value && now - capCache.at < CAP_RECHECK_MS) return capCache.value;
+  const ok = async (q) => { try { return !(await q).error; } catch { return false; } };
+  const slugs = await ok(db.from('landing_pages').select('slug').limit(1));
+  const lib = await ok(db.from('landing_page_library_items').select('item_id').limit(1));
+  const value = { slugs, private: await privateEnforced(db), library: lib };
+  capCache.at = now; capCache.value = value;
+  return value;
+}
+export const resetCapabilityCache = () => { capCache.at = 0; capCache.value = null; };
+
 /** The owner's page update with the server-side gate (exported for tests). */
 export async function savePage(db, userId, pageId, patch = {}, { expectedVersion = '', overwrite = false } = {}) {
   const current = await getOwnedPage(db, userId, pageId);
@@ -67,25 +104,57 @@ export async function savePage(db, userId, pageId, patch = {}, { expectedVersion
   if ('published' in patch) row.published = !!patch.published;
   if (!Object.keys(row).length) throw new HttpError(400, 'NOTHING_TO_UPDATE', 'Nothing to update');
   const live = 'published' in row ? row.published : !!current.published;
+  // Custom link name (VP-105): an invalid / reserved name is a 400 before anything is written; undefined = leave the claimed name alone.
+  let claim;
+  if ('config' in patch) {
+    assertSlugAllowed(patch.config?.publish?.slug);
+    claim = slugOfConfig(row.config);
+    // /p/<key> tries a page id first, so a name equal to ANY page id could never be reached: refuse it as taken.
+    if (claim && !slugColumnKnownMissing()) {
+      const { data: same } = await db.from('landing_pages').select('id').ilike('id', claim).neq('id', pageId).limit(1);
+      if (same?.length) throw new HttpError(409, 'SLUG_TAKEN', SLUG_TAKEN_MESSAGE);
+    }
+    // Private page (VP-111): only when the database refuses anonymous reads of it. Otherwise a "private" page would still open for anyone with the link.
+    const wantsPrivate = sanitizePublish(row.config?.publish).visibility === 'private';
+    const wasPrivate = sanitizePublish(current.config?.publish).visibility === 'private';
+    if (wantsPrivate && !wasPrivate && !(await privateEnforced(db))) throw new HttpError(409, 'PRIVATE_UNAVAILABLE', PRIVATE_UNAVAILABLE_MESSAGE);
+  }
   if ('config' in patch && live) assertPublishSettings(patch.config?.publish);
   const gatePage = { video_url: current.video_url, title: row.title ?? current.title, poster_url: 'poster_url' in row ? row.poster_url : current.poster_url };
   if (row.published === true) assertPublishable({ config: row.config ?? current.config, page: gatePage });
   // Already live: a save may not add a critical problem the page did not have (an API caller sending only `config` cannot bypass the gate).
   else if (live && current.published && 'config' in patch) assertNoNewCritical({ before: current.config, after: row.config, page: gatePage });
-  const { data, error } = await db.from('landing_pages').update(row).eq('id', pageId).eq('clerk_user_id', userId)
+  const save = (r) => db.from('landing_pages').update(r).eq('id', pageId).eq('clerk_user_id', userId)
     .select('id, title, video_url, poster_url, config, published, updated_at').single();
-  if (error) throw new HttpError(500, 'DB_ERROR', 'Could not save the page');
-  return data;
+  let res;
+  if (claim !== undefined && !slugColumnKnownMissing()) {
+    // The claim and the save are ONE statement: a taken name saves nothing, and the unique index decides races.
+    res = await save({ ...row, slug: claim || null });
+    if (res.error && isMissingSlugColumn(res.error)) { markSlugColumnMissing(); res = await save(row); } // migration not applied yet: the name stays in config only
+    else if (res.error && isSlugConflict(res.error)) throw new HttpError(409, 'SLUG_TAKEN', SLUG_TAKEN_MESSAGE);
+    else if (!res.error) markSlugColumnPresent();
+  } else res = await save(row);
+  if (res.error) throw new HttpError(500, 'DB_ERROR', 'Could not save the page');
+  return withClaimedSlug(res.data, await readClaimedSlug(db, userId, pageId));
 }
 
-const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions']);
+const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities']);
+// These act on the owner's account, not on one page, so they carry no pageId.
+const ACCOUNT_ACTIONS = new Set(['library', 'capabilities']);
 
 export async function handle(body, { db, userId = null, addressKey = 'unknown' } = {}) {
   try {
     const b = body && typeof body === 'object' ? body : {};
-    if (!validPageId(b.pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
+    if (!ACCOUNT_ACTIONS.has(b.action) && !validPageId(b.pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
     if (OWNER_ACTIONS.has(b.action) && !userId) throw new HttpError(401, 'UNAUTHORIZED', 'Sign in to manage your pages');
     switch (b.action) {
+      case 'capabilities': return json(200, { ok: true, ...(await capabilities(db)) });
+      case 'library': {
+        if (b.op === 'list') return json(200, { ok: true, ...(await listLibrary(db, userId)) });
+        if (b.op === 'save') return json(200, { ok: true, ...(await saveLibraryItem(db, userId, b.kind, b.item)) });
+        if (b.op === 'remove') return json(200, { ok: true, ...(await removeLibraryItem(db, userId, b.kind, b.id)) });
+        throw new HttpError(400, 'BAD_ACTION', 'Unknown library operation');
+      }
       case 'contact': {
         const { tokens, variant } = await resolvePublicContact(db, b.pageId, b.contactId);
         return json(200, { ok: true, tokens, variant });

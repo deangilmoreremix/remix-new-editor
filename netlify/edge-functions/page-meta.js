@@ -13,6 +13,14 @@
  *    the embed variant is relaxed; a normal page stays unframeable.
  */
 const ID = /^[A-Za-z0-9_-]{8,32}$/;
+// A custom link name (VP-105): lowercase letters, digits and single hyphens, 3-60 characters. Looked up on the `slug` column.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const keyKind = (raw) => {
+  const k = String(raw || '');
+  if (ID.test(k)) return 'id';
+  const lower = k.toLowerCase();
+  return lower.length >= 3 && lower.length <= 60 && SLUG.test(lower) ? 'slug' : '';
+};
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const https = (u) => (/^https:\/\//i.test(String(u || '')) ? String(u) : '');
@@ -44,17 +52,33 @@ export function previewFacts(page, { personal = false } = {}) {
   };
 }
 
+async function fetchRow(base, key, filter) {
+  const res = await fetch(`${base}/rest/v1/landing_pages?${filter}&published=eq.true&select=id,title,poster_url,config,slug`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
+    signal: AbortSignal.timeout(2500),
+  });
+  return res;
+}
+
 async function loadPage(id) {
   const base = (Netlify.env.get('VITE_SUPABASE_URL') || Netlify.env.get('SUPABASE_URL') || '').replace(/\/$/, '');
   const key = Netlify.env.get('VITE_SUPABASE_ANON_KEY') || Netlify.env.get('SUPABASE_ANON_KEY') || '';
   if (!base || !key) return null;
-  const res = await fetch(`${base}/rest/v1/landing_pages?id=eq.${encodeURIComponent(id)}&published=eq.true&select=title,poster_url,config`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
-    signal: AbortSignal.timeout(2500),
-  });
-  if (!res.ok) return null;
-  const rows = await res.json();
-  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  // Same order as the page itself: a page id first, then a custom link name. Before the slug migration the `slug` column does not exist
+  // (HTTP 400): ask again without it, and a name lookup then finds nothing.
+  const kind = keyKind(id);
+  if (kind === 'id') {
+    let res = await fetchRow(base, key, `id=eq.${encodeURIComponent(id)}`);
+    if (res.status === 400) res = await fetch(`${base}/rest/v1/landing_pages?id=eq.${encodeURIComponent(id)}&published=eq.true&select=id,title,poster_url,config`, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' }, signal: AbortSignal.timeout(2500) });
+    if (res.ok) { const rows = await res.json(); if (Array.isArray(rows) && rows[0]) return rows[0]; }
+  }
+  if (kind) {
+    const res = await fetchRow(base, key, `slug=eq.${encodeURIComponent(id.toLowerCase())}`);
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  }
+  return null;
 }
 
 export default async (request, context) => {
@@ -69,7 +93,7 @@ export default async (request, context) => {
 
   const type = headers.get('content-type') || '';
   const id = decodeURIComponent(url.pathname.replace(/^\/p\//, '').split('/')[0] || '');
-  if (!type.includes('text/html') || !ID.test(id)) {
+  if (!type.includes('text/html') || !keyKind(id)) {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   }
 
@@ -88,7 +112,8 @@ export default async (request, context) => {
       `<meta property="og:type" content="video.other">`,
       `<meta property="og:title" content="${ogTitle}">`,
       `<meta property="og:description" content="${ogDescription}">`,
-      `<meta property="og:url" content="${esc(`${url.origin}/p/${id}`)}">`,
+      `<meta property="og:url" content="${esc(`${url.origin}/p/${page.slug || id}`)}">`,
+      `<link rel="canonical" href="${esc(`${url.origin}/p/${page.slug || id}`)}">`,
       `<meta name="description" content="${description}">`,
       `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
       `<meta name="twitter:title" content="${ogTitle}">`,

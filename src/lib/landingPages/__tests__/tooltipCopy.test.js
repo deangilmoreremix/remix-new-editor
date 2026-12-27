@@ -8,7 +8,7 @@ import { MAX_CONTACTS_PER_IMPORT } from '../csv.js';
 import { CHUNK_SIZE } from '../../../components/landingPages/campaignPanel.js';
 
 const WIRING = [
-  'src/lib/landingPages/discovery/review.js', 'src/components/landingPages/campaignPanel.js', 'src/components/landingPages/performancePanel.js',
+  'src/lib/landingPages/discovery/savedProfilePicker.js', 'src/lib/landingPages/discovery/review.js', 'src/components/landingPages/campaignPanel.js', 'src/components/landingPages/performancePanel.js',
   'src/components/landingPages/contactsPanel.js', 'src/components/LandingPagesStudio.js', 'src/components/landingPages/publishPanel.js', 'src/components/landingPages/qualificationPanel.js', 'src/components/landingPages/embedPanel.js', 'src/components/landingPages/pageToolsPanel.js', 'src/components/landingPages/pageTypeFilter.js',
 ].map((f) => readFileSync(f, 'utf8')).join('\n');
 

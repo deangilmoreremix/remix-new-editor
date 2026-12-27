@@ -20,6 +20,7 @@ import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
 import { publicQualification } from '../lib/landingPages/enhance/formRules.js';
 import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
+import { claimedSlug } from '../lib/landingPages/enhance/publishing.js';
 import { filterHiddenSections } from '../lib/landingPages/editor/visibilityRules.js';
 import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '../lib/landingPages/enhance/offerWindow.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
@@ -73,6 +74,13 @@ export async function mountVideoPage(container, id, deps = {}) {
     else if (why?.status === 'scheduled') message(container, 'Not available yet', 'This page is not available right now. Please check back later.');
     else message(container, 'Page not found', 'This page was removed or is no longer shared.');
     return null;
+  }
+
+  // Custom link name (VP-105): a page opened by its id (or the name in another case) is shown at its claimed /p/<name> address. Only the
+  // address bar changes; the id keeps working for every link already shared, and nothing is reloaded.
+  const canonical = claimedSlug(page);
+  if (canonical && id !== canonical) {
+    try { (deps.replaceUrl || ((u) => globalThis.history?.replaceState?.(null, '', u)))(`/p/${encodeURIComponent(canonical)}${globalThis.location?.search || ''}${globalThis.location?.hash || ''}`); } catch { /* the address bar is cosmetic */ }
   }
 
   const rawContact = params.get('c');

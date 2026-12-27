@@ -14,6 +14,7 @@ import { sanitizeConfig, safeImageUrl } from './templates.js';
 import { isHttpsUrl, validateWindow, MAX_EXPIRED_MESSAGE } from './availability.js';
 import { notify } from '../notifications/index.js';
 import { callPagesServer, clerkToken, serverError } from './serverClient.js';
+import { publicPath, validateSlug } from './enhance/publishing.js';
 import { pageVersion, STALE_PAGE_MESSAGE } from './pageVersion.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
@@ -21,6 +22,8 @@ export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
 export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
 
 export const pageUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/p/${encodeURIComponent(id)}`;
+/** The link to share for a page: its claimed custom name (page.slug, VP-105) when the server returned one, otherwise the page id (always works). */
+export const pageShareUrl = (page, origin = globalThis.location?.origin || '') => `${origin}${publicPath(page)}`;
 export const personalUrl = (id, contactId, origin) => `${pageUrl(id, origin)}?c=${encodeURIComponent(contactId)}`;
 
 export function embedCode(id, origin) {
@@ -34,7 +37,29 @@ const fail = (error, fallback) => {
   throw new Error(msg);
 };
 
-const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at, expired_message, expired_redirect_url';
+const PAGE_COLUMNS_BASE = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at, expired_message, expired_redirect_url';
+// ---------------------------------------------------------------- optional database updates (custom link names, private pages, account library)
+// The owner's reads include the `slug` column only once the server confirmed it exists (migration 20261227000000_landing_page_slugs.sql);
+// selecting a column that is missing would fail the whole query, so before that the column is simply not asked for.
+let slugColumnReady = false;
+let capabilitiesState = { slugs: false, private: false, library: false, known: false };
+const pageColumns = () => (slugColumnReady ? `${PAGE_COLUMNS_BASE}, slug` : PAGE_COLUMNS_BASE);
+
+/** What the database can do right now: { slugs, private, library, known }. Never throws; { known: false } means the server could not tell (older behaviour). */
+export async function loadCapabilities(opts = {}) {
+  try {
+    const token = await (opts.getToken || clerkToken)();
+    if (!token) return capabilitiesState;
+    const r = await callPagesServer({ action: 'capabilities' }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+    if (!r.reachable || !r.ok) return capabilitiesState;
+    capabilitiesState = { slugs: r.body.slugs === true, private: r.body.private === true, library: r.body.library === true, known: true };
+    slugColumnReady = capabilitiesState.slugs;
+  } catch { /* keep the previous answer */ }
+  return capabilitiesState;
+}
+export const getCapabilities = () => capabilitiesState;
+/** For tests. */
+export function resetCapabilities() { slugColumnReady = false; capabilitiesState = { slugs: false, private: false, library: false, known: false }; }
 
 
 // ---------------------------------------------------------------- private page data
@@ -85,7 +110,7 @@ export async function createPage(client, { title, videoUrl, posterUrl = null, du
     config: sanitizeConfig(config),
     published: false,
   };
-  const { data, error } = await client.from('landing_pages').insert(row).select(PAGE_COLUMNS).single();
+  const { data, error } = await client.from('landing_pages').insert(row).select(pageColumns()).single();
   fail(error, 'Could not create the page');
   return withPrivateData(client, data);
 }
@@ -149,12 +174,12 @@ export async function updatePage(client, id, patch = {}, opts = {}) {
   if (viaServer) {
     // The gated part is saved. The rest (video, schedule) is written directly; the full row is then read back in the usual shape.
     const rest = Object.fromEntries(Object.entries(row).filter(([k]) => !['title', 'config', 'poster_url', 'published'].includes(k)));
-    const q = Object.keys(rest).length ? client.from('landing_pages').update(rest) : client.from('landing_pages').select(PAGE_COLUMNS);
-    const res = await (Object.keys(rest).length ? q.eq('id', id).select(PAGE_COLUMNS).single() : q.eq('id', id).single());
+    const q = Object.keys(rest).length ? client.from('landing_pages').update(rest) : client.from('landing_pages').select(pageColumns());
+    const res = await (Object.keys(rest).length ? q.eq('id', id).select(pageColumns()).single() : q.eq('id', id).single());
     fail(res.error, 'Could not save the page');
     saved = res.data;
   } else {
-    const res = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
+    const res = await client.from('landing_pages').update(row).eq('id', id).select(pageColumns()).single();
     fail(res.error, 'Could not save the page');
     saved = res.data;
   }
@@ -183,7 +208,7 @@ export const setPagePublished = (client, id, published, opts) => updatePage(clie
  */
 export async function listPages(client, ownerId) {
   if (!ownerId) return [];
-  const { data, error } = await client.from('landing_pages').select(PAGE_COLUMNS).eq('clerk_user_id', ownerId)
+  const { data, error } = await client.from('landing_pages').select(pageColumns()).eq('clerk_user_id', ownerId)
     .order('updated_at', { ascending: false });
   fail(error, 'Could not load your pages');
   return Array.isArray(data) ? withPrivateData(client, data) : [];
@@ -359,16 +384,37 @@ function env() {
 
 const anonHeaders = (key, extra = {}) => ({ apikey: key, Authorization: `Bearer ${key}`, ...extra });
 
-/** Load a published page for a viewer. Null when missing or unpublished. */
-export async function fetchPublicPage(id, { url, key, fetchImpl = fetch } = env()) {
-  if (!PAGE_ID_RE.test(String(id || ''))) return null;
-  if (!url || !key) throw new Error('Page service is not configured');
-  const res = await fetchImpl(`${url}/rest/v1/landing_pages?id=eq.${encodeURIComponent(id)}&published=eq.true&select=id,title,video_url,poster_url,duration,source,config,updated_at`, {
-    headers: anonHeaders(key, { Accept: 'application/json' }),
-  });
-  if (!res.ok) throw new Error(`Could not load the page (HTTP ${res.status})`);
-  const rows = await res.json();
-  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+/**
+ * Load a published page for a viewer by its id OR its custom link name (VP-105: /p/<name>). A page id always wins; a name is looked up
+ * case-insensitively on the `slug` column. Null when missing, unpublished, private or scheduled/ended (the database withholds those rows).
+ * Before the slug migration is applied the column does not exist: that lookup then fails soft (null) and pages keep opening by id.
+ */
+export async function fetchPublicPage(key, { url, key: anon, fetchImpl = fetch } = env()) {
+  const k = String(key || '');
+  const asId = PAGE_ID_RE.test(k);
+  const asSlug = validateSlug(k);
+  if (!asId && !asSlug.ok) return null;
+  if (!url || !anon) throw new Error('Page service is not configured');
+  const base = 'select=id,title,video_url,poster_url,duration,source,config,updated_at';
+  const get = async (filter, select) => {
+    const res = await fetchImpl(`${url}/rest/v1/landing_pages?${filter}&published=eq.true&${select}`, { headers: anonHeaders(anon, { Accept: 'application/json' }) });
+    return res;
+  };
+  if (asId) {
+    // ask for the claimed name too (for the address-bar redirect); retry without it when the column is not there yet
+    let res = await get(`id=eq.${encodeURIComponent(k)}`, `${base},slug`);
+    if (!res.ok && res.status === 400) res = await get(`id=eq.${encodeURIComponent(k)}`, base);
+    if (!res.ok) throw new Error(`Could not load the page (HTTP ${res.status})`);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]) return rows[0];
+  }
+  if (asSlug.ok) {
+    const res = await get(`slug=eq.${encodeURIComponent(asSlug.slug)}`, `${base},slug`);
+    if (!res.ok) { if (res.status === 400) return null; throw new Error(`Could not load the page (HTTP ${res.status})`); }
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]) return rows[0];
+  }
+  return null;
 }
 
 /**

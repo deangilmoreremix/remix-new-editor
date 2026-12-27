@@ -11,7 +11,9 @@
 /** @type {Record<string, { label: string, text: string }>} */
 export const VP_TIPS = {
   brandKit: { label: 'Brand kits', text: 'The colours, fonts, logo and tagline of this page, saved under a name. Using a kit on another page changes its accent and fonts only where they stay readable; the page\'s text is not touched. Up to 20 kits.' },
-  libraryPanel: { label: 'Brand kits, saved sections and my templates', text: 'Your reusable work, kept in this browser for your account only. Nothing is uploaded, so it does not appear on another computer.' },
+  savedProfilePicker: { label: 'Start from a saved business', text: 'Lists the businesses you already saved in Personalization or Video Outreach. Using one starts the page from that saved profile instead of reading the website again. You still check and approve every fact and picture, and nothing is published.' },
+  saveToClients: { label: 'Save to my clients', text: 'Saves this reviewed profile to your clients so Personalization and Video Outreach can start from it. It happens only when you press the button. When you are signed in the copy is also kept in your account.' },
+  libraryPanel: { label: 'Brand kits, saved sections and my templates', text: 'Your reusable work. It is kept in this browser and, when you are signed in, saved to your account so it follows you to another computer. Only you can see it.' },
   savedSections: { label: 'Saved sections', text: 'One section of this page, saved so you can add it to another page. Private values such as keys and tracking ids are left out. Text you typed is kept, so read it before you reuse it.' },
   myTemplates: { label: 'My templates', text: 'This page\'s whole design saved under a name. The video, contacts, leads, publish settings and website data are left out. Up to 30 templates.' },
   pageTypeFilter: { label: 'Page type', text: 'Narrows the design list to one kind of page: a video sales letter, a product demonstration, a service proposal, a one-screen page or a local business page. The design you are using always stays in the list.' },
@@ -49,6 +51,8 @@ export const VP_TIPS = {
   statBookingPurchase: { label: 'Booking and purchase clicks', text: 'A click on a calendar link counts as a booking click and a click on a hosted-checkout link as a purchase click. These show interest only: appointments and sales are not counted until a connected calendar or checkout confirms them, and none is connected here.' },
   publishShareCard: { label: 'Branded sharing pictures', text: 'A social card picture and a QR code in your accent colour, made in your browser from this page\'s title, colours and link. Download them to post or print. Nothing is uploaded or hosted.' },
   publishQr: { label: 'QR code', text: 'Downloads a QR code (SVG) of this page\'s link, made in your browser. Nothing is uploaded or hosted. Publish the page first so the link works.' },
+  publishSlug: { label: 'Link name', text: 'A short name for the page address, for example /p/joes-pizza. Use 3 to 60 letters, numbers and single hyphens. The name is claimed when you save, and only one page can hold it. The old address with the page id keeps working.' },
+  publishVisibility: { label: 'Who can see it', text: 'Public pages may appear in search. Anyone with the link is hidden from search but opens for anyone who has the link. Only me hides the page from every visitor; you still see it in the editor. Only me needs a database update and is offered once that is in place.' },
   saveConflict: { label: 'Changed elsewhere', text: 'A newer saved version exists, for example saved in another tab or on another device. Nothing was overwritten, and your edits stay in the editor and on this device. Press Save to choose: replace the other version with yours, or cancel and reload to see it first.' },
 };
 

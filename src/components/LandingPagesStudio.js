@@ -20,6 +20,7 @@ import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { publishPanel } from './landingPages/publishPanel.js';
+import { publishErrorFor } from '../lib/landingPages/enhance/publishing.js';
 import { qualityPanel } from './landingPages/qualityPanel.js';
 import { qualificationPanel } from './landingPages/qualificationPanel.js';
 import { pageToolsPanel } from './landingPages/pageToolsPanel.js';
@@ -29,7 +30,7 @@ import { createAutosave } from '../lib/landingPages/autosave.js';
 import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
 import {
-  listPages, updatePage, createPage, deletePage, pageUrl, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
+  listPages, updatePage, createPage, deletePage, pageUrl, pageShareUrl, loadCapabilities, getCapabilities, embedCode, fetchPageStats, fetchPageInteractions, listContacts,
 } from '../lib/landingPages/client.js';
 import { pageVersion } from '../lib/landingPages/pageVersion.js';
 import { createTip, labelledWithTip } from '../lib/landingPages/tip.js';
@@ -113,6 +114,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     inner.replaceChildren(el('p', 'text-sm text-secondary', 'Loading your pages…'));
     try {
       // A Video Outreach campaign's page belongs to that video (edited in Video Outreach), so it is not listed here.
+      await loadCapabilities(); // which optional database updates are applied (link names, private pages): fails soft
       state.pages = ownPages(await listPages(await ownerClient(), getClerkUserId()));
     } catch (err) {
       inner.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load your pages.'));
@@ -145,7 +147,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     fullSiteBtn.title = 'Read a website in Quick, Deep or Complete mode, review what was found, and build a draft from what you approve';
     fullSiteBtn.addEventListener('click', async () => {
       const { openWebsitePageModal } = await import('../lib/landingPages/discovery/websitePageModal.js');
-      openWebsitePageModal({ zIndex: 2200, onCreated: (page) => showEditor(page) });
+      openWebsitePageModal({ zIndex: 2200, ownerId: getClerkUserId() || null, onCreated: (page) => showEditor(page) });
     });
     const btnRow = el('div', 'flex flex-wrap gap-2');
     btnRow.append(fromSiteBtn, fullSiteBtn, newBtn);
@@ -181,7 +183,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     if (p.published) {
       const link = el('button', BTN, 'Copy link');
       link.type = 'button';
-      link.addEventListener('click', () => copy(pageUrl(p.id), 'Link'));
+      link.addEventListener('click', () => copy(pageShareUrl(p), 'Link'));
       actions.appendChild(link);
     }
     body.append(meta, actions);
@@ -261,7 +263,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       shareRow.replaceChildren();
       const rt = retargetEl();
       if (!current.published) { shareRow.textContent = 'Draft: only you can see it. Publish to get a shareable link.'; if (rt) shareRow.append(rt); return; }
-      const url = pageUrl(current.id);
+      const url = pageShareUrl(current);
       const a = el('a', 'text-primary hover:underline break-all', url);
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       const copyBtn = el('button', BTN, 'Copy link');
@@ -429,7 +431,12 @@ export function LandingPagesStudio({ embedded = false } = {}) {
             ok = await save(patch, { quiet, overwrite: true });
             return ok;
           }
-        } else if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
+        } else {
+          // A refusal that belongs to one field (a taken link name, a private page the database cannot hide yet) is shown next to that field too.
+          const where = err?.code === 'PRIVATE_UNAVAILABLE' ? 'visibility' : publishErrorFor(err).field;
+          if (where === 'slug' || where === 'visibility') shareBox?.showError?.(where, err.message);
+          if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
+        }
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
       }
@@ -561,7 +568,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         getQualification: () => current.config.qualification,
         setQualification: (q) => { current.config = { ...current.config, qualification: q }; markDirty(); if (mountPageEditorFn) mountEditor(current.config.editor); },
       }));
-      // Brand kits, saved sections and my templates (VP-030, 031, 038, 039): kept in this browser for this owner (no server route exists for them).
+      // Brand kits, saved sections and my templates (VP-030, 031, 038, 039): kept in this browser and, when the account table exists, saved to the owner's account too.
       tools.appendChild(pageToolsPanel({
         getConfig: () => current.config,
         setConfig: (config, { remount } = {}) => {
@@ -1218,9 +1225,12 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       getPage: () => current,
       getTitle: () => titleInput.value,
       onChange: (config) => { current = { ...current, config }; markDirty(); },
-      pageUrl,
+      pageUrl: (id, page) => pageShareUrl(page || { id }),
+      getCaps: getCapabilities,
+      
       makeQr: async (u) => (await import('../lib/outreach/qrPack.js')).qrSvg(u),
     });
+    loadCapabilities().then(() => shareBox?.refresh()).catch(() => {}); // offer "private" / know whether link names are claimed only once the server says so
     // Check this page: the publish checks (the server runs the same ones), a phone-width audit, broken files, picture size, speed.
     const checkBox = qualityPanel({ getPage: () => ({ ...current, title: titleInput.value }) });
     // Embed on your own website: responsive or fixed size, shape and frame title (VP-110).
