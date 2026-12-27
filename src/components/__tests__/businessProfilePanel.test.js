@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // D7: the in-editor Business profile control: search, preview, apply without overwriting hand edits, replace on request, switch, refresh, undo.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { businessProfilePanel, matchesSearch, previewRows, applyToConfig } from '../landingPages/businessProfilePanel.js';
+import { businessProfilePanel, matchesSearch, previewRows, applyToConfig, applyBrandToConfig } from '../landingPages/businessProfilePanel.js';
 import { saveProfileToClients } from '../../shared/profileBridge/savedProfileStore';
 import { beamToVideoPages } from '../../shared/profileBridge/profileBridge';
 import { approveProfile, editBusinessField } from '../../lib/landingPages/enhance/businessProfile.js';
@@ -92,5 +92,21 @@ describe('Business profile control in the editor (D7)', () => {
     q(m.panel, '[data-refresh-profile]').click(); await flush();
     expect(pull).toHaveBeenCalledWith('user_1');
     expect(q(m.panel, '[data-profile-status]').textContent).toMatch(/Updated from your account/);
+  });
+
+  it('Task 02: Apply brand writes approved colours only, records what it wrote, keeps hand changes unless confirmed', () => {
+    const base = approveProfile(beamToVideoPages({ name: 'Acme', services: [{ name: 'X', source_url: S }] }, { website: 'https://acme.example', savedAt: '2026-12-01T00:00:00.000Z' }), ['business.name']);
+    const raw = { ...base, brand: { colors: ['#b45309', '#0f766e'], fonts: ['playfair'] }, approvedExtras: [] };   // fonts NOT approved
+    const cfg = defaultConfig(tplId);
+    const first = applyBrandToConfig(cfg, raw, [], { confirm: () => false });
+    expect(first.config.editor.root.props.accent).toBeTruthy();
+    expect(first.config.editor.root.props.headingFont).not.toBe('playfair');          // unapproved font never applied
+    expect(first.config.brandKit.applied.accent).toBe(first.config.editor.root.props.accent);
+    const hand = { ...first.config, editor: { ...first.config.editor, root: { ...first.config.editor.root, props: { ...first.config.editor.root.props, accent: '#123456' } } } };
+    const asked = vi.fn(() => false);
+    const kept = applyBrandToConfig(hand, { ...raw, brand: { colors: ['#7c3aed'], fonts: [] } }, [], { confirm: asked });
+    expect(asked).toHaveBeenCalled(); expect(kept.config.editor.root.props.accent).toBe('#123456');   // declined: hand colour stays
+    const forced = applyBrandToConfig(hand, { ...raw, brand: { colors: ['#7c3aed'], fonts: [] } }, [], { confirm: () => true });
+    expect(forced.config.editor.root.props.accent).not.toBe('#123456');
   });
 });

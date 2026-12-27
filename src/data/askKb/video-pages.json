@@ -21,6 +21,7 @@
     "Page designs (templates) with a live preview.",
     "Video from your library, from generated videos, or uploaded from your computer.",
     "Brand styling from your saved brands.",
+    "In the editor's Business profile box, \"Apply brand colours and fonts\" styles the page from a saved business: its approved colours (a main and a second one, kept readable) and fonts. A colour or font you changed yourself is kept unless you agree to replace it.",
     "Call to action and lead form on the page.",
     "Customer panel: personalize the page for one customer with tokens such as first name and company.",
     "Public link at /p/<slug> and an embed code.",

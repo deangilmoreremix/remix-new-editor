@@ -301,3 +301,23 @@ Made in this repo only (not yet ported to OpenHiggsBolt). Verified by unit tests
 | D4 empty profile | "Create draft page" warns first when nothing is approved (second press creates it anyway); the page title is the business name, else the website host, else "New page". | The design's sample wording is still what an empty profile gets; the warning says so. |
 | D5 blocked Publish | A persistent message under the top bar lists why (server checks, schedule, sample content) and has an "Open Check this page" button that opens and runs that panel. | |
 | D7 in-editor control | "Business profile" in the Design tab: search saved businesses, preview, tick facts, apply, switch, Undo, Refresh. Hand-edited text is kept unless "Replace text I edited by hand" is ticked. Choosing a business reads no website. | Applies text facts only; pictures, videos and quotes still need a rights or permission decision in the full-profile website flow. "Refresh" re-reads the owner's account copy; it does not start a new website read (that stays in "+ From a website (full profile)"). Hand-edit detection compares the page with the design's own text and with what the previous profile wrote; it is conservative. |
+
+## Task 02: automatic business branding (ported from OpenHiggsBolt, read only)
+
+Verified by unit tests and Chromium against stand-in services (`tp24-brand-apply.spec.js`); NOT production verification. No migration, deploy, worker or environment change. Remix keeps the page data on `editor/` (`editorConfig`, `config.editor`); OpenHiggsBolt uses `puck/`.
+
+| Defect | State in remix before | What changed here |
+|---|---|---|
+| D1 hand-changed accent/font overwritten | Not present: no "apply brand" control and `applyBrandKitToRoot` always overwrote | `planBrandRoot` records what the brand wrote in `config.brandKit.applied` (sanitized in `configExtras.js`); the editor's Business profile box has "Apply brand colours and fonts", which asks before replacing a changed value; declining keeps it. `applySiteProfile` records it on page creation |
+| D2 approved view only | Create-from-website already used the approved view | The new control builds the kit from `approvedView(approveProfile(...))` only (unit-tested: an unapproved font is not applied) |
+| D3 secondary colour, text repair | Not present | `root.secondary` field, `--pk-secondary`, text colour below 4.5:1 on the page background replaced by the best of black/white |
+| D4 accent 4.5:1 | Accent accepted at 3:1 | `brand.js` ported: primary colour kept and adjusted to 4.5:1. Two existing tests that pinned the old 3:1 colour were updated |
+| D5 `--pk-on-accent` | Variable existed with a crude threshold; band/label CSS hard-coded white | Contrast-based `--pk-on-accent` (config.jsx, tokenFields.jsx); `styles/page-editor.css` band, icon box, step number, calendar and window highlights and `styles/page-editor/00-families.css` call-out bars use it, plus the secondary tint/footer rule |
+| D6 hero/About picture | Not present | `profilePatch.js` proposes the best approved, rights-cleared picture for Hero and the first Text + picture section; `assetIntel.js` ranks the `hero` category for hero/gallery |
+| D7 stock sample logo | Not present | `profilePatch.js` replaces a design's stock `/landing-art/` logo with the business name when no approved logo exists |
+| D8 unreachable poster | Not present | `embedPlayer.jsx` drops a poster that fails to load; the play button stays |
+
+Not ported: the OpenHiggsBolt per-design contrast tweaks in `02-lead`, `03-reach`, `05-spark`, `06-mono`, `08-local` and the other design stylesheets (earlier accessibility work, not Task 02; remix design CSS left as it is).
+
+Task 02 requirements checked against remix: saved profile supplies branding (create-from-website, saved-profile picker, editor control); logos (existing `logos.js`: approved only, preview, replacement, name fallback); colours (above); imagery (existing ranking, duplicate detection, rights filter in `approvedView`; hero/about fill added); fonts (`brandFonts.js` mapping to the licensed list, unchanged); nothing in branding touches customer content, sender buttons/links/phone/email (`restoreSenderOwned`, unchanged) or videos. Still unverified: the published `/p/` page against the editor for the new secondary colour (render path shares `editorConfig`, not browser-compared), and everything on production.
+

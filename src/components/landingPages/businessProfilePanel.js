@@ -13,6 +13,7 @@ import { savedProfilesFor, importForVideoPages, describeAge, DEVICE_LOCAL_LABEL 
 import { pullSavedClients } from '../../shared/profileBridge/profileServerSync.ts';
 import { approveProfile } from '../../lib/landingPages/enhance/businessProfile.js';
 import { approvedView } from '../../lib/landingPages/enhance/approvedView.js';
+import { planBrandRoot, brandKitFrom } from '../../lib/landingPages/enhance/brand.js';
 import { buildProposals, applyProposals, defaultSelection, getAt } from '../../lib/landingPages/enhance/profilePatch.js';
 import { catalogSelections } from '../../lib/landingPages/enhance/catalogItems.js';
 import { getTemplate } from '../../lib/landingPages/templates.js';
@@ -75,6 +76,25 @@ export function applyToConfig(config, rawProfile, tickedIds, opts = {}) {
 }
 
 /**
+ * Pure (Task 02): apply the APPROVED brand colours and fonts of a saved profile to the page's root. `brandKit.applied` records what the brand last wrote, so a
+ * colour or font the owner changed by hand since is kept; `confirm(labels)` is asked once before replacing such values (false = keep them). Only the approved view
+ * is read (no unapproved fonts, logo or colours). Returns { config, plan, previous }.
+ */
+export function applyBrandToConfig(config, rawProfile, tickedIds, { confirm = () => false } = {}) {
+  const key = pageKey(config);
+  const page = config?.[key];
+  if (!page) return { config, plan: null, previous: null };
+  const view = approvedView(approveProfile(rawProfile, tickedIds));
+  const kit = brandKitFrom(view, {});
+  const applied = config?.brandKit?.applied;
+  let plan = planBrandRoot(page.root?.props, kit, { applied });
+  if (plan.kept.length && confirm(plan.kept.map((k) => plan.labels[k] || k))) plan = planBrandRoot(page.root?.props, kit, { applied, force: plan.kept });
+  const next = { ...page, root: { ...(page.root || {}), props: plan.props } };
+  const brandKit = { ...(config.brandKit || {}), ...kit, ...(Object.keys(plan.applied).length ? { applied: plan.applied } : {}) };
+  return { config: { ...config, [key]: next, brandKit }, plan, previous: { [key]: page, brandKit: config.brandKit } };
+}
+
+/**
  * @param {{ getConfig: () => object, setConfig: (config: object, opts?: { remount?: boolean }) => void, ownerId: () => string|null,
  *   say?: (m: string) => void, deps?: { savedProfilesFor?: Function, pullSavedClients?: Function } }} io
  */
@@ -102,8 +122,9 @@ export function businessProfilePanel(io) {
   const status = el('p', 'font-bold text-primary'); status.setAttribute('role', 'status'); status.dataset.profileStatus = '';
   const applyBtn = el('button', BTN, 'Apply to this page'); applyBtn.type = 'button'; applyBtn.dataset.applyProfile = '';
   const refreshBtn = el('button', BTN, 'Refresh'); refreshBtn.type = 'button'; refreshBtn.dataset.refreshProfile = '';
+  const brandBtn = el('button', BTN, 'Apply brand colours and fonts'); brandBtn.type = 'button'; brandBtn.dataset.applyBrand = '';
   const undoBtn = el('button', BTN, 'Undo last apply'); undoBtn.type = 'button'; undoBtn.hidden = true; undoBtn.dataset.undoProfile = '';
-  const actions = el('div', 'flex flex-wrap gap-2'); actions.append(applyBtn, refreshBtn, undoBtn);
+  const actions = el('div', 'flex flex-wrap gap-2'); actions.append(applyBtn, brandBtn, refreshBtn, undoBtn);
   body.append(current, search, select, none, age, rowsBox, note, replaceLab, changes, actions, status);
 
   let entries = []; let raw = null; let last = null;
@@ -177,6 +198,17 @@ export function businessProfilePanel(io) {
     undoBtn.hidden = false;
     status.textContent = `Applied ${r.applied.length} change${r.applied.length === 1 ? '' : 's'}${r.skipped.length ? `; kept ${r.skipped.length} you edited` : ''}. Save the page to keep them.`;
     say(status.textContent); drawCurrent(); drawChanges();
+  });
+  brandBtn.addEventListener('click', () => {
+    if (!raw) return;
+    const ask = io.confirm || ((labels) => (typeof window !== 'undefined' && window.confirm(`You changed the ${labels.join(' and ')} yourself. Replace ${labels.length === 1 ? 'it' : 'them'} with the brand's?`)));
+    const r = applyBrandToConfig(io.getConfig(), raw, [...ticked], { confirm: ask });
+    if (!r.plan) { status.textContent = 'Nothing to change on this page.'; return; }
+    if (r.plan.changed.length) { last = r.previous; io.setConfig(r.config, { remount: true }); undoBtn.hidden = false; }
+    else if (!io.getConfig().brandKit?.applied && Object.keys(r.plan.applied).length) io.setConfig(r.config, { remount: false });
+    const names = r.plan.kept.map((k) => r.plan.labels[k] || k).join(' and ');
+    status.textContent = r.plan.kept.length ? `Brand applied. Kept your own ${names}.` : r.plan.changed.length ? 'Brand colours and fonts applied. Save the page to keep them.' : 'The brand colours and fonts are already on the page.';
+    say(status.textContent); drawCurrent();
   });
   undoBtn.addEventListener('click', () => {
     if (!last) return;
