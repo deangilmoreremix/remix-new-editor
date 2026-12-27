@@ -70,4 +70,20 @@ describe('a SmartVideo playbook offer in Free Practice', () => {
     expect(screen.getByTestId('offer-roi').textContent).toMatch(/not a promised result/);
     expect(screen.getAllByText(/Honest about results/).length).toBeGreaterThan(0);
   });
+
+  it('a new request from the Library replaces the report of a call that has just finished, and leaves a call in progress alone', async () => {
+    const { rerender } = render(<FreePractice customerId="user_A" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    fireEvent.change(screen.getByLabelText('Your reply'), { target: { value: 'Hello, what is going on with your numbers?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send reply' }));
+    fireEvent.click(screen.getByRole('button', { name: 'End call and score' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Choose another scenario' })).toBeTruthy());
+    rerender(<FreePractice customerId="user_A" context={{ playbookId: 'sv-complete-package', industryId: 'dentists', dealValue: '5000' }} />);
+    await waitFor(() => expect((screen.getByLabelText('Sales scenario') as HTMLSelectElement).value).toBe('sv-complete-package'));
+    expect(screen.getByRole('button', { name: 'Start call' })).toBeTruthy();
+    // Mid-call: a different request refills the form behind the call but does not end it.
+    fireEvent.click(screen.getByRole('button', { name: 'Start call' }));
+    rerender(<FreePractice customerId="user_A" context={{ playbookId: 'sv-annual-contract', industryId: 'hotels', dealValue: '36000' }} />);
+    expect(screen.getByRole('button', { name: 'End call and score' })).toBeTruthy();
+  });
 });

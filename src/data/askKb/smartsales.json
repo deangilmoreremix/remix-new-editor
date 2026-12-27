@@ -28,7 +28,10 @@
     "Progress with a trend, your personal best, the criteria to work on and recommended exercises",
     "Academy with 22 lessons, and a Library of 25 industries and 12 objections",
     "Practice from other studios: Lead Finder, Asset Finder, the personalization modal and the teleprompter",
-    "The 56 sales scenarios: pick a situation from a cold call to a renewal, from the Sales scenario list in Free Practice or Local AI, or from Library > Sales scenarios (56)"
+    "The 56 sales scenarios: pick a situation from a cold call to a renewal, from the Sales scenario list in Free Practice or Local AI, or from Library > Sales scenarios (56)",
+    "The SmartVideo Sales Playbook: 14 priced offers to practise selling, from a $500 single video to a $24,000-$48,000 annual contract, each with its own closing strategy and no guaranteed results",
+    "Objection coaching: each of the 12 objections has its own customer replies and discovery questions, and a recommended rebuttal you can reveal when you are stuck",
+    "Academy exercises and knowledge checks are saved for you alone and feed the exercises recommended in Progress"
   ],
   "featureExplanations": [
     {
@@ -118,6 +121,22 @@
       "whyToUse": "To practise the exact call you are about to make, not only price objections.",
       "inputRequired": "Pick a scenario, an industry and a difficulty. Deal size is optional where offered.",
       "restrictions": "Simulated practice only: the customer, budgets and prices are made up."
+    },
+    {
+      "feature": "The SmartVideo Sales Playbook",
+      "explanation": "Fourteen priced SmartVideo offers you can practise selling, inside Library > Sales scenarios (56).",
+      "details": "Each offer has its own deliverables, ideal customer, hidden budget and objections, three goals and a recommended closing strategy shown in the debrief. You choose the deal size within the offer's range, and the briefing and price follow your choice. It combines with any of the 25 industries. Promising a guaranteed result is penalised.",
+      "whyToUse": "To rehearse selling the exact package you offer, to the kind of business you are calling.",
+      "inputRequired": "Pick an offer, an industry, a difficulty and a deal size.",
+      "restrictions": "Simulated practice only: every customer, budget and price is made up and none of it is a promise of results or earnings."
+    },
+    {
+      "feature": "Objection coaching",
+      "explanation": "Each of the 12 standard objections has its own customer replies, discovery questions and recommended rebuttal.",
+      "details": "The customer answers differently to a price objection than to a request to send information. The hint lists several good questions, and the rebuttal stays folded until you open it. Your score for objection handling also rewards asking the objection's own questions and using the rebuttal's key idea.",
+      "whyToUse": "To get better at the specific objection that trips you up.",
+      "inputRequired": "Pick an objection in Free Practice or from the Library.",
+      "restrictions": "Scripted practice on your device; it does not use an AI model unless you choose Local AI or Advanced AI."
     }
   ],
   "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
@@ -129,7 +148,8 @@
     "Press End call when you are finished. A coaching report shows your score and what to practise next.",
     "Open Progress to see every call you have saved on this device, with trends and your best score.",
     "To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.",
-    "For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute."
+    "For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute.",
+    "To practise selling a specific SmartVideo offer, open Library, choose Sales scenarios (56), find the SmartVideo Sales Playbook, pick an offer, an industry and a deal size, and press Practise. The briefing, the price and the customer follow the offer you chose."
   ],
   "gettingStarted": [
     "SmartSales AI must be part of your account, and your SmartVideo email must be verified.",
@@ -245,6 +265,15 @@
         "Run New call and talk out loud.",
         "Read the debrief, then train on the point you missed."
       ]
+    },
+    {
+      "title": "Sell a $5,000 package to a dentist",
+      "steps": [
+        "Open Library > Sales scenarios (56) and choose Selling the complete business video package.",
+        "Pick Dentists, Medium difficulty and a $5,000 deal size, then press Practise.",
+        "Ask about their new-patient numbers before you present anything, and talk about expected results, never guaranteed ones.",
+        "End the call and read the debrief, including the recommended closing strategy."
+      ]
     }
   ],
   "useCases": [
@@ -285,6 +314,16 @@
         "Choose Practice Sales Call.",
         "Practise, then send the script to the teleprompter."
       ]
+    },
+    {
+      "title": "Practise selling a SmartVideo package",
+      "description": "Rehearse the exact offer you are about to sell, to the kind of business you are about to call.",
+      "steps": [
+        "Open Library > Sales scenarios (56) and scroll to the SmartVideo Sales Playbook.",
+        "Choose an offer such as the complete business video package, an industry such as dentists and a deal size.",
+        "Press Practise, read the briefing and talk through the call.",
+        "Read the debrief: your three goals, the scorecard and the recommended closing strategy for that offer."
+      ]
     }
   ],
   "faqs": [
@@ -323,6 +362,14 @@
     {
       "question": "What are the 56 sales scenarios and how are they judged?",
       "answer": "They are 56 practice situations: eight stages of selling, from the first cold call to renewals and referrals, plus the SmartVideo Sales Playbook with 14 priced offers (a single $500 video up to a $24,000-$48,000 annual contract, all simulated). Each one has its own objective and three goals, so a gatekeeper call is judged on getting through to the decision-maker and not on closing a sale. Every deal size, budget and price in them is made up for practice. They are not real prices or guaranteed results. They run in Free Practice and Local AI with no AI credits."
+    },
+    {
+      "question": "What is the SmartVideo Sales Playbook?",
+      "answer": "A group of 14 practice scenarios inside the Library, one for each SmartVideo offer you might sell: a single personalized video, a five-video package, the complete package, a monthly retainer, outreach campaigns, landing pages and lead capture, social video packages, product ads, AI spokesperson videos, reactivation campaigns, white-label production for agencies, enterprise campaigns, annual contracts and upselling existing clients. Each has its own deliverables, hidden budget, three goals and a recommended closing strategy. Prices are made-up training figures, and promising a guaranteed result costs you points."
+    },
+    {
+      "question": "What does Show hint reveal, and what is the recommended rebuttal?",
+      "answer": "Show hint tells you what is behind the objection and lists good questions to ask. The recommended rebuttal is folded away inside the hint, so you can try your own answer first and open it only if you want to compare."
     }
   ],
   "glossary": {
@@ -347,7 +394,8 @@
     "Keep Captions on while you learn, so you can see what the customer said.",
     "Use the hint when you are stuck, then try the call again without it.",
     "Replay your worst line from the debrief and say the better alternative out loud.",
-    "Try the same scenario with three different industries and on Easy, Medium and Hard. The customer, their private concerns and what earns a yes all change."
+    "Try the same scenario with three different industries and on Easy, Medium and Hard. The customer, their private concerns and what earns a yes all change.",
+    "Try your own answer to an objection before you open the recommended rebuttal, then compare."
   ],
   "bestPractices": [
     "Keep your OpenAI key in SmartVideo API settings; Settings in this studio only connects it, it never asks you to paste it again.",

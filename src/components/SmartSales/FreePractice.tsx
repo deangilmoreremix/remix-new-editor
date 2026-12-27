@@ -94,6 +94,8 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
     seenCtx.current = ctxKey;
     setIndustryId(initial.industryId); setObjectionId(initial.objectionId); setDifficulty(initial.difficulty);
     setBusinessName(initial.businessName); setLessonId(initial.lessonId); setPlaybookId(initial.playbookId); setDealValue(initial.dealValue);
+    // A finished call's report must not hide the new request: go back to the form it just refilled. A call in progress is left alone.
+    if (phase === 'report') setPhase('setup');
   }
 
   // Saved preferences (they arrive asynchronously): the default difficulty when nothing else chose one, the speech mode and the voice.
