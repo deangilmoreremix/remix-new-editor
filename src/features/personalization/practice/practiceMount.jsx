@@ -399,6 +399,9 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
     pendingHandoff.current = true
     setHandingOff(true)
     setHandoffNote('')
+    // A background-removal or photo download still running would swap the photo that is already captured for the seed, so it stops now.
+    jobRef.current?.abort()
+    setPhoto({ busy: '', note: '', ask: false, message: '' })
     try {
       const studioSeed = { previewSettings: inputProps.settings, isCancelled: () => !mounted.current }
       const opened = await onFullEditor(studioSeed)

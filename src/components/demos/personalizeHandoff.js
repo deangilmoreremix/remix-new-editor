@@ -90,14 +90,14 @@ export async function openPreviewAndApprove(frame, state, trigger = null, studio
   const asset = await withClipShape(found.asset, frame.querySelector('video'));
   const { personalizeDemoAsset } = await import('./personalizeDemo.js');
   if (cancelled()) return false;
-  await personalizeDemoAsset(asset, {
+  const opened = await personalizeDemoAsset(asset, {
     source: found.source,
     trigger,
     access: 'anonymous',
     initialGuidedStep: 4,
     initialClient: clientFromDetails(state),
     initialAssets: assetsFromDetails(state),
-    ...(studio?.previewSettings ? { initialPreviewSettings: studio.previewSettings } : {}),
+    ...(studio?.previewSettings ? { initialPreviewSettings: studio.previewSettings, isCancelled: cancelled } : {}),
   });
-  return true;
+  return opened !== false;
 }
