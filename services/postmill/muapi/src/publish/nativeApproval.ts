@@ -13,7 +13,7 @@
  */
 import { createHash, createPublicKey, verify, type KeyObject } from 'node:crypto'
 import { stableStringify } from '../hash'
-import { NATIVE_APPROVAL_ACTION, NATIVE_APPROVAL_MAX_TTL_MS, isHumanApprover, isNativePublishProvider, type NativePublishApproval } from './nativeContent'
+import { NATIVE_APPROVAL_ACTION, NATIVE_APPROVAL_MAX_TTL_MS, isApprovablePublishProvider, isHumanApprover, type NativePublishApproval } from './nativeContent'
 
 const DOMAIN = 'postmill-approval/v1'
 const CLOCK_SKEW_MS = 60_000
@@ -185,7 +185,7 @@ export function verifyNativeApproval(approval: unknown, expected: NativeApproval
   }
   if (expiresAt <= expected.nowMs) return refuse('approval_expired')
   if (a.organizationId !== expected.organizationId) return refuse('approval_wrong_organization')
-  if (!isNativePublishProvider(a.provider) || a.provider !== expected.provider) return refuse('approval_wrong_provider')
+  if (!isApprovablePublishProvider(a.provider) || a.provider !== expected.provider) return refuse('approval_wrong_provider')
   if (a.postId !== expected.postId) return refuse('approval_wrong_post')
   if (a.integrationId !== expected.integrationId) return refuse('approval_wrong_account')
   if (a.contentHash !== expected.contentHash) return refuse('approval_content_mismatch')

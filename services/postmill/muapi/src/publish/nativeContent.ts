@@ -11,6 +11,7 @@
  */
 import { hashOf } from '../hash'
 import { PROVIDER_CLASSIFICATION } from '../providerClassification'
+import { MUAPI_MAX_MEDIA, MUAPI_PLATFORM_IDS, MUAPI_PLATFORM_RULES, muapiChannelIdentifier } from './muapiPublish'
 
 /**
  * Providers that publish through Postmill itself (no MuAPI): every `native` + `enabled` entry of the classification table
@@ -21,6 +22,20 @@ export const NATIVE_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object
 export type NativePublishProvider = string
 export const isNativePublishProvider = (v: unknown): v is NativePublishProvider =>
   typeof v === 'string' && Object.prototype.hasOwnProperty.call(NATIVE_PUBLISH_PROVIDERS, v)
+
+/**
+ * PORT-FIX-01 (patch 0060): the eight MuAPI platforms (`muapi-<platform>` channel rows) are approved with the SAME document, signed by the
+ * same host code, but the Postmill server never publishes them: it records the outcome the host reports after the host's own MuAPI
+ * adapter ran. `NATIVE_PUBLISH_PROVIDERS` (what Postmill itself may publish) is unchanged; this is the set the approval can NAME.
+ */
+export const MUAPI_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object.freeze(
+  Object.fromEntries(MUAPI_PLATFORM_IDS.map((p) => [muapiChannelIdentifier(p), MUAPI_PLATFORM_RULES[p].label]))
+)
+export const APPROVABLE_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object.freeze({ ...NATIVE_PUBLISH_PROVIDERS, ...MUAPI_PUBLISH_PROVIDERS })
+export const isMuapiPublishProvider = (v: unknown): v is NativePublishProvider =>
+  typeof v === 'string' && Object.prototype.hasOwnProperty.call(MUAPI_PUBLISH_PROVIDERS, v)
+export const isApprovablePublishProvider = (v: unknown): v is NativePublishProvider =>
+  typeof v === 'string' && Object.prototype.hasOwnProperty.call(APPROVABLE_PUBLISH_PROVIDERS, v)
 
 /** `action` of a native approval. MuAPI's `publish_now` is deliberately a different word, so neither can be redeemed as the other. */
 export const NATIVE_APPROVAL_ACTION = 'publish_now_native' as const
@@ -97,6 +112,9 @@ export interface NativePublishSummary {
 export type BuildNativeContentResult =
   | { ok: true; content: NativePublishContent; contentHash: string; summary: NativePublishSummary }
   | { ok: false; code: 'scheduled_publish_refused' | 'content_invalid'; message: string; issues: string[] }
+
+const mediaLimitOf = (provider: unknown): number =>
+  isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : isMuapiPublishProvider(provider) ? MUAPI_MAX_MEDIA : MAX_NATIVE_MEDIA
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -195,7 +213,7 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
   if (!isHumanApprover(tenantId)) issues.push('The approving person is not a signed-in user.')
 
   const provider = raw.provider
-  if (!isNativePublishProvider(provider)) issues.push('provider must be an enabled native provider.')
+  if (!isApprovablePublishProvider(provider)) issues.push('provider must be an enabled native provider or a MuAPI channel.')
   const id = (k: string): string => {
     const v = raw[k]
     if (typeof v !== 'string' || !ID.test(v)) {
@@ -214,8 +232,8 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
   const media: NativePublishMedia[] = []
   if (raw.media !== undefined && raw.media !== null) {
     if (!Array.isArray(raw.media)) issues.push('media must be a list.')
-    else if (raw.media.length > (isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : MAX_NATIVE_MEDIA)) {
-      issues.push(`media has more than ${isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : MAX_NATIVE_MEDIA} items.`)
+    else if (raw.media.length > mediaLimitOf(provider)) {
+      issues.push(`media has more than ${mediaLimitOf(provider)} items.`)
     }
     else {
       for (const [i, m] of raw.media.entries()) {
@@ -230,7 +248,7 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
   const settings = canonicalSettings(raw.settings)
   if (settings === null) issues.push('settings must be a JSON object of at most 4000 characters.')
   if (!content.trim() && media.length === 0) issues.push('The post has no text and no media.')
-  if (issues.length || !isNativePublishProvider(provider) || settings === null) return fail(issues.length ? issues : ['The post is not valid.'])
+  if (issues.length || !isApprovablePublishProvider(provider) || settings === null) return fail(issues.length ? issues : ['The post is not valid.'])
 
   const built: NativePublishContent = { v: 1, tenantId, organizationId, provider, integrationId, postId, content, media, settings }
   let contentHash: string
@@ -246,7 +264,7 @@ export function buildNativePublishContent(raw: unknown, tenantId: string, displa
     summary: {
       postId,
       provider,
-      providerLabel: NATIVE_PUBLISH_PROVIDERS[provider],
+      providerLabel: APPROVABLE_PUBLISH_PROVIDERS[provider],
       integrationId,
       accountName: typeof display.accountName === 'string' ? display.accountName.slice(0, 200) : undefined,
       accountHandle: typeof display.accountHandle === 'string' ? display.accountHandle.slice(0, 200) : undefined,

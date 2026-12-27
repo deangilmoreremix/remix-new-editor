@@ -15,6 +15,8 @@ import PostmillApprovalDialog from '../../../../../components/modals/PostmillApp
 import type { HostVerifierConfig } from '../../../../../services/postmill/bridge/src/verifier'
 import type { startHostBridge as StartHostBridge, HostBridgeOptions } from '../../../../../services/postmill/bridge/src/hostAdapters'
 import { getApiKey as readStoredApiKey } from '../../lib/authConfig'
+import { isMuapiChannelIdentifier } from '../../../../../services/postmill/muapi/src/publish/muapiPublish'
+import { publishMuapiNative, type MuapiNativeDeps } from '../../../../lib/postmill/muapiNativePublish'
 import { loadMasterCatalog, type PostmillMasterCatalog } from './postmillMasters'
 import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv, paidGenerationFromEnv } from './postmillBridgeConfig'
 import { createBulkGenerate, createStorageGenerationCache, type GenerationKind, type GenerationProvider, type ModelCatalogLike } from './bulkGeneration'
@@ -85,6 +87,8 @@ export interface PostmillBulkBridgeHostProps {
   requestNativePublish?: HostBridgeOptions['requestNativePublish']
   /** Test seam for the default dialog: the approval client and the signed-in user id (default: the real ones, loaded when first needed). */
   nativePublishDeps?: () => Promise<{ client: NativeApprovalClientLike; userId: string | null }>
+  /** PORT-FIX-01 test seam: the MuAPI publishing pieces used after the person approves a `muapi-*` post. */
+  muapiPublishDeps?: (hostApp: string, userId: string | null, getApiKey?: () => string | null) => Promise<MuapiNativeDeps>
   /**
    * Hybrid / Full AI. `true` binds the real MuAPI client and model catalog (bulkGenerationBinding.ts); an object injects them (tests, QA).
    * Default: `paidGenerationFromEnv()`, which is off unless the build sets it. When on, the host shows the approval panel and offers the
@@ -95,6 +99,20 @@ export interface PostmillBulkBridgeHostProps {
   startBridge?: typeof StartHostBridge
   fetchImpl?: typeof fetch
   onStatus?: (status: PostmillBridgeStatus) => void
+}
+
+/** PORT-FIX-01: the host's MuAPI publishing pieces (default: the real adapter with the customer's own key; tests inject fakes). */
+async function loadMuapiPublishDeps(hostApp: string, userId: string | null, getApiKey?: () => string | null): Promise<MuapiNativeDeps> {
+  const host = await import('../../../../lib/postmill/postmillHost')
+  const key = () => (getApiKey ? getApiKey() : readStoredApiKey()) || null
+  const h = host.createPostmillHost({ userId: userId ?? '', getApiKey: key })
+  return {
+    hostApp,
+    userId,
+    discoverChannels: (signal) => h.discoverChannels(signal),
+    approvePublish: (content) => h.approvals.approvePublish(content),
+    publishApproved: (content, approval, signal) => h.publishApproved(content, approval, signal),
+  }
 }
 
 export interface NativeApprovalClientLike {
@@ -221,7 +239,21 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
           display={pendingPublish.req.display}
           client={pendingPublish.client}
           onCancel={() => pendingPublish.finish({ outcome: 'declined' })}
-          onApproved={({ approval }: { approval: Record<string, unknown> }) => pendingPublish.finish({ outcome: 'approved', approval })}
+          onApproved={({ approval }: { approval: Record<string, unknown> }) => {
+            const answer = { outcome: 'approved' as const, approval }
+            const req = pendingPublish.req
+            // PORT-FIX-01: a `muapi-*` channel is published here, through the MuAPI adapter, before Postmill is told it may record it.
+            if (!isMuapiChannelIdentifier(req.content?.provider)) return pendingPublish.finish(answer)
+            void (async () => {
+              try {
+                const deps = await (latest.current.muapiPublishDeps ?? loadMuapiPublishDeps)(appId, pendingPublish.userId, latest.current.getApiKey)
+                const out = await publishMuapiNative(req as never, deps)
+                pendingPublish.finish(out.ok ? answer : { outcome: 'failed', code: out.code, message: out.message })
+              } catch {
+                pendingPublish.finish({ outcome: 'failed', code: 'publish_failed', message: 'MuAPI did not publish the post.' })
+              }
+            })()
+          }}
         />
       )}
     </div>

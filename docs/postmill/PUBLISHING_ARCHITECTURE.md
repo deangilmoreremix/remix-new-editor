@@ -13,12 +13,16 @@ The owner's direction was: **stop recreating individual providers that already e
 | | MuAPI route | Native route |
 |---|---|---|
 | Who publishes | the SmartVideo host, through MuAPI (`services/postmill/muapi`) | Postmill's own upstream provider, from the Postmill backend |
-| Platforms | the eight in `services/postmill/muapi/src/publish/capabilities.ts` (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X); that registry is unchanged | every provider the table marks `enabled` (today Bluesky, Telegram, Mastodon, GoToSocial, Akkoma, Friendica) |
+| Platforms | the eight in `services/postmill/muapi/src/publish/capabilities.ts` (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X); that registry is unchanged; the Postmill side registers planning-only `muapi-<platform>` channels (PORT-FIX-01, below) | every provider the table marks `enabled` (today 16: Bluesky, Telegram, Mastodon, GoToSocial, Akkoma, Friendica, Misskey, Sharkey, Pixelfed, WordPress, Matrix, Discourse, DEV, Hashnode, Medium, LINE; the table is the source of truth) |
 | Developer app | MuAPI's, never ours | none: bot token, app password, instance credentials or automatic app registration |
 | Approval | the host's Publish Now approval (`publishApproval`) | the host-signed single-use Ed25519 approval (`nativeApproval.ts`, contract unchanged since patch 0009) |
 | Upstream native provider of the same network | **never registered** (verdict `blocked`, rule a) | registered only when `enabled` |
 
 The two routes never overlap: a MuAPI platform is `route: 'muapi'` in the table, is `blocked`, and so `isSmartVideoNativeProvider('youtube')` is false and the upstream YouTube provider is not registered.
+
+### PORT-FIX-01: the eight MuAPI platforms in the SmartSocial interface (patch 0060)
+
+The synced `muapi-<platform>` rows used to be dropped from `/integrations/list` because no provider was registered for them. Patch 0060 registers eight PLANNING-ONLY providers (`smartvideo/muapi/muapi-planning.provider.ts`; they cannot post, connect, read, comment, delete or import), so the rows reach the composer (with the original upstream fields of each platform), the calendar (planning dates only, nothing publishes), the agents (`integrationList`, `integrationSchema`, schedule and draft tools) and the dashboard (name, platform icon, connected / needs reconnect). They are excluded from Add Channel and the configuration catalog. Publish Now uses the existing flow: preview (per-platform media and length rules from the host capability table), the SmartVideo approval dialog, and the host's MuAPI adapter; Postmill only records the result. Analytics, comments, the inbox and platform previews state that MuAPI does not provide them. Avatars are not carried by the bridge (`channels.snapshot` is closed); the platform icon is shown. Shared rules: `smartvideo/publish/muapiPublish.ts`, mirrored byte for byte in `services/postmill/muapi/src/publish/muapiPublish.ts` (drift test `muapi/test/nativePublishPatch.test.ts`).
 
 ## 3. The classification table (the single source of truth)
 

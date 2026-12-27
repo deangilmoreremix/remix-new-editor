@@ -9,6 +9,7 @@ import { createApprovalStore } from '../bulkGenerationApproval'
 import { createBulkGenerate, type ApprovedGeneration, type GenerationProvider, type ModelCatalogLike } from '../bulkGeneration'
 import type { PostmillMasterCatalog } from '../postmillMasters'
 import { createHandler as createTokenHandler } from '../../../../../../netlify/functions/postmill-bridge-token.js'
+import { createInMemoryLedgerStore, createSpendLedger } from '../../../../../../services/postmill/host-core/src/spendLedger'
 import { createRenderBridgeHost } from '../../../../../../services/postmill/bridge/src/runner'
 import { createHostVerifier } from '../../../../../../services/postmill/bridge/src/verifier'
 import { fakeBuildProjects, fakeExporter, fakeQueueFactory, envelope, startPayload, type FakeProps } from '../../../../../../services/postmill/bridge/test/helpers'
@@ -92,7 +93,7 @@ describe('PostmillBulkBridgeHost: paid generation is opt-in', () => {
 describe('handshake: the real token endpoint (paid generation on) -> capabilities -> a Hybrid batch', () => {
   const run = async (opts: { env: Record<string, string>; spend: { maxJobs: number; maxSpendUsd: number } | null }) => {
     Object.assign(process.env, { CLERK_SECRET_KEY: 'sk', POSTMILL_BRIDGE_PRIVATE_KEY: PRIV, POSTMILL_URL: POSTMILL, POSTMILL_BRIDGE_PAID_GENERATION: '', POSTMILL_BRIDGE_MAX_JOBS: '', POSTMILL_BRIDGE_MAX_SPEND_USD: '', ...opts.env })
-    const handler = createTokenHandler({ now: () => Date.now() })
+    const handler = createTokenHandler({ now: () => Date.now(), getLedger: () => createSpendLedger({ store: createInMemoryLedgerStore(), caps: { dailyUsd: 50, monthlyUsd: 100 }, now: Date.now }) })
     const fetchImpl = (async (_u: string, init: RequestInit) => {
       const r = await handler({ httpMethod: 'POST', body: init.body as string, auth: { userId: 'user_1', claims: { fea: 'u:smartvideo_full_access' } } })
       return { ok: r.statusCode === 200, status: r.statusCode, json: async () => JSON.parse(r.body) }

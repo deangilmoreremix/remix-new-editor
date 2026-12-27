@@ -92,7 +92,7 @@ describe('native publish content', () => {
 
   it('validates the shape: provider, ids, media, size', () => {
     expect(build({ provider: 'peertube' }).ok).toBe(false)
-    expect(build({ provider: 'muapi-youtube' }).ok).toBe(false)
+    expect(build({ provider: 'muapi-bluesky' }).ok).toBe(false) // PORT-FIX-01: muapi-youtube (a planning channel the host publishes) is accepted by the builder; the server preview enforces media
     expect(build({ postId: '../x' }).ok).toBe(false)
     expect(build({ organizationId: '' }).ok).toBe(false)
     expect(build({ content: '' }).ok).toBe(false)

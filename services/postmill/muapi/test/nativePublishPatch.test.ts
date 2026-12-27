@@ -31,6 +31,9 @@ const patch0021 = readFileSync(join(repo, 'services/postmill/patches/0021-smartv
 const patch0022 = readFileSync(join(repo, 'services/postmill/patches/0022-smartvideo-shared-native-gate.patch'), 'utf8')
 const patch0023 = readFileSync(join(repo, 'services/postmill/patches/0023-smartvideo-mastodon-family-native.patch'), 'utf8')
 const patch0024 = readFileSync(join(repo, 'services/postmill/patches/0024-smartvideo-all-native-providers.patch'), 'utf8')
+const patch0060 = readFileSync(join(repo, 'services/postmill/patches/0060-smartvideo-muapi-channels.patch'), 'utf8')
+const NATIVE_APPROVAL = 'libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts'
+const MUAPI_PUBLISH = 'libraries/nestjs-libraries/src/smartvideo/publish/muapiPublish.ts'
 const afterPatch = (patchText: string, path: string, text: string): string => {
   const start = patchText.indexOf(`diff -ruN a/${path} b/${path}\n`)
   if (start < 0) throw new Error(`the patch does not touch ${path}`)
@@ -59,9 +62,13 @@ const createdBy = (patchText: string, path: string): string => {
 
 describe('patch 0009: carried copies', () => {
   it('nativeContent.ts (with patches 0021 and 0022 applied on top) and nativeApproval.ts are byte-identical to the shared sources', () => {
-    const afterAll = afterPatch(patch0022, NATIVE_CONTENT, afterPatch(patch0021, NATIVE_CONTENT, carried(NATIVE_CONTENT) as string))
+    // 0060 (PORT-FIX-01) edits both carried files again: the eight muapi-* planning channels become approvable providers.
+    const afterAll = afterPatch(patch0060, NATIVE_CONTENT, afterPatch(patch0022, NATIVE_CONTENT, afterPatch(patch0021, NATIVE_CONTENT, carried(NATIVE_CONTENT) as string)))
     expect(afterAll).toBe(read('services/postmill/muapi/src/publish/nativeContent.ts'))
-    expect(carried('libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts')).toBe(read('services/postmill/muapi/src/publish/nativeApproval.ts'))
+    expect(afterPatch(patch0060, NATIVE_APPROVAL, carried(NATIVE_APPROVAL) as string)).toBe(read('services/postmill/muapi/src/publish/nativeApproval.ts'))
+  })
+  it('muapiPublish.ts (created by 0060) is byte-identical to the host copy', () => {
+    expect(createdBy(patch0060, MUAPI_PUBLISH)).toBe(read('services/postmill/muapi/src/publish/muapiPublish.ts'))
   })
   it('providerClassification.ts (created by 0022, with 0023 and 0024 applied on top) is byte-identical to the host copy', () => {
     expect(afterPatch(patch0024, CLASSIFICATION, afterPatch(patch0023, CLASSIFICATION, createdBy(patch0022, CLASSIFICATION)))).toBe(read('services/postmill/muapi/src/providerClassification.ts'))
