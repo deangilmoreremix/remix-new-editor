@@ -1,4 +1,4 @@
-# SmartSales AI: the 40 sales scenarios
+# SmartSales AI: the 56 sales scenarios (eight stages of selling and the SmartVideo Sales Playbook)
 
 Scenario registry for the SmartSales AI studio, in OpenHiggsBolt and remix-new-editor. It sits on top of the 25 industries and the 12 standard objections (it does
 not replace them) and is simulated training material: every customer, budget and price in it is made up for practice. They are not real prices, real
@@ -27,7 +27,7 @@ businesses or guaranteed results.
 ## Coverage matrix
 
 Before the build, from an audit of the data and configuration (nothing executed): **21 existed** (14 in the browser engine, 7 only in the hosted app), **13 were partial** and **6 were missing**.
-After the build all 40 are selectable in Free Practice, Local AI and the Library, and each is judged on its own goals.
+After the build all 40 are selectable in Free Practice, Local AI and the Library, and each is judged on its own goals. Two more objection scenarios (#41, #42) and the 14-offer SmartVideo Sales Playbook (#43 to #56) were added later, see below.
 
 | # | Scenario | Stage of selling | Before | How it runs | Hosted situation | Training deal size |
 |---|---|---|---|---|---|---|
@@ -71,6 +71,44 @@ After the build all 40 are selectable in Free Practice, Local AI and the Library
 | 38 | Recovering a stalled deal | Follow-up | Partial | Gate dialogue: three things the seller must earn, judged on what was said | `quote_follow_up` | $1,000 / $2,500 / $5,000 / $10,000 (default $5,000) |
 | 39 | Upselling and cross-selling existing customers | Account growth | Existed (hosted app only) | Gate dialogue: three things the seller must earn, judged on what was said | `new_needs` | $1,000 / $2,500 / $5,000 (default $2,500) |
 | 40 | Renewing contracts and securing referrals | Account growth | Partial | Gate dialogue: three things the seller must earn, judged on what was said | `renewal_discount` | per month: $1,000 / $2,000 / $4,000 (default $2,000) |
+
+| 41 | We're interested, but not ready yet | Objection handling | Missing | Existing engine, objection-handling stage, objection "interested-but-not-ready", own three goals |  |  |
+| 42 | Couldn't I just do this myself? | Objection handling | Missing | Existing engine, objection-handling stage, objection "can-i-do-this-myself", own three goals |  |  |
+
+## SmartVideo Sales Playbook (the ninth category, 14 offers)
+
+A clearly labelled category inside the same registry (not a separate app). Each scenario is a priced offer played against any of the 25 industries. Everything is a simulated training
+figure: no price, budget or customer is real and no result is guaranteed. Every offer carries its service deliverables, ideal customer, business problem, customer persona (`customerRole`), pricing and
+negotiation notes, an ROI line that discusses expected outcomes without guaranteeing them, hidden objections, hidden budget, decision authority, three distinct measurable objectives, its own coaching
+criteria and a **recommended closing strategy** (a new field, shown in the debrief). When an offer is chosen, the briefing text and prices come from the offer and the chosen deal size, not from the
+industry's own offer string, so the $5,000 package can be sold to a dentist or to a hotel. Quoting a guarantee costs trust in the call, costs points and lowers the "Honest about results" scorecard item.
+
+`dealValue` was extended minimally: `unit` is `one-time`, `monthly` or `annual`, and a range has `min`, `max` and `options` (the steps between them).
+
+| # | Offer (id) | Simulated price | Unit |
+|---|---|---|---|
+| 43 | Single personalized promotional video (`sv-single-video`) | $500 | one-time |
+| 44 | Five-video marketing package (`sv-five-video-package`) | $2,500 | one-time |
+| 45 | Complete business video marketing package (`sv-complete-package`) | $5,000 | one-time |
+| 46 | Monthly video marketing retainer (`sv-monthly-retainer`) | $2,000-$4,000 | monthly |
+| 47 | Personalized video outreach campaigns (`sv-outreach-campaigns`) | $2,500-$5,000 | one-time |
+| 48 | Video landing pages and lead capture (`sv-landing-pages`) | $1,500-$3,000 | one-time |
+| 49 | Social media video content packages (`sv-social-packages`) | $1,500-$3,000 | monthly |
+| 50 | Personalized product advertisements (`sv-product-ads`) | $2,500-$5,000 | one-time |
+| 51 | AI spokesperson and influencer videos (`sv-ai-spokesperson`) | $2,000-$5,000 | one-time |
+| 52 | Customer reactivation campaigns (`sv-reactivation`) | $2,500-$5,000 | one-time |
+| 53 | White-label video production for agencies (`sv-white-label`) | $3,000-$10,000 | one-time |
+| 54 | Enterprise video marketing campaigns (`sv-enterprise`) | $10,000-$25,000 | one-time |
+| 55 | Annual video marketing contracts (`sv-annual-contract`) | $24,000-$48,000 | annual |
+| 56 | Upselling existing video marketing clients (`sv-upsell-video-clients`) | $1,000-$5,000 | one-time |
+
+## Objection depth
+
+All 12 standard objections (`OBJECTIONS` in `src/data/smartsales/industries.js`) now have a scenario, 2-3 stated-line variants (chosen from the scenario seed, so tests stay stable), 2-3 discovery
+questions, the themes of those questions (`questionThemes`), the key ideas of the recommended rebuttal (`keyIdeas`) and customer follow-up lines of their own (`followUps`). The engine uses the follow-ups,
+selected by the objection, when the seller acknowledges it, keeps asking or shows value; the intent-based branching is unchanged. The live hint shows why, the question(s) and the recommended
+rebuttal, which stays collapsed until opened. The scorecard's "Objection handling" item is 60 points for acknowledging the objection and finding the reason, plus up to 20 for asking the objection's own
+question themes and up to 20 for using the key idea of its rebuttal.
 
 ## Verification
 

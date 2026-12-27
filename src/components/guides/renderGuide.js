@@ -209,6 +209,7 @@ export function topBar() {
   <a class="sg-logo" href="/">Smart Video <span>AI Studio</span></a>
   <nav aria-label="Main">
     <a href="/outcomes/">Outcomes</a>
+    <a href="/demos/">Demos</a>
     <a href="/studios/" class="hide-sm">All studio guides</a>
     <a href="/apps" class="hide-sm">Open the app</a>
     <a href="/signup" class="sg-btn primary">Get started</a>
@@ -222,15 +223,15 @@ export function footer(guides, groups = []) {
   return `<footer class="sg-foot"><div class="sg-wrap">
   <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
-  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/outcomes/">Outcomes</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav></div></footer>`;
+  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/outcomes/">Outcomes</a><a href="/demos/">Studio demos</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav></div></footer>`;
 }
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-function img(src, alt, eager = false) {
+export function img(src, alt, eager = false) {
   return `<img src="${esc(src)}" alt="${esc(alt)}" width="1440" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
-function section(id, title, sub, body) {
+export function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
 }
 
@@ -242,7 +243,7 @@ function clipCard(c) {
   <figcaption><strong>${esc(c.title)}<span class="sg-clip-len">${clipTime(c.seconds)}</span></strong>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}</figcaption></figure>`;
 }
 
-function featureCard(g, f, i) {
+export function featureCard(g, f, i) {
   const rows = [
     f.whyToUse && `<div class="why"><dt>Why use it</dt><dd>${esc(f.whyToUse)}</dd></div>`,
     f.inputRequired && `<div class="need"><dt>What you need</dt><dd>${esc(f.inputRequired)}</dd></div>`,
@@ -466,7 +467,7 @@ export function renderHubHtml(groups, total, notFound = '') {
     <span class="sg-eyebrow">Feature guides</span>
     <h1>Every studio in ${esc(SITE_NAME)}, <em>explained</em></h1>
     <p class="sg-lead">${total} studios and ${featureTotal} features. Each guide covers what the studio does, every feature with a definition and screenshot, how to use it, inputs and outputs, limits, a glossary and FAQs.</p>
-    <div class="sg-cta"><a class="sg-btn primary" href="/apps">Open the app</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
+    <div class="sg-cta"><a class="sg-btn primary" href="/apps">Open the app</a><a class="sg-btn ghost" href="/demos/">Watch studio demos</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
   </div></section>
   <section class="sg-overview" id="overview" aria-labelledby="overview-h" style="margin:8px 0 28px"><h2 id="overview-h">See the whole platform in under a minute</h2><p class="sg-sub">A ${HUB_OVERVIEW.seconds}-second tour of the real studios. Music only, no narration.</p>
     <div class="sg-tour"><video controls preload="none" playsinline poster="${esc(HUB_OVERVIEW.poster)}" src="${esc(HUB_OVERVIEW.src)}" aria-label="Smart Video AI Studio overview"></video><button type="button" class="sg-play" aria-label="Play the platform overview, 0:${HUB_OVERVIEW.seconds}"></button><span class="sg-tour-len">VIDEO · 0:${HUB_OVERVIEW.seconds}</span></div></section>
@@ -599,7 +600,7 @@ export function renderOutcomesHtml(goals, groups, tours = {}) {
     <span class="sg-eyebrow">Outcomes</span>
     <h1>Pick your outcome. <em>We'll show you the studio.</em></h1>
     <p class="sg-lead">${total} studios and ${featureTotal} features. Start from what you want to get done, then open the guide for each studio: what it does, how to use it, inputs, outputs and limits.</p>
-    <div class="sg-cta"><a class="sg-btn primary" href="/studios/">Browse all studio guides</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
+    <div class="sg-cta"><a class="sg-btn primary" href="/studios/">Browse all studio guides</a><a class="sg-btn ghost" href="/demos/">Watch studio demos</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
   </div></section>
   <nav class="sg-toc" aria-label="Outcomes"><strong>Outcomes</strong><ul>${goals.map((x) => `<li><a href="#${esc(x.id)}">${esc(x.title)}</a></li>`).join('')}</ul></nav>
   ${goals.map((x) => `<section class="sg-cat" id="${esc(x.id)}" aria-labelledby="${esc(x.id)}-h"><h2 id="${esc(x.id)}-h">${esc(x.title)}</h2><p class="sg-sub">${esc(x.promise)}</p>

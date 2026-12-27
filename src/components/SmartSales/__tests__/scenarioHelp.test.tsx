@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Every control of the 40-scenario picker and Library view has hover/keyboard help, like the rest of the studio.
+// Every control of the 56-scenario picker and Library view has hover/keyboard help, like the rest of the studio.
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -14,7 +14,7 @@ const untagged = (root: HTMLElement) =>
 
 describe('hover help for the sales scenarios', () => {
   it('has copy for each new label', () => {
-    for (const label of ['Sales scenario', 'Industries (25)', 'Sales scenarios (40)', 'Search scenarios', 'Stage of selling', "The customer's business", 'Practise this', '$25,000', 'Training deal size (per month)']) {
+    for (const label of ['Sales scenario', 'Industries (25)', 'Sales scenarios (56)', 'Search scenarios', 'Stage of selling', "The customer's business", 'Practise this', '$25,000', 'Training deal size (per month)']) {
       expect(smartSalesHelp(label), label).not.toBeNull();
     }
     expect(smartSalesHelp('$25,000')!.text).toMatch(/made-up/);
@@ -38,7 +38,7 @@ describe('hover help for the sales scenarios', () => {
     const { container } = render(<div data-root><SalesScenarioLibrary onPractice={() => undefined} /></div>);
     const root = container.querySelector('[data-root]') as HTMLElement;
     annotateSmartSalesHelp(root);
-    expect(root.querySelectorAll('[data-scenario-start]').length).toBe(40);
+    expect(root.querySelectorAll('[data-scenario-start]').length).toBe(56);
     expect(untagged(root)).toEqual([]);
     fireEvent.change(root.querySelector('#sl-category') as HTMLSelectElement, { target: { value: 'closing' } });
     annotateSmartSalesHelp(root);

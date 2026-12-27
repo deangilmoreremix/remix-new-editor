@@ -75,7 +75,14 @@ These 12 clips were recorded on smartvid.app as the QA account, SILENT (no audio
 - edit-overlay-settings: Library > Headlines, add an overlay, start and end, reset position, extend to end of video, delete.
 - spaces-sidebar-workflows (partial): new space, rename (double-click), Models panel and search, click a model to place a node (not run), save as workflow, right-click Load into New Space, close panel. Find nodes and the Studio and Sets views are not shown.
 
-Not recorded (cards stay text-only): the rest of Spaces (Studio composer, references and frames, clip viewer, clip grid, Canvas Run Model, Segment and Track, Voice node, Storyboarder and Shot board, Music prompt and Composition plan: all need a generation; the Spaces "Settings window" with the Provider switch is not reachable in the live app, the settings button opens the app settings page already shown by settings-api-keys), all four Sets items (Import scan needs a scan file and the app provides no sample), and the Assistant Voice Director (opening it starts a provider voice session).
+Not recorded (cards stay text-only): the rest of Spaces (Studio composer, references and frames, clip viewer, clip grid, Canvas Run Model, Segment and Track, Voice node, Storyboarder and Shot board, all need a generation; the Spaces "Settings window" with the Provider switch is not reachable in the live app, the settings button opens the app settings page already shown by settings-api-keys), all four Sets items (Import scan needs a scan file and the app provides no sample), and the Assistant Voice Director (opening it starts a provider voice session).
 
 Possible app bug seen while recording: Follow subject > Start tracking on a clip uploaded to storage fails with "Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The canvas has been tainted by cross-origin data."
 
+# Batch 6: silent clip (Spaces music nodes)
+
+This clip was recorded on smartvid.app as the QA account, SILENT (no audio track), 1920x1080 source, captions held about 60 ms per character and at least 2.5 s, by the same recorder (`tests/e2e/help-videos/record2.mjs`, `OUT_NAME=out6`, chapter `spaces-music-composition`). Nothing was generated or sent: the guard that aborts any `/functions/v1/` or provider request printed no `BLOCKED` line.
+
+- spaces-music-composition: Space bar on the canvas opens the node palette; Music Prompt node (genre, mood, style, tempo, direction; Write music direction is only pointed at, never pressed); Composition Plan node (global and excluded styles, section styles and length, add two sections, remove one). The Music prompt result box and the section name and lyrics fields are not shown (the result only appears after Write music direction).
+
+The Spaces Find nodes search no longer exists in the app (the toolbar that mounted it was not carried into the sidebar), so its three help cards and the unused `ToolbarStrip` and `SearchPanel` components were removed.

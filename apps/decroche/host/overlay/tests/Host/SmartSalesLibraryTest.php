@@ -60,8 +60,8 @@ final class SmartSalesLibraryTest extends FunctionalTestCase
 
     public function testTheStudioSalesScenariosReachTheScenarioWriterAsTheirOwnKindOfCall(): void
     {
-        self::assertCount(40, SmartSalesLibrary::SCENARIOS);
-        self::assertCount(8, SmartSalesLibrary::SCENARIO_CATEGORIES);
+        self::assertCount(56, SmartSalesLibrary::SCENARIOS);
+        self::assertCount(9, SmartSalesLibrary::SCENARIO_CATEGORIES);
         foreach (SmartSalesLibrary::SCENARIOS as $id => $scenario) {
             self::assertArrayHasKey($scenario['category'], SmartSalesLibrary::SCENARIO_CATEGORIES, $id);
             $context = HostPracticeContext::fromQuery(['source' => 'library', 'playbookId' => $id, 'industryId' => 'dentists', 'difficulty' => 'hard']);

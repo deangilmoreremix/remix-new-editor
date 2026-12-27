@@ -1394,6 +1394,24 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        // Everything else the model declares (lyrics, voice_id, speakers, …).
+        for (const [key, schema] of Object.entries(modelInfo?.inputs || {})) {
+            // `model` in a schema is the provider's own version (Suno V5), not our id.
+            if (key === 'model') {
+                finalPayload.model = schema.default ?? schema.enum?.[0];
+                continue;
+            }
+            let value = params[key];
+            if (value === undefined || value === null || value === '') {
+                value = modelInfo.required?.includes(key) ? schema.default : undefined;
+            }
+            if (value === undefined || value === null) continue;
+            if (schema.type === 'array' && typeof value === 'string') {
+                value = value.split(',').map((item) => item.trim()).filter(Boolean);
+            }
+            finalPayload[key] = value;
+        }
+
         try {
              const response = await fetch(this.proxyUrl, {
                  method: 'POST',

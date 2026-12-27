@@ -132,6 +132,7 @@ import { useImageSimilarity } from './useImageSimilarity'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
+import { collectBlobUrls, normalizeSeededPreviewSettings } from './preview/seedSettings'
 import { normalizeAngle } from './preview/rotation'
 import { fitSettingsToClip, readClipMetadata } from './preview/fitSettingsToClip'
 import { chooseFinalOutputPath, type FinalOutputPath } from './finalOutput'
@@ -730,6 +731,14 @@ type OpenPersonalizeOptions = {
    */
   initialGuidedStep?: 1 | 2 | 3 | 4
   initialClient?: Partial<ClientProfile>
+  /**
+   * The preview settings a studio already built (the practice studio's headline, trim, speed,
+   * layout, look, shape, scenes, music and captions). Applied once on open, through
+   * normalizePreviewSettings so unknown or malformed fields are dropped, and never again, so the
+   * visitor's later edits in the modal are not overwritten. Absent: the modal starts from the
+   * source's own defaults exactly as before.
+   */
+  initialPreviewSettings?: unknown
   /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
@@ -1746,6 +1755,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const ownedJobBlobUrlsRef = useRef<Map<string, Set<string>>>(new Map())
   const ownedSavedBlobUrlsRef = useRef<Map<string, Set<string>>>(new Map())
   const revokedBlobUrlsRef = useRef<Set<string>>(new Set())
+  /**
+   * Blob URLs a studio handed over inside the preview settings (music, voice-over, photo). They are
+   * referenced by no asset library, so they live apart from the maps above: the orphan reap must not
+   * treat them as unreferenced. Released with everything else when the editor closes.
+   */
+  const studioSeedBlobUrlsRef = useRef<Set<string>>(new Set())
 
   /** Records the blob URL created for a job-library asset. */
   const registerOwnedBlobUrl = useCallback((assetId: string, url: string | null | undefined) => {
@@ -1761,6 +1776,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const owned = ownedSavedBlobUrlsRef.current.get(assetId)
     if (owned) owned.add(url)
     else ownedSavedBlobUrlsRef.current.set(assetId, new Set([url]))
+  }, [])
+
+  /**
+   * Applies the settings a studio handed over. Its music, voice-over and photo are blob URLs made in this
+   * page, so the editor takes ownership of them and releases them when it closes.
+   */
+  const applySeededSettings = useCallback((raw: unknown) => {
+    const seeded = normalizeSeededPreviewSettings(raw)
+    for (const url of collectBlobUrls(seeded)) studioSeedBlobUrlsRef.current.add(url)
+    setPreviewSettings(seeded)
   }, [])
 
   /** Creates a job asset and takes ownership of its blob URL immediately. */
@@ -1819,6 +1844,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const releaseAllBlobUrls = useCallback(() => {
     releaseAllOwnedBlobUrls(ownedJobBlobUrlsRef.current, revokedBlobUrlsRef.current, new Map())
     releaseAllOwnedBlobUrls(ownedSavedBlobUrlsRef.current, revokedBlobUrlsRef.current, new Map())
+    for (const url of studioSeedBlobUrlsRef.current) revokeBlobUrlOnce(revokedBlobUrlsRef.current, url)
+    studioSeedBlobUrlsRef.current.clear()
   }, [])
 
   // Discovered assets (temporary review state — NOT part of permanent AssetLibrary)
@@ -2284,7 +2311,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
   // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
-  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile> } | null>(null)
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile>; previewSettings?: unknown } | null>(null)
 
   useEffect(() => {
     if (!source) return
@@ -2295,6 +2322,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       if (again) {
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
+        if (again.previewSettings) applySeededSettings(again.previewSettings)
         if (again.step) { setGuidedStepState(again.step); showSimpleForHandoff() }
       }
       return
@@ -2338,13 +2366,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (intent) {
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
+      if (intent.previewSettings) applySeededSettings(intent.previewSettings)
       if (intent.step) { setGuidedStepState(intent.step); showSimpleForHandoff() }
     } else if (handoffPrevViewRef.current !== null) {
       // A later open without a hand-off gets the visitor's own mode back.
       setViewMode(handoffPrevViewRef.current)
       handoffPrevViewRef.current = null
     }
-  }, [source?.id, source, endBusinessSession])
+  }, [source?.id, source, endBusinessSession, applySeededSettings])
 
   // A Full Body Recast that finished while the modal was closed (or before a
   // reload) is applied once its source is open again. Declared after the reset
@@ -3040,8 +3069,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
-      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient
-        ? { step: opts.initialGuidedStep, client: opts.initialClient }
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient || opts.initialPreviewSettings
+        ? { step: opts.initialGuidedStep, client: opts.initialClient, previewSettings: opts.initialPreviewSettings }
         : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the

@@ -11,8 +11,7 @@ One bullet per feature. Hover cards for these controls exist but have no demo cl
 - Spaces / Segment and Track (SAM masking): click and box prompts, Add and Remove, refinement sliders, Accept Selected and Accept All Layers. Needs a model run.
 - Spaces / Voice node (ElevenLabs): switch Speech and Sound effects, design a voice, pick a preview, generate, and use the prompt enhancer. Needs a spend.
 - Spaces / Storyboarder and Shot board nodes: plan shots, flip a card to edit camera and dialogue, generate videos and import to the timeline. Needs a generation.
-- Spaces / Music prompt and Composition plan nodes: fill genre, mood and style, write the direction, add and remove sections. Could be recorded without running (not done).
-- Spaces / Sidebar, Workflows and Search panels (partial): the Find nodes search is not shown.
+- Spaces / Sidebar, Workflows and Search panels (partial): the old Find nodes search was removed with the unused toolbar, so there is nothing to record for it.
 - Sets / Import a scan and look around: import a scan, switch Look, Pan and Orbit, set the lens and sensor. Needs a scan file; the app has no sample.
 - Sets / Floor and stand-ins: auto-detect the floor, calibrate room scale, add a stand-in and move, rotate and resize it. Needs a scan.
 - Sets / Send angle: pick Studio or Spaces canvas, choose Current view or Scene references, add direction and send. Needs a scan and sends a request.

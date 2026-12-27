@@ -11,7 +11,7 @@
 import { MINIMAX_MODEL, formatDuration, ratioToNumber, loadDemoPrompt as loadMiniMaxDemoPrompt } from '../../../../data/minimaxH3Demos.js';
 import { createMediaFrame } from './mediaFrame.js';
 import { createStyleLink, createPersonalizeButton, escapeHtml, injectMinimaxStyles, getRegisteredDemos } from './ui.js';
-import { pickRelatedDemos } from './relatedDemos.js';
+import { aspectLabel, pickRelatedDemos } from './relatedDemos.js';
 import { createDemoPlayer, personalizeTourFor, allPromos, formatDuration as formatTourDuration } from '../../common/demoPlayer.js';
 
 const FOCUSABLE = ['a[href]', 'button:not([disabled])', 'textarea', 'input', 'select', 'video[controls]', '[tabindex]:not([tabindex="-1"])'].join(',');
@@ -132,7 +132,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
                 <h2 id="mmx-detail-title-${escapeHtml(d.slug)}" class="mt-4 text-2xl font-black text-white sm:text-3xl">${escapeHtml(d.title)}</h2>
                 ${d.useCase ? `<p class="mt-2 text-sm leading-6 text-white/65">${escapeHtml(d.useCase)}</p>` : ''}
                 <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  ${[['Model', opts.model || MINIMAX_MODEL], ['Duration', formatDuration(d)], ['Aspect', d.aspectRatio || '—'], ['Category', d.category || '—']]
+                  ${[['Model', opts.model || MINIMAX_MODEL], ['Duration', formatDuration(d)], ['Aspect', aspectLabel(d.aspectRatio) || '—'], ['Category', d.category || '—']]
                     .map(([k, v]) => `<div class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5"><dt class="text-[11px] uppercase tracking-wider text-white/40">${escapeHtml(k)}</dt><dd class="mt-0.5 truncate text-sm font-semibold text-white/90">${escapeHtml(v)}</dd></div>`).join('')}
                 </dl>
                 <div class="mt-5">
@@ -157,7 +157,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
                     <button type="button" data-mmx-related="${i}" aria-label="View related demo: ${escapeHtml(r.demo.title)}" class="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-white/20 hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70">
                       <div class="aspect-video w-full overflow-hidden rounded-xl bg-black/40">${thumbHtml(r.demo)}</div>
                       <p class="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-white/85">${escapeHtml(r.demo.title)}</p>
-                      <p class="mt-1 text-[11px] text-white/50">${escapeHtml(r.demo.aspectRatio || 'Demo')}</p>
+                      <p class="mt-1 text-[11px] text-white/50">${escapeHtml(aspectLabel(r.demo.aspectRatio) || 'Demo')}</p>
                     </button>`).join('')}</div>`
                 : '<p class="mt-4 text-sm text-white/50">No related demos yet.</p>'}
             </div>

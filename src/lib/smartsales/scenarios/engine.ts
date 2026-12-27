@@ -4,7 +4,8 @@
  * state of the persona (budget, real reason, mood) and the difficulty. No network and no AI anywhere.
  */
 import { classifyReply, normalizeText } from './classify';
-import { budgetPhrase, hash } from './generate';
+import { budgetPhrase, hash, getObjection } from './generate';
+import { overPromises } from './assess';
 import type { DialogueState, DialogueTurn, Outcome, Scenario, StepResult } from './types';
 import { playbookStep } from './playbooks';
 
@@ -50,6 +51,21 @@ function fill(template: string, s: Scenario, extra: Record<string, string> = {})
 function pick(list: string[], s: Scenario, turn: number, salt = 0): string {
   return list[(hash(s.id) + turn * 7 + salt) % list.length];
 }
+
+/**
+ * The customer's lines for THIS objection (OBJECTIONS[].followUps in industries.js), used when the seller handles it: acknowledges it,
+ * keeps asking, or shows value. Falls back to the general bank, so a reply to "too expensive" and a reply to "send me information"
+ * sound different but nothing is ever left without a line. Deterministic: chosen from the scenario id and the turn.
+ */
+function objectionLines(s: Scenario, kind: 'empathy' | 'discovery' | 'value', general: string[]): string[] {
+  const own = getObjection(s.objectionId)?.followUps?.[kind];
+  return own && own.length ? own : general;
+}
+
+const OVERPROMISE_LINES = [
+  'Hold on, nobody can guarantee a result like that. I have heard it before and it makes me trust you less. What can you actually measure?',
+  'That sounds like a promise nobody can keep. Tell me what you can show me instead, and what is uncertain.',
+];
 
 export function startState(s: Scenario): DialogueState {
   return {
@@ -300,11 +316,11 @@ export function step(s: Scenario, prev: DialogueState, reply: string, opts: Step
         parts.push(fill(pick(BANK.discoveryDeflect, s, turn), s));
       } else {
         branch = 'discovery';
-        parts.push(fill(pick(BANK.discoveryMore, s, turn), s));
+        parts.push(fill(pick(objectionLines(s, 'discovery', BANK.discoveryMore), s, turn), s));
       }
     } else if (has('empathy')) {
       branch = 'empathy';
-      parts.push(fill(pick(BANK.empathy, s, turn), s));
+      parts.push(fill(pick(objectionLines(s, 'empathy', BANK.empathy), s, turn), s));
     }
 
     // Hidden motivations are shared only when the matching question is asked, and only once the customer feels heard (or on easy).
@@ -336,7 +352,7 @@ export function step(s: Scenario, prev: DialogueState, reply: string, opts: Step
         delta += 8;
         st.valueGiven = true;
         if (branch === 'neutral') branch = 'value';
-        parts.push(fill(pick(BANK.valueAfter, s, turn), s));
+        parts.push(fill(pick(objectionLines(s, 'value', BANK.valueAfter), s, turn), s));
       } else {
         delta += easy ? 1 : hard ? -5 : -2;
         if (easy) st.valueGiven = true;
@@ -426,6 +442,14 @@ export function step(s: Scenario, prev: DialogueState, reply: string, opts: Step
       delta -= 1;
       parts.push(fill(pick(BANK.neutral, s, turn), s));
     }
+  }
+
+  // A playbook offer is sold without guaranteeing results or income: over-promising costs trust, mood and points.
+  if (s.playbook?.offer && overPromises(reply)) {
+    st.overPromises = (prev.overPromises ?? 0) + 1;
+    delta -= hard ? 10 : 8;
+    parts.unshift(fill(pick(OVERPROMISE_LINES, s, turn), s));
+    if (branch === 'neutral') branch = 'overpromise';
   }
 
   st.mood = clamp(prev.mood + delta);
@@ -538,5 +562,10 @@ export function scoreOutcome(s: Scenario, st: DialogueState): { score: number; r
   reasons.push(`Mood moved from ${s.startMood} to ${st.mood}.`);
   score += industryAdjustments(s, st, reasons);
   if (st.warnings > 0) { score -= 10 * st.warnings; reasons.push('Pushy language cost points.'); }
+  if ((st.overPromises ?? 0) > 0) {
+    const cost = Math.min(20, 10 * (st.overPromises ?? 0));
+    score -= cost;
+    reasons.push(`You guaranteed or over-promised a result. Never promise customers or income: talk about what is realistic and how you would measure it (-${cost}).`);
+  }
   return { score: Math.max(0, Math.min(100, score)), reasons };
 }

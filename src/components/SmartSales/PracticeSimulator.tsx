@@ -196,6 +196,15 @@ export function PracticeSimulator({ scenario, onFinish, onCancel, voiceOn, onVoi
             <div className="rounded-xl border border-ss-line bg-ss-surface p-3 text-sm text-ss-ink2">
               <p><span className="font-semibold text-ss-ink">What is behind it:</span> {objection.why}</p>
               <p className="mt-1"><span className="font-semibold text-ss-ink">A good question to ask:</span> {objection.question}</p>
+              {objection.questions.length > 1 ? (
+                <ul className="mt-1 list-disc pl-5 text-xs text-ss-ink3" data-testid="hint-other-questions">
+                  {objection.questions.filter((q) => q !== objection.question).map((q) => <li key={q}>{q}</li>)}
+                </ul>
+              ) : null}
+              <details className="mt-2 rounded-lg border border-ss-line p-2" data-testid="hint-rebuttal">
+                <summary className="cursor-pointer text-xs font-semibold text-ss-ink">Show the recommended rebuttal (try your own answer first)</summary>
+                <p className="mt-1">{objection.rebuttal}</p>
+              </details>
             </div>
           ) : null}
         </div>

@@ -38,6 +38,7 @@ export function normalizeAgentToolInvocationArgs(
 }
 
 const READ_TOOLS = new Set([
+  'review_timeline_team',
   'read_agent_artifact', 'ToolSearch', 'track_progress', 'track_export', 'track_social_publish',
   'inspect_color', 'analyze_music', 'inspect_music', 'music_edit_plan', 'music_image_plan', 'probe_media',
   'analyze_scene_quality', 'report_user_friction', 'get_editor_url',
@@ -45,7 +46,7 @@ const READ_TOOLS = new Set([
 const PERSISTENT_LOCAL_TOOLS = new Set([
   'download_media', 'push_asset', 'import_url_asset', 'import_media',
   'import_asset', 'import_assets', 'import_folder',
-  'finalize_uploaded_asset', 'install_skill', 'run_skill_script',
+  'finalize_uploaded_asset', 'install_skill',
   'manage_skill', 'manage_template', 'manage_versions', 'manage_project',
   'create_project', 'duplicate_project', 'delete_project', 'restore_project',
   // Server-rendered export writes a managed upload file; it never mutates
@@ -124,6 +125,9 @@ export function policyForTool(
   }
   if (IRREVERSIBLE_EXTERNAL_TOOLS.has(name)) {
     return { effect: 'irreversible_external', recovery: 'outcome_unknown' };
+  }
+  if (name === 'run_skill_script') {
+    return { effect: 'persistent_local', recovery: 'outcome_unknown' };
   }
   if (PERSISTENT_LOCAL_TOOLS.has(name)) {
     return { effect: 'persistent_local', recovery: 'idempotent' };

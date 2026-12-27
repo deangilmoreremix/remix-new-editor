@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SmartSales AI: the scenario picker. One <select> grouped by the eight sales categories (the 40-scenario registry in
+ * SmartSales AI: the scenario picker. One <select> grouped by the nine sales categories (the 56-scenario registry in
  * src/data/smartsales/salesScenarios.js), the scenario's description and objective, and a deal-size choice where the scenario has one.
  * It never starts a call and never makes a request: Free Practice and Local AI both read what it chooses.
  * "Industry objection practice" (the empty choice) keeps the original industry x objection practice exactly as it was.
@@ -47,9 +47,12 @@ export function ScenarioPicker({ idPrefix, scenarioId, onScenarioChange, dealVal
           <p className="text-[15px] leading-relaxed">{def.description}</p>
           <p className="mt-2"><strong className="text-ss-ink">Your objective:</strong> {def.objective}</p>
           <p className="mt-1"><strong className="text-ss-ink">You will be talking to:</strong> {def.customerRole}.</p>
+          {def.offer ? (
+            <p className="mt-1" data-testid="scenario-offer"><strong className="text-ss-ink">The offer:</strong> {def.offer.short}, {def.offer.priceLabel}. {def.offer.roi}</p>
+          ) : null}
           {dv && current ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-ss-ink2" id={`${idPrefix}-deal-label`}>Training deal size{dv.unit === 'monthly' ? ' (per month)' : ''}</span>
+              <span className="text-xs font-semibold text-ss-ink2" id={`${idPrefix}-deal-label`}>Training deal size{dv.unit === 'monthly' ? ' (per month)' : dv.unit === 'annual' ? ' (per year)' : ''}</span>
               <div role="radiogroup" aria-labelledby={`${idPrefix}-deal-label`} className="flex flex-wrap gap-2">
                 {dv.options.map((o) => (
                   <label key={o} className={`cursor-pointer rounded-full border px-3 py-1 text-sm font-semibold focus-within:outline focus-within:outline-2 focus-within:outline-ss-brand ${current === o ? 'border-ss-action bg-ss-action text-white' : 'border-ss-line text-ss-ink2'}`}>
