@@ -1755,6 +1755,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const ownedJobBlobUrlsRef = useRef<Map<string, Set<string>>>(new Map())
   const ownedSavedBlobUrlsRef = useRef<Map<string, Set<string>>>(new Map())
   const revokedBlobUrlsRef = useRef<Set<string>>(new Set())
+  /**
+   * Blob URLs a studio handed over inside the preview settings (music, voice-over, photo). They are
+   * referenced by no asset library, so they live apart from the maps above: the orphan reap must not
+   * treat them as unreferenced. Released with everything else when the editor closes.
+   */
+  const studioSeedBlobUrlsRef = useRef<Set<string>>(new Set())
 
   /** Records the blob URL created for a job-library asset. */
   const registerOwnedBlobUrl = useCallback((assetId: string, url: string | null | undefined) => {
@@ -1774,13 +1780,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   /**
    * Applies the settings a studio handed over. Its music, voice-over and photo are blob URLs made in this
-   * page, so the editor takes ownership of them and releases them when it closes, like any file it creates.
+   * page, so the editor takes ownership of them and releases them when it closes.
    */
   const applySeededSettings = useCallback((raw: unknown) => {
     const seeded = normalizeSeededPreviewSettings(raw)
-    for (const url of collectBlobUrls(seeded)) registerOwnedSavedBlobUrl('studio-seed', url)
+    for (const url of collectBlobUrls(seeded)) studioSeedBlobUrlsRef.current.add(url)
     setPreviewSettings(seeded)
-  }, [registerOwnedSavedBlobUrl])
+  }, [])
 
   /** Creates a job asset and takes ownership of its blob URL immediately. */
   const createOwnedAsset = useCallback((
@@ -1838,6 +1844,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const releaseAllBlobUrls = useCallback(() => {
     releaseAllOwnedBlobUrls(ownedJobBlobUrlsRef.current, revokedBlobUrlsRef.current, new Map())
     releaseAllOwnedBlobUrls(ownedSavedBlobUrlsRef.current, revokedBlobUrlsRef.current, new Map())
+    for (const url of studioSeedBlobUrlsRef.current) revokeBlobUrlOnce(revokedBlobUrlsRef.current, url)
+    studioSeedBlobUrlsRef.current.clear()
   }, [])
 
   // Discovered assets (temporary review state — NOT part of permanent AssetLibrary)
