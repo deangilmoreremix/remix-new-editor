@@ -58,6 +58,9 @@
 
 import React from "react";
 import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
+import { useWebExportCompat } from "../../designs/webExportCompat/compat";
+import { MasonryCardsCanvasExport, masonryCardsCanvasEnabled, type MasonryCardState } from "../../designs/webExportCompat/MasonryCardsCanvasExport";
+import { parseRadius } from "../../designs/webExportCompat/roundedCardCanvas";
 import { useCurrentFrame, spring, useVideoConfig } from "remotion";
 
 export type MasonryGalleryBlock = {
@@ -114,8 +117,19 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
   const columns: MasonryGalleryBlock[][] = Array.from({ length: columnCount }, () => []);
   blocks.forEach((block) => columns[block.col]?.push(block));
 
-  return (
+  // ADDED (export only): the cards are drawn on one canvas (MasonryCardsCanvasExport: Chromium's snapped box for a transformed element and an
+  // anti-aliased rounded mask, which the renderer's own clip() does not give). The DOM cards stay as hidden, untransformed measuring copies.
+  // Falls back to the DOM cards when a card holds something the canvas painter does not draw.
+  const exporting = useWebExportCompat();
+  const [canvasFailed, setCanvasFailed] = React.useState(false);
+  const canvasMode = exporting && !canvasFailed && masonryCardsCanvasEnabled();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const cardsRef = React.useRef<MasonryCardState[]>([]);
+  const cardStates: MasonryCardState[] = [];
+
+  const tree = (
     <div
+      ref={rootRef}
       style={{
         width: "100%",
         height: "100%",
@@ -125,6 +139,7 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
         alignItems: "center",
         overflow: "hidden",
         padding,
+        ...(canvasMode ? { position: "relative" as const } : null),
       }}
     >
       <div
@@ -153,20 +168,23 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
               });
               const scale = 0.8 + s * 0.2;
               const hasContent = block.content !== undefined && block.content !== null;
+              const state: MasonryCardState = { el: null, scale, opacity: s, radius: parseRadius(borderRadius) };
+              cardStates.push(state);
 
               return (
                 <div
                   key={blockIdx}
+                  ref={canvasMode ? (el) => { state.el = el; } : undefined}
                   style={{
                     height: block.height,
                     background: block.gradient,
                     borderRadius,
-                    transform: `scale(${scale})`,
-                    opacity: s,
+                    transform: canvasMode ? "none" : `scale(${scale})`,
+                    opacity: canvasMode ? 0 : s,
                     ...(hasContent ? { position: "relative" as const, overflow: "hidden" as const } : null),
                   }}
                 >
-                  <ExportGroupMarker />
+                  {canvasMode ? null : <ExportGroupMarker />}
                   {hasContent ? block.content : null}
                 </div>
               );
@@ -174,8 +192,11 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
           </div>
         ))}
       </div>
+      {canvasMode ? <MasonryCardsCanvasExport rootRef={rootRef} cardsRef={cardsRef} onUnsupported={() => setCanvasFailed(true)} /> : null}
     </div>
   );
+  cardsRef.current = cardStates;
+  return tree;
 };
 
 export default MasonryGallery;

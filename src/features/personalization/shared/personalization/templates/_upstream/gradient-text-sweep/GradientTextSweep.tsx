@@ -18,6 +18,7 @@ import {
 } from "remotion";
 import { mixTowardsHex, offCenterRadial } from "../../designs/webExportCompat/compat";
 import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
+import { alignClipTextBox } from "../../designs/webExportCompat/pixelAlign";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 110;
@@ -57,6 +58,11 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
+  // ADDED (export only): the clipped-text block sits on whole pixels so the renderer composites its glyph layer 1:1 (pixelAlign.ts).
+  const titleRef = React.useRef<HTMLSpanElement>(null);
+  React.useLayoutEffect(() => {
+    if (exportCompat && titleRef.current) alignClipTextBox(titleRef.current);
+  });
 
   const title = String(headline || "BUILD BOLD").toUpperCase();
   const sub = String(subline || "").toUpperCase();
@@ -194,6 +200,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
         ) : null}
 
         <span
+          ref={titleRef}
           data-gts-title=""
           style={{
             ...(exportCompat ? { position: "relative" as const } : null),

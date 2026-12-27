@@ -16,6 +16,10 @@ import { DesignGallery } from '../../../src/features/personalization/shared/pers
 import { DESIGN_CATEGORY_LABELS } from '../../../src/features/personalization/shared/personalization/guided/layerChanges'
 import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
+import { setMasonryCardsCanvasEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+import { setExportLocalSnapEnabled, setExportLocalBoxSnapEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/localSnap'
+import { setPixelAlignEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/pixelAlign'
+import { setPremultipliedGradientEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/compat'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
 const LONG = 'The International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield'
@@ -29,6 +33,9 @@ const POSTER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http:/
 const IMG: Record<'logo' | 'product' | 'service', string> = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
 
 const w = window as unknown as Record<string, unknown>
+w.__noFixtures = () => { IMG.logo = ''; IMG.product = ''; IMG.service = ''; return true } // slice final25: designs without brand pictures (placeholder + label paths)
+w.__localSnap = setExportLocalSnapEnabled; w.__boxSnap = setExportLocalBoxSnapEnabled; w.__premul = setPremultipliedGradientEnabled; w.__pixAlign = setPixelAlignEnabled // slice final25
+w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards
 // Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
 // displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).
 w.__useRasterFixtures = async (on: boolean) => {

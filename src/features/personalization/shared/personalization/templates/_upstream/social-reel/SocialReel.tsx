@@ -18,7 +18,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { sizedRadial } from "../../designs/webExportCompat/compat";
+import { premultipliedGradient, sizedRadial } from "../../designs/webExportCompat/compat";
 
 /**
  * Social Reel — generic short-form social video player promo
@@ -246,10 +246,11 @@ const ActionRail: React.FC<{ accent: string; likeCount: string; frame: number }>
 };
 
 // ─── Top bar: avatar + handle + follow chip (generic) ─────────
-const TopBar: React.FC<{ brandName: string; handle: string; accent: string }> = ({
+const TopBar: React.FC<{ brandName: string; handle: string; accent: string; exportGradient?: boolean }> = ({
   brandName,
   handle,
   accent,
+  exportGradient,
 }) => (
   <div
     style={{
@@ -268,7 +269,8 @@ const TopBar: React.FC<{ brandName: string; handle: string; accent: string }> = 
         width: 56,
         height: 56,
         borderRadius: 28,
-        background: `linear-gradient(135deg, ${accent}, #ffffff22)`,
+        // ADDED (export only): the renderer interpolates straight RGBA, a browser premultiplied: the fade to #ffffff22 is resampled (washed-out avatar otherwise).
+        background: exportGradient ? premultipliedGradient(`linear-gradient(135deg, ${accent}, #ffffff22)`) : `linear-gradient(135deg, ${accent}, #ffffff22)`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -397,7 +399,7 @@ const PlayerBody: React.FC<SocialReelProps> = (p) => {
       />
       )}
 
-      <TopBar brandName={p.brandName} handle={p.handle} accent={p.accentColor} />
+      <TopBar brandName={p.brandName} handle={p.handle} accent={p.accentColor} exportGradient={p.exportRadials} />
       <ActionRail accent={p.accentColor} likeCount={p.likeCount} frame={frame} />
       <BottomChrome caption={p.caption} accent={p.accentColor} progress={progress} />
 

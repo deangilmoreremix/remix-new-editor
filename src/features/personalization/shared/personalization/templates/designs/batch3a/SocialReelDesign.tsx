@@ -27,6 +27,7 @@ import { AbsoluteFill } from 'remotion'
 import { SocialReel } from '../../_upstream/social-reel/SocialReel'
 import { useDesignFonts } from '../fonts'
 import { sizedRadial, useWebExportCompat } from '../webExportCompat/compat'
+import { useExportLocalSnap } from '../webExportCompat/useExportLocalSnap'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { brandPalette, deepShade, mixHex, ScopedUpstream, scopeSelector, useScopeId } from './batch3aShared'
 
@@ -74,6 +75,9 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
 
   // Export only: the web renderer draws nothing for the upstream's off-centre radial gradients (stage backdrop, vignette).
   const exportRadials = useWebExportCompat()
+  // Export only: text blocks sit on the whole local pixel a browser paints them at (the renderer draws them at the exact fractional position).
+  const stageRef = React.useRef<HTMLDivElement>(null)
+  useExportLocalSnap(stageRef, exportRadials)
   return (
     <DesignStage designId="social-reel" props={props}>
       {exportRadials ? (
@@ -93,6 +97,7 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
         />
       )}
       <div
+        ref={stageRef}
         style={{
           position: 'absolute',
           left,

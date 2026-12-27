@@ -140,8 +140,22 @@ describe('slice designs2: the 19 designs that differed more than 5% from their p
       const exp = await html(id, frame, true)
       expect(exp).not.toContain('data-render-error')
       expect(preview).not.toContain('data-export-group-marker')
-      expect(exp).toContain('data-export-group-marker')
+      // masonry: the cards are drawn on one canvas in the export (slice final25), the DOM cards are hidden measuring copies
+      if (id === 'rve-masonry-gallery') expect(exp).toContain('data-export-masonry-canvas')
+      else expect(exp).toContain('data-export-group-marker')
     }
+  })
+
+  it('rve-masonry-gallery: the export draws the cards on one canvas (hidden, untransformed DOM copies); the preview keeps the scaled, faded DOM cards', async () => {
+    const preview = await html('rve-masonry-gallery', 40, false)
+    const exp = await html('rve-masonry-gallery', 40, true)
+    expect(exp).not.toContain('data-render-error')
+    expect(preview).not.toContain('data-export-masonry-canvas')
+    expect(preview).toMatch(/transform:\s*scale\(/)
+    expect(exp).toContain('data-export-masonry-canvas')
+    const scales = (h: string) => (h.match(/transform:\s*scale\(/g) ?? []).length
+    expect(scales(preview) - scales(exp)).toBe(6) // the six cards
+    expect(exp).toMatch(/opacity:\s*0[;"]/)
   })
 
   it('shatter-reveal / scene-shatter-reveal: while the fragments move the export draws them on one canvas (hidden unrotated measuring tile in the DOM), and so are the settled frames (one window, the shadow drawn once by the canvas); the preview keeps the DOM fragments', async () => {
