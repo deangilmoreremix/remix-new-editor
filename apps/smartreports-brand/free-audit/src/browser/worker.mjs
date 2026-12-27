@@ -1,6 +1,7 @@
 // The browser worker: a small local HTTP service that renders pages in headless Chromium and runs Lighthouse on them.
 //
 //   POST /v1/render  { url, lighthousePages?: [url, ...] }  ->  { desktop, mobile, errors, lighthouse: [...], lighthouseErrors: [...], blocked: [...] }
+//   POST /v1/probe   { url }                                 ->  { desktop, mobile, errors, blocked }   (speed and phone layout only, for comparing sites)
 //   GET  /health     -> { ok: true, chromium: true|false }
 //
 // It is meant to run as its own process under a different user from the gateway, with no secrets in its environment (start.sh does that): Chromium
@@ -11,7 +12,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { pathToFileURL } from 'node:url';
 import { createGuardProxy } from './proxy.mjs';
-import { findChromium, launchBrowser, renderBoth } from './render.mjs';
+import { findChromium, launchBrowser, probeBoth, renderBoth } from './render.mjs';
 import { runLighthouse } from './lighthouse.mjs';
 
 const MAX_BODY = 8 * 1024;
@@ -29,7 +30,7 @@ const asWebUrl = (u) => { try { const x = new URL(String(u)); return x.protocol 
  * Builds the worker. Options: executablePath (default: findChromium()), allowPrivate and lookup (tests only, passed to the proxy), maxWaiting,
  * budgetMs (the most one job may take, Lighthouse included), render and lighthouse (replacements for tests).
  */
-export function createWorker({ executablePath = findChromium(), allowPrivate = false, lookup, maxWaiting = 4, budgetMs = 200_000, render = renderBoth, lighthouse = runLighthouse } = {}) {
+export function createWorker({ executablePath = findChromium(), allowPrivate = false, lookup, maxWaiting = 4, budgetMs = 200_000, render = renderBoth, probe = probeBoth, probeBudgetMs = 45_000, lighthouse = runLighthouse } = {}) {
   let proxy = null;
   let proxyPort = 0;
   let waiting = 0;
@@ -64,9 +65,21 @@ export function createWorker({ executablePath = findChromium(), allowPrivate = f
     } finally { clearTimeout(killer); await browser.close().catch(() => {}); }
   }
 
-  function enqueue(url, lighthousePages) {
+  async function probeJob(url) {
+    await ensureProxy();
+    blocked.clear();
+    const browser = await launchBrowser({ executablePath, proxyPort });
+    const killer = setTimeout(() => { browser.close().catch(() => {}); }, probeBudgetMs);
+    killer.unref();
+    try {
+      const out = await probe(browser, url, { timeoutMs: 12_000 });
+      return { desktop: out.desktop, mobile: out.mobile, errors: out.errors, blocked: [...blocked] };
+    } finally { clearTimeout(killer); await browser.close().catch(() => {}); }
+  }
+
+  function enqueue(url, lighthousePages, kind = 'render') {
     waiting++;
-    const run = tail.then(() => job(url, lighthousePages));
+    const run = tail.then(() => (kind === 'probe' ? probeJob(url) : job(url, lighthousePages)));
     tail = run.catch(() => {}).finally(() => { waiting--; });
     return run;
   }
@@ -76,7 +89,8 @@ export function createWorker({ executablePath = findChromium(), allowPrivate = f
   const server = http.createServer((req, res) => {
     const path = new URL(req.url, 'http://worker').pathname;
     if (req.method === 'GET' && path === '/health') return send(res, 200, { ok: true, chromium: Boolean(executablePath) });
-    if (req.method !== 'POST' || path !== '/v1/render') return send(res, 404, { error: 'NOT_FOUND' });
+    if (req.method !== 'POST' || (path !== '/v1/render' && path !== '/v1/probe')) return send(res, 404, { error: 'NOT_FOUND' });
+    const isProbe = path === '/v1/probe';
     if (!executablePath) return send(res, 503, { error: 'NO_BROWSER', message: 'Chromium is not installed on this machine.' });
     const chunks = [];
     let size = 0;
@@ -90,7 +104,7 @@ export function createWorker({ executablePath = findChromium(), allowPrivate = f
       if (!url) return send(res, 400, { error: 'BAD_URL' });
       const pages = (Array.isArray(body.lighthousePages) ? body.lighthousePages : []).map(asWebUrl).filter(Boolean).slice(0, MAX_LIGHTHOUSE_PAGES);
       if (waiting > maxWaiting) return send(res, 503, { error: 'BUSY', message: 'The browser is busy.' });
-      try { send(res, 200, await enqueue(url, pages)); } catch (e) { send(res, 500, { error: 'RENDER_FAILED', message: String(e.message || e).split('\n')[0].slice(0, 160) }); }
+      try { send(res, 200, await enqueue(url, isProbe ? [] : pages, isProbe ? 'probe' : 'render')); } catch (e) { send(res, 500, { error: 'RENDER_FAILED', message: String(e.message || e).split('\n')[0].slice(0, 160) }); }
     });
     req.on('error', () => {});
   });
