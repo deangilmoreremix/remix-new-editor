@@ -18,6 +18,24 @@ export const UNDOABLE_ACTIONS: WorkspaceAction['type'][] = [
   'ADD_OVERLAY', 'REMOVE_OVERLAY', // [remix] adding / removing an overlay can be undone (moving one is not pushed per pixel)
 ];
 
+/** Metadata the app derives in the background (job bookkeeping, waveform, filmstrip); changing it is not a person's edit. */
+const DERIVED_ASSET_KEYS = new Set(['id', 'metadata', 'thumbnailUrl', 'proxyRef']);
+const DERIVED_METADATA_KEYS = new Set(['processingJobs', 'waveform', 'waveformPath', 'filmstrip', 'filmstripUrl']);
+
+/**
+ * [remix] A background UPDATE_ASSET (the media backfill pruning a stale processing job, a finished waveform) must NOT be an undo step: after an UNDO
+ * restored an older snapshot the backfill re-ran, pushed that snapshot as a new step and cleared the redo stack, so Undo appeared to do nothing
+ * and Redo never enabled (seen after Smart Speech "Play the video again").
+ */
+export function isBackgroundAssetUpdate(action: WorkspaceAction): boolean {
+  if (action.type !== 'UPDATE_ASSET') return false;
+  const patch = (action as { asset?: Record<string, unknown> }).asset;
+  if (!patch) return false;
+  if (!Object.keys(patch).every((k) => DERIVED_ASSET_KEYS.has(k))) return false;
+  const md = patch.metadata as Record<string, unknown> | undefined;
+  return !!md && Object.keys(md).every((k) => DERIVED_METADATA_KEYS.has(k));
+}
+
 export interface HistoryState {
   current: WorkspaceState;
   past: WorkspaceState[];
@@ -69,7 +87,7 @@ export function historyReducer(history: HistoryState, action: WorkspaceAction): 
 
   const next = workspaceReducer(history.current, action);
 
-  if (UNDOABLE_ACTIONS.includes(action.type)) {
+  if (UNDOABLE_ACTIONS.includes(action.type) && !isBackgroundAssetUpdate(action)) {
     const now = Date.now();
     // Debounce rapid dispatches during drag operations (node dragging, clip move/trim/roll)
     const isDrag =
