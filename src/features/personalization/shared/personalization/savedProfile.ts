@@ -49,6 +49,13 @@ export interface SavedBusinessProfile {
   /** Host the profile was discovered on (no scheme/path), used to refuse restoring onto another business. */
   host: string
   profile: BeamBusinessProfile
+  /**
+   * Who saved it (the signed-in user's id), when the writer knew. Other tools that reuse a saved profile (Video Pages,
+   * Video Outreach) only offer it to this user. Optional: older snapshots carry none and stay device-local.
+   */
+  ownerId?: string
+  /** Set when a Video Pages hand-off wrote it, so the Personalization side can say where it came from. */
+  origin?: 'video-pages'
   /** Present once a run has looked at the photos (possibly empty). Older saved profiles have none. */
   assets?: SavedAssetRef[]
   /**
@@ -91,7 +98,7 @@ export const coversRequest = (saved: RequestScope | null | undefined, wanted?: R
 /** The most photo references kept per business. */
 export const MAX_ASSET_REFS = 40
 
-const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'faqs', 'events', 'opening_hours', 'locations'] as const
+const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'faqs', 'unanswered_questions', 'events', 'opening_hours', 'locations'] as const
 type Section = (typeof SECTIONS)[number]
 /** localStorage is small; the worker already caps these, this is the backstop. */
 const MAX_PER_SECTION = 60
@@ -197,6 +204,7 @@ export function snapshotProfile(
   now: Date = new Date(),
   assets?: readonly SavedAssetRef[] | null,
   scope?: RequestScope | null,
+  ownerId?: string,
 ): SavedBusinessProfile | null {
   const host = hostOf(website)
   const clean = sanitizeProfile(profile)
@@ -204,7 +212,7 @@ export function snapshotProfile(
   if (!clean || depth === 'quick' || !host) return null
   const refs = sanitizeAssetRefs(assets)
   // An empty list is kept when the run looked at the photos (nothing usable found), so it is not read again for nothing.
-  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(assets != null ? { assets: refs } : {}), ...sanitizeScope(scope) }
+  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(assets != null ? { assets: refs } : {}), ...sanitizeScope(scope), ...(ownerId ? { ownerId } : {}) }
 }
 
 /**
@@ -220,9 +228,10 @@ export function snapshotForSave(
   now: Date = new Date(),
   assets?: readonly SavedAssetRef[] | null,
   scope?: RequestScope | null,
+  ownerId?: string,
 ): SavedBusinessProfile | null {
   if (discovered != null && discovered === reopened) return existing ?? null
-  return snapshotProfile(discovered, depth, website, now, assets, scope) ?? existing ?? null
+  return snapshotProfile(discovered, depth, website, now, assets, scope, ownerId) ?? existing ?? null
 }
 
 /** The photo references stored with a saved business, only when they belong to this website. */
@@ -258,6 +267,7 @@ const keyOf = (section: Section, it: Record<string, unknown>): string => {
     case 'ctas': return pick('url')
     case 'opening_hours': return `${pick('day')}|${pick('open')}|${pick('close')}`
     case 'locations': return pick('location_id') || pick('address')
+    case 'faqs': case 'unanswered_questions': return pick('question')
     default: return pick('text')
   }
 }

@@ -14,6 +14,7 @@ import { approvedView } from '../enhance/approvedView.js';
 import { TEMPLATES, defaultConfig } from '../templates.js';
 import { createPage } from '../client.js';
 import { showToast } from '../../loading.js';
+import { createSavedProfilePicker } from './savedProfilePicker.js';
 
 const INPUT = 'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none focus:border-primary/50';
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary disabled:opacity-50';
@@ -59,6 +60,7 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
   });
   const status = el('p', 'text-sm text-secondary'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const bar = el('progress', 'w-full'); bar.max = 100; bar.hidden = true;
+  const picker = createSavedProfilePicker({ ownerId, doc, onUse: (profile, note) => { status.textContent = note; showReview(profile); } });
   const startBtn = el('button', BTN, 'Read the website'); startBtn.type = 'button';
   const cancelBtn = el('button', BTN, 'Cancel'); cancelBtn.type = 'button'; cancelBtn.hidden = true;
   const retryBtn = el('button', BTN, 'Try again'); retryBtn.type = 'button'; retryBtn.hidden = true;
@@ -105,7 +107,8 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
           onCreated?.(page); close();
         } catch (e) { status.textContent = e?.message || 'Could not create the page.'; makeBtn.disabled = false; }
       });
-      reviewBox.replaceChildren(el('h3', 'text-sm font-extrabold', 'Review what was found'), reviewUi.el, designs, note, makeBtn);
+      picker.saveBar.bindProfile(() => reviewUi.getProfile());
+      reviewBox.replaceChildren(el('h3', 'text-sm font-extrabold', 'Review what was found'), reviewUi.el, designs, note, picker.saveBar, makeBtn);
     } else reviewUi.setProfile(profile);
   };
 
@@ -133,7 +136,7 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
   d.subscribe(render);
   keepBtn.addEventListener('click', () => { const s = d.getState(); if (s.profile) showReview(s.profile); });
 
-  box.append(head, el('p', 'text-sm text-secondary', 'Reads the business public pages. Nothing is published, and you approve every picture, quote and fact before it is used.'), site, modes, video, actions, bar, status, recovered, reviewBox);
+  box.append(head, el('p', 'text-sm text-secondary', 'Reads the business public pages. Nothing is published, and you approve every picture, quote and fact before it is used.'), picker.el, site, modes, video, actions, bar, status, recovered, reviewBox);
   (doc.body || doc.documentElement).append(overlay);
   return { close, controller: d, el: overlay };
 }
