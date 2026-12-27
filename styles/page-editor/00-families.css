@@ -45,10 +45,10 @@
 .pk-page[class*="pk-d-pb-"] .pk-quote figcaption > span { grid-column: 2; grid-row: 2; }
 .pk-page[class*="pk-d-pb-"] .pk-quote small, .pk-page[class*="pk-d-pa-"] .pk-quote small { color: inherit; opacity: .8; display: inline; margin-left: 6px; }
 .pk-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
-.pk-ctabar--split { display: flex; align-items: center; gap: 14px; justify-content: space-between; background: var(--pk-bar, var(--pk-accent)); color: var(--pk-bar-text, #fff); padding: 16px clamp(16px, 5vw, 64px); }
+.pk-ctabar--split { display: flex; align-items: center; gap: 14px; justify-content: space-between; background: var(--pk-bar, var(--pk-accent)); color: var(--pk-bar-text, var(--pk-on-accent, #fff)); padding: 16px clamp(16px, 5vw, 64px); }
 .pk-ctabar--split p { margin: 0; flex: 1; font-weight: 700; font-size: clamp(14px, 3.6vw, 24px); line-height: 1.25; }
 .pk-btn--cta { background: var(--pk-cta, #fff); color: var(--pk-cta-text, #111827); border-radius: 10px; white-space: nowrap; }
-.pk-ctabar { background: var(--pk-bar, var(--pk-accent)); color: var(--pk-bar-text, #fff); }
+.pk-ctabar { background: var(--pk-bar, var(--pk-accent)); color: var(--pk-bar-text, var(--pk-on-accent, #fff)); }
 
 /* Full-page sections added below the hero: cards fill the column and use 2-3 columns on wide screens. */
 .pk-page[class*="pk-d-pb-"] .pk-grid-in, .pk-page[class*="pk-d-pa-"] .pk-grid-in { justify-items: stretch; }
@@ -63,6 +63,11 @@
 /* Contact band on the A/B pages: page colours, white form card, readable on every palette. */
 .pk-page[class*="pk-d-pb-"] .pk-band--contact, .pk-page[class*="pk-d-pa-"] .pk-band--contact { background: color-mix(in srgb, var(--pk-text) 9%, var(--pk-bg)); color: var(--pk-text); }
 .pk-page[class*="pk-d-pb-"] .pk-band--contact .pk-eyebrow-plain, .pk-page[class*="pk-d-pa-"] .pk-band--contact .pk-eyebrow-plain { color: var(--pk-accent); opacity: 1; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; filter: brightness(1.15); }
+/* The label sits on the band colour, which the accent alone does not clear 4.5:1 on: lighten it on the dark bands, darken it on the light ones. */
+.pk-page:is(.pk-d-pb-auto, .pk-d-pb-creator, .pk-d-pb-agency, .pk-d-pb-enterprise, .pk-d-pb-analytics, .pk-d-pa-bistro, .pk-d-pa-motors, .pk-d-pa-local, .pk-d-pa-creative) .pk-band--contact .pk-eyebrow-plain { color: color-mix(in srgb, var(--pk-accent) 50%, #fff); filter: none; }
+.pk-page:is(.pk-d-pb-health, .pk-d-pa-business) .pk-band--contact .pk-eyebrow-plain { color: color-mix(in srgb, var(--pk-accent) 80%, #000); filter: none; }
+.pk-page.pk-d-pb-shop .pk-band--contact .pk-eyebrow-plain { color: color-mix(in srgb, var(--pk-accent) 65%, #000); filter: none; }
+.pk-page:is(.pk-d-pa-travel, .pk-d-pa-spa) .pk-band--contact .pk-eyebrow-plain { color: color-mix(in srgb, var(--pk-accent) 45%, #000); filter: none; }
 .pk-page[class*="pk-d-pb-"] .pk-band--contact .pk-form, .pk-page[class*="pk-d-pa-"] .pk-band--contact .pk-form { background: #fff; color: #111; border-radius: 14px; }
 .pk-page[class*="pk-d-pb-"] .pk-band--contact .pk-field input, .pk-page[class*="pk-d-pa-"] .pk-band--contact .pk-field input { background: #fff; color: #111; border: 1px solid #cfd6e4; }
 .pk-page[class*="pk-d-pb-"] .pk-band--contact .pk-btn--primary, .pk-page[class*="pk-d-pa-"] .pk-band--contact .pk-btn--primary { background: var(--pk-accent); color: var(--pk-on-accent, #fff); }
@@ -154,7 +159,8 @@
 .pk-page[class*="pk-d-pd-"] .pk-hero--copy-video-form .pk-hero-video { order: 1; }
 .pk-page[class*="pk-d-pd-"] .pk-hero-video .pk-video video { display: block; width: 100%; aspect-ratio: 1.6 / 1; object-fit: cover; object-position: 50% 30%; background: #000; border-radius: 0; }
 .pk-page[class*="pk-d-pd-"] .pk-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.pk-page[class*="pk-d-pd-"] .pk-eyebrow { display: inline-flex; padding: 6px 16px; border: 1.5px solid color-mix(in srgb, var(--pk-accent) 70%, transparent); border-radius: 999px; font-size: clamp(12px, 1.2vw, 16px); font-weight: 700; color: var(--pk-accent); background: color-mix(in srgb, var(--pk-bg) 70%, #fff); text-transform: none; letter-spacing: 0; }
+.pk-page[class*="pk-d-pd-"] .pk-eyebrow { display: inline-flex; padding: 6px 16px; border: 1.5px solid color-mix(in srgb, var(--pk-accent) 70%, transparent); border-radius: 999px; font-size: clamp(12px, 1.2vw, 16px); font-weight: 700; color: color-mix(in srgb, var(--pk-accent) 50%, var(--pk-ink)); background: color-mix(in srgb, var(--pk-bg) 70%, #fff); text-transform: none; letter-spacing: 0; }
+.pk-page:is(.pk-d-pd-grooming-long, .pk-d-pd-grease-long, .pk-d-pd-backflow-long) .pk-eyebrow { background: color-mix(in srgb, var(--pk-bg) 88%, #fff); }
 .pk-page[class*="pk-d-pd-"] .pk-headline { font-family: var(--pk-hfont); font-size: clamp(28px, 3.5vw, 58px); line-height: 1.05; letter-spacing: -.025em; font-weight: 800; white-space: pre-line; color: var(--pk-head); margin: 0; }
 .pk-page[class*="pk-d-pd-"] .pk-headline .pk-accent, .pk-page[class*="pk-d-pd-"] .pk-showcase-title .pk-accent { color: var(--pk-accent); -webkit-text-fill-color: var(--pk-accent); background: none; }
 .pk-page[class*="pk-d-pd-"] .pk-subhead { color: var(--pk-ink); font-size: clamp(14px, 1.35vw, 19px); line-height: 1.5; max-width: 60ch; margin: 0; }

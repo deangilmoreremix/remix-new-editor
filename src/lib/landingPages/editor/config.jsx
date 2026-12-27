@@ -49,6 +49,7 @@ export const editorConfig = {
     fields: {
       design: { type: 'select', label: 'Look', options: [{ label: 'Clean', value: 'clean' }, ...EDITABLE_TEMPLATES.filter((t) => t.designClass).map((t) => ({ label: t.name, value: t.designClass }))] },
       accent: T('Accent colour (#hex)'),
+      secondary: T('Secondary colour (#hex, optional)'),
       background: T('Page background (#hex)'),
       text: T('Text colour (#hex)'),
       surface: T('Card colour (#hex)'),
@@ -62,13 +63,14 @@ export const editorConfig = {
       interactive: interactiveField(),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),
     },
-    defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', afterSubmitAction: 'message', afterSubmitUrl: '', afterSubmitButtonText: '', interactive: {}, greeting: '', formError: 'Could not send. Please try again.' },
-    render: ({ children, design, accent, background, text, surface, headingFont, bodyFont, thanks, greeting, formError, afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, interactive }) => {
+    defaultProps: { design: 'clean', accent: '#2563eb', secondary: '', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', afterSubmitAction: 'message', afterSubmitUrl: '', afterSubmitButtonText: '', interactive: {}, greeting: '', formError: 'Could not send. Please try again.' },
+    render: ({ children, design, accent, secondary, background, text, surface, headingFont, bodyFont, thanks, greeting, formError, afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, interactive }) => {
       const ok = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : d);
       const acc = ok(accent, '#2563eb');
-      // Button text: white on dark accents, near-black on light ones, so every accent stays readable.
+      // Button text: whichever of white and near-black (#0b0f19, luminance 0.0053) has the higher contrast on the accent, so every accent stays as readable as it can be (WCAG AA 4.5:1 wherever one of the two can reach it).
       const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-      const style = { '--pk-accent': acc, '--pk-on-accent': lum(acc) > 0.4 ? '#0b0f19' : '#ffffff', '--pk-bg': ok(background, '#ffffff'), '--pk-text': ok(text, '#0f172a') };
+      const style = { '--pk-accent': acc, '--pk-on-accent': (lum(acc) + 0.05) / 0.0553 > 1.05 / (lum(acc) + 0.05) ? '#0b0f19' : '#ffffff', '--pk-bg': ok(background, '#ffffff'), '--pk-text': ok(text, '#0f172a') };
+      if (ok(secondary, '')) style['--pk-secondary'] = secondary;
       if (ok(surface, '')) style['--pk-card'] = surface;
       // Optional font overrides: only allow-listed keys map to a CSS stack (see fontChoices.js).
       const fh = fontStack(headingFont); const fb = fontStack(bodyFont);
