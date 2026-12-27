@@ -35,6 +35,7 @@ export const LOCAL_TASK_IDS = Object.keys(LOCAL_TASKS);
 
 const FACT_LABELS = {
   businessname: 'Business name', product: 'Product', service: 'Service', industry: 'Industry', city: 'City', location: 'Location', offer: 'Published offer', testimonial: 'Customer quote (permission given)',
+  productdescription: 'Chosen product description', productprice: 'Chosen product price', productlink: 'Chosen product link', servicedescription: 'Chosen service description', serviceprice: 'Chosen service price', bookinglink: 'Chosen service booking link',
   firstname: 'Prospect first name', lastname: 'Prospect last name', company: 'Prospect company', jobtitle: 'Prospect job title', website: 'Website',
 };
 
