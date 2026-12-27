@@ -90,6 +90,7 @@ export async function runAudit(input, opts = {}) {
     if (!e || (e.code !== 'TIMEOUT' && e.code !== 'HOME_ERROR') || (opts.signal && opts.signal.aborted)) throw e;
     progress('The homepage did not answer; trying once more', 0.1);
     await sleepMs(opts.retryWaitMs ?? 1500);
+    if (opts.signal && opts.signal.aborted) throw e; // cancelled during the wait: do not start another crawl
     site = await crawl(startUrl, { maxPages: opts.maxPages || (light ? 3 : 8), fetchOptions });
   }
   progress('Reading the pages', 0.12);

@@ -31,6 +31,7 @@ export async function links(ctx) {
   const blockedKeys = new Set();
   const noteBlocked = (u) => blockedKeys.add(String(u).replace(/#.*$/, '').replace(/\/+$/, ''));
   let next = 0;
+  let answeredOk = 0; // links that really answered with a page (not blocked, not timed out)
   const probe = async (u) => {
     const base = { timeoutMs: 8000, maxBytes: 30_000, followRedirects: true, maxRedirects: 4 };
     try {
@@ -44,6 +45,7 @@ export async function links(ctx) {
       const [u, from] = queue[next++];
       const s = await probe(u);
       if (s === 'skipped') continue;
+      if (typeof s === 'number' && s < 400) answeredOk += 1;
       if (typeof s === 'number' && BLOCKS_BOTS.has(s)) noteBlocked(u);
       else if (UNVERIFIED.has(s)) unverified.push({ url: u, from, reason: s });
       else if (typeof s !== 'number' || s >= 400) broken.push({ url: u, status: s, from, internal: sameSite(u, home.url) });
@@ -59,7 +61,9 @@ export async function links(ctx) {
   }
 
   const out = [];
-  if (!broken.length) out.push(f('pass', `No broken links found (${queue.length} checked${all.length > queue.length ? ` of ${all.length}` : ''}).`, undefined, 3));
+  // "No broken links" is only a finding when some link was really verified; if every probe timed out or was refused, nothing was verified and nothing is scored.
+  if (!broken.length && queue.length && !answeredOk) out.push(f('info', `None of the ${queue.length} link${queue.length > 1 ? 's' : ''} checked could be verified, so broken links could not be ruled out.`));
+  else if (!broken.length) out.push(f('pass', `No broken links found (${queue.length} checked${all.length > queue.length ? ` of ${all.length}` : ''}).`, undefined, 3));
   else {
     out.push(f(broken.length > 3 ? 'fail' : 'warn', `${broken.length} broken link${broken.length > 1 ? 's' : ''} found.`, 'Fix or remove each broken link; they cost visitors’ trust and search ranking.', 3));
     for (const b of broken.slice(0, 8)) out.push(f('info', `${b.internal ? 'Internal' : 'External'} link ${clip(b.url, 90)} answers ${b.status} (found on ${clip(b.from, 60)}).`, undefined, 1, b.from));

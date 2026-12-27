@@ -9,16 +9,20 @@ import { factsFor } from './summary.mjs';
 
 const PROMISE = /\b(guarantee[ds]?|guaranteed results|will (?:definitely |certainly )?(?:increase|boost|double|triple|grow|improve|skyrocket)(?: your)? (?:revenue|sales|traffic|leads|rankings?|conversions?|profit)|(?:rank(?:ing)?|rank you) (?:#|number )?1\b|first page of google|top of google|risk[- ]free)\b/i;
 const numbersOf = (t) => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => n.replace(',', '.'));
-const GENERIC_NUMBERS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '30', '60', '90', '100']);
+// Numbers that need no source because they are about the plan itself, not the business: the 30, 60 and 90 day periods, the 100-point score scale, and a small
+// count of the model's own list ("the top 3 fixes"). Any other number, including a small one about the business ("30 enquiries a month"), must come from the audit.
+const PLAN_CONTEXT = /\b(?:30|60|90)[- ]days?\b|\bout of 100\b|\/\s?100\b|\b(?:top|first|next|best|[1-5])\s+(?:[1-5]\s+)?(?:fix|fixes|steps?|priorities|areas|things|items|recommendations?|actions?)\b/gi;
 
 /** The first reason a piece of model text must be refused, or null: a number, address, price or promise that the audit did not give it. */
 export function unsupported(text, factsText) {
-  const known = new Set(numbersOf(factsText));
+  // 80 and 80.00 are the same figure, so each number the audit gave is known in both spellings.
+  const known = new Set(numbersOf(factsText).flatMap((n) => [n, String(Number(n))]));
+  const prose = String(text).replace(PLAN_CONTEXT, ' ');
   if (PROMISE.test(text)) return 'it promised a result';
-  const prices = (s) => (String(s).match(/[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|gbp|eur|dollars|pounds|euros)\b/gi) || []).map((x) => (x.match(/\d[\d,]*(?:\.\d+)?/) || [''])[0].replace(/,/g, ''));
+  const prices = (s) => (String(s).match(/[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|gbp|eur|dollars|pounds|euros)\b/gi) || []).map((x) => String(Number(((x.match(/\d[\d,]*(?:\.\d+)?/) || [''])[0]).replace(/,/g, ''))));
   const knownPrices = new Set(prices(factsText));
   for (const pr of prices(text)) if (!knownPrices.has(pr)) return 'it quoted a price';
-  for (const n of numbersOf(text)) if (!GENERIC_NUMBERS.has(n) && !known.has(n)) return `it used the number ${n}, which is not in the audit`;
+  for (const n of numbersOf(prose)) if (!known.has(n)) return `it used the number ${n}, which is not in the audit`;
   for (const u of String(text).match(/https?:\/\/\S+|www\.\S+|[\w.-]+@[\w.-]+\.[a-z]{2,}/gi) || []) if (!String(factsText).includes(u.replace(/[).,;]+$/, ''))) return 'it included an address that is not in the audit';
   return null;
 }

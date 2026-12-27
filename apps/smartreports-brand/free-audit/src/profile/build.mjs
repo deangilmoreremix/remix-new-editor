@@ -21,18 +21,20 @@ export function buildProfile(report, extras = {}, input = {}) {
   const kindTag = input.industry && INDUSTRIES.find((i) => i.tag === input.industry);
   const industry = kindTag ? { value: kindTag.plural, from: 'chosen by you' } : local.schema ? { value: cut(local.schema, 60), from: 'the site’s structured data' } : foot.kind ? { value: foot.kind, from: 'worked out from the site' } : null;
   const name = local.name || input.name || null;
+  // The map lookups can fail (timeout, refusal) while the footprint check as a whole still returns; then "no competitors" means "could not look", not "none found".
+  const mapFailed = (foot.skipped || []).some((s) => /^OpenStreetMap/.test(String(s)));
   const competitors = (foot.competitors || []).map((c) => ({ name: cut(c.name, 100), website: cut(c.website, 200), phone: cut(c.phone, 40), distanceM: c.distanceM === undefined ? null : c.distanceM }));
 
   return {
     version: PROFILE_VERSION, collectedAt: at, url: cut(home, 300), host: cut(report.host, 80),
     input: { name: cut(input.name, 80), industry: kindTag ? kindTag.tag : '', place: cut(input.place, 100), radiusKm: input.radiusKm || null },
     identity: {
-      name: fld(name ? cut(name, 100) : null, local.name ? home : input.name ? 'entered by you' : null, 'local'),
+      name: fld(name ? cut(name, 100) : null, local.name ? home : input.name ? 'entered by you' : null, local.name || !input.name ? 'local' : null),
       description: fld(cut(seo.description, 300), home, 'seo'),
-      industry: { ...fld(industry && industry.value, industry && industry.from === 'chosen by you' ? 'entered by you' : home, 'local'), basis: industry ? industry.from : null },
+      industry: { ...fld(industry && industry.value, industry && industry.from === 'chosen by you' ? 'entered by you' : home, industry && industry.from === 'chosen by you' ? null : 'local'), basis: industry ? industry.from : null },
       registered: fld(foot.identity ? { gleif: foot.identity.gleif && cut(foot.identity.gleif.name, 100), wikidata: foot.identity.wikidata && cut(foot.identity.wikidata.label || foot.identity.wikidata.name, 100) } : null, 'GLEIF and Wikidata public records', 'footprint'),
     },
-    locations: fld(local.address ? [{ address: cut(local.address, 200), mapped: Boolean(foot.geo), mapLabel: foot.geo ? cut(foot.geo.label, 140) : null }] : (input.place ? [{ address: cut(input.place, 200), mapped: Boolean(foot.geo), mapLabel: foot.geo ? cut(foot.geo.label, 140) : null, enteredByYou: true }] : null), local.address ? home : input.place ? 'entered by you' : null, 'local'),
+    locations: fld(local.address ? [{ address: cut(local.address, 200), mapped: Boolean(foot.geo), mapLabel: foot.geo ? cut(foot.geo.label, 140) : null }] : (input.place ? [{ address: cut(input.place, 200), mapped: Boolean(foot.geo), mapLabel: foot.geo ? cut(foot.geo.label, 140) : null, enteredByYou: true }] : null), local.address ? home : input.place ? 'entered by you' : null, local.address || !input.place ? 'local' : null),
     contact: { phones: fld((local.phones || []).slice(0, 4).map((x) => cut(x, 40)), home, 'local'), emails: fld((local.emails || []).slice(0, 4).map((x) => cut(x, 100)), home, 'local'), hours: fld(local.hours === 'published' ? 'published on the site' : local.hours === 'on page' ? 'shown in the text of a page on the site' : null, home, 'local') },
     offerings: {
       services: fld((offer.services || []).map((x) => cut(typeof x === 'string' ? x : x && x.name, 80)), home, 'offerings'),
@@ -61,7 +63,7 @@ export function buildProfile(report, extras = {}, input = {}) {
       blog: fld(content.blog && (content.blog.feed || content.blog.posts) ? { feed: content.blog.feed, posts: content.blog.posts, latest: content.blog.latest, cadence: content.blog.cadence } : null, content.blog && content.blog.feed ? content.blog.feed : home, 'content'),
       technology: fld(tech.platform || (tech.frameworks && tech.frameworks.length) ? { platform: tech.platform, frameworks: (tech.frameworks || []).slice(0, 6) } : null, home, 'technology'),
     },
-    competitors: { ...fld(competitors.slice(0, 8), 'OpenStreetMap (Overpass)', 'footprint'), kind: foot.kind || (kindTag && kindTag.plural) || null, radiusKm: input.radiusKm || 5, note: 'A sample from OpenStreetMap; coverage varies by area.' },
+    competitors: { ...fld(competitors.slice(0, 8), 'OpenStreetMap (Overpass)', 'footprint'), ...(mapFailed && !competitors.length ? { availability: 'unavailable' } : {}), kind: foot.kind || (kindTag && kindTag.plural) || null, radiusKm: input.radiusKm || 5, note: 'A sample from OpenStreetMap; coverage varies by area.' },
     pagesRead: (report.pages || []).filter((p) => p.status === 200).slice(0, 12).map((p) => cut(p.url, 300)),
   };
 }

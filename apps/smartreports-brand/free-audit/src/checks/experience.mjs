@@ -32,10 +32,13 @@ export function hasPageFor(service, site) {
     if (p.url === site.home.url || !readable(p)) continue;
     if (hit(`${pathOf(p.url)} ${p.$('head > title').first().text()} ${p.$('h1').first().text()}`)) return true;
   }
+  // A page the crawl already found broken (404, 5xx) is not a service page, even when a link points at it.
+  const key = (u) => String(u).replace(/#.*$/, '').replace(/\/+$/, '');
+  const failed = new Set(site.pages.filter((p) => !readable(p)).map((p) => key(p.url)));
   for (const p of site.pages.filter(readable)) {
     for (const a of p.$('a[href]').toArray()) {
       const u = abs(p.$(a).attr('href') || '', baseOf(p));
-      if (!u || !sameSite(u, site.home.url) || pathOf(u) === '/' || pathOf(u) === '') continue;
+      if (!u || !sameSite(u, site.home.url) || pathOf(u) === '/' || pathOf(u) === '' || failed.has(key(u))) continue;
       if (hit(`${pathOf(u)} ${p.$(a).text()}`)) return true;
     }
   }
@@ -83,7 +86,7 @@ export function experience(ctx) {
     { id: 'credentials', label: 'Guarantees, licences, awards or years in business', found: AUTH.test(bodyText), source: AUTH.test(bodyText) ? home.url : undefined },
   ];
   const have = trust.filter((t) => t.found);
-  out.push(f('pass', `${have.length} of ${trust.length} common trust signals are visible on the ${pages.length} page${pages.length > 1 ? 's' : ''} read (${have.map((t) => t.label.toLowerCase().replace(/^an? /, '')).join(', ') || 'none'}).`, undefined, 1, home.url));
+  out.push(f(have.length ? 'pass' : 'warn', `${have.length} of ${trust.length} common trust signals are visible on the ${pages.length} page${pages.length > 1 ? 's' : ''} read (${have.map((t) => t.label.toLowerCase().replace(/^an? /, '')).join(', ') || 'none'}).`, have.length ? undefined : 'Add the basics visitors look for: an About page, a privacy policy, and your address or credentials.', 1, home.url));
   const asWarn = ['about', 'privacy'];
   for (const t of trust.filter((x) => !x.found)) {
     const text = `${t.label} was not found among the links and text on the ${pages.length} page${pages.length > 1 ? 's' : ''} read.`;

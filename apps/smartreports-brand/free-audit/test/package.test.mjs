@@ -36,7 +36,7 @@ describe('marketing package content', () => {
     const advice = report.categories.flatMap((c) => [...c.findings.map((f) => `${f.text} ${f.fix || ''}`), ...((c.data && c.data.videoTypes) || []).map((v) => `${v.evidence || ''} ${v.recommendation || ''}`)]);
     for (const t of advice) for (const m of t.match(/\d+/g) || []) allowed.add(m);
     const text = JSON.stringify([p.swot, p.plans, p.sales.elevator]);
-    for (const m of text.match(/\d+/g) || []) assert.ok(allowed.has(m) || m.length > 3, `unexplained number ${m} in ${text.slice(Math.max(0, text.indexOf(m) - 60), text.indexOf(m) + 30)}`);
+    for (const m of text.match(/\d+/g) || []) assert.ok(allowed.has(m), `unexplained number ${m} in ${text.slice(Math.max(0, text.indexOf(m) - 60), text.indexOf(m) + 30)}`);
   });
   it('uses the ROI inputs it is given and labels the result an illustration', () => {
     const p = buildPackage(report, { visitors: 2000, conversionPct: 3, liftPct: 10, closePct: 50, saleValue: 100 });
@@ -79,7 +79,12 @@ describe('marketing package files', () => {
     bad.categories.find((c) => c.id === 'local').data.name = '=HYPERLINK("http://x","y")';
     bad.business = { ...bad.business, name: '=HYPERLINK("http://x","y")' };
     const { files } = await packageFiles(bad);
-    assert.ok(!/(^|,)=HYPERLINK/m.test(files['content-calendar.csv']));
+    // Read the file back the way a spreadsheet does: split into fields, undo the quoting, and check no field would start a formula.
+    const fields = (text) => { const out = []; let cur = ''; let q = false; for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; } else if (c === '"') q = true; else if (c === ',' || c === '\n') { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; };
+    for (const name of Object.keys(files).filter((n) => n.endsWith('.csv'))) {
+      for (const f of fields(files[name])) assert.ok(!/^[=+\-@\t]/.test(f), `${name} has a field that starts a formula: ${f.slice(0, 40)}`);
+    }
+    assert.ok(Object.values(files).some((t) => /HYPERLINK/.test(t)), 'the name still reaches the files as plain text, so the check above really covered it');
   });
   it('the landing page carries no script and no outside files', () => {
     const html = landingHtml(buildPackage(report));

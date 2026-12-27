@@ -26,11 +26,14 @@ function profile(report) {
   const local = cat(report, 'local').data || {};
   const offer = cat(report, 'offerings').data || {};
   const content = cat(report, 'content').data || {};
-  const name = cut((report.business && report.business.name) || local.name || report.host, 80);
+  // The normalised profile (which includes what the person typed) comes before the raw fallbacks, so a site with no name, schema or address still gets the entered values.
+  const pf = report.profile || {};
+  const pv = (f) => (f && f.availability === 'found' && f.value ? f.value : null);
+  const name = cut((report.business && report.business.name) || local.name || pv(pf.identity && pf.identity.name) || report.host, 80);
   return {
     name, host: cut(report.host, 80), url: cut(report.finalUrl || report.url, 300),
-    industry: industryOf(local.schema || (report.business && report.business.schema)),
-    place: placeOf(local.address || (report.business && report.business.address)),
+    industry: industryOf(local.schema || (report.business && report.business.schema) || pv(pf.identity && pf.identity.industry)),
+    place: placeOf(local.address || (report.business && report.business.address)) || cut((pf.input && pf.input.place) || '', 50),
     phone: cut((Array.isArray(local.phones) && local.phones[0]) || '', 40),
     services: (Array.isArray(offer.services) ? offer.services : []).map((s) => cut(typeof s === 'string' ? s : s && s.name, 60)).filter(Boolean).slice(0, 6),
     offers: (Array.isArray(offer.offers) ? offer.offers : []).map((s) => cut(s, 80)).slice(0, 3),
@@ -41,7 +44,7 @@ function profile(report) {
 const sourceOf = (report, id) => { const c = cat(report, id); const d = c.data || {}; return (d.pages && d.pages[0] && d.pages[0].url) || report.finalUrl || report.url || ''; };
 
 function evidence(report) {
-  return (report.priorityFixes || []).slice(0, 8).map((f) => ({ area: cut(f.categoryTitle, 60), text: cut(f.text, 240), fix: f.fix && !isLink(f.fix) ? cut(f.fix, 240) : '', impact: f.impact || 'medium', source: cut(sourceOf(report, f.categoryId || f.category), 300), basis: 'finding' }));
+  return (report.priorityFixes || []).slice(0, 8).map((f) => ({ area: cut(f.categoryTitle, 60), text: cut(f.text, 240), fix: f.fix && !isLink(f.fix) ? cut(f.fix, 240) : '', impact: f.impact || 'medium', source: cut(f.source || sourceOf(report, f.categoryId || f.category), 300), collectedAt: f.collectedAt || null, basis: 'finding' }));
 }
 
 function swot(report, p, summary) {
@@ -52,9 +55,10 @@ function swot(report, p, summary) {
   const sec = cat(report, 'security');
   if (sec.score !== null && sec.score < WEAK) threats.push({ text: 'Browser security warnings and missing security headers can make visitors leave before they get in touch.', basis: 'finding' });
   const dom = cat(report, 'domain');
-  if (dom.score !== null && dom.score < WEAK) threats.push({ text: 'Weak email authentication can send the business’s own emails to spam.', basis: 'finding' });
+  // Only when SPF or DMARC was actually measured and found weak: an MX warning with the other lookups timing out is not weak authentication.
+  if (dom.score !== null && dom.score < WEAK && (dom.findings || []).some((x) => /SPF|DMARC/.test(x.text) && (x.severity === 'warn' || x.severity === 'fail'))) threats.push({ text: 'Weak email authentication can send the business’s own emails to spam.', basis: 'finding' });
   const rep = cat(report, 'reputation').data || {};
-  if (!rep.quotes) threats.push({ text: 'No customer quotes were found on the site, so a visitor has little proof to compare against competitors.', basis: 'finding' });
+  if (!rep.error && !rep.quotes) threats.push({ text: 'No customer quotes were found on the site, so a visitor has little proof to compare against competitors.', basis: 'finding' });
   const comps = (cat(report, 'footprint').data || {}).competitors;
   if (Array.isArray(comps) && comps.length) threats.push({ text: `${word(comps.length, 'similar business', 'similar businesses')} found nearby on OpenStreetMap, so visitors have other choices (a sample, coverage varies).`, basis: 'finding' });
   if (!strengths.length) strengths.push({ text: 'The site is live and reachable, which is the starting point for every improvement below.', basis: 'finding' });

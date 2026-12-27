@@ -72,7 +72,10 @@ export async function mastodon(api, host, user, now) {
 
 /** An address's place on the map, from OpenStreetMap's Nominatim. */
 export async function geocode(api, address) {
-  const r = await api.json(`${osm().nominatim}/search?q=${q(address)}&format=jsonv2&limit=1&addressdetails=1`);
+  // Built with URL so a configured server address that already has a path or query (for example ?tenant=one) keeps it.
+  const u = new URL(osm().nominatim); u.pathname = `${u.pathname.replace(/\/+$/, '')}/search`;
+  for (const [k, v] of [['q', address], ['format', 'jsonv2'], ['limit', '1'], ['addressdetails', '1']]) u.searchParams.set(k, v);
+  const r = await api.json(u.href);
   const p = Array.isArray(r) ? r[0] : null;
   if (!p || num(p.lat) === null || num(p.lon) === null) return null;
   const a = p.address && typeof p.address === 'object' ? p.address : {};
@@ -114,7 +117,8 @@ export function distanceM(a, b) {
 export async function nearby(api, place, tag, { radius = 5000, limit = 40 } = {}) {
   if (!/^[a-z_]+=[a-z_]+$/.test(tag)) return [];
   const ql = `[out:json][timeout:12];nwr(around:${radius},${place.lat.toFixed(5)},${place.lon.toFixed(5)})[${tag}][name];out tags center ${limit};`;
-  const r = await api.json(`${osm().overpass}?data=${q(ql)}`);
+  const ou = new URL(osm().overpass); ou.searchParams.set('data', ql);
+  const r = await api.json(ou.href);
   return arr(r && r.elements).filter((e) => e && typeof e === 'object').map((e) => {
     const at = { lat: num(e.lat ?? (e.center && e.center.lat)), lon: num(e.lon ?? (e.center && e.center.lon)) };
     const t = e.tags && typeof e.tags === 'object' ? e.tags : {};

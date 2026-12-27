@@ -141,7 +141,8 @@ describe('checking what a model says', () => {
     assert.match(validateAi(JSON.stringify({ summary: good, why: { 'seo-1a2b3c4d': 'It affects 480 visitors every day for this site.' } }), facts, ids).reason, /number 480/);
     assert.deepEqual(validateAi(JSON.stringify({ summary: good, why: { 'seo-1a2b3c4d': 'Titles help search tell pages apart.', 'made-up-id': 'This was invented by the model.' } }), facts, ids).why, { 'seo-1a2b3c4d': 'Titles help search tell pages apart.' });
     for (const raw of ['', '{"summary": ', '["a"]', '{"other": 1}', '{"summary": "short"}', '42', '{"summary": "' + good + '", "why": ["a"]}']) assert.equal(validateAi(raw, facts, ids).ok, false, raw);
-    assert.equal(unsupported('This is 62 and 100 and 30 days.', JSON.stringify(facts)), null);
+    assert.equal(unsupported('This is 62 out of 100, with a 30 day plan and a 90-day plan.', JSON.stringify(facts)), null);
+    assert.match(unsupported('Expect about 30 enquiries a month.', JSON.stringify(facts)), /number 30/, 'a small number about the business still needs the audit as its source');
   });
   it('is applied to the narrator: a good JSON answer gives text and reasons, a made-up claim is dropped with a note and no key in it', async () => {
     const KEY = 'sk-proj-abcdefghijklmnopqrstuvwxyz0123';

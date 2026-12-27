@@ -18,6 +18,9 @@ export function videoTypes(ctx, d) {
   const kinds = new Set(((d.content.videos || {}).kinds) || []);
   const hasVideo = (((d.content.videos || {}).embeds || 0) + ((d.content.videos || {}).files || 0)) > 0;
   const read = ctx.pages.filter(readable).length;
+  // A page that already puts a video beside a form is a video landing page; only claim none exists when no read page does.
+  const videoSel = 'video, iframe[src*="youtube"], iframe[src*="youtu.be"], iframe[src*="vimeo"], iframe[src*="wistia"], iframe[src*="loom"]';
+  const pairsVideoAndForm = ctx.pages.filter(readable).some((p) => p.$ && p.$(videoSel).length > 0 && p.$('form').length > 0);
   const noneOf = (what) => `No ${what} video was found on the ${read} page${read === 1 ? '' : 's'} read.`;
   const quotes = (d.reputation.quotes || 0) || ((d.reputation.examples || []).length);
   const platforms = (d.social.profiles || []).map((p) => p.platform);
@@ -41,8 +44,8 @@ export function videoTypes(ctx, d) {
       services.length ? [`${services.length} service${services.length > 1 ? 's are' : ' is'} named on the site (${and(services.slice(0, 3).map((s) => `“${clip(s, 28)}”`))}) and no explainer video was found.`, 'A short “how it works” video per main service, ending with a call to action.'] : null,
       'No services were detected on the pages read.'),
     t('offer', 'Promotional offer video', null,
-      offers.length ? [`The site advertises ${and(offers.slice(0, 3))}, but no video promotes it.`, 'A short video announcing the offer, with the end date and one clear action, for the homepage and social posts.'] : null,
-      'No offers or promotions were detected on the pages read.'),
+      offers.length && !hasVideo ? [`The site advertises ${and(offers.slice(0, 3))}, but no video promotes it.`, 'A short video announcing the offer, with the end date and one clear action, for the homepage and social posts.'] : null,
+      offers.length ? 'The site advertises an offer and has video, but it could not be matched to a video for that offer, so none is suggested.' : 'No offers or promotions were detected on the pages read.'),
     t('testimonial', 'Customer testimonial video', kinds.has('testimonial') ? 'A customer testimonial video was found.' : null,
       quotes ? [`${quotes} customer quote${quotes > 1 ? 's are' : ' is'} on the site as text only.`, 'Invite two or three of those customers to say it on camera for 30 seconds; real faces convert better than text.'] : null,
       'No customer quotes were found on the pages read to build testimonials from.'),
@@ -58,7 +61,7 @@ export function videoTypes(ctx, d) {
     t('ad', 'Video advertisement', null,
       pixels.length ? [`Visitor tracking is installed (${and(pixels)}), so past visitors can be shown ads.`, 'A short retargeting video ad for people who visited and did not enquire.'] : ['No advertising pixel was found, so video ads could not follow up with past visitors.', 'Install the ad platform’s tracking pixel first, then run a short video ad to visitors who did not enquire.'],
       null),
-    t('landing', 'Personalised video landing page', null,
+    t('landing', 'Personalised video landing page', pairsVideoAndForm ? 'A page that pairs a video with a form was found.' : null,
       forms || d.conversion.ctaCount ? [`The site has ${forms ? `${forms} form${forms > 1 ? 's' : ''} and ` : ''}${d.conversion.ctaCount || 0} call${d.conversion.ctaCount === 1 ? '' : 's'} to action, but no page pairs a video with them.`, 'A page for one offer with a short video, the benefits and one booking or quote button.'] : null,
       'No form or call to action was found to build a landing page around.'),
   ];

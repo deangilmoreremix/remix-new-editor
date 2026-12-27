@@ -26,7 +26,7 @@ deploy and a real Clerk sign-in have not been run. So "Ran" means "worked agains
 | Audit history `/audits` | Ran | Lists the stored reports. |
 | New audit `/audits/new` | Ran (page) / Needs key (run) | The page loads. Running an audit needs `GOOGLE_PLACES_API_KEY`. No live audit was run. |
 | Report page `/audits/{id}` | Ran | Rendered from stored reports. |
-| Public share page `/r/{id}` | Ran | Loads for a stored report. Anyone with the link can open it, as upstream intends; the gateway does not change that. |
+| Public share page `/r/{id}` | Ran | Loads for a stored report, but behind SmartReports here: the gateway requires a signed-in session, so the link answers 401 without one. Upstream's own app lets anyone with the link open it; this deployment does not. |
 | Settings `/settings` | Ran | Data-source keys page, with Save and Test. Also holds the report-branding fields. |
 | Scouts `/scouts`, `/scouts/new`, `/scouts/{id}` | Off | Upstream redirects all three to `/audits`. `POST /api/scout` still exists and needs a Google Places key and scout credits. |
 | Pricing `/pricing` | Off | Upstream redirects to `/audits`. |

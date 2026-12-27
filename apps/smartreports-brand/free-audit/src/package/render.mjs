@@ -39,7 +39,7 @@ export function cardSvg(pkg, report, { width = 1080, height = 1080, kind = 'scor
 <text fill="#A1A1AA" font-family="Inter, Arial, sans-serif" font-weight="700" letter-spacing="3">${tspans([kind === 'thumb' ? 'FREE WEBSITE CHECK' : 'WEBSITE AND MARKETING CHECK'], pad, pad + Math.round(height * 0.07), Math.round(width * 0.02), 30)}</text>
 <text fill="#FAFAFA" font-family="Inter, Arial, sans-serif" font-weight="800">${tspans(name, pad, Math.round(height * 0.26), Math.round(width * 0.06), Math.round(width * 0.07))}</text>
 <text fill="${accent}" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="${big}" x="${pad}" y="${Math.round(height * 0.47)}">${score === null ? '–' : score}<tspan font-size="${Math.round(big * 0.34)}" fill="#A1A1AA" dx="10">/100${report.grade ? `  grade ${esc(report.grade)}` : ''}</tspan></text>
-<text fill="#A1A1AA" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="${Math.round(width * 0.024)}" x="${pad}" y="${Math.round(height * 0.54)}">Fix these first</text>${body}
+<text fill="#A1A1AA" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="${Math.round(width * 0.024)}" x="${pad}" y="${Math.round(height * 0.54)}">${report.partial ? 'Provisional score · fix these first' : 'Fix these first'}</text>${body}
 <text fill="#71717A" font-family="Inter, Arial, sans-serif" font-size="${Math.round(width * 0.02)}" x="${pad}" y="${height - pad}">${esc(pkg.business.host)}  ·  made with SmartReports</text></svg>`;
 }
 
@@ -76,6 +76,7 @@ export async function proposalDocx(pkg, report) {
   k.push(new Paragraph({ spacing: { before: 400, after: 80 }, children: [new TextRun({ text: pr.title, bold: true, size: 44, font: 'Calibri', color: '111111' })] }));
   k.push(new Paragraph({ spacing: { after: 160 }, shading: { type: ShadingType.CLEAR, fill: BRAND.lime, color: 'auto' }, children: [new TextRun({ text: Number.isFinite(report.overall) ? `  ${Math.round(report.overall)} / 100  grade ${report.grade || ''}  ` : '  No score  ', bold: true, size: 36, font: 'Calibri', color: '000000' })] }));
   k.push(P(pr.intro));
+  if (report.partial) k.push(P('Provisional score: some checks could not be measured, so the score is worked out from the checks that did run.'));
   k.push(H('What we found'));
   pkg.evidence.slice(0, 8).forEach((e) => k.push(B(`${e.area}: ${e.text}${e.fix ? ` Fix: ${e.fix}` : ''}`)));
   k.push(H('Strengths, weaknesses, opportunities and risks'));

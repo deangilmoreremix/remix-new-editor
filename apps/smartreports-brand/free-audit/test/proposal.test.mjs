@@ -185,9 +185,10 @@ describe('Report 6 with the proposal', () => {
     const none = buildReports(report, { proposal: cleanProposal({ ...proposal, roi: {} }) });
     assert.match(textOf(sixth(none)), /No return scenario has been entered/);
   });
-  it('is a blank-price baseline when there is no proposal, as before', () => {
+  it('uses the audit’s default proposal, with no prices, when none is saved (what the editor shows is what is downloaded)', () => {
     const base = sixth(buildReports(report, {})); const t = textOf(base);
-    assert.match(t, /\[set by you\]/); assert.match(t, /No scenario has been entered/); assert.ok(!t.includes('Acme Plumbing Ltd'));
+    assert.match(t, /price not set|set by you/); assert.match(t, /No return scenario has been entered/); assert.ok(!t.includes('Acme Plumbing Ltd'));
+    assert.match(t, /Good/); assert.match(t, /Better/); assert.match(t, /Best/);
   });
   it('treats names typed into the proposal as text in every format', async () => {
     const m = model();

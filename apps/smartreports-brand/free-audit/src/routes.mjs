@@ -127,6 +127,8 @@ export function createJobStore({
   }
 
   function saveAsset(id, name, buf, type) {
+    const owner = jobs.get(id);
+    if (owner && owner.status === 'cancelled') return false; // a cancelled audit leaves no files behind (the browser may still be answering)
     if (!ASSET_NAME.test(name) || !Buffer.isBuffer(buf) || buf.length > ASSET_MAX) return false;
     if (dir) {
       try { mkdirSync(assetDir(id), { recursive: true, mode: 0o700 }); writeFileSync(join(assetDir(id), name), buf, { mode: 0o600 }); return true; } catch { /* fall back to memory */ }
@@ -181,9 +183,13 @@ export function createJobStore({
         run(j.url, { ...auditOptions, hint: j.hint, signal: ac.signal, onProgress: (stage, fraction) => { j.stage = stage; j.progress = Math.max(j.progress, fraction); }, saveAsset: (name, buf, type) => saveAsset(j.id, name, buf, type) }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(new Refusal(504, 'TIMEOUT', 'The audit took too long. The site may be very slow or very large.')), jobTimeoutMs); timer.unref(); }),
       ]);
+      if (j.status === 'cancelled') return;
       j.report = report;
       await compareWithPrevious(j).catch(() => {});
+      if (j.status === 'cancelled') { j.report = null; return; }
       await addNarrative(j, ac.signal);
+      // Cancel is accepted while the summary is being written; it must stay cancelled, not be overwritten with done.
+      if (j.status === 'cancelled') { j.report = null; return; }
       j.status = 'done';
       j.progress = 1;
     } catch (e) {
@@ -196,6 +202,14 @@ export function createJobStore({
       j.finishedAt = new Date(now()).toISOString();
       persist(j);
     }
+  }
+
+  /** Every audit this person owns (newest first), from the data folder and memory. */
+  function ownedJobs(owner) {
+    const seen = new Map();
+    if (dir) { try { for (const n of readdirSync(dir)) if (/^[a-f0-9]{32}\.json$/.test(n)) { const j = load(n.slice(0, 32)); if (j && j.owner === owner) seen.set(j.id, j); } } catch { /* memory only */ } }
+    for (const j of jobs.values()) if (j.owner === owner) seen.set(j.id, j);
+    return [...seen.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   }
 
   function pump() {
@@ -216,10 +230,10 @@ export function createJobStore({
       const t = now();
       // The same person asking for the same address and details again within the cache window gets the finished audit, not a second crawl.
       if (cacheMs > 0 && !opts.fresh) {
-        for (const s of this.list(sub)) {
+        // All of this person's audits, not just the 25 shown in the history, so an audit from earlier today is still found after many newer ones.
+        for (const s of ownedJobs(owner)) {
           if (s.url !== url || s.status !== 'done' || !s.finishedAt || t - Date.parse(s.finishedAt) >= cacheMs) continue;
-          const old = load(s.id);
-          if (old && JSON.stringify(old.hint || cleanHint({})) === JSON.stringify(hint)) return { id: s.id, cached: true, cachedAt: s.finishedAt };
+          if (JSON.stringify(s.hint || cleanHint({})) === JSON.stringify(hint)) return { id: s.id, cached: true, cachedAt: s.finishedAt };
         }
       }
       const times = (recent.get(owner) || []).filter((x) => t - x < 3_600_000);
@@ -237,13 +251,7 @@ export function createJobStore({
       return { id: j.id };
     },
     get(sub, id) { const j = ID.test(id) ? load(id) : null; return j && j.owner === ownerOf(sub) ? j : null; },
-    list(sub) {
-      const owner = ownerOf(sub);
-      const seen = new Map();
-      if (dir) { try { for (const n of readdirSync(dir)) if (/^[a-f0-9]{32}\.json$/.test(n)) { const j = load(n.slice(0, 32)); if (j && j.owner === owner) seen.set(j.id, j); } } catch { /* memory only */ } }
-      for (const j of jobs.values()) if (j.owner === owner) seen.set(j.id, j);
-      return [...seen.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 25).map(summary);
-    },
+    list(sub) { return ownedJobs(ownerOf(sub)).slice(0, 25).map(summary); },
     /** Stops one of this person's audits that is waiting or running. Returns false for one that is not theirs or already over. */
     cancel(sub, id) {
       const j = this.get(sub, id);

@@ -16,13 +16,16 @@ function facts(report, proposal) {
   const strengths = ((report.summary && report.summary.strengths) || []).filter((s) => s && s.title).slice(0, 2);
   const rec = report.recommendations || {};
   const chosen = proposal ? proposal.services.filter((s) => s.included) : [];
-  const services = (proposal ? chosen.map((s) => ({ name: s.name, why: s.description })) : (rec.services || []).slice(0, 4).map((s) => ({ name: s.service, why: s.pitch || '' }))).slice(0, 4);
+  const services = (proposal ? chosen.map((s) => ({ name: s.name, why: s.description, custom: Boolean(s.custom) })) : (rec.services || []).slice(0, 4).map((s) => ({ name: s.service, why: s.pitch || '' }))).slice(0, 4);
   const cmp = report.comparison && report.comparison.status === 'compared' ? report.comparison : null;
   const behind = cmp ? (cmp.indicators || []).filter((i) => i.position === 'behind').slice(0, 2).map((i) => lower(i.label)) : [];
   const ahead = cmp ? (cmp.indicators || []).filter((i) => i.position === 'ahead').slice(0, 2).map((i) => lower(i.label)) : [];
   const when = Date.parse(report.startedAt || ''); const date = Number.isFinite(when) ? new Date(when).toISOString().slice(0, 10) : '';
-  return { business, host, score: ok(report.overall) ? Math.round(report.overall) : null, grade: cut(report.grade || '', 3), fixes, strengths, services, behind, ahead, date, partial: Boolean(report.partial) };
+  // The package names the person saved (they can rename Good, Better and Best); the sales words must use those.
+  const packageNames = (proposal && Array.isArray(proposal.packages) ? proposal.packages : []).map((x) => cut(x && x.name, 30)).filter(Boolean).slice(0, 3);
+  return { packageNames, business, host, score: ok(report.overall) ? Math.round(report.overall) : null, grade: cut(report.grade || '', 3), fixes, strengths, services, behind, ahead, date, partial: Boolean(report.partial) };
 }
+const orText = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} or ${arr[arr.length - 1]}`);
 const itemsText = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`);
 
 export function salesContent(report, opts = {}) {
@@ -33,6 +36,10 @@ export function salesContent(report, opts = {}) {
   const sign = cut(agency.contact || '', 160) ? `${seller}\n${cut(agency.contact, 160)}` : seller;
   const first = f.fixes[0];
   const svcNames = f.services.map((s) => s.name);
+  // A service the person added themselves is not something the check measured, so the pitch must not say it is.
+  const fromCheck = f.services.filter((x) => !x.custom).map((x) => x.name); const addedBy = f.services.filter((x) => x.custom).map((x) => x.name);
+  const traceNote = !addedBy.length ? 'Each one traces back to something the check measured.' : fromCheck.length ? `${itemsText(fromCheck)} ${fromCheck.length > 1 ? 'trace' : 'traces'} back to something the check measured; ${itemsText(addedBy)} ${addedBy.length > 1 ? 'are extras' : 'is an extra'} that ${addedBy.length > 1 ? 'were' : 'was'} added to the proposal.` : 'These are services chosen for the proposal, not findings from the check.';
+  const defaultNames = !f.packageNames.length || f.packageNames.join('|') === 'Good|Better|Best';
   const checked = f.date ? `on ${f.date}` : 'recently';
   const scoreLine = f.score === null ? '' : ` It scored ${f.score} out of 100${f.grade ? `, grade ${f.grade}` : ''}${f.partial ? ', and that score is provisional because some checks could not be measured' : ''}.`;
 
@@ -46,14 +53,14 @@ export function salesContent(report, opts = {}) {
     { q: 'Which products or services would you most like to sell more of?', why: 'Points the proposal at the services that matter to the owner.' },
     ...(first ? [{ q: `Our check found that ${lower(first.text)}. Were you aware of that, and has it caused any trouble?`, why: 'Opens the strongest verified finding as a conversation, not an accusation.' }] : []),
     ...(f.behind.length ? [{ q: `Nearby businesses we could read looked stronger on ${itemsText(f.behind)}. How do customers choose between you and them?`, why: 'Uses only the comparison measures that were actually available.' }] : []),
-    { q: 'What budget and timing would feel comfortable for this?', why: 'Lets you pick the right package: Good, Better or Best.' },
+    { q: 'What budget and timing would feel comfortable for this?', why: `Lets you pick the right package: ${orText(f.packageNames.length ? f.packageNames : ['Good', 'Better', 'Best'])}.` },
   ];
 
   const problemLine = f.fixes.length ? `The check found ${f.fixes.length === 1 ? 'a problem' : 'problems'} worth fixing first: ${itemsText(f.fixes.map((x) => strip(x.text)))}.` : 'The check did not find problems that need urgent attention.';
   const pitch = {
     opening: `I looked at ${f.business}${f.host ? ` (${f.host})` : ''} ${checked}, the way a new customer would, and I wanted to share what I found.${scoreLine}`,
     problem: problemLine,
-    solution: svcNames.length ? `The services that cover this are ${itemsText(svcNames)}. Each one traces back to something the check measured, and you can start with the part that matters most.` : 'I would start with the first items in the report and re-check afterwards.',
+    solution: svcNames.length ? `The services that cover this are ${itemsText(svcNames)}. ${traceNote} You can start with the part that matters most.` : 'I would start with the first items in the report and re-check afterwards.',
     close: 'Would it help if I walked you through the report and the three package options, so you can decide what fits?',
   };
 
@@ -65,12 +72,12 @@ export function salesContent(report, opts = {}) {
     ...((f.behind.length || f.ahead.length) ? [{ step: 'Against nearby businesses', say: `${f.ahead.length ? `Compared with nearby businesses that have a website, this one looked ahead on ${itemsText(f.ahead)}. ` : ''}${f.behind.length ? `It looked behind on ${itemsText(f.behind)}. ` : ''}That comparison only covers what could be read on both sides.` }] : []),
     { step: 'What I recommend', say: svcNames.length ? `I recommend ${itemsText(svcNames)}. They are suggestions based on the findings, and we can change them.` : 'The report lists the recommended actions in priority order.' },
     { step: 'How we would work', say: 'The proposal sets out three stages over the first ninety days, so the quick fixes come first and you can see progress as we go.' },
-    { step: 'Choose a package', say: 'There are three options, Good, Better and Best. Good covers the most important fixes, Better adds the next ones, and Best covers everything. We can start with whichever fits.' },
+    { step: 'Choose a package', say: defaultNames ? 'There are three options, Good, Better and Best. Good covers the most important fixes, Better adds the next ones, and Best covers everything. We can start with whichever fits.' : `There ${f.packageNames.length === 1 ? 'is one option' : `are ${f.packageNames.length} options`}: ${itemsText(f.packageNames)}. The first covers the most important fixes and each one after it adds more. We can start with whichever fits.` },
     { step: 'Next step', say: 'If this makes sense, let us agree on a package and a start date today. If you would like to think it over, tell me what you would need to decide and I will send it.' },
   ];
 
   const objections = [
-    { objection: 'It is too expensive.', response: 'That is fair. The proposal has three options so you can start with the part that matters most, and everything in it traces back to a problem the check actually found. You pay for fixes you can see the reason for.' },
+    { objection: 'It is too expensive.', response: `That is fair. The proposal has three options so you can start with the part that matters most, and ${addedBy.length ? 'the items taken from the check trace back to a problem it actually found' : 'everything in it traces back to a problem the check actually found'}. You pay for fixes you can see the reason for.` },
     { objection: 'I need to think about it.', response: 'Of course. The report and the plan are yours to keep. Which part would you like to talk through, so I can send what helps you decide?' },
     { objection: 'We already have someone who looks after the website.', response: 'That is good news, and the report can go straight to them as a checklist, because each finding says where it was seen. If they already have it covered, great. If not, we can take on what is left.' },
     { objection: 'We get most of our customers by word of mouth.', response: `That is a strong base. The check looks at what a new customer sees when they look the business up before calling${first ? `, and it found that ${lower(first.text)}` : ''}. Word of mouth often ends with someone checking the website.` },
@@ -95,7 +102,7 @@ export function salesContent(report, opts = {}) {
       `Hi ${hello},`, '',
       `Thank you for your time. As promised, here is the report on ${f.business}${f.host ? ` (${f.host})` : ''}, with the proposal and the three package options.`, '',
       problemLine, '',
-      'You can start with the Good package and add more later, or choose the one that fits. If you have questions, reply here and I will answer them.', '',
+      `You can start with ${defaultNames || !f.packageNames.length ? 'the Good package' : f.packageNames[0]} and add more later, or choose the one that fits. If you have questions, reply here and I will answer them.`, '',
       'When would be a good time to decide on a package and a start date?', '', 'Best,', sign,
     ].join('\n'),
   };

@@ -25,7 +25,9 @@ export function createPublicApi({ fetchImpl = safeFetch, now = Date.now, wait = 
     const hit = cache.get(key);
     if (hit && now() - hit.t < ttl) return hit.v;
     const host = new URL(url).hostname;
-    const gap = host in gaps ? gaps[host] || 0 : osmGaps()[host] || 0; // a map server set in the environment gets its own pause
+    const osmG = osmGaps();
+    // OSM_GAP_MS, when set, decides the pause for the map hosts (default or configured); otherwise the built-in gap, or a configured server's own pause.
+    const gap = process.env.OSM_GAP_MS !== undefined && host in osmG ? osmG[host] : host in gaps ? gaps[host] || 0 : osmG[host] || 0;
     // One call at a time per host, spaced by the host's gap.
     const prev = chains.get(host) || Promise.resolve();
     const run = prev.then(async () => {

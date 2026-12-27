@@ -129,7 +129,8 @@ export function buildRecommendations(report) {
       const others = i.competitors.filter((x) => x.value !== null).map((x) => `${x.name} ${x.display}`).join(', ');
       const measured = i.competitors.filter((x) => x.value !== null);
       const higherIsBetter = !i.lower;
-      const k = measured.filter((x) => ((i.position === 'ahead') === higherIsBetter ? x.value < i.you.value : x.value > i.you.value)).length;
+      // How many competitors this business is really ahead of (or behind), using the comparison's own near-equality rule (level figures count as neither); older saved audits fall back to a plain comparison.
+      const k = measured.filter((x) => (x.theyAre ? (i.position === 'ahead' ? x.theyAre === 'worse' : x.theyAre === 'better') : ((i.position === 'ahead') === higherIsBetter ? x.value < i.you.value : x.value > i.you.value))).length;
       const lead = `${i.position === 'ahead' ? 'Ahead of' : 'Behind'} ${k === measured.length ? `all ${k}` : `${k} of the ${measured.length}`} competitor${measured.length > 1 ? 's' : ''} read on ${i.label.toLowerCase()}${k === measured.length ? '' : ' and level with the rest'}`;
       const item = { measure: i.label, text: `${lead}: ${i.you.display} against ${others}.`, evidence: [{ text: `Compared on ${cmp.collectedAt}`, source: (cmp.competitors.find((c) => c.status === 'audited') || {}).url || home, collectedAt: cmp.collectedAt, check: 'Competitor comparison' }] };
       (i.position === 'ahead' ? advantages : disadvantages).push(item);

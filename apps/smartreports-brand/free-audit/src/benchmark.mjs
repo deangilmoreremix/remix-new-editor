@@ -39,7 +39,7 @@ export const INDICATORS = [
   { id: 'brand', label: 'Branding', unit: 'score', read: (r) => scoreOf(r, 'brand') },
   { id: 'accessibility', label: 'Accessibility (static checks)', unit: 'score', read: (r) => scoreOf(r, 'accessibility') },
   { id: 'video', label: 'Videos on the site', unit: 'count', read: (r) => { const v = data(r, 'content').videos; return v ? (v.embeds || 0) + (v.files || 0) : null; } },
-  { id: 'posts', label: 'Blog posts in the feed', unit: 'count', read: (r) => { const b = data(r, 'content').blog; return b ? b.posts || 0 : null; } },
+  { id: 'posts', label: 'Blog posts in the feed', unit: 'count', read: (r) => { const b = data(r, 'content').blog; if (!b) return null; if (b.feed && b.feedRead === false) return null; return b.posts || 0; } },
   { id: 'forms', label: 'Contact or enquiry forms', unit: 'count', read: (r) => { const f = data(r, 'conversion').forms; return typeof f === 'number' ? f : null; } },
   { id: 'feedback', label: 'Customer quotes on the site', unit: 'count', read: (r) => (cat(r, 'content') ? (data(r, 'reputation').quotes || 0) : null) },
 ];
@@ -83,7 +83,7 @@ export function compareSites(own, audits, ownProbe = null) {
       const worse = measured.filter((t) => beats(t.value, you) === -1).length;
       position = better === 0 && worse === 0 ? 'level' : better === 0 ? 'ahead' : worse === 0 ? 'behind' : 'mixed';
     }
-    return { id: ind.id, label: ind.label, unit: ind.unit, ...(ind.lower ? { lower: true } : {}), you: { value: you, display: show(ind, you) }, competitors: them.map((t) => ({ ...t, display: show(ind, t.value) })), position, measuredAgainst: measured.length };
+    return { id: ind.id, label: ind.label, unit: ind.unit, ...(ind.lower ? { lower: true } : {}), you: { value: you, display: show(ind, you) }, competitors: them.map((t) => ({ ...t, display: show(ind, t.value), ...(t.value !== null && you !== null ? { theyAre: beats(t.value, you) === 1 ? 'better' : beats(t.value, you) === -1 ? 'worse' : 'level' } : {}) })), position, measuredAgainst: measured.length };
   });
   const behind = indicators.filter((i) => i.position === 'behind' || i.position === 'mixed');
   const ahead = indicators.filter((i) => i.position === 'ahead');
@@ -127,7 +127,7 @@ export async function benchmark({ own, footprint, ownHost, normalize, lightAudit
           timer = setTimeout(() => reject(Object.assign(new Error('took too long'), { code: 'TIMEOUT' })), left);
         };
         if (!probe.queues) begin();
-        Promise.resolve().then(() => probe(url, { onStart: begin, signal, maxWait: probeQueueMs })).then(resolve, reject);
+        Promise.resolve().then(() => probe(url, { onStart: begin, signal, maxWait: probeStage === null ? probeQueueMs : Math.max(1, probeDeadlineMs - (Date.now() - probeStage)) })).then(resolve, reject);
       });
       const errs = (out && out.errors) || {};
       const mine = { desktop: out && out.desktop ? { loadMs: out.desktop.loadMs, bytes: out.desktop.bytes, requests: out.desktop.requests } : null, mobile: out && out.mobile ? { hasViewportMeta: out.mobile.hasViewportMeta, overflowX: out.mobile.overflowX, tapTargets: out.mobile.tapTargets, smallTapTargets: out.mobile.smallTapTargets, tinyText: out.mobile.tinyText } : null };
@@ -140,11 +140,19 @@ export async function benchmark({ own, footprint, ownHost, normalize, lightAudit
   if (probe && ownUrl) probeChain = probeChain.then(async () => { const o = await probeOne(ownUrl); ownProbe = o.probe || null; ownProbeError = o.error || null; });
   const enqueueProbe = (r) => { if (!probe) return; probeChain = probeChain.then(async () => { const o = await probeOne(r.url); r.probe = o.probe || null; r.probeError = o.error || null; }); };
   let next = 0;
+  const comparedHosts = new Set();
   const one = async (r) => {
     if (signal && signal.aborted) { r.status = 'skipped'; r.error = 'The audit was cancelled.'; return; }
     let timer;
     try {
       r.report = await Promise.race([lightAudit(r.url), new Promise((_, rej) => { timer = setTimeout(() => rej(Object.assign(new Error('took too long'), { code: 'TIMEOUT' })), perSiteMs); })]);
+      // A listed website can redirect to the audited business or to another competitor: compare each real site once, and never the business with itself.
+      const finalHost = bare(String((r.report && r.report.host) || r.host).toLowerCase());
+      if (finalHost && finalHost !== r.host && (finalHost === bare(String(ownHost || '').toLowerCase()) || comparedHosts.has(finalHost))) {
+        r.report = null; r.status = 'skipped'; r.error = 'Its website address leads to a site that is already in the comparison.';
+        return;
+      }
+      comparedHosts.add(finalHost || r.host);
       r.status = 'audited';
       enqueueProbe(r);
     } catch (e) {

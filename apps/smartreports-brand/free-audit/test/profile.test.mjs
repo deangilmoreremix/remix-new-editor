@@ -32,7 +32,8 @@ describe('extra profile fields from the crawled pages', () => {
     assert.equal(p.marketing.faqs.value[0].answer, 'Yes, every Saturday.');
     assert.ok(p.marketing.bookingLinks.value.some((l) => /book-a-table/.test(l.url)) && p.marketing.bookingLinks.value.some((l) => /calendly\.com/.test(l.url)));
     assert.ok(p.marketing.bookingLinks.value.every((l) => /^https?:/.test(l.url)), 'a javascript: link is never kept');
-    assert.ok(p.marketing.purchaseLinks.value.some((l) => /\/cart/.test(l.url)) && p.marketing.purchaseLinks.value.some((l) => /\/shop/.test(l.url) === false || true));
+    assert.ok(p.marketing.purchaseLinks.value.some((l) => /\/cart/.test(l.url)));
+    assert.ok(p.marketing.purchaseLinks.value.some((l) => /\/shop\/?$/.test(new URL(l.url).pathname)), 'a link to /shop is found even when it is the last part of the address');
     assert.deepEqual(p.media.photos.value.map((x) => x.url.replace(/^.*\/img\//, '')), ['loaf.jpg', 'cake.jpg']);
     assert.deepEqual(p.marketing.headlines.value.map((h) => h.text), ['Fresh bread every morning', 'Our cakes']);
     assert.ok(p.marketing.faqs.value.every((f) => f.source.startsWith('http')));

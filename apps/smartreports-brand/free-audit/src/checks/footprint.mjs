@@ -67,6 +67,7 @@ export async function footprint(ctx) {
   const name = biz.name && biz.name.length >= 3 ? biz.name : (hint.name && hint.name.length >= 3 ? hint.name : null);
   const radius = hint.radiusKm ? hint.radiusKm * 1000 : 5000; const rk = radius / 1000;
   const address = biz.address || hint.place || '';
+  const enteredOnly = !biz.address && Boolean(hint.place); // the area was typed in, the site published no address: say so, and do not score it as a published address
   const host = ctx.host;
   const out = [];
   const data = { geo: null, kind: null, competitors: [], news: [], records: [], identity: null, profiles: [], research: researchLinks(host, name), market: null, skipped: [] };
@@ -79,10 +80,10 @@ export async function footprint(ctx) {
     if (!address) return;
     const geo = await run('OpenStreetMap address lookup', () => src.geocode(api, address));
     if (geo.error) return;
-    if (!geo.value) { out.push(f('warn', 'The address published on the site could not be found on the map.', 'Check the address is written in full (street, city, postcode) and matches the business’s Google Business Profile.', 2)); return; }
+    if (!geo.value) { out.push(enteredOnly ? f('info', 'The area you entered could not be found on the map, so nearby businesses were not looked up.') : f('warn', 'The address published on the site could not be found on the map.', 'Check the address is written in full (street, city, postcode) and matches the business’s Google Business Profile.', 2)); return; }
     data.geo = geo.value;
     resolveGeo(geo.value);
-    out.push(f('pass', `The published address is a real, mappable location (${clip(geo.value.label, 90)}).`, undefined, 2));
+    out.push(enteredOnly ? f('info', `The area you entered was found on the map (${clip(geo.value.label, 90)}). The site itself publishes no address.`) : f('pass', `The published address is a real, mappable location (${clip(geo.value.label, 90)}).`, undefined, 2));
     // The industry the person chose wins; otherwise it is worked out from the site.
     const kind = (hint.industry && src.INDUSTRIES.find((i) => i.tag === hint.industry)) || src.kindOf(`${biz.schema || ''} ${ctx.home.$('head > title').text()} ${ctx.home.$('meta[name="description"]').attr('content') || ''}`);
     if (!kind) { out.push(f('info', 'Nearby competitors were not looked up because the kind of business could not be worked out from the site.')); return; }

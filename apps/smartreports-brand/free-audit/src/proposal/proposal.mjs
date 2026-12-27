@@ -62,6 +62,6 @@ export function packageTotals(proposal) {
   return proposal.packages.map((pk) => {
     const list = pk.serviceIds.map((i) => svc.get(i)).filter((s) => s && s.included);
     const sum = (billing) => Math.round(list.filter((s) => s.billing === billing && s.price !== null).reduce((a, s) => a + s.price, 0) * 100) / 100;
-    return { id: pk.id, name: pk.name, services: list, oneTime: sum('one-time'), monthly: sum('monthly'), unpriced: list.filter((s) => s.price === null).length, count: list.length, extras: pk.extras };
+    return { id: pk.id, name: pk.name, services: list, oneTime: sum('one-time'), monthly: sum('monthly'), unpriced: list.filter((s) => s.price === null).length, unpricedOneTime: list.filter((s) => s.billing === 'one-time' && s.price === null).length, unpricedMonthly: list.filter((s) => s.billing === 'monthly' && s.price === null).length, oneTimeCount: list.filter((s) => s.billing === 'one-time').length, monthlyCount: list.filter((s) => s.billing === 'monthly').length, count: list.length, extras: pk.extras };
   });
 }

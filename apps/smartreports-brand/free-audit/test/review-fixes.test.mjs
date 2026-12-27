@@ -1,5 +1,6 @@
 // Regression tests for the review findings fixed on the SmartReports package: probe clocks, logo fallback, report text, Excel alignment, proposals, ROI precision.
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -60,15 +61,21 @@ describe('the competitor probe clock', () => {
     assert.ok(Date.now() - t0 < 2000, 'the stage ended near its 120 ms budget instead of waiting 5 s per site');
   });
   it('treats a competitor count of zero as switched off and tolerates a missing home url', async () => {
-    const r = await runAudit(`http://127.0.0.1:${site.address().port}/`, { ...fakes, competitors: 0 });
+    // With the public lookups ON (a stand-in public API that finds one competitor with a website), zero must still mean no comparison, and the audit must not call the competitor's site.
+    let competitorAudits = 0;
+    const publicApi = { geocode: async () => ({ lat: 1, lon: 1, display: 'Test town' }), overpass: async () => [{ name: 'Rival', website: 'https://rival.test/', distanceM: 100 }], nearby: async () => [{ name: 'Rival', website: 'https://rival.test/', distanceM: 100 }] };
+    const r = await runAudit(`http://127.0.0.1:${site.address().port}/`, { ...fakes, allowPrivate: ['127.0.0.1'], publicApi, competitors: 0, competitorAudit: async () => { competitorAudits++; return { categories: [] }; } });
     assert.ok(!r.comparison, 'no comparison was started');
+    assert.equal(competitorAudits, 0, 'no competitor site was read');
   });
 });
 
 describe('the agency logo store', () => {
   it('serves a logo kept in memory when the disk could not be written (the oversize 413 is covered in agency-logo.test.mjs)', async () => {
-    const dir = join(tmpdir(), `sr-nodir-${process.pid}-${Date.now()}`); // does not exist, so every write fails
+    // The folder exists when the store is built and disappears afterwards, so the write fails after construction (a real disk fault), not at start-up.
+    const dir = mkdtempSync(join(tmpdir(), `sr-nodir-${process.pid}-`));
     const store = createJobStore({ dir, run: async () => ({}), now: () => NOW });
+    rmSync(dir, { recursive: true, force: true });
     const png = await sharp({ create: { width: 120, height: 40, channels: 3, background: '#2563eb' } }).png().toBuffer();
     await store.logoSave('me', png);
     const l = store.logoGet('me');
@@ -132,6 +139,20 @@ describe('the Excel comparison sheet', () => {
     assert.deepEqual(rows['Search optimisation'], ['Search optimisation', 60, 90, 'not measured']);
     assert.deepEqual(rows.Branding, ['Branding', 70, 50, 40]);
   });
+  it('keeps two competitors that share a display name in separate Excel columns, labelled by address', async () => {
+    const r = structuredClone(report);
+    const mk = (host, v) => ({ name: 'Bright Dental', host, value: v, display: `${v}/100` });
+    r.comparison = { collectedAt: r.startedAt, status: 'compared', reason: null, skipped: [], notes: [], competitors: [
+      { name: 'Bright Dental', url: 'https://a.example/', host: 'a.example', distanceM: 100, status: 'audited', source: 'https://a.example/', collectedAt: r.startedAt, overall: 70 },
+      { name: 'Bright Dental', url: 'https://b.example/', host: 'b.example', distanceM: 200, status: 'audited', source: 'https://b.example/', collectedAt: r.startedAt, overall: 40 }],
+    indicators: [{ id: 'seo', label: 'Search optimisation', unit: 'score', you: { value: 60, display: '60/100' }, competitors: [mk('a.example', 70), mk('b.example', 40)], position: 'mixed', measuredAgainst: 2 }], ahead: [], behind: [] };
+    const m = buildReports(r, { agency: { name: 'A' }, images: {} });
+    const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await reportsXlsx(m, 'competitors'));
+    let header = null; let row = null;
+    wb.eachSheet((ws) => ws.eachRow((x) => { const v = x.values.slice(1); if (v[0] === 'Measure' && v[1] === 'You') header = v; if (v[0] === 'Search optimisation' && typeof v[1] === 'number') row = v; }));
+    assert.deepEqual(header, ['Measure', 'You', 'Bright Dental (a.example)', 'Bright Dental (b.example)']);
+    assert.deepEqual(row, ['Search optimisation', 60, 70, 40]);
+  });
 });
 
 describe('profile, handoff, sales and proposal details', () => {
@@ -156,7 +177,9 @@ describe('profile, handoff, sales and proposal details', () => {
     const c = salesContent(report, { proposal: prop });
     assert.ok(c);
     const rec = (report.recommendations || {}).services || [];
-    if (rec[0]) assert.ok(!JSON.stringify(c).includes(rec[0].pitch || '\u0000'));
+    assert.ok(rec.length > 0, 'the audit has recommended services to exclude, so the check below really runs');
+    const all = JSON.stringify(c);
+    for (const x of rec) { assert.ok(!all.includes(x.service), `${x.service} was excluded and is not named`); if (x.pitch) assert.ok(!all.includes(x.pitch), `${x.service}'s pitch is absent`); }
   });
   it('keeps full precision until the end of the return calculation', () => {
     const c = calcRoi({ visitors: 50, currentRate: 2, targetRate: 2.3, closeRate: 10, saleValue: 1000, margin: 50, investment: 10, period: 'month' });

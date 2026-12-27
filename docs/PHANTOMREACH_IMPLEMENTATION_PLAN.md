@@ -269,7 +269,47 @@ Reviewers (Kilo, Codex, CodeRabbit) left about 125 inline comments across the tw
 - **CDP listeners in the probe (Kilo).** Not a bug: they live on a browser context that is closed in `finally`.
 - **Empty saved timeline (CodeRabbit).** Kept as designed: the proposal report shows the standard stage table when no stage is saved, so keeping it empty would change nothing visible.
 
-**Not addressed in this round** (smaller or larger changes left for a later pass): the cancellation window during post-processing and asset writes, an inline retry delay that ignores cancel, the editor issues (edits made while saving, stale initial logo response, per-period missing prices, deleting cancelled audits), crawl details (error pages in extraction loops, relative links against a base tag, host and path matching for shop links, query strings in configured map endpoints, an entered area kept apart from a published address), links and opportunities wording (unverified links scored as success, video landing pages), the narrator's exemption for small numbers, host-side items (an apostrophe in an email address, Video Outreach lock coordination, saving the SmartSales briefing result, thumbnail location and accent colour, SmartSales industry), a few test-quality notes, and a documentation note on shared-report access.
+**Second pass (pod side).** The findings that were left in the first pass are in the table below. Each is marked Fixed (with a regression test in `free-audit/test/review-fixes-2.test.mjs` or `review-fixes.test.mjs`), Not a bug (with the reason) or Host fork (outside `apps/smartreports-brand`, handled separately).
+
+| Finding | Status | What was done or why not |
+|---|---|---|
+| Cancel during the summary or post-processing was overwritten with done | Fixed | The job checks for `cancelled` after the comparison and after the summary, and drops its report. |
+| Files saved after a cancel | Fixed | `saveAsset` refuses once the audit is cancelled. |
+| Retry delay ignored cancel | Fixed | The retry stops when the signal is aborted. |
+| Cache only searched the 25 audits shown | Fixed | The cache looks through all of the person's audits. |
+| Cancelled audits could not be deleted | Fixed | The history shows Delete for cancelled rows. |
+| Late first logo response undid an upload or removal | Fixed | A request counter ignores the stale answer. |
+| Proposal edits made while saving were overwritten | Fixed | The saved copy is kept, the newer edit stays and is flagged "unsaved". |
+| "Price not set" mixed one-time and monthly | Fixed | `packageTotals` counts each period; the editor and the handoff use the per-period counts, and a package price is null while any service in that period has none. |
+| Video outreach read the videos field as a list | Fixed | The handoff reads `{ embeds, files }`. |
+| Package files ignored recorded sources and the profile | Fixed | The evidence keeps each finding's source and time; name, industry and place come from the normalised profile first. |
+| Weak email authentication and "no quotes" inferred from unmeasured data | Fixed | Only reported when SPF or DMARC was measured and weak, and when the reputation check did not fail. |
+| Provisional score hidden in package files | Fixed | The picture cards and the Word proposal say it is provisional. |
+| Custom services described as audit-backed; renamed packages ignored | Fixed | The sales words say which services are extras and use the saved package names. |
+| Recommendations counted level competitors as ahead or behind | Fixed | Each competitor row now records better, worse or level using the comparison's own tolerance, and the recommendations use it. |
+| `[null]` source on saved audits | Fixed | Falls back to the audit's own address and start time. |
+| Unchecked DNS shown as "Not found" | Fixed | Shown as "Could not be checked". |
+| "Nearby lookup did not run" for any skipped source | Fixed | Only a skipped OpenStreetMap lookup counts. |
+| Downloads used a blank proposal when none was saved | Fixed | Downloads use the same default proposal the editor shows. |
+| Lower-is-better measures worded as "score higher" | Fixed | The wording no longer assumes a direction. |
+| Competitors with the same name merged in Excel | Fixed | Columns are keyed by address and labelled with it when names collide. |
+| Competitor whose address leads back to the same site was compared twice | Fixed | Skipped with a reason. |
+| Blog "posts" when the feed could not be read | Fixed | Not measured. |
+| Link check passed when no link could be verified | Fixed | Reported as "could not be verified", unscored. |
+| Entered area worded as published by the site; user-entered name hidden when a check failed | Fixed | Entered values keep their own source and show even when a check fails. |
+| Map lookup failed but competitors shown as "available" | Fixed | Marked unavailable. |
+| Trust signals, video and landing-page checks | Fixed | A page with video and a form counts as a video landing page; zero trust signals warns; links to pages that failed to load are not counted as existing pages. |
+| FAQ, link and photo extraction on pages that failed | Fixed | Unreadable pages are skipped; relative addresses resolve against their own page. |
+| Configured map-server path and query dropped; `OSM_GAP_MS` ignored for public hosts | Fixed | URLs are built from the configured address; a set `OSM_GAP_MS` wins. |
+| `$80` against `$80.00`; small numbers always allowed | Fixed | Equivalent amounts match; only plan and scale numbers (30/60/90 days, "out of 100", a short list of top fixes) need no source. |
+| Package tests: numbers over three digits, CSV formulas, zero-count guard, disk failure, excluded services | Fixed | Tests tightened; the zero-count test fails when the count is 3 (checked). |
+| Parity doc said shared reports are open to anyone | Fixed | States that the gateway requires a sign-in. |
+| Empty saved timeline (CodeRabbit) | Not a bug | The report shows the standard stage table when none is saved. |
+| Oversize logo 500, phone score ignoring tiny text, CDP listeners | Not a bug | See the first list above. |
+| Apostrophe in an email address, Video Outreach lock coordination, host-side listeners and tests | Host fork | Outside the brand folder. |
+| Editor race conditions beyond the proposal save, and remaining crawl-detail and wording suggestions | Left | Smaller than the fixes above and not user-visible; none changes a measured result. |
+
+**Checks (second pass):** free-audit 514/514 in both repos, gateway 23/23, theme check clean; OpenHiggsBolt `tests/smartreports` 51/51 and `tsc` shows only the 2 existing errors; remix lint exit 0 and build run. A Chromium run through the real gateway cancelled an audit mid-run, deleted the cancelled row, and kept a second edit typed while a slow save was in flight. Live OpenStreetMap, real competitor sites, Docker, Beam, the Netlify proxy and a real sign-in were not run.
 
 ## 8. Known limitations of this audit
 - No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.

@@ -506,12 +506,15 @@
     var logoPick = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'Choose your agency logo', class: 'visually-hidden', id: 'logo-file' });
     var logoRemove = h('button', { type: 'button', class: 'btn ghost', hidden: 'hidden' }, 'Remove logo');
     function showLogo(on) { if (on) { logoImg.setAttribute('src', LOGO + '?t=' + Date.now()); logoImg.removeAttribute('hidden'); logoRemove.removeAttribute('hidden'); } else { logoImg.setAttribute('hidden', 'hidden'); logoImg.removeAttribute('src'); logoRemove.setAttribute('hidden', 'hidden'); } }
-    fetch(LOGO + '?info=1', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { has: false }; }).then(function (b) { showLogo(Boolean(b && b.has)); }).catch(function () { showLogo(false); });
+    // The first look at the saved logo can arrive after the person has already uploaded or removed one; a late answer must not undo that.
+    var logoGen = 0; var firstGen = logoGen;
+    fetch(LOGO + '?info=1', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { has: false }; }).then(function (b) { if (firstGen === logoGen) showLogo(Boolean(b && b.has)); }).catch(function () { if (firstGen === logoGen) showLogo(false); });
     logoPick.addEventListener('change', function () {
       var f = logoPick.files && logoPick.files[0];
       if (!f) return;
       if (f.size > 300 * 1024) { logoNote.textContent = 'That file is too large. Use a logo under 300 KB.'; logoPick.value = ''; return; }
       logoNote.textContent = 'Checking the picture…';
+      logoGen++;
       fetch(LOGO, { method: 'PUT', headers: { 'X-Requested-With': 'smartreports', 'Content-Type': 'application/octet-stream', Accept: 'application/json' }, credentials: 'same-origin', body: f })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
         .then(function (x) { if (x.ok) { showLogo(true); logoNote.textContent = 'Logo saved. It appears on the cover of every report you download.'; } else logoNote.textContent = (x.b && x.b.message) || 'That picture could not be used.'; })
@@ -519,6 +522,7 @@
         .then(function () { logoPick.value = ''; });
     });
     logoRemove.addEventListener('click', function () {
+      logoGen++;
       fetch(LOGO, { method: 'DELETE', headers: { 'X-Requested-With': 'smartreports', Accept: 'application/json' }, credentials: 'same-origin' })
         .then(function (r) { if (r.ok) { showLogo(false); logoNote.textContent = 'Logo removed.'; } else logoNote.textContent = 'The logo could not be removed. Try again.'; })
         .catch(function () { logoNote.textContent = 'The logo could not be removed. Try again.'; });
@@ -653,7 +657,7 @@
             return h('label', { class: 'chk' }, c, h('span', null, s.name || '(unnamed)'));
           }) : h('div', { class: 'muted small' }, 'Add a service first.'),
           label('Extra deliverables (one per line)', area((p.extras || []).join('\n'), function (v) { p.extras = v.split('\n'); }, 2), 'wide'),
-          t ? h('div', { class: 'pk-total' }, h('strong', null, 'One-time: '), t.count ? (t.oneTime || !t.unpriced ? money(t.oneTime, state.roi.currency) : '') + (t.unpriced ? ' + price not set' : '') : '–', h('br'), h('strong', null, 'Monthly: '), t.count ? money(t.monthly, state.roi.currency) + (t.unpriced ? ' + price not set' : '') : '–') : null);
+          t ? h('div', { class: 'pk-total' }, h('strong', null, 'One-time: '), t.oneTimeCount ? ((t.oneTime || !t.unpricedOneTime) ? money(t.oneTime, state.roi.currency) : '') + (t.unpricedOneTime ? (t.oneTime ? ' + ' : '') + 'price not set' : '') : '–', h('br'), h('strong', null, 'Monthly: '), t.monthlyCount ? ((t.monthly || !t.unpricedMonthly) ? money(t.monthly, state.roi.currency) : '') + (t.unpricedMonthly ? (t.monthly ? ' + ' : '') + 'price not set' : '') : '–') : null);
       }));
     }
     function roiBlock() {
@@ -709,7 +713,13 @@
       var save = h('button', { type: 'button', class: 'btn primary' }, 'Save and update');
       save.addEventListener('click', function () {
         save.disabled = true; status.textContent = 'Saving…';
-        call('POST', API + '/' + id + '/proposal', { proposal: state, agency: agency() }).then(function (out) { adopt(out); dirty = false; status.textContent = 'Saved. Your reports now use this proposal.'; draw(); },
+        var sent = JSON.stringify(state);
+        call('POST', API + '/' + id + '/proposal', { proposal: state, agency: agency() }).then(function (out) {
+            // Anything typed while the request was in flight is newer than the saved copy: keep it, and say it still needs saving.
+            if (JSON.stringify(state) === sent) { adopt(out); dirty = false; status.textContent = 'Saved. Your reports now use this proposal.'; }
+            else { view = out; dirty = true; status.textContent = 'Saved, but you changed something while it was saving. Save again to include the latest change.'; }
+            draw();
+          },
           function (e) { save.disabled = false; status.textContent = 'Not saved: ' + (e && e.message ? e.message : 'try again'); });
       });
       var reset = h('button', { type: 'button', class: 'btn ghost' }, 'Start again from the audit’s suggestions');
@@ -867,7 +877,7 @@
           h('button', { class: 'link', onclick: function () { open(x.id); } }, x.host || x.url),
           ' ', x.status === 'done' ? pill(x.overall, x.grade) : h('span', { class: 'chip ' + (x.status === 'error' ? 'high' : 'low') }, x.status),
           h('span', { class: 'muted' }, ' ' + date(x.createdAt)), ' ',
-          x.status === 'done' || x.status === 'error' ? h('button', { class: 'link danger', onclick: function () { call('DELETE', API + '/' + x.id).then(loadHistory).catch(function () {}); }, 'aria-label': 'Delete audit of ' + (x.host || x.url) }, 'Delete') : null);
+          x.status === 'done' || x.status === 'error' || x.status === 'cancelled' ? h('button', { class: 'link danger', onclick: function () { call('DELETE', API + '/' + x.id).then(loadHistory).catch(function () {}); }, 'aria-label': 'Delete audit of ' + (x.host || x.url) }, 'Delete') : null);
       })));
     }).catch(function () {});
   }

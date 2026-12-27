@@ -186,7 +186,7 @@ function businessAudit(report, ctx) {
   S.push({ id: 'improvements', title: 'Key improvement opportunities', blocks: [list(recItems(R, top)), p('Impact, effort and priority are estimates for planning, not measured results.', 'note')] });
 
   const ev = (report.priorityFixes || []).slice(0, 10);
-  S.push({ id: 'evidence', title: 'Supporting evidence', blocks: [ev.length ? table(['Area', 'What was found', 'Impact', 'Source', 'Seen'], ev.map((f) => [f.categoryTitle, f.text, f.impact, `[${R.add(f.source, f.collectedAt, f.categoryTitle)}]`, when(f.collectedAt) || '–'])) : p('No problems were found that need listing.', 'verified')] });
+  S.push({ id: 'evidence', title: 'Supporting evidence', blocks: [ev.length ? table(['Area', 'What was found', 'Impact', 'Source', 'Seen'], ev.map((f) => [f.categoryTitle, f.text, f.impact, `[${R.add(f.source || report.finalUrl || report.url, f.collectedAt || report.startedAt, f.categoryTitle)}]`, when(f.collectedAt) || '–'])) : p('No problems were found that need listing.', 'verified')] });
   return { S, R };
 }
 
@@ -198,7 +198,9 @@ function competitorReport(report, ctx) {
   const S = [];
   const compared = cmp && cmp.status === 'compared';
   const fpCat = cat(report, 'footprint');
-  const lookupRan = Boolean(fpCat && Array.isArray((fpCat.data || {}).competitors) && !(((fpCat.data || {}).skipped || []).length && !fpCat.data.competitors.length));
+  // Only a failed MAP lookup (address or nearby businesses) means the nearby-business search did not complete; a failed news or records lookup is unrelated.
+  const mapSkipped = ((fpCat && (fpCat.data || {}).skipped) || []).some((x) => /^OpenStreetMap/.test(String(x)));
+  const lookupRan = Boolean(fpCat && Array.isArray((fpCat.data || {}).competitors) && !(mapSkipped && !fpCat.data.competitors.length));
 
   const rows = [];
   if (cmp && cmp.competitors && cmp.competitors.length) {
@@ -227,7 +229,7 @@ function competitorReport(report, ctx) {
     S.push(group(['offerings'], 'Products and services presentation', 'Published prices are not collected for competitors, so no price comparison is made.'));
   } else S.push({ id: 'comparisons', title: 'Website, SEO, video, social and lead generation comparisons', blocks: [p('These comparisons need at least one nearby competitor with a website of its own. None was audited, so there is nothing to compare and no figures are estimated.', 'note')] });
 
-  const numeric = compared ? cmp.indicators.filter((i) => i.unit === 'score' && isNum(i.you.value)).map((i) => ({ label: i.label, you: i.you.value, others: i.competitors.map((c) => ({ name: c.name, value: c.value === null || c.value === undefined ? null : c.value })) })).filter((r) => r.others.some((o) => o.value !== null)) : [];
+  const numeric = compared ? cmp.indicators.filter((i) => i.unit === 'score' && isNum(i.you.value)).map((i) => ({ label: i.label, you: i.you.value, others: i.competitors.map((c) => ({ name: c.name, host: c.host || '', value: c.value === null || c.value === undefined ? null : c.value })) })).filter((r) => r.others.some((o) => o.value !== null)) : [];
   if (numeric.length) S.splice(2, 0, { id: 'chart', title: 'You against nearby competitors', blocks: [chart('compare', { rows: numeric }, 'Scores of this business and nearby competitors on each measure')] });
 
   const rec = report.recommendations || { advantages: [], disadvantages: [] };
@@ -236,7 +238,7 @@ function competitorReport(report, ctx) {
     p('Where it is behind'), list(rec.disadvantages.map((x) => ({ text: x.text, kind: 'verified', refs: x.evidence.map((e) => R.add(e.source, e.collectedAt, e.check)) }))), ...(rec.disadvantages.length ? [] : [p('None found against the competitors that were read.', 'note')]),
   ] });
   const diff = [
-    ...rec.disadvantages.map((x) => ({ text: `Close the gap on ${x.measure.toLowerCase()}: competitors score higher, so improving it removes a reason to choose them.`, kind: 'recommendation' })),
+    ...rec.disadvantages.map((x) => ({ text: `Close the gap on ${x.measure.toLowerCase()}: the competitors that were read do better, so improving it removes a reason to choose them.`, kind: 'recommendation' })),
     ...rec.advantages.map((x) => ({ text: `Lead with ${x.measure.toLowerCase()} in marketing: this business is ahead of the competitors that were read.`, kind: 'recommendation' })),
   ];
   S.push({ id: 'differentiate', title: 'Opportunities to differentiate', blocks: [diff.length ? list(diff) : p(rec.competitorNote || 'With no comparison, there is nothing to differentiate against yet. Re-run the audit with the business’s town and category so nearby competitors can be found.', 'note')] });
@@ -275,6 +277,7 @@ function websiteReport(report, ctx) {
 function opportunityReport(report) {
   const R = sourceList();
   const od = dataOf(report, 'opportunities');
+  const unch = (names) => ((od.email && od.email.unchecked) || []).some((x) => names.includes(String(x).toLowerCase()));
   const rec = report.recommendations || { services: [], sections: {} };
   const area = (id, title, ids, note, extra = []) => ({ id, title, blocks: [...extra, ...ids.flatMap((i) => (cat(report, i) ? [list(findingItems(R, cat(report, i), { only: ['fail', 'warn', 'info'], limit: 8 }))] : [])), recsIn(report, id).length ? list(recItems(R, recsIn(report, id).slice(0, 5))) : p(note, 'note')] });
   const S = [];
@@ -288,7 +291,7 @@ function opportunityReport(report) {
   S.push(area('content', 'Content marketing opportunities', ['content'], 'No content problems were found.'));
   S.push({ id: 'email', title: 'Email marketing opportunities', blocks: [
     p(od.newsletter ? 'A newsletter or email signup exists on the site.' : 'No newsletter or email signup was found on the pages read.', 'verified'),
-    ...(od.email ? [kv([{ k: 'Mail servers (MX)', v: od.email.mailServers ? 'Found' : (od.email.unchecked || []).includes('mx') ? 'Could not be checked' : 'Not found', state: 'found', refs: [] }, { k: 'SPF', v: od.email.spf ? 'Found' : 'Not found', state: 'found', refs: [] }, { k: 'DMARC', v: od.email.dmarc ? 'Found' : 'Not found', state: 'found', refs: [] }]), callout('These records show how the domain is set up. They say nothing about whether mail reaches an inbox.', 'note')] : []),
+    ...(od.email ? [kv([{ k: 'Mail servers (MX)', v: od.email.mailServers ? 'Found' : unch(['mx', 'mail servers']) ? 'Could not be checked' : 'Not found', state: 'found', refs: [] }, { k: 'SPF', v: od.email.spf ? 'Found' : unch(['spf']) ? 'Could not be checked' : 'Not found', state: 'found', refs: [] }, { k: 'DMARC', v: od.email.dmarc ? 'Found' : unch(['dmarc']) ? 'Could not be checked' : 'Not found', state: 'found', refs: [] }]), callout('These records show how the domain is set up. They say nothing about whether mail reaches an inbox.', 'note')] : []),
     ...(recsIn(report, 'email').length ? [list(recItems(R, recsIn(report, 'email').slice(0, 5)))] : []),
   ] });
   S.push(area('reputation', 'Reputation management opportunities', ['reputation'], 'No reputation problems were found.'));
@@ -326,7 +329,8 @@ function planReport(report) {
 function proposalReport(report, ctx, opts) {
   const R = sourceList();
   const rec = report.recommendations || { services: [], sections: {}, plan90: { days1to30: [], days31to60: [], days61to90: [] } };
-  const prop = opts.proposal ? resolveProposal(report, opts.proposal) : null;
+  // The editor shows the audit's own default proposal until one is saved; the downloads use the same one, so what is on screen is what is downloaded.
+  const prop = resolveProposal(report, opts.proposal || null);
   const S = [];
   const top = (report.priorityFixes || []).slice(0, 6);
   S.push({ id: 'summary', title: 'Executive summary', blocks: [
@@ -335,7 +339,7 @@ function proposalReport(report, ctx, opts) {
     ...(prop && prop.clientName ? [p(`Prepared for ${prop.clientName}.`, 'note')] : []),
     p('This proposal turns what we found into a plan, a choice of packages and a timeline. Everything listed under “What we found” was measured; everything else is our recommendation.', 'recommendation'),
   ].filter((b) => b.text !== '') });
-  S.push({ id: 'problems', title: 'What we found', blocks: [top.length ? table(['Area', 'Problem', 'Impact', 'Source'], top.map((f) => [f.categoryTitle, f.text, f.impact, `[${R.add(f.source, f.collectedAt, f.categoryTitle)}]`])) : p('No problems needing attention were found.', 'verified')] });
+  S.push({ id: 'problems', title: 'What we found', blocks: [top.length ? table(['Area', 'Problem', 'Impact', 'Source'], top.map((f) => [f.categoryTitle, f.text, f.impact, `[${R.add(f.source || report.finalUrl || report.url, f.collectedAt || report.startedAt, f.categoryTitle)}]`])) : p('No problems needing attention were found.', 'verified')] });
   const chosen = prop ? prop.services.filter((x) => x.included) : [];
   S.push({ id: 'solutions', title: 'Recommended solutions', blocks: [prop && !chosen.length ? p('No services are selected in this proposal yet. Add or include a service in the proposal to list it here.', 'note') : prop && chosen.length ? table(['Service', 'Why', 'Priority'], chosen.slice(0, 12).map((x) => [x.name, x.description || '–', x.custom ? 'Added by you' : (x.priority || '–')]))
     : rec.services.length ? table(['Service', 'Why', 'Priority'], rec.services.slice(0, 8).map((x) => [x.service, x.pitch || '–', x.priority])) : p('No services are recommended.', 'note'), p('Each service is a suggestion based on the findings above.', 'note')] });

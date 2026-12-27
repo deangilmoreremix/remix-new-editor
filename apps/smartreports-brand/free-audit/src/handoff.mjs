@@ -50,7 +50,10 @@ export function buildHandoff(report, savedProposal = null, { now = () => new Dat
   add(val(id.description) && `About text: ${txt(val(id.description), 160)}`, id.description);
   add(Array.isArray(val(marketing.testimonials)) && val(marketing.testimonials).length && `Shows ${val(marketing.testimonials).length} customer testimonial(s)`, marketing.testimonials);
   add(Array.isArray(val(marketing.bookingLinks)) && val(marketing.bookingLinks).length && 'Offers online booking', marketing.bookingLinks);
-  add(Array.isArray(val(marketing.videos)) ? (val(marketing.videos).length ? `${val(marketing.videos).length} video(s) found on its website` : '') : (marketing.videos && marketing.videos.availability === 'not_found' ? 'No video was found on the pages read' : ''), marketing.videos);
+  // The profile stores found videos as { embeds, files, kinds }, not a list.
+  const vids = val(marketing.videos);
+  const vidCount = vids && typeof vids === 'object' ? (Number(vids.embeds) || 0) + (Number(vids.files) || 0) : Array.isArray(vids) ? vids.length : 0;
+  add(vidCount ? `${vidCount} video(s) found on its website` : (marketing.videos && marketing.videos.availability === 'not_found' ? 'No video was found on the pages read' : ''), marketing.videos);
   const colors = (val(media.brandColors) || []).map(hex).filter(Boolean).slice(0, 4);
   const rec = report && report.recommendations;
   const findings = rec ? Object.values(rec.sections || {}).flatMap((s) => s.items).sort((a, b) => ({ high: 3, medium: 2, low: 1 }[b.priority] - { high: 3, medium: 2, low: 1 }[a.priority])).slice(0, 5)
@@ -60,7 +63,7 @@ export function buildHandoff(report, savedProposal = null, { now = () => new Dat
   // Only a proposal the person saved is handed over, and only prices they typed: a package with an unpriced service says so (unpriced > 0) and its price stays null.
   const packages = savedProposal ? packageTotals(prop).slice(0, 3).map((pk) => ({
     name: txt(pk.name, 40), items: pk.services.slice(0, 8).map((x) => txt(x.name, 80)), unpriced: pk.unpriced,
-    oneTime: pk.unpriced === 0 || pk.oneTime > 0 ? pk.oneTime : null, monthly: pk.unpriced === 0 || pk.monthly > 0 ? pk.monthly : null,
+    oneTime: pk.unpricedOneTime === 0 ? pk.oneTime : null, monthly: pk.unpricedMonthly === 0 ? pk.monthly : null, // a subtotal of the priced services is not the package price
   })) : [];
   const out = {
     business: { name, website, industry, place, category: industry, email },
