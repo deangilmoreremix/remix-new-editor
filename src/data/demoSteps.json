@@ -53,5 +53,10 @@
   "templates": ["Search or filter and click a template.", "Upload your photo or fill in the inputs.", "Generate, then download the result."],
   "content-library": ["Open Content from the side menu.", "Add items from your library, stock media or uploads.", "Filter, preview and download them."],
   "library": ["Open Library and choose a media type.", "Search or sort to find your work.", "Preview, download or reuse it in a studio."],
-  "video-analytics-retarget": ["Publish a video with Retarget and copy its public link.", "Map each section to an interest type and share the link.", "Read the analytics to see what viewers cared about."]
+  "video-analytics-retarget": ["Publish a video with Retarget and copy its public link.", "Map each section to an interest type and share the link.", "Read the analytics to see what viewers cared about."],
+  "microdrama-studio": ["Choose Idea to Video or Script to Video, then type your story or paste your scene script.", "Pick the visual style, video shape and any advanced settings.", "Press Generate (this uses paid credits on your MuAPI key), follow each stage, then watch and download the video."],
+  "smartchat": ["Start a new project and add your video, audio or images in My Media.", "Edit on the timeline, or describe the edit to the agent once a model provider is set up in Settings.", "Review the result, then press Export MP4."],
+  "personalizer": ["Build a canvas, pick an active contact and preview the tokens filled in.", "Open the Personalize window to find the business, choose the video and edit the layers.", "Preview, fix and approve, then download the video."],
+  "smartreports": ["Open SmartReports and choose New Audit, Free site audit or Market scan.", "Enter the business details or website; add data source keys in Settings for the full audit.", "Read the report and export it for your client."],
+  "smartsocial": ["Open SmartSocial; it needs SmartVideo full access, otherwise you see a preview.", "Plan and write posts in the calendar and composer, or create them in bulk.", "Approve each post before it is published."]
 }

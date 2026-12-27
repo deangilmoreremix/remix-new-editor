@@ -407,6 +407,26 @@
         "poster": "/guide-reels/smartsales.poster.webp",
         "seconds": 103
       }
+    },
+    "microdrama-studio": {
+      "seconds": 77,
+      "base": "/guides"
+    },
+    "smartchat": {
+      "seconds": 67,
+      "base": "/guides"
+    },
+    "personalizer": {
+      "seconds": 69,
+      "base": "/guides"
+    },
+    "smartreports": {
+      "seconds": 65,
+      "base": "/guides"
+    },
+    "smartsocial": {
+      "seconds": 60,
+      "base": "/guides"
     }
   }
 }
