@@ -90,7 +90,7 @@ describe('a picture from a site that sends no CORS headers', () => {
     const loadImageBlob = vi.fn().mockResolvedValue(blob);
     vi.doMock('../../../features/personalization/shared/personalization/backgroundRemoval/loadImageBlob', () => ({ loadImageBlob }));
     const made = [];
-    class FakeImage { constructor() { made.push(this); } set src(v) { this._src = v; queueMicrotask(() => { if (this.crossOrigin === 'anonymous' && /^https:/.test(v)) this.onerror?.(); else this.onload?.(); }); } get src() { return this._src; } }
+    class FakeImage { constructor() { made.push(this); } set src(v) { this._src = v; Promise.resolve().then(() => { if (this.crossOrigin === 'anonymous' && /^https:/.test(v)) this.onerror?.(); else this.onload?.(); }); } get src() { return this._src; } }
     const realImage = globalThis.Image; const realUrl = URL.createObjectURL; globalThis.Image = FakeImage; URL.createObjectURL = () => 'blob:fake';
     try {
       const { loadImage: load } = await import('../images.js');
