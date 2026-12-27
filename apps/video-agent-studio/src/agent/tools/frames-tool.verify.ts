@@ -2,7 +2,14 @@
 import assert from 'node:assert/strict';
 import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
 import { constrainSourceFrameArgs, explicitSourceTimesMs, renderStillBudgetMs } from './frames-tool';
+import { pickFrames } from './frames-pick';
 import { FRAMES_TOOL_SCHEMAS } from './schemas/frames-tool';
+
+assert.deepEqual(
+  pickFrames({ fromSeconds: 1, toSeconds: 16 / 15, count: 4 }, 90, 15, 4),
+  [15],
+  'the last midpoint of a one-frame window cannot cross a cut',
+);
 
 const window = sourceWindowForTimelineRange(
   { srcInFrame: 10, playbackRate: 2 },
@@ -44,7 +51,7 @@ assert.equal(renderStillBudgetMs(100), 240_000, 'the budget is capped');
 
 console.log('frames-tool.verify: explicit coordinate spaces and visible source-window clamping ok');
 
-import { framePage, finishFramePage } from './frame-sampling';
+import { framePage, finishFramePage, overviewFrames } from './frame-sampling';
 import { projectServerRunToolResult } from '../serverRunToolResult';
 import { execFramesTool } from './frames-tool';
 
@@ -97,6 +104,35 @@ try {
     { getDoc: () => doc, getState: () => state } as unknown as Parameters<typeof execFramesTool>[2]) as Record<string, unknown>;
   assert.deepEqual(result.frameTimesMs, [1000, 1500]);
   assert.equal(result.missingCount, 2);
+  const requests: Record<string, unknown>[] = [];
+  globalThis.fetch = async (_, init) => {
+    requests.push(JSON.parse(String(init?.body)));
+    return Response.json({ base64: 'eA==', sampleCount: 1, sourceTimesMs: [500] });
+  };
+  for (const extra of [{}, { count: 6 }, { seconds: [0, 1] }]) {
+    await execFramesTool('view_asset_frames', { assetId: 'a', ...extra },
+      { getDoc: () => doc, getState: () => state } as unknown as Parameters<typeof execFramesTool>[2]);
+  }
+  assert.deepEqual(requests.map(r => r.adaptive), [true, undefined, undefined]);
+  assert.deepEqual(requests.map(r => r.count), [6, 6, undefined]);
+  assert.deepEqual(requests[2]!.sourceTimesMs, [0, 1000]);
 } finally {
   globalThis.fetch = fetchBeforeFrames;
 }
+
+import type { TimelineState } from '../../editor/types';
+import { frameFocus } from '../../../shared/frame-focus';
+const focused = { focus: [0.2, 0.3, 0.6, 0.7] };
+assert.equal(framePage(focused, 30, 0, 90, 1)?.resolution, 1024);
+assert.throws(() => framePage({ ...focused, layout: 'contact_sheet' }, 30, 0, 90, 1));
+for (const bad of [[], [0, 0, 0, 1], [0.8, 0, 0.4, 1], [NaN, 0, 1, 1], ['0', 0, 1, 1]]) {
+  assert.throws(() => frameFocus(bad));
+}
+const layered = { fps: 20, items: [
+  { kind: 'video', startFrame: 0, durationInFrames: 60, track: 'V1' },
+  { kind: 'video', startFrame: 60, durationInFrames: 180, track: 'V1' },
+  { kind: 'text', startFrame: 20, durationInFrames: 180, track: 'V2' },
+] } as TimelineState;
+assert.deepEqual(overviewFrames({}, layered, 240, 4), [25, 30, 65, 90, 150, 210]);
+assert.deepEqual(overviewFrames({ frames: [59, 60, 239] }, layered, 240, 4), [59,60,239]);
+assert.deepEqual(overviewFrames({ count: 2 }, layered, 240, 4), [60,180]);
