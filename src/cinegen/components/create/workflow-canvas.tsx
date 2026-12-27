@@ -26,7 +26,6 @@ import { useTopviewModelCatalogVersion } from './use-topview-model-catalog';
 import { edgeTypes } from './edges/animated-edge';
 import { NodePalette } from './node-palette';
 import { NodeInspector } from './node-inspector';
-// ToolbarStrip moved to sidebar — see create-tab.tsx
 import { HelperLines, getHelperLines } from './helper-lines';
 import { NODE_REGISTRY } from '@cinegen/lib/workflows/node-registry';
 import { useWorkspace } from '@cinegen/components/workspace/workspace-shell';
