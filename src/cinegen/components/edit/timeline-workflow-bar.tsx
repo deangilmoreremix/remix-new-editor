@@ -142,7 +142,7 @@ export function TimelineWorkflowBar(p: Props) {
         </span>
       </div>
       <div className="tl-workflow__status" role="status" data-testid="tl-status" data-preview={preview?.kind ?? 'idle'}>
-        {['video', 'detect', 'sync', 'lock', 'regenerate', 'captions', 'preview'].map((k) => (st(k) ? <span key={k} data-status={k} data-state={st(k).error ? 'error' : st(k).busy ? 'busy' : 'done'}>{st(k).text}</span> : null))}
+        {['video', 'detect', 'sync', 'lock', 'regenerate', 'added', 'captions', 'preview'].map((k) => (st(k) ? <span key={k} data-status={k} data-state={st(k).error ? 'error' : st(k).busy ? 'busy' : 'done'}>{st(k).text}</span> : null))}
       </div>
       {p.mode === 'simple' && (
         <ol className="tl-simple" data-testid="tl-simple-steps">

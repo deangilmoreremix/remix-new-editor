@@ -128,6 +128,11 @@ export function runSpeechQa(i: QaInput): QaCheck[] {
       : outside.length
         ? { id: 'captionBounds', label: 'Captions inside the video', status: 'fail', detail: `${outside.length} caption${outside.length === 1 ? '' : 's'} run past the end of the video.`, fix: 'Move the voiceover earlier or extend the video.' }
         : { id: 'captionBounds', label: 'Captions inside the video', status: 'pass', detail: `${i.captions.length} captions end by ${Math.max(0, ...i.captions.map((c) => c.end)).toFixed(2)} s.` })
+    // every cue must have start < end and not begin before the previous one ended (nothing to draw otherwise)
+    const bad = i.captions.filter((c, k) => !(c.start < c.end) || !Number.isFinite(c.start) || !Number.isFinite(c.end) || (k > 0 && c.start < Math.max(...i.captions.slice(0, k).map((p) => p.end)) - 0.001))
+    add(bad.length
+      ? { id: 'captionOrder', label: 'Caption times are valid', status: 'fail', detail: `${bad.length} caption${bad.length === 1 ? '' : 's'} end before they start or overlap the one before.`, fix: 'Re-time the captions from the speech.' }
+      : { id: 'captionOrder', label: 'Caption times are valid', status: 'pass', detail: 'Each caption starts before it ends and after the previous one.' })
     const cw = new Set(words(i.captions.map((c) => c.text).join(' ')))
     const sw = words(i.script)
     const hit = sw.filter((w) => cw.has(w)).length

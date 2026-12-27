@@ -92,7 +92,11 @@ export function planBusinessCues({ facts = [], approved = [], assets, typed = {}
   return { cues, rejected };
 }
 
-/** The layer changes for a plan: what the preview and the export both read. Text is plain text; a picture is an address. */
+/**
+ * The layer changes for a plan: what the preview and the export both read. Text is plain text; a picture is an address.
+ * `animationDelay: 0`: the layer's own entrance delay (a template's card-flip or slide-wipe waits 0.5-1 s or more) is cleared, otherwise the offer or
+ * call to action would appear that long after the word is spoken. The entrance animation itself still plays, starting at the spoken word.
+ */
 export function cuePatches(plan) {
-  return plan.cues.map((c) => ({ layerId: c.layerId, patch: { visible: true, startFrame: c.startFrame, ...(c.endFrame !== undefined ? { endFrame: c.endFrame } : {}), ...(c.apply.text ? { text: c.apply.text } : { imageUrl: c.apply.imageUrl }) } }));
+  return plan.cues.map((c) => ({ layerId: c.layerId, patch: { visible: true, startFrame: c.startFrame, animationDelay: 0, ...(c.endFrame !== undefined ? { endFrame: c.endFrame } : {}), ...(c.apply.text ? { text: c.apply.text } : { imageUrl: c.apply.imageUrl }) } }));
 }

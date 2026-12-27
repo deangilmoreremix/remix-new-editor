@@ -95,14 +95,14 @@ export function useSpokenLine() {
           if (cue.planned && cue.layerId && cue.apply) {
             placed.push(`${cue.kind} at ${cue.startSec.toFixed(2)} s`)
             // planBusinessCues already chose a real layer and a verified time: draw the fact's own picture or plain text there
-            live.current.updatePreviewLayer(cue.layerId, { visible: true, startFrame: cue.startFrame ?? 0, ...(cue.endFrame !== undefined ? { endFrame: cue.endFrame } : {}), ...(cue.apply.text ? { text: cue.apply.text } : { imageUrl: cue.apply.imageUrl }) })
+            live.current.updatePreviewLayer(cue.layerId, { visible: true, startFrame: cue.startFrame ?? 0, animationDelay: 0, ...(cue.endFrame !== undefined ? { endFrame: cue.endFrame } : {}), ...(cue.apply.text ? { text: cue.apply.text } : { imageUrl: cue.apply.imageUrl }) })
             continue
           }
           const layerId = cue.kind === 'service' ? 'serviceImage' : 'productImage'
           const layer = live.current.previewSettings.layers.find((l) => l.kind === layerId)
           if (!layer || used.has(layerId)) { notes.push(`“${cue.alt ?? cue.kind}”: this video has one ${cue.kind} picture slot, so only the first ${cue.kind} picture is shown.`); continue }
           used.add(layerId)
-          live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl ?? '', startFrame: Math.round(cue.startSec * fpsNow), endFrame: Math.round(cue.endSec * fpsNow) })
+          live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl ?? '', startFrame: Math.round(cue.startSec * fpsNow), animationDelay: 0, endFrame: Math.round(cue.endSec * fpsNow) })
         }
         // what the person is told: each picture or text and the second it appears (the same times the preview and the export use)
         if (placed.length) setStatus((prev) => `${prev ? `${prev} ` : ''}Website items now appear when spoken: ${placed.join(', ')}.`)

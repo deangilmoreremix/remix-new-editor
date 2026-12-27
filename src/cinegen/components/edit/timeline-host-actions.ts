@@ -16,7 +16,7 @@ import { persistLocalMedia } from '@cinegen/adapters/local-media-restore';
 import { resolveSpeechTarget } from '../../../lib/editor/agent/speechTarget.js';
 // @ts-expect-error plain JS
 import { planRipple } from '../../../lib/editor/agent/speechRipple.js';
-import { planHold, loopClips, freezeClip, type HoldKind } from '@cinegen/lib/occ/speech-hold';
+import { planHold, loopClips, freezeClip, retargetTransitionsToHeldEnd, lastLoopPictureId, applyRippleToTimeline, type HoldKind } from '@cinegen/lib/occ/speech-hold';
 import { captureFrame } from '@cinegen/lib/occ/freeze-frame';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 import { extractWaveformPeaks } from '@cinegen/lib/editor/waveform';
@@ -135,13 +135,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
     ];
     const plan = planRipple({ fps: 30, scenes: [{ id: clip.id, startSec: clip.startTime, endSec: clipEndTime(clip) }], sceneId: clip.id, extendSec, items }) as { updates: Array<{ id: string; kind: string; startSec: number; endSec?: number }>; extendSec: number };
     if (!(plan.extendSec > 0)) return null;
-    const byId = new Map(plan.updates.map((u) => [u.id, u]));
-    const timeline: Timeline = { ...tl, clips: tl.clips.map((c) => {
-      // a held / looped scene keeps its own footage; the extra seconds become clips after it (added by the caller)
-      if (c.id === clip.id) return held ? c : { ...c, duration: c.duration + plan.extendSec * (c.speed || 1) };
-      const u = byId.get(c.id);
-      return u && u.kind === 'clip' ? { ...c, startTime: u.startSec } : c;
-    }) };
+    const timeline = applyRippleToTimeline(tl, clip, plan.updates, plan.extendSec, held);
     return { timeline, overlayUpdates: plan.updates.filter((u) => u.kind === 'overlay'), extendSec: plan.extendSec as number };
   }, []);
 
@@ -244,13 +238,16 @@ export function useHostTimelineActions(d: HostActionDeps) {
           if (holdPlan && rippleClip) {
             if (holdKind === 'loop') {
               const linked = (rippleClip.linkedClipIds ?? []).map((id) => tl.clips.find((c) => c.id === id)).filter((c): c is Clip => !!c);
-              tl = { ...tl, clips: [...tl.clips, ...loopClips(rippleClip, holdPlan, generateId, linked)] };
+              const copies = loopClips(rippleClip, holdPlan, generateId, linked);
+              const lastId = lastLoopPictureId(copies, holdPlan, linked.length);
+              tl = { ...tl, clips: [...tl.clips, ...copies], ...(lastId ? { transitions: retargetTransitionsToHeldEnd(tl.transitions ?? [], rippleClip.id, lastId) } : {}) };
             } else {
               const frame = await captureFrame(rippleAsset!.url, holdPlan.freezeSourceSec ?? 0);
               const frameAsset: Asset = { id: generateId(), name: `${rippleClip.name} (last frame)`, type: 'image', url: URL.createObjectURL(frame.blob), width: frame.width, height: frame.height, createdAt: new Date().toISOString() } as Asset;
               dispatch({ type: 'ADD_ASSET', asset: frameAsset });
               void persistLocalMedia(frameAsset.id, frameAsset.url);
-              tl = { ...tl, clips: [...tl.clips, freezeClip(rippleClip, holdPlan, frameAsset.id, generateId)] };
+              const held = freezeClip(rippleClip, holdPlan, frameAsset.id, generateId);
+              tl = { ...tl, clips: [...tl.clips, held], transitions: retargetTransitionsToHeldEnd(tl.transitions ?? [], rippleClip.id, held.id) };
             }
           }
           for (const u of rippled.overlayUpdates) dispatch({ type: 'UPDATE_OVERLAY', overlayId: u.id, updates: { start: u.startSec, ...(u.endSec !== undefined ? { end: u.endSec } : {}) } } as never);
@@ -264,6 +261,8 @@ export function useHostTimelineActions(d: HostActionDeps) {
         const next = addClipToTrack(tl, track.id, asset, at);
         const added = next.clips.find((c) => c.assetId === asset.id);
         setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts, ...(Number.isFinite(volume) && (volume as number) < 1 ? { volume: Math.max(0, volume as number) } : {}) } : c)) });
+        // the fit line the window showed before Add is an estimate; this one is what was really placed: the length of the audio file itself
+        tlStatus('added', `Added ${dur.toFixed(2)} s of narration (measured from the audio)${rippled && rippled.extendSec > 0 ? `; the scene is ${rippled.extendSec.toFixed(2)} s longer, later clips moved by the same amount` : ''}.`, { done: true, durationSec: dur, extendSec: rippled?.extendSec ?? 0 });
         // the quality check runs on what was just added; it opens only when something needs attention (see timeline-qa-dialog.tsx)
         window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
       },

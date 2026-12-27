@@ -62,6 +62,8 @@ export function shiftTiming(timing, trimStartSec) {
     speechStartSec: sh(timing.speechStartSec), speechEndSec: sh(timing.speechEndSec),
     words: timing.words.map((w) => ({ ...w, startSec: sh(w.startSec), endSec: sh(w.endSec) })),
     captions: timing.captions.map((c) => ({ ...c, startSec: sh(c.startSec), endSec: sh(c.endSec) })),
+    ...(timing.visemes ? { visemes: timing.visemes.map((v) => ({ ...v, startSec: sh(v.startSec) })) } : {}),
+    ...(timing.phonemes ? { phonemes: timing.phonemes.map((p) => ({ ...p, startSec: sh(p.startSec) })) } : {}),
   };
 }
 
@@ -74,5 +76,7 @@ export function scaleTiming(timing, rate) {
     speechStartSec: sc(timing.speechStartSec), speechEndSec: sc(timing.speechEndSec),
     words: timing.words.map((w) => ({ ...w, startSec: sc(w.startSec), endSec: sc(w.endSec) })),
     captions: timing.captions.map((c) => ({ ...c, startSec: sc(c.startSec), endSec: sc(c.endSec) })),
+    ...(timing.visemes ? { visemes: timing.visemes.map((v) => ({ ...v, startSec: sc(v.startSec), durSec: Number((v.durSec / rate).toFixed(3)) })) } : {}),
+    ...(timing.phonemes ? { phonemes: timing.phonemes.map((p) => ({ ...p, startSec: sc(p.startSec) })) } : {}),
   };
 }

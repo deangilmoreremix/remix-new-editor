@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, run, warmDevServer } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, expectNoPaid, run, warmDevServer } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3231';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/wave6-timeline-hold-loop');
@@ -34,7 +34,7 @@ async function scenario(browser, kind, note) {
   const context = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
   await disableTours(context);
   await warmDevServer(context, APP);
-  const { paid } = watchNetwork(context);
+  const net = watchNetwork(context);
   const page = await context.newPage();
   page.on('dialog', (d) => d.accept());
   page.on('pageerror', (e) => note('pageerror', String(e).slice(0, 200)));
@@ -145,6 +145,9 @@ async function scenario(browser, kind, note) {
   const qa = page.locator('[role="dialog"]').filter({ hasText: /quality|check/i }).first();
   if (await qa.isVisible().catch(() => false)) await page.keyboard.press('Escape');
   await page.screenshot({ path: path.join(OUT, `${kind}-timeline-after-add.png`) });
+  // what was really placed (not the estimate shown before Add): the audio file's own length, reported by the Timeline Editor after Add
+  const addedStatus = await page.locator('[data-status="added"]').first().innerText({ timeout: 3000 }).catch(() => '');
+  note(`${kind}: added line`, addedStatus);
 
   // ── ONE undo puts the scene back (picture, held / looped pieces, narration), ONE redo brings them all back; the later clip moves back and forth with it ──
   const clipCount = () => page.locator('.clip-card').count();
@@ -163,6 +166,14 @@ async function scenario(browser, kind, note) {
   for (const x of laterAfter) expect(Math.abs(x - laterBefore[0] - rippleSec), 'the later clip and its sound move together').toBeLessThan(0.01);
   expect(Math.abs(rippleSec - sceneExtension), 'the later clip moved right by exactly the extension of the scene').toBeLessThan(0.05);
   expect(Math.abs((narr.start + narr.w / pps) - sceneEnd), 'the scene ends where the narration ends').toBeLessThan(0.1);
+  // the line after Add reports the length of the audio that was really placed: the narration clip on the timeline is that long (within one frame), and it is NOT the preview's length (the fit sped it up)
+  const placedSec = narr.w / pps;
+  if (addedStatus) {
+    const shown = Number((/Added ([\d.]+) s of narration/.exec(addedStatus) || [])[1]);
+    note(`${kind}: placed narration`, { addedLine: shown, clipCardSec: Number(placedSec.toFixed(3)), previewAudioSec: narrationSec });
+    expect(Math.abs(shown - placedSec), 'the "Added" line equals the placed narration clip length (within a frame)').toBeLessThan(1 / 24 + 0.03);
+    expect(Math.abs(shown - sceneExtension - CLIP_SEC), 'and the scene was extended to hold exactly that audio').toBeLessThan(0.1);
+  }
   await page.waitForTimeout(8000); // let background media work after the add settle: it must not add undo steps of its own (it used to, which made Undo do nothing for the loop)
   const afterAdd = await clipCount();
   const redoBtn = page.locator('[data-testid="tl-redo"]');
@@ -194,7 +205,8 @@ async function scenario(browser, kind, note) {
   const dl = page.waitForEvent('download', { timeout: 15 * 60 * 1000 });
   await page.locator('.export-settings__render-btn').click();
   const mp4 = path.join(OUT, `${kind}.mp4`); await (await dl).saveAs(mp4);
-  expect(paid, 'no paid host was contacted').toEqual([]);
+  const verdict = expectNoPaid(net); // same test as the generation: fails on an empty capture or any paid endpoint
+  note(`${kind}: paid-request check`, { captured: verdict.total, hosts: verdict.hosts, paid: verdict.paid });
   await context.close();
   return { mp4, narrationSec, extendSec, work, rippleSec, laterStart: laterAfter[0], sceneExtension };
 }

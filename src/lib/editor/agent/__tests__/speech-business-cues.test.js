@@ -82,7 +82,9 @@ describe('business cues from verified, approved website facts', () => {
     const r = planBusinessCues({ ...base, approved: [key('product'), key('cta')] });
     const patches = cuePatches(r);
     expect(patches.find((p) => p.layerId === 'cta').patch).toMatchObject({ visible: true, text: 'Book your appointment' });
-    expect(Object.keys(patches.find((p) => p.layerId === 'productImage').patch).sort()).toEqual(['endFrame', 'imageUrl', 'startFrame', 'visible']);
+    expect(Object.keys(patches.find((p) => p.layerId === 'productImage').patch).sort()).toEqual(['animationDelay', 'endFrame', 'imageUrl', 'startFrame', 'visible']);
+    // a layer's own entrance delay (a template's slide-wipe or card flip waits seconds) must not push the offer / CTA past its spoken word
+    expect(patches.every((p) => p.patch.animationDelay === 0)).toBe(true);
   });
 });
 

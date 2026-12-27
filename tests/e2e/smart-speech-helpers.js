@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { expect } from '@playwright/test';
+import { assertNoPaidRequests } from '../../scripts/speech-live/paidRequestCheck.mjs';
 
 // A paid inference call: a provider API host, or one of the app's own /api/ inference routes. The app's source modules
 // (/src/..., which happen to be named recast/image-editor) and static images on cdn.muapi.ai are not inference calls.
@@ -26,8 +27,21 @@ export async function disableTours(context) {
 export function watchNetwork(context) {
   const seen = new Set();
   const paid = [];
-  context.on('request', (r) => { try { seen.add(new URL(r.url()).host); } catch { /* ignore */ } if (isInference(r.url())) paid.push(r.url()); });
-  return { seen, paid };
+  const urls = [];
+  context.on('request', (r) => { urls.push(r.url()); try { seen.add(new URL(r.url()).host); } catch { /* ignore */ } if (isInference(r.url())) paid.push(r.url()); });
+  return { seen, paid, urls };
+}
+
+/**
+ * The paid-request assertion. Call it in the SAME test that generated the speech, after the generation: it fails when nothing was captured
+ * (an empty list proves nothing), when a paid speech/inference endpoint was contacted, and (strict, the default off here because some
+ * specs load studio sample media from cdn.muapi.ai) when a host outside the free allow-list was contacted. Returns the summary for the evidence file.
+ */
+export function expectNoPaid(net, { strictHosts = false } = {}) {
+  expect(net.urls.length, 'requests were captured during the generation').toBeGreaterThan(0);
+  expect(net.seen.size, 'at least one host was seen').toBeGreaterThan(0);
+  expect(net.paid, 'no paid inference request').toEqual([]);
+  return assertNoPaidRequests(net.urls, { strictHosts });
 }
 
 /** A silent 12 s 1280x720 H.264 test video, so the upload path is real and the only sound in the export is the narration. */

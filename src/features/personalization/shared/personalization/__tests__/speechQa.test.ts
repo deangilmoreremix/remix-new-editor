@@ -33,6 +33,17 @@ describe('runSpeechQa', () => {
     expect(by(c, 'captionBounds').status).toBe('fail')
     expect(by(c, 'captionText').status).toBe('warn')
   })
+  it('fails captions that end before they start or overlap the previous one, passes ordered ones', () => {
+    const ok = runSpeechQa({ script: 'Hi Sarah', captions: [{ id: '1', start: 0, end: 1, text: 'Hi' }, { id: '2', start: 1, end: 2, text: 'Sarah' }], videoSec: 5 })
+    expect(by(ok, 'captionOrder').status).toBe('pass')
+    expect(by(runSpeechQa({ script: 'Hi Sarah', captions: [{ id: '1', start: 0, end: 1.5, text: 'Hi' }, { id: '2', start: 1, end: 2, text: 'Sarah' }], videoSec: 5 }), 'captionOrder').status).toBe('fail')
+    expect(by(runSpeechQa({ script: 'Hi', captions: [{ id: '1', start: 2, end: 1, text: 'Hi' }], videoSec: 5 }), 'captionOrder').status).toBe('fail')
+  })
+  it('flags a cue shown more than 0.3 s from its spoken word as drifted, and passes one within 0.3 s', () => {
+    const c = runSpeechQa({ script: 'a', layerCues: [{ layerId: 'offer', spokenAtSec: 4, shownAtSec: 6 }, { layerId: 'logo', spokenAtSec: 1, shownAtSec: 1.2 }] })
+    expect(by(c, 'cue-offer').status).toBe('warn')
+    expect(by(c, 'cue-logo').status).toBe('pass')
+  })
   it('never passes pronunciation: a heard name is still a review item, a missing one says brand names are often misheard', () => {
     const base = { script: 'Hi Sarah, welcome to Acme Dental', expected: { name: 'Sarah', business: 'Acme Dental' } }
     expect(by(runSpeechQa(base), 'say-name').status).toBe('review')

@@ -18,6 +18,7 @@ import { ctcModelFor, editWordTiming } from './ctcAlignCore.js';
 import { buildTtsTiming, TIMING_MODEL_LABEL, TIMING_MODEL_MB } from './speechTiming.js';
 import { withSceneLock, describeFit, protectedPhrases, protectedCut } from './speechTarget.js';
 import { nativeTimingFor } from './speechNativeTiming.js';
+import { stampTiming } from './speechTimingGuard.js';
 import { splitSentences, createSentenceVoicer, decodeUrlToMono, encodeWav } from './speechSentences.js';
 import { planSpeechFit, shiftTiming, scaleTiming, DEFAULT_MAX_STRETCH } from './speechFit.js';
 import { shortenCandidates } from '../../../features/personalization/shared/personalization/localAI/fitting/shortenLine';
@@ -1078,7 +1079,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           draw();
           return;
         }
-        if (timing) tts.timing = timing;
+        if (timing) tts.timing = stampTiming(timing, tts, place.duration);
         if (fit) tts.fit = { rate: fit.rate, ...(fit.stretchRate > 1.001 ? { stretchRate: fit.stretchRate } : {}), extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
         const timingWarnings = [...issues, ...(timing && !timing.verified ? ['The word timing is an estimate, so it is not shown as verified.'] : [])];
         noteUsed(voiceKey(d.provider, d.voice), d.language, storage);

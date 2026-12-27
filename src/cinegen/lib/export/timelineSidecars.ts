@@ -2,6 +2,7 @@
 // (same startTime / trim / speed the Export tab hands to the renderer). Format writers are the shared ones in src/lib/export/sidecars.ts.
 import type { Timeline } from '../../types/timeline';
 import { clipEffectiveDuration, clipEndTime } from '../../types/timeline';
+import { usableTiming } from '../../../lib/editor/agent/speechTimingGuard.js';
 import { cuesForSpeech, timingMetadata, type Cue, type PlacedItem, type SpeechWordsLike } from '../../../lib/export/sidecars';
 
 interface TtsLike extends SpeechWordsLike { text?: string; voice?: string; provider?: string; timing?: SpeechWordsLike; language?: string; fallback?: string }
@@ -12,7 +13,7 @@ export function timelineCues(tl: Timeline): Cue[] {
     const tts = (c as { tts?: TtsLike }).tts;
     if (tts) {
       // the speech starts where the clip starts on the timeline; the words are seconds from the start of the audio file
-      const timing = tts.timing ?? tts;
+      const timing = (usableTiming(tts, c.duration) as SpeechWordsLike | null) ?? (tts.timing ? { words: [] } as unknown as SpeechWordsLike : tts);
       out.push(...cuesForSpeech({ ...timing, language: tts.language ?? timing.language, script: String(tts.fallback || tts.text || timing.script || '') }, c.startTime - c.trimStart / Math.max(0.1, c.speed), `speech-${c.id}`)
         .filter((q) => q.end > c.startTime && q.start < clipEndTime(c) + 0.01));
     }

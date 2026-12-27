@@ -1,6 +1,15 @@
 // [remix] TLN-006 AutoSync: lines of narration are moved so that their first spoken word lands on the start of the nearest scene.
 // Pure plan; the Timeline Editor's simple mode applies it (timeline-workflow-bar.tsx -> timeline-host-actions.ts) and the render reads the moved clips.
 import type { Clip, Timeline } from '@cinegen/types/timeline';
+import { usableTiming, sanitizeWordTimes } from '../../../lib/editor/agent/speechTimingGuard.js';
+
+type Words = Array<{ word: string; startSec: number; endSec: number }>;
+/** The narration's word times, only when they belong to this clip's current audio, and always drawable (inside the audio, in order). */
+const wordsOf = (c: Clip): Words => {
+  const tts = c.tts as { timing?: { words?: Words } } | undefined;
+  const t = usableTiming(tts, c.duration) as { words?: Words } | null;
+  return t?.words ? (sanitizeWordTimes(t.words, c.duration) as Words) : [];
+};
 
 export interface SyncMove { clipId: string; fromSec: number; toSec: number; sceneSec: number }
 export interface SyncPlan { moves: SyncMove[]; inSync: number; note: string }
@@ -9,7 +18,7 @@ const spanOf = (c: Clip) => (c.duration - c.trimStart - c.trimEnd) / (c.speed ||
 
 /** When the first word is heard on the timeline (the clip start plus the leading silence the timing measured). */
 export function firstSoundSec(c: Clip): number {
-  const words = ((c.tts as { timing?: { words?: Array<{ startSec: number }> } } | undefined)?.timing?.words) ?? [];
+  const words = wordsOf(c);
   const lead = words.length ? Math.max(0, words[0].startSec - c.trimStart) / (c.speed || 1) : 0;
   return c.startTime + lead;
 }
@@ -45,7 +54,7 @@ export function planAutoSync(tl: Timeline, sceneStarts: number[], maxShiftSec = 
 
 /** [remix] TLN-014: caption words (timeline ms) for a narration clip, from the timing the voice made (honors trim and speed). */
 export function captionsFromSpeech(c: Clip): Clip['captions'] | null {
-  const words = ((c.tts as { timing?: { words?: Array<{ word: string; startSec: number; endSec: number }> } } | undefined)?.timing?.words) ?? [];
+  const words = wordsOf(c);
   if (!words.length) return null;
   const sp = c.speed || 1;
   const at = (sec: number) => Math.round((c.startTime + (sec - c.trimStart) / sp) * 1000);
