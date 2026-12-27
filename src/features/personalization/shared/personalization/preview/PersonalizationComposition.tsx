@@ -1027,9 +1027,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                       {ctaStroke && layer.typography && box.lines ? (
                         // Outlined label: a true SVG stroke under the label rows (the pill's text-shadow ring is not used).
-                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis)}</div>)} />
+                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)} />
                       ) : box.lines && box.lines.length > 0
-                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis)}</div>)
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)
                         : text}
                     </TextOpacityGroup>
                   </span>
@@ -1172,7 +1172,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
-                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis) : '\u00A0'}
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis, true) : '\u00A0'}
                           </div>
                         ))
                       : wordMode

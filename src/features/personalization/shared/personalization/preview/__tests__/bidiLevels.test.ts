@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render } from '@testing-library/react'
 import React from 'react'
-import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, overrideRun, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
+import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, openAtLines, overrideRun, pieceStarts, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
 
 const LRE = '\u202A', RLE = '\u202B', PDF = '\u202C', LRO = '\u202D', RLO = '\u202E', LRI = '\u2066', RLI = '\u2067', FSI = '\u2068', PDI = '\u2069', RLM = '\u200F', LRM = '\u200E'
 const AR = 'خ'
@@ -139,7 +139,15 @@ describe('overrides drawn exactly for the exporter (final21)', () => {
     const hebrew = render(React.createElement('div', null, overrideRun('אבג', 'L', 0))).container
     expect(hebrew.textContent).toBe('גבא')
     const arabic = render(React.createElement('div', null, overrideRun('خدمة', 'L', 0))).container.textContent as string
-    expect(arabic).toBe('\uFE94\uFEE3\uFEAA\uFEA7')
+    // Chromium joins a forced left-to-right Arabic run with the chain read the other way (measured against a browser-drawn LRO): the last letter has no letter before it in that
+    // chain (isolated ta marbuta), the meem joins the dal after it (initial), the dal ends the chain (final), the first letter has nothing after it (isolated kha)
+    expect(arabic).toBe('\uFE93\uFEE3\uFEAA\uFEA5')
+    // right-to-left override: the normal reading chain, and lam + alef stay one ligature
+    const rlo = render(React.createElement('div', null, overrideRun('خدمة', 'R', 0))).container.textContent as string
+    expect(rlo).toBe('\uFEA7\uFEAA\uFEE3\uFE94')
+    expect(render(React.createElement('div', null, overrideRun('لا', 'R', 0))).container.textContent).toBe('\uFEFB')
+    // in an LRO there is no ligature: lam and alef are drawn separately
+    expect(render(React.createElement('div', null, overrideRun('لا', 'L', 0))).container.textContent).not.toBe('\uFEFB')
   })
   it('realRuns wraps each forced word and leaves the rest of the line alone', () => {
     const t = `Save ${RLO}(20%) today${PDF} now`
@@ -148,6 +156,23 @@ describe('overrides drawn exactly for the exporter (final21)', () => {
     const runs = [...out.querySelectorAll('[data-testid="override-run"]')].map((n) => n.textContent)
     expect(runs).toEqual(['(%02)', 'yadot'])
     expect(out.textContent?.startsWith('Save ')).toBe(true)
+  })
+  it('an override opened on one wrapped line holds on the next: the line starts with the controls still open', () => {
+    const lines = [`${AR} ${LRO}${AR} (b)`, `${AR} c${PDF} d`, 'e f']
+    const open = openAtLines(lines)
+    expect(open).toEqual(['', LRO, ''])
+    const a = analyzeRuns(lines.join(' '))
+    const starts = pieceStarts(lines)
+    // the second line begins with the open override, the first (nothing open) and the third (closed) do not
+    expect(text(realRuns(lines[1], starts[1], a, true))?.startsWith(LRO)).toBe(true)
+    expect(text(realRuns(lines[0], starts[0], a, true))?.startsWith(LRO)).toBe(false)
+    expect(text(realRuns(lines[2], starts[2], a, true))?.startsWith(LRO)).toBe(false)
+    // without `carry` nothing is added; text with no override has nothing to carry
+    expect(text(realRuns(lines[1], starts[1], a))?.startsWith(LRO)).toBe(false)
+    expect(openAtLines(['a (b)', 'c d'])).toEqual(['', ''])
+    // nested: an RLO inside an LRO carries both, in order
+    const nested = [`${AR} ${LRO}a ${RLO}(b)`, `c${PDF} d${PDF}`]
+    expect(openAtLines(nested)[1]).toBe(`${LRO}${RLO}`)
   })
   it('never throws on odd input', () => {
     for (const t of [`${RLO}`, `${LRO}${PDF}${PDF}`, `${RLO}${'(' .repeat(200)}`, `${LRO}${AR}${AR}\u064E${AR}`]) expect(() => realRuns(t, 0, analyzeRuns(t))).not.toThrow()

@@ -359,7 +359,7 @@ const BN_CHAR = /[\u00AD\u200B-\u200D\u2060\uFEFF]/
 export const neutralizeBidiOverrides = (text: string): string => (text && /[\u202D\u202E]/.test(text) ? text.replace(/\u202D/g, '\u202A').replace(/\u202E/g, '\u202B') : text)
 /** True when the text holds an explicit embedding, override or isolate control (U+202A to U+202E, U+2066 to U+2069). */
 export const hasExplicitBidi = (text: string): boolean => /[\u202A-\u202E\u2066-\u2069]/.test(text)
-export function resolveLevels(text: string, paragraphRtl?: boolean, forcedOut?: Array<'L' | 'R' | null>): number[] {
+export function resolveLevels(text: string, paragraphRtl?: boolean, forcedOut?: Array<'L' | 'R' | null>, openOut?: string[]): number[] {
   const chars = [...text]
   const n = chars.length
   const matchPdi: number[] = chars.map(() => -1)
@@ -381,8 +381,8 @@ export function resolveLevels(text: string, paragraphRtl?: boolean, forcedOut?: 
   const type: BidiClass[] = chars.map((c) => (isInitiator(c) || c === '\u2069' ? 'ON' : bidiClassOf(c)))
   const removed: boolean[] = chars.map((c) => isEmbedding(c) || BN_CHAR.test(c))
   // X1 to X8
-  type Entry = { level: number; override: 'L' | 'R' | null; isolate: boolean }
-  const stack: Entry[] = [{ level: base, override: null, isolate: false }]
+  type Entry = { level: number; override: 'L' | 'R' | null; isolate: boolean; ctl: string }
+  const stack: Entry[] = [{ level: base, override: null, isolate: false, ctl: '' }]
   let overflowIsolate = 0
   let overflowEmbedding = 0
   let validIsolate = 0
@@ -391,10 +391,12 @@ export function resolveLevels(text: string, paragraphRtl?: boolean, forcedOut?: 
     const c = chars[i]
     const top = stack[stack.length - 1]
     level[i] = top.level
+    // The controls still open before this character (what a new line must start with to carry them over, see `RunAnalysis.open`).
+    if (openOut) openOut[i] = stack.length > 1 ? stack.slice(1).map((e) => e.ctl).join('') : ''
     if (forcedOut) forcedOut[i] = top.override && !isEmbedding(c) && !isInitiator(c) && c !== '\u2069' && !BN_CHAR.test(c) ? top.override : null
     if (c === '\u202A' || c === '\u202B' || c === '\u202D' || c === '\u202E') {
       const nl = next(top.level, c === '\u202B' || c === '\u202E')
-      if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) stack.push({ level: nl, override: c === '\u202D' ? 'L' : c === '\u202E' ? 'R' : null, isolate: false })
+      if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) stack.push({ level: nl, override: c === '\u202D' ? 'L' : c === '\u202E' ? 'R' : null, isolate: false, ctl: c })
       else if (overflowIsolate === 0) overflowEmbedding++
     } else if (c === '\u202C') {
       if (overflowIsolate > 0) { /* nothing */ } else if (overflowEmbedding > 0) overflowEmbedding--
@@ -403,7 +405,7 @@ export function resolveLevels(text: string, paragraphRtl?: boolean, forcedOut?: 
       if (top.override) type[i] = top.override
       const rtl = c === '\u2067' || (c === '\u2068' && (firstStrongRtl(i + 1, matchPdi[i] >= 0 ? matchPdi[i] : n) ?? false))
       const nl = next(top.level, rtl)
-      if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) { validIsolate++; stack.push({ level: nl, override: null, isolate: true }) } else overflowIsolate++
+      if (nl <= MAX_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) { validIsolate++; stack.push({ level: nl, override: null, isolate: true, ctl: c }) } else overflowIsolate++
     } else if (c === '\u2069') {
       if (overflowIsolate > 0) overflowIsolate--
       else if (validIsolate > 0) {
@@ -536,7 +538,9 @@ const NO_CONTEXTUAL = { fontFeatureSettings: '"calt" 0', fontVariantLigatures: '
  *    its counterpart inside a left-to-right isolate (drawn as it is, in the browser and in the canvas) between two right-to-left marks, so it keeps the place the pair gave it.
  * `analyzeRuns` decides it once for the whole paragraph (white space left out), `realRuns` writes a piece of it (a line, word, unit or part) starting at `start` characters in.
  */
-export interface RunAnalysis { unspaced: boolean[]; swap: boolean[]; /** Per character: the direction an override (LRO / RLO) forces on it, or null. */ forced?: Array<'L' | 'R' | null> }
+export interface RunAnalysis { unspaced: boolean[]; swap: boolean[]; /** Per character: the direction an override (LRO / RLO) forces on it, or null. */ forced?: Array<'L' | 'R' | null>
+  /** Per character (white space left out, like `forced`): the explicit controls still open before it, only for text with an override. A wrapped line starts with them so an override opened on an earlier line holds on this one. */
+  open?: string[] }
 const unspacedStyle = { letterSpacing: 0 } as const
 const SPACE_OR_MARK = /[\s\u200e\u200f\u061c\u2066-\u2069]/
 const MATH_MIRROR = '∈∋∉∌∊∍∋∈∌∉∍∊∼∽∽∼≃⋍≅≌≌≅≒≓≓≒≔≕≕≔≤≥≥≤≦≧≧≦≨≩≩≨≪≫≫≪≲≳≳≲≴≵≵≴≶≷≷≶≸≹≹≸≺≻≻≺≼≽≽≼≾≿≿≾⊀⊁⊁⊀⊂⊃⊃⊂⊄⊅⊅⊄⊆⊇⊇⊆⊈⊉⊉⊈⊊⊋⊋⊊⊏⊐⊐⊏⊑⊒⊒⊑⊢⊣⊣⊢⊰⊱⊱⊰⊲⊳⊳⊲⊴⊵⊵⊴⊶⊷⊷⊶⋉⋊⋊⋉⋋⋌⋌⋋⋍≃⋐⋑⋑⋐⋖⋗⋗⋖⋘⋙⋙⋘⋚⋛⋛⋚⋜⋝⋝⋜⋞⋟⋟⋞⋠⋡⋡⋠⋢⋣⋣⋢⋤⋥⋥⋤⋦⋧⋧⋦⋨⋩⋩⋨⋪⋫⋫⋪⋬⋭⋭⋬⋰⋱⋱⋰⋲⋺⋳⋻⋴⋼⋶⋽⋷⋾⋺⋲⋻⋳⋼⋴⋽⋶⋾⋷⟜⊸⦛∡⦠∢⦣∠⧏⧐⧐⧏⧑⧒⧒⧑⧔⧕⧕⧔⧵∕⩽⩾⩾⩽⩿⪀⪀⩿⪁⪂⪂⪁⪃⪄⪄⪃⪅⪆⪆⪅⪇⪈⪈⪇⪉⪊⪊⪉⪋⪌⪌⪋⪍⪎⪎⪍⪏⪐⪐⪏⪑⪒⪒⪑⪓⪔⪔⪓⪕⪖⪖⪕⪗⪘⪘⪗⪙⪚⪚⪙⪛⪜⪜⪛⪝⪞⪞⪝⪟⪠⪠⪟⪯⪰⪰⪯⪱⪲⪲⪱⪳⪴⪴⪳⪵⪶⪶⪵⪷⪸⪸⪷⪹⪺⪺⪹⫞⊦⫣⊩⫤⊨⫥⊫⫮∤⫹⫺⫺⫹⯾∟⸢⸣⸣⸢⸤⸥⸥⸤﹙﹚﹚﹙﹛﹜﹜﹛﹝﹞﹞﹝﹤﹥﹥﹤＜＞＞＜'
@@ -566,17 +570,20 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
   const swap = Array.from({ length: n }, () => false)
   // Overrides (LRO / RLO): the exporter draws each word as a token of its own, so a forced character carries its own override control in `realRuns`.
   let forced: Array<'L' | 'R' | null> | undefined
+  let open: string[] | undefined
   if (/[\u202D\u202E]/.test(text)) {
     const raw: Array<'L' | 'R' | null> = all.map(() => null)
-    resolveLevels(text, paragraphRtl, raw)
+    const rawOpen: string[] = all.map(() => '')
+    resolveLevels(text, paragraphRtl, raw, rawOpen)
     forced = Array.from({ length: n }, () => null)
     all.forEach((_, i) => { if (compact[i] >= 0) (forced as Array<'L' | 'R' | null>)[compact[i]] = raw[i] })
     // A left-to-right override in a left-to-right paragraph with no right-to-left letter anywhere changes nothing the exporter could get wrong: the text is left as it is.
     if (!(paragraphRtl ?? isRtlText(text)) && !all.some((c) => strongClass(c) === 'R' || strongClass(c) === 'AL')) forced = forced.map((d) => (d === 'L' ? null : d))
+    if (forced.some(Boolean)) { open = Array.from({ length: n }, () => ''); all.forEach((_, i) => { if (compact[i] >= 0) (open as string[])[compact[i]] = rawOpen[i] }) }
   }
   if (!all.some((ch) => MIRROR[ch])) {
     // Nothing to mirror: only the letter-spacing runs after Arabic text are left to find.
-    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap, forced }
+    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap, forced, open }
   }
   let arabic = false
   all.forEach((ch, i) => { if (compact[i] < 0) return; const c = strongClass(ch); if (c) arabic = c === 'AL'; else if (arabic && /[\p{N}\p{P}\p{S}]/u.test(ch)) unspaced[compact[i]] = true })
@@ -585,7 +592,7 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
     const levels = resolveLevels(text, paragraphRtl)
     all.forEach((ch, i) => { if (MIRROR[ch] && compact[i] >= 0) swap[compact[i]] = levels[i] % 2 === 1 })
   }
-  return { unspaced, swap, forced }
+  return { unspaced, swap, forced, open }
 }
 /**
  * Arabic joining type of a character (D dual-joining, R right-joining, T transparent mark, U none): what a letter needs from its neighbours to keep the shape the browser
@@ -643,12 +650,16 @@ export function overrideRun(run: string, dir: 'L' | 'R', key: number): React.Rea
     const p = prevBase(k)
     const n = nextBase(k)
     // lam + alef is one ligature glyph
-    if (g[0] === '\u0644' && n === k + 1 && 'آأإا'.includes(clusters[n][0])) {
+    if (dir === 'R' && g[0] === '\u0644' && n === k + 1 && 'آأإا'.includes(clusters[n][0])) {
       const lig = forms.get(g[0] + clusters[n][0])
       if (lig) { const joinsPrevL = p >= 0 && kind[p] === 'D'; shown.push(lig[joinsPrevL && lig[1] ? 1 : 0] ?? g); shown.push(''); k++; continue }
     }
-    const joinsPrev = p >= 0 && kind[p] === 'D' && (kind[k] === 'D' || kind[k] === 'R')
-    const joinsNext = n >= 0 && kind[k] === 'D' && (kind[n] === 'D' || kind[n] === 'R')
+    // Chromium shapes a forced left-to-right run of Arabic letters with the joining chain read the other way (measured: in LRO "خدمات" the final letter has its initial form, the
+    // alef its final form, no lam-alef ligature), so for LRO the neighbours swap roles.
+    const before = dir === 'L' ? n : p
+    const after = dir === 'L' ? p : n
+    const joinsPrev = before >= 0 && kind[before] === 'D' && (kind[k] === 'D' || kind[k] === 'R')
+    const joinsNext = after >= 0 && kind[k] === 'D' && (kind[after] === 'D' || kind[after] === 'R')
     const f = forms.get(g[0])
     if (!f) { shown.push(g); continue }
     const marks = g.slice(1)
@@ -669,9 +680,17 @@ export function overrideRun(run: string, dir: 'L' | 'R', key: number): React.Rea
   if (text) kids.push(text)
   return <span key={key} data-testid="override-run" style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{kids}</span>
 }
+/** For each wrapped line of a paragraph, the explicit controls still open where it starts ('' when none): an override opened on an earlier line holds on this one. */
+export function openAtLines(lines: readonly string[]): string[] {
+  if (!lines.some((l) => /[\u202D\u202E]/.test(l))) return lines.map(() => '')
+  const a = analyzeRuns(lines.join(' '))
+  const starts = pieceStarts(lines)
+  return lines.map((_, i) => a.open?.[starts[i]] ?? '')
+}
 /** A piece of the paragraph written for the exporter's drawing; the piece itself when nothing in it needs it. */
-export function realRuns(piece: string, start: number, a: RunAnalysis | undefined): React.ReactNode {
+export function realRuns(piece: string, start: number, a: RunAnalysis | undefined, carry = false): React.ReactNode {
   if (!a) return piece
+  if (carry && a.open?.[start]) return <>{a.open[start]}{realRuns(piece, start, a)}</>
   const out: React.ReactNode[] = []
   let plain = ''
   let run = ''
@@ -799,6 +818,7 @@ export const OutlineStrokeUnderlay: React.FC<{
   const pad = strokePad(typography, fontSizePx) + Math.ceil(reach)
   const boxW = widthPx + 2 * pad
   const boxH = lines.length * lineH + 2 * pad
+  const carried = openAtLines(lines)
   // Right-to-left rows: SVG's "start" is the right edge, so the anchors swap sides.
   const rowAnchor = rtl ? (align === 'right' ? 'start' : align === 'left' ? 'end' : 'middle') : anchor
   // Per-unit mode: ONE shadow filter on the whole underlay (the shadow of all the outlined words together). A filter on each tiny per-character SVG made the
@@ -831,7 +851,7 @@ export const OutlineStrokeUnderlay: React.FC<{
               return (
                 <text key={i} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? rowWords(line, i).map((w, k) => (
                   <React.Fragment key={k}>{k > 0 ? ' ' : null}<tspan fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan></React.Fragment>
-                )) : line || ' '}</text>
+                )) : carried[i] ? carried[i] + line : line || ' '}</text>
               )
             })}
           </svg>

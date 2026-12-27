@@ -5,7 +5,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { analyzeRuns, mirrorOf, realRuns } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
+import { analyzeRuns, mirrorOf, pieceStarts, realRuns } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
 import { isRtlText } from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 
 /** The same analysis with every mirrored character's decision inverted: what the export would draw if each decision were wrong (the yardstick for sub-pixel residue). */
@@ -22,11 +22,11 @@ function flipped(text: string, rtl: boolean) {
  * as its counterpart (`realRuns`); one at an even level is written as itself inside a left-to-right isolate (the browser cannot mirror it there). Without this second branch
  * the probe could not catch an even-level decision that is wrong, because plain text is mirrored by the browser anyway.
  */
-function exporterView(text: string, a: ReturnType<typeof analyzeRuns>): React.ReactNode {
+function exporterView(text: string, a: ReturnType<typeof analyzeRuns>, offset = 0, carry = false): React.ReactNode {
   const out: React.ReactNode[] = []
   let seg = ''
-  let segStart = 0
-  let n = 0
+  let segStart = offset
+  let n = offset
   const flush = () => { if (seg) out.push(<React.Fragment key={out.length}>{realRuns(seg, segStart, a)}</React.Fragment>); seg = '' }
   for (const ch of text) {
     if (/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(ch)) { seg += ch; continue }
@@ -40,16 +40,49 @@ function exporterView(text: string, a: ReturnType<typeof analyzeRuns>): React.Re
     seg += ch; n++
   }
   flush()
-  return <>{out}</>
+  // A wrapped line starts with the controls still open from the lines before it (what the product does for its layout lines).
+  return <>{carry ? a.open?.[offset] ?? '' : ''}{out}</>
+}
+/**
+ * Where the browser itself breaks a paragraph at a fixed width: the words are measured in inline spans, grouped by their line, and joined back (a wrapped line is a run of the logical text).
+ * A case with `wrap` is drawn at that width with natural wrapping, so an override opened on one line really holds on the next, and the rewrite draws the same lines as separate rows.
+ */
+function wrapLines(text: string, wrap: number, dir: string): string[] {
+  const probe = document.createElement('div')
+  probe.className = 'row'
+  probe.dir = dir
+  probe.style.cssText = `direction:${dir};width:${wrap}px;white-space:normal;height:auto;line-height:50px;position:absolute;left:0;top:0;visibility:hidden`
+  const tokens = text.split(' ')
+  tokens.forEach((t, i) => { if (i) probe.appendChild(document.createTextNode(' ')); const sp = document.createElement('span'); sp.textContent = t; probe.appendChild(sp) })
+  document.body.appendChild(probe)
+  const spans = [...probe.querySelectorAll('span')]
+  const lines: string[][] = []
+  let top = -1
+  spans.forEach((sp, i) => { const t = Math.round(sp.getBoundingClientRect().top); if (t !== top) { lines.push([]); top = t } lines[lines.length - 1].push(tokens[i]) })
+  probe.remove()
+  return lines.map((l) => l.join(' '))
 }
 const w = window as unknown as Record<string, unknown>
-w.__render = (texts: Array<{ text: string; rtl?: boolean }>) => new Promise<void>((resolve) => {
+w.__lines = [] as string[][]
+w.__render = (texts: Array<{ text: string; rtl?: boolean; wrap?: number }>) => new Promise<void>((resolve) => {
   const root = document.getElementById('root')!
   root.innerHTML = ''
   const el = document.createElement('div'); root.appendChild(el)
   createRoot(el).render(<>{texts.map((t, i) => {
     const rtl = t.rtl ?? isRtlText(t.text)
     const dir = rtl ? 'rtl' : 'ltr'
+    if (t.wrap) {
+      const lines = wrapLines(t.text, t.wrap, dir)
+      ;(w.__lines as string[][])[i] = lines
+      const starts = pieceStarts(lines)
+      const wrapStyle: React.CSSProperties = { direction: dir, width: t.wrap, whiteSpace: 'normal', height: 'auto', lineHeight: '50px' }
+      const rows = (a: ReturnType<typeof analyzeRuns>) => lines.map((l, k) => <div key={k} style={{ whiteSpace: 'pre' }}>{exporterView(l, a, starts[k], true)}</div>)
+      return <React.Fragment key={i}>
+        <div className="row" data-k={i} dir={dir} style={wrapStyle}>{t.text}</div>
+        <div className="row" data-k={i} dir={dir} style={wrapStyle}>{rows(analyzeRuns(lines.join(' '), rtl))}</div>
+        <div className="row" data-k={i} dir={dir} style={wrapStyle}>{rows(flipped(lines.join(' '), rtl))}</div>
+      </React.Fragment>
+    }
     return <React.Fragment key={i}>
       <div className="row" data-k={i} dir={dir} style={{ direction: dir }}>{t.text}</div>
       <div className="row" data-k={i} dir={dir} style={{ direction: dir }}>{exporterView(t.text, analyzeRuns(t.text, rtl))}</div>
