@@ -16,6 +16,8 @@ import { persistLocalMedia } from '@cinegen/adapters/local-media-restore';
 import { resolveSpeechTarget } from '../../../lib/editor/agent/speechTarget.js';
 // @ts-expect-error plain JS
 import { planRipple } from '../../../lib/editor/agent/speechRipple.js';
+import { planHold, loopClips, freezeClip, type HoldKind } from '@cinegen/lib/occ/speech-hold';
+import { captureFrame } from '@cinegen/lib/occ/freeze-frame';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 import { extractWaveformPeaks } from '@cinegen/lib/editor/waveform';
 import { planAutoSync, applyAutoSync, captionsFromSpeech } from '@cinegen/lib/editor/auto-sync';
@@ -123,7 +125,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
    * Makes the picture clip longer by `extendSec` and pushes everything after it later: clips on every track, on-screen layers (overlays) and their cues.
    * Transitions follow their clips (they name them), and caption words follow the audio clips they are made from. Returns the new timeline and the layer changes; nothing is applied here.
    */
-  const rippleTimeline = useCallback((tl: Timeline, target: RippleTarget | undefined, extendSec: number | undefined) => {
+  const rippleTimeline = useCallback((tl: Timeline, target: RippleTarget | undefined, extendSec: number | undefined, held = false) => {
     if (!target?.rippleClipId || !(Number(extendSec) > 0)) return null;
     const clip = tl.clips.find((c) => c.id === target.rippleClipId);
     if (!clip) return null;
@@ -135,11 +137,12 @@ export function useHostTimelineActions(d: HostActionDeps) {
     if (!(plan.extendSec > 0)) return null;
     const byId = new Map(plan.updates.map((u) => [u.id, u]));
     const timeline: Timeline = { ...tl, clips: tl.clips.map((c) => {
-      if (c.id === clip.id) return { ...c, duration: c.duration + plan.extendSec * (c.speed || 1) };
+      // a held / looped scene keeps its own footage; the extra seconds become clips after it (added by the caller)
+      if (c.id === clip.id) return held ? c : { ...c, duration: c.duration + plan.extendSec * (c.speed || 1) };
       const u = byId.get(c.id);
       return u && u.kind === 'clip' ? { ...c, startTime: u.startSec } : c;
     }) };
-    return { timeline, overlayUpdates: plan.updates.filter((u) => u.kind === 'overlay') };
+    return { timeline, overlayUpdates: plan.updates.filter((u) => u.kind === 'overlay'), extendSec: plan.extendSec as number };
   }, []);
 
   // Smart Speech (classic editor's modal): generated audio -> asset + audio clip at the playhead, settings kept on the clip
@@ -147,6 +150,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
     const replaceId = preset && typeof preset === 'object' && 'replaceClipId' in preset ? preset.replaceClipId : undefined;
     openSmartSpeech({
       clips: () => timelineRef.current.clips,
+      holdPicture: true,
       target: () => ({ startSec: currentTimeRef.current, videoSec: Math.max(0, ...timelineRef.current.clips.map((c) => clipEndTime(c))) }),
       scenes: () => {
         const tl = timelineRef.current;
@@ -202,11 +206,14 @@ export function useHostTimelineActions(d: HostActionDeps) {
         const voiceovers = tl.clips.filter((c) => (c as { tts?: unknown }).tts).map((c) => ({ startSec: c.startTime, endSec: clipEndTime(c) }));
         // A selected still picture can be held longer without inventing footage, so the host can ripple what follows it (rippleTimeline above).
         // A selected video clip cannot (it would have to be frozen or looped), so those keep the older rule: the video grows only at its end.
-        const stillScene = sel.length === 1 && assetsRef.current.find((a) => a.id === sel[0].assetId)?.type === 'image';
+        // A selected video clip can now be held (last frame) or looped (plays again): the extra seconds become clips after it (speech-hold.ts).
+        // (a video clip is usually selected together with its linked sound clip: the picture clip is the scene)
+        const pics = sel.filter((c) => tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video');
+        const stillScene = pics.length === 1 && ['image', 'video'].includes(assetsRef.current.find((a) => a.id === pics[0].assetId)?.type ?? '');
         // TLN-030: a locked scene is never lengthened (the window opens with "Lock this scene's length" ticked)
         const ph = currentTimeRef.current;
         const sceneLocked = tl.clips.some((c) => c.sceneLocked && (sel.some((x) => x.id === c.id) || (ph >= c.startTime && ph < clipEndTime(c))));
-        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? sel[0].id : undefined, ...(sceneLocked ? { locked: true } : {}) };
+        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? pics[0].id : undefined, ...(sceneLocked ? { locked: true } : {}) };
       },
       add: async ({ url, duration, tts, name, startSec, target, fit, volume }) => {
         // where the line goes: an explicit start (modes), else where the window fitted it, else the playhead
@@ -227,9 +234,25 @@ export function useHostTimelineActions(d: HostActionDeps) {
         }
         // the scene was made longer to fit the line: later clips, layers and cues move later with it (the plan's own ripple), then the line is placed
         let tl = timelineRef.current;
-        const rippled = rippleTimeline(tl, target as RippleTarget | undefined, fit?.extendSec);
+        const rippleClip = tl.clips.find((c) => c.id === (target as RippleTarget | undefined)?.rippleClipId);
+        const rippleAsset = rippleClip && assetsRef.current.find((a) => a.id === rippleClip.assetId);
+        const holdKind: HoldKind | null = rippleAsset?.type === 'video' && Number(fit?.extendSec) > 0 ? ((fit as { hold?: HoldKind } | undefined)?.hold ?? 'freeze') : null;
+        const rippled = rippleTimeline(tl, target as RippleTarget | undefined, fit?.extendSec, !!holdKind);
         if (rippled) {
           tl = rippled.timeline;
+          const holdPlan = holdKind && rippleClip ? planHold(rippleClip, rippled.extendSec, holdKind) : null;
+          if (holdPlan && rippleClip) {
+            if (holdKind === 'loop') {
+              const linked = (rippleClip.linkedClipIds ?? []).map((id) => tl.clips.find((c) => c.id === id)).filter((c): c is Clip => !!c);
+              tl = { ...tl, clips: [...tl.clips, ...loopClips(rippleClip, holdPlan, generateId, linked)] };
+            } else {
+              const frame = await captureFrame(rippleAsset!.url, holdPlan.freezeSourceSec ?? 0);
+              const frameAsset: Asset = { id: generateId(), name: `${rippleClip.name} (last frame)`, type: 'image', url: URL.createObjectURL(frame.blob), width: frame.width, height: frame.height, createdAt: new Date().toISOString() } as Asset;
+              dispatch({ type: 'ADD_ASSET', asset: frameAsset });
+              void persistLocalMedia(frameAsset.id, frameAsset.url);
+              tl = { ...tl, clips: [...tl.clips, freezeClip(rippleClip, holdPlan, frameAsset.id, generateId)] };
+            }
+          }
           for (const u of rippled.overlayUpdates) dispatch({ type: 'UPDATE_OVERLAY', overlayId: u.id, updates: { start: u.startSec, ...(u.endSec !== undefined ? { end: u.endSec } : {}) } } as never);
         }
         // TLN-010: narration lives on its own "Smart Speech" track (one that is free at the playhead, else a new one), never on top of the footage's own audio

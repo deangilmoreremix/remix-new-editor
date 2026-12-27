@@ -1,0 +1,174 @@
+{
+  "results": {
+    "freeze": {
+      "ssimLateBC": 1,
+      "ssimLateAB": 0.988597,
+      "ssimHeldVsStart": 0.881307,
+      "ssimLateAC": 0.988597,
+      "ssimToLastClipFrame": 0.978387,
+      "ssimStartVsAgain": 0.884437,
+      "ssimStartVsMid": 0.930132,
+      "videoSec": 8.133333,
+      "audioSec": 8.149333,
+      "narrationSec": 11.648
+    },
+    "loop": {
+      "ssimLateBC": 0.895147,
+      "ssimLateAB": 0.906189,
+      "ssimHeldVsStart": 0.886417,
+      "ssimLateAC": 0.949077,
+      "ssimToLastClipFrame": 0.978621,
+      "ssimStartVsAgain": 0.995562,
+      "ssimStartVsMid": 0.930079,
+      "videoSec": 8.233333,
+      "audioSec": 8.234667,
+      "narrationSec": 11.808
+    }
+  },
+  "log": [
+    {
+      "t": "2026-12-27T01:10:52.674Z",
+      "k": "freeze: video on V1 and selected",
+      "v": {
+        "lanePieces": 1
+      }
+    },
+    {
+      "t": "2026-12-27T01:11:05.605Z",
+      "k": "freeze: narration length",
+      "v": {
+        "narrationSec": 11.648,
+        "clipSec": 3
+      }
+    },
+    {
+      "t": "2026-12-27T01:11:06.266Z",
+      "k": "freeze: fit status",
+      "v": "Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.5 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."
+    },
+    {
+      "t": "2026-12-27T01:11:25.647Z",
+      "k": "freeze: undo 1",
+      "v": {
+        "count": 7,
+        "redoEnabled": true
+      }
+    },
+    {
+      "t": "2026-12-27T01:11:26.684Z",
+      "k": "freeze: undo/redo clip elements",
+      "v": {
+        "afterAdd": 11,
+        "afterUndo": 7,
+        "afterRedo": 11,
+        "undoSteps": 1
+      }
+    },
+    {
+      "t": "2026-12-27T01:11:30.312Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T01:11:35.768Z",
+      "k": "freeze: exported",
+      "v": {
+        "videoSec": 8.133333,
+        "audioSec": 8.149333,
+        "narrationSec": 11.648
+      }
+    },
+    {
+      "t": "2026-12-27T01:11:37.605Z",
+      "k": "freeze: frame comparison",
+      "v": {
+        "ssimLateBC": 1,
+        "ssimLateAB": 0.988597,
+        "ssimHeldVsStart": 0.881307,
+        "ssimLateAC": 0.988597,
+        "ssimToLastClipFrame": 0.978387,
+        "ssimStartVsAgain": 0.884437,
+        "ssimStartVsMid": 0.930132,
+        "videoSec": 8.133333,
+        "audioSec": 8.149333,
+        "narrationSec": 11.648
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:06.273Z",
+      "k": "loop: video on V1 and selected",
+      "v": {
+        "lanePieces": 1
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:19.278Z",
+      "k": "loop: narration length",
+      "v": {
+        "narrationSec": 11.808,
+        "clipSec": 3
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:19.918Z",
+      "k": "loop: fit status",
+      "v": "Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.6 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."
+    },
+    {
+      "t": "2026-12-27T01:12:39.948Z",
+      "k": "loop: undo 1",
+      "v": {
+        "count": 16,
+        "redoEnabled": false
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:41.179Z",
+      "k": "loop: undo 2",
+      "v": {
+        "count": 16,
+        "redoEnabled": false
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:41.192Z",
+      "k": "loop: undo/redo clip elements",
+      "v": {
+        "afterAdd": 16,
+        "afterUndo": 16,
+        "afterRedo": 16,
+        "undoSteps": 2
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:44.821Z",
+      "k": "pageerror",
+      "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+    },
+    {
+      "t": "2026-12-27T01:12:52.992Z",
+      "k": "loop: exported",
+      "v": {
+        "videoSec": 8.233333,
+        "audioSec": 8.234667,
+        "narrationSec": 11.808
+      }
+    },
+    {
+      "t": "2026-12-27T01:12:55.133Z",
+      "k": "loop: frame comparison",
+      "v": {
+        "ssimLateBC": 0.895147,
+        "ssimLateAB": 0.906189,
+        "ssimHeldVsStart": 0.886417,
+        "ssimLateAC": 0.949077,
+        "ssimToLastClipFrame": 0.978621,
+        "ssimStartVsAgain": 0.995562,
+        "ssimStartVsMid": 0.930079,
+        "videoSec": 8.233333,
+        "audioSec": 8.234667,
+        "narrationSec": 11.808
+      }
+    }
+  ]
+}
