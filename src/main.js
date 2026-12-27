@@ -206,6 +206,11 @@ try {
     return;
   }
   const guidePath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
+  if (guidePath === 'demos' || /^demos\/[a-z0-9-]+$/.test(guidePath)) {
+    const { mountDemoPage } = await import('./components/guides/mountDemoPage.js');
+    mountDemoPage(app, guidePath.slice('demos/'.length));
+    return;
+  }
   if (guidePath === 'studios' || /^studios\/[a-z0-9-]+$/.test(guidePath)) {
     const { mountGuidePage } = await import('./components/guides/mountGuidePage.js');
     mountGuidePage(app, guidePath.slice('studios/'.length));
