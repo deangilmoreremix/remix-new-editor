@@ -33,6 +33,14 @@ final readonly class HostPracticeContext
     private const int MAX_ID_LENGTH = 120;
     private const int MAX_TOTAL_LENGTH = 1200;
 
+    /** The discovered business facts: a JSON object in the `discovered` query parameter, validated field by field (see discovered()). */
+    public const string DISCOVERED_KEY = 'discovered';
+    private const int MAX_DISCOVERED_LENGTH = 1500;
+    private const int MAX_DISCOVERED_NAME = 120;
+    private const int MAX_DISCOVERED_WEBSITE = 160;
+    private const int MAX_DISCOVERED_ITEM = 160;
+    private const int MAX_DISCOVERED_ITEMS = 6;
+
     /** Only the studio's own sources are honoured: anything else lands home, exactly as before. */
     private const array SOURCES = ['leadfinder', 'video', 'academy', 'library', 'dashboard'];
 
@@ -75,6 +83,11 @@ final readonly class HostPracticeContext
         if (!isset($values['source'])) {
             return null;
         }
+        // The discovered facts have their own cap, so they never eat the ids' budget; invalid or oversized ones are dropped whole.
+        $discovered = self::cleanDiscovered($query[self::DISCOVERED_KEY] ?? null);
+        if (null !== $discovered) {
+            $values[self::DISCOVERED_KEY] = $discovered;
+        }
 
         return new self($values);
     }
@@ -101,6 +114,11 @@ final readonly class HostPracticeContext
             if (isset($stored['context'][$key]) && \is_string($stored['context'][$key])) {
                 $values[$key] = $stored['context'][$key];
             }
+        }
+
+        $discovered = self::cleanDiscovered($stored['context'][self::DISCOVERED_KEY] ?? null);
+        if (null !== $discovered) {
+            $values[self::DISCOVERED_KEY] = $discovered;
         }
 
         return isset($values['source']) && \in_array($values['source'], self::SOURCES, true) ? new self($values) : null;
@@ -272,9 +290,136 @@ final readonly class HostPracticeContext
                 $lines[] = 'Training deal size: about $'.number_format((int) $this->values['dealValue']).' (a simulated figure for practice, not a real price or a guaranteed result).';
             }
         }
+        foreach ($this->discoveredLines() as $line) {
+            $lines[] = $line;
+        }
         $lines[] = 'The buyer is a simulated persona, not a real business; the seller must still discover their real situation through questions.';
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * The facts the studio discovered, split by origin so the writer never presents a guess as a finding. Empty without any.
+     *
+     * @return list<string>
+     */
+    private function discoveredLines(): array
+    {
+        $facts = isset($this->values[self::DISCOVERED_KEY]) ? json_decode($this->values[self::DISCOVERED_KEY], true) : null;
+        if (!\is_array($facts)) {
+            return [];
+        }
+        $real = [];
+        $simulated = [];
+        foreach ($facts['items'] as $item) {
+            if ('discovered' === $item['source']) {
+                $real[] = '- '.$item['text'];
+            } else {
+                $simulated[] = '- '.$item['text'];
+            }
+        }
+        $lines = [];
+        if ([] !== $real || isset($facts['website'])) {
+            $lines[] = "Discovered from the business's own website (real):";
+            $lines[] = '- Name: '.$facts['name'];
+            if (isset($facts['website'])) {
+                $lines[] = '- Website: '.$facts['website'];
+            }
+            array_push($lines, ...$real);
+        }
+        if ([] !== $simulated) {
+            $lines[] = 'Simulated by the trainer (not real):';
+            array_push($lines, ...$simulated);
+            $lines[] = 'Treat simulated items as assumptions the seller must test; never state them as facts about the business.';
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The `discovered` parameter as a normalised JSON string, or null. Allow-listed fields only (name, website, items with a
+     * text and a source), control characters and markup stripped, per-field and total caps, and anything that looks like contact
+     * data or a secret (email, phone number, key, token) is dropped rather than repaired.
+     */
+    private static function cleanDiscovered(mixed $raw): ?string
+    {
+        if (!\is_string($raw) || '' === $raw || \strlen($raw) > self::MAX_DISCOVERED_LENGTH * 2) {
+            return null;
+        }
+        $data = json_decode($raw, true, 4);
+        if (!\is_array($data) || array_is_list($data)) {
+            return null;
+        }
+        $name = self::discoveredText($data['name'] ?? null, self::MAX_DISCOVERED_NAME);
+        if (null === $name) {
+            return null;
+        }
+        $out = ['name' => $name, 'items' => []];
+        $website = self::discoveredWebsite($data['website'] ?? null);
+        if (null !== $website) {
+            $out['website'] = $website;
+        }
+        $seen = [];
+        foreach (\is_array($data['items'] ?? null) ? $data['items'] : [] as $item) {
+            if (\count($out['items']) >= self::MAX_DISCOVERED_ITEMS) {
+                break;
+            }
+            if (!\is_array($item) || null === ($text = self::discoveredText($item['text'] ?? null, self::MAX_DISCOVERED_ITEM))) {
+                continue;
+            }
+            // An unknown origin reads as the cautious one: simulated.
+            $source = 'discovered' === ($item['source'] ?? null) ? 'discovered' : 'simulated';
+            $key = $source.'|'.mb_strtolower($text);
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $out['items'][] = ['text' => $text, 'source' => $source];
+        }
+        while ([] !== $out['items'] && \strlen((string) json_encode($out, \JSON_UNESCAPED_UNICODE)) > self::MAX_DISCOVERED_LENGTH) {
+            array_pop($out['items']);
+        }
+        $json = (string) json_encode($out, \JSON_UNESCAPED_UNICODE);
+
+        return \strlen($json) > self::MAX_DISCOVERED_LENGTH ? null : $json;
+    }
+
+    private static function discoveredText(mixed $raw, int $max): ?string
+    {
+        if (!\is_string($raw)) {
+            return null;
+        }
+        $value = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $raw);
+        $value = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $value)) ?? '');
+        $value = trim(str_replace(['<', '>'], ' ', mb_substr($value, 0, $max)));
+        if ('' === $value || self::looksSensitive($value)) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    /** Hostname only: a scheme, credentials, a path or a query never reach the prompt. */
+    private static function discoveredWebsite(mixed $raw): ?string
+    {
+        $value = self::discoveredText($raw, self::MAX_DISCOVERED_WEBSITE);
+        if (null === $value) {
+            return null;
+        }
+        $host = parse_url(preg_match('#^https?://#i', $value) ? $value : 'https://'.$value);
+        if (!\is_array($host) || isset($host['user']) || isset($host['pass']) || !isset($host['host']) || !str_contains($host['host'], '.')) {
+            return null;
+        }
+        $hostname = strtolower((string) preg_replace('/^www\./i', '', $host['host']));
+
+        return preg_match('/^[a-z0-9.-]+$/', $hostname) ? $hostname : null;
+    }
+
+    private static function looksSensitive(string $text): bool
+    {
+        return 1 === preg_match('/[^\s@]+@[^\s@]+\.[^\s@]+/', $text)
+            || 1 === preg_match('/(?:\+?\d[\s().-]{0,2}){9,}/', $text)
+            || 1 === preg_match('/\b(?:sk|pk|rk|xox[abp]|ghp|gho|AKIA)[-_A-Za-z0-9]{12,}|\bBearer\s+\S+|\b[A-Fa-f0-9]{32,}\b|\b[A-Za-z0-9_-]{40,}\b|eyJ[A-Za-z0-9_-]{10,}\./', $text);
     }
 
     /** A training label from its id ("real-estate-agents" → "real estate agents"); never a claim about a real company. */

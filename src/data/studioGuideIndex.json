@@ -365,7 +365,7 @@
         "name": "SmartChat",
         "route": "smartchat",
         "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-        "features": 7,
+        "features": 23,
         "thumbnail": "/guides/smartchat/overview.webp"
       },
       {
@@ -381,7 +381,7 @@
         "name": "SmartSales AI",
         "route": "smartsales",
         "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-        "features": 11,
+        "features": 13,
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {

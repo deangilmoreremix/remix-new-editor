@@ -183,13 +183,13 @@ describe('FreePractice', () => {
     expect(screen.getByText('Simulated prices')).toBeTruthy();
   });
 
-  it('lets the customer pick one of the 40 sales scenarios, grouped by the eight stages, and the call is that scenario', async () => {
+  it('lets the customer pick one of the 56 sales scenarios, grouped by the eight stages and the SmartVideo Sales Playbook, and the call is that scenario', async () => {
     render(<FreePractice customerId="user_A" />);
     const picker = screen.getByLabelText('Sales scenario') as HTMLSelectElement;
     const groups = picker.querySelectorAll('optgroup');
-    expect(groups).toHaveLength(8);
-    expect(picker.querySelectorAll('optgroup option')).toHaveLength(40);
-    expect(Array.from(groups).map((g) => g.getAttribute('label'))).toEqual(['Prospecting (5)', 'Discovery (5)', 'Sales presentations (5)', 'Objection handling (10)', 'Negotiation (5)', 'Closing (5)', 'Follow-up (3)', 'Account growth (2)']);
+    expect(groups).toHaveLength(9);
+    expect(picker.querySelectorAll('optgroup option')).toHaveLength(56);
+    expect(Array.from(groups).map((g) => g.getAttribute('label'))).toEqual(['Prospecting (5)', 'Discovery (5)', 'Sales presentations (5)', 'Objection handling (12)', 'Negotiation (5)', 'Closing (5)', 'Follow-up (3)', 'Account growth (2)', 'SmartVideo Sales Playbook (14)']);
     // The original industry x objection practice is still the default.
     expect(picker.value).toBe('');
     fireEvent.change(picker, { target: { value: 'gatekeeper' } });
@@ -400,22 +400,24 @@ describe('SmartSalesDashboard and Reports', () => {
   });
 });
 
-describe('SmartSalesPracticeLibrary: the 40 sales scenarios', () => {
-  it('keeps the industries view by default and shows all 40 scenarios in eight stages in the second view', () => {
+describe('SmartSalesPracticeLibrary: the 56 sales scenarios', () => {
+  it('keeps the industries view by default and shows all 56 scenarios in nine categories in the second view', () => {
     render(<SmartSalesPracticeLibrary customerId="user_A" onPractice={() => undefined} />);
     expect(screen.getByRole('tab', { name: 'Industries (25)' }).getAttribute('aria-selected')).toBe('true');
     expect(document.querySelectorAll('[data-practice-card]').length).toBe(25);
-    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (40)' }));
-    expect(document.querySelectorAll('[data-scenario-card]').length).toBe(40);
-    expect(document.querySelectorAll('[data-scenario-category]').length).toBe(8);
-    expect(screen.getByText('Showing 40 of 40 scenarios.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (56)' }));
+    expect(document.querySelectorAll('[data-scenario-card]').length).toBe(56);
+    expect(document.querySelectorAll('[data-scenario-category]').length).toBe(9);
+    expect(document.querySelector('[data-scenario-category="smartvideo-playbook"]')!.textContent).toMatch(/SmartVideo Sales Playbook/);
+    expect(document.querySelectorAll('[data-scenario-category="smartvideo-playbook"] [data-scenario-card]').length).toBe(14);
+    expect(screen.getByText('Showing 56 of 56 scenarios.')).toBeTruthy();
     expect(document.body.textContent).toMatch(/Simulated training material/);
   });
 
   it('searches, filters by stage and hands one scenario to practice with the business, difficulty and deal size', () => {
     const onPractice = vi.fn();
     render(<SmartSalesPracticeLibrary customerId="user_A" onPractice={onPractice} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (40)' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (56)' }));
     fireEvent.change(screen.getByLabelText('Stage of selling'), { target: { value: 'closing' } });
     expect(document.querySelectorAll('[data-scenario-card]').length).toBe(5);
     fireEvent.change(screen.getByLabelText('Search scenarios'), { target: { value: 'retainer' } });
@@ -434,11 +436,11 @@ describe('SmartSalesPracticeLibrary: the 40 sales scenarios', () => {
   it('every scenario has a Practise button that names its own id', () => {
     const onPractice = vi.fn();
     render(<SmartSalesPracticeLibrary customerId="user_A" onPractice={onPractice} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (40)' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Sales scenarios (56)' }));
     const buttons = Array.from(document.querySelectorAll('[data-scenario-start]')) as HTMLButtonElement[];
-    expect(buttons).toHaveLength(40);
+    expect(buttons).toHaveLength(56);
     buttons.forEach((b) => fireEvent.click(b));
     const ids = onPractice.mock.calls.map((c) => c[0].playbookId);
-    expect(new Set(ids).size).toBe(40);
+    expect(new Set(ids).size).toBe(56);
   });
 });

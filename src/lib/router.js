@@ -85,6 +85,7 @@ const pageLoaders = {
   image: () => import('../components/ImageStudio.js').then(m => m.ImageStudio()),
   'thumbnail-demo': () => import('../components/ThumbnailDemoPage.js').then(m => m.ThumbnailDemoPage()),
   'smartsocial-demo': () => import('../components/SmartSocialDemoPage.js').then(m => m.SmartSocialDemoPage()),
+  'smartchat-demo': () => import('../components/SmartChatDemoPage.js').then(m => m.SmartChatDemoPage()),
   video: () => import('../components/VideoStudio.js').then(m => m.VideoStudio()),
   cinema: () => import('../components/CinemaStudio.js').then(m => m.CinemaStudio()),
   'cinema-template': () => import('../components/CinemaTemplateStudio.js').then(m => m.CinemaTemplateStudio()),

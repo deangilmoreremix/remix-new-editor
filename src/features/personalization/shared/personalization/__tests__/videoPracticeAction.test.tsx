@@ -199,4 +199,25 @@ describe('StepPreviewApprove — practice selling this video', () => {
     expect(ctx.setPreviewLayout).not.toHaveBeenCalled()
     expect(ctx.createFinalVideo).not.toHaveBeenCalled()
   })
+
+  it('saves a local briefing with the discovered facts (labelled discovered) and the video title before opening SmartSales', async () => {
+    const { peekBriefing, clearBriefing } = await import('../../../../../lib/smartsales/briefing')
+    clearBriefing()
+    renderStep({
+      clientForm: { id: 'client_42', businessName: 'Northwind Dental', industry: 'Dentist', website: 'https://northwind.example' },
+      selectedClientId: 'client_42',
+      discoveredProfile: { services: [{ name: 'Whitening' }], about_text: 'Family dentist since 1999' },
+      discoveredAssets: [{ rejected: false }, { rejected: true }],
+    })
+
+    fireEvent.click(practiceButton())
+
+    const saved = peekBriefing()
+    expect(saved).toMatchObject({ source: 'video', businessName: 'Northwind Dental', videoTitle: 'Video practice test' })
+    const facts = saved!.facts
+    expect(facts.some((f) => /Whitening/.test(f.text) && f.provenance === 'discovered')).toBe(true)
+    expect(facts.every((f) => f.provenance === 'discovered' || f.provenance === 'assumed')).toBe(true)
+    expect(openVideoPractice).toHaveBeenCalledTimes(1)
+    clearBriefing()
+  })
 })
