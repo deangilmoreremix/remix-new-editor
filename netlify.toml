@@ -31,7 +31,7 @@
   # Secrets scan: only these three server-only names are exempt (the production build passes with
   # exactly this list). Do NOT add names to it to make a deploy go green: find where the value is
   # leaking into the build output (a log line, a VITE_ variable, a committed file) and fix that.
-  SECRETS_SCAN_OMIT_KEYS = "CLERK_SECRET_KEY,MAIGRET_WORKER_SECRET,MAIGRET_WORKER_URL,VITE_POSTMILL_BRIDGE_PUBLIC_KEY,VITE_POSTMILL_BRIDGE_ORIGINS,POSTMILL_BRIDGE_ORIGINS,POSTMILL_URL"
+  SECRETS_SCAN_OMIT_KEYS = "CLERK_SECRET_KEY,MAIGRET_WORKER_SECRET,MAIGRET_WORKER_URL"
 
 # MEDIA UPLOADS DO NOT TRANSIT NETLIFY FUNCTIONS.
 # Netlify synchronous functions cap the request payload at 6 MB (≈4.5 MB for

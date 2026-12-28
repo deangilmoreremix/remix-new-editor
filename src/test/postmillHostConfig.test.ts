@@ -40,10 +40,9 @@ describe('postmill host configuration', () => {
     for (const fn of ['postmill-bridge-token', 'postmill-agent-entitlement', 'postmill-approvals']) expect(toml).toContain(`[functions."${fn}"]`)
   })
 
-  it('lists only PUBLIC Postmill values in SECRETS_SCAN_OMIT_KEYS', () => {
+  it('does not add any Postmill name to SECRETS_SCAN_OMIT_KEYS (docs/NETLIFY_CONFIG_REGRESSION.md rule 4)', () => {
     const omit = /SECRETS_SCAN_OMIT_KEYS = "([^"]+)"/.exec(toml)![1].split(',')
-    expect(omit).toContain('VITE_POSTMILL_BRIDGE_PUBLIC_KEY')
-    for (const k of omit.filter((x) => /POSTMILL/.test(x))) expect(k).not.toMatch(/PRIVATE|SIGNING|SECRET|SERVICE_ROLE/)
+    expect(omit.filter((x) => /POSTMILL/.test(x))).toEqual([])
   })
 
   it('never uses a wildcard in the frame-ancestors policy or in the Postmill origins', () => {

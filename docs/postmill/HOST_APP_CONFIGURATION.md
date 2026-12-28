@@ -25,7 +25,7 @@ Set every value in the **Netlify site settings of the app that owns it** (Site c
 
 - **Build-time (public, inlined into the browser bundle; changing one needs a new deploy):** `VITE_POSTMILL_BRIDGE_PUBLIC_KEY`, `VITE_POSTMILL_BRIDGE_ORIGINS`, `VITE_POSTMILL_BRIDGE_PAID_GENERATION`, `VITE_POSTMILL_APPROVAL_FLOW` (remix) and the `NEXT_PUBLIC_POSTMILL_*` equivalents (OHB). OHB also reads `POSTMILL_URL` for the CSP in `middleware.js`; set it before the build and redeploy after changing it.
 - **Runtime (Netlify functions / route handlers, read per call; a change applies on the next invocation after a deploy or restart):** everything else.
-- `netlify.toml` `SECRETS_SCAN_OMIT_KEYS` now lists the public Postmill values (bridge public key, bridge origins, service origin) so Netlify's secrets scan does not fail a deploy on a value that is deliberately in the bundle. No private or signing key is listed there and none must ever be.
+- Secrets scan: **remix-new-editor** adds no Postmill name to `SECRETS_SCAN_OMIT_KEYS` (its `docs/NETLIFY_CONFIG_REGRESSION.md` forbids it and `npm run check:netlify` enforces it). Set the public Postmill variables (`VITE_POSTMILL_BRIDGE_PUBLIC_KEY`, `VITE_POSTMILL_BRIDGE_ORIGINS`, `POSTMILL_BRIDGE_ORIGINS`, `POSTMILL_URL`) in the Netlify site settings with **Contains secret values switched off**; if a deploy still fails the scan, find where the value reaches the build output instead of extending the list. **OpenHiggsBolt** lists its public values in its own `netlify.toml` (it has no such guard). No private or signing key may ever be listed or set as non-secret.
 
 ## Variables, per app
 
@@ -104,7 +104,7 @@ Derived by grepping the host code (`netlify/functions/postmill-*.js`, `_shared/p
 | Gap found | Fix |
 |---|---|
 | Neither `.env.example` mentioned any Postmill variable (only the broker side was templated in `deploy/env.hosts.example`, which has 6 of the ~25 host variables) | Both `.env.example` files now list every host variable by name (no values), with build-time and runtime grouping |
-| The public bridge key, bridge origins and service origin are inlined into the bundle / middleware output; Netlify's secrets scan fails a deploy that finds a configured value in its output (the same failure already documented for `CLERK_ISSUER_URL`) | Added to `SECRETS_SCAN_OMIT_KEYS` in both `netlify.toml` files (public values only) |
+| The public bridge key, bridge origins and service origin are inlined into the bundle / middleware output; Netlify's secrets scan can fail a deploy that finds a configured value in its output (the failure already documented for `CLERK_ISSUER_URL`) | remix: set them as non-secret variables, never extend the omit list (repo rule); OpenHiggsBolt: public values only in its own omit list |
 | `POSTMILL_HOST_APP` defaults to `smartvid` in OHB's copy of `postmill-session.js` too | Documented as required on OHB (`go`); not changed in code (a default of `go` would silently change behaviour; the preflight and the table above catch it) |
 | `deploy/preflight.mjs` `checkHost` accepts an **unset** `POSTMILL_HOST_APP` for OHB although the function then signs as `smartvid` | Documented (OHB must set `go`); the script belongs to the deploy package and was not edited |
 | `deploy/env.hosts.example` omits the approval, spend, agent and paid-generation variables | Documented here; that file belongs to the deploy package and was not edited |

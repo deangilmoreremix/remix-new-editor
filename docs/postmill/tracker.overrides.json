@@ -3898,7 +3898,7 @@
         "tests": [
           "src/test/postmillHostConfig.test.ts"
         ],
-        "note": "6 static tests: .env.example names every host variable the code reads, names only, esbuild bundling of the three TypeScript functions, public-only omit keys, no wildcard in frame-ancestors, no publishing call in the Postmill functions."
+        "note": "6 static tests: .env.example names every host variable the code reads, names only, esbuild bundling of the three TypeScript functions, no Postmill name in the secrets-scan omit list, no wildcard in frame-ancestors, no publishing call in the Postmill functions."
       },
       "ohb": {
         "status": "unit-tested",
@@ -3919,7 +3919,7 @@
         "tests": [
           "tests/postmill-host-config.vitest.test.ts"
         ],
-        "note": "5 static tests: .env.example names every host variable the code reads, names only, public-only omit keys, frame-src is the single parsed POSTMILL_URL origin (no wildcard, no hard-coded host), no publishing call in the Postmill routes."
+        "note": "5 static tests: .env.example names every host variable the code reads, names only, frame-src is the single parsed POSTMILL_URL origin (no wildcard, no hard-coded host), no publishing call in the Postmill routes."
       }
     },
     {
