@@ -68,7 +68,7 @@ export type ItemPatch = Partial<{
 }>
 
 const GEOMETRY_KEYS: (keyof ItemPatch)[] = ['x', 'y', 'width', 'height', 'rotation', 'fontSize']
-const UNIFORM_KINDS = new Set(['circle', 'polygon', 'star', 'counter'])
+const UNIFORM_KINDS = new Set(['circle', 'polygon', 'star', 'counter', 'pie'])
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const r4 = (n: number) => Math.round(n * 10000) / 10000
 

@@ -140,7 +140,7 @@ export function OverlayItemBoxes({
       {/* The still stage draws the shapes (the Player does it when live). Lottie needs the Player: its box is labelled instead. */}
       {!liveOn && shapes && shapes.length > 0 && (
         <div aria-hidden data-testid="stage-shapes" style={{ position: 'absolute', left: 0, top: 0, width: compW, height: compH, transform: `scale(${factor})`, transformOrigin: '0 0', pointerEvents: 'none' }}>
-          {shapes.map((s) => <ShapesLayer key={s.id} shapes={[s]} frame={settledFrame(s)} fps={fps} compW={compW} compH={compH} motionBlur={false} />)}
+          {shapes.map((s) => <ShapesLayer key={s.id} shapes={[s]} frame={settledFrame(s)} fps={fps} compW={compW} compH={compH} motionBlur={false} motion={false} />)}
         </div>
       )}
       {items.filter((i) => i.visible).map((item) => {

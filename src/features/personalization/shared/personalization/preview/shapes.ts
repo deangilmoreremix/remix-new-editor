@@ -6,13 +6,13 @@
  * `shapeTimeline` the frame-driven numbers (visibility, path-draw progress, counter value). Everything is a function of the
  * frame, so the Player and the browser export draw identical frames. Optional on the settings, so saved projects restore unchanged.
  */
-import { makeArrow, makeCircle, makeEllipse, makePolygon, makeRect, makeStar, makeTriangle } from '@remotion/shapes'
-import { evolvePath, getLength, scalePath } from '@remotion/paths'
+import { makeArrow, makeCircle, makeEllipse, makeHeart, makePie, makePolygon, makeRect, makeStar, makeTriangle } from '@remotion/shapes'
+import { evolvePath, getBoundingBox, getLength, getPointAtLength, getTangentAtLength, scalePath, translatePath } from '@remotion/paths'
 import { normalizeKeyframes, type LayerKeyframe } from './keyframes'
 import { normalizeMotionBlur, type MotionBlurSettings } from './motionBlur'
 import type { PreviewAnimationId } from './types'
 
-export const SHAPE_KINDS = ['rect', 'rounded-rect', 'circle', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'line', 'divider', 'progress-bar', 'counter'] as const
+export const SHAPE_KINDS = ['rect', 'rounded-rect', 'circle', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'line', 'divider', 'progress-bar', 'counter', 'heart', 'pie', 'callout', 'path', 'bar-chart'] as const
 export type ShapeKind = (typeof SHAPE_KINDS)[number]
 
 export const SHAPE_KIND_LABELS: Record<ShapeKind, string> = {
@@ -28,6 +28,11 @@ export const SHAPE_KIND_LABELS: Record<ShapeKind, string> = {
   divider: 'Divider',
   'progress-bar': 'Progress bar',
   counter: 'Animated counter',
+  heart: 'Heart',
+  pie: 'Pie / ring',
+  callout: 'Callout bubble',
+  path: 'Drawn path',
+  'bar-chart': 'Bar chart',
 }
 
 /** Most shape layers a project may hold (keeps the saved settings and the export small). */
@@ -89,6 +94,43 @@ export interface ShapeLayer {
   fontSize?: number
   fontWeight?: number
   fontFamily?: string
+  /** `path` kind: a preset curve (PATH_PRESETS id) or your own SVG path data (`pathData`, M/L/H/V/C/S/Q/T/A/Z commands). The path is fitted to width x height. */
+  pathPreset?: PathPresetId
+  pathData?: string
+  /** `bar-chart`: the bars' heights as 0..100 (2..8 bars). `pie`: use `value` (0..100) for how much of the circle is filled. */
+  values?: number[]
+  /** The shape travels along an SVG path (motion along a path). Frame-driven and deterministic. Optional; absent = stays put. */
+  motionPath?: ShapeMotionPath
+}
+
+export const PATH_PRESETS = {
+  wave: { label: 'Wave', d: 'M 0 50 C 15 0, 35 0, 50 50 S 85 100, 100 50' },
+  arc: { label: 'Arc', d: 'M 0 100 Q 50 -40 100 100' },
+  's-curve': { label: 'S curve', d: 'M 0 0 C 70 0, 30 100, 100 100' },
+  zigzag: { label: 'Zigzag', d: 'M 0 0 L 25 100 L 50 0 L 75 100 L 100 0' },
+  loop: { label: 'Loop', d: 'M 50 0 C 77.6 0 100 22.4 100 50 C 100 77.6 77.6 100 50 100 C 22.4 100 0 77.6 0 50 C 0 22.4 22.4 0 50 0' },
+  check: { label: 'Check mark', d: 'M 0 55 L 35 90 L 100 10' },
+  'curve-arrow': { label: 'Curved arrow', d: 'M 0 90 C 20 -10, 80 -10, 95 60 M 80 45 L 95 60 L 108 40' },
+} as const
+export type PathPresetId = keyof typeof PATH_PRESETS
+export const PATH_PRESET_IDS = Object.keys(PATH_PRESETS) as PathPresetId[]
+const MOTION_PRESETS: PathPresetId[] = ['wave', 'arc', 's-curve', 'zigzag', 'loop']
+
+/** Motion along a path: the path (preset or custom) is stretched over `dx` x `dy` of the frame (fractions of its width / height), and the shape moves from the path's start to its end. */
+export interface ShapeMotionPath {
+  preset: PathPresetId | 'custom'
+  /** Custom path data when preset is 'custom'. */
+  d?: string
+  /** Size of the path as fractions of the frame width / height (the shape starts at its own x/y = the path's first point). */
+  dx: number
+  dy: number
+  /** Frames after the shape appears (start + entrance delay) before it starts moving, and how many frames the trip takes. */
+  delay: number
+  duration: number
+  /** Turn the shape to face the direction of travel. */
+  orient?: boolean
+  /** Draw the path itself as a thin guide line. */
+  showPath?: boolean
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -114,6 +156,11 @@ export function defaultShape(kind: ShapeKind, id: string, over: Partial<ShapeLay
     case 'divider': Object.assign(base, { width: 0.5, height: 0.0, fill: 'none', stroke: '#ffffff', strokeWidth: 3, drawIn: 20 }); break
     case 'progress-bar': Object.assign(base, { width: 0.5, height: 0.03, fill: '#22c55e', trackColor: 'rgba(255,255,255,0.25)', value: 80, drawIn: 45 }); break
     case 'counter': Object.assign(base, { width: 0.3, height: 0.12, fill: '#ffffff', from: 0, to: 100, decimals: 0, prefix: '', suffix: '', fontSize: 0.08, fontWeight: 800, drawIn: 45 }); break
+    case 'heart': Object.assign(base, { width: 0.14, height: 0.13 }); break
+    case 'pie': Object.assign(base, { width: 0.16, height: 0.16, value: 75, drawIn: 30 }); break
+    case 'callout': Object.assign(base, { width: 0.3, height: 0.16, cornerRadius: 0.25 }); break
+    case 'path': Object.assign(base, { width: 0.3, height: 0.12, fill: 'none', stroke: '#ffffff', strokeWidth: 6, drawIn: 40, pathPreset: 'wave' }); break
+    case 'bar-chart': Object.assign(base, { width: 0.3, height: 0.18, values: [40, 65, 50, 90], drawIn: 40 }); break
     default: break
   }
   return { ...base, ...over }
@@ -164,6 +211,18 @@ export function normalizeShapes(raw: unknown): ShapeLayer[] | undefined {
       s.trackColor = colorOr(r.trackColor, d.trackColor ?? 'rgba(255,255,255,0.25)')
       s.value = num(r.value, d.value ?? 80, 0, 100)
     }
+    if (kind === 'pie') s.value = num(r.value, d.value ?? 75, 0, 100)
+    if (kind === 'path') {
+      s.pathPreset = (PATH_PRESET_IDS as string[]).includes(r.pathPreset as string) ? (r.pathPreset as PathPresetId) : 'wave'
+      const pd = safePathData(r.pathData)
+      if (pd) s.pathData = pd
+    }
+    if (kind === 'bar-chart') {
+      const vals = Array.isArray(r.values) ? r.values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(0, 8).map((v) => clamp(v, 0, 100)) : []
+      s.values = vals.length >= 2 ? vals : d.values
+    }
+    const mp = normalizeMotionPath(r.motionPath)
+    if (mp) s.motionPath = mp
     if (kind === 'counter') {
       s.from = num(r.from, d.from ?? 0, -1e9, 1e9)
       s.to = num(r.to, d.to ?? 100, -1e9, 1e9)
@@ -178,6 +237,27 @@ export function normalizeShapes(raw: unknown): ShapeLayer[] | undefined {
     out.push(s)
   }
   return out.length ? out : undefined
+}
+
+const PATH_CHARS = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]+$/
+/** Custom SVG path data: only path commands and numbers, at most 2000 characters, and it must measure as a real path. */
+export function safePathData(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined
+  const d = v.trim()
+  if (!d || d.length > 2000 || !PATH_CHARS.test(d) || !/^[Mm]/.test(d)) return undefined
+  try { const len = getLength(d); return Number.isFinite(len) && len > 0 ? d : undefined } catch { return undefined }
+}
+
+export function normalizeMotionPath(raw: unknown): ShapeMotionPath | undefined {
+  if (!isRecord(raw)) return undefined
+  const custom = raw.preset === 'custom' ? safePathData(raw.d) : undefined
+  const preset: PathPresetId | 'custom' | null = custom ? 'custom' : (MOTION_PRESETS as string[]).includes(raw.preset as string) ? (raw.preset as PathPresetId) : (PATH_PRESET_IDS as string[]).includes(raw.preset as string) ? (raw.preset as PathPresetId) : null
+  if (!preset) return undefined
+  const m: ShapeMotionPath = { preset, dx: num(raw.dx, 0.3, -1.5, 1.5), dy: num(raw.dy, 0.1, -1.5, 1.5), delay: Math.round(num(raw.delay, 0, 0, 3600)), duration: Math.max(1, Math.round(num(raw.duration, 60, 1, 3600))) }
+  if (custom) m.d = custom
+  if (raw.orient === true) m.orient = true
+  if (raw.showPath === true) m.showPath = true
+  return m
 }
 
 // ── geometry ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -198,7 +278,24 @@ const px = (n: number) => Math.max(0.5, Math.round(n * 100) / 100)
 /** Pixels per stroke unit: the stroke width is given for a 1080-pixel short side. */
 export const strokeScale = (compW: number, compH: number) => Math.min(compW, compH) / 1080
 
-export function buildShapeGeometry(s: ShapeLayer, compW: number, compH: number): ShapeGeometry {
+/** The path data of a `path` shape, fitted to the box at the origin. */
+function fitPathToBox(d: string, w: number, h: number): string {
+  const bb = getBoundingBox(d)
+  const moved = translatePath(d, -bb.x1, -bb.y1)
+  return scalePath(moved, bb.width > 0 ? w / bb.width : 1, bb.height > 0 ? h / bb.height : 1)
+}
+
+/** Callout: a rounded bubble with a small tail at the bottom-left, inside the w x h box (the tail takes the lowest 22%). */
+function calloutPath(w: number, h: number, cornerRadius: number): string {
+  const bh = h * 0.78
+  const r = Math.min(w, bh) * Math.min(0.5, Math.max(0, cornerRadius))
+  const t0 = Math.min(w - r, r + w * 0.08), t1 = t0 + Math.min(w * 0.14, w - 2 * r)
+  const f = (n: number) => Math.round(n * 100) / 100
+  return `M ${f(r)} 0 H ${f(w - r)} Q ${f(w)} 0 ${f(w)} ${f(r)} V ${f(bh - r)} Q ${f(w)} ${f(bh)} ${f(w - r)} ${f(bh)} H ${f(t1)} L ${f(t0 - w * 0.02)} ${f(h)} L ${f(t0)} ${f(bh)} H ${f(r)} Q 0 ${f(bh)} 0 ${f(bh - r)} V ${f(r)} Q 0 0 ${f(r)} 0 Z`
+}
+
+/** `pieProgress` (0..1) scales the pie's filled share while it animates in; ignored by every other kind. */
+export function buildShapeGeometry(s: ShapeLayer, compW: number, compH: number, pieProgress = 1): ShapeGeometry {
   const linear = s.kind === 'line' || s.kind === 'divider'
   let w = px(s.width * compW)
   let h = linear ? 0 : px(s.height * compW)
@@ -214,6 +311,19 @@ export function buildShapeGeometry(s: ShapeLayer, compW: number, compH: number):
     case 'polygon': native = makePolygon({ points: s.points, radius: Math.min(w, h) / 2 }); break
     case 'star': native = makeStar({ points: s.points, outerRadius: Math.min(w, h) / 2, innerRadius: (Math.min(w, h) / 2) * s.innerRatio }); break
     case 'arrow': native = makeArrow({ length: w, headWidth: h, headLength: Math.min(w * 0.4, h * 1.2), shaftWidth: h * 0.4, direction: 'right' }); break
+    case 'heart': native = makeHeart({ height: Math.max(1, h) }); break
+    case 'pie': {
+      const pie = makePie({ radius: Math.min(w, h) / 2, progress: Math.max(0.0001, Math.min(1, ((s.value ?? 75) / 100) * pieProgress)) })
+      const pw = Math.min(w, h)
+      return { d: pie.path, width: pw, height: pw, length: getLength(pie.path), strokePx }
+    }
+    case 'callout': { const d = calloutPath(w, h, s.cornerRadius); return { d, width: w, height: h, length: getLength(d), strokePx } }
+    case 'path': {
+      const base = s.pathData ?? PATH_PRESETS[s.pathPreset ?? 'wave'].d
+      const d = fitPathToBox(base, w, Math.max(1, h))
+      return { d, width: w, height: Math.max(1, h), length: getLength(d), strokePx }
+    }
+    case 'bar-chart': return { d: '', width: w, height: h, length: 0, strokePx }
     case 'line': case 'divider': return { d: `M 0 0 L ${w} 0`, width: w, height: 0, length: w, strokePx }
     default: return { d: '', width: w, height: h, length: 0, strokePx }
   }
@@ -248,7 +358,7 @@ export function shapeTimeline(s: ShapeLayer, frame: number, geometry?: ShapeGeom
   const eased = easeOutCubic(p)
   let strokeDasharray: string | undefined
   let strokeDashoffset: number | undefined
-  if (span && geometry && geometry.d && (s.kind !== 'progress-bar' && s.kind !== 'counter')) {
+  if (span && geometry && geometry.d && (s.kind !== 'progress-bar' && s.kind !== 'counter' && s.kind !== 'bar-chart')) {
     const e = evolvePath(eased, geometry.d)
     strokeDasharray = e.strokeDasharray
     strokeDashoffset = e.strokeDashoffset
@@ -279,4 +389,46 @@ export function nextShapeId(existing: readonly Pick<ShapeLayer, 'id'>[], kind: S
 /** Entrance for the shape's own animation, shaped like a PreviewLayer so `entranceFor` can run it. */
 export function shapeAsEntranceLayer(s: ShapeLayer) {
   return { startFrame: s.startFrame, animationDelay: s.animationDelay, animation: s.animation } as import('./types').PreviewLayer
+}
+
+// ── motion along a path ──────────────────────────────────────────────────────────────────────────────────────
+export interface MotionPathState {
+  /** Offset from the shape's own position, in composition px. */
+  x: number
+  y: number
+  /** Degrees to add to the rotation when `orient` is on (0 otherwise). */
+  rotation: number
+  /** 0..1 how far along the path (eased). */
+  progress: number
+}
+
+const NO_MOTION: MotionPathState = { x: 0, y: 0, rotation: 0, progress: 0 }
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+
+/** The path of a shape's motion in composition px, starting at the path's first point (so offsets are relative to it). */
+export function motionPathPx(m: ShapeMotionPath, compW: number, compH: number): string {
+  const base = m.preset === 'custom' ? (m.d ?? PATH_PRESETS.arc.d) : PATH_PRESETS[m.preset].d
+  const bb = getBoundingBox(base)
+  const sx = bb.width > 0 ? (m.dx * compW) / bb.width : 1
+  const sy = bb.height > 0 ? (m.dy * compH) / bb.height : 1
+  return scalePath(base, sx, sy)
+}
+
+/** Where along its path the shape is at `frame` (the main video's frame). Pure and deterministic: the Player and the export agree. */
+export function motionPathState(s: Pick<ShapeLayer, 'startFrame' | 'animationDelay' | 'motionPath'>, frame: number, compW: number, compH: number): MotionPathState {
+  const m = s.motionPath
+  if (!m) return NO_MOTION
+  const d = motionPathPx(m, compW, compH)
+  const len = getLength(d)
+  if (!(len > 0)) return NO_MOTION
+  const raw = (frame - (s.startFrame + s.animationDelay + m.delay)) / m.duration
+  const p = easeInOut(clamp01(raw))
+  const at = getPointAtLength(d, p * len)
+  const from = getPointAtLength(d, 0)
+  let rotation = 0
+  if (m.orient) {
+    const tan = getTangentAtLength(d, p * len)
+    if (tan) rotation = (Math.atan2(tan.y, tan.x) * 180) / Math.PI
+  }
+  return { x: at.x - from.x, y: at.y - from.y, rotation, progress: p }
 }

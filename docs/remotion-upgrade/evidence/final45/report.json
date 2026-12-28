@@ -1,0 +1,88 @@
+[
+ {
+  "id": "grid-9x16",
+  "aspect": "9:16",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1920,
+  "frames": 30,
+  "exportMs": 5098,
+  "kinds": [
+   "rect",
+   "rounded-rect",
+   "circle",
+   "ellipse",
+   "triangle",
+   "polygon",
+   "star",
+   "arrow",
+   "line",
+   "divider",
+   "progress-bar",
+   "counter",
+   "heart",
+   "pie",
+   "callout",
+   "path",
+   "bar-chart"
+  ]
+ },
+ {
+  "id": "motion-9x16",
+  "aspect": "9:16",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1920,
+  "frames": 60,
+  "exportMs": 6358,
+  "kinds": [
+   "path",
+   "path",
+   "circle",
+   "arrow"
+  ]
+ },
+ {
+  "id": "grid-1x1",
+  "aspect": "1:1",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1080,
+  "frames": 30,
+  "exportMs": 4235,
+  "kinds": [
+   "rect",
+   "rounded-rect",
+   "circle",
+   "ellipse",
+   "triangle",
+   "polygon",
+   "star",
+   "arrow",
+   "line",
+   "divider",
+   "progress-bar",
+   "counter",
+   "heart",
+   "pie",
+   "callout",
+   "path",
+   "bar-chart"
+  ]
+ },
+ {
+  "id": "motion-1x1",
+  "aspect": "1:1",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1080,
+  "frames": 60,
+  "exportMs": 6570,
+  "kinds": [
+   "path",
+   "path",
+   "circle",
+   "arrow"
+  ]
+ }
+]
