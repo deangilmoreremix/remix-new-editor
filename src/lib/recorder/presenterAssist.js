@@ -7,6 +7,7 @@
 // `createPresenterAssist` joins the pieces (live loop → hints and gestures → recorder actions). The recorder is passed
 // in as plain functions, so this is tested without a camera or a model.
 import { startLiveLoop, createHintTracker, interpret } from '../outreach/liveCoach.js';
+import { mainFace } from '../outreach/faceCoach.js';
 import { createGestureController, normaliseSettings, loadSettings } from '../outreach/gestureControls.js';
 
 const COACH_KEY = 'recorder-live-coach';
@@ -40,8 +41,10 @@ export function canRunAction(action, { phase, prompterOn = false } = {}) {
  * @param {any} o.vision
  * @param {()=>boolean} o.coachOn
  * @param {()=>ReturnType<typeof loadSettings>} o.gestureSettings
+ * @param {{ on:()=>boolean, onReading:(face:any|null, now:number, phase:string)=>void, onStop?:()=>void }} [o.gaze]
+ *        the eye-contact coach (VO-08, `outreach/gazeCoach.js`): it shares the one face reading, never a second model or loop
  */
-export function createPresenterAssist({ getVideo, getPhase, prompterOn = () => false, takeSeconds = () => 0, actions, onHints, onProgress, onAction, onError, vision, coachOn, gestureSettings, loop = startLiveLoop, clock = () => performance.now() }) {
+export function createPresenterAssist({ getVideo, getPhase, prompterOn = () => false, takeSeconds = () => 0, actions, onHints, onProgress, onAction, onError, vision, coachOn, gestureSettings, gaze = null, loop = startLiveLoop, clock = () => performance.now() }) {
   let handle = null; let lastFaceAt = null; let gestureCfg = null; let controller = null;
   const tracker = createHintTracker();
 
@@ -57,13 +60,14 @@ export function createPresenterAssist({ getVideo, getPhase, prompterOn = () => f
   };
 
   const wanted = () => {
-    const coach = !!coachOn(); const g = normaliseSettings(gestureSettings()).on;
-    return { coach, gestures: g, kinds: [coach && 'face', g && 'gesture'].filter(Boolean) };
+    const coach = !!coachOn(); const g = normaliseSettings(gestureSettings()).on; const eyes = !!gaze?.on();
+    return { coach, gestures: g, eyes, kinds: [(coach || eyes) && 'face', g && 'gesture'].filter(Boolean) };
   };
 
   function stop() {
     handle?.stop(); handle = null; lastFaceAt = null; tracker.clear(); controller?.reset(); controller = null;
     onHints?.([]); onProgress?.({ gesture: null, action: null, fraction: 0 });
+    gaze?.onStop?.();
   }
 
   /** (Re)start according to what is switched on now. Safe to call again after a setting changes. */
@@ -80,6 +84,7 @@ export function createPresenterAssist({ getVideo, getPhase, prompterOn = () => f
         const phase = getPhase();
         if (phase === 'review' || phase === 'countdown') { onHints?.([]); return; }
         const now = r.now ?? clock();
+        if (w.eyes) gaze.onReading(mainFace(r), now, phase);
         const { hints, hasFace, gesture } = interpret(r, { lastFaceAt, now });
         if (hasFace) lastFaceAt = now; else if (lastFaceAt === null) lastFaceAt = now;
         if (w.coach) onHints?.(tracker.update(hints, now));

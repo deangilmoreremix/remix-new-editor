@@ -246,3 +246,83 @@ every item below is **unit** (a regression test that failed before the fix) unle
 
 Declined or left as a limitation: fades spread across every repeat of a looped track (the first and last repeat carry the fades; a very short last repeat
 fades faster than asked), and a finished add that is overtaken by a newer one is prevented by the lock rather than by comparing generations.
+
+## VO-08: free browser-based eye-contact tracking, coaching and reports (remix-new-editor, phase 1)
+
+Branch `claude/vo-08-eye-contact`. Scope of phase 1: tracking, live coaching, reports and teleprompter guidance, which **measure and coach and do not change the video**. Phase 2 (the last section below) ports the experimental small gaze adjustment from OpenHiggsBolt. Port instructions: `docs/vo-08-port-note.md`.
+
+Evidence levels used below: **unit** (vitest, synthetic landmarks), **build** (full `npm run build`), **browser (synthetic)** (headless Chromium with a fake camera, which has no face), **real face** (none), **production** (none).
+
+### Reused, not rebuilt
+
+| Existing | Used for |
+| --- | --- |
+| `outreach/faceFrame.js` `gazeVector` (irises, head turn, downward gaze) | the per-frame input; `faceFrame.js` is unchanged, `eyeContactSummary` still exists |
+| MediaPipe Face Landmarker through `vision/loader.js` (`@mediapipe/tasks-vision`, cached `face_landmarker.task`, Apache-2.0 per its model card) | the one tracking engine, live (VIDEO mode) and on recordings (IMAGE mode); it already returns the blink blendshapes. No second engine, no new dependency |
+| `vision/scan.js` `scanVideo`, `vision/consent.js`, `liveCoach.js` `startLiveLoop`, `recorder/presenterAssist.js` | the recording scan, the one-time download question, the live loop at 8 readings a second, and the optional presenter-help wiring |
+| `RecorderModal` live strip (`[data-live-strip]`) and teleprompter overlay | the indicator is a DOM overlay on the preview, like the teleprompter; the recorded stream never contains it |
+| Existing Browser check card `renderEyeCheck` | extended (now `components/outreach/EyeContactReport.js`), no second panel |
+
+### Completed
+
+| Item | Where | Evidence |
+| --- | --- | --- |
+| Pure logic: sensitivity presets (relaxed 1.3x, standard 1x, strict 0.8x of the first check's limits), enter/exit limits 25% apart, minimum dwell (300 to 500 ms), blink filter (closures up to 400 ms never count; longer = "eyes closed", left out), reading detection (down for 2 s or more with at least 2 side-to-side sweeps; steady down stays "down"; sustained sideways stays "away"), personal calibration, per-second timeline, report, teleprompter advice | `outreach/gazeCoach.js` | unit: 34 tests (blinks, glances, flapping at the limit, reading vs down vs away, calibration shifts, refusal of bad calibrations, storage, throttled warnings, timeline, report, score) |
+| Personal calibration (look at the lens 3 s; median offsets and a spread-based widening of the limits capped at 1.5x; refused when moving, too few frames or implausibly off-centre; localStorage; reset) | `gazeCoach.js`, `RecorderModal.jsx` | unit; browser (synthetic): with no face the calibration is refused with the right message and nothing is stored |
+| Live coaching: toggle (OFF by default, remembered once switched on, consent question before the 4 MB face model), indicator with lens marker, sensitivity, calibrate and reset buttons, throttled warnings (only while recording, never in a blink, 2.5 to 5 s minimum, 8 to 20 s cool-down), models load only on enable and are freed on disable, stop and close | `RecorderModal.jsx`, `presenterAssist.js`, `vision/loader.js` (`close(kind, mode)`) | unit; browser (synthetic): default off with no model loaded; toggle asks, loads, shows the chip inside `.preview-viewport` (not a canvas), live loop 6.7 readings a second at a median 27.7 ms per reading on the fake camera; switching off or closing frees the face task |
+| Teleprompter guidance: one-click "move to the top", "narrower", "smaller font" in the live strip and, after a take, "for your next take" in the report; new Width setting (full, medium, narrow) | `teleprompter.js`, `RecorderModal.jsx`, `EyeContactReport.js` | unit; browser (synthetic): clicking the live buttons changed and saved position, width and the overlay box style |
+| Reports: % toward the camera, away, down, reading, consistency score, timeline bar, clickable ranges that seek the preview, recommendations, coverage and eyes-shut time, "Not sure" with no score when the eyes were clear in under 40% of the video; sensitivity re-reads the saved frames without a new scan | `EyeContactReport.js`, `OutreachStudio.js` | unit; browser (synthetic): real scan and real model on a take from the fake camera gives "Not sure" with 0% coverage (correct, there is no face); the range-click seek was run on a real `<video>` element with SYNTHETIC frames |
+
+### Consistency score
+
+`100 - 40*min(1, notLooking/0.5) - 35*min(1, longestRun/8 s) - 25*min(1, runsPerMinute/6)`, rounded and clamped to 0 to 100, over runs of away, down or reading that last at least 1 second. `notLooking` is the share of rated time (eyes clear) spent inside those runs (glances under 1 second are not counted; the percentages still include them). A run ends at looking, no face or closed eyes, so closed-eye time is never part of a run's length. All the constants are starting points, not fitted to real faces.
+
+### Not verified (stated plainly)
+
+- **Real faces: nothing.** The thresholds (0.14 gaze, 0.12 turn, 0.22 down, scaled by sensitivity), the blink threshold (blendshape score 0.6, eye-aspect ratio 0.12 as a fallback), the reading rule, the calibration widening reference (0.025) and the score weights were never run on a real face or a real recording of someone reading a script. Blink handling on real faces (including the lids lowering when looking down, which may be read as closure) is unverified. The unit tests prove the logic on synthetic landmarks only.
+- The browser run used Chromium's fake camera, which shows no face, so the live indicator was only seen in "No face", and "looking", "away", "down" and "reading" were never seen live in a browser. The advice buttons were exercised by setting the state by hand.
+- GPU: not available, the model ran on the CPU delegate. Timings above are for a model with no face in the picture; a face costs more.
+- Long recordings are sampled up to 400 frames (6 a second for the first 67 seconds, thinner after), so line-by-line reading is detected only when frames are about 0.25 s apart or closer; a long video's reading shows as "down".
+- The report is computed from the saved recording after the take, not carried over from the live session.
+- Only `RecorderModal.jsx` (the Video Outreach recorder) has the live coach; the full Remotion Recorder (`features/recorder/app`) has its own teleprompter and was not changed.
+- Chromium may contact `odml.pa.googleapis.com` on its own (seen in the headless run); the app's own requests went to `storage.googleapis.com` (face model) and itself (wasm, bundled).
+- Production: nothing has been run on smartvid.app.
+
+### Review fixes (three defects found in review)
+
+1. **Consent.** The eye adjustment's session flag (`eyeSession` in `lib/recorder/effects.js`) is module state, so closing the recorder and reopening it without a page reload used to bring the correction back with no new opt-in. `mountRecorderStudio` (`features/recorder/mount.tsx`) now clears it when the studio opens and again when it closes, and the camera stream (`Stream.tsx`) stops a camera that finished starting after the studio closed, so the face model and pipeline are released. The quick recorder panel keeps its setting only on its own instance and `saveEffects` stores it as off, so a new panel starts off. Test: `src/features/recorder/__tests__/recorderEyeConsent.test.tsx`.
+2. **Run length.** A look-away run no longer stays open across a closed-eye (or no-face) interval, so closed time is never counted as looking away. Test: `gazeCoach` "review fixes".
+3. **Share penalty.** `notLookingShare` is the time inside runs of at least 1 second over rated time, so glances under 1 second no longer lower the score; the percentages still count every second. Test: `gazeCoach` "review fixes".
+
+`gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
+
+### VO-08 phase 2: experimental small gaze adjustment (ported from OpenHiggsBolt)
+
+An optional switch in the recorder's Effects panel, "Eye contact correction (experimental, small adjustments only)". Off by default, never remembered as on, opt-in dialog on every enable with the exact wording ("This alters how your eyes look in the recording. Experimental. Not available as automatic correction for large look-aways. Viewers may not be told unless you tell them."). It is a geometric adjustment, not a learned gaze-redirection model: each iris slides a little toward the middle of its eyelid opening (average of both eyes, 4% dead band, strength slider default 0.3, clamp 15% of half the eye width with a 25% ceiling, iris kept 35% of its radius clear of the lid, fades out as the look-away grows from 16% to 30% of the eye width). It fades out (450 ms in, 180 ms out) with a named reason on no face, eyes not clear, tracking paused or jumping, face at the picture edge, eyes under 12 px, head turn, head tilt, blink and a look-away that is too large. Pixels outside the eyelid opening are not touched.
+
+| Piece | Where | Reuse |
+| --- | --- | --- |
+| Geometry and state (`createCorrector`, `planCorrection`, `statusLine`) | `src/lib/recorder/eyeCorrect.js` | copied from OpenHiggsBolt, no imports |
+| Canvas 2D renderer (eyelid mask, warp, `createEyeRenderer`) | `src/lib/recorder/eyeCorrectRender.js` | copied, no imports |
+| Face tracking | `src/lib/recorder/eyeLandmarker.js` | **not a second engine**: uses the studio loader (`vision/loader.js`) for its own one-face VIDEO task (`face1`) over the same cached, size-checked model file and the bundled wasm (no second engine, model or download). `gaze.js` from OpenHiggsBolt is **not** copied (`faceFrame.js` `gazeVector` already exists here and is unchanged) |
+| Frame pipeline | `src/lib/recorder/effects.js` (`applyCameraEffects`) | adds the eye block; the corrected frame replaces the raw frame in the person mask, blur, background and compare steps, so the preview and the recording show the same picture |
+| Control | `RecorderModal.jsx` Effects panel (Video Outreach recorder) and `features/recorder/app/CameraEffects.tsx` + `Stream.tsx` (the Recorder app's camera panel) | same wording, strength slider, hold-to-compare (preview only), live status line, page-only badge that is never drawn into the recording |
+| Shared loader | `vision/loader.js` | adds `hold`, `stamp`, `idleFor` (see below); `close(kind, mode)` keeps its meaning |
+
+**One face loop.** The live coach (`presenterAssist.js`, 8 readings a second through `vision.run`) and the adjustment use the same running `face:VIDEO` task. The adjustment holds the task (`vision.hold`) so a close asked for by the coach waits for the last release; `vision.stamp` keeps VIDEO timestamps growing across both users (MediaPipe rejects a timestamp that goes back); at the last release the task is freed unless the coach used it in the last 1.5 s. The adjustment looks at the face at 3 to 12 Hz (adaptive: slower when one inference takes long) and reuses the last result between looks.
+
+**Fix found while porting.** `RecorderModal.refreshPreviewEffects` could start two pipelines at once (a redraw and a settings change both asked), leaving one running with nothing to stop it; with the adjustment on that orphan also held the face model and kept running inference. Refreshes now run one after another, and a pipeline finished after the modal closed is stopped.
+
+**Differences from OpenHiggsBolt.**
+- The adjustment has its own one-face VIDEO task (`face1` in `vision/loader.js`, numFaces 1), as in OpenHiggsBolt, over the same cached model file and bundled wasm. It used to share the live coach's 4-face task; a task made for more than one face re-detects every frame, and on a weak look-away the corrector sat under its dead band and did nothing. After the change the same still is corrected (status active, shift 1.4 px) and per-frame landmark time is lower (about 26 to 27 ms against 30 to 38 ms). The coach keeps its 4-face task (it counts people), so with both on two landmarker instances run and one model request is made. Measured on synthetic stills in headless Chromium, not on real faces. The adjustment edits the biggest face if a result ever holds several.
+- Model, wasm and cache come from the existing loader (`fetchModelBytes`, size-checked, `mediapipeRuntime.js`) rather than a separate fetch; delegate is CPU, as there.
+- Tests are in `src/lib/recorder/__tests__/eyeCorrect*.test.js` (`eyeFixtures.js` = the synthetic 478-point face) and `src/lib/outreach/__tests__/visionShared.test.js`.
+
+**Evidence** (levels: unit, build, browser (synthetic), real face (none), production (none)). Raw results: `docs/vo-08-rne-eye-correction-chromium.json`.
+- Unit: 42 new recorder tests (25 geometry and state, 7 renderer including a rendered synthetic eye where every pixel outside the mask is bit-identical, 10 pipeline and shared-landmarker) and 4 loader tests.
+- Browser (synthetic): headless Chromium, software rendering, no GPU, fake camera playing a still portrait (and a copy with the irises slid sideways), model file served from disk to the app's model URL. Toggle off by default; the face model is not requested while off, while the dialog is open or after Cancel; the dialog wording is exact; after the opt-in the model is requested once, status "Small adjustment active (tracking 100%)", badge on the preview, storage holds `eyeCorrect:false`; hold-to-compare shows the raw camera only while held; with the live coach on at the same time there is one landmarker instance and one model request; the face task is freed when the adjustment is switched off (and after the modal is destroyed), with no hold left; with the default test pattern (no face) the status is "Bypassed: No face found (tracking 0%)". Three recorded takes (off, strength 0, strength 1): strength 1 against strength 0 differs by a mean of 0.83 grey levels inside the two eye boxes and 0.01 outside them (0.004 at the top and bottom, 0.006 in the corner under the page badge), so the badge is not in the recording and only the eyes changed.
+- Not run in a browser: the Recorder app's camera panel (`CameraEffects.tsx`, `Stream.tsx`); it is a line-for-line port of the OpenHiggsBolt version, covered by lint and the build only.
+- **Real faces: none.** The only face is one still portrait that looks photographic and is probably AI-generated (a repository asset), and a synthetic copy of it. No camera, GPU or recording of a person was available, so naturalness, glasses, glare, real look-aways and real eyelid motion were not seen. **Keep it experimental and off by default.**
+- Performance: not re-measured here. OpenHiggsBolt measured one inference at about 27 to 50 ms on a software-rendered CPU (a dropped frame or two per look) and the geometry plus warp at 1 to 2 ms per frame. In this run the pipeline's own step cost 10 ms on average including the inference (31 ms one inference, looking every 300 ms).
+
+**Licence record.** No new model, weights or dependency. `@mediapipe/tasks-vision` is Apache-2.0 (already a dependency). `face_landmarker.task` bundles BlazeFace short range, Face Mesh V2 and Face Blendshapes V2; their model cards state Apache-2.0 and give AR entertainment as the intended use, and say nothing about editing eye contact. Training-data provenance was not examined; this is not a legal review.
