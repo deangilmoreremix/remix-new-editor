@@ -93,7 +93,7 @@ Order: trusted identity (organization, user, access from request context only; a
 
 - Starting a Lead Finder / discovery run, or a Scrapling business-profile crawl, from the agent (the existing code is browser/route driven; only the saved results and campaign progress are readable).
 - Personalization / Bulk Create **video output as a job**: rendering runs in the customer's own browser (one video at a time, `bulkRenderQueue.ts`); there is no server-side render job to create or poll, so the agent can prepare a plan but not render.
-- Video Pages, Puck pages and Outreach links (no host adapter or API route to wrap).
+- Video Pages, landing-page editor pages and Outreach links (no host adapter or API route to wrap).
 - Entitlement checks are enforced inside every tool but are not a tool of their own.
 - Starting a Hybrid or Full AI **batch** in one call (planning exists; execution is one approved job at a time through `smartvideoMuapiGenerate`).
 - Publishing: deliberately never. Calendar dates are planning only.
@@ -160,6 +160,7 @@ Supersedes "remix host routes do not accept the actor token yet" above for the r
 - **Replay guard:** per-instance memory of seen `jti`s until expiry (capacity 5000, then new tokens are refused). It does not span Netlify instances; a replay landing on another instance inside the 60 s window is stopped only by TLS and the short life. The backend mints a fresh token per request, so honest traffic never trips it.
 - **Environment:** `POSTMILL_AGENT_ACTOR_PUBLIC_KEY`, `POSTMILL_AGENT_ACTOR_ORIGINS` (or `POSTMILL_URL`), `CLERK_SECRET_KEY`. Missing key or origin = 503.
 - **Verified:** vitest `netlify/functions/__tests__/postmill-agent-actor.test.js` (real Ed25519 tokens, fake Clerk and fake PostgREST). Not verified: a deploy, the real Clerk lookup, a real Postmill call, multi-instance replay.
+- **Stock search needs no actor-token entry (checked 2026-12-28).** The tools call `GET /api/openverse/picker/(images|audio)/search`, `GET /api/pexels/(photos|videos)/search` and `GET /api/pixabay/(images|videos)/search`. `netlify.toml` rewrites `/api/{openverse,pexels,pixabay}/*` to `netlify/functions/{openverse,pexels,pixabay}.js` (`makeHandler`, GET only, 405 otherwise). Those functions never read `Authorization` and have no Clerk check: they are public and use the server keys (`PEXELS_API_KEY`, `PIXABAY_API_KEY`, optional Openverse token) or a key the browser sends in `x-*-api-key`, never the customer's quota. So the tools already work with the actor bearer ignored, and `ACTOR_READ_ROUTES` stays at its 7 entries (no stock route, no write, no project creation). The tests in `postmill-agent-actor.test.js` pin the exact list, refuse GET/POST on every stock path as actor-token routes, and run the six handlers with an actor bearer to show it never reaches the upstream.
 
 ## Slice H: the `postmill` port, `saveFactoryProjects`, `existingProjectIds`
 

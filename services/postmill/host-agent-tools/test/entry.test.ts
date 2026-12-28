@@ -37,6 +37,18 @@ describe('entitlement checker (paid access lives in the host; unpaid = denied)',
     expect((await createEntitlementChecker(() => ({ request }))(ALICE, 'smartvideo.made_up')).allowed).toBe(false)
     expect(request).not.toHaveBeenCalled()
   })
+  it('the stock searches are on the allow-list, with or without the picker segment, and nothing next to them is', async () => {
+    const calls: string[] = []
+    const f = createSmartVideoHttpFor({ baseUrl: 'https://app.example.com', mintActorToken: async () => 't', fetchImpl: (async (url: string) => { calls.push(url); return { status: 200, headers: { get: () => null }, text: async () => '{}' } }) as any })
+    for (const path of ['/api/openverse/images/search', '/api/openverse/audio/search', '/api/openverse/picker/images/search', '/api/openverse/picker/audio/search', '/api/pexels/photos/search', '/api/pixabay/videos/search']) {
+      await f(ALICE).request({ method: 'GET', path })
+    }
+    for (const path of ['/api/openverse/picker/video/search', '/api/openverse/picker/images/search/x', '/api/openverse/other/images/search', '/api/openverse/picker/picker/images/search']) {
+      await expect(f(ALICE).request({ method: 'GET', path }), path).rejects.toThrow(/not allowed/)
+    }
+    await expect(f(ALICE).request({ method: 'POST', path: '/api/openverse/picker/images/search', body: {} })).rejects.toThrow(/not allowed/)
+    expect(calls).toHaveLength(6)
+  })
   it('the host route is on the allow-list and nothing next to it is', async () => {
     const calls: string[] = []
     const f = createSmartVideoHttpFor({ baseUrl: 'https://app.example.com', mintActorToken: async () => 't', fetchImpl: (async (url: string) => { calls.push(url); return { status: 200, headers: { get: () => null }, text: async () => '{}' } }) as any })

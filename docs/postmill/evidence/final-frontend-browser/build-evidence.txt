@@ -1,0 +1,31 @@
+== first build (patches 0001..0131 as committed before this run): nest exit 0, next build FAILED type check
+== prisma generate 16:21:43
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+== nest build 16:21:48
+nest exit 0
+== next build 16:23:00
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 2.4s
+- Experiments (use with caution):
+  · clientTraceMetadata
+  ✓ globalNotFound
+  · proxyTimeout: 90000
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 44s
+  Running next.config.js provided runAfterProductionCompile ...
+✓ Completed runAfterProductionCompile in 531ms
+  Running TypeScript ...
+src/components/composer/composer.tsx(228,32): error TS2551: Property 'integration' does not exist on type '{ state: State; description: string; error: string; id: string; title: string; image: string; integrationId: string; content: string; brandId: string; createdAt: Date; settings: string; ... 31 more ...; createdById: string; }'. Did you mean 'integrationId'?
+src/components/webhooks/webhooks.tsx(401,47): error TS2345: Argument of type 'TFunction<string, any>' is not assignable to parameter of type '(key: string, fallback: string, opts?: any) => string'.
+  Type 'string | $SpecialObject | TFunctionDetailedResult<string | $SpecialObject, any>' is not assignable to type 'string'.
+    Type 'object' is not assignable to type 'string'.
+Failed to type check.
+
+next exit 1
+== done 16:24:30
+
+== second build (after the two patch fixes, patches 0121 and 0131): route table and exit
+next exit 0

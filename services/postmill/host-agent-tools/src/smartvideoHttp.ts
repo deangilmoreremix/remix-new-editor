@@ -16,7 +16,8 @@ const GET_ROUTES: RegExp[] = [
   /^\/api\/assets\/library$/,
   /^\/api\/landing-pages$/,
   /^\/api\/outreach\/campaigns$/,
-  /^\/api\/openverse\/(images|audio)\/search$/,
+  // remix-new-editor serves the Openverse search under /picker/ (OpenHiggsBolt without it); both are the same free public search.
+  /^\/api\/openverse\/(picker\/)?(images|audio)\/search$/,
   /^\/api\/pexels\/(photos|videos)\/search$/,
   /^\/api\/pixabay\/(images|videos)\/search$/,
   // Slice D: one saved project by id (the Bulk Create master), and the paid-access check for the acting customer.

@@ -76,7 +76,7 @@ diff -ruN a/apps/frontend/src/components/composer/composer.tsx b/apps/frontend/s
          (integration) => integration.id === existingData.integration
        );
 +    const settingsSourceIntegrationId =
-+      existingData.posts?.[0]?.integration?.id ||
++      (existingData.posts?.[0] as { integration?: { id?: string } } | undefined)?.integration?.id ||
 +      existingData.posts?.[0]?.integrationId ||
 +      existingData.integration;
      const loadedChannels = isDisconnectedRecovery

@@ -1,6 +1,6 @@
 # Migration plan for the owner (shared Postmill schema)
 
-> Written 2026-12-28 (PORT-FIX-08 part B). **Nothing in this plan was run or applied by the change that wrote it**: no connection to Supabase, no SQL executed, no secret read. Identical in both repositories. Every path below was checked to exist on this date. Background and evidence: `DATABASE_MIGRATIONS.md`, `DEPLOYMENT_CONFIGURATION.md` ("SmartVideo agent tools", sections 3 to 5), `evidence/v2-db-delta/APPLIED.md`, `evidence/v2-patch-0013/db-0004/APPLIED.md`.
+> Written 2026-12-28 (PORT-FIX-08 part B). **Update, same day: 0005, 0006 and the schema labels were applied with the owner's go-ahead (see `evidence/v2-patch-0005-0006/APPLIED.md`); steps 1 to 5, 8 and 9 below are done, the admin GRANT/exposure half of step 6 and the later steps are not.** Original note: **Nothing in this plan was run or applied by the change that wrote it**: no connection to Supabase, no SQL executed, no secret read. Identical in both repositories. Every path below was checked to exist on this date. Background and evidence: `DATABASE_MIGRATIONS.md`, `DEPLOYMENT_CONFIGURATION.md` ("SmartVideo agent tools", sections 3 to 5), `evidence/v2-db-delta/APPLIED.md`, `evidence/v2-patch-0013/db-0004/APPLIED.md`.
 
 The target is the existing SmartVideo Supabase project (`bzxohkrxcwodllketcpz`, Postgres 17), schema `postmill` only. Every migration is one transaction of DDL accepted by the guard (`services/postmill/db/guard.mjs`); grants, revokes, role changes and PostgREST settings are **admin steps outside the guard**.
 
@@ -12,9 +12,9 @@ The target is the existing SmartVideo Supabase project (`bzxohkrxcwodllketcpz`, 
 | `0001_postmill_baseline.sql`, `0002_postmill_pgvector.sql` | applied 2026-12-16 (100 tables) | same |
 | `0003_postmill_v2_delta.sql` | applied 2026-12-22 (115 tables) | `evidence/v2-db-delta/APPLIED.md` |
 | `0004_postmill_mastra_tables.sql` | applied (153 tables, 588 indexes, 315 constraints), Supabase migration `postmill_mastra_tables_0004` | `evidence/v2-patch-0013/db-0004/APPLIED.md` |
-| `0005_postmill_spend_ledger.sql` | **pending**, prepared, not rehearsed on a database | `DATABASE_MIGRATIONS.md` "0005" |
-| `0006_postmill_agent_reservation_sweep.sql` | **pending**, optional (an index only), apply after 0005 | `DATABASE_MIGRATIONS.md` "0006" |
-| `supabase/migrations/20261216120000_postmill_approvals.sql` (host repos, table `public.postmill_approvals`) | **no record of it being applied**; the file is identical in both repos; the approvals function fails closed without it | `netlify/functions/postmill-approvals.js` header |
+| `0005_postmill_spend_ledger.sql` | **applied 2026-12-28** (157 tables; not rehearsed on a branch, owner chose to apply directly) | `evidence/v2-patch-0005-0006/APPLIED.md` |
+| `0006_postmill_agent_reservation_sweep.sql` | **applied 2026-12-28** (one partial index) | `evidence/v2-patch-0005-0006/APPLIED.md` |
+| `supabase/migrations/20261216120000_postmill_approvals.sql` (host table `public.postmill_approvals`) | **already applied 2026-12-16** (Supabase migration `postmill_approvals`; RLS on, 0 rows, `service_role` only). An earlier version of this table said there was no record; that was wrong | `evidence/v2-patch-0005-0006/APPLIED.md` |
 | Schema changes added by patches since (0010 to 0121, PORT-FIX-03 to 07) | **none**: the patch notes and tracker entries for 0100 to 0121 state "no migration"; `ls services/postmill/db/migrations` still ends at `0006`. Patch 0013 needs 0004 (applied) and patch 0100 refuses to run agents without `SMARTVIDEO_MASTRA_SCHEMA=postmill` | `IMPLEMENTATION_TRACKER.md`, `tracker.overrides.json` |
 
 Not applied anywhere, so not part of "must run": the service has not been deployed, the roles have no passwords, no Postmill process has connected.

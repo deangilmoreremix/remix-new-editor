@@ -267,7 +267,7 @@ diff -ruN a/apps/frontend/src/components/webhooks/webhooks.tsx b/apps/frontend/s
 -                      {w.active !== false ? t('active', 'Active') : t('disabled', 'Disabled')}
 -                    </span>
 +                    {(() => {
-+                      const d = deliveryLabel(t, w.lastDelivery);
++                      const d = deliveryLabel(t as unknown as Parameters<typeof deliveryLabel>[0], w.lastDelivery);
 +                      return (
 +                        <span
 +                          data-testid="webhook-last-delivery"

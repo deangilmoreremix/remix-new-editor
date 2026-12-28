@@ -214,3 +214,40 @@ describe('personalization-api accepts the actor token only on its read routes', 
     expect(res.status).toBe(503);
   });
 });
+
+describe('stock search routes (Openverse, Pexels, Pixabay) are public, so they are NOT on the actor allow-list', () => {
+  const STOCK = [
+    ['openverse', 'picker/images/search'], ['openverse', 'picker/audio/search'],
+    ['pexels', 'photos/search'], ['pexels', 'videos/search'],
+    ['pixabay', 'images/search'], ['pixabay', 'videos/search'],
+  ];
+  it('the allow-list is exactly the 7 known entries: no stock route, no new write', () => {
+    expect([...ACTOR_READ_ROUTES].sort()).toEqual([
+      'GET /api/assets/library', 'GET /api/landing-pages', 'GET /api/outreach/campaigns', 'GET /api/personalization/bulk-campaigns',
+      'GET /api/personalization/business-profiles', 'GET /api/postmill/agent-entitlement', 'POST /api/personalization/find-businesses',
+    ]);
+    expect(ACTOR_READ_ROUTES.filter((r) => /openverse|pexels|pixabay/.test(r))).toEqual([]);
+  });
+  it.each(STOCK.flatMap(([n, p]) => [['GET', `/api/${n}/${p}`], ['POST', `/api/${n}/${p}`]]))('%s %s is refused for an actor token (the route needs none)', (m, p) => {
+    expect(actorMayUseRoute(m, p)).toBe(false);
+  });
+  it('the agent tools paths are served by the function routes, and the function ignores the actor bearer (server key only)', async () => {
+    const fetchSpy = vi.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ results: [], photos: [], videos: [], hits: [], page_count: 0, result_count: 0 }) }));
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = fetchSpy;
+    process.env.PEXELS_API_KEY = 'server-pexels-key'; process.env.PIXABAY_API_KEY = 'server-pixabay-key';
+    try {
+      const token = await mintAt('user_paid', { now: Date.now() });
+      for (const [name, sub] of STOCK) {
+        const mod = await import(`../${name}.js`);
+        const res = await mod.handler({ httpMethod: 'GET', path: `/api/${name}/${sub}`, queryStringParameters: { query: 'rain', q: 'rain' }, headers: { authorization: `Bearer ${token}` } });
+        expect(res.statusCode, `${name}/${sub}`).toBe(200);
+        const upstream = fetchSpy.mock.calls.at(-1);
+        expect(JSON.stringify(upstream)).not.toContain(token);
+      }
+      expect(fetchSpy).toHaveBeenCalledTimes(STOCK.length);
+      const bad = await (await import('../pexels.js')).handler({ httpMethod: 'POST', path: '/api/pexels/photos/search', queryStringParameters: { query: 'x' }, headers: {} });
+      expect(bad.statusCode).toBe(405);
+    } finally { globalThis.fetch = realFetch; }
+  });
+});

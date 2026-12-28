@@ -15,4 +15,4 @@ Report: `docs/postmill/AGENT_TOOLS_HOOK.md` ("The SmartVideo tool bundle", "Veri
 - The minting of a SpendAuthorization by the host's approval UI is SIMULATED in `gate-proof.cjs` (the patched approve route does not put one in the request context, so in the patched backend a paid tool stays blocked after upstream's approval; that is the fail-closed state).
 - Over `/mcp` upstream does not park write calls (an API key and its scopes authorize); the owner key's write ran. Parking was shown through the gate, not over HTTP.
 - No browser, approval card, chat app (YES/NO), Inngest, or production data. The tool list in a real agent conversation (what a model chooses to call) was not run.
-- Not connected for lack of a tested adapter: Lead Finder / Scrapling run starts, a server-side render job, Video Pages / Puck / Outreach links.
+- Not connected for lack of a tested adapter: Lead Finder / Scrapling run starts, a server-side render job, Video Pages / landing-page editor / Outreach links.

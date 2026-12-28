@@ -15,7 +15,10 @@ const GATING = /(entitle|\/access\/|gating|paywall|quota|usageLimit|creditGate|p
 const SKIP = /(_upstream|__tests__|\.test\.|CreditsRoll|credits-roll|\.md$)/
 const tracked = git('ls-files', 'src', 'netlify', 'supabase').split('\n').filter((f) => f && GATING.test(f) && !SKIP.test(f))
 const changed = new Set(git('diff', '--name-only', mergeBase, 'HEAD').split('\n').filter(Boolean))
-const gating = tracked.map((f) => ({ file: f, changedVsBase: changed.has(f) }))
+// A gating file that did not exist on the base is an addition, not a modification of existing gating code; it is listed separately
+// (gatingFilesAdded) so it stays visible, but it does not count as "changed".
+const addedFiles = new Set(git('diff', '--name-only', '--diff-filter=A', mergeBase, 'HEAD').split('\n').filter(Boolean))
+const gating = tracked.map((f) => ({ file: f, changedVsBase: changed.has(f) && !addedFiles.has(f), addedVsBase: addedFiles.has(f) }))
 // Files that import a gating module and are changed
 const importers = [...changed].filter((f) => /\.(tsx?|jsx?|mjs)$/.test(f) && fs.existsSync(f)).filter((f) => !/check-compat-scans\.mjs$/.test(f)).filter((f) => /(access\/entitlements|clerkEntitlements|SmartVideoAccess|apiRequireEntitlement)/.test(fs.readFileSync(f, 'utf8')))
 // Added lines
@@ -27,6 +30,6 @@ for (const line of diff.split('\n')) {
   if (line.startsWith('+++ b/')) file = line.slice(6)
   else if (line.startsWith('+') && !line.startsWith('+++') && NET.test(line)) added.push({ file, line: line.slice(1).trim().slice(0, 200) })
 }
-const out = { base, mergeBase, head: git('rev-parse', 'HEAD').trim(), changedFileCount: changed.size, gatingFiles: gating.length, gatingFilesChanged: gating.filter((g) => g.changedVsBase).map((g) => g.file), changedFilesImportingGating: importers, addedNetworkLines: added }
+const out = { base, mergeBase, head: git('rev-parse', 'HEAD').trim(), changedFileCount: changed.size, gatingFiles: gating.length, gatingFilesChanged: gating.filter((g) => g.changedVsBase).map((g) => g.file), gatingFilesAdded: gating.filter((g) => g.addedVsBase).map((g) => g.file), changedFilesImportingGating: importers, addedNetworkLines: added }
 if (!noWrite) fs.writeFileSync('docs/remotion-upgrade/compat-scan.json', JSON.stringify(out, null, 1) + '\n')
 console.log(JSON.stringify({ gatingFiles: out.gatingFiles, gatingFilesChanged: out.gatingFilesChanged, changedFilesImportingGating: importers, addedNetworkLines: added.length, added }, null, 1))

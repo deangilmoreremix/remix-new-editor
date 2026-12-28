@@ -731,7 +731,7 @@
       "shared": {
         "status": "integration-tested",
         "verifiedWith": "the real patched Postmill backend (patches 0001 to 0015, built) booted on a local throwaway Postgres 16 and Redis with SMARTVIDEO_AGENT_TOOLS_MODULE pointing at the bundled tools over STUB adapters: /mcp tools/list over HTTP with an owner and a viewer API key, and the real LoadToolsService chain with the real comms gate (park, approve, claim by organization, run once). SIMULATED or absent: every adapter (stubs, no SmartVideo route, MuAPI, Clerk or Postmill service was called), the host's approval UI that mints a SpendAuthorization, any LLM, any browser or chat app",
-        "note": "Hook-seam integration only. The tools are not connected to any live service: the host composition root is not written (needs the customer's Clerk session and MuAPI key; steps in AGENT_TOOLS_HOOK.md). In the patched backend a paid tool stays blocked after upstream's approval until a patch lets the host place the SpendAuthorization in the approve route's request context. Not connected for lack of a tested adapter: starting Lead Finder or Scrapling runs, a server-side render job, Video Pages / Puck / Outreach links. No tool publishes or schedules; publishing stays in the explicit-approval flow.",
+        "note": "Hook-seam integration only. The tools are not connected to any live service: the host composition root is not written (needs the customer's Clerk session and MuAPI key; steps in AGENT_TOOLS_HOOK.md). In the patched backend a paid tool stays blocked after upstream's approval until a patch lets the host place the SpendAuthorization in the approve route's request context. Not connected for lack of a tested adapter: starting Lead Finder or Scrapling runs, a server-side render job, Video Pages / landing-page editor / Outreach links. No tool publishes or schedules; publishing stays in the explicit-approval flow.",
         "targets": [
           {
             "file": "services/postmill/agent-tools/registry.ts",
@@ -4054,6 +4054,49 @@
           "tests/mcp/studio-coverage.test.js"
         ],
         "note": "npx tsc --noEmit: 0 errors after fixing webExport.ts. next build cannot run (missing submodule packages/Open-Poe-AI and the ai-agent module). Full vitest run: 10 files and 38 tests fail, all of them also fail on the main merge-base (thumbnail designer, byok, mcp, studioLayering, serverPublish, muapi tab). next lint: 2249 errors repo wide (mostly no-explicit-any), none new in changed files except 24 in four new test files. The /social locked preview could not be reached (Clerk script needs network)."
+      }
+    },
+    {
+      "id": "PM-SV-frontend-browser-verification",
+      "title": "Browser verification of the patched Postmill frontend (PORT-FIX-11): the fully patched apps/frontend built with next build and driven in real Chromium against the patched backend on a throwaway Postgres 16 and Redis (SSO handoff without a login page, calendar with a draft, composer with the 8 MuAPI planning channels and native channels, draft-only wording, share link read-only, AI key and agent key-missing states, SmartVideo account, team invite link, SmartSocial branding, frame-ancestors from allowed and disallowed parents); two type-check defects in patches 0121 and 0131 found and fixed; whole frontend unit suite rerun with one React",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "targets": [
+          {
+            "file": "docs/postmill/FINAL_FRONTEND_BROWSER_VERIFICATION.md",
+            "symbol": "Per-screen results"
+          },
+          {
+            "file": "docs/postmill/evidence/final-frontend-browser/drive.cjs",
+            "symbol": "S07"
+          },
+          {
+            "file": "docs/postmill/evidence/final-frontend-browser/frame.cjs",
+            "symbol": "frame-ancestors"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/composerFixesPatch.test.ts",
+          "services/postmill/muapi/test/webhooksPatch.test.ts",
+          "services/postmill/hook/test/hook-patch.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/final-frontend-browser/results.json",
+          "docs/postmill/evidence/final-frontend-browser/frame-results.json",
+          "docs/postmill/evidence/final-frontend-browser/mu-results.json",
+          "docs/postmill/evidence/final-frontend-browser/drive-run.txt",
+          "docs/postmill/evidence/final-frontend-browser/build-evidence.txt",
+          "docs/postmill/evidence/final-frontend-browser/frontend-unit-run.txt"
+        ],
+        "verifiedWith": "real Chromium (Playwright) against the real patched Postmill build (next build, Next.js 16.5.1) and backend (nest build) on a throwaway local Postgres 16 (migrations 0001-0006) and Redis; local only, nothing deployed. STAND-INS: the host pages (a fake sign-in cookie around the repo's real postmill-session handler, the Clerk lookup faked) and a Node TLS edge instead of nginx; throwaway Ed25519 keys; Integration rows inserted with SQL. NOT RUN: the approval dialog (host apps), any real provider, Clerk, AI key, Beam, Netlify, other browsers.",
+        "note": "15 of 15 browser checks pass (S01-S15). Found and fixed: patches 0131 (composer.tsx TS2551) and 0121 (webhooks.tsx TS2345) made next build fail its type check; fixed in the patch files, 131 patches apply with 0 reject/fuzz/offset, hook-patch test 7 green. apps/frontend vitest on the patched tree with one React: 960 files, 9328 tests, 0 failed (the earlier 2551 failures were a duplicate React). Observed, not changed: dashboard setup checklist still names Anthropic, DeepSeek, Replicate, Luma and S3 (upstream text, needs a new patch); every page contacts js.stripe.com and gravatar.com; Plan for now stores a QUEUE row (nothing publishes: workflows closed, USE_INNGEST off). Held at the shared scope only: the host scopes stay not-started because the host apps' own approval dialog and /social page were not run. See the NOT RUN list in FINAL_FRONTEND_BROWSER_VERIFICATION.md."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
       }
     }
   ]
