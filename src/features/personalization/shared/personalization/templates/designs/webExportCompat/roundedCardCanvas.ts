@@ -24,6 +24,19 @@ export function snapBox(box: LayoutBox): LayoutBox {
   return { left, top, width: Math.round(box.left + box.width) - left, height: Math.round(box.top + box.height) - top }
 }
 
+/**
+ * Slice final37: the box a browser paints for a child of a card whose transform is not the identity. The card's origin (`card`, its layout origin in the
+ * stage) is rounded; the child's offset from it and the offset plus size are rounded in the card's own space: `left = round(card.left) + round(rel)`,
+ * `width = round(rel + width) - round(rel)`. (A child of an identity-transform card is snapped in the stage: `snapBox`.)
+ */
+export function snapChildInCard(child: LayoutBox, card: { left: number; top: number }): LayoutBox {
+  const relLeft = child.left - card.left
+  const relTop = child.top - card.top
+  const rl = Math.round(relLeft)
+  const rt = Math.round(relTop)
+  return { left: Math.round(card.left) + rl, top: Math.round(card.top) + rt, width: Math.round(relLeft + child.width) - rl, height: Math.round(relTop + child.height) - rt }
+}
+
 export interface CardPlacement {
   /** Snapped box in the design canvas's space (css px). */
   box: LayoutBox

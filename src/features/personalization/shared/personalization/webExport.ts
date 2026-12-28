@@ -20,6 +20,7 @@
 
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
+import { withTextShadowAlphaFix } from './templates/designs/webExportCompat/textShadowAlpha'
 import type {
   CanRenderMediaOnWebOptions,
   CanRenderMediaOnWebResult,
@@ -613,7 +614,7 @@ async function exportPersonalizedVideoPrepared(
   // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
   const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
   try {
-    const result = await renderer.renderMediaOnWeb({
+    const result = await withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -640,7 +641,7 @@ async function exportPersonalizedVideoPrepared(
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
         onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
-    })
+    }))
     const blob = await result.getBlob()
     if (withLibrary) {
       // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.

@@ -10,6 +10,7 @@
  * words are drawn at the same places, with the same baseline rule the renderer uses.
  */
 import React from 'react'
+import { withRawCanvasText } from './textShadowAlpha'
 import { fragmentBounds, gradientLine, parseFirstTextShadow, parseLinearGradient, snapFragmentWindow, splitLineRuns, type ParsedLinearGradient } from './shatterCanvas'
 
 export interface ShatterCanvasFragment {
@@ -168,7 +169,7 @@ export const ShatterCanvasExport: React.FC<ShatterCanvasProps> = ({ width, heigh
         lctx.shadowOffsetX = text.shadow.offsetX * m.a + text.shadow.offsetY * m.c
         lctx.shadowOffsetY = text.shadow.offsetX * m.b + text.shadow.offsetY * m.d
       }
-      for (const word of text.words) lctx.fillText(word.text, word.x, word.y)
+      for (const word of text.words) withRawCanvasText(() => lctx.fillText(word.text, word.x, word.y))
       lctx.restore()
       if (layer) {
         ctx.globalAlpha = opacity

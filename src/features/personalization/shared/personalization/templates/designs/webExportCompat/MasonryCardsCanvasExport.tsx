@@ -16,8 +16,9 @@ import React from 'react'
 import { continueRender, delayRender } from 'remotion'
 import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns } from './shatterCanvas'
 import { snapDeltaY } from './localSnap'
+import { withRawCanvasText } from './textShadowAlpha'
 import { backgroundLayers, final35Feature, backgroundTile, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, parseClipPath, shadowShape, tileStarts, unpaintableRich, type BgLayerSpec, type BoxShadowSpec, type ClipShape } from './richCardCanvas'
-import { cardPlacement, clampRadius, snapBox, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
+import { cardPlacement, clampRadius, snapBox, snapChildInCard, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
 
 export interface MasonryCardState {
   el: HTMLElement | null
@@ -52,6 +53,18 @@ let richEnabled = true
 /** Harness/test hook (slice final33): false = the earlier rule (a border, box-shadow, filter or url() background sends the card to the DOM path). */
 export function setMasonryRichCardsEnabled(value: boolean): void {
   richEnabled = value
+}
+
+let textCardMode = 2
+export function setMasonryTextCardMode(value: number): void {
+  textCardMode = value
+}
+
+let cardRelativeSnap = true
+
+/** Harness/test hook (slice final37): false = every box is snapped in the stage's space (the rule before), for before / after in one build. */
+export function setMasonryCardRelativeSnap(value: boolean): void {
+  cardRelativeSnap = value
 }
 
 let final35 = true
@@ -92,6 +105,8 @@ interface PaintEnv {
   /** the card's measuring copy: top in client px, and its CSS scale (for the local text-top rounding) */
   cardTop: number
   cardScale: number
+  /** the card's layout origin in the stage's local space (slice final37): inside a card with a non-identity transform a child box is snapped relative to it */
+  cardLocal: { left: number; top: number }
 }
 
 function fillFor(ctx: Ctx, css: string, w: number, h: number): string | CanvasGradient | null {
@@ -109,10 +124,24 @@ function roundedPath(ctx: Ctx, x: number, y: number, w: number, h: number, r: nu
   else ctx.rect(x, y, w, h)
 }
 
+/**
+ * Whether the card's CSS `scale()` makes a snapping space (a non-identity transform). A scale of 1 + 1e-9 (a settled spring) is written as `scale(1.000000001)`
+ * and read by the browser as a single precision number, i.e. exactly 1: measured on the default masonry layout, treating it as a transform made frames 96 / 108
+ * 0.06 worse.
+ */
+export function cardIsTransformed(scale: number): boolean {
+  return Math.fround(scale) !== 1
+}
+
 /** The box a browser paints for the element: its layout box snapped to whole pixels in the transformed ancestor's local space. */
-function relBox(env: PaintEnv, el: Element): LayoutBox {
+function relBox(env: PaintEnv, el: Element, isCard = false): LayoutBox {
   const r = el.getBoundingClientRect()
-  return snapBox({ left: (r.left - env.origin.left) / env.k, top: (r.top - env.origin.top) / env.k, width: r.width / env.k, height: r.height / env.k })
+  const abs = { left: (r.left - env.origin.left) / env.k, top: (r.top - env.origin.top) / env.k, width: r.width / env.k, height: r.height / env.k }
+  // Slice final37 (measured with a nested DOM test, 0 mismatching pixels vs 800 to 1100): inside a card with a non-identity transform a browser snaps a
+  // child box in the CARD's space: the card's origin is rounded in the stage, then the child's offset from it (and its size) are rounded again. A card with
+  // an identity transform is not a snapping space, so the child is snapped in the stage like everything else.
+  if (!isCard && cardRelativeSnap && cardIsTransformed(env.cardScale)) return snapChildInCard(abs, env.cardLocal)
+  return snapBox(abs)
 }
 
 /** How far the text block's top moves to sit where the browser paints it: `round(top) - top` in the snapping space (see `MasonryTextSnapMode`). */
@@ -159,9 +188,19 @@ function paintText(env: PaintEnv, node: Text, cs: CSSStyleDeclaration): void {
   for (const run of splitLineRuns(text, rects.map((r) => r.top))) {
     const first = rects[run.start]
     const halfLeading = (first.height / env.k - fontHeight) / 2
-    const x = (first.left - env.origin.left) / env.k
-    const baseline = (first.top - env.origin.top) / env.k + snapY + m.fontBoundingBoxAscent + halfLeading
-    ctx.fillText(text.slice(run.start, run.end), x, baseline)
+    let x = (first.left - env.origin.left) / env.k
+    let top = (first.top - env.origin.top) / env.k + snapY
+    if (textCardMode > 0 && cardIsTransformed(env.cardScale)) {
+      // inside a transformed card the text sits at (card origin rounded in the stage) + (its offset from the card's layout origin, rounded or not)
+      const rx = x - env.cardLocal.left
+      const ry = (first.top - env.origin.top) / env.k - env.cardLocal.top
+      const sx = Math.round(env.cardLocal.left)
+      const sy = Math.round(env.cardLocal.top)
+      x = sx + (textCardMode >= 3 ? Math.round(rx) : rx)
+      top = sy + (textCardMode >= 2 ? Math.round(ry) : ry)
+    }
+    const baseline = top + m.fontBoundingBoxAscent + halfLeading
+    withRawCanvasText(() => ctx.fillText(text.slice(run.start, run.end), x, baseline))
   }
   ctx.restore()
 }
@@ -263,7 +302,7 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   // `visibility` is not checked: the web renderer hides the whole container while it measures, and the copy is inherited as hidden
   if (cs.display === 'none') return
   // the card itself is drawn hidden and untransformed on purpose
-  const box0 = relBox(env, el)
+  const box0 = relBox(env, el, isCard)
   const reason = richEnabled
     ? unpaintableRich({ ...cssSubset(cs), transform: isCard ? 'none' : cs.transform }, isCard, env.scale, box0)
     : (paintableStyle({ filter: cs.filter, transform: isCard ? 'none' : cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, borderTopWidth: cs.borderTopWidth, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine })
@@ -347,7 +386,7 @@ function cssSubset(cs: CSSStyleDeclaration) {
 /** Paints the element and its children (no filter: the caller handled it); `opacity` is applied as the alpha of each draw like before. */
 function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCard: boolean, opacity: number): void {
   const { ctx } = env
-  const box = relBox(env, el)
+  const box = relBox(env, el, isCard)
   ctx.save()
   if (opacity < 1) ctx.globalAlpha *= opacity
   const bleed = isCard ? BLEED : 0
@@ -523,6 +562,7 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
           pending,
           cardTop: r.top,
           cardScale: card.scale,
+          cardLocal: { left: layout.left, top: layout.top },
         }
         paintElement(env, card.el, true)
         if (env.unsupported) {

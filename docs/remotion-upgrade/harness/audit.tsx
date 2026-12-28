@@ -48,6 +48,13 @@ w.__q33Underscore = (labels: string[]) => uniqueStems(labels.map(underscoreFileS
 w.__q33Download = (name: string) => downloadWebExportBlob(new Blob([`video bytes for ${name}`], { type: 'video/mp4' }), name)
 registerQ33Designs() // slice final33: harness-only masonry card variants
 registerQ35Designs() // slice final35
+import { setBlindsBandsEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/BlindsTransitionExport'
+w.__blindsBands = setBlindsBandsEnabled // slice final37
+import { setTextShadowAlphaFixEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/textShadowAlpha'
+w.__tsFix = setTextShadowAlphaFixEnabled
+import { setMasonryCardRelativeSnap } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+import { setMasonryTextCardMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+w.__masonryCardRel = setMasonryCardRelativeSnap; w.__textCard = setMasonryTextCardMode
 w.__masonryFinal35 = setMasonryFinal35Enabled; w.__rotSnap = setRotatedStageSnapMode; w.__stageText = setStageTextSnapMode
 w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode // slice final33
 w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards

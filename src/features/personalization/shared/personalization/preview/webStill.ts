@@ -14,6 +14,7 @@ import { ensureMasks } from './cutout/maskStore'
 import { claimRenderSlot, friendlyRenderError, rasterizeSvgImages } from '../webExport'
 import { PERSONALIZATION_COMPOSITION_ID } from '../finalOutput'
 import { compositeLibraryOverStill, hasLibraryOverlays } from './libraryAnimations'
+import { withTextShadowAlphaFix } from '../templates/designs/webExportCompat/textShadowAlpha'
 
 export type StillFailureReason = 'busy' | 'cancelled' | 'unsupported-browser' | 'render-failed'
 export type StillResult = { ok: true; blob: Blob; width: number; height: number; frame: number } | { ok: false; reason: StillFailureReason; error: string }
@@ -84,14 +85,14 @@ export async function captureCompositionFrame(options: CaptureCompositionOptions
 
     // Only overlays are drawn on a frame (and only then is the full-size frame needed); intros and outros are separate scenes.
     const withLibrary = !!settings && hasLibraryOverlays(settings)
-    const result = await renderStill({
+    const result = await withTextShadowAlphaFix(() => renderStill({
       composition: { id: PERSONALIZATION_COMPOSITION_ID, component: PersonalizationComposition, width: settings?.width ?? width, height: settings?.height ?? height, fps, durationInFrames, defaultProps: inputProps },
       inputProps,
       frame,
       signal: slot.controller.signal,
       // Library overlays are drawn on the full-size frame and the result is then scaled, so they land where the player shows them.
       scale: withLibrary ? 1 : scale,
-    })
+    }))
     let blob = await result.blob()
     if (withLibrary && settings) {
       const drawn = await compositeLibraryOverStill(blob, settings, { width: settings.width, height: settings.height, durationInFrames }, frame, scale, slot.controller.signal)
