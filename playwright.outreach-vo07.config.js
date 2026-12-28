@@ -9,7 +9,7 @@ const port = Number(process.env.OUTREACH_VO07_PORT || 5198);
 
 export default defineConfig({
   testDir: './tests/e2e/outreach-scale',
-  testMatch: /outreach-vo07-audio\.spec\.js/,
+  testMatch: /outreach-vo07-(audio|review-fixes)\.spec\.js/,
   timeout: 10 * 60_000,
   workers: 1,
   outputDir: path.join(os.tmpdir(), 'outreach-vo07-results'),

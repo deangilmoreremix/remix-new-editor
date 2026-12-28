@@ -71,4 +71,40 @@ describe('Openverse picker routes (/api/openverse/picker/*)', () => {
     await openverse(ev('/api/openverse/picker/audio/search', { q: 'rain', license_type: 'commercial,modification' }));
     expect(new URL(fetchMock.mock.calls.at(-1)[0]).searchParams.get('license_type')).toBe('commercial,modification');
   });
+
+  it('passes the provider\'s Retry-After through on a rate limit', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 429, headers: { get: (k) => (k === 'retry-after' ? '600' : null) }, text: async () => 'slow down' });
+    const res = await openverse(ev('/api/openverse/picker/audio/search', { query: 'rain' }));
+    expect(res.statusCode).toBe(429);
+    expect(res.headers['Retry-After']).toBe('600');
+  });
+
+  describe('policy=library (the audio library studio): the licence rules are enforced on the server', () => {
+    const upstream = async (query) => { fetchMock.mockClear(); const res = await openverse(ev('/api/openverse/picker/audio/search', { query: 'rain', policy: 'library', ...query })); return { res, params: fetchMock.mock.calls[0] ? Object.fromEntries(new URL(fetchMock.mock.calls[0][0]).searchParams) : null }; };
+    it('a direct call asking for non-commercial / no-derivatives licences never reaches Openverse with them', async () => {
+      const { params } = await upstream({ license: 'by-nc,by-nd,by,cc0', license_type: 'all' });
+      expect(params.license).toBe('by,cc0');
+      expect(params.license_type).toBe('commercial,modification');
+      const none = await upstream({ license: 'by-nc,by-nd,by-nc-sa' });
+      expect(none.res.statusCode).toBe(400);
+      expect(none.params).toBeNull();
+    });
+    it('share-alike only with the explicit flag; the default is CC0, public domain and CC BY', async () => {
+      expect((await upstream({ license: 'by-sa,by' })).params.license).toBe('by');
+      expect((await upstream({ license: 'by-sa,by', allow_share_alike: '1' })).params.license).toBe('by-sa,by');
+      expect((await upstream({})).params.license).toBe('cc0,pdm,by');
+      expect((await upstream({ allow_share_alike: '1' })).params.license).toBe('cc0,pdm,by,by-sa');
+    });
+    it('Freesound is always excluded and cannot be asked for', async () => {
+      expect((await upstream({})).params.excluded_source).toBe('freesound');
+      expect((await upstream({ excluded_source: 'jamendo' })).params.excluded_source).toBe('freesound,jamendo');
+      const asked = await upstream({ source: 'freesound' });
+      expect(asked.res.statusCode).toBe(400); expect(asked.params).toBeNull();
+    });
+    it('without the policy the route behaves as before for the other pickers', async () => {
+      fetchMock.mockClear();
+      await openverse(ev('/api/openverse/picker/audio/search', { query: 'rain', license: 'by-nc' }));
+      expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get('license')).toBe('by-nc');
+    });
+  });
 });

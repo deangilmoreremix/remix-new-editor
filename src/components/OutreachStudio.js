@@ -827,6 +827,7 @@ export function OutreachStudio() {
         // so they are mixed in after it (finishVideo) instead of being cut along with the pictures.
         const lateVoiceovers = tools.voiceoversAfterFinish(edit);
         const speech = await speechFor(main, abort.signal);
+        if (duckNote) finishNote = `${duckNote}${finishNote ? ` ${finishNote}` : ''}`;
         const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech, voiceovers: !lateVoiceovers });
         // Ask this browser what it can encode at the chosen size and frame rate; a format it cannot make is replaced by the other one, and said so.
         if (!wanted) {
@@ -932,22 +933,24 @@ export function OutreachStudio() {
   const previewProfile = () => contactProfile(draft.contacts[0] || { id: 'preview', firstName: draft.fallbacks.firstname || 'there', company: draft.fallbacks.company || '' }, draft.siteShots || {});
 
   // Where the recording is spoken, for ducking the music: the caption lines, else the pauses found once per recording (the same answer for the preview and the export).
-  const speechCache = new Map();
+  // A scan that fails is not remembered (ducking would stay off for good) and is said out loud, never turned into "no speech".
+  let duckNote = '';
+  let speechScan = null; // made when the editor tools are loaded
   async function speechFor(main, signal) {
     const norm = tools.normalizeEdit(edit);
     const lines = draft.captions?.lines || [];
     const wantDuck = !!(norm.audio.music && norm.audio.duck.on);
-    if (!wantDuck || lines.length) return lines;
-    if (!speechCache.has(main.src)) {
-      speechCache.set(main.src, tools.speechForDucking({ lines, wantDuck, src: main.src, duration: main.duration, detect: (u) => import('../lib/outreach/mediaTools.js').then((m) => m.detectSilencesIn(u, { signal })) }).catch(() => { speechCache.delete(main.src); return []; }));
-    }
-    return speechCache.get(main.src);
+    speechScan = speechScan || tools.createSpeechScan({ detect: (u) => import('../lib/outreach/mediaTools.js').then((m) => m.detectSilencesIn(u)) });
+    const r = await speechScan.get({ src: main.src, duration: main.duration, lines, wantDuck, signal });
+    duckNote = r.failed ? 'Ducking is unavailable: the pauses in your voice could not be read, so the music stays at full level. Make captions, or try again.' : '';
+    return r.speech;
   }
 
   async function previewModel() {
     const { timelineToComposition } = await import('../lib/editor/remotion/timelineToComposition.js');
     const main = editBase();
     const speech = await speechFor(main);
+    if (duckNote) notice = duckNote;
     const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech });
     // Personal additions preview for the first prospect.
     project.tracks.push(...tools.personalTracks(edit, seconds, { fallbackShot: Object.values(draft.siteShots || {})[0] || '' }));
