@@ -144,7 +144,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     onFormStart: () => track('form_start'),
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
-      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind, ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
+      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind, ...(typeof meta.hp === 'string' ? { hp: meta.hp } : {}), ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
       if (!res?.error) { track('lead'); track('form_submit'); }
       return res;
     },
