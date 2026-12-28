@@ -2,8 +2,10 @@
 // so nothing it sends is believed without checking.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { userKey } from './token.mjs';
 
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
@@ -30,40 +32,118 @@ export function editorEnv({ dir }, secret, publicOrigin) {
   };
 }
 
+// Never root, and never the gate's own uid: reap() kills everything the uid owns.
+function assertUserUid(uid) {
+  if (!Number.isSafeInteger(uid) || uid <= 0 || uid === process.getuid()) throw new Error(`Not a user uid: ${uid}`);
+}
+
+/** Whether the uid still has a process that can run. */
+function running(uid) {
+  return readdirSync('/proc').some((pid) => {
+    if (!/^\d+$/.test(pid)) return false;
+    let status;
+    try { status = readFileSync(`/proc/${pid}/status`, 'utf8'); } catch { return false; }
+    const ids = /^Uid:\s+(.*)$/m.exec(status)?.[1].split(/\s+/);
+    // A process shown as a zombie can still have running threads.
+    return ids?.includes(String(uid)) && !(/^State:\s+[ZX]/m.test(status) && /^Threads:\s+1$/m.test(status));
+  });
+}
+
 /**
- * Starts one editor and resolves `{port, secret, kill(), exited}` when it listens. The editor reports its port as one JSON line on fd 3.
- * That is a plain pipe on purpose: Node's own IPC channel throws inside the parent on a malformed message, which would let a user
- * crash the gate. A start that fails, takes too long or sends anything else is killed and rejects.
+ * Kills every process of a user, including ones that left the editor's process group with setsid. The kill is sent as that user, so
+ * it cannot reach anyone else's. Resolves true once none is left, or logs and resolves false after `attempts`.
  */
-export async function spawnEditor(user, { publicOrigin, timeoutMs = 60_000, entry = ENTRY, nodeArgs = ['--import', 'tsx'], cwd = APP_DIR }) {
-  const { uid } = user;
-  if (!Number.isSafeInteger(uid) || uid <= 0) throw new Error(`Not a user uid: ${uid}`);
+export async function reap(uid, { attempts = 50, delayMs = 100, alive = running } = {}) {
+  assertUserUid(uid);
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    await new Promise((resolve) => {
+      try {
+        // uid and gid set also drops every supplementary group.
+        spawn('/bin/sh', ['-c', 'kill -9 -1'], { uid, gid: uid, env: {}, cwd: '/', stdio: 'ignore' })
+          .once('exit', resolve).once('error', resolve);
+      } catch { resolve(); } // counted as a failed attempt
+    });
+    if (!alive(uid)) return true;
+    await sleep(delayMs);
+  }
+  console.error(`[pool] processes of uid ${uid} are still running after ${attempts} attempts to kill them`);
+  return false;
+}
+
+// An editor's output goes to the gate's log, marked with its user and at most `limit` characters per window. It is always read, so
+// an editor is never blocked, and control characters are removed so that it cannot pass its lines off as someone else's.
+function relayOutput(streams, key, write, limit, windowMs) {
+  let since = 0;
+  let used = 0;
+  let full = false;
+  const relay = (chunk) => {
+    if (Date.now() - since >= windowMs) { since = Date.now(); used = 0; full = false; }
+    if (full) return;
+    let out = '';
+    for (const line of chunk.split('\n')) {
+      const clean = line.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '');
+      if (!clean) continue;
+      const marked = `[${key}] ${clean}\n`;
+      if (used + marked.length > limit) {
+        full = true;
+        out += `[${key}] output dropped\n`;
+        break;
+      }
+      used += marked.length;
+      out += marked;
+    }
+    if (out) write(out);
+  };
+  for (const stream of streams) stream.setEncoding('utf8').on('error', () => {}).on('data', relay);
+}
+
+/**
+ * Starts one editor and resolves `{port, secret, kill(), down, exited}` when it listens. `down` resolves when the editor process has
+ * ended, `exited` once nothing of its user is left running. A start that fails, takes too long, is aborted through `signal` or sends
+ * anything unsound is killed, and rejects after the same clean-up.
+ *
+ * The editor reports its port as one JSON line on fd 3. That is a plain pipe on purpose: Node's own IPC channel throws inside the
+ * parent on a malformed message, which would let a user crash the gate.
+ */
+export async function spawnEditor(user, {
+  publicOrigin, signal, timeoutMs = 60_000, entry = ENTRY, nodeArgs = ['--import', 'tsx'], cwd = APP_DIR,
+  write = (text) => process.stdout.write(text), logLimit = 65_536, logWindowMs = 10_000,
+}) {
+  const { key, uid } = user;
+  assertUserUid(uid);
+  const aborted = () => new Error('The editor was stopped while starting');
+  if (signal?.aborted) throw aborted();
   const secret = randomBytes(32).toString('base64url');
-  // With uid and gid set, Node also drops every supplementary group. Detached: its own process group, so its renderers die with it.
+  // With uid and gid set, Node also drops every supplementary group. Detached: its own process group.
   const child = spawn(process.execPath, [...nodeArgs, entry], {
-    cwd, uid, gid: uid, detached: true, env: editorEnv(user, secret, publicOrigin), stdio: ['ignore', 'inherit', 'inherit', 'pipe'],
+    cwd, uid, gid: uid, detached: true, env: editorEnv(user, secret, publicOrigin), stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
   });
   if (child.pid === undefined) throw await new Promise((resolve) => child.once('error', resolve));
+  relayOutput([child.stdout, child.stderr], key, write, logLimit, logWindowMs);
 
   const killGroup = () => {
     try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
   };
   let gone = false;
-  const exited = new Promise((resolve) => child.once('exit', () => {
+  const down = new Promise((resolve) => child.once('exit', () => {
     gone = true;
-    killGroup(); // whatever it had started
+    killGroup(); // at once; reap() then catches what left the group
     resolve();
   }));
+  const exited = down.then(() => reap(uid)).then(() => {});
   // Once it has exited its process group number is free for reuse, so never signal it again.
   const kill = () => { if (!gone) killGroup(); };
 
   const channel = child.stdio[3];
   let timer;
+  let onAbort;
   try {
     const port = await new Promise((resolve, reject) => {
       let text = '';
       timer = setTimeout(() => reject(new Error('The editor did not start in time')), timeoutMs);
-      exited.then(() => reject(new Error('The editor exited while starting')));
+      onAbort = () => reject(aborted());
+      signal?.addEventListener('abort', onAbort);
+      down.then(() => reject(new Error('The editor exited while starting')));
       channel.setEncoding('utf8').on('error', () => {}).on('data', (chunk) => {
         text += chunk;
         const end = text.indexOf('\n');
@@ -75,56 +155,58 @@ export async function spawnEditor(user, { publicOrigin, timeoutMs = 60_000, entr
         else reject(new Error('The editor reported a bad port'));
       });
     });
-    return { port, secret, kill, exited };
+    if (gone) throw new Error('The editor exited while starting');
+    return { port, secret, kill, down, exited };
   } catch (error) {
     kill();
+    await exited;
     throw error;
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
     channel.destroy(); // nothing more is read from the editor
   }
 }
 
 /**
- * `users` is openUsers() and `spawnEditor(user)` resolves `{port, secret, kill(), exited}`.
- * An editor stops after `idleMs` without an acquire(), unless it is held.
+ * `users` is openUsers(). `spawnEditor(user, {signal})` resolves `{port, secret, kill(), down, exited}` as above, and rejects, once
+ * cleaned up, when `signal` aborts. An editor stops after `idleMs` without an acquire(), unless it is held. A stopping editor is not
+ * handed out, but keeps its slot until `exited`.
  */
 export function createPool({ users, spawnEditor, max = 2, idleMs = 300_000, now = Date.now, sweepMs = 10_000 }) {
-  const entries = new Map(); // user key -> {ready, editor, lastUsed, holds, cancelled}
+  const entries = new Map(); // user key -> {ready, editor, lastUsed, holds, stopping, abort, gone, drop}
   let closed = false;
 
-  const drop = (key, entry) => { if (entries.get(key) === entry) entries.delete(key); };
-
-  // A starting editor cannot be killed yet. It keeps its slot until it has started, and is killed then.
-  function release(key) {
-    const entry = entries.get(key);
-    if (!entry) return;
-    if (!entry.editor) { entry.cancelled = true; return; }
-    entries.delete(key);
-    entry.editor.kill();
+  function stop(entry) {
+    if (entry.stopping) return;
+    entry.stopping = true;
+    if (entry.editor) entry.editor.kill();
+    else entry.abort.abort();
   }
 
   function sweep() {
-    for (const [key, { editor, holds, lastUsed }] of entries) {
-      if (editor && !holds && now() - lastUsed > idleMs) release(key);
+    for (const entry of entries.values()) {
+      if (entry.editor && !entry.holds && now() - entry.lastUsed > idleMs) stop(entry);
     }
   }
   const timer = setInterval(sweep, sweepMs).unref();
 
   async function start(sub, key, entry) {
     try {
-      const editor = await spawnEditor(users.ensure(sub));
-      if (entry.cancelled) {
+      const editor = await spawnEditor(users.ensure(sub), { signal: entry.abort.signal });
+      entry.editor = editor;
+      // A dead editor's port can be taken by anyone, so stop handing it out the moment it ends.
+      editor.down.then(() => { entry.stopping = true; });
+      editor.exited.then(entry.drop);
+      if (entry.stopping) {
         editor.kill();
+        await editor.exited;
         throw new Error('The editor was stopped while starting');
       }
-      entry.editor = editor;
       entry.lastUsed = now();
-      // A dead editor's port can be taken by anyone, so forget it the moment it exits.
-      editor.exited.then(() => drop(key, entry));
       return { port: editor.port, secret: editor.secret, key };
     } catch (error) {
-      drop(key, entry);
+      if (!entry.editor) entry.drop(); // spawnEditor has cleaned up before rejecting
       throw error;
     }
   }
@@ -133,12 +215,22 @@ export function createPool({ users, spawnEditor, max = 2, idleMs = 300_000, now 
     if (closed) return Promise.reject(new Error('The pool is stopped'));
     const key = userKey(sub);
     let entry = entries.get(key);
-    if (entry?.cancelled) return entry.ready.catch(() => {}).then(() => acquire(sub));
+    if (entry?.stopping) return entry.gone.then(() => acquire(sub));
     if (!entry) {
-      if (entries.size >= max) sweep();
-      if (entries.size >= max) return Promise.reject(new BusyError());
+      if (entries.size >= max) {
+        sweep();
+        const leaving = [...entries.values()].filter((other) => other.stopping);
+        if (!leaving.length) return Promise.reject(new BusyError());
+        return Promise.race(leaving.map((other) => other.gone)).then(() => acquire(sub));
+      }
       // In the map before anything is awaited, so parallel requests share this start.
-      entry = { editor: null, holds: 0, lastUsed: now(), cancelled: false };
+      entry = { editor: null, holds: 0, lastUsed: now(), stopping: false, abort: new AbortController() };
+      entry.gone = new Promise((resolve) => {
+        entry.drop = () => {
+          if (entries.get(key) === entry) entries.delete(key);
+          resolve();
+        };
+      });
       entries.set(key, entry);
       entry.ready = start(sub, key, entry);
     }
@@ -148,25 +240,31 @@ export function createPool({ users, spawnEditor, max = 2, idleMs = 300_000, now 
 
   return {
     acquire,
-    release,
     sweep,
+    release(key) {
+      const entry = entries.get(key);
+      if (entry) stop(entry);
+    },
+    /** Keeps this user's editor from going idle until the returned function is called. It only ever releases its own hold. */
     hold(key) {
       const entry = entries.get(key);
-      if (entry) entry.holds += 1;
+      if (!entry) return () => {};
+      entry.holds += 1;
+      let held = true;
+      return () => {
+        if (!held) return;
+        held = false;
+        entry.holds -= 1;
+        entry.lastUsed = now();
+      };
     },
-    unhold(key) {
-      const entry = entries.get(key);
-      if (!entry?.holds) return;
-      entry.holds -= 1;
-      entry.lastUsed = now();
-    },
-    /** Kills every editor. Resolves once the ones still starting are dead too. */
+    /** Kills every editor, aborting those still starting. Resolves when nothing of them is left. */
     async stopAll() {
       closed = true;
       clearInterval(timer);
-      const pending = [...entries.values()].map((entry) => entry.ready);
-      for (const key of [...entries.keys()]) release(key);
-      await Promise.allSettled(pending);
+      const all = [...entries.values()];
+      all.forEach(stop);
+      await Promise.all(all.map((entry) => entry.gone));
     },
   };
 }

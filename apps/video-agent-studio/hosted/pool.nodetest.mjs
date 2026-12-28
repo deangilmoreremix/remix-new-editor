@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { chmodSync, chownSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { connect } from 'node:net';
@@ -7,22 +8,34 @@ import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { requireSecret } from './editor.mjs';
-import { BusyError, createPool, editorEnv, spawnEditor } from './pool.mjs';
+import { BusyError, createPool, editorEnv, reap, spawnEditor } from './pool.mjs';
 import { userKey } from './token.mjs';
 
 describe('the pool', () => {
-  let spawned, clock, pool, failNext;
+  let spawned, clock, pool, failNext, slowReap, hang;
 
-  // A fake editor process: `die()` is a crash, `kill()` is the pool stopping it.
-  const fakeSpawn = async (user) => {
-    let die;
-    const exited = new Promise((resolve) => { die = resolve; });
-    const editor = { user, port: 4000 + spawned.length, secret: `s${spawned.length}`, killed: 0, die, exited };
-    editor.kill = () => { editor.killed += 1; die(); };
+  // A fake editor process: `die()` is a crash, `kill()` is the pool stopping it. Either ends the process (`down`) at once; `exited`
+  // follows when the reap is done, which with `slowReap` is when the test calls `reaped()`.
+  const fakeSpawn = async (user, { signal }) => {
+    let down, reaped;
+    const editor = { user, port: 4000 + spawned.length, secret: `s${spawned.length}`, killed: 0, signal,
+      down: new Promise((resolve) => { down = resolve; }), exited: new Promise((resolve) => { reaped = resolve; }) };
+    const slow = slowReap;
+    editor.reaped = reaped;
+    editor.die = () => { down(); if (!slow) reaped(); };
+    editor.kill = () => { editor.killed += 1; editor.die(); };
     spawned.push(editor);
+    if (hang) await new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
     await sleep(5);
     if (failNext) { failNext = false; throw new Error('did not start'); }
     return editor;
+  };
+  // Whether `promise` has settled by now.
+  const settled = async (promise) => {
+    let done = false;
+    promise.then(() => { done = true; }, () => { done = true; });
+    await sleep(20);
+    return done;
   };
   const users = { ensure: (sub) => ({ key: userKey(sub), uid: 20000, dir: `/nowhere/${sub}` }) };
   const make = (options) => createPool({ users, spawnEditor: fakeSpawn, now: () => clock, ...options });
@@ -31,6 +44,8 @@ describe('the pool', () => {
     spawned = [];
     clock = 0;
     failNext = false;
+    slowReap = false;
+    hang = false;
     pool = make();
   });
 
@@ -84,26 +99,95 @@ describe('the pool', () => {
     p.stopAll();
   });
 
-  it('keeps a held editor, and gives it a full idle period after unhold', async () => {
+  it('keeps a held editor, and gives it a full idle period after the last hold ends', async () => {
     const { key } = await pool.acquire('a');
-    pool.hold(key);
-    pool.hold(key);
+    const one = pool.hold(key);
+    const two = pool.hold(key);
     clock = 1_000_000;
     pool.sweep();
-    pool.unhold(key);
+    one();
+    one(); // a release counts once
     pool.sweep();
     assert.equal(spawned[0].killed, 0);
-    pool.unhold(key);
-    pool.unhold(key); // one too many does no harm
+    two();
     clock = 1_300_000;
     pool.sweep();
     assert.equal(spawned[0].killed, 0);
     clock = 1_300_001;
     pool.sweep();
     assert.equal(spawned[0].killed, 1);
+    pool.hold(key)();
+    pool.hold(userKey('nobody'))();
+  });
+
+  it('a late release of an old hold leaves a newer editor\'s hold alone', async () => {
+    const { key } = await pool.acquire('a');
+    const stale = pool.hold(key);
+    spawned[0].die();
+    await sleep(0);
+    await pool.acquire('a');
     pool.hold(key);
-    pool.unhold(key);
-    pool.hold(userKey('nobody'));
+    stale();
+    clock = 1_000_000;
+    pool.sweep();
+    assert.equal(spawned[1].killed, 0);
+  });
+
+  it('keeps the slot of a stopping editor until it is reaped', async () => {
+    pool = make({ max: 1 });
+    slowReap = true;
+    const { key } = await pool.acquire('a');
+    pool.release(key);
+    assert.equal(spawned[0].killed, 1);
+    pool.release(key);
+    assert.equal(spawned[0].killed, 1);
+    const other = pool.acquire('b');
+    assert.equal(await settled(other), false);
+    assert.equal(spawned.length, 1);
+    spawned[0].reaped();
+    assert.equal((await other).port, 4001);
+  });
+
+  it('a reopen right after a stop or a crash waits for the reap and then lives', async () => {
+    for (const end of ['release', 'die']) {
+      slowReap = true;
+      const first = await pool.acquire(end);
+      const old = spawned.at(-1);
+      if (end === 'die') { old.die(); await sleep(0); } else pool.release(first.key);
+      slowReap = false;
+      const reopened = [pool.acquire(end), pool.acquire(end)];
+      assert.equal(await settled(reopened[0]), false, end);
+      assert.equal(spawned.at(-1), old, end);
+      old.reaped();
+      const [one, two] = await Promise.all(reopened);
+      assert.notEqual(one.port, first.port, end);
+      assert.equal(one.port, two.port, end);
+      assert.equal(spawned.at(-1).killed, 0, end);
+      pool.release(one.key);
+      await sleep(0);
+    }
+  });
+
+  it('stopAll waits for the reaps', async () => {
+    slowReap = true;
+    await pool.acquire('a');
+    const stopped = pool.stopAll();
+    assert.equal(await settled(stopped), false);
+    spawned[0].reaped();
+    await stopped;
+  });
+
+  it('stopAll and release abort a start instead of waiting for it', async () => {
+    hang = true;
+    const one = assert.rejects(pool.acquire('a'), /aborted/);
+    await sleep(0);
+    pool.release(userKey('a'));
+    await one;
+    assert.ok(spawned[0].signal.aborted);
+    const two = assert.rejects(pool.acquire('a'), /aborted/);
+    await sleep(0);
+    await pool.stopAll();
+    await two;
   });
 
   it('starts afresh after an editor dies and leaves the other alone', async () => {
@@ -194,37 +278,49 @@ describe('the editor environment', () => {
   });
 });
 
-describe('spawnEditor', () => {
-  const root = process.getuid() === 0;
-  const uid = root ? 20000 : process.getuid();
+describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => {
+  // Uids nobody else on the machine uses: a reap kills everything a uid owns.
+  let nextUid = 29000;
   let dir;
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'sc-pool-'));
-    chmodSync(dir, 0o755);
-    if (root) chownSync(dir, uid, uid);
+    chmodSync(dir, 0o777);
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   // Runs `code` as the editor. `send(x)` in it writes a line to the gate; `note(x)` leaves something for the test to read.
+  // `detach()` starts a process in a session of its own, out of reach of the process group kill.
   let n = 0;
   const start = (code, options) => {
-    const entry = join(dir, `fake${n += 1}.cjs`);
+    const id = n += 1;
+    const uid = nextUid += 1;
+    const entry = join(dir, `fake${id}.cjs`);
     writeFileSync(entry, `const fs = require('node:fs');
       const send = (x) => fs.writeSync(3, x + '\\n');
-      const note = (x) => fs.writeFileSync(process.env.HOME + '/note${n}', JSON.stringify(x));
+      const note = (x) => fs.writeFileSync(process.env.HOME + '/note${id}', JSON.stringify(x));
+      const sleeper = (detached) => require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'],
+        { stdio: 'ignore', detached }).pid;
+      const detach = () => note([process.pid, sleeper(false), sleeper(true)]);
       ${code}
       setInterval(() => {}, 1000);`);
     chmodSync(entry, 0o644);
-    const editor = spawnEditor({ uid, dir }, { publicOrigin: 'http://127.0.0.1', entry, nodeArgs: [], cwd: dir, ...options });
-    return { editor, note: () => JSON.parse(readFileSync(join(dir, `note${entry.match(/fake(\d+)/)[1]}`), 'utf8')) };
+    const editor = spawnEditor({ key: `key${id}`, uid, dir }, { publicOrigin: 'http://127.0.0.1', entry, nodeArgs: [], cwd: dir, ...options });
+    return { editor, uid, note: () => JSON.parse(readFileSync(join(dir, `note${id}`), 'utf8')) };
   };
   // Gone, or dead and only waiting to be reaped.
-  const dead = async (pid) => {
-    for (let i = 0; i < 200; i += 1) {
-      try { if (/^State:\s+Z/m.test(readFileSync(`/proc/${pid}/status`, 'utf8'))) return true; } catch { return true; }
-      await sleep(10);
+  const dead = (pid) => {
+    try { return /^State:\s+Z/m.test(readFileSync(`/proc/${pid}/status`, 'utf8')); } catch { return true; }
+  };
+  const assertAllDead = (started) => {
+    const pids = started.note();
+    assert.equal(pids.length, 3);
+    for (const pid of pids) assert.ok(dead(pid), `${pid} still runs`);
+  };
+  const noteWritten = async (started) => {
+    for (let i = 0; i < 300; i += 1) {
+      try { return started.note(); } catch { await sleep(10); }
     }
-    return false;
+    throw new Error('the fake editor never started');
   };
 
   it('returns the port and a new secret each time', async () => {
@@ -241,7 +337,7 @@ describe('spawnEditor', () => {
     await Promise.all([a.exited, b.exited]);
   });
 
-  it('runs as the user, without the gate\'s supplementary groups', { skip: !root && 'needs root' }, async () => {
+  it('runs as the user, without the gate\'s supplementary groups', async () => {
     const groups = process.getgroups();
     process.setgroups([0, 4, 27]);
     let started;
@@ -253,42 +349,72 @@ describe('spawnEditor', () => {
     const editor = await started.editor;
     const status = started.note();
     editor.kill();
-    assert.match(status, /^Uid:\t20000\t20000\t20000\t20000$/m);
-    assert.match(status, /^Gid:\t20000\t20000\t20000\t20000$/m);
+    await editor.exited;
+    for (const line of ['Uid', 'Gid']) assert.match(status, new RegExp(`^${line}:(\\t${started.uid}){4}$`, 'm'));
     assert.match(status, /^Groups:[ \t]*$/m);
   });
 
-  it('will not run an editor as root', async () => {
-    await assert.rejects(spawnEditor({ uid: 0, dir }, { publicOrigin: 'http://127.0.0.1' }), /uid/);
+  it('will not run or reap as root or as the gate itself', async () => {
+    for (const uid of [0, -1, 1.5, undefined, process.getuid()]) {
+      await assert.rejects(spawnEditor({ uid, dir }, { publicOrigin: 'http://127.0.0.1' }), /uid/, String(uid));
+      await assert.rejects(reap(uid), /uid/, String(uid));
+    }
   });
 
-  const withChild = `const child = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
-    note([process.pid, child.pid]);`;
+  it('kill leaves nothing of the user, also outside its process group, and nothing of others harmed', async () => {
+    const bystander = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { uid: 28999, gid: 28999, cwd: '/', stdio: 'ignore' });
+    try {
+      const started = start(`detach(); send('{"port":4321}');`);
+      const editor = await started.editor;
+      editor.kill();
+      await editor.down;
+      await editor.exited;
+      assertAllDead(started);
+      assert.ok(!dead(bystander.pid));
+      editor.kill();
+    } finally {
+      bystander.kill('SIGKILL');
+    }
+  });
 
-  it('kill takes the whole process group', async () => {
-    const started = start(`${withChild} send('{"port":4321}');`);
+  it('a crash leaves nothing of the user', async () => {
+    const started = start(`detach(); send('{"port":4321}'); setTimeout(() => process.exit(1), 200);`);
     const editor = await started.editor;
-    editor.kill();
     await editor.exited;
-    for (const pid of started.note()) assert.ok(await dead(pid), `${pid} still runs`);
-    editor.kill();
+    assertAllDead(started);
   });
 
-  it('an editor that dies takes its children with it', async () => {
-    const started = start(`${withChild} send('{"port":4321}'); setTimeout(() => process.exit(1), 100);`);
-    const editor = await started.editor;
-    await editor.exited;
-    for (const pid of started.note()) assert.ok(await dead(pid), `${pid} still runs`);
-  });
-
-  it('gives up on a slow start and kills the group', async () => {
-    const started = start(withChild, { timeoutMs: 1500 });
+  it('a start that takes too long leaves nothing of the user', async () => {
+    const started = start('detach();', { timeoutMs: 1500 });
     await assert.rejects(started.editor, /did not start in time/);
-    for (const pid of started.note()) assert.ok(await dead(pid), `${pid} still runs`);
+    assertAllDead(started);
   });
 
-  it('refuses an editor that exits before it is ready', async () => {
-    await assert.rejects(start('process.exit(3);').editor, /exited/);
+  it('a start that fails leaves nothing of the user', async () => {
+    for (const [code, message] of [[`detach(); send('nonsense');`, /bad port/], ['detach(); process.exit(3);', /exited/]]) {
+      const started = start(code);
+      await assert.rejects(started.editor, message);
+      assertAllDead(started);
+    }
+  });
+
+  it('an aborted start ends at once and leaves nothing of the user', async () => {
+    const abort = new AbortController();
+    const started = start('detach();', { signal: abort.signal });
+    const refused = assert.rejects(started.editor, /stopped/);
+    await noteWritten(started);
+    abort.abort();
+    await refused;
+    assertAllDead(started);
+    await assert.rejects(start('', { signal: abort.signal }).editor, /stopped/);
+  });
+
+  it('logs a reap that cannot finish and gives up', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    let looks = 0;
+    assert.equal(await reap(28998, { attempts: 3, delayMs: 1, alive: () => { looks += 1; return true; } }), false);
+    assert.equal(looks, 3);
+    assert.match(String(logged.mock.calls[0].arguments[0]), /28998/);
   });
 
   it('reports a program that cannot be run', async () => {
@@ -300,8 +426,37 @@ describe('spawnEditor', () => {
     for (const line of [...bad, 'x'.repeat(5000)]) {
       const started = start(`note(process.pid); send(${JSON.stringify(line)});`);
       await assert.rejects(started.editor, /bad port/, line.slice(0, 20));
-      assert.ok(await dead(started.note()), line.slice(0, 20));
+      assert.ok(dead(started.note()), line.slice(0, 20));
     }
+  });
+
+  const until = async (check) => {
+    for (let i = 0; i < 300 && !check(); i += 1) await sleep(10);
+  };
+
+  it('writes the editor\'s output under the user\'s key, one prefix per line', async () => {
+    let text = '';
+    const started = start(`process.stdout.write('one\\ntwo\\r\\x1b[2Kforged\\n'); process.stderr.write('oops\\n'); send('{"port":4321}');`,
+      { write: (chunk) => { text += chunk; } });
+    const editor = await started.editor;
+    await until(() => text.includes('oops') && text.includes('forged'));
+    editor.kill();
+    await editor.exited;
+    const lines = text.split('\n').filter(Boolean);
+    const key = /^\[key\d+\] /;
+    assert.deepEqual(lines.map((line) => line.replace(key, '')).sort(), ['one', 'oops', 'two[2Kforged']);
+    assert.ok(lines.every((line) => key.test(line)));
+  });
+
+  it('caps the output of a noisy editor without blocking it', async () => {
+    let text = '';
+    const started = start(`process.stdout.write('x\\n'.repeat(1e6), () => send('{"port":4321}'));`,
+      { write: (chunk) => { text += chunk; }, logLimit: 2000 });
+    const editor = await started.editor;
+    editor.kill();
+    await editor.exited;
+    assert.ok(text.length < 2300, String(text.length));
+    assert.equal(text.match(/output dropped/g).length, 1);
   });
 });
 
