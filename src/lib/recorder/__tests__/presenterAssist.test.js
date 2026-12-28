@@ -141,3 +141,38 @@ describe('remembered choices', () => {
     expect(DEFAULTS.on).toBe(false);
   });
 });
+
+describe('createPresenterAssist: eye-contact coach (VO-08)', () => {
+  function rigGaze({ gazeOn = true, coach = false, gestures = false, phase = 'recording' } = {}) {
+    const seen = []; let stopped = 0; let kinds = null; let feed = null; let model = 0;
+    const state = { gazeOn, phase };
+    const loop = (o) => { feed = o; kinds = o.kinds; model += 1; return { stop() {} }; };
+    const a = createPresenterAssist({
+      getVideo: () => ({}), getPhase: () => state.phase, coachOn: () => coach, gestureSettings: () => normaliseSettings({ on: gestures }), vision: {}, loop, actions: {},
+      gaze: { on: () => state.gazeOn, onReading: (face, now, ph) => seen.push([face, now, ph]), onStop: () => { stopped += 1; } },
+    });
+    return { a, seen, state, kinds: () => kinds, feed: () => feed, stopped: () => stopped, loops: () => model };
+  }
+  it('is off by default (no gaze option): nothing starts', () => {
+    const r = createPresenterAssist({ getVideo: () => ({}), getPhase: () => 'setup', coachOn: () => false, gestureSettings: () => normaliseSettings({ on: false }), vision: {}, loop: () => { throw new Error('should not start'); }, actions: {} });
+    expect(r.sync()).toBe(false);
+  });
+  it('turning it on starts ONE face reading, shared with the hints (no second loop or model), and passes each face with its phase', () => {
+    const r = rigGaze({ coach: true }); r.a.sync();
+    expect(r.kinds()).toEqual(['face']); expect(r.loops()).toBe(1);
+    r.feed().onReading({ now: 1000, faces: [faceRead({})], hands: [] });
+    expect(r.seen.length).toBe(1); expect(r.seen[0][1]).toBe(1000); expect(r.seen[0][2]).toBe('recording'); expect(r.seen[0][0].pts.length).toBe(478);
+    r.feed().onReading({ now: 1125, faces: [], hands: [] });
+    expect(r.seen[1][0]).toBeNull(); // no face is passed on as null, not dropped
+  });
+  it('reads no face model when only gestures are on, and stops and resets cleanly', () => {
+    const r = rigGaze({ gazeOn: false, gestures: true }); r.a.sync(); expect(r.kinds()).toEqual(['gesture']);
+    const g = rigGaze(); g.a.sync(); const before = g.stopped(); g.a.stop(); expect(g.stopped()).toBe(before + 1); expect(g.a.running()).toBe(false);
+  });
+  it('does not feed the coach during the countdown or the review', () => {
+    const r = rigGaze(); r.a.sync();
+    r.state.phase = 'countdown'; r.feed().onReading({ now: 1, faces: [faceRead({})], hands: [] });
+    r.state.phase = 'review'; r.feed().onReading({ now: 2, faces: [faceRead({})], hands: [] });
+    expect(r.seen.length).toBe(0);
+  });
+});
