@@ -1,5 +1,7 @@
 'use client'
 
+import { ExportFilesPanel } from './ExportFilesPanel'
+import { FRAME_RATES } from '../../../../../lib/export/exportCapabilities'
 import { FixCenter } from './FixCenter'
 import { suggestGoal } from '../templates/recommendations'
 import { publishedSignals } from '../profileSuggestions'
@@ -20,6 +22,8 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
+import { ProjectQaPanel, QaShownAbove, useQaRenderGate } from './ProjectQaPanel'
+import { ExportQaPanel } from './ExportQaPanel'
 import { SevereExportWarning } from './SevereExportWarning'
 import { useLayoutQuality } from './useLayoutQuality'
 import { severeBeforeExport } from '../preview/placement/layoutQa'
@@ -58,6 +62,10 @@ const SCENE_TABS: { slot: Exclude<DesignSlot, 'overlay'>; label: string; hint: s
 ]
 
 export function StepPreviewApprove(): React.JSX.Element {
+  return <QaShownAbove.Provider value><StepPreviewApproveInner /></QaShownAbove.Provider>
+}
+
+function StepPreviewApproveInner(): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     source,
@@ -144,14 +152,18 @@ export function StepPreviewApprove(): React.JSX.Element {
   const [uploadSuccess, setUploadSuccess] = useState(false)
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
 
+  // Before any render: every file is read again and the quality list must be clear (hard errors block; the rest can be overridden).
+  const qaGate = useQaRenderGate()
   const runPath = async (path: FinalOutputPath) => {
     if (generating) return
-    setRunningPath(path)
-    try {
-      await createFinalVideo({ path })
-    } catch {
-      /* generation errors surface through the existing generation state */
-    }
+    await qaGate.request(async () => {
+      setRunningPath(path)
+      try {
+        await createFinalVideo({ path })
+      } catch {
+        /* generation errors surface through the existing generation state */
+      }
+    })
   }
 
   // Severe unresolved layout problems (unreadable or cut-off text, critical failures) warn before export; they never silently block it.
@@ -267,7 +279,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         </div>
         <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} />
         {remotionDesignTemplates.length > 0 ? (
-          <div data-testid="scene-designs" style={{ marginTop: 14 }}>
+          <div data-testid="scene-designs" data-qa-target="scenes" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
             <div role="tablist" aria-label="Which scene" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
               {SCENE_TABS.map((tab) => {
@@ -319,9 +331,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               onChange={(event) => updatePreviewComposition({ fps: Number(event.target.value) })}
               style={{ ...softPanelStyle, width: '100%', color: C.text, fontSize: 12 }}
             >
-              <option value={24}>24</option>
-              <option value={30}>30</option>
-              <option value={60}>60</option>
+              {FRAME_RATES.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div>
@@ -348,6 +358,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           />
           End with a branded card (logo, contact details and final call to action)
         </label>
+        <ExportFilesPanel />
       </div>
 
       {/* ── Direct on-video overlay editing ─────────────────────────────── */}
@@ -362,6 +373,8 @@ export function StepPreviewApprove(): React.JSX.Element {
 
       <FixCenter inputProps={inputProps} quality={quality} />
       <FinalChecksPanel inputProps={inputProps} quality={quality} mediaUrl={result?.url ?? null} />
+      <div style={{ ...panelStyle, marginTop: 12 }}><ProjectQaPanel qa={qaGate.qa} renderAgain={() => { void handleRender() }} /></div>
+      {qaGate.dialog}
 
       {/* ── Approve & create ────────────────────────────────────────────── */}
       <div style={{ ...panelStyle, border: `1px solid ${previewApproved ? 'rgba(34,197,94,.45)' : C.border}` }}>
@@ -526,6 +539,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               <p style={{ ...hintStyle, color: isBrandedPath ? C.muted : C.cyan }}>
                 <strong style={{ fontWeight: 800 }}>Generate with AI</strong> uses your own key for changes that need new imagery or footage.
               </p>
+              <ExportQaPanel renderAgain={() => { void handleRender() }} />
               {generating && isBrandedPath && (
                 <button
                   type="button"
@@ -565,6 +579,10 @@ export function StepPreviewApprove(): React.JSX.Element {
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+        )}
+        {/* REN-036: after a failed or stopped render the same render can be started again (a new renderer call; nothing is replayed) */}
+        {isBrandedPath && !generating && generation?.status === 'error' && (
+          <button type="button" data-testid="modal-render-retry" data-help="retry render" onClick={() => { void handleRender() }} style={{ ...secondaryButtonStyle, marginTop: 6 }}>Try again</button>
         )}
         {generation?.status === 'complete' && result?.type === 'video' && result.url && (
           <div data-testid="finished-video" style={{ marginTop: 12 }}>

@@ -1,0 +1,18 @@
+{
+  "probe": {
+    "h264": false,
+    "aac": false,
+    "vp9": true
+  },
+  "outcome": {
+    "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+    "renderSeconds": 5.567
+  },
+  "message": "",
+  "visibleTail": "orted file itself, not from the plan. – No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at. 8 passed ALSO EXPORT OTHER SHAPES Vertical 9:16 Portrait 4:5 Wide 16:9 DOWNLOAD SHAPES Each shape is rendered here in your browser, one after another. Layers you placed by hand keep their position as a fraction of the frame, so check each shape in the preview first. EXPORT ALL 4 SHAPES YOUR FINISHED VIDEO DOWNLOAD VIDEO UPLOAD TO ASSET LIBRARY CREATE LANDING PAGE To make a landing page, upload the video to the Asset Library first. A page needs a link other people can open. It starts as a draft. BACK TO PERSONALIZATION APPROVED",
+  "file": {
+    "video": "vp9",
+    "audio": "opus",
+    "duration": 8.02
+  }
+}

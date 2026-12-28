@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createHandler, smartreportsOrigin } from '../smartreports-session.mjs';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import handler, { createHandler, smartreportsOrigin } from '../smartreports-session.mjs';
 import { verifyKeyPush, verifyToken } from '../../../apps/smartreports-brand/gateway/ssoToken.mjs';
 import { pushUserKey } from '../../../apps/smartreports-brand/gateway/keyPush.mjs';
 
@@ -90,5 +92,23 @@ describe('smartreports-session', () => {
     // A malformed key is never sent: it becomes a clear instead.
     await pushUserKey({ origin: 'https://x.test', secret: SECRET, sub: 'u', key: 'hunter2', now: () => 1_800_000_000_000, fetchImpl: async (u, o) => { sent = o; return { status: 204 }; } });
     expect(verifyKeyPush(sent.body, SECRET, 1_800_000_000_000).key).toBeNull();
+  });
+
+  // The function imports _shared copies of the gateway's token files (Netlify bundles the functions folder). They must stay byte-identical,
+  // or tokens signed here would stop verifying in the pod.
+  it('keeps its _shared token files identical to the gateway originals', () => {
+    for (const f of ['ssoToken.mjs', 'keyPush.mjs']) {
+      const shared = readFileSync(resolve(process.cwd(), 'netlify/functions/_shared', f), 'utf8');
+      const original = readFileSync(resolve(process.cwd(), 'apps/smartreports-brand/gateway', f), 'utf8');
+      expect(shared).toBe(original);
+    }
+  });
+
+  // Netlify calls a default export in a .mjs function with a Request. A Lambda-style (event) handler answers every call with 405.
+  it('answers a real Request as a default-exported function and refuses a GET', async () => {
+    const res = await handler(new Request('https://smartvid.app/.netlify/functions/smartreports-session', { method: 'GET' }));
+    expect(res).toBeInstanceOf(Response);
+    expect(res.status).toBe(405);
+    expect(res.headers.get('cache-control')).toBe('no-store');
   });
 });

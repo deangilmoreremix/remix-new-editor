@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "language": "ja",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.43
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.53,
+      "end": 1.498,
+      "text": "こんにちは アンナ さん",
+      "words": [
+        {
+          "text": "こんにちは",
+          "start": 0.53,
+          "end": 0.83
+        },
+        {
+          "text": "アンナ",
+          "start": 0.83,
+          "end": 1.212
+        },
+        {
+          "text": "さん",
+          "start": 1.212,
+          "end": 1.498
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 1.498,
+      "end": 3.313,
+      "text": "会議 は 3 分 後に 始まり ます",
+      "words": [
+        {
+          "text": "会議",
+          "start": 1.498,
+          "end": 1.785
+        },
+        {
+          "text": "は",
+          "start": 1.785,
+          "end": 1.976
+        },
+        {
+          "text": "3",
+          "start": 1.976,
+          "end": 2.167
+        },
+        {
+          "text": "分",
+          "start": 2.167,
+          "end": 2.358
+        },
+        {
+          "text": "後に",
+          "start": 2.358,
+          "end": 2.644
+        },
+        {
+          "text": "始まり",
+          "start": 2.644,
+          "end": 3.026
+        },
+        {
+          "text": "ます",
+          "start": 3.026,
+          "end": 3.313
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.313,
+      "end": 4.554,
+      "text": "準備 は いい です か",
+      "words": [
+        {
+          "text": "準備",
+          "start": 3.313,
+          "end": 3.599
+        },
+        {
+          "text": "は",
+          "start": 3.599,
+          "end": 3.79
+        },
+        {
+          "text": "いい",
+          "start": 3.79,
+          "end": 4.076
+        },
+        {
+          "text": "です",
+          "start": 4.076,
+          "end": 4.363
+        },
+        {
+          "text": "か",
+          "start": 4.363,
+          "end": 4.554
+        }
+      ]
+    }
+  ]
+}

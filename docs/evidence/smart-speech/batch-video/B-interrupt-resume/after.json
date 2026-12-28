@@ -1,0 +1,94 @@
+{
+ "after0": [
+  {
+   "id": "r001",
+   "status": "done",
+   "text": "Maple Dental Done6.25s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r002",
+   "status": "done",
+   "text": "Harbor Fitness Done5.48s · 0.19 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r003",
+   "status": "done",
+   "text": "Sunrise Yoga Done6.19s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r004",
+   "status": "queued",
+   "text": "Summit Plumbing Waiting"
+  },
+  {
+   "id": "r005",
+   "status": "queued",
+   "text": "Blue Lake Veterinary Waiting"
+  },
+  {
+   "id": "r006",
+   "status": "queued",
+   "text": "Cedar Auto Repair Waiting"
+  }
+ ],
+ "final": [
+  {
+   "id": "r001",
+   "status": "done",
+   "text": "Maple Dental Done6.25s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r002",
+   "status": "done",
+   "text": "Harbor Fitness Done5.48s · 0.19 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r003",
+   "status": "done",
+   "text": "Sunrise Yoga Done6.19s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r004",
+   "status": "done",
+   "text": "Summit Plumbing Done6.44s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r005",
+   "status": "done",
+   "text": "Blue Lake Veterinary Done6.21s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r006",
+   "status": "done",
+   "text": "Cedar Auto Repair Done6.78s · 0.24 MB · avc/aacDownload MP4"
+  }
+ ],
+ "snap2": [
+  {
+   "id": "r001",
+   "text": "Maple Dental Done6.25s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r002",
+   "text": "Harbor Fitness Done5.48s · 0.19 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r003",
+   "text": "Sunrise Yoga Done6.19s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r004",
+   "text": "Summit Plumbing Done6.44s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r005",
+   "text": "Blue Lake Veterinary Done6.21s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r006",
+   "text": "Cedar Auto Repair Done6.78s · 0.24 MB · avc/aacDownload MP4"
+  }
+ ],
+ "stats": "3 made now · 9.5 s per video · render 5.9 s · speech 3.5 s · speech cache 0/3 hits · peak page memory 159 MB · elapsed 28.4 s",
+ "resumedSeconds": 30.857
+}

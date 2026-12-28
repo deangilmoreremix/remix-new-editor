@@ -1,0 +1,34 @@
+/* [remix] Timeline Editor workflow bar, speech word / phrase markers and the simple mode (TLN rows) */
+.tl-workflow { display: flex; flex-direction: column; gap: 4px; padding: 3px 6px; flex: 0 0 auto; font-size: 11px; }
+.tl-workflow__row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tl-workflow__adv { display: contents; }
+.tl-workflow button, .tl-workflow select { font-size: 11px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border-subtle, #3a3a44); background: var(--surface-2, #1b1b22); color: inherit; cursor: pointer; }
+.tl-workflow button:disabled { opacity: 0.4; cursor: default; }
+.tl-workflow button.is-on { background: var(--accent, #c8f31d); color: #0b0b0f; border-color: transparent; }
+.tl-workflow__seg { display: inline-flex; gap: 0; }
+.tl-workflow__seg button:first-child { border-radius: 6px 0 0 6px; }
+.tl-workflow__seg button:last-child { border-radius: 0 6px 6px 0; }
+.tl-workflow__status { display: flex; gap: 10px; flex-wrap: wrap; min-height: 14px; opacity: 0.85; }
+.tl-workflow__status [data-state='error'] { color: #ff8a80; }
+.tl-workflow__status [data-state='busy'] { color: #ffd54f; }
+.tl-simple { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; margin: 0; padding: 6px 0 2px; list-style: none; }
+.tl-simple li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--border-subtle, #3a3a44); border-radius: 8px; }
+.tl-simple li[data-done='true'] { border-color: var(--accent, #c8f31d); }
+.tl-simple li[data-done='true'] > span::after { content: ' \2713'; color: var(--accent, #c8f31d); }
+
+/* Simple mode keeps the lanes (so the result is visible) and hides the expert tools */
+.edit-tab[data-ui-mode='simple'] .tl-workflow__adv,
+.edit-tab[data-ui-mode='simple'] [data-testid='edit-tools-row'],
+.edit-tab[data-ui-mode='simple'] .tool-sidebar,
+.edit-tab[data-ui-mode='simple'] .timeline-bottom-bar,
+.edit-tab[data-ui-mode='simple'] .track-row__lock-btn { display: none !important; }
+.edit-tab[data-ui-mode='advanced'] .tl-simple { display: none; }
+
+/* Word and phrase markers drawn on narration clips */
+.clip-card__speech-marks { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.clip-card__speech-mark { position: absolute; top: 0; width: 7px; margin-left: -3px; height: 14px; overflow: visible; padding: 0; border: 0; background: transparent; display: none; pointer-events: auto; cursor: pointer; }
+.clip-card__speech-mark::after { content: ''; position: absolute; left: 3px; top: 0; height: 56px; width: 1px; background: rgba(255, 255, 255, 0.75); pointer-events: none; } /* only the top strip takes clicks, so a clip can still be grabbed and dragged anywhere else */
+.edit-tab[data-word-markers='on'] .clip-card__speech-mark { display: block; }
+.edit-tab[data-phrase-markers='on'] .clip-card__speech-mark--phrase { display: block; }
+.clip-card__speech-mark--phrase::after { width: 2px; left: 2px; top: 0; height: 64px; background: #f5a524; }
+.clip-card[data-scene-locked='true']::before { content: '\1F512'; position: absolute; top: 2px; right: 4px; font-size: 11px; z-index: 5; pointer-events: none; }

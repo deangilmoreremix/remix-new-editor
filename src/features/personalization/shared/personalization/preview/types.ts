@@ -197,6 +197,8 @@ export interface PersonalizationPreviewSettings {
   videoTrimStart?: number
   /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
   videoRate?: number
+  /** When the video is made longer than its picture: from which second the picture is held on its last frame ('freeze') or played again from the start ('loop'). Preview and export both honour it. */
+  videoHold?: { kind: 'freeze' | 'loop'; fromSec: number }
   /** A freeze frame on the source video: from `at` seconds into the OUTPUT the picture holds for `hold` seconds (sound muted), then plays on from where it stopped. Absent = no freeze. */
   videoFreeze?: { at: number; hold: number }
   /** A cut list for the source video: stretches of the clip (source seconds, optional speed) played back to back in this order. When present it replaces trim, speed and freeze. Absent = the clip plays as one piece. */
@@ -229,6 +231,10 @@ export interface PersonalizationPreviewSettings {
   audioTracks?: import('./audioMix').AudioTrack[]
   /** Animations from the Timeline Editor's library, drawn over the video by the timeline's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
+  /** Lowers music while narration plays (see audioMix.duckGainAt). */
+  ducking?: import('./audioMix').DuckingSettings
+  /** Runtime only (never saved): the final-mix safety limiter's gain per frame. */
+  mixLimiter?: import('./audioMix').MixLimiterPlan
   videoVolume?: number
   /** Music ducks under voiceover tracks (see audioMix.ts). Absent = no ducking. */
   audioDuck?: import('./audioMix').AudioDuck

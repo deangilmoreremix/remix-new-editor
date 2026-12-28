@@ -1,0 +1,139 @@
+{
+  "zh": {
+    "voice": "zm_yunxi",
+    "line": "你好，王明。今天下午3点，我们在北京火车站见面。",
+    "voiceOptions": [
+      {
+        "value": "zf_xiaobei",
+        "text": "Xiaobei — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoni",
+        "text": "Xiaoni — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoxiao",
+        "text": "Xiaoxiao — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoyi",
+        "text": "Xiaoyi — Mandarin female"
+      },
+      {
+        "value": "zm_yunjian",
+        "text": "Yunjian — Mandarin male"
+      },
+      {
+        "value": "zm_yunxi",
+        "text": "Yunxi — Mandarin male"
+      },
+      {
+        "value": "zm_yunxia",
+        "text": "Yunxia — Mandarin male"
+      },
+      {
+        "value": "zm_yunyang",
+        "text": "Yunyang — Mandarin male"
+      }
+    ],
+    "modelStatusBefore": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 98 MB download to this browser (93 MB voice model + 5 MB text front end: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    },
+    "libraryRows": [
+      {
+        "key": "local:zf_xiaobei",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zf_xiaoni",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zf_xiaoxiao",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zf_xiaoyi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunjian",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunxi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunxia",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunyang",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      }
+    ],
+    "declined": {
+      "dialogs": [
+        "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download now?"
+      ],
+      "requestsAfterNo": 0
+    },
+    "preview": {
+      "seconds": 23.353,
+      "calls": [
+        {
+          "provider": "local",
+          "voice": "zm_yunxi",
+          "language": "zh",
+          "mode": "wasm",
+          "at": 1797438999968
+        }
+      ],
+      "dialogs": [
+        "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download now?",
+        "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+      ],
+      "firstFrontEndRequest": "http://127.0.0.1:3211/@fs/tmp/claude-0/s/371114032132/scratchpad/c1jz/vite-cache/deps/pinyin-pro.js?v=62f44807"
+    },
+    "modelStatusAfter": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 98 MB download to this browser (93 MB voice model + 5 MB text front end: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB)), then offline · downloaded in this browser",
+      "state": "downloaded"
+    },
+    "previewFile": {
+      "duration": 5.365,
+      "mean": -23.2,
+      "max": -2
+    },
+    "mp4": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 8,
+      "mean": -25.3,
+      "max": -2.4
+    },
+    "whisper": [
+      {
+        "id": "zh-final",
+        "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      },
+      {
+        "id": "zh-preview",
+        "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      }
+    ]
+  }
+}

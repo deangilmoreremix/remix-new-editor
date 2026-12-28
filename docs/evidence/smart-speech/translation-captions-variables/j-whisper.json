@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "es__es",
+      "similarity": 0.99,
+      "expected": "Hola Sarah, bienvenido a Acme Dental. Consigue un presupuesto gratuito por 49,99 US hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "heard": "Hola Sara y bienvenido a Acmedental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en acmedental.com."
+    }
+  ]
+}

@@ -80,6 +80,26 @@ export function createBrowserClient({ url = process.env.BROWSER_WORKER_URL, time
     return out;
   };
   render.probe.queues = true; // it waits its turn behind renders; callers time it from onStart, not from the call
+  // A finished report page printed to PDF by the same browser. It takes its turn in the same queue and waits only briefly: a person is waiting for the file.
+  render.pdf = async (html, { maxWait = 60_000, signal } = {}) => {
+    const out = await new Promise((resolve, reject) => {
+      let waiting = true;
+      const giveUp = (msg) => { if (waiting) { waiting = false; clearTimeout(timer); signal && signal.removeEventListener('abort', onAbort); reject(new Error(msg)); } };
+      const timer = setTimeout(() => giveUp('The browser was busy for too long.'), maxWait);
+      timer.unref?.();
+      const onAbort = () => giveUp('The request was cancelled.');
+      if (signal) { if (signal.aborted) return giveUp('The request was cancelled.'); signal.addEventListener('abort', onAbort, { once: true }); }
+      inTurn(async () => {
+        clearTimeout(timer);
+        signal && signal.removeEventListener('abort', onAbort);
+        if (!waiting) return null;
+        waiting = false;
+        return call('POST', '/v1/pdf', { html: String(html) });
+      }).then(resolve, reject);
+    });
+    if (!out || typeof out.pdf !== 'string') throw new Error('The browser did not return a PDF.');
+    return Buffer.from(out.pdf, 'base64');
+  };
   render.health = () => call('GET', '/health');
   return render;
 }

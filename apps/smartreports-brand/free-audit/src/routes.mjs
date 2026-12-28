@@ -9,8 +9,10 @@
 //   GET    /_gate/free-audit/api/jobs/<id>/profile       the normalised business profile (each field: value, source, collection time, availability)
 //   GET    /_gate/free-audit/api/agency/logo        your agency logo as saved (404 if none; ?info=1 answers { has } instead); PUT (raw PNG, JPEG or WebP, 300 KB at most) checks and re-encodes it; DELETE removes it
 //   GET    /_gate/free-audit/api/jobs/<id>/reports       the six reports of one of your audits (titles and formats)
-//   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>[?agency=&contact=&tagline=&accent=&view=1]
+//   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx|pdf>[?agency=&contact=&tagline=&accent=&view=1]
+//   GET    /_gate/free-audit/api/jobs/<id>/brand-kit.<html|json>   the brand kit of one of your audits (logo, colours, fonts, words, pictures as the site shows them)
 //   GET    /_gate/free-audit/api/jobs/<id>/handoff       the small text-only record another SmartVideo studio may start from (built on the pod, owner only)
+//   GET|POST /_gate/free-audit/api/jobs/<id>/recommendations/edit   the recommendations as the rules built them, with your edits; POST saves your edits and the names you sell services under
 //   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
 //   GET    /_gate/free-audit/api/jobs/<id>/package.zip   the same as files: Word proposal, CSV calendars, emails, picture cards, brand kit, QR code, audit page
 //   GET    /_gate/free-audit/video?id=<id>   the video report maker (renders in the person's own browser with Remotion's web renderer)
@@ -29,6 +31,8 @@ import { profileCoverage } from './profile/build.mjs';
 import { cleanAgency } from './reports/model.mjs';
 import { buildHandoff, hostOriginsFrom } from './handoff.mjs';
 import { LOGO_MAX_BYTES, LogoRefusal, cleanLogo, processLogo } from './logo.mjs';
+import { resolveModels } from './ai-models.mjs';
+import { aiInputOf, cleanBrowserAi } from './browser-ai.mjs';
 import { suggestedServices } from './proposal/catalog.mjs';
 import { cleanProposal, defaultProposal, packageTotals, resolveProposal } from './proposal/proposal.mjs';
 import { CURRENCIES, ROI_FIELDS, calcRoi, roiRows } from './proposal/roi.mjs';
@@ -41,9 +45,12 @@ import { xlsxBuffer } from './export/xlsx.mjs';
 import { FOLD_IMAGES } from './export/model.mjs';
 import { VOICES } from './narrate.mjs';
 import { videoScript } from './video-script.mjs';
+import { brandKitHtml, buildBrandKit } from './brandkit.mjs';
 import { buildPackage, COUNTS } from './package/content.mjs';
 import { packageZip } from './package/render.mjs';
-import { buildReports, FORMATS as REPORT_FORMATS, HTML_CSP, renderReports, REPORT_IDS, REPORTS } from './reports/index.mjs';
+import { buildRecommendations } from './recommend.mjs';
+import { cleanEdits, cleanServicePrefs } from './recommend-edit.mjs';
+import { buildReports, FORMATS as REPORT_FORMATS, HTML_CSP, PdfUnavailable, renderReports, REPORT_IDS, REPORTS } from './reports/index.mjs';
 import { INDUSTRIES } from './public/sources.mjs';
 import { prospectsCsv } from './market/scan.mjs';
 import { StoreError, createMarketStore } from './market/store.mjs';
@@ -79,7 +86,7 @@ class Refusal extends Error {
 /** Runs audits in the background, a couple at a time, and keeps finished ones on disk. */
 export function createJobStore({
   dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? BROWSER_AUDIT_LIMIT_MS : 150_000,
-  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null, cacheMs = 0,
+  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null, cacheMs = 0, market = null,
 } = {}) {
   const jobs = new Map();
   const queue = [];
@@ -93,6 +100,8 @@ export function createJobStore({
   const who = new Map(); // job id -> the signed-in person's id, memory only, so their own key can be used for the narrative
   const memAssets = new Map(); // id -> Map(name -> { buf, type }), used when there is no disk
   const memLogos = new Map(); // owner -> { buf, type, width, height }, used when there is no disk
+  const memPrefs = new Map(); // owner -> { <service>: { name?, pitch? } }, used when there is no disk
+  const prefsFile = (owner) => join(dir, `prefs-${owner}.json`);
   const logoFile = (owner, w, h, ext) => join(dir, `agency-${owner}-${w}x${h}.${ext}`);
   const logoFiles = (owner) => (dir ? readdirSync(dir).filter((n) => n.startsWith(`agency-${owner}-`) && /\.(png|jpg)$/.test(n)) : []);
   const file = (id) => join(dir, `${id}.json`);
@@ -272,6 +281,65 @@ export function createJobStore({
       dropAssets(id);
       return true;
     },
+    /** The names and pitches this person sells the audit's services under ({ <service as the audit named it>: { name?, pitch? } }). Only ever their own; {} when none. */
+    servicePrefsGet(sub) {
+      const owner = ownerOf(sub);
+      if (memPrefs.has(owner) || !dir) return cleanServicePrefs(memPrefs.get(owner));
+      try { return cleanServicePrefs(JSON.parse(readFileSync(prefsFile(owner), 'utf8')).services); } catch { return {}; }
+    },
+    servicePrefsSave(sub, input) {
+      const owner = ownerOf(sub);
+      const clean = cleanServicePrefs(input);
+      if (dir) { try { writeFileSync(prefsFile(owner), JSON.stringify({ version: 1, services: clean }), { mode: 0o600 }); memPrefs.delete(owner); return clean; } catch { /* kept in memory below */ } }
+      memPrefs.set(owner, clean);
+      return clean;
+    },
+    /**
+     * The finished audit as this person's own wording leaves it: the rule-built recommendations again, with their edits and service names laid over them, so the
+     * reports, proposal, package and screens all agree. With no edits and no names it is the stored report itself. What was observed is never changed.
+     */
+    effective(sub, j) {
+      const r = j && j.report;
+      if (!r || !r.recommendations) return r;
+      const edits = j.recEdits && Object.keys(j.recEdits).length ? j.recEdits : null;
+      const services = this.servicePrefsGet(sub);
+      const hasServices = Object.keys(services).length > 0;
+      if (!edits && !hasServices) return r;
+      let rec;
+      try { rec = buildRecommendations(r, { edits: edits || {}, services }); } catch { return r; }
+      const visible = new Set(rec.ids || []);
+      const oldAi = r.recommendations.ai;
+      rec.ai = oldAi && oldAi.why ? { ...oldAi, why: Object.fromEntries(Object.entries(oldAi.why).filter(([id]) => visible.has(id))) } : oldAi || null;
+      rec.prefs = { edited: Object.keys(edits || {}).filter((id) => visible.has(id)), hidden: Object.keys(edits || {}).filter((id) => edits[id].hidden), services: Object.keys(services) };
+      let summary = r.summary;
+      if (hasServices && summary && Array.isArray(summary.opportunities)) summary = { ...summary, opportunities: summary.opportunities.map((o) => { const p = services[o.service]; return p ? { ...o, service: p.name || o.service, pitch: p.pitch || o.pitch } : o; }) };
+      return { ...r, recommendations: rec, summary };
+    },
+    /** What the editor shows: every recommendation the rules built (hidden ones included, so they can come back), with this person's changes and the services' names. */
+    recEditView(sub, id) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report || !j.report.recommendations) return null;
+      const baseRec = buildRecommendations(j.report);
+      const edits = j.recEdits || {}; const prefs = this.servicePrefsGet(sub);
+      const items = Object.values(baseRec.sections).flatMap((s) => s.items).map((x) => { const e = edits[x.id] || {}; return { id: x.id, section: x.section, area: x.area, title: x.title, action: x.action, priority: x.priority, impact: x.impact, effort: x.effort, service: x.service, edit: { title: e.title || '', action: e.action || '', priority: e.priority || '', hidden: Boolean(e.hidden) }, evidence: x.evidence.length }; });
+      const names = [...new Set(baseRec.services.map((s) => s.service).concat(Object.keys(prefs)))].slice(0, 40);
+      const services = names.map((n) => { const s = baseRec.services.find((x) => x.service === n); return { original: n, pitch: (s && s.pitch) || '', name: (prefs[n] && prefs[n].name) || '', ownPitch: (prefs[n] && prefs[n].pitch) || '', inThisAudit: Boolean(s) }; });
+      return { items, services };
+    },
+    /** Saves this audit's recommendation edits and this person's service names, then returns what the editor shows. Only the owner of a finished audit can. */
+    recEditSave(sub, id, body) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report || !j.report.recommendations) return null;
+      if (body.edits !== undefined) {
+        const valid = new Set(Object.values(buildRecommendations(j.report).sections).flatMap((s) => s.items).map((x) => x.id));
+        const edits = cleanEdits(body.edits);
+        for (const k of Object.keys(edits)) if (!valid.has(k)) delete edits[k]; // an id the audit does not have is not stored
+        j.recEdits = edits;
+        persist(j);
+      }
+      if (body.services !== undefined) this.servicePrefsSave(sub, body.services);
+      return this.recEditView(sub, id);
+    },
     /** This person's agency logo (already checked and re-encoded when it was saved), as { buf, type, ext, width, height }, or null. Only ever their own. */
     logoGet(sub) {
       const owner = ownerOf(sub);
@@ -318,11 +386,13 @@ export function createJobStore({
         const images = {};
         for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
         const host = String(j.report.host || 'site').toLowerCase().replace(/[^a-z0-9.-]+/g, '-').slice(0, 60) || 'site';
-        return { buf: await spec.build(j.report, images), type: spec.type, name: `smart-reports-${host}.${kind}` };
+        return { buf: await spec.build(this.effective(sub, j), images), type: spec.type, name: `smart-reports-${host}.${kind}` };
       } finally { exporting--; }
     },
     // The package is worked out from the finished report only. ROI inputs are optional numbers from the person; roi() clamps anything odd.
     /** One of the six reports (or all of them) in one format, with the agency's own name and colour if given. Built from the finished audit only. */
+    /** The person's market scan of the same town and industry as this audit, if they ran one; any failure just means none. */
+    marketOf(sub, j) { try { return market ? market(sub, (j.report && j.report.input) || {}) : null; } catch { return null; } },
     async reportFile(sub, id, which, format, agency) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report || !REPORT_FORMATS[format] || (which !== 'all' && !REPORT_IDS.includes(which))) return null;
@@ -331,18 +401,27 @@ export function createJobStore({
       try {
         const images = {};
         for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
-        const model = buildReports(j.report, { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null });
-        return model ? await renderReports(model, which, format, images) : null;
+        const model = buildReports(this.effective(sub, j), { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null, browserAi: j.browserAi || null, market: this.marketOf(sub, j) });
+        if (!model) return null;
+        // A PDF is printed by the pod's own browser. No browser, or a browser that fails, is said plainly and leaves the other formats alone.
+        const browser = auditOptions.browser;
+        const print = format === 'pdf' && browser && typeof browser.pdf === 'function' ? (html) => browser.pdf(html) : undefined;
+        try { return await renderReports(model, which, format, images, { print }); } catch (e) {
+          if (e instanceof PdfUnavailable) throw new Refusal(503, 'PDF_UNAVAILABLE', e.message);
+          if (format === 'pdf') throw new Refusal(503, 'PDF_FAILED', 'The PDF could not be made right now. Try again, or open the web page and use Print / save as PDF.');
+          throw e;
+        }
       } finally { exporting--; }
     },
     /** The proposal for one finished audit: what the person saved (or the audit's own suggestions), what it adds up to, the return illustration and the sales words. */
     proposalView(sub, id, agency) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
-      const proposal = resolveProposal(j.report, j.proposal);
+      const rep = this.effective(sub, j);
+      const proposal = resolveProposal(rep, j.proposal);
       const calc = calcRoi(proposal.roi);
-      return { saved: Boolean(j.proposal), proposal, defaults: defaultProposal(j.report), totals: packageTotals(proposal).map(({ services, ...t }) => ({ ...t, services: services.map((x) => x.id) })), roi: { ...calc, rows: roiRows(calc) }, roiFields: ROI_FIELDS, currencies: CURRENCIES,
-        suggested: suggestedServices(j.report).map((x) => x.id), sales: salesContent(j.report, { proposal, agency: cleanAgency(agency) }) };
+      return { saved: Boolean(j.proposal), proposal, defaults: defaultProposal(rep), totals: packageTotals(proposal).map(({ services, ...t }) => ({ ...t, services: services.map((x) => x.id) })), roi: { ...calc, rows: roiRows(calc) }, roiFields: ROI_FIELDS, currencies: CURRENCIES,
+        suggested: suggestedServices(rep).map((x) => x.id), sales: salesContent(rep, { proposal, agency: cleanAgency(agency) }) };
     },
     /** Saves what the person typed (cleaned) and returns the new view. Only the owner of a finished audit can. */
     proposalSave(sub, id, body, agency) {
@@ -352,34 +431,61 @@ export function createJobStore({
       persist(j);
       return this.proposalView(sub, id, agency);
     },
+    /** The optional Browser AI page's inputs (the audit's own wording and facts) and what the person already added to the reports. Only the owner can ask. */
+    aiView(sub, id) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      return { input: aiInputOf(this.effective(sub, j)), saved: j.browserAi || null };
+    },
+    /** Saves, or removes, the model's results after checking them again here. Returns { view } | { error } | null (no such audit). */
+    aiSave(sub, id, body, catalogue) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const r = cleanBrowserAi(this.effective(sub, j), body, catalogue, now);
+      if (r.error) return { error: r.error };
+      if (r.remove) delete j.browserAi; else j.browserAi = r.value;
+      persist(j);
+      return { view: this.aiView(sub, id) };
+    },
     /** The small text-only record another SmartVideo studio may start from, built from the saved audit (and the proposal if the person saved one). Only the owner can ask. */
     handoffView(sub, id) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
-      return buildHandoff(j.report, j.proposal || null, { reportId: id, now: () => new Date(now()).toISOString() });
+      return buildHandoff(this.effective(sub, j), j.proposal || null, { reportId: id, now: () => new Date(now()).toISOString() });
     },
     salesFile(sub, id, agency) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
-      const text = salesText(salesContent(j.report, { proposal: resolveProposal(j.report, j.proposal), agency: cleanAgency(agency) }));
+      const rep = this.effective(sub, j);
+      const text = salesText(salesContent(rep, { proposal: resolveProposal(rep, j.proposal), agency: cleanAgency(agency) }));
       return text ? { buf: Buffer.from(text, 'utf8'), type: 'text/plain; charset=utf-8', name: `smartreports-${String(j.report.host || 'site').replace(/[^a-z0-9.-]/gi, '-').slice(0, 60)}-sales-content.txt` } : null;
+    },
+    /** The brand kit of one finished audit, as a web page or as data: only what the audit found on the website, labelled that way. */
+    brandKitFile(sub, id, fmt) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const kit = buildBrandKit(j.report);
+      if (!kit) return null;
+      const stem = `smartreports-${String(j.report.host || 'site').replace(/[^a-z0-9.-]/gi, '-').slice(0, 60)}-brand-kit`;
+      if (fmt === 'json') return { buf: Buffer.from(`${JSON.stringify(kit, null, 2)}\n`, 'utf8'), type: 'application/json; charset=utf-8', name: `${stem}.json` };
+      return { buf: Buffer.from(brandKitHtml(kit), 'utf8'), type: 'text/html; charset=utf-8', name: `${stem}.html` };
     },
     reportList(sub, id) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
-      const model = buildReports(j.report, {});
+      const model = buildReports(this.effective(sub, j), { market: this.marketOf(sub, j) });
       if (!model) return null;
-      return { business: model.meta.business, score: model.meta.score, grade: model.meta.grade, formats: Object.keys(REPORT_FORMATS), reports: REPORTS.map((r) => ({ id: r.id, number: r.number, title: r.title, about: r.about })) };
+      return { business: model.meta.business, score: model.meta.score, grade: model.meta.grade, formats: Object.keys(REPORT_FORMATS).filter((f) => f !== 'pdf' || Boolean(auditOptions.browser && typeof auditOptions.browser.pdf === 'function')), pdf: Boolean(auditOptions.browser && typeof auditOptions.browser.pdf === 'function'), reports: REPORTS.map((r) => ({ id: r.id, number: r.number, title: r.title, about: r.about })) };
     },
     async packageFile(sub, id, kind, inputs) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
-      if (kind === 'json') { const pkg = buildPackage(j.report, inputs); return pkg ? { pkg, counts: COUNTS(pkg) } : null; }
+      if (kind === 'json') { const pkg = buildPackage(this.effective(sub, j), inputs); return pkg ? { pkg, counts: COUNTS(pkg) } : null; }
       if (exporting >= MAX_EXPORTS) throw new Refusal(503, 'BUSY', 'Another file is being prepared. Try again in a few seconds.');
       exporting++;
-      try { const z = await packageZip(j.report, inputs); return z ? { buf: z.buf, name: z.name, type: 'application/zip' } : null; } finally { exporting--; }
+      try { const z = await packageZip(this.effective(sub, j), inputs); return z ? { buf: z.buf, name: z.name, type: 'application/zip' } : null; } finally { exporting--; }
     },
-    publicView(j) { return j.status === 'done' ? { ...summary(j), stage: 'Done', progress: 1, report: j.report } : { ...summary(j), stage: j.stage, progress: j.progress, error: j.error || null }; },
+    publicView(j, sub) { return j.status === 'done' ? { ...summary(j), stage: 'Done', progress: 1, report: sub === undefined ? j.report : this.effective(sub, j) } : { ...summary(j), stage: j.stage, progress: j.progress, error: j.error || null }; },
   };
 }
 
@@ -407,13 +513,24 @@ function readBody(req, limit = 4096) {
 }
 
 /** Builds the handler the gateway calls for everything under /_gate/free-audit. Returns { handle(req, res, session) -> boolean, store }. */
-export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
+export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', browserAi = {}, now = Date.now, ...storeOptions } = {}) {
   // Finished audits of the same address are reused for a day unless the person asks for a fresh one (cacheMs: 0 turns that off).
-  const jobs = store || createJobStore({ dir, now, cacheMs: DAY, ...storeOptions });
   const markets = marketStore || createMarketStore({ dir: dir ? join(dir, 'market') : undefined, scanOptions: marketOptions, now, ...(marketRun ? { run: marketRun } : {}) });
+  const jobs = store || createJobStore({ dir, now, cacheMs: DAY, market: (sub, hint) => markets.matchFor(sub, hint), ...storeOptions });
   const files = {};
   for (const [path, [name, type]] of Object.entries(ASSETS)) files[path] = { body: readFileSync(new URL(name, ASSET_DIR)), type };
   // The video maker's script and styles ship with the code; its bundle (video/video.js) is built from video/ by build-video.mjs when the image is built.
+  // The optional Browser AI page. Its script, engines and WebAssembly files are built by browser-ai/build-ai.mjs when the image is built; they are only loaded here when the
+  // operator has turned it on (a usable model exists), and without them the page says so. Nothing is downloaded from anywhere until a person presses a button on that page.
+  const ai = resolveModels(browserAi);
+  const aiPage = readFileSync(new URL('ai.html', ASSET_DIR));
+  files['/ai.css'] = { body: readFileSync(new URL('ai.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
+  if (ai.models.length) {
+    for (const [path, rel, type] of [['/ai.js', 'ai.js', 'text/javascript; charset=utf-8'], ['/ai/engine-transformers.js', 'ai/engine-transformers.js', 'text/javascript; charset=utf-8'], ['/ai/engine-webllm.js', 'ai/engine-webllm.js', 'text/javascript; charset=utf-8'],
+      ['/ai/ort/ort-wasm-simd-threaded.mjs', 'ai/ort/ort-wasm-simd-threaded.mjs', 'text/javascript; charset=utf-8'], ['/ai/ort/ort-wasm-simd-threaded.wasm', 'ai/ort/ort-wasm-simd-threaded.wasm', 'application/wasm']]) {
+      try { files[path] = { body: readFileSync(new URL(rel, ASSET_DIR)), type }; } catch { /* not built: the page explains */ }
+    }
+  }
   const videoPage = readFileSync(new URL('video.html', ASSET_DIR));
   files['/video.css'] = { body: readFileSync(new URL('video.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
   try { files['/video.js'] = { body: readFileSync(new URL('video/video.js', ASSET_DIR)), type: 'text/javascript; charset=utf-8' }; } catch { /* not built: the page explains */ }
@@ -433,6 +550,8 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
   // the MP3 decoder (WebAssembly) in Remotion's media package start for a voiceover; it allows WebAssembly only, not eval() of text. It also reports each
   // render to Remotion (licence key, this site's host name and whether it worked; no audit data) so the licence can be metered, hence www.remotion.pro.
   const videoCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: https://www.remotion.pro; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
+  // The Browser AI page: its own script, WebAssembly for the models, blob: for their workers, and connections only to this server and to the hosts the operator named for models.
+  const aiCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' blob:${ai.hosts.length ? ` ${ai.hosts.join(' ')}` : ''}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
 
   const json = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, { ...common, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(s), ...(status === 413 ? { Connection: 'close' } : {}) }); res.end(s); };
 
@@ -484,7 +603,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
       }
       if (rest === '/api/jobs' && req.method === 'GET') return json(res, 200, { jobs: jobs.list(session.sub) });
       const m = /^\/api\/jobs\/([a-f0-9]{32})$/.exec(rest);
-      if (m && req.method === 'GET') { const j = jobs.get(session.sub, m[1]); return j ? json(res, 200, jobs.publicView(j)) : json(res, 404, { error: 'NOT_FOUND', message: 'No such audit.' }); }
+      if (m && req.method === 'GET') { const j = jobs.get(session.sub, m[1]); return j ? json(res, 200, jobs.publicView(j, session.sub)) : json(res, 404, { error: 'NOT_FOUND', message: 'No such audit.' }); }
       const a = /^\/api\/jobs\/([a-f0-9]{32})\/assets\/([a-z-]+\.jpg)$/.exec(rest);
       if (a && req.method === 'GET') {
         const img = jobs.asset(session.sub, a[1], a[2]);
@@ -506,6 +625,19 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         const j = jobs.get(session.sub, pf[1]);
         return j && j.status === 'done' && j.report && j.report.profile ? json(res, 200, { profile: j.report.profile, coverage: profileCoverage(j.report.profile) }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
+      // The person's own wording for the recommendations (and the names they sell the services under). A write needs the same header as every other write.
+      const re = /^\/api\/jobs\/([a-f0-9]{32})\/recommendations\/edit$/.exec(rest);
+      if (re && (req.method === 'GET' || req.method === 'POST')) {
+        let out;
+        if (req.method === 'GET') out = jobs.recEditView(session.sub, re[1]);
+        else {
+          let body;
+          try { body = JSON.parse(await readBody(req, 65536)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send your edits as JSON.'); }
+          if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Refusal(400, 'BAD_REQUEST', 'Send { "edits": {…}, "services": {…} }.');
+          out = jobs.recEditSave(session.sub, re[1], body);
+        }
+        return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
       const pp = /^\/api\/jobs\/([a-f0-9]{32})\/proposal$/.exec(rest);
       if (pp && (req.method === 'GET' || req.method === 'POST')) {
         const q = new URL(req.url, 'http://gateway').searchParams;
@@ -519,10 +651,30 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         }
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
+      const ba = /^\/api\/jobs\/([a-f0-9]{32})\/browser-ai$/.exec(rest);
+      if (ba && (req.method === 'GET' || req.method === 'POST')) {
+        let out;
+        if (req.method === 'GET') out = jobs.aiView(session.sub, ba[1]);
+        else {
+          let body;
+          try { body = JSON.parse(await readBody(req, 65536)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send the result as JSON.'); }
+          const r = jobs.aiSave(session.sub, ba[1], body, ai.models);
+          if (r && r.error) throw new Refusal(400, 'BAD_REQUEST', r.error);
+          out = r && r.view;
+        }
+        return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
       const hv = /^\/api\/jobs\/([a-f0-9]{32})\/handoff$/.exec(rest);
       if (hv && req.method === 'GET') {
         const out = jobs.handoffView(session.sub, hv[1]);
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const bk = /^\/api\/jobs\/([a-f0-9]{32})\/brand-kit\.(html|json)$/.exec(rest);
+      if (bk && req.method === 'GET') {
+        const f = jobs.brandKitFile(session.sub, bk[1], bk[2]);
+        if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length, 'Content-Security-Policy': "default-src 'none'; img-src https: http:; style-src 'unsafe-inline'; sandbox" });
+        return res.end(f.buf);
       }
       const sl = /^\/api\/jobs\/([a-f0-9]{32})\/sales\.txt$/.exec(rest);
       if (sl && req.method === 'GET') {
@@ -536,7 +688,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         const out = jobs.reportList(session.sub, rest.split('/')[3]);
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
-      const rp = /^\/api\/jobs\/([a-f0-9]{32})\/reports\/([a-z]+)\.(html|docx|pptx|xlsx)$/.exec(rest);
+      const rp = /^\/api\/jobs\/([a-f0-9]{32})\/reports\/([a-z]+)\.(html|docx|pptx|xlsx|pdf)$/.exec(rest);
       if (rp && req.method === 'GET') {
         const q = new URL(req.url, 'http://gateway').searchParams;
         const f = await jobs.reportFile(session.sub, rp[1], rp[2], rp[3], { name: q.get('agency'), contact: q.get('contact'), tagline: q.get('tagline'), accent: q.get('accent') });
@@ -610,6 +762,11 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
     } else if (rest === '/video' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': videoCsp, 'Content-Length': videoPage.length });
       res.end(req.method === 'HEAD' ? undefined : videoPage);
+    } else if (rest === '/ai' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': aiCsp, 'Content-Length': aiPage.length });
+      res.end(req.method === 'HEAD' ? undefined : aiPage);
+    } else if (rest === '/ai-config' && req.method === 'GET') {
+      json(res, 200, { hosts: ai.hosts, base: ai.base, models: ai.models, refused: ai.refused, problems: ai.problems, wasmBase: '/_gate/free-audit/ai/ort/', assets: Boolean(files['/ai.js']) });
     } else if (files[rest] && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': files[rest].type, 'Cache-Control': 'private, max-age=300', 'Content-Length': files[rest].body.length });
       res.end(req.method === 'HEAD' ? undefined : files[rest].body);

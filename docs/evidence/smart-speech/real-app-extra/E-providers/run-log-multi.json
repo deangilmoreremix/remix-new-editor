@@ -1,0 +1,93 @@
+[
+  {
+    "t": "2026-12-15T21:41:19.346Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T21:41:20.589Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:41:21.591Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:41:23.592Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:41:25.424Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-15T21:41:25.514Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T21:41:25.525Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-15T21:41:25.560Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T21:41:27.593Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:41:29.952Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:41:31.754Z",
+    "k": "dialog",
+    "v": "The multilingual voice needs a one-time 398 MB download (Supertonic 3, OpenRAIL-M licence) to this browser. The text you type stays on your "
+  },
+  {
+    "t": "2026-12-15T21:41:31.786Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:41:48.802Z",
+    "k": "generated",
+    "v": {
+      "prov": "multi",
+      "seconds": 16.806,
+      "duration": 2.447029,
+      "mean": -26.2,
+      "max": -10.2,
+      "evidence": [
+        "worker http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module",
+        "request http://127.0.0.1:3210/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+        "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/duration_predictor.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/3f5f4dec9c9b3d9074a8d13141f3acc852dd6e97a07e156e9dc669fe98506b0a?user_id=public&response-content",
+        "request http://127.0.0.1:3210/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+        "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/text_encoder.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/9303c918c4da455b341b200d061a82c6ac3b8ed1d678cda6d412e72acfdb936b?user_id=public&response-content",
+        "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vector_estimator.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/c39cede05082f67b544b19a3b0c0fc273a71d0d8d38a9e06f2512789e3bad7fe?X-Xet-Cas-Uid=public&response-c",
+        "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vocoder.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/752c10c00131361ee3ff7de734566150cb26ae821a1245d177a7f682ed0cad4d?response-content-disposition=in",
+        "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/tts.json"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:41:53.265Z",
+    "k": "whisper",
+    "v": [
+      "multi: Hi Sarah, welcome to ACM Dental."
+    ]
+  }
+]

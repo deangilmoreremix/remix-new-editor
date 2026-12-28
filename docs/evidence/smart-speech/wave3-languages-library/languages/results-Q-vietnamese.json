@@ -1,0 +1,53 @@
+{
+  "row": "Vietnamese",
+  "language": "vi",
+  "provider": "multi",
+  "voice": "F5",
+  "text": "Xin chào Anna, cuộc họp bắt đầu sau 3 phút nữa. Bạn đã sẵn sàng chưa?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F5",
+    "language": "vi",
+    "mode": "wasm",
+    "at": 1797525190787
+  },
+  "generatedSec": 15.23,
+  "previewDurationSec": 7.799342,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Xin chào Anna cuộc họp bắt đầu",
+    "sau 3 phút nữa",
+    "Bạn đã sẵn sàng chưa"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.8,
+    "maxDb": -8.4
+  },
+  "whisper": {
+    "heard": "Xin chào Anna. Cuộc hợp bắt đầu sau 3 phút nữa. Bạn đã sẵn sàng chưa?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "vie",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding XIN CHÀO ANNA CUỘC HỌP BAT ĐAU",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding SAU 3 PHÚT NƯA",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding BẠN ĐA SAN SANG CHƯA"
+    },
+    "letterRecall": 1
+  }
+}

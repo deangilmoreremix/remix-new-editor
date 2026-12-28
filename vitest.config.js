@@ -33,7 +33,7 @@ export default defineConfig({
     // scripts/__tests__/verify-beam-worker.test.mjs and apps/decroche/host/apply.test.mjs are also `node:test` scripts (Vite cannot bundle
     // node:test); run them with `node --test <file>`.
     // this Vitest collector. **/.git/** is never test source — exclude it defensively.
-    exclude: ['**/node_modules/**', 'vendor/postmill/**', 'services/postmill/**', '**/tests/e2e/**', '**/tests/visual/**', 'tests/integration/**/*.mjs', '**/e2e/**', '**/dist/**', '**/.kilo/**', '**/tests/studio-demo/**', 'backend/__tests__/**', '__tests__/**', 'backend/tests/**', 'apps/vimax/**', 'apps/cinegen/**', 'apps/agentsdr/**', 'apps/vidbee/**', 'apps/warmbly-web/**', 'apps/warmbly-server/**', 'apps/smartwarmupai-help/**', 'apps/smartagentsdr-help/**', 'apps/smartwarmupai-brand/**', 'apps/smartreports/**', 'apps/smartreports-brand/**', '.agents/skills/media-use/**', 'scripts/__tests__/verify-beam-worker.test.mjs', 'apps/decroche/host/apply.test.mjs', '**/.git/**'],
+    exclude: ['**/node_modules/**', 'vendor/postmill/**', 'services/postmill/**', '**/tests/e2e/**', '**/tests/visual/**', 'tests/integration/**/*.mjs', '**/e2e/**', '**/dist/**', '**/.kilo/**', '**/tests/studio-demo/**', 'backend/__tests__/**', '__tests__/**', 'backend/tests/**', 'apps/vimax/**', 'apps/cinegen/**', 'apps/agentsdr/**', 'apps/vidbee/**', 'apps/warmbly-web/**', 'apps/warmbly-server/**', 'apps/smartwarmupai-help/**', 'apps/smartagentsdr-help/**', 'apps/smartwarmupai-brand/**', 'apps/smartreports/**', 'apps/smartreports-brand/**', '.agents/skills/media-use/**', 'scripts/__tests__/verify-beam-worker.test.mjs', 'apps/decroche/host/apply.test.mjs', '**/.git/**', '**/.claude/worktrees/**'],
   },
   resolve: {
     alias: {

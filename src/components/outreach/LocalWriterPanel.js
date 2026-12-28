@@ -115,10 +115,16 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
     const contact = (draft.contacts || []).find((c) => String(c.id) === String(s.contactId)) || {};
     const text = spokenScript(out.text, contact, draft.fallbacks);
     if (!text) { s.note = 'There is nothing to say yet.'; rerender(); return; }
-    clearAudio(); s.speaking = true; s.note = ''; s.speakAbort = new AbortController(); rerender();
-    try { const blob = await speak(text, { signal: s.speakAbort.signal }); s.audio = { url: URL.createObjectURL(blob), text }; }
-    catch (err) { s.note = err?.name === 'AbortError' ? 'Stopped.' : (err?.message || 'The voice could not be made.'); }
-    finally { s.speaking = false; s.speakAbort = null; rerender(); }
+    clearAudio(); s.speaking = true; s.note = ''; const ctl = new AbortController(); s.speakAbort = ctl; rerender();
+    try {
+      const blob = await speak(text, { signal: ctl.signal });
+      // Stop (or Discard / a new draft) during engine start-up or the consent prompt does not reach the voice: the speech can still finish.
+      // A cancelled or superseded preview must not produce audio or attach to a newer draft.
+      if (ctl.signal.aborted || s.speakAbort !== ctl) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+      s.audio = { url: URL.createObjectURL(blob), text };
+    }
+    catch (err) { if (s.speakAbort === ctl) s.note = err?.name === 'AbortError' ? 'Stopped.' : (err?.message || 'The voice could not be made.'); }
+    finally { if (s.speakAbort === ctl) { s.speaking = false; s.speakAbort = null; } rerender(); }
   }
   // Let go of the model's memory without deleting the download: the next draft loads it again.
   async function freeMemory() {
@@ -188,7 +194,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
     sel.setAttribute('data-local-writer-contact', '');
     const none = el('option', 'bg-neutral-900', 'No prospect (use only my notes)'); none.value = ''; sel.appendChild(none);
     for (const c of contacts) { const o = el('option', 'bg-neutral-900', [c.firstName, c.lastName, c.company].filter(Boolean).join(' ') || c.email || String(c.id)); o.value = String(c.id); o.selected = String(c.id) === String(s.contactId); sel.appendChild(o); }
-    sel.addEventListener('change', () => { s.contactId = sel.value; s.result = null; rerender(); });
+    sel.addEventListener('change', () => { s.contactId = sel.value; s.result = null; clearAudio(); rerender(); });
     box.appendChild(ui.field('Who it is for', sel));
 
     const contact = contacts.find((c) => String(c.id) === String(s.contactId)) || {};
@@ -210,7 +216,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
     box.appendChild(ui.field('Brand tone (optional)', tone));
 
     const tasks = el('div', 'flex flex-wrap gap-1.5');
-    for (const id of LOCAL_TASK_IDS) { const b = button(LOCAL_TASKS[id].label, { small: true, selected: s.task === id }); b.setAttribute('data-local-writer-task', id); b.addEventListener('click', () => { s.task = id; s.result = null; rerender(); }); tasks.appendChild(b); }
+    for (const id of LOCAL_TASK_IDS) { const b = button(LOCAL_TASKS[id].label, { small: true, selected: s.task === id }); b.setAttribute('data-local-writer-task', id); b.addEventListener('click', () => { s.task = id; s.result = null; clearAudio(); rerender(); }); tasks.appendChild(b); }
     box.appendChild(tasks);
 
     const go = button(s.busy ? 'Writing…' : useModel ? `Write the ${LOCAL_TASKS[s.task].label.toLowerCase()} with the model` : `Write the ${LOCAL_TASKS[s.task].label.toLowerCase()} from templates`, { small: true, primary: true });
@@ -246,7 +252,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, spe
       const use = button(LOCAL_TASKS[out.task].fills ? 'Use this draft' : 'Copy this draft', { small: true, primary: true }); use.setAttribute('data-local-writer-accept', '');
       use.disabled = needCheck && !s.checked;
       use.addEventListener('click', () => { if (LOCAL_TASKS[out.task].fills) accept(); else { try { navigator.clipboard?.writeText(out.text); s.note = 'Copied. Nothing was sent.'; } catch { s.note = 'Select the text above and copy it.'; } rerender(); } });
-      const dis = button('Discard', { small: true }); dis.setAttribute('data-local-writer-discard', ''); dis.addEventListener('click', () => { s.result = null; s.checked = false; rerender(); });
+      const dis = button('Discard', { small: true }); dis.setAttribute('data-local-writer-discard', ''); dis.addEventListener('click', () => { s.result = null; s.checked = false; clearAudio(); rerender(); });
       acts.append(use, dis);
       if (out.source === 'model') { const again = button('Write again', { small: true }); again.setAttribute('data-local-writer-again', ''); again.disabled = s.busy; again.title = 'A different wording, from the same facts'; again.addEventListener('click', () => write(true, (s.variant || 0) + 1)); acts.appendChild(again); }
       if (speak && LOCAL_TASKS[out.task].fills && ['script', 'greeting'].includes(LOCAL_TASKS[out.task].fills)) {

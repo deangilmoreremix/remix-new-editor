@@ -45,7 +45,9 @@ export class LocalAiClient implements ModelLoader {
     });
   }
 
-  async prepare(model: ModelEntry, backend: Backend, hooks: DownloadHooks): Promise<void> {
-    await this.request({ type: 'prepare', model: refOf(model, backend) }, { signal: hooks.signal, onProgress: hooks.onProgress });
+  /** Resolves with the backend the worker really prepared (it falls back to WASM when WebGPU / shader-f16 is unusable). */
+  async prepare(model: ModelEntry, backend: Backend, hooks: DownloadHooks): Promise<Backend> {
+    const r = await this.request<Extract<WorkerResponse, { type: 'prepared' }>>({ type: 'prepare', model: refOf(model, backend) }, { signal: hooks.signal, onProgress: hooks.onProgress });
+    return r.backend;
   }
 }

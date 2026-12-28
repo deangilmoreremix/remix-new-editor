@@ -27,6 +27,8 @@
     "vader-sentiment": "^1.1.3"
   },
   "devDependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@mlc-ai/web-llm": "0.2.89",
     "@remotion/media": "4.0.540",
     "@remotion/web-renderer": "4.0.540",
     "esbuild": "0.25.12",

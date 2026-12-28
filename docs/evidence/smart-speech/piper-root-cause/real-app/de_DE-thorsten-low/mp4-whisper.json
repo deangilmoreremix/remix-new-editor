@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__de",
+      "similarity": 0.88,
+      "expected": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
+      "heard": "Hallo Alex, dieses Video wurde nur für die und ab zero fingen gemacht."
+    }
+  ]
+}

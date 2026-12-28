@@ -1,0 +1,16 @@
+{
+  "file": "dub-zh.mp4",
+  "lang": "zh",
+  "durationSec": 10.0078125,
+  "text": "您好色欢迎来到阿密定的今天预订您的清洁武士美元,在阿密定的工。",
+  "chunks": [
+    {
+      "text": "您好色欢迎来到阿密定的今天预订您的清洁武士美元,在阿密定的工。",
+      "startSec": 0,
+      "endSec": 6
+    }
+  ],
+  "whisperLastSegmentEndSec": 6,
+  "lastSoundSec": 5.85813,
+  "firstSoundSec": 0.579813
+}

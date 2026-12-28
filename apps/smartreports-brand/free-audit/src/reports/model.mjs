@@ -21,7 +21,7 @@ export const REPORTS = [
 ];
 export const REPORT_IDS = REPORTS.map((r) => r.id);
 
-export const KIND_LABEL = { verified: 'Verified', recommendation: 'Recommendation', hypothetical: 'Hypothetical', note: 'Note' };
+export const KIND_LABEL = { verified: 'Verified', recommendation: 'Recommendation', hypothetical: 'Hypothetical', note: 'Note', model: 'Model estimate' };
 export const cut = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
 const HEX = /^#?([0-9a-f]{6})$/i;
 export const hexOf = (s) => { const m = HEX.exec(String(s || '').trim()); return m ? `#${m[1].toLowerCase()}` : null; };
@@ -92,7 +92,16 @@ function checkBlocks(R, report, id, note) {
   const head = c.score === null || c.score === undefined ? `${c.title}: not scored` : `${c.title}: ${c.score}/100 (grade ${c.grade || '–'})`;
   return [p(head), list(findingItems(R, c))];
 }
-const recItems = (R, items, kind = 'recommendation') => items.map((r) => ({ text: `${r.action} (impact ${r.impact}, effort ${r.effort}, ${r.priority} priority)`, kind, refs: r.evidence.map((e) => R.add(e.source, e.collectedAt, e.check)) }));
+/** A recommendation the person reworded or re-ranked says so, and keeps what the rules first wrote; the evidence under it is unchanged. */
+const editedNote = (r) => {
+  if (!r || !r.edited || !r.original) return '';
+  const o = r.original; const bits = [];
+  if (o.title && r.title) bits.push(`new title: “${cut(r.title, 120)}”`);
+  if (o.action) bits.push(`original wording: “${cut(o.action, 160)}”`); else if (o.title) bits.push(`original title: “${cut(o.title, 120)}”`);
+  if (o.priority) bits.push(`priority changed from ${o.priority}`);
+  return ` [Edited by you${bits.length ? `; ${bits.join('; ')}` : ''}]`;
+};
+const recItems = (R, items, kind = 'recommendation') => items.map((r) => ({ text: `${r.action} (impact ${r.impact}, effort ${r.effort}, ${r.priority} priority)${editedNote(r)}`, kind, refs: r.evidence.map((e) => R.add(e.source, e.collectedAt, e.check)) }));
 const priorityRank = (r) => ({ high: 3, medium: 2, low: 1 }[r.priority] * 100 + IMPACT_RANK[r.impact] * 10 - IMPACT_RANK[r.effort]);
 const allRecs = (report) => Object.values((report.recommendations && report.recommendations.sections) || {}).flatMap((s) => s.items || []).sort((a, b) => priorityRank(b) - priorityRank(a));
 const recsIn = (report, ...sections) => sections.flatMap((s) => (report.recommendations && report.recommendations.sections[s] ? report.recommendations.sections[s].items : []));
@@ -106,7 +115,77 @@ const sourceSection = (R) => ({ id: 'sources', title: 'Sources', blocks: R.list.
   : [p('This report does not cite any single page or record.', 'note')] });
 
 // ---------- the six reports ----------
-function businessAudit(report, ctx) {
+
+// ---------- model estimates (written by a model in the person's own browser, added to this report only when they pressed "Add to reports") ----------
+const AI_NOTE = 'Written by a model in the browser of the person who made this report, from the wording this audit collected. It is not verified, it can be wrong, and it does not change any score or finding above. Check it before sending it to a client.';
+function browserAiSection(R, ai) {
+  const B = [callout(AI_NOTE, 'note')];
+  const models = (ai.models || []).map((m) => `${cut(m.label, 80)} (${cut(m.licence, 20)})`).join('; ');
+  if (ai.sentiment && ai.sentiment.length) {
+    B.push(p('Tone of the wording on the site'));
+    B.push(table(['Kind', 'Wording', 'Tone', 'Confidence'], ai.sentiment.map((s) => [s.kind, `“${cut(s.text, 160)}”`, s.label === 'POSITIVE' ? 'Positive' : s.label === 'NEGATIVE' ? 'Negative' : 'Unclear', `${Math.round(s.score * 100)}%`]), `Model estimate. “Unclear” means the model was less than 60% sure.${ai.sentiment.some((s) => s.kind !== 'Customer quote') ? ' Headlines and descriptions are marketing copy, not opinions; the model learned from movie reviews, so its tone for them is a rough guide only.' : ''}`));
+  }
+  if (ai.summary) {
+    B.push(p('Summary written by the model'));
+    for (const para of String(ai.summary).split(/\n{2,}/).slice(0, 4)) B.push(p(para, 'model'));
+    const why = Object.entries(ai.why || {});
+    if (why.length) B.push(list(why.map(([id, text]) => ({ text: `${cut(ai.titles && ai.titles[id] ? ai.titles[id] : id, 90)}: ${text}`, kind: 'model' }))));
+  }
+  B.push(p(`Models used: ${models || 'none'}. Added on ${when(ai.at) || 'an earlier date'}.`, 'note'));
+  return { id: 'browser-ai', title: 'Model estimates (not verified)', blocks: B };
+}
+
+// ---------- local market context (a market scan of the same town and industry, when the person has run one) ----------
+const money = (n) => (isNum(n) ? `$${Math.round(Number(n)).toLocaleString('en-US')}` : null);
+const MARKET_NONE = 'No market scan was matched to this audit. To add local market figures (nearby competitors, saturation, demographics, local economy), enter a town and an industry when you run the audit, run a Market scan for the same town and industry, then download the reports again.';
+/**
+ * Sourced sections from a market scan (opts.market: { id, place, industry, radiusKm, finishedAt, report }). Only what the scan measured is stated; a source the scan
+ * could not reach is listed as unavailable, never as zero. `which` is 'density' (Report 2) or 'opportunity' (Report 4).
+ */
+function marketSection(R, m, which) {
+  const title = which === 'density' ? 'Local market: competitor density and saturation' : 'Local market opportunity';
+  if (!m || !m.report || typeof m.report !== 'object') return { id: `market-${which}`, title, blocks: [callout(MARKET_NONE, 'note')] };
+  const r = m.report; const at = r.startedAt || m.finishedAt || null;
+  const place = cut((r.place && (r.place.short || r.place.label)) || m.place, 100); const kind = cut((r.industry && r.industry.plural) || m.industry, 60);
+  const rk = (src, label) => R.add(src, at, label);
+  const B = [p(`From a market scan of ${kind} within ${r.radiusKm} km of ${place}, run on ${when(at) || 'an earlier date'}. It was matched to this audit by town and industry. Everything below was read from public sources on that date; the scan is not re-run when you download.`, 'note')];
+  const d = r.density; const bs = Array.isArray(r.businesses) ? r.businesses : [];
+  if (which === 'density') {
+    if (d && isNum(d.count)) {
+      B.push(p(`${d.truncated ? 'At least ' : ''}${d.count} ${kind} are listed on OpenStreetMap within ${r.radiusKm} km (${d.perKm2} per square km).${d.truncated ? ' The list was cut at its limit, so this is a sample of the area.' : ''} OpenStreetMap is volunteer-edited, so coverage varies by area.`, 'verified', [rk('OpenStreetMap (Overpass API)', 'Market scan')]));
+      if (bs.length >= 5) { const noSite = bs.filter((x) => !x.website).length; B.push(p(`${noSite} of the ${bs.length} listed ${kind} show no website on OpenStreetMap, which makes them prospects for web and video services. A business may have a site that OpenStreetMap does not list.`, 'verified', [rk('OpenStreetMap (Overpass API)', 'Market scan')])); }
+      if (d.gaps && d.gaps.length >= 3) B.push(p(`${d.gaps.length} squares of the scan's map grid inside the circle list no competitor.`, 'verified', [rk('OpenStreetMap (Overpass API)', 'Market scan')]));
+    } else B.push(p('Nearby businesses were not available from the map, so competitor density is unavailable.', 'note'));
+    const s = r.saturation;
+    if (s && s.county && isNum(s.county.establishments)) {
+      const src = `US Census Bureau, County Business Patterns ${s.county.year || ''}`.trim();
+      B.push(p(`${s.county.establishments} establishments in this industry in the county${isNum(s.perTenK) ? `, ${s.perTenK} per 10,000 residents` : ''}${isNum(s.statePerTenK) ? ` against ${s.statePerTenK} for the state${isNum(s.ratio) ? ` (${s.ratio.toFixed(2)} times the state rate)` : ''}` : ''}.`, 'verified', [rk(src, 'Market scan')]));
+    } else B.push(p('Industry saturation (Census County Business Patterns) was not available for this scan.', 'note'));
+  } else {
+    const dm = r.demographics; const a = dm && dm.area;
+    if (a) {
+      const n = dm.nation || {};
+      const rows = [['Residents', isNum(a.population) ? Number(a.population).toLocaleString('en-US') : null, null], ['Households', isNum(a.households) ? Number(a.households).toLocaleString('en-US') : null, null], ['Median age', isNum(a.medianAge) ? String(a.medianAge) : null, null],
+        ['Median household income', money(a.medianIncome), money(n.medianIncome)], ['Income per person', money(a.perCapitaIncome), money(n.perCapitaIncome)], ['Median home value', money(a.medianHomeValue), money(n.medianHomeValue)]].filter((x) => x[1]);
+      if (rows.length) {
+        const acs = `US Census Bureau, American Community Survey ${a.year || ''} 5-year estimates`.replace(/\s+/g, ' ').trim();
+        B.push(table(['Measure', `${cut(a.name || place, 60)}`, 'US figure'], rows.map((x) => [x[0], x[1], x[2] || '–']), `${acs}. Area: ${cut(a.name || '', 80)}.`));
+        B.push(p('These are published estimates for the area, not figures for this business.', 'verified', [rk(acs, 'Market scan')]));
+      }
+    } else B.push(p('Census demographics were not available for this scan, so local purchasing power is unavailable.', 'note'));
+    const g = r.growth;
+    if (g && (isNum(g.establishmentsChangePct) || isNum(g.wageChangePct))) B.push(p(`Industry change in ${g.year || 'the latest year'} (BLS): ${isNum(g.establishmentsChangePct) ? `private firms ${g.establishmentsChangePct >= 0 ? 'up' : 'down'} ${Math.abs(g.establishmentsChangePct)}%` : 'firm count unavailable'}${isNum(g.wageChangePct) ? `; average weekly wage ${g.wageChangePct >= 0 ? 'up' : 'down'} ${Math.abs(g.wageChangePct)}%` : ''}.`, 'verified', [rk('US Bureau of Labor Statistics, Quarterly Census of Employment and Wages', 'Market scan')]));
+    const u = r.economy && r.economy.unemployment;
+    if (u && u.county && isNum(u.county.rate)) B.push(p(`Local unemployment ${u.county.rate}%${u.county.month ? ` (${u.county.month})` : ''}${u.nation && isNum(u.nation.rate) ? `; national ${u.nation.rate}%${u.nation.month ? ` (${u.nation.month})` : ''}` : ''}.`, 'verified', [rk('US Bureau of Labor Statistics, Local Area Unemployment Statistics', 'Market scan')]));
+    const o = r.opportunity;
+    if (o && isNum(o.score)) B.push(p(`The scan's own rule-based reading of this market is “${cut(o.label, 40)}” (${o.score} out of 100). It is a recommendation drawn from the figures above and the factors below, not a measurement.`, 'recommendation'), list((o.factors || []).slice(0, 8).map((f) => ({ text: `${f.label}: ${f.note}`, kind: 'recommendation', refs: [] }))));
+  }
+  const missed = (r.skipped || []).filter(Boolean).slice(0, 6);
+  if (missed.length) B.push(p(`Not available in this scan: ${missed.map((x) => cut(String(x).replace(/:.*$/, ''), 60)).join('; ')}. These are shown as unavailable, not as zero.`, 'note'));
+  return { id: `market-${which}`, title, blocks: B };
+}
+
+function businessAudit(report, ctx, opts = {}) {
   const R = sourceList();
   const pr = report.profile || {};
   const rec = report.recommendations || { strengths: [], weaknesses: [], services: [], sections: {} };
@@ -162,6 +241,8 @@ function businessAudit(report, ctx) {
     p('Reviews on Google, Facebook and other sites are not read here, so this is only what the business publishes on its own site.', 'note'),
   ] });
 
+  if (opts.browserAi) S.push(browserAiSection(R, opts.browserAi));
+
   S.push({ id: 'technology', title: 'Technology stack', blocks: [kv([row(R, 'Detected on the site', dg.technology, (v) => (Array.isArray(v) ? join(v.map(nameOf)) : typeof v === 'object' ? join(Object.entries(v).map(([k, x]) => `${k}: ${Array.isArray(x) ? x.join(', ') : x}`)) : String(v)))]),
     ...checkBlocks(R, report, 'technology', 'Technology and hosting').slice(1, 2)] });
 
@@ -190,7 +271,7 @@ function businessAudit(report, ctx) {
   return { S, R };
 }
 
-function competitorReport(report, ctx) {
+function competitorReport(report, ctx, opts = {}) {
   const R = sourceList();
   const cmp = report.comparison;
   const fp = (cat(report, 'footprint') || {}).data || {};
@@ -222,7 +303,8 @@ function competitorReport(report, ctx) {
   if (compared) {
     const probed = cmp.indicators.some((i) => PROBE_IDS.includes(i.id));
     S.push(group(['seo', 'accessibility'], 'Website quality and search (SEO) comparison', probed ? null : 'Speed and phone layout were not compared: ' + (cmp.probe && cmp.probe.reason ? cmp.probe.reason : 'no browser measurement was available.')));
-    if (probed) S.push(group(PROBE_IDS, 'Website speed and phone layout comparison', 'One load per site at desktop size and one at phone size, measured the same way for every site from this server. A single load is a sample, so figures close together are called level; this is not a Lighthouse score. Lower is better for load time, data and requests.'));
+    const unprobed = cmp.competitors.filter((c) => c.status === 'audited' && c.probe && c.probe.status === 'not_measured').map((c) => `${cut(c.name, 60)} (${cut(c.probe.error || 'the page could not be measured', 80)})`);
+    if (probed) S.push(group(PROBE_IDS, 'Website speed and phone layout comparison', `One load per site at desktop size and one at phone size, measured the same way for every site from this server. A single load is a sample, so figures close together are called level; this is not a Lighthouse score. Lower is better for load time, data and requests.${unprobed.length ? ` Not measured in the browser: ${unprobed.join('; ')}. They are left out of these rows, not counted as zero.` : ''}`));
     S.push(group(['video'], 'Video marketing comparison', 'Counts videos embedded on the three pages read.'));
     S.push(group(['posts', 'content', 'brand', 'feedback'], 'Social, content and brand comparison', 'Posts are counted from a public feed. Social follower numbers are not read.'));
     S.push(group(['conversion', 'forms'], 'Lead generation comparison'));
@@ -242,6 +324,7 @@ function competitorReport(report, ctx) {
     ...rec.advantages.map((x) => ({ text: `Lead with ${x.measure.toLowerCase()} in marketing: this business is ahead of the competitors that were read.`, kind: 'recommendation' })),
   ];
   S.push({ id: 'differentiate', title: 'Opportunities to differentiate', blocks: [diff.length ? list(diff) : p(rec.competitorNote || 'With no comparison, there is nothing to differentiate against yet. Re-run the audit with the business’s town and category so nearby competitors can be found.', 'note')] });
+  S.push(marketSection(R, opts.market, 'density'));
   return { S, R };
 }
 
@@ -270,11 +353,11 @@ function websiteReport(report, ctx) {
   S.push({ id: 'screens', title: 'Desktop and mobile screenshots', blocks: imgs.length ? imgs : [p('No screenshots were taken in this audit (they need a browser run).', 'note')] });
   const recs = [...recsIn(report, 'website', 'seo')].sort((a, b) => priorityRank(b) - priorityRank(a));
   S.push({ id: 'conversion-recs', title: 'Conversion improvement recommendations', blocks: [list(recItems(R, recs.filter((r) => /conversion|lead|call to action|form|booking|contact|trust|navigation/i.test(`${r.area} ${r.title} ${r.action}`)).slice(0, 8))), p('These are suggestions. Whether they lift enquiries depends on the business and cannot be promised.', 'note')] });
-  S.push({ id: 'priorities', title: 'Prioritised website improvements', blocks: [recs.length ? table(['#', 'What to do', 'Area', 'Impact', 'Effort', 'Priority', 'Source'], recs.slice(0, 20).map((r, i) => [String(i + 1), r.action, r.area, r.impact, r.effort, r.priority, `[${R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)}]`]), 'Impact, effort and priority are estimates from fixed rules.') : p('Nothing needs fixing.', 'verified')] });
+  S.push({ id: 'priorities', title: 'Prioritised website improvements', blocks: [recs.length ? table(['#', 'What to do', 'Area', 'Impact', 'Effort', 'Priority', 'Source'], recs.slice(0, 20).map((r, i) => [String(i + 1), `${r.action}${editedNote(r)}`, r.area, r.impact, r.effort, r.priority, `[${R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)}]`]), 'Impact, effort and priority are estimates from fixed rules.') : p('Nothing needs fixing.', 'verified')] });
   return { S, R };
 }
 
-function opportunityReport(report) {
+function opportunityReport(report, ctx, opts = {}) {
   const R = sourceList();
   const od = dataOf(report, 'opportunities');
   const unch = (names) => ((od.email && od.email.unchecked) || []).some((x) => names.includes(String(x).toLowerCase()));
@@ -301,6 +384,7 @@ function opportunityReport(report) {
   const services = rec.services.slice(0, 8);
   S.push({ id: 'campaigns', title: 'Recommended marketing campaigns', blocks: [services.length ? list(services.slice(0, 5).map((s) => ({ text: `${s.service}${s.pitch ? `: ${s.pitch}` : ''}`, kind: 'recommendation', refs: [] }))) : p('No campaigns are suggested because no problems were found.', 'note')] });
   S.push({ id: 'services', title: 'Marketing services an agency could offer', blocks: [services.length ? table(['Service', 'Priority', 'What it would cover', 'Findings it rests on'], services.map((s) => [s.service, s.priority, s.pitch || '–', String(s.recommendationIds.length)]), 'Service names are suggestions. Prices are set by you in the sales proposal.') : p('No services are recommended.', 'note')] });
+  S.push(marketSection(R, opts.market, 'opportunity'));
   return { S, R };
 }
 

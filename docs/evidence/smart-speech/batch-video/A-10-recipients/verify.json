@@ -1,0 +1,621 @@
+{
+ "summary": {
+  "files": 10,
+  "h264": 10,
+  "aac": 10,
+  "speechSaysName": 9,
+  "speechSaysBusiness": 8,
+  "screenShowsBusiness": 10,
+  "screenShowsFirstName": 10,
+  "screenShowsOffer": 0,
+  "screenShowsCta": 5,
+  "nonSilent": 10,
+  "isolationLeaks": 0,
+  "distinctFileHashes": 10,
+  "whisperModel": "onnx-community/whisper-small"
+ },
+ "isolation": [
+  {
+   "file": "r001__Maple_Dental.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r002__Harbor_Fitness.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r003__Sunrise_Yoga.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r004__Summit_Plumbing.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r005__Blue_Lake_Veterinary.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r006__Cedar_Auto_Repair.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r007__Golden_Gate_Bakery.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r008__Redwood_Law_Office.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r009__Willow_Florist.mp4",
+   "leaks": []
+  },
+  {
+   "file": "r010__Iron_Anchor_Roofing.mp4",
+   "leaks": []
+  }
+ ],
+ "results": [
+  {
+   "file": "r001__Maple_Dental.mp4",
+   "recipient": "r001",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.233333
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.250667
+    },
+    "formatDurationS": 6.250667,
+    "bytes": 217498
+   },
+   "audioLevel": {
+    "mean": -22.3,
+    "max": -4.3
+   },
+   "heard": "Hi Sarah, this video is for Maple Dental, we have 10% off your first visit, book online today.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Sarah, welcome Maple Dental",
+     "png": "verify-work/r001__Maple_Dental-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Sarah, welcome Maple Dental",
+     "png": "verify-work/r001__Maple_Dental-t2.5.png"
+    },
+    {
+     "t": 5.5,
+     "text": "Maple Dental Book online today",
+     "png": "verify-work/r001__Maple_Dental-t5.5.png"
+    }
+   ],
+   "ocrAll": "Sarah, welcome Maple Dental | Sarah, welcome Maple Dental | Maple Dental Book online today",
+   "expect": {
+    "first": "Sarah",
+    "biz": "Maple Dental",
+    "offer": "ten percent off your first visit",
+    "cta": "Book online today"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": true
+  },
+  {
+   "file": "r002__Harbor_Fitness.mp4",
+   "recipient": "r002",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 5.466667
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 5.482667
+    },
+    "formatDurationS": 5.482667,
+    "bytes": 198843
+   },
+   "audioLevel": {
+    "mean": -22.6,
+    "max": -4.3
+   },
+   "heard": "Hi Marcus, this video is for Harbor Fitness, we have a free quote this week, call us now.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Marcus, welcome Harbor Fitness Select a video or image to preview your brandi",
+     "png": "verify-work/r002__Harbor_Fitness-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Marcus, welcome Harbor Fitness Select a video or image to preview your brandi",
+     "png": "verify-work/r002__Harbor_Fitness-t2.5.png"
+    },
+    {
+     "t": 4.7,
+     "text": "Harbor Fitness | Callusnow \"",
+     "png": "verify-work/r002__Harbor_Fitness-t4.7.png"
+    }
+   ],
+   "ocrAll": "Marcus, welcome Harbor Fitness Select a video or image to preview your brandi | Marcus, welcome Harbor Fitness Select a video or image to preview your brandi | Harbor Fitness | Callusnow \"",
+   "expect": {
+    "first": "Marcus",
+    "biz": "Harbor Fitness",
+    "offer": "a free quote this week",
+    "cta": "Call us now"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": false
+  },
+  {
+   "file": "r003__Sunrise_Yoga.mp4",
+   "recipient": "r003",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.066667
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.08
+    },
+    "formatDurationS": 6.08,
+    "bytes": 209372
+   },
+   "audioLevel": {
+    "mean": -22.2,
+    "max": -5.5
+   },
+   "heard": "Hi Priya, this video is for Sunrise Yoga, we have two for one on Fridays, visit us this week.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Priya, welcome Sunrise Yoga Select a video or image to preview your branding",
+     "png": "verify-work/r003__Sunrise_Yoga-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Priya, welcome Sunrise Yoga Select a video or image to preview your branding",
+     "png": "verify-work/r003__Sunrise_Yoga-t2.5.png"
+    },
+    {
+     "t": 5.3,
+     "text": "Sunrise Yoga",
+     "png": "verify-work/r003__Sunrise_Yoga-t5.3.png"
+    }
+   ],
+   "ocrAll": "Priya, welcome Sunrise Yoga Select a video or image to preview your branding | Priya, welcome Sunrise Yoga Select a video or image to preview your branding | Sunrise Yoga",
+   "expect": {
+    "first": "Priya",
+    "biz": "Sunrise Yoga",
+    "offer": "two for one on Fridays",
+    "cta": "Visit us this week"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": false
+  },
+  {
+   "file": "r004__Summit_Plumbing.mp4",
+   "recipient": "r004",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.5
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.506667
+    },
+    "formatDurationS": 6.506667,
+    "bytes": 222291
+   },
+   "audioLevel": {
+    "mean": -21.7,
+    "max": -4.6
+   },
+   "heard": "Hi Diego, this video is for Summit Plumbing, we have a free check up for new customers, reserve your spot.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Diego, welcome Summit Plumbing Select a video or image to preview your branding",
+     "png": "verify-work/r004__Summit_Plumbing-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Diego, welcome Summit Plumbing Select a video or image to preview your branding",
+     "png": "verify-work/r004__Summit_Plumbing-t2.5.png"
+    },
+    {
+     "t": 5.7,
+     "text": "Summit Plumbing Reserve your spot",
+     "png": "verify-work/r004__Summit_Plumbing-t5.7.png"
+    }
+   ],
+   "ocrAll": "Diego, welcome Summit Plumbing Select a video or image to preview your branding | Diego, welcome Summit Plumbing Select a video or image to preview your branding | Summit Plumbing Reserve your spot",
+   "expect": {
+    "first": "Diego",
+    "biz": "Summit Plumbing",
+    "offer": "a free checkup for new customers",
+    "cta": "Reserve your spot"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": true
+  },
+  {
+   "file": "r005__Blue_Lake_Veterinary.mp4",
+   "recipient": "r005",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.566667
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.570667
+    },
+    "formatDurationS": 6.570667,
+    "bytes": 230624
+   },
+   "audioLevel": {
+    "mean": -21.8,
+    "max": -3.2
+   },
+   "heard": "Hi Hannah, this video is for Boo Lake Veterinary, we have 15% off all services. Claim your offer.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Hannah, welcome Blue Lake Veterinary Select a video or image to preview your branding",
+     "png": "verify-work/r005__Blue_Lake_Veterinary-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Hannah, welcome Blue Lake Veterinary Select a video or image to preview your branding",
+     "png": "verify-work/r005__Blue_Lake_Veterinary-t2.5.png"
+    },
+    {
+     "t": 5.8,
+     "text": "Blue Lake Veterinary Claim your offer",
+     "png": "verify-work/r005__Blue_Lake_Veterinary-t5.8.png"
+    }
+   ],
+   "ocrAll": "Hannah, welcome Blue Lake Veterinary Select a video or image to preview your branding | Hannah, welcome Blue Lake Veterinary Select a video or image to preview your branding | Blue Lake Veterinary Claim your offer",
+   "expect": {
+    "first": "Hannah",
+    "biz": "Blue Lake Veterinary",
+    "offer": "fifteen percent off all services",
+    "cta": "Claim your offer"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": false,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": true
+  },
+  {
+   "file": "r006__Cedar_Auto_Repair.mp4",
+   "recipient": "r006",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.733333
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.741333
+    },
+    "formatDurationS": 6.741333,
+    "bytes": 238974
+   },
+   "audioLevel": {
+    "mean": -21.3,
+    "max": -5
+   },
+   "heard": "Hi Omar, this video is for Cedar Auto Repair. We have free delivery on your first order. Message us today.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Omar, welcome Cedar Auto Repair Select a video or image to preview your branding",
+     "png": "verify-work/r006__Cedar_Auto_Repair-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Omar, welcome Cedar Auto Repair Select a video or image to preview your branding",
+     "png": "verify-work/r006__Cedar_Auto_Repair-t2.5.png"
+    },
+    {
+     "t": 5.9,
+     "text": "Cedar Auto Repair Message ustoday",
+     "png": "verify-work/r006__Cedar_Auto_Repair-t5.9.png"
+    }
+   ],
+   "ocrAll": "Omar, welcome Cedar Auto Repair Select a video or image to preview your branding | Omar, welcome Cedar Auto Repair Select a video or image to preview your branding | Cedar Auto Repair Message ustoday",
+   "expect": {
+    "first": "Omar",
+    "biz": "Cedar Auto Repair",
+    "offer": "free delivery on your first order",
+    "cta": "Message us today"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": false
+  },
+  {
+   "file": "r007__Golden_Gate_Bakery.mp4",
+   "recipient": "r007",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.7
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.72
+    },
+    "formatDurationS": 6.72,
+    "bytes": 241186
+   },
+   "audioLevel": {
+    "mean": -21.1,
+    "max": -4.7
+   },
+   "heard": "High Lena, this video is for Golden Gate Bakery, we have a complimentary consultation, Tkeju will a visit.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Lena, welcome Golden Gate Bakery Select a video or image to preview your branding",
+     "png": "verify-work/r007__Golden_Gate_Bakery-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Lena, welcome Golden Gate Bakery Select a video or image to preview your branding",
+     "png": "verify-work/r007__Golden_Gate_Bakery-t2.5.png"
+    },
+    {
+     "t": 5.9,
+     "text": "Golden Gate Bakery Schedules visit",
+     "png": "verify-work/r007__Golden_Gate_Bakery-t5.9.png"
+    }
+   ],
+   "ocrAll": "Lena, welcome Golden Gate Bakery Select a video or image to preview your branding | Lena, welcome Golden Gate Bakery Select a video or image to preview your branding | Golden Gate Bakery Schedules visit",
+   "expect": {
+    "first": "Lena",
+    "biz": "Golden Gate Bakery",
+    "offer": "a complimentary consultation",
+    "cta": "Schedule a visit"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": true
+  },
+  {
+   "file": "r008__Redwood_Law_Office.mp4",
+   "recipient": "r008",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.016
+    },
+    "formatDurationS": 6.016,
+    "bytes": 210908
+   },
+   "audioLevel": {
+    "mean": -21.9,
+    "max": -4.7
+   },
+   "heard": "Hi Tyler, this video is for Redwood Law Office. We have half price setup this month, order today.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Tyler, welcome Redwood Law Office Select a video or image to preview your branding",
+     "png": "verify-work/r008__Redwood_Law_Office-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Tyler, welcome Redwood Law Office Select a video or image to preview your branding",
+     "png": "verify-work/r008__Redwood_Law_Office-t2.5.png"
+    },
+    {
+     "t": 5.2,
+     "text": "Redwood Law Office Ordertoday",
+     "png": "verify-work/r008__Redwood_Law_Office-t5.2.png"
+    }
+   ],
+   "ocrAll": "Tyler, welcome Redwood Law Office Select a video or image to preview your branding | Tyler, welcome Redwood Law Office Select a video or image to preview your branding | Redwood Law Office Ordertoday",
+   "expect": {
+    "first": "Tyler",
+    "biz": "Redwood Law Office",
+    "offer": "half price setup this month",
+    "cta": "Order today"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": false
+  },
+  {
+   "file": "r009__Willow_Florist.mp4",
+   "recipient": "r009",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 5.833333
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 5.845333
+    },
+    "formatDurationS": 5.845333,
+    "bytes": 208472
+   },
+   "audioLevel": {
+    "mean": -21.9,
+    "max": -4.1
+   },
+   "heard": "Hi Asia, this video is for Willow Forest, we have a free trial class. Book online today.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Aisha, welcome Willow Florist Select a video or image to preview your branding",
+     "png": "verify-work/r009__Willow_Florist-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Aisha, welcome Willow Florist Select a video or image to preview your branding",
+     "png": "verify-work/r009__Willow_Florist-t2.5.png"
+    },
+    {
+     "t": 5,
+     "text": "Willow Florist Book online today",
+     "png": "verify-work/r009__Willow_Florist-t5.0.png"
+    }
+   ],
+   "ocrAll": "Aisha, welcome Willow Florist Select a video or image to preview your branding | Aisha, welcome Willow Florist Select a video or image to preview your branding | Willow Florist Book online today",
+   "expect": {
+    "first": "Aisha",
+    "biz": "Willow Florist",
+    "offer": "a free trial class",
+    "cta": "Book online today"
+   },
+   "speechSaysName": false,
+   "speechSaysBusiness": false,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": true
+  },
+  {
+   "file": "r010__Iron_Anchor_Roofing.mp4",
+   "recipient": "r010",
+   "ffprobe": {
+    "video": {
+     "codec": "h264",
+     "w": 540,
+     "h": 540,
+     "fps": "30/1",
+     "dur": 6.166667
+    },
+    "audio": {
+     "codec": "aac",
+     "rate": 48000,
+     "ch": 2,
+     "dur": 6.186667
+    },
+    "formatDurationS": 6.186667,
+    "bytes": 214431
+   },
+   "audioLevel": {
+    "mean": -21.6,
+    "max": -4.7
+   },
+   "heard": "Hi Victor, this video is for Iron Anchor Roofing, we have 20% off for neighbors, call us now.",
+   "ocr": [
+    {
+     "t": 1.2,
+     "text": "Victor, welcome Iron Anchor Roofing Select a video or image to preview your branding",
+     "png": "verify-work/r010__Iron_Anchor_Roofing-t1.2.png"
+    },
+    {
+     "t": 2.5,
+     "text": "Victor, welcome Iron Anchor Roofing Select a video or image to preview your branding",
+     "png": "verify-work/r010__Iron_Anchor_Roofing-t2.5.png"
+    },
+    {
+     "t": 5.4,
+     "text": "Iron Anchor Roofing",
+     "png": "verify-work/r010__Iron_Anchor_Roofing-t5.4.png"
+    }
+   ],
+   "ocrAll": "Victor, welcome Iron Anchor Roofing Select a video or image to preview your branding | Victor, welcome Iron Anchor Roofing Select a video or image to preview your branding | Iron Anchor Roofing",
+   "expect": {
+    "first": "Victor",
+    "biz": "Iron Anchor Roofing",
+    "offer": "twenty percent off for neighbors",
+    "cta": "Call us now"
+   },
+   "speechSaysName": true,
+   "speechSaysBusiness": true,
+   "screenShowsBusiness": true,
+   "screenShowsFirstName": true,
+   "screenShowsOffer": false,
+   "screenShowsCta": false
+  }
+ ]
+}

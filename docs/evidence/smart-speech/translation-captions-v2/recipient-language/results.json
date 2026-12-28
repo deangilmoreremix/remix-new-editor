@@ -1,0 +1,170 @@
+{
+  "results": [
+    {
+      "name": "Sarah",
+      "biz": "Maple Dental",
+      "lang": "en",
+      "file": "recipient-sarah-en.mp4",
+      "mean": -21.7,
+      "max": -4.3,
+      "duration": 6.442667,
+      "size": "540x540",
+      "heard": "Hi Sarah, this video is from April Dental. Ask about our smart brace plan and book your free checkup today.",
+      "similarity": 0.94,
+      "frames": [
+        {
+          "t": 1.2,
+          "file": "frame-sarah-0.png",
+          "ocr": "Welcome to Maple Dental Maple Dental HI SARAH THIS VIDEO IS FOR MAPLE"
+        },
+        {
+          "t": 2.5,
+          "file": "frame-sarah-1.png",
+          "ocr": "Welcome to Maple Dental Maple Dental DENTAL"
+        },
+        {
+          "t": 3.8,
+          "file": "frame-sarah-2.png",
+          "ocr": "Welcome to Maple Dental Maple Dental ASK ABOUT OUR SMARTBRACE PLAN AND BOOK"
+        },
+        {
+          "t": 5,
+          "file": "frame-sarah-3.png",
+          "ocr": "Welcome to Maple Dental Maple Dental ASK ABOUT OUR SMARTBRACE PLAN AND BOOK"
+        }
+      ],
+      "onScreenEnglish": true,
+      "voice": "en_US-lessac-medium",
+      "onScreen": {
+        "businessName": "Maple Dental",
+        "headline": "Welcome to Maple Dental",
+        "offer": "Free dental checkup",
+        "cta": "Book your visit today"
+      }
+    },
+    {
+      "name": "Carlos",
+      "biz": "Noor Dental",
+      "lang": "es",
+      "file": "recipient-carlos-es.mp4",
+      "mean": -17.4,
+      "max": -1.3,
+      "duration": 6.784,
+      "size": "540x540",
+      "heard": "Hola Carlos, este video es para No Orden tal. Pregunte acerca de nuestro plan smartbrac y reserve su chequeo gratuito hoy.",
+      "similarity": 0.99,
+      "frames": [
+        {
+          "t": 1.2,
+          "file": "frame-carlos-0.png",
+          "ocr": "Bienvenido a Noor Dental Noor Dental HOLA CARLOS ESTE VIDEO ES PARA NOOR"
+        },
+        {
+          "t": 2.5,
+          "file": "frame-carlos-1.png",
+          "ocr": "Bienvenido a Noor Dental Noor Dental DENTAL"
+        },
+        {
+          "t": 3.8,
+          "file": "frame-carlos-2.png",
+          "ocr": "Bienvenido a Noor Dental Noor Dental PREGUNTE ACERCA DE NUESTRO PLAN SMARTBRACE Y"
+        },
+        {
+          "t": 5,
+          "file": "frame-carlos-3.png",
+          "ocr": "Bienvenido a Noor Dental Noor Dental PREGUNTE ACERCA DE NUESTRO PLAN SMARTBRACE Y"
+        },
+        {
+          "t": 6.5,
+          "file": "frame-carlos-4.png",
+          "ocr": "Noor Dental"
+        }
+      ],
+      "onScreenSpanish": true,
+      "translation": {
+        "from": "en",
+        "to": "es",
+        "engines": [
+          "opus-mt"
+        ],
+        "onScreenTranslated": 3,
+        "warnings": []
+      },
+      "voice": "es_ES-davefx-medium",
+      "onScreen": {
+        "businessName": "Noor Dental",
+        "headline": "Bienvenido a Noor Dental",
+        "offer": "Control dental gratuito",
+        "cta": "Reserve su visita hoy"
+      }
+    },
+    {
+      "name": "Layla",
+      "biz": "Noor Dental",
+      "lang": "ar",
+      "file": "recipient-layla-ar.mp4",
+      "mean": -24.6,
+      "max": -7.8,
+      "duration": 8.746667,
+      "size": "540x540",
+      "heard": "لل هذا الفيديو هو الناد انتل أسلعنخنا سمات بيس وحجز فحست المجاني اليوم",
+      "similarity": 0.64,
+      "frames": [
+        {
+          "t": 1.2,
+          "file": "frame-layla-0.png",
+          "ocr": "J] Noor Dental Noor Dental NOOR J ‏هذا الفيديو هو‎ LAYLA DENTAL"
+        },
+        {
+          "t": 2.5,
+          "file": "frame-layla-1.png",
+          "ocr": "J] Noor Dental Noor Dental NOOR J ‏هذا الفيديو هو‎ LAYLA DENTAL"
+        },
+        {
+          "t": 3.8,
+          "file": "frame-layla-2.png",
+          "ocr": "J] Noor Dental Noor Dental NOOR J ‏هذا الفيديو هو‎ LAYLA DENTAL"
+        },
+        {
+          "t": 5,
+          "file": "frame-layla-3.png",
+          "ocr": "J] Noor Dental Noor Dental SMARTBRACE ‏عن خطتنا‎ Jlwl ‏واحجز فحصك المجاني‎"
+        },
+        {
+          "t": 6.5,
+          "file": "frame-layla-4.png",
+          "ocr": "‎Noor Dental‏ إلى ‎Noor Dental‏ ‎Jlwl‏ عن خطتنا ‎SMARTBRACE‏ ‏واحجز فحصك المجاني"
+        }
+      ],
+      "onScreenArabic": 85,
+      "translation": {
+        "from": "en",
+        "to": "ar",
+        "engines": [
+          "opus-mt"
+        ],
+        "onScreenTranslated": 3,
+        "warnings": [
+          "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used.",
+          "Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it."
+        ]
+      },
+      "voice": "ar_JO-kareem-low",
+      "onScreen": {
+        "businessName": "Noor Dental",
+        "headline": "إلى Noor Dental",
+        "offer": "الفحص المباشر",
+        "cta": "كتاب سفرك اليوم"
+      }
+    }
+  ],
+  "jobTexts": [
+    "Translated en to es on this device (opus-mt) · 3 on-screen texts · voice es_ES-davefx-medium",
+    "Translated en to ar on this device (opus-mt) · 3 on-screen texts · voice ar_JO-kareem-low · This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+  ],
+  "hostsAdded": [
+    "",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

@@ -1,0 +1,167 @@
+[
+  {
+    "t": "2026-12-16T11:05:42.693Z",
+    "k": "video uploaded and placed on V1"
+  },
+  {
+    "t": "2026-12-16T11:05:43.120Z",
+    "k": "voices offered to the Spanish line",
+    "v": [
+      {
+        "value": "",
+        "text": "Same as the window (Alan)"
+      },
+      {
+        "value": "piper:es_ES-carlfm-x_low",
+        "text": "Carlfm · European Spanish"
+      },
+      {
+        "value": "piper:es_ES-davefx-medium",
+        "text": "Davefx · European Spanish"
+      },
+      {
+        "value": "piper:es_ES-mls_10246-low",
+        "text": "Mls_10246 · European Spanish"
+      },
+      {
+        "value": "piper:es_ES-mls_9972-low",
+        "text": "Mls_9972 · European Spanish"
+      },
+      {
+        "value": "piper:es_ES-sharvard-medium",
+        "text": "Sharvard · European Spanish"
+      },
+      {
+        "value": "piper:es_MX-ald-medium",
+        "text": "Ald · Mexican"
+      },
+      {
+        "value": "piper:es_MX-claude-high",
+        "text": "Claude · Mexican"
+      },
+      {
+        "value": "multi:F1",
+        "text": "Voice F1"
+      },
+      {
+        "value": "multi:F2",
+        "text": "Voice F2"
+      },
+      {
+        "value": "multi:F3",
+        "text": "Voice F3"
+      },
+      {
+        "value": "multi:F4",
+        "text": "Voice F4"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:05:43.414Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-16T11:05:48.547Z",
+    "k": "dialog",
+    "v": "The Piper voice es_ES-carlfm-x_low needs a one-time 28 MB download (MIT runtime; the voice has its own licence) to this browser. The text yo"
+  },
+  {
+    "t": "2026-12-16T11:05:54.957Z",
+    "k": "engine calls",
+    "v": [
+      {
+        "provider": "piper",
+        "voice": "en_GB-alan-low",
+        "language": "en",
+        "mode": "wasm",
+        "at": 1797419143409
+      },
+      {
+        "provider": "piper",
+        "voice": "es_ES-carlfm-x_low",
+        "language": "es",
+        "mode": "wasm",
+        "at": 1797419148547
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:05:54.961Z",
+    "k": "clips on the timeline",
+    "v": [
+      {
+        "text": "Gracias por ver este video. Hasta pr…",
+        "left": 125,
+        "top": 215,
+        "visible": true
+      },
+      {
+        "text": "Hello, and welcome to Acme Dental.",
+        "left": 11,
+        "top": 314,
+        "visible": true
+      },
+      {
+        "text": "Hello, and welcome to Acme Dental.",
+        "left": 0,
+        "top": 0,
+        "visible": false
+      },
+      {
+        "text": "Gracias por ver este video. Hasta pr…",
+        "left": 0,
+        "top": 0,
+        "visible": false
+      },
+      {
+        "text": "Hello, and welcome to Acme Dental.",
+        "left": 439,
+        "top": 897,
+        "visible": true
+      },
+      {
+        "text": "Gracias por ver este video. Hasta pr…",
+        "left": 929,
+        "top": 897,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:05:55.240Z",
+    "k": "durations",
+    "v": [
+      [
+        "mixed-0-16k.wav",
+        2.48
+      ],
+      [
+        "mixed-1-16k.wav",
+        2.704
+      ]
+    ]
+  },
+  {
+    "t": "2026-12-16T11:05:59.814Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hello, and welcome to Acme Dental.",
+          "heard": "Hello and welcome to Acme Dental."
+        },
+        {
+          "lang": "es",
+          "similarity": 1,
+          "expected": "Gracias por ver este video. Hasta pronto.",
+          "heard": "Gracias por ver este vídeo. Hasta pronto."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "language": "pl",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.85
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.13,
+      "end": 2.67,
+      "text": "Cześć Anna spotkanie zaczyna się za 3",
+      "words": [
+        {
+          "text": "Cześć",
+          "start": 0.13,
+          "end": 0.75
+        },
+        {
+          "text": "Anna",
+          "start": 0.75,
+          "end": 1.19
+        },
+        {
+          "text": "spotkanie",
+          "start": 1.35,
+          "end": 1.79
+        },
+        {
+          "text": "zaczyna",
+          "start": 1.79,
+          "end": 2.05
+        },
+        {
+          "text": "się",
+          "start": 2.05,
+          "end": 2.21
+        },
+        {
+          "text": "za",
+          "start": 2.21,
+          "end": 2.43
+        },
+        {
+          "text": "3",
+          "start": 2.43,
+          "end": 2.67
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.67,
+      "end": 3.07,
+      "text": "minuty",
+      "words": [
+        {
+          "text": "minuty",
+          "start": 2.67,
+          "end": 3.07
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.35,
+      "end": 4.19,
+      "text": "Jesteś gotowa",
+      "words": [
+        {
+          "text": "Jesteś",
+          "start": 3.35,
+          "end": 3.73
+        },
+        {
+          "text": "gotowa",
+          "start": 3.73,
+          "end": 4.19
+        }
+      ]
+    }
+  ]
+}

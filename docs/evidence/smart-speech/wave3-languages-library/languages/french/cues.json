@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "language": "fr",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.81
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.92,
+      "end": 2.9,
+      "text": "Bonjour Anna la réunion commence dans 3",
+      "words": [
+        {
+          "text": "Bonjour",
+          "start": 0.92,
+          "end": 1.22
+        },
+        {
+          "text": "Anna",
+          "start": 1.22,
+          "end": 1.56
+        },
+        {
+          "text": "la",
+          "start": 1.58,
+          "end": 1.7
+        },
+        {
+          "text": "réunion",
+          "start": 1.7,
+          "end": 2.14
+        },
+        {
+          "text": "commence",
+          "start": 2.14,
+          "end": 2.38
+        },
+        {
+          "text": "dans",
+          "start": 2.38,
+          "end": 2.6
+        },
+        {
+          "text": "3",
+          "start": 2.6,
+          "end": 2.9
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.9,
+      "end": 3.12,
+      "text": "minutes",
+      "words": [
+        {
+          "text": "minutes",
+          "start": 2.9,
+          "end": 3.12
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.12,
+      "end": 4.12,
+      "text": "Êtes vous prête",
+      "words": [
+        {
+          "text": "Êtes",
+          "start": 3.12,
+          "end": 3.64
+        },
+        {
+          "text": "vous",
+          "start": 3.64,
+          "end": 3.86
+        },
+        {
+          "text": "prête",
+          "start": 3.86,
+          "end": 4.12
+        }
+      ]
+    }
+  ]
+}

@@ -5,10 +5,13 @@ import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButt
 import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { useSpokenLine } from './useSpokenLine'
+import { registerSpokenPanel, registerWordEditor } from './spokenWordsBridge'
 import { discoveredVariables } from '../profileSuggestions'
 import { suggestSpeechScripts } from '../speechScripts'
 import { usePlanTone } from '../planUiStore'
 import { LipSyncFromMix } from './LipSyncFromMix'
+import { DubPanel } from './DubPanel'
+import { DubLocalPanel } from './DubLocalPanel'
 import { DubFromMix } from './DubFromMix'
 import { clearSalesHandoff, peekSalesHandoff, subscribeSalesHandoff, type VideoScriptHandoff } from '../../../../../lib/smartsales/handoffs'
 
@@ -40,6 +43,26 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     window.addEventListener('spoken-script-draft', on)
     return () => window.removeEventListener('spoken-script-draft', on)
   }, [openSpeech])
+  useEffect(() => registerWordEditor(), [])
+  useEffect(() => registerSpokenPanel('dub'), [])
+  useEffect(() => {
+    const on = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== 'dub') return
+      setOpen(true)
+      window.setTimeout(() => {
+        const t = document.querySelector<HTMLElement>('[data-testid="dub-local-toggle"]')
+        if (t && t.getAttribute('aria-expanded') !== 'true') t.click()
+        document.querySelector('[data-testid="dub-local-panel"]')?.scrollIntoView?.({ block: 'center' })
+      }, 80)
+    }
+    window.addEventListener('spoken-open-panel', on)
+    return () => window.removeEventListener('spoken-open-panel', on)
+  }, [])
+  useEffect(() => {
+    const on = () => { setOpen(true); window.setTimeout(() => document.querySelector('[data-testid="transcript-editor"]')?.scrollIntoView?.({ block: 'center' }), 50) }
+    window.addEventListener('spoken-words-editor', on)
+    return () => window.removeEventListener('spoken-words-editor', on)
+  }, [])
   // "Use as personalized video script" from SmartSales AI: offered here, applied only when the person presses the button.
   const [salesScript, setSalesScript] = useState<VideoScriptHandoff | null>(() => peekSalesHandoff('video-script'))
   useEffect(() => subscribeSalesHandoff(() => setSalesScript(peekSalesHandoff('video-script'))), [])
@@ -93,6 +116,8 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
             {status && <div role="status" data-testid="spoken-status" style={hintStyle}>{status}</div>}
           </div>
           <LipSyncFromMix />
+          <DubLocalPanel />
+          <DubPanel />
           <DubFromMix />
           <TranscriptVariableEditor profile={profile} />
         </div>

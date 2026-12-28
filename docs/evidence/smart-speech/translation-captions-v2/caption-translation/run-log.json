@@ -1,0 +1,532 @@
+[
+  {
+    "t": "2026-12-16T21:15:46.203Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T21:15:47.141Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:15:48.142Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:15:50.143Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:15:51.498Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T21:15:51.601Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T21:15:51.636Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T21:15:51.710Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T21:15:53.355Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:15:54.144Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:15:54.799Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:17:28.872Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:17:43.004Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T21:17:43.057Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/d0bb4ced993bf01a0cca0f9ae2306a50624bcbda/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-16T21:17:44.378Z",
+    "k": "English captions",
+    "v": [
+      "Hi Sarah welcome to Acme Dental",
+      "Get a free estimate today",
+      "Visit AcmeDental",
+      "com to book your visit"
+    ]
+  },
+  {
+    "t": "2026-12-16T21:17:45.069Z",
+    "k": "forgot cached en-es entries",
+    "v": 6
+  },
+  {
+    "t": "2026-12-16T21:17:45.520Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:17:45.638Z",
+    "k": "requestfailed",
+    "v": "https://huggingface.co/Xenova/opus-mt-en-es/resolve/main/config.json net::ERR_FAILED"
+  },
+  {
+    "t": "2026-12-16T21:17:45.640Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/ml.worker.js?worker_file&type="
+  },
+  {
+    "t": "2026-12-16T21:17:45.872Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:17:46.040Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/ml.worker.js?worker_file&type="
+  },
+  {
+    "t": "2026-12-16T21:17:46.067Z",
+    "k": "states",
+    "v": {
+      "forgot": 6,
+      "notDownloaded": "OPUS-MT (small, one language pair) translates your captions on this device, not on a server, and costs nothing. It needs a one-time download of about 120 MB, then it is kept in this browser. DOWNLOAD AND CONTINUE NOT NOW",
+      "failed": "Translation failed: Failed to fetch",
+      "failedButton": "TRY AGAIN",
+      "running": "Starting…",
+      "cancelled": "The translation was cancelled. Nothing was changed."
+    }
+  },
+  {
+    "t": "2026-12-16T21:17:46.131Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:17:46.446Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:17:47.235Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-16T21:17:53.760Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:19:16.156Z",
+    "k": "translated es",
+    "v": {
+      "seconds": 90.074,
+      "phases": [
+        "running"
+      ],
+      "progressTexts": [
+        "Translating caption 1 of 4…"
+      ],
+      "asked": null,
+      "note": "Translated 4 captions to Spanish with opus-mt. Each one keeps its original timing, and the original is kept. Names, numbers and links are kept as written. Machine translation: please read it before you publish.",
+      "lines": [
+        "Hola Sarah Bienvenido a Acme Dental",
+        "Consigue un presupuesto gratis hoy",
+        "Visita AcmeDental",
+        "com para reservar su visita"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T21:19:17.114Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:19:18.222Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/a013dbf4-ccf3-47c3-9daa-81f8dbaf9802"
+  },
+  {
+    "t": "2026-12-16T21:19:18.369Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/b91ff435-a70b-4a7f-988b-228ef2bcb45c"
+  },
+  {
+    "t": "2026-12-16T21:19:19.927Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:19:27.243Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/b91ff435-a70b-4a7f-988b-228ef2bcb45c"
+  },
+  {
+    "t": "2026-12-16T21:19:27.259Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/a013dbf4-ccf3-47c3-9daa-81f8dbaf9802"
+  },
+  {
+    "t": "2026-12-16T21:19:27.520Z",
+    "k": "rendered bilingual-en-es",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5
+    }
+  },
+  {
+    "t": "2026-12-16T21:19:30.027Z",
+    "k": "bilingual frames",
+    "v": [
+      {
+        "t": 1,
+        "file": "bilingual-en-es-frame-0.png",
+        "ocr": "Your personalized video preview HI SARAH WELCOME TO ACME DENTAL Hola Sarah Bienvenido a Acme Dental"
+      },
+      {
+        "t": 2.4,
+        "file": "bilingual-en-es-frame-1.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding GET A FREE ESTIMATE TODAY Consigue un presupuesto gratis hoy"
+      },
+      {
+        "t": 3.43,
+        "file": "bilingual-en-es-frame-2.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding VISIT ACMEDENTAL Visita AcmeDental"
+      },
+      {
+        "t": 4.31,
+        "file": "bilingual-en-es-frame-3.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding COM TO BOOK YOUR VISIT com para reservar su visita"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T21:19:30.031Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:19:30.031Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:19:30.031Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:19:30.501Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:19:30.675Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-16T21:19:31.899Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:19:34.803Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-16T21:19:35.967Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:00.559Z",
+    "k": "translated ar",
+    "v": {
+      "seconds": 90.063,
+      "phases": [
+        "running"
+      ],
+      "progressTexts": [
+        "Translating caption 1 of 4…"
+      ],
+      "asked": null,
+      "note": "Translated 4 captions to Arabic with opus-mt. Each one keeps its original timing, and the original is kept. Names, numbers and links are kept as written. Machine translation: please read it before you publish. 1 line was left as written. Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it. This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used. A line was left as written because its translation would have damaged a name, number or link.",
+      "lines": [
+        "أُججي Sarah في Acme Dental",
+        "الحصول على تقدير حر اليوم",
+        "Visit AcmeDental",
+        "إلى حجز زيارتك"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T21:21:00.963Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:01.653Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/c01ee948-b8c9-4f8b-8222-15421a76e899"
+  },
+  {
+    "t": "2026-12-16T21:21:01.763Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/2af4cc90-da9a-488f-9e8e-b5b0fef42d3d"
+  },
+  {
+    "t": "2026-12-16T21:21:03.294Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:10.062Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/2af4cc90-da9a-488f-9e8e-b5b0fef42d3d"
+  },
+  {
+    "t": "2026-12-16T21:21:10.082Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/c01ee948-b8c9-4f8b-8222-15421a76e899"
+  },
+  {
+    "t": "2026-12-16T21:21:10.307Z",
+    "k": "rendered captions-ar",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5
+    }
+  },
+  {
+    "t": "2026-12-16T21:21:12.722Z",
+    "k": "arabic frames",
+    "v": [
+      {
+        "t": 1,
+        "file": "captions-ar-frame-0.png",
+        "ocr": "الا1/126١© ‎06١5011311260 171060 ١‏ ١0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 م أججي 95887511 في 01/18 ام ع0"
+      },
+      {
+        "t": 2.4,
+        "file": "captions-ar-frame-1.png",
+        "ocr": "الا1/126١© ‎06١5011311260 171060 ١‏ ١0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 الحصول على تقدير حر اليوم"
+      },
+      {
+        "t": 3.43,
+        "file": "captions-ar-frame-2.png",
+        "ocr": "بسلأ/١6١٠‏ 171060 ‎026١50112112260‏ ١نا0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 18 20/1201 ١١5الا‏"
+      },
+      {
+        "t": 4.31,
+        "file": "captions-ar-frame-3.png",
+        "ocr": "بسلأ/١6١٠‏ 171060 ‎026١50112112260‏ ١نا0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 اع ساى إِ لى حجر زيا رتك"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T21:21:12.724Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:21:12.724Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:21:12.725Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:13.247Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-16T21:21:13.384Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:21:14.439Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:17.351Z",
+    "k": "zh mode",
+    "v": "translated on device (opus-mt)"
+  },
+  {
+    "t": "2026-12-16T21:21:17.556Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:17.868Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-16T21:21:18.436Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/89b6f2ea-db74-43c6-b720-77419ba25957"
+  },
+  {
+    "t": "2026-12-16T21:21:18.548Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/3a4e3d75-c6ac-476a-a956-4a2ac97634d2"
+  },
+  {
+    "t": "2026-12-16T21:21:20.134Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:27.834Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/3a4e3d75-c6ac-476a-a956-4a2ac97634d2"
+  },
+  {
+    "t": "2026-12-16T21:21:27.859Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/89b6f2ea-db74-43c6-b720-77419ba25957"
+  },
+  {
+    "t": "2026-12-16T21:21:28.073Z",
+    "k": "rendered captions-zh",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5
+    }
+  },
+  {
+    "t": "2026-12-16T21:21:28.131Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:21:31.134Z",
+    "k": "zh frames",
+    "v": [
+      {
+        "t": 1,
+        "file": "captions-zh-frame-0.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding HISARAH WELCOME TO ACME DENTAL Sarah 欢迎 来 到 Acme Dental"
+      },
+      {
+        "t": 2.4,
+        "file": "captions-zh-frame-1.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding GET A FREE ESTIMATE TODAY 今天 免费 估算"
+      },
+      {
+        "t": 3.43,
+        "file": "captions-zh-frame-2.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding VISIT ACMEDENTAL 访问 AcmeDental"
+      },
+      {
+        "t": 4.31,
+        "file": "captions-zh-frame-3.png",
+        "ocr": "Your personalized video preview Select a video or image to preview your branding COM TO BOOK YOUR VISIT com to book your visit"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T21:21:31.139Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:21:31.139Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:31.704Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:21:31.705Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:32.422Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/3e6b49f2-1a5b-4a06-ad6b-c22fe7ee495a"
+  },
+  {
+    "t": "2026-12-16T21:21:32.550Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/afb99f75-30f2-4336-9466-32b16e9889ba"
+  },
+  {
+    "t": "2026-12-16T21:21:34.148Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:21:35.993Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-16T21:21:41.604Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/afb99f75-30f2-4336-9466-32b16e9889ba"
+  },
+  {
+    "t": "2026-12-16T21:21:41.613Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/3e6b49f2-1a5b-4a06-ad6b-c22fe7ee495a"
+  },
+  {
+    "t": "2026-12-16T21:21:41.809Z",
+    "k": "rendered bilingual-en-ar",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5
+    }
+  }
+]

@@ -1,0 +1,398 @@
+{
+ "when": "2026-12-15T20:11:07.891Z",
+ "browser": {
+  "Translator": "function",
+  "LanguageDetector": "function",
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "probe": {
+   "translator": {
+    "en-es": "downloadable",
+    "en-fr": "downloadable",
+    "en-de": "downloadable",
+    "en-ar": "downloadable",
+    "en-zh": "downloadable",
+    "en-ja": "downloadable"
+   },
+   "detector": "unavailable"
+  }
+ },
+ "externalHosts": [],
+ "results": [
+  {
+   "line": "welcome",
+   "source": "Hello {{firstName}}, welcome to Acme Dental. Visit https://acme-dental.example to book. Schedule your appointment today.",
+   "to": "ar",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, welcome to <2>.",
+      "Visit <3> to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "مرحباً <1>، مرحباً بكم في <2>.",
+      "من <3> إلى الكتاب.",
+      "جدول تعيينك اليوم."
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "opus-mt",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "initializing",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 117
+    },
+    {
+     "stage": "downloading",
+     "provider": "opus-mt",
+     "progress": 0.9969570108653718,
+     "t": 117
+    },
+    {
+     "stage": "initializing",
+     "provider": "opus-mt",
+     "progress": 1,
+     "bytesPerSec": 137614678.89908257,
+     "t": 989
+    },
+    {
+     "stage": "translating",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 3909
+    },
+    {
+     "stage": "complete",
+     "provider": "opus-mt",
+     "t": 4520
+    }
+   ],
+   "ms": 4520,
+   "text": "مرحباً {{firstName}}، مرحباً بكم في Acme Dental. من https://acme-dental.example إلى الكتاب. جدول تعيينك اليوم.",
+   "engine": "opus-mt",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ]
+  },
+  {
+   "line": "price",
+   "source": "Hi Sarah, thanks for choosing Acme Dental. Your cleaning is only $49.99 this month.",
+   "to": "ar",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hi <2>, thanks for choosing <1>.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "مرحبا <2>، شكراً لاختيارك <1>.",
+      "التنظيف الخاص بك هو فقط 49.99 دولار هذا الشهر."
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "opus-mt",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 659
+    },
+    {
+     "stage": "complete",
+     "provider": "opus-mt",
+     "t": 1234
+    }
+   ],
+   "ms": 1235,
+   "text": "مرحبا Sarah، شكراً لاختيارك Acme Dental. التنظيف الخاص بك هو فقط 49.99 دولار هذا الشهر.",
+   "engine": "opus-mt",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ]
+  },
+  {
+   "line": "confirm",
+   "source": "Hello {{firstName}}, we saved a table for you at {{company}}. Reply to this video to confirm.",
+   "to": "ar",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, we saved a table for you at <2>.",
+      "Reply to this video to confirm."
+     ],
+     "out": [
+      "مرحبا <1>، لقد احتفظنا بمائدة لك في <2>.",
+      "الـ إلى فيديو إلى تأكيد."
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "opus-mt",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 750
+    },
+    {
+     "stage": "complete",
+     "provider": "opus-mt",
+     "t": 1099
+    }
+   ],
+   "ms": 1099,
+   "text": "مرحبا {{firstName}}، لقد احتفظنا بمائدة لك في {{company}}. الـ إلى فيديو إلى تأكيد.",
+   "engine": "opus-mt",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ]
+  },
+  {
+   "line": "welcome",
+   "source": "Hello {{firstName}}, welcome to Acme Dental. Visit https://acme-dental.example to book. Schedule your appointment today.",
+   "to": "zh",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, welcome to <2>.",
+      "Visit <3> to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "您好,欢迎来到<2>。",
+      "访问<3>预订。",
+      "今天预约吧"
+     ]
+    },
+    {
+     "in": [
+      "Hello [1], welcome to [2].",
+      "Visit [3] to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "[1],欢迎来到[2]。",
+      "访问[3]预订。",
+      "今天预约吧"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "opus-mt",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "initializing",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 19
+    },
+    {
+     "stage": "downloading",
+     "provider": "opus-mt",
+     "progress": 0.9960589168589806,
+     "t": 20
+    },
+    {
+     "stage": "initializing",
+     "provider": "opus-mt",
+     "progress": 1,
+     "bytesPerSec": 132450331.1258278,
+     "t": 925
+    },
+    {
+     "stage": "translating",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 1579
+    },
+    {
+     "stage": "complete",
+     "provider": "opus-mt",
+     "t": 3102
+    }
+   ],
+   "ms": 3102,
+   "text": "{{firstName}},欢迎来到Acme Dental。 访问https://acme-dental.example预订。 今天预约吧",
+   "engine": "opus-mt",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ]
+  },
+  {
+   "line": "price",
+   "source": "Hi Sarah, thanks for choosing Acme Dental. Your cleaning is only $49.99 this month.",
+   "to": "zh",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hi <2>, thanks for choosing <1>.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "Hi <2>,感谢选择 <1>。",
+      "你本月的清扫费只有49.99美元"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "opus-mt",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 540
+    },
+    {
+     "stage": "complete",
+     "provider": "opus-mt",
+     "t": 1101
+    }
+   ],
+   "ms": 1101,
+   "text": "Hi Sarah,感谢选择 Acme Dental。 你本月的清扫费只有49.99美元",
+   "engine": "opus-mt",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ]
+  },
+  {
+   "line": "confirm",
+   "source": "Hello {{firstName}}, we saved a table for you at {{company}}. Reply to this video to confirm.",
+   "to": "zh",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, we saved a table for you at <2>.",
+      "Reply to this video to confirm."
+     ],
+     "out": [
+      "你好,我们为您在 <2> 保存了一张桌子。",
+      "回应此视频以确认。"
+     ]
+    },
+    {
+     "in": [
+      "Hello [1], we saved a table for you at [2].",
+      "Reply to this video to confirm."
+     ],
+     "out": [
+      "[1]我们为您在[2] 保存了一张桌子",
+      "回应此视频以确认。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "opus-mt",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "opus-mt",
+     "progress": 1,
+     "t": 706
+    },
+    {
+     "stage": "complete",
+     "provider": "opus-mt",
+     "t": 2118
+    }
+   ],
+   "ms": 2118,
+   "text": "{{firstName}}我们为您在{{company}} 保存了一张桌子 回应此视频以确认。",
+   "engine": "opus-mt",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ]
+  },
+  {
+   "line": "welcome",
+   "source": "Hello {{firstName}}, welcome to Acme Dental. Visit https://acme-dental.example to book. Schedule your appointment today.",
+   "to": "ja",
+   "ok": false,
+   "trace": [],
+   "ranked": [],
+   "asked": [],
+   "stages": [],
+   "ms": 0,
+   "error": "No free translator on this device can do en to ja. Try another language or a device with more memory."
+  },
+  {
+   "line": "price",
+   "source": "Hi Sarah, thanks for choosing Acme Dental. Your cleaning is only $49.99 this month.",
+   "to": "ja",
+   "ok": false,
+   "trace": [],
+   "ranked": [],
+   "asked": [],
+   "stages": [],
+   "ms": 0,
+   "error": "No free translator on this device can do en to ja. Try another language or a device with more memory."
+  },
+  {
+   "line": "confirm",
+   "source": "Hello {{firstName}}, we saved a table for you at {{company}}. Reply to this video to confirm.",
+   "to": "ja",
+   "ok": false,
+   "trace": [],
+   "ranked": [],
+   "asked": [],
+   "stages": [],
+   "ms": 0,
+   "error": "No free translator on this device can do en to ja. Try another language or a device with more memory."
+  }
+ ]
+}

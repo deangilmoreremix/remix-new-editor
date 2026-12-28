@@ -1,0 +1,70 @@
+{
+  "label": "Timing verified (native, confidence 0.95). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+  "verified": "true",
+  "source": "native",
+  "phonemes": 43,
+  "visemes": 43,
+  "words": 11,
+  "spokenStart": 0.36,
+  "spokenEnd": 5.06,
+  "audioFirstSound": 0.322834,
+  "audioLastSound": 4.62286,
+  "audioTotal": 5.074966,
+  "rows": [
+    {
+      "word": "Welcome",
+      "start": 0.36,
+      "end": 0.84
+    },
+    {
+      "word": "to",
+      "start": 0.82,
+      "end": 1.12
+    },
+    {
+      "word": "Acme",
+      "start": 1.1,
+      "end": 1.46
+    },
+    {
+      "word": "Dental.",
+      "start": 1.44,
+      "end": 2.28
+    },
+    {
+      "word": "Book",
+      "start": 2.58,
+      "end": 2.89
+    },
+    {
+      "word": "a",
+      "start": 2.87,
+      "end": 3.06
+    },
+    {
+      "word": "free",
+      "start": 3.04,
+      "end": 3.42
+    },
+    {
+      "word": "whitening",
+      "start": 3.4,
+      "end": 3.86
+    },
+    {
+      "word": "visit",
+      "start": 3.84,
+      "end": 4.17
+    },
+    {
+      "word": "this",
+      "start": 4.15,
+      "end": 4.38
+    },
+    {
+      "word": "week.",
+      "start": 4.36,
+      "end": 5.06
+    }
+  ]
+}

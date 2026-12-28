@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "language": "pt",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.76
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.4,
+      "end": 2.74,
+      "text": "Olá Alex este vídeo foi feito só",
+      "words": [
+        {
+          "text": "Olá",
+          "start": 0.4,
+          "end": 0.88
+        },
+        {
+          "text": "Alex",
+          "start": 0.88,
+          "end": 1.24
+        },
+        {
+          "text": "este",
+          "start": 1.24,
+          "end": 1.66
+        },
+        {
+          "text": "vídeo",
+          "start": 1.66,
+          "end": 1.94
+        },
+        {
+          "text": "foi",
+          "start": 1.94,
+          "end": 2.24
+        },
+        {
+          "text": "feito",
+          "start": 2.24,
+          "end": 2.48
+        },
+        {
+          "text": "só",
+          "start": 2.48,
+          "end": 2.74
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.74,
+      "end": 4.48,
+      "text": "para você e para a ABC Roofing",
+      "words": [
+        {
+          "text": "para",
+          "start": 2.74,
+          "end": 3.1
+        },
+        {
+          "text": "você",
+          "start": 3.1,
+          "end": 3.48
+        },
+        {
+          "text": "e",
+          "start": 3.48,
+          "end": 3.48
+        },
+        {
+          "text": "para",
+          "start": 3.48,
+          "end": 3.74
+        },
+        {
+          "text": "a",
+          "start": 3.74,
+          "end": 3.9
+        },
+        {
+          "text": "ABC",
+          "start": 3.9,
+          "end": 4.093
+        },
+        {
+          "text": "Roofing",
+          "start": 4.093,
+          "end": 4.48
+        }
+      ]
+    }
+  ]
+}
