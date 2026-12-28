@@ -127,8 +127,8 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
   return (
     <AbsoluteFill data-testid={`shape-${s.kind}`} data-shape-id={s.id} style={{ zIndex: s.front ? Z_FRONT : Z_BEHIND_TEXT, pointerEvents: 'none' }}>
       {guide && (
-        <svg data-testid="shape-motion-guide" width={1} height={1} style={{ position: 'absolute', left: Math.round(s.x * compW), top: Math.round(s.y * compH), overflow: 'visible', opacity: Math.min(0.6, opacity) }}>
-          <path d={guide} fill="none" stroke={s.stroke !== 'none' ? s.stroke : s.fill} strokeWidth={Math.max(2, 3 * (Math.min(compW, compH) / 1080))} strokeDasharray={`${8 * (Math.min(compW, compH) / 1080)} ${10 * (Math.min(compW, compH) / 1080)}`} strokeLinecap="round" />
+        <svg data-testid="shape-motion-guide" width={compW} height={compH} viewBox={`0 0 ${compW} ${compH}`} style={{ position: 'absolute', left: 0, top: 0, opacity: Math.min(0.6, opacity) }}>
+          <path transform={`translate(${Math.round(s.x * compW)} ${Math.round(s.y * compH)})`} d={guide} fill="none" stroke={s.stroke !== 'none' ? s.stroke : s.fill} strokeWidth={Math.max(2, 3 * (Math.min(compW, compH) / 1080))} strokeDasharray={`${8 * (Math.min(compW, compH) / 1080)} ${10 * (Math.min(compW, compH) / 1080)}`} strokeLinecap="round" />
         </svg>
       )}
       <div style={style}>{body}</div>
