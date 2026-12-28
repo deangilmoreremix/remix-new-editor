@@ -361,6 +361,7 @@ export function AnimatePage() {
   durationWrap.innerHTML = `
     <label class="text-[10px] font-bold text-secondary uppercase tracking-wider block mb-1">Duration <span data-duration-value class="font-mono text-white normal-case">${state.duration}s</span></label>
     <input type="range" min="3" max="12" step="1" value="${state.duration}" data-duration-slider class="w-full accent-primary cursor-pointer" aria-label="Duration in seconds">
+    <p class="text-[10px] text-muted mt-1" data-duration-note>The default model renders 5 s or 10 s; other values round to the nearest.</p>
   `;
   const durationSlider = durationWrap.querySelector('[data-duration-slider]');
   durationSlider.oninput = () => {
