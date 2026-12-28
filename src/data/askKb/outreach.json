@@ -117,7 +117,10 @@
     "Recorder microphone gain (-12 to +12 dB) with a limiter, and a Test my microphone that plays your original sound next to the cleaned-up one",
     "Teleprompter script position (top, middle, bottom) and {{firstname}} / {{company}} filled in from a chosen prospect while you read; the presenter's shape, place, zoom and brightness are remembered",
     "Only one recording at a time across tabs; an interrupted take is saved at once when the page is hidden, frozen or closed; Download uses the Save dialog where the browser has one",
-    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button"
+    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button",
+    "Name card and greeting cover (Voice step, no lip-sync, off by default): show each prospect's first name on a lower-third strap while the AI greeting plays, and optionally cover the presenter for those seconds with a held still of the recording (the best frame of the first 2.5 seconds when you agree to the face model) or the prospect's own picture, plus an optional 'AI-personalized greeting' caption. A prospect without a first name gets no card.",
+    "Record the name yourself (Voice step): a short 'Hi Jane,' clip per prospect in your own voice and on camera, up to 8 seconds, using the studio's recorder. It plays at the start of that prospect's video instead of the AI voice; nothing is generated or lip-synced.",
+    "Greeting vs mouth check (Record step > Checks, inside the eye-contact card): on request it reads only the opening of your recording and estimates whether the greeting would play over a moving mouth, with safe options (name card, cover, record the name yourself; the paid lip-sync is information only)."
   ],
   "featureExplanations": [
     {
@@ -598,6 +601,27 @@
       "feature": "Recording and editing extras",
       "explanation": "In the recorder's Settings, Microphone gain turns a quiet microphone up (a limiter stops loud moments clipping). Test my microphone records you twice at once and plays the original next to the version with your switches on. In the Script panel choose where the script sits and, if it uses {{firstname}} or {{company}}, pick which prospect fills it in while you read.\n\nOnly one recording runs at a time across your tabs. This needs a browser with Web Locks, such as Chrome or Edge; without it each tab can record. If the page is hidden or closed mid-take, what is recorded so far is saved for recovery. A Screen + Camera take that was interrupted is recovered as the combined recording, and only one window can recover or discard a given unfinished take.\n\nThe presenter window's shape and place are remembered per studio.\n\nIn the editor, Undo and Redo step through your edits (the recording is never changed). Audio > Voiceovers places a recorded file or a typed line spoken by the free local voice at the playhead. When parts are re-ordered or a freeze frame is added, the voiceover is mixed in after that step so it plays in one piece. Cut > Video details shows the codec, size and frame rate. The Export tab sets format (MP4 or WebM), 720p or 1080p and 24, 30 or 60 frames a second, with a size estimate and storage warnings.\n\nDownload edited video saves the result to your device.",
       "whyToUse": "Get a clean, correctly-sized video without leaving the browser or paying for AI credits."
+    },
+    {
+      "feature": "Name card and greeting cover",
+      "explanation": "Voice step, under Lip sync. Name card: turn it on to show {{firstname}} (and optionally the company) on a lower-third while the greeting plays; pick the style and position. While the greeting plays: Nothing, Hold a still of the presenter, or Show their picture (logo, product, service or location from the research card). Optional caption 'AI-personalized greeting'.\n\nThe cover and the card last as long as that prospect's own greeting, never past the recording or past the moment you start talking. For 'hold a still', the still is the best frame of the first 2.5 seconds (a face, closed mouth, open eyes) if you agree to the face model download (the same one question as the eye-contact check; it runs on this computer); otherwise the frame at 0.1 seconds. Your recording is never changed: the cover and the card are extra clips, so the preview, the export and the Video Page show the same.\n\nWith the paid lip-sync on, the cover is not used (the card still is). A prospect whose own recorded name clip plays gets no cover and no caption.",
+      "whenToUse": "When the AI voice says each prospect's name over your moving mouth and you would rather hide the mouth for those seconds than lip-sync it.",
+      "inputRequired": "A recording, a greeting with a name in it and a voice (Voice step). Pictures only if you choose the picture cover.",
+      "restrictions": "It covers; it does not match the mouth. Not used with the paid lip-sync. A held still needs the recording to fill the frame (not with a website background; use the picture cover there)."
+    },
+    {
+      "feature": "Record the name yourself",
+      "explanation": "Voice step > Record the name yourself. The list shows every prospect with a first name (one without is skipped, never guessed): the line to read, its state (not recorded, recorded, failed, needs a new recording), a pronunciation note, and Record, Re-record, Play and Remove. It uses the studio's normal recorder with the teleprompter and moves to the next prospect by itself (can be turned off). After recording, Generate again to publish the clips into the shared links.\n\nThe clip replaces the first seconds of the shared recording for that prospect (as long as your longest clip), so every video is the same length. A clip belongs to one prospect and the exact name it was recorded for: if the name changes it is marked out of date and not used until you record it again. Not used when the paid lip-sync is on.",
+      "whenToUse": "When you want the name in your own voice and face, for a few high-value prospects.",
+      "inputRequired": "A camera and microphone, a first name per prospect.",
+      "restrictions": "8 seconds at most per clip. Nothing is synthesised or lip-synced. The studio warns if your recording speaks during the replaced opening."
+    },
+    {
+      "feature": "Greeting vs mouth check",
+      "explanation": "Record step > Checks > Eye contact in your recording > Greeting vs mouth. Press Check greeting vs mouth (needs a recording and a greeting). It reads only the first few seconds (as long as the greeting, at most 10 seconds, about 10 frames a second) in this browser with the same face model as the eye-contact check, compares your mouth movement with each prospect's greeting loudness, and says Looks fine, May look out of sync or Not sure (estimated), with a timeline. It can be cancelled. Prospects whose own recorded name clip plays are not checked (the card says how many).\n\nWhen it is risky it lists safe options with an Open button: turn on the name card, hold a still or show their picture over the opening, or record the name yourself. The existing paid lip-sync is mentioned as information only and never has a button.",
+      "whenToUse": "Before sharing, to see whether the AI greeting might play over a talking mouth.",
+      "inputRequired": "A recording and a made greeting.",
+      "restrictions": "An estimate from the face model's mouth scores; a beard, glasses, a turned head or a hand near the mouth can fool it. It does not change the video or lip-sync."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -715,7 +739,9 @@
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
     "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
     "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once.",
-    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https."
+    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https.",
+    "Name card and greeting cover, Record the name yourself and the Greeting vs mouth check were tested with synthetic faces, tones and fake camera in unit tests and headless Chromium; not with a real face, a real person or in production. The mouth-check thresholds are starting points that have not been tried on real talking faces.",
+    "The name card, the cover and recorded name clips cover or replace the opening of the video; none of them lip-syncs or changes your face or mouth."
   ],
   "limitationDetails": [
     {
@@ -850,6 +876,10 @@
     {
       "question": "Do I need to sign in for the domain check?",
       "answer": "Yes. The panel asks you to sign in to run it."
+    },
+    {
+      "question": "Do the name card or the cover lip-sync the AI greeting?",
+      "answer": "No. They hide the mouth or show a name card while the greeting plays, or you record the name yourself. Nothing changes your face or mouth. The optional paid lip-sync is a separate switch and is unchanged."
     }
   ],
   "glossary": [
@@ -889,7 +919,8 @@
     "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested.",
     "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
     "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
-    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones."
+    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones.",
+    "Name card, greeting cover, recorded name clips and the greeting vs mouth check: checked in unit tests and a headless Chromium run with synthetic media; real faces, real people, other browsers and production were not tried."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -953,7 +984,17 @@
     "src/lib/outreach/audio/soundGen.js",
     "src/components/outreach/AudioLibraryPane.js",
     "src/components/outreach/AudioControls.js",
-    "src/lib/outreach/mediaDetails.js"
+    "src/lib/outreach/mediaDetails.js",
+    "src/lib/outreach/greetingCover.js",
+    "src/lib/outreach/greetingCoverRun.js",
+    "src/lib/outreach/stillScore.js",
+    "src/lib/outreach/nameClips.js",
+    "src/lib/outreach/mouthCheck.js",
+    "src/lib/outreach/mouthGreetings.js",
+    "src/lib/recorder/mouthScan.js",
+    "src/components/outreach/GreetingCoverPanel.js",
+    "src/components/outreach/NameClipPanel.js",
+    "src/components/outreach/MouthCheckSection.js"
   ],
   "verification": {
     "status": "code-review",

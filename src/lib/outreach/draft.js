@@ -21,6 +21,8 @@
 
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
+import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
+import { normalizeNameClips, spliceNameClips, usableClips } from './nameClips.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { cleanSpeechWords } from './speechCoach.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
@@ -116,6 +118,9 @@ export function defaultDraft() {
     // Lip-synced greetings already made (src/lib/outreach/lipsync.js): { [key]: our stored URL }, so Generate
     // doesn't pay again for the same recording and greeting.
     lipsyncCache: {},
+    // VO-09 "record the name yourself" (src/lib/outreach/nameClips.js): { [contact id]: clip } with the prospect and name each clip was recorded for;
+    // nameClipsPublished: the clip url each prospect had when the campaign was last published; nameSilence: the saved silent greeting entry.
+    nameClips: {}, nameClipsPublished: {}, nameSilence: '', nameJoin: 'cut',
     // The editor's recipe (src/lib/outreach/editTools.js normalizeEdit) and chapters made from the captions.
     edit: null,
     chapters: [],
@@ -172,6 +177,9 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      nameClips: normalizeNameClips(saved.nameClips),
+      nameClipsPublished: saved.nameClipsPublished && typeof saved.nameClipsPublished === 'object' ? saved.nameClipsPublished : {},
+      nameJoin: saved.nameJoin === 'fade' ? 'fade' : 'cut',
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       prospectPages: cleanProspectPages(saved.prospectPages),
       speechWords: cleanSpeechWords(saved.speechWords),
@@ -731,6 +739,9 @@ export const contactValues = (c = {}) => {
 
 // ---------------------------------------------------------------- campaign
 
+// Where the greeting audio starts on the timeline. It is always the very start (the Record step asks for a pause there); the name card and the
+// greeting cover (VO-09) start from the same value so they stay in step with the audio if this ever moves.
+const GREETING_START = 0;
 // The greeting track must be as long as the longest greeting (and the lip-synced intro): the
 // player stops a clip's audio at its end, so a longer name would otherwise be cut off.
 const clipsTimeline = (draft, variants = {}, lipsync = null) => {
@@ -746,7 +757,7 @@ const clipsTimeline = (draft, variants = {}, lipsync = null) => {
  * from perContact.voiceForContacts. Track and clip shapes are the ones the public player reads
  * (same as the editor's publish: tracks with items, start/end seconds or left/width percent).
  */
-export function buildCampaignProject(draft, { variants = {}, lipsync = null, extraTracks = null, aspect = '', now = Date.now() } = {}) {
+export function buildCampaignProject(draft, { variants = {}, lipsync = null, extraTracks = null, aspect = '', nameSilenceUrl = '', now = Date.now() } = {}) {
   for (const step of [1, 2, 3, 4]) {
     const errors = stepErrors(draft, step);
     if (errors.length) throw new Error(errors[0]);
@@ -785,7 +796,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     : [recording];
   // Same audio: no greeting track; everyone hears the recording as it is.
   const voiceTrack = same ? null : { id: `track-voiceover-${id}`, type: 'audio', name: 'Voiceover', muted: false, solo: false,
-    items: [{ id: `speech-outreach-${id}`, type: 'audio', role: 'voiceover', name: 'Greeting', src: draft.voice.fallbackUrl, volume: 1, tts, start: 0, end: greetingSeconds }] };
+    items: [{ id: `speech-outreach-${id}`, type: 'audio', role: 'voiceover', name: 'Greeting', src: draft.voice.fallbackUrl, volume: 1, tts, start: GREETING_START, end: GREETING_START + greetingSeconds }] };
 
   // Website background: each contact's site screenshot full frame (scrolling), the recording in a round
   // bubble on top (Multi-Cam picture-in-picture, which the public player draws).
@@ -807,8 +818,17 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
       voiceTrack,
     ].filter(Boolean);
 
+  // VO-09: each prospect's own recorded "Hi name," clip plays in place of the recording's opening seconds (nameClips.js). Not combined with lip-sync.
+  const nameSplice = spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl: nameSilenceUrl, skip: !!synced || !!draft.voice?.lipsync, join: draft.nameJoin });
+  tracks.splice(0, tracks.length, ...nameSplice.tracks);
+  // Prospects whose own clip plays (VO-09 B) are told to the cover (VO-09 A): no cover and no AI caption for them (their voice is real); the name card follows its own toggle.
+  const usable = usableClips(draft);
+  const ownClips = Object.fromEntries(nameSplice.applied.map((cid) => [cid, Number(usable[cid]?.duration) || 0]));
+
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
+  // VO-09: the name card and the optional cover (held still / their picture) while the greeting plays; nothing unless the customer chose it.
+  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced || !!draft.voice?.lipsync, website, greetingStart: GREETING_START, variants, fallbackSeconds: Number(draft.voice.fallbackDuration) || 0, contactIds: (draft.contacts || []).map((c) => String(c.id)), ownClips }));
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
   // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
   tracks.push(...sceneTracks(draft.scenes, T));
@@ -843,7 +863,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings),
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...greetingCoverTokens(draft.greetingCover), ...pageTokens(draft.pageSettings),
     // Approved research values (product, service, city, ...): a recipient's copy fills {{product}} etc. only from what the link carries.
     ...(draft.contacts || []).flatMap((c) => Object.keys(tokenVariables(c)))])];
   return (draft.contacts || []).map((c) => ({
