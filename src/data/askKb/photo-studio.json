@@ -2,24 +2,24 @@
   "id": "photo-studio",
   "name": "Photo Studio",
   "route": "#/photo-studio",
-  "description": "AI product photography: upload one product photo, pick any of 30 style presets, and get a styled photo for each, using your brand's logo and colours.",
+  "description": "AI product photography: upload one product photo, pick any of 30 style presets, and get a styled photo for each, using your brand's logo and colors.",
   "shortDescription": "Turn one product photo into styled shots with 30 brand-aware presets.",
-  "fullDescription": "Photo Studio (#/photo-studio, also #/brand-photo-studio, under Brand in the app menu) is 'AI product photography with brand-aware styling.' Brand DNA's 'Photo Studio' button opens it for that brand.\n\nYou add a product image with the reference button. You can optionally pick a brand, and its logo and colours are used. You can also write an optional Direction and choose a Resolution (1k, 2k default, or 4k). Then you select one or more of 30 presets in six categories.\n\nThe General category has Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty has Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion has Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage has Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living has Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware has White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint.\n\nEach preset shows its aspect ratio (1:1, 4:5 or 16:9) and its style description on hover. 'Select all' selects a whole category, and 'Clear' undoes it.\n\n'Generate Product Photos' makes one photo per selected preset, two at a time, with Nano Banana 2 Edit. It uses your product (and brand logo) as references. The prompt keeps the product's shape, colour and materials and adds the brand palette and imagery style.\n\nA Generation Mode toggle switches from 'Brand API' to 'Direct MuAPI'. There you choose a 'MuAPI Model (I2I)'. You can also fill Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.\n\nEach result card shows the photo, the style, category, aspect and resolution. It has Download, Personalize and 'Animate →' buttons, and 'Animate →' opens Animate Studio with the photo. Results are saved to your generation history. When a brand is selected, they are also saved to that brand's photoshoots.",
+  "fullDescription": "Photo Studio (#/photo-studio, also #/brand-photo-studio, under Brand in the app menu) is 'AI product photography with brand-aware styling.' Brand DNA's 'Photo Studio' button opens it for that brand.\n\nYou add a product image with the reference button. You can optionally pick a brand, and its logo and colors are used. You can also write an optional Direction and choose a Resolution (1k, 2k default, or 4k). Then you select one or more of 30 presets in six categories.\n\nThe General category has Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty has Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion has Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage has Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living has Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware has White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint.\n\nEach preset shows its aspect ratio (1:1, 4:5 or 16:9) and its style description on hover. 'Select all' selects a whole category, and 'Clear' undoes it.\n\n'Generate Product Photos' makes one photo per selected preset, two at a time, with Nano Banana 2 Edit. It uses your product (and brand logo) as references. The prompt keeps the product's shape, color and materials and adds the brand palette and imagery style.\n\nA Generation Mode toggle switches from 'Brand API' to 'Direct MuAPI'. There you choose a 'MuAPI Model (I2I)'. You can also fill Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.\n\nEach result card shows the photo, the style, category, aspect and resolution. It has Download, Personalize and 'Animate →' buttons, and 'Animate →' opens Animate Studio with the photo. Results are saved to your generation history. When a brand is selected, they are also saved to that brand's photoshoots.",
   "bestFor": "Shop owners, marketers and agencies who need many on-brand product photos (white background, lifestyle, editorial and more) from a single product shot.",
   "whenToUse": [
     "You have one product photo and want it staged in many settings.",
-    "You want photos that follow a brand's colours and logo.",
+    "You want photos that follow a brand's colors and logo.",
     "You want product photos you can then animate into a video."
   ],
   "whenToUseAnother": [
     "Use Product Shot Studio (#/commercial) for its own product-shot and ad-video flow.",
     "Use Image Studio (#/image) for free-form image-to-image edits with any model.",
-    "Use Brand Studio (#/brand) to set up the brand (logo, colours) first.",
+    "Use Brand Studio (#/brand) to set up the brand (logo, colors) first.",
     "Use Animate Studio (#/animate) to turn a photo into a video."
   ],
   "keyFeatures": [
     "Product image from upload, URL or Library.",
-    "Brand selector (logo and colours) or 'No brand logo'",
+    "Brand selector (logo and colors) or 'No brand logo'",
     "Optional Direction text",
     "Resolution 1k, 2k or 4k.",
     "30 presets in 6 categories with aspect ratio, and 'Select all' per category.",
@@ -39,7 +39,7 @@
     {
       "feature": "Brand selector",
       "explanation": "A dropdown next to the product button listing your brands, plus 'No brand logo'. It opens on the brand you came from (?brandId=) or the last brand you used.",
-      "whyToUse": "Adds the brand's logo as a second reference and its colours and imagery style to the prompt, and saves the results to that brand's photoshoots.",
+      "whyToUse": "Adds the brand's logo as a second reference and its colors and imagery style to the prompt, and saves the results to that brand's photoshoots.",
       "inputRequired": "At least one saved brand; the dropdown is hidden if you have none.",
       "restrictions": "An SVG, ICO, GIF, AVIF, BMP or TIFF logo is left out, since the edit model would reject it; use PNG, JPG or WebP."
     },
@@ -133,7 +133,7 @@
   "gettingStarted": [
     "Use a clear, well-lit product photo with the whole product visible.",
     "Start with two or three presets, such as 'Studio white · 1:1' and 'Lifestyle natural · 4:5'.",
-    "Set up your brand in Brand Studio first so its logo and colours are used."
+    "Set up your brand in Brand Studio first so its logo and colors are used."
   ],
   "inputs": [
     "Product image",
@@ -166,7 +166,7 @@
     },
     {
       "name": "Brand",
-      "description": "Which saved brand's logo and colours to use.",
+      "description": "Which saved brand's logo and colors to use.",
       "required": false,
       "whenToUse": "When the photos should match a brand.",
       "restrictions": "Only shown if you have a brand."
@@ -202,7 +202,7 @@
       "useCase": "Trying a different model or fine-tuning settings."
     }
   ],
-  "modelCapabilities": "Brand API uses Nano Banana 2 Edit (nano-banana-2-edit), which keeps the product's geometry, colour and materials and accepts the brand logo as an extra reference. Direct MuAPI lists every image-to-image model that takes a list of images and a prompt.",
+  "modelCapabilities": "Brand API uses Nano Banana 2 Edit (nano-banana-2-edit), which keeps the product's geometry, color and materials and accepts the brand logo as an extra reference. Direct MuAPI lists every image-to-image model that takes a list of images and a prompt.",
   "outputs": [
     "One PNG photo per preset",
     "Entries in your generation history (Library)",
@@ -239,7 +239,7 @@
       "steps": [
         "Check the brand dropdown is set to your brand.",
         "An SVG, ICO, GIF, AVIF, BMP or TIFF logo is skipped; give the brand a PNG, JPG or WebP logo.",
-        "Logo and colours are only used in Brand API mode."
+        "Logo and colors are only used in Brand API mode."
       ]
     }
   ],
@@ -311,7 +311,7 @@
   ],
   "bestPractices": [
     "Use a sharp, evenly lit product photo.",
-    "Set up the brand with a PNG/JPG logo and colours first.",
+    "Set up the brand with a PNG/JPG logo and colors first.",
     "Start small, then scale to more presets."
   ],
   "relatedStudios": [
@@ -326,7 +326,7 @@
     {
       "studio": "brand",
       "relationship": "Brand setup",
-      "whenToMove": "Before shooting, to save logo and colours.",
+      "whenToMove": "Before shooting, to save logo and colors.",
       "why": "Photo Studio reads the brand list."
     },
     {

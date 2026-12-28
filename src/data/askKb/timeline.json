@@ -282,7 +282,7 @@
     },
     {
       "feature": "Social window: Background removal",
-      "explanation": "The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on colour' (choose a Background color) or 'Put on picture...' puts the cut-out on a new background. The image model is downloaded once, only after you agree.",
+      "explanation": "The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on color' (choose a Background color) or 'Put on picture...' puts the cut-out on a new background. The image model is downloaded once, only after you agree.",
       "whyToUse": "Make a clean product or profile image for a post.",
       "inputRequired": "An image.",
       "restrictions": "It does not work on video here: for a video it says to cut out a still frame or use the Timeline editor's background removal. It needs WebGPU or WebAssembly in the browser."
@@ -345,7 +345,7 @@
     },
     {
       "feature": "AI Assistant chat",
-      "explanation": "The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it. Then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter, or the send button. It can look at your project and propose edits such as trimming, reordering and adding titles. You approve or undo each change. When your question matches one of the feature demos (for example lower thirds or captions), a short demo clip appears under the answer (most are silent with on-screen captions; some include a voice-over): press play, or use the clip's controls. The clip stays paused and loads only when you play it.",
+      "explanation": "The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it. Then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter, or the send button.\n\nIt can look at your project and propose edits such as trimming, reordering and adding titles. You approve or undo each change.\n\nWhen your question matches one of the feature demos (for example lower thirds or captions), a short demo clip appears under the answer (most are silent with on-screen captions; some include a voice-over): press play, or use the clip's controls. The clip stays paused and loads only when you play it.",
       "whyToUse": "Get editing help in plain words without hunting through panels.",
       "inputRequired": "A message; an OpenAI key.",
       "restrictions": "Uses your own OpenAI key. Until you add it in Settings the send button stays disabled and the drawer tells you to add your OpenAI key."
