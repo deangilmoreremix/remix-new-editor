@@ -78,6 +78,21 @@ export async function recordInteractions(db, pageId, body, contactId = null) {
   return { accepted: Array.isArray(data) ? data.length : 0, stored: true };
 }
 
+/** Heat samples (click / scroll / watch) for a LIVE page, through the service role so the database function need not be anon-callable. Same rules as events. */
+/** @param {any} db @param {string} pageId @param {any} body @param {string|null} [contactId] */
+export async function recordHeat(db, pageId, body, contactId = null) {
+  if (!validPageId(pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
+  const session = typeof body?.session === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(body.session) ? body.session : '';
+  if (!session || !Array.isArray(body?.events) || !body.events.length) throw new HttpError(400, 'BAD_EVENTS', 'Send a session id and up to 40 samples');
+  const events = body.events.slice(0, 40).filter((e) => e && typeof e === 'object' && !Array.isArray(e)).map((e) => ({ t: e.t, vp: e.vp, x: e.x, y: e.y, d: e.d, s: e.s, c: typeof e.c === 'string' ? e.c.slice(0, 80) : undefined }));
+  if (!events.length) throw new HttpError(400, 'BAD_EVENTS', 'Send a session id and up to 40 samples');
+  if (!(await pageAcceptsVisitors(db, pageId))) return { accepted: 0, stored: false };
+  const contact = await knownContactId(db, pageId, contactId);
+  const { error } = await db.rpc('record_page_heat', { p_page_id: pageId, p_session: session, p_events: events, p_contact_id: contact });
+  if (error) { if (missingRelation(error)) return { accepted: 0, stored: false }; throw new HttpError(500, 'DB_ERROR', 'Could not record the samples'); }
+  return { accepted: events.length, stored: true };
+}
+
 /** The server-only 'lead' row, written by the lead route with the service role after the lead is stored. Best effort. */
 /** @param {any} db @param {string} pageId @param {string} session @param {string|null} [contactId] @param {{ variant?: string }} [o] */
 export async function recordLeadInteraction(db, pageId, session, contactId = null, { variant = '' } = {}) {

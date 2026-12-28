@@ -19,7 +19,7 @@ import { pageVersion, STALE_PAGE_MESSAGE } from './pageVersion.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
-export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
+export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
 
 export const pageUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/p/${encodeURIComponent(id)}`;
 /** The link to share for a page: its claimed custom name (page.slug, VP-105) when the server returned one, otherwise the page id (always works). */
@@ -560,8 +560,11 @@ export async function fetchPageInteractions(pageId, opts = {}) {
 // -------------------------------------------------------------------- heat maps
 
 /** Best-effort heat samples from the public page (record_page_heat); a failed send is dropped. */
-export async function recordPageHeat(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch } = env()) {
+export async function recordPageHeat(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch, serverUrl } = env()) {
   if (!url || !key || !Array.isArray(events) || !events.length || !/^[A-Za-z0-9_-]{8,40}$/.test(String(session || ''))) return;
+  // Through the server function first (live-page check, limits). Only an unreachable function falls back to the database call.
+  const viaServer = await callPagesServer({ action: 'heat', pageId, session: String(session), events: events.slice(0, 40), contactId }, { fetchImpl, serverUrl, keepalive: true });
+  if (viaServer.reachable) return;
   try {
     await fetchImpl(`${url}/rest/v1/rpc/record_page_heat`, {
       method: 'POST',

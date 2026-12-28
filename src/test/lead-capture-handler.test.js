@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 const URL_ = 'https://fake.supabase.test';
 const ANON = 'anon-key'; const SERVICE = 'service-key';
 const tok = (sub) => `h.${Buffer.from(JSON.stringify({ sub })).toString('base64url')}.s`;
-const state = { pages: [], leads: [], settings: [], events: [], n: 0 };
+const state = { pages: [], leads: [], settings: [], contacts: [], events: [], coarse: [], n: 0 };
 let handler;
 
 function makeClient(_url, key, opts) {
@@ -16,7 +16,7 @@ function makeClient(_url, key, opts) {
   const sub = key === ANON && auth.startsWith('Bearer ') ? JSON.parse(Buffer.from(auth.slice(7).split('.')[1], 'base64url').toString()).sub : null;
   const service = key === SERVICE;
   const table = (name) => {
-    const rows = name === 'landing_pages' ? state.pages : name === 'video_leads' ? state.leads : name === 'landing_page_form_settings' ? state.settings : [];
+    const rows = name === 'landing_pages' ? state.pages : name === 'video_leads' ? state.leads : name === 'landing_page_form_settings' ? state.settings : name === 'landing_page_contacts' ? state.contacts : name === 'landing_page_events' ? state.events : [];
     const filters = []; let order = null; let max = 1e9; 
     const q = {
       select() { return q; },
@@ -26,6 +26,7 @@ function makeClient(_url, key, opts) {
       limit(n) { max = n; return q; },
       insert(row) {
         if (name === 'landing_page_interactions') { state.events.push(row); return Promise.resolve({ error: null }); }
+        if (name === 'landing_page_events') { state.coarse.push({ ...row }); return Promise.resolve({ error: null }); }
         if (name === 'video_leads' && row.email_key && state.leads.some((r) => r.project_id === row.project_id && r.email_key === row.email_key)) return Promise.resolve({ error: { code: '23505' } });
         state.leads.push({ id: `l${++state.n}`, created_at: new Date().toISOString(), ...row });
         return Promise.resolve({ error: null });
@@ -78,6 +79,7 @@ beforeEach(() => {
     { id: 'pageDRAFT1', clerk_user_id: 'user_A', published: false, go_live_at: null, expires_at: null, config: { editor: editor() } },
   ];
   state.leads = []; state.settings = []; state.events = []; state.n = 0;
+  state.contacts = [{ id: 'cSunshine1', page_id: 'pageAAAA01', clerk_user_id: 'user_A', fields: { firstname: 'Sarah' } }];
 });
 
 const GOOD = { 'YOUR NAME': 'Sarah Lee', 'YOUR EMAIL': 'sarah@sunshine.test', PHONE: '555-0100', BUSINESS: 'Sunshine Dental', MESSAGE: 'Please call' };
@@ -107,6 +109,24 @@ describe('lead-capture page branch (handler level)', () => {
     await send({ pageId: 'pageAAAA01', data: { ...GOOD, 'YOUR EMAIL': 'three@x.test' } });
     expect(state.events).toHaveLength(1);
     expect(state.leads).toHaveLength(4);
+  });
+  it('Task 07 security: a made-up contact id is not stored, another page\'s contact id is not stored, a real one is; the lead event carries only a real contact', async () => {
+    await send({ pageId: 'pageAAAA01', contactId: 'inventedXYZ', data: GOOD });
+    expect(state.leads[0].source.contactId).toBeNull();
+    await send({ pageId: 'pageBBBB01', contactId: 'cSunshine1', data: GOOD });   // A's contact on B's page
+    expect(state.leads[1].source.contactId).toBeNull();
+    await send({ pageId: 'pageAAAA01', contactId: 'cSunshine1', data: { ...GOOD, 'YOUR EMAIL': 'real@sunshine.test' } });
+    expect(state.leads[2].source.contactId).toBe('cSunshine1');
+    expect(state.coarse.map((e) => [e.page_id, e.contact_id, e.kind])).toEqual([['pageAAAA01', null, 'lead'], ['pageBBBB01', null, 'lead'], ['pageAAAA01', 'cSunshine1', 'lead']]);
+  });
+  it('Task 07 security: a private page takes no submissions (404, nothing stored, no lead event); a duplicate or refused submission writes no lead event', async () => {
+    state.pages[0].config = { editor: editor(), publish: { visibility: 'private' } };
+    const r = await send({ pageId: 'pageAAAA01', data: GOOD });
+    expect(r.status).toBe(404); expect(state.leads).toHaveLength(0); expect(state.events).toHaveLength(0); expect(state.coarse).toHaveLength(0);
+    expect((await send({ pageId: 'pageDRAFT1', data: GOOD })).status).toBe(404);
+    expect((await send({ pageId: 'pageBBBB01', data: { 'YOUR EMAIL': 'x@y.co' } })).status).toBe(400);
+    await send({ pageId: 'pageBBBB01', data: GOOD }); await send({ pageId: 'pageBBBB01', data: GOOD });   // identical resend
+    expect(state.leads).toHaveLength(1); expect(state.coarse).toHaveLength(1);
   });
   it('consent: a page with a consent notice refuses consent:false, accepts true and an old client that sends none; a page without a notice ignores it', async () => {
     state.pages[0].config = { editor: editor(), consent: { notice: 'I agree to be contacted.' } };

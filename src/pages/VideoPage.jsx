@@ -156,8 +156,8 @@ export async function mountVideoPage(container, id, deps = {}) {
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
       const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, session: interactionSession, data, kind: meta.kind, ...(typeof meta.hp === 'string' ? { hp: meta.hp } : {}), ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
-      // A lead is counted only after the server stored it: a refused or lost submission (error, or `stored: false`) never is.
-      if (!res?.error && res?.stored) { track('lead'); track('form_submit'); }
+      // form_submit is counted only after the server stored the lead; the 'lead' event itself is written server-side.
+      if (!res?.error && res?.stored) { track('form_submit'); }  // the 'lead' count is written by lead-capture (service role); anon can no longer send it
       return res;
     },
   };

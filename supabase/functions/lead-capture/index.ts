@@ -349,6 +349,8 @@ Deno.serve(async (req: Request) => {
     if ((pageRow.go_live_at && new Date(pageRow.go_live_at as string).getTime() > nowMs) || (pageRow.expires_at && new Date(pageRow.expires_at as string).getTime() <= nowMs)) {
       return json(req, { ok: false, error: "Unknown page" }, 404);
     }
+    // A private page (config.publish.visibility 'private') is for its owner only: it takes no public submissions (the service role skips the RLS rule, so it is checked here).
+    if (((pageRow.config as Json | null)?.publish as Json | undefined)?.visibility === "private") return json(req, { ok: false, error: "Unknown page" }, 404);
     // An editable-design page keeps its forms inside the design; only the old template pages can switch their form off.
     if (!pageTakesLeads(pageRow.config as Json | null)) return json(req, { ok: false, error: "This page has no form" }, 400);
     if (pageConsentProblem(pageRow.config as Json | null, body.consent)) return json(req, { ok: false, error: pageConsentProblem(pageRow.config as Json | null, body.consent), code: "CONSENT" }, 400);
@@ -369,7 +371,15 @@ Deno.serve(async (req: Request) => {
         return json(req, { ok: false, error: "Too many submissions — try again shortly" }, 429);
       }
     }
-    const contactId = typeof body.contactId === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(body.contactId) ? body.contactId : null;
+    // A made-up ?c= id must not become a phantom prospect on the owner's leads: the id is kept only when it is a contact of THIS page
+    // (a failed lookup keeps it, so a database hiccup never loses a real attribution; the insert below fails the same way).
+    let contactId = typeof body.contactId === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(body.contactId) ? body.contactId : null;
+    if (contactId) {
+      try {
+        const { data: known, error: knownError } = await admin.from("landing_page_contacts").select("id").eq("id", contactId).eq("page_id", pageId).maybeSingle();
+        if (!knownError && !known) contactId = null;
+      } catch { /* keep the id */ }
+    }
     const src = body.source && typeof body.source === "object" ? body.source as Json : {};
     const cleanSource = sanitizeSource(body.source);
     const submissionId = typeof cleanSource.submissionId === "string" ? cleanSource.submissionId : null;
@@ -405,6 +415,11 @@ Deno.serve(async (req: Request) => {
       if (r.duplicate) return json(req, { ok: true, stored: true, duplicate: true });
       insertError = r.error;
       if (insertError) console.warn("[lead-capture] landing page insert failed:", insertError.code);
+      // The page's 'lead' count is written HERE, with the service role, once a lead is really stored. The browser can no longer send a
+      // 'lead' event (the canonical hardening SQL is kept in docs/video-pages/pending-migrations/, not applied), so a visitor cannot forge the count.
+      else {
+        try { await admin.from("landing_page_events").insert({ page_id: pageId, contact_id: contactId, kind: "lead" }); } catch { /* the count is best effort; the lead is stored */ }
+      }
     }
     const ownerId = String(pageRow.clerk_user_id ?? "");
     const afterSave = (async () => {

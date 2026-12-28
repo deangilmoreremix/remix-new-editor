@@ -492,3 +492,11 @@ Branch `claude/sleepy-carson-v83qg0` (not pushed). Same event kinds and payloads
 **Not covered / dependencies.** Real Postgres, RLS, Clerk, deployed functions; the lead-capture redeploy; the anonymous coarse `record_page_event('lead')` RPC still accepts a browser-sent lead into the old coarse totals (the dashboard no longer uses it). Muted autoplay counts as a play.
 
 Tests: `task07Analytics.test.js`, `task07Public.test.js`, `task07Server.test.js`, `lead-capture-handler.test.js`, updated `videoSlot` / `embeddedVideos` / `analyticsStored`; browser `e2e/video-pages/tp33-analytics.spec.js` (Workflows C and D), `tp08` lead-event expectation updated.
+
+## Task 07 security
+
+Owner isolation and public-ingestion review, remix side. Details: `docs/video-pages/SCHEMA_CONTRACT_REMIX.md`; tests `src/lib/landingPages/__tests__/securityIsolation.test.js` (in-memory multi-owner database, REAL `handle()` and data layer, not RLS) and `src/test/lead-capture-handler.test.js`.
+
+- Same result as OpenHiggsBolt for B-versus-A, signed-out, personal-link and non-live-page probes; found and fixed here: lead-capture accepted private pages and stored invented contact ids, heat samples bypassed the server, and the lead count was browser-written (forgeable). The lead count is now written by lead-capture with the service role; heat goes through a new `heat` action of `landing-pages-server`.
+- No migration written here: the shared database gets one canonical hardening SQL from OpenHiggsBolt (`docs/video-pages/pending-migrations/`). Deploy lead-capture and the web app before applying it.
+- Remaining: browser `recordPageEvent` still uses the anon RPC for non-lead kinds (needs a server action if that RPC is removed); real RLS and production grants not exercised here.

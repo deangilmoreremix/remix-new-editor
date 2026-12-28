@@ -6,6 +6,7 @@
 //   Public (no sign-in; the page id and the opaque ?c= contact id are the only inputs)
 //     POST { action: 'contact', pageId, contactId }            -> { ok, tokens, variant }   allow-listed fields only; revoked/unknown -> empty
 //     POST { action: 'events',  pageId, session, events, contactId? } -> { ok, accepted, stored }
+//     POST { action: 'heat',    pageId, session, events, contactId? }   -> { ok, accepted, stored }  heat samples via the service role (record_page_heat need not be anon-callable)
 //   Owner (Authorization: Bearer <Clerk session token>)
 //     POST { action: 'revoke' | 'restore', pageId, contactId } -> { ok, revoked }
 //     POST { action: 'variant', pageId, contactId, variant }   -> { ok }   (variant null clears it)
@@ -24,7 +25,7 @@ import { createClient } from '@supabase/supabase-js';
 import { verifyClerkToken } from './_shared/clerkAuth.js';
 import { resolvePublicContact } from '../../src/lib/landingPages/server/contactVariant.js';
 import { setContactVariant, clearContactVariant, setLinkRevoked } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
-import { recordInteractions, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
+import { recordInteractions, recordHeat, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
 import { HttpError } from '../../src/lib/landingPages/server/errors.js';
 import { getOwnedPage, prepareOwnerConfig, validPageId } from '../../src/lib/landingPages/server/pages.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from '../../src/lib/landingPages/server/publishGate.js';
@@ -174,6 +175,10 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         if (!(await underEventLimits(db, b.pageId, addressKey))) return json(429, { ok: false, error: { code: 'RATE_LIMITED', message: 'Too many events' } });
         const r = await recordInteractions(db, b.pageId, b, b.contactId ?? null);
         return json(200, { ok: true, ...r });
+      }
+      case 'heat': {
+        if (!(await underEventLimits(db, b.pageId, addressKey))) return json(429, { ok: false, error: { code: 'RATE_LIMITED', message: 'Too many events' } });
+        return json(200, { ok: true, ...(await recordHeat(db, b.pageId, b, b.contactId ?? null)) });
       }
       case 'interactions': return json(200, { ok: true, ...(await listInteractions(db, userId, b.pageId, { since: b.since, limit: b.limit })) });
       case 'revoke':
