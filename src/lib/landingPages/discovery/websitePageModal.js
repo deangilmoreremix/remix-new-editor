@@ -10,6 +10,7 @@ import { DISCOVERY_MODES, PHASE_LABEL } from '../enhance/discoveryModes.js';
 import { applySiteProfile } from '../enhance/applySiteProfile.js';
 import { recommendDesigns } from '../enhance/templateRecommend.js';
 import { suggestTone } from '../enhance/brand.js';
+import { OBJECTIVE_KEYS, objectiveLabel, resolveObjective } from '../enhance/objectives.js';
 import { approvedView } from '../enhance/approvedView.js';
 import { TEMPLATES, defaultConfig } from '../templates.js';
 import { createPage } from '../client.js';
@@ -24,13 +25,15 @@ const MODE_ORDER = ['quick', 'deep', 'complete_profile'];
 /** Pure: the page config built from the owner-reviewed profile. Only approved things are used; the config carries the whole private profile. */
 export function buildPageConfig(profile, designId, { tone } = {}) {
   const base = defaultConfig(designId, { title: pageTitleFor(profile) });
-  return applySiteProfile({ ...base, template: designId }, profile, tone || suggestTone(approvedView(profile)));
+  const cfg = applySiteProfile({ ...base, template: designId }, profile, tone || suggestTone(approvedView(profile)));
+  // Made from a website: the design's made-up names, numbers and quotes (and placeholder words) must not reach the public until the owner confirms (publish gate).
+  return { ...cfg, publish: { ...(cfg.publish || {}), samplesOk: false } };
 }
 
 /** Pure: designs to offer, best first (editable designs only). */
-export function designChoices(profile) {
+export function designChoices(profile, { objective = 'leads', videoPicked = false } = {}) {
   const editable = TEMPLATES.filter((t) => t.editable);
-  return recommendDesigns(profile, editable, { top: 4 });
+  return recommendDesigns(profile, editable, { top: 3, objective: resolveObjective(objective), videoPicked });
 }
 
 export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null, controller, create = createPage, getClient, doc = document } = {}) {
@@ -44,7 +47,8 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
   const close = () => { d.cancel(); d.destroy(); overlay.remove(); };
   overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
-  let mode = 'quick'; let design = ''; let reviewUi = null; let reviewedFor = null;
+  // usingSaved: the owner chose a saved business, so a read that was still running must not replace it
+  let mode = 'quick'; let design = ''; let objective = 'leads'; let usingSaved = false; let reviewUi = null; let reviewedFor = null;
   const head = el('div', 'flex items-start justify-between gap-3');
   const closeBtn = el('button', BTN, 'Close'); closeBtn.type = 'button'; closeBtn.addEventListener('click', close);
   head.append(el('h2', 'text-lg font-black', 'Create a page from a website (full profile)'), closeBtn);
@@ -61,7 +65,7 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
   });
   const status = el('p', 'text-sm text-secondary'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const bar = el('progress', 'w-full'); bar.max = 100; bar.hidden = true;
-  const picker = createSavedProfilePicker({ ownerId, doc, onUse: (profile, note) => { status.textContent = note; showReview(profile); } });
+  const picker = createSavedProfilePicker({ ownerId, doc, onUse: (profile, note) => { usingSaved = true; d.cancel(); status.textContent = note; showReview(profile); } });
   const startBtn = el('button', BTN, 'Read the website'); startBtn.type = 'button';
   const cancelBtn = el('button', BTN, 'Cancel'); cancelBtn.type = 'button'; cancelBtn.hidden = true;
   const retryBtn = el('button', BTN, 'Try again'); retryBtn.type = 'button'; retryBtn.hidden = true;
@@ -70,9 +74,9 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
   const actions = el('div', 'flex flex-wrap gap-2'); actions.append(startBtn, cancelBtn, retryBtn, keepBtn);
   const reviewBox = el('div', 'flex flex-col gap-4');
 
-  startBtn.addEventListener('click', () => { reviewBox.replaceChildren(); reviewUi = null; void d.start(site.value, mode); });
+  startBtn.addEventListener('click', () => { usingSaved = false; reviewBox.replaceChildren(); reviewUi = null; void d.start(site.value, mode); });
   cancelBtn.addEventListener('click', () => d.cancel());
-  retryBtn.addEventListener('click', () => { void d.retry(); });
+  retryBtn.addEventListener('click', () => { usingSaved = false; void d.retry(); });
 
   const showReview = (profile) => {
     if (reviewUi && reviewedFor === profile) return;
@@ -82,16 +86,28 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
       const designs = el('div', 'flex flex-col gap-2'); designs.dataset.designs = '';
       const makeBtn = el('button', BTN, 'Create draft page'); makeBtn.type = 'button';
       const note = el('p', 'text-xs text-secondary', 'Only what you approved goes on the page. Pictures and videos also need "I own it" or "I have a licence".');
+      const goal = el('select', INPUT); goal.dataset.pickObjective = ''; goal.setAttribute('aria-label', 'What is this page for?');
+      OBJECTIVE_KEYS.forEach((k) => { const o = el('option', '', objectiveLabel(k)); o.value = k; goal.append(o); });
+      goal.value = objective;
+      goal.addEventListener('change', () => { objective = goal.value; design = ''; drawDesigns(); });
+      video.addEventListener('input', () => drawDesigns());
       const drawDesigns = () => {
-        const rec = designChoices(reviewUi.getProfile());
+        const rec = designChoices(reviewUi.getProfile(), { objective, videoPicked: /^https:\/\//i.test(String(video.value || '').trim()) });
         if (!design || !rec.all.some((r) => r.id === design)) design = rec.top[0]?.id || '';
-        designs.replaceChildren(el('h3', 'text-sm font-extrabold', 'Recommended look'));
+        designs.replaceChildren(el('h3', 'text-sm font-extrabold', 'What is this page for?'), goal, el('h3', 'text-sm font-extrabold', 'Recommended look'));
         rec.top.forEach((m) => {
           const lab = el('label', 'flex items-start gap-2 rounded-lg border border-white/10 p-2 text-sm cursor-pointer');
           const r = el('input'); r.type = 'radio'; r.name = 'vp-design'; r.checked = m.id === design; r.addEventListener('change', () => { design = m.id; });
           const t = el('span', 'flex flex-col'); t.append(el('span', 'font-bold', m.name || m.id), el('span', 'text-xs text-secondary', [...m.reasons, ...m.warnings].join(' / ')));
           lab.append(r, t); designs.append(lab);
         });
+        // Any other existing design can still be chosen.
+        const more = el('select', INPUT); more.dataset.otherDesign = ''; more.setAttribute('aria-label', 'Choose another design');
+        const none = el('option', '', 'Choose another design...'); none.value = ''; more.append(none);
+        rec.all.filter((m) => !rec.top.some((tp) => tp.id === m.id)).forEach((m) => { const o = el('option', '', m.name || m.id); o.value = m.id; more.append(o); });
+        if (!rec.top.some((tp) => tp.id === design)) more.value = design;
+        more.addEventListener('change', () => { if (more.value) { design = more.value; designs.querySelectorAll('input[name="vp-design"]').forEach((i) => { i.checked = false; }); } });
+        designs.append(more);
       };
       drawDesigns();
       reviewUi.el.addEventListener('change', () => { if (makeBtn.dataset.confirmEmpty) { delete makeBtn.dataset.confirmEmpty; makeBtn.textContent = 'Create draft page'; } });
@@ -135,6 +151,7 @@ export function openWebsitePageModal({ zIndex = 2300, onCreated, ownerId = null,
       const drop = el('button', BTN, 'Start over'); drop.type = 'button'; drop.addEventListener('click', () => { d.forget(); recovered.replaceChildren(); });
       recovered.append(el('span', '', 'A read of your website was in progress when you left.'), resume, drop);
     }
+    if (usingSaved) return;   // a late answer of a read the owner walked away from never replaces the chosen saved business
     if (s.profile && (s.phase === 'completed' || s.phase === 'partial' || s.phase === 'canceled' || s.phase === 'failed')) showReview(s.profile);
   };
   d.subscribe(render);
