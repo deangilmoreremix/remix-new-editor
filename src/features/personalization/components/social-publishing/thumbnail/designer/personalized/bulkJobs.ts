@@ -4,13 +4,25 @@
  * edits, the layout and size, and every finished picture (as the file itself, never a temporary link). A row that was
  * still being made when the page went away is simply not in `rows`, so Resume makes it and leaves the finished ones alone.
  * One batch is kept; starting another replaces it.
+ *
+ * A batch made from one of your own templates (a saved design with {{fields}}) keeps its OWN COPY of that template (`custom`), taken when the
+ * batch was started, and `templateId` is `custom:<name>`. So Resume re-draws the rest with exactly the design the finished pictures were
+ * drawn with, even if you later edit the saved template or delete it. The manifest names the template. If the copy is damaged the batch
+ * is reported as unusable (never guessed from whatever the saved template looks like now).
  */
+import { sanitizeProject, type DesignProject } from '../model'
 import type { HistoryKV } from './exportHistory'
 import { designStore } from './savedDesigns'
 
 export const JOB_KEY = 'thumbnail-bulk-job-v1'
 /** Finished pictures above this many bytes are not kept (those rows just show as not made after a reload). */
 export const MAX_KEPT_BYTES = 120 * 1024 * 1024
+
+export const CUSTOM_PREFIX = 'custom:'
+/** The copy of your own template a batch was started with (fonts: uploaded brand fonts it uses, family -> data URL). */
+export interface JobCustom { name: string; project: DesignProject; fonts?: Record<string, string> }
+/** Largest template copy kept with a batch (it can hold uploaded pictures as data links). Above this the batch is simply not kept. */
+export const MAX_CUSTOM_BYTES = 24 * 1024 * 1024
 
 export type JobFormat = 'image/png' | 'image/jpeg' | 'image/webp'
 
@@ -24,6 +36,8 @@ export interface BulkJob {
   height: number
   /** The campaign details carried over from the open design (presenter, brand font, wording), as plain data. */
   base: Record<string, unknown> | null
+  /** Set when `templateId` starts with `custom:`; null there means the stored copy was damaged (the batch cannot be resumed). */
+  custom?: JobCustom | null
   text: string
   mapping: Record<string, string | null>
   wording: { headline: string; subtitle: string }
@@ -57,10 +71,18 @@ export function sanitizeJob(raw: unknown): BulkJob | null {
     }
   }
   const w = isObj(raw.wording) ? raw.wording : {}
+  let custom: JobCustom | null | undefined
+  if (raw.templateId.startsWith(CUSTOM_PREFIX)) {
+    const c = isObj(raw.custom) ? raw.custom : null
+    const project = c ? sanitizeProject(c.project) : null
+    const fonts = c && isObj(c.fonts) ? Object.fromEntries(Object.entries(c.fonts).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.slice(0, 200), String(v)])) : undefined
+    custom = c && project ? { name: str(c.name, 200) || raw.templateId.slice(CUSTOM_PREFIX.length), project, ...(fonts && Object.keys(fonts).length ? { fonts } : {}) } : null
+  }
   return {
     v: 1, id: raw.id, templateId: raw.templateId,
     width: Math.max(16, Number(raw.width) || 1280), height: Math.max(16, Number(raw.height) || 720),
     base: isObj(raw.base) ? raw.base : null,
+    ...(custom !== undefined ? { custom } : {}),
     text, mapping, wording: { headline: str(w.headline, 300), subtitle: str(w.subtitle, 300) },
     overrides, removed: Array.isArray(raw.removed) ? raw.removed.filter((x): x is string => typeof x === 'string').slice(0, 5000) : [],
     format: FORMATS.includes(raw.format as JobFormat) ? (raw.format as JobFormat) : 'image/png',
@@ -101,4 +123,13 @@ export function jobProgress(job: BulkJob, total: number): { done: number; failed
   const done = Object.values(job.rows).filter((r) => r.status === 'done').length
   const failed = Object.values(job.rows).filter((r) => r.status === 'failed').length
   return { done, failed, left: Math.max(0, total - done - failed) }
+}
+
+/** The id a batch stores for one of your own templates. */
+export const customJobId = (name: string): string => `${CUSTOM_PREFIX}${name}`
+
+/** How the saved template of that name compares with the copy a batch holds: same, edited since, or deleted. Used for the Resume message only. */
+export function customTemplateState(copy: DesignProject, current: DesignProject | null | undefined): 'same' | 'changed' | 'deleted' {
+  if (!current) return 'deleted'
+  try { return JSON.stringify(copy) === JSON.stringify(current) ? 'same' : 'changed' } catch { return 'changed' }
 }

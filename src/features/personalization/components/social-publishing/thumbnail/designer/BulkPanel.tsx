@@ -13,7 +13,7 @@ import type { DesignProject, ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
   BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, templateForContact, contactsFromTable, savedContactsTable, findDuplicates, guessMapping, manifestCsv,
-  clearJob, getTemplate, jobProgress, loadJob, parseTable, retryable, runBatch, saveJob, type BatchResult, type BulkJob, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
+  clearJob, customJobId, customTemplateState, getTemplate, jobProgress, listDesigns, loadJob, parseTable, restoreBrandFonts, retryable, runBatch, saveJob, MAX_CUSTOM_BYTES, customTemplates, type JobCustom, type BatchResult, type BulkJob, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
 } from './personalized';
 import type { Measure } from './model';
 
@@ -35,16 +35,18 @@ const save = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
 
-export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp, width: wProp, height: hProp, measure }: { custom?: { name: string; project: DesignProject } | null; template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
+export function BulkPanel({ custom: customProp = null, template: tplProp, baseData: baseProp, width: wProp, height: hProp, measure }: { custom?: { name: string; project: DesignProject; fonts?: Record<string, string> } | null; template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
   // A batch brought back after a reload keeps the layout, size and campaign details it was made with, whatever the designer has open now.
-  const [resumed, setResumed] = useState<{ template: ThumbTemplate; base: ThumbData | null; width: number; height: number } | null>(null);
-  const template = resumed?.template ?? tplProp;
-  /** Your own template (a saved design with fields) for this run. It sets the size and layout; a resumed batch keeps its built-in layout. */
-  const useCustom = !!custom && !resumed;
+  const [resumed, setResumed] = useState<{ template: ThumbTemplate | null; custom: JobCustom | null; base: ThumbData | null; width: number; height: number } | null>(null);
+  /** Your own template (a saved design with fields) for this run. It sets the size and layout. A resumed batch uses the copy it was started with (its own, or the built-in layout), never what the designer has open now. */
+  const custom = resumed ? resumed.custom : customProp;
+  const template = resumed ? resumed.template : tplProp;
+  const useCustom = !!custom;
   const ready = useCustom || !!template;
   const baseData = resumed ? resumed.base : baseProp;
   const width = resumed?.width ?? wProp;
   const height = resumed?.height ?? hProp;
+  const customBytes = useMemo(() => { if (!custom) return 0; try { return JSON.stringify(custom).length; } catch { return Infinity; } }, [custom]);
   const [text, setText] = useState('');
   const [table, setTable] = useState<string[][]>([]);
   const [mapping, setMapping] = useState<BulkMapping>({});
@@ -61,7 +63,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   const savedCount = savedTable ? savedTable.split('\n').length - 1 : 0;
   const [kept, setKept] = useState<BulkJob | null>(null);
   const jobId = useRef(typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`);
-  useEffect(() => { let live = true; void loadJob().then((j) => { if (live && j && getTemplate(j.templateId)) setKept(j); }); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; void loadJob().then((j) => { if (live && j && (j.custom || getTemplate(j.templateId) || j.templateId.startsWith('custom:'))) setKept(j); }); return () => { live = false; }; }, []);
   const [wording, setWording] = useState<{ headline: string; subtitle: string }>({ headline: '', subtitle: '' });
   const headRef = useRef<HTMLInputElement | null>(null);
   const subRef = useRef<HTMLInputElement | null>(null);
@@ -87,7 +89,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   // debounce would never fire and a reload mid-run would lose everything made since the last pause.
   const pendingSince = useRef<number | null>(null);
   useEffect(() => {
-    if (!template || useCustom || table.length < 2) return;
+    if ((!template && !custom) || table.length < 2 || customBytes > MAX_CUSTOM_BYTES) return;
     const now = Date.now();
     if (pendingSince.current === null) pendingSince.current = now;
     const delay = Math.max(0, Math.min(SAVE_PAUSE_MS, pendingSince.current + SAVE_MAX_WAIT_MS - now));
@@ -100,17 +102,27 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
       }
       let base: BulkJob['base'] = null;
       try { const j = JSON.stringify(baseData ?? null); if (j.length <= 300_000) base = JSON.parse(j); } catch { base = null; }
-      void saveJob({ v: 1, id: jobId.current, templateId: template.id, width, height, base, text, mapping, wording, overrides, removed: [...removed], format, rows, createdAt: Date.now(), updatedAt: Date.now() });
+      void saveJob({ v: 1, id: jobId.current, templateId: custom ? customJobId(custom.name) : (template as ThumbTemplate).id, ...(custom ? { custom: { name: custom.name, project: custom.project, ...(custom.fonts ? { fonts: custom.fonts } : {}) } } : {}), width: custom ? custom.project.width : width, height: custom ? custom.project.height : height, base, text, mapping, wording, overrides, removed: [...removed], format, rows, createdAt: Date.now(), updatedAt: Date.now() });
     }, delay);
     return () => clearTimeout(t);
-  }, [template, useCustom, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
+  }, [template, custom, customBytes, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
 
-  const resume = useCallback((j: BulkJob) => {
-    const tpl = getTemplate(j.templateId);
-    if (!tpl) return;
+  const resume = useCallback(async (j: BulkJob) => {
+    const isCustom = j.templateId.startsWith('custom:');
+    const tpl = isCustom ? null : getTemplate(j.templateId);
+    if (isCustom ? !j.custom : !tpl) { setNotice('This unfinished batch cannot be brought back: the layout it was made with is no longer available. Discard it and start a new one.'); return; }
+    // Say plainly what the batch will use: the copy of your template it was started with, which stays the same even if the saved template was edited or deleted since.
+    let tplNote = '';
+    if (isCustom && j.custom) {
+      try { if (j.custom.fonts) await restoreBrandFonts(j.custom.fonts); } catch { /* the fonts fall back to the default type */ }
+      let now: DesignProject | null = null;
+      try { now = customTemplates(await listDesigns()).find((d) => d.name === j.custom!.name)?.project ?? null; } catch { now = null; }
+      const st = customTemplateState(j.custom.project, now);
+      tplNote = st === 'same' ? ` Using your template "${j.custom.name}".` : st === 'changed' ? ` Using the version of your template "${j.custom.name}" this batch was started with (the saved template has been edited since, so the rest will match the pictures already made).` : ` Your template "${j.custom.name}" has been deleted since; this batch keeps its own copy, so it can still be finished.`;
+    }
     const t = parseTable(j.text);
     jobId.current = j.id;
-    setResumed({ template: tpl, base: (j.base as ThumbData | null) ?? null, width: j.width, height: j.height });
+    setResumed({ template: tpl ?? null, custom: isCustom ? j.custom ?? null : null, base: (j.base as ThumbData | null) ?? null, width: j.width, height: j.height });
     setText(j.text); setTable(t); setMapping(j.mapping as BulkMapping); setWording(j.wording); setOverrides(j.overrides); setRemoved(new Set(j.removed)); setFormat(j.format); setEditing(null);
     const res: Record<string, BatchResult<Made>> = {};
     for (const [k, r] of Object.entries(j.rows)) {
@@ -126,7 +138,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     });
     setKept(null);
     const left = jobProgress(j, parseTable(j.text).length - 1 - j.removed.length);
-    setNotice(`Brought back your batch: ${left.done} made${left.failed ? `, ${left.failed} failed` : ''}${left.left ? `, ${left.left} still to make` : ''}. Press Generate to finish the rest.`);
+    setNotice(`Brought back your batch: ${left.done} made${left.failed ? `, ${left.failed} failed` : ''}${left.left ? `, ${left.left} still to make` : ''}. Press Generate to finish the rest.${tplNote}`);
   }, []);
 
   const load = useCallback((fileText: string) => {
@@ -148,7 +160,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     if (!template && !useCustom) throw new Error('Pick a layout first.');
     const b = built.get(c.key) ?? contactData(c, baseData, wording);
     if (b.errors.length) throw new Error(b.errors[0]);
-    if (useCustom && custom) {
+    if (custom) {
       // Your template: this contact's values and own logo / website picture go in; a slot they have nothing for is left out.
       const ct = templateForContact(custom.project, b.data, measure);
       const assets: RenderAssets = {};
@@ -191,7 +203,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     const out = await exportProjectPreferWorker(compiled.project, assets, { format, maxBytes: MAX_BYTES });
     const note = [...b.warnings, ...(compiled.missing.length ? [`No ${compiled.missing.join(', ')} for this contact, so that spot is left empty`] : [])].join('; ');
     return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
-  }, [template, useCustom, custom, built, baseData, wording, width, height, measure, format]);
+  }, [template, custom, built, baseData, wording, width, height, measure, format]);
 
   const run = useCallback(async (only?: BulkContact[]) => {
     if (!ready || running) return;
@@ -237,7 +249,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     const r = results[c.key]; const b = built.get(c.key);
     const ok = r?.status === 'done' && r.result;
     const err = b?.errors[0] ?? (r?.status === 'failed' ? r.error : '');
-    return { line: c.line, name: b?.data.fullName ?? '', business: b?.data.businessName ?? '', file: ok ? nameFor(c, i) : '', status: ok ? 'done' : r?.status ?? 'not run', note: err || (ok ? r.result?.note ?? '' : ''), width: ok ? r.result?.width : undefined, height: ok ? r.result?.height : undefined, bytes: ok ? r.result?.bytes : undefined, landing: b?.data.landingUrl };
+    return { line: c.line, name: b?.data.fullName ?? '', business: b?.data.businessName ?? '', file: ok ? nameFor(c, i) : '', status: ok ? 'done' : r?.status ?? 'not run', note: err || (ok ? r.result?.note ?? '' : ''), width: ok ? r.result?.width : undefined, height: ok ? r.result?.height : undefined, bytes: ok ? r.result?.bytes : undefined, landing: b?.data.landingUrl, template: custom ? `Your template: ${custom.name}` : template?.name };
   });
   const downloadZip = async () => {
     const files = contacts.flatMap((c, i) => { const r = results[c.key]; return r?.status === 'done' && r.result ? [{ name: nameFor(c, i), data: r.result.blob }] : []; });
@@ -259,12 +271,14 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
       {kept && table.length < 2 && (
         <div role="status" data-testid="bulk-resume" className="flex flex-wrap items-center gap-2 rounded-lg p-2 text-[11px]" style={{ background: 'rgba(217,255,0,0.06)', border: '1px solid rgba(217,255,0,0.25)' }}>
           {(() => { const total = Math.max(0, parseTable(kept.text).length - 1 - kept.removed.length); const pr = jobProgress(kept, total); return <span className="text-white/80">Unfinished batch from {new Date(kept.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}: {pr.done} of {total} made{pr.failed ? `, ${pr.failed} failed` : ''}.</span>; })()}
-          <button type="button" data-testid="bulk-resume-btn" onClick={() => resume(kept)} className="rounded-lg px-3 py-1 font-medium" style={chip(true)}>Resume it</button>
+          {kept.templateId.startsWith('custom:') && !kept.custom
+            ? <span data-testid="bulk-resume-broken" className="w-full text-amber-200">The copy of your template &ldquo;{kept.templateId.slice(7)}&rdquo; stored with this batch is damaged, so it cannot be finished. Discard it and start a new batch.</span>
+            : <button type="button" data-testid="bulk-resume-btn" onClick={() => void resume(kept)} className="rounded-lg px-3 py-1 font-medium" style={chip(true)}>Resume it</button>}
           <button type="button" onClick={() => { void clearJob(); setKept(null); }} className="rounded-lg px-3 py-1 text-white/60 hover:bg-white/10">Discard</button>
         </div>
       )}
-      {useCustom && custom && <p className="text-[11px] text-white/70" data-testid="bulk-custom">Your template: <strong>{custom.name}</strong> at {custom.project.width} × {custom.project.height}. Each contact&rsquo;s own values, logo and website picture are used.</p>}
-      {!useCustom && template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
+      {custom && <p className="text-[11px] text-white/70" data-testid="bulk-custom">Your template: <strong>{custom.name}</strong> at {custom.project.width} × {custom.project.height}{resumed ? ' (the copy this batch was started with)' : ''}. Each contact&rsquo;s own values, logo and website picture are used.</p>}
+      {!custom && template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
 
       <div className="grid grid-cols-1 gap-2 rounded-lg p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="bulk-wording">
         <p className="text-[11px] font-semibold text-white/80">Wording for everyone<Hint tip={{ title: 'Fields in your wording', body: 'Write the headline once and drop in fields such as the first name or business name; each contact gets their own. If a contact does not have a field, that line falls back to the layout\'s own wording instead of showing a blank or a placeholder. A headline column in your list wins over this.' }} /></p>
