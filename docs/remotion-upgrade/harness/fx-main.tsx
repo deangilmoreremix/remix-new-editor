@@ -12,6 +12,7 @@ import { captureCompositionFrame } from '../../../src/features/personalization/s
 import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 import { PROBES } from './fx-probes'
+import { LOTTIE_SAMPLES } from '../../../src/features/personalization/shared/personalization/preview/lottieSamples'
 import { validateLottieJson } from '../../../src/features/personalization/shared/personalization/preview/lottie'
 
 const w = window as unknown as Record<string, unknown>
@@ -99,4 +100,5 @@ w.__fxExportVideo = async (spec: FxSpec) => {
   return { ok: true, ext: r.extension, ms, frames: totalDurationInFrames(props.settings), fps: props.settings.fps, w: props.settings.width, h: props.settings.height, b64: await b64(r.blob) }
 }
 w.__validateLottie = (d: unknown) => { const r = validateLottieJson(d); return r.ok ? { ok: true, meta: r.meta } : { ok: false, error: r.error } }
+w.__lottieSamples = () => LOTTIE_SAMPLES.map((x) => ({ name: x.name, data: x.build() }))
 w.__ready = true
