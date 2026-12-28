@@ -83,8 +83,8 @@ const SHAPES: { shape: ShapeType; label: string }[] = [
 const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }];
 const HISTORY_LIMIT = 60;
 
-const addBtn = 'flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/10';
-const addStyle: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' };
+const addBtn = 'flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-medium text-white/70 transition-colors hover:text-white';
+const addStyle: React.CSSProperties = { border: '1px solid rgba(255,255,255,0.12)' };
 
 function UploadButton({ label, onFile }: { label: string; onFile: (file: File) => void }) {
   return (
@@ -486,7 +486,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
             <button type="button" onClick={onCancel} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] text-white/60 transition-colors hover:bg-white/10"><ArrowLeft size={13} />Back</button>
           )}
           <h3 className="text-sm font-semibold tracking-tight text-white">Design this thumbnail</h3>
-          <span className="rounded-full px-2 py-0.5 text-[10px] text-white/40" style={{ background: 'rgba(255,255,255,0.05)' }}>{project.width} × {project.height}</span>
+          <span className="rounded-full px-2 py-0.5 text-[10px] text-white/40" style={{ border: '1px solid rgba(255,255,255,0.12)' }}>{project.width} × {project.height}</span>
         </div>
         <div className="flex items-center gap-1">
           <button type="button" onClick={undo} disabled={undoStack.current.length === 0} aria-label="Undo" title="Undo" className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 disabled:opacity-30"><Undo2 size={14} /></button>
