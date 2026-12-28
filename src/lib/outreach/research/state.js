@@ -29,7 +29,7 @@ const blank = (contactId, identity, depth, jobId, now) => ({
 const put = (research, id, rec) => ({ ...(research || {}), [String(id)]: rec });
 
 /** Start (or reuse) research for one contact. A manual choice already on the record (overrides, rejected assets, background) is kept. */
-export function begin(research, contact, { jobId, depth = 'quick', now = new Date().toISOString() } = {}) {
+export function begin(research, contact, { jobId, depth = 'quick', now = new Date().toISOString(), scope = [], refresh = false } = {}) {
   const el = eligibility(contact);
   if (!el.ok) return { research: research || {}, started: false, reason: el.reason };
   const id = String(contact.id);
@@ -37,7 +37,8 @@ export function begin(research, contact, { jobId, depth = 'quick', now = new Dat
   if (prev && ACTIVE.has(prev.status) && prev.identity === el.identity && DEPTHS[prev.depth] >= DEPTHS[depth]) return { research, started: false, reason: 'already running', jobId: prev.jobId };
   // The user's choices (and the campaign review decision) belong to THAT business: they carry over a refresh of the same site, never onto a different one (the website was changed).
   const same = prev && prev.identity === el.identity;
-  const rec = { ...blank(id, el.identity, depth, jobId, now), ...(prev ? { attempts: (prev.attempts || 0) + 1 } : {}),
+  // What this scan was asked to look at (kind ids) and whether it was an explicit refresh: kept on the record so a resume after a reload reads the result the same way.
+  const rec = { ...blank(id, el.identity, depth, jobId, now), ...(Array.isArray(scope) && scope.length ? { scope: scope.slice(0, 20).map(String) } : {}), ...(refresh ? { refresh: true } : {}), ...(prev ? { attempts: (prev.attempts || 0) + 1 } : {}),
     ...(same ? { approved: prev.approved, overrides: prev.overrides, rejectedAssets: prev.rejectedAssets, selectedBackground: prev.selectedBackground, snapshot: prev.snapshot, ...(prev.review ? { review: prev.review } : {}) } : {}) };
   return { research: put(research, id, rec), started: true, reason: '', jobId };
 }

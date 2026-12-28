@@ -326,3 +326,13 @@ An optional switch in the recorder's Effects panel, "Eye contact correction (exp
 - Performance: not re-measured here. OpenHiggsBolt measured one inference at about 27 to 50 ms on a software-rendered CPU (a dropped frame or two per look) and the geometry plus warp at 1 to 2 ms per frame. In this run the pipeline's own step cost 10 ms on average including the inference (31 ms one inference, looking every 300 ms).
 
 **Licence record.** No new model, weights or dependency. `@mediapipe/tasks-vision` is Apache-2.0 (already a dependency). `face_landmarker.task` bundles BlazeFace short range, Face Mesh V2 and Face Blendshapes V2; their model cards state Apache-2.0 and give AR entertainment as the intended use, and say nothing about editing eye contact. Training-data provenance was not examined; this is not a legal review.
+
+## VO-05 review fixes (ported from OpenHiggsBolt PR 493)
+
+Three defects in the research runner (`src/lib/outreach/research/`), found in review of the OpenHiggsBolt version and present here too:
+
+1. **Refresh reused the service cache.** An explicit refresh, or a repeated "Look again" at the same kinds, still let the discovery route serve its stored result. `client.start` now takes `cacheReuse` and sends `cacheReuse: false` only when it is false; the runner passes it whenever the run is a refresh (a scoped scan always is). The route (`discover-assets/route.ts`) and the worker (`cache_reuse`, `app.py` discover) already honoured it, so no worker or route change was needed; a plain run sends nothing and behaves as before.
+2. **Depth mislabel.** A Quick scan followed by a products-only Complete scan was stored as full-profile depth. A scoped scan now never changes the stored depth; what it covered is appended to `scans` (`{kinds, depth, at}`, last 10). A scoped scan with no earlier profile is stored `partial` and never answers a later full request.
+3. **Scoped scan lost on reload.** `begin` now records `scope` (kind ids, at most 20) and `refresh` on the research record, and `resume()` installs the result through the same `install` helper as a direct run (merging only the chosen kinds, recording changes when it was a refresh). `scope` and `refresh` are job-only fields, so they are left out of what is synced to the account (`cloudSync.js` `TRANSIENT`).
+
+Tests: `src/lib/outreach/__tests__/research/reviewfix3.test.ts` (6; all six fail on the previous code). Evidence: unit and build only; nothing was run against a live Scrapling worker, and the worker was not deployed.
