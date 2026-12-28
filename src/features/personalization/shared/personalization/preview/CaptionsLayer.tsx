@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig, useDelayRender } from 'r
 import { activeCue, captionWords, cueEntrance, type CaptionSettings } from './captions'
 import { TEXT_SHADOW } from './textStyle'
 import { fontStackById } from './presets'
-import { invalidateTextLayoutCache } from './textLayout'
+import { hasUnspacedScript, invalidateTextLayoutCache } from './textLayout'
 import { loadDesignFonts } from '../templates/typography'
 import { hexWithAlpha } from './effects'
 import { ACTIVE_WORD, visibleWordRange } from './capite/activeWord'
 import { scriptFor, withScriptFonts } from '../captions/scripts'
-import { clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
+import { captionLineStarts, clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
 import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
@@ -62,6 +62,20 @@ function useFitFonts(active: boolean): void {
   }, [active])
 }
 
+/** A word written as its pieces, with a line break wherever the layout starts a new line inside it. */
+function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, draw: (piece: string, before: number) => React.ReactNode): React.ReactNode {
+  const chars = [...text]
+  const out: React.ReactNode[] = []
+  let from = 0
+  let at = offset
+  chars.forEach((ch, k) => {
+    if (k > 0 && breaks.has(at)) { out.push(<React.Fragment key={out.length}>{draw(chars.slice(from, k).join(''), from)}<br /></React.Fragment>); from = k }
+    at += ch.length
+  })
+  out.push(<React.Fragment key={out.length}>{draw(chars.slice(from).join(''), from)}</React.Fragment>)
+  return out.length === 1 ? out[0] : out
+}
+
 const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, viewerCaptions }) => {
   useFitFonts(Boolean(captions?.enabled && !captions.studio && typeof captions.style.maxLines === 'number'))
   const frame = useCurrentFrame()
@@ -93,6 +107,12 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   // What the exporter draws differently in a right-to-left line (mirrored brackets, letter-spacing on numbers, see `realRuns`), decided once for the whole cue.
   const runAnalysis = analyzeRuns(words.map((w) => w.text).join(' '), script.rtl)
   const wordStarts = pieceStarts(words.map((w) => w.text))
+  // A script written without spaces (Japanese, Chinese, Thai, Korean): drawn in the shared layout's lines (explicit breaks), not wrapped by the browser, which breaks between any two
+  // syllables or ideographs; the exporter then drew a word split over two lines as one block (final43).
+  const lineStarts = !script.rtl && hasUnspacedScript(cue.text) && fit.layout.source === 'measured' && fit.layout.lines.length > 1 ? captionLineStarts(words.map((w) => w.text), fit.layout.lines) : null
+  const wordOffsets: number[] = []
+  words.reduce((n, w) => { wordOffsets.push(n); return n + w.text.length + 1 }, 0)
+  const breakSet = lineStarts ? new Set(lineStarts) : null
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
   const { opacity, rise } = cueEntrance(cue, frame, fps)
   const edge = Math.round(compH * 0.07)
@@ -113,6 +133,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
           style={{
             maxWidth: '100%',
             textAlign: 'center',
+            ...(breakSet ? { whiteSpace: 'nowrap' as const } : {}),
             ...(offsetPx ? { transform: `translateY(${offsetPx}px)` } : {}),
             fontFamily: withScriptFonts(captionFontStack(st.fontFamily, fontStackById(fontFamily)), script),
             ...(script.rtl ? { direction: 'rtl' as const } : {}),
@@ -141,7 +162,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
             const pct = Math.round((w.progress ?? 0) * 100)
             return (
               <React.Fragment key={i}>
-                {n > 0 ? ' ' : null}
+                {n > 0 ? (breakSet?.has(wordOffsets[i] ?? -1) ? <br /> : ' ') : null}
                 <span
                   data-testid="caption-word"
                   data-active={w.active ? '1' : '0'}
@@ -154,7 +175,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
                     ...(karaoke ? { background: `linear-gradient(90deg, ${st.highlightColor} ${pct}%, ${st.color} ${pct}%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } : {}),
                   }}
                 >
-                  {realRuns(w.text, wordStarts[i] ?? 0, runAnalysis)}
+                  {breakSet ? cutAtBreaks(w.text, wordOffsets[i] ?? 0, breakSet, (piece, before) => realRuns(piece, (wordStarts[i] ?? 0) + before, runAnalysis)) : realRuns(w.text, wordStarts[i] ?? 0, runAnalysis)}
                 </span>
               </React.Fragment>
             )

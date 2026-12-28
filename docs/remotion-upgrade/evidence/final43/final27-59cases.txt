@@ -1,0 +1,60 @@
+PASS lat-rlo-plain        export-vs-preview hot=0
+PASS lat-rlo-word         export-vs-preview hot=0  vs-plain-preview hot=26 glyphs-off=0
+PASS lat-rlo-uword        export-vs-preview hot=0  vs-plain-preview hot=26 glyphs-off=0
+PASS lat-rlo-uchar        export-vs-preview hot=0  vs-plain-preview hot=25 glyphs-off=0
+PASS lat-rlo-uline        export-vs-preview hot=0  vs-plain-preview hot=26 glyphs-off=0
+PASS lat-rlo-wrap-plain   export-vs-preview hot=0
+PASS lat-rlo-wrap-word    export-vs-preview hot=0  vs-plain-preview hot=35 glyphs-off=0
+PASS lat-rlo-wrap-uword   export-vs-preview hot=0  vs-plain-preview hot=36 glyphs-off=0
+PASS lat-rlo-wrap-uchar   export-vs-preview hot=0  vs-plain-preview hot=35 glyphs-off=0
+PASS lat-rlo-wrap-uline   export-vs-preview hot=0  vs-plain-preview hot=36 glyphs-off=0
+PASS ar-rlo-plain         export-vs-preview hot=0
+PASS ar-rlo-word          export-vs-preview hot=0  vs-plain-preview hot=156 glyphs-off=0
+PASS ar-rlo-uword         export-vs-preview hot=0  vs-plain-preview hot=156 glyphs-off=0
+PASS ar-rlo-uchar         export-vs-preview hot=0  vs-plain-preview hot=156 glyphs-off=0
+PASS ar-rlo-uline         export-vs-preview hot=0  vs-plain-preview hot=156 glyphs-off=0
+PASS ar-lro-plain         export-vs-preview hot=0
+PASS ar-lro-word          export-vs-preview hot=0  vs-plain-preview hot=114 glyphs-off=0
+PASS ar-lro-uword         export-vs-preview hot=0  vs-plain-preview hot=113 glyphs-off=0
+PASS ar-lro-uchar         export-vs-preview hot=0  vs-plain-preview hot=113 glyphs-off=0
+PASS ar-lro-uline         export-vs-preview hot=0  vs-plain-preview hot=114 glyphs-off=0
+PASS he-lro-plain         export-vs-preview hot=0
+PASS he-lro-word          export-vs-preview hot=0  vs-plain-preview hot=230 glyphs-off=0
+PASS he-lro-uword         export-vs-preview hot=0  vs-plain-preview hot=230 glyphs-off=0
+PASS he-lro-uchar         export-vs-preview hot=0  vs-plain-preview hot=759 glyphs-off=0
+PASS he-lro-uline         export-vs-preview hot=0  vs-plain-preview hot=233 glyphs-off=0
+PASS he-rlo-plain         export-vs-preview hot=0
+PASS he-rlo-word          export-vs-preview hot=0  vs-plain-preview hot=196 glyphs-off=0
+PASS he-rlo-uword         export-vs-preview hot=0  vs-plain-preview hot=194 glyphs-off=0
+PASS he-rlo-uchar         export-vs-preview hot=0  vs-plain-preview hot=228 glyphs-off=0
+PASS he-rlo-uline         export-vs-preview hot=0  vs-plain-preview hot=195 glyphs-off=0
+PASS he-wrap-plain        export-vs-preview hot=0
+PASS he-wrap-word         export-vs-preview hot=0  vs-plain-preview hot=358 glyphs-off=0
+PASS he-wrap-uword        export-vs-preview hot=0  vs-plain-preview hot=359 glyphs-off=0
+PASS he-wrap-uchar        export-vs-preview hot=0  vs-plain-preview hot=364 glyphs-off=0
+PASS he-wrap-uline        export-vs-preview hot=0  vs-plain-preview hot=359 glyphs-off=0
+PASS cap-lat-rlo          export-vs-preview hot=0
+PASS studio-lat-rlo       export-vs-preview hot=42
+PASS cap-ar-rlo           export-vs-preview hot=0
+PASS studio-ar-rlo        export-vs-preview hot=0
+PASS cap-ar-lro           export-vs-preview hot=0
+PASS studio-ar-lro        export-vs-preview hot=0
+PASS cap-he-lro           export-vs-preview hot=0
+PASS studio-he-lro        export-vs-preview hot=0
+PASS cap-he-rlo           export-vs-preview hot=0
+PASS studio-he-rlo        export-vs-preview hot=0
+PASS cap-he-wrap          export-vs-preview hot=0
+PASS studio-he-wrap       export-vs-preview hot=0
+PASS ctl-lat-plain        export-vs-preview hot=0
+PASS ctl-lat-uchar        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS ctl-lat-uword        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS ctl-wrap-plain       export-vs-preview hot=0
+PASS ctl-wrap-uchar       export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS ctl-wrap-uword       export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS ctl-he-plain         export-vs-preview hot=0
+PASS ctl-he-uchar         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS p2s-en               export-vs-preview hot=0
+PASS p2s-he               export-vs-preview hot=0
+PASS p2s-rlo              export-vs-preview hot=0
+PASS p2s-ar               export-vs-preview hot=0
+failures 0

@@ -116,11 +116,11 @@ describe('the real text of a right-to-left paragraph, as the exporter draws it',
   it('writes the characters drawn inside a left-to-right run of a right-to-left paragraph as direction: ltr spans, and nothing else', () => {
     const text = 'שלום עולם 1,234.5 abc, (d) abc'
     const a = analyzeRuns(text)
-    // The number, the comma after "abc" (between two Latin letters it is Latin) and the pair around "d".
-    expect(ltrChars(realRuns(text, 0, a))).toBe('1,234.5,()')
-    expect(html(realRuns(text, 0, a)).replace(/<span[^>]*>[^<]*<\/span>/g, '')).toBe('שלום עולם  abc d abc')
+    // The number, the word "abc," (its letters go with the comma that is Latin between two Latin letters) and the word "(d)" (its letter goes with its brackets, final43).
+    expect(ltrChars(realRuns(text, 0, a))).toBe('1,234.5abc,(d)')
+    expect(html(realRuns(text, 0, a)).replace(/<span[^>]*>[^<]*<\/span>/g, '')).toBe('שלום עולם    abc')
     const b = 'שלום עולם abc (d)'
-    expect(ltrChars(realRuns(b, 0, analyzeRuns(b)))).toBe('()')
+    expect(ltrChars(realRuns(b, 0, analyzeRuns(b)))).toBe('(d)')
     // Hebrew only: punctuation is right to left (odd level), a number is not.
     expect(ltrChars(realRuns('שלום, עולם (x) 12', 0, analyzeRuns('שלום, עולם (x) 12')))).toBe('12')
   })
