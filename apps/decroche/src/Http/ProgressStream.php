@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Ai\ProviderProblem;
 use App\Call\CallException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,6 +24,7 @@ final readonly class ProgressStream
     public function __construct(
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private ?ProviderProblem $problem = null,
     ) {
     }
 
@@ -47,9 +49,10 @@ final readonly class ProgressStream
         }
         $translator = $this->translator;
         $logger = $this->logger;
+        $problem = $this->problem;
         $locale = $request->getLocale();
 
-        return new StreamedResponse(static function () use ($work, $error, $translator, $logger, $locale): void {
+        return new StreamedResponse(static function () use ($work, $error, $translator, $logger, $problem, $locale): void {
             // The work runs while the answer is sent, once the request is over: its language is set again.
             if ($translator instanceof LocaleAwareInterface) {
                 $translator->setLocale($locale);
@@ -70,6 +73,10 @@ final readonly class ProgressStream
                 // A refusal the user can act on (a spent quota, an abandoned call) is said as is, not as a failure.
                 if ($e instanceof CallException) {
                     $failure['error'] = $translator->trans($e->getMessage());
+                }
+                // The provider said why (no key saved, key refused, rate limit): say that, not "the model is unreachable". Never the key or the payload.
+                elseif (null !== $problem && null !== $problem->kind()) {
+                    $failure['error'] = $translator->trans('ai.problem.'.$problem->kind(), ['%seconds%' => $problem->retryAfter() ?? 20]);
                 }
                 $send(['t' => 'error'] + $failure);
             }
