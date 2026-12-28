@@ -30,6 +30,7 @@ import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
+import { createEyeCheck } from './outreach/EyeContactReport.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { finishWanted, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
@@ -363,6 +364,7 @@ export function OutreachStudio() {
       const hit = outLines([{ startMs: ms, endMs: ms + 1, text: '.' }])[0];
       const v = container.querySelector('[data-editor-video] video');
       if (hit && v) { v.currentTime = hit.startMs / 1000; v.play?.().catch(() => {}); }
+      return !!(hit && v);
     },
     rerender: () => render(), ui: { el, button },
   });
@@ -1832,43 +1834,18 @@ export function OutreachStudio() {
     return box;
   }
 
-  // An eye-contact check of the recording you have: a handful of frames looked at in this browser (nothing is uploaded).
-  let eyeCheck = null; // { state:'working'|'done'|'error', url, result?, message? }
-  function renderEyeCheck() {
-    const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
-    box.setAttribute('data-outreach-eye-check', '');
-    box.appendChild(el('div', 'text-sm font-bold', 'Eye contact in your recording'));
-    const status = el('div', 'flex flex-col gap-1 text-xs'); status.setAttribute('role', 'status');
-    const has = !!draft.video?.url;
-    eyeCheck = soundCheckFor(eyeCheck, source()?.url); // a result belongs to the recording it was measured on
-    const run = button(eyeCheck?.state === 'working' ? 'Checking…' : eyeCheck?.state === 'done' ? 'Check again' : 'Check eye contact', { small: true });
-    run.setAttribute('data-eye-check-run', '');
-    run.disabled = !has || eyeCheck?.state === 'working';
-    run.addEventListener('click', async () => {
-      const checked = source().url;
-      eyeCheck = { state: 'working', url: checked }; render();
-      try {
-        const { analyseFaces } = await import('../lib/outreach/faceFrame.js');
-        const { eye } = await analyseFaces(checked, { duration: source().duration });
-        if (!soundCheckFor({ url: checked }, source()?.url)) return; // the recording changed while this was running: ignore the answer
-        eyeCheck = { state: 'done', url: checked, result: eye };
-      } catch (err) { if (!soundCheckFor({ url: checked }, source()?.url)) return; eyeCheck = { state: 'error', url: checked, message: err?.message || 'The eye contact could not be checked.' }; }
-      render();
-    });
-    if (!has) status.appendChild(el('p', 'text-white/50', 'Record or add a video first.'));
-    else if (!eyeCheck) status.appendChild(el('p', 'text-white/50', 'Looks at a few frames in this browser to see how often you look toward the camera. The first time downloads a face model of about 4 MB, which your browser then keeps. Nothing is uploaded.'));
-    if (eyeCheck?.state === 'working') status.appendChild(el('p', 'text-white/70', 'Looking at your recording…'));
-    if (eyeCheck?.state === 'error') status.appendChild(el('p', 'text-amber-300', eyeCheck.message));
-    if (eyeCheck?.state === 'done') {
-      const r = eyeCheck.result;
-      const tone = r.state === 'good' ? 'text-emerald-300' : r.state === 'unsure' ? 'text-white/70' : r.state === 'ok' ? 'text-amber-300' : 'text-red-300';
-      const head = r.state === 'unsure' ? 'Not sure' : `${r.percent}% toward the camera · ${r.state === 'good' ? 'Good' : r.state === 'ok' ? 'Could be better' : 'Needs work'}`;
-      status.appendChild(el('p', `text-sm font-bold ${tone}`, head));
-      r.notes.forEach((n) => status.appendChild(el('p', 'text-white/70', n)));
-    }
-    box.append(run, status);
-    return box;
-  }
+  // An eye-contact check of the recording you have: the recording is read a few times a second in this browser (nothing is uploaded),
+  // then an estimated report with a timeline, ranges that jump the preview, and teleprompter advice. See outreach/EyeContactReport.js.
+  const eyeCheck = createEyeCheck({
+    el, button,
+    getUrl: () => source()?.url,
+    getDuration: () => source()?.duration,
+    scan: async (url, o) => (await import('../lib/outreach/vision/scan.js')).scanVideo(url, o),
+    ask: async (o) => (await import('./outreach/AskDialog.js')).askConfirm({ ...o, confirmLabel: 'Download', cancelLabel: 'Not now' }),
+    rerender: () => render(),
+    seek: (t) => editActions.seekMs(t * 1000),
+  });
+  const renderEyeCheck = () => eyeCheck.render();
 
   // How you look on camera: face, hands and posture from one pass over the recording, in this browser (nothing is uploaded).
   const presenter = createPresenterCheck({
