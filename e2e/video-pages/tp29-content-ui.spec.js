@@ -181,6 +181,8 @@ test('TP29b button kinds picker in the editor: kind fills the text, bad destinat
   await url.fill('abc');
   await expect(p.locator('[data-cta-error]').first()).toContainText('phone number');
   await url.fill('+1 555 123 4567');
+  await expect(url).toHaveValue('+1 555 123 4567');   // kept as typed until the box is left
+  await url.blur();
   await expect(p.locator('[data-cta-error]')).toHaveCount(0);
   await expect(url).toHaveValue(/^tel:\+?1555/);
   await kinds.nth(2).selectOption('email');
@@ -188,6 +190,7 @@ test('TP29b button kinds picker in the editor: kind fills the text, bad destinat
   await url.fill('nobody');
   await expect(p.locator('[data-cta-error]').first()).toContainText('email address');
   await url.fill('hello@brightstudio.test');
+  await url.blur();
   await expect(url).toHaveValue('mailto:hello@brightstudio.test');
   await p.screenshot({ path: 'docs/video-pages/browser-results/tp29-button-kinds.png' });
   await modal.getByRole('button', { name: 'Save', exact: true }).click();

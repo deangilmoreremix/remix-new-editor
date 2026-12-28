@@ -76,7 +76,7 @@
     "Products and services for a prospect keep their picture, the published price and the approved link (a price only when the business published one).",
     "Show this prospect's own page (Design tab, next to Preview as): a read-only switch that shows the page exactly as that prospect's link does (video, thumbnail, logo, products, offer). Switch it off to edit; nothing unsaved is lost.",
     "Button types in the editor (hero, text-and-buttons card and bottom button bar): Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email. Picking one fills the text (your own wording is kept) and checks the link (https, tel:, mailto:, booking page) with a plain message under the box. Existing buttons stay Custom.",
-    "Lead form: when the page has a consent notice, a tick box is required before anything is sent and the tick is sent with the lead; failures show a plain message (a box to fill in, the consent tick, too many attempts, no connection), a double tap sends once and a retry of the same answers is stored once. The email sign-up box follows the same rules."
+    "Lead form: when the page has a consent notice, a tick box is required before anything is sent and the tick is sent with the lead; failures show a plain message (a box to fill in, the consent tick, too many attempts, no connection), a double tap sends once and a retry of the same answers is stored once. The email sign-up box and the List Builder form (and its gate) follow the same rules: a hidden box scripts fill (kept off-screen, never shown to people) and, with a consent notice, the same required tick. A number typed into a button's link stays as typed until you leave the box, then becomes tel:. A bottom bar set to Call business or Send email opens tel: or mailto:."
   ],
   "featureExplanations": [
     {
@@ -329,7 +329,7 @@
     "The eight button kinds (Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email) are checked by one validator; the editor's button boxes still take a label and a link you type",
     "Lead forms are checked on the server (required boxes, valid email, a hidden field that scripts fill, one lead per press of Send); this checks answers, it does not stop every spam submission",
     "The thumbnail step takes a frame only from a video file; YouTube, Vimeo and Wistia show the provider's own picture, so upload a picture for those prospects. Thumbnail styles that need a QR code are not offered here.",
-    "The consent tick is required in the page's own forms; the saved server rules for consent are not part of this app's lead function yet, so a visitor who bypasses the page is not stopped by the server."
+    "The consent tick is required in the page's own forms. The lead function refuses a submission that says consent was not given on a page with a consent notice once this change is deployed; a submission that sends no consent answer (an older cached page) is still accepted."
   ],
   "limitationDetails": [
     {

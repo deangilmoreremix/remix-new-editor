@@ -412,3 +412,19 @@ Ported only the gaps left by the native remix pass above. Evidence is vitest/jsd
 **Not ported / differences from OHB.** The OHB React `PersonalThumbnails.tsx`, `CampaignPanel.tsx` and `PageEditor.tsx` do not exist in remix (vanilla DOM): the same behaviour was built into the existing panel and studio. OHB's `CTA_PRESETS` table is replaced by remix's own `ctaKinds.js`. No new template, editor or player.
 
 **Not verified / remaining.** The real YouTube/Vimeo/Wistia players and the provider pictures; frame capture from a real hosted video needs the storage host to send CORS headers (a video or logo host without it is reported and left out, never faked); the deployed `lead-capture` function does not enforce consent (the page requires the tick and sends it; the server ignores it, so server-side enforcement is a separate deploy of the function); the optin (List Builder) form's own consent line is not added (error text only); the stand-in stores uploads as raw form data, so the made thumbnail's pixels were not decoded by the browser in the YouTube facade (the request for the prospect's own picture is asserted instead). No migration, key or paid call is needed.
+
+
+## Task 06 browser-pass port (from OpenHiggsBolt `5935e93a`, read only)
+
+Ported only the gaps. Evidence: vitest/jsdom (`task06BrowserPass.test.jsx`, `lead-capture-handler.test.js`) and real Chromium against STAND-INS (`e2e/video-pages/tp30-browser-pass-port.spec.js`, `tp29-content-ui.spec.js` TP29b updated for blur cleaning). Not production verification.
+
+| # | OHB fix | Remix state | Result |
+|---|---|---|---|
+| 1 | Optin form, gate and EmailSignup send honeypot, consent and one submissionId | Page lead form had them; EmailSignup had consent but no honeypot; the List Builder form and its gate had neither | New `editor/leadGuards.js` (honeypot `website` off-screen, aria-hidden, tabindex -1; consent box when the page has a notice; `GUARD_KEYS` dropped from answers). `optinForm.jsx` (inline + gate) and `EmailSignup` use it; the honeypot and consent travel in the `onLead` meta (`hp`, `consent`) to `submitPageLead` (`hp` argument; global `[data-pk-hp]` read stays as the fallback). Stable `submissionId` was already present (`submissionIdFor`, same answers = same id) |
+| 2 | Click-demo layer never hid on the inline form | Same defect | Tap or the "Show for" seconds hides it (`optinForm.jsx`); the gate already did |
+| 3 | Typed phone rewritten per key press | Same defect (`storeDestination` in `onChange`) | `CtaKindFields.jsx` keeps the raw text and cleans on blur; `buttonHref` renders a raw or stored value as `tel:` / `mailto:` for Hero and button-card buttons |
+| 4 | Bottom bar Call / Email typed value drawn as `#lead` | Same defect | `CtaBar` takes `ctaKind` and builds `tel:` / `mailto:` via `buildCta` |
+| 5 | Preset fills a placeholder label | `Button` only | `PLACEHOLDER_LABELS` = `Button`, `Book a Free Consultation`; an owner's own label is kept |
+| 6 | Server consent | Not enforced in `supabase/functions/lead-capture` | `pageConsentProblem` (`logic.ts`): refused (400, `code: CONSENT`) only for an explicit `consent: false` on a page whose `config.consent.notice` is set; no `consent` at all (old cached clients) stays accepted. Test in `src/test/lead-capture-handler.test.js` |
+
+**Deployment dependency.** `supabase/functions/lead-capture` must be redeployed (not done here) for item 6; until then the page's own tick still blocks the send in the browser.
