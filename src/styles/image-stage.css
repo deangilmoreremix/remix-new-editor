@@ -21,3 +21,16 @@
 .ims-compare-range { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; }
 /* Inside the detail popup the stage takes the whole media column. */
 .mdv-media-wrap.mdv-has-stage, .mdv-media-wrap.mdv-has-stage .mdv-media-inner { width: 100%; height: 100%; min-height: 420px; }
+/* A transformed or blurred ancestor traps position:fixed inside the popup: lift that while the picture is full screen. */
+.mdv-overlay:has(.ims.is-fullscreen), .mdv-overlay:has(.ims.is-fullscreen) :has(.ims.is-fullscreen) {
+  transform: none !important; filter: none !important; backdrop-filter: none !important; contain: none !important; will-change: auto !important;
+}
+.mdv-overlay:has(.ims.is-fullscreen) .mdv-nav, .mdv-overlay:has(.ims.is-fullscreen) .mdv-model-badge { display: none; }
+/* On narrow screens the media column grows with its tools instead of clipping them. */
+@media (max-width: 900px) {
+  .mdv-media-panel:has(.mdv-has-stage) { height: auto !important; max-height: none !important; min-height: 0 !important; flex: 0 0 auto !important; overflow: visible !important; }
+  .mdv-media-wrap.mdv-has-stage, .mdv-media-wrap.mdv-has-stage .mdv-media-inner { height: auto; max-height: none; min-height: 0; }
+  .mdv-has-stage .ims:not(.is-fullscreen) .ims-frame { flex: none; height: 46vh; }
+}
+/* The model badge would sit on the editing tools; the model is already in the details. */
+.mdv-media-panel:has(.mdv-has-stage) .mdv-model-badge { display: none; }
