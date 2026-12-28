@@ -540,6 +540,10 @@
     {
       "question": "Can a prospect's page use a YouTube, Vimeo or Wistia video?",
       "answer": "Yes. A prospect's own video can be a direct https video file or a YouTube, Vimeo or Wistia link. It plays in the page's own player (nothing is downloaded or re-hosted), and if the provider blocks it the visitor sees a message with a link to watch it on the provider. A video your business profile does not approve is never shown."
+    },
+    {
+      "question": "What headline does a prospect with no business name get?",
+      "answer": "A generic but friendly one: \"We created this video specifically for you.\" (with their first name when known). It never shows an empty headline or a {{ }} placeholder."
     }
   ],
   "glossary": {
@@ -556,7 +560,8 @@
     "Pick a Featured item that has a picture and a price, so the top of the page is complete.",
     "Booking-link and purchase-link clicks only show interest. A booking or sale is not counted until a calendar or checkout confirms it.",
     "Download the QR code after you publish, so it carries the final link.",
-    "Hover, focus or tap the small i beside a control for a short explanation; press Escape or tap elsewhere to close it."
+    "Hover, focus or tap the small i beside a control for a short explanation; press Escape or tap elsewhere to close it.",
+    "A prospect with no business name or first name still gets a safe personal headline (\"We created this video specifically for you.\"), never an empty headline or a leftover {{ }} token."
   ],
   "bestPractices": [
     "Publish, then test the public link yourself before sharing."

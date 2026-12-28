@@ -29,6 +29,29 @@ async function loadServerModules() {
 }
 export async function closeServerModules() { if (ssr) { const v = await ssr; ssr = null; await v.close(); } }
 
+/**
+ * supabase-js uploads a File/Blob as multipart/form-data. Real storage keeps the file itself, so the stand-in unwraps it the same way
+ * (the file part's bytes and its own content type); anything that is not multipart is kept as sent.
+ */
+export function unwrapUpload(contentType, body) {
+  const m = /multipart\/form-data;\s*boundary=("?)([^";]+)\1/i.exec(contentType || '');
+  if (!m || !body?.length) return { type: contentType || 'application/octet-stream', body: body || Buffer.alloc(0) };
+  const delim = Buffer.from(`--${m[2]}`);
+  let at = body.indexOf(delim); let found = null;
+  while (at !== -1) {
+    const start = at + delim.length;
+    if (body.subarray(start, start + 2).toString() === '--') break;
+    const next = body.indexOf(delim, start);
+    if (next === -1) break;
+    const part = body.subarray(start + 2, next - 2);   // drop the CRLF after the boundary and the CRLF before the next one
+    const split = part.indexOf('\r\n\r\n');
+    const head = part.subarray(0, split).toString();
+    if (/filename=|content-type:/i.test(head) || !found) found = { type: /content-type:\s*([^\r\n]+)/i.exec(head)?.[1]?.trim() || 'application/octet-stream', body: part.subarray(split + 4) };
+    at = next;
+  }
+  return found || { type: contentType, body };
+}
+
 export const SUPABASE_URL = 'https://fake-supabase.test';
 export const ANON_KEY = 'anon-test';
 export const SERVICE_KEY = 'service-test';
@@ -301,7 +324,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
         const path = decodeURIComponent(up[1]);
         if (!who.sub) return route.fulfill({ status: 403, headers: cors, contentType: 'application/json', body: JSON.stringify({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }) });
         if (files.has(path)) return route.fulfill({ status: 409, headers: cors, contentType: 'application/json', body: JSON.stringify({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }) });
-        files.set(path, { type: h['content-type'] || 'application/octet-stream', body: req.postDataBuffer() || Buffer.alloc(0) });
+        files.set(path, unwrapUpload(h['content-type'], req.postDataBuffer()));
         return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ Key: `uploads/${path}`, Id: path }) });
       }
       if (pathname.startsWith('/rest/v1/')) {
