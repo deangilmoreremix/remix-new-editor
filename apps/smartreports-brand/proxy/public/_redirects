@@ -1,4 +1,4 @@
 # smartreports.smartvid.app -> the Beam pod. One forced rewrite: every path, query and header goes through, and the browser keeps seeing
 # smartreports.smartvid.app (so the session cookie belongs to that host). The ! makes the rule apply even if a file with that path exists.
-# Replace BEAM-ADDRESS with the pod's address after the first deploy (`beam deployment list`); it stays the same across redeploys.
-/*  https://BEAM-ADDRESS.app.beam.cloud/:splat  200!
+# Beam stub endpoint for deployment smartreports (stub b6f1eeea-ce34-4200-a56d-b988b318bb38, v1). Stable across redeploys of this deployment.
+/*  https://b6f1eeea-ce34-4200-a56d-b988b318bb38-3000.app.beam.cloud/:splat  200!

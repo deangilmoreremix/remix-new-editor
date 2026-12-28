@@ -280,7 +280,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const speak = createSpeaker({ keys, model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' });
       freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyConfig, publicApi, edgar }, marketOptions: { keys: keyConfig, pub: publicApi, edgar }, narrate,
         // The video report's optional voiceover (the person's own OpenAI key only) and the Remotion licence key the operator holds ('free-license' by default).
-        speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license' });
+        speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license',
+        // The optional Browser AI page stays off unless the operator names a host to load models from (BROWSER_AI_MODEL_HOST); BROWSER_AI_MODELS adds or supplies details for models.
+        browserAi: { hostValue: process.env.BROWSER_AI_MODEL_HOST || '', modelsJson: process.env.BROWSER_AI_MODELS || '' } });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
   createGatewayFromEnv(process.env, { freeAudit, keys }).listen(port, '0.0.0.0', () => console.log(`smartreports gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));

@@ -637,3 +637,42 @@ describe('Save again after a failed save', () => {
     expect(createPageFromVideo.mock.calls[0][2].template).not.toBe(createPageFromVideo.mock.calls[1][2].template);
   });
 });
+
+describe('a SmartReports audit seed', () => {
+  const seed = {
+    eyebrow: 'A review made for you', headline: 'A closer look at Acme Plumbing\'s online presence', subhead: 'What an audit found.', bullets: [],
+    button: { label: 'Book a visit', url: 'https://acme.example/book' },
+    sections: [{ eyebrow: 'Found on your website', title: 'What an audit of your site found', text: '• No video found on 6 pages read (seen on acme.example, 2026-06-01)' }],
+    accent: '',
+  };
+  const flushAll = async () => { for (let i = 0; i < 6; i += 1) await tick(); };
+  beforeEach(() => { document.body.innerHTML = ''; document.body.style.overflow = ''; });
+  const openWith = (extra) => {
+    const mountPageEditor = vi.fn(() => ({ destroy() {} }));
+    openLandingPagePicker({ ...extra, deps: { loadCustomers: async () => ({ customers: [], activeId: '' }), mountPageEditor, mountEditablePage: () => ({ destroy() {} }) } });
+    return { mountPageEditor };
+  };
+
+  it('opens with no video, puts the audit\'s copy into the chosen design and says so; nothing is saved', async () => {
+    const createPageFromVideo = vi.fn();
+    const mountPageEditor = vi.fn(() => ({ destroy() {} }));
+    openLandingPagePicker({ auditSeed: seed, deps: { loadCustomers: async () => ({ customers: [], activeId: '' }), mountPageEditor, createPageFromVideo, mountEditablePage: () => ({ destroy() {} }) } });
+    await flushAll();
+    document.querySelector('[data-design-grid] button').click(); await flushAll();
+    const data = JSON.stringify(mountPageEditor.mock.calls[0][1].data);
+    expect(data).toContain('A closer look at Acme Plumbing');
+    expect(data).toContain('seen on acme.example, 2026-06-01');
+    expect(document.querySelector('[data-smartreports-audit-note]')?.textContent).toMatch(/From your SmartReports audit/);
+    expect(createPageFromVideo).not.toHaveBeenCalled();
+    const save = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Save as my page');
+    expect(save.disabled).toBe(true);   // a page needs the person's own video or picture first
+  });
+
+  it('changes nothing without a seed', async () => {
+    const { mountPageEditor } = openWith({ video: VIDEO });
+    await flushAll();
+    document.querySelector('[data-design-grid] button').click(); await flushAll();
+    expect(JSON.stringify(mountPageEditor.mock.calls[0][1].data)).not.toContain('A closer look at');
+    expect(document.querySelector('[data-smartreports-audit-note]')).toBeNull();
+  });
+});

@@ -16,6 +16,11 @@ describe('readSessionAnswer', () => {
     expect(readSessionAnswer(200, { url: 'nonsense' })).toEqual({ problem: 'unavailable' });
     expect(readSessionAnswer(200, {})).toEqual({ problem: 'unavailable' });
   });
+  it('never frames an address that carries a username or password', () => {
+    expect(readSessionAnswer(200, { url: 'https://user:pw@smartreports.example.com/_gate/exchange?token=a' })).toEqual({ problem: 'unavailable' });
+    expect(readSessionAnswer(200, { url: 'https://user@smartreports.example.com/x' })).toEqual({ problem: 'unavailable' });
+    expect(readSessionAnswer(200, { url: 'http://u:p@localhost:3000/x' })).toEqual({ problem: 'unavailable' });
+  });
   it('tells locked, not set up and a plain failure apart', () => {
     expect(readSessionAnswer(401, {})).toEqual({ problem: 'locked' });
     expect(readSessionAnswer(403, { error: 'PAYMENT_REQUIRED' })).toEqual({ problem: 'locked' });
