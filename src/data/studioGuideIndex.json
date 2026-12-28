@@ -372,8 +372,8 @@
         "slug": "smartreports",
         "name": "SmartReports",
         "route": "smartreports",
-        "shortDescription": "Audit a local business and export the report.",
-        "features": 20,
+        "shortDescription": "Audit a business website, compare it with competitors and build the report and proposal.",
+        "features": 25,
         "thumbnail": "/guides/smartreports/overview.webp"
       },
       {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Task 07, remix host: the SmartReports page believes a message only from its own frame, at the service's origin, and only a well-formed one. It answers a hello with
-// the actions THIS site can open (not Video Pages: this site's picker has no "create from a website" start), and each action only opens a studio with the business filled in.
+// the actions THIS site can open (Video Pages opens its picker with the audit's text copy seeded, as a draft), and each action only opens a studio with the business filled in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../lib/clerkEntitlements.js', () => ({ hasPaidAccess: () => true, waitForClerkLoaded: async () => ({ addListener: () => () => {} }) }));
@@ -35,13 +35,13 @@ describe('SmartReports page: messages from its frame', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); go.calls.length = 0; });
   afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); vi.restoreAllMocks(); delete window.Clerk; });
 
-  it('offers practice, thumbnail, personalize and outreach, but not Video Pages', () => { expect(HOST_ACTIONS).toEqual(['practice', 'thumbnail', 'personalize', 'outreach']); });
+  it('offers practice, thumbnail, Video Pages, personalize and outreach', () => { expect(HOST_ACTIONS).toEqual(['practice', 'thumbnail', 'video-page', 'personalize', 'outreach']); });
 
   it('answers a hello with the offered actions, to the frame origin only', async () => {
     const { send, post } = await mount();
     send({ type: 'smartreports:hello', v: 1 });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'personalize', 'outreach'] }, ORIGIN]);
+    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'] }, ORIGIN]);
   });
 
   it('ignores another origin, another window, a bad shape or an action this site does not offer', async () => {
@@ -49,7 +49,7 @@ describe('SmartReports page: messages from its frame', () => {
     send({ type: 'smartreports:hello', v: 1 }, { origin: 'https://evil.example' });
     send(handoff('practice'), { origin: 'https://evil.example' });
     send(handoff('practice'), { source: window }); send(handoff('practice'), { source: null });
-    send({ ...handoff('practice'), v: 9 }); send(handoff('video-page')); send(handoff('delete-everything')); send(handoff('practice', { business: { name: '' } })); send('practice'); send(null);
+    send({ ...handoff('practice'), v: 9 }); send(handoff('delete-everything')); send(handoff('practice', { business: { name: '' } })); send('practice'); send(null);
     await flush();
     expect(post).not.toHaveBeenCalled(); expect(go.calls).toEqual([]); expect(localStorage.getItem(BRIEFING_KEY)).toBeNull();
   });
@@ -97,7 +97,17 @@ describe('SmartReports page: messages from its frame', () => {
     await runHandoff({ action: 'thumbnail', payload: body() }, { openDesigner: (ctx) => { opened.push(ctx); } });
     expect(opened).toHaveLength(1);
     expect(opened[0]).toMatchObject({ source: 'smartreports', personalization: { businessName: 'Acme Plumbing', website: 'https://acme.example/', brandColor: '#0057b8' } });
-    expect(await runHandoff({ action: 'video-page', payload: body() })).toMatch(/not available/);
+    expect(await runHandoff({ action: 'nothing-here', payload: body() })).toMatch(/not available/);
+  });
+
+  it('video page opens the Video Pages picker with the audit\'s text copy ready: no video, nothing saved, and a notice when there is no business name', async () => {
+    const opened = [];
+    expect(await runHandoff({ action: 'video-page', payload: body() }, { openVideoPages: (o) => { opened.push(o); } })).toBe('');
+    expect(opened).toHaveLength(1);
+    expect(opened[0].auditSeed.headline).toMatch(/Acme Plumbing/);
+    expect(opened[0]).not.toHaveProperty('video');
+    expect(await runHandoff({ action: 'video-page', payload: body({ business: { name: '' } }) }, { openVideoPages: (o) => { opened.push(o); } })).toMatch(/no business name/);
+    expect(opened).toHaveLength(1);
   });
 
   it('personalize opens the Personalization modal with no picture or video, the business filled in, and generates nothing', async () => {

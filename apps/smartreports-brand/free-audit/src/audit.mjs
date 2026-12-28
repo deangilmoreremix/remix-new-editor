@@ -86,12 +86,12 @@ export async function runAudit(input, opts = {}) {
   progress('Fetching the homepage and key pages', 0.08);
   // One more try when the homepage timed out or failed to answer; a blocked address or a page that is not a web page is not retried.
   let site;
-  try { site = await crawl(startUrl, { maxPages: opts.maxPages || (light ? 3 : 8), fetchOptions }); } catch (e) {
+  try { site = await crawl(startUrl, { maxPages: opts.maxPages || (light ? 3 : 8), fetchOptions, now }); } catch (e) {
     if (!e || (e.code !== 'TIMEOUT' && e.code !== 'HOME_ERROR') || (opts.signal && opts.signal.aborted)) throw e;
     progress('The homepage did not answer; trying once more', 0.1);
     await sleepMs(opts.retryWaitMs ?? 1500);
     if (opts.signal && opts.signal.aborted) throw e; // cancelled during the wait: do not start another crawl
-    site = await crawl(startUrl, { maxPages: opts.maxPages || (light ? 3 : 8), fetchOptions });
+    site = await crawl(startUrl, { maxPages: opts.maxPages || (light ? 3 : 8), fetchOptions, now });
   }
   progress('Reading the pages', 0.12);
 
@@ -188,7 +188,16 @@ export async function runAudit(input, opts = {}) {
   // Every finding says when it was collected and where it was seen: a page address, or a short description for lookups that are not pages (DNS records).
   const collectedAt = new Date(now()).toISOString();
   const sourceOf = (c) => (c.id === 'domain' ? `DNS and registration records for ${site.host}` : c.id === 'footprint' ? 'OpenStreetMap, Wikidata, GLEIF and other public records' : c.id === 'performance' || c.id === 'visual' ? `${site.home.url} (opened in a browser)` : site.home.url);
-  for (const c of categories) for (const fd of c.findings) { fd.collectedAt = collectedAt; if (!fd.source) fd.source = sourceOf(c); }
+  // A finding about one page says when that page was fetched; the pages (and robots.txt and the sitemap) each carry their own time. Anything else gets the audit-wide time.
+  const fetchedAtOf = new Map();
+  const keyOf = (u) => { try { const x = new URL(u); x.hash = ''; return x.href.replace(/\/$/, ''); } catch { return String(u); } };
+  for (const p of site.pages) if (p.fetchedAt) fetchedAtOf.set(keyOf(p.url), p.fetchedAt);
+  if (site.robots && site.robots.fetchedAt) fetchedAtOf.set(keyOf(site.robots.url), site.robots.fetchedAt);
+  if (site.sitemap && site.sitemap.fetchedAt && site.sitemap.url) fetchedAtOf.set(keyOf(site.sitemap.url), site.sitemap.fetchedAt);
+  for (const c of categories) for (const fd of c.findings) {
+    if (!fd.source) fd.source = sourceOf(c);
+    fd.collectedAt = fd.collectedAt || fetchedAtOf.get(keyOf(fd.source)) || collectedAt;
+  }
 
   // A browser was asked for but speed and look were not measured (refused page, browser down, or a category with only info lines such as "Lighthouse could not score the homepage", which has no score): the overall score is then over the other checks only.
   const missing = browserRun ? ['performance', 'visual'].filter((id) => !categories.some((c) => c.id === id && c.score !== null)).map((id) => ({ id, title: id === 'performance' ? 'Speed' : 'Look and mobile' })) : [];

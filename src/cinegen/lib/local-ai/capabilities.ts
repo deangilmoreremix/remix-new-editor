@@ -1,5 +1,6 @@
 // [remix] Port I1: what this browser can run. Pure over an injectable environment so it is unit-testable; `detectCapabilities()` probes the real one.
-import type { Backend } from './catalog';
+import type { Backend, ModelEntry } from './catalog';
+import { needsShaderF16 } from './backend-rules.js';
 
 export interface EnvProbe {
   hasWebGpu: boolean;
@@ -68,6 +69,20 @@ export async function detectCapabilities(): Promise<Capabilities> { return descr
 export function pickBackend(c: Pick<Capabilities, 'backends'>, prefer?: Backend): Backend | null {
   if (prefer && c.backends.includes(prefer)) return prefer;
   return c.backends[0] ?? null;
+}
+
+/** Whether `m` on its WebGPU path needs the adapter's `shader-f16` feature (only the text model's q4f16 file does). Same rule the worker applies. */
+export function modelNeedsShaderF16(m: Pick<ModelEntry, 'kind' | 'dtype'>): boolean { return m.kind === 'text' && needsShaderF16(m.dtype?.webgpu); }
+
+/**
+ * The backend the worker will really use for `m` on this device. ONE rule shared by the panel (size shown), the manager (storage check, marker) and,
+ * through backend-rules.js, the worker: WebGPU only when an adapter exists AND, for fp16 models, the adapter offers `shader-f16`; otherwise WASM.
+ * A model that does not need fp16 keeps WebGPU on an adapter without it. `preferred` is honoured when usable. null = nothing can run it.
+ */
+export function resolveBackend(m: Pick<ModelEntry, 'kind' | 'dtype'>, c: Pick<Capabilities, 'backends' | 'hasShaderF16'>, preferred?: Backend): Backend | null {
+  const usable = (b: Backend) => (b === 'webgpu' ? c.backends.includes('webgpu') && (!modelNeedsShaderF16(m) || c.hasShaderF16 === true) : c.backends.includes('wasm'));
+  if (preferred && usable(preferred)) return preferred;
+  return (['webgpu', 'wasm'] as const).find(usable) ?? null;
 }
 
 export interface QuotaCheck { ok: boolean; needBytes: number; freeBytes: number | null; message?: string }

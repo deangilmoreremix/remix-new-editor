@@ -51,6 +51,7 @@ export class AudioModelManager {
   private listeners = new Set<() => void>();
   private queue: Job[] = [];
   private running: Job | null = null;
+  private runningDone: Promise<void> | null = null;
   private seq = 0;
   private consents: Record<string, { at: number; optedIn: boolean }> = {};
   private armedLoss = new Set<string>();
@@ -191,8 +192,9 @@ export class AudioModelManager {
     if (this.running || this.queue.length || this.installs.has(id)) return false;
     const rt = this.runtimes.get(id); if (!rt) return false;
     this.runtimes.delete(id);
-    await rt.dispose().catch(() => undefined);
+    // patch BEFORE awaiting dispose: a concurrent install() can publish downloading/ready during the await, and a late patch would overwrite it
     this.patch(id, { status: 'absent', progress: 0, message: 'Unloaded', error: undefined });
+    await rt.dispose().catch(() => undefined);
     return true;
   }
 
@@ -202,6 +204,7 @@ export class AudioModelManager {
     this.cancelInstall(id);
     for (const j of [...this.queue, ...(this.running ? [this.running] : [])].filter((q) => q.model.id === id)) this.cancelJob(j.id);
     await this.installs.get(id)?.promise.catch(() => undefined);
+    await this.runningDone?.catch(() => undefined); // a cancelled job's inference may still be running: never dispose under it
     const rt = this.runtimes.get(id); this.runtimes.delete(id);
     await rt?.dispose().catch(() => undefined);
     await this.deps.deleteCache(m).catch(() => undefined);
@@ -227,13 +230,15 @@ export class AudioModelManager {
             if (!this.runtimes.has(id)) { onProgress('Preparing model…'); await this.install(id); }
             const rt = this.runtimes.get(id); if (!rt) throw new ManagerError('failed', 'Model is not loaded.');
             if (ctl.signal.aborted) throw cancelled();
-            // A stop must be felt at once: the sentence being spoken cannot be interrupted inside the runtime, so its result is dropped
-            // instead of waited for (it finishes in the background; it cannot start another sentence, see kokoroRuntime).
-            const generateAbortable = (r: ModelRuntime) => new Promise<RawAudio>((res, rej) => {
-              const onAbort = () => rej(cancelled());
+            // A stop is felt at once by the caller (its promise rejects now), but the runtime cannot interrupt the sentence it is
+            // speaking, so the queue slot stays occupied until that work really settles. Otherwise the next job would run on the same
+            // runtime at the same time, and unload()/remove() could dispose it mid-inference. A late result is discarded.
+            const generateAbortable = async (r: ModelRuntime): Promise<RawAudio> => {
+              const onAbort = () => reject(cancelled());
               ctl.signal.addEventListener('abort', onAbort, { once: true });
-              r.generate(req, { signal: ctl.signal, onProgress }).then(res, rej).finally(() => ctl.signal.removeEventListener('abort', onAbort));
-            });
+              try { return await r.generate(req, { signal: ctl.signal, onProgress }); }
+              finally { ctl.signal.removeEventListener('abort', onAbort); }
+            };
             let out: RawAudio;
             try {
               if (this.armedLoss.delete(id)) throw new Error('GPUDevice was lost (simulated for the recovery check)');
@@ -275,8 +280,10 @@ export class AudioModelManager {
     if (this.running) return;
     const job = this.queue.shift(); if (!job) return;
     this.running = job; this.emit();
-    try { await job.run(); } finally {
-      this.running = null; this.emit();
+    const done = job.run();
+    this.runningDone = done;
+    try { await done; } finally {
+      this.running = null; this.runningDone = null; this.emit();
       if (this.deps.runMode?.() === 'low-memory' && !this.queue.some((j) => j.model.id === job.model.id)) await this.release(job.model.id); // [remix] low-memory mode
       void this.pump();
     }

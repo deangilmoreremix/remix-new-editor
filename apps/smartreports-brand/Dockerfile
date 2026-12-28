@@ -31,6 +31,10 @@ COPY smartreports-brand/free-audit/package.json smartreports-brand/free-audit/pa
 RUN npm ci --no-audit --no-fund
 COPY smartreports-brand/free-audit/video/ ./video/
 RUN node video/build-video.mjs && test -s src/ui/video/video.js
+# The optional Browser AI page (its script, the two model libraries as separate lazy files, and the WebAssembly runtime), built the same way. Not used unless the operator names a model host.
+COPY smartreports-brand/free-audit/browser-ai/ ./browser-ai/
+COPY smartreports-brand/free-audit/src/ai-models.mjs smartreports-brand/free-audit/src/ai-check.mjs ./src/
+RUN node browser-ai/build-ai.mjs && test -s src/ui/ai.js && test -s src/ui/ai/engine-transformers.js && test -s src/ui/ai/engine-webllm.js && test -s src/ui/ai/ort/ort-wasm-simd-threaded.wasm
 
 FROM node:22-bookworm-slim
 # tini reaps child processes and passes signals on; setpriv (util-linux) lets start.sh drop root after it has fixed the /data disk's owner.
@@ -47,6 +51,8 @@ COPY smartreports-brand/free-audit/package.json smartreports-brand/free-audit/pa
 RUN cd /app/free-audit && npm ci --omit=dev --no-audit --no-fund
 COPY smartreports-brand/free-audit/src/ /app/free-audit/src/
 COPY --from=video /app/free-audit/src/ui/video/video.js /app/free-audit/src/ui/video/video.js
+COPY --from=video /app/free-audit/src/ui/ai.js /app/free-audit/src/ui/ai.js
+COPY --from=video /app/free-audit/src/ui/ai/ /app/free-audit/src/ui/ai/
 # The SmartVideo look for the vendored UI, injected into every page by the gateway (built by theme/build-theme.mjs).
 COPY smartreports-brand/theme/theme.css /app/gateway/theme.css
 COPY smartreports-brand/start.sh /app/start.sh

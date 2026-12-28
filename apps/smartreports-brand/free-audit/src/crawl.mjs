@@ -66,21 +66,22 @@ function pickLinks(home, limit) {
 
 const isHtml = (res) => /html/i.test(String(res.headers['content-type'] || '')) || (!res.headers['content-type'] && /<html|<!doctype/i.test(res.text.slice(0, 500)));
 
-function asPage(res) {
-  return { url: res.url, status: res.status, headers: res.headers, ms: res.ms, bytes: res.body.length, truncated: res.truncated, chain: res.chain, certError: res.certError, html: res.text, document: true, $: cheerio.load(res.text) };
+function asPage(res, fetchedAt) {
+  return { fetchedAt, url: res.url, status: res.status, headers: res.headers, ms: res.ms, bytes: res.body.length, truncated: res.truncated, chain: res.chain, certError: res.certError, html: res.text, document: true, $: cheerio.load(res.text) };
 }
 
 /** Fetches the homepage and up to maxPages - 1 more pages. Throws FetchError when the homepage cannot be fetched. */
-export async function crawl(startUrl, { maxPages = 8, concurrency = 3, fetchOptions = {} } = {}) {
+export async function crawl(startUrl, { maxPages = 8, concurrency = 3, fetchOptions = {}, now = Date.now } = {}) {
   const get = (u, extra = {}) => safeFetch(u, { ...fetchOptions, ...extra });
+  const stamp = () => new Date(now()).toISOString(); // each page keeps the moment it was fetched, so a finding can say when that very page was read
   const res = await get(startUrl);
   if (res.status >= 400) throw new FetchError('HOME_ERROR', `The site answered ${res.status} for ${startUrl}.`);
   if (!isHtml(res)) throw new FetchError('NOT_HTML', 'That address is not a web page.');
-  const home = asPage(res);
+  const home = asPage(res, stamp());
   const origin = new URL(home.url).origin;
 
-  let robots = { status: 0, text: '', rules: parseRobots('') };
-  try { const r = await get(`${origin}/robots.txt`, { maxBytes: 200_000, timeoutMs: 8000 }); robots = { status: r.status, text: r.status === 200 ? r.text : '', rules: parseRobots(r.status === 200 ? r.text : '') }; } catch { /* no robots.txt */ }
+  let robots = { status: 0, text: '', rules: parseRobots(''), url: `${origin}/robots.txt`, fetchedAt: stamp() };
+  try { const r = await get(`${origin}/robots.txt`, { maxBytes: 200_000, timeoutMs: 8000 }); robots = { status: r.status, text: r.status === 200 ? r.text : '', rules: parseRobots(r.status === 200 ? r.text : ''), url: `${origin}/robots.txt`, fetchedAt: stamp() }; } catch { /* no robots.txt */ }
 
   const sitemap = { status: 0, urls: [], url: null };
   for (const candidate of [...robots.rules.sitemaps, `${origin}/sitemap.xml`].slice(0, 3)) {
@@ -92,7 +93,7 @@ export async function crawl(startUrl, { maxPages = 8, concurrency = 3, fetchOpti
         const child = await get(parsed.urls[0], { maxBytes: 2_000_000, timeoutMs: 8000 }).catch(() => null);
         if (child && child.status === 200) parsed = parseSitemap(child.text);
       }
-      Object.assign(sitemap, { status: 200, url: candidate, urls: parsed.urls.filter((u) => sameSite(u, home.url)).slice(0, 500) });
+      Object.assign(sitemap, { status: 200, url: candidate, fetchedAt: stamp(), urls: parsed.urls.filter((u) => sameSite(u, home.url)).slice(0, 500) });
       break;
     } catch { /* try the next candidate */ }
   }
@@ -117,9 +118,10 @@ export async function crawl(startUrl, { maxPages = 8, concurrency = 3, fetchOpti
       const u = allowed[next++];
       try {
         const r = await get(u, { timeoutMs: 10_000 });
-        if (isHtml(r)) add(asPage(r));
-        else add({ url: r.url, status: r.status, headers: r.headers, ms: r.ms, bytes: r.body.length, html: '', $: cheerio.load('') });
-      } catch (e) { add({ url: u, status: 0, error: e.code || 'ERROR', headers: {}, ms: 0, bytes: 0, html: '', $: cheerio.load('') }); }
+        const at = stamp();
+        if (isHtml(r)) add(asPage(r, at));
+        else add({ fetchedAt: at, url: r.url, status: r.status, headers: r.headers, ms: r.ms, bytes: r.body.length, html: '', $: cheerio.load('') });
+      } catch (e) { add({ fetchedAt: stamp(), url: u, status: 0, error: e.code || 'ERROR', headers: {}, ms: 0, bytes: 0, html: '', $: cheerio.load('') }); }
     }
   }));
   return { home, pages, origin, host: bare(hostOf(home.url)), robots, sitemap, robotsBlocked: blocked, requestedHttps: startUrl.startsWith('https:') };

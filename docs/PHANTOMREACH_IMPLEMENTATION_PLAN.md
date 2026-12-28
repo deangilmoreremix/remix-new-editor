@@ -2,7 +2,7 @@
 
 Single tracking document for the seven-task plan. The product is shipped to customers as **SmartReports**; "PhantomReach" is the upstream project (calesthio/PhantomReach, AGPL-3.0) and the file name you asked for.
 
-**Task 01 status: complete (read-only audit, no code changed).** Tasks 02 to 07: not started.
+**Where things stand:** Tasks 01 to 07 and the gap waves are built and merged or on their branches; see section 21.1 for the current status of every row. Sections 3, 4 and 6 are the Task 01 audit as it stood on 23 December and keep their original wording where the *Now* column says otherwise.
 
 Audit date: 23 December 2026. Upstream pinned at `e3e1c62e335e8676b3d0a6149fe7f4c4b3cfe725`. Evidence is from reading the source in both repos and from the local runs recorded in `docs/SMARTREPORTS_PARITY.md`. Nothing here was run against live Google, OpenAI or public APIs (the build sandbox cannot reach them), and nothing has been deployed.
 
@@ -45,7 +45,9 @@ Status key: **Done** = built and tested locally; **Partial**; **Missing**; **Key
 
 Exact reusable files for tasks 02 to 07 are listed in section 5.
 
-## 3. Findings that change the plan
+## 3. Findings that change the plan (Task 01 snapshot, 23 December)
+
+*Historic: this is what the audit found before any code was written. What was done about each finding is in sections 9 to 21.*
 
 ### 3.1 Most proposed enhancements already exist
 Of the Task 02 and 03 lists, only these are **missing**: a normalised **business profile** that can be reviewed before reporting, **per-competitor audits** for comparison, **per-finding source URL and timestamp**, **job cancellation/retry/partial results**, the **six-report model with a combined package and PDF**, **charts**, **Transformers.js/WebLLM**, **editable proposal pricing and a full ROI calculator** (our ROI has no margin, marketing investment or break-even), and the **links into SmartVideo studios**.
@@ -82,53 +84,55 @@ OpenHiggsBolt already ships `app/api/bizintel/site-audit/route.ts`, `src/lib/biz
 | Overpass/Nominatim public servers | Usage-policy limits (bulk use restricted). Configurable base URLs are not yet implemented. **Missing** (Task 02). |
 | Lighthouse, axe-core, sharp, cheerio, docx, pptxgenjs, exceljs, jszip, qrcode | Permissive licences; no action. |
 
-## 4. Status of every proposed enhancement
+## 4. Status of every proposed enhancement (Task 01 snapshot, with today’s status added)
 
-| # | Enhancement (your plan) | Status | Notes |
-|---|---|---|---|
-| T02 | Business name + URL + industry + location + radius input | **Partial** | Audit takes a URL; market scan takes place, industry, radius, business. One form is missing. |
-| T02 | Website-only audit without Google key | **Done** | The free audit. |
-| T02 | Competitor discovery from OSM | **Done** (names/distance/website) | Not audited. |
-| T02 | Extract name, description, industry, locations, contacts | **Done** | `checks/local.mjs`, `structured.mjs`. |
-| T02 | Products, services, prices, offers | **Done** | `checks/offerings.mjs`. |
-| T02 | Photographs, product/service images, logos | **Partial** | Logo and share image only (`checks/images.mjs`, `brand.mjs`); no gallery. |
-| T02 | Brand colours | **Done** | CSS and images. |
-| T02 | Headlines, CTAs, booking and purchase links | **Partial** | CTAs yes (`conversion.mjs`); booking/purchase links not separated. |
-| T02 | Testimonials, videos, social profiles, blog | **Done** | `reputation.mjs`, `content.mjs`, `social.mjs`. |
-| T02 | FAQ extraction | **Missing** | |
-| T02 | Normalised profile with source URL, timestamp, availability | **Missing** | Core of Task 02. |
-| T02 | Progress, cancellation, caching, retries, partial results | **Partial** | See 3.5. |
-| T02 | Configurable/self-hosted OSM endpoints | **Missing** | |
-| T02 | User reviews collected data before reports | **Missing** | |
-| T03 | Desktop/mobile performance, images, broken links, responsive, accessibility | **Done** | |
-| T03 | Navigation, trust signals, missing contact/booking/lead form/testimonials | **Partial** | Several covered inside `conversion.mjs`/`local.mjs`; navigation and trust signals not separate. |
-| T03 | SEO items (titles, meta, headings, sitemap, schema, alt text) | **Done** | |
-| T03 | Internal linking, duplicate/thin content, missing service/location pages | **Partial** | Duplicates and thin content yes; missing service/location pages and internal-link advice no. |
-| T03 | Marketing analysis (brand, content, social, video, offers, email readiness) | **Done** | `content.mjs`, `social.mjs`, `domain.mjs`. |
-| T03 | Video opportunities (ten types) | **Partial** | Boolean `videoOpportunity` plus script ideas; not classified into your ten types. |
-| T03 | DNS (MX, SPF, DMARC, DKIM) with no "inbox placement" claim | **Done** | Wording to be re-checked. |
-| T03 | Competitor comparison across indicators with evidence | **Missing** | Needs light audits of 3 to 5 competitors. |
-| T04 | Transformers.js / WebLLM | **Missing** | Large; hardware- and licence-dependent. |
-| T04 | Ollama optional | **Done** | `OLLAMA_URL`. |
-| T04 | Existing BYOK | **Done** | |
-| T04 | 15 recommendation outputs with evidence/impact/effort/priority/service | **Partial** | `summary.mjs` gives opportunities with priority and evidence; no effort/impact fields or video/social/email/reputation split. Rule-based fallback already exists. |
-| T05 | Report 1 Comprehensive Business Audit | **Partial** | Exists as the audit page and exports; no profile section. |
-| T05 | Report 2 Competitor Intelligence | **Missing** | Depends on competitor audits. |
-| T05 | Report 3 Website and Conversion Audit | **Partial** | In the audit page. |
-| T05 | Report 4 Marketing Opportunity | **Partial** | `summary.opportunities`, `package/content.mjs`. |
-| T05 | Report 5 90-Day Action Plan | **Partial** | `package/content.mjs` `plans`; no effort or KPIs. |
-| T05 | Report 6 Sales Proposal | **Partial** | `package/render.mjs` `proposalDocx`; pricing not editable. |
-| T05 | PDF/PPTX/DOCX/XLSX per report, combined, branding, charts, HTML | **Partial** | DOCX/PPTX/XLSX of the audit, DOCX of the proposal, ZIP; **no per-report files, no PDF of our own, no charts, no agency branding**. |
-| T06 | Service recommendation mapping | **Partial** | `summary.mjs` `PITCH` (18 areas), not configurable. |
-| T06 | Editable packages, prices, retainers, Good-Better-Best | **Partial** | Three packages generated, prices left blank, not editable in the UI. |
-| T06 | ROI calculator with margin, investment, break-even | **Partial** | `ui/roi.js` has five inputs; missing margin, investment, break-even, annual. |
-| T06 | Sales content (discovery questions, pitch, scripts, emails, video script) | **Done** | `package/content.mjs`. |
-| T07 | Lead Finder → audit | **Done** | Audit website link in both repos' Lead Finder; fills the new-audit form only (section 14). |
-| T07 | Personalization modal, image/thumbnail designers | **Done (Gap C)** | Thumbnail designer (which is also the Personalized Image Designer): done in both. Personalization modal: opens with no picture or video and its client form filled from the audit, in both. Nothing is generated. |
-| T07 | Remotion audit video | **Done** | `ui/video/*`, web renderer, in the browser. |
-| T07 | Smart Speech narration | **Partly (Gap C)** | Reached through the Personalization modal only: the modal's speech and overlay lines start from the website's own call to action and offer. The audit's longer video and outreach scripts stay in Sales content. |
-| T07 | Video Pages (Puck) | **Partly** | OpenHiggsBolt opens Create from website with the address in the box. Remix: not offered (its picker has no such start). |
-| T07 | Video Outreach, SmartSales | **Done (Gap C)** | SmartSales: done in both. Video Outreach: the audited business is added to the campaign draft as a prospect when the website published an email; nothing is sent. |
+*The Status column is the Task 01 reading and is kept as it was. The **Now** column is where each row stands today (sections 9 to 21 hold the evidence).*
+
+| # | Enhancement (your plan) | Status | Notes | Now |
+|---|---|---|---|---|
+| T02 | Business name + URL + industry + location + radius input | **Partial** | Audit takes a URL; market scan takes place, industry, radius, business. One form is missing. | **Done** (Task 02 form) |
+| T02 | Website-only audit without Google key | **Done** | The free audit. | **Done** |
+| T02 | Competitor discovery from OSM | **Done** (names/distance/website) | Not audited. | **Done**, and each competitor with a website is read lightly (Task 03) and measured for speed and phone layout (Gap A) |
+| T02 | Extract name, description, industry, locations, contacts | **Done** | `checks/local.mjs`, `structured.mjs`. | **Done** (normalised profile) |
+| T02 | Products, services, prices, offers | **Done** | `checks/offerings.mjs`. | **Done** |
+| T02 | Photographs, product/service images, logos | **Partial** | Logo and share image only (`checks/images.mjs`, `brand.mjs`); no gallery. | **Done** in the profile (images found, logo, share picture); no gallery editor |
+| T02 | Brand colours | **Done** | CSS and images. | **Done** |
+| T02 | Headlines, CTAs, booking and purchase links | **Partial** | CTAs yes (`conversion.mjs`); booking/purchase links not separated. | **Done** (profile rows) |
+| T02 | Testimonials, videos, social profiles, blog | **Done** | `reputation.mjs`, `content.mjs`, `social.mjs`. | **Done** |
+| T02 | FAQ extraction | **Missing** | | **Done** (profile row) |
+| T02 | Normalised profile with source URL, timestamp, availability | **Missing** | Core of Task 02. | **Done** (Task 02), and every finding now cites its own page and fetch time (fork 2) |
+| T02 | Progress, cancellation, caching, retries, partial results | **Partial** | See 3.5. | **Done** (Task 02) |
+| T02 | Configurable/self-hosted OSM endpoints | **Missing** | | **Done** (`NOMINATIM_URL`, `OVERPASS_URL`, `OSM_GAP_MS`) |
+| T02 | User reviews collected data before reports | **Missing** | | **Done** (profile card) |
+| T03 | Desktop/mobile performance, images, broken links, responsive, accessibility | **Done** | | **Done** |
+| T03 | Navigation, trust signals, missing contact/booking/lead form/testimonials | **Partial** | Several covered inside `conversion.mjs`/`local.mjs`; navigation and trust signals not separate. | **Done** (Task 03 navigation and trust check) |
+| T03 | SEO items (titles, meta, headings, sitemap, schema, alt text) | **Done** | | **Done** |
+| T03 | Internal linking, duplicate/thin content, missing service/location pages | **Partial** | Duplicates and thin content yes; missing service/location pages and internal-link advice no. | **Done** (Task 03) |
+| T03 | Marketing analysis (brand, content, social, video, offers, email readiness) | **Done** | `content.mjs`, `social.mjs`, `domain.mjs`. | **Done** |
+| T03 | Video opportunities (ten types) | **Partial** | Boolean `videoOpportunity` plus script ideas; not classified into your ten types. | **Done** (ten types classified) |
+| T03 | DNS (MX, SPF, DMARC, DKIM) with no "inbox placement" claim | **Done** | Wording to be re-checked. | **Done**, wording re-checked |
+| T03 | Competitor comparison across indicators with evidence | **Missing** | Needs light audits of 3 to 5 competitors. | **Done** (Task 03 and Gap A) |
+| T04 | Transformers.js / WebLLM | **Missing** | Large; hardware- and licence-dependent. | **Not built** (browser models; see 21.1) |
+| T04 | Ollama optional | **Done** | `OLLAMA_URL`. | **Done** |
+| T04 | Existing BYOK | **Done** | | **Done** |
+| T04 | 15 recommendation outputs with evidence/impact/effort/priority/service | **Partial** | `summary.mjs` gives opportunities with priority and evidence; no effort/impact fields or video/social/email/reputation split. Rule-based fallback already exists. | **Done** (rules, Task 04), and the person can now edit them (fork 2) |
+| T05 | Report 1 Comprehensive Business Audit | **Partial** | Exists as the audit page and exports; no profile section. | **Done** (Task 05) |
+| T05 | Report 2 Competitor Intelligence | **Missing** | Depends on competitor audits. | **Done**, with the market scan folded in (Gap wave) |
+| T05 | Report 3 Website and Conversion Audit | **Partial** | In the audit page. | **Done** |
+| T05 | Report 4 Marketing Opportunity | **Partial** | `summary.opportunities`, `package/content.mjs`. | **Done** |
+| T05 | Report 5 90-Day Action Plan | **Partial** | `package/content.mjs` `plans`; no effort or KPIs. | **Done**, with effort and indicators |
+| T05 | Report 6 Sales Proposal | **Partial** | `package/render.mjs` `proposalDocx`; pricing not editable. | **Done** (Task 06) |
+| T05 | PDF/PPTX/DOCX/XLSX per report, combined, branding, charts, HTML | **Partial** | DOCX/PPTX/XLSX of the audit, DOCX of the proposal, ZIP; **no per-report files, no PDF of our own, no charts, no agency branding**. | **Done**: per report and combined, in web page, **PDF (fork 2)**, Word, PowerPoint and Excel; agency name, contact, tagline, colour and logo; SVG charts |
+| T06 | Service recommendation mapping | **Partial** | `summary.mjs` `PITCH` (18 areas), not configurable. | **Done**, and each person can rename a service and change its pitch (fork 2) |
+| T06 | Editable packages, prices, retainers, Good-Better-Best | **Partial** | Three packages generated, prices left blank, not editable in the UI. | **Done** (Task 06) |
+| T06 | ROI calculator with margin, investment, break-even | **Partial** | `ui/roi.js` has five inputs; missing margin, investment, break-even, annual. | **Done** |
+| T06 | Sales content (discovery questions, pitch, scripts, emails, video script) | **Done** | `package/content.mjs`. | **Done** |
+| T07 | Lead Finder → audit | **Done** | Audit website link in both repos' Lead Finder; fills the new-audit form only (section 14). | (see the Status column) |
+| T07 | Personalization modal, image/thumbnail designers | **Done (Gap C)** | Thumbnail designer (which is also the Personalized Image Designer): done in both. Personalization modal: opens with no picture or video and its client form filled from the audit, in both. Nothing is generated. | (see the Status column) |
+| T07 | Remotion audit video | **Done** | `ui/video/*`, web renderer, in the browser. | (see the Status column) |
+| T07 | Smart Speech narration | **Partly (Gap C)** | Reached through the Personalization modal only: the modal's speech and overlay lines start from the website's own call to action and offer. The audit's longer video and outreach scripts stay in Sales content. | (see the Status column) |
+| T07 | Video Pages (Puck) | **Partly** | OpenHiggsBolt opens Create from website with the address in the box. Remix: not offered (its picker has no such start). | (see the Status column) |
+| T07 | Video Outreach, SmartSales | **Done (Gap C)** | SmartSales: done in both. Video Outreach: the audited business is added to the campaign draft as a prospect when the website published an email; nothing is sent. | (see the Status column) |
 
 ## 5. Reusable sources, by task
 
@@ -139,7 +143,9 @@ OpenHiggsBolt already ships `app/api/bizintel/site-audit/route.ts`, `src/lib/biz
 - **Task 06**: `ui/roi.js`, `package/content.mjs`, `summary.mjs` (`PITCH`).
 - **Task 07**: OpenHiggsBolt `app/api/personalization/leads/*`, `app/api/personalization/discover-assets/*`, `src/lib/bizintel/audit/runAudit.js`, `apps/video-outreach/src/components/{LandingPagesStudio,OutreachStudio}.js`, `.../modals/thumbnail-free/*`, `app/api/smartsales/{session,key}/route.ts`; remix `src/features/personalization/shared/personalization/*`, `src/cinegen/lib/occ/smart-speech.ts`, `netlify/functions/_personalization/*`.
 
-## 6. Smallest practical plan for the remaining tasks
+## 6. Smallest practical plan for the remaining tasks (Task 01 snapshot)
+
+*Historic: the plan as proposed on 23 December. Every task in it has since been built; section 7 and section 21.1 give the results.*
 
 Principle: add **one data model and one report layer** on top of the existing pipeline; add no new service.
 
@@ -174,6 +180,12 @@ Principle: add **one data model and one report layer** on top of the existing pi
 | 06 Proposals and ROI | **Done (local, fixtures)** | free-audit suite 428/428 (new `test/proposal.test.mjs`, 26 tests), gateway and theme checks, and a Chromium run through the real gateway: edit services and prices, add a custom service, fill in the seven return numbers, save, see the labelled hypothetical results and package totals, open Report 6 as a web page, Word, PowerPoint and Excel with the edits, download the sales text and use a Copy button. Details in section 13. | this commit |
 | 07 SmartVideo integration and final test | **Done (local, fixtures; thin links only)** | free-audit suite 442/442 (new `test/handoff.test.mjs`, 14 tests), gateway 23/23, theme check; OpenHiggsBolt vitest (new host-listener, handoff, Video Pages prefill and Audit-website tests; 1557 related tests pass), `tsc` only the 2 old errors; remix lint and build, new host tests; Chromium through the real gateway with the real OpenHiggsBolt and remix host components in a cross-origin frame. See section 14. | this commit |
 | Gap A: competitor speed and phone layout | **Done (local, fixtures)** | free-audit suite 461/461 (new `test/benchmark-browser.test.mjs`, 19 tests, 6 of them in real Chromium), Chromium run through the real gateway with fixture competitors. Details in section 15. | this commit |
+
+## 8. Known limitations of the Task 01 audit
+- No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.
+- OpenHiggsBolt and remix-new-editor were read by file search and the first lines of key files; I did not run the Lead Finder, Personalization or Video Pages studios.
+- The OpenHiggsBolt full `next build` has not been run.
+- "Done" means built and tested locally against fixtures, not proven in production.
 
 ## 9. Task 02 record
 
@@ -245,77 +257,6 @@ Principle: add **one data model and one report layer** on top of the existing pi
 - The validator cannot prove a model sentence is true; it blocks numbers, prices, addresses and promises that are not in the audit, but a model could still misstate a finding in words. The text is labelled as written by a model, to check before sending.
 - The marketing package (`package/content.mjs`) still builds its own 30/60/90 plan and SWOT; Task 05 will make the reports and exports read the shared recommendations instead.
 - Nothing ran against live OpenAI or a real local model; the Chromium run used a stand-in. Docker, Beam, the Netlify proxy and a real sign-in are still unrun.
-
-## 18. Review findings on the open pull requests (remix-new-editor 614, OpenHiggsBolt 469)
-
-Reviewers (Kilo, Codex, CodeRabbit) left about 125 inline comments across the two pull requests. The findings the code still had were checked against the source, fixed, and each given a regression test (`free-audit/test/review-fixes.test.mjs`, plus two updated expectations in `test/proposal.test.mjs`).
-
-**Fixed**
-- **Competitor speed and phone probe starved behind the full render.** The probe waited in the browser queue and its 40 s clock ran while it waited, so with the browser layer on it usually ended "not measured". The clocks now start when the probe begins running (`onStart`), each probe is also capped to what is left of the stage budget (counted from the first start), the queue wait is allowed up to 210 s, and a queued probe is dropped if the audit is cancelled. `opts.competitors: 0` now switches the comparison off, and a missing home address no longer throws.
-- **In-memory logo.** When the disk write failed the logo was saved in memory but never read back while a data folder was configured; the newest in-memory logo now wins, and a successful disk save clears it.
-- **Excel comparison sheet.** Competitor columns are now fixed from the full set of competitors and an unmeasured value shows "not measured" in its own column (the chart rows carry every audited competitor, with an empty value where unmeasured).
-- **Report text.** A published rating prints as "4.6 out of 5, from 120 reviews" (it printed "[object Object]"); the registered entity prints the GLEIF and Wikidata names (they were dropped); a saved proposal with every service removed stays empty instead of reinstating the audit's defaults; a missing nearby-business lookup says it did not run or could not be completed instead of "No nearby competitors were found"; a failed marketing-opportunities check is no longer reported as a verified absence of videos and newsletter.
-- **Profile and handoff.** Opening hours found in page text are kept as found. A user-selected industry is no longer sent to other studios as something the website says about itself.
-- **Sales content.** A missing counts object no longer reads "found 0 problems". Services the person excluded are no longer restored in the sales text.
-- **Plan wording.** The plan now says most tasks come from a finding and a few are routine process steps; those steps are labelled "Routine step (not a finding)" and carry `routine: true`.
-- **ROI.** Leads and sales are no longer rounded before they are multiplied by the sale value (small sales counts were distorted); each figure is rounded to cents only for display.
-- **Proposal save.** An array body, or a `proposal` that is not an object, is refused with 400 instead of silently overwriting the saved proposal with an empty one.
-- **Model text check.** Every price in a model's answer must appear in the audit, not just any price.
-- **Tracker.** "up to four extra page loads" corrected to up to eight (the business and three competitors, desktop and phone each).
-
-**Checked and not changed**
-- **Oversize logo returns 500 (Kilo).** Not a bug: `readRaw` throws `Refusal(413)`, which the outer handler already maps to 413, and `agency-logo.test.mjs` asserts the 413.
-- **Phone score ignores tiny text (Kilo).** A design choice: tiny text is shown in the probe data but the score is deliberately limited to the viewport tag, sideways scrolling and tap targets, and says so.
-- **CDP listeners in the probe (Kilo).** Not a bug: they live on a browser context that is closed in `finally`.
-- **Empty saved timeline (CodeRabbit).** Kept as designed: the proposal report shows the standard stage table when no stage is saved, so keeping it empty would change nothing visible.
-
-**Second pass (pod side).** The findings that were left in the first pass are in the table below. Each is marked Fixed (with a regression test in `free-audit/test/review-fixes-2.test.mjs` or `review-fixes.test.mjs`), Not a bug (with the reason) or Host fork (outside `apps/smartreports-brand`, handled separately).
-
-| Finding | Status | What was done or why not |
-|---|---|---|
-| Cancel during the summary or post-processing was overwritten with done | Fixed | The job checks for `cancelled` after the comparison and after the summary, and drops its report. |
-| Files saved after a cancel | Fixed | `saveAsset` refuses once the audit is cancelled. |
-| Retry delay ignored cancel | Fixed | The retry stops when the signal is aborted. |
-| Cache only searched the 25 audits shown | Fixed | The cache looks through all of the person's audits. |
-| Cancelled audits could not be deleted | Fixed | The history shows Delete for cancelled rows. |
-| Late first logo response undid an upload or removal | Fixed | A request counter ignores the stale answer. |
-| Proposal edits made while saving were overwritten | Fixed | The saved copy is kept, the newer edit stays and is flagged "unsaved". |
-| "Price not set" mixed one-time and monthly | Fixed | `packageTotals` counts each period; the editor and the handoff use the per-period counts, and a package price is null while any service in that period has none. |
-| Video outreach read the videos field as a list | Fixed | The handoff reads `{ embeds, files }`. |
-| Package files ignored recorded sources and the profile | Fixed | The evidence keeps each finding's source and time; name, industry and place come from the normalised profile first. |
-| Weak email authentication and "no quotes" inferred from unmeasured data | Fixed | Only reported when SPF or DMARC was measured and weak, and when the reputation check did not fail. |
-| Provisional score hidden in package files | Fixed | The picture cards and the Word proposal say it is provisional. |
-| Custom services described as audit-backed; renamed packages ignored | Fixed | The sales words say which services are extras and use the saved package names. |
-| Recommendations counted level competitors as ahead or behind | Fixed | Each competitor row now records better, worse or level using the comparison's own tolerance, and the recommendations use it. |
-| `[null]` source on saved audits | Fixed | Falls back to the audit's own address and start time. |
-| Unchecked DNS shown as "Not found" | Fixed | Shown as "Could not be checked". |
-| "Nearby lookup did not run" for any skipped source | Fixed | Only a skipped OpenStreetMap lookup counts. |
-| Downloads used a blank proposal when none was saved | Fixed | Downloads use the same default proposal the editor shows. |
-| Lower-is-better measures worded as "score higher" | Fixed | The wording no longer assumes a direction. |
-| Competitors with the same name merged in Excel | Fixed | Columns are keyed by address and labelled with it when names collide. |
-| Competitor whose address leads back to the same site was compared twice | Fixed | Skipped with a reason. |
-| Blog "posts" when the feed could not be read | Fixed | Not measured. |
-| Link check passed when no link could be verified | Fixed | Reported as "could not be verified", unscored. |
-| Entered area worded as published by the site; user-entered name hidden when a check failed | Fixed | Entered values keep their own source and show even when a check fails. |
-| Map lookup failed but competitors shown as "available" | Fixed | Marked unavailable. |
-| Trust signals, video and landing-page checks | Fixed | A page with video and a form counts as a video landing page; zero trust signals warns; links to pages that failed to load are not counted as existing pages. |
-| FAQ, link and photo extraction on pages that failed | Fixed | Unreadable pages are skipped; relative addresses resolve against their own page. |
-| Configured map-server path and query dropped; `OSM_GAP_MS` ignored for public hosts | Fixed | URLs are built from the configured address; a set `OSM_GAP_MS` wins. |
-| `$80` against `$80.00`; small numbers always allowed | Fixed | Equivalent amounts match; only plan and scale numbers (30/60/90 days, "out of 100", a short list of top fixes) need no source. |
-| Package tests: numbers over three digits, CSV formulas, zero-count guard, disk failure, excluded services | Fixed | Tests tightened; the zero-count test fails when the count is 3 (checked). |
-| Parity doc said shared reports are open to anyone | Fixed | States that the gateway requires a sign-in. |
-| Empty saved timeline (CodeRabbit) | Not a bug | The report shows the standard stage table when none is saved. |
-| Oversize logo 500, phone score ignoring tiny text, CDP listeners | Not a bug | See the first list above. |
-| Apostrophe in an email address, Video Outreach lock coordination, host-side listeners and tests | Host fork | Outside the brand folder. |
-| Editor race conditions beyond the proposal save, and remaining crawl-detail and wording suggestions | Left | Smaller than the fixes above and not user-visible; none changes a measured result. |
-
-**Checks (second pass):** free-audit 514/514 in both repos, gateway 23/23, theme check clean; OpenHiggsBolt `tests/smartreports` 51/51 and `tsc` shows only the 2 existing errors; remix lint exit 0 and build run. A Chromium run through the real gateway cancelled an audit mid-run, deleted the cancelled row, and kept a second edit typed while a slow save was in flight. Live OpenStreetMap, real competitor sites, Docker, Beam, the Netlify proxy and a real sign-in were not run.
-
-## 8. Known limitations of this audit
-- No live run against Google, OpenAI or public APIs; no Docker, Beam, Netlify proxy or real sign-in.
-- OpenHiggsBolt and remix-new-editor were read by file search and the first lines of key files; I did not run the Lead Finder, Personalization or Video Pages studios.
-- The OpenHiggsBolt full `next build` has not been run.
-- "Done" means built and tested locally against fixtures, not proven in production.
 
 ## 12. Task 05 record
 
@@ -498,6 +439,71 @@ The audit and report workflow itself (steps 1 to 9, and the video) needs no API 
 - Remix's modal has no brand-colour option, and remix still has no Video Pages action.
 - Fixtures only. The real modal, the real Video Outreach studio and its add-on check, a real Clerk sign-in, Docker, Beam and the Netlify proxy were not run.
 
+## 18. Review findings on the open pull requests (remix-new-editor 614, OpenHiggsBolt 469)
+
+Reviewers (Kilo, Codex, CodeRabbit) left about 125 inline comments across the two pull requests. The findings the code still had were checked against the source, fixed, and each given a regression test (`free-audit/test/review-fixes.test.mjs`, plus two updated expectations in `test/proposal.test.mjs`).
+
+**Fixed**
+- **Competitor speed and phone probe starved behind the full render.** The probe waited in the browser queue and its 40 s clock ran while it waited, so with the browser layer on it usually ended "not measured". The clocks now start when the probe begins running (`onStart`), each probe is also capped to what is left of the stage budget (counted from the first start), the queue wait is allowed up to 210 s, and a queued probe is dropped if the audit is cancelled. `opts.competitors: 0` now switches the comparison off, and a missing home address no longer throws.
+- **In-memory logo.** When the disk write failed the logo was saved in memory but never read back while a data folder was configured; the newest in-memory logo now wins, and a successful disk save clears it.
+- **Excel comparison sheet.** Competitor columns are now fixed from the full set of competitors and an unmeasured value shows "not measured" in its own column (the chart rows carry every audited competitor, with an empty value where unmeasured).
+- **Report text.** A published rating prints as "4.6 out of 5, from 120 reviews" (it printed "[object Object]"); the registered entity prints the GLEIF and Wikidata names (they were dropped); a saved proposal with every service removed stays empty instead of reinstating the audit's defaults; a missing nearby-business lookup says it did not run or could not be completed instead of "No nearby competitors were found"; a failed marketing-opportunities check is no longer reported as a verified absence of videos and newsletter.
+- **Profile and handoff.** Opening hours found in page text are kept as found. A user-selected industry is no longer sent to other studios as something the website says about itself.
+- **Sales content.** A missing counts object no longer reads "found 0 problems". Services the person excluded are no longer restored in the sales text.
+- **Plan wording.** The plan now says most tasks come from a finding and a few are routine process steps; those steps are labelled "Routine step (not a finding)" and carry `routine: true`.
+- **ROI.** Leads and sales are no longer rounded before they are multiplied by the sale value (small sales counts were distorted); each figure is rounded to cents only for display.
+- **Proposal save.** An array body, or a `proposal` that is not an object, is refused with 400 instead of silently overwriting the saved proposal with an empty one.
+- **Model text check.** Every price in a model's answer must appear in the audit, not just any price.
+- **Tracker.** "up to four extra page loads" corrected to up to eight (the business and three competitors, desktop and phone each).
+
+**Checked and not changed**
+- **Oversize logo returns 500 (Kilo).** Not a bug: `readRaw` throws `Refusal(413)`, which the outer handler already maps to 413, and `agency-logo.test.mjs` asserts the 413.
+- **Phone score ignores tiny text (Kilo).** A design choice: tiny text is shown in the probe data but the score is deliberately limited to the viewport tag, sideways scrolling and tap targets, and says so.
+- **CDP listeners in the probe (Kilo).** Not a bug: they live on a browser context that is closed in `finally`.
+- **Empty saved timeline (CodeRabbit).** Kept as designed: the proposal report shows the standard stage table when no stage is saved, so keeping it empty would change nothing visible.
+
+**Second pass (pod side).** The findings that were left in the first pass are in the table below. Each is marked Fixed (with a regression test in `free-audit/test/review-fixes-2.test.mjs` or `review-fixes.test.mjs`), Not a bug (with the reason) or Host fork (outside `apps/smartreports-brand`, handled separately).
+
+| Finding | Status | What was done or why not |
+|---|---|---|
+| Cancel during the summary or post-processing was overwritten with done | Fixed | The job checks for `cancelled` after the comparison and after the summary, and drops its report. |
+| Files saved after a cancel | Fixed | `saveAsset` refuses once the audit is cancelled. |
+| Retry delay ignored cancel | Fixed | The retry stops when the signal is aborted. |
+| Cache only searched the 25 audits shown | Fixed | The cache looks through all of the person's audits. |
+| Cancelled audits could not be deleted | Fixed | The history shows Delete for cancelled rows. |
+| Late first logo response undid an upload or removal | Fixed | A request counter ignores the stale answer. |
+| Proposal edits made while saving were overwritten | Fixed | The saved copy is kept, the newer edit stays and is flagged "unsaved". |
+| "Price not set" mixed one-time and monthly | Fixed | `packageTotals` counts each period; the editor and the handoff use the per-period counts, and a package price is null while any service in that period has none. |
+| Video outreach read the videos field as a list | Fixed | The handoff reads `{ embeds, files }`. |
+| Package files ignored recorded sources and the profile | Fixed | The evidence keeps each finding's source and time; name, industry and place come from the normalised profile first. |
+| Weak email authentication and "no quotes" inferred from unmeasured data | Fixed | Only reported when SPF or DMARC was measured and weak, and when the reputation check did not fail. |
+| Provisional score hidden in package files | Fixed | The picture cards and the Word proposal say it is provisional. |
+| Custom services described as audit-backed; renamed packages ignored | Fixed | The sales words say which services are extras and use the saved package names. |
+| Recommendations counted level competitors as ahead or behind | Fixed | Each competitor row now records better, worse or level using the comparison's own tolerance, and the recommendations use it. |
+| `[null]` source on saved audits | Fixed | Falls back to the audit's own address and start time. |
+| Unchecked DNS shown as "Not found" | Fixed | Shown as "Could not be checked". |
+| "Nearby lookup did not run" for any skipped source | Fixed | Only a skipped OpenStreetMap lookup counts. |
+| Downloads used a blank proposal when none was saved | Fixed | Downloads use the same default proposal the editor shows. |
+| Lower-is-better measures worded as "score higher" | Fixed | The wording no longer assumes a direction. |
+| Competitors with the same name merged in Excel | Fixed | Columns are keyed by address and labelled with it when names collide. |
+| Competitor whose address leads back to the same site was compared twice | Fixed | Skipped with a reason. |
+| Blog "posts" when the feed could not be read | Fixed | Not measured. |
+| Link check passed when no link could be verified | Fixed | Reported as "could not be verified", unscored. |
+| Entered area worded as published by the site; user-entered name hidden when a check failed | Fixed | Entered values keep their own source and show even when a check fails. |
+| Map lookup failed but competitors shown as "available" | Fixed | Marked unavailable. |
+| Trust signals, video and landing-page checks | Fixed | A page with video and a form counts as a video landing page; zero trust signals warns; links to pages that failed to load are not counted as existing pages. |
+| FAQ, link and photo extraction on pages that failed | Fixed | Unreadable pages are skipped; relative addresses resolve against their own page. |
+| Configured map-server path and query dropped; `OSM_GAP_MS` ignored for public hosts | Fixed | URLs are built from the configured address; a set `OSM_GAP_MS` wins. |
+| `$80` against `$80.00`; small numbers always allowed | Fixed | Equivalent amounts match; only plan and scale numbers (30/60/90 days, "out of 100", a short list of top fixes) need no source. |
+| Package tests: numbers over three digits, CSV formulas, zero-count guard, disk failure, excluded services | Fixed | Tests tightened; the zero-count test fails when the count is 3 (checked). |
+| Parity doc said shared reports are open to anyone | Fixed | States that the gateway requires a sign-in. |
+| Empty saved timeline (CodeRabbit) | Not a bug | The report shows the standard stage table when none is saved. |
+| Oversize logo 500, phone score ignoring tiny text, CDP listeners | Not a bug | See the first list above. |
+| Apostrophe in an email address, Video Outreach lock coordination, host-side listeners and tests | Host fork | Outside the brand folder. |
+| Editor race conditions beyond the proposal save, and remaining crawl-detail and wording suggestions | Left | Smaller than the fixes above and not user-visible; none changes a measured result. |
+
+**Checks (second pass):** free-audit 514/514 in both repos, gateway 23/23, theme check clean; OpenHiggsBolt `tests/smartreports` 51/51 and `tsc` shows only the 2 existing errors; remix lint exit 0 and build run. A Chromium run through the real gateway cancelled an audit mid-run, deleted the cancelled row, and kept a second edit typed while a slow save was in flight. Live OpenStreetMap, real competitor sites, Docker, Beam, the Netlify proxy and a real sign-in were not run.
+
 ## 19. Host-side review findings (remix-new-editor 614, OpenHiggsBolt 469)
 
 Section 18 covered the comments inside `apps/smartreports-brand`. This section covers every comment on the two pull requests that is about code or docs outside it (CodeRabbit, Kilo, Codex; 5 on remix 614, 8 on OpenHiggsBolt 469; no review body had outside-diff or nitpick sections; no check had failed). Each was checked against the code first. Fixed in OpenHiggsBolt first, then ported to remix (the shared `handoff.ts` module is now identical in both repos).
@@ -521,3 +527,337 @@ Left: nothing from these 13 comments. Not touched: anything inside `apps/smartre
 **Checks run.** OpenHiggsBolt: `tests/smartreports` 63/63 (new: busy/free lock, apostrophe address, channel notice only after a real write, briefing-save failure, industry id, credentials in audit links, the slot hook, handed-in fields), the thumbnail designer, free design tab and SmartSales suites 276 passed (3 skipped), `tsc` only the 2 existing errors (`signing.ts` and the motion-director test). Remix: the page, module and Lead Finder suites. Chromium through the real gateway with the real OpenHiggsBolt host component: a free lock writes the contact and opens Video Outreach; a held lock writes nothing and shows the notice; a failing briefing save shows the notice and opens nothing. Not run in a browser: the thumbnail slot hook and the designer's kept fields (unit tests only; the thumbnail studio is not part of the host bundle).
 
 **Limits.** Web Locks are per browser profile, so this protects against another tab, not another browser. If the editing tab holds the lock the contact is not queued; the person adds it in that tab or closes it. The real Video Outreach studio was not run against the new write.
+
+## 20. Final gaps wave: interface, market scan in the reports, leftover review items, free voice, brand kit
+
+Scope: the pod and brand folder only (`apps/smartreports-brand`, identical in both repos). Branch `claude/smartreports-gaps-1798448384` in each repo; no pull request opened.
+
+### 20.1 The eight sections (final interface)
+
+**Audit of the page first.** The finished-audit view was one flat list of 20-odd cards with no grouping; the form was at the top and the history list at the bottom. All five direct actions existed (Reports and downloads, the "Use this audit" card).
+
+**Change (smallest that fits).** `src/ui/app.js` and `app.css` only: existing cards were regrouped, not duplicated, under eight anchors in the order of the brief: `s-new` (the form: New business audit), `s-overview` (Business overview: summary, profile, snapshot, palette), `s-competitors` (comparison, public footprint, a link to the existing Market scan), `s-findings` (Website and marketing findings: fix-first list, scores, screenshots, changes, speed, search performance, every check, pages read), `s-opps` (Marketing opportunities: recommendations, opportunity card), `s-reports` (the direct actions, Reports and downloads, the marketing package), `s-proposal` (Sales proposal and the return illustration), `s-history` (Audit history). A sticky jump bar links to the eight; on a phone it is one row that scrolls sideways (it was 129 px tall wrapped). A jump that lands off target because content above it finished loading while the page moved is corrected once, straight away, when the scroll ends. Nothing was added to the side menu or the nav; the bar and headings are hidden when printing.
+
+**Verified in Chromium through the real gateway.** All eight anchors and the eight bar links exist; the bar is `position: sticky`; at 1440 and 390 px every link lands the section at 110 px under the bar (History sits at the end of the page and cannot go higher), the section gets focus, and horizontal overflow is 0 px.
+
+Test: `test/interface.test.mjs` (each card appears once and in order; the corrective scroll and the phone bar are in the source).
+
+### 20.2 The market scan in the six reports
+
+**Finding.** Before this change the market scan did not reach any report: `reports/model.mjs` had no market references and a scan was not linked to an audit.
+
+**Change.** `buildReports(report, { market })` takes the person's newest finished scan of the same town and industry (new `matchFor` in `market/store.mjs`: the town as typed, compared without case or punctuation, and the industry chosen on the audit form, owner only, finished scans only; the job store gets a `market` lookup and `marketOf` fails soft). Report 2 (Competitors) gets "Local market: competitor density and saturation" and Report 4 (Marketing opportunities) gets "Local market opportunity".
+
+What they say, each statement with its source and the scan's date in the source list: how many businesses OpenStreetMap lists within the radius and how many show no website (shown only from five listed businesses up; a truncated list says "at least" and that it was cut); the county's establishments per 10,000 residents against the state's (Census County Business Patterns); the area's population, households, median age, incomes and home value against the US figure (Census American Community Survey); industry change and local unemployment (BLS); and the scan's own opportunity reading, labelled a recommendation, not a measurement. A figure the scan could not reach is stated as unavailable and the scan's skipped sources are listed; it is never shown as zero. With no matching scan, both reports say so and tell the person what to do. The scan is not re-run on download and the section states its date.
+
+Test: `test/market-in-reports.test.mjs` (sections and sources, no scan, unavailable, matching, newest scan, the download path, a failing lookup).
+
+**Verified in Chromium.** An audit with a town and industry, then a market scan against the harness's stand-ins for the public services: Report 4 said no scan matched before it, and both reports carried the new sections after it, with sources. The figures were the stand-ins', not live data.
+
+### 20.3 Leftover review comments
+
+The 80 pod-side CodeRabbit comments on the two pull requests were re-read (their titles and first lines). About 35 of them, those on cancellation, crawl, extraction, report wording, the proposal and package code and the editor, were checked against the current code line by line; every one except the two below was already fixed in sections 18 and 19 (cancellation during post-processing and asset writes after cancel, the retry after a cancel, failed pages in extraction, base URL and path matching, the competitor's redirect host, unmeasured links and trust signals, the video landing page claim, deleting a cancelled audit, the stale logo reply, per-period unpriced totals, saved package names, source and time on priority findings, the provisional score in package files, the comparison's near-equality rule, competitor columns in Excel, package totals in the handoff). Fixed now, each with a regression test:
+
+- **The "saved, but you changed something" notice was lost when the proposal editor redrew itself,** so the person saw only "unsaved changes". It now stays until the next save (`late` flag in `proposalCard`).
+- **The comparison said a browser pass was made for every site** when one competitor could not be measured. The Competitor report's speed section and the page's comparison card now name each competitor that was not measured and why, and say it is left out of those rows, not counted as zero.
+
+Not bugs, unchanged: the phone score ignoring tiny text (a stated design choice) and the CDP listener cleanup (closed in `finally`). The remaining comments (mostly repeats of these, or the narration, ROI and proposal-field checks that section 18 lists as fixed) were not re-checked one by one.
+
+### 20.4 Free voice for the video report
+
+**What was checked, not assumed.** A browser's Web Speech API (`speechSynthesis`) plays through the speakers. It gives a page no audio stream, and a page cannot record it with `MediaRecorder` or mix it into the file; capturing it would mean recording the tab or system audio by hand, which most browsers do not offer. So the downloaded video is never given a Web Speech voice, and the page says so.
+
+**What was built** (`video/main.jsx`, new `src/video-speech.mjs`, `video.css`): a "Free browser voice (no key)" section on the Video report page. A voice picker (the person's language and on-device voices first; online voices are marked and the page says they may send the words to the browser maker's speech service), Hear the script (reads scene by scene), and, once the video is made, "Speak the script while the video plays" (each scene is spoken as it starts; pause, seek and the end stop it; speed is set per scene so a line ends about when its scene does). Downloads: the script as text and captions as SRT and WebVTT, with times that match the silent video. The OpenAI voiceover is unchanged and the sync option is off for a video that already has that voice.
+
+**Verified in Chromium** through the real gateway, with a stand-in for the browser's speech service (headless Chromium here has no voices): the section, voice list and notices showed; Hear the script spoke six scenes at a rate of 0.9; the SRT, VTT and script downloaded with the expected content; the video rendered to an MP4 in 22 s; during playback each of the six scenes was spoken in order, and pausing cancelled the speech; 0 px overflow at 1440 and 390 px. Not verified: a real voice, and Safari or Firefox.
+
+Tests: `test/video-speech.test.mjs` (timing, scene lookup, rate, caption cues stay inside their scene and use only the narration, SRT/VTT format, script text, voices, and that the page makes no recording claim).
+
+### 20.5 Brand kit
+
+`src/brandkit.mjs`, two routes (`GET /api/jobs/<id>/brand-kit.html` and `.json`, owner only, attachment, `no-store`, a locked-down content policy) and links in Reports and downloads. Made only from what the audit stored: logo address, the colours the site's own CSS uses most (hex, RGB, contrast against white and black), neutrals, fonts, description, main headline (the h1 preferred), share picture and photographs, each with its source and time in the JSON. Everything not found is listed under `notFound` and shown as not found; a tagline is never guessed. Labelled everywhere as detected from the site and not a published brand guideline. Only http and https addresses are kept (no `javascript:`, `data:` or addresses with a password); all text is escaped; the page has no script, and the page's own policy allows only inline styles and images. It loads the logo and pictures from the business's own site when opened.
+
+This sits beside the small `brand-kit.svg` and `brand-kit.json` already in the marketing package zip (a picture card and a short palette); it does not replace them.
+
+Test: `test/brandkit.test.mjs` (data, not-found, address filtering, escaping against a hostile site, the two routes, another person refused). Verified in Chromium: the JSON and the page came from a real audit and the page was viewed; the fixture site has no logo, fonts or photographs, so those states showed as not found.
+
+### 20.6 Checks run and what is not verified
+
+- free-audit tests 543/543 in both repos (new files: `market-in-reports`, `video-speech`, `brandkit`, `interface`).
+- Remix: `npm run docs:studios` and `check:docs`, lint and `npm run build`. OpenHiggsBolt: `npx vitest run tests/smartreports` and `tsc` (only the two known errors).
+- Chromium through the real gateway for each item above.
+- **Not verified:** real browser voices, live OpenStreetMap, Census and BLS data, Safari and Firefox, the Docker image build (the video bundle builds here), Beam, the Netlify proxy and a real Clerk sign-in. The market figures in Chromium came from stand-ins.
+
+
+
+## 21. Gaps wave 2: real PDF, per-finding provenance, editable recommendations, tracker cleanup
+
+All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both repos (no pull request opened). The same brand folder is in both repos.
+
+### 21.1 Where every task stands now
+
+| Item | Status | Where the evidence is |
+|---|---|---|
+| Task 01 audit | **Done** | Sections 1 to 8 (historic snapshot, with a *Now* column in section 4) |
+| Task 02 discovery and profile | **Done** (fixtures) | Section 9 |
+| Task 03 website and marketing analysis | **Done** (fixtures) | Section 10 |
+| Task 04 recommendations | **Done** for rules, a local model, a person's own key and (optional, off by default) a model in the person's browser (section 22). Real run: sentiment. Text writing built but not run for real. | Sections 11 and 22 |
+| Task 05 six reports | **Done**, now with a real PDF (21.2) | Section 12 |
+| Task 06 proposal, ROI, sales content | **Done**, and the service names are configurable (21.4) | Section 13 |
+| Task 07 SmartVideo handoffs | **Partly**: Lead Finder, SmartSales, thumbnail designer, Personalization modal (text only), Video Outreach prospect, Video Pages in OpenHiggsBolt. Remix Video Pages and passing the audit video on are not built. | Sections 14 and 17 |
+| Gap A competitor speed and phone layout | **Done** | Section 15 |
+| Gap B agency logo | **Done** | Section 16 |
+| Gap C studio handoffs | **Done** as far as listed in section 17 | Section 17 |
+| Review fixes on the open PRs | **Done**; leftovers listed | Sections 18 and 19 |
+| Gaps wave 1 (eight sections, market scan in reports, free voice, brand kit) | **Done** | Section 20 |
+| Real PDF download | **Done** | 21.2 |
+| Per-finding source page and fetch time | **Done** | 21.3 |
+| Editable recommendations and service names | **Done** | 21.4 |
+| Browser AI (Transformers.js, WebLLM) | **Built** (sentiment run for real; text writing run with a stand-in) | Section 22 |
+| Remaining studio handoffs, interactive audit page | **Interactive audit page built (section 23.2); the other handoffs stay out on purpose (23.3)** | Section 23 |
+| Demo page refresh and deep-dive video | **Built from a local fixture run (section 23.4)** | Section 23 |
+
+### 21.2 Real PDF downloads
+
+- **What:** every one of the six reports and the combined package now downloads as a PDF (`…/reports/<id|all>.pdf`). The pod's own Chromium prints the same report page the web page shows, on A4, with the page's print styles, the agency name and logo on the cover and "n of m" in the foot.
+- **How:** a new `POST /v1/pdf` route on the browser worker (`browser/worker.mjs`) and `printPdf` in `browser/render.mjs`; `render.pdf()` on the client (`browser/client.mjs`); a `pdf` entry in `FORMATS` and a `PdfUnavailable` error in `reports/index.mjs`; the route and the `pdf` flag in the reports list in `routes.mjs`; the PDF buttons in `ui/app.js`.
+- **Safety:** the page is handed over as text and printed with its script off and every request except `data:` pictures refused, so it can load nothing; the guarded proxy is never asked. The request is capped at 12 MB, takes its turn in the same queue as other browser work (at most 4 waiting) and gives up after 60 seconds or when cancelled. Owner checks, the busy limit and `no-store` are the same as for the other formats.
+- **No browser:** the PDF buttons stay hidden, the reports list says `pdf: false`, a PDF request answers 503 `PDF_UNAVAILABLE` ("no browser is configured… use Print / save as PDF"), and Word, PowerPoint, Excel and the web page are unaffected. A failing browser answers 503 `PDF_FAILED` with a plain message and no internal detail.
+- **Files:** `test/pdf.test.mjs` (9 tests: package is 12+ pages A4 with the words, agency and a picture; each single report; no network and no script; refused bodies; queueing and cancellation; routes; no-browser and failing-browser behaviour).
+- **Checked in Chromium through the real gateway:** the package PDF came back 39 pages, A4, 557 KB, with the business, agency and report titles in its text and "1 of 39" in the foot; the Proposal report as a separate PDF; seven filled PDF buttons beside View, Word, PowerPoint and Excel.
+- **Limits:** the Remotion video page and the market scan page still use the browser's Print button. (The cover page was mostly empty here; it is fixed in 22.1.)
+
+### 21.3 Each finding cites its own page and the moment that page was fetched
+
+- **Before:** `audit.mjs` stamped one time on every finding and gave most of them the homepage as their source.
+- **Now:** `crawl.mjs` stamps every page, `robots.txt` and the sitemap attempt with the time it was fetched (the `now` it is given, so tests are deterministic). `audit.mjs` gives a finding the fetch time of the page it cites, and the audit-wide time only when it cites something else. The checks cite the page they actually read: the first thin page, the first page of a duplicate title, description or near-duplicate pair, the first page with an image missing alt text, the first page with a form, a video or structured data, the page a broken link sits on (with the time the link was tried), `robots.txt` and the sitemap address.
+- **Files:** `crawl.mjs`, `audit.mjs`, `checks/{seo,content,conversion,structured,links}.mjs`, `test/provenance.test.mjs` (7 tests with a clock that moves one second per look: thin page, alt text, form, robots.txt, sitemap, broken link tried after its page was read, every finding has a source and a real time, priority fixes carry the same page and time).
+- **Checked in Chromium:** a real audit gave 97 findings, 14 of them citing a page other than the homepage, with 5 different fetch times (robots.txt and the sitemap attempt among them).
+- **Limit:** findings that sum up several pages (for example "3 of 8 pages have no description") cite the first example page, not every page.
+
+### 21.4 Editable recommendations and service names
+
+- **What a person can change:** for one audit, reword a recommendation (title and what to do), change its priority or hide it; for every audit of theirs, rename a service and change what it says it does. Evidence (what was seen, where and when) cannot be edited.
+- **Where:** a new *Edit recommendations and service names* section under the Recommendations card. Save keeps the edits; *Reset to the originals* clears them.
+- **How it is applied:** `buildRecommendations(report, prefs)` lays the person's wording over the rule-built list before the services, counts and 90-day plan are worked out, so all of them agree. A hidden recommendation drops out of the sections, services, plan, counts and the id list; an edited one carries `edited: true` and its `original`; a renamed service keeps `serviceOriginal`. `store.effective(sub, job)` rebuilds this on demand and returns the stored report itself when there is nothing to apply. The main screen, reports, proposal, sales text, package and handoff all read the effective report. The AI's one-line reasons are kept only for recommendations still shown.
+- **Marked in the files:** every report and the PDF show *[Edited by you; original wording: "…"; priority changed from …]* beside an edited item and in the prioritised table; the screen shows an *edited by you* chip with the original under it.
+- **Storage:** per-audit edits live in the job record (`recEdits`); per-person service names in `prefs-<owner>.json` beside the logo (owner-only, mode 600). Both are cleaned in `recommend-edit.mjs` (known fields, valid priorities, ids the audit really has, length and count caps, control characters stripped) and never rendered as markup. The route is `GET|POST /api/jobs/<id>/recommendations/edit` and a write needs the same header as every other write.
+- **Files:** `recommend-edit.mjs`, `recommend.mjs`, `reports/model.mjs`, `routes.mjs`, `ui/app.js`, `ui/app.css`, `test/recommend-edit.test.mjs` (18 tests).
+- **Checked in Chromium:** renaming the first service, rewording and re-ranking the first recommendation and hiding the second showed one *edited by you* chip and the new service name on the screen, in the report (with the original wording) and in the PDF text; the proposal offered the renamed service; *Reset* brought back the rules' own list.
+- **Limits:** the written AI summary was produced before an edit and is not rewritten; priority edits do not change the impact or effort estimates; a service renamed to the same name as another merges with it.
+
+### 21.5 Tracker cleanup
+
+Sections are in numeric order; sections 3, 4 and 6 are labelled as the Task 01 snapshot; section 4 has a *Now* column; section 8 is labelled as the Task 01 audit's limitations; the header points to 21.1. `docs/SMARTREPORTS_DEPLOYMENT.md` (4 GiB, the optional keys and settings table) is now on this branch in both repos; OpenHiggsBolt `main` still has the older guide from before that fix.
+
+### 21.6 Checks run and what is not verified
+
+- **Free-audit suite:** 579/579 in both repos (18 new in `recommend-edit`, 9 in `pdf`, 7 in `provenance`; the eight-sections test follows the new card signature). **Gateway:** 43/43 and the theme check clean (remix). **OpenHiggsBolt:** `tests/smartreports` 63/63; `tsc --noEmit` shows 4 errors, all in `src/apps/motion-director` and `src/shared/personalization` test files that are identical on `main`.
+- **Remix:** lint and `npm run build` results are in the final report of this wave.
+- **Not verified:** the Docker image, Beam deploy and idle stop, the Netlify proxy, a real Clerk sign-in, live OpenAI, keyed and public APIs (including live OpenStreetMap and real competitor sites), Safari and Firefox video, Word and PowerPoint in real Office or Keynote, OpenHiggsBolt's full `next build`, and `npm run verify:smartreports` (it needs a clone of upstream; the vendored folder was not touched).
+
+## 22. Gaps wave 3: the PDF cover and Browser AI
+
+All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both repos (no pull request opened). The same brand folder is in both repos.
+
+### 22.1 The PDF cover page
+
+- **Before:** the cover was a short block at the top of page 1 with the rest of the page empty, and in the combined package the contents list sat alone on page 2 with the rest of that page empty.
+- **Now:** the cover fills its page (content centred, score ring first), and in the combined package the contents list sits on the cover page, so the first report starts on page 2. A single report's cover stands alone before page 2 starts the report. Print CSS only (`reports/html.mjs`); the on-screen page is unchanged.
+- **Checked:** pages rendered to images before and after (the combined package is 32 pages in the check, with the cover and contents on page 1), and `test/pdf.test.mjs` now reads page 1 and page 2 of real PDFs (cover and contents together on page 1; the first report on page 2; likewise for one report).
+- **Also changed:** table cells use `overflow-wrap: break-word`, so a short word such as "Negative" no longer breaks mid-word in a narrow column.
+
+### 22.2 Browser AI (optional, off by default)
+
+- **What it is:** a page (`/_gate/free-audit/ai?id=<audit>`, linked from a finished audit only when the operator has turned it on) that runs a small model in the person's own browser tab. **Transformers.js** (Apache-2.0, with ONNX Runtime Web, MIT) reads the tone of the real wording the audit collected: customer quotes, the website description and headlines. **WebLLM** (Apache-2.0, WebGPU) rewords the audit's own facts into a short summary and one-line reasons. Ollama and the person's own OpenAI key are unchanged and separate.
+- **Off by default:** with no `BROWSER_AI_MODEL_HOST` the page says "not turned on", its files are not served, the audit page shows no link, and the page's content-security policy has no outside host. The operator names one `https` host to load models from; the page may connect to that host, `self` and nothing else (`connect-src`), runs only its own scripts (`script-src 'self' 'wasm-unsafe-eval'`, no `unsafe-inline`), and a `blob:` worker.
+- **Nothing downloads until asked:** a filled button asks, then the card names the size and the host and needs a second press (*Confirm and download*). *Not now* downloads nothing. A download shows progress and can be cancelled; *Free the memory* drops the model.
+- **Model licences:** `src/ai-models.mjs` lists three models. Each licence was read on 2026-12-28 from the Hugging Face card of its **base** model (the converted browser copies have no licence field of their own, and the page says so): DistilBERT SST-2 (Apache-2.0), Qwen2.5-0.5B-Instruct (Apache-2.0), SmolLM2-360M-Instruct (Apache-2.0). Each entry pins a 40-character revision and links its licence source. A model whose licence is not Apache-2.0, MIT or BSD is never loaded, and one an operator adds must carry a permissive licence and a pinned revision (the licence is then the operator's own statement).
+- **One thing the real run caught:** the library's `revision` option was not applied to every file (a second `config.json` request went to `main`), so the revision is written into the download path itself, and the page refuses a model with no 40-character revision.
+- **Hardware:** the page tests WebAssembly (sentiment) and a WebGPU adapter plus about 4 GB where the browser reports memory (writing), says which is missing and why, and does not offer the download button when it cannot run.
+- **What a model may say:** its answer goes through the same checks as the server's own summary, now one shared file (`src/ai-check.mjs`, used by `narrate.mjs` and the browser page): a number, price, web or email address, or promise that is not in the audit refuses the whole written part, and nothing is kept. A recommendation id it made up is dropped. A sentiment label is only POSITIVE or NEGATIVE with the model's own score; under 60% it is shown as UNCLEAR.
+- **Never a finding:** every result is labelled *Model estimate* or *Written by a model in your browser, check before sending*. Nothing reaches the reports unless the person presses *Add to reports*; then Report 1 gets a section "Model estimates (not verified)" with that label, the model names and licences, and a note that no score or finding changes. The server re-checks what the page sends: the texts come from the stored audit and never from the request; labels, scores, model ids and the written part are validated again. *Remove from reports* takes the section out again. No other report changes.
+- **Page copy caveat:** the sentiment model learned from movie reviews, so its tone for a headline or description is a rough guide. A neutral description was read as "negative 82%" in the real run. The page and the report both say so beside the table.
+- **Files:** `browser-ai/{core.mjs,main.js,engine-transformers.mjs,engine-webllm.mjs,build-ai.mjs}`, `src/{ai-models.mjs,ai-check.mjs,browser-ai.mjs}`, `src/ui/{ai.html,ai.css}`, changes in `routes.mjs`, `reports/model.mjs`, `reports/html.mjs`, `narrate.mjs`, `gateway/gateway.mjs`, `ui/app.js` and the Dockerfile (the files are built in the existing `video` stage; the page script is 20 KB, the Transformers.js file 0.55 MB, the WebLLM file 6 MB, the WebAssembly runtime 14 MB, all loaded only on demand). Settings: `BROWSER_AI_MODEL_HOST`, `BROWSER_AI_MODELS` (see the deployment guide).
+- **APIs, libraries and credentials:** `@huggingface/transformers` 4.3.2 (Apache-2.0), `onnxruntime-web` (MIT), `@mlc-ai/web-llm` 0.2.89 (Apache-2.0), dev dependencies only (they are not in the running image except as built files). No key and no account.
+- **Tests:** `test/browser-ai.test.mjs` (21 tests: the allow-list, host parsing, hardware states, reading a classifier's answer, the runner with stand-in engines for loading, cancelling before, during and after a download, refusals of invented numbers, prices, addresses and promises, the save checks, Report 1 and the other reports, off-by-default and the content-security policy), plus the cover test in `test/pdf.test.mjs`.
+
+### 22.3 Checked in Chromium through the real gateway
+
+- **The real sentiment model ran.** DistilBERT SST-2 (the pinned files, 68 MB) was served from a local HTTPS stand-in for the model host and run on the CPU by the real Transformers.js and ONNX Runtime in headless Chromium, through the real page and CSP. It read "Great service…" as Positive 100% and "Terrible experience…" as Negative 100%.
+- **Also checked, with that real run:** nothing is requested before *Confirm and download* (0 requests after the first press and after *Not now*); cancelling during a held-back download shows "Stopped. Nothing was kept from that run." and no table; a text model (a stand-in, see below) that says "You will gain 4000 new customers" is refused with "it used the number 4000, which is not in the audit" and nothing is shown; a good answer is labelled; *Add to reports* puts the labelled section in Report 1 and no other report; *Remove from reports* takes it out; the link on the audit page opens the page and *Back to the audit* returns to the finished audit (the real run found and fixed a wrong back-link address); a device with no WebGPU is told writing cannot run and why and is not offered the button; phone width has no sideways overflow.
+- **Real WebLLM was not run.** This sandbox has no WebGPU adapter, and the model library address for text writing is the operator's to supply. The built WebLLM file does import in Chromium and exposes its loader; text generation was exercised with a stand-in engine that follows the same interface. Download progress and cancel for text models were also stand-in only.
+- **Other limits:** a library cannot always abort a download in flight, so *Cancel* stops waiting, throws the result away and frees the model; a download may finish in the background and is then disposed. Hugging Face redirects downloads to a CDN under another name, so `BROWSER_AI_MODEL_HOST` needs `https://*.hf.co` as well, or (better) your own mirror; the local stand-in host used here does not redirect, so the redirect case was not run for real. Memory use and speed on real customer devices were not measured. The first real download of each model is large (69 MB, 290 MB, 207 MB).
+- **Not verified:** the usual list (Docker build of the new stage, Beam, the Netlify proxy, a real Clerk sign-in, live public and keyed APIs, Safari and Firefox video, Word and PowerPoint in real Office, OpenHiggsBolt's full `next build`).
+
+## 23. Final wave: audit page in Video Pages, handoff decisions, demo page and tour video, final status
+
+All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both repos (no pull request opened). The same brand folder is in both repos.
+
+### 23.1 Final status
+
+| Item | Status |
+|---|---|
+| Task 01 audit | **Done** |
+| Task 02 discovery and profile | **Done** (fixtures). Own crawler, colour, feed and map code instead of Scrapling, Color Thief and RSS Parser. |
+| Task 03 website and marketing analysis | **Done** (fixtures). Own checks instead of Linkinator, Natural and Transformers.js text analysis. |
+| Task 04 recommendations | **Done** for rules, a local model, a person's own key and (optional, off by default) Browser AI. Text writing in the browser was run with a stand-in model only. |
+| Task 05 six reports | **Done**, with a real PDF. SVG charts instead of Chart.js; PDF comes from the pod's Chromium instead of React PDF. |
+| Task 06 proposal, ROI, sales content | **Done** |
+| Task 07 SmartVideo handoffs | **Done as thin links** (23.2 and 23.3). Not built: the media handoffs listed in 23.3. |
+| Gaps A, B, C and the review waves | **Done** (sections 15 to 22) |
+| Demo page and tour video | **Built from a local fixture run** (23.4) |
+
+### 23.2 Gap 1: the audit as an interactive Video Page
+
+**Gap:** OpenHiggsBolt could open Video Pages for the business website, and remix had no Video Pages action because its picker has no "create from a website" start.
+
+**Existing functionality reused:** the Video Pages picker and its Puck blocks (`Hero`, `TextBlock`), `createPage`, `sanitizePuck`, the shared handoff channel and the `video-page` action.
+
+**New functionality:**
+- `auditPageSeed` (same file in both repos, `src/lib/smartreports/auditPage.ts`) turns the handoff record into page copy: an eyebrow, headline, sub-headline, bullets, the site's own call to action as the button, a "Found on your website" section with where and when each fact was seen, recommendations, recommended services and, only when a proposal was saved with prices, package options. Website text is cleaned of template tokens and control characters. No business name means nothing is offered.
+- `applyAuditSeedToPuck` fills the first block that has a headline and inserts text blocks after it. It copies the data and never changes the original.
+- **OpenHiggsBolt:** the picker accepts an `auditSeed` on the open event, shows a notice, and applies it when a design is chosen.
+- **Remix:** `openLandingPagePicker({ auditSeed })` applies it the same way and shows a note. `SmartReportsPage.js` now announces `video-page` to the pod.
+
+**Credentials:** none. Nothing is created, published or sent until the person presses Save, and Save makes a draft. Save needs the person's own https video, exactly as before. Recommendations are labelled suggestions in the page note.
+
+**Tests:** OpenHiggsBolt `audit-page.vitest.test.ts` (7), host-listener and picker-modal additions; remix `auditPage.test.ts`, `SmartReportsHandoff.test.js` and `pickerModal.test.js` additions. A new test parses every script in `free-audit/src/ui` (an apostrophe in a pod card once blanked the whole page).
+
+### 23.3 Gap 2: handoffs that stay out, and why
+
+- **Personalization modal media.** The modal opens with text only. A picture or video would have to be hosted by something, and nothing hosts the pod's files. The person adds their own media there.
+- **Video Outreach contact fields.** The contact has no first name, last name or job title, because the audit does not know them and must not guess. The person fills them in.
+- **The audit's MP4.** It is rendered in the person's browser and never stored, so it cannot be passed to another studio.
+- **Image designer.** Covered by the thumbnail action; no extra code.
+- **Smart Speech.** Reached only through the modal, with the site's call to action and offer as speech lines.
+The pod's page never offers an action the host has not announced, so none of these appear as buttons.
+
+### 23.4 Gaps 3 and 4: demo page and tour video
+
+- **Screenshots:** 21 images (1440x900 webp) in `public/guides/smartreports/`, all from a local run on a made-up business (Acme Plumbing). Addresses in the images were replaced with `.example` names. The guide data (`guideScreenshots.json`, `askKb/smartreports.json`, `demoSteps.json`) now covers the eight sections, profile, competitors with speed and phone layout, recommendations and the 90-day plan, six reports and downloads, agency logo, proposal and return illustration, Use this audit, market scan in the reports, free browser voice, brand kit, Browser AI and the marketing package.
+- **Tour:** `tour.mp4` (H.264, 70 seconds, under 1 MB) is a slide show of those screenshots with captions in `captions.vtt` and no sound, replacing the old captions about the original Google-key audit. Every frame carries a "Demo on a made-up business" label.
+- **Honesty notes in the guide:** the guide's limitations table says the screenshots and tour are from a test run, and that the free browser voice cannot be recorded into the video.
+- **The Use this audit screenshot** shows the host buttons with the host's answer simulated in the page, because the test gateway only accepts https host origins.
+
+### 23.5 Checks run and what is not verified
+
+- Free-audit 602/602 and gateway 43/43 in both repos; OpenHiggsBolt vitest (handoffs, Video Pages, landing pages) 139 files and 3768 tests pass; `tsc` shows only the four existing errors in files this work did not touch.
+- Remix: handoff, picker, directory and guide tests pass; `npm run lint` (with `check:docs`) exits 0; `npm run build` exits 0 and the built guide page lists the new screenshots and the tour.
+- Chromium through the real gateway against local fixture sites, for every screenshot.
+- Not verified: Docker, Beam, the Netlify proxy, a real Clerk handoff, live APIs (including OpenStreetMap and real competitor sites), Safari and Firefox video, Word and PowerPoint in real Office or Keynote, real models and WebGPU, OpenHiggsBolt's full `next build`, the real Video Pages and Personalization studios with real accounts, and Remotion's free-licence check from a live page. `verify:smartreports` needs a clone of upstream and was not run here.
+
+### 23.6 The 13-step test as it stands
+
+| # | Step | Result |
+|---|---|---|
+| 1 to 9 | Website, profile, competitors, analysis, weaknesses, services, six reports, proposal, prices and return assumptions | **Verified on fixtures** |
+| 10 | Personalized audit video | **Partly:** the MP4 renders in the person's browser; it is not passed on to another studio (23.3). |
+| 11 | Interactive Video Page | **Built in both repos** as text only, a draft, needing the person's own video (23.2). |
+| 12 | Outreach message | **Verified in the pod;** the business is added to the Video Outreach draft as a prospect. The message text is not copied. |
+| 13 | SmartSales practice scenario | **Verified up to the handoff.** |
+
+### 23.7 Known limitations, in one list
+
+- Everything ran against local fixtures. Nothing ran against live public services, a deployed pod, or real accounts.
+- Competitor comparison covers only competitors with a website on OpenStreetMap, and coverage varies by area.
+- Impact, effort and priority of recommendations are estimates from fixed tables. Model-written text is labelled as such and cannot be proven true.
+- Reports and saved keys in the original upstream audit are shared by everyone who can open SmartReports on both sites.
+- The free browser voice cannot be recorded into the MP4.
+
+## 24. QA pass: every pod-side feature tried in Chromium
+
+Every feature below was used in a real Chromium window through the real gateway, at 1440 px and 390 px, against local fixture sites and fake public services. A stand-in local model answered the written-summary requests. Report files were opened with the tools that normally open them (`pdftotext`, JSZip, ExcelJS, LibreOffice, `ffprobe`).
+
+### 24.1 Results
+
+| Area | Result |
+|---|---|
+| New audit form (name, website, industry, place, 2/5/10/25 km), website-only audit, full audit | Works |
+| Cancel (including while the model never answers), same-address cache and "Run a fresh audit", history list and delete | Works; cancel took 0.5 s |
+| Eight sections and the jump bar | Works. Each link lands its section 110 px from the top, under the sticky bar; History is last, so it stops at the page bottom |
+| Business profile (28 rows with found / not found / could not be checked), per-finding source and time | Works |
+| Competitor comparison (14 indicators), a competitor answering 503, a Facebook-only listing | Works; "Not compared" and "skipped" are shown, nothing is scored as zero |
+| Ten video types, newsletter and email readiness | Works |
+| Recommendations: written summary, claims check ("37 percent" refused with the reason), edit, hide, rename a service, reset | Works after fix 1 below |
+| Market scan page, and its figures in Reports 2 and 4 with source and date | Works |
+| Six reports in HTML, PDF, Word, PowerPoint and Excel (35 files) plus the combined package | All open. LibreOffice converted `all.docx` (27 pages), `all.pptx` (109) and `all.xlsx` (92). PDF text has no `[object Object]`, `undefined` or `NaN` |
+| Package zip (36 files) and brand kit (page and JSON) | Works |
+| Agency name, contact, tagline, colour and logo on covers | Works. Logo: PNG accepted, 2500 px PNG and 900 KB upload 413, SVG and GIF 415, no same-origin header 403, removal works; the agency name is escaped in the page |
+| Proposal: prices, monthly, remove, custom service, Good/Better/Best, ROI illustration, save, reload, start again | Works; the PDF shows an illustration with its assumptions and no guarantee wording |
+| Sales content and the enquiry-rate calculator | Works |
+| Direct actions inside a framed host (mock https host, same-site routing) | Thumbnail, Video Pages, Personalization and SmartSales practice are offered only when the host lists them; each press sends exactly one message with the action name and a payload with no email, token or secret; an unknown action is never offered; a host that lists none gets none; a page on an unlisted origin cannot frame the studio |
+| Video report: script, SRT, VTT, MP4 | MP4 rendered in 24 s: H.264, 1280x720, 44.3 s, silent. Agency name and closing line are on the frames |
+| Browser AI page | Shows licences, "no graphics adapter" on this machine, a consent step, and makes no outside request until the person confirms |
+| No sign-in token | Pages and downloads answer 401 |
+| Console errors | None, apart from the blocked `www.remotion.pro` licence check |
+
+### 24.2 Defects found and fixed
+
+1. **A reworded recommendation title was stored but never shown.** The card and the reports showed only the "what to do" text, so a title-only edit left "Original: …" with no new title. The card now shows the edited title above the action, and the reports add "new title: …" to the edit note (`src/ui/app.js`, `src/reports/model.mjs`).
+2. **The contrast sentence read "4.5:1:1" and "1 piece of text are".** The check appended `:1` to a value that already ended in it, and did not singularise. Fixed in `src/checks/browser.mjs`.
+3. **A failed model download showed the browser's "Failed to fetch".** It now says the model could not be downloaded and nothing was kept (`browser-ai/main.js`).
+
+Each has a regression test. Several first-run failures during this pass were mistakes in the test script (a wrong endpoint, a missing same-origin header, a scroll that had not settled, a selector); each was re-run correctly and is not a product defect.
+
+### 24.3 Not testable here
+
+- A real model download, WebGPU, and the text-writing model.
+- A real OpenAI summary or voiceover, and real keyed sources (YouTube, GeoNames, FRED, BLS, Census keys): the harness leaves them off. Unit tests cover them.
+- The Video Outreach action, which appears only when the website published a business email; the fixture has none. Unit tests cover it.
+- The real Personalization modal, thumbnail designer, Video Pages, SmartSales and Video Outreach studios; a mock host stood in for them.
+- A real Clerk sign-in and the Netlify proxy, Docker, Beam, Safari, Firefox, and Word or PowerPoint in real Office (LibreOffice stood in).
+- Remotion's licence check, which needs `www.remotion.pro` (blocked here). The video still rendered.
+- The handoff leaves `website` and source links blank for pages that are not `https`, on purpose, so the local `http` fixtures show blanks there.
+
+## 25. QA pass B: the host side, in both repos
+
+Everything outside `apps/smartreports-brand/**` was tried: menus, the studio page and its paid-access gate, the Netlify and Next session endpoints, the five handoffs and the guide and demo files. In remix-new-editor this used a real Chromium window against the built site, with Clerk and the plan check replaced by stand-ins, the session endpoint answered by the test, and a stand-in frame on the service origin that sent valid and hostile messages. OpenHiggsBolt was checked through its unit tests and its menu definitions: its Next app was not run here.
+
+### 25.1 Results
+
+| Area | Result |
+|---|---|
+| Landing "Studios" dropdown (remix) | SmartReports is one link, under Marketing & Outreach, labelled Bonus; it appears once |
+| Apps hub (remix) | Lists SmartReports |
+| Menus (OpenHiggsBolt) | Listed once, in Sell & Outreach with Video Outreach, SmartWarmupAI, SmartAgentSDR and SmartSales |
+| Signed out, or signed in without full access | Unlock note, no frame, and the session endpoint is never asked |
+| Signed in with access | One POST to the session endpoint; the frame loads the exchange address on the service origin only |
+| Session answers 401, 403, 503 not configured, 500 | "Unlock", "Unlock", "not set up on this site yet", "Try again"; never a frame |
+| Session address `javascript:`, `data:`, plain `http` on another host, or carrying a username and password | Refused ("Could not open SmartReports"), no frame (the last one after fix 3) |
+| Lead Finder prefill | Website, name and place ride in the frame address as `audit`, `name`, `place`; nothing starts |
+| Hello from the frame | Answered to the frame's origin with exactly the five actions |
+| Handoffs from anything but the frame, wrong version or type, unknown action, 30 000 characters, no business name | Ignored: no briefing, no draft, no navigation |
+| Hostile content in a valid message | A business name holding `<img onerror>` never runs and creates no element; `__proto__` and `constructor` keys do not reach `Object.prototype`; a `javascript:` website is dropped |
+| Practice sales pitch | Briefing saved with the audited industry, then SmartSales opens |
+| Start a Video Outreach campaign | The business joins the draft once, with its email (an apostrophe is kept), then Video Outreach opens; a second press adds nothing; while another tab holds the draft lock nothing is added and the person is told; nothing is generated or sent |
+| Create video page, thumbnail, Personalize | Each opens its own studio dialog with no page error; the video page makes no create or publish request |
+| Guide and demo | 20 screenshots, poster, captions (14 cues) and tour present; guide text has no local address; README lists the studio once; `check:docs` is current; OpenHiggsBolt's feature index is up to date |
+
+### 25.2 Defects found and fixed
+
+1. **The Netlify session function was not the tested one (remix).** A later commit (`650f4b666`) replaced it with a version that used `randomBytes` without importing it, was written for the older event style that Netlify does not call a default-exported `.mjs` function with, and no longer checked paid access, so any signed-in person would have passed. Its tests no longer loaded. The tested version is back, importing the `_shared` token files, and two new tests keep those copies identical to the gateway's and check that a plain `Request` is answered.
+2. **The Unlock and Try again buttons could not be read (remix).** `outline-buttons.css` makes every button transparent, so the lime fill was dropped and the dark label sat on a dark page: an empty lime box. Both are now outline buttons with neon text, as the stylesheet requires, and OpenHiggsBolt's matching button was changed to the same.
+3. **A session address with a username or password was framed (remix).** It is now refused, with a test.
+
+### 25.3 Found, not changed (needs a decision)
+
+`netlify.toml` changed in commits `650f4b666`, `09576d4c0` and `79f2be0cb`, all already on `develop`:
+
+- The file went from 475 lines to 126: headers 10 to 1, redirects 35 to 11, per-function settings (`external_node_modules`, schedules) 14 to 0, and the build command no longer runs lint and the studio smoke test.
+- The security header gained `frame-src 'self'` plus the two Beam hostnames. Before, there was no `frame-src`, so nothing was restricted. With it, every other embedded frame is blocked (Video Pages embeds, the Watch page, `ai-vfx.smartvid.app`), and `https://smartreports.smartvid.app`, the address `docs/SMARTREPORTS_DEPLOYMENT.md` uses for `SMARTREPORTS_URL`, is not in the list.
+
+I did not edit it: it is shared deploy configuration for every studio. The likely fix is to restore the file from `dadf0b5a9` and re-add only the session redirect, and to drop `frame-src` or list every framed origin.
+
+Design note: the pod's own primary buttons (`.btn.primary`) are filled lime, while the site's rule is outline buttons. The host buttons now follow the site; the pod's were left as they are.
+
+### 25.4 Not testable here
+
+- OpenHiggsBolt's Next app, its real session route against Clerk and Supabase, and its Video Pages, Thumbnail, Personalization and Video Outreach studios with real accounts.
+- Remix's real Clerk, Netlify function deployment, and Netlify's response headers (the preview server does not send them).
+- The real Personalization modal's media step and Video Outreach's add-on check.
+
+### 25.5 Test results
+
+- remix-new-editor: related Vitest files 228 passed (29 files, including the session function tests and `SmartReportsPage`); lint 0 errors (185 warnings); `npm run build` exit 0; gateway 43 and theme current; free-audit 604 (none skipped); Chromium host test 33 of 33.
+- OpenHiggsBolt: `tests/smartreports` and the audit-action test 72 passed; gateway 43 and theme current; free-audit 604 (none skipped); `tsc` shows only the 4 errors that are on `main` (`motion-director` and `personalization` tests).

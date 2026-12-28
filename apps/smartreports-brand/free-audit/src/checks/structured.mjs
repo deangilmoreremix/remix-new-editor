@@ -81,7 +81,7 @@ export async function structured(ctx) {
   }
   const types = [...byType.entries()].map(([type, e]) => ({ type, pages: e.pages, microdata: e.micro, family: e.family, missing: [...e.missing.keys()], examined: e.examined }));
 
-  if (invalid) out.push(f('fail', `${invalid} structured-data block${invalid > 1 ? 's' : ''} on ${invalidPages.length} page${invalidPages.length > 1 ? 's' : ''} could not be read because the JSON is broken, so search engines ignore ${invalid > 1 ? 'them' : 'it'}.`, 'Paste the markup into Google’s Rich Results Test or the Schema.org validator and fix the syntax error (usually a trailing comma or an unescaped quote).', 2));
+  if (invalid) out.push(f('fail', `${invalid} structured-data block${invalid > 1 ? 's' : ''} on ${invalidPages.length} page${invalidPages.length > 1 ? 's' : ''} could not be read because the JSON is broken, so search engines ignore ${invalid > 1 ? 'them' : 'it'}.`, 'Paste the markup into Google’s Rich Results Test or the Schema.org validator and fix the syntax error (usually a trailing comma or an unescaped quote).', 2, invalidPages[0]));
   if (noContext && blocks) out.push(f('warn', `${noContext} JSON-LD block${noContext > 1 ? 's' : ''} lack an @context, so ${noContext > 1 ? 'they are' : 'it is'} not valid schema.org markup.`, 'Start each block with "@context": "https://schema.org".'));
 
   if (!types.length) {

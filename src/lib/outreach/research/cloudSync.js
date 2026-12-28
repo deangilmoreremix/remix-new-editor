@@ -8,7 +8,7 @@
 //              does not overwrite it: the account's copy is taken, and the prospect is reported as a conflict.
 //
 // It never publishes, sends or generates anything, and it works with whatever Supabase client it is given (so tests need no network).
-const TRANSIENT = ['progress', 'error', 'serviceJobId', 'jobId', 'attempts'];
+const TRANSIENT = ['progress', 'error', 'serviceJobId', 'jobId', 'attempts', 'scope', 'refresh'];
 const TERMINAL = new Set(['complete', 'partial']);
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const CAMPAIGN = /^[A-Za-z0-9_-]{4,64}$/;

@@ -44,19 +44,20 @@ export async function links(ctx) {
     while (next < queue.length) {
       const [u, from] = queue[next++];
       const s = await probe(u);
+      const at = new Date((ctx.now || Date.now)()).toISOString(); // when this link was tried
       if (s === 'skipped') continue;
       if (typeof s === 'number' && s < 400) answeredOk += 1;
       if (typeof s === 'number' && BLOCKS_BOTS.has(s)) noteBlocked(u);
-      else if (UNVERIFIED.has(s)) unverified.push({ url: u, from, reason: s });
-      else if (typeof s !== 'number' || s >= 400) broken.push({ url: u, status: s, from, internal: sameSite(u, home.url) });
+      else if (UNVERIFIED.has(s)) unverified.push({ url: u, from, reason: s, at });
+      else if (typeof s !== 'number' || s >= 400) broken.push({ url: u, status: s, from, internal: sameSite(u, home.url), at });
     }
   }));
   for (const p of pages) {
     if (p.status >= 400 || p.error) {
       // A crawled page gets the same benefit of the doubt as a probed link: "I won't tell a robot" is not "broken".
       if (BLOCKS_BOTS.has(p.status)) noteBlocked(p.url);
-      else if (UNVERIFIED.has(p.error)) unverified.push({ url: p.url, from: home.url, reason: p.error });
-      else broken.push({ url: p.url, status: p.status || p.error, from: home.url, internal: true });
+      else if (UNVERIFIED.has(p.error)) unverified.push({ url: p.url, from: home.url, reason: p.error, at: p.fetchedAt });
+      else broken.push({ url: p.url, status: p.status || p.error, from: home.url, internal: true, at: p.fetchedAt });
     }
   }
 
@@ -65,10 +66,10 @@ export async function links(ctx) {
   if (!broken.length && queue.length && !answeredOk) out.push(f('info', `None of the ${queue.length} link${queue.length > 1 ? 's' : ''} checked could be verified, so broken links could not be ruled out.`));
   else if (!broken.length) out.push(f('pass', `No broken links found (${queue.length} checked${all.length > queue.length ? ` of ${all.length}` : ''}).`, undefined, 3));
   else {
-    out.push(f(broken.length > 3 ? 'fail' : 'warn', `${broken.length} broken link${broken.length > 1 ? 's' : ''} found.`, 'Fix or remove each broken link; they cost visitors’ trust and search ranking.', 3));
-    for (const b of broken.slice(0, 8)) out.push(f('info', `${b.internal ? 'Internal' : 'External'} link ${clip(b.url, 90)} answers ${b.status} (found on ${clip(b.from, 60)}).`, undefined, 1, b.from));
+    out.push({ ...f(broken.length > 3 ? 'fail' : 'warn', `${broken.length} broken link${broken.length > 1 ? 's' : ''} found.`, 'Fix or remove each broken link; they cost visitors’ trust and search ranking.', 3, broken[0].from), ...(broken[0].at ? { collectedAt: broken[0].at } : {}) });
+    for (const b of broken.slice(0, 8)) out.push({ ...f('info', `${b.internal ? 'Internal' : 'External'} link ${clip(b.url, 90)} answers ${b.status} (found on ${clip(b.from, 60)}).`, undefined, 1, b.from), ...(b.at ? { collectedAt: b.at } : {}) });
   }
-  if (unverified.length) out.push(f('info', `${unverified.length} link${unverified.length > 1 ? 's' : ''} did not answer in time (or the check failed), so ${unverified.length > 1 ? 'they were' : 'it was'} not counted as broken. Try again later to confirm.`, undefined, 1, unverified[0].from));
+  if (unverified.length) out.push({ ...f('info', `${unverified.length} link${unverified.length > 1 ? 's' : ''} did not answer in time (or the check failed), so ${unverified.length > 1 ? 'they were' : 'it was'} not counted as broken. Try again later to confirm.`, undefined, 1, unverified[0].from), ...(unverified[0].at ? { collectedAt: unverified[0].at } : {}) });
   if (blockedKeys.size) out.push(f('info', `${blockedKeys.size} link${blockedKeys.size > 1 ? 's' : ''} refuse automated checks (LinkedIn and some others always do), so could not be verified.`));
 
   try {

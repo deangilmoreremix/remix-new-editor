@@ -128,7 +128,16 @@ export function buildLocalMessages(task, { facts = [], userText = '', language =
 export function tokenizeCompany(text, { contact = {}, facts = [] } = {}) {
   const names = [...new Set([contact?.company, ...facts.filter((f) => f.key === 'businessname' || f.key === 'company').map((f) => f.value)].map(norm).filter((n) => n.length >= 3))].sort((a, b) => b.length - a.length);
   let out = String(text ?? '');
-  for (const n of names) out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu'), '{{company}}');
+  for (const n of names) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu');
+    // A one-word name that also appears in ordinary lowercase prose ("next week works for Next") is ambiguous: replace only the occurrences written
+    // exactly like the name that was supplied and not at the start of a sentence, so the plain word is left alone.
+    const ambiguous = !/\s/.test(n) && n !== n.toLowerCase() && new RegExp(`(?<![\\p{L}\\p{N}])${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(out);
+    out = out.replace(re, (m, offset, whole) => {
+      if (ambiguous && (m !== n || /(?:^|[.!?\n]\s*)$/.test(whole.slice(0, offset)))) return m;
+      return '{{company}}';
+    });
+  }
   return out;
 }
 
@@ -250,8 +259,8 @@ export function groundingCheck(output, { facts = [], userText = '', transcript =
   for (const m of text.matchAll(/(?:https?:\/\/|www\.)[^\s)]+|[\w.+-]+@[\w-]+\.[\w.-]+/gi)) if (!corpus.includes(m[0].toLowerCase().replace(/[.,;]+$/, ''))) push('link', m[0], 'a link or address that is not in your facts');
   // claims
   for (const [re, why] of CLAIM_WORDS) {
-    const m = text.match(re);
-    if (m && !corpus.includes(m[0].toLowerCase())) push('claim', m[0], `${why} that is not in your facts`);
+    // every match counts: a supported word ("generated" in the notes) must not hide a later unsupported claim ("boost")
+    for (const m of text.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`))) if (!corpus.includes(m[0].toLowerCase())) push('claim', m[0], `${why} that is not in your facts`);
   }
   // quotations: words put in someone's mouth. Only text that is already in the facts or your notes may be quoted.
   for (const m of text.matchAll(/["“]([^"”]{10,})["”]/g)) if (!corpus.includes(lower(m[1]))) push('claim', `“${norm(m[1]).slice(0, 40)}”`, 'a quotation that is not in your facts (a testimonial must come from an approved quote)');
