@@ -136,7 +136,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-logo-typewriter/LogoTypewriter.tsx': { file: 'abecdfac9b86469d0000f1dd8ff89e735f34f9ec8b6335871c0ab692851fda9b' },
   'rve-lower-third/LowerThird.tsx': { file: 'd40e3b13202faae6a59efc25b77c61822fa7ff641b000ff09db043418e14c309' },
   'rve-masonry-gallery/MasonryGallery.tsx': { file: 'f189e6dc58969e63bd7e4c51d7d8c57e125d5b40dbb58e17c2f24eecb4a595a9' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2; final25: cards on one canvas in the export)
-  'rve-matrix-rain/MatrixRain.tsx': { file: '38e6be6410f43828c15b437e87488d226787be207a117d7dbd6720d0fcbd8ae6' },
+  'rve-matrix-rain/MatrixRain.tsx': { file: 'dac29e28f7f80f31aa2fd3da4656caf8e0e9e19234783f6eb8edbd85ec691eb5' }, // edited copy: export-only `exportGlowCopy` added, re-pinned on purpose (slice final35: the glow keeps its own alpha)
   'rve-morph-transition/MorphTransition.tsx': { file: '3724c666342932b281ab148a27eb9808a63405679ecc5cf58c1f1a6fce8181a0' },
   // Edited copy (C8): the grain is 8 opacity-bucket <path>s instead of ~14,400 <rect>s (export fix); hash re-pinned on purpose.
   'rve-noise-grain/NoiseGrain.tsx': { file: '53bce586b1b45ea66774a8beafe5c184f1944995315e6a21ab6722bc3d391c97' },

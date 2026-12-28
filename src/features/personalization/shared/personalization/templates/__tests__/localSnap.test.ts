@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { isIdentityTransform, isTranslateOnly, snapDeltaY, snapEdge } from '../designs/webExportCompat/localSnap'
-import { snapShift, snapStageTransforms, setPixelAlignEnabled } from '../designs/webExportCompat/pixelAlign'
+import { snapShift, snapStageTransforms, setPixelAlignEnabled, setRotatedStageSnapMode } from '../designs/webExportCompat/pixelAlign'
 import { parseCssColor, premultipliedGradient } from '../designs/webExportCompat/compat'
 
 describe('snapDeltaY (text top rounded in the local space, half up)', () => {
@@ -107,7 +107,7 @@ describe('snapStageTransforms (a browser rounds the paint offset of a scaled sta
     }
   }
   const realMatrix = (globalThis as { DOMMatrix?: unknown }).DOMMatrix
-  afterEach(() => { vi.restoreAllMocks(); (globalThis as { DOMMatrix?: unknown }).DOMMatrix = realMatrix; setPixelAlignEnabled(true) })
+  afterEach(() => { vi.restoreAllMocks(); (globalThis as { DOMMatrix?: unknown }).DOMMatrix = realMatrix; setPixelAlignEnabled(true); setRotatedStageSnapMode('all') })
 
   function setup(transform: string, rect: { left: number; top: number; width: number; height: number }) {
     (globalThis as { DOMMatrix?: unknown }).DOMMatrix = Matrix
@@ -136,11 +136,27 @@ describe('snapStageTransforms (a browser rounds the paint offset of a scaled sta
     expect(snapStageTransforms(root)).toBe(0)
     expect(stage.getAttribute('data-export-stage-snap')).toBeNull()
   })
-  it('leaves rotated elements, identity matrices and an already whole-pixel stage alone', () => {
-    const rotated = setup('matrix(0.94, 0.33, -0.33, 0.94, 0, 0)', { left: 79.9, top: 79.9, width: 100, height: 100 })
-    expect(snapStageTransforms(rotated.root)).toBe(0)
+  it('leaves identity matrices and a mirrored rotation alone', () => {
     const identity = setup('matrix(1, 0, 0, 1, 0, 0)', { left: 10.4, top: 3.3, width: 100, height: 100 })
     expect(snapStageTransforms(identity.root)).toBe(0)
+    const mirrored = setup('matrix(0.94, 0.33, 0.33, -0.94, 0, 0)', { left: 79.9, top: 79.9, width: 100, height: 100 })
+    expect(snapStageTransforms(mirrored.root)).toBe(0)
+  })
+  it('slice final35: a rotated element is moved to the whole pixel like a scaled one (rve-polaroid-frame, rotate(-2.9deg) at y 229.5)', () => {
+    const { root, stage } = setup('matrix(0.998699, -0.0509995, 0.0509995, 0.998699, 0, 0)', { left: 712, top: 229.5, width: 496, height: 621 })
+    expect(snapStageTransforms(root)).toBe(1)
+    expect(parseFloat(stage.style.top)).toBeCloseTo(0.5, 3) // 229.5 -> 230
+    expect(stage.getAttribute('data-export-stage-snap')).not.toBeNull()
+  })
+  it('rotated mode off leaves it alone (the final31 rule); wide only moves an element that spans most of the design', () => {
+    setRotatedStageSnapMode('off')
+    const off = setup('matrix(0.94, 0.33, -0.33, 0.94, 0, 0)', { left: 79.9, top: 79.9, width: 100, height: 100 })
+    expect(snapStageTransforms(off.root)).toBe(0)
+    setRotatedStageSnapMode('wide')
+    const small = setup('matrix(0.94, 0.33, -0.33, 0.94, 0, 0)', { left: 79.9, top: 79.9, width: 100, height: 100 })
+    expect(snapStageTransforms(small.root)).toBe(0)
+    const big = setup('matrix(0.94, 0.33, -0.33, 0.94, 0, 0)', { left: 79.9, top: 79.9, width: 1600, height: 100 })
+    expect(snapStageTransforms(big.root)).toBe(1)
   })
   it('does not move a small card riding a spring around scale 1 (measured worse: rve-gallery-grid 9:16 0.83 -> 0.93 %)', () => {
     const { root, stage } = setup('matrix(0.999704, 0, 0, 0.999704, 0, 0)', { left: 124.797, top: 133.594, width: 449.2, height: 484.3 })

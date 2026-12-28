@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { backgroundTile, canvasFilter, canvasShadowBlur, filterBleeds, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich } from '../designs/webExportCompat/richCardCanvas'
+import { backgroundLayers, backgroundTile, canvasBlendOperation, canvasFilter, final35Feature, insetShadowHole, parseClipPath, plainGradientLayer, canvasShadowBlur, filterBleeds, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich } from '../designs/webExportCompat/richCardCanvas'
 
 const side = (w: string, style = 'solid', color = 'rgb(255, 255, 255)') => ({ w, style, color })
 const border = (t = side('0px', 'none'), r = t, b = t, l = t, image = 'none') => ({
@@ -155,17 +155,91 @@ describe('unpaintableRich', () => {
   })
   it('what is still not painted keeps the DOM path', () => {
     expect(unpaintableRich({ ...plain, transform: 'matrix(1, 0, 0, 1, 5, 0)' }, false)).toBe('transform')
-    expect(unpaintableRich({ ...plain, clipPath: 'circle(50%)' }, false)).toBe('clip-path')
-    expect(unpaintableRich({ ...plain, mixBlendMode: 'multiply' }, false)).toMatch(/mix-blend-mode/)
-    expect(unpaintableRich({ ...plain, boxShadow: 'inset 0px 0px 4px rgb(0, 0, 0)' }, false)).toBe('box-shadow inset')
+    expect(unpaintableRich({ ...plain, clipPath: 'path("M0 0 L10 10")' }, false, 1, { width: 100, height: 50 })).toBe('clip-path')
+    expect(unpaintableRich({ ...plain, clipPath: 'circle(50%)' }, false)).toBe('clip-path') // size unknown
+    expect(unpaintableRich({ ...plain, mixBlendMode: 'multiply' }, true)).toMatch(/card itself/)
     expect(unpaintableRich({ ...plain, filter: 'url(#x)' }, false)).toMatch(/^filter/)
     expect(unpaintableRich({ ...plain, ...border(side('2px', 'dashed')) }, false)).toMatch(/border/)
     expect(unpaintableRich({ ...plain, backgroundImage: 'radial-gradient(red, blue)' }, false)).toMatch(/background-image/)
     expect(unpaintableRich({ ...plain, backgroundClip: 'text', backgroundImage: 'url("a.png")' }, false)).toMatch(/background-clip/)
   })
-  it('a blur or drop-shadow on the card itself would be cut by its mask: DOM path; a colour filter is fine', () => {
-    expect(unpaintableRich({ ...plain, filter: 'blur(2px)' }, true)).toMatch(/card/)
-    expect(unpaintableRich({ ...plain, filter: 'blur(2px)' }, false)).toBeNull()
+  it('slice final35: inset shadow, clip-path, several backgrounds, child blend, blur on the card are painted', () => {
+    const box = { width: 200, height: 100 }
+    expect(unpaintableRich({ ...plain, boxShadow: 'inset 0px 0px 4px rgb(0, 0, 0)' }, false)).toBeNull()
+    expect(unpaintableRich({ ...plain, clipPath: 'circle(50% at 50% 50%)' }, false, 1, box)).toBeNull()
+    expect(unpaintableRich({ ...plain, mixBlendMode: 'multiply' }, false)).toBeNull()
+    expect(unpaintableRich({ ...plain, filter: 'blur(2px)' }, true)).toBeNull()
     expect(unpaintableRich({ ...plain, filter: 'sepia(0.5)' }, true)).toBeNull()
+    const two = 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255)), url("a.png")'
+    expect(unpaintableRich({ ...plain, backgroundImage: two, backgroundSize: 'auto, cover', backgroundPosition: '0% 0%, 50% 50%', backgroundRepeat: 'repeat, no-repeat', backgroundClip: 'border-box, border-box', backgroundOrigin: 'padding-box, padding-box' }, false)).toBeNull()
+  })
+  it('a tiled or offset gradient among several layers, a clip of mixed kinds and a card clip with a shadow stay on the DOM path', () => {
+    const two = 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255)), url("a.png")'
+    expect(unpaintableRich({ ...plain, backgroundImage: two, backgroundSize: '20px 20px, cover' }, false)).toMatch(/background layer/)
+    expect(unpaintableRich({ ...plain, backgroundImage: two, backgroundClip: 'border-box, text' }, false)).toMatch(/background-clip/)
+    expect(unpaintableRich({ ...plain, backgroundImage: two, backgroundClip: 'border-box, padding-box' }, false)).toMatch(/background-clip/)
+    expect(unpaintableRich({ ...plain, clipPath: 'inset(0px)', boxShadow: 'rgba(0, 0, 0, 0.5) 0px 4px 8px 0px' }, true, 1, { width: 10, height: 10 })).toMatch(/clip-path with box-shadow/)
+  })
+})
+
+describe('parseClipPath', () => {
+  it('polygon with % and px, fill rule', () => {
+    expect(parseClipPath('polygon(50% 0%, 100% 100%, 0% 100%)', 200, 100)).toEqual({ kind: 'polygon', points: [[100, 0], [200, 100], [0, 100]], evenodd: false })
+    expect(parseClipPath('polygon(evenodd, 0px 0px, 10px 0px, 10px 10px)', 200, 100)).toMatchObject({ kind: 'polygon', evenodd: true })
+  })
+  it('inset with 1 to 4 offsets and round', () => {
+    expect(parseClipPath('inset(10px)', 100, 60)).toEqual({ kind: 'inset', left: 10, top: 10, width: 80, height: 40, radii: [0, 0, 0, 0] })
+    expect(parseClipPath('inset(10% 20px round 8px)', 100, 50)).toEqual({ kind: 'inset', left: 20, top: 5, width: 60, height: 40, radii: [8, 8, 8, 8] })
+    expect(parseClipPath('inset(60px)', 100, 100)).toBeNull()
+  })
+  it('circle and ellipse: radius, keywords, position', () => {
+    expect(parseClipPath('circle(40% at 50% 50%)', 200, 100)).toMatchObject({ kind: 'ellipse', cx: 100, cy: 50 })
+    const c = parseClipPath('circle(50% at 50% 50%)', 200, 100)
+    expect(c && c.kind === 'ellipse' && +c.rx.toFixed(3)).toBe(+(0.5 * Math.sqrt((200 * 200 + 100 * 100) / 2)).toFixed(3))
+    expect(parseClipPath('circle(closest-side at 30px 50px)', 200, 100)).toMatchObject({ cx: 30, cy: 50, rx: 30, ry: 30 })
+    expect(parseClipPath('ellipse(30% 20% at 50% 50%)', 200, 100)).toMatchObject({ kind: 'ellipse', rx: 60, ry: 20 })
+  })
+  it('border-box keyword accepted, others and unknown shapes refused', () => {
+    expect(parseClipPath('inset(5px) border-box', 100, 100)).toMatchObject({ kind: 'inset' })
+    expect(parseClipPath('inset(5px) margin-box', 100, 100)).toBeNull()
+    expect(parseClipPath('path("M0 0")', 100, 100)).toBeNull()
+    expect(parseClipPath('url(#c)', 100, 100)).toBeNull()
+    expect(parseClipPath('none', 100, 100)).toBeNull()
+  })
+})
+
+describe('background layers', () => {
+  it('splits the comma lists (data: urls hold commas) and cycles the short ones', () => {
+    const l = backgroundLayers({ backgroundImage: 'linear-gradient(rgb(0, 0, 0), rgb(1, 1, 1)), url("data:image/png;base64,AA,BB"), url("b.png")', backgroundSize: 'auto, cover', backgroundPosition: '0% 0%', backgroundRepeat: 'no-repeat' })
+    expect(l).toHaveLength(3)
+    expect(l[1]).toMatchObject({ size: 'cover', position: '0% 0%', repeat: 'no-repeat' })
+    expect(l[2].size).toBe('auto')
+    expect(backgroundLayers({ backgroundImage: 'none' })).toEqual([])
+  })
+  it('plainGradientLayer: only a gradient that fills the area', () => {
+    expect(plainGradientLayer({ image: 'linear-gradient(red, blue)', size: 'auto', position: '0% 0%', repeat: 'repeat' })).toBe(true)
+    expect(plainGradientLayer({ image: 'linear-gradient(red, blue)', size: '20px 20px', position: '0% 0%', repeat: 'repeat' })).toBe(false)
+  })
+})
+
+describe('blend, inset and the final33 rule', () => {
+  it('canvas blend operations', () => {
+    expect(canvasBlendOperation('multiply')).toBe('multiply')
+    expect(canvasBlendOperation('normal')).toBeNull()
+    expect(canvasBlendOperation('bogus')).toBeNull()
+  })
+  it('insetShadowHole shrinks the padding box by the spread (never below 0)', () => {
+    expect(insetShadowHole({ left: 10, top: 20, width: 100, height: 50 }, 0, 4)).toMatchObject({ left: 14, top: 24, width: 92, height: 42 })
+    expect(insetShadowHole({ left: 0, top: 0, width: 10, height: 10 }, 0, 20).width).toBe(0)
+  })
+  it('final35Feature names each feature of this slice, so the earlier rule can be restored for before / after numbers', () => {
+    const base = { boxShadow: 'none', clipPath: 'none', backgroundImage: 'none', mixBlendMode: 'normal', filter: 'none' }
+    expect(final35Feature(base, false)).toBeNull()
+    expect(final35Feature({ ...base, boxShadow: 'inset 0px 0px 3px rgb(0, 0, 0)' }, false)).toBe('box-shadow inset')
+    expect(final35Feature({ ...base, clipPath: 'inset(0px)' }, false)).toBe('clip-path')
+    expect(final35Feature({ ...base, mixBlendMode: 'screen' }, false)).toMatch(/mix-blend/)
+    expect(final35Feature({ ...base, backgroundImage: 'url("a.png"), url("b.png")' }, false)).toBe('several background layers')
+    expect(final35Feature({ ...base, filter: 'blur(2px)' }, true)).toMatch(/card/)
+    expect(final35Feature({ ...base, filter: 'blur(2px)' }, false)).toBeNull()
   })
 })

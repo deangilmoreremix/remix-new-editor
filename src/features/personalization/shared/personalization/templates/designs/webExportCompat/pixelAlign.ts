@@ -209,6 +209,21 @@ export function snapTransformedOrigin(el: HTMLElement, mode: 'parent' | 'stage' 
   return true
 }
 
+/**
+ * Rotated stage transforms (slice final35): `off` = a rotated or skewed element is left alone (final31); `all` (default) = it is snapped like a scaled one (the
+ * browser rounds the paint offset of any transformed box, rotation included; measured on rve-polaroid-frame 0.36 -> 0.18 %); `wide` = only when it spans most of the design.
+ */
+export type RotatedStageSnapMode = 'off' | 'all' | 'wide'
+let rotatedStageSnapMode: RotatedStageSnapMode = 'all'
+
+export function setRotatedStageSnapMode(mode: RotatedStageSnapMode): void {
+  rotatedStageSnapMode = mode
+}
+
+export function rotatedStageSnapModeValue(): RotatedStageSnapMode {
+  return rotatedStageSnapMode
+}
+
 const STAGE_MIN_SCALE_DELTA = 0.05
 const STAGE_MIN_SPAN = 0.8
 
@@ -229,10 +244,18 @@ export function snapStageTransforms(root: HTMLElement): number {
     const t = getComputedStyle(el).transform
     if (!t || t === 'none') continue
     const m = new DOMMatrix(t)
-    if (!m.is2D || Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || m.a <= 0 || m.d <= 0 || (Math.abs(m.a - 1) < 1e-6 && Math.abs(m.d - 1) < 1e-6)) continue // a pure translation does not start a snapping space (final28)
+    const rotated = Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6
+    if (!m.is2D || (rotated && rotatedStageSnapMode === 'off')) continue
+    if (!rotated && (m.a <= 0 || m.d <= 0 || (Math.abs(m.a - 1) < 1e-6 && Math.abs(m.d - 1) < 1e-6))) continue // a pure translation does not start a snapping space (final28)
+    if (rotated && m.a * m.d - m.b * m.c <= 0) continue // a mirrored element: not handled
+    if (rotated && rotatedStageSnapMode === 'wide') {
+      const rr = root.getBoundingClientRect()
+      const er = el.getBoundingClientRect()
+      if (!(er.width >= STAGE_MIN_SPAN * rr.width || er.height >= STAGE_MIN_SPAN * rr.height)) continue
+    }
     // A stage is scaled well away from 1, or spans most of the design: a small card riding a spring around 1 is NOT moved (measured on rve-gallery-grid 9:16 frame 30:
     // 0.83 % -> 0.93 %: only the origin moves, the card's own edges would also need the snapped size).
-    if (Math.abs(m.a - 1) < STAGE_MIN_SCALE_DELTA && Math.abs(m.d - 1) < STAGE_MIN_SCALE_DELTA) {
+    if (!rotated && Math.abs(m.a - 1) < STAGE_MIN_SCALE_DELTA && Math.abs(m.d - 1) < STAGE_MIN_SCALE_DELTA) {
       const rr = root.getBoundingClientRect()
       const er = el.getBoundingClientRect()
       if (!(er.width >= STAGE_MIN_SPAN * rr.width || er.height >= STAGE_MIN_SPAN * rr.height)) continue

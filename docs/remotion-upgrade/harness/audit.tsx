@@ -17,10 +17,13 @@ import { DESIGN_CATEGORY_LABELS } from '../../../src/features/personalization/sh
 import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
 import { setMasonryCardsCanvasEnabled, setMasonryRichCardsEnabled, setMasonryTextSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+import { setStageTextSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/useExportLocalSnap'
 import { setExportLocalSnapEnabled, setExportLocalBoxSnapEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/localSnap'
-import { setPixelAlignEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/pixelAlign'
+import { setPixelAlignEnabled, setRotatedStageSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/pixelAlign'
 import { setPremultipliedGradientEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/compat'
 import { registerQ33Designs } from './q33-designs'
+import { registerQ35Designs } from './q35-designs'
+import { setMasonryFinal35Enabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
 import { batchFileNames } from '../../../src/features/personalization/shared/personalization/localAI/batch/overlayBatchNaming'
 import { underscoreFileStem, uniqueStems } from '../../../src/features/personalization/shared/personalization/downloadFileName'
 import { downloadWebExportBlob } from '../../../src/features/personalization/shared/personalization/webExport'
@@ -44,6 +47,8 @@ w.__q33Names = (labels: string[], ext: string) => batchFileNames('{{business_nam
 w.__q33Underscore = (labels: string[]) => uniqueStems(labels.map(underscoreFileStem), '_')
 w.__q33Download = (name: string) => downloadWebExportBlob(new Blob([`video bytes for ${name}`], { type: 'video/mp4' }), name)
 registerQ33Designs() // slice final33: harness-only masonry card variants
+registerQ35Designs() // slice final35
+w.__masonryFinal35 = setMasonryFinal35Enabled; w.__rotSnap = setRotatedStageSnapMode; w.__stageText = setStageTextSnapMode
 w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode // slice final33
 w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards
 // Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the

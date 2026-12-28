@@ -31,6 +31,7 @@ if (process.env.MODE) await page.addInitScript((mode) => {
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)
+if (process.env.PRE_EVAL) await page.evaluate(process.env.PRE_EVAL) // slice final35: e.g. PRE_EVAL='window.__stageText(false)' to compare a switch in one build
 if (opt('raster', '0') === '1') await page.evaluate(() => window.__useRasterFixtures(true)) // slice designs4: raster (PNG) pictures instead of the SVG fixtures
 let ids = argv[1].split(',')
 if (argv[1] === 'all') ids = (await page.evaluate(() => window.__auditCatalog())).designs.map((d) => d.id)

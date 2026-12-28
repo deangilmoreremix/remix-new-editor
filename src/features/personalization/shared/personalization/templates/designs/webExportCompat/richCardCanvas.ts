@@ -186,31 +186,200 @@ export function filterBleeds(value: string | null | undefined): boolean {
   return !!value && /(^|\s)(blur|drop-shadow)\(/i.test(value)
 }
 
+/** Canvas `globalCompositeOperation` for a CSS `mix-blend-mode` (the separable and non-separable modes share their names); null for `normal` / unknown. */
+const BLEND_MODES = new Set(['multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity', 'plus-lighter'])
+export function canvasBlendOperation(mode: string | null | undefined): string | null {
+  return mode && BLEND_MODES.has(mode) ? mode : null
+}
+
+export type ClipShape =
+  | { kind: 'polygon'; points: Array<[number, number]>; evenodd: boolean }
+  | { kind: 'inset'; left: number; top: number; width: number; height: number; radii: number[] }
+  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
+
+/** A CSS length / percentage in px along an axis of length `whole` (or `NaN`). */
+function lenPx(token: string, whole: number): number {
+  const t = token.trim()
+  if (/^-?\d*\.?\d+(?:e-?\d+)?px$/i.test(t)) return parseFloat(t)
+  if (/^-?\d*\.?\d+%$/.test(t)) return (whole * parseFloat(t)) / 100
+  if (/^-?0$/.test(t)) return 0
+  return NaN
+}
+
+/** `inset()` 1 to 4 offsets expanded to top / right / bottom / left. */
+function expandSides(parts: string[]): [string, string, string, string] | null {
+  if (parts.length === 1) return [parts[0], parts[0], parts[0], parts[0]]
+  if (parts.length === 2) return [parts[0], parts[1], parts[0], parts[1]]
+  if (parts.length === 3) return [parts[0], parts[1], parts[2], parts[1]]
+  if (parts.length === 4) return [parts[0], parts[1], parts[2], parts[3]]
+  return null
+}
+
+/**
+ * A computed `clip-path` basic shape (`polygon`, `inset` with optional `round`, `circle`, `ellipse`) resolved against the border box (w x h css px).
+ * An optional reference box keyword is accepted only when it is `border-box` (the default); everything else (`path()`, `url()`, `margin-box`, a shape
+ * the parser does not know) returns null and the caller keeps the DOM path.
+ */
+export function parseClipPath(value: string | null | undefined, w: number, h: number): ClipShape | null {
+  if (!value) return null
+  let v = value.trim().replace(/\s+/g, ' ')
+  if (v === 'none') return null
+  v = v.replace(/\s+border-box$/, '').replace(/^border-box\s+/, '')
+  const m = /^([a-z-]+)\((.*)\)$/i.exec(v)
+  if (!m) return null
+  const fn = m[1].toLowerCase()
+  const body = m[2].trim()
+  if (fn === 'polygon') {
+    const parts = splitTopLevel(body)
+    let evenodd = false
+    if (/^(nonzero|evenodd)$/i.test(parts[0].trim())) { evenodd = parts[0].trim().toLowerCase() === 'evenodd'; parts.shift() }
+    const points: Array<[number, number]> = []
+    for (const p of parts) {
+      const xy = p.trim().split(' ')
+      if (xy.length !== 2) return null
+      const x = lenPx(xy[0], w)
+      const y = lenPx(xy[1], h)
+      if (Number.isNaN(x) || Number.isNaN(y)) return null
+      points.push([x, y])
+    }
+    return points.length >= 3 ? { kind: 'polygon', points, evenodd } : null
+  }
+  if (fn === 'inset') {
+    const [offs, rad] = body.split(/\sround\s/)
+    const sides = expandSides(offs.trim().split(' '))
+    if (!sides) return null
+    const t = lenPx(sides[0], h)
+    const r = lenPx(sides[1], w)
+    const b = lenPx(sides[2], h)
+    const l = lenPx(sides[3], w)
+    if ([t, r, b, l].some(Number.isNaN)) return null
+    const width = w - l - r
+    const height = h - t - b
+    if (!(width > 0) || !(height > 0)) return null
+    let radii = [0, 0, 0, 0]
+    if (rad !== undefined) {
+      if (rad.includes('/')) return null
+      const rs = expandSides(rad.trim().split(' '))
+      if (!rs) return null
+      radii = [lenPx(rs[0], w), lenPx(rs[1], w), lenPx(rs[2], w), lenPx(rs[3], w)]
+      if (radii.some(Number.isNaN)) return null
+    }
+    return { kind: 'inset', left: l, top: t, width, height, radii }
+  }
+  if (fn === 'circle' || fn === 'ellipse') {
+    const [shape, at] = body.split(/(?:^|\s)at\s/)
+    const toks = shape.trim() === '' ? [] : shape.trim().split(' ')
+    const pos = (at ?? '50% 50%').trim().split(' ')
+    if (pos.length !== 2) return null
+    const kw = (t: string, whole: number): number => (t === 'center' ? whole / 2 : t === 'left' || t === 'top' ? 0 : t === 'right' || t === 'bottom' ? whole : lenPx(t, whole))
+    const cx = kw(pos[0], w)
+    const cy = kw(pos[1], h)
+    if (Number.isNaN(cx) || Number.isNaN(cy)) return null
+    const side = (c: number, whole: number, k: string): number | null => (k === 'closest-side' ? Math.min(c, whole - c) : k === 'farthest-side' ? Math.max(c, whole - c) : null)
+    if (fn === 'circle') {
+      if (toks.length > 1) return null
+      const t = toks[0] ?? 'closest-side'
+      let r: number | null = null
+      if (t === 'closest-side') r = Math.min(cx, w - cx, cy, h - cy)
+      else if (t === 'farthest-side') r = Math.max(cx, w - cx, cy, h - cy)
+      else r = lenPx(t, Math.sqrt((w * w + h * h) / 2))
+      if (r === null || !(r >= 0) || Number.isNaN(r)) return null
+      return { kind: 'ellipse', cx, cy, rx: r, ry: r }
+    }
+    if (toks.length !== 0 && toks.length !== 2) return null
+    const t0 = toks[0] ?? 'closest-side'
+    const t1 = toks[1] ?? 'closest-side'
+    const rx = side(cx, w, t0) ?? lenPx(t0, w)
+    const ry = side(cy, h, t1) ?? lenPx(t1, h)
+    if (!(rx >= 0) || !(ry >= 0)) return null
+    return { kind: 'ellipse', cx, cy, rx, ry }
+  }
+  return null
+}
+
+/** Resolved background layers of a computed style (`background-image` and its companions are comma lists that cycle). */
+export interface BgLayerSpec {
+  image: string
+  size: string
+  position: string
+  repeat: string
+}
+
+/** Splits the comma lists of an element's computed background into layers, topmost first; companions shorter than the image list cycle (CSS rule). */
+export function backgroundLayers(cs: { backgroundImage: string; backgroundSize?: string; backgroundPosition?: string; backgroundRepeat?: string }): BgLayerSpec[] {
+  const images = splitTopLevel(cs.backgroundImage || 'none').map((s) => s.trim()).filter((s) => s !== '')
+  const list = (v: string | undefined, d: string): string[] => { const t = splitTopLevel(v || d).map((s) => s.trim()).filter((s) => s !== ''); return t.length ? t : [d] }
+  const sizes = list(cs.backgroundSize, 'auto')
+  const positions = list(cs.backgroundPosition, '0% 0%')
+  const repeats = list(cs.backgroundRepeat, 'repeat')
+  return images.map((image, i) => ({ image, size: sizes[i % sizes.length], position: positions[i % positions.length], repeat: repeats[i % repeats.length] })).filter((l) => l.image !== 'none')
+}
+
+/** Whether a gradient layer is the plain "fills the whole positioning area" kind the canvas path draws (no tile size / offset / repeat). */
+export function plainGradientLayer(l: BgLayerSpec): boolean {
+  return /^linear-gradient\(/i.test(l.image) && /^(auto|auto auto|100% 100%)$/.test(l.size.trim()) && /^(0% 0%|0px 0px|left top)$/.test(l.position.trim())
+}
+
+/** Inset shadow geometry: the clip is the padding box; the "hole" is the padding box moved by the offset and shrunk by the spread. */
+export function insetShadowHole(pad: { left: number; top: number; width: number; height: number }, radius: number, spread: number): { left: number; top: number; width: number; height: number; radius: number } {
+  const w = Math.max(0, pad.width - 2 * spread)
+  const h = Math.max(0, pad.height - 2 * spread)
+  const r = radius > 0 ? Math.max(0, radius - spread) : 0
+  return { left: pad.left + spread, top: pad.top + spread, width: w, height: h, radius: Math.min(r, w / 2, h / 2) }
+}
+
 /** The first computed property of an element the rich canvas painter does not reproduce, or null when it paints everything the element uses. */
 export function unpaintableRich(cs: {
   filter: string; transform: string; boxShadow: string; clipPath: string; backgroundImage: string; mixBlendMode: string; textDecorationLine: string
-  backgroundClip?: string; backgroundOrigin?: string; backgroundRepeat?: string
+  backgroundClip?: string; backgroundOrigin?: string; backgroundRepeat?: string; backgroundSize?: string; backgroundPosition?: string
   borderTopWidth: string; borderRightWidth: string; borderBottomWidth: string; borderLeftWidth: string
   borderTopStyle: string; borderRightStyle: string; borderBottomStyle: string; borderLeftStyle: string
   borderTopColor: string; borderRightColor: string; borderBottomColor: string; borderLeftColor: string
   borderImageSource?: string
-}, isCard: boolean, deviceScale = 1): string | null {
+}, isCard: boolean, deviceScale = 1, box?: { width: number; height: number }): string | null {
   if (cs.transform && cs.transform !== 'none') return 'transform'
-  if (cs.clipPath && cs.clipPath !== 'none') return 'clip-path'
-  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') return `mix-blend-mode ${cs.mixBlendMode}`
+  // clip-path: a basic shape is painted as a mask (needs the element size to resolve percentages: the caller passes it through `box`)
+  if (cs.clipPath && cs.clipPath !== 'none' && (!box || !parseClipPath(cs.clipPath, box.width, box.height))) return 'clip-path'
+  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') {
+    // the card's own blend mode needs the scene behind it, which is not on this canvas: DOM path. A child blends with the card's own content.
+    if (isCard) return `mix-blend-mode ${cs.mixBlendMode} on the card itself`
+    if (!canvasBlendOperation(cs.mixBlendMode)) return `mix-blend-mode ${cs.mixBlendMode}`
+  }
   if (cs.textDecorationLine && cs.textDecorationLine !== 'none') return 'text-decoration'
   const shadows = parseBoxShadows(cs.boxShadow)
   if (!shadows) return 'box-shadow (unparsed)'
-  if (shadows.some((s) => s.inset)) return 'box-shadow inset'
+  if (isCard && cs.clipPath && cs.clipPath !== 'none' && shadows.length) return 'clip-path with box-shadow on the card'
   if (cs.filter && cs.filter !== 'none') {
     if (canvasFilter(cs.filter, deviceScale) === null) return `filter ${cs.filter.slice(0, 30)}`
-    if (isCard && filterBleeds(cs.filter)) return 'filter blur / drop-shadow on the card itself'
   }
   if (parseBorder(cs) === 'unsupported') return 'border (style / colour)'
-  if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/^linear-gradient\(/i.test(cs.backgroundImage)) {
-    if (!parseBackgroundUrl(cs.backgroundImage)) return `background-image ${cs.backgroundImage.slice(0, 30)}`
-    if (cs.backgroundClip && cs.backgroundClip !== 'border-box' && cs.backgroundClip !== 'padding-box') return `background-clip ${cs.backgroundClip}`
-    if (cs.backgroundOrigin === 'content-box') return 'background-origin content-box'
+  if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+    const layers = backgroundLayers(cs)
+    if (layers.length === 0) return `background-image ${cs.backgroundImage.slice(0, 30)}`
+    for (const l of layers) {
+      if (parseBackgroundUrl(l.image)) continue
+      if (!/^linear-gradient\(/i.test(l.image)) return `background-image ${l.image.slice(0, 30)}`
+      if (!plainGradientLayer(l) && layers.length > 1) return `background layer ${l.image.slice(0, 20)} size ${l.size}`
+    }
+    // background-clip / -origin are lists too (one entry per layer); the painter reads the first entry for every layer, so every entry must agree
+    const clips = (cs.backgroundClip ?? '').split(',').map((v) => v.trim()).filter(Boolean)
+    if (clips.some((c) => c !== 'border-box' && c !== 'padding-box') || new Set(clips).size > 1) return `background-clip ${cs.backgroundClip}`
+    const origins = (cs.backgroundOrigin ?? '').split(',').map((v) => v.trim()).filter(Boolean)
+    if (origins.some((o) => o === 'content-box') || new Set(origins).size > 1) return `background-origin ${cs.backgroundOrigin}`
   }
+  return null
+}
+
+/**
+ * The first slice-final35 feature an element uses (inset box-shadow, clip-path, several background layers, mix-blend-mode, blur / drop-shadow on the card
+ * itself), or null. Harness / test hook only: with `setMasonryFinal35Enabled(false)` such an element is reported as unsupported again, which gives the
+ * earlier (final33) rule for before / after numbers in one build.
+ */
+export function final35Feature(cs: { boxShadow: string; clipPath: string; backgroundImage: string; mixBlendMode: string; filter: string }, isCard: boolean): string | null {
+  if (parseBoxShadows(cs.boxShadow)?.some((s) => s.inset)) return 'box-shadow inset'
+  if (cs.clipPath && cs.clipPath !== 'none') return 'clip-path'
+  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') return `mix-blend-mode ${cs.mixBlendMode}`
+  if (backgroundLayers({ backgroundImage: cs.backgroundImage }).length > 1) return 'several background layers'
+  if (isCard && filterBleeds(cs.filter)) return 'filter blur / drop-shadow on the card itself'
   return null
 }

@@ -16,7 +16,7 @@ import React from 'react'
 import { continueRender, delayRender } from 'remotion'
 import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns } from './shatterCanvas'
 import { snapDeltaY } from './localSnap'
-import { backgroundTile, canvasFilter, canvasShadowBlur, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich, type BoxShadowSpec } from './richCardCanvas'
+import { backgroundLayers, final35Feature, backgroundTile, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, parseClipPath, shadowShape, tileStarts, unpaintableRich, type BgLayerSpec, type BoxShadowSpec, type ClipShape } from './richCardCanvas'
 import { cardPlacement, clampRadius, snapBox, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
 
 export interface MasonryCardState {
@@ -52,6 +52,13 @@ let richEnabled = true
 /** Harness/test hook (slice final33): false = the earlier rule (a border, box-shadow, filter or url() background sends the card to the DOM path). */
 export function setMasonryRichCardsEnabled(value: boolean): void {
   richEnabled = value
+}
+
+let final35 = true
+
+/** Harness/test hook (slice final35): false = the final33 rule (inset shadow, clip-path, several backgrounds, blend modes, card blur / drop-shadow fall back). */
+export function setMasonryFinal35Enabled(value: boolean): void {
+  final35 = value
 }
 
 /**
@@ -198,6 +205,35 @@ function paintOuterShadow(ctx: Ctx, box: LayoutBox, radius: number, sh: BoxShado
   ctx.restore()
 }
 
+/**
+ * An inset `box-shadow`: inside the padding box (clip), the shadow of everything OUTSIDE the "hole" (the padding box shrunk by the spread, moved by the
+ * offset) is cast inward; the shape is drawn far outside the bitmap and brought back with the canvas shadow offset, as for the outer shadow.
+ */
+function paintInsetShadow(ctx: Ctx, box: LayoutBox, radius: number, bw: { top: number; right: number; bottom: number; left: number }, sh: BoxShadowSpec, deviceScale: number): void {
+  const pad = { left: box.left + bw.left, top: box.top + bw.top, width: box.width - bw.left - bw.right, height: box.height - bw.top - bw.bottom }
+  if (!(pad.width > 0) || !(pad.height > 0)) return
+  const corners = (shrink: number) => {
+    const c = (rx: number, ry: number) => ({ x: Math.max(0, radius - rx - shrink), y: Math.max(0, radius - ry - shrink) })
+    return [c(bw.left, bw.top), c(bw.right, bw.top), c(bw.right, bw.bottom), c(bw.left, bw.bottom)]
+  }
+  const hole = insetShadowHole(pad, 0, sh.spread)
+  const FAR = 40000
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(pad.left, pad.top, pad.width, pad.height, corners(0))
+  ctx.clip()
+  ctx.shadowColor = sh.color
+  ctx.shadowBlur = canvasShadowBlur(sh.blur, deviceScale)
+  ctx.shadowOffsetX = (sh.x + FAR) * deviceScale
+  ctx.shadowOffsetY = sh.y * deviceScale
+  ctx.fillStyle = '#000'
+  ctx.beginPath()
+  ctx.rect(pad.left - 4000 - FAR, pad.top - 4000, pad.width + 8000, pad.height + 8000)
+  if (hole.width > 0 && hole.height > 0) ctx.roundRect(hole.left - FAR, hole.top, hole.width, hole.height, corners(sh.spread))
+  ctx.fill('evenodd')
+  ctx.restore()
+}
+
 /** Border as the ring between the border box and the padding box (even-odd fill); the inner corners follow the CSS rule radius - width. */
 function paintBorder(ctx: Ctx, box: LayoutBox, radius: number, w: { top: number; right: number; bottom: number; left: number }, color: string): void {
   ctx.save()
@@ -227,41 +263,80 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   // `visibility` is not checked: the web renderer hides the whole container while it measures, and the copy is inherited as hidden
   if (cs.display === 'none') return
   // the card itself is drawn hidden and untransformed on purpose
+  const box0 = relBox(env, el)
   const reason = richEnabled
-    ? unpaintableRich({ ...cssSubset(cs), transform: isCard ? 'none' : cs.transform }, isCard, env.scale)
+    ? unpaintableRich({ ...cssSubset(cs), transform: isCard ? 'none' : cs.transform }, isCard, env.scale, box0)
     : (paintableStyle({ filter: cs.filter, transform: isCard ? 'none' : cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, borderTopWidth: cs.borderTopWidth, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine })
         ? null
         : `style ${unpaintableProp({ filter: cs.filter, transform: isCard ? 'none' : cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, borderTopWidth: cs.borderTopWidth, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine })}`)
-  if (reason) { env.unsupported = reason; return }
+  const old = richEnabled && !final35 ? final35Feature(cs, isCard) : null
+  if (reason || old) { env.unsupported = reason ?? old; return }
   const opacity = isCard ? 1 : parseFloat(cs.opacity)
-  const filter = richEnabled ? canvasFilter(cs.filter, env.scale) : 'none'
-  if (filter && filter !== 'none') {
-    // A CSS filter works on the element as a group (itself and its children): paint it on its own bitmap under the same transform, then draw that through the canvas filter.
+  // The card's own filter, clip-path and blend are applied by the caller when it composites the card layer (a blur or drop-shadow reaches beyond the card mask)
+  const filter = richEnabled && !isCard ? canvasFilter(cs.filter, env.scale) : 'none'
+  const clip = richEnabled && !isCard ? parseClipPath(cs.clipPath, box0.width, box0.height) : null
+  const blend = richEnabled && !isCard ? canvasBlendOperation(cs.mixBlendMode) : null
+  if ((filter && filter !== 'none') || clip || blend) {
+    // CSS applies filter, then clip-path, then opacity, then the blend mode, to the element as a group (itself and its children): paint it on its own bitmap
+    // under the same transform, then run those steps on that bitmap.
     const { ctx } = env
     const tmp = document.createElement('canvas')
     tmp.width = ctx.canvas.width
     tmp.height = ctx.canvas.height
     const tctx = tmp.getContext('2d')
-    if (!tctx) { env.unsupported = 'filter: no canvas'; return }
+    if (!tctx) { env.unsupported = 'group: no canvas'; return }
     tctx.setTransform(ctx.getTransform())
     const sub: PaintEnv = { ...env, ctx: tctx }
     paintBody(sub, el, cs, isCard, 1)
     if (sub.unsupported) { env.unsupported = sub.unsupported; return }
+    let src = tmp
+    if (filter && filter !== 'none') {
+      const f = document.createElement('canvas')
+      f.width = tmp.width
+      f.height = tmp.height
+      const fctx = f.getContext('2d')
+      if (!fctx) { env.unsupported = 'filter: no canvas'; return }
+      fctx.filter = filter
+      fctx.drawImage(tmp, 0, 0)
+      src = f
+    }
+    if (clip) {
+      const sctx = src.getContext('2d')
+      if (sctx) { sctx.save(); sctx.setTransform(ctx.getTransform()); maskWithClip(sctx, clip, box0); sctx.restore() }
+    }
     ctx.save()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.globalAlpha *= opacity
-    ctx.filter = filter
-    ctx.drawImage(tmp, 0, 0)
+    if (blend) ctx.globalCompositeOperation = blend as GlobalCompositeOperation
+    ctx.drawImage(src, 0, 0)
     ctx.restore()
     return
   }
   paintBody(env, el, cs, isCard, opacity)
 }
 
+/** Keeps only what lies inside a `clip-path` basic shape (anti-aliased: a path fill, not `ctx.clip()`), the shape resolved on the element's border box. */
+function maskWithClip(ctx: Ctx, clip: ClipShape, box: LayoutBox): void {
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.fillStyle = '#000'
+  ctx.beginPath()
+  if (clip.kind === 'polygon') {
+    clip.points.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(box.left + px, box.top + py) : ctx.lineTo(box.left + px, box.top + py)))
+    ctx.closePath()
+    ctx.fill(clip.evenodd ? 'evenodd' : 'nonzero')
+  } else if (clip.kind === 'inset') {
+    ctx.roundRect(box.left + clip.left, box.top + clip.top, clip.width, clip.height, clip.radii)
+    ctx.fill()
+  } else {
+    ctx.ellipse(box.left + clip.cx, box.top + clip.cy, clip.rx, clip.ry, 0, 0, Math.PI * 2)
+    ctx.fill()
+  }
+}
+
 function cssSubset(cs: CSSStyleDeclaration) {
   return {
     filter: cs.filter, transform: cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine,
-    backgroundClip: cs.backgroundClip, backgroundOrigin: cs.backgroundOrigin, backgroundRepeat: cs.backgroundRepeat,
+    backgroundClip: cs.backgroundClip, backgroundOrigin: cs.backgroundOrigin, backgroundRepeat: cs.backgroundRepeat, backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition,
     borderTopWidth: cs.borderTopWidth, borderRightWidth: cs.borderRightWidth, borderBottomWidth: cs.borderBottomWidth, borderLeftWidth: cs.borderLeftWidth,
     borderTopStyle: cs.borderTopStyle, borderRightStyle: cs.borderRightStyle, borderBottomStyle: cs.borderBottomStyle, borderLeftStyle: cs.borderLeftStyle,
     borderTopColor: cs.borderTopColor, borderRightColor: cs.borderRightColor, borderBottomColor: cs.borderBottomColor, borderLeftColor: cs.borderLeftColor,
@@ -288,7 +363,7 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
   // the card's own shadow is cast outside the card, where its mask would cut it: the caller paints it
   if (richEnabled && !isCard) {
     const shadows = parseBoxShadows(cs.boxShadow) ?? []
-    for (let i = shadows.length - 1; i >= 0; i--) paintOuterShadow(ctx, box, shapeRadius, shadows[i], env.scale)
+    for (let i = shadows.length - 1; i >= 0; i--) if (!shadows[i].inset) paintOuterShadow(ctx, box, shapeRadius, shadows[i], env.scale)
   }
   const bgColor = cs.backgroundColor
   if (bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent') {
@@ -297,22 +372,32 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
     ctx.fill()
   }
   if (cs.backgroundImage && cs.backgroundImage !== 'none') {
-    const url = richEnabled ? parseBackgroundUrl(cs.backgroundImage) : null
-    if (url) paintUrlBackground(env, cs, url, box, bw, bleed, radius)
-    else {
-      ctx.save()
-      // a gradient is laid out on the padding box (the border box when there is no border)
-      ctx.translate(box.left + bw.left, box.top + bw.top)
-      const f = fillFor(ctx, cs.backgroundImage, box.width - bw.left - bw.right, box.height - bw.top - bw.bottom)
-      if (!f) env.unsupported = `background-image ${cs.backgroundImage.slice(0, 40)}`
+    // layers are listed topmost first: paint the last one first
+    const layers: BgLayerSpec[] = richEnabled ? backgroundLayers(cs) : [{ image: cs.backgroundImage, size: cs.backgroundSize, position: cs.backgroundPosition, repeat: cs.backgroundRepeat }]
+    for (let li = layers.length - 1; li >= 0; li--) {
+      const layer = layers[li]
+      const url = richEnabled ? parseBackgroundUrl(layer.image) : null
+      if (url) paintUrlBackground(env, cs, layer, url, box, bw, bleed, radius)
       else {
-        ctx.fillStyle = f
-        // the fill extends over the bleed and under the border
-        roundedPath(ctx, -bleed - bw.left, -bleed - bw.top, w, h, radius)
-        ctx.fill()
+        ctx.save()
+        // a gradient is laid out on the padding box (the border box when there is no border)
+        ctx.translate(box.left + bw.left, box.top + bw.top)
+        const f = fillFor(ctx, layer.image, box.width - bw.left - bw.right, box.height - bw.top - bw.bottom)
+        if (!f) env.unsupported = `background-image ${layer.image.slice(0, 40)}`
+        else {
+          ctx.fillStyle = f
+          // the fill extends over the bleed and under the border
+          roundedPath(ctx, -bleed - bw.left, -bleed - bw.top, w, h, radius)
+          ctx.fill()
+        }
+        ctx.restore()
       }
-      ctx.restore()
     }
+  }
+  // inset box-shadows sit above the background and below the border; the first listed is on top
+  if (richEnabled) {
+    const shadows = parseBoxShadows(cs.boxShadow) ?? []
+    for (let i = shadows.length - 1; i >= 0; i--) if (shadows[i].inset) paintInsetShadow(ctx, box, shapeRadius, bw, shadows[i], env.scale)
   }
   if (border && border !== 'unsupported') paintBorder(ctx, box, shapeRadius, border.widths, border.color)
   if (el instanceof HTMLImageElement) {
@@ -340,23 +425,23 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
 }
 
 /** A `url()` background: size / position / repeat on the positioning area (the padding box), clipped to the (rounded) border box. */
-function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, url: string, box: LayoutBox, bw: { top: number; right: number; bottom: number; left: number }, bleed: number, radius: number): void {
+function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLayerSpec, url: string, box: LayoutBox, bw: { top: number; right: number; bottom: number; left: number }, bleed: number, radius: number): void {
   const { ctx } = env
   const img = backgroundImage(env, url)
   if (!img) return
-  const originBorder = cs.backgroundOrigin === 'border-box'
+  const originBorder = cs.backgroundOrigin.split(',')[0].trim() === 'border-box'
   const inset = originBorder ? { top: 0, right: 0, bottom: 0, left: 0 } : bw
   const aw = box.width - inset.left - inset.right
   const ah = box.height - inset.top - inset.bottom
-  const tile = backgroundTile(cs.backgroundSize, cs.backgroundPosition, cs.backgroundRepeat, aw, ah, img.naturalWidth, img.naturalHeight)
+  const tile = backgroundTile(layer.size, layer.position, layer.repeat, aw, ah, img.naturalWidth, img.naturalHeight)
   const xs = tile ? tileStarts(tile.x, tile.w, aw, tile.repeatX) : null
   const ys = tile ? tileStarts(tile.y, tile.h, ah, tile.repeatY) : null
-  if (!tile || !xs || !ys) { env.unsupported = `background ${cs.backgroundSize} / ${cs.backgroundPosition} / ${cs.backgroundRepeat}`; return }
+  if (!tile || !xs || !ys) { env.unsupported = `background ${layer.size} / ${layer.position} / ${layer.repeat}`; return }
   ctx.save()
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
   // painting area: the border box (plus the card's bleed), or the padding box
-  const clipInset = cs.backgroundClip === 'padding-box' ? bw : { top: 0, right: 0, bottom: 0, left: 0 }
+  const clipInset = cs.backgroundClip.split(',')[0].trim() === 'padding-box' ? bw : { top: 0, right: 0, bottom: 0, left: 0 }
   ctx.beginPath()
   roundedRectPath(ctx, box.left + clipInset.left - bleed, box.top + clipInset.top - bleed, box.width - clipInset.left - clipInset.right + bleed * 2, box.height - clipInset.top - clipInset.bottom + bleed * 2, radius)
   ctx.clip()
@@ -368,7 +453,7 @@ function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, url: string,
 /** The card's own outer box-shadows, cast on the main bitmap (outside the card's mask) under the stage and card transform. */
 function paintCardShadows(ctx: Ctx, el: HTMLElement, placement: ReturnType<typeof cardPlacement>, k: number, scale: number): void {
   const cs = getComputedStyle(el)
-  const shadows = parseBoxShadows(cs.boxShadow) ?? []
+  const shadows = (parseBoxShadows(cs.boxShadow) ?? []).filter((sh) => !sh.inset)
   if (!shadows.length) return
   ctx.save()
   ctx.scale(k, k)
@@ -450,10 +535,29 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
         lctx.fillStyle = '#000'
         roundedPath(lctx, placement.box.left, placement.box.top, placement.box.width, placement.box.height, clampRadius(card.radius, placement.box.width, placement.box.height))
         lctx.fill()
+        // the card's own clip-path is one more mask, its own filter (blur / drop-shadow reach beyond the mask) runs on the composited layer
+        const cardCs = richEnabled ? getComputedStyle(card.el) : null
+        const cardClip = cardCs ? parseClipPath(cardCs.clipPath, placement.box.width, placement.box.height) : null
+        if (cardClip) maskWithClip(lctx, cardClip, placement.box)
+        const cardFilter = cardCs ? canvasFilter(cardCs.filter, card.scale * k) : null
         ctx.save()
         ctx.globalAlpha = Math.min(1, card.opacity)
-        if (richEnabled) paintCardShadows(ctx, card.el, placement, k, card.scale)
-        ctx.drawImage(layer, bounds.x, bounds.y)
+        if (cardFilter && cardFilter !== 'none') {
+          // box-shadow + layer are one group, filtered together
+          const grp = document.createElement('canvas')
+          grp.width = W
+          grp.height = H
+          const gctx = grp.getContext('2d')
+          if (gctx) {
+            paintCardShadows(gctx, card.el, placement, k, card.scale)
+            gctx.drawImage(layer, bounds.x, bounds.y)
+            ctx.filter = cardFilter
+            ctx.drawImage(grp, 0, 0)
+          }
+        } else {
+          if (richEnabled) paintCardShadows(ctx, card.el, placement, k, card.scale)
+          ctx.drawImage(layer, bounds.x, bounds.y)
+        }
         ctx.restore()
       }
       return pending
