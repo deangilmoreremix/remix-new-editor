@@ -146,6 +146,8 @@ export const Stream: React.FC<{
     setMediaStream(prefix, { type: "loading" });
 
     const cleanup: (() => void)[] = [];
+    // Closing the recorder (or restarting the camera) while the camera is still starting must not leave a pipeline running.
+    let cancelled = false;
 
     getVideoStream({
       preferPortrait,
@@ -155,6 +157,11 @@ export const Stream: React.FC<{
     })
       .then((stream) => withCameraEffects(stream, selectedVideoSource))
       .then((stream) => {
+        if (cancelled) {
+          stream.getVideoTracks().forEach((track) => track.stop());
+          stream.getAudioTracks().forEach((track) => track.stop());
+          return;
+        }
         const videoTrack = stream.getVideoTracks()[0];
         if (!videoTrack) {
           throw new Error("No video track");
@@ -213,6 +220,7 @@ export const Stream: React.FC<{
       });
 
     return () => {
+      cancelled = true;
       cleanup.forEach((f) => f());
     };
   }, [
