@@ -24,6 +24,8 @@ A proposal; the landing page has not been changed. It leaves out every clip coll
 | Academy | `academy/` lesson videos | keep once you confirm where they came from |
 | Prompt showcase (repo videos) | none | remove |
 
+`catalog.csv` lists only walkthrough, short and deep dive videos, so some files named above (personalization, stat, academy and similar) are not in it.
+
 ## Still to do
 
 1. Screen recordings in the feature reel, Viral Video promo, `p-engine-scale`, apps hub and templates clips show small thumbnails that may be outside clips. Watch them before relying on them.

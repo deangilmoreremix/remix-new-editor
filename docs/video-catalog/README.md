@@ -1,8 +1,6 @@
 # Video catalog
 
-A one-time audit (2026-12-28) of the videos stored for this project: files tracked in git and videos in Supabase storage (SmartCRM buckets left out). `catalog.csv` and `catalog.json` hold one row per file.
-
-Customer uploads and personalization assets are **not** listed here because this repository is public.
+A one-time audit (2026-12-28). `catalog.csv` and `catalog.json` hold the 279 walkthrough, short and deep dive videos, one row each, with duplicates counted once. Demo videos, personalization videos, customer uploads and test recordings are not listed.
 
 ## Columns
 
