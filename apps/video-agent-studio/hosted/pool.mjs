@@ -11,6 +11,11 @@ import { userKey } from './token.mjs';
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 const ENTRY = fileURLToPath(new URL('editor.mjs', import.meta.url));
 const MAX_MESSAGE = 1024;
+const SETPRIV = '/usr/bin/setpriv';
+
+// Run `args` as the user, with no supplementary groups. setpriv is started as root and changes user only after the exec, so the
+// gate's spawn() never waits on a child that the user can already signal: a process of the user could stop it and freeze the gate.
+const asUser = (uid, args) => [SETPRIV, [`--reuid=${uid}`, `--regid=${uid}`, '--clear-groups', '--', ...args]];
 
 export class BusyError extends Error {
   name = 'BusyError';
@@ -37,36 +42,55 @@ function assertUserUid(uid) {
   if (!Number.isSafeInteger(uid) || uid <= 0 || uid === process.getuid()) throw new Error(`Not a user uid: ${uid}`);
 }
 
-/** Whether the uid still has a process that can run. */
-function running(uid) {
-  return readdirSync('/proc').some((pid) => {
+/** The pids of the uid's processes that can still run. Throws if they cannot be listed. */
+export function processesOf(uid) {
+  return readdirSync('/proc').filter((pid) => {
     if (!/^\d+$/.test(pid)) return false;
     let status;
-    try { status = readFileSync(`/proc/${pid}/status`, 'utf8'); } catch { return false; }
+    try { status = readFileSync(`/proc/${pid}/status`, 'utf8'); } catch (error) {
+      if (error.code === 'ENOENT' || error.code === 'ESRCH') return false; // it has just ended
+      throw error;
+    }
     const ids = /^Uid:\s+(.*)$/m.exec(status)?.[1].split(/\s+/);
     // A process shown as a zombie can still have running threads.
     return ids?.includes(String(uid)) && !(/^State:\s+[ZX]/m.test(status) && /^Threads:\s+1$/m.test(status));
+  }).map(Number);
+}
+
+const killPid = (pid) => process.kill(pid, 'SIGKILL');
+
+// `kill -9 -1` as the user reaches all its processes at once, also ones forked since they were listed. The user can stop the process
+// that does it, so it gets `timeoutMs` and is then killed.
+function killAllAs(uid, timeoutMs) {
+  return new Promise((resolve) => {
+    let helper;
+    try {
+      helper = spawn(...asUser(uid, ['/bin/sh', '-c', 'kill -9 -1']), { env: {}, cwd: '/', stdio: 'ignore' });
+    } catch { resolve(); return; } // counted as a failed attempt
+    const done = () => { clearTimeout(timer); resolve(); };
+    const timer = setTimeout(() => { helper.kill('SIGKILL'); done(); }, timeoutMs);
+    helper.once('exit', done).once('error', done);
   });
 }
 
 /**
- * Kills every process of a user, including ones that left the editor's process group with setsid. The kill is sent as that user, so
- * it cannot reach anyone else's. Resolves true once none is left, or logs and resolves false after `attempts`.
+ * Kills every process of a user, including ones that left the editor's process group with setsid. Each attempt first kills them one by
+ * one as root, which the user cannot stop or block, then all at once as the user. Resolves true once none is left, or logs and
+ * resolves false after `attempts`. A look at the processes that fails counts as some being left.
  */
-export async function reap(uid, { attempts = 50, delayMs = 100, alive = running } = {}) {
+export async function reap(uid, { attempts = 50, delayMs = 100, timeoutMs = 1000, processes = processesOf, kill = killPid } = {}) {
   assertUserUid(uid);
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    await new Promise((resolve) => {
-      try {
-        // uid and gid set also drops every supplementary group.
-        spawn('/bin/sh', ['-c', 'kill -9 -1'], { uid, gid: uid, env: {}, cwd: '/', stdio: 'ignore' })
-          .once('exit', resolve).once('error', resolve);
-      } catch { resolve(); } // counted as a failed attempt
-    });
-    if (!alive(uid)) return true;
+    try {
+      for (const pid of processes(uid)) {
+        try { kill(pid); } catch { /* already gone */ }
+      }
+    } catch { /* the kill below needs no list */ }
+    await killAllAs(uid, timeoutMs);
+    try { if (!processes(uid).length) return true; } catch { /* try again */ }
     await sleep(delayMs);
   }
-  console.error(`[pool] processes of uid ${uid} are still running after ${attempts} attempts to kill them`);
+  console.error(`[pool] processes of uid ${uid} may still be running after ${attempts} attempts to kill them`);
   return false;
 }
 
@@ -102,21 +126,25 @@ function relayOutput(streams, key, write, limit, windowMs) {
  * ended, `exited` once nothing of its user is left running. A start that fails, takes too long, is aborted through `signal` or sends
  * anything unsound is killed, and rejects after the same clean-up.
  *
+ * Nothing is started until no process of the user is left (`reapUser`), whatever an earlier reap ended with.
+ *
  * The editor reports its port as one JSON line on fd 3. That is a plain pipe on purpose: Node's own IPC channel throws inside the
  * parent on a malformed message, which would let a user crash the gate.
  */
 export async function spawnEditor(user, {
   publicOrigin, signal, timeoutMs = 60_000, entry = ENTRY, nodeArgs = ['--import', 'tsx'], cwd = APP_DIR,
-  write = (text) => process.stdout.write(text), logLimit = 65_536, logWindowMs = 10_000,
+  write = (text) => process.stdout.write(text), logLimit = 65_536, logWindowMs = 10_000, reapUser = reap,
 }) {
   const { key, uid } = user;
   assertUserUid(uid);
   const aborted = () => new Error('The editor was stopped while starting');
   if (signal?.aborted) throw aborted();
+  if (!await reapUser(uid)) throw new Error(`Processes of uid ${uid} are still running`);
+  if (signal?.aborted) throw aborted();
   const secret = randomBytes(32).toString('base64url');
-  // With uid and gid set, Node also drops every supplementary group. Detached: its own process group.
-  const child = spawn(process.execPath, [...nodeArgs, entry], {
-    cwd, uid, gid: uid, detached: true, env: editorEnv(user, secret, publicOrigin), stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
+  // Detached: its own process group.
+  const child = spawn(...asUser(uid, [process.execPath, ...nodeArgs, entry]), {
+    cwd, detached: true, env: editorEnv(user, secret, publicOrigin), stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
   });
   if (child.pid === undefined) throw await new Promise((resolve) => child.once('error', resolve));
   relayOutput([child.stdout, child.stderr], key, write, logLimit, logWindowMs);
@@ -130,7 +158,7 @@ export async function spawnEditor(user, {
     killGroup(); // at once; reap() then catches what left the group
     resolve();
   }));
-  const exited = down.then(() => reap(uid)).then(() => {});
+  const exited = down.then(() => reapUser(uid)).then(() => {});
   // Once it has exited its process group number is free for reuse, so never signal it again.
   const kill = () => { if (!gone) killGroup(); };
 

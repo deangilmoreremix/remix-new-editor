@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { requireSecret } from './editor.mjs';
-import { BusyError, createPool, editorEnv, reap, spawnEditor } from './pool.mjs';
+import { BusyError, createPool, editorEnv, processesOf, reap, spawnEditor } from './pool.mjs';
 import { userKey } from './token.mjs';
 
 describe('the pool', () => {
@@ -293,7 +293,7 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
   let n = 0;
   const start = (code, options) => {
     const id = n += 1;
-    const uid = nextUid += 1;
+    const uid = options?.uid ?? (nextUid += 1);
     const entry = join(dir, `fake${id}.cjs`);
     writeFileSync(entry, `const fs = require('node:fs');
       const send = (x) => fs.writeSync(3, x + '\\n');
@@ -304,7 +304,7 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
       ${code}
       setInterval(() => {}, 1000);`);
     chmodSync(entry, 0o644);
-    const editor = spawnEditor({ key: `key${id}`, uid, dir }, { publicOrigin: 'http://127.0.0.1', entry, nodeArgs: [], cwd: dir, ...options });
+    const editor = spawnEditor({ key: `key${id}`, uid, dir }, { publicOrigin: 'http://127.0.0.1', entry, nodeArgs: [], cwd: dir, ...options, uid: undefined });
     return { editor, uid, note: () => JSON.parse(readFileSync(join(dir, `note${id}`), 'utf8')) };
   };
   // Gone, or dead and only waiting to be reaped.
@@ -352,6 +352,7 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
     await editor.exited;
     for (const line of ['Uid', 'Gid']) assert.match(status, new RegExp(`^${line}:(\\t${started.uid}){4}$`, 'm'));
     assert.match(status, /^Groups:[ \t]*$/m);
+    for (const set of ['CapPrm', 'CapEff', 'CapAmb']) assert.match(status, new RegExp(`^${set}:\\t0+$`, 'm'));
   });
 
   it('will not run or reap as root or as the gate itself', async () => {
@@ -409,12 +410,82 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
     await assert.rejects(start('', { signal: abort.signal }).editor, /stopped/);
   });
 
+  // A process of the user that stops every other process it may signal, as fast as it can.
+  const freezer = async (uid) => {
+    const child = spawn(process.execPath, ['-e', `if (!process.getuid()) process.exit(1);
+      require('node:fs').writeSync(1, '.');
+      for (;;) { try { process.kill(-1, 'SIGSTOP'); } catch {} }`], { uid, gid: uid, cwd: dir, stdio: ['ignore', 'pipe', 'ignore'] });
+    await new Promise((resolve) => child.stdout.once('data', resolve));
+    return child;
+  };
+
+  it('a process that freezes others of its user cannot hang the gate or the reap', async () => {
+    const uid = nextUid += 1;
+    const stopper = await freezer(uid);
+    try {
+      // Spared by the first direct kills, so that it is there to stop the helper.
+      let spared = 0;
+      const kill = (pid) => {
+        if (pid === stopper.pid && spared < 2) { spared += 1; return; }
+        process.kill(pid, 'SIGKILL');
+      };
+      assert.equal(await reap(uid, { kill, timeoutMs: 300, delayMs: 1 }), true);
+      assert.ok(spared >= 1);
+      assert.ok(dead(stopper.pid));
+    } finally {
+      stopper.kill('SIGKILL');
+    }
+  });
+
+  it('a process that freezes others of its user cannot hang the start of an editor', async () => {
+    const uid = nextUid += 1;
+    const stopper = await freezer(uid);
+    try {
+      for (let i = 0; i < 3; i += 1) {
+        const started = start(`send('{"port":4321}');`, { uid, timeoutMs: 500, reapUser: async () => true });
+        // Frozen, or now and then quick enough to report before it is stopped.
+        await started.editor.then((editor) => editor.kill(), (error) => assert.match(error.message, /did not start in time/));
+      }
+    } finally {
+      stopper.kill('SIGKILL');
+    }
+  });
+
+  it('starts no editor while the user\'s processes cannot be cleared', async () => {
+    const started = start(`note(1); send('{"port":4321}');`, { reapUser: async () => false });
+    await assert.rejects(started.editor, /still running/);
+    assert.throws(() => started.note(), /ENOENT/);
+  });
+
+  it('clears what is left of the user before starting an editor', async () => {
+    const uid = nextUid += 1;
+    const leftover = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { uid, gid: uid, cwd: '/', stdio: 'ignore' });
+    try {
+      const editor = await start(`send('{"port":4321}');`, { uid }).editor;
+      assert.ok(dead(leftover.pid));
+      editor.kill();
+      await editor.exited;
+    } finally {
+      leftover.kill('SIGKILL');
+    }
+  });
+
   it('logs a reap that cannot finish and gives up', async (t) => {
     const logged = t.mock.method(console, 'error', () => {});
-    let looks = 0;
-    assert.equal(await reap(28998, { attempts: 3, delayMs: 1, alive: () => { looks += 1; return true; } }), false);
-    assert.equal(looks, 3);
+    const left = () => [999_999_999]; // no such process
+    assert.equal(await reap(28998, { attempts: 3, delayMs: 1, processes: left }), false);
     assert.match(String(logged.mock.calls[0].arguments[0]), /28998/);
+  });
+
+  it('counts a failed look at the processes as still running', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    let looks = 0;
+    const processes = () => { looks += 1; throw new Error('EMFILE'); };
+    assert.equal(await reap(28998, { attempts: 3, delayMs: 1, processes }), false);
+    assert.ok(looks >= 3);
+    looks = 0;
+    const once = (uid) => { if ((looks += 1) < 3) throw new Error('EMFILE'); return processesOf(uid); };
+    assert.equal(await reap(28998, { delayMs: 1, processes: once }), true);
   });
 
   it('reports a program that cannot be run', async () => {
