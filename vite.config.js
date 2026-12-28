@@ -1295,6 +1295,8 @@ export default defineConfig({
             '@sglkc/kuromoji', 'pinyin-pro',
             // The free Timed voice (HeadTTS) loads on first use; without this the first use discovers it, Vite re-optimizes and reloads the page mid-line (a flaky hang in the provider-card e2e spec).
             '@met4citizen/headtts',
+            // "Verify timing" (Whisper) loads src/lib/captionStudio/model.js on first use, which imports this; without it the first use discovers it, Vite re-optimizes and reloads the page, closing the Smart Speech window and the recogniser worker (the verify then never finishes).
+            '@remotion/captions',
             // Loaded only when "Edit on the picture" is turned on in the Outreach thumbnail designer (components/outreach/ThumbnailOverlayEditor.js).
             'konva',
         ],
