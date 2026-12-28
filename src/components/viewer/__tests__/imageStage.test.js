@@ -120,3 +120,17 @@ describe('previous and next inside full screen', () => {
     expect(step.mock.calls).toEqual([[-1], [1]]);
   });
 });
+
+describe('actual size of a small picture on its side', () => {
+  it('stays at its own pixel size', () => {
+    s = createImageStage({ url: 'https://x.test/small.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 100 } });
+    s.el.querySelector('[data-tool="rotate-right"]').click();
+    s.el.querySelector('[data-tool="actual"]').click();
+    expect(s.img.style.objectFit).toBe('none');
+    // scale(1) on screen: the quarter-turn shrink is cancelled, nothing is magnified.
+    expect(s.img.style.transform).toContain('scale(1) rotate(90deg)');
+  });
+});

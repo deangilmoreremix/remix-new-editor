@@ -149,7 +149,14 @@ export function createImageStage({ url, alt = '' } = {}) {
       const { width, height } = box();
       const { naturalWidth: w, naturalHeight: h } = img;
       const { rotate, flipH, flipV } = state.view;
-      if (w && h && w <= width && h <= height && rotate % 180 === 0) { state.view = { ...VIEW_DEFAULTS, rotate, flipH, flipV }; state.native = true; paint(); return; }
+      // On its side the picture's width and height swap, and the painter shrinks it: cancel that, do not magnify.
+      const [across, down] = rotate % 180 === 0 ? [w, h] : [h, w];
+      if (w && h && across <= width && down <= height) {
+        state.view = { ...VIEW_DEFAULTS, rotate, flipH, flipV, zoom: 1 / rotationFit(rotate, box()) };
+        state.native = true;
+        paint();
+        return;
+      }
       // 100% is measured against the whole-picture fit, less the shrink a quarter turn adds.
       const z = actualSizeZoom(w, h, box());
       if (z) setView({ fit: 'contain', zoom: Math.min(ZOOM_MAX, Math.max(1, z / rotationFit(rotate, box()))) });
