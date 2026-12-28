@@ -1,7 +1,7 @@
 // One user's editor, started by pool.mjs with `node --import tsx`. It is the upstream desktop server on a loopback port, answering
 // only requests that carry this editor's secret: every user's code can reach loopback.
 import { timingSafeEqual } from 'node:crypto';
-import { closeSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, readFileSync, writeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const GUARDED = new Set(['request', 'upgrade', 'connect']);
@@ -51,10 +51,16 @@ export function routeSelfCalls(port, secret, publicOrigin) {
 
 if (process.env.SC_EDITOR_SECRET) {
   const { startEmbeddedServer } = await import('../desktop/embedded-server.ts');
+  const { seedKeystore } = await import('../server/keystore.ts');
+  const { parseEnvText } = await import('../server/env-text.ts');
   const { server, port } = await startEmbeddedServer(fileURLToPath(new URL('../dist', import.meta.url)));
   // Still the same turn of the event loop as listen(), so no request has been read yet.
   requireSecret(server, process.env.SC_EDITOR_SECRET);
   routeSelfCalls(port, process.env.SC_EDITOR_SECRET, process.env.OPENCHATCUT_EDITOR_URL);
+  // Upstream's embedded server reads back only /app/.env.local, so the keys and settings this user saved are read here. Without
+  // this they would be gone each time the editor stops for being idle.
+  const saved = process.env.OPENCHATCUT_SETTINGS_FILE;
+  if (saved && existsSync(saved)) seedKeystore(parseEnvText(readFileSync(saved, 'utf8')));
   writeSync(3, `${JSON.stringify({ port })}\n`);
   closeSync(3);
 }

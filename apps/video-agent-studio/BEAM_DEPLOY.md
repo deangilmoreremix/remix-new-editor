@@ -11,7 +11,7 @@ This copy lives in `remix-new-editor` and is lime. The OpenHiggsBolt copy (`apps
 
 | What | Value |
 | --- | --- |
-| Editors at once | 2. A third user is told "The editor is busy, try again in a few minutes" |
+| Editors at once | 1. A second user is told "The editor is busy, try again in a few minutes" (two did not fit in 4 GB during an export) |
 | An editor stops after | 5 minutes without a request from its user |
 | The server stops after | 5 more minutes without any request (`--keep-warm-seconds 300`), then costs nothing |
 | Storage per user | 1 GB |
@@ -109,7 +109,10 @@ VITE_VIDEO_AGENT_STUDIO_URL=https://smartchat-remix-9a261f4-latest-5199.app.beam
    editing": nobody gets in without the site.
 2. Sign in to the SmartVideo site, open SmartChat, create a project, upload a clip, add it
    to the timeline and export MP4.
-3. With a second account, confirm that none of the first account's projects or media show.
+3. With a second account (close the first and wait 5 minutes: one editor runs at a time),
+   confirm that none of the first account's projects or media show. `node hosted/proof.mjs
+   <address> <tokenA> <tokenB>` checks this from outside: it takes two fresh sign-in tokens
+   (60 seconds) of throwaway accounts, takes about 10 minutes, and fails on any leak.
 4. Close every SmartChat tab, wait 10 minutes, then confirm it scaled to zero:
 
    ```bash

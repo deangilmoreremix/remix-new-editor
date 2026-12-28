@@ -6,7 +6,8 @@ import { createPool, spawnEditor } from './pool.mjs';
 import { migrateShared, openUsers } from './users.mjs';
 
 const PORT = 5199;
-const MAX_EDITORS = 2;
+// One: with two, an export went past 3.5 GB of the server's 4 GB.
+const MAX_EDITORS = 1;
 const EDITOR_IDLE_MS = 300_000;
 const USER_QUOTA_BYTES = 1024 ** 3;
 const DATA_ROOT = '/home/node/.openchatcut';

@@ -85,8 +85,8 @@ Not measured: exporting or rendering a video, large media, a real project, start
 
 ### 4. Capacity
 
-- **Owner's decision: keep the current server** (2 CPUs, 4 GB, 10 GB disk). `MAX_EDITORS` is 2, and only one export or render
-  runs at a time. Export memory is unmeasured; if two editors plus an export do not fit, `MAX_EDITORS` drops to 1.
+- **Owner's decision: keep the current server** (2 CPUs, 4 GB, 10 GB disk). `MAX_EDITORS` was 2, and only one export or render
+  runs at a time. Measured: two editors plus an export went past 3.5 GB, so `MAX_EDITORS` is 1.
 - An editor stops after 5 minutes without requests, unless it holds the running export.
 - When full, a new user sees "The editor is busy, try again in a few minutes".
 - Disk: 1 GB per user (builder's proposal), about 8 users on the 10 GB disk after the existing data. The gate refuses uploads
