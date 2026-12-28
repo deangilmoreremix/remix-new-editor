@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cardPlacement, clampRadius, layerBounds, objectFitRect, paintableStyle, paintedRect, parseRadius, snapBox } from '../designs/webExportCompat/roundedCardCanvas'
+import { cardPlacement, clampRadius, layerBounds, objectFitRect, paintableStyle, paintedRect, parseObjectPosition, parseRadius, snapBox, unpaintableProp } from '../designs/webExportCompat/roundedCardCanvas'
 
 describe('snapBox (Chromium pixel snapping of a transformed box)', () => {
   it('rounds the origin and the far edge (measured: 181.27 + 134.73 became 181 .. 316)', () => {
@@ -70,7 +70,7 @@ describe('objectFitRect', () => {
   })
   it('fill stretches; unknown fits and empty boxes are not drawn', () => {
     expect(objectFitRect('fill', 10, 20, 30, 40)).toMatchObject({ dw: 30, dh: 40, sw: 10, sh: 20 })
-    expect(objectFitRect('none', 10, 20, 30, 40)).toBeNull()
+    expect(objectFitRect('round', 10, 20, 30, 40)).toBeNull()
     expect(objectFitRect('cover', 0, 20, 30, 40)).toBeNull()
   })
 })
@@ -92,5 +92,42 @@ describe('paintableStyle', () => {
     { textDecorationLine: 'underline' },
   ])('keeps the DOM path for %o', (patch) => {
     expect(paintableStyle({ ...base, ...patch })).toBe(false)
+  })
+})
+
+describe('objectFitRect none / scale-down / object-position (slice final28)', () => {
+  it('none draws the natural size, centred by default', () => {
+    const r = objectFitRect('none', 100, 50, 80, 80)!
+    expect(r).toMatchObject({ dw: 100, dh: 50, dx: -10, dy: 15 })
+  })
+  it('scale-down is the smaller of none and contain', () => {
+    expect(objectFitRect('scale-down', 100, 50, 200, 200)).toMatchObject({ dw: 100, dh: 50 })
+    expect(objectFitRect('scale-down', 400, 200, 200, 200)).toMatchObject({ dw: 200, dh: 100 })
+  })
+  it('places a contained picture by a percent or px object-position', () => {
+    const pos = parseObjectPosition('0% 100%')!
+    expect(objectFitRect('contain', 100, 50, 200, 200, pos)).toMatchObject({ dx: 0, dy: 100, dw: 200, dh: 100 })
+    const px = parseObjectPosition('10px 20px')!
+    expect(objectFitRect('contain', 100, 50, 200, 200, px)).toMatchObject({ dx: 10, dy: 20 })
+  })
+  it('positions the crop window of a cover picture by percent and refuses px', () => {
+    const r = objectFitRect('cover', 200, 100, 100, 100, parseObjectPosition('0% 50%')!)!
+    expect(r.sx).toBe(0)
+    expect(objectFitRect('cover', 200, 100, 100, 100, parseObjectPosition('5px 50%')!)).toBeNull()
+  })
+  it('parseObjectPosition reads the computed form and rejects keywords', () => {
+    expect(parseObjectPosition('50% 50%')).toEqual({ x: { value: 50, unit: '%' }, y: { value: 50, unit: '%' } })
+    expect(parseObjectPosition('left top')).toBeNull()
+    expect(parseObjectPosition('')).toEqual({ x: { value: 50, unit: '%' }, y: { value: 50, unit: '%' } })
+  })
+})
+
+describe('unpaintableProp names the first unsupported property', () => {
+  const base = { filter: 'none', transform: 'none', boxShadow: 'none', clipPath: 'none', backgroundImage: 'none', borderTopWidth: '0px', mixBlendMode: 'normal', textDecorationLine: 'none' }
+  it('is none for a paintable style and names the culprit otherwise', () => {
+    expect(unpaintableProp(base)).toBe('none')
+    expect(unpaintableProp({ ...base, filter: 'blur(4px)' })).toContain('filter')
+    expect(unpaintableProp({ ...base, boxShadow: '0 0 4px red' })).toBe('box-shadow')
+    expect(unpaintableProp({ ...base, backgroundImage: 'url(a.png)' })).toContain('background-image')
   })
 })
