@@ -42,7 +42,7 @@ describe('which prospects failed', () => {
 describe('what trying one prospect again does', () => {
   it('plans only that prospect: the website to capture, and lip-sync while it is on', () => {
     const d = draftWith();
-    expect(retryPlan(d, 'c1')).toEqual({ contactId: 'c1', name: 'Ann A', kinds: ['site'], sites: [siteKey('https://one.test')], lipsync: false, only: ['c1'] });
+    expect(retryPlan(d, 'c1')).toEqual({ contactId: 'c1', name: 'Ann A', kinds: ['site'], sites: [siteKey('https://one.test')], voice: false, lipsync: false, only: ['c1'] });
     expect(retryPlan(d, 'c2')).toMatchObject({ kinds: ['lipsync'], sites: [], lipsync: true, only: ['c2'] });
   });
   it('has nothing to do for a prospect that did not fail, an unknown one, or lip-sync that was switched off since', () => {
