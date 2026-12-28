@@ -40,6 +40,19 @@ describe('SmartDrama', () => {
     for (const c of controls) expect(findHelp(c)?.entry.summary, c.id || c.textContent).toBeTruthy();
   });
 
+  it('offers step by step only when the gateway serves projects', async () => {
+    await vi.advanceTimersByTimeAsync(0);
+    expect(button('Step by step').classList.contains('hidden')).toBe(false);
+    studio.cleanup();
+    document.body.innerHTML = '';
+    projects.list.mockRejectedValueOnce(Object.assign(new Error('Not Found'), { status: 404 }));
+    studio = MicroDramaStudio();
+    document.body.appendChild(studio);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(button('Step by step').classList.contains('hidden')).toBe(true);
+    expect(button('Make my drama')).toBeTruthy();
+  });
+
   it('cannot generate without a story', () => {
     expect(button('Make my drama').disabled).toBe(true);
     type('a story');

@@ -100,12 +100,13 @@ export function MicroDramaStudio() {
   async function loadProjects() {
     try {
       const { projects: items = [] } = await projects.list();
+      composer.allowSteps();
       list.replaceChildren(...items.map((item) => button(item.title || `Project ${item.id.slice(0, 8)}`, `${CONTROL_BTN} text-xs font-bold text-white`, 'Open project', 'Opens this project where you can carry on.', async () => {
         await store.open(item.id);
         if (store.draft) { step = 'script'; render(); }
       })));
       mine.classList.toggle('hidden', !items.length);
-    } catch { /* not signed in or not set up: the buttons report it when used */ }
+    } catch { /* not signed in, not set up, or a gateway without /projects: one-click only */ }
   }
 
   function syncComposer() {

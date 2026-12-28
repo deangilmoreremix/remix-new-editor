@@ -75,7 +75,7 @@ export function createComposer(dropdown, { onMake, onSteps, onSave, onNew, onEdi
 
   const make = button('Make my drama', PRIMARY_BTN, 'Make my drama', 'Makes the whole drama in one go. It uses credits from your MuAPI key; no cost estimate is shown.', () => onMake());
   const steps = button('Step by step', CONTROL_BTN, 'Step by step', 'Creates a project you build and edit one step at a time. Nothing is generated or charged yet.', () => onSteps());
-  steps.classList.add('justify-center', 'text-xs', 'font-bold', 'text-white');
+  steps.classList.add('justify-center', 'text-xs', 'font-bold', 'text-white', 'hidden'); // until the gateway has projects
   const save = button('Save settings', PRIMARY_BTN, 'Save settings', 'Saves these settings to the open project. Generates nothing.', () => onSave());
   const fresh = button('New drama', CONTROL_BTN, 'New drama', 'Closes the open project and starts a blank one. The project is kept.', () => onNew());
   fresh.classList.add('justify-center', 'text-xs', 'font-bold', 'text-white');
@@ -122,6 +122,7 @@ export function createComposer(dropdown, { onMake, onSteps, onSave, onNew, onEdi
     ideas: IDEAS,
     useIdea,
     refresh,
+    allowSteps: () => steps.classList.remove('hidden'),
     /** The one-click job body (POST /api/microdrama). */
     jobBody() {
       const value = textarea.value.trim();
