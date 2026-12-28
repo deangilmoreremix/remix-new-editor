@@ -8,6 +8,8 @@
  * This module must not import templates.js (templates.js imports it).
  */
 
+import { SITE_DESIGNS } from './siteDesigns/index.js';
+
 const it = (title, extra = {}) => ({ title, ...extra });
 const quote = (text, by, role, w = 3) => ({ type: 'quotes', w, items: [{ text, by, title: role }] });
 const nav = (links, cta, login = 'Log In') => ({ links: links.map((label) => ({ label, url: '' })), login, loginUrl: '', cta });
@@ -162,14 +164,5 @@ const BUILT_IN = [
   },
 ];
 
-// Designs added as one file each (siteDesigns/NN-name.js, default export = a template object), registered automatically.
-// import.meta.glob exists only in Vite. The Netlify function that shares this module through templates.js is bundled by esbuild, where
-// calling it throws at load time and every action of that function answers 502. The function needs no extra designs, so it gets none.
-let designFiles = {};
-try { designFiles = import.meta.glob('./siteDesigns/*.js', { eager: true }); } catch { /* not built by Vite: built-in designs only */ }
-const EXTRA = Object.entries(designFiles)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, m]) => m.default)
-  .filter(Boolean);
-
-export const SITE_TEMPLATES = [...BUILT_IN, ...EXTRA];
+// Designs added as one file each (siteDesigns/NN-name.js, default export = a template object), listed in siteDesigns/index.js.
+export const SITE_TEMPLATES = [...BUILT_IN, ...SITE_DESIGNS];
