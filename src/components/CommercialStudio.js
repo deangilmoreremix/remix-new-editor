@@ -122,6 +122,7 @@ const COMMERCIAL_MODELS = [
         onSelectModel: (model) => {
           selectedModel = model.id;
           updateTrigger();
+          buildDynamicControls();
           closeDropdown();
         },
       });
@@ -263,6 +264,7 @@ const COMMERCIAL_MODELS = [
   function buildDynamicControls() {
     if (!dynamicControlsContainer) return;
     if (dynamicControls) dynamicControls.destroy();
+    dynamicControls = null; // a model with no settings must not send the previous ones
     const model = getExtendedModel(COMMERCIAL_MODELS.find(m => m.id === selectedModel) || COMMERCIAL_MODELS[0]);
     if (!model || !model.inputs || Object.keys(model.inputs).length === 0) {
       dynamicControlsContainer.classList.add('hidden');
@@ -404,7 +406,10 @@ const COMMERCIAL_MODELS = [
   try {
     const { consumeAndApply } = await import('../lib/examplesRail.js');
     consumeAndApply('commercial', (staged) => {
-      if (staged.model) selectedModel = staged.model;
+      if (staged.model) {
+        selectedModel = staged.model;
+        buildDynamicControls();
+      }
       if (!staged.prompt) return;
       if (staged.params?.mediaType === 'video') {
         // A video demo is an ad: open Ad video mode and fill the script.

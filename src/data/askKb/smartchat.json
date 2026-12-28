@@ -4,7 +4,7 @@
   "route": "#/smartchat",
   "description": "SmartChat is a video editor you drive by chatting with an AI agent. It has a full timeline editor, a media pool, captions, transcript editing and an effects and templates library, and an agent panel that edits the project for you.",
   "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-  "fullDescription": "SmartChat is the OpenChatCut video editor, shown inside SmartVideo. The left side is an agent chat: you describe the edit you want, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video. The agent works on the same project you see on the right, which has a media pool, a preview, and a multi-track timeline (video, audio and caption tracks) with selection, trim, slip, rate-stretch, blade and keyframe pen tools. Tabs hold My Media, Sequences, Library, Transcript, Captions and Skills. When you are done, Export MP4 renders the video. The editor runs as its own app that SmartVideo frames; it is only available on sites where a SmartChat address has been set up.",
+  "fullDescription": "SmartChat is the OpenChatCut video editor, shown inside SmartVideo. The left side is an agent chat: you describe the edit you want, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video.\n\nThe agent works on the same project you see on the right, which has a media pool, a preview, and a multi-track timeline (video, audio and caption tracks) with selection, trim, slip, rate-stretch, blade and keyframe pen tools. Tabs hold My Media, Sequences, Library, Transcript, Captions and Skills. When you are done, Export MP4 renders the video.\n\nThe editor runs as its own app that SmartVideo frames; it is only available on sites where a SmartChat address has been set up.",
   "bestFor": "People who want to cut and polish a video by describing the edit in plain language and then fine-tuning on a real timeline: talking-head clean-ups, captions, highlight clips, motion titles and product stories.",
   "whenToUse": [
     "You want an AI agent to do the first cut and you will refine it by hand.",
@@ -42,7 +42,7 @@
     "Place and assemble clips: Assemble a rough cut from several uploads with one sentence.",
     "Remove silences: Tighten talking-head and tutorial footage without scrubbing for pauses.",
     "Transitions: Smooth the join between clips.",
-    "Colour grade: Give a project one consistent look.",
+    "Color grade: Give a project one consistent look.",
     "Speed changes: Make b-roll snappier or stretch a slow moment.",
     "Sound effects: Add whooshes, clicks and impacts without leaving the editor.",
     "Titles and motion graphics: Label speakers, name products and open videos."
@@ -125,8 +125,8 @@
       "restrictions": "Transitions need clips that meet on one track."
     },
     {
-      "feature": "Colour grade",
-      "explanation": "Ask for a look such as warm and cinematic. The agent picks colour looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.",
+      "feature": "Color grade",
+      "explanation": "Ask for a look such as warm and cinematic. The agent picks color looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.",
       "whyToUse": "Give a project one consistent look.",
       "inputRequired": "Clips on the timeline.",
       "restrictions": "The agent chooses from the built-in Library. A look can be softened or removed in the Video tab of Properties."
@@ -150,11 +150,11 @@
       "explanation": "Ask for a title, lower third or chart. The agent adds a title track, types the text, and sets its size, position and duration. You can restyle it in Properties.",
       "whyToUse": "Label speakers, name products and open videos.",
       "inputRequired": "Text for the title.",
-      "restrictions": "The agent edits text and timing for you, but you can change the font, colour and animation by hand."
+      "restrictions": "The agent edits text and timing for you, but you can change the font, color and animation by hand."
     },
     {
       "feature": "Change the shape of the video",
-      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920.",
+      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centerd. In a test it set 9:16 at 1080 by 1920.",
       "whyToUse": "Reuse one edit for Reels, Shorts and TikTok.",
       "inputRequired": "None.",
       "restrictions": "Picture that does not fit the new shape is fitted inside it. Check the framing."
@@ -384,7 +384,7 @@
         "Add the main clip and the b-roll to My Media.",
         "Ask: Put the main clip on the timeline, then the b-roll after it.",
         "Ask: Speed the b-roll up to 2x and add a cross dissolve between the clips.",
-        "Ask: Give it a warm cinematic colour grade.",
+        "Ask: Give it a warm cinematic color grade.",
         "Ask: Change the project to vertical 9:16.",
         "Ask: Export an MP4."
       ]
@@ -434,7 +434,7 @@
     },
     {
       "question": "What can I ask the agent to do?",
-      "answer": "Place and trim clips, remove silences, add transitions, titles and motion graphics, grade colour, change speed, add sound effects, change the video shape and export. It also reviews timelines with specialist agents."
+      "answer": "Place and trim clips, remove silences, add transitions, titles and motion graphics, grade color, change speed, add sound effects, change the video shape and export. It also reviews timelines with specialist agents."
     },
     {
       "question": "Does it work with OpenAI?",
@@ -473,7 +473,7 @@
     "Timeline": "The strip at the bottom where clips, titles and sounds are arranged in time.",
     "My Media": "The pool of files you have added to the project.",
     "VAD": "Voice activity detection: finds where someone is speaking so silences can be cut safely.",
-    "LUT": "A colour look that restyles footage in one step.",
+    "LUT": "A color look that restyles footage in one step.",
     "Ripple": "Closing a gap so later clips move up after a cut.",
     "Planar tracking": "Following a flat surface, such as a screen, through a shot.",
     "Review team": "Several specialist agents that each propose edits to your timeline.",

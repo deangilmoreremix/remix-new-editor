@@ -31,7 +31,7 @@ Inspiration: trending templates, 12 sample prompts, category cards.
 |---|---|
 | Trending Templates | This section shows 8 template cards. When enough signed-in people have opened or favorited templates, the heading shows "Most opened and favorited in the last 30 days." and the cards are ranked by that usage. Otherwise a default set is shown with no sub-line.… |
 | Prompt Library | 12 curated image prompts. Each shows "Category / model" (for example "Cinematic / nano-banana") above the prompt. Press "Try this prompt" to save the prompt for Image Studio and navigate there. |
-| Browse by Category | A row for every template category: the standard categories plus the industry ones (marked "Industry" in a coloured heading). Each row shows the category name, its real count ("N templates"), its first four templates as cards, and a "See all N →" link that ope… |
+| Browse by Category | A row for every template category: the standard categories plus the industry ones (marked "Industry" in a colored heading). Each row shows the category name, its real count ("N templates"), its first four templates as cards, and a "See all N →" link that open… |
 | Your favorites and Recently opened | The first section, "Your favorites", shows every template you starred. It is followed by a "Recently opened" row with up to four templates you opened lately that are not favorites. Every template card on the page has a star button at its corner. Use ☆ to add… |
 | Jump bar | A sticky bar at the top of the page has the buttons Favorites, Trending, Prompts, Categories and Studios. Each button scrolls smoothly to that section. The bar also has a "Category…" drop-down that scrolls to the row of the category you pick. |
 | All studios | The last section, "All studios", shows a picture card with icon, name, one-line description and badge for every studio and app. Click a card to open that studio. Opening one here also adds it to the Recently Used list on the Apps page. |
@@ -74,7 +74,7 @@ One workspace for hundreds of AI models across image, video, audio, avatar and 3
 | Your own key and a secure proxy | The browser does not call MuAPI directly for normal requests. Each request goes through the app's own proxy with your key, which is why the studio needs you to be signed in with a key saved. |
 | Per-account history | Your saved generations are stored per key. If you change to a different MuAPI key the studio reloads and shows that account's generations instead. |
 | Mode rail | The left rail switches between eight modes: Image (Image Generator), Video (Video Generator), Audio (Audio Generator), Avatar (Avatar Generator), 3D (3D Generator), Tools (Tools Generator), Text (Text Generator) and More (More Tools). Each mode lists only the… |
-| Favourites and sorting models | In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favourites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favourites ('No favourites yet. Tap the heart on a model.').… |
+| Favorites and sorting models | In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favorites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favorites ('No favorites yet. Tap the heart on a model.'). My… |
 | App controls | Inside an app (opened from the Models / Apps switch), the form is a short list of controls that depend on the app. These include upload fields such as 'Your photo', 'Your selfie', 'Outfit reference' or 'Ending frame image'. They also include sliders with a 'R… |
 | Search, previews and loading more generations | The My Generations list has a 'Search prompts or models...' box, a Show previews / Hide previews switch, and a 'Load more history' button for older results. Results can also be filtered All, Approved, Rejected or Unlabeled. On a finished result, Delete ('Dele… |
 
@@ -228,8 +228,8 @@ Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).
 
 | Feature | What it does |
 |---|---|
-| Method picker | The button at the top shows the current method (default 'AI Upscaler') with a provider logo. Click it to open a list with AI Upscaler ('General-purpose AI upscaling with 2x/4x factor'), Topaz Upscale ('Premium Topaz-quality enhancement') and Seed Upscale ('Se… |
-| Scale Factor | Click the Advanced button (it changes to Less) to open the panel. For AI Upscaler it shows a 'Scale Factor' label with 2x and 4x buttons. |
+| Method picker | The button at the top shows the current method (default 'AI Upscaler') with a provider logo. Click it to open a list with AI Upscaler ('General-purpose AI upscaling'), Topaz Upscale ('Premium Topaz-quality enhancement with 2x/4x/8x factor') and Seed Upscale (… |
+| Scale Factor | With Topaz Upscale selected, click the Advanced button (it changes to Less) to see the 'Scale Factor' label with 2x, 4x and 8x buttons. |
 | Upload and Pexels | The round picker button at the left of the form opens the upload panel (upload a file, choose from your upload history, paste, or use a URL). The compass-style button titled 'Browse stock photos from Pexels' lets you pick a free stock photo. The hint text nex… |
 | Upscale Image | Starts the job. The button becomes 'Upscaling...' and returns to 'Upscale Image' when done. The finished image appears in a result card. |
 | Result card: Download and Publish to Social | Download saves the enlarged image. Publish to Social opens the social publishing dialog with the image. |
@@ -312,11 +312,11 @@ Page inside a menu entry · Route `#/brand-dna` · public guide `/studios/brand-
 
 Review and fix your brand's name, voice, messages, fonts and colors.
 
-**Best for:** Anyone who analysed a website in Brand Studio and wants the brand's voice, messages, colors and logo to be right before generating campaigns or photos.
+**Best for:** Anyone who analyzed a website in Brand Studio and wants the brand's voice, messages, colors and logo to be right before generating campaigns or photos.
 
 | Feature | What it does |
 |---|---|
-| Website screenshot and logo | Below the brand name and industry, the page shows the website screenshot and the logo found when the site was analysed. The header shows the brand name (or 'Untitled Brand') and industry (or 'No industry set'). |
+| Website screenshot and logo | Below the brand name and industry, the page shows the website screenshot and the logo found when the site was analyzed. The header shows the brand name (or 'Untitled Brand') and industry (or 'No industry set'). |
 | Personalize | A Personalize button under the screenshot opens the shared personalization tool. This is the same tool that sits behind the Personalize buttons in other studios. It receives the website screenshot as a 16:9 image. The prompt is the tagline, or else the value… |
 | Brand details fields | Text fields for Brand Name, Industry, Tagline, Imagery Style, Layout Style and Logo URL, and larger boxes for Value Proposition and Target Audience. Imagery Style and Layout Style start as 'modern' if the analysis left them empty. |
 | Tone of Voice, Brand Personality and Key Messages | Three chip lists. Type in the box (for example 'Add tone of voice...') and click Add or press Enter to add a chip; click the × on a chip to remove it. |
@@ -366,7 +366,7 @@ Turn one product photo into styled shots with 30 brand-aware presets.
 | Photo style presets | 30 presets in 6 categories (General, Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware). Each button shows the name and aspect ratio, e.g. 'Studio white · 1:1'; hover shows its style description. Click to select (it turns highlighted), click ag… |
 | Select all | Each category has 'Select all', which selects its 5 presets; it then reads 'Clear'. |
 | Generation Mode | The 'Brand API' button switches to 'Direct MuAPI' and back. Direct MuAPI shows 'MuAPI Model (I2I)' with 'Select a model...' and the image editing models that take a prompt. |
-| Advanced MuAPI settings | In Direct MuAPI mode a card shows Negative Prompt, Seed ('-1 for random'), Steps, Guidance Scale, Denoise Strength, CFG Scale, Style ('e.g. photorealistic'), Strength and a Prompt Extend checkbox. |
+| Advanced MuAPI settings | In Direct MuAPI mode, after you pick a model, a card shows only the settings that model supports (for example Seed, Negative Prompt or Strength). |
 | Generate Product Photos | Makes one photo per selected preset, two at a time, under a 'Generating product photos...' overlay. The button reads 'Generating…' meanwhile. |
 | Result cards and Download | Each result shows the photo, '<style> · <category>' and '<aspect> · <resolution>', with a Download link. |
 | Personalize | On a result card, 'Personalize' opens the Personalize window for that photo (shown at 1:1). |
@@ -607,7 +607,7 @@ Turn any image or product shot into a 3-12s video with AI motion.
 | Motion Prompt and suggestion chips | A text area with the placeholder 'Describe the motion or effect (optional)'. Five chips fill it for you. They are 'Slow pan across the scene with subtle motion', 'Zoom into the subject with gentle focus pull', 'Drift camera to the right with parallax'. The la… |
 | Duration and Resolution | Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p, 720p (default), 1080p. |
 | Model: Seedance Lite (default) / Choose a model | A toggle button beside the label Model. In the default state it reads Seedance Lite (default). Press it and it reads Choose a model, a MuAPI Model (I2V) drop-down appears with Select a model... as the first entry, plus the advanced fields. |
-| Advanced model fields | After Choose a model is on: Negative Prompt (Things to avoid...), Seed (-1 for random), Steps (20), Guidance Scale (7.5), Denoise Strength (0.7), CFG Scale (0.5), Thumbnail URL (https://...), and a Prompt Extend checkbox. Placeholders show typical values; emp… |
+| Advanced model fields | After Choose a model is on and a model is picked, only the settings that model supports are shown (for example Negative Prompt or Seed), plus Thumbnail URL. Empty fields are not sent. |
 | Use My Brand | A card labeled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window. |
 | Result and Animation History | After Animate, a card shows the looping video with the length and resolution (for example 5s, 720p), the label Image to Video and a Download button. Below, Animation History (Recent animations for your brand.) shows up to 8 saved animations. |
 | Source: From campaign asset | The third source tab. It shows a drop-down labeled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small pre… |
@@ -629,8 +629,8 @@ Pick a preset effect, upload a photo or clip, and generate a styled image or an 
 | Image Effects tab | This tab has 18 still-image presets. They are Acrylic Ornaments, Advanced Photography, American Comic Style, Angel Figurine, Blurry Selfie, Cyberpunk, Exotic Charm, Felt 3D Polaroid, Felt Keychain and Furry Dream Doll. The rest are Futuristic American Comics,… |
 | Nano Banana tab | This tab has 17 presets from Google's Nano Banana family. The first group is 3D Figurine, 16bit Game Character and Action Figure. The decade looks are 1920s, 1950s, 1970s and 1980s Decade. The art looks are American Gothic Art, Famous Art, Mona Lisa Art, Pers… |
 | Kontext Effects tab | This tab has 13 instruction-style edits powered by the Flux Kontext effects model. They are Age Progression, Background Change, Cartoonify, Color Correction, Expression Change, Face Enhancement, Hair Change, Object Removal, Professional Photo, Scene Compositi… |
-| Video Effects tab | This tab has 64 image-to-video effect presets. They use the Wan AI effects endpoint. Examples follow. The first group is 360 Rotation, Abandoned Places, Angry, Animal Documentary, Assassin It, Baby It, Boxing, Bride It, Cakeify, Cartoon Jaw Drop, Cats, Crush… |
-| Motion Controls tab | This tab has 47 camera-move presets. They use the same Wan AI effects endpoint. More presets exist beyond those listed here. The first group is 360 Orbit, Arc Shot, Car Chase, Car Mount Cam, Crash Zoom In, Crash Zoom Out, Crane Down, Crane Overhead, Crane Up,… |
+| Video Effects tab | This tab has 64 image-to-video effect presets. They use the Wan AI effects endpoint. Examples follow. The first group is 360 Rotation, Abandoned Places, Angry, Animal Documentary, Assassin It, Baby It, Boxing, Bride It, Cakeify, Cartoon Jaw Drop, Cats and Cru… |
+| Motion Controls tab | This tab has 47 camera-move presets. They use the same Wan AI effects endpoint. More presets exist beyond those listed here. The first group is 360 Orbit, Arc Shot, Car Chase, Car Mount Cam, Crash Zoom In, Crash Zoom Out, Crane Down and Crane Overhead. It con… |
 | Video FX v2 tab | This tab has 41 additional video presets. They are mostly people-focused transformations and moments. More presets exist beyond those listed here. The first group is Balloon Flyaway, Blow Kiss, Body Shake, Break Glass, Carry Me, Cartoon Doll, Cheek Kiss, Chil… |
 | Advanced panel | Press Advanced to open these controls. Guidance ranges from 1 to 20 and defaults to 7.5. Steps ranges from 1 to 50 and defaults to 20. Seed defaults to -1, which means random, and has a dice button to randomize it. Negative Prompt is a text box. Effect Streng… |
 | Compare | The Compare button (labeled Compare with a double arrow; Toggle Compare on mobile) shows your input and the output side by side after a result exists. |
@@ -809,7 +809,7 @@ Design a consistent AI influencer and their content.
 | Shuffle and Reset | Shuffle picks a random option in every sub-category. Reset clears every choice so no attribute wording is sent. |
 | Style Preset | Twenty chips: Realistic, DigitalCam, Quiet luxury, FashionShow, 90s Grain, Sunset beach, Amalfi Summer, Bimbocore, Vintage PhotoBooth, Gorpcore, Indie sleaze, Fairycore, Avant-garde, Y2K Posters, Grunge, Coquette core, Tokyo Streetstyle, 2049, Night rider, Gl… |
 | Output Format | Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3). Quick ratio buttons 3:4, 1:1, 9:16 and 16:9 above the preview change the aspect ratio sent. |
-| Style Intensity and Seed lock (Advanced) | Style Intensity is a 0-100% slider in steps of 5, default 70%, sent as 0.0-1.0. Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed. |
+| Seed lock (Advanced) | Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed. |
 | Additional instructions | Text box with placeholder 'Additional instructions (optional)'. If empty, 'Fashion editorial photo, professional quality' is used. |
 | History strip | A side strip labeled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again. |
 | Result preview and Save | A 3:4 preview area shows the newest image with a Save button that downloads it. Generate and Generate Content buttons both start a run. |
@@ -922,7 +922,7 @@ Chat that plans a film from a prompt and your website using shot recipes, then l
 
 Route `#/director` · public guide `/studios/director` · 12 features
 
-AI agentic editor with 48 agents that analyse and edit an existing video through chat.
+AI agentic editor with 48 agents that analyze and edit an existing video through chat.
 
 **Best for:** People who already have a video and want AI help understanding, cutting, captioning, translating or enhancing it, rather than generating new footage from scratch.
 
@@ -937,7 +937,7 @@ AI agentic editor with 48 agents that analyse and edit an existing video through
 | RESULT panel | Shows what the agent produced: summary text, counts such as scenes, highlights, matches or shorts, SRT size, a playable video or audio player, and a Download link. |
 | Clear Chat and Back | Clear Chat wipes the saved conversation and restores the greeting. The back arrow in the header returns to the Render studio with your video. |
 | The 48 agents by category | Every agent card shows an icon, a name and a one-line description. The agents are grouped as follows. Analysis has Video Summarizer, Scene Detector, Comparison Agent and Sales Assistant. Search has Video Search, Keyword Search & Compilation and Visual Search.… |
-| Video preview and loading a video | The centre of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded'… |
+| Video preview and loading a video | The center of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded'… |
 | ACTIVE AGENTS and RECENT ACTIONS | In the left panel, ACTIVE AGENTS lists the agent currently running with a pulsing dot (otherwise 'No agents running'). RECENT ACTIONS lists the commands you ran, newest first, each with a tick and the agent name (otherwise 'No actions yet'). Clicking a recent… |
 | Agent suggestion chips | When your sentence matches no agent, the reply lists suggestion chips for agents you can click to run, and a hint 'Or try keywords like: summarize, search, clip, subtitle, highlight, scene, speed, color, stabilize'. |
 
@@ -984,7 +984,7 @@ Multi-track timeline for editing and rendering your videos, with built-in AI too
 | Social window: Captions, generate & burn in | Under the Media tab for a video, 'Captions: generate & burn in' writes captions on your device. Pick a Speech model (Accurate, Fast or Best accuracy, each showing its download size) and a Spoken language (or Detect language). Then press 'Generate captions'. T… |
 | Social window: Audio adjustment | For a video, the 'Audio' section works on your device with Web Audio. It offers volume, fades, an equalizer and a compressor. Press 'Read audio' to see the waveform with the Peak and average level. Then use the Volume, Low, Mid, High, Fade in and Fade out sli… |
 | Social window: Animated text | The 'Animated text' section adds titles that move. Type the Text, pick an Animation (Fade, Slide up, Scale, Pop, Typewriter, Bounce or Reveal), a Position (Top, Middle or Bottom), Start and End seconds, a color and a size. 'Replay preview' shows it; 'Add to v… |
-| Social window: Background removal | The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on colour' (choose a Background color) or 'Put on picture...' puts the cut-out on a new background. T… |
+| Social window: Background removal | The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on color' (choose a Background color) or 'Put on picture...' puts the cut-out on a new background. Th… |
 | Social window: Batch tab | The Batch tab prepares many files at once. Drop or browse images and videos under 'Files'. Tick the shapes you want under 'Shapes & quality' (or press 'Match my destinations'), choose Fit and Quality, and press 'Prepare N files'. The tab shows files x shapes… |
 | Social window: Plan tab, automatic publishing and YouTube thumbnails | The Plan tab has 'Plan this post' (Date & time and Time zone) and 'Automatic publishing'. It also has 'Drafts', which are saved automatically, with Duplicate, Duplicate to platform, Delete, Bulk schedule and Clone campaign +7d. Other parts are a 'Calendar' (d… |
 | Caption Studio window | Caption Studio is the free on-device captions window opened by the Captions buttons in the studios. It is not a button inside this editor's tabs. A finished Timeline export is listed in its 'Your videos' for as long as the page is open. In Caption Studio you… |
@@ -1044,11 +1044,11 @@ Edit a video by chatting with an AI agent, with a full timeline editor beside it
 | Place and assemble clips | Ask the agent to put clips on the timeline in order. It places them on V1 back to back and keeps later clips attached when you change an earlier one. |
 | Remove silences | The agent finds long pauses with a local voice detector and cuts them out, closing the gaps. In a test, a 24 s clip with two 2.5 s pauses became 18.97 s. |
 | Transitions | Ask for a cross dissolve or another transition between two clips. The agent finds it in the Library and places it on the join. |
-| Colour grade | Ask for a look such as warm and cinematic. The agent picks colour looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames. |
+| Color grade | Ask for a look such as warm and cinematic. The agent picks color looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames. |
 | Speed changes | Ask to play a clip faster or slower. A 6 s clip at 2x became 3 s and the clips after it moved up. |
 | Sound effects | Ask for a sound by name. The agent searches the built-in sound effect library and places the one it picks on an SFX track at the time you give. |
 | Titles and motion graphics | Ask for a title, lower third or chart. The agent adds a title track, types the text, and sets its size, position and duration. You can restyle it in Properties. |
-| Change the shape of the video | Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920. |
+| Change the shape of the video | Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centerd. In a test it set 9:16 at 1080 by 1920. |
 | Review team | Ask the agent to review the timeline. Several specialists, covering copy, layout, picture, sound and pacing, each propose edits. You tick the ones you want and apply them in one step. |
 | Change review | The history icon opens the agent's change log. Change review lets you jump to each change and compare Before with After. |
 | Network and cloud import | Bring in media from a NAS or SMB share, a mounted drive or a direct HTTPS link, from the menu next to the media search box. |
@@ -1075,10 +1075,10 @@ Edit your generations with motion cards, sound and AI chat on a multi-track time
 | Upload from computer | Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area). You can also use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. The file is stored so the clip keeps working after reload.… |
 | Export video | The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it. Then it shows 'Exported - Download again' (plus an Export again… |
 | Project tools | Project name (click to edit), Undo and Redo (Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z), Export JSON, Import (project JSON) and Reset demo (asks 'Reset to the demo project? Current content will be replaced (undoable).'). An Interface language selector offers English, C… |
-| Preview player and playback controls | The centre of the editor shows a live preview of the whole project at its own size. A bar below it has a go-to-start button, Play / Pause (Space), and a timecode showing the current time and the total length. It also has a Loop checkbox and the project size a… |
+| Preview player and playback controls | The center of the editor shows a live preview of the whole project at its own size. A bar below it has a go-to-start button, Play / Pause (Space), and a timecode showing the current time and the total length. It also has a Loop checkbox and the project size a… |
 | Preview a library item | Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop. The preview shows a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' but… |
 | Keyboard shortcuts | Space plays or pauses. Left and Right arrows step one frame (Shift for ten). S splits the selected clip at the playhead. Ctrl/Cmd+D duplicates the selected clip. Delete or Backspace removes it. Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties pan… |
-| Themes and palette editor | The Themes tab shows Presets (the project's styles, with a tick on the active one). Next comes 'My themes' (palettes you saved). Then comes a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fi… |
+| Themes and palette editor | The Themes tab shows Presets (the project's styles, with a tick on the active one). Next comes 'My themes' (palettes you saved). Then comes a 'Replace colors' editor with a color swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fil… |
 | Resizable panels and side tabs | The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to… |
 
 ## Marketing & Outreach
@@ -1089,14 +1089,14 @@ Route `#/personalizer` · public guide `/studios/personalizer` · 23 features
 
 Make a video for each business in four guided steps, with help on every control.
 
-**Best for:** Marketers, agencies and freelancers who make many versions of one video, each with a business's own name, logo, colours and offer.
+**Best for:** Marketers, agencies and freelancers who make many versions of one video, each with a business's own name, logo, colors and offer.
 
 | Feature | What it does |
 |---|---|
-| Find your business | Step 1. Search by name and city, or paste a website with Find My Brand. The window collects the logo, photos, colours and social links, and you review them before anything is used. |
-| Optimize assets | Checks on your device for duplicates, blurry or small pictures and likely logos, and suggests brand colours. Nothing changes until you choose. |
+| Find your business | Step 1. Search by name and city, or paste a website with Find My Brand. The window collects the logo, photos, colors and social links, and you review them before anything is used. |
+| Optimize assets | Checks on your device for duplicates, blurry or small pictures and likely logos, and suggests brand colors. Nothing changes until you choose. |
 | Choose and check your video | Step 2. Pick the clip, then Check my video to find scene changes, soft focus, brightness, loudness, clipping and long pauses. |
-| Personalize | Step 3. Edit each layer's text, picture and shape and the preview updates straight away. Save this look reuses the colours and fonts on another video. |
+| Personalize | Step 3. Edit each layer's text, picture and shape and the preview updates straight away. Save this look reuses the colors and fonts on another video. |
 | Captions and audio | Caption Studio adds captions on your device, translation keeps their timing, and the audio mix sets voice, music and original sound levels. |
 | Remove branding | Uses AI to erase an existing logo or watermark from a clip that carries one. It uses credits, the window asks you to confirm first, and your original is kept. |
 | Video shape | Step 4. Choose 16:9, 9:16, 1:1 or 4:5 to match where it will be posted: wide for YouTube, tall for Reels, TikTok and Shorts. |
@@ -1113,9 +1113,9 @@ Make a video for each business in four guided steps, with help on every control.
 | Lip sync for a spoken line | After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo. |
 | Bulk campaigns and approvals | Choose 30, 100, 250 or 500 businesses; the queue discovers each one, picks its own photos and shows a readiness count of the details found. Review, approve, retry failed ones, and your approvals are saved to your account so they appear on your other devices;… |
 | Dub the video into another language | 'Dub this video into another language' sends your hosted video to the premium translate model on your MuAPI account. It translates the speech, clones the voice and matches the lips in one step, and the dubbed video replaces the one in the preview with an Undo. |
-| Customer reputation and sentiment | Paste reviews (separated by a blank line, or one per line) and press 'Analyse pasted reviews', or use 'Import reviews CSV'. 'Clear imported' removes them. Reviews the business published on its own site are included when found. Tabs give nine outputs: reputati… |
+| Customer reputation and sentiment | Paste reviews (separated by a blank line, or one per line) and press 'Analyze pasted reviews', or use 'Import reviews CSV'. 'Clear imported' removes them. Reviews the business published on its own site are included when found. Tabs give nine outputs: reputati… |
 | Free AI (on this device) | A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the… |
-| Brand and visual tools | In the thumbnail designer, an asset-tools section adds: Brand palette (colour roles from a logo and hero images with contrast-checked text colours), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing gr… |
+| Brand and visual tools | In the thumbnail designer, an asset-tools section adds: Brand palette (color roles from a logo and hero images with contrast-checked text colors), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing grap… |
 
 ### Video Outreach
 
@@ -1195,10 +1195,10 @@ Record once, greet every contact by name in your own voice, and add a booking bu
 | Frame stepping, split, reorder and freeze frame | In Edit, the Cut tab. Under the preview, Previous frame and Next frame (or the , and . keys) step one frame at a time, at the clip's own frame rate when it can be read, else 30 fps, and show the frame number and time. Split at playhead cuts the video in two t… |
 | Thumbnail layouts (30 designs) | In the Thumbnail designer, the 'Layouts' tab lists 30 ready-made designs in groups (Presenter, Website, Proof, Local, Video and more) next to 'Classic design'. Pick one and the picture updates for the prospect shown under 'Preview for'. Type the words a desig… |
 | Edit on the picture (your own text, shapes and pictures) | In the Thumbnail designer's Layouts tab, 'Your own text, shapes and pictures' lets you add text, shapes and pictures on top of the thumbnail. Turn on 'Edit on the picture' to drag an item into place, drag a corner to resize it and drag the round handle to rot… |
-| Campaign size and tiers | On the Prospects step, the Campaign size card shows which tier your list is in: up to 30, 100, 250 or 500 contacts (500 is the most one campaign holds). Under it is a short plan, each line naming where its number comes from: how many websites research reads p… |
-| Campaign review | After you generate, Campaign review lists every prospect. The marks are for: approved profile (research finished and something from it approved or typed in), script (every detail the greeting, header and message need is known), thumbnail (animated and still m… |
-| Free local voice | On the Voice step choose Free local voice. Pick a voice and a speed (0.6x to 1.5x). 'Add a line' puts a ready-made sentence into the greeting for the prospect's name, business, location, product, service, offer or call to action; a prospect who has no value f… |
-| Write with a model on this device | In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for (their approved research facts are listed, and anything not approved is named as left out), type what you want to say, pick the kind of text (including a pr… |
+| Campaign size and tiers | On the Prospects step, the Campaign size card shows which tier your list is in: up to 30, 100, 250 or 500 contacts (500 is the most one campaign holds). Under it is a short plan, each line naming where its number comes from. It shows how many websites researc… |
+| Campaign review | After you generate, Campaign review lists every prospect. The marks are for: approved profile (research finished and something from it approved or typed in), script (every detail the greeting, header and message need is known) and thumbnail (animated and stil… |
+| Free local voice | On the Voice step choose Free local voice. Pick a voice and a speed (0.6x to 1.5x). 'Add a line' puts a ready-made sentence into the greeting for the prospect's name, business, location, product, service, offer or call to action. A prospect who has no value f… |
+| Write with a model on this device | In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for. Their approved research facts are listed, and anything not approved is named as left out. Type what you want to say, pick the kind of text (including a pro… |
 | Engagement report | On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the fo… |
 | Recovery after an interruption | While you record, each few seconds of the take is also saved in this browser (IndexedDB, this device only). If the page is refreshed or the browser crashes, the Videos page and the Record step show 'Unfinished recording found' with its length and size: Recove… |
 | Email kit | Tabs: 'Email templates', 'Domain health' and 'Contact data quality'. Templates are Personalized business intro, Sales outreach, Follow-up sequence (4 steps), Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence (5 steps… |
@@ -1321,23 +1321,23 @@ Audit a local business and export the report.
 
 | Feature | What it does |
 |---|---|
-| Free site audit | Choose Free site audit in the sidebar, type a business website and run it. SmartReports reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and th… |
+| Free site audit | Choose Free site audit in the sidebar, type a business website and run it. SmartReports reads the site's public pages and returns a 0 to 100 score and a ranked list of what to fix first (each with how to fix it). It also checks search visibility, security and… |
 | Run an audit | Open Audits, choose New audit, type the business name (and city and state if you know them) and start it. The report opens when it is ready and is also kept in the audit history. |
 | Export | A report page offers PDF, DOCX, PPTX and XLSX downloads. |
 | Settings | Settings > Data Sources holds the keys for the Google and other data sources and for the AI provider. A source without a key is shown as unavailable in the report. |
 | Free audit exports and annotated screenshots | A finished free-audit report has Word, PowerPoint and Excel downloads next to Print and Download JSON. The Word and PowerPoint files hold the score, the plain-English summary, the fix list, the per-area scores and the screenshots; the Excel file adds a findin… |
 | ROI calculator | A card on the free-audit report takes monthly visitors, current conversion rate, average sale and close rate, and shows the extra leads and revenue if conversion improves by an amount you choose. It is an illustrative estimate with editable defaults, it runs… |
 | Market context (optional keys) | When the person running the service has set the matching keys on it, the free audit adds a 'Market context' card: YouTube channel numbers when the site links a channel, ZIP-level population and median income (US Census) for the business address, place details… |
-| Video report | On a finished free-audit report choose Video report. The page builds a short video from that audit (title with the score, the first-screen screenshot, what is working, the top three fixes, the plan and a next step) and renders it in your own browser, so it ne… |
+| Video report | On a finished free-audit report choose Video report. The page builds a short video from that audit (title with the score, the first-screen screenshot, what is working, the top three fixes, the plan and a next step). It renders the video in your own browser, s… |
 | Written narrative in the main audit, per person | The main audit's own AI narrative (Audits > New audit) uses the OpenAI key you saved in the API settings, for your audits only. Your key is passed to the service from SmartVideo's server over a signed request and held in memory for 12 hours. If you have no ke… |
 | Market scan | Choose Market scan in the sidebar, type a town (for example Austin, Texas), pick a kind of business and a radius of 2, 5, 10 or 25 km, optionally a business name to look up on public registers, and press Scan the market. It lists the businesses of that kind t… |
 | Search performance card | On a free audit report, the Search performance card reads a CSV exported from the client's Google Search Console (Performance, Export, Download CSV, either the Queries or the Pages table). It shows clicks, impressions, average click rate and position, queries… |
-| Marketing package | On a finished free audit, the Marketing package card builds a client-ready set of content from that audit's own findings, with no API key, no AI model and no outside service. Preview it on the page, or download one ZIP with: a Word proposal (findings, strengt… |
+| Marketing package | On a finished free audit, the Marketing package card builds a client-ready set of content from that audit's own findings, with no API key, no AI model and no outside service. Preview it on the page, or download one ZIP with these files. A Word proposal (findi… |
 | New business audit and business profile | The audit page starts from a single form: the business website (required) plus an optional business name, industry, town or area, and a 2, 5, 10 or 25 km radius. Only the website is needed and no API key is used. The optional details steer the OpenStreetMap l… |
 | Site analysis, competitor comparison and video opportunities | Every finding in an audit now says when it was collected and where it was seen (a page address, or a short description such as the DNS records for the domain), shown under the finding when it differs from the page the card was read from. Two new cards join th… |
 | Recommendations and the 90-day plan | Every audit now ends its summary with a Recommendations card built from the findings by fixed rules (no model, no key), so the same audit always gives the same list. It shows strengths and weaknesses, where the business is ahead of or behind the competitors t… |
 | Six reports and downloads | Every finished audit has a Reports and downloads card with six reports built from the one audit, so they always agree: the Comprehensive Business Audit, the Competitor Intelligence Report, the Website and Conversion Audit, the Marketing Opportunity Report, th… |
-| Sales proposal and return illustration | Every finished audit has a Sales proposal card. It starts from the services the audit recommended (each traces back to a measured problem) and every part is editable: rename a service, change what it covers and its deliverables, mark it one-time or monthly, t… |
+| Sales proposal and return illustration | Every finished audit has a Sales proposal card. It starts from the services the audit recommended (each traces back to a measured problem), and every part is editable. You can rename a service, change what it covers and its deliverables, mark it one-time or m… |
 | Use this audit (next steps) | Every finished free audit has a Use this audit card. Create personalized video opens the video report page in the same service, and Create outreach message jumps to the Sales content section of the proposal. When the site you are on can open them, more action… |
 | Competitor speed and phone layout | When a browser is available, the competitor comparison also measures how fast and how phone-friendly each nearby competitor's homepage is, in the same way as the business's own page: how long the page took to load, how much data it downloaded, how many reques… |
 | Agency logo on the report covers | Under Reports and downloads, Choose agency logo lets a person add their own logo (PNG, JPEG or WebP, 300 KB at most) to the cover of all six reports and the combined package, in the web page, Word, PowerPoint and Excel files. The picture is checked from its r… |
@@ -1470,7 +1470,7 @@ Download videos and audio from links, then transcribe them and ask AI about them
 | One-Click Download | Turn on One-Click Download (in the Download dialog or Settings) to download straight away with your defaults, without the format step ('Download Now'). In Settings pick the 'Default download type', 'Preferred quality' (Auto, Best (≤4K), Good (≤1080p), Normal… |
 | Download Playlist | In the Download dialog, open 'More ways to add' and choose the playlist option. Paste a playlist or channel link and preview its videos ('Found N videos in playlist'). Tick the ones you want, or set a Range (Start and End). Then click 'Download Selected'. The… |
 | Download queue | Home lists every download with its progress, speed and status, with filters such as All, Active and Completed. Each item can Pause, Resume, Cancel or 'Retry Download'. 'Show details' gives the file details and 'View logs' the live and saved logs, including th… |
-| Download history | Finished, failed and cancelled downloads stay in the list. Click 'Select' to pick items, then 'Remove Selected'; the confirmation says files stay on disk unless you tick 'Also delete files'. Right-click or 'More actions' gives 'Open File' (opens in a new brow… |
+| Download history | Finished, failed and canceled downloads stay in the list. Click 'Select' to pick items, then 'Remove Selected'; the confirmation says files stay on disk unless you tick 'Also delete files'. Right-click or 'More actions' gives 'Open File' (opens in a new brows… |
 | Cookies for sign-in-only videos | Some videos (private, age-restricted or members-only) need a signed-in session. The app then says 'This download needs a signed-in session. Set up cookies, then retry.' Open Settings → Cookies ('Set up cookies'), export a cookies.txt file from your browser (f… |
 | Subscriptions | Click 'Subscribe' in the app's sidebar, then 'Add subscription'. Paste a channel or feed link into 'Feed URL', and the app detects the feed ('Detected … feed'). The optional settings are 'Keyword filter (comma separated)', 'Auto tags', 'Custom directory', 'Cu… |
 | Transcripts | Open a download and click 'Transcribe', or turn on 'Transcribe after download' in Settings so every finished download gets one. To transcribe your own file click 'Add audio or video' or drop a file ('Drop to transcribe'). While it runs you see steps such as '… |
@@ -1555,7 +1555,7 @@ Route `#/content-library` · public guide `/studios/content-library` · 6 featur
 
 Your saved content: saved generations, uploads, PDFs and stock media.
 
-**Best for:** Keeping and reusing the files you care about: favourites, reference uploads, PDFs and licensed stock clips/photos.
+**Best for:** Keeping and reusing the files you care about: favorites, reference uploads, PDFs and licensed stock clips/photos.
 
 | Feature | What it does |
 |---|---|

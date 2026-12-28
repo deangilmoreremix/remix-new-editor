@@ -92,12 +92,13 @@ describe('Video Outreach editor tools', () => {
     expect(document.querySelectorAll('[data-waveform] span').length).toBe(3);
     $('[data-audio-louder]').click();
     expect(edit().audio.louder).toBe(true);
-    const f = $('[data-music-file]');
-    Object.defineProperty(f, 'files', { value: [new File(['x'], 'song.mp3', { type: 'audio/mpeg' })] });
-    f.dispatchEvent(new Event('change'));
-    await new Promise((r) => setTimeout(r, 0));
-    expect(actions.upload).toHaveBeenCalled();
-    expect(edit().audio.music).toMatchObject({ src: 'https://cdn.x/music.mp3', name: 'song.mp3', duration: 42 });
+    // Music and effects are chosen in the audio library now (VO-07): the old single "Add music" file picker is the "Add my own music" button there
+    // (its upload path is tested in AudioLibrary.test.js).
+    expect($('[data-audio-browse-music]')).not.toBeNull();
+    expect($('[data-audio-browse-sfx]')).not.toBeNull();
+    expect($('[data-music-file]')).toBeNull();
+    expect(edit().audio.music).toBeNull();
+    expect(actions.upload).not.toHaveBeenCalled();
   });
 
   it('captions: asks for captions first, then style, burn-in and files', () => {

@@ -89,7 +89,7 @@
     },
     {
       "feature": "Download history",
-      "explanation": "Finished, failed and cancelled downloads stay in the list. Click 'Select' to pick items, then 'Remove Selected'; the confirmation says files stay on disk unless you tick 'Also delete files'. Right-click or 'More actions' gives 'Open File' (opens in a new browser tab), 'Copy URL', 'Add to playlist' (the built-in player's playlist) and transcript actions. Filter by 'Creation source' (manual, subscription or AI-created).",
+      "explanation": "Finished, failed and canceled downloads stay in the list. Click 'Select' to pick items, then 'Remove Selected'; the confirmation says files stay on disk unless you tick 'Also delete files'. Right-click or 'More actions' gives 'Open File' (opens in a new browser tab), 'Copy URL', 'Add to playlist' (the built-in player's playlist) and transcript actions. Filter by 'Creation source' (manual, subscription or AI-created).",
       "whyToUse": "Find, reopen and tidy what you downloaded.",
       "inputRequired": "Past downloads.",
       "restrictions": "The history is shared by everyone who uses SmartVidDownloader. 'Also delete files' and 'Delete File' remove the file from the server permanently, for everyone."
