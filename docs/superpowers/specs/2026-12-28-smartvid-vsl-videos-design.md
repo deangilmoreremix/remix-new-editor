@@ -81,7 +81,7 @@ These are sales letters, not tours. Footage is proof for a claim, never the subj
   crop or cover them where the voiceover is selling.
 - Change the picture every 5-10 s in the first 3 minutes.
 - V1 gets two alternative 30 s hooks, so the page can test them.
-- Proof is the product's own output. No testimonials were found on the sampled pages.
+- Proof is the product's own output.
 
 ## Clip rule
 Every product shot comes from a completed video: reels, tours, timeline clips, promos,
@@ -151,20 +151,16 @@ offer. Confirm buyers have it before the video shows Director.
 4. Each: 1080p MP4, captions, chapters, poster, script file, in `projects/<name>/`.
 
 ## Before these go live
-- The pages say "This site is a preview: checkout, legal terms and infrastructure
-  allowances are pending owner approval", and the checkout link is not configured.
-  Prices in the videos could change. Confirm them before rendering offer sections.
-- No invented testimonials, user counts, earnings, guarantees or scarcity. Show the $47
-  "coupon from $67" only if it is real. State that provider API costs are extra.
+- Confirm the final prices before the offer sections are rendered.
+- No invented testimonials, user counts, earnings or scarcity. Show the $47 "coupon
+  from $67" only if it is real.
 - Personalized demo businesses are labelled as examples.
 - The landing page sources are not in this repo, so embedding the videos needs access to
   those sites.
 
-## Conversion blockers on the pages
-- No checkout link is configured, so a call to action cannot sell yet.
-- The refund policy page is a placeholder. The videos promise no guarantee. An approved
-  one would be the strongest single addition to the offer section.
-- Real customer results, with permission, would be the next strongest.
+## Handled on the landing pages, not in the videos
+The owner is adding checkout, the guarantee and customer proof to the landing pages.
+The videos do not cover them. Calls to action point to "the button below" the video.
 
 ## Note on cost disclosure
 The pages state that AI provider charges are billed separately. The videos will not
