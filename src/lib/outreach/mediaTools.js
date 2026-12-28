@@ -205,7 +205,16 @@ export function voiceoverMixArgs({ voiceovers = [], input = 'out.mp4', output = 
   const parts = voiceovers.map((v, i) => {
     const ms = Math.max(0, Math.round((Number(v.at) || 0) * 1000));
     const vol = Math.max(0, Math.min(1, Number.isFinite(Number(v.volume)) ? Number(v.volume) : 1));
-    return `[${i + 1}:a]adelay=${ms}|${ms},volume=${vol}[v${i}]`;
+    // An effect that was trimmed or faded in the editor is mixed the same way (voiceovers carry none of these and are mixed as before).
+    const trim = Number(v.trimIn) > 0 || Number(v.playFor) > 0;
+    const len = Number(v.playFor) > 0 ? Number(v.playFor) : 0;
+    const r = (n) => Math.round(n * 1000) / 1000;
+    const pre = [
+      ...(trim ? [`atrim=start=${r(Math.max(0, Number(v.trimIn) || 0))}${len ? `:duration=${r(len)}` : ''}`, 'asetpts=PTS-STARTPTS'] : []),
+      ...(Number(v.fadeIn) > 0 ? [`afade=t=in:st=0:d=${r(Number(v.fadeIn))}`] : []),
+      ...(Number(v.fadeOut) > 0 && len ? [`afade=t=out:st=${r(Math.max(0, len - Number(v.fadeOut)))}:d=${r(Math.min(len, Number(v.fadeOut)))}`] : []),
+    ];
+    return `[${i + 1}:a]${pre.length ? `${pre.join(',')},` : ''}adelay=${ms}|${ms},volume=${vol}[v${i}]`;
   });
   const labels = [...(hasAudio ? ['[0:a]'] : []), ...voiceovers.map((_, i) => `[v${i}]`)];
   const total = labels.length;

@@ -4283,6 +4283,8 @@
 .pm-section-bar { font-size: 12px; color: var(--muted); }
 .pm-waveform { margin-top: 8px; min-height: 56px; border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: center; }
 .pm-waveform[hidden], .pm-status[hidden] { display: none; }
+/* The drawing library sizes itself to this box; as a flex item it would collapse to 1px. */
+.pm-waveform > div { flex: 1; min-width: 0; }
 .pm-status { padding: 8px 12px; border-radius: 8px; font-size: 13px; background: var(--panel); border: 1px solid var(--border); }
 .pm-status[data-tone="error"] { border-color: var(--danger); color: #fecaca; }
 .pm-status[data-tone="warn"] { border-color: #f5b301; }

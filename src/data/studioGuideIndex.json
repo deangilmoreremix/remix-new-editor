@@ -284,7 +284,7 @@
         "slug": "director",
         "name": "Director",
         "route": "director",
-        "shortDescription": "AI agentic editor with 48 agents that analyse and edit an existing video through chat.",
+        "shortDescription": "AI agentic editor with 48 agents that analyze and edit an existing video through chat.",
         "features": 12,
         "thumbnail": "/guides/director/overview.webp"
       },
@@ -340,8 +340,8 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
-        "features": 4,
+        "shortDescription": "Plan, bulk-schedule, move and review posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
+        "features": 6,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
       {

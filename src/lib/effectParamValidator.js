@@ -83,7 +83,7 @@ export const EFFECT_PARAM_SCHEMA = {
   aspect_ratio: {
     type: 'enum',
     required: false,
-    values: ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3', '21:9', '9:21'],
+    values: ['16:9', '9:16', '1:1', '4:3', '3:4', '4:5', '5:4', '3:2', '2:3', '21:9', '9:21'],
     default: '16:9',
     description: 'Output aspect ratio',
   },

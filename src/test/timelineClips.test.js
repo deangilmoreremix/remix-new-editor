@@ -118,11 +118,11 @@ describe('in-app help clips', () => {
   });
 
 
-  it('shows the five Analytics clips on the Video Analytics & Retarget guide page, and every file exists', async () => {
+  it('shows the Analytics and Publish/Leads/Alerts clips on the Video Analytics & Retarget guide page, and every file exists', async () => {
     const kb = (await import('../data/askKb/video-analytics-retarget.json')).default;
     const { renderGuideHtml } = await import('../components/guides/renderGuide.js');
     const ids = manifest.pages['video-analytics-retarget'];
-    expect(ids).toEqual(['analytics-views', 'analytics-overview', 'analytics-engagement', 'analytics-heatmaps', 'analytics-demo-videos']);
+    expect(ids).toEqual(['analytics-views', 'analytics-overview', 'analytics-engagement', 'analytics-heatmaps', 'analytics-demo-videos', 'publish-share-leads', 'publish-social', 'publish-contacts', 'publish-email', 'leads-table', 'personal-links', 'alert-preferences']);
     for (const id of ids) {
       const c = manifest.clips.find((x) => x.id === id);
       expect(c, id).toBeTruthy();
@@ -136,7 +136,8 @@ describe('in-app help clips', () => {
     for (const id of ids) expect(html).toContain(`/timeline-demo/${id}.mp4`);
     expect(html).toContain('preload="none"');
     expect(html).not.toMatch(/autoplay/i);
-    expect(html).toContain('voice-over');
+    // All twelve were measured with ffprobe to carry an audio track, so the voice-over wording is true.
+    expect(html).toContain(`${ids.length} short screen recordings with a voice-over`);
     // The Timeline Editor guide keeps all of its clips and its own wording.
     const tl = buildGuides({ timeline: timelineKb }, {}, {}, null, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
     expect(tl.clipsSubset).toBe(false);

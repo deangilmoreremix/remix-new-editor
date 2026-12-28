@@ -71,7 +71,11 @@ export async function upstreamGet(url, { headers = {}, fetchImpl = globalThis.fe
     try { detail = (await res.text()).slice(0, 200); } catch { /* best-effort */ }
     // Never echo URLs (they can carry the key in the query string).
     detail = detail.replace(/https?:\/\/\S+/g, '[redacted]');
-    throw httpError(res.status === 429 ? 429 : res.status >= 500 ? 502 : 400, res.status === 429 ? 'RATE_LIMITED' : 'UPSTREAM_ERROR', `${label} request failed (${res.status})${detail ? `: ${detail}` : ''}`);
+    const failure = httpError(res.status === 429 ? 429 : res.status >= 500 ? 502 : 400, res.status === 429 ? 'RATE_LIMITED' : 'UPSTREAM_ERROR', `${label} request failed (${res.status})${detail ? `: ${detail}` : ''}`);
+    // Keep the provider's own wait time for a rate limit, so the browser holds off for as long as the provider asks (whole seconds only).
+    const wait = res.status === 429 ? Number(res.headers?.get?.('retry-after')) : NaN;
+    if (Number.isFinite(wait) && wait >= 0) failure.retryAfter = Math.min(3600, Math.ceil(wait));
+    throw failure;
   }
   return res.json();
 }
@@ -98,7 +102,7 @@ export function makeHandler(name, routes, { cacheSeconds = 300, fetchImpl } = {}
       return json(404, { ok: false, error: { code: 'NOT_FOUND', message: `Unknown ${name} route: ${path || '/'}` } });
     } catch (err) {
       const status = err.status || 500;
-      return json(status, { ok: false, error: { code: err.code || 'ERROR', message: err.message || 'Request failed' } });
+      return json(status, { ok: false, error: { code: err.code || 'ERROR', message: err.message || 'Request failed' } }, err.retryAfter ? { 'Retry-After': String(err.retryAfter) } : {});
     }
   };
 }

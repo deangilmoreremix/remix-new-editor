@@ -218,10 +218,20 @@ describe('server calls', () => {
     h.query = vi.fn(() => chain);
     const list = await listScheduledPosts();
     expect(h.query).toHaveBeenCalledWith('scheduled_post_targets');
+    // newest first from the server (so a large schedule keeps its upcoming posts), turned around for the page
+    expect(chain.order).toHaveBeenCalledWith('run_at', { ascending: false });
+    expect(chain.limit).toHaveBeenCalledWith(1000);
     expect(list[0]).toMatchObject({
       id: 't1', platform: 'youtube', status: 'published', payload: { title: 'Launch', caption: 'c' },
       result: { output: { url: 'https://youtube.com/watch?v=dQw4w9WgXcQ' }, thumbnail: 'failed' }, media_url: 'https://cdn.example.com/v.mp4',
     });
+  });
+
+  test('list returns the rows oldest first even though the server sends newest first', async () => {
+    const mk = (id, at) => ({ id, post_id: 'p', platform: 'youtube', account_id: 1, status: 'scheduled', run_at: at, scheduled_posts: null });
+    const chain = { select: vi.fn(() => chain), order: vi.fn(() => chain), limit: vi.fn(async () => ({ data: [mk('c', '2026-12-03T00:00:00Z'), mk('b', '2026-12-02T00:00:00Z'), mk('a', '2026-12-01T00:00:00Z')], error: null })) };
+    h.query = vi.fn(() => chain);
+    expect((await listScheduledPosts()).map((r) => r.id)).toEqual(['a', 'b', 'c']);
   });
 
   test('a failed destination carries its reason for the screen', () => {

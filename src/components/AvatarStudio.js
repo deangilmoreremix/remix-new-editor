@@ -344,6 +344,7 @@ const triggerBtn = document.createElement('button');
   function buildDynamicControls() {
     if (!dynamicControlsContainer) return;
     if (dynamicControls) dynamicControls.destroy();
+    dynamicControls = null; // a model with no settings must not send the previous ones
     const model = getExtendedModel(selectedModel);
     if (!model || !model.inputs || Object.keys(model.inputs).length === 0) {
       dynamicControlsContainer.classList.add('hidden');

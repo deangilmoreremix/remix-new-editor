@@ -82,3 +82,25 @@ describe('video seeking always ends', () => {
   });
   it('abortError is an AbortError', () => { expect(abortError().name).toBe('AbortError'); });
 });
+
+describe('a picture from a site that sends no CORS headers', () => {
+  it('is read as bytes through the download route instead of being refused', async () => {
+    vi.resetModules();
+    const blob = new Blob(['x'], { type: 'image/png' });
+    const loadImageBlob = vi.fn().mockResolvedValue(blob);
+    vi.doMock('../../../features/personalization/shared/personalization/backgroundRemoval/loadImageBlob', () => ({ loadImageBlob }));
+    const made = [];
+    class FakeImage { constructor() { made.push(this); } set src(v) { this._src = v; Promise.resolve().then(() => { if (this.crossOrigin === 'anonymous' && /^https:/.test(v)) this.onerror?.(); else this.onload?.(); }); } get src() { return this._src; } }
+    const realImage = globalThis.Image; const realUrl = URL.createObjectURL; globalThis.Image = FakeImage; URL.createObjectURL = () => 'blob:fake';
+    try {
+      const { loadImage: load } = await import('../images.js');
+      const img = await load('https://prospect.example/logo.png');
+      expect(loadImageBlob).toHaveBeenCalledWith('https://prospect.example/logo.png');
+      expect(img).toBeInstanceOf(FakeImage);
+      loadImageBlob.mockResolvedValueOnce(new Blob(['<html>'], { type: 'text/html' }));
+      await expect(load('https://prospect.example/page.html')).rejects.toThrow(NOT_EDITABLE_MESSAGE);
+      loadImageBlob.mockRejectedValueOnce(new Error('nope'));
+      await expect(load('https://prospect.example/gone.png')).rejects.toThrow(NOT_EDITABLE_MESSAGE);
+    } finally { globalThis.Image = realImage; URL.createObjectURL = realUrl; vi.doUnmock('../../../features/personalization/shared/personalization/backgroundRemoval/loadImageBlob'); }
+  });
+});
