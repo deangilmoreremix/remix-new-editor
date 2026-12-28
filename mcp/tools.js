@@ -46,6 +46,31 @@ export const customTools = [
   },
 ];
 
+// ── Video Agent studio (netlify/functions/video-agent.js: one model step on the owner's own OpenAI key) ──────────────
+customTools.push({
+  name: 'video_agent_step',
+  timeoutMs: 150_000,
+  description: 'One step of the Animation Agent: send the conversation and the tools you can run, get back the model\'s reply and any tool calls. Uses your own OpenAI key. You run the tools and send their results back in the next step; to edit a timeline use the timeline_* tools with a tab connected.',
+  input: {
+    messages: z.array(z.record(z.string(), z.any())).min(1).max(400).describe('[{ role: "user", text }, { role: "assistant", ... }, { role: "tool_results", results: [...] }], starting with a user message'),
+    tools: z.array(z.record(z.string(), z.any())).max(40).describe('Tools the agent may call: [{ name, description, parameters }]'),
+  },
+  run: (a, client) => client.studio('video-agent', { messages: a.messages, tools: a.tools }),
+});
+
+// ── Website Builder (netlify/functions/_shared/mcpWebsite.js: the owner's own sites; keys, connects, migrations and admin stay in the app) ──
+const SITE_ID = z.string().describe('Site id from website_builder_list');
+customTools.push(
+  { name: 'website_builder_list', risk: 'read', description: 'Your Website Builder sites with their preview and live links. Open Website Builder once in the app first so it has a profile for you.', input: { limit: z.number().int().min(1).max(100).optional() }, run: (a, client) => client.studio('website', { action: 'list', limit: a.limit }) },
+  { name: 'website_builder_get', risk: 'read', description: 'One site: title, links, file names and the home page HTML (when it is small).', input: { id: SITE_ID }, run: (a, client) => client.studio('website', { action: 'get', id: a.id }) },
+  {
+    name: 'website_builder_deploy', risk: 'publish',
+    description: 'Publish page HTML (up to 2 MB) for one of your sites to your own Cloudflare Pages account, and get its live link. Needs confirm: true. Your Cloudflare account must already be connected in the app; connecting it is never a tool.',
+    input: { id: SITE_ID, html: z.string().min(1).max(2_000_000).describe('The full page HTML to publish') },
+    run: (a, client) => client.studio('website', { action: 'deploy', id: a.id, html: a.html }),
+  },
+);
+
 // ── Zack D studio (netlify/functions/zackd.js, run as the key's owner) ──────────────────────────────
 // The studio function speaks { action: 'trends' | 'script' | 'submit' | 'status' }; the gateway returns its own JSON.
 async function zackdWait(client, requestId, timeoutMs) {

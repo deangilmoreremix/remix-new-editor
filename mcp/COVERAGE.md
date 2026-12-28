@@ -5,7 +5,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 No live run recorded yet.
 
-43 supported, 8 controlled through tools, 25 not exposed.
+47 supported, 8 controlled through tools, 21 not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|
@@ -52,6 +52,10 @@ No live run recorded yet.
 | `find-my-brand` | supported | `find_my_brand`, `brand_assets_discover`, `brand_assets_status` | not run |
 | `director` | supported | `director_health`, `director_config_check`, `director_agents_list`, `director_run_agent`, `director_chat`, `director_workflow`, `director_collections_list`, `director_collection_get`, `director_collection_create`, `director_collection_delete`, `director_media_list`, `director_media_get`, `director_media_url`, `director_media_delete`, `director_upload`, `director_sessions_list`, `director_session_get`, `director_session_delete` (Needs the Director backend deployed (DIRECTOR_API_URL). The gateway scopes its shared collections and sessions to the key owner.) | not run |
 | `muapi-studio` | supported | `image_generate`, `image_edit`, `video_generate`, `video_from_image`, `video_to_video` | not run |
+| `cinegen` | supported | `video_fill_gap`, `video_extend`, `image_generate` | not run |
+| `video-agent` | supported | `video_agent_step` | not run |
+| `video-agent-studio` | supported | `video_agent_step` | not run |
+| `website-builder` | supported | `website_builder_list`, `website_builder_get`, `website_builder_deploy` | not run |
 | `content-library` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `explore` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `apps` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
@@ -61,10 +65,6 @@ No live run recorded yet.
 | `smart-video-scheduler` | not exposed | The page is a placeholder: its Calendar, Schedule and Analytics tabs hold no data and call no backend, so there is nothing to run. Publishing and checking a post is available as social_publish and social_publish_status. | n/a |
 | `brightbean` | not exposed | The page is a placeholder: its Calendar, Schedule and Analytics tabs hold no data and call no backend, so there is nothing to run. Publishing and checking a post is available as social_publish and social_publish_status. | n/a |
 | `personalizer` | not exposed | Its contacts and personalization tokens are kept in the browser. The server parts it uses (brand discovery, business research, lead search) are available as tools; the personalization itself is done by the image and video tools. | n/a |
-| `website-builder` | not exposed | Runs on its own sign-in identity and keeps provider keys in its own tables; neither belongs behind an MCP key. Not exposed on purpose. | n/a |
-| `video-agent` | not exposed | Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open. | n/a |
-| `video-agent-studio` | not exposed | Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open. | n/a |
-| `cinegen` | not exposed | Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live). | n/a |
 | `viral` | not exposed | A static gallery of example videos; nothing to generate. | n/a |
 | `thumbnail-demo` | not exposed | A public demo and tour of personalized thumbnails with no backend call of its own. The real work is covered by the image and video tools and the leads tools. | n/a |
 | `outreach` | not exposed | Video outreach is assembled in the browser (overlay layout, site screenshots through /api/outreach/site-shot, then the personalization pipeline). Its inputs are covered by the leads_* and business tools; the browser-side layout has no server call to drive. | n/a |
@@ -192,13 +192,15 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | cinegen_web_host | not exposed | The CineGen timeline's host handlers bind to the desktop app; the web app has none. Server-side CineGen actions run through the gateway's cinegen studio. |
 | cinegen_export | not exposed | Desktop only: export runs through the Electron app, the web editor has no export host. |
 | cinegen_extract_media | not exposed | Desktop only: needs the Electron app's file access. |
-| cinegen_element_create_shot_board | not exposed | These two actions call generic /generate-image routes that the app's own notes (frameModels.js) say do not exist upstream; exposing them would only fail. Use image_generate for stills. |
+| cinegen_element_create_shot_board | `image_generate` | not run |
+| cinegen_fill_gap_extend | `video_fill_gap`, `video_extend` | not run |
 
 ### Video Agent
 
 | Feature | Tools | Reason / Live |
 |---|---|---|
-| video_agent_edit | not exposed | The Video Agent runs in an iframe whose only protocol is sign-in in and finished video out; it has no call to read or change the animation. |
+| video_agent_edit | not exposed | The animation itself is read and edited inside the Video Agent iframe, which only passes sign-in in and the finished video out. MCP offers video_agent_step (one reasoning step on your own OpenAI key) and, for timeline edits, the timeline_* tools with a tab connected. |
+| video_agent_reasoning_step | `video_agent_step` | not run |
 
 ### Content library
 
@@ -216,7 +218,8 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 
 | Feature | Tools | Reason / Live |
 |---|---|---|
-| website_builder | not exposed | Runs on its own sign-in identity and holds provider keys in its tables; neither belongs behind an MCP key. |
+| List, read and publish your own sites | `website_builder_list`, `website_builder_get`, `website_builder_deploy` | not run |
+| website_builder | not exposed | Saving provider keys, connecting Cloudflare or Supabase (OAuth), running migrations, the admin routes and the builder's browser sign-in are human-only and never tools. Writing site files and the builder's own AI chat stay in the app. |
 
 ### Director (own backend, owner-scoped by the gateway)
 

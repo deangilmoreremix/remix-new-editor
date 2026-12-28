@@ -20,11 +20,13 @@ import { lookup as dnsLookup } from 'node:dns/promises';
 import { handle as zackdHandle } from './zackd.js';
 import { handle as agentAudioHandle } from './agent-audio.js';
 import { handle as cinegenHandle } from './cinegen.js';
+import { step as videoAgentStep } from './video-agent.js';
 import { createPagesStudio, PAGE_ACTIONS } from './_shared/mcpPages.js';
 import { createDirectorStudio, DIRECTOR_ACTIONS } from './_shared/mcpDirector.js';
 import { createSocialStudio, SOCIAL_ACTIONS } from './_shared/mcpSocial.js';
 import { createAuditMeter, discoveryCap } from './_shared/mcpMeter.js';
 import { createHistoryStudio, HISTORY_ACTIONS } from './_shared/mcpHistory.js';
+import { createWebsiteStudio, WEBSITE_ACTIONS } from './_shared/mcpWebsite.js';
 import { createPromptsStudio, PROMPT_ACTIONS } from './_shared/mcpPrompts.js';
 import { createPhotoStudio, PHOTO_ACTIONS } from './_shared/mcpPhoto.js';
 import { createBuildersStudio, BUILDER_ACTIONS } from './_shared/mcpBuilders.js';
@@ -39,6 +41,14 @@ export const STUDIOS = {
   zackd: (body, who) => zackdHandle(body, who.userId, { keys: who.keys }),
   'agent-audio': (body, who) => agentAudioHandle(body, who.userId, { keys: who.keys }),
   cinegen: (body, who) => cinegenHandle(body, who.userId, { key: who.keys.muapi }),
+  // Video Agent: one reasoning step (messages + the caller's tool list in, the model's reply and tool calls out), on the owner's own OpenAI key.
+  // The app also offers a Claude provider that runs on the operator's ANTHROPIC_API_KEY; that is never reachable from here (BYOK only).
+  'video-agent': async (body, who) => {
+    const fail = (statusCode, message) => ({ statusCode, body: JSON.stringify({ ok: false, error: { message } }) });
+    if (!who?.keys?.openai) return fail(401, 'Add your OpenAI API key in Settings to use the Video Agent.');
+    if (body?.provider && body.provider !== 'openai') return fail(400, 'Only the OpenAI provider is available through MCP.');
+    return videoAgentStep({ messages: body?.messages, tools: body?.tools, provider: 'openai' }, { openaiKey: who.keys.openai });
+  },
   // Video Pages: the app's own landing-page data layer, run with the key owner's identity (row-level security applies).
   pages: createPagesStudio(),
   // Director: the separately deployed Director backend (DIRECTOR_API_URL), behind an allow-list and per-owner scoping of its shared collections and sessions.
@@ -47,6 +57,8 @@ export const STUDIOS = {
   social: createSocialStudio(),
   // Generation history (list, remove one item), scoped to the key's owner.
   history: createHistoryStudio(),
+  // Website Builder: list and read the owner's sites, publish one to their own Cloudflare account. Keys, connects, migrations and admin stay in the app.
+  website: createWebsiteStudio(),
   // Prompt helpers (the app's GTM Boost builder) using the owner's own OpenAI key.
   prompts: createPromptsStudio(),
   // Photo Studio presets and prompt builder (free; the generation is an explicit image_edit call).
@@ -193,6 +205,10 @@ export function classifyRequest(route, method, input = {}) {
   if (studio === 'history') {
     const a = String(input?.action || '');
     return { risk: Object.hasOwn(HISTORY_ACTIONS, a) ? HISTORY_ACTIONS[a] : 'destructive', label: `history ${a.slice(0, 20)}` };
+  }
+  if (studio === 'website') {
+    const a = String(input?.action || '');
+    return { risk: Object.hasOwn(WEBSITE_ACTIONS, a) ? WEBSITE_ACTIONS[a] : 'destructive', label: `website ${a.slice(0, 20)}` };
   }
   if (studio === 'director') {
     const a = String(input?.action || '');

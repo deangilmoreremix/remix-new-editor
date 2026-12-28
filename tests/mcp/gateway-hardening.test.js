@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
-import { createHandler, publicHost, classifyRequest } from '../../netlify/functions/mcp-gateway.js';
+import { describe, it, expect, vi } from 'vitest';
+import { createHandler, publicHost, classifyRequest, STUDIOS } from '../../netlify/functions/mcp-gateway.js';
 
 const ok = (address, family = 4) => async () => [{ address, family }];
 
@@ -117,5 +117,32 @@ describe('daily cap on operator-paid discovery calls', () => {
     expect((await prod.h(post('/studio/personalization', { method: 'POST', path: '/leads', body: {} }))).statusCode).toBe(200);
     const dev = mk({ meter: null });
     expect((await dev.h(post('/studio/personalization', { method: 'POST', path: '/enrich-business', body: {} }))).statusCode).toBe(200);
+  });
+});
+
+describe('Video Agent step runs on the owner\'s own key only', () => {
+  const call = (who, body) => STUDIOS['video-agent'](body, who);
+  const msgs = { messages: [{ role: 'user', text: 'hi' }], tools: [] };
+  it('needs a saved OpenAI key and never falls back to a platform key', async () => {
+    const prev = process.env.OPENAI_API_KEY; process.env.OPENAI_API_KEY = 'sk-platform-should-not-be-used';
+    const spy = vi.fn().mockResolvedValue(new Response('{}', { status: 200 })); vi.stubGlobal('fetch', spy);
+    const res = await call({ userId: 'u1', keys: { muapi: 'm', openai: null } }, msgs);
+    expect(res.statusCode).toBe(401); expect(spy).not.toHaveBeenCalled();
+    vi.unstubAllGlobals(); if (prev === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = prev;
+  });
+  it('refuses the Claude provider, which would use the operator\'s key', async () => {
+    const prev = process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_API_KEY = 'sk-ant-platform';
+    const spy = vi.fn().mockResolvedValue(new Response('{}', { status: 200 })); vi.stubGlobal('fetch', spy);
+    const res = await call({ userId: 'u1', keys: { muapi: 'm', openai: 'sk-user' } }, { ...msgs, provider: 'anthropic' });
+    expect(res.statusCode).toBe(400); expect(spy).not.toHaveBeenCalled();
+    vi.unstubAllGlobals(); if (prev === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = prev;
+  });
+  it('calls OpenAI with the user\'s key', async () => {
+    const spy = vi.fn().mockResolvedValue(new Response(JSON.stringify({ output: [], status: 'completed' }), { status: 200 })); vi.stubGlobal('fetch', spy);
+    await call({ userId: 'u1', keys: { muapi: 'm', openai: 'sk-user' } }, msgs);
+    expect(spy).toHaveBeenCalled();
+    const [url, init] = spy.mock.calls[0];
+    expect(String(url)).toContain('api.openai.com'); expect(init.headers.Authorization).toBe('Bearer sk-user');
+    vi.unstubAllGlobals();
   });
 });
