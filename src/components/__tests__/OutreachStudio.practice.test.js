@@ -16,7 +16,7 @@ async function open(contacts) {
   document.body.appendChild(OutreachStudio());
   await flush();
   // Step 1 (Record) is the full-window editor that carries the Script tool; the browser's Back/Forward handler opens it.
-  window.dispatchEvent(new PopStateEvent('popstate', { state: { outreachStep: 1 } }));
+  window.dispatchEvent(new window.PopStateEvent('popstate', { state: { outreachStep: 1 } }));
   await flush();
   document.querySelector('[data-editor-tool="script"]').click();
   await flush();
