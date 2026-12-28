@@ -64,7 +64,7 @@ its director in `skills/pipelines/hybrid/`, a checkpoint and `skills/meta/review
 ## Structure of every VSL (timings for 13 min)
 | Time | Beat |
 |------|------|
-| 0:00-0:30 | Hook: the result on screen, then the cost of credits / tool switching |
+| 0:00-0:30 | Hook: the result on screen, then the time lost switching tools |
 | 0:30-2:00 | Problem, plus a first proof (before/after) |
 | 2:00-3:00 | The mechanism: one workspace, from a business to a finished, personalized video |
 | 3:00-8:30 | Demonstrations in 3-4 chapters of real screens, each ending on a business use |
