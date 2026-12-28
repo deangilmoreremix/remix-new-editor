@@ -153,6 +153,13 @@ Done with the Beam workspace MCP `set_env` (it deploys a new version; v10). Chec
 lists both secret bindings. `SMARTSALES_SSO_SECRET` in Netlify must hold the same value as the Beam secret. After v10: `/health` 200, `/login` 403,
 `/register` 404, an invalid SSO token 403, and `/api/host/key` without a session 401.
 
+**Update, 2026-12-28 (v11, v12).** v11 added `SMARTSALES_FRAME_ANCESTORS=https://smartvid.app https://www.smartvid.app https://go.smartvid.app`, because the pod's own
+`frame-ancestors` only allowed smartvid.app and so refused to be framed by go.smartvid.app. The two sites' Content-Security-Policy `frame-src` must in turn allow the
+pod's stable address above (a per-version or `-8080` address is dead). v12 followed a rotation of `SMARTSALES_SSO_SECRET`: the Beam secret and the value in Netlify
+production (now a secret-flagged variable on both sites) had drifted apart, and the pod logged `[smartsales-sso] refused: signature` while its sign-in page said the
+link was not valid. The two values now match; a Netlify deploy is required after changing the variable, because functions read it at deploy time. The customer-key
+encryption secret was not touched, so saved customer keys are unaffected. If sign-in shows that message again, compare the two secrets first.
+
 ### The address changes on every deploy
 
 Beam issues a new URL per deployment version. After each deploy:
