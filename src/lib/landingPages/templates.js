@@ -317,7 +317,7 @@ export function safeUrl(value) {
   if (/[\u0000-\u001f\u007f]/.test(s)) return '';
   if (/^https?:\/\//i.test(s)) {
     // Checked with the URL parser, not just the first letters: a link that does not parse, or whose scheme is anything but http(s), is dropped.
-    try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname ? s : ''; } catch { return ''; }
+    try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname && !u.username && !u.password ? s : ''; } catch { return ''; }   // no user:password@ in a link
   }
   if (/^(mailto:|tel:)/i.test(s)) return s;
   return '';
@@ -735,7 +735,7 @@ export function ctaHref(kind, value) {
   if (kind === 'phone') { const n = cleanPhone(v); return n ? `tel:${n}` : ''; }
   if (kind === 'sms') { const n = cleanPhone(v); return n ? `sms:${n}` : ''; }
   if (kind === 'download') return safeImageUrl(v); // https only
-  if (kind === 'calendar') return /^https:\/\//i.test(v) && v.length <= 2048 ? v : '';
+  if (kind === 'calendar') return /^https:\/\//i.test(v) && v.length <= 2048 && safeUrl(v) ? v : '';   // any https booking page; never credentials, never a script
   if (kind === 'form') return ''; // scrolls to the lead form on the page; no link
   return safeUrl(v);
 }

@@ -1005,6 +1005,8 @@ export function OutreachActions({ senderName, senderTitle, senderPhoto, senderPh
         <div className="pk-outreach-calendar" id="pk-outreach-calendar">
           {calendarTitle ? <h2 className="pk-h2">{t(calendarTitle)}</h2> : null}
           <iframe src={cal} title={t(calendarTitle) || 'Book a time'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" />
+          {/* some booking pages refuse to be framed and a frame gives no error to react to: the plain link is always there */}
+          <p className="pk-outreach-calendar-link"><a href={cal} target="_blank" rel="noopener noreferrer" data-booking-fallback>Calendar not showing? Open the booking page</a></p>
         </div>
       ) : null}
     </section>

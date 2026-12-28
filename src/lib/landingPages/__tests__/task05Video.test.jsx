@@ -81,3 +81,72 @@ describe('the existing player after the prospect changes', () => {
     expect(m.host.querySelector('video').getAttribute('src')).toBe('https://cdn.test/dune.mp4');
   });
 });
+
+// ---------------------------------------------------------------------------------------------- server: per-prospect video and offers
+import { fakeDb } from './helpers/fakeLandingDb.js';
+import { getContactVariant, resolvePublicContact } from '../server/contactVariant.js';
+import { setContactVariant } from '../server/contactVariantAdmin.js';
+
+describe('server: each prospect link resolves only its own video and live offer', () => {
+  const PID = 'Page12345A';
+  const row = (id, extra) => ({ id, page_id: PID, clerk_user_id: 'user_a', fields: { firstname: 'X' }, ...extra });
+  it('two prospects, two videos, no leakage between them; an ended offer is not sent; a profile-unapproved video is not sent', async () => {
+    const cfg = { businessProfile: { assets: [{ url: 'https://cdn.test/unapproved.mp4', approved: false, rights: 'owned' }] } };
+    const db = fakeDb({ tables: {
+      landing_pages: [{ id: PID, clerk_user_id: 'user_a', published: true, title: 'T', video_url: 'https://cdn.test/generic.mp4', poster_url: null, duration: null, source: {}, config: cfg, go_live_at: null, expires_at: null }],
+      landing_page_contacts: [row('contactAAA1', { fields: { firstname: 'Sarah' } }), row('contactBBB1', { fields: { firstname: 'Omar' } }), row('contactCCC1', { fields: { firstname: 'Cy' } })] } });
+    await setContactVariant(db, 'user_a', PID, 'contactAAA1', { headline: 'Hey Sarah', video: `https://youtu.be/${YT}`, offer: { name: 'Free whitening', endsAt: new Date(Date.now() - 1000).toISOString() } });
+    await setContactVariant(db, 'user_a', PID, 'contactBBB1', { headline: 'Hey Omar', video: 'https://cdn.test/omar.mp4', offer: { name: 'Free cold brew', endsAt: new Date(Date.now() + 864e5).toISOString() } });
+    await setContactVariant(db, 'user_a', PID, 'contactCCC1', { headline: 'Hey Cy', video: 'https://cdn.test/unapproved.mp4' });
+    const a = await getContactVariant(db, PID, 'contactAAA1'); const b = await getContactVariant(db, PID, 'contactBBB1'); const c = await getContactVariant(db, PID, 'contactCCC1');
+    expect(a.video).toBe(`https://www.youtube.com/watch?v=${YT}`); expect(a.offer).toBeUndefined();
+    expect(b.video).toBe('https://cdn.test/omar.mp4'); expect(b.offer.name).toBe('Free cold brew');
+    expect(JSON.stringify(a)).not.toContain('omar'); expect(JSON.stringify(b)).not.toContain('youtube');
+    expect(c.video).toBeUndefined(); expect(c.headline).toBe('Hey Cy');
+    const r = await resolvePublicContact(db, PID, 'contactBBB1');
+    expect(JSON.stringify(r)).not.toMatch(/Sarah|youtube|unapproved/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------- Task 06: buttons, links, booking
+import { buildCta, CTA_KIND_LIST } from '../enhance/ctaKinds.js';
+import { safeUrl, ctaHref } from '../templates.js';
+import { resolveAfterSubmit } from '../afterSubmit.js';
+
+describe('Task 06 button kinds and destination checks', () => {
+  it('all eight kinds build a button with the owner\'s label (or the kind\'s name) and a validated destination', () => {
+    expect(CTA_KIND_LIST.map((k) => k.label)).toEqual(['Book a call', 'Request a consultation', 'Get a quote', 'Contact us', 'Visit website', 'View offer', 'Call business', 'Send email']);
+    expect(buildCta('book', { destination: 'https://calendly.com/acme/30min' })).toMatchObject({ ok: true, label: 'Book a call', url: 'https://calendly.com/acme/30min', external: true });
+    expect(buildCta('book', { label: 'Pick a time', destination: 'https://cal.com/acme/intro' }).label).toBe('Pick a time');
+    expect(buildCta('book', { destination: 'https://calendar.google.com/calendar/appointments/schedules/abc' }).ok).toBe(true);
+    expect(buildCta('book', { destination: 'https://booking.acme.example/appointments' }).ok).toBe(true);   // any other https booking page
+    expect(buildCta('consult', { destination: '#lead' })).toMatchObject({ ok: true, url: '#lead', external: false });
+    expect(buildCta('quote', { destination: 'https://acme.example/quote' }).ok).toBe(true);
+    expect(buildCta('contact', { destination: 'https://acme.example/contact' }).ok).toBe(true);
+    expect(buildCta('website', { destination: 'https://acme.example' }).ok).toBe(true);
+    expect(buildCta('offer', { destination: 'https://acme.example/offer' }).ok).toBe(true);
+    expect(buildCta('call', { destination: '(555) 010-0100' })).toMatchObject({ ok: true, url: 'tel:5550100100' });
+    expect(buildCta('call', { destination: '+44 20 7946 0958' }).url).toBe('tel:+442079460958');
+    expect(buildCta('email', { destination: 'hello@acme.example' })).toMatchObject({ ok: true, url: 'mailto:hello@acme.example' });
+  });
+  it('unsafe or unusable destinations are refused with a sentence, never rendered', () => {
+    for (const [k, d] of [['book', 'javascript:alert(1)'], ['book', 'data:text/html,x'], ['book', 'http://calendly.com/x'], ['book', 'https://u:p@calendly.com/x'], ['website', 'javascript:alert(1)'], ['website', 'https://u:p@acme.example'], ['website', 'tel:123456'], ['offer', 'vbscript:x'],
+      ['call', 'javascript:1'], ['call', 'abc'], ['email', 'not-an-email'], ['email', 'a@b'], ['email', 'x@y.com<script>'], ['quote', ''], ['nope', 'https://a.test']]) {
+      const r = buildCta(k, { destination: d }); expect(r.ok, `${k} ${d}`).toBe(false); expect(r.error.length).toBeGreaterThan(5);
+    }
+  });
+  it('the page\'s own link checks reject credentials, scripts and data links (booking embed link, redirect, buttons)', () => {
+    expect(safeUrl('https://user:pw@acme.example/x')).toBe('');
+    expect(safeUrl('javascript:alert(1)')).toBe(''); expect(safeUrl('data:text/html,hi')).toBe('');
+    expect(safeUrl('mailto:a@b.co')).toBe('mailto:a@b.co'); expect(safeUrl('tel:+15550100')).toBe('tel:+15550100');
+    expect(ctaHref('calendar', 'https://u:p@calendly.com/x')).toBe(''); expect(ctaHref('calendar', 'http://calendly.com/x')).toBe('');
+    expect(ctaHref('calendar', 'https://booking.acme.example/x')).toBe('https://booking.acme.example/x');
+  });
+  it('thank-you: message by default, a booking button only for a real https booking link, a redirect only to an http(s) link the owner saved', () => {
+    expect(resolveAfterSubmit({}).action).toBe('message');
+    expect(resolveAfterSubmit({ afterSubmitAction: 'calendar', afterSubmitUrl: 'https://calendly.com/a/b' })).toMatchObject({ action: 'button', calendar: true });
+    expect(resolveAfterSubmit({ afterSubmitAction: 'calendar', afterSubmitUrl: 'javascript:x' }).action).toBe('message');
+    expect(resolveAfterSubmit({ afterSubmitAction: 'redirect', afterSubmitUrl: 'https://acme.example/thanks' }).action).toBe('redirect');
+    for (const u of ['javascript:alert(1)', 'data:text/html,x', '//evil.test', 'mailto:a@b.co', 'https://u:p@evil.test/x']) expect(resolveAfterSubmit({ afterSubmitAction: 'redirect', afterSubmitUrl: u }).action, u).toBe('message');
+  });
+});
