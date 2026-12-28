@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
 import { getKey, type KeyName } from '../keystore.ts';
 import {
-  normalizeLlmProvider,
+  requireLlmProvider,
   llmProviderPreset,
   protocolForProvider,
   type LlmProvider,
@@ -10,6 +10,7 @@ import {
 import { resolveLlmProviderConfig } from '../llm-config.ts';
 import { xaiOauthAccessToken } from '../xai-oauth-session.ts';
 import { proxyMiddleware } from '../proxy.ts';
+import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
 
 function keyReader(name: string): string {
   return getKey(name as KeyName);
@@ -17,7 +18,7 @@ function keyReader(name: string): string {
 
 export function llmProviderForRequest(req?: IncomingMessage): LlmProvider {
   const requested = req?.headers['x-openchatcut-provider'];
-  return normalizeLlmProvider(typeof requested === 'string' ? requested : getKey('LLM_PROVIDER'));
+  return requireLlmProvider(requested === undefined ? getKey('LLM_PROVIDER') : requested);
 }
 
 export function llmTarget(req?: IncomingMessage): string {
@@ -67,6 +68,24 @@ export function llmProxyPlugin(): Plugin {
   return {
     name: 'openchatcut-llm-proxy',
     configureServer(server) {
+      server.middlewares.use('/llm', (req, res, next) => {
+        // Do not resolve a provider or attach credentials to an untrusted request.
+        const read = req.method === 'GET' || req.method === 'HEAD';
+        if (req.method === 'OPTIONS' || !(read ? projectStoreReadAuthorized(req) : projectStoreHttpAuthorized(req))) {
+          req.resume();
+          res.writeHead(403, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ error: { message: 'Local editor request required' } }));
+          return;
+        }
+        try {
+          llmProviderForRequest(req);
+        } catch {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: { message: 'Unsupported LLM provider' } }));
+          return;
+        }
+        next();
+      });
       server.middlewares.use('/llm', proxyMiddleware({
         target: llmTarget,
         headers: llmHeaders,

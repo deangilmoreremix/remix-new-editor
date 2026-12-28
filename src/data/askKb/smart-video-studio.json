@@ -49,7 +49,7 @@
     },
     {
       "feature": "Model settings form",
-      "explanation": "The selected model's inputs, built from its schema and grouped into sections (for example a Prompt section). Fields can be text, sliders, dropdowns, toggles, image/video/audio uploads, aspect ratio, duration, resolution, seed and more; anything unrecognised appears under 'Additional Parameters'. Some fields only appear when another field has a certain value.",
+      "explanation": "The selected model's inputs, built from its schema and grouped into sections (for example a Prompt section). Fields can be text, sliders, dropdowns, toggles, image/video/audio uploads, aspect ratio, duration, resolution, seed and more; anything unrecognized appears under 'Additional Parameters'. Some fields only appear when another field has a certain value.",
       "whyToUse": "Set every option the model supports.",
       "inputRequired": "Depends on the model.",
       "restrictions": "If the model cannot be found: 'Model \"<id>\" not found.' with a Retry button."
@@ -112,7 +112,7 @@
     },
     {
       "feature": "Image, video and file inputs",
-      "explanation": "A field that takes an image, video or audio file has up to four tabs.\n\nUpload lets you drop a file or click, with prompts such as 'Drop image or click to upload'. Stock has 'Browse Stock Media' for Pexels, Pixabay and Giphy images, or Pexels and Pixabay videos. Library lets you pick from your library. URL lets you paste a link such as https://example.com/image.jpg and press 'Add URL'.\n\nPicked files show as small thumbnails with a remove button.",
+      "explanation": "A field that takes an image, video or audio file has up to four tabs.\n\nUpload lets you drop a file or click, with prompts such as 'Drop image or click to upload'. Stock has 'Browse Stock Media' for Pexels, Pixabay, Openverse, Wikimedia Commons and Giphy images, or Pexels and Pixabay videos.\n\nOpenverse shows only openly licensed pictures that may be used commercially and edited (Creative Commons Zero, public domain and plain Creative Commons Attribution). A picture under the Attribution license has to be credited to its creator, and the credit text comes with the pick.\n\nWikimedia Commons is the same: only public domain, Creative Commons Zero and Creative Commons Attribution pictures with a clear license are shown (never non-commercial, no-derivatives, share-alike or fair-use ones), and the author, license and file page come with the pick.\n\nLibrary lets you pick from your library. URL lets you paste a link such as https://example.com/image.jpg and press 'Add URL'.\n\nPicked files show as small thumbnails with a remove button.",
       "whyToUse": "Give image-to-video, edit and lip-sync models their source pictures, clips or sounds.",
       "inputRequired": "A file, a stock pick or a web address.",
       "restrictions": "The Library tab currently only shows four placeholder tiles (IMG 1 to IMG 4) and does not list your real media. Which tabs appear depends on the field type."
@@ -256,7 +256,7 @@
   "troubleshooting": [
     "'Add your MuAPI key in Settings to generate': add your key in Settings, then generate again.",
     "The model list is empty or shows loading bars: the model registry did not answer.",
-    "Generate is greyed out: choose a model and type a prompt in the bottom bar.",
+    "Generate is grayed out: choose a model and type a prompt in the bottom bar.",
     "The form shows 'Model \"...\" not found.': click Retry, or pick another model."
   ],
   "troubleshootingSteps": [

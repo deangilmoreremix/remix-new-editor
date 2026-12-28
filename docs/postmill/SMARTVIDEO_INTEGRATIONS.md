@@ -16,7 +16,7 @@
 | MuAPI media / publishing | existing clients, unchanged | existing clients, unchanged | **no Postmill adapter** |
 | Pexels / Pixabay | existing proxies, unchanged | unchanged | existing unit tests passed alongside Openverse; no live calls |
 | Business discovery (Scrapling, Beam) | existing | existing | not connected to Bulk Create; live behaviour unverified |
-| Video Outreach / Video Pages / Puck | existing | existing | untouched by this work; not re-tested here |
+| Video Outreach / Video Pages / editor | existing | existing | untouched by this work; not re-tested here |
 | Notifications | existing system | existing | not connected (`PM-SV-notifications` `not-started`) |
 | Entitlements | Clerk Billing feature `smartvideo_full_access` or `legacy_access` | same | checked only in the handoff function |
 

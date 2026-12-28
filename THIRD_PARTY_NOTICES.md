@@ -50,6 +50,15 @@ The Director backend (`apps/director/beam/`) and AgentSDR (`apps/agentsdr/beam/`
   `openai/whisper-*`), CLIP ViT-B/32 (`Xenova/clip-vit-base-patch32`, MIT), SmolVLM-256M-Instruct (Apache-2.0). FreeCut's LFM2.5-VL captioner
   (LFM Open License v1.0, revenue-limited commercial use) is listed but disabled. Details: `docs/stage-11/PORT_I1_REPORT.md`.
 
+## RNNoise background noise removal (Video Outreach)
+
+`public/models/rnnoise/rnnoise.wasm` (152,656 bytes, sha256 `8b60a2ab88fdae2d1a9f940249d0eb072f28ba8e796f7304347b4e07839c8853`) is
+the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jean-Marc Valin, Amazon, Mozilla, Xiph.Org Foundation,
+Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
+`@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
+is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/models/rnnoise/LICENSES.txt`;
+details in `docs/slices/rnnoise.md`.
+
 ## Email provider merge-tag list (Email tab / Share panel)
 
 Providers marked "More providers (not checked)" in the email picker were imported from the provider list in
@@ -64,3 +73,29 @@ The ISC license requires this notice to be kept with copies of the covered mater
 ## Embedded caption and brand fonts
 
 The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts from Fontsource packages as data inside the app, so previews and exports make no font request. Each font keeps its own licence (SIL Open Font License 1.1, except Permanent Marker, Apache-2.0), named in the first line of its file in `src/lib/captionStudio/fonts/data/`. Added with `scripts/build-caption-fonts.mjs`: Lora, Manrope, Figtree, Fraunces, Lexend, Nunito, Onest, DM Sans, Newsreader, Work Sans, Caveat, Fredoka, Baloo 2, Be Vietnam Pro, Cormorant Garamond, DM Serif Display and Patrick Hand. A website's own font files are never downloaded or reused: a website's font only decides which embedded font is nearest.
+
+## SmartReports service (PhantomReach)
+
+`apps/smartreports` is the open-source [PhantomReach](https://github.com/calesthio/PhantomReach) project by calesthio, vendored unmodified at the commit pinned in `apps/smartreports-brand/brand.json` and licensed **AGPL-3.0**. Its `LICENSE` and copyright notices are kept as they are, and the SmartReports page links to this repository's copy of the source, which meets the licence's network-use source offer. The name, colours and a few visible strings are changed only at image build time (`apps/smartreports-brand/patches/`), never in the vendored files.
+
+## SmartReports free site audit
+
+`apps/smartreports-brand/free-audit` uses, unmodified:
+
+- **cheerio** 1.x — MIT. <https://github.com/cheeriojs/cheerio>
+- **jsdom** 26.x — MIT. <https://github.com/jsdom/jsdom>
+- **axe-core** 4.x — Mozilla Public License 2.0 (file-level copyleft; used as published, not modified). Source: <https://github.com/dequelabs/axe-core>
+- **playwright-core** 1.x — Apache License 2.0. <https://github.com/microsoft/playwright>
+- **Lighthouse** 12.x — Apache License 2.0. <https://github.com/GoogleChrome/lighthouse>
+- **Chromium** (installed in the container image, used headless) — BSD-style licences. <https://www.chromium.org/>
+- **sharp** 0.34.x — Apache License 2.0; it ships the libvips image library as prebuilt binaries (LGPL-3.0-or-later), used unmodified. <https://github.com/lovell/sharp>
+- **vader-sentiment** 1.x — Apache License 2.0 (the JavaScript port of VADER). <https://github.com/vaderSentiment/vaderSentiment-js>
+- **pixelmatch** 8.x — ISC. <https://github.com/mapbox/pixelmatch>
+- **docx** 9.x — MIT. <https://github.com/dolanmiu/docx>
+- **pptxgenjs** 4.x — MIT. <https://github.com/gitbrent/PptxGenJS>
+- **exceljs** 4.x — MIT. <https://github.com/exceljs/exceljs>
+- **React** and **react-dom** 19.x — MIT; **esbuild** 0.25.x — MIT (build tool only; it is not in the running image). <https://github.com/facebook/react>, <https://github.com/evanw/esbuild>
+- **Remotion** (`remotion`, `@remotion/web-renderer`, `@remotion/media`) 4.0.x — source-available under the Remotion licence, **not** an open-source licence: free for individuals and companies of up to three people, otherwise a paid company licence. The video report maker bundles it and renders in the visitor's browser; the operator must hold the licence that applies to them and may set its key in `REMOTION_LICENSE_KEY`. While rendering, Remotion's code sends its licence key, the page's host name and whether the render succeeded to `https://www.remotion.pro` (no audit data). <https://www.remotion.dev/license>
+
+It runs on the server inside the SmartReports container and calls no paid or keyed API of its own. Optional lookups use free-tier keys the operator sets on the pod (YouTube Data API, US Census Bureau, GeoNames, FRED, BLS; each used under its own terms), and the voiceover and written summary use the signed-in person's own OpenAI key.
+Public data the audit can read, each from its own public endpoint with no key and a generic client name, never any contact detail: OpenStreetMap (Nominatim and Overpass; map data © OpenStreetMap contributors, ODbL, shown with that credit), Wikidata (CC0), GLEIF, GDELT, and the public read endpoints of Bluesky and Mastodon. SEC EDGAR is off unless an operator supplies a contact string. Calls are spaced and cached to respect each service's usage policy.

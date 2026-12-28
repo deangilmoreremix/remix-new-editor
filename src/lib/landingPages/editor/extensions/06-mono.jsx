@@ -9,7 +9,7 @@ const arr = (label, arrayFields, defaultItemProps, summary) => ({ type: 'array',
 const img = (src) => safeImageUrl(src) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(src || '')) ? src : '');
 const list = (v) => (Array.isArray(v) ? v : []);
 // Decorative by default (icons and marks beside their own text); a described picture (the chart) is exposed to screen readers.
-const Img = ({ src, alt, ...rest }) => (img(src) ? <img src={img(src)} alt={alt || ''} {...(alt ? {} : { 'aria-hidden': 'true' })} {...rest} /> : null);
+const Img = ({ src, alt, ...rest }) => (img(src) ? <img loading="lazy" decoding="async" src={img(src)} alt={alt || ''} {...(alt ? {} : { 'aria-hidden': 'true' })} {...rest} /> : null);
 
 
 /** Headline whose [[marked]] words get a hand-drawn SVG underline. */

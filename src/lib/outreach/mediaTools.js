@@ -9,7 +9,7 @@
 //   - finishing: FFmpeg.wasm for "make it louder" (EBU R128 loudness) and file size presets
 // The pure parts (sharpen kernel, crop box, FFmpeg arguments) are exported for tests.
 
-import { finishFilters, finishWanted } from './finishFilters.js';
+import { finishFilters, arrangementGraph, finishWanted, normalizeFinish, finishedDuration } from './finishFilters.js';
 
 const abortError = () => Object.assign(new Error('Stopped'), { name: 'AbortError' });
 
@@ -165,50 +165,158 @@ export const QUALITY_CRF = { small: 30, high: 19 };
 export const needsFinish = ({ louder = false, quality = 'standard', finish = null } = {}) => !!louder || quality === 'small' || quality === 'high' || finishWanted(finish);
 
 /** FFmpeg arguments: loudness to -16 LUFS (speech for the web) and/or a re-encode at `crf` (null = keep the video as is). */
-export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4', finish = null, duration = 0 } = {}) {
+export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4', finish = null, duration = 0, hasAudio = true, audioToAac = false } = {}) {
   const { af, vf } = finishFilters(finish, { duration });
   if (louder) af.push('loudnorm=I=-16:TP=-1.5:LRA=11'); // loudness last, so it settles what the other filters did
+  // Parts kept in a new order and/or a freeze frame: one filter graph builds the new video, the filters above then run on its result.
+  const arranged = arrangementGraph(finish, { duration, hasAudio });
+  if (arranged) {
+    const chain = [arranged.graph, `[vc]${vf.length ? vf.join(',') : 'null'}[vout]`];
+    if (hasAudio) chain.push(`[ac]${af.length ? af.join(',') : 'anull'}[aout]`);
+    return [
+      '-i', input,
+      '-filter_complex', chain.join(';'),
+      '-map', '[vout]', ...(hasAudio ? ['-map', '[aout]'] : []),
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf || 23), '-pix_fmt', 'yuv420p',
+      ...(hasAudio ? ['-c:a', 'aac', '-b:a', '160k'] : ['-an']),
+      '-movflags', '+faststart',
+      output,
+    ];
+  }
   // A filtered picture has to be re-encoded; a copy only works when the picture is not touched.
   const reencode = crf || (vf.length ? 23 : null);
   return [
     '-i', input,
     ...(vf.length ? ['-vf', vf.join(',')] : []),
     ...(reencode ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(reencode), '-pix_fmt', 'yuv420p'] : ['-c:v', 'copy']),
-    ...(af.length ? ['-af', af.join(','), '-c:a', 'aac', '-b:a', '160k'] : ['-c:a', reencode ? 'aac' : 'copy']),
+    ...(af.length ? ['-af', af.join(','), '-c:a', 'aac', '-b:a', '160k'] : ['-c:a', reencode || audioToAac ? 'aac' : 'copy', ...(audioToAac ? ['-b:a', '160k'] : [])]),
     '-movflags', '+faststart',
     output,
   ];
 }
 
-/** Run the finishing pass. Returns an MP4 Blob. */
-export async function finishVideo(blob, { louder = false, quality = 'standard', finish = null, duration = 0, onProgress, signal, deps = {} } = {}) {
+/**
+ * FFmpeg arguments that mix voiceovers over a FINISHED video (after reorder / freeze / speed), each starting `at` seconds into the finished
+ * video. Mixing after the finishing pass is what keeps a voiceover in one piece: mixed before it, the arrangement cut the voiceover along
+ * with the pictures and replayed its parts out of order. The picture is copied; the sound is re-encoded as AAC.
+ * @param {{ src?: string, at: number, volume?: number }[]} voiceovers  one input file per voiceover, vo0, vo1, ... in the same order
+ */
+export function voiceoverMixArgs({ voiceovers = [], input = 'out.mp4', output = 'mixed.mp4', hasAudio = true } = {}) {
+  const parts = voiceovers.map((v, i) => {
+    const ms = Math.max(0, Math.round((Number(v.at) || 0) * 1000));
+    const vol = Math.max(0, Math.min(1, Number.isFinite(Number(v.volume)) ? Number(v.volume) : 1));
+    // An effect that was trimmed or faded in the editor is mixed the same way (voiceovers carry none of these and are mixed as before).
+    const trim = Number(v.trimIn) > 0 || Number(v.playFor) > 0;
+    const len = Number(v.playFor) > 0 ? Number(v.playFor) : 0;
+    const r = (n) => Math.round(n * 1000) / 1000;
+    const pre = [
+      ...(trim ? [`atrim=start=${r(Math.max(0, Number(v.trimIn) || 0))}${len ? `:duration=${r(len)}` : ''}`, 'asetpts=PTS-STARTPTS'] : []),
+      ...(Number(v.fadeIn) > 0 ? [`afade=t=in:st=0:d=${r(Number(v.fadeIn))}`] : []),
+      ...(Number(v.fadeOut) > 0 && len ? [`afade=t=out:st=${r(Math.max(0, len - Number(v.fadeOut)))}:d=${r(Math.min(len, Number(v.fadeOut)))}`] : []),
+    ];
+    return `[${i + 1}:a]${pre.length ? `${pre.join(',')},` : ''}adelay=${ms}|${ms},volume=${vol}[v${i}]`;
+  });
+  const labels = [...(hasAudio ? ['[0:a]'] : []), ...voiceovers.map((_, i) => `[v${i}]`)];
+  const total = labels.length;
+  // amix divides every input by the number of inputs; bring the level back and keep a limiter against clipping.
+  const mix = `${labels.join('')}amix=inputs=${total}:duration=${hasAudio ? 'first' : 'longest'}:dropout_transition=0${total > 1 ? `,volume=${total}` : ''},alimiter=limit=0.95[aout]`;
+  return [
+    '-i', input, ...voiceovers.flatMap((_, i) => ['-i', `vo${i}.audio`]),
+    '-filter_complex', [...parts, mix].join(';'),
+    '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', output,
+  ];
+}
+
+/** Voiceovers that still start inside the finished video (`duration` s; 0 = unknown, keep all), ready for voiceoverMixArgs. */
+export const voiceoversToMix = (list, duration = 0) => (Array.isArray(list) ? list : []).filter((v) => v?.src && (!(duration > 0) || Number(v.at) < duration - 0.05));
+
+/**
+ * Run the finishing pass. Returns an MP4 Blob. `voiceovers` ({ src, at, volume }) are mixed in AFTER the finishing pass, at their time
+ * on the finished video (see voiceoverMixArgs); `hasAudio` says whether the video being finished has sound of its own.
+ */
+export async function finishVideo(blob, { louder = false, quality = 'standard', finish = null, duration = 0, hasAudio = true, voiceovers = [], onProgress, onNotice, signal, deps = {} } = {}) {
   if (!needsFinish({ louder, quality, finish })) return blob;
   const ff = deps.ffmpeg || await loadFfmpeg(signal);
   const onAbort = () => { try { ff.terminate(); } catch { /* gone */ } };
   signal?.addEventListener('abort', onAbort, { once: true });
   try {
     const webm = /webm/.test(blob.type);
-    const input = webm ? 'in.webm' : 'in.mp4';
+    let input = webm ? 'in.webm' : 'in.mp4';
+    let cleaned = false;
     ff.on?.('progress', ({ progress }) => onProgress?.(Math.max(0, Math.min(1, progress))));
     await ff.writeFile(input, new Uint8Array(await blob.arrayBuffer()));
+    // RNNoise first (a trained model, so it runs on the sound itself, not as an FFmpeg filter). It is optional: when this browser
+    // cannot run it, the model is not agreed to or not downloaded, the video is finished exactly as it would have been without it.
+    const rn = normalizeFinish(finish).rnnoise;
+    if (rn > 0 && hasAudio) {
+      try { input = await cleanVideoSound(ff, input, rn, { deps, signal }); cleaned = true; } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+        onNotice?.(`Background noise removal was skipped: ${err?.message || 'it could not run here'}. The rest of your edits were applied.`);
+      }
+    }
     // WebM's VP8/VP9 can't be copied into MP4: re-encode at a standard quality when no preset asks for one.
-    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4', finish, duration }));
+    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4', finish, duration, hasAudio, audioToAac: cleaned }));
     if (code) throw new Error('The finishing step (FFmpeg) failed.');
-    const out = await ff.readFile('out.mp4');
+    let result = 'out.mp4';
+    const finishedLength = finishedDuration(finish, duration);
+    const late = voiceoversToMix(voiceovers, finishedLength);
+    if (late.length) {
+      if (signal?.aborted) throw abortError();
+      const fetchBytes = deps.fetchBytes || (async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); return new Uint8Array(await res.arrayBuffer()); });
+      let fetched = 0;
+      try { for (let i = 0; i < late.length; i += 1) { await ff.writeFile(`vo${i}.audio`, await fetchBytes(late[i].src)); fetched += 1; } } catch (err) {
+        if (signal?.aborted) throw abortError();
+        onNotice?.(`A voiceover could not be added (${err?.message || 'it could not be read'}). The rest of your edits were applied.`);
+      }
+      if (fetched === late.length) {
+        const mixCode = await ff.exec(voiceoverMixArgs({ voiceovers: late, input: 'out.mp4', output: 'mixed.mp4', hasAudio: hasAudio !== false }));
+        if (mixCode) throw new Error('The voiceovers could not be mixed in (FFmpeg).');
+        result = 'mixed.mp4';
+      }
+    }
+    const out = await ff.readFile(result);
     return new Blob([out], { type: 'video/mp4' });
+  } catch (err) {
+    // Stop terminates FFmpeg's worker, which rejects the running command with "called FFmpeg.terminate()": that is a cancel, not a failure.
+    if (signal?.aborted) throw abortError();
+    throw err;
   } finally {
     signal?.removeEventListener('abort', onAbort);
     if (!deps.ffmpeg) { try { ff.terminate(); } catch { /* gone */ } }
   }
 }
 
+/** Replace the video's sound with its RNNoise-cleaned version (inside FFmpeg's file system). Returns the new input file name. */
+export async function cleanVideoSound(ff, input, amount, { deps = {}, signal } = {}) {
+  const clean = deps.cleanSamples || (await import('./rnnoise.js')).cleanSamples;
+  const parse = deps.parseWav16 || (await import('./rnnoise.js')).parseWav16;
+  const wavOf = deps.encodeWavBuffer || (await import('./voiceSample.js')).encodeWavBuffer;
+  if (signal?.aborted) throw abortError();
+  if (await ff.exec(['-i', input, '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', 'sound.wav'])) throw new Error('the sound could not be read');
+  const samples = parse(await ff.readFile('sound.wav'));
+  const cleaned = await clean(samples, { amount });
+  await ff.writeFile('clean.wav', new Uint8Array(wavOf(cleaned, 48000)));
+  // Matroska takes any picture codec with a straight copy, so the picture is not touched here.
+  if (await ff.exec(['-i', input, '-i', 'clean.wav', '-map', '0:v?', '-map', '1:a', '-c:v', 'copy', '-c:a', 'pcm_s16le', '-shortest', 'denoised.mkv'])) throw new Error('the cleaned sound could not be added back');
+  return 'denoised.mkv';
+}
+
 async function loadFfmpeg(signal) {
   if (signal?.aborted) throw abortError();
   const [{ FFmpeg }, { toBlobURL }] = await Promise.all([import('@ffmpeg/ffmpeg'), import('@ffmpeg/util')]);
   const ff = new FFmpeg();
-  await ff.load({
-    coreURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'),
-  });
+  const urls = [];
+  try {
+    const coreURL = await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'); urls.push(coreURL);
+    const wasmURL = await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'); urls.push(wasmURL);
+    await ff.load({ coreURL, wasmURL });
+  } catch (err) {
+    try { ff.terminate(); } catch { /* gone */ } // do not leave the worker behind
+    throw Object.assign(new Error('The finishing tool (FFmpeg) could not be loaded. Check your connection and try again; your rendered video is unchanged.'), { cause: err });
+  } finally {
+    urls.forEach((u) => URL.revokeObjectURL(u)); // the 30 MB core is in the worker now; do not keep a second copy in memory
+  }
+  // Stop pressed while the 30 MB core was downloading: nothing may run afterwards.
+  if (signal?.aborted) { try { ff.terminate(); } catch { /* gone */ } throw abortError(); }
   return ff;
 }

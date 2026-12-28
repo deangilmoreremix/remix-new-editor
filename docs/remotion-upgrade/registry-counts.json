@@ -1,0 +1,32 @@
+{
+ "designs": {
+  "total": 146,
+  "uniqueIds": 146,
+  "byCategory": {
+   "animated-headline": 27,
+   "logo-reveal": 15,
+   "lower-third": 13,
+   "promo-cta": 7,
+   "visual-effect": 14,
+   "other": 6,
+   "full-scene": 29,
+   "transition": 20,
+   "data-visualization": 15
+  },
+  "previewCompatible": 146,
+  "browserExportDeclared": 146,
+  "browserExportNotDeclared": 0
+ },
+ "scenes": 29,
+ "transitions": 20,
+ "headlines": 27,
+ "captionLooks": {
+  "total": 32,
+  "brandStyles": 5,
+  "capite": 27
+ },
+ "layerAnimations": 18,
+ "layouts": 5,
+ "fonts": 5,
+ "personalizationTokens": 51
+}

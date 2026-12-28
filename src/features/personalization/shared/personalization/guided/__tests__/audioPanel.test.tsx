@@ -100,3 +100,29 @@ describe('AudioPanel', () => {
     expect(bar.style.left).toBe('30%') // 1.5 s of a 5 s video
   })
 })
+
+describe('AudioPanel: loop, volume points and ducking', () => {
+  it('loop and volume points write to the track', () => {
+    open({ audioTracks: [track()] })
+    fireEvent.click(screen.getByTestId('audio-loop-t1'))
+    expect((updatePreviewComposition.mock.calls.at(-1)![0].audioTracks as AudioTrack[])[0].loop).toBe(true)
+    const keys = screen.getByTestId('audio-keys-t1')
+    fireEvent.change(keys, { target: { value: '4:1, 0:1; 2:0.2, junk' } })
+    fireEvent.blur(keys)
+    expect((updatePreviewComposition.mock.calls.at(-1)![0].audioTracks as AudioTrack[])[0].volumeKeys).toEqual([{ t: 0, v: 1 }, { t: 2, v: 0.2 }, { t: 4, v: 1 }])
+  })
+  it('ducking is offered only with both a voiceover and music, and writes the setting', () => {
+    open({ audioTracks: [track()] })
+    expect(screen.queryByTestId('audio-duck')).toBeNull()
+    cleanup(); vi.clearAllMocks()
+    open({ audioTracks: [track(), track({ id: 't2', kind: 'voiceover', name: 'voice.wav' })] })
+    fireEvent.click(screen.getByTestId('audio-duck'))
+    expect(updatePreviewComposition).toHaveBeenLastCalledWith({ audioDuck: { enabled: true } })
+  })
+  it('records the file length once the waveform is read, so ducking can end with the voiceover', async () => {
+    open({ audioTracks: [track()] })
+    await screen.findByTestId('audio-wave-strip')
+    await vi.waitFor(() => expect(updatePreviewComposition.mock.calls.some((c) => (c[0].audioTracks as AudioTrack[])?.[0]?.fileDuration === 4)).toBe(true))
+  })
+})
+

@@ -17,7 +17,7 @@ afterEach(() => window.localStorage.clear())
 describe('captureTextStyle / applyTextStyle', () => {
   it('captures only the look, never text, position, timing, lock or keyframes', () => {
     const look = captureTextStyle(layer, brand)
-    expect(Object.keys(look).sort()).toEqual(['animation', 'animationDelay', 'color', 'opacity', 'rotation', 'scale'])
+    expect(Object.keys(look).sort()).toEqual(['animation', 'animationDelay', 'color', 'opacity', 'rotation', 'scale', 'typography'])
     const patch = applyTextStyle(look, brand)
     for (const k of ['text', 'x', 'y', 'startFrame', 'endFrame', 'locked', 'keyframes']) expect(k in patch).toBe(false)
   })
@@ -33,6 +33,35 @@ describe('captureTextStyle / applyTextStyle', () => {
     const patch = applyTextStyle({ scale: 1, opacity: 1, animation: 'fade' }, brand)
     expect(patch.animationDelay).toBe(0)
     expect(patch.rotation).toBeUndefined()
+  })
+})
+
+describe('saved text styles carry typography', () => {
+  const typo = { letterSpacing: 0.06, lineHeight: 1.3, textCase: 'upper', textOpacity: 0.8, outline: { color: '#ff0000', width: 0.05 }, shadow: { color: '#000000', distance: 0.1, softness: 0.2 }, background: { color: '#0000ff', opacity: 0.9, padding: 0.4, radius: 0.3 }, fontSizePx: 72, fitText: false, anchor: 'top-left' } as const
+  it('captures typography without the anchor and restores it on another layer', () => {
+    const look = captureTextStyle({ ...layer, typography: { ...typo } }, brand)
+    expect(look.typography).toBeDefined()
+    expect('anchor' in (look.typography ?? {})).toBe(false)
+    const patch = applyTextStyle(look, brand, { typography: { anchor: 'bottom-right' } })
+    expect(patch.typography).toEqual({ ...typo, anchor: 'bottom-right' })
+  })
+  it('survives the saved JSON round trip (normalize) and a layer without typography saves an empty one', () => {
+    const saved: SavedTextStyle[] = [{ id: 'a', name: 'Loud', kind: 'text', style: captureTextStyle({ ...layer, typography: { ...typo } }, brand) }, { id: 'b', name: 'Plain', kind: 'text', style: captureTextStyle(layer, brand) }]
+    const back = normalizeTextStyles(JSON.parse(JSON.stringify(saved)))
+    expect((back?.[0].style as { typography?: object }).typography).toMatchObject({ letterSpacing: 0.06, textCase: 'upper', fontSizePx: 72, fitText: false, outline: { width: 0.05 } })
+    expect((back?.[1].style as { typography?: object }).typography).toEqual({})
+  })
+  it('applying a style saved before typography existed leaves the layer typography alone; an empty one clears it', () => {
+    expect('typography' in applyTextStyle({ scale: 1, opacity: 1, animation: 'fade' }, brand, { typography: { letterSpacing: 0.1 } })).toBe(false)
+    expect(applyTextStyle({ scale: 1, opacity: 1, animation: 'fade', typography: {} }, brand, { typography: { letterSpacing: 0.1 } }).typography).toBeUndefined()
+  })
+  it('an old saved style (no typography field) loads unchanged', () => {
+    const old = [{ id: 'o', name: 'Old', kind: 'text', style: { scale: 1, opacity: 1, animation: 'fade', color: '#ffffff' } }]
+    expect(normalizeTextStyles(old)).toEqual(old)
+  })
+  it('drops malformed typography instead of failing the style', () => {
+    const r = normalizeTextStyles([{ id: 'x', name: 'Bad', kind: 'text', style: { scale: 1, opacity: 1, animation: 'fade', typography: { letterSpacing: 'wide', outline: 5, textCase: 'sideways' } } }])
+    expect((r?.[0].style as { typography?: object }).typography).toEqual({})
   })
 })
 

@@ -1,5 +1,6 @@
 import type { DisplayMessage } from './agent-session';
 import type { RecoveredServerTool } from './serverRunToolExecutor';
+import { clearServerRunDraft } from './serverRunDraftStore';
 import { settleServerRun } from './serverRunSettleClient';
 import type {
   ServerRunSession,
@@ -81,9 +82,14 @@ export function restoredRunMessages(
     text: assistantText,
     ...(assistantThinking ? { thinking: assistantThinking } : {}),
   };
-  if (last?.role === 'assistant' && last.text === ''
+  if (last?.role === 'assistant'
     && previous?.role === 'user' && previous.text === text) {
     return [...current.slice(0, -1), restored];
+  }
+  const lastUser = current.findLastIndex((message) => message.role === 'user');
+  if (lastUser >= 0 && current[lastUser]?.text === text) {
+    const lastAssistant = current.findLastIndex((message, index) => index > lastUser && message.role === 'assistant');
+    if (lastAssistant >= 0) return current.map((message, index) => index === lastAssistant ? restored : message);
   }
   if (last?.role === 'user' && last.text === text) {
     return [...current, restored];
@@ -158,6 +164,12 @@ export async function finishRecoveredRun(
         : input.status === 'awaiting_user' ? 'completed' : input.status,
       summary: input.assistantText || 'server run recovered terminal',
     });
+    // No terminal handler owned this run (server restart, reload, detached
+    // tab), so nothing cleared its recovery draft. Do it here, while the
+    // stored run still carries the capability the request authenticates with:
+    // `clearStoredServerRun` below removes it and any later attempt is
+    // unauthenticated.
+    await clearServerRunDraft(input.projectId, input.runId);
     disposition = 'finalized';
   }
   if (disposition && stored?.content) {

@@ -89,7 +89,7 @@ function qrSection(link, name) {
   return wrap;
 }
 
-export function openShareModal({ name = '', link, thumbnailUrl = '', stillUrl = '', videoUrl = '', tab = 'link', actions = {}, onClose = () => {} } = {}) {
+export function openShareModal({ name = '', link, thumbnailUrl = '', thumbVariant = '', stillUrl = '', videoUrl = '', tab = 'link', actions = {}, onClose = () => {} } = {}) {
   let current = tab;
   const overlay = el('div', 'fixed inset-0 z-[1000] flex justify-center overflow-y-auto bg-black/70 p-4');
   overlay.setAttribute('data-share-modal', '');
@@ -139,7 +139,7 @@ export function openShareModal({ name = '', link, thumbnailUrl = '', stillUrl = 
         const row = el('div', 'flex flex-wrap gap-2');
         const gif = isGifUrl(thumbnailUrl);
         const copy = btn(gif ? 'Copy GIF' : 'Copy thumbnail', { primary: true, attr: 'data-share-copy-gif' });
-        copy.addEventListener('click', () => { copyHtml(thumbnailHtml({ link, thumbnailUrl, alt: name ? `Play your personalized video, made for ${name}` : 'Play the video' }), thumbnailUrl, copy, 'Copied: paste into your email'); actions.sent?.(); });
+        copy.addEventListener('click', () => { copyHtml(thumbnailHtml({ link, thumbnailUrl, thumbVariant, alt: name ? `Play your personalized video, made for ${name}` : 'Play the video' }), thumbnailUrl, copy, 'Copied: paste into your email'); actions.sent?.(); });
         const dl = btn(gif ? 'Download GIF' : 'Download image', { attr: 'data-share-download' });
         dl.addEventListener('click', () => actions.download?.('main', dl));
         row.append(copy, dl);
@@ -153,7 +153,7 @@ export function openShareModal({ name = '', link, thumbnailUrl = '', stillUrl = 
           : 'Copy thumbnail pastes the picture, linked to their page, into your email.'));
       }
     } else {
-      const code = embedSnippet({ link, thumbnailUrl, name, videoUrl });
+      const code = embedSnippet({ link, thumbnailUrl, name, videoUrl, thumbVariant });
       const area = el('textarea', 'h-36 w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] p-3 font-mono text-[11px] text-white/80');
       area.readOnly = true; area.value = code; area.setAttribute('data-share-embed-code', '');
       const copy = btn('Copy code snippet', { primary: true, attr: 'data-share-copy-embed' });

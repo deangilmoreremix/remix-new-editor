@@ -45,7 +45,7 @@ const timesOverlap = (a: PreviewLayer, b: PreviewLayer, total: number) => Math.m
 export interface CollisionGeo { width: number; height: number; durationInFrames: number }
 type Source = { entries: ReadonlyMap<string, OcrEntry>; fitOf?: (l: PreviewLayer) => Fit }
 
-const boxOf = (l: PreviewLayer, g: CollisionGeo): Rect => { const m = layerBoxMetrics(l, g.width, g.height, l.text); return { x: m.leftPx / g.width, y: m.topPx / g.height, w: m.widthPx / g.width, h: m.heightPx / g.height } }
+const boxOf = (l: PreviewLayer, g: CollisionGeo): Rect => { const m = layerBoxMetrics(l, g.width, g.height, l.text); return { x: (m.inkLeftPx ?? m.leftPx) / g.width, y: m.topPx / g.height, w: (m.inkWidthPx ?? m.widthPx) / g.width, h: m.heightPx / g.height } }
 
 /** Other overlays that hide text inside a picture: which overlay, which picture, which words. */
 export function textCollisionIssues(layers: PreviewLayer[], src: Source, g: CollisionGeo): (QualityIssue & { regions: Rect[] })[] {

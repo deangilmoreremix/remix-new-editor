@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { splitText } from './askChunkSplit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src/data/askIndex.json');
@@ -35,23 +36,7 @@ function render(v) {
 function renderObj(o) {
   return Object.entries(o).filter(([, x]) => !isEmpty(x)).map(([k, x]) => `${k}: ${Array.isArray(x) ? x.map((y) => (typeof y === 'object' ? renderObj(y) : y)).join('; ') : typeof x === 'object' ? renderObj(x) : x}`).join(' | ');
 }
-/** Split on paragraph/line boundaries into pieces of at most MAX_CHARS. */
-function split(text) {
-  const out = [];
-  let cur = '';
-  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
-  for (const line of String(text).split('\n')) {
-    if (line.length > MAX_CHARS) {
-      push();
-      for (let i = 0; i < line.length; i += MAX_CHARS) out.push(line.slice(i, i + MAX_CHARS));
-      continue;
-    }
-    if ((cur + '\n' + line).length > MAX_CHARS) push();
-    cur += (cur ? '\n' : '') + line;
-  }
-  push();
-  return out;
-}
+const split = (text) => splitText(text, MAX_CHARS);
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const chunks = [];
@@ -59,7 +44,7 @@ const seen = new Set();
 function add({ id, kind, studioId = null, title, url, guideUrl, phrases, studios, text }) {
   const parts = split(text);
   parts.forEach((p, i) => {
-    if (p.length < MIN_CHARS) return;
+    if (parts.length === 1 && p.length < MIN_CHARS) return; // skip tiny stand-alone chunks, but never drop the tail of a split text
     const cid = parts.length > 1 ? `${id}-${i + 1}` : id;
     if (seen.has(cid)) throw new Error(`duplicate chunk id: ${cid}`);
     seen.add(cid);
@@ -255,13 +240,15 @@ for (const track of fs.existsSync(acRoot) ? fs.readdirSync(acRoot).sort() : []) 
 // ── write / check ────────────────────────────────────────────────────────────
 const byKind = {};
 chunks.forEach((c) => { byKind[c.kind] = (byKind[c.kind] || 0) + 1; });
-const json = `${JSON.stringify({ meta: { generatedBy: 'scripts/build-ask-index.mjs', chunkCount: chunks.length, byKind }, chunks })}\n`;
+// One chunk per line, and no totals in the file: two branches that add different chunks then merge without conflicts.
+// (A single 3.8 MB line, or a chunkCount that every change edits, made every parallel branch conflict.) Counts are printed below instead.
+const json = `{"meta":{"generatedBy":"scripts/build-ask-index.mjs"},\n"chunks":[\n${chunks.map((c) => JSON.stringify(c)).join(',\n')}\n]}\n`;
 
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   const curList = fs.existsSync(JOURNEY_LIST_OUT) ? fs.readFileSync(JOURNEY_LIST_OUT, 'utf8') : '';
   if (cur !== json || curList !== journeyList) {
-    console.error('src/data/askIndex.json or askJourneyList.json is stale. Run: npm run build:ask-index');
+    console.error('src/data/askIndex.json or askJourneyList.json is stale. Run: npm run build:ask-index, then commit the regenerated files');
     process.exit(1);
   }
   console.log(`askIndex.json is up to date (${chunks.length} chunks)`);

@@ -1,0 +1,11 @@
+FAIL base-blur-char@5: true SVG stroke (not the ring) :: None
+PASS base-blur-char@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.598 text-region MAD=0.60 red IoU=0.000 entranceOpacity=0..1
+FAIL base-blur-char@9: true SVG stroke (not the ring) :: None
+PASS base-blur-char@9: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.476 text-region MAD=0.48 red IoU=0.000 entranceOpacity=0..1
+PASS base-blur-char-outline@5: true SVG stroke (not the ring) :: svg-stroke-units
+FAIL base-blur-char-outline@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.266 text-region MAD=19.67 red IoU=0.132 entranceOpacity=0..1
+PASS base-blur-char-outline@9: true SVG stroke (not the ring) :: svg-stroke-units
+FAIL base-blur-char-outline@9: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.176 text-region MAD=8.68 red IoU=0.546 entranceOpacity=0..1
+FAIL base-blur-line@8: true SVG stroke (not the ring) :: None
+FAIL base-blur-line@8: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=1.790 text-region MAD=1.79 red IoU=0.000 entranceOpacity=0..1
+4 / 10 passed

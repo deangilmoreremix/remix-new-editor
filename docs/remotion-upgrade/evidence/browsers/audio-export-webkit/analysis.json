@@ -1,0 +1,337 @@
+{
+ "alignment": {
+  "voiceover pip onset in recording (s)": 3.048,
+  "implied video t=0 in recording (s)": 0.04800000000000004,
+  "pip onset in export (s)": 3.048,
+  "export offset vs 3.000 (ms)": 48.00000000000004
+ },
+ "music first audible >0.01 amp (s after video t=0)": {
+  "live": 0.06799999999999996,
+  "export": 0.06799999999999996,
+  "expected (gain*0.5>0.01)": 0.06666666666666667
+ },
+ "music amplitude vs expected (0.1 s windows, full scale 0.4)": {
+  "live": {
+   "max_abs_err": 0.02162925511114039,
+   "mean_abs_err": 0.0034026830434741866,
+   "rmse": 0.005753401774968112,
+   "windows": 98
+  },
+  "export": {
+   "max_abs_err": 0.02162925511114039,
+   "mean_abs_err": 0.0034026830434741866,
+   "rmse": 0.005753401774968112,
+   "windows": 98
+  },
+  "live vs export": {
+   "max_abs_err": 0.0,
+   "mean_abs_err": 0.0,
+   "rmse": 0.0,
+   "windows": 98
+  }
+ },
+ "voiceover 400 Hz amplitude vs expected (3.2-5.8 s)": {
+  "live": {
+   "max_abs_err": 0.11141894632285354,
+   "mean_abs_err": 0.06920304510775793,
+   "rmse": 0.07775379984582088,
+   "windows": 26
+  },
+  "export": {
+   "max_abs_err": 0.11141894632285354,
+   "mean_abs_err": 0.06920304510775793,
+   "rmse": 0.07775379984582088,
+   "windows": 26
+  },
+  "live vs export": {
+   "max_abs_err": 0.0,
+   "mean_abs_err": 0.0,
+   "rmse": 0.0,
+   "windows": 26
+  }
+ },
+ "correlation music live/export/expected": {
+  "live~expected": 0.9990028314442027,
+  "export~expected": 0.9990028314442027
+ },
+ "loop tone switches (s, window edge; expected 2, 4, 6, 8)": {
+  "live": [
+   2.0,
+   4.0,
+   6.0,
+   8.0,
+   9.9
+  ],
+  "export": [
+   2.0,
+   4.0,
+   6.0,
+   8.0,
+   9.9
+  ]
+ },
+ "fade-in 10%->90% of 0.4 (s)": {
+  "live": [
+   0.25000000000000006,
+   1.4500000000000004
+  ],
+  "export": [
+   0.25000000000000006,
+   1.4500000000000004
+  ],
+  "expected (linear 0->1.5 s)": [
+   0.15,
+   1.35
+  ]
+ },
+ "fade-out 90%->10% of 0.4 (s)": {
+  "live": [
+   8.750000000000002,
+   null
+  ],
+  "export": [
+   8.750000000000002,
+   null
+  ],
+  "expected (linear 8.5->10 s)": [
+   8.65,
+   9.85
+  ]
+ },
+ "ducking (expected ducked/pre 0.30, music 0.4 -> 0.12)": {
+  "live music 2.0-2.5 s (pre-duck)": 0.4004116806172945,
+  "live music 3.2-5.8 s (ducked)": 0.11992092602333584,
+  "live music 6.8-7.8 s (after release)": 0.40058481007295554,
+  "live depth ducked/pre": 0.2994940752938571,
+  "live recovery post/pre": 1.000432378634395,
+  "export music 2.0-2.5 s (pre-duck)": 0.4004116806172945,
+  "export music 3.2-5.8 s (ducked)": 0.11992092602333584,
+  "export music 6.8-7.8 s (after release)": 0.40058481007295554,
+  "export depth ducked/pre": 0.2994940752938571,
+  "export recovery post/pre": 1.000432378634395
+ },
+ "duck ramp times (s): music <=0.2 (mid ramp down 2.7-3.0), >=0.2 (mid ramp up 6.0-6.6)": {
+  "live": [
+   2.95,
+   6.250000000000001
+  ],
+  "export": [
+   2.95,
+   6.250000000000001
+  ],
+  "expected": [
+   2.85,
+   6.3
+  ]
+ },
+ "voiceover fade-out (0.3 s before 6.0 s): live/export amp at 5.5 / 5.9": {
+  "live": [
+   0.2691507382254778,
+   0.12925192042189415
+  ],
+  "export": [
+   0.2691507382254778,
+   0.12925192042189415
+  ],
+  "expected": [
+   0.275,
+   0.09166666666666667
+  ]
+ },
+ "silence checks": {
+  "live rms before the click (first 1.0 s)": 0.09741505980491638,
+  "live tail after 10.5 s video": NaN
+ },
+ "gain envelope timing: shift that best matches the product gain curve": {
+  "live": {
+   "best clock shift (s)": 0.02,
+   "rmse at best shift": 0.0012685787487977196
+  },
+  "export": {
+   "best clock shift (s)": 0.02,
+   "rmse at best shift": 0.0012685787487977196
+  }
+ },
+ "table": [
+  {
+   "t": 0.25,
+   "expected music": 0.067,
+   "live music": 0.06,
+   "export music": 0.06,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 0.75,
+   "expected music": 0.2,
+   "live music": 0.194,
+   "export music": 0.194,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 1.25,
+   "expected music": 0.333,
+   "live music": 0.327,
+   "export music": 0.327,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 1.75,
+   "expected music": 0.4,
+   "live music": 0.399,
+   "export music": 0.399,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 2.25,
+   "expected music": 0.4,
+   "live music": 0.401,
+   "export music": 0.401,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 2.75,
+   "expected music": 0.353,
+   "live music": 0.375,
+   "export music": 0.375,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 3.25,
+   "expected music": 0.12,
+   "live music": 0.12,
+   "export music": 0.12,
+   "expected voice": 0.275,
+   "live voice": 0.256,
+   "export voice": 0.256
+  },
+  {
+   "t": 3.75,
+   "expected music": 0.12,
+   "live music": 0.121,
+   "export music": 0.121,
+   "expected voice": 0.275,
+   "live voice": 0.256,
+   "export voice": 0.256
+  },
+  {
+   "t": 4.25,
+   "expected music": 0.12,
+   "live music": 0.12,
+   "export music": 0.12,
+   "expected voice": 0.275,
+   "live voice": 0.256,
+   "export voice": 0.256
+  },
+  {
+   "t": 4.75,
+   "expected music": 0.12,
+   "live music": 0.12,
+   "export music": 0.12,
+   "expected voice": 0.275,
+   "live voice": 0.256,
+   "export voice": 0.256
+  },
+  {
+   "t": 5.25,
+   "expected music": 0.12,
+   "live music": 0.12,
+   "export music": 0.12,
+   "expected voice": 0.275,
+   "live voice": 0.256,
+   "export voice": 0.256
+  },
+  {
+   "t": 5.75,
+   "expected music": 0.12,
+   "live music": 0.12,
+   "export music": 0.12,
+   "expected voice": 0.218,
+   "live voice": 0.209,
+   "export voice": 0.209
+  },
+  {
+   "t": 6.25,
+   "expected music": 0.237,
+   "live music": 0.226,
+   "export music": 0.226,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 6.75,
+   "expected music": 0.4,
+   "live music": 0.401,
+   "export music": 0.401,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 7.25,
+   "expected music": 0.4,
+   "live music": 0.401,
+   "export music": 0.401,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 7.75,
+   "expected music": 0.4,
+   "live music": 0.401,
+   "export music": 0.401,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 8.25,
+   "expected music": 0.4,
+   "live music": 0.399,
+   "export music": 0.399,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 8.75,
+   "expected music": 0.333,
+   "live music": 0.339,
+   "export music": 0.339,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 9.25,
+   "expected music": 0.2,
+   "live music": 0.206,
+   "export music": 0.206,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  },
+  {
+   "t": 9.75,
+   "expected music": 0.067,
+   "live music": 0.073,
+   "export music": 0.073,
+   "expected voice": 0.0,
+   "live voice": 0.0,
+   "export voice": 0.0
+  }
+ ]
+}

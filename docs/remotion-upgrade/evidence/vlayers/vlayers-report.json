@@ -1,0 +1,432 @@
+{
+ "checks": [
+  {
+   "id": "cuts: decoded output frames equal the source frames at the times the cut list predicts, for segments [6-8],[1-3],[9-11 at 2x] (blue = phase within 12; red within 18, closer than the frame one second away; the browser limited-range handling lowers dark reds by up to 16)",
+   "ok": true,
+   "rows": [
+    {
+     "t": 0.25,
+     "outRed": 120,
+     "srcRedAtExpected": 123,
+     "outBlue": 186,
+     "srcBlueAtExpected": 185,
+     "srcRedOneSecondOff": 143,
+     "expectedSourceSeconds": 6.25
+    },
+    {
+     "t": 0.75,
+     "outRed": 135,
+     "srcRedAtExpected": 134,
+     "outBlue": 59,
+     "srcBlueAtExpected": 59,
+     "srcRedOneSecondOff": 155,
+     "expectedSourceSeconds": 6.75
+    },
+    {
+     "t": 1.5,
+     "outRed": 151,
+     "srcRedAtExpected": 148,
+     "outBlue": 124,
+     "srcBlueAtExpected": 124,
+     "srcRedOneSecondOff": 168,
+     "expectedSourceSeconds": 7.5
+    },
+    {
+     "t": 1.95,
+     "outRed": 161,
+     "srcRedAtExpected": 158,
+     "outBlue": 8,
+     "srcBlueAtExpected": 6,
+     "srcRedOneSecondOff": 178,
+     "expectedSourceSeconds": 7.95
+    },
+    {
+     "t": 2.05,
+     "outRed": 4,
+     "srcRedAtExpected": 20,
+     "outBlue": 238,
+     "srcBlueAtExpected": 237,
+     "srcRedOneSecondOff": 40,
+     "expectedSourceSeconds": 1.05
+    },
+    {
+     "t": 2.5,
+     "outRed": 20,
+     "srcRedAtExpected": 29,
+     "outBlue": 126,
+     "srcBlueAtExpected": 126,
+     "srcRedOneSecondOff": 49,
+     "expectedSourceSeconds": 1.5
+    },
+    {
+     "t": 3.5,
+     "outRed": 42,
+     "srcRedAtExpected": 49,
+     "outBlue": 128,
+     "srcBlueAtExpected": 126,
+     "srcRedOneSecondOff": 68,
+     "expectedSourceSeconds": 2.5
+    },
+    {
+     "t": 3.95,
+     "outRed": 53,
+     "srcRedAtExpected": 57,
+     "outBlue": 8,
+     "srcBlueAtExpected": 8,
+     "srcRedOneSecondOff": 79,
+     "expectedSourceSeconds": 2.95
+    },
+    {
+     "t": 4.05,
+     "outRed": 183,
+     "srcRedAtExpected": 181,
+     "outBlue": 221,
+     "srcBlueAtExpected": 228,
+     "srcRedOneSecondOff": 200,
+     "expectedSourceSeconds": 9.1
+    },
+    {
+     "t": 4.25,
+     "outRed": 195,
+     "srcRedAtExpected": 189,
+     "outBlue": 122,
+     "srcBlueAtExpected": 125,
+     "srcRedOneSecondOff": 209,
+     "expectedSourceSeconds": 9.5
+    },
+    {
+     "t": 4.75,
+     "outRed": 215,
+     "srcRedAtExpected": 209,
+     "outBlue": 117,
+     "srcBlueAtExpected": 125,
+     "srcRedOneSecondOff": 229,
+     "expectedSourceSeconds": 10.5
+    }
+   ]
+  },
+  {
+   "id": "cuts: exported duration is the total of the segments (5 s), not the 12 s source",
+   "ok": true,
+   "duration": 5.013333
+  },
+  {
+   "id": "cuts: audio follows the segments (tone = 300 + 100 x source second: 900, 1000, 400, 500 Hz)",
+   "ok": true,
+   "audRows": [
+    {
+     "window": [
+      0.2,
+      0.8
+     ],
+     "expectHz": 900,
+     "relative": {
+      "900.0": 1,
+      "1000.0": 0.001,
+      "400.0": 0,
+      "500.0": 0,
+      "1300.0": 0
+     },
+     "peakHz": 900,
+     "rms": 0.3515
+    },
+    {
+     "window": [
+      1.2,
+      1.8
+     ],
+     "expectHz": 1000,
+     "relative": {
+      "900.0": 0.001,
+      "1000.0": 1,
+      "400.0": 0,
+      "500.0": 0,
+      "1300.0": 0
+     },
+     "peakHz": 1000,
+     "rms": 0.3536
+    },
+    {
+     "window": [
+      2.2,
+      2.8
+     ],
+     "expectHz": 400,
+     "relative": {
+      "900.0": 0,
+      "1000.0": 0,
+      "400.0": 1,
+      "500.0": 0.001,
+      "1300.0": 0
+     },
+     "peakHz": 400,
+     "rms": 0.3515
+    },
+    {
+     "window": [
+      3.2,
+      3.8
+     ],
+     "expectHz": 500,
+     "relative": {
+      "900.0": 0,
+      "1000.0": 0,
+      "400.0": 0,
+      "500.0": 1,
+      "1300.0": 0
+     },
+     "peakHz": 500,
+     "rms": 0.3556
+    }
+   ]
+  },
+  {
+   "id": "cuts: 3 kHz source clicks land at the output times the segments predict (0,1 | 2,3 | 4.5 s)",
+   "ok": true,
+   "clicksFound": [
+    0.01,
+    1.02,
+    2.02,
+    3.02,
+    4.5
+   ],
+   "expectedAround": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4.5,
+    5
+   ]
+  },
+  {
+   "id": "cuts: source seconds outside the segments are not heard as clicks (no extra clicks: 2.0 is the start of seg 2 = src 1.0, still allowed)",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "id": "cuts: live Player at frame 75 shows source second 1.50",
+   "ok": true,
+   "previewRed": 22,
+   "expectedRed": 30
+  },
+  {
+   "id": "cuts: live Player at frame 20 shows source second 6.67",
+   "ok": true,
+   "previewRed": 134,
+   "expectedRed": 133
+  },
+  {
+   "id": "control: no videoSegments -> plays from source second 0 (blue ~ 128 at 0.5 s: second-0 phase)",
+   "ok": true,
+   "px": [
+    0,
+    116,
+    126
+   ]
+  },
+  {
+   "id": "PiP: nothing drawn before its start frame (t=0.5 s) and after its end frame (t=3.5 s)",
+   "ok": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "PiP: window box at the expected position and size (x 0.75/y 0.75, width 0.3 -> 576x324 px) while visible",
+   "ok": true,
+   "measured": {
+    "x0": 1152,
+    "y0": 648,
+    "x1": 1728,
+    "y1": 972,
+    "n": 178740
+   },
+   "expected": {
+    "x0": 1152,
+    "y0": 648,
+    "x1": 1728,
+    "y1": 972
+   }
+  },
+  {
+   "id": "PiP trim: the window shows its clip from second 4 (output equals the source decoded at 4 + t - 1, and not the untrimmed clip)",
+   "ok": true,
+   "pipRows": [
+    {
+     "t": 1.5,
+     "outRed": 84,
+     "srcRedAtTrimmedTime": 88,
+     "srcRedIfNotTrimmed": 19,
+     "expectedSourceSeconds": 4.5
+    },
+    {
+     "t": 2.5,
+     "outRed": 107,
+     "srcRedAtTrimmedTime": 109,
+     "srcRedIfNotTrimmed": 39,
+     "expectedSourceSeconds": 5.5
+    }
+   ]
+  },
+  {
+   "id": "PiP rounded corner (radius 0.06): the very corner still shows the main video, a point 40 px inside shows the PiP",
+   "ok": true,
+   "corner": [
+    25,
+    57,
+    58
+   ],
+   "cornerMain": [
+    24,
+    57,
+    58
+   ],
+   "inside": [
+    20,
+    43,
+    44
+   ],
+   "insideMain": [
+    24,
+    57,
+    58
+   ]
+  },
+  {
+   "id": "PiP audio: unmuted run contains the PiP tone (700 Hz), muted run and main-only do not",
+   "ok": true,
+   "unmuted": {
+    "relative": {
+     "700.0": 1,
+     "800.0": 0,
+     "440.0": 0.25
+    },
+    "peakHz": 700,
+    "rms": 0.3639
+   },
+   "muted": {
+    "relative": {
+     "700.0": 0,
+     "800.0": 0,
+     "440.0": 1
+    },
+    "peakHz": 440,
+    "rms": 0.0881
+   },
+   "mainOnly": {
+    "relative": {
+     "700.0": 0,
+     "800.0": 0,
+     "440.0": 1
+    },
+    "peakHz": 440,
+    "rms": 0.0881
+   }
+  },
+  {
+   "id": "PiP audio stops when the layer ends (no PiP tone after 3 s)",
+   "ok": true,
+   "after": {
+    "relative": {
+     "700.0": 0,
+     "800.0": 0,
+     "900.0": 0,
+     "440.0": 1
+    },
+    "peakHz": 440,
+    "rms": 0.0879
+   }
+  },
+  {
+   "id": "PiP: live Player at frame 60 (2.0 s) shows the PiP clip at source second 5, in the same place as the export",
+   "ok": true,
+   "previewPixel": [
+    96,
+    132,
+    254
+   ],
+   "sourceAt5": [
+    99,
+    126,
+    254
+   ]
+  }
+ ],
+ "cuts-a": {
+  "bytes": 2128850,
+  "ms": 4535,
+  "frames": 150,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "cutsProbe": {
+  "programs": [],
+  "streams": [
+   {
+    "codec_type": "video",
+    "nb_frames": "150"
+   },
+   {
+    "codec_type": "audio",
+    "nb_frames": "236"
+   }
+  ],
+  "format": {
+   "duration": "5.013333"
+  }
+ },
+ "cuts3rdSegmentAudio": {
+  "relative": {
+   "1200.0": 0,
+   "2400.0": 1,
+   "1300.0": 0,
+   "1400.0": 0
+  },
+  "peakHz": 2400,
+  "rms": 0.3506
+ },
+ "cuts-none": {
+  "bytes": 852272,
+  "ms": 1737,
+  "frames": 60,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "pip-main": {
+  "bytes": 459154,
+  "ms": 4202,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "pip-on": {
+  "bytes": 812608,
+  "ms": 4056,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "pip-muted": {
+  "bytes": 815360,
+  "ms": 4208,
+  "frames": 120,
+  "fps": 30,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

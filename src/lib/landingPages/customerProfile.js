@@ -92,6 +92,7 @@ export function profileFromSaved(saved) {
     hours: hoursFromSaved(p.opening_hours),
     slogan: clip(p.brand?.slogan, 160),
     headline: clip(p.brand?.headline, 160),
+    brandColor: hexColor((Array.isArray(p.brand?.colors) ? p.brand.colors[0] : '') || p.brand?.primary_color),
   };
   const any = out.testimonials.length || out.hours || out.products.length || out.services.length || out.offers.length || out.ctas.length || out.sellingPoints.length || out.slogan || out.headline;
   return any ? out : null;
@@ -176,7 +177,7 @@ export function normalizeCustomer(raw, kind, extra = {}) {
     // a row imported in the Personalize hub / contact importer: { firstName, lastName, email, phone, company, title, city }
     const n = splitName(raw.name);
     Object.assign(c.tokens, { firstname: first(raw.firstName, raw.firstname, n.firstname), lastname: first(raw.lastName, raw.lastname, n.lastname), company: first(raw.company), role: first(raw.title, raw.role), city: first(raw.city, raw.location), companylogo: httpsUrl(raw.companylogo || raw.logoUrl) });
-    Object.assign(c.business, { name: first(raw.company), phone: phoneNumber(raw.phone), website: websiteUrl(raw.website) });
+    Object.assign(c.business, { name: first(raw.company), industry: first(raw.industry), phone: phoneNumber(raw.phone), website: websiteUrl(raw.website) });
     c.email = emailOk(raw.email);
     c.brand = { accent: '', logoUrl: c.tokens.companylogo };
     return finish(c, 'contact', raw.id);
@@ -314,21 +315,21 @@ const fromHost = (url) => { try { return `From ${new URL(url).hostname.replace(/
 const PLACEHOLDER_QUOTE = /^Add a quote you have permission to use\.?$/i;
 
 /**
- * Write the facts the user confirmed into a page's Puck data. Pure: returns { data, applied }.
+ * Write the facts the user confirmed into a page's editor data. Pure: returns { data, applied }.
  *   confirmed.testimonials: [{ text, author, source }]  the user said they may quote these
  *   confirmed.hours:        { lines, source }           the user said these hours are current
  * Testimonials replace the placeholder quotes of the first testimonial card (author as name, the site as the
  * source line); a page with no testimonial card is left alone. Hours go on the footer line. Nothing is
  * written for an item that is not in `confirmed`, and an item without its author or source page is skipped.
  */
-export function applyConfirmedFacts(puckData, confirmed) {
+export function applyConfirmedFacts(editorData, confirmed) {
   confirmed = confirmed || {};
   let data;
   try {
-    data = JSON.parse(JSON.stringify(puckData || {}));
+    data = JSON.parse(JSON.stringify(editorData || {}));
   } catch {
     // data that cannot be copied (a cycle, a BigInt) is returned as it was, with nothing applied
-    return { data: puckData || {}, applied: [] };
+    return { data: editorData || {}, applied: [] };
   }
   const applied = [];
   if (!Array.isArray(data.content)) return { data, applied };

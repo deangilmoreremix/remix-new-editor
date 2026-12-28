@@ -1,5 +1,6 @@
 // Electron embedded production server: a 127.0.0.1 HTTP server provides the same full stack as dev —
-// ① seedKeystore(.env.local, cwd semantics are consistent with dev; the packaged version is main first chdir userData)
+// ① seedDesktopEnv(.env.local, cwd semantics are consistent with dev; the packaged version is main first chdir userData):
+//    keys go to the keystore, the documented process-env settings to process.env (desktop/env-seed.ts)
 // ② /llm is mounted by the shared server plugin, /assemblyai injects the key here
 // ③ Zero modification and mounting of server plugin (the measured dependency is only middlewares.use + config.logger)
 // ④ /media/uploads Direct reading of assets at runtime + dist/ static cover (desktop/static-files.ts)
@@ -9,14 +10,17 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { resolve } from 'node:path';
 import type { ViteDevServer } from 'vite';
 import { serverPlugins } from '../server/plugins/index.ts';
-import { getKey, seedKeystore } from '../server/keystore.ts';
+import type { ConfirmSkillExecution } from '../server/plugins/skill-exec.ts';
+import { getKey } from '../server/keystore.ts';
 import { trustedEditorRequest } from '../server/editor-auth.ts';
+import { trustedLoopback } from '../server/project-store-http-auth.ts';
 import { proxyMiddleware, type ProxyRoute } from '../server/proxy.ts';
-import { parseEnvText } from './env-file.ts';
+import { seedDesktopEnv } from './env-seed.ts';
 import { createMiniConnect, type MiniConnect } from './mini-connect.ts';
 import { listenWithAffinity } from './embedded-port.ts';
 import { runtimeProfile } from '../server/runtime-profile.ts';
 import { distStaticMiddleware, uploadsMiddleware } from './static-files.ts';
+import { registerProductAssetRoot } from '../server/product-assets.ts';
 
 export interface EmbeddedServer {
   server: Server;
@@ -26,7 +30,7 @@ export interface EmbeddedServer {
 
 async function seedFromEnvLocal(): Promise<void> {
   const text = await readFile(resolve(process.cwd(), '.env.local'), 'utf8').catch(() => '');
-  seedKeystore(parseEnvText(text));
+  seedDesktopEnv(text);
 }
 
 function assemblyHeaders(): Record<string, string> {
@@ -70,13 +74,24 @@ export function mountAssemblyAiProxy(
   app.use('/assemblyai', proxyMiddleware(route));
 }
 
-export async function startEmbeddedServer(distDir: string): Promise<EmbeddedServer> {
+export async function startEmbeddedServer(distDir: string, confirmSkillExecution?: ConfirmSkillExecution): Promise<EmbeddedServer> {
+  // Product files (fonts, voice samples, LUTs, …) live in resources/dist when packaged.
+  registerProductAssetRoot(distDir);
   await seedFromEnvLocal();
 
   const app = createMiniConnect((err) => {
     console.error('[embedded-server]', err instanceof Error ? err.message : err);
   });
   const server = createServer((req, res) => app.handle(req, res));
+
+  // Check the peer and Host before any proxy, plugin, or static file handler.
+  // Individual routes still enforce their own Origin, Fetch Metadata and token rules.
+  app.use((req, res, next) => {
+    if (trustedLoopback(req)) return next();
+    req.resume();
+    res.writeHead(403, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ error: 'Forbidden' }));
+  });
 
   // Authorize the renderer request before the proxy can inject the provider key.
   mountAssemblyAiProxy(app);
@@ -93,7 +108,7 @@ export async function startEmbeddedServer(distDir: string): Promise<EmbeddedServ
       },
     },
   } as unknown as ViteDevServer;
-  for (const plugin of serverPlugins({ projectStoreHttp: true })) {
+  for (const plugin of serverPlugins({ projectStoreHttp: true, confirmSkillExecution })) {
     const hook = plugin.configureServer;
     const fn = typeof hook === 'function' ? hook : hook?.handler;
     await fn?.call(plugin as never, fake);

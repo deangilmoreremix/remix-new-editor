@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../vendor/dependency-injection/Loader/schema/services.schema.json
+parameters:
+    # edge-tts, which synthesizes Edge's neural voices (EDGE_TTS for another path).
+    edge_tts_default: '%kernel.project_dir%/var/edge-tts/bin/edge-tts'
+    # Where the Pocket TTS server fetches the French voices, this app's public/voices/ (POCKET_VOICES_URL; the server
+    # itself is POCKET_TTS_URL, unset by default: edge-tts speaks then).
+    pocket_voices_default: 'http://127.0.0.1/voices'
+    # Lines already said, kept as MP3 or WAV (VOICES_DIR for another directory, a Docker volume for instance).
+    voices_dir: '%kernel.project_dir%/var/voices'
+    # Sessions in production (SESSION_SAVE_PATH for another directory).
+    sessions_dir: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        # Value objects, never services: entities, enums, models, the models' answers and the forms' data.
+        exclude:
+            - '../src/Entity/'
+            - '../src/Enum/'
+            - '../src/Model/'
+            - '../src/Ai/Output/'
+            - '../src/Form/Data/'
+            - '../src/Kernel.php'
+
+    # SQLite leaves foreign keys unchecked unless asked: the mapping's ON DELETE CASCADE / SET NULL then apply, in every
+    # environment, tests included.
+    Doctrine\DBAL\Driver\AbstractSQLiteDriver\Middleware\EnableForeignKeys:
+        tags: [doctrine.middleware]
+
+
+when@test:
+    parameters:
+        ai_test_timeout: 600
+        # The tests' own voice cache, apart from the one used in development.
+        voices_dir: '%kernel.project_dir%/var/voices_test'
+    services:
+        # Tests never reach the network: a scripted language model, and no voice synthesis.
+        ai.platform.generic.decroche:
+            class: Symfony\AI\Platform\Platform
+            factory: ['App\Tests\Fake\TestPlatform', 'platform']
+            # The dispatcher carries Symfony AI's structured output subscriber, as on the real platform. With
+            # PROVIDER_TEST_REAL=1 the platform is the real one, over the credential-guarding `ai.http_client` (see TestPlatform).
+            arguments: ['@event_dispatcher', '@ai.http_client']
+        # Same client as config/packages/ai.yaml, with a timeout a test can shorten (PROVIDER_TEST_TIMEOUT, seconds).
+        ai.http_client:
+            class: Symfony\Contracts\HttpClient\HttpClientInterface
+            factory: ['@http_client', 'withOptions']
+            arguments:
+                - headers: '%env(json:AI_HEADERS)%'
+                  timeout: '%env(float:default:ai_test_timeout:PROVIDER_TEST_TIMEOUT)%'
+                  max_duration: 900
+        App\Voice\SpeechSynthesizer:
+            class: App\Tests\Fake\SilentSynthesizer

@@ -1,0 +1,1960 @@
+# The example team and its debriefed calls, loaded by `app:install --demo`: the home page, the progress, the team
+# view and the MCP statistics have something to show at once. Dates count back from the install (days_ago), the
+# lines from the call's start (second). Debriefs are stored as the coach wrote them (App\Call\Coach\Debrief).
+# "manager" is the manager the install creates (their address and password come from the install), the others sellers.
+team:
+  manager:
+    name: 'Alex Morgan'
+    profile: 'Sales lead for three years, I sell dedicated software teams and technical audits to SMEs.'
+  junior:
+    name: 'Jordan Lee'
+    email: jordan.lee@decroche.test
+    profile: 'Junior seller, six months in, I mostly call back inbound leads.'
+calls:
+  -
+    seller: manager
+    days_ago: 19
+    scenario:
+      title: 'Check‑in with Toulouse tourism client – uncover AI recommendation need'
+      type: discovery
+      difficulty: 1
+      minutes: 8
+      context: 'You are about to call a satisfied client who used a dedicated team for their booking engine. They are happy with the delivery and maintenance, but you suspect they may have a new AI‑driven project. The call is to gauge any emerging needs and secure a follow‑up meeting.'
+      goal: 'Identify any new need, determine the decision‑maker for that need, and secure a detailed discovery meeting.'
+      objectives:
+        - 'Detect whether TravelWays is planning an AI recommendation project'
+        - 'Identify the owner of that project (CDO) and the approval process'
+        - 'Book a 30‑minute video call with Etixio’s CTO to discuss a POC'
+      material: |-
+        Client: TravelWays SARL – tourism & travel, 400 employees, headquartered in Toulouse.
+        Current Etixio engagement: Dedicated team of 5 developers (PHP/Symfony) since March 2026, 12‑month contract, ended March 2027, maintenance hand‑over completed June 2026.
+        Recent project: Booking engine modernization – delivered on time, budget €240 k, code fully owned by TravelWays.
+        Reported satisfaction: 9/10 on delivery, communication praised, data‑privacy compliance confirmed.
+        Potential interest: AI‑based personalized itinerary recommendation engine (mentioned informally in November 2026).
+        Next steps: Explore proof‑of‑concept, gauge budget and timeline.
+      persona:
+        name: 'Emma Lefèvre'
+        role: 'Head of Product Development'
+        company: 'TravelWays SARL, tourism & travel, 400 employees, Toulouse'
+        personality: 'Emma is upbeat and loves to sprinkle humor into conversations – she’ll often say “C’est la vie!” when things get tricky. She speaks fluent French and English, cares deeply about data‑privacy for travelers, and is an amateur photographer who frequently shares travel pics on her phone.'
+        gender: f
+        tone: relaxed
+      opening: 'Hi, this is Emma from TravelWays – just catching a quick breath between flights!'
+      brief:
+        budget: '€120 k allocated for a 6‑month AI proof‑of‑concept, with a potential follow‑on budget of €300‑€350 k for full production.'
+        pain: 'We need a partner that can prototype the recommendation engine quickly, handle sensitive passport and payment data safely, and speak French. Our internal team is already at capacity with the upcoming holiday season.'
+        decision: 'The Chief Digital Officer, Claire Bernard, owns the AI project and will present the final recommendation to the CEO after a two‑month evaluation. A short internal review is required before signing any contract.'
+        objections: '"We''ve had offshore quality issues before"; "The time‑zone difference could disrupt our sprint cadence"; "We’re worried about GDPR compliance handling passport data outside the EU"'
+        'yes': 'If Etixio can show a clear AI roadmap, guarantee French‑speaking staff, and outline GDPR‑compliant architecture within a 30‑minute CTO call, Emma will schedule that call next week.'
+        secret: 'TravelWays is also evaluating a competitor offering a 30‑day free trial for AI development, but their proposal lacks GDPR safeguards. If Etixio can emphasize our strict data‑privacy measures, we could win the deal.'
+        setup: 'You know Etixio as the provider of the dedicated dev team that just finished the booking engine upgrade. You’ve heard we’re strong on AI and GDPR, and you’re looking at internal ideas for a personalized travel recommendation engine. You’re in a good mood after the recent project success but need to move fast on the AI proof‑of‑concept.'
+      situation:
+        key: new_needs_check_in
+        label: 'Account follow-up: any new needs?'
+        emoji: 🌱
+        family: client
+        direction: outgoing
+        material: 'The client sheet'
+        pitch: 'The salesperson calls a satisfied client (dedicated team, application maintenance or completed fixed-price project) to check in and detect new needs. The client does not think of Etixio for their other topics (an AI agent, a POC to industrialize, an audit, a CTO leaving, another product team…), but an opportunity exists if the right questions are asked.'
+        objectives:
+          - 'Detect a new need'
+          - 'Identify who owns that need'
+          - 'Get a meeting on that topic'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Weekly product team sync'
+          -
+            when: '2026-11-16 11:30'
+            minutes: 30
+            what: 'Client call with tour operator partner'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 45
+            what: 'Review of booking engine metrics'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 60
+            what: 'Sprint planning with dev team'
+          -
+            when: '2026-11-17 15:00'
+            minutes: 30
+            what: 'Internal GDPR audit meeting'
+          -
+            when: '2026-11-18 09:30'
+            minutes: 60
+            what: 'Design workshop for new features'
+          -
+            when: '2026-11-18 13:00'
+            minutes: 30
+            what: 'One‑on‑one with CDO (Claire Bernard)'
+          -
+            when: '2026-11-19 10:00'
+            minutes: 60
+            what: 'Vendor evaluation session'
+          -
+            when: '2026-11-20 09:00'
+            minutes: 60
+            what: 'Team stand‑up'
+          -
+            when: '2026-11-20 14:30'
+            minutes: 45
+            what: 'Budget review meeting'
+          -
+            when: '2026-11-23 10:00'
+            minutes: 60
+            what: 'Quarterly performance review'
+          -
+            when: '2026-11-23 16:00'
+            minutes: 30
+            what: 'Coffee break – informal chat'
+          -
+            when: '2026-11-24 09:30'
+            minutes: 60
+            what: 'Technical debt grooming'
+          -
+            when: '2026-11-24 13:00'
+            minutes: 30
+            what: 'Vendor contract renewal prep'
+          -
+            when: '2026-11-27 10:00'
+            minutes: 60
+            what: 'Executive steering committee'
+        sources:
+          -
+            key: crm_notes
+            label: 'CRM Notes'
+            description: 'Internal CRM entries about past Etixio engagements'
+            entries:
+              - { title: '2026‑10‑12 – Dedicated Team Completion', when: '2026-10-12', details: [{ name: Status, value: Closed }, { name: 'Team Size', value: '5 devs' }, { name: Project, value: 'Booking engine upgrade' }, { name: 'Client Feedback', value: 'Very satisfied, mentioned AI interest' }], note: 'The client praised delivery speed and asked whether we could help with an AI recommendation engine.' }
+              - { title: '2026‑11‑01 – AI Interest Logged', when: '2026-11-01', details: [{ name: Interest, value: 'AI‑driven itinerary recommendation' }, { name: Budget, value: 'Not yet defined' }, { name: Owner, value: 'Claire Bernard' }], note: 'No concrete budget yet, but the client wants a partner with French‑speaking AI expertise.' }
+              - { title: '2026‑11‑09 – Email from CDO', when: '2026-11-09', details: [{ name: From, value: 'Claire Bernard' }, { name: Subject, value: 'AI recommendation engine POC' }, { name: 'Requested Partner', value: 'French‑speaking, quick prototype' }], note: 'She emphasised GDPR compliance and rapid start.' }
+          -
+            key: support_tickets
+            label: 'Support Tickets'
+            description: 'Tickets raised by TravelWays support team'
+            entries:
+              - { title: 'Ticket #4521 – Data‑privacy audit', when: '2026-11-05', details: [{ name: Module, value: Travel‑Insights }, { name: Priority, value: High }, { name: Status, value: Pending }], note: 'Request for an audit of GDPR compliance for the upcoming AI module.' }
+              - { title: 'Ticket #4530 – Performance issue', when: '2026-11-12', details: [{ name: Component, value: 'Search API' }, { name: Impact, value: Medium }, { name: Status, value: Resolved }], note: 'Resolved quickly by Etixio team during maintenance phase.' }
+              - { title: 'Ticket #4542 – Feature request', when: '2026-11-14', details: [{ name: Feature, value: 'User‑generated travel tips' }, { name: Priority, value: Low }, { name: Status, value: Open }], note: 'Potential future enhancement, not directly related to AI POC.' }
+          -
+            key: project_schedule
+            label: 'Project Schedule'
+            description: 'Internal schedule for the planned AI POC'
+            entries:
+              - { title: 'Travel‑Insights AI POC – Start', when: '2027-01-15', details: [{ name: 'Planned Duration', value: '6 months' }, { name: Budget, value: '€130 k' }, { name: Status, value: 'Pending approval' }], note: 'Start date is mid‑January, budget slightly higher than initial estimate.' }
+              - { title: 'Travel‑Insights AI POC – Milestone 1', when: '2027-03-01', details: [{ name: Goal, value: 'Prototype recommendation engine' }, { name: Deliverable, value: 'Demo with sample data' }, { name: Status, value: 'Not started' }], note: 'Requires LLM integration and data anonymisation.' }
+              - { title: 'Travel‑Insights AI POC – Review', when: '2027-04-30', details: [{ name: Goal, value: 'Internal evaluation' }, { name: 'Decision Needed', value: 'Proceed to production' }, { name: Status, value: Planned }], note: 'Decision will involve CDO and CEO.' }
+          -
+            key: email_thread
+            label: 'Email Thread'
+            description: 'Correspondence about AI partner search'
+            entries:
+              - { title: '2026‑11‑09 – CDO to CTO', when: '2026-11-09', details: [{ name: From, value: 'Claire Bernard' }, { name: To, value: 'Etixio CTO' }, { name: Subject, value: 'AI recommendation engine partner request' }], note: 'She wrote: “We need a partner that can quickly prototype a recommendation engine using LLMs; prefer French‑speaking team with AI expertise.”' }
+              - { title: '2026‑11‑10 – Reply from Etixio', when: '2026-11-10', details: [{ name: From, value: 'Julien Goumet' }, { name: To, value: 'Claire Bernard' }, { name: Subject, value: 'Re: AI recommendation engine partner request' }], note: 'Sent a brief overview of our AI services and proposed a 30‑minute CTO call.' }
+              - { title: '2026‑11‑12 – Internal note', when: '2026-11-12', details: [{ name: Author, value: 'Emma Lefèvre' }, { name: Note, value: 'Check if competitor’s free‑trial offer meets GDPR needs' }], note: 'Emma flagged the competitor proposal for internal review.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Hi Emma, this is Alex from Etixio—I’m calling to see how the booking engine is working for you and to share how our offshore AI teams can help accelerate your upcoming projects.'
+        second: 7
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Alex, hi! Honestly, the booking engine’s been running like clockwork – the team really nailed it. What’s this about AI teams?'
+        second: 7
+      -
+        speaker: seller
+        text: 'Sure thing, Emma—our Madagascar and Mauritius AI specialists can boost any project, from smart recommendations to data analytics, all at just €200 a day per developer, fully owned code.'
+        second: 29
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Hold on, a personalized recommendation engine is exactly what’s been floating around here lately. But €200 a day sounds almost too good – what’s the catch?'
+        second: 29
+      -
+        speaker: seller
+        text: 'Absolutely, Emma—our AI experts can build that recommendation engine quickly, with full code ownership, and at just €200 a day, no hidden fees, and we’ll handle everything end‑to‑end.'
+        second: 52
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Look, that’s tempting, but what really matters to me is speed and trust – we’re handling passport and payment data, and my own team’s already drowning with the holiday season coming. Can you actually move fast on a proof of concept?'
+        second: 52
+      -
+        speaker: seller
+        text: 'Absolutely, Emma—our AI team can spin up a proof‑of‑concept in just a few weeks, handling all data securely, delivering rapid results, and keeping everything under full code ownership for you.'
+        second: 80
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'A few weeks, that’s the kind of thing I need to hear – my internal folks are maxed out until January, so we really can’t do this ourselves. But here’s my worry: passport data leaving the EU, that keeps me up at night.'
+        second: 80
+      -
+        speaker: seller
+        text: 'Absolutely, Emma—our team follows strict GDPR protocols, encrypts all passport data, and operates on secure EU‑compliant servers, so your information stays safe while we deliver the AI solution fast.'
+        second: 109
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'C’est la vie, that’s exactly the kind of reassurance I wanted to hear. You know, we’ve been burned before by offshore quality, so I’m a bit cautious – who’d actually be working on it, and would they speak French?'
+        second: 109
+      -
+        speaker: seller
+        text: 'Absolutely, Emma—our dedicated French‑speaking AI engineers in Madagascar and Mauritius will handle everything, delivering top‑quality results at just €200 a day, and I’ll email you our full brochure right away.'
+        second: 136
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'French-speaking engineers, that helps a lot – half my team would rather explain things in French over coffee. What kind of timeline are we really talking about, and who leads the project on your side?'
+        second: 136
+      -
+        speaker: seller
+        text: 'Sure, Emma, I’ll email you the full brochure right away and we can set up a quick video call with our CTO next week to go over the details.'
+        second: 163
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'A thirty-minute call with your CTO actually sounds perfect – that’s exactly what I’d need to get the ball rolling. Let me check my week… what days work on your side?'
+        second: 163
+      -
+        speaker: seller
+        text: 'Great, Emma! I’ll send you three available slots for a 30‑minute video call with our CTO—Monday 10 am, Tuesday 2 pm, or Thursday 11 am CET. Which works best for you?'
+        second: 188
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: 'Let me just peek at my calendar here… Thursday at eleven would be lovely, I’m wide open then. Shall I pencil that in?'
+        second: 188
+      -
+        speaker: seller
+        text: 'Great, Thursday at 11 am CET it is. I’ll send the calendar invite and the brief agenda shortly. Thanks for your time, Emma—looking forward to speaking with you then. Goodbye!'
+        second: 209
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Let me double-check that slot… yes, Thursday the nineteenth at eleven works on my end. Perfect, eleven it is – nothing on my calendar then. Let’s lock it in! Done – Thursday the nineteenth at eleven, thirty minutes with your CTO. Looking forward to it, Alex. Have a good one!'
+        second: 209
+    ended_by: persona
+    seconds: 209
+    revealed:
+      - pain
+      - 'yes'
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-19'
+        data:
+          date: '2026-11-19'
+        second: 209
+      -
+        tool: book_meeting
+        summary: '2026-11-19 11:00 · Video call with Etixio CTO – AI recommendation engine POC'
+        data:
+          date: '2026-11-19'
+          time: '11:00'
+          minutes: 30
+          subject: 'Video call with Etixio CTO – AI recommendation engine POC'
+        second: 209
+    score: 37
+    debrief:
+      criteria:
+        discovery:
+          label: 'Needs discovery'
+          score: 3
+          comment: 'The client volunteered the recommendation engine, the passport/payment data, the team being maxed out until January and the past offshore burn, but the seller never explored any of it — no budget, no decision process, no current stack, no volume of data.'
+        questions:
+          label: 'Open questions'
+          score: 2
+          comment: 'Only two questions in the whole call, and both are self-serving ("how the booking engine is working for you", "Which works best for you?"); no open question on the AI project, its owner or its constraints.'
+        listening:
+          label: 'Listening and rephrasing'
+          score: 3
+          comment: 'The seller lets Emma talk and picks up the word "recommendation", but never rephrases or builds on what she says — the "who leads the project on your side?" question is dropped, and every turn restarts the same pitch.'
+        objections:
+          label: 'Handling objections'
+          score: 2
+          comment: 'All three classic objections surface (offshore quality, GDPR on passport data, speed) and all three get the same "Absolutely, Emma" deflection; the GDPR answer invents EU-compliant servers, and the time-zone point is never addressed at all.'
+        value:
+          label: 'Value proposition'
+          score: 2
+          comment: 'Catalogue pitch from the first line: €200/day repeated three times before knowing the need, plus an invented "secure EU-compliant servers" guarantee and a "proof-of-concept in just a few weeks" that the offer does not promise.'
+        closing:
+          label: 'Closing / next step'
+          score: 7
+          comment: 'The seller proposed the CTO call himself with three dated slots, and the client picked Thursday 19th 11:00 — a real booked next step, though the client drove the final lock and the seller hung up before confirming the invite in writing.'
+      summary: 'A warm follow-up call with a satisfied client where the AI need was handed to the seller on a plate and the CTO call got booked — but the seller pitched instead of discovering, quoted the day rate three times, invented an EU-hosting guarantee on the exact topic that worries the client, and never found the CDO or the budget. The next step is real; the qualification behind it is not.'
+      next_step: true
+      outcome: "A 30-minute video call with Etixio's CTO is booked for Thursday 19 November at 11:00 CET on the AI recommendation engine POC, but the seller goes into it knowing nothing about the decision-maker, the budget or the competitor."
+      result: 'CTO call booked, discovery skipped'
+      objectives:
+        -
+          objective: 'Detect whether TravelWays is planning an AI recommendation project'
+          status: partial
+          evidence: 'The project is confirmed, but it was the client who raised it — "a personalized recommendation engine is exactly what''s been floating around here lately" — after the seller''s generic AI pitch; the seller never asked a question to bring it out.'
+        -
+          objective: 'Identify the owner of that project (CDO) and the approval process'
+          status: missed
+          evidence: 'Claire Bernard, the CDO, the two-month evaluation and the internal review never came up; when Emma asked "who leads the project on your side?" the seller answered with the brochure and the CTO call.'
+        -
+          objective: 'Book a 30‑minute video call with Etixio’s CTO to discuss a POC'
+          status: reached
+          evidence: 'The seller offered three slots himself — "Monday 10 am, Tuesday 2 pm, or Thursday 11 am CET" — and the client picked Thursday 19 November at 11:00, confirmed in the calendar.'
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: '€120k allocated for a 6-month AI POC, with €300–350k of production budget behind it'
+          how: '"On a POC like this, what envelope have you set aside — and is it already validated, or does it still need a sign-off?"'
+        -
+          section: decision
+          what: 'Claire Bernard (CDO) owns the AI project, presents to the CEO after a two-month evaluation, and a short internal review is required before signing'
+          how: '"Who owns the AI topic internally — and if we build a POC that convinces you, who else has to say yes before it becomes a contract?"'
+        -
+          section: objections
+          what: 'The three real objections: past offshore quality issues, sprint cadence vs the time difference, GDPR on passport data outside the EU'
+          how: '"When you say you''ve been burned by offshore before, what exactly went wrong — the profiles, the communication, or the delivery?"'
+        -
+          section: secret
+          what: 'A competitor is offering a 30-day free trial for AI development but with weak GDPR safeguards'
+          how: '"Are you looking at other partners on the AI side? What do their proposals look like next to what you need on data privacy?"'
+      best:
+        -
+          quote: "I'll send you three available slots for a 30-minute video call with our CTO—Monday 10 am, Tuesday 2 pm, or Thursday 11 am CET. Which works best for you?"
+          why: 'Concrete, dated, three options, and the seller takes the initiative instead of waiting for the client to propose something.'
+      worst:
+        -
+          quote: 'our team follows strict GDPR protocols, encrypts all passport data, and operates on secure EU-compliant servers, so your information stays safe'
+          why: 'Invented guarantee on the exact point that keeps the client up at night: Etixio delivers from Madagascar, Mauritius and Vietnam, and the offer only commits to GDPR governed by contract (SCCs), named access by role, separate environments and anonymised data.'
+          better: '"Your passport data is the right thing to worry about. We never promise EU hosting — what we do is contractual: standard contractual clauses for transfers outside the EU, named access by role, separate environments, data anonymised wherever possible, and an NDA before anything starts. Our CTO can walk you through the architecture in 30 minutes."'
+        -
+          quote: 'our Madagascar and Mauritius AI specialists can boost any project, from smart recommendations to data analytics, all at just €200 a day per developer, fully owned code.'
+          why: 'Day rate quoted before knowing the need — fourth debrief in a row on this — and Etixio has no public day rate; it also skips the real arguments (profiles you interview and approve, French-speaking leads, code review, tests).'
+          better: '"Before I talk numbers: what''s actually moving on the AI side at TravelWays right now?"'
+      tips:
+        - "Kill the €200/day reflex: it has now come up in four consecutive debriefs. Open with two open questions on the AI project (what's driving it, who owns it) and only give an order of magnitude after the CTO call, as the offer prescribes."
+        - 'Never promise EU hosting again. Learn the real GDPR line by heart — SCCs, named access by role, separate environments, anonymised data, NDA — because it is also your winning difference against the competitor offering a free trial without safeguards (and remember: no free trial, no guaranteed replacement).'
+        - 'Prepare the CTO call as a qualification, not a demo: get Claire Bernard in the room, ask for the €120k POC envelope and the two-month evaluation process, and arrive with the AI diagnostic, the French-speaking profiles and the offshore quality answers (interviews, code review, handover on departure).'
+      speech:
+        voice: true
+        talk_share: 44
+        seller_words: 274
+        persona_words: 345
+        questions: 2
+        open_questions: 2
+        fillers: 2
+        filler_words:
+          right: 2
+        longest: 33
+        wpm: 154
+        reply_delay: 12
+      speech_comment: '44% talk share is acceptable, but with only 2 questions in 4 minutes, 154 wpm and "Absolutely, Emma—" opening almost every turn, this is a pitch monologue rather than a discovery; the client did the work of surfacing her own needs.'
+  -
+    seller: manager
+    days_ago: 13
+    scenario:
+      title: 'Escalated complaint from VenteMax over dedicated team performance'
+      type: unhappy_client
+      difficulty: 1
+      minutes: 8
+      context: 'You have received a call from a client who is visibly frustrated. They run a fast‑growing e‑commerce scale‑up in Toulouse and have been using a dedicated development team from Etixio for the past three months. Their email and project note highlight missed deadlines, a critical production bug, a developer departure, and a disputed invoice amount. They expect a swift resolution and may consider shifting the engagement format.'
+      goal: 'Defuse the client’s anger, uncover the root causes of the delivery problems, and agree on a concrete remediation plan (including next steps and timeline).'
+      objectives:
+        - 'Defuse the anger without making excuses; Understand the real problem; Get agreement on a concrete action plan'
+      material: |-
+        From: Julien Roche, CTO, VenteMax
+        To: sales@etixio.com
+        Date: 2026‑11‑13 09:15
+        Subject: Urgent – Multiple issues with the Madagascar team
+
+        - The Black‑Friday feature set was supposed to be live by 2026‑12‑01; a bug in the checkout flow was discovered on 2026‑11‑10 and is still not resolved.
+        - Senior developer "Anaï Raza" left the team on 2026‑11‑11 without a hand‑over; we have not received any replacement proposal.
+        - Our internal PM has reported that response times from the Madagascar team average 6‑8 hours, far above the <2 hour SLA we discussed.
+        - The invoice for November 2026 (€28 800) includes a senior‑level charge of €4 800 that we never approved; we are withholding that amount until the issues are fixed.
+        - We need an actionable plan before the next sprint review on 2026‑11‑20.
+
+        ---
+        Project note (internal):
+        Current dedicated team: 6 developers (4 senior, 2 mid) based in Madagascar. Ramp‑up started 12 weeks ago. Quarterly budget for Q4 2026 is €120 000, allocated for team fees and a potential technical audit.
+      persona:
+        name: 'Sophie Marchand'
+        role: 'Head of Product'
+        company: 'VenteMax, e‑commerce, 80 employees, Toulouse'
+        personality: 'Sophie speaks fast, with a hint of impatience; she is results‑driven and worries about the upcoming Black‑Friday launch. She often references her love for marathon running, saying she "keeps a steady pace" but cannot afford any more delays now.'
+        gender: f
+        tone: stressed
+      opening: "Hi, this is Sophie Marchand from VenteMax. I'm calling because we have a serious issue with the team you sent over – the Black‑Friday rollout is at risk and we need answers right away."
+      brief:
+        budget: '€120 000 for Q4 2026, with €28 800 already invoiced for November; she is withholding €4 800 of that amount pending resolution.'
+        pain: 'Critical production bug in checkout, senior developer departure, slow response times, and an unexpected senior‑level charge on the invoice – all threatening the Black‑Friday launch.'
+        decision: 'Final decision rests with the CEO, Claire Lefèvre, but Sophie can approve a short‑term audit or CTO‑as‑a‑Service engagement. She expects a proposal by 2026‑11‑20 to present to the board.'
+        objections: '"Your developers are not delivering on time","We’ve been burned before by offshore teams","We can’t afford another month of ramp‑up – we need fixes now"'
+        'yes': 'If Etixio can propose an immediate technical audit (flash) to locate the bug, a senior lead replacement from Mauritius within 2 weeks, and a clear remediation timeline, Sophie will agree to a 1‑month CTO‑as‑a‑Service engagement and release the disputed invoice portion.'
+        secret: 'VenteMax’s internal product roadmap was delayed because their own QA team missed a regression test; the bug could have been caught earlier if they had more thorough internal testing. Sophie is unaware of this and blames Etixio entirely.'
+        setup: 'Sophie knows Etixio provides offshore dedicated teams and has been working with a Madagascar team for three months. She’s frustrated after multiple setbacks and is looking for immediate fixes, but may also be open to restructuring the engagement if the solution is solid.'
+      situation:
+        key: unhappy_client
+        label: 'Unhappy client'
+        emoji: 😤
+        family: client
+        direction: incoming
+        material: "The client's email and the state of the project"
+        pitch: 'An Etixio client (a dedicated team has been working for them in Madagascar or Mauritius for months) calls, angry: delivery delay, production bug, developer leaving, slow responses because of the time difference, disputed invoice… The material is their email and a note on the state of the project. Part of the problem may come from their side.'
+        objectives:
+          - 'Defuse the anger without making excuses'
+          - 'Understand the real problem'
+          - 'Get agreement on a concrete action plan'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Sprint review with internal dev team'
+          -
+            when: '2026-11-16 11:30'
+            minutes: 30
+            what: 'One‑on‑one with senior product manager'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 45
+            what: 'Meeting with finance to finalize November invoice'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 60
+            what: 'Customer support briefing on Black‑Friday prep'
+          -
+            when: '2026-11-18 09:30'
+            minutes: 30
+            what: 'Call with external agency about marketing assets'
+          -
+            when: '2026-11-18 13:00'
+            minutes: 60
+            what: 'Internal risk assessment workshop'
+          -
+            when: '2026-11-19 10:00'
+            minutes: 60
+            what: 'Roadmap alignment session with CTO'
+          -
+            when: '2026-11-20 09:00'
+            minutes: 60
+            what: 'Sprint retrospective (critical – must happen)'
+        sources:
+          -
+            key: invoices
+            label: Invoices
+            description: 'All billing records for the dedicated team'
+            entries:
+              - { title: 'Invoice November 2026', when: '2026-11-01', details: [{ name: Amount, value: '€28 800' }, { name: 'Line items', value: '6 dev × €4 800' }, { name: Status, value: 'Paid in part – €24 000' }, { name: Notes, value: 'Senior charge (€4 800) disputed' }], note: 'Client has held back €4 800 pending resolution of issues.' }
+              - { title: 'Invoice October 2026', when: '2026-10-01', details: [{ name: Amount, value: '€24 000' }, { name: 'Line items', value: '5 dev × €4 800' }, { name: Status, value: Paid }], note: 'No disputes recorded.' }
+              - { title: 'Invoice September 2026', when: '2026-09-01', details: [{ name: Amount, value: '€20 000' }, { name: 'Line items', value: '4 dev × €5 000 (early‑stage rate)' }, { name: Status, value: Paid }], note: 'Initial ramp‑up fee.' }
+          -
+            key: bugs
+            label: 'Bug Tracker'
+            description: 'Production issues logged by the internal QA team'
+            entries:
+              - { title: 'BUG‑2026‑112 Checkout failure', when: '2026-11-10 14:20', details: [{ name: Severity, value: Critical }, { name: Status, value: Open }, { name: 'Assigned to', value: 'Anaï Raza (senior)' }], note: 'Caused by missing payment gateway configuration; still unresolved.' }
+              - { title: 'BUG‑2026‑108 Cart sync lag', when: '2026-11-07 09:45', details: [{ name: Severity, value: Medium }, { name: Status, value: 'In progress' }, { name: 'Assigned to', value: 'Junior dev 2' }], note: 'Performance degradation observed on mobile devices.' }
+              - { title: 'BUG‑2026‑105 UI misalignment on checkout page', when: '2026-10-30 16:00', details: [{ name: Severity, value: Low }, { name: Status, value: Closed }, { name: 'Resolved by', value: 'Senior dev 1' }], note: 'Fixed in sprint 5.' }
+          -
+            key: team_changes
+            label: 'Team Changes Log'
+            description: 'Records of staff turnover within the dedicated team'
+            entries:
+              - { title: 'Departure: Anaï Raza', when: '2026-11-11', details: [{ name: Role, value: 'Senior Full‑stack' }, { name: Location, value: Madagascar }, { name: Reason, value: Personal }], note: 'No hand‑over documentation received; replacement not yet proposed.' }
+              - { title: 'Onboarding: Thierry Léon', when: '2026-11-13', details: [{ name: Role, value: 'Mid‑level Backend' }, { name: Location, value: Madagascar }, { name: Status, value: 'In training' }], note: 'Expected to become productive after 2 weeks.' }
+              - { title: 'Promotion: Senior dev 2 to Lead', when: '2026-11-05', details: [{ name: 'New role', value: 'Technical Lead' }, { name: Location, value: Madagascar }, { name: Notes, value: 'Limited experience managing external clients' }], note: 'Leadership gap observed during bug resolution.' }
+          -
+            key: communications
+            label: 'Communication Log'
+            description: 'Emails and tickets related to response time issues'
+            entries:
+              - { title: 'Ticket #1124 – Delayed response to bug report', when: '2026-11-09 08:15', details: [{ name: 'Submitted by', value: 'Sophie Marchand' }, { name: 'Response time', value: '7 hours' }, { name: Status, value: Open }], note: 'Client expects <2 h SLA.' }
+              - { title: 'Email 2026‑11‑10 – Request for senior replacement', when: '2026-11-10', details: [{ name: From, value: 'Sophie Marchand' }, { name: To, value: sales@etixio.com }, { name: Subject, value: 'Urgent: senior dev left' }], note: 'No reply received by end of day.' }
+              - { title: 'Email 2026‑11‑12 – Invoice dispute notice', when: '2026-11-12', details: [{ name: From, value: 'Sophie Marchand' }, { name: To, value: billing@etixio.com }, { name: Subject, value: 'Dispute €4 800' }], note: 'Holding back payment pending issue resolution.' }
+    lines:
+      -
+        speaker: seller
+        text: "Hi Sophie, I'm Alex from Etixio. I’m really sorry you’re facing these challenges, and I’m here to understand exactly what’s happening and get us back on track."
+        second: 14
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: "Thanks, Alex. The short version is: a critical checkout bug, our senior dev Anaï walked out with no handover, and your team takes six to eight hours to reply. We're bleeding time and we can't afford another delay — what can you actually do this week?"
+        second: 14
+      -
+        speaker: seller
+        text: 'Sure, Sophie, we’ll prioritize the checkout bug and start looking for a replacement for Anaï right away; I’ll have our lead send you a detailed remediation plan by end of day.'
+        second: 43
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: "Let me check something while we talk. A plan by end of day is the bare minimum, honestly. Look — that checkout bug was logged on the tenth, it's still open, and it was sitting with Anaï who's now gone. We're eight days out and I have nothing concrete. And there's the November invoice, twenty‑eight thousand eight hundred, with a senior‑level charge of four thousand eight hundred we never approved."
+        second: 43
+      -
+        speaker: seller
+        text: 'I understand the urgency, Sophie; we’ll have our senior lead review the bug today, start sourcing a replacement for Anaï, and I’ll send you a brief status update by this afternoon.'
+        second: 83
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: "A status update isn't a fix, Alex. We're four days from the sprint review and the CEO wants something she can act on. What I need is someone who can actually find that bug this weekend — do you have a senior lead who can jump in now, not after a four‑week ramp‑up?"
+        second: 83
+      -
+        speaker: seller
+        text: 'Sure, Sophie, I’ll have our senior lead start digging into the bug this afternoon and will coordinate with the team to get a concrete fix plan to you before the sprint review.'
+        second: 116
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Good. But let me be blunt — we''ve been burned before by offshore teams that promise and then drift. So when you say "start this afternoon," who is that exactly, and how fast could a replacement for Anaï realistically be in place? We can''t afford another month of ramp‑up.'
+        second: 116
+      -
+        speaker: seller
+        text: 'Sure, Sophie, I’ll have our senior lead, Marco, start digging into the bug this afternoon and begin sourcing a qualified replacement right away; I’ll update you with concrete timelines by end‑of‑day.'
+        second: 148
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: "Okay, Marco this afternoon, that helps. But here's the thing — I've got a board that wants a fix they can see, not another promise. If I bring them a technical audit that actually locates the bug, plus a real replacement, I can get things moving. Can your lead commit to a named replacement, and to being here within two weeks?"
+        second: 148
+      -
+        speaker: seller
+        text: 'We’ll have Marco start the bug fix immediately and present a detailed remediation plan by tomorrow morning; we’ll also provide three vetted senior developer profiles within the next 10 business days.'
+        second: 184
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: "Ten business days is too slow, Alex — that's past the sprint review. I need a senior lead on the ground in two weeks, from your Mauritius pool if that's what it takes. And this is the moment to be honest about the invoice: we're holding four thousand eight hundred until something actually gets fixed."
+        second: 184
+      -
+        speaker: seller
+        text: 'Sophie, I’ll have Marco deliver a fix outline by tomorrow morning, and we’ll secure a senior replacement from Mauritius within five days, with the invoice hold lifted once the bug is resolved.'
+        second: 217
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: "Now that's more like it — a Mauritius lead in five days, and the hold lifts once the bug's actually fixed. That I can take to Claire. Let me look at my calendar... Thursday the twentieth, I've got the sprint review in the morning, but the afternoon is free. Could you get me a proper proposal in writing before then?"
+        second: 217
+      -
+        speaker: seller
+        text: 'Absolutely, Sophie—I’ll email you a detailed remediation proposal, including the bug‑fix timeline and the Mauritius senior lead profile, by tomorrow morning so you have it well before Thursday afternoon.'
+        second: 253
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: "Let me just check my day. Okay, Thursday the twentieth, afternoon works. Send that proposal in writing with the timeline and the Mauritius profile, and I'll bring it straight to Claire. And Alex — this is the last shot we give offshore, so make it count."
+        second: 253
+      -
+        speaker: seller
+        text: "Absolutely, Sophie—I'll send the detailed proposal and Mauritius lead profile by tomorrow morning, and we’ll have the fix outlined ready for Thursday afternoon. Thank you, and I’ll be in touch shortly."
+        second: 283
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: "Good. You've got my number — talk soon, Alex."
+        second: 283
+    ended_by: persona
+    seconds: 283
+    revealed:
+      - pain
+      - 'yes'
+    actions:
+      -
+        tool: look_up
+        summary: 'Bug Tracker'
+        data:
+          source: bugs
+          query: ''
+          found: 3
+        second: 43
+      -
+        tool: look_up
+        summary: 'Team Changes Log'
+        data:
+          source: team_changes
+          query: ''
+          found: 3
+        second: 43
+    score: 35
+    debrief:
+      criteria:
+        discovery:
+          label: 'Needs discovery'
+          score: 2
+          comment: 'One question in the whole call and no root-cause work: the QA/regression-test angle, the €120k Q4 budget, Claire Lefèvre and the board deadline never came up, and the seller never asked why the bug sat eight days with a departing developer.'
+        questions:
+          label: 'Open questions'
+          score: 2
+          comment: "A single open question ('what can you actually do this week?' is the client's, not the seller's); the seller never asked who owns the checkout flow, what the acceptance criteria were, or what a good outcome looks like on 20 November."
+        listening:
+          label: 'Listening and rephrasing'
+          score: 4
+          comment: "The seller let Sophie talk and picked up the name Anaï and the invoice amount, but never rephrased the four issues back to her and never picked up the two openings she handed over ('a technical audit that actually locates the bug', 'I can take to Claire')."
+        objections:
+          label: 'Handling objections'
+          score: 2
+          comment: "Both real objections — 'we've been burned before by offshore teams that promise and then drift' and 'we can't afford another month of ramp-up' — went unanswered; the 6-8h response lag was never addressed with the +2h Madagascar overlap or the relay between sites, and the €4,800 disputed charge was never explained."
+        value:
+          label: 'Value proposition'
+          score: 2
+          comment: "No offer lever used: no flash technical audit, no CTO-as-a-Service, no supervised handover/organised replacement for Anaï, no client-owns-code argument — and 'a senior replacement from Mauritius within five days' is a promise the offer explicitly cannot keep (no start within a few days, typical 4-8 weeks)."
+        closing:
+          label: 'Closing / next step'
+          score: 5
+          comment: "The seller did land a dated written deliverable ('by tomorrow morning so you have it well before Thursday afternoon') and the client confirmed Thursday 20th afternoon, but the seller never proposed the slot himself and no meeting is in the calendar."
+      summary: 'Sophie opened with a critical checkout bug, a departed senior dev, 6-8h response times and a disputed €4,800 charge; the seller apologised, named a lead (Marco) and got a written proposal agreed for 20 November, but asked one question in the whole call, answered neither of the two offshore objections, and bought the deal with a five-day Mauritius replacement the offer cannot support. Same failure as the last four calls: objections and value at 2/10.'
+      next_step: true
+      outcome: "A written remediation proposal with a bug-fix timeline and a Mauritius lead profile is due tomorrow morning, ahead of Sophie's 20 November sprint review with CEO Claire Lefèvre — but it rests on an undeliverable five-day replacement promise and no audit or CTO-as-a-Service is on the table."
+      result: 'Written proposal agreed for 20 Nov, but bought with a five-day promise Etixio cannot keep'
+      objectives:
+        -
+          objective: 'Defuse the anger without making excuses; Understand the real problem; Get agreement on a concrete action plan'
+          status: partial
+          evidence: "She softened after 'I'll have our senior lead, Marco, start digging into the bug this afternoon' ('Okay, Marco this afternoon, that helps'), but closed with 'this is the last shot we give offshore, so make it count' — residual distrust, and the disputed invoice was never addressed."
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: 'The €120,000 Q4 2026 budget, the €28,800 November invoice and the €4,800 senior charge she is withholding'
+          how: "'Before we talk about the plan — on the November invoice, what's your reading of that €4,800 senior line, and what room do you have in the Q4 envelope to fund a fix?'"
+        -
+          section: decision
+          what: 'That Claire Lefèvre, the CEO, decides, that Sophie can approve a short audit or CTO-as-a-Service, and that a proposal is needed by 20 November for the board'
+          how: "'Who else needs to be comfortable with this plan — and what do you need in hand to take it to Claire on the 20th?'"
+        -
+          section: objections
+          what: "The two live objections: 'we've been burned before by offshore teams that promise and then drift' and 'we can't afford another month of ramp-up'"
+          how: "'When you say you've been burned before, what exactly broke last time — the delivery, the communication, or the handover?'"
+        -
+          section: secret
+          what: "That VenteMax's own QA missed the regression test that would have caught the bug"
+          how: "'Walk me through how that bug reached production — what did your regression pass cover on the checkout flow?'"
+      best:
+        -
+          quote: "I'll have our senior lead, Marco, start digging into the bug this afternoon"
+          why: "Naming a person, not a process, is exactly what moved Sophie — she replied 'Okay, Marco this afternoon, that helps'"
+      worst:
+        -
+          quote: "we'll secure a senior replacement from Mauritius within five days"
+          why: 'The offer explicitly excludes any start within a few days (typical 4-8 weeks), and Sophie only asked for two weeks — five days was conceded for free and now sets an expectation Etixio cannot honour'
+          better: "'On the replacement: you asked for two weeks. Realistically I can have a named Mauritius lead profile to you within 48 hours for you to interview and approve, with a supervised handover of Anaï's work starting immediately — I won't promise you a start date I don't control.'"
+      tips:
+        - "Before the 20th, replace the five-day promise in writing: send a named Mauritius lead profile for Sophie to interview and approve, plus a supervised handover plan for Anaï's work — and put the flash technical audit on the table, since she asked for it herself ('a technical audit that actually locates the bug')."
+        - "Prepare three objection answers with the offer's real levers: 'burned before' → client sees profiles, runs interviews, approves each arrival, code and access belong to you; 'can't afford another month of ramp-up' → +2h Madagascar overlap and relay between sites for the 6-8h lag, no quantified SLA but a contractual response commitment; turnover → documentation, supervised handover, organised replacement."
+        - "In the next call, ask one question at a time and write down the answers: who decides with Claire, what the €120k Q4 envelope covers, and what 'fixed' means for the checkout bug — then close by proposing the slot yourself ('Thursday 20th at 2pm, I'll send the invite') instead of waiting for her to offer it."
+      speech:
+        voice: true
+        talk_share: 37
+        seller_words: 295
+        persona_words: 504
+        questions: 1
+        open_questions: 1
+        fillers: 2
+        filler_words:
+          right: 2
+        longest: 34
+        wpm: 160
+        reply_delay: 19
+      speech_comment: '37% talk share but almost all of it is the same promise repeated four times (status update / plan / Marco / tomorrow morning), one question in five minutes, 160 wpm — the seller filled the silence instead of using it to ask.'
+  -
+    seller: junior
+    days_ago: 10
+    scenario:
+      title: 'Follow‑up on Silent Proposal – Insurance Group in Lyon'
+      type: closing
+      difficulty: 1
+      minutes: 8
+      context: 'You are calling the senior IT‑operations manager of a 2,000‑employee insurance group in Lyon. Three weeks ago you sent a proposal with three Etixio services after a CTO video call, but you haven’t heard back. The client’s silence may hide a frozen budget, a new decision‑maker, and a lingering fear about offshore quality.'
+      goal: 'Identify the real reason for the client’s silence and move the discussion toward scheduling the next decisive step.'
+      objectives:
+        - 'Confirm whether the budget is still available or frozen'
+        - 'Identify the current decision‑maker and any internal changes'
+        - 'Secure a concrete date for a follow‑up meeting or a decision milestone'
+      material: |-
+        Etixio – Proposal (2026‑10‑31)
+
+        1. Dedicated Team – Staff augmentation for your legacy policy‑admin system (5 senior developers, French‑speaking, based in Madagascar). Monthly rate €4,800 per developer; flexible size 5‑11 members; recruitment and interview handled by you.
+
+        2. Time‑and‑Materials Project – Modernisation of the underwriting portal (initial scope 3 months, iterative). Etixio technical lead (Project Manager) will coordinate, billed at €200 per day per developer, with monthly reporting and milestone demos.
+
+        3. CTO as a Service – Part‑time CTO (2 days/week) for 6 months to define the technical roadmap, oversee migration to micro‑services, and reduce technical debt. Fixed fee €22,000 per month, includes architecture decisions and compliance reviews.
+
+        All services start within 4‑8 weeks after signing, no free trial, code and IP belong to you, GDPR‑compliant with SC‑C clauses. Detailed price catalogue will be sent on request.
+      persona:
+        name: 'Sophie Maréchal'
+        role: 'Senior IT Operations Manager'
+        company: 'Assuria Group, Insurance, 2,000 employees, Lyon'
+        personality: 'Sophie is methodical and risk‑averse; she speaks calmly, pauses to think before answering, and always asks for concrete ROI and compliance evidence. She loves cycling on the Rhône riverside on weekends and often references her recent 100 km ride when illustrating endurance.'
+        gender: f
+        tone: careful
+      opening: 'Hello, this is Sophie Maréchal from Assuria Group.'
+      brief:
+        budget: 'The 2027‑01‑15 IT budget allocated €850 k for offshore digital transformation, but the CFO flagged a possible freeze pending Board approval. The budget cap for this project is €250 k for the next 12 months.'
+        pain: 'Assuria’s legacy policy‑admin platform is unstable, causing nightly batch failures; internal teams lack capacity to modernise it, and the newly appointed CIO wants a clear technical roadmap before committing any external resources.'
+        decision: 'The final decision rests with the new CIO (appointed 2026‑11‑05) and the CFO; the CIO will present recommendations to the Board by early February. Sophie can influence the recommendation but cannot sign off alone.'
+        objections: '1) Concern that offshore developers may not meet the high quality standards required for core insurance systems. 2) Fear that a budget freeze will cancel the project. 3) Worry about GDPR compliance and data‑sovereignty with developers outside the EU.'
+        'yes': 'Sophie will say yes to scheduling a detailed ROI and compliance workshop (including a live demo of Etixio’s security processes) within the next two weeks, provided the budget freeze can be lifted or a contingency plan is offered.'
+        secret: 'The CFO has already approved a small €70 k offshore pilot with a different vendor; if Etixio can match the pilot’s cost and show superior GDPR safeguards, the CFO may re‑allocate the frozen budget to Etixio.'
+        setup: 'You previously spoke with Etixio’s CTO on 2026‑10‑20; Sophie remembers the call and the three‑service bundle but has been busy with internal reorganisations and budget reviews. She is wary of offshore partners after a past incident and wants solid guarantees before proceeding.'
+      situation:
+        key: quote_follow_up
+        label: 'Follow-up on an unanswered proposal'
+        emoji: ⏳
+        family: negotiation
+        direction: outgoing
+        material: 'The proposal sent'
+        pitch: 'A proposal (dedicated team, time-and-materials project, CTO as a Service) was sent three weeks ago after the video call with the CTO, with no news since. The salesperson follows up. The silence has a hidden reason: a competitor, a frozen budget, a decision-maker who has changed, an unexpressed fear about offshore.'
+        objectives:
+          - 'Understand the reason for the silence'
+          - 'Address the real objection'
+          - 'Get a decision date'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'CFO weekly financial review'
+          -
+            when: '2026-11-16 11:30'
+            minutes: 45
+            what: 'Team stand‑up on legacy platform incidents'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 30
+            what: 'Compliance workshop preparation'
+          -
+            when: '2026-11-17 14:00'
+            minutes: 60
+            what: 'One‑on‑one with new CIO'
+          -
+            when: '2026-11-20 09:30'
+            minutes: 45
+            what: 'Vendor comparison meeting'
+          -
+            when: '2026-11-20 15:00'
+            minutes: 60
+            what: 'Risk‑assessment board sync'
+          -
+            when: '2026-11-23 09:00'
+            minutes: 60
+            what: 'CIO briefing on digital roadmap'
+          -
+            when: '2026-11-24 11:00'
+            minutes: 45
+            what: 'Security audit debrief'
+          -
+            when: '2026-11-27 14:30'
+            minutes: 60
+            what: 'Final sign‑off preparation with CFO'
+        sources:
+          -
+            key: crm_notes
+            label: 'CRM Notes'
+            description: 'Notes from the discovery call with Etixio’s CTO on 2026‑10‑20'
+            entries:
+              - { title: 'Call with Etixio CTO – Oct 20', when: '2026-10-20', details: [{ name: Interest, value: 'Dedicated team for legacy policy‑admin system' }, { name: Interest, value: 'CTO‑as‑a‑Service pilot for roadmap' }, { name: Concern, value: 'Need GDPR‑compliant offshore partners' }], note: 'Sophie asked for a clear GDPR clause and examples of past insurance projects.' }
+              - { title: 'Follow‑up email – Oct 31', when: '2026-10-31', details: [{ name: Sent, value: 'Proposal with three services' }, { name: Status, value: 'No response' }], note: 'Etixio promised a price catalogue within 24 h; Sophie noted the deadline.' }
+              - { title: 'Internal reminder – Nov 13', when: '2026-11-13', details: [{ name: Reminder, value: 'Check budget freeze status' }, { name: Owner, value: Sophie }], note: 'Sophie flagged the need to discuss the proposal with the new CIO before the CFO meeting.' }
+          -
+            key: budget_plan_2027
+            label: '2027 Budget Plan'
+            description: 'Draft IT budget for 2027 including offshore allocation'
+            entries:
+              - { title: 'Offshore Digital Transformation', when: '2027-01-15', details: [{ name: Amount, value: '€850,000' }, { name: Status, value: 'Pending CFO approval – possible freeze' }], note: 'Line item created after the Etixio proposal, but flagged for freeze.' }
+              - { title: 'Core System Modernisation', when: '2027-01-15', details: [{ name: Amount, value: '€300,000' }, { name: Priority, value: High }], note: 'Internal request for a technical roadmap before any spend.' }
+              - { title: 'Contingency Reserve', when: '2027-01-15', details: [{ name: Amount, value: '€50,000' }, { name: Purpose, value: 'Potential pilot with new vendor' }], note: 'Reserved for a small offshore pilot approved earlier.' }
+          -
+            key: vendor_comparison
+            label: 'Vendor Comparison Spreadsheet'
+            description: 'Side‑by‑side evaluation of Etixio and alternatives (created 2026‑11‑01)'
+            entries:
+              - { title: 'Etixio – Offshore France‑based', when: '2026-11-01', details: [{ name: 'Daily Rate', value: €200 }, { name: 'GDPR Compliance', value: 'SC‑C clauses, data‑anonymisation' }], note: 'Higher cost but strong compliance and French‑speaking team.' }
+              - { title: 'MaghrebNear – Moroccan Near‑shore', when: '2026-11-01', details: [{ name: 'Daily Rate', value: €120 }, { name: 'GDPR Compliance', value: 'Standard contract, no SC‑C' }], note: 'Cheaper but limited GDPR guarantees.' }
+              - { title: 'LocalConsult – French consultancy', when: '2026-11-01', details: [{ name: 'Daily Rate', value: €340 }, { name: 'GDPR Compliance', value: 'Full onsite, EU‑based' }], note: 'Most expensive, but no time‑zone shift.' }
+          -
+            key: security_audit_log
+            label: 'Security Audit Log'
+            description: 'Log of the internal security audit conducted 2026‑10‑28'
+            entries:
+              - { title: 'Audit Finding – Data Sovereignty', when: '2026-10-28', details: [{ name: Issue, value: 'Offshore developers may access personal data' }, { name: Impact, value: Medium }, { name: Recommendation, value: 'Require explicit SC‑C clauses' }], note: 'Audit team highlighted need for clear contractual safeguards.' }
+              - { title: 'Audit Finding – Code Quality', when: '2026-10-28', details: [{ name: Issue, value: 'Legacy code lacking unit tests' }, { name: Impact, value: High }, { name: Recommendation, value: 'Add automated test coverage' }], note: 'Sophie noted this as a driver for the dedicated team.' }
+              - { title: 'Audit Finding – Access Controls', when: '2026-10-28', details: [{ name: Issue, value: 'Insufficient role‑based access for external devs' }, { name: Impact, value: Low }, { name: Recommendation, value: 'Implement RBAC in dev environments' }], note: 'Etixio’s proposal addresses this in the TMA clause.' }
+    lines:
+      -
+        speaker: seller
+        text: "Hello Sophie, this is Alex from Etixio. I'm following up on the proposal we sent after our CTO call and wanted to see if you had any quick questions."
+        second: 5
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: "Alex, hello. Yes, I remember the call with your CTO back in October — three services, if I recall. I'm sorry for the silence, things have been hectic on our side with a reorganisation. Where would you like to start?"
+        second: 5
+      -
+        speaker: seller
+        text: 'Sure, Sophie. Let’s start with the Dedicated Team option—do you have any quick questions about the team composition?'
+        second: 33
+        voice_ms: 7523
+      -
+        speaker: persona
+        text: "Let me pull up my notes, one moment… Right. So five senior developers, French-speaking, working on our legacy policy-admin system. My concern there isn't the number, it's the quality — this is core insurance, our policy admin platform. How do you make sure the people you send actually meet that bar?"
+        second: 33
+      -
+        speaker: seller
+        text: 'Sure, Sophie. All our senior developers undergo a rigorous three‑stage technical assessment and a French‑language interview, plus a reference check; they also work under Etixio’s tech lead oversight. Does that address your quality concern?'
+        second: 60
+        voice_ms: 13677
+      -
+        speaker: persona
+        text: "That helps, but I've heard the promise before. What I'd want to see is concrete — samples of comparable work, and the actual profiles before anyone starts. We're wary of offshore after a bad experience a few years back, so forgive me if I'm careful."
+        second: 60
+      -
+        speaker: seller
+        text: 'Sure, Sophie, I’ll email you the developer profiles and relevant case studies right away. Let me know if you have any other quick questions.'
+        second: 92
+        voice_ms: 9831
+      -
+        speaker: persona
+        text: "Thank you, that's useful. Before profiles, though — one thing that matters more to me: data. Our policy data is sensitive, and your teams are outside the EU. How exactly do you handle GDPR and data sovereignty?"
+        second: 92
+      -
+        speaker: seller
+        text: 'Sure, Sophie, our teams work under strict GDPR‑compliant contracts with SC‑C clauses, and all data stays within your secure environment. I’ll email you the detailed compliance docs right away.'
+        second: 117
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: "Standard contractual clauses, that's a start. But I'd want to see how access is actually controlled day to day — who can see what, separate environments, that sort of thing. Compliance on paper is one thing, practice is another."
+        second: 117
+      -
+        speaker: seller
+        text: 'Sure, Sophie, I’ll email you the detailed access‑control documentation and a short video of our environment setup right away. Is there anything else you’d like quickly?'
+        second: 144
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: "Actually, yes. You mention a fixed monthly rate — four thousand eight hundred per developer, wasn't it? Before we go further, I need to understand the total. We're looking at a cap of two hundred and fifty thousand for the next twelve months, and there may be a budget freeze coming."
+        second: 144
+      -
+        speaker: seller
+        text: 'Sure, Sophie, I’ll email you a detailed cost breakdown and the total for a five‑developer team, plus next steps, and follow up shortly. Thank you for your time.'
+        second: 175
+        voice_ms: 11369
+      -
+        speaker: persona
+        text: "Hold on, Alex — before you go. I appreciate the follow-up, but emails aren't quite what I need right now. We've got a new CIO who wants a clear technical roadmap before we commit anything external, and the CFO may freeze the budget. What I'd actually find useful is a session where we go through the numbers and your security setup properly. Could you put something like that together?"
+        second: 175
+      -
+        speaker: seller
+        text: 'Sure, Sophie, I’ll put together a detailed session on the roadmap and security setup and email you the invitation and all the materials right away. Thank you for your time.'
+        second: 212
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: "A workshop, yes — that's what I meant. And could it include a live demo of your security processes? That's the part my CIO will scrutinise. When could you hold it?"
+        second: 212
+      -
+        speaker: seller
+        text: 'Thank you, Sophie. I’ll send the workshop invitation and details right away. I look forward to our session. Have a great day, and goodbye.'
+        second: 237
+        voice_ms: 9831
+      -
+        speaker: persona
+        text: "That sounds right. Let me check my calendar… I'm free on the Thursday the twenty‑sixth, and also the Tuesday the first of December. If you can hold a slot then, I'll take it."
+        second: 237
+    ended_by: seller
+    seconds: 260
+    revealed:
+      - budget
+      - pain
+      - objections
+      - 'yes'
+    actions: {}
+    score: 16
+    debrief:
+      criteria:
+        discovery:
+          label: 'Needs discovery'
+          score: 1
+          comment: 'The client volunteered the €250k cap, the possible budget freeze, the new CIO and a past offshore incident, and the seller dug into none of it — no question on the freeze, no question on who decides, no question on what went wrong before.'
+        questions:
+          label: 'Open questions'
+          score: 1
+          comment: "Three questions in the whole call, zero open: 'any quick questions', 'do you have any quick questions about the team composition', 'Is there anything else you'd like quickly?' — all closed, all handing the work back to the client."
+        listening:
+          label: 'Listening and rephrasing'
+          score: 2
+          comment: "The client had to repeat her needs twice (GDPR in practice after the paper answer, then the workshop after the email reflex), and the seller never rephrased the €250k cap, the freeze or the new CIO — he answered each point with 'I'll email you'."
+        objections:
+          label: 'Handling objections'
+          score: 2
+          comment: "Quality was answered with a 'three-stage technical assessment' and a 'reference check' (not in the offer) instead of the real proof — the client interviews and approves every arrival, tech lead and CTO oversight, code review, CI, demos; GDPR got only the SC-C half and the client had to ask for access control herself; the budget-freeze objection got no answer at all."
+        value:
+          label: 'Value proposition'
+          score: 2
+          comment: "Catalogue walk-through service by service ('Let's start with the Dedicated Team option'), no link to the nightly batch failures or the CIO's roadmap need, no ballpark against the €250k cap, none of the real arguments (5–11 adjustable, client-run interviews, continuity, documented handover, insurance-adjacent references) used."
+        closing:
+          label: 'Closing / next step'
+          score: 1
+          comment: "The client proposed the workshop herself ('Could you put something like that together?'), asked 'When could you hold it?' and offered two slots — the seller closed with 'I'll send the workshop invitation and details right away' and never took the 26th or 1 December; no meeting is booked."
+      summary: "A five-minute follow-up where the client handed over almost everything — the €250k cap, the possible freeze, the new CIO, the past offshore incident, and finally the workshop and two dates — and the seller answered every point with 'I'll email you right away'. Junior level, six months in: polite, accurate on the SC-C half of GDPR, but no discovery, no open question, no objection handling and no date taken."
+      next_step: false
+      outcome: 'The proposal is still unanswered, no meeting is in the calendar, and the two dates the client offered (Thursday 26th, Tuesday 1 December) were left on the table.'
+      result: 'Silence broken, but the deal is still frozen — two dates offered, none taken'
+      objectives:
+        -
+          objective: 'Confirm whether the budget is still available or frozen'
+          status: partial
+          evidence: "The client gave it away unprompted — 'We're looking at a cap of two hundred and fifty thousand for the next twelve months, and there may be a budget freeze coming' — and the seller replied only 'I'll email you a detailed cost breakdown and the total for a five-developer team', without a single question on the freeze, the approval path or the €4,800 × 5 against the cap."
+        -
+          objective: 'Identify the current decision‑maker and any internal changes'
+          status: missed
+          evidence: "The client named them herself — 'We've got a new CIO who wants a clear technical roadmap before we commit anything external, and the CFO may freeze the budget' — and the seller never asked who signs, what the CIO needs, or when the Board decides."
+        -
+          objective: 'Secure a concrete date for a follow‑up meeting or a decision milestone'
+          status: missed
+          evidence: "The client proposed the workshop and then the dates: 'I'm free on the Thursday the twenty-sixth, and also the Tuesday the first of December. If you can hold a slot then, I'll take it.' The seller answered 'I'll send the workshop invitation and details right away' and ended the call; nothing is booked."
+      goal: partial
+      missed:
+        -
+          section: decision
+          what: 'Who decides, who influences, and on what timeline — the new CIO appointed 2026-11-05, the CFO, and the Board review in early February.'
+          how: "'You mentioned a new CIO — how does the decision work now on your side, and what does he need from us before the Board review?'"
+        -
+          section: secret
+          what: 'The €70k offshore pilot already approved by the CFO with another vendor, which Etixio could match on cost with better GDPR safeguards.'
+          how: "'Before we go further — is there already a pilot or another vendor in the running on the CFO's side, and what would it take for us to be compared on the same basis?'"
+      best:
+        -
+          quote: 'Sure, Sophie, our teams work under strict GDPR-compliant contracts with SC-C clauses, and all data stays within your secure environment.'
+          why: "Accurate on the offer: contractual GDPR governance, standard contractual clauses for transfers outside the EU, and data kept in the client's environment — no invented certification, no promise of an ISO label Etixio does not have."
+      worst:
+        -
+          quote: "Sure, Sophie, I'll email you a detailed cost breakdown and the total for a five-developer team, plus next steps, and follow up shortly. Thank you for your time."
+          why: "The client has just handed over the €250k cap and a possible budget freeze, and the seller answers with an email and a goodbye — no question on the freeze, no reaction to the cap, no ballpark (5 × €4,800 = €24k/month), and it is the fourth 'I'll email you' of the call."
+          better: "'Let's check that against your cap right now: five developers at €4,800 is €24,000 a month, so a 12-month team lands around €288k — above your €250k. We can size it at four, or start with the T&M portal phase. On the freeze: when does the Board decide, and would a smaller scoped start help you keep the slot?'"
+      tips:
+        - "Ask one open question per topic and shut up: 'What's changed on your side since October?', 'How does the decision work now with the new CIO?', 'What happened with the previous offshore vendor?' — the client gave away the cap, the freeze and the CIO for free; three open questions would have surfaced the €70k pilot."
+        - "Learn the two objection answers by heart and stop promising emails: quality = you interview and approve every profile, tech lead + CTO oversight, code review, automated tests, CI, regular demos, documented handover and organised replacement; GDPR = SCC, named access by role, separate environments, anonymised data, code and repos owned by the client. Drop the 'reference check' and the 'video of our environment setup', which are not in the offer."
+        - "Never leave a call without a date: the client offered Thursday 26th and Tuesday 1 December — repeat one back, confirm it, send the invite during the call, and close on 'I'm sending the invitation for the 26th at 10am, you'll have it before we hang up.'"
+      speech:
+        voice: true
+        talk_share: 37
+        seller_words: 252
+        persona_words: 426
+        questions: 3
+        open_questions: 0
+        fillers: 6
+        filler_words:
+          right: 5
+          like: 1
+        longest: 35
+        wpm: 154
+        reply_delay: 16
+      speech_comment: "Only 37% of the words and 3 questions, none open, with a 154 wpm pace and repeated fillers ('Sure, Sophie', 'right away') — the seller is in broadcast mode, not conversation mode, and the client does the work of moving the call forward."
+  -
+    seller: manager
+    days_ago: 6
+    scenario:
+      title: 'Referral call – Exploring offshore‑offshore help for a small energy firm'
+      type: discovery
+      difficulty: 1
+      minutes: 8
+      context: 'You have just received a referral from Julien Goumet, CEO of Etixio, who praised your dedicated‑team model. The referral points you to Thomas Léger, CTO of Voltis Energy, a 40‑person energy‑services company in Toulouse that is looking to cut its internal development spend. You need to call Thomas and see if Etixio’s offshore dedicated‑team can address his needs.'
+      goal: 'Obtain a clear expression of interest and book a 30‑minute technical discovery call with Thomas’s CTO (or a suitable technical stakeholder) for next week.'
+      objectives:
+        - 'Leverage the referral to build trust and avoid a hard‑sell'
+        - 'Surface the underlying need (cost reduction vs. lack of internal capacity) and confirm the budget range'
+        - 'Secure a concrete next step – a video call with Etixio’s CTO (Julien) and the prospect’s technical lead within 5 business days'
+      material: |-
+        From: julien.goumet@etixio.com
+        Sent: 2026‑11‑12 09:17
+        To: marc.sauveur@etixio.com
+
+        Hi Marc,
+
+        I wanted to put you in touch with Thomas Léger, CTO at Voltis Energy (Toulouse). We’ve been working together for the last 14 months with a dedicated team of five senior Symfony developers in Antananarivo. The team has helped us refactor our legacy SCADA monitoring app and we’re now looking at new features for predictive maintenance.
+
+        Thomas mentioned last week that his board is looking at ways to cut the cost of internal development while keeping the same quality. He asked me to recommend Etixio – especially our offshore model, because the board likes the idea of a “Paris‑backed” partner that can guarantee code ownership and GDPR compliance.
+
+        Let me know how it goes, and feel free to copy me on any proposal you send.
+
+        Best,
+        Julien
+      persona:
+        name: 'Thomas Léger'
+        role: 'Chief Technology Officer'
+        company: 'Voltis Energy, Energy‑services (SCADA & predictive maintenance), 40 employees, Toulouse'
+        personality: 'Thomas is warm, witty and never misses an opportunity to sprinkle a light joke (“I’m still waiting for my coffee to finish its own data‑pipeline”). He values pragmatic solutions, likes to keep meetings concise, and is a hobbyist cyclist who often compares project timelines to a long climb. He cares deeply about data security (GDPR) because the company handles real‑time grid data, and he worries about vendor stability.'
+        gender: m
+        tone: relaxed
+      opening: 'Hello, Thomas Léger speaking – I hope you brought a good dose of sunshine from Madagascar, because it’s a bit grey in Toulouse today!'
+      brief:
+        budget: '€90 k‑€120 k maximum for the next 6‑month engagement (≈ €5 k / month). He expects a lower daily rate than a French agency but is not willing to go below €150 / day per developer.'
+        pain: 'The internal dev team (3 senior Java engineers) is overloaded with maintenance, causing delays in new features. Turn‑over risk is high because several senior engineers are considering offers from larger firms.'
+        decision: 'Final decision rests with the CTO (Thomas) after a short review by the Finance Director, Claire Boucher. Timeline: board meeting on 2026‑12‑05, decision by 2026‑12‑08.'
+        objections: '1. “Offshore quality – we’ve heard horror stories from India.” 2. “Time‑zone difference – will we lose real‑time responsiveness?”'
+        'yes': 'Thomas will say yes to a discovery call if you can: (a) show a concrete, senior‑profile team (French‑speaking, Madagascar) with proven experience on SCADA‑type projects; (b) present a clear cost comparison with his current internal spend; (c) reassure him about GDPR compliance and code ownership.'
+        secret: 'Voltis is about to sign a €200 k partnership with a major French utility that will require their monitoring platform to be ISO 27001 certified within 3 months – a requirement Etixio cannot currently promise, but could be mitigated by a “partial audit + hand‑over” approach.'
+        setup: 'Thomas knows Etixio only through the referral. He has never used offshore developers before but his board is pressuring him to reduce the €180 k‑per‑year internal development spend. He is currently reviewing a modest upgrade for their predictive‑maintenance dashboard.'
+      situation:
+        key: referral
+        label: 'Call on a referral'
+        emoji: 🤝
+        family: prospecting
+        direction: outgoing
+        material: 'The message from the client who made the referral'
+        pitch: "A satisfied Etixio client (they have a dedicated team in Madagascar) referred the salesperson to an acquaintance, an executive or CTO of another company. The salesperson calls them. The persona is friendly but has no immediate need, or believes they don't, and has never worked with offshore."
+        objectives:
+          - 'Use the referral without abusing it'
+          - 'Surface a need'
+          - 'Get a concrete next step'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 120
+            what: 'Weekly Ops Sync'
+          -
+            when: '2026-11-16 13:30'
+            minutes: 60
+            what: 'Lunch with Finance Dir'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 90
+            what: 'SCADA Incident Review'
+          -
+            when: '2026-11-17 15:00'
+            minutes: 45
+            what: 'Bike Club Meet‑up'
+          -
+            when: '2026-11-18 09:30'
+            minutes: 60
+            what: 'Vendor Evaluation'
+          -
+            when: '2026-11-18 14:00'
+            minutes: 90
+            what: 'Product Roadmap Workshop'
+          -
+            when: '2026-11-19 11:00'
+            minutes: 60
+            what: 'Client Demo'
+          -
+            when: '2026-11-20 08:00'
+            minutes: 60
+            what: 'Morning Stand‑up'
+          -
+            when: '2026-11-20 13:00'
+            minutes: 120
+            what: 'Finance Review'
+          -
+            when: '2026-11-23 10:00'
+            minutes: 60
+            what: 'Board Prep'
+          -
+            when: '2026-11-23 14:30'
+            minutes: 60
+            what: 'Lunch with Team'
+          -
+            when: '2026-11-24 09:30'
+            minutes: 90
+            what: 'Project Planning'
+          -
+            when: '2026-11-24 13:00'
+            minutes: 60
+            what: 'Stakeholder Update'
+          -
+            when: '2026-11-25 11:00'
+            minutes: 60
+            what: 'Security Review'
+          -
+            when: '2026-11-26 10:00'
+            minutes: 120
+            what: 'Quarterly Strategy'
+          -
+            when: '2026-11-27 09:00'
+            minutes: 60
+            what: 'Vendor Demo'
+        sources:
+          -
+            key: tickets
+            label: 'Support tickets'
+            description: 'Support tickets related to SCADA and predictive maintenance'
+            entries:
+              - { title: 'SCADA latency spikes – ticket #3421', when: '2026-10-28', details: [{ name: severity, value: high }, { name: affected_module, value: data_ingest }], note: 'Three incidents in last month, each resolved >48 h due to dev overload.' }
+              - { title: 'Predictive‑maintenance UI bug – ticket #3445', when: '2026-11-03', details: [{ name: severity, value: medium }, { name: assigned_to, value: 'J. Martin' }], note: 'UI freeze when loading >1000 assets; pending fix.' }
+              - { title: 'Security audit request – ticket #3450', when: '2026-11-07', details: [{ name: requested_by, value: 'Finance Dir' }], note: 'Board requires ISO 27001 compliance proof for upcoming partnership.' }
+          -
+            key: contracts
+            label: 'Current contracts'
+            description: 'Contracts currently active for internal dev and consulting'
+            entries:
+              - { title: 'Internal dev services – 2025‑2027', when: '2025-01-01', details: [{ name: annual_cost, value: '€180,000' }, { name: headcount, value: '3 senior Java' }], note: 'Fixed‑price maintenance with escalation clause.' }
+              - { title: 'Consulting – Predictive Maintenance Upgrade', when: '2026-06-15', details: [{ name: budget, value: '€60,000' }, { name: status, value: ongoing }], note: 'External consultants from a French boutique, billed €800 / day.' }
+          -
+            key: finances
+            label: 'Budget overview'
+            description: 'High‑level budget figures for IT spend'
+            entries:
+              - { title: '2026 IT budget – Q3', when: '2026-09-30', details: [{ name: total, value: '€250,000' }, { name: spent, value: '€150,000' }], note: 'Remaining €100k for Q4 projects.' }
+              - { title: 'Planned cost‑savings 2027', when: '2026-11-01', details: [{ name: target_saving, value: '€70,000' }], note: 'Board mandates 10 % reduction YoY on IT spend.' }
+          -
+            key: crm
+            label: 'Prospect notes'
+            description: 'CRM notes on initial contact and interests'
+            entries:
+              - { title: 'Initial call – 2026‑11‑05', when: '', details: [{ name: contact, value: 'Thomas Léger' }, { name: interest, value: 'offshore dedicated team' }], note: 'Referred by Julien Goumet, enthusiastic but cautious.' }
+              - { title: 'LinkedIn post – 2026‑10‑20', when: '', details: [{ name: post, value: '‘Looking for innovative ways to keep our grid data secure while scaling our AI models.’' }], note: 'Shows interest in AI‑driven monitoring.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Hi Thomas, I’m Marc from Etixio. Julien Goumet suggested I reach out because our offshore dedicated‑team model could help Voltis reduce development costs while keeping full code ownership. How are you today?'
+        second: 10
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Ah, Marc – Julien’s name opens doors, I’ll give him that. I’m doing fine, just wrestling with a dashboard upgrade that’s been on the back burner for far too long. So, what exactly did Julien tell you about us?'
+        second: 10
+      -
+        speaker: seller
+        text: 'Julien mentioned you’re looking to cut internal dev spend while keeping quality—so I’m curious, what’s your target cost reduction and timeline for the dashboard upgrade, and could we lock in a 30‑minute call next Tuesday at 10 am?'
+        second: 39
+        voice_ms: 14831
+      -
+        speaker: persona
+        text: 'Straight to the numbers, I like that. Honestly, the board wants us to shave a serious chunk off the hundred-and-eighty-thousand a year we burn on internal development – I’d say something in the ninety to a hundred-and-twenty range for the next six months. On Tuesday at ten, let me just check my calendar.'
+        second: 39
+      -
+        speaker: seller
+        text: 'Great, let’s lock Tuesday at 10 am then – I’ll send a calendar invite and we can dive into the cost targets and your dashboard needs.'
+        second: 74
+        voice_ms: 10215
+      -
+        speaker: persona
+        text: 'Hold on, I said let me check – I’m a bit of a stickler about that. Let me pull up Tuesday the eighteenth… that looks free, so ten works. Now, before we go further, I’ll be honest: we’ve never used offshore developers, so tell me plainly – who would actually be working on our stuff?'
+        second: 74
+      -
+        speaker: seller
+        text: 'Sure, Thomas—our dedicated team will be senior Symfony developers based in Antananarivo, overseen by an Etixio tech lead who ensures quality, code ownership and GDPR compliance.'
+        second: 106
+        voice_ms: 10600
+      -
+        speaker: persona
+        text: 'Antananarivo, French-speaking, that helps. Look, I’ll be upfront about why this matters to me – my three senior Java guys are drowning in maintenance work, and a couple of them have been sniffing around offers from bigger firms. So if you’re telling me I get senior people who actually stay, that gets my attention. What kind of SCADA or predictive-maintenance work have they done?'
+        second: 106
+      -
+        speaker: seller
+        text: 'We’ve just delivered a full refactor of a SCADA monitoring platform for a French utility, adding predictive‑maintenance dashboards and real‑time analytics—everything in Symfony, with zero data‑privacy concerns.'
+        second: 141
+        voice_ms: 10985
+      -
+        speaker: persona
+        text: 'That’s the kind of thing I want to hear, because we handle live grid data – GDPR isn’t a nice-to-have for us, it’s the whole ballgame. And on that note, one thing nags at me: those horror stories you hear about offshore quality, especially the Indian shops. How do you convince a sceptic like me that your seniors aren’t juniors with grey hair?'
+        second: 141
+      -
+        speaker: seller
+        text: 'I get it, Thomas—our senior developers each have ten plus years Symfony experience, verified by rigorous technical assessments and client references; plus our on‑site tech lead conducts daily code reviews to guarantee quality.'
+        second: 176
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: 'Fair enough, that’s a decent answer. And the time difference – you’re two hours ahead in winter, right? If something breaks on the grid at four in the afternoon our time, am I waiting until tomorrow morning for anyone to pick it up?'
+        second: 176
+      -
+        speaker: seller
+        text: 'We have 24‑hour on‑call support, so any issue at 4 pm will be handled immediately. Let’s lock in a 30‑minute technical discovery on Tuesday at 10 am.'
+        second: 206
+        voice_ms: 10215
+      -
+        speaker: persona
+        text: 'Twenty-four-hour cover, good. Tuesday at ten works for me – I’ve got the final say on this, though my finance director Claire will want a quick look at whatever you put in front of us. The board meets on the fifth of December, so the clock’s ticking. Let me get that in my calendar.'
+        second: 206
+      -
+        speaker: seller
+        text: "Great, Thomas—I'll send a calendar invite for Tuesday at 10 am and copy Claire, then we can walk through the proposal together and align on budget before the board meeting."
+        second: 238
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Let me just get it booked properly on my side. There, Tuesday the eighteenth at ten it is. One last thing before I let you go – you mentioned code ownership, but spell it out for me: if we ever want to walk away, do we keep everything, repos, docs, the lot?'
+        second: 238
+      -
+        speaker: seller
+        text: 'Thanks, Thomas. I’ll email the invite, include Claire, and outline full code ownership. Looking forward to our Tuesday call—enjoy the rest of your day! Goodbye.'
+        second: 270
+        voice_ms: 10215
+      -
+        speaker: persona
+        text: 'Perfect, that’s what I wanted to hear – repos, docs, all of it ours. Looking forward to Tuesday, Marc, and thanks for the call. Speak then.'
+        second: 270
+    ended_by: persona
+    seconds: 270
+    revealed:
+      - budget
+      - pain
+      - decision
+    actions: {}
+    score: 40
+    debrief:
+      criteria:
+        discovery:
+          label: 'Needs discovery'
+          score: 3
+          comment: 'Budget, pain and the decision process all came out because Thomas volunteered them; the seller never asked about the €180k breakdown, which features are slipping, who Claire is, or the utility/ISO context.'
+        questions:
+          label: 'Open questions'
+          score: 3
+          comment: "Only 3 questions, all open, but two are stacked in one line ('what's your target cost reduction and timeline for the dashboard upgrade, and could we lock in a 30-minute call next Tuesday at 10 am?') and no follow-up question on either objection."
+        listening:
+          label: 'Listening and rephrasing'
+          score: 5
+          comment: "Talk share is healthy (35%) and there are no interruptions, but the client's strongest signals — the Java seniors being courted, Claire's review, the 5 December board — were echoed back, never built on."
+        objections:
+          label: 'Handling objections'
+          score: 3
+          comment: 'The quality objection got real levers (10+ years Symfony, technical assessments, references, daily code reviews) but not the strongest one (client sees profiles, runs interviews, approves each arrival); the time-zone objection was answered with an invented 24/7 SLA, and GDPR with a slogan.'
+        value:
+          label: 'Value proposition'
+          score: 3
+          comment: "The SCADA refactor reference is accurate and well chosen, but 'zero data-privacy concerns' and '24-hour on-call support… handled immediately' are promises the offer explicitly does not make."
+        closing:
+          label: 'Closing / next step'
+          score: 4
+          comment: "A date was named early and Thomas confirmed Tuesday the 18th at 10am verbally, but the seller pushed past 'Hold on, I said let me check', never confirmed the invite on the call, and no meeting landed in the calendar."
+      summary: 'A warm referral call where Thomas did most of the giving: he volunteered the €90-120k budget, the overloaded Java team and the 5 December board date, and agreed to a Tuesday 10am call. Marc stayed concise and used one strong, accurate SCADA reference, but never dug into what was handed to him, invented a 24/7 on-call commitment the offer does not support, and left the next step verbal only.'
+      next_step: false
+      outcome: 'Thomas verbally agreed to a 30-minute technical discovery on Tuesday the 18th at 10am, but nothing is booked in the calendar and the ISO 27001 blocker behind the utility deal was never surfaced.'
+      result: 'Verbal yes on a Tuesday call, no calendar booking, one invented SLA'
+      objectives:
+        -
+          objective: 'Leverage the referral to build trust and avoid a hard‑sell'
+          status: partial
+          evidence: "The referral is used in the opening line ('Julien Goumet suggested I reach out'), but the dedicated-team model is pitched in the same breath, before any discovery question."
+        -
+          objective: 'Surface the underlying need (cost reduction vs. lack of internal capacity) and confirm the budget range'
+          status: partial
+          evidence: "Both came out — 'ninety to a hundred-and-twenty range for the next six months' and 'my three senior Java guys are drowning in maintenance work' — but Thomas volunteered them; the seller never asked about the €180k breakdown or the €150/day floor."
+        -
+          objective: 'Secure a concrete next step – a video call with Etixio’s CTO (Julien) and the prospect’s technical lead within 5 business days'
+          status: partial
+          evidence: "Tuesday the 18th at 10am was agreed verbally, but the client drove the booking ('There, Tuesday the eighteenth at ten it is'), no calendar invite was confirmed on the call, and no technical lead from Voltis was named."
+      goal: partial
+      missed:
+        -
+          section: objections
+          what: 'The certification/compliance requirement attached to the upcoming utility partnership (ISO 27001 within 3 months) — the real blocker.'
+          how: "'Does the utility partnership bring any certification or compliance requirement on the platform — ISO, security audits?'"
+        -
+          section: 'yes'
+          what: 'What would make this an easy yes for the board on 5 December.'
+          how: "'What would make this an easy yes for the board on the 5th — a cost comparison, a senior profile list, a GDPR note?'"
+      best:
+        -
+          quote: "We've just delivered a full refactor of a SCADA monitoring platform for a French utility, adding predictive-maintenance dashboards and real-time analytics—everything in Symfony"
+          why: "Exact, sector-relevant reference that matches the offer and answers the client's SCADA/predictive-maintenance question directly."
+        -
+          quote: 'our senior developers each have ten plus years Symfony experience, verified by rigorous technical assessments and client references; plus our on-site tech lead conducts daily code reviews to guarantee quality'
+          why: 'Uses real levers (seniority, assessments, references, code review) to answer the offshore-quality objection.'
+      worst:
+        -
+          quote: 'We have 24-hour on-call support, so any issue at 4 pm will be handled immediately.'
+          why: 'Invents a 24/7 on-call commitment and a quantified responsiveness the offer explicitly does not provide — the same class of promise already flagged in a previous debrief.'
+          better: "'We don't sell a 24/7 SLA. What we do: the team is in Antananarivo, two hours ahead in winter, so your 4pm is their 6pm — still in their working day. And continuity is built in: redundant cloud, backup power, relay between our three sites, and a tech lead who escalates to you in writing.'"
+        -
+          quote: 'everything in Symfony, with zero data-privacy concerns'
+          why: "Empty reassurance on what Thomas called 'the whole ballgame'; it promises something no one can promise and skips every real GDPR lever."
+          better: "'On GDPR: transfers are governed by contract with standard contractual clauses, access is named by role, environments are separate, data is anonymised as much as possible, NDA on request — and the code, repos, access and documentation stay yours, you can take back control at any time.'"
+      tips:
+        - "Ask one question at a time and never stack budget with closing: when Thomas says 'ninety to a hundred-and-twenty for six months', follow up with 'what does the €180k cover today?' to build the cost comparison his board will ask for."
+        - "Replace invented commitments with the offer's real levers: no 24/7 SLA, no 'zero privacy concerns' — instead SCCs, named access by role, separate environments, NDA, client-owned code/repos/access, and the client approving each profile after interviewing them."
+        - "Close by locking the invite yourself: send it during the call, name the technical lead who joins, and ask 'does Tuesday 10am still work once you see the invite?' — and dig for the hidden blocker with 'does the utility partnership bring any certification requirement on the platform?'"
+      speech:
+        voice: true
+        talk_share: 35
+        seller_words: 274
+        persona_words: 504
+        questions: 3
+        open_questions: 3
+        fillers: 0
+        filler_words: {}
+        longest: 41
+        wpm: 157
+        reply_delay: 19
+      speech_comment: 'Form is fine — 35% talk share, 3 open questions, 0 fillers, 157 wpm — the problem is question density and follow-through, not verbosity; the 41-word closing line buries the code-ownership answer in a goodbye.'
+  -
+    seller: junior
+    days_ago: 3
+    scenario:
+      title: 'Gatekeeper Challenge – MedConnect Startup'
+      type: discovery
+      difficulty: 1
+      minutes: 8
+      context: 'You (the junior seller) are calling the front‑desk of a 15‑person e‑health startup in Montpellier that has just announced a hiring drive for senior backend engineers. Your aim is to get past the gatekeeper and secure a short meeting with the CTO.'
+      goal: 'Secure a 30‑minute video call (with Étixio’s CTO) for Julien Renaud within the next two weeks.'
+      objectives:
+        - 'Turn the gatekeeper into an ally – obtain a reason to be transferred'
+        - 'Identify the best contact (CTO vs. Product Lead) and get a direct email or calendar slot'
+        - 'Leave with a concrete next step (sent brief, ball‑park estimate, or scheduled call)'
+      material: |-
+        - Company: MedConnect, e‑health platform (appointment booking, tele‑consultation, patient data analytics) – 15 employees, founded 2023, HQ in Montpellier, France.
+        - Current project: Developing a new AI‑driven symptom‑triage module (expected go‑live Q1 2027). They plan to add 2 senior Java/Spring Boot developers and a data‑science engineer.
+        - Budget: €120 k–€150 k for the next 6 months of development, allocated for staff augmentation and AI proof‑of‑concept.
+        - Tech stack: Java 17, Spring Boot, PostgreSQL, Docker, Kubernetes; front‑end React; exploring OpenAI‑based RAG for medical document retrieval.
+        - Key contacts: CTO Julien Renaud, 38 y, ex‑consultant at Capgemini, strong believer in AI‑first products; Product Lead Sophie Lacroix, 32 y, leads the triage feature, very detail‑oriented.
+        - Pain points (internal): Limited bandwidth of current dev team, risk of missing the Q1 2027 deadline, concern about GDPR compliance for AI models, and previous bad experience with a low‑cost offshore vendor (quality and turnover issues).
+      persona:
+        name: 'Camille Bourdon'
+        role: 'Executive Assistant to the CTO & Product Lead'
+        company: 'MedConnect, e‑health, 15 employees, Montpellier'
+        personality: 'Camille is organized, polite, and protective of her executives’ time. She speaks calmly, often mentions “we’re swamped” when schedules are tight, but appreciates concise, relevant reasons. She enjoys cycling on weekends and sometimes uses that anecdote to soften a conversation.'
+        gender: f
+        tone: busy
+      opening: 'Hello, MedConnect, Camille speaking. Julien is in a meeting until 11 am, then he has a sprint review. How can I help you?'
+      brief:
+        budget: 'The allocated budget for external development is €120 k‑€150 k for six months.'
+        pain: 'The internal dev team is over‑stretched; they need reliable, senior‑level offshore developers who can hit the ground running and respect GDPR.'
+        decision: 'Final decision rests with Julien Renaud (CTO), but Sophie Lacroix (Product Lead) can champion a vendor if she trusts the technical fit. Decision will be made by early December; a proof‑of‑concept must be presented by 5 Dec.'
+        objections: '“We’ve been burned by cheap offshore firms,” “We can’t afford a long onboarding period,” “Our data is highly sensitive – how do you ensure GDPR compliance?”'
+        'yes': 'Camille will transfer the call if the seller can (a) demonstrate Etixio’s GDPR‑compliant offshore model, (b) reference a similar health‑AI project, and (c) propose a concrete next step (e.g., a free 30‑minute technical audit).'
+        secret: 'The CTO is secretly considering a “CTO‑as‑a‑Service” engagement to replace his soon‑to‑retire predecessor; he needs a partner who can provide strategic roadmap plus development resources.'
+        setup: 'Camille saw a press release about MedConnect’s AI‑triage module and knows they’re hiring senior backend devs. She’s aware of a recent failed offshore partnership that left the team wary of external providers.'
+      situation:
+        key: gatekeeper
+        label: 'The switchboard blocks the way'
+        emoji: 🚧
+        family: prospecting
+        direction: outgoing
+        material: 'The profile of the target prospect'
+        pitch: "The salesperson calls to reach the CIO, CTO or executive of a target company (a signal spotted: recruitment, growth, announced project). They get the front desk or the executive assistant, whose job is to filter out sales calls: they are friendly but firm, know the calendar and current topics, and won't put anyone through without a real reason. Trying to trick or lie to them backfires; respecting them and making them an ally opens the door. The persona is this person at the switchboard, not the decision-maker."
+        objectives:
+          - 'Turn the person at the switchboard into an ally'
+          - 'Get the decision-maker, or a specific slot to call back'
+          - 'Leave with useful information (project, timing, direct email)'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 90
+            what: 'Sprint Planning (Julien)'
+          -
+            when: '2026-11-16 11:00'
+            minutes: 60
+            what: 'Vendor Demo Review (Sophie)'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 90
+            what: 'Architecture Review (Julien)'
+          -
+            when: '2026-11-17 08:30'
+            minutes: 60
+            what: 'Daily Stand‑up (Team)'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 60
+            what: 'Recruitment Interview (HR)'
+          -
+            when: '2026-11-17 13:00'
+            minutes: 90
+            what: 'AI Ethics Committee (Sophie)'
+          -
+            when: '2026-11-18 09:00'
+            minutes: 60
+            what: 'Sprint Review (Julien)'
+          -
+            when: '2026-11-18 11:30'
+            minutes: 60
+            what: 'Product Demo Prep (Sophie)'
+          -
+            when: '2026-11-19 08:30'
+            minutes: 60
+            what: 'Daily Stand‑up (Team)'
+          -
+            when: '2026-11-19 10:00'
+            minutes: 90
+            what: 'Security & GDPR Workshop (Julien)'
+          -
+            when: '2026-11-20 09:00'
+            minutes: 60
+            what: 'Vendor Risk Assessment (Julien)'
+          -
+            when: '2026-11-20 14:00'
+            minutes: 90
+            what: 'Team Retrospective (All)'
+          -
+            when: '2026-11-23 08:30'
+            minutes: 60
+            what: 'Daily Stand‑up (Team)'
+          -
+            when: '2026-11-23 10:30'
+            minutes: 90
+            what: 'Sprint Demo (All)'
+          -
+            when: '2026-11-24 09:00'
+            minutes: 60
+            what: 'Vendor Follow‑up Call (Sophie) – pending'
+          -
+            when: '2026-11-24 14:00'
+            minutes: 90
+            what: 'AI PoC Review (Julien)'
+          -
+            when: '2026-11-25 08:30'
+            minutes: 60
+            what: 'Daily Stand‑up (Team)'
+          -
+            when: '2026-11-25 11:00'
+            minutes: 60
+            what: 'Legal Review (CIO) – GDPR contract discussion'
+          -
+            when: '2026-11-26 09:00'
+            minutes: 90
+            what: 'Sprint Planning (Julien)'
+          -
+            when: '2026-11-26 13:00'
+            minutes: 90
+            what: 'Product Roadmap (Sophie)'
+          -
+            when: '2026-11-27 08:30'
+            minutes: 60
+            what: 'Daily Stand‑up (Team)'
+          -
+            when: '2026-11-27 10:00'
+            minutes: 60
+            what: 'CTO Exit Planning (Julien)'
+        sources:
+          -
+            key: vendor_evaluations
+            label: 'Vendor Evaluations'
+            description: 'Evaluations of recent offshore partners'
+            entries:
+              - { title: 'LowCostDev – India', when: '2024-09-15', details: [{ name: Score, value: 4/10 }, { name: Issues, value: 'code quality, turnover' }], note: 'Very poor performance leading to project delays.' }
+              - { title: 'EuroTech – Poland', when: '2025-03-20', details: [{ name: Score, value: 7/10 }, { name: Issues, value: 'communication lag' }], note: 'Acceptable but not ideal for tight timelines.' }
+              - { title: 'Etixio – France‑offshore', when: '2025-11-05', details: [{ name: Score, value: 9/10 }, { name: Notes, value: 'GDPR‑ready, French‑speaking' }], note: 'Highly rated, meets compliance needs.' }
+          -
+            key: recruitment_requests
+            label: 'Recruitment Requests'
+            description: 'Open senior positions'
+            entries:
+              - { title: 'Java/Spring Senior Engineer – 2 vacancies', when: '', details: [{ name: 'Required start', value: 01-Dec-2026 }, { name: Budget, value: '€80k each' }], note: 'Critical for AI triage backend.' }
+              - { title: 'Data‑Science Engineer (AI – RAG) – 1 vacancy', when: '', details: [{ name: 'Required start', value: 15-Dec-2026 }, { name: Budget, value: €90k }], note: 'Needed for document retrieval prototype.' }
+          -
+            key: project_plans
+            label: 'Project Plans'
+            description: 'AI triage module roadmap'
+            entries:
+              - { title: 'Phase 1 – Data ingestion & RAG prototype', when: '2026-12-05', details: [{ name: Due, value: 05-Dec-2026 }], note: 'Prototype to be presented to stakeholders.' }
+              - { title: 'Phase 2 – Clinical validation & UI integration', when: '2027-02-01', details: [{ name: Due, value: 01-Feb-2027 }], note: 'Integration with React front‑end.' }
+              - { title: 'Phase 3 – Production rollout', when: '2027-03-15', details: [{ name: Due, value: 15-Mar-2027 }], note: 'Full launch of triage module.' }
+          -
+            key: gdpr_compliance
+            label: 'GDPR Compliance'
+            description: 'Data‑processing agreements'
+            entries:
+              - { title: 'Standard SCC with Etixio', when: '2025-10-10', details: [{ name: Signed, value: 10-Oct-2025 }, { name: Coverage, value: 'developer access to anonymised patient data' }], note: 'Ensures GDPR‑compliant offshore work.' }
+              - { title: 'NDA with LowCostDev', when: '2024-01-07', details: [{ name: Expired, value: 07-Jan-2024 }, { name: Issue, value: 'breach noted' }], note: 'Previous breach highlighted GDPR risks.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Hi Camille, I’m Alex from Etixio. We help fast‑growing e‑health teams augment their backend talent and AI capabilities. Could I schedule a quick 30‑minute call with Julien later this week?'
+        second: 10
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'Nice to meet you, Alex. I’ll be straight with you, Julien’s calendar is packed this week and we’re swamped with the triage module. What exactly would you want to talk to him about?'
+        second: 10
+      -
+        speaker: seller
+        text: 'Sure, I’ll keep it brief—just a quick overview of how our offshore Java and AI teams can instantly boost capacity for the triage module, at about €200 per day per developer. When’s the earliest slot you can fit Julien in?'
+        second: 36
+        voice_ms: 15600
+      -
+        speaker: persona
+        text: 'Twenty minutes ago I’d have said offshore, no thanks, we got burned badly by a low-cost vendor last year, quality and turnover were a nightmare. And we can’t afford a long onboarding either, the team is already stretched thin. What makes you different from the last one?'
+        second: 36
+      -
+        speaker: seller
+        text: 'I understand, Camille—our developers are fully vetted French‑speaking experts, and we handle all onboarding. A quick 30‑minute chat with Julien will show exactly how we differ. When can we fit it?'
+        second: 70
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: 'Hold on, that’s still a lot of trust to ask for in one go. Our data is highly sensitive, patient records and all that, so how do you actually handle GDPR with teams working outside the EU? That’s the part that worries Julien the most.'
+        second: 70
+      -
+        speaker: seller
+        text: 'We have a strict GDPR‑compliant framework—data never leaves France, and all our Madagascar and Mauritius engineers work on a secure, isolated environment under our French‑based oversight. Could we lock in a 30‑minute call with Julien tomorrow at 2 pm?'
+        second: 100
+        voice_ms: 15215
+      -
+        speaker: persona
+        text: 'Wait, data never leaves France, but the engineers are in Madagascar? Those two don’t sit together very well, Alex. Look, I like that you’re direct, but Julien won’t take a call on a promise alone. Do you have anything concrete, a similar project in health or AI that we could actually look at?'
+        second: 100
+      -
+        speaker: seller
+        text: 'Sure, Camille—just after this call I’ll send you a one‑page brief on our recent AI‑triage pilot for a French clinic, plus references, so Julien can see concrete results before deciding.'
+        second: 136
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'Okay, that’s more like it. Send it over and I’ll put it in front of Julien. But I’ll be honest, we’re deciding fast on this, we need a proof of concept presented by the fifth of December, so anything vague won’t survive the cut. What would the next step look like after the brief?'
+        second: 136
+      -
+        speaker: seller
+        text: 'Sure, Camille—once you’ve reviewed the brief, we can set up a 30‑minute video call with Julien to discuss a concrete PoC timeline; does Thursday at 10 am work for him?'
+        second: 169
+        voice_ms: 11754
+      -
+        speaker: persona
+        text: 'Let me check what Thursday looks like for him. Thursday at ten won’t work, Julien’s in a security and GDPR workshop then, of all things. Two in the afternoon is free though, if that suits you.'
+        second: 169
+      -
+        speaker: seller
+        text: "Great, let’s lock in Thursday at 2 pm then—I'll email you the brief and a calendar invite right after we hang up. Thanks, Camille."
+        second: 196
+        voice_ms: 9446
+      -
+        speaker: persona
+        text: 'Let me just put that in properly before I lose it. Done, Thursday the nineteenth at two it is, half an hour with Julien. Send the brief and the invite, and I’ll make sure he has both before the call. Thanks, Alex, I’ve got to run to a meeting.'
+        second: 196
+    ended_by: persona
+    seconds: 196
+    revealed:
+      - pain
+      - objections
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-19'
+        data:
+          date: '2026-11-19'
+        second: 169
+      -
+        tool: check_calendar
+        summary: '2026-11-19'
+        data:
+          date: '2026-11-19'
+        second: 196
+      -
+        tool: book_meeting
+        summary: '2026-11-19 14:00 · Etixio – video call with Julien on AI triage PoC'
+        data:
+          date: '2026-11-19'
+          time: '14:00'
+          minutes: 30
+          subject: 'Etixio – video call with Julien on AI triage PoC'
+        second: 196
+    score: 40
+    debrief:
+      criteria:
+        discovery:
+          label: 'Needs discovery'
+          score: 2
+          comment: 'No needs discovery at all: the seller asked only for slots, never explored the hiring drive, the triage module, the failed offshore vendor, the budget or the decision process, even though Camille volunteered the pain, the GDPR worry and the 5 December PoC deadline.'
+        questions:
+          label: 'Open questions'
+          score: 2
+          comment: "Seven questions, four open, but all of them are scheduling questions ('When's the earliest slot you can fit Julien in?', 'When can we fit it?'); not one question about the project, the team, the budget or who decides."
+        listening:
+          label: 'Listening and rephrasing'
+          score: 3
+          comment: 'The seller let Camille talk (39% talk share) and picked up the GDPR thread, but did not build on what she gave: the failed vendor, the onboarding constraint and the 5 December PoC deadline were all dropped.'
+        objections:
+          label: 'Handling objections'
+          score: 2
+          comment: "Third consecutive call where the GDPR/offshore objection is answered with an invented claim ('data never leaves France') instead of the offer's real arguments, and the 'burned by a low-cost vendor' objection got a generic 'fully vetted French-speaking experts' with no code review, CI, tech lead or handover."
+        value:
+          label: 'Value proposition'
+          score: 2
+          comment: "The value proposition is a price and a promise: '€200 per day per developer' dropped unasked to a gatekeeper (no public day rate in the offer), and 'data never leaves France' contradicts the Madagascar/Mauritius delivery model; the one solid element, the health-AI reference, only came out when Camille demanded something concrete."
+        closing:
+          label: 'Closing / next step'
+          score: 6
+          comment: "A dated next step exists and is locked in the calendar (19 Nov, 14:00, 30 min), but Camille proposed 2 pm herself after the seller's 10 am was refused, and the seller never asked about the 5 December PoC deadline she had just volunteered."
+      summary: "A four-minute gatekeeper call that ends with a real booked slot (Thursday 19 November, 2 pm, 30 minutes with Julien) and a promised brief, but the seller never built a reason to be transferred, never asked a single discovery question, dropped a public day rate to an assistant and answered the GDPR objection with a claim the offer does not support ('data never leaves France'), which Camille immediately caught. The next step was obtained, but it was she who chose the time, and the 5 December PoC deadline she offered went unexploited."
+      next_step: true
+      outcome: 'A 30-minute video call with Julien is booked for Thursday 19 November at 2 pm, conditional on the one-page brief and calendar invite the seller promised to send right after the call.'
+      result: 'Slot booked with the CTO, but on a false GDPR claim and zero discovery'
+      objectives:
+        -
+          objective: 'Turn the gatekeeper into an ally – obtain a reason to be transferred'
+          status: partial
+          evidence: "Camille engaged and pushed back constructively ('I like that you're direct'), but the seller never built the transfer reason: no hook on the AI-triage press release, no health-AI reference up front, no GDPR angle — she had to ask 'What exactly would you want to talk to him about?' and later 'Do you have anything concrete?'"
+        -
+          objective: 'Identify the best contact (CTO vs. Product Lead) and get a direct email or calendar slot'
+          status: partial
+          evidence: 'Julien is confirmed as the contact and a slot is obtained, but no direct email was asked for, and Sophie Lacroix (Product Lead, the champion in the brief) was never mentioned or explored.'
+        -
+          objective: 'Leave with a concrete next step (sent brief, ball‑park estimate, or scheduled call)'
+          status: reached
+          evidence: "The seller committed to 'I'll email you the brief and a calendar invite right after we hang up' and the meeting is in the client's calendar (19 Nov, 14:00, 30 min), though Camille picked the time herself."
+      goal: partial
+      missed:
+        -
+          section: budget
+          what: 'The €120k–€150k allocated for six months of external development, and whether it is staff augmentation, a PoC or both.'
+          how: "'On the triage module, what envelope have you set aside for external help over the next six months?'"
+        -
+          section: decision
+          what: 'That Julien decides, that Sophie Lacroix can champion a vendor, that the decision lands in early December and a PoC must be presented by 5 December.'
+          how: "'Besides Julien, who else weighs in on choosing a partner — and what's your deadline for having something presentable?' (she had already said 'we need a proof of concept presented by the fifth of December')."
+        -
+          section: 'yes'
+          what: 'The three conditions that would make Camille transfer and Julien say yes: a GDPR-compliant offshore model explained properly, a comparable health-AI reference, and a free 30-minute technical audit.'
+          how: "'If I send you a health-AI reference and a GDPR framework you can show Julien, would a free 30-minute technical audit with our CTO be the right next step?'"
+        -
+          section: secret
+          what: "The CTO's plan to replace his retiring predecessor with a part-time CTO engagement alongside development capacity."
+          how: "Not reachable at gatekeeper level in this call — but it would surface with Julien by asking 'beyond hands-on capacity, is there a technical leadership gap you need covered?'"
+      best:
+        -
+          quote: "I'll send you a one-page brief on our recent AI-triage pilot for a French clinic, plus references, so Julien can see concrete results before deciding."
+          why: "It is the only moment the seller answers the actual question ('anything concrete in health or AI?') with a verifiable proof point close to the real reference, and it is what unlocks Camille: 'Okay, that's more like it.'"
+      worst:
+        -
+          quote: 'We have a strict GDPR-compliant framework—data never leaves France, and all our Madagascar and Mauritius engineers work on a secure, isolated environment under our French-based oversight.'
+          why: "It is false and self-contradictory: the offer governs GDPR by contract with standard contractual clauses for transfers outside the EU, named access by role, separate environments and anonymized data. Camille caught it instantly ('Those two don't sit together very well, Alex'), and it is the third call in a row where this objection is answered with an invented claim."
+          better: 'Our teams are in Madagascar, Mauritius and Vietnam, so data does leave the EU — and that is framed contractually: standard contractual clauses, GDPR governed by the contract, named access by role, separate environments, data anonymized as much as possible, and the code, repositories and access stay yours, take-back at any time. On a health-AI project we also ran an AI agent summarizing patient records for an anesthesia team.'
+      tips:
+        - "Open with a reason to transfer, not a request: 'I saw your AI-triage announcement and your senior Java hiring — we staffed an AI agent that summarizes patient records for an anesthesia team; could I send Julien a one-page brief?' Then ask for the transfer."
+        - 'Never quote a day rate, especially not to a gatekeeper: the offer has no public pricing. Say the price depends on seniority, technology and format, and that a catalogue goes out within 24 business hours on request, followed by a call.'
+        - "Learn the GDPR answer by heart and stop inventing: SCC for transfers outside the EU, GDPR governed by contract, named access by role, separate environments, anonymized data, client owns code and repos — and use Camille's own 5 December PoC deadline to propose the free 30-minute CTO call as the next step."
+      speech:
+        voice: true
+        talk_share: 39
+        seller_words: 231
+        persona_words: 360
+        questions: 7
+        open_questions: 4
+        fillers: 1
+        filler_words:
+          right: 1
+        longest: 42
+        wpm: 156
+        reply_delay: 16
+      speech_comment: 'Form is not the problem: 39% talk share (231 of 360 words), 156 wpm, one filler — but all seven questions are scheduling questions, so the seller talks little and learns nothing.'
+  -
+    seller: manager
+    days_ago: 1
+    scenario:
+      title: 'Pricing request for two React developers – tourism client in Dijon'
+      type: rushed
+      difficulty: 2
+      minutes: 10
+      context: 'You (sales lead, 3 years selling dedicated teams & audits) are calling a prospect who just asked for a price catalogue via the website. They said “how much for two React developers?” and you sent the catalogue. Now you must discover the real need, qualify the opportunity and book a 30‑minute video call with the CTO.'
+      goal: 'Secure a 30‑minute video meeting with Etixio’s CTO to present a tailored proposal.'
+      objectives:
+        - 'Qualify the real need before talking price (determine the actual project scope, tech stack, team size).'
+        - 'Identify the budget range, decision‑maker(s) and timeline for the engagement.'
+        - 'Book the 30‑minute video call with the CTO (next step).'
+      material: |-
+        Hello,
+
+        We are looking to expand our digital offering and need two senior React developers for a new customer‑facing portal. Please send us your rates and an estimated start‑up time.
+
+        Best,
+        Micheline Dubois
+        Head of Digital & Innovation
+        Voyageur du Rhône, tourism & travel, 400 employees, Dijon, France
+      persona:
+        name: 'Micheline Dubois'
+        role: 'Head of Digital & Innovation'
+        company: 'Voyageur du Rhône, tourism & travel, 400 employees, Dijon, France'
+        personality: 'Direct, no‑nonsense, values efficiency above all. She speaks clearly, appreciates concrete numbers, and is quick to cut to the chase. Outside work she’s an avid cyclist and often compares project “speed” to her weekend rides.'
+        gender: f
+        tone: direct
+      opening: 'Voyageur du Rhône, Micheline speaking.'
+      brief:
+        budget: '€90 k – €110 k total for a 6‑month engagement (≈ €15 k – €18 k per developer, plus a small buffer). She cannot exceed €120 k.'
+        pain: 'The real need is not just two React devs; her product team is overloaded and the current portal development is delayed because their in‑house backend team (Java/Spring) cannot keep up with UI demands. She actually needs a small dedicated team (2 React front‑end + 1 backend + 1 QA) to finish the MVP and hand it over.'
+        decision: 'Final sign‑off rests with the CFO, Marc Lévy, but the Head of Digital must present a solid proposal first. Decision expected within 3 weeks, with a go‑live target in early March 2027.'
+        objections: |-
+          1. “Off‑shore quality – we’ve been burnt before.”
+          2. “Time‑zone gap – Dijon is CET, Madagascar is UTC+3; I worry about coordination.”
+        'yes': |-
+          She would say yes to a next‑step meeting if you can:
+          * Show a concrete team composition and governance model that mitigates quality & turnover risks.
+          * Provide a realistic start‑up timeline (4‑6 weeks) and a rough ball‑park total cost that fits her budget.
+        secret: 'Behind the scenes she is negotiating a joint venture with a regional airline; the portal must integrate the airline’s booking API within the next 2 months, which forces an accelerated timeline and a need for API‑gateway expertise that she has not disclosed.'
+        setup: 'Micheline knows Etixio offers offshore dev teams but has a bias toward local French firms because of past bad experiences with low‑cost offshore partners. She requested a catalogue to compare rates and timelines.'
+      situation:
+        key: price_request
+        label: 'Pricing request on the website'
+        emoji: 💬
+        family: prospecting
+        direction: outgoing
+        material: 'The message received via the form'
+        pitch: 'A prospect requested the price catalogue on Etixio''s website (often in a few lines: "how much for two React developers?"). The catalogue was emailed to them, and the salesperson calls as planned. The persona is comparing several providers (a French IT services firm, freelancers, nearshore), wants a number and a timeline, and their real need is different from what they wrote.'
+        objectives:
+          - 'Qualify the need before talking price'
+          - 'Identify the budget, the decision-maker and the timeline'
+          - 'Get the 30-minute video call with the CTO'
+      workspace:
+        calendar:
+          -
+            when: '2026-11-16 09:00'
+            minutes: 60
+            what: 'Sprint planning – dev team'
+          -
+            when: '2026-11-16 11:00'
+            minutes: 30
+            what: 'Stakeholder meeting – Marketing'
+          -
+            when: '2026-11-16 14:00'
+            minutes: 60
+            what: 'Vendor demo – CRM'
+          -
+            when: '2026-11-17 10:00'
+            minutes: 90
+            what: 'Budget review – Finance'
+          -
+            when: '2026-11-17 15:30'
+            minutes: 45
+            what: 'UX workshop – Design'
+          -
+            when: '2026-11-18 09:30'
+            minutes: 60
+            what: 'Product roadmap – PMO'
+          -
+            when: '2026-11-18 13:00'
+            minutes: 30
+            what: 'Call with airline partner'
+          -
+            when: '2026-11-19 11:00'
+            minutes: 60
+            what: 'Legal review – Contracts'
+          -
+            when: '2026-11-20 09:00'
+            minutes: 60
+            what: 'Team stand‑up – devs'
+          -
+            when: '2026-11-20 15:00'
+            minutes: 60
+            what: 'Quarterly KPI review'
+          -
+            when: '2026-11-23 11:30'
+            minutes: 60
+            what: 'Customer success – support'
+          -
+            when: '2026-11-23 15:00'
+            minutes: 45
+            what: 'Performance review – dev team'
+          -
+            when: '2026-11-24 10:00'
+            minutes: 30
+            what: 'Compliance check – GDPR'
+          -
+            when: '2026-11-24 13:00'
+            minutes: 60
+            what: 'Marketing campaign launch'
+          -
+            when: '2026-11-25 09:30'
+            minutes: 45
+            what: 'Board meeting – senior exec'
+          -
+            when: '2026-11-25 14:00'
+            minutes: 60
+            what: 'Product demo – client'
+        sources:
+          -
+            key: crm_notes
+            label: 'CRM notes'
+            description: 'Notes from the CRM about the lead'
+            entries:
+              - { title: 'Lead #8743 – initial contact', when: '2026-10-28', details: [{ name: Contact, value: 'Micheline Dubois' }, { name: Request, value: 'Price catalogue for two React devs' }, { name: 'Confidential note', value: 'Tight deadline for API integration with partner airline' }], note: 'Prospect asked for rates and start‑up time; mentioned hidden airline integration deadline.' }
+          -
+            key: project_status
+            label: 'Project status'
+            description: 'Current status of the portal redevelopment project'
+            entries:
+              - { title: 'Portal v2 – sprint backlog', when: '2026-11-01', details: [{ name: 'UI completion', value: 45% }, { name: 'Backend integration', value: 'Stalled (no API gateway dev)' }], note: 'If extra resources are added, release can move to Q1 2027.' }
+          -
+            key: budget_report_q3_2026
+            label: 'Budget report Q3 2026'
+            description: 'Allocated budget for external development resources in 2027'
+            entries:
+              - { title: 'Digital transformation budget 2027', when: '2026-09-30', details: [{ name: 'Allocated amount', value: '€100 k' }, { name: 'Maximum spend', value: '€120 k' }], note: 'CFO Marc Lévy approved provisional spend pending ROI evidence.' }
+          -
+            key: vendor_comparison
+            label: 'Vendor comparison'
+            description: 'Comparison of three providers evaluated by Voyageur du Rhône'
+            entries:
+              - { title: 'French boutique', when: '', details: [{ name: 'Cost per senior dev', value: '€9 k / mo' }], note: 'Local firm, higher cost but familiar timezone.' }
+              - { title: 'Local freelancer', when: '', details: [{ name: 'Cost per senior dev', value: '€7 k / mo' }], note: 'Individual contract, moderate cost.' }
+              - { title: 'Etixio catalogue', when: '', details: [{ name: 'Cost per senior dev', value: '€4.5 k / mo' }], note: '4‑week ramp‑up, concerns on offshore turnover & timezone.' }
+    lines:
+      -
+        speaker: seller
+        text: 'Hi Micheline, this is Alex Morgan from Etixio. I saw your request for two senior React developers and wanted to understand your project better to ensure we match the right talent.'
+        second: 3
+        voice_ms: 12523
+      -
+        speaker: persona
+        text: "Right, thanks for calling back so quickly. I did ask for your catalogue — I'm comparing a few providers at the moment, so rates and timelines are what I'm after first."
+        second: 3
+      -
+        speaker: seller
+        text: 'Absolutely, Micheline—could you share a bit about the portal’s core features, expected launch date, and who will be involved in the technical decisions so we can align the right senior React talent for you?'
+        second: 29
+        voice_ms: 13677
+      -
+        speaker: persona
+        text: "The portal is customer-facing, that's really all I'll say for now — what matters to me is how fast you can put people in place and what it costs. And I'll be honest, I've been burned before with offshore teams, so I'm cautious."
+        second: 29
+      -
+        speaker: seller
+        text: 'I understand the hesitation, Micheline—may I ask what timeline you’re targeting for the portal launch and what budget range you’ve allocated for senior React resources? Then we can schedule a quick 30‑minute video with our CTO next Tuesday at 10 am CET to discuss a tailored solution.'
+        second: 60
+        voice_ms: 18292
+      -
+        speaker: persona
+        text: "Look, I have somewhere between ninety and a hundred and twenty thousand euros for a six-month engagement. That's a hard ceiling. And it's not just two React devs I need, honestly — the real problem is my backend team can't keep up with the UI work, so I'm thinking a small team."
+        second: 60
+      -
+        speaker: seller
+        text: 'Got it, Micheline—so besides two senior React devs, would you need a backend lead, QA, or DevOps to balance the team, and can we lock in Tuesday at 10 am CET for a quick CTO video?'
+        second: 98
+        voice_ms: 14062
+      -
+        speaker: persona
+        text: "Now you're asking the right question. Two React, one backend, and someone on QA — that would actually finish the MVP and let me hand it over clean. Tuesday, let me check my calendar."
+        second: 98
+      -
+        speaker: seller
+        text: 'Great, Micheline—does 10 am CET next Tuesday work for you, or would 2 pm be better? I’ll send a calendar invite and a brief agenda so we can dive straight into your team needs.'
+        second: 126
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: "Give me a second, I'm looking at Tuesday. Tuesday at ten doesn't work, I've got the budget review with Finance then. Two in the afternoon is fine though — that slot's free."
+        second: 126
+      -
+        speaker: seller
+        text: 'Perfect, Micheline—let’s lock in Tuesday at 2 pm CET. I’ll email you a calendar invite with a brief agenda and the CTO’s link. Looking forward to tailoring the right team for you.'
+        second: 152
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: "Good. Before I go though — one thing nags me. Madagascar, is that where your people would be? Because the time gap is my worry, and I want to be straight with you, I've had bad experiences with low-cost teams before."
+        second: 152
+      -
+        speaker: seller
+        text: 'Absolutely, Micheline—our developers are based in Madagascar and Mauritius, operating only one to three hours ahead of Paris, with dedicated tech leads ensuring seamless communication and quality, so you’ll have full control.'
+        second: 181
+        voice_ms: 12908
+      -
+        speaker: persona
+        text: "Fair enough — one to three hours is workable, I'll give you that. The quality and the turnover, that's what I'll want proof of. My CFO signs the cheque, so I need something solid to put in front of him."
+        second: 181
+      -
+        speaker: seller
+        text: "Great, Micheline—I'll send the calendar invite for Tuesday at 2 pm CET, plus a short packet with case studies, client references, and our NDA so your CFO can review before our call."
+        second: 210
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: 'Alright, Tuesday at two it is. Let me put it in.'
+        second: 210
+      -
+        speaker: seller
+        text: 'Thanks, Micheline. I’ve just sent the invite and materials—please let me know if you need anything else before Tuesday. Have a great day, and I look forward to speaking soon.'
+        second: 228
+        voice_ms: 12138
+      -
+        speaker: persona
+        text: "One more thing before you go — the decision needs to land within three weeks, we're aiming for a go-live in early March. So whatever you bring Tuesday, bring numbers, not slides. Right, I'll let you get on."
+        second: 228
+    ended_by: seller
+    seconds: 254
+    revealed:
+      - budget
+      - pain
+      - decision
+      - objections
+    actions:
+      -
+        tool: check_calendar
+        summary: '2026-11-17'
+        data:
+          date: '2026-11-17'
+        second: 126
+    score: 62
+    debrief:
+      criteria:
+        discovery:
+          label: 'Needs discovery'
+          score: 6
+          comment: 'He got the real scope (2 React + 1 backend + 1 QA), the budget ceiling and the decision context out of her, but only after she volunteered them; he never explored the MVP scope, the existing stack or the airline API constraint.'
+        questions:
+          label: 'Open questions'
+          score: 5
+          comment: 'Four questions, two open, and the team-composition question was the right one, but they are stacked (features + launch date + decision-makers in one breath, then budget + slot in the same sentence), which lets the client answer only what suits her.'
+        listening:
+          label: 'Listening and rephrasing'
+          score: 5
+          comment: "He picks up her words ('so besides two senior React devs...') but never rephrases the real problem she just handed him — the overloaded Java/Spring backend team — and jumps straight back to the calendar."
+        objections:
+          label: 'Handling objections'
+          score: 4
+          comment: "The offshore-quality and time-zone objections are answered in one breath with 'dedicated tech leads ensuring seamless communication and quality', a slogan with no proof, and 'full control' is vague; he never digs into what went wrong with the previous provider."
+        value:
+          label: 'Value proposition'
+          score: 5
+          comment: "The team composition (2 React + 1 backend + 1 QA) is a fair fit and the 1-3h time difference is accurate, but no governance model, no turnover/handover mechanism, no ballpark figure, and the promised 'case studies and client references' packet is thin next to her 'bring numbers, not slides'."
+        closing:
+          label: 'Closing / next step'
+          score: 7
+          comment: "He proposed two concrete slots himself, adapted to her constraint and locked Tuesday 2 pm CET with an invite and an agenda — a real dated next step, even if he never confirmed the CTO's availability or the 30-minute format."
+      summary: 'A short, efficient qualification call: the seller got the true need (a 4-person team, not 2 React devs), the €90-120k ceiling and the 3-week decision, and closed a dated CTO video call. But he let her dictate the pace, answered the two classic offshore objections with a slogan, and promised a packet of references where she explicitly asked for numbers.'
+      next_step: true
+      outcome: "A 30-minute video call with the CTO is booked for Tuesday 2 pm CET, with an invite, an agenda and a document packet promised beforehand; the CFO's approval is expected within three weeks for an early-March go-live."
+      result: 'Real need uncovered, budget ceiling known, CTO call booked — but objections handled with slogans'
+      objectives:
+        -
+          objective: 'Qualify the real need before talking price (determine the actual project scope, tech stack, team size).'
+          status: partial
+          evidence: "She revealed the real need herself ('it's not just two React devs I need... my backend team can't keep up'), and the seller confirmed the composition (2 React, 1 backend, 1 QA), but the portal scope, the Java/Spring stack and the API-gateway constraint were never explored."
+        -
+          objective: 'Identify the budget range, decision‑maker(s) and timeline for the engagement.'
+          status: reached
+          evidence: "Budget: 'between ninety and a hundred and twenty thousand euros for a six-month engagement'; decision: 'My CFO signs the cheque'; timeline: 'the decision needs to land within three weeks... go-live in early March'."
+        -
+          objective: 'Book the 30‑minute video call with the CTO (next step).'
+          status: reached
+          evidence: "The seller proposed Tuesday 10 am then 2 pm, she confirmed 'Two in the afternoon is fine', and he sent the invite with an agenda and the CTO's link."
+      goal: partial
+      missed:
+        -
+          section: 'yes'
+          what: 'The concrete conditions for a yes: a governance model that mitigates quality and turnover risk, a realistic 4-6 week start-up timeline and a ballpark total cost inside her budget.'
+          how: "'If we put a tech lead and a QA around your two React devs, what would you need to see in the proposal to be comfortable presenting it to Marc — a ballpark figure, a start date, references?'"
+        -
+          section: secret
+          what: 'The undisclosed airline joint venture and the booking-API integration due within two months, which drives the accelerated timeline and the need for API-gateway expertise.'
+          how: "'Beyond the customer portal, are there third-party systems or partner APIs this portal will have to plug into in the coming months?'"
+      best:
+        -
+          quote: 'so besides two senior React devs, would you need a backend lead, QA, or DevOps to balance the team'
+          why: "It is the question that turned a two-headcount price request into a four-person team opportunity and made her say 'now you're asking the right question'."
+      worst:
+        -
+          quote: "our developers are based in Madagascar and Mauritius, operating only one to three hours ahead of Paris, with dedicated tech leads ensuring seamless communication and quality, so you'll have full control"
+          why: "A slogan answer to two real objections: no proof of quality, no answer on turnover, and 'full control' means nothing concrete to a buyer who has been burned before."
+          better: "'Fair question. On the time gap: Madagascar is +2h from Paris in winter, our leads work overlapping hours and you get a written weekly report plus demos. On quality: code review, automated tests, CI, and if a developer leaves, documented handover and a replacement — that's what I'd have the CTO walk you through on Tuesday.'"
+      tips:
+        - 'Stop stacking questions: ask one, let her answer, then dig — especially on the MVP scope and the systems the portal must integrate.'
+        - "Prepare a 3-line answer to each classic offshore objection with a proof point (tech lead, code review, handover on departure, +2h overlap), instead of 'seamless communication and quality'."
+        - 'Before Tuesday, send numbers, not slides: a ballpark for a 4-person team over 6 months inside her €120k ceiling, a 4-6 week start-up timeline, and one reference in travel or e-commerce — she told you explicitly what she needs to bring to her CFO.'
+      speech:
+        voice: true
+        talk_share: 47
+        seller_words: 318
+        persona_words: 353
+        questions: 4
+        open_questions: 2
+        fillers: 3
+        filler_words:
+          right: 3
+        longest: 49
+        wpm: 158
+        reply_delay: 13
+      speech_comment: "Balanced talk share (47%) and a good pace, but only 4 questions in a 5-minute call, three 'right' fillers, and lines that stack two or three questions at once so the client answers selectively."

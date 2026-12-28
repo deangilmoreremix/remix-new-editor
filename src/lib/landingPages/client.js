@@ -11,13 +11,19 @@ import { safeLeadKind } from './leadPipeline.js';
 import { makeSlug } from '../editor/publish/publishClient.js';
 import { mirrorPublished, refreshPageVideo } from './retargetLink.js';
 import { sanitizeConfig, safeImageUrl } from './templates.js';
+import { isHttpsUrl, validateWindow, MAX_EXPIRED_MESSAGE } from './availability.js';
 import { notify } from '../notifications/index.js';
+import { callPagesServer, clerkToken, serverError } from './serverClient.js';
+import { publicPath, validateSlug } from './enhance/publishing.js';
+import { pageVersion, STALE_PAGE_MESSAGE } from './pageVersion.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
-export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like']);
+export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
 
 export const pageUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/p/${encodeURIComponent(id)}`;
+/** The link to share for a page: its claimed custom name (page.slug, VP-105) when the server returned one, otherwise the page id (always works). */
+export const pageShareUrl = (page, origin = globalThis.location?.origin || '') => `${origin}${publicPath(page)}`;
 export const personalUrl = (id, contactId, origin) => `${pageUrl(id, origin)}?c=${encodeURIComponent(contactId)}`;
 
 export function embedCode(id, origin) {
@@ -31,7 +37,62 @@ const fail = (error, fallback) => {
   throw new Error(msg);
 };
 
-const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
+const PAGE_COLUMNS_BASE = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at, expired_message, expired_redirect_url';
+// ---------------------------------------------------------------- optional database updates (custom link names, private pages, account library)
+// The owner's reads include the `slug` column only once the server confirmed it exists (migration 20261227000000_landing_page_slugs.sql);
+// selecting a column that is missing would fail the whole query, so before that the column is simply not asked for.
+let slugColumnReady = false;
+let capabilitiesState = { slugs: false, private: false, library: false, known: false };
+const pageColumns = () => (slugColumnReady ? `${PAGE_COLUMNS_BASE}, slug` : PAGE_COLUMNS_BASE);
+
+/** What the database can do right now: { slugs, private, library, known }. Never throws; { known: false } means the server could not tell (older behaviour). */
+export async function loadCapabilities(opts = {}) {
+  try {
+    const token = await (opts.getToken || clerkToken)();
+    if (!token) return capabilitiesState;
+    const r = await callPagesServer({ action: 'capabilities' }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+    if (!r.reachable || !r.ok) return capabilitiesState;
+    capabilitiesState = { slugs: r.body.slugs === true, private: r.body.private === true, library: r.body.library === true, known: true };
+    slugColumnReady = capabilitiesState.slugs;
+  } catch { /* keep the previous answer */ }
+  return capabilitiesState;
+}
+export const getCapabilities = () => capabilitiesState;
+/** For tests. */
+export function resetCapabilities() { slugColumnReady = false; capabilitiesState = { slugs: false, private: false, library: false, known: false }; }
+
+
+// ---------------------------------------------------------------- private page data
+// supabase/migrations/20261223110000_landing_pages_private_profile.sql moves config.businessProfile and config.imports out of the
+// public page row into landing_page_private (owner-only). The owner's own reads put them back so the editor sees one config.
+// Without that migration the keys are still in config and a failed read of the table changes nothing.
+const PRIVATE_KEYS = ['businessProfile', 'imports'];
+
+/** Owner reads: merge each page's private keys back into its config. Rows pass through unchanged when none are stored. */
+export async function withPrivateData(client, rows) {
+  const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+  const ids = list.map((r) => r?.id).filter(Boolean);
+  if (!ids.length) return rows;
+  let data;
+  try {
+    const res = await client.from('landing_page_private').select('page_id, data').in('page_id', ids);
+    if (res?.error) return rows; // table absent (migration not applied): nothing was moved, the keys are still in config
+    data = res?.data;
+  } catch (e) {
+    // The page itself was already saved or read; failing to read the private copy back must not turn that into an error.
+    console.warn('[landingPages] could not read the private page data:', e?.message || e);
+    return rows;
+  }
+  if (!Array.isArray(data) || !data.length) return rows;
+  const byId = new Map(data.map((d) => [d.page_id, d.data || {}]));
+  const merge = (r) => {
+    const priv = byId.get(r?.id);
+    if (!priv) return r;
+    const add = Object.fromEntries(PRIVATE_KEYS.filter((k) => priv[k] !== undefined).map((k) => [k, priv[k]]));
+    return { ...r, config: { ...(r.config || {}), ...add } };
+  };
+  return Array.isArray(rows) ? rows.map(merge) : merge(rows);
+}
 
 // ------------------------------------------------------------------ owner API
 
@@ -49,12 +110,45 @@ export async function createPage(client, { title, videoUrl, posterUrl = null, du
     config: sanitizeConfig(config),
     published: false,
   };
-  const { data, error } = await client.from('landing_pages').insert(row).select(PAGE_COLUMNS).single();
+  const { data, error } = await client.from('landing_pages').insert(row).select(pageColumns()).single();
   fail(error, 'Could not create the page');
-  return data;
+  return withPrivateData(client, data);
 }
 
-export async function updatePage(client, id, patch = {}) {
+// What the server function's 'save' action takes (and gates). Everything else a patch can carry is written directly, after the gate said yes.
+const GATED_PATCH_KEYS = ['title', 'config', 'posterUrl', 'published'];
+
+/**
+ * Save through the server function when the owner is signed in: it runs the publish quality gate (also on saves to a live page) and
+ * keeps the saved business profile. Resolves the saved row, or null when the function could not be reached / could not tell who the
+ * caller is (the caller then writes directly, as before). A rejection from the function THROWS: it is never worked around.
+ */
+async function saveViaServer(id, patch, opts) {
+  if (!GATED_PATCH_KEYS.some((k) => k in patch)) return null;
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) return null;
+  const sent = Object.fromEntries(GATED_PATCH_KEYS.filter((k) => k in patch).map((k) => [k, patch[k]]));
+  const r = await callPagesServer({ action: 'save', pageId: id, patch: sent, ...(opts.expectedVersion ? { expectedVersion: opts.expectedVersion } : {}), ...(opts.overwrite ? { overwrite: true } : {}) }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) return null;
+  if (r.status === 401) return null; // the function could not identify the caller (guest or expired token): row security still decides, below
+  if (!r.ok) throw serverError(r, 'Could not save the page');
+  return r.body.page || {};
+}
+
+/** The older (direct) save path: read the stored title and config and refuse when they are no longer the version the caller opened. */
+async function assertNotStale(client, id, expectedVersion) {
+  const res = await client.from('landing_pages').select('title, config').eq('id', id).single();
+  if (res.error || !res.data) return; // cannot tell: never block a save on the check itself
+  const now = pageVersion(res.data);
+  if (now !== expectedVersion) { const e = new Error(STALE_PAGE_MESSAGE); e.code = 'STALE_PAGE'; e.status = 409; e.version = now; throw e; }
+}
+
+/**
+ * Save changes to one page. `opts.expectedVersion` (the pageVersion of the title and config the caller opened or last saved) turns on conflict
+ * detection: a page changed elsewhere in between refuses the save with an error whose `code` is 'STALE_PAGE' (and `version` the stored one);
+ * `opts.overwrite` skips the check after the owner chose to replace the newer version.
+ */
+export async function updatePage(client, id, patch = {}, opts = {}) {
   const row = {};
   if ('title' in patch) row.title = String(patch.title || 'Untitled page').slice(0, 200);
   if ('config' in patch) row.config = sanitizeConfig(patch.config);
@@ -65,8 +159,31 @@ export async function updatePage(client, id, patch = {}) {
   }
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
-  const { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
-  fail(error, 'Could not save the page');
+  // Schedule: ISO strings or null (null = no limit). The database enforces the window; this only validates early.
+  if ('goLiveAt' in patch) row.go_live_at = patch.goLiveAt || null;
+  if ('expiresAt' in patch) row.expires_at = patch.expiresAt || null;
+  if ('expiredMessage' in patch) row.expired_message = String(patch.expiredMessage || '').trim().slice(0, MAX_EXPIRED_MESSAGE) || null;
+  if ('expiredRedirectUrl' in patch) row.expired_redirect_url = isHttpsUrl(patch.expiredRedirectUrl) ? String(patch.expiredRedirectUrl).trim() : null;
+  if ('goLiveAt' in patch || 'expiresAt' in patch) {
+    const bad = validateWindow({ goLiveAt: row.go_live_at, expiresAt: row.expires_at });
+    if (bad) throw new Error(bad);
+  }
+  let saved;
+  const viaServer = await saveViaServer(id, patch, opts);
+  if (!viaServer && opts.expectedVersion && !opts.overwrite && ('config' in patch || 'title' in patch)) await assertNotStale(client, id, opts.expectedVersion);
+  if (viaServer) {
+    // The gated part is saved. The rest (video, schedule) is written directly; the full row is then read back in the usual shape.
+    const rest = Object.fromEntries(Object.entries(row).filter(([k]) => !['title', 'config', 'poster_url', 'published'].includes(k)));
+    const q = Object.keys(rest).length ? client.from('landing_pages').update(rest) : client.from('landing_pages').select(pageColumns());
+    const res = await (Object.keys(rest).length ? q.eq('id', id).select(pageColumns()).single() : q.eq('id', id).single());
+    fail(res.error, 'Could not save the page');
+    saved = res.data;
+  } else {
+    const res = await client.from('landing_pages').update(row).eq('id', id).select(pageColumns()).single();
+    fail(res.error, 'Could not save the page');
+    saved = res.data;
+  }
+  const data = await withPrivateData(client, saved);
   // The page's video record follows the page: published and hidden with it, and refreshed when the page's video is replaced.
   // Done here, not in the callers, so the editor's own Save / Publish buttons are covered too.
   if ('published' in patch) await mirrorPublished(client, data, data.published);
@@ -83,7 +200,7 @@ export async function updatePage(client, id, patch = {}) {
   return data;
 }
 
-export const setPagePublished = (client, id, published) => updatePage(client, id, { published });
+export const setPagePublished = (client, id, published, opts) => updatePage(client, id, { published }, opts);
 
 /**
  * The signed-in owner's pages. Filtered by owner, not left to row security alone: anyone may read a published page
@@ -91,10 +208,10 @@ export const setPagePublished = (client, id, published) => updatePage(client, id
  */
 export async function listPages(client, ownerId) {
   if (!ownerId) return [];
-  const { data, error } = await client.from('landing_pages').select(PAGE_COLUMNS).eq('clerk_user_id', ownerId)
+  const { data, error } = await client.from('landing_pages').select(pageColumns()).eq('clerk_user_id', ownerId)
     .order('updated_at', { ascending: false });
   fail(error, 'Could not load your pages');
-  return Array.isArray(data) ? data : [];
+  return Array.isArray(data) ? withPrivateData(client, data) : [];
 }
 
 export async function deletePage(client, id) {
@@ -112,6 +229,14 @@ export async function fetchPageStats(client, id) {
     views: num(r.views), plays: num(r.plays), completes: num(r.completes),
     ctaClicks: num(r.cta_clicks), leads: num(r.leads), likes: num(r.likes), uniqueContacts: num(r.unique_contacts),
   };
+}
+
+/** Form-funnel and A/B counters (page_funnel_stats). Throws if the database update that adds it has not been applied. */
+export async function fetchFunnelStats(client, id) {
+  const { data, error } = await client.rpc('page_funnel_stats', { page_id: id });
+  if (error) throw error;
+  const r = (Array.isArray(data) ? data[0] : data) || {};
+  return { formStarts: num(r.form_starts), formSubmits: num(r.form_submits), views_a: num(r.views_a), views_b: num(r.views_b), cta_a: num(r.cta_a), cta_b: num(r.cta_b) };
 }
 
 export async function fetchContactStats(client, id) {
@@ -215,6 +340,41 @@ export async function removeContact(client, id) {
   fail(error, 'Could not remove the contact');
 }
 
+/**
+ * Owner: turn one contact's personal link off (revoked = true: it shows the generic page) or back on. Only the server function can do
+ * this, so when it cannot be reached or refuses, this THROWS and nothing has changed: the link is never reported as off when it is not.
+ * @returns {Promise<boolean>} the link's new state: true when it is off
+ */
+export async function setContactLinkOff(pageId, contactId, revoked, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to turn a personal link off or on.');
+  const r = await callPagesServer({ action: revoked ? 'revoke' : 'restore', pageId, contactId }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so the link was not changed. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not change the link');
+  return !!r.body.revoked;
+}
+
+/**
+ * Owner: save one contact's approved personal page (the variant). Only the server function can do this: it re-checks and sanitizes the
+ * variant, so a browser can never store anything outside the allow-list. THROWS when it cannot be reached or refuses (nothing is stored then).
+ */
+export async function setContactVariant(pageId, contactId, variant, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to save a personal page.');
+  const r = await callPagesServer({ action: 'variant', pageId, contactId, variant }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so the personal page was not saved. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not save the personal page');
+}
+
+/** Owner: remove one contact's personal page; that link shows the standard page again. THROWS when it did not happen. */
+export async function clearContactVariant(pageId, contactId, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to remove a personal page.');
+  const r = await callPagesServer({ action: 'variant', pageId, contactId, variant: null }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so nothing was removed. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not remove the personal page');
+}
+
 // ------------------------------------------------------- public API (viewers)
 
 function env() {
@@ -224,32 +384,91 @@ function env() {
 
 const anonHeaders = (key, extra = {}) => ({ apikey: key, Authorization: `Bearer ${key}`, ...extra });
 
-/** Load a published page for a viewer. Null when missing or unpublished. */
-export async function fetchPublicPage(id, { url, key, fetchImpl = fetch } = env()) {
-  if (!PAGE_ID_RE.test(String(id || ''))) return null;
-  if (!url || !key) throw new Error('Page service is not configured');
-  const res = await fetchImpl(`${url}/rest/v1/landing_pages?id=eq.${encodeURIComponent(id)}&published=eq.true&select=id,title,video_url,poster_url,duration,source,config,updated_at`, {
-    headers: anonHeaders(key, { Accept: 'application/json' }),
-  });
-  if (!res.ok) throw new Error(`Could not load the page (HTTP ${res.status})`);
-  const rows = await res.json();
-  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+/**
+ * Load a published page for a viewer by its id OR its custom link name (VP-105: /p/<name>). A page id always wins; a name is looked up
+ * case-insensitively on the `slug` column. Null when missing, unpublished, private or scheduled/ended (the database withholds those rows).
+ * Before the slug migration is applied the column does not exist: that lookup then fails soft (null) and pages keep opening by id.
+ */
+export async function fetchPublicPage(key, { url, key: anon, fetchImpl = fetch } = env()) {
+  const k = String(key || '');
+  const asId = PAGE_ID_RE.test(k);
+  const asSlug = validateSlug(k);
+  if (!asId && !asSlug.ok) return null;
+  if (!url || !anon) throw new Error('Page service is not configured');
+  const base = 'select=id,title,video_url,poster_url,duration,source,config,updated_at';
+  const get = async (filter, select) => {
+    const res = await fetchImpl(`${url}/rest/v1/landing_pages?${filter}&published=eq.true&${select}`, { headers: anonHeaders(anon, { Accept: 'application/json' }) });
+    return res;
+  };
+  if (asId) {
+    // ask for the claimed name too (for the address-bar redirect); retry without it when the column is not there yet
+    let res = await get(`id=eq.${encodeURIComponent(k)}`, `${base},slug`);
+    if (!res.ok && res.status === 400) res = await get(`id=eq.${encodeURIComponent(k)}`, base);
+    if (!res.ok) throw new Error(`Could not load the page (HTTP ${res.status})`);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]) return rows[0];
+  }
+  if (asSlug.ok) {
+    const res = await get(`slug=eq.${encodeURIComponent(asSlug.slug)}`, `${base},slug`);
+    if (!res.ok) { if (res.status === 400) return null; throw new Error(`Could not load the page (HTTP ${res.status})`); }
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]) return rows[0];
+  }
+  return null;
+}
+
+/**
+ * Why a page did not load: the database tells a visitor only the status and, once expired, the owner's own
+ * fallback message / https redirect. Never content. Returns { status: 'scheduled'|'expired'|'live'|'missing', message, redirectUrl }.
+ */
+export async function fetchPageAvailability(id, { url, key, fetchImpl = fetch } = env()) {
+  const none = { status: 'missing', message: '', redirectUrl: '' };
+  if (!PAGE_ID_RE.test(String(id || '')) || !url || !key) return none;
+  try {
+    const res = await fetchImpl(`${url}/rest/v1/rpc/landing_page_availability`, {
+      method: 'POST',
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_page_id: id }),
+    });
+    if (!res.ok) return none;
+    const rows = await res.json();
+    const r = Array.isArray(rows) ? rows[0] : rows;
+    if (!r || !['scheduled', 'expired', 'live'].includes(r.status)) return none;
+    return { status: r.status, message: String(r.message || '').slice(0, MAX_EXPIRED_MESSAGE), redirectUrl: isHttpsUrl(r.redirect_url) ? String(r.redirect_url) : '' };
+  } catch {
+    return none;
+  }
 }
 
 /** Display tokens for one contact (?c=<contactId>); never includes email. */
-export async function fetchContactTokens(pageId, contactId, { url, key, fetchImpl = fetch } = env()) {
-  if (!url || !key || !CONTACT_ID_RE.test(String(contactId || ''))) return {};
+export async function fetchContactTokens(pageId, contactId, opts) {
+  return (await fetchContactPage(pageId, contactId, opts)).tokens;
+}
+
+/** The contact's public tokens AND the approved page variant (the server `contact` action only; the RPC fallback has no variant). Never throws. */
+export async function fetchContactPage(pageId, contactId, { url, key, fetchImpl = fetch, serverUrl } = env()) {
+  const empty = { tokens: {}, variant: null };
+  if (!CONTACT_ID_RE.test(String(contactId || ''))) return empty;
+  const plain = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t : {});
+  // The server function first: it returns only the public fields, drops unapproved assets and answers a turned-off link with nothing.
+  // Any answer from it is final (an empty one included); the direct RPC below is only for when it cannot be reached.
+  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId }, { fetchImpl, serverUrl });
+  if (viaServer.reachable) {
+    if (!viaServer.ok) return empty;
+    const v = viaServer.body.variant;
+    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null };
+  }
+  if (!url || !key) return empty;
   try {
     const res = await fetchImpl(`${url}/rest/v1/rpc/landing_page_contact_tokens`, {
       method: 'POST',
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({ page_id: pageId, contact_id: contactId }),
     });
-    if (!res.ok) return {};
-    const body = await res.json();
-    return body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    if (!res.ok) return empty;
+    return { tokens: plain(await res.json()), variant: null };
   } catch {
-    return {};
+    return empty;
   }
 }
 
@@ -304,6 +523,21 @@ export async function saveFormSettings(client, pageId, settings) {
   return clean;
 }
 
+/**
+ * Owner: the stored visit events of one page (views, plays, milestones, clicks, ...), from the server function. Only the page's owner gets
+ * rows (the function answers 404 for anyone else). Resolves { available:false } when there is no sign-in, the function cannot be reached or
+ * the table is not set up, so the dashboard shows dashes instead of invented numbers.
+ * @returns {Promise<{ available: boolean, rows: object[], reason?: string }>}
+ */
+export async function fetchPageInteractions(pageId, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) return { available: false, rows: [], reason: 'signed-out' };
+  const r = await callPagesServer({ action: 'interactions', pageId, ...(opts.since ? { since: opts.since } : {}), ...(opts.limit ? { limit: opts.limit } : {}) }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) return { available: false, rows: [], reason: 'unreachable' };
+  if (!r.ok) throw serverError(r, 'Could not load the visit events');
+  return { available: r.body.available !== false, rows: Array.isArray(r.body.rows) ? r.body.rows : [] };
+}
+
 // -------------------------------------------------------------------- heat maps
 
 /** Best-effort heat samples from the public page (record_page_heat); a failed send is dropped. */
@@ -316,6 +550,26 @@ export async function recordPageHeat(pageId, { session, events, contactId = null
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         p_page_id: pageId, p_session: String(session), p_events: events.slice(0, 40),
+        p_contact_id: contactId && /^[A-Za-z0-9_-]{1,80}$/.test(String(contactId)) ? String(contactId) : null,
+      }),
+    });
+  } catch { /* analytics is best-effort */ }
+}
+
+/** Best-effort viewer interaction events (record_page_interaction): cue shown / clicked, seeks, form steps. A failed send is dropped. */
+export async function recordPageInteraction(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch, serverUrl } = env()) {
+  if (!url || !key || !Array.isArray(events) || !events.length || !/^[A-Za-z0-9_-]{6,40}$/.test(String(session || ''))) return;
+  // Through the server function (validation, per-page and per-address limits). A "no" from it (rate limit, bad batch) drops the batch;
+  // only an unreachable function falls back to the database call.
+  const viaServer = await callPagesServer({ action: 'events', pageId, session: String(session), events: events.slice(0, 20), contactId }, { fetchImpl, serverUrl, keepalive: true });
+  if (viaServer.reachable) return;
+  try {
+    await fetchImpl(`${url}/rest/v1/rpc/record_page_interaction`, {
+      method: 'POST',
+      keepalive: true,
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_page_id: pageId, p_session: String(session), p_events: events.slice(0, 20),
         p_contact_id: contactId && /^[A-Za-z0-9_-]{1,80}$/.test(String(contactId)) ? String(contactId) : null,
       }),
     });

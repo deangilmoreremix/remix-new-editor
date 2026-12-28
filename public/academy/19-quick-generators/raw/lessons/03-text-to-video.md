@@ -78,7 +78,9 @@ If it misses, change only the camera move, the subject or the model. Changing se
 
 ## What it is
 
-Text to Video (#/text-to-video) is a starting page, not a generator. It has four 'Video Generation Reimagined' highlight cards, a 'Ready to Create Videos?' section with 'Get Started Free' and '🎯 GTM Boost', an 'Available Models' grid of 28 featured model cards ('28 featured models out of 115 text-to-video models in Video Studio'), five 'Example Prompts' with 'Try this →', and a 'Start Creating Now' section with 'Start Creating Videos'. There is no prompt box, duration, ratio or Generate button here: everything opens Video Studio (#/video). A model card opens Video Studio with that model selected when Video Studio has a text-to-video model with the same name; an example also puts its prompt into Video Studio's prompt box.
+Text to Video (#/text-to-video) is a starting page, not a generator. It has four 'Video Generation Reimagined' highlight cards and a 'Ready to Create Videos?' section with 'Get Started Free' and '🎯 GTM Boost'. It also has an 'Available Models' grid of 28 featured model cards ('28 featured models out of 115 text-to-video models in Video Studio'). Five 'Example Prompts' have 'Try this →', and a 'Start Creating Now' section has 'Start Creating Videos'.
+
+There is no prompt box, duration, ratio or Generate button here. Everything opens Video Studio (#/video). A model card opens Video Studio with that model selected, when Video Studio has a text-to-video model with the same name. An example also puts its prompt into Video Studio's prompt box.
 
 **Best for:** New users who want to see the video models and start from an example prompt before opening Video Studio.
 
@@ -128,7 +130,7 @@ The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Text 
 
 **Why use it:** Turn a rough marketing idea into a ready-to-use prompt before you start.
 
-**You need:** An idea in step 1 (otherwise the window says 'Add your ... idea first.').
+**You need:** An idea in step 1. Otherwise the window says 'Add your ... idea first.'
 
 **Watch out:** Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.'
 

@@ -13,19 +13,20 @@ export function getAudioStreamConstraints({ recordAudio, selectedAudioSource, au
   return { ...(device || {}), noiseSuppression: !!noiseSuppression, echoCancellation: !!echoCancellation, autoGainControl: !!autoGainControl };
 }
 
-export function getCameraStreamConstraints({ deviceId, maxWidth, maxHeight, minFps } = {}, preferPortrait = false) {
+export function getCameraStreamConstraints({ deviceId, maxWidth, maxHeight, minFps, fps } = {}, preferPortrait = false) {
   return {
     ...(deviceId && deviceId !== 'default' ? { deviceId: { exact: deviceId } } : {}),
     width: preferPortrait ? undefined : maxWidth ? { ideal: maxWidth } : undefined,
     height: preferPortrait ? (maxHeight ? { ideal: maxHeight } : undefined) : undefined,
     // Recorder asks for a minimum frame rate, which suits its own device picker. Here any webcam must
     // work (some run at 15-20 fps in low light), so the rate is a preference instead of a minimum.
-    frameRate: { ideal: Math.max(30, minFps ?? DEFAULT_MINIMUM_FPS) },
+    // `fps` is the frame rate the person chose (15, 24, 30 or 60); without it the old default of 30 applies.
+    frameRate: { ideal: Number.isFinite(fps) && fps > 0 ? fps : Math.max(30, minFps ?? DEFAULT_MINIMUM_FPS) },
   };
 }
 
-export function getDisplayStream({ withAudio = false } = {}, md = globalThis.navigator?.mediaDevices) {
-  return md.getDisplayMedia({ video: { height: { ideal: 1080 } }, audio: withAudio });
+export function getDisplayStream({ withAudio = false, fps } = {}, md = globalThis.navigator?.mediaDevices) {
+  return md.getDisplayMedia({ video: { height: { ideal: 1080 }, ...(Number.isFinite(fps) && fps > 0 ? { frameRate: { ideal: fps } } : {}) }, audio: withAudio });
 }
 
 export function getCameraStream({ camera, preferPortrait, recordAudio, selectedAudioSource, audioSettings }, md = globalThis.navigator?.mediaDevices) {
@@ -40,8 +41,8 @@ export function getCameraStream({ camera, preferPortrait, recordAudio, selectedA
  * shared tab's or screen's sound, and that is mixed with the microphone (mix: src/lib/recorder/audio.js).
  * An already-chosen screen (`display`) is used instead of asking again.
  */
-export async function getDisplayStreamWithMic({ recordAudio, selectedAudioSource, audioSettings, display: chosen, mix } = {}, md = globalThis.navigator?.mediaDevices, Stream = globalThis.MediaStream) {
-  const display = chosen || await getDisplayStream({ withAudio: !!audioSettings?.systemAudio }, md);
+export async function getDisplayStreamWithMic({ recordAudio, selectedAudioSource, audioSettings, display: chosen, mix, fps } = {}, md = globalThis.navigator?.mediaDevices, Stream = globalThis.MediaStream) {
+  const display = chosen || await getDisplayStream({ withAudio: !!audioSettings?.systemAudio, fps }, md);
   const systemTracks = audioSettings?.systemAudio ? display.getAudioTracks() : [];
   if (!recordAudio) return new Stream([...display.getVideoTracks(), ...systemTracks]);
   const mic = await md.getUserMedia({ audio: getAudioStreamConstraints({ recordAudio, selectedAudioSource, audioSettings }) });

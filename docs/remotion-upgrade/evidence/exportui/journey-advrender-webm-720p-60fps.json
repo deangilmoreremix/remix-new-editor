@@ -1,0 +1,155 @@
+{
+ "MODE": "advanced-render",
+ "CASE": "short",
+ "OPTS": {
+  "tag": "webm-720p-60fps",
+  "res": "720p",
+  "fps": 60,
+  "format": "webm"
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6238,
+   "detail": {}
+  },
+  {
+   "step": "A0 switch to Advanced Editing",
+   "ok": true,
+   "ms": 2181,
+   "detail": {}
+  },
+  {
+   "step": "A1 Client: find-my-brand (stubbed research + asset discovery)",
+   "ok": true,
+   "ms": 5549,
+   "detail": {}
+  },
+  {
+   "step": "A2 Assets tab: discovered assets auto-assigned (approve = keep)",
+   "ok": true,
+   "ms": 1277,
+   "detail": {
+    "assigned": "4 assets assigned across 3 blocks"
+   }
+  },
+  {
+   "step": "A3 Create > Source video: upload audio-click clip",
+   "ok": true,
+   "ms": 7085,
+   "detail": {}
+  },
+  {
+   "step": "A4 Overlays: live editor appears for the uploaded clip (prompt-only source regression)",
+   "ok": true,
+   "ms": 4771,
+   "detail": {
+    "frame": {
+     "w": 617.3,
+     "h": 347.2
+    },
+    "aspect": "1920 / 1080",
+    "handles": [
+     "Move Logo",
+     "Move Business name",
+     "Move Headline"
+    ]
+   }
+  },
+  {
+   "step": "A5 Overlays: add a design (editor-add-design)",
+   "ok": true,
+   "ms": 1993,
+   "detail": {
+    "dialog": "ADD A DESIGN | UNDO | REDO | SNAP: ON | RESTORE DEFAULT LAYOUT | ADDED TO YOUR VIDEO | No animated designs yet — pick one below. Your layout and edits stay as they are. | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on the vide"
+   }
+  },
+  {
+   "step": "A6 pick a recommended design (add on top)",
+   "ok": true,
+   "ms": 3433,
+   "detail": {
+    "id": "design-rec-rve-picture-in-picture",
+    "added": "ADDED TO YOUR VIDEO | Picture in Picture | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's backgrou"
+   }
+  },
+  {
+   "step": "A7 Advanced \"Render and download (no AI)\" panel is present under the overlay editor",
+   "ok": true,
+   "ms": 1158,
+   "detail": {
+    "text": "RENDER AND DOWNLOAD (NO AI) | Bakes the overlays above onto your selected video in this browser and downloads the file. It uses the same render as Simple Mode, no AI credits, and nothing is uploaded. Rendering approves the layout as it is now. The file is saved to your downloads when it finishes, and the finished video opens here. | EXPORT SETTINGS | SIZE | Same as the project | 1080p | 720p | File size in p"
+   }
+  },
+  {
+   "step": "A8 choose export settings in the UI",
+   "ok": true,
+   "ms": 31680,
+   "detail": {
+    "res": "720p",
+    "fps": 60,
+    "formatDisabled": false,
+    "format": "webm",
+    "sizeNote": "File size in pixels: 1280 × 720.",
+    "formatNote": null,
+    "prefs": "{\"resolution\":\"720p\",\"format\":\"webm\",\"quality\":\"default\"}"
+   }
+  },
+  {
+   "step": "A9b progress shown inside the Advanced editor while rendering",
+   "ok": true,
+   "pctSeen": "5"
+  },
+  {
+   "step": "A9 Render and download video (no AI) from Advanced Mode, with progress",
+   "ok": true,
+   "ms": 66154,
+   "detail": {
+    "file": "/tmp/claude-0/s/642985684886/scratchpad/advwebm/final-advanced-render-webm-720p-60fps.webm",
+    "name": "personalized-mxpzir63.webm",
+    "bytes": 313450
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "workarounds": []
+ }
+}

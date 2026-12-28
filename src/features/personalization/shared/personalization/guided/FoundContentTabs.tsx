@@ -8,7 +8,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { C, badgeStyle } from './tokens'
 import { FoundEmpty, FoundGroup, FoundRow } from './FoundRows'
 import { displayHost } from '../displayUrl'
-import { applicableInfo, type InfoChoice } from '../businessOverview'
+import { applicableInfo, businessOverview, type InfoChoice } from '../businessOverview'
 import { describeProfileHours, fontLook, isExpired, offerTerms, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
 import { isSeasonalOffer, videoIdeas } from '../videoIdeas'
 import type { IdentityCheck } from '../businessIdentity'
@@ -20,8 +20,8 @@ import { exportFileName, profileToCsv, profileToJson } from '../profileExport'
 import type { ProfileDiff } from '../savedProfile'
 import type { DiscoveredAsset } from '../types'
 
-export type FoundTabId = 'photos' | 'offers' | 'brand' | 'contact' | 'reviews'
-const LABEL: Record<FoundTabId, string> = { photos: 'Photos', offers: 'Services & offers', brand: 'Brand', contact: 'Contact & hours', reviews: 'Reviews & questions' }
+export type FoundTabId = 'photos' | 'overview' | 'offers' | 'brand' | 'contact' | 'reviews'
+const LABEL: Record<FoundTabId, string> = { photos: 'Photos', overview: 'Overview', offers: 'Services & offers', brand: 'Brand', contact: 'Contact & hours', reviews: 'Reviews & questions' }
 
 interface Props {
   profile: BeamBusinessProfile | null
@@ -79,8 +79,11 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   const styleReading = useMemo(() => readBrandStyle(profile), [profile])
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
 
+  const overviewSections = useMemo(() => (facts ? businessOverview({ profile, assets: assets ?? [], client }) : []), [facts, profile, assets, client])
+  const overviewCount = overviewSections.filter((s) => s.id === 'identity' || s.id === 'brand' || s.id === 'assets').reduce((n, s) => n + s.rows.length, 0)
   const counts: Record<FoundTabId, number> = {
     photos: photoCount,
+    overview: overviewCount,
     offers: facts && profile
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
@@ -90,7 +93,8 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   }
   const tabs = (Object.keys(LABEL) as FoundTabId[]).filter((id) => counts[id] > 0 || (id === 'photos' && photosTabAlways))
   const [chosen, setChosen] = useState<FoundTabId | null>(initialTab ?? null)
-  const active: FoundTabId | null = chosen && tabs.includes(chosen) ? chosen : tabs.includes('photos') ? 'photos' : tabs[0] ?? null
+  // The Overview is a summary, so it never steals the opening tab from the content it summarizes.
+  const active: FoundTabId | null = chosen && tabs.includes(chosen) ? chosen : tabs.includes('photos') ? 'photos' : tabs.find((t) => t !== 'overview') ?? tabs[0] ?? null
   const completeness = useMemo(() => (assets && profile && onApply ? evaluateCompleteness({ profile, assets }) : []), [assets, profile, onApply])
   const missing = completeness.filter((c) => c.status !== 'discovered' && c.status !== 'partial')
   if (!active) {
@@ -98,6 +102,20 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   }
 
   const markUsed = (key: string) => setUsed((p) => new Set(p).add(key))
+  // Only details that would not replace what the form already has; a replacement always needs its own press.
+  const openInfo = info.filter((c) => !used.has(c.key) && !c.conflict)
+  const useAllInfo = () => {
+    if (!onApplyClient || openInfo.length === 0) return
+    onApplyClient(Object.assign({}, ...openInfo.map((c) => c.patch)))
+    setUsed((p) => new Set([...p, ...openInfo.map((c) => c.key)]))
+  }
+  const useAllRow = onApplyClient && openInfo.length > 1 ? (
+    <li style={{ padding: '10px 0' }}>
+      <button type="button" data-testid="overview-apply" onClick={useAllInfo} style={{ border: `1px solid ${C.cyanBorder}`, borderRadius: 9, padding: '4px 12px', minHeight: 30, fontSize: 12, fontWeight: 700, background: 'transparent', color: C.cyan, cursor: 'pointer' }}>
+        Use all that do not replace anything ({openInfo.length})
+      </button>
+    </li>
+  ) : null
   const useFact = (key: string, item: ApplicableFact) => { onApply?.(item); markUsed(key) }
   const use = (key: string, label: string, item: ApplicableFact) => ({
     label: 'Use', doneLabel: 'Used', done: used.has(key), ariaLabel: `Use: ${label}`, onClick: () => useFact(key, item),
@@ -141,7 +159,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
                 padding: '10px 12px', color: on ? C.text : C.muted, fontSize: 13, fontWeight: on ? 800 : 600, cursor: 'pointer', whiteSpace: 'nowrap',
               }}
             >
-              {LABEL[id]} <span style={{ ...badgeStyle(on ? 'cyan' : 'muted'), marginLeft: 4 }}>{counts[id]}</span>
+              {LABEL[id]}{id !== 'overview' && <>{' '}<span style={{ ...badgeStyle(on ? 'cyan' : 'muted'), marginLeft: 4 }}>{counts[id]}</span></>}
             </button>
           )
         })}
@@ -149,6 +167,43 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
 
       <div role="tabpanel" data-testid={facts ? 'business-profile-panel' : undefined} id={`found-panel-${active}`} aria-labelledby={`found-tab-${active}`} style={{ paddingTop: 6 }}>
         {active === 'photos' && photos}
+
+        {active === 'overview' && profile && onApply && (
+          <div data-testid="business-overview" aria-label="Business overview">
+            {overviewSections.filter((sec) => sec.id === 'identity' || sec.id === 'brand' || sec.id === 'assets').map((sec) => (
+              <FoundGroup key={sec.id} title={sec.title}>
+                {sec.rows.length === 0
+                  ? <li style={{ color: C.muted2, fontSize: 12, padding: '8px 0' }}>{sec.empty}</li>
+                  : sec.rows.map((r, i) => <FoundRow key={i} value={`${r.label}: ${r.value}`} sourceUrl={r.sourceUrl} />)}
+              </FoundGroup>
+            ))}
+            {info.length > 0 && onApplyClient && (
+              <FoundGroup title="Business details" count={info.length}>
+                {info.map((c) => (
+                  <FoundRow key={c.key} value={`${c.label}: ${c.value.length > 120 ? `${c.value.slice(0, 117)}…` : c.value}`} note={c.conflict ? `replaces “${c.current}”` : undefined} sourceUrl={c.sourceUrl}
+                    actions={[{ label: 'Use', doneLabel: 'Used', done: used.has(c.key), ariaLabel: `Use ${c.label}`, onClick: () => { onApplyClient(c.patch); markUsed(c.key) } }]} />
+                ))}
+                {useAllRow}
+              </FoundGroup>
+            )}
+            {overviewSections.filter((sec) => sec.id === 'readiness').map((sec) => (
+              <FoundGroup key={sec.id} title={sec.title}>
+                {sec.rows.map((r, i) => (
+                  <FoundRow key={i} value={<><strong>{r.label}:</strong> {r.value}</>} />
+                ))}
+              </FoundGroup>
+            ))}
+            {completeness.length > 0 && (
+              <section data-testid="overview-completeness" style={{ marginTop: 18 }}>
+                <FoundGroup title="What we looked for">
+                  {completeness.map((c) => (
+                    <FoundRow key={c.id} value={<><strong>{c.label}</strong>: {COMPLETENESS_LABEL[c.status]}{c.count > 0 ? ` (${c.count})` : ''}</>} note={c.note} />
+                  ))}
+                </FoundGroup>
+              </section>
+            )}
+          </div>
+        )}
 
         {active === 'offers' && profile && onApply && (
           <>
@@ -253,6 +308,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
                   <FoundRow key={c.key} value={`${c.label}: ${c.value}`} note={c.conflict ? `replaces “${c.current}”` : undefined} sourceUrl={c.sourceUrl}
                     actions={onApplyClient ? [{ label: 'Use', doneLabel: 'Used', done: used.has(c.key), ariaLabel: `Use ${c.label}`, testId: `info-${c.key}`, onClick: () => { onApplyClient(c.patch); markUsed(c.key) } }] : []} />
                 ))}
+                {useAllRow}
               </FoundGroup>
             )}
             {(profile.people ?? []).length > 0 && (
@@ -335,7 +391,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
           )}
           {missing.length > 0 && (
             <p data-testid="discovery-completeness" style={{ margin: 0, color: C.muted2, fontSize: 12, lineHeight: 1.55 }}>
-              Not found: {missing.map((c) => `${c.label} (${COMPLETENESS_LABEL[c.status].toLowerCase()})`).join(', ')}. That is fine: your video is personalized from what was found.
+              Not found: {missing.map((c) => `${c.label} (${COMPLETENESS_LABEL[c.status].toLowerCase()})`).join(', ')}. That is fine: your video is personalized from what was found. The Overview tab lists everything we looked for.
             </p>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', color: C.muted2, fontSize: 12 }}>

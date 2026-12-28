@@ -23,6 +23,7 @@ import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { cleanSpeechWords } from './speechCoach.js';
+import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -58,7 +59,8 @@ export function defaultDraft() {
   return {
     version: 1,
     video: null,
-    voice: { mode: 'clone', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: '', fallbackDuration: 0 },
+    voice: { mode: 'clone', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: '', fallbackDuration: 0, localVoice: 'af_heart', speed: 1, respell: {} },
+    respell: {}, // per-prospect respellings { [contactId]: { Nguyen: 'win' } } for the free local voice
     greeting: 'Hi {{firstname}}!',
     header: 'Hi {{firstname}}, I made this for you',
     message: 'Excited to show how we can help {{company}}.',
@@ -157,7 +159,8 @@ export function loadDraft(storage = globalThis.localStorage) {
     return {
       ...base,
       ...saved,
-      voice: { ...base.voice, ...(saved.voice || {}) },
+      voice: { ...base.voice, ...(saved.voice || {}), respell: cleanRespellings(saved.voice?.respell), speed: clampSpeed(saved.voice?.speed), localVoice: localVoiceId(saved.voice?.localVoice) },
+      respell: cleanProspectRespellings(saved.respell),
       fallbacks: { ...base.fallbacks, ...(saved.fallbacks || {}) },
       cta: { ...base.cta, ...(saved.cta || {}) },
       sender: { ...base.sender, ...(saved.sender || {}) },
@@ -298,6 +301,9 @@ export function stepErrors(draft, step) {
     if (v.mode === 'clone') {
       if (!CLONE_VOICE_ID.test(v.cloneVoiceId || '')) errors.push('Clone your voice, or choose a stock voice.');
       if (!v.consent?.at) errors.push('Confirm the voice is your own before using it.');
+    } else if (v.mode === 'local') {
+      const lang = localLanguageSupport(draft.language);
+      if (!lang.ok) errors.push(lang.reason);
     } else if (!STOCK_VOICES.includes(v.stockVoice)) {
       errors.push('Choose a stock voice.');
     }
@@ -343,9 +349,18 @@ export function stepErrors(draft, step) {
   return errors;
 }
 
+/** The voice, as a person reads it on the Generate step (the free local voice is named, not shown as the unused stock voice). */
+export function voiceSummary(voice = {}) {
+  if (voice.mode === 'clone') return 'Your cloned voice';
+  if (voice.mode === 'local') { const o = LOCAL_VOICE_OPTIONS.find((v) => v.id === localVoiceId(voice.localVoice)); return `Free local voice${o ? ` (${o.label})` : ''}`; }
+  return String(voice.stockVoice || '').replace(/_/g, ' ');
+}
+
 /** The voice the greeting is spoken in, as Smart Speech / agent-audio understand it. */
 export function voiceSettings(draft) {
   const v = draft.voice || {};
+  // Free local voice (Kokoro, in the browser): no cloud provider, no credits.
+  if (v.mode === 'local') return { provider: 'local-kokoro', voice: localVoiceId(v.localVoice), speed: clampSpeed(v.speed) };
   if (v.mode === 'clone' && CLONE_VOICE_ID.test(v.cloneVoiceId || '')) {
     return { provider: 'minimax', voice: v.cloneVoiceId, cloneVoiceId: v.cloneVoiceId };
   }
@@ -355,6 +370,8 @@ export function voiceSettings(draft) {
 /** The request body for /api/agent-audio that speaks `text` in the chosen voice. */
 export function speakRequest(draft, text) {
   const s = voiceSettings(draft);
+  // The cache key of a local greeting is this request: (text as spoken, voice, speed). Respellings are already in `text`.
+  if (s.provider === 'local-kokoro') return { provider: 'local-kokoro', text, voice: s.voice, speed: s.speed };
   // The greeting's language (Customize → Output language), spoken in that language by MiniMax.
   const lang = draft.language && draft.language !== 'English' ? { languageBoost: draft.language } : {};
   return { provider: 'minimax', text, voice: s.voice, speed: 1, ...(s.cloneVoiceId ? { cloneVoiceId: s.cloneVoiceId } : {}), ...lang };
@@ -742,11 +759,11 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   const personal = tokensIn(greeting).length > 0;
 
   const tts = {
-    provider: 'minimax',
+    provider: voice.provider || 'minimax',
     voice: voice.voice,
     ...(voice.cloneVoiceId ? { cloneVoiceId: voice.cloneVoiceId } : {}),
     ...(draft.language && draft.language !== 'English' ? { languageBoost: draft.language } : {}),
-    speed: 1,
+    speed: voice.speed || 1,
     text: greeting,
     fallback: personal ? fillTemplate(greeting, {}, draft.fallbacks) : '',
     personalized: personal,

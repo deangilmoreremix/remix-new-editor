@@ -94,7 +94,7 @@ if (args.has('--write')) {
     for (const r of missing.filter((x) => x.file === f)) md.push(`- line ${r.line}: \`<${r.tag}>\` ${r.label ? `"${r.label}"` : '(no label)'}`);
     md.push('');
   }
-  md.push('## Videos still to record', '', 'Features with a hover card but no recording of their own. Each line is a 20-30 second outline for the `capture:timeline-demo` pipeline. Source: `docs/help-audit-needs-clip/*.md`.', '');
+  md.push('## Videos still to record', '', 'Features with a hover card but no recording of their own. Each line is a 20-30 second outline for the `capture:timeline-demo` pipeline. Source: `docs/help-audit-needs-clip/*.md`. The Analytics, Publish, Leads and Alerts clips are already recorded: see `docs/HELP_VIDEOS_RECORDED.md`.', '');
   const clipDir = path.join(ROOT, 'docs/help-audit-needs-clip');
   if (fs.existsSync(clipDir)) for (const f of fs.readdirSync(clipDir).filter((n) => n.endsWith('.md')).sort()) md.push(`### ${f.replace(/\.md$/, '')}`, '', fs.readFileSync(path.join(clipDir, f), 'utf8').trim(), '');
   const out = path.join(ROOT, 'docs/TIMELINE_EDITOR_HELP_AUDIT.md');

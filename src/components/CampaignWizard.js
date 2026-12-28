@@ -11,6 +11,8 @@ import { PLATFORMS } from '../lib/platforms.js';
 import { createSafeImage } from '../lib/security.js';
 import { showToast, createLoadingOverlay } from '../lib/loading.js';
 import { saveGeneration } from '../lib/generationHistory.js';
+import { mountContentPlan } from './bizintel/content/mountContentPlan';
+import { profileFromBrand } from '../lib/bizintel/content/profileFromBrand';
 
 const CONCURRENCY = 3;
 
@@ -64,6 +66,21 @@ export function CampaignWizard(params = {}) {
     <button class="btn-secondary-modern" data-action="back">Back to Brand</button>
   `;
   root.appendChild(header);
+
+  // Content plan (suggestions built from the brand profile, no outside calls).
+  const planHost = document.createElement('div');
+  planHost.className = 'mb-8';
+  planHost.innerHTML = '<button type="button" class="btn-secondary-modern" aria-expanded="false" data-action="toggle-content-plan">Content plan (suggestions)</button><div data-content-plan class="mt-4" hidden></div>';
+  const planToggle = planHost.querySelector('[data-action="toggle-content-plan"]');
+  const planBody = planHost.querySelector('[data-content-plan]');
+  let planMounted = false;
+  planToggle.onclick = () => {
+    const open = planBody.hidden;
+    planBody.hidden = !open;
+    planToggle.setAttribute('aria-expanded', String(open));
+    if (open && !planMounted) { planMounted = true; mountContentPlan(planBody, { profile: profileFromBrand(brand), accent: '#d9ff00' }); }
+  };
+  root.appendChild(planHost);
 
   // ---- Error Banner ----
   const errorBanner = document.createElement('div');

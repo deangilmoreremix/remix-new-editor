@@ -3,6 +3,7 @@
 // and asks before publishing sample content. Driven through the real studio with the data layer and the editor stubbed.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { TEMPLATES } from '../lib/landingPages/templates.js';
+import { sampleSections } from '../lib/landingPages/sampleContent.js';
 
 const h = vi.hoisted(() => ({ pages: [], editorOpts: null, updatePage: null, row: null }));
 vi.mock('../lib/supabase.js', () => ({
@@ -75,8 +76,77 @@ describe("Video Pages studio: the editor's own Publish button", () => {
     h.editorOpts.onPublish();
     await flush();
     expect(window.confirm).toHaveBeenCalled();
-    expect(h.updatePage).not.toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalledWith('Not published. Replace the sample content, then publish.', 'info', 3500);
+    expect(h.updatePage).toHaveBeenCalledTimes(1); // the edits are saved as a draft
+    expect(h.updatePage.mock.calls[0][2].published).toBeUndefined(); // no change to published
+    expect(h.updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+    expect(showToast).toHaveBeenCalledWith('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
     expect(btn('Publish')).toBeTruthy(); // still a draft
+  });
+
+  it('declining when the draft save fails shows the save error, not the draft toast', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await openEditor(makePage());
+    h.updatePage.mockRejectedValueOnce(new Error('Network down'));
+    h.editorOpts.onPublish();
+    await flush();
+    expect(showToast).toHaveBeenCalledWith('Network down', 'error', 4000);
+    expect(showToast).not.toHaveBeenCalledWith('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
+    expect(h.updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+  });
+
+  it('publishes without a prompt when no sample content is left', async () => {
+    vi.spyOn(window, 'confirm').mockClear().mockReturnValue(false);
+    // the design after the owner has edited every sample-bearing section (any changed prop makes it theirs)
+    const flagged = new Set(sampleSections(tpl.editorData, tpl.editorData, tpl.sampleTypes || []).map((x) => x.id));
+    const cleaned = JSON.parse(JSON.stringify(tpl.editorData));
+    const edit = (items) => (items || []).forEach((c) => {
+      if (c?.props?.id && flagged.has(c.props.id)) c.props.edited = 'my own words';
+      Object.values(c?.props || {}).forEach((v) => { if (Array.isArray(v)) edit(v); });
+    });
+    edit(cleaned.content);
+    expect(sampleSections(cleaned, tpl.editorData, tpl.sampleTypes || [])).toEqual([]);
+    await openEditor(makePage({ config: { template: tpl.id, editor: cleaned } }));
+    h.editorOpts.onPublish();
+    await flush();
+    expect(window.confirm).not.toHaveBeenCalled();
+    expect(h.updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(true);
+  });
+
+  it('the top-bar Unpublish takes a live page offline and says so', async () => {
+    await openEditor(makePage({ published: true }));
+    btn('Unpublish').click();
+    await flush();
+    expect(h.updatePage.mock.calls.some((c) => c[2]?.published === false)).toBe(true);
+    expect(showToast).toHaveBeenCalledWith('Unpublished', 'success', 3000);
+    expect(btn('Publish')).toBeTruthy();
+  });
+
+  it('a failed save shows the error and leaves the page a draft', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await openEditor(makePage());
+    h.updatePage.mockRejectedValueOnce(new Error('Network down'));
+    h.editorOpts.onPublish();
+    await flush();
+    expect(showToast).toHaveBeenCalledWith('Network down', 'error', 4000);
+    expect(showToast).not.toHaveBeenCalledWith('Published. Your link is ready.', 'success', 3000);
+    expect(btn('Publish')).toBeTruthy();
+  });
+
+  it('Publish clicked while a save is running says so instead of doing nothing', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await openEditor(makePage());
+    let release; const gate = new Promise((r) => { release = r; });
+    const base = h.updatePage.getMockImplementation();
+    h.updatePage.mockImplementationOnce(async (...a) => { await gate; return base(...a); });
+    h.editorOpts.onPublish();                      // first click: the save starts and is held open
+    await tick();
+    showToast.mockClear();
+    h.editorOpts.onPublish();                      // second click while it runs
+    await tick();
+    expect(showToast).toHaveBeenCalledWith('Saving. Try again in a moment.', 'info', 2500);
+    expect(h.updatePage).toHaveBeenCalledTimes(1); // no second save
+    release();
+    await flush();
+    expect(showToast).toHaveBeenCalledWith('Published. Your link is ready.', 'success', 3000);
   });
 });

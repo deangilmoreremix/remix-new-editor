@@ -15,6 +15,8 @@ import {
   getAgentModelSnapshot,
   subscribeAgentModels,
 } from '../../agent/model-selection';
+import { getDirectory, subscribeDirectories } from '../../agent/api-model-directory';
+import { useLiveDirectories } from '../useLiveDirectories';
 import { listVisionModels } from '../../../shared/model-capabilities';
 import type { LlmProvider } from '../../../shared/llm-providers';
 import { VendorIcon } from './vendorIcons';
@@ -43,8 +45,16 @@ const PROVIDER_LABELS: Record<LlmProvider, string> = {
   xai: 'xAI',
   'xai-oauth': 'xAI (订阅登录)',
   openrouter: 'OpenRouter',
+  ofox: 'OFox',
+  orcarouter: 'OrcaRouter',
+  requesty: 'Requesty',
+  'api-route': 'API Route',
+  cheaperinference: 'Cheaper Inference',
+  opper: 'Opper',
+  runcrate: 'Runcrate',
   ollama: 'Ollama',
   lmstudio: 'LM Studio',
+  agnes: 'Agnes AI',
 };
 
 export function VisionModelPane(): React.JSX.Element {
@@ -69,11 +79,23 @@ export function VisionModelPane(): React.JSX.Element {
   const selectedProvider = providerChoices.find((p) => p.provider === config.provider)?.provider
     ?? providerChoices[0]?.provider
     ?? null;
+  useLiveDirectories(selectedProvider && config.mode === 'custom' ? [selectedProvider] : []);
+  const directory = useSyncExternalStore(subscribeDirectories, () => getDirectory(selectedProvider ?? undefined));
   const models = useMemo(() => {
     if (!selectedProvider) return [];
     const entry = providerChoices.find((p) => p.provider === selectedProvider);
-    return listVisionModels(selectedProvider, entry?.configuredModel);
-  }, [selectedProvider, providerChoices]);
+    const bundled = listVisionModels(selectedProvider, entry?.configuredModel);
+    if (!directory.ids) return bundled;
+    // Only advertise live IDs with known image input. An explicit selection
+    // survives removal from the account, just like a manually saved API ID.
+    const vision = new Set(snapshot.choices.flatMap(choice =>
+      choice.backend === 'api' && choice.provider === selectedProvider && choice.capabilities.supportsImages.value
+        ? [choice.model] : []));
+    const ids = directory.ids.filter(id => vision.has(id));
+    if (entry?.configuredModel && !ids.includes(entry.configuredModel)) ids.push(entry.configuredModel);
+    if (config.provider === selectedProvider && config.model && !ids.includes(config.model)) ids.push(config.model);
+    return ids;
+  }, [selectedProvider, providerChoices, directory.ids, snapshot.choices, config.provider, config.model]);
   const selectedModel = config.mode === 'custom' && selectedProvider === config.provider
     ? (models.includes(config.model ?? '') ? config.model! : '')
     : '';

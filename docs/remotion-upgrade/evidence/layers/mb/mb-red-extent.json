@@ -1,0 +1,65 @@
+{
+ "shape-off": {
+  "red_px": 446696,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 343928
+ },
+ "shape-blur": {
+  "red_px": 448896,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 347000
+ },
+ "shape-trail": {
+  "red_px": 476518,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 356118
+ },
+ "lottie-off": {
+  "red_px": 409997,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 350371
+ },
+ "lottie-blur": {
+  "red_px": 409958,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 353006
+ },
+ "text-off": {
+  "red_px": 414895,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 344325
+ },
+ "text-blur": {
+  "red_px": 413705,
+  "x": [
+   90,
+   1919
+  ],
+  "width": 1829,
+  "partial_red_px": 346831
+ }
+}

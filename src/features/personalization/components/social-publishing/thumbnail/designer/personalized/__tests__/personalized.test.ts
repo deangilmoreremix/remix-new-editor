@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { sanitizeProject, textLayout } from '../../model'
+import { designChecks, sanitizeProject, textLayout } from '../../model'
 import { renderProject } from '../../render'
 import {
   TEMPLATES, CATEGORIES, searchTemplates, compileThumbnail, animationFrames, OUTPUT_FORMATS, heuristicMeasure, checkQuality,
@@ -96,10 +96,10 @@ describe('personalization', () => {
     const prev = compileThumbnail(TEMPLATES[0], SAMPLE_DATA, { width: 1280, height: 720, measure, placeholders: true })
     expect(prev.project.layers.some((l) => /preview/i.test(l.name))).toBe(true)
   })
-  it('places real assets, with a circle mask on the presenter', () => {
+  it('places real assets, with a rounded portrait mask on the presenter', () => {
     const c = compileThumbnail(TEMPLATES[0], real({ screenshotUrl: 'https://x/s.png', presenterUrl: 'https://x/p.png', logoUrl: 'https://x/l.png' }), { width: 1280, height: 720, measure })
     expect(c.used).toEqual(['screenshot', 'presenter', 'logo'])
-    expect(c.project.layers.find((l) => l.kind === 'image' && l.role === 'subject')).toMatchObject({ mask: 'circle' })
+    expect(c.project.layers.find((l) => l.kind === 'image' && l.role === 'subject')).toMatchObject({ mask: 'rounded' })
   })
   it('uses brand colours and keeps text readable on them', () => {
     const plain = compileThumbnail(TEMPLATES[1], real(), { width: 1280, height: 720, measure })
@@ -284,22 +284,22 @@ describe('resize', () => {
   })
 })
 describe('greeting layout with a presenter', () => {
-  it('keeps the headline clear of the presenter circle in square and tall shapes', () => {
+  it('keeps the headline clear of the presenter portrait in square and tall shapes', () => {
     const tpl = TEMPLATES.find((t) => t.id === 'personal-greeting')!
     for (const [w, h] of [[1080, 1080], [1080, 1920], [1080, 1350]]) {
       const c = compileThumbnail(tpl, { ...SAMPLE_DATA, isSample: false, firstName: 'Alexandria', presenterUrl: 'data:image/png;base64,AAAA' }, { width: w, height: h, measure: heuristicMeasure, assetSizes: { 'data:image/png;base64,AAAA': { w: 800, h: 800 } } })
-      const bubble = c.project.layers.find((l: any) => l.kind === 'image' && l.mask === 'circle') as any
+      const bubble = c.project.layers.find((l: any) => l.kind === 'image' && l.mask === 'rounded') as any
       expect(bubble, `${w}x${h} presenter`).toBeTruthy()
-      // the greeting is written on the whiteboard; no text layer may run under the presenter circle
+      // the greeting is written on the whiteboard; no text layer may run under the presenter portrait
       const texts = c.project.layers.filter((l: any) => l.kind === 'text' && /Alexandria/.test(l.text)) as any[]
       expect(texts.length, `${w}x${h} greeting text`).toBeGreaterThan(0)
       for (const t of texts) {
-        // the ink the text really occupies (not its whole box) against the presenter's circle
+        // the ink the text really occupies (not its whole box) against the presenter's portrait box
         const lay = textLayout(t, heuristicMeasure)
         const x0 = t.align === 'center' ? t.x + (t.w - lay.widest) / 2 : t.align === 'right' ? t.x + t.w - lay.widest : t.x
-        const cx = bubble.x + bubble.w / 2, cy = bubble.y + bubble.h / 2, r = bubble.w / 2
-        const nx = Math.max(x0, Math.min(cx, x0 + lay.widest)), ny = Math.max(t.y, Math.min(cy, t.y + lay.height))
-        expect(Math.hypot(nx - cx, ny - cy), `${w}x${h} greeting under presenter`).toBeGreaterThanOrEqual(r)
+        const overlapX = Math.min(x0 + lay.widest, bubble.x + bubble.w) - Math.max(x0, bubble.x)
+        const overlapY = Math.min(t.y + lay.height, bubble.y + bubble.h) - Math.max(t.y, bubble.y)
+        expect(overlapX > 0 && overlapY > 0, `${w}x${h} greeting under presenter`).toBe(false)
       }
     }
   })
@@ -348,5 +348,45 @@ describe('review fixes', () => {
     const text = project.layers.find((l) => l.kind === 'text' && !l.hidden)
     const only = { ...project, layers: project.layers.filter((l) => l.kind !== 'text' || l === text).map((l) => (l === text && l.kind === 'text' ? { ...l, text: '愛', name: 'Headline' } : l)) }
     expect(checkQuality({ project: only as typeof project, measure }).issues.some((i) => /There is no text/.test(i.message))).toBe(false)
+  })
+})
+
+describe('empty states: no pictures supplied', () => {
+  const bare = real({ firstName: 'Priya', fullName: 'Priya Nair', businessName: 'Nair Dental', domain: 'nairdental.com', logoUrl: '', screenshotUrl: '', presenterUrl: '', photoUrls: [], productUrls: [], serviceUrls: [], contactPhotoUrl: '', beforeUrl: '', afterUrl: '', qrUrl: '' })
+  const whitish = (f: string) => { const m = /^#([0-9a-f]{6})$/i.exec(f || ''); if (m) { const n = parseInt(m[1], 16); return ((n >> 16) & 255) > 225 && ((n >> 8) & 255) > 225 && (n & 255) > 215 }; const q = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(f || ''); return !!q && +q[1] > 225 && +q[2] > 225 && +q[3] > 215 && (q[4] === undefined || +q[4] >= 0.6) }
+  for (const t of TEMPLATES) {
+    it(`${t.number}. ${t.name}: an export has no stand-ins and no empty white frame`, () => {
+      const c = compileThumbnail(t, bare, { width: 1280, height: 720, measure })
+      const L = c.project.layers
+      expect(L.some((l) => /preview/i.test(l.name))).toBe(false)
+      L.forEach((l, i) => {
+        if (l.kind !== 'shape' || !(l.shape === 'rect' || l.shape === 'circle') || !whitish(l.fill) || l.w * l.h < 0.06 * 1280 * 720) return
+        const cx = (o: { x: number; w: number }) => o.x + o.w / 2, cy = (o: { y: number; h: number }) => o.y + o.h / 2
+        const covered = L.slice(i + 1).some((o) => (o.kind === 'image' || (o.kind === 'text' && o.text.trim())) && cx(o) > l.x && cx(o) < l.x + l.w && cy(o) > l.y && cy(o) < l.y + l.h)
+        expect(covered, `${l.name} is an empty white frame`).toBe(true)
+      })
+      // the text still fits and still reads
+      expect(designChecks(c.project, measure).filter((w) => w.id === 'clipped-text')).toEqual([])
+    })
+  }
+  it('previews say what to add; exports never carry those labels', () => {
+    const prev = compileThumbnail(TEMPLATES[0], bare, { width: 1280, height: 720, measure, placeholders: true })
+    expect(prev.project.layers.some((l) => l.kind === 'text' && l.text === 'Add a website picture')).toBe(true)
+    const exp = compileThumbnail(TEMPLATES[0], bare, { width: 1280, height: 720, measure })
+    expect(exp.project.layers.some((l) => l.kind === 'text' && /^Add an? /.test(l.text))).toBe(false)
+  })
+  it('a QR card with no QR code does not promise one; before and after with no pictures does not claim a comparison', () => {
+    const qr = compileThumbnail(TEMPLATES.find((t) => t.id === 'qr-card')!, bare, { width: 1280, height: 720, measure })
+    expect(JSON.stringify(qr.project.layers)).not.toMatch(/SCAN TO WATCH/)
+    expect(qr.text.headline).not.toMatch(/scan/i)
+    const ba = compileThumbnail(TEMPLATES.find((t) => t.id === 'before-after')!, bare, { width: 1280, height: 720, measure })
+    expect(JSON.stringify(ba.project.layers)).not.toMatch(/BEFORE|AFTER/)
+    const withQr = compileThumbnail(TEMPLATES.find((t) => t.id === 'qr-card')!, { ...bare, qrUrl: 'https://x/q.png' }, { width: 1280, height: 720, measure })
+    expect(JSON.stringify(withQr.project.layers)).toMatch(/SCAN TO WATCH/)
+  })
+  it('one before picture fills the frame with its own label instead of an empty second panel', () => {
+    const c = compileThumbnail(TEMPLATES.find((t) => t.id === 'before-after')!, { ...bare, beforeUrl: 'https://x/b.png' }, { width: 1280, height: 720, measure })
+    expect(c.project.layers.filter((l) => l.kind === 'image')).toHaveLength(1)
+    expect(c.project.layers.some((l) => l.name === 'Divider')).toBe(false)
   })
 })

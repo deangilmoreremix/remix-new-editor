@@ -19,6 +19,7 @@ import { NeonSign } from '../_upstream/neon-sign/NeonSign'
 import { ShatterReveal } from '../_upstream/shatter-reveal/ShatterReveal'
 import { Typewriter } from '../_upstream/typewriter/Typewriter'
 import { DesignStage, darkenColor, pickColor, slotText, slotValue, truncateText, type DesignAdapterProps } from './shared'
+import { useWebExportCompat } from './webExportCompat/compat'
 
 /** The customer's palette as a scene needs it: a dark, brand-tinted stage. */
 export function sceneColors(props: DesignAdapterProps): { background: string; text: string; accent: string; primary: string } {
@@ -42,6 +43,7 @@ export const GradientSweepSceneDesign: React.FC<DesignAdapterProps> = (props) =>
   return (
     <DesignStage designId="gradient-text-sweep" props={props}>
       <GradientTextSweep
+        exportCompat={useWebExportCompat()}
         backgroundColor={colors.background}
         accentColor={colors.accent}
         textColor={colors.text}

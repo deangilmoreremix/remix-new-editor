@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_AUDIO_TRACKS, SOLO_VIDEO, effectiveTracks, hasMixEdits, isAudible, newAudioTrack, normalizeAudioTrack, normalizeAudioTracks,
-  normalizeVideoVolume, trackGainAt, trackWindow, videoGain,
+  normalizeVideoVolume, trackGainAt, trackWindow, videoGain, duckGainAt, normalizeAudioDuck, normalizeVolumeKeys, volumeKeyGain,
 } from '../audioMix'
 import { normalizePreviewSettings } from '../presets'
 
@@ -126,4 +126,68 @@ describe('normalizing', () => {
     expect(hasMixEdits({ videoVolume: 0.5 })).toBe(true)
     expect(hasMixEdits({ audioTracks: [t()] })).toBe(true)
   })
+})
+
+describe('volume points', () => {
+  it('interpolates linearly, holds outside the points, and multiplies the volume', () => {
+    const keys = [{ t: 0, v: 1 }, { t: 2, v: 0.2 }, { t: 4, v: 1 }]
+    expect(volumeKeyGain(keys, 0)).toBe(1)
+    expect(volumeKeyGain(keys, 1)).toBeCloseTo(0.6, 6)
+    expect(volumeKeyGain(keys, 2)).toBeCloseTo(0.2, 6)
+    expect(volumeKeyGain(keys, 9)).toBe(1)
+    expect(volumeKeyGain(undefined, 1)).toBe(1)
+    expect(gain(t({ volume: 0.5, volumeKeys: keys }), 60)).toBeCloseTo(0.1, 6)
+  })
+  it('reads saved points defensively and sorts them', () => {
+    expect(normalizeVolumeKeys([{ t: 3, v: 2 }, { t: 1, v: -1 }, 'x', { t: NaN, v: 1 }])).toEqual([{ t: 1, v: 0 }, { t: 3, v: 1 }])
+    expect(normalizeVolumeKeys([])).toBeUndefined()
+  })
+  it('keeps loop, points and file length on a saved track and ignores a track saved without them', () => {
+    const a = normalizeAudioTrack({ id: 'a', url: 'https://x/a.mp3', loop: true, volumeKeys: [{ t: 0, v: 1 }], fileDuration: 3.5 })
+    expect(a).toMatchObject({ loop: true, volumeKeys: [{ t: 0, v: 1 }], fileDuration: 3.5 })
+    const old = normalizeAudioTrack({ id: 'a', url: 'https://x/a.mp3' })!
+    expect(old.loop).toBeUndefined()
+    expect(old.volumeKeys).toBeUndefined()
+  })
+})
+
+describe('ducking under a voiceover', () => {
+  const music = t({ id: 'm', kind: 'music', volume: 1 })
+  const vo = t({ id: 'v', kind: 'voiceover', start: 2, length: 2 })
+  const mix = { audioTracks: [music, vo], audioDuck: { enabled: true, level: 0.3, attack: 0.5, release: 1 } }
+  const duck = (frame: number, m = mix) => duckGainAt(m, music, frame, FPS, DUR)
+  it('is untouched far from the voiceover and at its level while it plays', () => {
+    expect(duck(0)).toBe(1)
+    expect(duck(60)).toBeCloseTo(0.3, 6)
+    expect(duck(119)).toBeCloseTo(0.3, 6)
+    expect(duck(40)).toBe(1)
+  })
+  it('reaches its level BEFORE the voice starts (attack) and climbs back after it ends (release)', () => {
+    expect(duck(45)).toBe(1) // 2 s - 0.5 s = frame 45: the ramp begins
+    expect(duck(52.5)).toBeCloseTo(0.65, 6)
+    expect(duck(120)).toBeCloseTo(0.3, 6) // the voice ends at frame 120
+    expect(duck(135)).toBeCloseTo(0.65, 6)
+    expect(duck(150)).toBe(1)
+  })
+  it('never ducks a voiceover, ignores a muted voiceover, and does nothing when off', () => {
+    expect(duckGainAt(mix, vo, 90, FPS, DUR)).toBe(1)
+    expect(duck(90, { ...mix, audioTracks: [music, { ...vo, muted: true }] })).toBe(1)
+    expect(duck(90, { ...mix, audioDuck: { enabled: false } })).toBe(1)
+    expect(duck(90, { audioTracks: mix.audioTracks })).toBe(1)
+  })
+  it('ends with the voiceover file when no length is set', () => {
+    const open = { ...mix, audioTracks: [music, t({ id: 'v', kind: 'voiceover', start: 1, trimStart: 0.5, fileDuration: 2.5 })] }
+    expect(duck(60, open)).toBeCloseTo(0.3, 6) // voice: 1 s .. 3 s
+    expect(duck(120, open)).toBeGreaterThan(0.3) // already releasing
+  })
+  it('is applied by trackGainAt only when the mix is passed', () => {
+    expect(trackGainAt(music, 60, FPS, DUR)).toBe(1)
+    expect(trackGainAt(music, 60, FPS, DUR, undefined, mix)).toBeCloseTo(0.3, 6)
+  })
+  it('reads the saved setting, keeping only an enabled one', () => {
+    expect(normalizeAudioDuck({ enabled: true, level: 5, attack: -1 })).toEqual({ enabled: true, level: 1, attack: 0 })
+    expect(normalizeAudioDuck({ enabled: false })).toBeUndefined()
+    expect(normalizeAudioDuck(null)).toBeUndefined()
+  })
+  it('counts as a mix edit', () => { expect(hasMixEdits({ audioDuck: { enabled: true } })).toBe(true) })
 })

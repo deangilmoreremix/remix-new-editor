@@ -112,4 +112,94 @@ describe('Recorder presenter help (optional)', () => {
     m.advanceTeleprompter();
     expect(m.prompterClock.elapsed()).toBe(8000);
   });
+
+  test('a remembered coaching choice starts when the type changes from screen to camera', async () => {
+    const m = makeModal('screen');
+    m.coachOn = true; // remembered from an earlier recording
+    await m.syncAssist();
+    expect(m.assist).toBeFalsy(); // a screen-only recording has no camera to read
+    m.setRecordingType('camera');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(m.assist).toBeTruthy();
+    m.setRecordingType('screen');
+    expect(m.hints).toEqual([]);
+    m.assist?.stop();
+  });
+});
+
+describe('Recorder eye-contact coach (VO-08)', () => {
+  const face = (o) => ({ pts: o });
+  test('is OFF by default and offered only with a camera; no strip and no model until switched on', () => {
+    const cam = makeModal('camera');
+    expect(cam.gaze.on).toBe(false);
+    const html = cam.renderSettingsPanel();
+    expect(html).toContain('data-assist="gaze"'); expect(html).not.toMatch(/data-assist="gaze"[^>]*checked/);
+    expect(html).not.toContain('data-gaze-controls');
+    expect(cam.renderLiveStrip()).toBe('');
+    expect(makeModal('screen').renderSettingsPanel()).not.toContain('data-assist="gaze"');
+    expect(html).toMatch(/does not change your video/);
+  });
+  test('switching it on asks to download the one face model, remembers the choice, and shows sensitivity and calibration', async () => {
+    const m = makeModal();
+    await m.setAssist('gaze', true);
+    expect(askConfirm).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('outreach-gaze-coach')).toBe('1');
+    expect(m.gazeCoach).toBeTruthy();
+    const html = m.renderSettingsPanel();
+    expect(html).toContain('data-gaze-sensitivity'); expect(html).toContain('data-gaze-calibrate'); expect(html).not.toContain('data-gaze-reset');
+    expect(m.renderLiveStrip()).toContain('data-gaze-chip');
+    m.setGazeSensitivity('strict');
+    expect(localStorage.getItem('outreach-gaze-sensitivity')).toBe('strict');
+    m.assist?.stop();
+  });
+  test('a "not now" leaves it off', async () => {
+    answer = false;
+    const m = makeModal();
+    await m.setAssist('gaze', true);
+    expect(m.gaze.on).toBe(false); expect(localStorage.getItem('outreach-gaze-coach')).toBeNull(); expect(m.gazeCoach).toBeFalsy();
+  });
+  test('the chip shows the state with an "estimated" label, and the lens marker is DOM only (a strip over the preview, never a canvas or stream)', () => {
+    const m = makeModal(); m.gaze = { ...m.gaze, on: true };
+    m.gazeView = { state: 'reading', marker: { x: 0.2, y: 0.6 }, warning: { text: 'You are reading. Move the script closer.' }, calibration: null };
+    const html = m.renderLiveStrip();
+    expect(html).toContain('data-gaze-state="reading"'); expect(html).toContain('Reading'); expect(html).toContain('(estimated)');
+    expect(html).toContain('data-gaze-lens'); expect(html).toContain('You are reading');
+    expect(html).toContain('pointer-events:none'); // the strip never catches clicks meant for the recorder
+    expect(html).not.toMatch(/<canvas|<video/);
+  });
+  test('while reading, one-click teleprompter changes appear and apply to the existing settings', () => {
+    const m = makeModal(); m.gaze = { ...m.gaze, on: true };
+    m.prompter = { ...m.prompter, on: true, script: 'Line one', position: 'bottom', fontSize: 28 };
+    m.rerender = vi.fn();
+    m.gazeView = { state: 'reading', marker: null, warning: null, calibration: null };
+    const html = m.renderLiveStrip();
+    expect(html).toContain('data-gaze-apply="position-top"'); expect(html).toContain('data-gaze-apply="width-narrow"'); expect(html).toContain('data-gaze-apply="font-smaller"');
+    m.applyGazeAdvice('position-top'); m.applyGazeAdvice('width-narrow'); m.applyGazeAdvice('font-smaller');
+    expect(m.prompter.position).toBe('top'); expect(m.prompter.width).toBe('narrow'); expect(m.prompter.fontSize).toBe(24);
+    expect(JSON.parse(localStorage.getItem('recorder-teleprompter')).width).toBe('narrow');
+    expect(m.renderPrompterOverlay()).toContain('left:28%');
+    m.gazeView = { state: 'looking', marker: null, warning: null, calibration: null };
+    expect(m.gazeAdvice()).toEqual([]); // nothing to suggest once it is fine and the script is at the top
+  });
+  test('calibration: only before recording, stores the result, and reset clears it', () => {
+    const m = makeModal(); m.gaze = { ...m.gaze, on: true }; m.gazeCoach = { startCalibration: vi.fn(), setCalibration: vi.fn(), setSensitivity: vi.fn() }; m.rerender = vi.fn();
+    m.isRecording = true; m.startGazeCalibration();
+    expect(m.gazeCoach.startCalibration).not.toHaveBeenCalled(); expect(m.gazeNote).toMatch(/before you start/);
+    m.isRecording = false; m.startGazeCalibration();
+    expect(m.gazeCoach.startCalibration).toHaveBeenCalled();
+    m.finishCalibration({ ok: true, offset: { gaze: 0.05, turn: 0, down: 0.1 }, spread: { gaze: 0.01, turn: 0.01, down: 0.01 }, widen: { gaze: 1, turn: 1, down: 1 }, n: 20 });
+    expect(JSON.parse(localStorage.getItem('outreach-gaze-calibration')).offset.down).toBe(0.1);
+    expect(m.renderSettingsPanel()).toContain('data-gaze-reset');
+    m.resetGazeCalibration();
+    expect(localStorage.getItem('outreach-gaze-calibration')).toBeNull();
+    m.finishCalibration({ ok: false, message: 'Keep still.' });
+    expect(m.gazeNote).toBe('Keep still.');
+  });
+  test('closing the modal stops the coach and frees the face task', async () => {
+    const m = makeModal(); m.gaze = { ...m.gaze, on: true };
+    const reset = vi.fn(); m.gazeCoach = { reset };
+    m.destroy?.();
+    expect(reset).toHaveBeenCalled(); expect(m.gazeCoach).toBeNull();
+  });
+  void face;
 });

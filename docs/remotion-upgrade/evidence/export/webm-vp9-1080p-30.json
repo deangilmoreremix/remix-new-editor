@@ -1,0 +1,17 @@
+{
+ "opts": {
+  "aspect": "16:9",
+  "seconds": 2,
+  "videoCodec": "vp9",
+  "tag": "webm-vp9-1080p-30"
+ },
+ "seconds": 2.643,
+ "ok": true,
+ "ext": "webm",
+ "mime": "video/webm",
+ "warning": null,
+ "ms": 2617,
+ "bytes": 288110,
+ "frames": 60,
+ "fps": 30
+}

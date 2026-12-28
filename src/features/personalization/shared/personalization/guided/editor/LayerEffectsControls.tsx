@@ -2,6 +2,7 @@ import { C, hintStyle, labelStyle, secondaryButtonStyle } from '../tokens'
 import { ColorField } from './ColorField'
 import { Tip } from './Tip'
 import { NEUTRAL_LAYER_EFFECTS, isNeutralLayerEffects, type LayerEffects } from '../../preview/effects'
+import { MOTION_BLUR_LABELS, MOTION_BLUR_MODES, type MotionBlurMode } from '../../preview/motionBlur'
 import type { PreviewLayer } from '../../preview/types'
 
 /** Brightness, contrast, saturation, blur, glow and shadow for one layer. Reset removes them all. */
@@ -37,6 +38,17 @@ export function LayerEffectsControls({
       {fx.glow && (
         <ColorField id="fx-glow-color" label="Glow color" ariaLabel="Glow color" tipId="lookOverlay" value={fx.glow.color} onChange={(hex) => set({ glow: { color: hex, amount: fx.glow!.amount } })} brand={brand} posterUrl={posterUrl} />
       )}
+      {layer.keyframes?.length ? (
+        <>
+          {slider('fx-motion-blur', fx.motionBlur?.mode === 'trail' ? 'Trail length' : 'Motion blur', fx.motionBlur?.intensity ?? 0, 0, 1, 0.05, (v) => set({ motionBlur: v > 0 ? { intensity: v, mode: fx.motionBlur?.mode ?? 'blur' } : undefined }))}
+          {fx.motionBlur && (
+            <select data-testid="fx-motion-blur-mode" aria-label="Motion blur style" value={fx.motionBlur.mode ?? 'blur'} onChange={(e) => set({ motionBlur: { intensity: fx.motionBlur!.intensity, mode: e.target.value as MotionBlurMode } })} style={{ minHeight: 28, fontSize: 11 }}>
+              {MOTION_BLUR_MODES.map((m) => <option key={m} value={m}>{MOTION_BLUR_LABELS[m]}</option>)}
+            </select>
+          )}
+          <p style={{ ...hintStyle, margin: 0 }}>Blurs or trails the layer while it moves (its keyframes). It draws the layer several times per frame, so turn it off if the download feels slow.</p>
+        </>
+      ) : null}
       <p style={{ ...hintStyle, margin: 0 }}>Shown live; turn Live off and the still picture previews the video look only.</p>
       <button type="button" data-testid="fx-reset" disabled={!active} onClick={() => onChange(undefined)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start', opacity: active ? 1 : 0.5 }}>Reset effects</button>
     </div>

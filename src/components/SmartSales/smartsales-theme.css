@@ -1,0 +1,111 @@
+/* SmartSales AI studio theme: the Décroche README layout (sidebar, cards, Space Grotesk / Inter / JetBrains Mono) in this app's own
+ * palette: SmartVideo neon lime (primary #d9ff00, hover #c4e600). Dark app surfaces (#050505 app, #0a0a0a panel, #141414 card), zinc text, one accent colour.
+ * Scoped to `.ss-theme`: nothing outside the studio is touched. Colours are RGB channels so Tailwind opacity modifiers work.
+ * Fonts are self-hosted (public/fonts/smartsales, OFL-1.1). */
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('/fonts/smartsales/space-grotesk-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/smartsales/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('/fonts/smartsales/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
+
+.ss-theme {
+  --ss-bg: 5 5 5;              /* #050505 app background */
+  --ss-surface: 20 20 20;      /* #141414 card */
+  --ss-sunken: 10 10 10;       /* #0a0a0a panel */
+  --ss-ink: 250 250 250;       /* #fafafa */
+  --ss-ink-2: 161 161 170;     /* #a1a1aa secondary */
+  --ss-ink-3: 138 138 148;     /* #8a8a94 muted text (the app's #52525b is below AA on cards) */
+  --ss-line: 39 39 42;         /* #27272a hairlines */
+  --ss-line-2: 82 82 91;       /* #52525b control borders (the app's muted) */
+  --ss-action: 217 255 0;      /* #d9ff00 primary */
+  --ss-brand: 217 255 0;
+  --ss-brand-text: 217 255 0;  /* #d9ff00 accent text */
+  --ss-on-action: 10 10 10;        /* #0a0a0a text printed on the accent */
+  --ss-good: 74 222 128;       /* #4ade80 */
+  --ss-warn: 251 191 36;       /* #fbbf24 */
+  --ss-bad: 248 113 113;       /* #f87171 */
+  --ss-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 16px 40px -16px rgb(0 0 0 / .75);
+  background: rgb(var(--ss-bg));
+  color: rgb(var(--ss-ink));
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+.ss-theme h1, .ss-theme h2, .ss-theme h3, .ss-display { font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+.ss-theme .ss-mono, .ss-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.ss-theme :focus-visible { outline: 2px solid rgb(var(--ss-brand)); outline-offset: 2px; }
+.ss-theme select, .ss-theme input, .ss-theme textarea { color: rgb(var(--ss-ink)); }
+.ss-theme ::placeholder { color: rgb(var(--ss-ink-3)); }
+.ss-card { background: rgb(var(--ss-surface)); border-radius: 20px; border: 1px solid rgb(var(--ss-line)); }
+.ss-theme .ss-prose-link, .ss-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .ss-theme *, .ss-theme *::before, .ss-theme *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+/*
+ * The app is outline-only for buttons (src/styles/outline-buttons.css): no fills, state shown by border and
+ * text colour. Inside the SmartSales studio primary and selected buttons use the same neon lime outline as the
+ * rest of the app (--ss-action is #d9ff00), and the selected sidebar tab is ink with a thin border. The :not(#_) terms only raise specificity over the global rules.
+ */
+.ss-theme button[class*="bg-ss-action"]:not(#_):not(#_):not(#_),
+.ss-theme button[aria-pressed="true"]:not(#_):not(#_):not(#_),
+.ss-theme button[aria-checked="true"]:not([role="switch"]):not(#_):not(#_):not(#_),
+.ss-theme button[class*="text-black"]:not(#_):not(#_):not(#_) {
+  color: rgb(var(--ss-action)) !important;
+  border: 1px solid rgb(var(--ss-action) / 0.6) !important;
+}
+.ss-theme button[class*="bg-ss-action"]:not(#_):not(#_):not(#_):hover {
+  border-color: rgb(var(--ss-action)) !important;
+}
+.ss-theme [role="tab"][aria-selected="true"]:not(#_):not(#_):not(#_),
+.ss-theme button[aria-selected="true"]:not(#_):not(#_):not(#_) {
+  color: rgb(var(--ss-ink)) !important;
+  border: 1px solid rgb(var(--ss-line)) !important;
+}
+
+/*
+ * Buttons use the studio button design (the Generate and secondary buttons on smartvid.app/image): transparent, 1px border,
+ * 8px radius, bold. Primary buttons print the accent colour with a 2px accent bar on the left edge; secondary buttons are a quiet
+ * white outline. The accent is --ss-action, this app's own colour.
+ */
+.ss-theme button:not([role="tab"]):not([role="switch"]):not([class*="ssai-"]):not(#_):not(#_):not(#_) { border-radius: 8px !important; font-weight: 700; transition: color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease; }
+.ss-theme button[class*="bg-ss-action"]:not(#_):not(#_):not(#_), .ss-theme a[class*="bg-ss-action"]:not(#_):not(#_):not(#_) {
+  background-color: transparent !important; color: rgb(var(--ss-action)) !important;
+  border: 1px solid rgb(var(--ss-action) / 0.55) !important; border-left: 2px solid rgb(var(--ss-action)) !important; border-radius: 8px !important;
+}
+.ss-theme button[class*="bg-ss-action"]:hover:not(:disabled):not(#_):not(#_):not(#_), .ss-theme a[class*="bg-ss-action"]:hover:not(#_):not(#_):not(#_) { color: #fff !important; box-shadow: 0 0 16px rgb(var(--ss-action) / 0.08); transform: translateY(-1px); }
+.ss-theme button[class*="bg-ss-action"]:active:not(:disabled):not(#_):not(#_):not(#_) { transform: translateY(0) scale(0.98); }
+.ss-theme button[class*="border-ss-line"]:not(#_):not(#_):not(#_) { background-color: transparent !important; color: rgb(255 255 255 / 0.75) !important; border: 1px solid rgb(255 255 255 / 0.10) !important; }
+.ss-theme button[class*="border-ss-line"]:hover:not(:disabled):not(#_):not(#_):not(#_) { color: #fff !important; border-color: rgb(255 255 255 / 0.25) !important; box-shadow: 0 0 10px rgb(255 255 255 / 0.04); }
+.ss-theme button:disabled:not(#_):not(#_):not(#_) { opacity: 0.4; cursor: not-allowed; }
+
+/*
+ * UI-02: the same sizes, type scale, spacing and shape as the original Décroche stylesheet (assets/styles/app.css), in this app's
+ * own colours. Upstream: button 40px (small 32px, large 48px), 6px radius shape scale (4 / 6 / 10px), form controls 44px with a 16px
+ * font, a 3px focus ring, headings in Space Grotesk at 40 / 22 / 18px, content at most 1200px wide on a 4px spacing grid.
+ */
+.ss-theme { --ss-radius-s: 4px; --ss-radius: 6px; --ss-radius-l: 10px; --ss-text-xs: 13px; --ss-text-s: 14px; --ss-text-m: 16px; --ss-text-l: 18px; --ss-text-xl: 22px; --ss-text-3xl: clamp(30px, 3.2vw, 40px); }
+.ss-theme .ss-card { border-radius: var(--ss-radius-l); }
+
+/* Buttons: one size ladder. text-xs controls are the small size, the rest the default; px-8 / py-3 calls to action are the large size. */
+.ss-theme button:not([role="tab"]):not([role="switch"]):not([class*="ssai-"]):not([class*="rounded-full"]):not([aria-haspopup]):not(#_):not(#_):not(#_),
+.ss-theme a[class*="bg-ss-action"]:not(#_):not(#_):not(#_) {
+  min-height: 40px !important; padding: 8px 16px !important; font-size: 15px !important; line-height: 1.2 !important; letter-spacing: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--ss-radius) !important;
+}
+.ss-theme button[class*="text-xs"]:not([role="tab"]):not([class*="ssai-"]):not(#_):not(#_):not(#_) { min-height: 32px !important; padding: 5px 11px !important; font-size: var(--ss-text-s) !important; }
+.ss-theme button[class*="px-8"]:not([role="tab"]):not(#_):not(#_):not(#_), .ss-theme button[class*="py-3"]:not([role="tab"]):not(#_):not(#_):not(#_) { min-height: 48px !important; padding: 12px 22px !important; font-size: var(--ss-text-m) !important; }
+.ss-theme button svg { width: 17px; height: 17px; flex: none; }
+
+/* Form controls: 44px, 16px type (also stops phones zooming in), 1px strong border, 3px brand focus ring, labels 14px / 600. */
+.ss-theme input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]):not(#_):not(#_),
+.ss-theme select:not(#_):not(#_), .ss-theme textarea:not(#_):not(#_) {
+  width: 100%; min-height: 44px; padding: 10px 12px; font-size: var(--ss-text-m); line-height: 1.45; border-radius: var(--ss-radius);
+  background-color: rgb(var(--ss-surface)); border: 1px solid rgb(var(--ss-line-2)); transition: border-color .12s, box-shadow .12s;
+}
+.ss-theme textarea:not(#_):not(#_) { min-height: 120px; resize: vertical; }
+.ss-theme input:focus:not(#_), .ss-theme select:focus:not(#_), .ss-theme textarea:focus:not(#_) { outline: none; border-color: rgb(var(--ss-ink)); box-shadow: 0 0 0 3px rgb(var(--ss-brand) / 0.25); }
+.ss-theme input[type=checkbox], .ss-theme input[type=radio] { accent-color: rgb(var(--ss-action)); width: 18px; height: 18px; flex: none; }
+.ss-theme label { font-size: var(--ss-text-s); font-weight: 600; }
+
+/* Content: no panel stretches wider than 1200px (the hosted app frame keeps the whole page). */
+.ss-theme [role="tabpanel"]:not(#smartsales-panel-advanced):not(#ssai-panel-practice) > * { max-width: 1200px; margin-inline: auto; width: 100%; }
+@media (max-width: 640px) { .ss-theme .ss-card { padding: 16px; } }

@@ -17,8 +17,8 @@
     "Use Product Shot Studio (#/commercial) for a quick single product image or a UGC-style ad video without brand analysis.",
     "Use Image Studio (#/image) for free-form images from text.",
     "Use Edit Studio (#/edit) to retouch or change an existing image.",
-    "Use Find My Brand (#/find-my-brand) if you are looking for brand discovery or naming help rather than analysing an existing site.",
-    "Use Website Builder (#/website-builder) to build a site rather than analyse one.",
+    "Use Find My Brand (#/find-my-brand) if you are looking for brand discovery or naming help rather than analyzing an existing site.",
+    "Use Website Builder (#/website-builder) to build a site rather than analyze one.",
     "Use Animate Studio (#/animate) directly when you already have an image to animate.",
     "Use Video Studio (#/video) or Cinema Studio (#/cinema) for full video production."
   ],
@@ -50,8 +50,8 @@
     {
       "feature": "Recent Brands",
       "explanation": "Up to six cards titled 'Recent Brands' showing brand name (or 'Untitled Brand') and industry (or 'No industry'). Clicking one opens its Brand DNA page.",
-      "whyToUse": "Return to an analysed brand.",
-      "inputRequired": "At least one analysed brand.",
+      "whyToUse": "Return to an analyzed brand.",
+      "inputRequired": "At least one analyzed brand.",
       "restrictions": "Stored in your browser (up to 50 brands)."
     },
     {
@@ -103,7 +103,7 @@
   "gettingStarted": [
     "Use a public website address that starts with http:// or https://.",
     "Sign in and connect your API key (a dialog appears otherwise).",
-    "Check the analysed Brand DNA and click Save before moving on."
+    "Check the analyzed Brand DNA and click Save before moving on."
   ],
   "inputs": [
     "Website URL",
@@ -135,7 +135,7 @@
   "inputDetails": [
     {
       "name": "Website URL",
-      "description": "Address of the site to analyse.",
+      "description": "Address of the site to analyze.",
       "required": true,
       "whenToUse": "First step.",
       "restrictions": "Must be http or https."
@@ -227,10 +227,10 @@
     }
   ],
   "troubleshooting": [
-    "Analyze button is greyed out: type a URL first.",
+    "Analyze button is grayed out: type a URL first.",
     "'Please enter a valid website URL (e.g. https://example.com)': include http:// or https://.",
     "A sign-in/key dialog appears on Analyze: connect your API key and click Analyze again.",
-    "Error text in red under the form after Analyze: the site could not be analysed; try the home page URL or retry.",
+    "Error text in red under the form after Analyze: the site could not be analyzed; try the home page URL or retry.",
     "'Brand not found' on Brand DNA or Campaign Studio: this only happens when you have no saved brand or the link is for a brand that was deleted. Click 'Back to Brand Studio', then run Analyze to create a brand, or pick one under Recent Brands.",
     "Toast 'Create a campaign first to edit its assets' after clicking the Asset Editor card: the brand has no assets yet; Campaign Studio opens so you can make some.",
     "Toast 'Analyze a brand first, then create a campaign to edit its assets': you have no saved brand; run Analyze first.",

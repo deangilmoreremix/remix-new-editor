@@ -1,95 +1,73 @@
 /**
- * Netlify function: Openverse proxy at /api/openverse/* (see netlify.toml).
- * Openverse (https://api.openverse.org/v1/) indexes openly licensed images and audio (music, sound effects).
- * Same route style as pexels.js / pixabay.js, built on the shared stockProxy utilities.
- *
- * Auth is optional: anonymous requests work with lower rate limits. For higher limits set an Openverse OAuth
- * access token as OPENVERSE_API_TOKEN (Netlify environment variable), or send a user's own token in the
- * `x-openverse-api-key` header. The token is only ever sent to api.openverse.org.
- *
- * Provenance fields (creator, creator_url, license, license_version, license_url, attribution, source,
- * foreign_landing_url) are passed through untouched so the client can keep creator info and usage conditions.
+ * Netlify function: Openverse proxy at /api/openverse/* (see netlify.toml). Openly licensed images and audio.
+ * Openverse is a public API with anonymous rate limits (it answers 429 when they are reached, which is passed on, never
+ * worked around). Only files whose licence allows commercial use and changes are returned, each with its attribution and
+ * source link. Results are cached for an hour.
  */
-import {
-  makeHandler, upstreamGet, cleanParams, httpError, requireQuery, str, perPage,
-} from './_shared/stockProxy.js';
+import { makeHandler, upstreamGet, cleanParams, requireQuery, num, str, perPage } from './_shared/stockProxy.js';
+import { pickerRoutes } from './_shared/openversePicker.js';
+import { licenseTerms, usableCommercially, attributionText, httpsOnly } from './_shared/mediaLicense.js';
 
-export const OPENVERSE_BASE_URL = 'https://api.openverse.org/v1';
+export const OPENVERSE_ORIGIN = 'https://api.openverse.org';
+const HEADERS = { 'User-Agent': 'SmartVideoGO/1.0 (+https://go.smartvid.app)' };
 
 export function openverseUrl(path, params) {
-  const qs = new URLSearchParams(cleanParams(params)).toString();
-  return `${OPENVERSE_BASE_URL}${path}${qs ? `?${qs}` : ''}`;
+  const qs = new URLSearchParams(cleanParams(params));
+  return `${OPENVERSE_ORIGIN}${path}?${qs.toString()}`;
 }
 
-function authHeaders(event) {
-  const headers = event.headers || {};
-  const fromHeader = headers['x-openverse-api-key'] || headers['X-Openverse-Api-Key'];
-  const token = String(fromHeader || process.env.OPENVERSE_API_TOKEN || '').trim();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+/** One Openverse hit → the common stock shape, or null when it may not be used commercially / edited. */
+export function normalizeOpenverse(hit, kind) {
+  const terms = licenseTerms(hit?.license, hit?.license_version);
+  if (!hit?.id || hit.mature || !usableCommercially(terms)) return null;
+  const src = httpsOnly(hit.url);
+  if (!src) return null;
+  const licenseLabel = `CC ${terms.code.toUpperCase()}${terms.version ? ` ${terms.version}` : ''}`.replace('CC CC0', 'CC0').replace('CC PDM', 'Public Domain Mark');
+  const licenseUrl = httpsOnly(hit.license_url);
+  return {
+    id: `openverse-${hit.id}`,
+    source: 'openverse',
+    kind,
+    name: String(hit.title || '').trim() || `Openverse ${hit.id}`,
+    src,
+    thumbnail: httpsOnly(hit.thumbnail) || (kind === 'image' ? src : ''),
+    width: Number(hit.width) || 0,
+    height: Number(hit.height) || 0,
+    duration: Number(hit.duration) ? Math.round(Number(hit.duration) / 1000) : 0,
+    filetype: String(hit.filetype || ''),
+    user: String(hit.creator || ''),
+    pageURL: httpsOnly(hit.foreign_landing_url),
+    license: { code: terms.code, version: terms.version, label: licenseLabel, url: licenseUrl, attributionRequired: terms.attributionRequired, shareAlike: terms.shareAlike },
+    attribution: attributionText({ title: hit.title, creator: hit.creator, license: licenseLabel, licenseUrl, provider: `Openverse${hit.source ? ` / ${hit.source}` : ''}` }),
+  };
 }
 
-const get = async (path, params, ctx) => {
-  const headers = authHeaders(ctx.event);
-  try {
-    return await upstreamGet(openverseUrl(path, params), {
-      headers: { Accept: 'application/json', ...headers },
-      fetchImpl: ctx.fetchImpl,
-      label: 'Openverse',
-    });
-  } catch (err) {
-    // Defence in depth: never let a token echoed in an upstream error body reach the browser.
-    const token = (headers.Authorization || '').replace(/^Bearer /, '');
-    if (token && err?.message) err.message = err.message.split(token).join('[redacted]');
-    throw err;
-  }
-};
-
-const id = (m, what) => {
-  // Openverse ids are UUIDs; refuse anything else so a path can never be smuggled upstream.
-  if (!m[1] || !/^[0-9a-fA-F-]{8,64}$/.test(m[1])) throw httpError(400, 'BAD_REQUEST', `${what} id is required`);
-  return encodeURIComponent(m[1]);
-};
-
-const licenseType = (v) => {
-  const wanted = String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
-  const ok = wanted.filter((x) => x === 'commercial' || x === 'modification');
-  return ok.length ? ok.join(',') : 'commercial';
-};
-
-const common = (q) => ({
-  page: q.page || '1',
-  page_size: perPage(q.page_size || q.per_page, 20),
-  // SmartVideo output is used for business outreach and marketing, so default to licences that allow commercial use.
-  // A client may narrow to 'commercial,modification' but cannot widen to non-commercial licences through this proxy.
-  license_type: licenseType(q.license_type),
-  license: str(q.license),
-  source: str(q.source),
-  category: str(q.category),
-  extension: str(q.extension),
-  creator: str(q.creator),
-  tags: str(q.tags),
-  title: str(q.title),
-  filter_dead: 'true',
-  // Mature content is always excluded; clients cannot opt in through this proxy.
-  mature: 'false',
-});
+async function search(kind, q, ctx) {
+  const path = kind === 'image' ? '/v1/images/' : '/v1/audio/';
+  const size = Math.max(1, perPage(q.per_page, 20, 20)); // anonymous requests are limited to 20 per page
+  const data = await upstreamGet(openverseUrl(path, {
+    q: requireQuery(q.query, kind),
+    license_type: 'commercial,modification',
+    mature: 'false',
+    page: q.page || '1',
+    page_size: size,
+    aspect_ratio: kind === 'image' ? str(q.orientation) === 'landscape' ? 'wide' : str(q.orientation) === 'portrait' ? 'tall' : str(q.orientation) === 'square' ? 'square' : undefined : undefined,
+    size: kind === 'image' ? str(q.size) : undefined,
+    category: str(q.category),
+    source: str(q.provider),
+    extension: str(q.extension),
+    length: kind === 'audio' ? str(q.length) : undefined,
+  }), { headers: HEADERS, fetchImpl: ctx.fetchImpl, label: 'Openverse' });
+  const results = (data.results || []).map((h) => normalizeOpenverse(h, kind)).filter(Boolean);
+  return { ok: true, provider: 'openverse', results, page: num(q.page) || 1, pageCount: Number(data.page_count) || 0, total: Number(data.result_count) || 0, hiddenByLicense: (data.results || []).length - results.length };
+}
 
 export const routes = [
-  [/^images\/search$/, (q, _m, ctx) => get('/images/', {
-    q: requireQuery(q.q || q.query, 'image'),
-    aspect_ratio: str(q.aspect_ratio), // tall | wide | square
-    size: str(q.size), // small | medium | large
-    ...common(q),
-  }, ctx)],
-  [/^images\/([^/]+)$/, (_q, m, ctx) => get(`/images/${id(m, 'image')}/`, {}, ctx)],
-  [/^audio\/search$/, (q, _m, ctx) => get('/audio/', {
-    q: requireQuery(q.q || q.query, 'audio'),
-    length: str(q.length), // shortest | short | medium | long
-    genres: str(q.genres),
-    ...common(q),
-  }, ctx)],
-  [/^audio\/([^/]+)$/, (_q, m, ctx) => get(`/audio/${id(m, 'audio')}/`, {}, ctx)],
-  [/^health$/, async () => ({ status: 'ok', baseUrl: OPENVERSE_BASE_URL, hasServerToken: Boolean((process.env.OPENVERSE_API_TOKEN || '').trim()) })],
+  [/^images\/search$/, (q, _m, ctx) => search('image', q, ctx)],
+  [/^audio\/search$/, (q, _m, ctx) => search('audio', q, ctx)],
+  [/^health$/, async () => ({ status: 'ok', baseUrl: OPENVERSE_ORIGIN, needsKey: false })],
+  // /api/openverse/picker/*: Openverse's own fields passed through for the personalization / cinegen pickers and the Postmill stock tools.
+  ...pickerRoutes,
 ];
 
-export const handler = makeHandler('openverse', routes, { cacheSeconds: 300 });
+export const handler = makeHandler('openverse', routes, { cacheSeconds: 3600 });

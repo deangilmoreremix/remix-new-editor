@@ -2,6 +2,10 @@ import {
   isTranscriptionProviderId,
   type TranscriptionProviderId,
 } from '../../transcript/types';
+import {
+  DEFAULT_RALPH_ITERATIONS,
+  normalizeRalphIterations,
+} from '../../../shared/agent-ralph';
 // Agent settings that actually change code paths (not soft prompt hints).
 // Ask/YOLO controls proposal application and prompt behavior; built-in tools
 // execute directly in both modes.
@@ -15,8 +19,18 @@ export const DEFAULT_ACCEPTANCE_ITERATIONS = 3;
 export const MIN_ACCEPTANCE_ITERATIONS = 1;
 export const MAX_ACCEPTANCE_ITERATIONS = 10;
 
+// Longer delays overflow signed 32-bit timers and can fire immediately.
+export const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+export const MAX_TURN_TIMEOUT_MINUTES = Math.floor(MAX_TIMER_DELAY_MS / 60_000);
+
+export function isTurnTimeoutMinutes(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value)
+    && value > 0 && value <= MAX_TURN_TIMEOUT_MINUTES;
+}
 
 export interface AgentSettings {
+  /** No wall-clock deadline for Codex or Claude Code unless explicitly set. */
+  turnTimeoutMinutes?: number;
   /** MG quality file (default balance), injected through <agent_settings>. */
   mgTier: MgTier;
   /** Plan mode (Agent Settings planMode switch): come up with the numbering plan first, and then start after the user confirms it. */
@@ -29,6 +43,10 @@ export interface AgentSettings {
   autonomousAcceptance: boolean;
   /** Maximum verification passes before the run reports an unverified result. */
   maxAcceptanceIterations: number;
+  /** Opt-in server-side Ralph loop: judge every completed turn and continue while tools succeed. */
+  ralphLoop: boolean;
+  /** Maximum automatic Ralph continuations before the loop stops. */
+  ralphMaxIterations: number;
 }
 
 const KEY = 'cc.agentSettings.v1';
@@ -40,6 +58,8 @@ export const DEFAULT_AGENT_SETTINGS: AgentSettings = {
   serverRun: true,
   autonomousAcceptance: false,
   maxAcceptanceIterations: DEFAULT_ACCEPTANCE_ITERATIONS,
+  ralphLoop: false,
+  ralphMaxIterations: DEFAULT_RALPH_ITERATIONS,
 };
 
 export function normalizeAcceptanceIterations(value: unknown): number {
@@ -57,6 +77,7 @@ export function loadAgentSettings(): AgentSettings {
     if (!raw) return { ...DEFAULT_AGENT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<AgentSettings>;
     return {
+      ...(isTurnTimeoutMinutes(parsed.turnTimeoutMinutes) ? { turnTimeoutMinutes: parsed.turnTimeoutMinutes } : {}),
       mgTier: MG_TIERS.includes(parsed.mgTier as MgTier) ? (parsed.mgTier as MgTier) : DEFAULT_AGENT_SETTINGS.mgTier,
       planMode: parsed.planMode === true,
       cacheMode: AGENT_CACHE_MODES.includes(parsed.cacheMode as AgentCacheMode)
@@ -65,6 +86,8 @@ export function loadAgentSettings(): AgentSettings {
       serverRun: true, // server-side execution is the only Agent path (issue-less refactor); stored/old false is ignored.
       autonomousAcceptance: parsed.autonomousAcceptance === true,
       maxAcceptanceIterations: normalizeAcceptanceIterations(parsed.maxAcceptanceIterations),
+      ralphLoop: parsed.ralphLoop === true,
+      ralphMaxIterations: normalizeRalphIterations(parsed.ralphMaxIterations),
     };
   } catch {
     return { ...DEFAULT_AGENT_SETTINGS };
@@ -193,12 +216,12 @@ export function effectiveTranscriptionProvider(
   args?: Readonly<Record<string, unknown>>,
 ): TranscriptionProviderId {
   if (args?.provider !== undefined) {
-    return isTranscriptionProviderId(args.provider) ? args.provider : 'assemblyai';
+    return isTranscriptionProviderId(args.provider) ? args.provider : 'local';
   }
   try {
     const saved = globalThis.localStorage?.getItem('cc.transcriptionProvider');
-    return isTranscriptionProviderId(saved) ? saved : 'assemblyai';
+    return isTranscriptionProviderId(saved) ? saved : 'local';
   } catch {
-    return 'assemblyai';
+    return 'local';
   }
 }

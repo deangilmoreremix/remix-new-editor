@@ -1,0 +1,4 @@
+cap-cta-169-plain-pinned texts 20 overflowing 0 overlay-line-overlaps 0 of 3 caption-overlaps 1 captions 1 export 1920x1080
+cap-cta-169-plain texts 20 overflowing 0 overlay-line-overlaps 0 of 3 caption-overlaps 0 captions 1 export 1920x1080
+cap-cta-916-plain-pinned texts 22 overflowing 0 overlay-line-overlaps 0 of 6 caption-overlaps 4 captions 1 export 1080x1920
+cap-cta-916-plain texts 22 overflowing 0 overlay-line-overlaps 0 of 6 caption-overlaps 0 captions 1 export 1080x1920

@@ -1,0 +1,1199 @@
+[
+ {
+  "id": "rve-spotlight-reveal",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 2022931,
+    "diffPct": 97.56,
+    "previewBright": 46396,
+    "exportBright": 1679263
+   },
+   {
+    "frame": 23,
+    "diffPx": 1642103,
+    "diffPct": 79.19,
+    "previewBright": 415399,
+    "exportBright": 1665053
+   },
+   {
+    "frame": 38,
+    "diffPx": 948955,
+    "diffPct": 45.76,
+    "previewBright": 1013946,
+    "exportBright": 1662925
+   },
+   {
+    "frame": 53,
+    "diffPx": 394792,
+    "diffPct": 19.04,
+    "previewBright": 1458305,
+    "exportBright": 1689828
+   },
+   {
+    "frame": 68,
+    "diffPx": 37281,
+    "diffPct": 1.8,
+    "previewBright": 1702433,
+    "exportBright": 1703502
+   },
+   {
+    "frame": 83,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 98,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 113,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   }
+  ]
+ },
+ {
+  "id": "rve-iris-transition",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 218439,
+    "diffPct": 10.53,
+    "previewBright": 1410101,
+    "exportBright": 1551669
+   },
+   {
+    "frame": 23,
+    "diffPx": 1439647,
+    "diffPct": 69.43,
+    "previewBright": 573206,
+    "exportBright": 1624437
+   },
+   {
+    "frame": 38,
+    "diffPx": 2072892,
+    "diffPct": 99.97,
+    "previewBright": 680,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 53,
+    "diffPx": 1342964,
+    "diffPct": 64.76,
+    "previewBright": 716708,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 68,
+    "diffPx": 139157,
+    "diffPct": 6.71,
+    "previewBright": 1590216,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 83,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 98,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 113,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   }
+  ]
+ },
+ {
+  "id": "social-reel",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 1310153,
+    "diffPct": 63.18,
+    "previewBright": 50188,
+    "exportBright": 975659
+   },
+   {
+    "frame": 23,
+    "diffPx": 1310071,
+    "diffPct": 63.18,
+    "previewBright": 51092,
+    "exportBright": 976613
+   },
+   {
+    "frame": 38,
+    "diffPx": 1310115,
+    "diffPct": 63.18,
+    "previewBright": 50676,
+    "exportBright": 976188
+   },
+   {
+    "frame": 53,
+    "diffPx": 1310067,
+    "diffPct": 63.18,
+    "previewBright": 35863,
+    "exportBright": 961379
+   },
+   {
+    "frame": 68,
+    "diffPx": 1310109,
+    "diffPct": 63.18,
+    "previewBright": 36049,
+    "exportBright": 961561
+   },
+   {
+    "frame": 83,
+    "diffPx": 1310185,
+    "diffPct": 63.18,
+    "previewBright": 36051,
+    "exportBright": 961562
+   },
+   {
+    "frame": 98,
+    "diffPx": 1310325,
+    "diffPct": 63.19,
+    "previewBright": 28253,
+    "exportBright": 953379
+   },
+   {
+    "frame": 113,
+    "diffPx": 1312887,
+    "diffPct": 63.31,
+    "previewBright": 58573,
+    "exportBright": 984699
+   }
+  ]
+ },
+ {
+  "id": "pixel-mosaic-transition",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 694498,
+    "diffPct": 33.49,
+    "previewBright": 1825102,
+    "exportBright": 1975034
+   },
+   {
+    "frame": 23,
+    "diffPx": 707570,
+    "diffPct": 34.12,
+    "previewBright": 1803837,
+    "exportBright": 2018016
+   },
+   {
+    "frame": 38,
+    "diffPx": 951019,
+    "diffPct": 45.86,
+    "previewBright": 2037339,
+    "exportBright": 2073600
+   },
+   {
+    "frame": 53,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 68,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 83,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 98,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 113,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   }
+  ]
+ },
+ {
+  "id": "visual-effect",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 558505,
+    "diffPct": 26.93,
+    "previewBright": 2041041,
+    "exportBright": 1982675
+   },
+   {
+    "frame": 23,
+    "diffPx": 563838,
+    "diffPct": 27.19,
+    "previewBright": 2040422,
+    "exportBright": 1979398
+   },
+   {
+    "frame": 38,
+    "diffPx": 577674,
+    "diffPct": 27.86,
+    "previewBright": 2040759,
+    "exportBright": 1975896
+   },
+   {
+    "frame": 53,
+    "diffPx": 600753,
+    "diffPct": 28.97,
+    "previewBright": 2043888,
+    "exportBright": 1973931
+   },
+   {
+    "frame": 68,
+    "diffPx": 626943,
+    "diffPct": 30.23,
+    "previewBright": 2047649,
+    "exportBright": 1972829
+   },
+   {
+    "frame": 83,
+    "diffPx": 643144,
+    "diffPct": 31.02,
+    "previewBright": 2048636,
+    "exportBright": 1971236
+   },
+   {
+    "frame": 98,
+    "diffPx": 635105,
+    "diffPct": 30.63,
+    "previewBright": 2049107,
+    "exportBright": 1968082
+   },
+   {
+    "frame": 113,
+    "diffPx": 619319,
+    "diffPct": 29.87,
+    "previewBright": 2047866,
+    "exportBright": 1972547
+   }
+  ]
+ },
+ {
+  "id": "rve-masonry-gallery",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 369960,
+    "diffPct": 17.84,
+    "previewBright": 455661,
+    "exportBright": 586599
+   },
+   {
+    "frame": 23,
+    "diffPx": 18274,
+    "diffPct": 0.88,
+    "previewBright": 1363732,
+    "exportBright": 1361158
+   },
+   {
+    "frame": 38,
+    "diffPx": 11525,
+    "diffPct": 0.56,
+    "previewBright": 1342808,
+    "exportBright": 1343210
+   },
+   {
+    "frame": 53,
+    "diffPx": 10579,
+    "diffPct": 0.51,
+    "previewBright": 1342858,
+    "exportBright": 1343759
+   },
+   {
+    "frame": 68,
+    "diffPx": 10597,
+    "diffPct": 0.51,
+    "previewBright": 1342857,
+    "exportBright": 1343761
+   },
+   {
+    "frame": 83,
+    "diffPx": 9275,
+    "diffPct": 0.45,
+    "previewBright": 1343406,
+    "exportBright": 1343761
+   },
+   {
+    "frame": 98,
+    "diffPx": 8757,
+    "diffPct": 0.42,
+    "previewBright": 1343952,
+    "exportBright": 1343761
+   },
+   {
+    "frame": 113,
+    "diffPx": 8757,
+    "diffPct": 0.42,
+    "previewBright": 1343952,
+    "exportBright": 1343761
+   }
+  ]
+ },
+ {
+  "id": "rve-image-carousel",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 219902,
+    "diffPct": 10.6,
+    "previewBright": 625362,
+    "exportBright": 627965
+   },
+   {
+    "frame": 23,
+    "diffPx": 487073,
+    "diffPct": 23.49,
+    "previewBright": 660125,
+    "exportBright": 664101
+   },
+   {
+    "frame": 38,
+    "diffPx": 428982,
+    "diffPct": 20.69,
+    "previewBright": 754835,
+    "exportBright": 754756
+   },
+   {
+    "frame": 53,
+    "diffPx": 468651,
+    "diffPct": 22.6,
+    "previewBright": 843554,
+    "exportBright": 842268
+   },
+   {
+    "frame": 68,
+    "diffPx": 470329,
+    "diffPct": 22.68,
+    "previewBright": 840645,
+    "exportBright": 840387
+   },
+   {
+    "frame": 83,
+    "diffPx": 427173,
+    "diffPct": 20.6,
+    "previewBright": 748889,
+    "exportBright": 748068
+   },
+   {
+    "frame": 98,
+    "diffPx": 510111,
+    "diffPct": 24.6,
+    "previewBright": 658588,
+    "exportBright": 658479
+   },
+   {
+    "frame": 113,
+    "diffPx": 197285,
+    "diffPct": 9.51,
+    "previewBright": 627684,
+    "exportBright": 628465
+   }
+  ]
+ },
+ {
+  "id": "scene-shatter-reveal",
+  "aspect": "16:9",
+  "frames": 270,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 307076,
+    "diffPct": 14.81,
+    "previewBright": 451156,
+    "exportBright": 454083
+   },
+   {
+    "frame": 23,
+    "diffPx": 351840,
+    "diffPct": 16.97,
+    "previewBright": 1289204,
+    "exportBright": 1291408
+   },
+   {
+    "frame": 38,
+    "diffPx": 341818,
+    "diffPct": 16.48,
+    "previewBright": 1501550,
+    "exportBright": 1501592
+   },
+   {
+    "frame": 53,
+    "diffPx": 12588,
+    "diffPct": 0.61,
+    "previewBright": 1619200,
+    "exportBright": 1619200
+   },
+   {
+    "frame": 68,
+    "diffPx": 12649,
+    "diffPct": 0.61,
+    "previewBright": 1620843,
+    "exportBright": 1620837
+   },
+   {
+    "frame": 83,
+    "diffPx": 12679,
+    "diffPct": 0.61,
+    "previewBright": 1620930,
+    "exportBright": 1620923
+   },
+   {
+    "frame": 98,
+    "diffPx": 12681,
+    "diffPct": 0.61,
+    "previewBright": 1620933,
+    "exportBright": 1620927
+   },
+   {
+    "frame": 113,
+    "diffPx": 12681,
+    "diffPct": 0.61,
+    "previewBright": 1620933,
+    "exportBright": 1620927
+   }
+  ]
+ },
+ {
+  "id": "rve-floating-bubble-text",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 230927,
+    "diffPct": 11.14,
+    "previewBright": 1684570,
+    "exportBright": 1683497
+   },
+   {
+    "frame": 23,
+    "diffPx": 252701,
+    "diffPct": 12.19,
+    "previewBright": 1684382,
+    "exportBright": 1683331
+   },
+   {
+    "frame": 38,
+    "diffPx": 252697,
+    "diffPct": 12.19,
+    "previewBright": 1684416,
+    "exportBright": 1683388
+   },
+   {
+    "frame": 53,
+    "diffPx": 252707,
+    "diffPct": 12.19,
+    "previewBright": 1684426,
+    "exportBright": 1683375
+   },
+   {
+    "frame": 68,
+    "diffPx": 252705,
+    "diffPct": 12.19,
+    "previewBright": 1684392,
+    "exportBright": 1683341
+   },
+   {
+    "frame": 83,
+    "diffPx": 252691,
+    "diffPct": 12.19,
+    "previewBright": 1684350,
+    "exportBright": 1683300
+   },
+   {
+    "frame": 98,
+    "diffPx": 252698,
+    "diffPct": 12.19,
+    "previewBright": 1684366,
+    "exportBright": 1683329
+   },
+   {
+    "frame": 113,
+    "diffPx": 252687,
+    "diffPct": 12.19,
+    "previewBright": 1684488,
+    "exportBright": 1683321
+   }
+  ]
+ },
+ {
+  "id": "pixel-waterfall-cycle",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 239983,
+    "diffPct": 11.57,
+    "previewBright": 299638,
+    "exportBright": 315435
+   },
+   {
+    "frame": 23,
+    "diffPx": 242974,
+    "diffPct": 11.72,
+    "previewBright": 299882,
+    "exportBright": 314566
+   },
+   {
+    "frame": 38,
+    "diffPx": 245230,
+    "diffPct": 11.83,
+    "previewBright": 300836,
+    "exportBright": 315740
+   },
+   {
+    "frame": 53,
+    "diffPx": 246021,
+    "diffPct": 11.86,
+    "previewBright": 302175,
+    "exportBright": 316823
+   },
+   {
+    "frame": 68,
+    "diffPx": 247882,
+    "diffPct": 11.95,
+    "previewBright": 298611,
+    "exportBright": 314542
+   },
+   {
+    "frame": 83,
+    "diffPx": 248865,
+    "diffPct": 12,
+    "previewBright": 300181,
+    "exportBright": 315065
+   },
+   {
+    "frame": 98,
+    "diffPx": 245280,
+    "diffPct": 11.83,
+    "previewBright": 300934,
+    "exportBright": 315994
+   },
+   {
+    "frame": 113,
+    "diffPx": 242043,
+    "diffPct": 11.67,
+    "previewBright": 301496,
+    "exportBright": 316174
+   }
+  ]
+ },
+ {
+  "id": "rve-image-zoom-reveal",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 227883,
+    "diffPct": 10.99,
+    "previewBright": 1160477,
+    "exportBright": 1160487
+   },
+   {
+    "frame": 23,
+    "diffPx": 63417,
+    "diffPct": 3.06,
+    "previewBright": 1160477,
+    "exportBright": 1160487
+   },
+   {
+    "frame": 38,
+    "diffPx": 32153,
+    "diffPct": 1.55,
+    "previewBright": 1160477,
+    "exportBright": 1160487
+   },
+   {
+    "frame": 53,
+    "diffPx": 51400,
+    "diffPct": 2.48,
+    "previewBright": 1160477,
+    "exportBright": 1160487
+   },
+   {
+    "frame": 68,
+    "diffPx": 13749,
+    "diffPct": 0.66,
+    "previewBright": 1160477,
+    "exportBright": 1160480
+   },
+   {
+    "frame": 83,
+    "diffPx": 13749,
+    "diffPct": 0.66,
+    "previewBright": 1160477,
+    "exportBright": 1160480
+   },
+   {
+    "frame": 98,
+    "diffPx": 13749,
+    "diffPct": 0.66,
+    "previewBright": 1160477,
+    "exportBright": 1160480
+   },
+   {
+    "frame": 113,
+    "diffPx": 13749,
+    "diffPct": 0.66,
+    "previewBright": 1160477,
+    "exportBright": 1160480
+   }
+  ]
+ },
+ {
+  "id": "scene-gradient-text-sweep",
+  "aspect": "16:9",
+  "frames": 260,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 105328,
+    "diffPct": 5.08,
+    "previewBright": 101651,
+    "exportBright": 103525
+   },
+   {
+    "frame": 23,
+    "diffPx": 166557,
+    "diffPct": 8.03,
+    "previewBright": 124952,
+    "exportBright": 155883
+   },
+   {
+    "frame": 38,
+    "diffPx": 135454,
+    "diffPct": 6.53,
+    "previewBright": 133060,
+    "exportBright": 160266
+   },
+   {
+    "frame": 53,
+    "diffPx": 155384,
+    "diffPct": 7.49,
+    "previewBright": 133327,
+    "exportBright": 164527
+   },
+   {
+    "frame": 68,
+    "diffPx": 184446,
+    "diffPct": 8.89,
+    "previewBright": 133462,
+    "exportBright": 173100
+   },
+   {
+    "frame": 83,
+    "diffPx": 156773,
+    "diffPct": 7.56,
+    "previewBright": 133367,
+    "exportBright": 165533
+   },
+   {
+    "frame": 98,
+    "diffPx": 133734,
+    "diffPct": 6.45,
+    "previewBright": 133356,
+    "exportBright": 158846
+   },
+   {
+    "frame": 113,
+    "diffPx": 9805,
+    "diffPct": 0.47,
+    "previewBright": 1317670,
+    "exportBright": 1317892
+   }
+  ]
+ },
+ {
+  "id": "shatter-reveal",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 176772,
+    "diffPct": 8.52,
+    "previewBright": 899405,
+    "exportBright": 944862
+   },
+   {
+    "frame": 23,
+    "diffPx": 186676,
+    "diffPct": 9,
+    "previewBright": 1290757,
+    "exportBright": 1291420
+   },
+   {
+    "frame": 38,
+    "diffPx": 174370,
+    "diffPct": 8.41,
+    "previewBright": 1502654,
+    "exportBright": 1501592
+   },
+   {
+    "frame": 53,
+    "diffPx": 9455,
+    "diffPct": 0.46,
+    "previewBright": 1619200,
+    "exportBright": 1619200
+   },
+   {
+    "frame": 68,
+    "diffPx": 9455,
+    "diffPct": 0.46,
+    "previewBright": 1621168,
+    "exportBright": 1621168
+   },
+   {
+    "frame": 83,
+    "diffPx": 9455,
+    "diffPct": 0.46,
+    "previewBright": 1621239,
+    "exportBright": 1621239
+   },
+   {
+    "frame": 98,
+    "diffPx": 9455,
+    "diffPct": 0.46,
+    "previewBright": 1621239,
+    "exportBright": 1621239
+   },
+   {
+    "frame": 113,
+    "diffPx": 9455,
+    "diffPct": 0.46,
+    "previewBright": 1621239,
+    "exportBright": 1621239
+   }
+  ]
+ },
+ {
+  "id": "community-chat",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 181920,
+    "diffPct": 8.77,
+    "previewBright": 27512,
+    "exportBright": 24557
+   },
+   {
+    "frame": 23,
+    "diffPx": 148736,
+    "diffPct": 7.17,
+    "previewBright": 26665,
+    "exportBright": 24925
+   },
+   {
+    "frame": 38,
+    "diffPx": 117509,
+    "diffPct": 5.67,
+    "previewBright": 29977,
+    "exportBright": 28816
+   },
+   {
+    "frame": 53,
+    "diffPx": 106459,
+    "diffPct": 5.13,
+    "previewBright": 34240,
+    "exportBright": 35164
+   },
+   {
+    "frame": 68,
+    "diffPx": 112505,
+    "diffPct": 5.43,
+    "previewBright": 33414,
+    "exportBright": 33190
+   },
+   {
+    "frame": 83,
+    "diffPx": 125347,
+    "diffPct": 6.04,
+    "previewBright": 32312,
+    "exportBright": 33469
+   },
+   {
+    "frame": 98,
+    "diffPx": 144633,
+    "diffPct": 6.97,
+    "previewBright": 31218,
+    "exportBright": 35456
+   },
+   {
+    "frame": 113,
+    "diffPx": 163951,
+    "diffPct": 7.91,
+    "previewBright": 30093,
+    "exportBright": 34457
+   }
+  ]
+ },
+ {
+  "id": "pourover-drip-fill-gauge",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 93076,
+    "diffPct": 4.49,
+    "previewBright": 45257,
+    "exportBright": 46728
+   },
+   {
+    "frame": 23,
+    "diffPx": 106163,
+    "diffPct": 5.12,
+    "previewBright": 66446,
+    "exportBright": 67912
+   },
+   {
+    "frame": 38,
+    "diffPx": 120840,
+    "diffPct": 5.83,
+    "previewBright": 91566,
+    "exportBright": 93032
+   },
+   {
+    "frame": 53,
+    "diffPx": 137884,
+    "diffPct": 6.65,
+    "previewBright": 120194,
+    "exportBright": 121656
+   },
+   {
+    "frame": 68,
+    "diffPx": 154160,
+    "diffPct": 7.43,
+    "previewBright": 146608,
+    "exportBright": 148072
+   },
+   {
+    "frame": 83,
+    "diffPx": 159170,
+    "diffPct": 7.68,
+    "previewBright": 168699,
+    "exportBright": 170168
+   },
+   {
+    "frame": 98,
+    "diffPx": 161119,
+    "diffPct": 7.77,
+    "previewBright": 183901,
+    "exportBright": 185368
+   },
+   {
+    "frame": 113,
+    "diffPx": 165842,
+    "diffPct": 8,
+    "previewBright": 189565,
+    "exportBright": 191032
+   }
+  ]
+ },
+ {
+  "id": "rve-zoom-through",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 88819,
+    "diffPct": 4.28,
+    "previewBright": 1829114,
+    "exportBright": 1865917
+   },
+   {
+    "frame": 23,
+    "diffPx": 138341,
+    "diffPct": 6.67,
+    "previewBright": 2062408,
+    "exportBright": 2069817
+   },
+   {
+    "frame": 38,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 53,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 68,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 83,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 98,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 113,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   }
+  ]
+ },
+ {
+  "id": "rve-gallery-grid",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 143978,
+    "diffPct": 6.94,
+    "previewBright": 390080,
+    "exportBright": 391071
+   },
+   {
+    "frame": 23,
+    "diffPx": 183320,
+    "diffPct": 8.84,
+    "previewBright": 1092971,
+    "exportBright": 1253046
+   },
+   {
+    "frame": 38,
+    "diffPx": 12967,
+    "diffPct": 0.63,
+    "previewBright": 1304786,
+    "exportBright": 1304716
+   },
+   {
+    "frame": 53,
+    "diffPx": 9030,
+    "diffPct": 0.44,
+    "previewBright": 1303009,
+    "exportBright": 1302916
+   },
+   {
+    "frame": 68,
+    "diffPx": 9272,
+    "diffPct": 0.45,
+    "previewBright": 1303003,
+    "exportBright": 1302910
+   },
+   {
+    "frame": 83,
+    "diffPx": 9271,
+    "diffPct": 0.45,
+    "previewBright": 1303005,
+    "exportBright": 1302910
+   },
+   {
+    "frame": 98,
+    "diffPx": 8506,
+    "diffPct": 0.41,
+    "previewBright": 1303005,
+    "exportBright": 1302910
+   },
+   {
+    "frame": 113,
+    "diffPx": 8507,
+    "diffPct": 0.41,
+    "previewBright": 1303005,
+    "exportBright": 1302910
+   }
+  ]
+ },
+ {
+  "id": "ink-spread-transition",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 4714,
+    "diffPct": 0.23,
+    "previewBright": 2073600,
+    "exportBright": 2073600
+   },
+   {
+    "frame": 23,
+    "diffPx": 2609,
+    "diffPct": 0.13,
+    "previewBright": 1737373,
+    "exportBright": 1737379
+   },
+   {
+    "frame": 38,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 4264,
+    "exportBright": 4264
+   },
+   {
+    "frame": 53,
+    "diffPx": 146644,
+    "diffPct": 7.07,
+    "previewBright": 145516,
+    "exportBright": 146484
+   },
+   {
+    "frame": 68,
+    "diffPx": 7278,
+    "diffPct": 0.35,
+    "previewBright": 145769,
+    "exportBright": 146650
+   },
+   {
+    "frame": 83,
+    "diffPx": 247018,
+    "diffPct": 11.91,
+    "previewBright": 1389482,
+    "exportBright": 1989757
+   },
+   {
+    "frame": 98,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   },
+   {
+    "frame": 113,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1686082,
+    "exportBright": 1685152
+   }
+  ]
+ },
+ {
+  "id": "gradient-text-sweep",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 8,
+    "diffPx": 72106,
+    "diffPct": 3.48,
+    "previewBright": 1694669,
+    "exportBright": 1690525
+   },
+   {
+    "frame": 23,
+    "diffPx": 119977,
+    "diffPct": 5.79,
+    "previewBright": 1706490,
+    "exportBright": 1702625
+   },
+   {
+    "frame": 38,
+    "diffPx": 96354,
+    "diffPct": 4.65,
+    "previewBright": 1708258,
+    "exportBright": 1704722
+   },
+   {
+    "frame": 53,
+    "diffPx": 108472,
+    "diffPct": 5.23,
+    "previewBright": 1708258,
+    "exportBright": 1704722
+   },
+   {
+    "frame": 68,
+    "diffPx": 129260,
+    "diffPct": 6.23,
+    "previewBright": 1708258,
+    "exportBright": 1704722
+   },
+   {
+    "frame": 83,
+    "diffPx": 112127,
+    "diffPct": 5.41,
+    "previewBright": 1708258,
+    "exportBright": 1703996
+   },
+   {
+    "frame": 98,
+    "diffPx": 93669,
+    "diffPct": 4.52,
+    "previewBright": 1708258,
+    "exportBright": 1704722
+   },
+   {
+    "frame": 113,
+    "diffPx": 111024,
+    "diffPct": 5.35,
+    "previewBright": 1698767,
+    "exportBright": 1704031
+   }
+  ]
+ }
+]

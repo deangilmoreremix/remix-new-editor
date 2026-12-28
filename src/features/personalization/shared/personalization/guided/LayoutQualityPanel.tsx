@@ -5,8 +5,9 @@ import { AlertTriangle, CheckCircle2, Eye, HelpCircle, Loader2, Wand2 } from 'lu
 import { Tip } from './editor/Tip'
 import { LocalAINotice } from './LocalAINotice'
 import { C, badgeStyle, hintStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import type { LayoutQualityState } from './useLayoutQuality'
-import type { QualityIssue, QualityStatus } from '../preview/placement'
+import type { LayoutQualityState, ManualDesignMove } from './useLayoutQuality'
+import { describeMove } from '../preview/placement/designCollisionFix'
+import { issueHelp, scoreBand, type QualityIssue, type QualityStatus } from '../preview/placement'
 import type { PreviewLayer } from '../preview/types'
 
 const STATUS: Record<QualityStatus, { label: string; tone: 'green' | 'cyan' | 'muted'; color: string; text: string }> = {
@@ -40,7 +41,105 @@ const LABEL: Partial<Record<PreviewLayer['kind'], string>> = {
  * could not be verified. Only a confirmed critical rendering failure blocks export.
  */
 export function LayoutQualityPanel({ quality, layers, compact = false }: { quality: LayoutQualityState; layers: PreviewLayer[]; compact?: boolean }): React.JSX.Element {
-  return compact ? <LayoutQualityBar quality={quality} layers={layers} /> : <FullPanel quality={quality} layers={layers} />
+  const confirm = useMoveConfirm(quality)
+  return (
+    <>
+      {compact ? <LayoutQualityBar quality={quality} layers={layers} confirm={confirm} /> : <FullPanel quality={quality} layers={layers} confirm={confirm} />}
+      <MoveConfirm ctl={confirm} quality={quality} />
+    </>
+  )
+}
+
+// ── layers the customer placed by hand: a correction is offered with a preview, then applied (and can be undone) ──
+
+interface MoveConfirmCtl {
+  pending: ManualDesignMove[] | null
+  done: { text: string } | null
+  /** "Apply all safe corrections": applies what is safe, then offers the moves of hand-placed layers with a preview. */
+  applyAll: () => void
+  /** The Apply correction button of one issue: a hand-placed layer gets the preview, any other layer is moved at once. */
+  fixIssue: (issue: QualityIssue) => void
+  confirm: () => void
+  cancel: () => void
+  dismissDone: () => void
+}
+
+function useMoveConfirm(quality: LayoutQualityState): MoveConfirmCtl {
+  const [pending, setPending] = useState<ManualDesignMove[] | null>(null)
+  const [done, setDone] = useState<{ text: string } | null>(null)
+  return {
+    pending,
+    done,
+    applyAll: () => {
+      setDone(null)
+      quality.applyAllSafe?.()
+      const manual = quality.manualMoves ?? []
+      setPending(manual.length ? manual : null)
+    },
+    fixIssue: (issue) => {
+      setDone(null)
+      const manual = (quality.manualMoves ?? []).find((m) => m.layerId === issue.layerId)
+      if (issue.code === 'design-collision' && manual) { setPending([manual]); return }
+      quality.applyIssueFix(issue)
+    },
+    confirm: () => {
+      const moves = pending ?? []
+      const n = quality.applyManualMoves(moves.map((m) => m.layerId))
+      setPending(null)
+      if (n > 0) setDone({ text: moves.map((m) => `${m.label} moved ${describeMove(m.move)}`).join('; ') })
+    },
+    cancel: () => setPending(null),
+    dismissDone: () => setDone(null),
+  }
+}
+
+/** Frame thumbnail of one planned move: what the design draws (grey), where the text is now (red outline) and where it would go (green). */
+function MoveThumb({ m }: { m: ManualDesignMove }): React.JSX.Element {
+  const { width, height } = m.move.frame
+  const W = 220
+  const k = W / width
+  const dx = m.move.dx * width, dy = m.move.dy * height
+  return (
+    <svg data-testid="design-move-thumb" width={W} height={Math.round(height * k)} viewBox={`0 0 ${width} ${height}`} style={{ borderRadius: 6, border: `1px solid ${C.border}`, background: '#0b0f14', flexShrink: 0 }} aria-label="Preview of the move">
+      {m.move.obstacleRects.map((r, i) => <rect key={`o${i}`} x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="#94a3b8" fillOpacity={0.55} />)}
+      {m.move.ownRects.map((r, i) => <rect key={`b${i}`} x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="none" stroke="#f87171" strokeWidth={Math.max(2, width / 400)} strokeDasharray={`${width / 80} ${width / 120}`} />)}
+      {(m.move.afterRects ?? m.move.ownRects.map((r) => ({ left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }))).map((r, i) => <rect key={`a${i}`} data-testid="design-move-thumb-after" x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="#4ade80" fillOpacity={0.45} stroke="#4ade80" strokeWidth={Math.max(2, width / 400)} />)}
+    </svg>
+  )
+}
+
+function MoveConfirm({ ctl, quality }: { ctl: MoveConfirmCtl; quality: LayoutQualityState }): React.JSX.Element | null {
+  if (ctl.pending) {
+    return (
+      <div data-testid="design-move-preview" role="group" aria-label="Preview of the correction" style={{ ...panelStyle, border: `1px solid ${C.cyan}`, marginTop: 8 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: C.text, marginBottom: 4 }}>Move your text clear of the design?</div>
+        <p style={{ ...hintStyle, margin: '0 0 8px' }}>You placed {ctl.pending.length === 1 ? 'this layer' : 'these layers'} yourself, so nothing moves until you say so. Grey is what the design draws, red is where your text is now, green is where it would go. Undo puts it back.</p>
+        {ctl.pending.map((m) => (
+          <div key={m.layerId} data-testid="design-move-item" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 8 }}>
+            <MoveThumb m={m} />
+            <div style={{ flex: '1 1 180px', fontSize: 12, color: C.text, lineHeight: 1.45 }}>
+              <strong>{m.label}</strong> would move <span data-testid="design-move-text">{describeMove(m.move)}</span>, by the smallest amount that clears the design{m.move.scaleBy !== undefined && m.move.scaleBy < 1 ? ', and a little smaller so it fits' : '. Size stays the same'}. The text stays the same.
+              <span style={{ display: 'block', color: C.muted, fontSize: 11, marginTop: 3 }}>{m.message}</span>
+            </div>
+          </div>
+        ))}
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" data-testid="design-move-apply" onClick={ctl.confirm} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, color: C.cyan, borderColor: C.cyan }}>Move it</button>
+          <button type="button" data-testid="design-move-cancel" onClick={ctl.cancel} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Keep my placement</button>
+        </div>
+      </div>
+    )
+  }
+  if (ctl.done) {
+    return (
+      <div data-testid="design-move-done" role="status" style={{ ...panelStyle, marginTop: 8, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '8px 12px' }}>
+        <span style={{ flex: 1, fontSize: 12, color: C.text }}>{ctl.done.text}.</span>
+        <button type="button" data-testid="design-move-undo" disabled={!quality.canUndo} onClick={() => { quality.undo(); ctl.dismissDone() }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Undo</button>
+        <button type="button" onClick={ctl.dismissDone} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>OK</button>
+      </div>
+    )
+  }
+  return null
 }
 
 /**
@@ -48,7 +147,7 @@ export function LayoutQualityPanel({ quality, layers, compact = false }: { quali
  * check is visible without scrolling. "Review" expands the full panel (every
  * issue, Show/Fix, subject marking). It opens by itself when export is blocked.
  */
-function LayoutQualityBar({ quality, layers }: { quality: LayoutQualityState; layers: PreviewLayer[] }): React.JSX.Element {
+function LayoutQualityBar({ quality, layers, confirm }: { quality: LayoutQualityState; layers: PreviewLayer[]; confirm: MoveConfirmCtl }): React.JSX.Element {
   const { report } = quality
   const s = STATUS[report.status]
   const [open, setOpen] = useState(report.blocksExport)
@@ -67,6 +166,7 @@ function LayoutQualityBar({ quality, layers }: { quality: LayoutQualityState; la
               Layout check{adjust > 0 ? ` · ${adjust} to fix` : review > 0 ? ` · ${review} to review` : ''}
             </span>
             <span data-testid="layout-quality-bar-status" data-status={report.status} style={badgeStyle(s.tone)}>{s.label}</span>
+            <ScoreBadge score={report.score} testId="layout-quality-bar-score" />
           </div>
           <div style={{ ...hintStyle, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {first ? first.message : s.text}
@@ -78,6 +178,12 @@ function LayoutQualityBar({ quality, layers }: { quality: LayoutQualityState; la
           {open ? 'Hide details' : 'Review'}
         </button>
         </Tip>
+        {quality.applyAllSafe && report.issues.some((i) => (i.layerId || i.endCardFix) && quality.canFixIssue?.(i)) && (
+          <button type="button" data-testid="layout-quality-bar-apply-safe" onClick={confirm.applyAll}
+            style={{ ...secondaryButtonStyle, minHeight: 30, padding: '0 12px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <Wand2 size={12} /> Apply all safe corrections
+          </button>
+        )}
         {fixable && (
           <Tip id="qualityFixAll">
           <button type="button" data-testid="layout-quality-fix-all" onClick={() => quality.applyRecommended()}
@@ -87,12 +193,12 @@ function LayoutQualityBar({ quality, layers }: { quality: LayoutQualityState; la
           </Tip>
         )}
       </div>
-      {open && <FullPanel quality={quality} layers={layers} />}
+      {open && <FullPanel quality={quality} layers={layers} confirm={confirm} />}
     </div>
   )
 }
 
-function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: PreviewLayer[] }): React.JSX.Element {
+function FullPanel({ quality, layers, confirm }: { quality: LayoutQualityState; layers: PreviewLayer[]; confirm: MoveConfirmCtl }): React.JSX.Element {
   const { report, sampling } = quality
   const s = STATUS[report.status]
   const layerName = (id?: string) => {
@@ -105,6 +211,7 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
         {report.status === 'ready' ? <CheckCircle2 size={15} color={s.color} /> : report.status === 'needs-adjustment' ? <AlertTriangle size={15} color={s.color} /> : <HelpCircle size={15} color={s.color} />}
         <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Layout quality check</h3>
         <span data-testid="layout-quality-status" data-status={report.status} style={badgeStyle(s.tone)}>{s.label}</span>
+        <ScoreBadge score={report.score} testId="layout-quality-score" />
         {report.blocksExport && <span data-testid="layout-quality-blocks" style={{ ...badgeStyle('muted'), color: C.danger, borderColor: C.danger }}>Blocks export</span>}
       </div>
       <p style={{ ...hintStyle, marginBottom: 8 }}>{s.text}</p>
@@ -125,6 +232,9 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
               </span>
               <span style={{ flex: 1, fontSize: 12, color: C.text, lineHeight: 1.4 }}>
                 {i.message}
+                <span data-testid="layout-quality-help" style={{ display: 'block', color: C.muted, fontSize: 11, marginTop: 2 }}>
+                  {issueHelp(i.code).why} <strong style={{ fontWeight: 700 }}>Suggested fix:</strong> {issueHelp(i.code).fix}
+                </span>
                 {(i.layerId || i.tStart != null) && (
                   <span style={{ color: C.muted, marginLeft: 6 }}>
                     {layerName(i.layerId)}{when(i) ? ` · ${when(i)} s` : ''}
@@ -136,14 +246,14 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
                   <Eye size={11} /> Show
                 </button>
               )}
-              {!i.fixable && i.layerId && quality.canFixIssue?.(i) && (
-                <button type="button" data-testid="layout-quality-fix-issue" onClick={() => quality.applyIssueFix(i)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Wand2 size={11} /> Fix
+              {!i.fixable && (i.layerId || i.endCardFix) && quality.canFixIssue?.(i) && (
+                <button type="button" data-testid="layout-quality-fix-issue" onClick={() => confirm.fixIssue(i)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <Wand2 size={11} /> Apply correction
                 </button>
               )}
               {i.fixable && i.layerId && (
                 <button type="button" data-testid="layout-quality-fix" onClick={() => quality.applyRecommended(i.layerId)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Wand2 size={11} /> Fix
+                  <Wand2 size={11} /> Apply correction
                 </button>
               )}
             </li>
@@ -159,6 +269,11 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
         <button type="button" data-testid="layout-quality-apply" onClick={() => quality.applyRecommended()} style={{ ...secondaryButtonStyle, minHeight: 32, fontSize: 11 }}>
           Apply recommended placement
         </button>
+        {quality.applyAllSafe && (
+          <button type="button" data-testid="layout-quality-apply-safe" onClick={confirm.applyAll} style={{ ...secondaryButtonStyle, minHeight: 32, fontSize: 11 }}>
+            Apply all safe corrections
+          </button>
+        )}
         <button type="button" data-testid="layout-quality-restore" onClick={() => quality.restoreRecommended()} style={{ ...secondaryButtonStyle, minHeight: 32, fontSize: 11 }}>
           Restore recommended placement
         </button>
@@ -173,6 +288,17 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
         Recommendations never move a layer you placed by hand or locked; “Restore” replaces hand placement (locked layers stay).
       </p>
     </div>
+  )
+}
+
+/** The 0-100 layout quality score. Absent on reports without one. */
+function ScoreBadge({ score, testId }: { score?: number; testId: string }): React.JSX.Element | null {
+  if (typeof score !== 'number') return null
+  const band = scoreBand(score)
+  return (
+    <span data-testid={testId} data-score={score} data-band={band} title="Layout quality score, 0 to 100. Each unresolved problem lowers it." style={badgeStyle(band === 'poor' || band === 'fair' ? 'cyan' : 'green')}>
+      Score {score}/100
+    </span>
   )
 }
 

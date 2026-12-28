@@ -21,17 +21,21 @@ import React from 'react'
 import { FlipPageTransition } from '../../_upstream/flip-page-transition/FlipPageTransition'
 import { DesignStage, TRANSPARENT, pickColor, slotText, type DesignAdapterProps } from '../shared'
 import { charsPerLine, fitWords } from './shared'
+import { FlipPageTransitionExport } from '../webExportCompat/FlipPageTransitionExport'
+import { useWebExportCompat } from '../webExportCompat/compat'
 
 export const FLIP_PAGE_END_FRAME = 75
 const LABEL_FONT_SIZE = 180
 
 export const FlipPageTransitionDesign: React.FC<DesignAdapterProps> = (props) => {
+  // Export only: the web renderer ignores the parent `perspective` property, so it draws an equivalent structure (see webExportCompat).
+  const Flip = useWebExportCompat() ? FlipPageTransitionExport : FlipPageTransition
   const perLine = charsPerLine(props.width, LABEL_FONT_SIZE, { letterSpacing: 6 })
   const label = fitWords(slotText(props, 'businessName', ['headline']), perLine, 2)
 
   return (
     <DesignStage designId="flip-page-transition" props={props}>
-      <FlipPageTransition
+      <Flip
         colorBefore={pickColor([props.colors?.primary], '#fefae0')}
         colorAfter={TRANSPARENT}
         labelBefore={label}

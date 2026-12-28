@@ -57,6 +57,7 @@
 "use client";
 
 import React from "react";
+import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 import { useCurrentFrame, spring, useVideoConfig } from "remotion";
 
 export type MasonryGalleryBlock = {
@@ -165,6 +166,7 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
                     ...(hasContent ? { position: "relative" as const, overflow: "hidden" as const } : null),
                   }}
                 >
+                  <ExportGroupMarker />
                   {hasContent ? block.content : null}
                 </div>
               );

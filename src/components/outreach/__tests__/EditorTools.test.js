@@ -20,6 +20,7 @@ function mount(tab, extra = {}) {
   return { o, actions, calls, edit: () => edit };
 }
 const $ = (s) => document.querySelector(s);
+const redraw = (o) => document.body.replaceChildren(renderEditorTools(o));
 
 describe('Video Outreach editor tools', () => {
   beforeEach(() => { document.body.innerHTML = ''; });
@@ -91,12 +92,13 @@ describe('Video Outreach editor tools', () => {
     expect(document.querySelectorAll('[data-waveform] span').length).toBe(3);
     $('[data-audio-louder]').click();
     expect(edit().audio.louder).toBe(true);
-    const f = $('[data-music-file]');
-    Object.defineProperty(f, 'files', { value: [new File(['x'], 'song.mp3', { type: 'audio/mpeg' })] });
-    f.dispatchEvent(new Event('change'));
-    await new Promise((r) => setTimeout(r, 0));
-    expect(actions.upload).toHaveBeenCalled();
-    expect(edit().audio.music).toMatchObject({ src: 'https://cdn.x/music.mp3', name: 'song.mp3', duration: 42 });
+    // Music and effects are chosen in the audio library now (VO-07): the old single "Add music" file picker is the "Add my own music" button there
+    // (its upload path is tested in AudioLibrary.test.js).
+    expect($('[data-audio-browse-music]')).not.toBeNull();
+    expect($('[data-audio-browse-sfx]')).not.toBeNull();
+    expect($('[data-music-file]')).toBeNull();
+    expect(edit().audio.music).toBeNull();
+    expect(actions.upload).not.toHaveBeenCalled();
   });
 
   it('captions: asks for captions first, then style, burn-in and files', () => {
@@ -227,6 +229,82 @@ describe('Video Outreach editor tools', () => {
       expect(localStorage.getItem('outreach-perf-preset')).toBe('light');
       $('[data-device-preset="best"]').click();
       expect(edit().quality).toBe('high');
+    });
+  });
+
+  it('audio: noise model is off by default, has a strength, a size note, and a before/after listen', async () => {
+    const { edit, actions } = mount('audio', {});
+    actions.denoisePreview = vi.fn(async () => ({ before: 'blob:before', after: 'blob:after', seconds: 12 }));
+    expect(edit().finish.rnnoise).toBe(0);
+    expect($('[data-finish-rnnoise-box]').textContent).toMatch(/149 KB/);
+    expect($('[data-finish-rnnoise-box]').textContent).toMatch(/Off/);
+    const r = $('[data-finish-rnnoise]'); r.value = '0.6'; r.dispatchEvent(new Event('change'));
+    expect(edit().finish.rnnoise).toBe(0.6);
+    $('[data-finish-rnnoise-preview]').click();
+    await Promise.resolve(); await Promise.resolve();
+    expect(actions.denoisePreview).toHaveBeenCalledWith(0.6);
+  });
+
+  describe('undo / redo, voiceovers and video details', () => {
+    it('shows Undo and Redo and calls the history', () => {
+      const history = { canUndo: () => true, canRedo: () => false, undo: vi.fn(), redo: vi.fn() };
+      mount('cut', { history });
+      expect($('[data-edit-undo]').disabled).toBe(false); expect($('[data-edit-redo]').disabled).toBe(true);
+      $('[data-edit-undo]').click(); expect(history.undo).toHaveBeenCalled();
+    });
+
+    it('audio: adds a voiceover from a file at the playhead, sets its volume and removes it', async () => {
+      const { o, actions, edit } = mount('audio', { now: () => 4.5 });
+      actions.upload.mockResolvedValue('https://cdn.x/vo.wav'); actions.mediaDuration.mockResolvedValue(6);
+      const input = $('[data-voiceover-file]');
+      Object.defineProperty(input, 'files', { value: [new File(['x'], 'Intro line.wav', { type: 'audio/wav' })] });
+      input.dispatchEvent(new Event('change'));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(edit().audio.voiceovers).toHaveLength(1);
+      expect(edit().audio.voiceovers[0]).toMatchObject({ src: 'https://cdn.x/vo.wav', name: 'Intro line', at: 4.5, duration: 6, volume: 1 });
+      redraw(o);
+      expect(document.querySelectorAll('[data-voiceover-row]')).toHaveLength(1);
+      const v = $('[data-voiceover-volume]'); v.value = '0.7'; v.dispatchEvent(new Event('change'));
+      expect(edit().audio.voiceovers[0].volume).toBe(0.7);
+      redraw(o); $('[data-voiceover-remove]').click();
+      expect(edit().audio.voiceovers).toEqual([]);
+    });
+
+    it('audio: speaks typed text with the local voice and inserts it', async () => {
+      const { actions, edit } = mount('audio', { now: () => 1 });
+      actions.speakVoiceover = vi.fn(async () => ({ src: 'https://cdn.x/spoken.wav', duration: 2.2 }));
+      document.body.replaceChildren(renderEditorTools({ ...{ tab: 'audio', setTab() {}, get edit() { return edit(); }, update: (fn) => fn(edit()), now: () => 1, seconds: 20, lines: [], chapters: [], setChapters() {}, cutPanel: document.createElement('div') }, actions }));
+      $('[data-voiceover-text]').value = 'Hello Sam';
+      $('[data-voiceover-speak]').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(actions.speakVoiceover).toHaveBeenCalledWith('Hello Sam');
+      expect(edit().audio.voiceovers[0]).toMatchObject({ src: 'https://cdn.x/spoken.wav', at: 1, duration: 2.2 });
+    });
+
+    it('cut: shows the MediaInfo details when asked', async () => {
+      const { actions } = mount('cut', { sourceUrl: 'blob:a' });
+      expect($('[data-video-details]')).toBeNull(); // only when the studio supplies the action
+      actions.mediaDetails = vi.fn(async () => ({ src: 'blob:a', rows: [['Resolution', '1280 x 720'], ['Audio codec', 'Opus']] }));
+      document.body.replaceChildren(renderEditorTools({ tab: 'cut', setTab() {}, edit: normalizeEdit(blankEdit()), update() {}, now: () => 0, seconds: 5, lines: [], chapters: [], setChapters() {}, actions, cutPanel: document.createElement('div'), sourceUrl: 'blob:a' }));
+      $('[data-video-details-read]').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect($('[data-detail="Resolution"]').textContent).toBe('1280 x 720');
+      expect($('[data-detail="Audio codec"]').textContent).toBe('Opus');
+    });
+  });
+
+  describe('export choices', () => {
+    it('export: shows format, resolution and frame rate with an estimate, and saves a choice into the recipe', () => {
+      const info = () => ({ output: { format: 'mp4', resolution: '1080p', fps: 30 }, size: { width: 1920, height: 1080 }, seconds: 20, support: { formats: { mp4: { ok: true, reason: '' }, webm: { ok: false, reason: 'No WebM here.' } } }, format: 'mp4', estimate: { bytes: 15e6, videoBps: 6.2e6 }, warnings: [{ severity: 'blocker', id: 'storage-full', message: 'Free some space first.' }] });
+      const { edit } = mount('export', { exportInfo: info });
+      expect($('[data-export-output]')).not.toBeNull();
+      expect($('[data-export-estimate]').textContent).toContain('1920×1080');
+      expect($('[data-export-warning="storage-full"]').textContent).toContain('Free some space');
+      expect($('[data-export-format="webm"]')).toBeNull(); // a format this browser cannot make is not offered
+      $('[data-export-resolution="720p"]').click();
+      expect(edit().output.resolution).toBe('720p');
+      $('[data-export-fps="60"]').click();
+      expect(edit().output.fps).toBe(60);
     });
   });
 });

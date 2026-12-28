@@ -21,6 +21,7 @@ import {
   useCurrentFrame, useVideoConfig, interpolate, interpolateColors,
   spring, Easing, random, Img as RemotionImg, Video, Audio, Sequence, AbsoluteFill, staticFile,
 } from 'remotion';
+import { Scene3D } from './mg/Scene3D';
 
 export type MgItem = { props: Record<string, unknown>; width: number; height: number };
 export type MgComponent = React.FC<{ item: MgItem }>;
@@ -73,10 +74,12 @@ const HostReact = new Proxy(React, {
   get: (target, prop, recv) => (prop === 'createElement' ? createElementSafe : Reflect.get(target, prop, recv)),
 });
 
-// The only globals a template legitimately needs (verified across all 211).
+// The only globals a template legitimately needs (verified across all 211), plus
+// framework-owned built-in components. `Scene3D` takes serializable props only:
+// templates never receive Three.js, module imports, DOM globals or a render loop.
 const WHITELIST: Record<string, unknown> = {
   React: HostReact, useCurrentFrame, useVideoConfig, interpolate, interpolateColors,
-  spring, Easing, random, Img, Video, Audio, Sequence, AbsoluteFill, staticFile,
+  spring, Easing, random, Img, Video, Audio, Sequence, AbsoluteFill, staticFile, Scene3D,
 };
 
 // Everything reachable that a template must NOT touch → shadowed to undefined.
@@ -152,10 +155,11 @@ async function compileUncached(code: string): Promise<MgComponent> {
   const name = templateName(code);
   // Compiler boundary: user/plugin JSX is the only path allowed to load Babel.
   const Babel = await import('@babel/standalone');
-  const output = Babel.transform(code, {
+  const transformed = Babel.transform(code, {
     presets: [['react', { runtime: 'classic' }]],
     filename: 'template.jsx',
-  }).code;
+  });
+  const output = transformed?.code;
   if (!output) throw new Error('template: babel 无输出');
   return evaluateTemplate(output, name);
 }

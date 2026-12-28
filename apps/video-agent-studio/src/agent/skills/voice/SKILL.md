@@ -44,12 +44,18 @@ Use `submit_voice` to create a TTS audio asset. The current MCP tool contract is
   `minimax`, `inworld`, `fishaudio`, `speechify`, `openai`, `gemini`,
   `mistral`, or `cartesia`. All providers are opt-in; use only providers shown
   as configured in the capabilities prompt.
-- `voiceId` is required, concrete, and provider-specific. The only exception is
-  deliberate MiniMax `timbreWeights` mixing, where `voiceId` must be empty. Do
-  not mix catalogs.
+- `voiceId` is required, concrete, and provider-specific. The only exceptions are
+  deliberate MiniMax `timbreWeights` mixing, where `voiceId` must be empty, and
+  Doubao when Settings → 配音 / TTS → 豆包 TTS has a default 音色 ID (the server
+  uses it when `voiceId` is omitted). Do not mix catalogs.
+- Doubao `voiceId` accepts either a curated alias from
+  [references/voices.md](references/voices.md) or the exact Volcengine speaker
+  ID the user supplies (for example `S_5wulnA7i2` or
+  `zh_female_vv_uranus_bigtts`). The server sends it verbatim as
+  `references[].speaker`; never shorten, translate, or "correct" a supplied ID.
 - The curated catalog in [references/voices.md](references/voices.md) covers
   only Doubao, ElevenLabs, and MiniMax. Other providers have no bundled preset
-  or sample catalog in OpenChatCut. Require a concrete voice ID from the user or
+  or sample catalog in SmartChat. Require a concrete voice ID from the user or
   their provider account; never invent a preset or `/voice-samples/...` URL.
 - AI SDK-backed fields are provider-specific: OpenAI supports `modelId`,
   `speed`, `outputFormat`, and `instructions`; Gemini supports `modelId`,
@@ -64,27 +70,13 @@ Use `submit_voice` to create a TTS audio asset. The current MCP tool contract is
 - For long narration, multiple `submit_voice` calls can be useful: split at
   natural pauses, sentence groups, or script beat boundaries when the workflow
   benefits from separately timed or placed voice clips.
-- Doubao supports `speedRatio`, `loudnessRatio`, `pitch`, `emotion`,
-  `emotionScale`, `performancePrompt`, and `explicitDialect`, but not every
-  voice supports every expressive control. Check
-  [references/voices.md](references/voices.md) before using them.
+- Doubao (`seed-audio-1.0` via `/api/v3/tts/create`) supports `speedRatio`,
+  `loudnessRatio`, and native `pitch` (`pitch_rate` −12–12). `emotion`,
+  `emotionScale`, `performancePrompt`, and `explicitDialect` are not supported.
 - ElevenLabs retains its official voice settings, language, seed, output,
   normalization, pronunciation-dictionary, continuity, logging, and latency
   controls. MiniMax retains its dedicated controls documented in
   [references/minimax-tts.md](references/minimax-tts.md).
-
-Doubao control support for current curated voices:
-
-- `vivi`, `xiaohe`, `yunzhou`, `xiaotian`, `naiqimengwa`, `yingtaowanzi`,
-  `wenroumama`, `zhixingnv`, `dayi`, `jitangnv`, `liuchang`, `ruyayichen`,
-  `morgan`, `qingcang`, `huiben`, `popo`, `yuanboxiaoshu`, `baqiqingshu`, and
-  `tangseng` support explicit `emotion` / `emotionScale`,
-  `performancePrompt`, and ASMR-style prompt directions.
-- `shuanglangshaonian` supports `performancePrompt` and COT/QA-style
-  instruction following, but does not support explicit `emotion` /
-  `emotionScale` or ASMR-style control.
-- `explicitDialect` is only supported by `vivi` and can be `dongbei`,
-  `shaanxi`, or `sichuan`.
 
 ElevenLabs control support for current curated voices:
 
@@ -140,16 +132,14 @@ submit_voice({
   speedRatio: 1.5,
 });
 
-// With expressive Doubao controls
+// With Doubao delivery controls (speed / loudness / native pitch)
 submit_voice({
   provider: "doubao",
   text: "这次事故提醒我们，安全永远不能侥幸。",
   voiceId: "liuchang",
-  emotion: "sad",
-  emotionScale: 3,
-  performancePrompt: "痛心但克制，语速稍慢，像新闻专题旁白",
   pitch: -1,
   speedRatio: 0.92,
+  loudnessRatio: 1.1,
 });
 
 // With ElevenLabs delivery controls
@@ -188,7 +178,7 @@ submit_voice({
 ## Voice Audition Before Generation
 
 When the user needs TTS and has not already chosen a concrete voice, first
-separate providers with curated OpenChatCut choices from providers that require
+separate providers with curated SmartChat choices from providers that require
 an account-specific voice ID.
 
 For Doubao, ElevenLabs, or MiniMax, read
@@ -222,6 +212,9 @@ voice candidates come from Doubao.
 
 For a curated provider:
 
+0. If the capabilities prompt names a Doubao default speaker ID, skip the
+   curated audition for Doubao and call `submit_voice` with that ID as
+   `voiceId` unless the user explicitly asks to choose another voice.
 1. Filter `references/voices.md` by target narration language / provider and
    explicit requirements such as gender, age range, tone, and use case.
 2. If no preset matches all explicit requirements, say there is no exact match
@@ -232,7 +225,7 @@ For a curated provider:
 5. Wait for the user to choose.
 6. Call `submit_voice` with the selected preset ID as `voiceId`.
 
-For a provider without a curated OpenChatCut catalog, ask for a free-text,
+For a provider without a curated SmartChat catalog, ask for a free-text,
 concrete provider voice ID instead. Do not add `media` or synthesize a
 `/voice-samples/...` path. Wait for the user to supply/confirm the exact ID
 before calling `submit_voice`.
@@ -388,7 +381,8 @@ submit_sound({
 | `outputFormat` | Provider-supported output format | ElevenLabs, OpenAI, Gemini, Mistral, Cartesia |
 | `instructions` | Natural-language delivery direction | OpenAI, Gemini |
 | `speedRatio` | Speech speed | Doubao only |
-| `name` | Media-pool asset name | Optional |
+| `loudnessRatio` | Loudness | Doubao only |
+| `pitch` | Pitch | Doubao (native `pitch_rate`), MiniMax (native) |
 
 ### Sound Effects
 
@@ -411,7 +405,7 @@ The curated catalog contains separate Doubao, ElevenLabs, and MiniMax IDs.
 `vivi` / `dayi` are only Doubao; `mark` / `amelia` / `james` are only
 ElevenLabs; `female-yujie` is only MiniMax. Inworld, Fish Audio, Speechify,
 OpenAI, Gemini, Mistral, and Cartesia require a concrete provider-specific ID
-confirmed by the user and have no bundled OpenChatCut samples.
+confirmed by the user and have no bundled SmartChat samples.
 
 Provider choice:
 

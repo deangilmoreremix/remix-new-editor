@@ -3,8 +3,8 @@ import { Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
 import { Tip } from './editor/Tip'
-import { C, chipStyle, hintStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { LOOK_PRESETS, NEUTRAL_LOOK, applyLookPreset, isNeutralLook, type LookSettings } from '../preview/effects'
+import { C, chipStyle, hintStyle, labelStyle, panelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
+import { DEFAULT_LIGHT_LEAK, LIGHT_LEAK_ENGINES, STYLIZE_KINDS, LOOK_PRESETS, NEUTRAL_LOOK, applyLookPreset, isNeutralLook, type LookSettings } from '../preview/effects'
 import type { PreviewInputProps } from '../preview/types'
 
 /**
@@ -67,6 +67,9 @@ export function LookPanel({ inputProps }: { inputProps: PreviewInputProps }): Re
           <div>
             <Tip id="lookColor" side="top"><div style={labelStyle}>Color</div></Tip>
             {slider('look-saturation', 'Saturation', look.saturation, 0, 2, 0.01, (v) => set({ saturation: v }))}
+            {slider('look-hue', 'Hue shift', look.hue ?? 0, -180, 180, 1, (v) => set({ hue: v || undefined }))}
+            {slider('look-grayscale', 'Grayscale', look.grayscale ?? 0, 0, 1, 0.01, (v) => set({ grayscale: v || undefined }))}
+            {slider('look-sepia', 'Sepia', look.sepia ?? 0, 0, 1, 0.01, (v) => set({ sepia: v || undefined }))}
             {slider('look-temperature', 'Temperature (cool to warm)', look.temperature, -1, 1, 0.01, (v) => set({ temperature: v }))}
             {slider('look-tint', 'Tint (green to magenta)', look.tint, -1, 1, 0.01, (v) => set({ tint: v }))}
             <div style={{ marginTop: 6 }}>
@@ -87,6 +90,47 @@ export function LookPanel({ inputProps }: { inputProps: PreviewInputProps }): Re
           <div>
             <Tip id="lookBlur" side="top"><div style={labelStyle}>Soften</div></Tip>
             {slider('look-blur', 'Blur', look.blur, 0, 20, 0.5, (v) => set({ blur: v }))}
+            {slider('look-grain', 'Film grain', look.grain ?? 0, 0, 1, 0.01, (v) => set({ grain: v || undefined }))}
+          </div>
+
+          <div>
+            <div style={labelStyle}>Stylize</div>
+            <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
+              Effect
+              <select data-testid="look-stylize-kind" aria-label="Stylize effect" value={look.stylize?.kind ?? 'none'} onChange={(e) => set({ stylize: e.target.value === 'none' ? undefined : { kind: e.target.value as NonNullable<LookSettings['stylize']>['kind'], amount: look.stylize?.amount ?? 0.5 } })} style={{ ...softPanelStyle, color: C.text, fontSize: 11, padding: '4px 6px' }}>
+                <option value="none">None</option>
+                {STYLIZE_KINDS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+            </label>
+            {look.stylize && slider('look-stylize-amount', 'Effect strength', look.stylize.amount, 0.05, 1, 0.05, (v) => set({ stylize: { kind: look.stylize!.kind, amount: v } }))}
+            {look.stylize && <p style={{ ...hintStyle, margin: '4px 0 0' }}>Drawn on the video picture itself (not on your text and logos). Needs a browser with WebGL 2, like the download does.</p>}
+          </div>
+
+          <div>
+            <div style={labelStyle}>Light leak</div>
+            <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input type="checkbox" data-testid="look-light-leak-on" checked={!!look.lightLeak} onChange={(e) => set({ lightLeak: e.target.checked ? DEFAULT_LIGHT_LEAK : undefined })} /> A warm film flare that sweeps over the video
+            </label>
+            {look.lightLeak && (() => {
+              const leak = look.lightLeak
+              const fps = previewSettings.fps > 0 ? previewSettings.fps : 30
+              const setLeak = (p: Partial<typeof leak>) => set({ lightLeak: { ...leak, ...p } })
+              return (
+                <>
+                  <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6, margin: '6px 0' }}>
+                    Style
+                    <select data-testid="look-light-leak-engine" value={leak.engine ?? 'classic'} onChange={(e) => setLeak({ engine: e.target.value === 'effects' ? 'effects' : undefined })} style={{ ...softPanelStyle, color: C.text, fontSize: 11, padding: '4px 6px' }}>
+                      {LIGHT_LEAK_ENGINES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                    </select>
+                  </label>
+                  {slider('look-light-leak-strength', 'Strength', leak.strength, 0.05, 1, 0.05, (v) => setLeak({ strength: v }))}
+                  {slider('look-light-leak-hue', 'Color shift', leak.hueShift, 0, 360, 5, (v) => setLeak({ hueShift: v }))}
+                  {slider('look-light-leak-seed', 'Variation', leak.seed, 0, 100, 1, (v) => setLeak({ seed: v }))}
+                  {slider('look-light-leak-start', 'Starts at (s)', Math.round((leak.startFrame / fps) * 10) / 10, 0, Math.max(1, Math.round(previewSettings.durationInFrames / fps)), 0.1, (v) => setLeak({ startFrame: Math.round(v * fps) }))}
+                  {slider('look-light-leak-length', 'Lasts (s)', Math.round((leak.durationInFrames / fps) * 10) / 10, 0.2, 10, 0.1, (v) => setLeak({ durationInFrames: Math.max(2, Math.round(v * fps)) }))}
+                </>
+              )
+            })()}
           </div>
 
           <button type="button" data-testid="look-reset" disabled={!active} onClick={() => updatePreviewComposition({ look: undefined })} style={{ ...secondaryButtonStyle, minHeight: 30, opacity: active ? 1 : 0.5 }}>

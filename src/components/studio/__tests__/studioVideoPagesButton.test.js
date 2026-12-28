@@ -44,4 +44,18 @@ describe('createStudioVideoPagesButton (Edit, Upscale, Product Shot, Animate, Ph
     await vi.waitFor(() => expect(openVideoPages).toHaveBeenCalled());
     expect(openVideoPages.mock.calls[0][0]).toMatchObject({ url: 'https://cdn.test/new.mp4', type: 'video' });
   });
+
+  it('passes the studio extra picker options (Outreach sends its contacts) and waits for them', async () => {
+    const customers = [{ id: 'c1', tokens: { firstname: 'Ana' } }];
+    createStudioVideoPagesButton({ studioId: 'outreach', getResult: () => 'https://cdn.test/campaign.mp4', getAsset: () => ({ type: 'video' }), getExtra: async () => ({ customers }) }).click();
+    await vi.waitFor(() => expect(openVideoPages).toHaveBeenCalled());
+    expect(openVideoPages.mock.calls[0][0]).toMatchObject({ url: 'https://cdn.test/campaign.mp4', studio: 'outreach' });
+    expect(openVideoPages.mock.calls[0][1]).toEqual({ customers });
+  });
+
+  it('a failing getExtra never stops the window from opening', async () => {
+    createStudioVideoPagesButton({ studioId: 'outreach', getResult: () => 'https://cdn.test/campaign.mp4', getAsset: () => ({ type: 'video' }), getExtra: () => { throw new Error('boom'); } }).click();
+    await vi.waitFor(() => expect(openVideoPages).toHaveBeenCalled());
+    expect(openVideoPages.mock.calls[0][1]).toEqual({});
+  });
 });

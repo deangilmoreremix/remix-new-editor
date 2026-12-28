@@ -45,6 +45,8 @@ export interface ExportFormatsOptions {
   /** Called once per finished format so each file is saved as soon as it exists. */
   onFile?: (aspect: PreviewAspectRatio, result: Extract<WebExportResult, { ok: true }>) => void
   signal?: AbortSignal
+  /** Size / format / quality choices (`resolveExportOptions`), applied to every shape. Each shape's own size is used to work out the scale. */
+  exportOptions?: (settings: PersonalizationPreviewSettings) => Partial<WebExportOptions>
   /** Injectable for tests; defaults to the real web export (loaded lazily). */
   exporter?: (options: WebExportOptions) => Promise<WebExportResult>
 }
@@ -72,6 +74,7 @@ export async function exportFormats(options: ExportFormatsOptions): Promise<Form
     const { lumaSamples, ...rest } = inputProps
     const shaped: PreviewInputProps = { ...rest, ...(sameCrop && lumaSamples ? { lumaSamples } : {}), settings }
     const result = await exporter({
+      ...(options.exportOptions ? options.exportOptions(settings) : {}),
       inputProps: shaped,
       signal,
       onProgress: (p) => onProgress?.((i + Math.min(1, Math.max(0, p))) / aspects.length, aspect, i, aspects.length),

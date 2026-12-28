@@ -37,6 +37,7 @@ export const UNLISTED_GUIDES = new Set(['smart-video-studio']);
 // Slugs that should not just be the slugified studio name.
 const SLUG_OVERRIDES = {
   'muapi-studio': 'smartvid-studio',
+  smartsales: 'smartsales',
   'content-library': 'content-library',
   academy: 'smart-video-academy',
   // Renamed to Animation Agent; keep the guide's URL, screenshots and tour under the old slug.
@@ -57,6 +58,7 @@ const FALLBACK_IMAGES = {
   cinema: '/thumbnails/studios/cinema.webp',
   'cinema-template': '/thumbnails/heroes/cinema.webp',
   storyboard: '/thumbnails/studios/storyboard.webp',
+  microdrama: '/thumbnails/studios/storyboard.webp',
   effects: '/thumbnails/studios/effects.webp',
   'ai-vfx': '/thumbnails/heroes/effects.webp',
   animate: '/thumbnails/heroes/v2v.webp.png',
@@ -145,7 +147,11 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
     const fx = arr(kb.featureExplanations).filter((f) => f && f.feature);
     const ids = uniqueIds(fx.map((f) => f.feature));
     // Demo clips for this studio (a published clip has `file` and `poster`), and the ones that belong to each feature.
-    const clipList = clipsManifest && clipsManifest.studio === slug ? clipsManifest.clips.filter((c) => c.file && c.poster).map((c) => ({ ...c, video: `${clipsManifest.base}/${c.file}`, poster: `${clipsManifest.base}/${c.poster}` })) : [];
+    // A manifest `pages` map ({ "<guide slug>": [clip ids] }) adds a chosen subset of the clips to another guide page.
+    const pageIds = clipsManifest && clipsManifest.pages ? clipsManifest.pages[slug] : null;
+    const clipList = clipsManifest && (clipsManifest.studio === slug || pageIds)
+      ? clipsManifest.clips.filter((c) => c.file && c.poster && (clipsManifest.studio === slug || pageIds.includes(c.id))).map((c) => ({ ...c, video: `${clipsManifest.base}/${c.file}`, poster: `${clipsManifest.base}/${c.poster}` }))
+      : [];
     const features = fx.map((f, i) => ({
       id: ids[i],
       name: f.feature,
@@ -179,12 +185,15 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       name,
       // Per-feature demo clips (src/data/timelineClips.json); empty for studios without them.
       clips: clipList,
+      // True when the clips are a chosen subset listed under `pages` (the page is not the Timeline Editor guide).
+      clipsSubset: Boolean(pageIds) && clipsManifest.studio !== slug,
       // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,
       // The studio's step-by-step reel (src/data/guideVideos.json, `reel`), shown above the tour.
       reel: tourInfo?.reel || null,
-      tour: tourInfo ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      // A studio with only a reel (no narrated tour uploaded yet, such as SmartSales AI) has no tour.
+      tour: tourInfo && tourInfo.seconds ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
       // The studio's sales promo video, when it has one (src/data/promoVideos.json).
       promo: promos?.studios?.[slug] || null,
       // The features that open the Personalization modal also show its walkthrough videos (src/data/personalizationTour.js).

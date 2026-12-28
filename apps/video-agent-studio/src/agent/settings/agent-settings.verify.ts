@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import {
   AGENT_CACHE_MODES, DEFAULT_AGENT_SETTINGS, loadAgentSettings, saveAgentSettings,
   agentSettingsPrompt, createInlineThinkingExtractor,
-  MG_TIERS,
+  MAX_TURN_TIMEOUT_MINUTES, MG_TIERS,
 } from './agentSettings';
+import { DEFAULT_RALPH_ITERATIONS } from '../../../shared/agent-ralph';
 
 // ── Default value (node has no localStorage → load uses catch/empty storage, return to default in both cases) ──
 assert.deepStrictEqual(loadAgentSettings(), DEFAULT_AGENT_SETTINGS, '无存储 → 默认值');
@@ -15,6 +16,9 @@ assert.strictEqual(DEFAULT_AGENT_SETTINGS.planMode, false, 'planMode 默认 fals
 assert.strictEqual(DEFAULT_AGENT_SETTINGS.cacheMode, 'short', 'cacheMode 默认 short');
 assert.strictEqual(DEFAULT_AGENT_SETTINGS.autonomousAcceptance, false, '自主验收默认关闭，旧用户行为不变');
 assert.strictEqual(DEFAULT_AGENT_SETTINGS.maxAcceptanceIterations, 3, '自主验收默认最多 3 轮');
+assert.strictEqual(DEFAULT_AGENT_SETTINGS.ralphLoop, false, 'Ralph 循环默认关闭');
+assert.strictEqual(DEFAULT_AGENT_SETTINGS.ralphMaxIterations, DEFAULT_RALPH_ITERATIONS, 'Ralph 循环默认最多 20 次');
+assert.strictEqual(DEFAULT_RALPH_ITERATIONS, 20);
 assert.deepStrictEqual([...AGENT_CACHE_MODES], ['short', 'long']);
 assert.deepStrictEqual([...MG_TIERS], ['speed', 'balance', 'quality']);
 
@@ -31,12 +35,14 @@ Object.defineProperty(globalThis, 'localStorage', {
 saveAgentSettings({
   mgTier: 'quality', planMode: true, cacheMode: 'long', serverRun: false,
   autonomousAcceptance: true, maxAcceptanceIterations: 5,
+  ralphLoop: true, ralphMaxIterations: 7,
 });
 assert.deepStrictEqual(
   loadAgentSettings(),
   {
     mgTier: 'quality', planMode: true, cacheMode: 'long', serverRun: true,
     autonomousAcceptance: true, maxAcceptanceIterations: 5,
+    ralphLoop: true, ralphMaxIterations: 7,
   },
   'save→load roundtrip 保真(server-side execution is always on)',
 );
@@ -47,12 +53,23 @@ assert.deepStrictEqual(
   {
     mgTier: 'speed', planMode: false, cacheMode: 'short', serverRun: true,
     autonomousAcceptance: false, maxAcceptanceIterations: 3,
+    ralphLoop: false, ralphMaxIterations: 20,
   },
   '旧 thinkingEnabled 字段被忽略且新缓存字段安全回退(server-side execution stays on)',
 );
 // Illegal tier / Missing fields fall back to default
 store.set('cc.agentSettings.v1', JSON.stringify({ mgTier: 'ludicrous' }));
 assert.strictEqual(loadAgentSettings().mgTier, 'balance', '非法 tier 回落 balance');
+
+assert.equal(loadAgentSettings().turnTimeoutMinutes, undefined, 'old settings do not impose a deadline');
+saveAgentSettings({ ...DEFAULT_AGENT_SETTINGS, turnTimeoutMinutes: 45 });
+assert.equal(loadAgentSettings().turnTimeoutMinutes, 45);
+saveAgentSettings({ ...loadAgentSettings(), turnTimeoutMinutes: undefined });
+assert.equal(loadAgentSettings().turnTimeoutMinutes, undefined, 'clearing a limit persists');
+for (const value of [0, -1, 2.5, '30', MAX_TURN_TIMEOUT_MINUTES + 1]) {
+  store.set('cc.agentSettings.v1', JSON.stringify({ turnTimeoutMinutes: value }));
+  assert.equal(loadAgentSettings().turnTimeoutMinutes, undefined);
+}
 
 // ── <agent_settings> injection ──
 const off = agentSettingsPrompt({ mgTier: 'speed', planMode: false });

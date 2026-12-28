@@ -4,15 +4,15 @@
 // Rules: Use useT() (subscription switching) in React components; pure helper modules can directly import { t }
 //  — As long as the component that renders its output calls useT(), it will be recalculated when switching languages.
 // LLM interface (systemPrompt/tool ​​description/skill content) and persistent dynamic history tags do not enter i18n.
-// Default language: the saved choice wins; otherwise the system language (zh/ru), and English for everything else.
+// Default language: the saved choice wins; otherwise the system language (zh/it/ru/ko/th), and English for everything else.
 import { useSyncExternalStore } from 'react';
 import { ensureLocaleDict, localeDictReady, localeDicts } from './dictRegistry';
 
 export { ensureLocaleDict } from './dictRegistry';
 
-export type Locale = 'zh' | 'en' | 'it' | 'ru';
+export type Locale = 'zh' | 'en' | 'it' | 'ru' | 'ko' | 'th';
 
-export const ALL_LOCALES: readonly Locale[] = ['zh', 'en', 'it', 'ru'];
+export const ALL_LOCALES: readonly Locale[] = ['zh', 'en', 'it', 'ru', 'ko', 'th'];
 
 const STORAGE_KEY = 'cc.locale';
 const DOCUMENT_LANG: Record<Locale, string> = {
@@ -20,24 +20,20 @@ const DOCUMENT_LANG: Record<Locale, string> = {
   en: 'en',
   it: 'it',
   ru: 'ru',
+  ko: 'ko',
+  th: 'th',
 };
 
+// [smartvideo] SmartChat opens in English for everyone: the browser/system language is deliberately ignored.
+// (Upstream picks zh/it/ru/ko/th from navigator.language.) A language chosen in Settings is still remembered.
 function systemLocale(): Locale {
-  try {
-    const tag = String(navigator.language ?? '').toLowerCase();
-    if (tag.startsWith('zh')) return 'zh';
-    if (tag.startsWith('it')) return 'it';
-    if (tag.startsWith('ru')) return 'ru';
-    return 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
 function readInitial(): Locale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'zh' || stored === 'en' || stored === 'it' || stored === 'ru') return stored;
+    if (stored === 'zh' || stored === 'en' || stored === 'it' || stored === 'ru' || stored === 'ko' || stored === 'th') return stored;
   } catch {
     // Private mode / storage disabled → system language below.
   }
@@ -52,10 +48,18 @@ export function getLocale(): Locale {
   return current;
 }
 
-export function localeLanguageName(locale: Locale): 'Chinese' | 'English' | 'Italian' | 'Russian' {
+/** Subscribe to locale switches; returns the unsubscribe function. */
+export function subscribeLocale(onChange: () => void): () => void {
+  subscribers.add(onChange);
+  return () => { subscribers.delete(onChange); };
+}
+
+export function localeLanguageName(locale: Locale): 'Chinese' | 'English' | 'Italian' | 'Russian' | 'Korean' | 'Thai' {
   if (locale === 'zh') return 'Chinese';
   if (locale === 'it') return 'Italian';
   if (locale === 'ru') return 'Russian';
+  if (locale === 'ko') return 'Korean';
+  if (locale === 'th') return 'Thai';
   return 'English';
 }
 
@@ -121,6 +125,7 @@ export function useT(): typeof t {
       subscribers.add(onChange);
       return () => subscribers.delete(onChange);
     },
+    () => current,
     () => current,
   );
   return t;

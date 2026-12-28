@@ -21,6 +21,11 @@ import {
   restoredRunMessages,
 } from './serverRunRecovery.ts';
 import { prepareServerRunTransport } from './serverRunSend.ts';
+import { buildPreparedServerRun } from './serverRunPayload.ts';
+import { applyCodexAgentStatus, getAgentModelSnapshot } from './model-selection.ts';
+import { DEFAULT_AGENT_SETTINGS } from './settings/agentSettings.ts';
+import { makeDraft } from '../editor/store.ts';
+import { docFromTimeline } from '../persist/projectStore.ts';
 
 
 const transportRefs = {
@@ -64,6 +69,48 @@ assert.notEqual(askPayload.references, references, 'payload snapshots references
 assert.equal(askPayload.externalSessionId, sessionId, 'retries and reconnects retain the external session identity');
 assert.equal(askPayload.autonomousAcceptance, false, 'old callers retain the previous completion behavior');
 assert.equal(askPayload.maxAcceptanceIterations, 3);
+assert.equal(askPayload.ralphLoop, false, 'Ralph loop defaults off in the server-run payload');
+assert.equal(askPayload.ralphMaxIterations, 20);
+assert.ok(!('turnTimeoutMinutes' in askPayload), 'omitted deadlines keep old payloads unchanged');
+
+{
+  const model = 'codex-test-model';
+  applyCodexAgentStatus({
+    installed: true,
+    version: '0.146.0',
+    account: { type: 'chatgpt', email: null, planType: null },
+    loginPending: false,
+  }, model, 'max', [{
+    id: model,
+    label: model,
+    isDefault: true,
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: ['low', 'high', 'max'].map((reasoningEffort) => ({ reasoningEffort, description: '' })),
+  }]);
+  const choice = getAgentModelSnapshot().choices.find((candidate) => candidate.backend === 'codex');
+  assert.ok(choice);
+  assert.deepEqual(choice.codexReasoningEfforts, ['low', 'high', 'max']);
+  const draft = makeDraft(docFromTimeline({ fps: 30, width: 1920, height: 1080, items: [], selectedId: null }));
+  for (const [codexReasoningOverride, expected] of [
+    [undefined, 'max'],
+    [{ modelId: choice.id, effort: 'high' }, 'high'],
+    [{ modelId: choice.id, effort: null }, undefined],
+    [{ modelId: choice.id, effort: 'ultra' }, 'max'],
+    [{ modelId: 'codex:other-model', effort: 'low' }, 'max'],
+  ] as const) {
+    const { payload } = await buildPreparedServerRun({
+      projectId: 'codex-reasoning-project',
+      trimmed: 'Trim the clip.',
+      sendOptions: {},
+      settings: { ...DEFAULT_AGENT_SETTINGS, turnTimeoutMinutes: 45 },
+      ctx: { commands: draft.commands, getState: draft.getState, getDoc: draft.getDoc, getCreativeMode: () => null, templates: [], audio: [] },
+      options: { enabled: true, codexReasoningOverride },
+      choice,
+    });
+    assert.equal(payload.reasoningEffort, expected, 'Codex requests honor settings and supported chat overrides');
+    assert.equal(payload.turnTimeoutMinutes, 45);
+  }
+}
 
 const editPayload = buildServerRunPayload(
   'project-1',
@@ -106,6 +153,8 @@ const contextualPayload = buildServerRunPayload(
     cacheMode: 'long',
     autonomousAcceptance: true,
     maxAcceptanceIterations: 5,
+    ralphLoop: true,
+    ralphMaxIterations: 7,
     maxOutputTokens: 64_000,
     openAiApiMode: 'chat',
     externalSessionId: sessionId,
@@ -123,6 +172,8 @@ assert.equal(contextualPayload.openAiApiMode, 'chat');
 assert.equal(contextualPayload.cacheMode, 'long');
 assert.equal(contextualPayload.autonomousAcceptance, true);
 assert.equal(contextualPayload.maxAcceptanceIterations, 5);
+assert.equal(contextualPayload.ralphLoop, true);
+assert.equal(contextualPayload.ralphMaxIterations, 7);
 assert.equal(
   contextualPayload.maxOutputTokens,
   64_000,

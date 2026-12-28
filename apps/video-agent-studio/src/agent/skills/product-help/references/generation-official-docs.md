@@ -19,6 +19,7 @@ Use these primary sources when a provider changes. The server boundary must keep
 - MiniMax image-to-video: https://platform.minimax.io/docs/api-reference/video-generation-i2v
 - MiniMax first/last-frame video: https://platform.minimax.io/docs/api-reference/video-generation-fl2v
 - MiniMax subject-reference video: https://platform.minimax.io/docs/api-reference/video-generation-s2v
+- Google Gemini Omni Flash video: https://ai.google.dev/gemini-api/docs/omni
 
 ## Music, speech, and sound
 
@@ -30,6 +31,6 @@ Use these primary sources when a provider changes. The server boundary must keep
 
 ## Intentional transport choices
 
-- OpenChatCut polls generation jobs, so provider callback URLs are not exposed to the agent.
+- SmartChat polls generation jobs, so provider callback URLs are not exposed to the agent.
 - Provider streaming may be used only when the adapter can still persist a complete local asset. Mureka streaming phase is accepted but final files are polled. MiniMax TTS streaming is consumed server-side and persisted; MiniMax music uses non-streaming URL output.
-- Seedance reference videos and MiniMax image subject references require provider-fetchable HTTPS URLs. OpenChatCut creates temporary signed R2 URLs and never exposes storage credentials.
+- Seedance reference videos and MiniMax image subject references require provider-fetchable HTTPS URLs. SmartChat creates temporary signed R2 URLs and never exposes storage credentials.

@@ -10,6 +10,8 @@ import '../../styles/timeline-addons.css';
 import '../../styles/watch.css';
 import { fetchPublishedVideo, canonicalUrl, submitViewerLead, profileFromQuery, profileFromLink, personalLinkIdFromQuery, fetchPersonalization, fetchRecipientValues } from '../lib/editor/publish/publishClient.js';
 import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
+import { readThumbnailTag, recordThumbnailClick } from '../lib/outreach/thumbnailTrack.js';
+import { watchCalendarBooking } from '../lib/outreach/bookingTrack.js';
 import { projectSections, ctaLabels, isPricingLabel } from '../lib/editor/publish/sections.js';
 import { fetchPersonalVoice, usesAiVoice } from '../lib/editor/publish/personalVoice.js';
 import { createHeatmapCapture, singleLeadClipId } from '../lib/editor/publish/heatmapCapture.js';
@@ -78,6 +80,8 @@ async function startLiveCalls({ button, videoId, contactId, host, analytics, pla
   });
   globalThis.addEventListener?.('pagehide', () => { line.destroy(); win?.destroy(); }, { once: true });
 }
+
+const thumbEnv = () => { const e = (typeof import.meta !== 'undefined' && import.meta.env) || {}; return { url: e.VITE_SUPABASE_URL || '', key: e.VITE_SUPABASE_ANON_KEY || '' }; };
 
 export async function mountWatchPage(container, ref, deps = {}) {
   const params = new URLSearchParams(globalThis.location?.search || '');
@@ -304,6 +308,11 @@ export async function mountWatchPage(container, ref, deps = {}) {
     recipientToken: params.get('cr') || null, // campaign recipient link (?cr=<public_token>), validated server-side
     sections: projectSections(video.project).map((x) => ({ id: x.id, start: x.start, end: x.end })),
   });
+  // A click on the email thumbnail carries ?tv=<design>; record it once for this viewing session (no session id when the viewer opted out).
+  const thumbTag = readThumbnailTag(globalThis.location?.search || '');
+  if (thumbTag && analytics.sessionId) (deps.recordThumbnailClick || ((o) => recordThumbnailClick(o, thumbEnv())))({ videoId: video.id, contactId: viewerProfile?.id || null, tag: thumbTag, sessionId: analytics.sessionId });
+  // A booking made in the embedded Calendly calendar counts as a button click (the invitee's details are never read).
+  if (calendarSrc && analytics.sessionId) watchCalendarBooking(globalThis, analytics, () => container.querySelector('[data-landing-calendar]'));
   const labels = ctaLabels(video.project);
   const labelFor = (clipId) => (clipId != null ? labels[String(clipId)] || null : null);
   // Stage 7 heatmap capture (clicks, CTA impressions, scroll depth, per-second watch buckets); inert when analytics is off.

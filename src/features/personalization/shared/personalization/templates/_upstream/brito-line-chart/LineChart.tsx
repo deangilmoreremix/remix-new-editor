@@ -21,6 +21,8 @@
 //    from Google at runtime). INTER now resolves to the app-bundled Inter
 //    subset (DESIGN_FONT_STACK) — see _upstream/brito-lib/fonts.ts.
 // ---------------------------------------------------------------------------
+// D3 (slice designs4, edited copy, hash re-pinned on purpose): optional `stackLegend` prop; the legend sits under the title and the plot
+//    starts lower, so the title and the legend no longer share one row on narrow frames. Default false = the upstream layout.
 // SPDX-FileCopyrightText: 2026 Alejandro Brito
 // SPDX-License-Identifier: MIT
 import React from "react";
@@ -51,8 +53,8 @@ export const lineChartCalculateMetadata: CalculateMetadataFunction<
   return { durationInFrames: total };
 };
 
-export const LineChart: React.FC<ChartProps> = (props) => {
-  const { title, steps, series } = props;
+export const LineChart: React.FC<ChartProps & { stackLegend?: boolean }> = (props) => {
+  const { title, steps, series, stackLegend = false } = props; // stackLegend: edited copy (slice designs4), legend under the title on narrow frames
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
 
@@ -63,7 +65,7 @@ export const LineChart: React.FC<ChartProps> = (props) => {
   // Plot rectangle.
   const left = 130;
   const right = width - 90;
-  const top = 210;
+  const top = stackLegend ? 300 : 210;
   const bottom = height - 130;
   const plotW = right - left;
   const plotH = bottom - top;
@@ -96,8 +98,8 @@ export const LineChart: React.FC<ChartProps> = (props) => {
       <div
         style={{
           position: "absolute",
-          top: 96,
-          right: 90,
+          top: stackLegend ? 176 : 96,
+          ...(stackLegend ? { left, right: 90, flexWrap: "wrap" as const, rowGap: 12 } : { right: 90 }),
           display: "flex",
           gap: 28,
         }}

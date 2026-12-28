@@ -1,0 +1,50 @@
+{# The company: its identity, and the offer sheet the personas and the coach know. #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'settings.title'|trans }}{% endblock %}
+{% block body %}
+{{ include('settings/_tabs.html.twig') }}
+<div class="halves">
+    <section aria-labelledby="identity-title">
+        <div class="section-head"><h2 id="identity-title">{{ 'settings.identity'|trans }}</h2></div>
+        {{ form_start(identityForm, {attr: {class: 'form'}}) }}
+            {{ form_rest(identityForm) }}
+            <div class="form-actions"><button class="btn primary">{{ 'action.save'|trans }}</button></div>
+        {{ form_end(identityForm) }}
+    </section>
+    <section id="offer" aria-labelledby="offer-title">
+        <div class="section-head"><h2 id="offer-title">{{ 'settings.offer'|trans }}</h2></div>
+        {{ form_start(offerForm, {attr: {class: 'form'}}) }}
+            {{ form_rest(offerForm) }}
+            <div class="form-actions"><button class="btn primary">{{ 'action.save'|trans }}</button></div>
+        {{ form_end(offerForm) }}
+        <form method="post" action="{{ path('settings_analyze') }}" class="panel tinted mt-l row between" data-controller="busy" data-action="busy#start">
+            <div class="grow"><p class="list-title">{{ 'settings.reanalyze'|trans }}</p><p class="small muted">{{ 'settings.reanalyze_help'|trans }}{% if company().analyzedAt %} {{ 'settings.analyzed_at'|trans({'%date%': company().analyzedAt|day}) }}{% endif %}</p></div>
+            <input type="hidden" name="_token" value="{{ csrf_token('settings-analyze') }}">
+            <button class="btn"><twig:Icon name="refresh" />{{ 'settings.reanalyze_button'|trans }}</button>
+        </form>
+    </section>
+</div>
+{# The instance's own OpenAI key (BYOK), on its own page. #}
+<section id="ai-key" class="panel mt-l" aria-labelledby="ai-key-link-title">
+    <div class="row between">
+        <div class="grow">
+            <h2 id="ai-key-link-title" class="list-title">{{ 'settings.ai_key.title'|trans }}</h2>
+            <p class="small muted">{{ 'settings.ai_key.lead'|trans }}</p>
+        </div>
+        <a class="btn" href="{{ path('settings_ai_key') }}">{{ 'settings.ai_key.open'|trans }}</a>
+    </div>
+</section>
+{# Start again from nothing: the onboarding, as on first boot. #}
+<section id="reset" class="panel mt-l" aria-labelledby="reset-title">
+    <form method="post" action="{{ path('settings_reset') }}" class="row between">
+        <div class="grow">
+            <h2 id="reset-title" class="list-title">{{ 'settings.reset.title'|trans }}</h2>
+            <p class="small muted">{{ 'settings.reset.help'|trans({'%word%': 'settings.reset.word'|trans}) }}</p>
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('settings-reset') }}">
+        <label class="visually-hidden" for="reset-confirm">{{ 'settings.reset.confirm'|trans({'%word%': 'settings.reset.word'|trans}) }}</label>
+        <input id="reset-confirm" name="confirm" autocomplete="off" required placeholder="{{ 'settings.reset.word'|trans }}" style="width: 16em">
+        <button class="btn danger"><twig:Icon name="refresh" />{{ 'settings.reset.button'|trans }}</button>
+    </form>
+</section>
+{% endblock %}

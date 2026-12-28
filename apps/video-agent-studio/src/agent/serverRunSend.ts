@@ -1,27 +1,23 @@
+import { t } from '../i18n/locale';
+import { continuePausedServerRun } from './serverRunContinue';
 import type { AgentContext } from './context';
-import { resolveAgentReferences } from './context';
-import type { ProjectDoc } from '../editor/types';
 import { TOOL_SCHEMAS } from './tools';
 import { ASK_MODE_TOOL_SCHEMAS } from './ask-mode-tools';
 import { ToolActivation } from './tool-activation';
+import { jevEnabled } from '../decision/client';
+import { supplementTools } from './serverRunToolRouting';
 import type { AgentSettings } from './settings/agentSettings';
-import { buildAgentSystemPrompt } from './systemPrompt';
 import { getActiveAgentModelChoice } from './model-selection';
-import { describeImagesForTextModel } from './vision';
-import { resolveVisionModel } from './visionConfig';
-import { withoutModelImages } from './messages';
-import { effectiveOutputTokenBudget } from './context-compaction';
+import { buildPreparedServerRun, type PreparedServerRun } from './serverRunPayload';
 import type { AgentSendOptions } from './useAgentRun';
 import { createAgentRetry, type DisplayMessage } from './agent-session';
 import { ServerRunToolExecutor } from './serverRunToolExecutor';
 import {
-  buildServerRunPayload,
   loadServerRunMetadata,
   requestServerRunCancellation,
   requestServerRunStart,
   type CreatedServerRunResponse,
   type ServerRunOptions,
-  type ServerRunPayload,
   type ServerRunRecovery,
 } from './serverRunProtocol';
 import {
@@ -33,6 +29,7 @@ import {
   clearStoredServerRun,
   patchStoredServerRun,
   saveStoredServerRun,
+  storedClaimIdentity,
   type StoredServerRun,
 } from './serverRunSessionStorage';
 import {
@@ -57,6 +54,7 @@ export interface ServerRunSendEnvironment {
     readonly cursor: MutableRef<number>;
     readonly runProject: MutableRef<string | null>;
     readonly terminalRun: MutableRef<string | null>;
+    readonly frozenRun: MutableRef<string | null>;
     readonly staleRecoveryRun: MutableRef<string | null>;
     readonly assistantText: MutableRef<string>;
     readonly assistantThinking: MutableRef<string>;
@@ -99,15 +97,6 @@ function throwIfAborted(signal: AbortSignal): void {
   throw signal.reason instanceof Error ? signal.reason : new Error('Server run request aborted.');
 }
 
-interface PreparedServerRun {
-  readonly payload: ServerRunPayload;
-  readonly trimmed: string;
-  readonly content: string;
-  readonly baseDoc: ProjectDoc;
-  readonly modelHistoryLength: number;
-  readonly options: ServerRunOptions;
-  readonly sendOptions: AgentSendOptions;
-}
 interface ActiveServerRun extends PreparedServerRun {
   readonly abort: AbortController;
   readonly storedCreation: StoredServerRun;
@@ -126,49 +115,23 @@ async function prepareServerRunPayload(
     || !trimmed
     || refs.running.current) return null;
   const choice = getActiveAgentModelChoice();
-  if (!choice || (choice.backend !== 'api' && choice.backend !== 'codex')) {
-    environment.appendMessage({ role: 'error', text: '服务端运行仅支持已配置的 API / Codex 模型。' });
+  if (!choice
+    || (choice.backend !== 'api'
+      && choice.backend !== 'codex'
+      && choice.backend !== 'copilot'
+      && choice.backend !== 'claude-code')) {
+    environment.appendMessage({ role: 'error', text: t('服务端运行仅支持已配置的 API / Codex / Copilot / Claude Code 模型。') });
     return null;
   }
-  const settings = refs.settings.current;
-  const ctx = refs.context.current;
-  const options = refs.options.current;
-  const entries = resolveAgentReferences(ctx, sendOptions.references ?? []);
-  const content = entries.length
-    ? `${trimmed}\n\n${JSON.stringify({ type: 'chat_context_entry', entries })}`
-    : trimmed;
-  let modelMessages = options.session?.modelMessages() ?? [];
-  const supportsImages = choice.capabilities.supportsImages.value;
-  const vision = resolveVisionModel(choice);
-  if (!supportsImages && vision) {
-    modelMessages = await describeImagesForTextModel(modelMessages, vision);
-  } else if (!supportsImages) {
-    modelMessages = withoutModelImages(modelMessages);
-  }
-  const payload = buildServerRunPayload(environment.projectId, content, sendOptions, {
-    history: modelMessages,
-    systemPrompt: buildAgentSystemPrompt(ctx, settings),
-    provider: choice.provider,
-    model: choice.model,
-    backend: choice.backend,
-    cacheMode: settings.cacheMode,
-    autonomousAcceptance: settings.autonomousAcceptance,
-    maxAcceptanceIterations: settings.maxAcceptanceIterations,
-    maxOutputTokens: effectiveOutputTokenBudget(
-      choice.capabilities.maxOutputTokens.value,
-      choice.capabilities.contextWindowTokens.value,
-    ),
-    openAiApiMode: choice.openAiApiMode,
-  });
-  return {
-    payload,
+  return buildPreparedServerRun({
+    projectId: environment.projectId,
     trimmed,
-    content,
-    baseDoc: ctx.getDoc(),
-    options,
     sendOptions,
-    modelHistoryLength: modelMessages.length,
-  };
+    settings: refs.settings.current,
+    ctx: refs.context.current,
+    options: refs.options.current,
+    choice,
+  });
 }
 
 function storedServerRunFor(
@@ -191,6 +154,9 @@ function storedServerRunFor(
     cursor: 0,
     assistantText: '',
     attempts: [],
+    // Diagnostic identity of this tab as the run's recorder. It never grants
+    // authority; the server decides that from its durable record.
+    recorderId: storedClaimIdentity(environment.projectId),
   };
 }
 
@@ -405,7 +371,7 @@ async function confirmUncertainAdmission(
       if (!active.abort.signal.aborted) {
         surfaceAdmissionFailure(
           environment,
-          `服务端任务未能启动：${error instanceof Error ? error.message : String(error)}`,
+          t('服务端任务未能启动：{reason}', { reason: error instanceof Error ? error.message : String(error) }),
         );
       }
       settleUnacceptedFailure(environment, active, true);
@@ -458,7 +424,8 @@ async function settleServerRunFailure(
   error: unknown,
   admission: ActiveServerRun['admission'],
 ): Promise<void> {
-  const ownsRun = ownsServerRun(environment, active);
+  const ownsRun = ownsServerRun(environment, active) ||
+    (admission === 'not-attempted' && environment.refs.abort.current === active.abort);
   if (!active.abort.signal.aborted && admission !== 'uncertain') {
     const message = error instanceof Error ? error.message : String(error);
     if (admission === 'accepted') environment.appendMessage({ role: 'error', text: message });
@@ -480,12 +447,13 @@ export async function sendServerRun(
   text: string,
   sendOptions: AgentSendOptions = {},
 ): Promise<void> {
+  if (await continuePausedServerRun(environment, text, sendOptions)) return;
   const prepared = await prepareServerRunPayload(environment, text, sendOptions);
   if (!prepared) return;
   if (!await acquireServerRunOwnership(environment.projectId, prepared.payload.runId)) {
     environment.appendMessage({
       role: 'error',
-      text: '服务端任务已由另一个页面接管，本页不会重复执行。',
+      text: t('服务端任务已由另一个页面接管，本页不会重复执行。'),
     });
     return;
   }
@@ -498,8 +466,17 @@ export async function sendServerRun(
     releaseServerRunOwnership(environment.projectId, prepared.payload.runId);
     return;
   }
-  const active = setupLocalServerRun(environment, prepared);
+  let active = setupLocalServerRun(environment, prepared);
   try {
+    if (jevEnabled('routing')) {
+      const payload = await supplementTools(active.payload, active.trimmed, active.abort.signal);
+      if (environment.refs.abort.current !== active.abort) active.abort.abort();
+      if (payload !== active.payload) {
+        const activeToolNames = payload.tools.map(t => t.name);
+        active = { ...active, payload, storedCreation: { ...active.storedCreation, activeToolNames } };
+      }
+    }
+    throwIfAborted(active.abort.signal);
     persistLocalServerRun(environment, active);
     await submitServerRun(active);
     await admitServerRun(environment, active);

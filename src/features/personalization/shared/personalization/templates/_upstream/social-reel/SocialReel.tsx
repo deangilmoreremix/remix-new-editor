@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/social-reel/SocialReel.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -18,6 +18,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { sizedRadial } from "../../designs/webExportCompat/compat";
 
 /**
  * Social Reel — generic short-form social video player promo
@@ -55,6 +56,8 @@ export type SocialReelProps = {
   bgTo: string;
   caption: string;
   likeCount: string;
+  /** ADDED (export only): draw the two off-centre radial gradients as centred ones in moved boxes (the web renderer draws nothing for them). */
+  exportRadials?: boolean;
 };
 
 export const defaultSocialReelProps: SocialReelProps = {
@@ -349,6 +352,16 @@ const BottomChrome: React.FC<{ caption: string; accent: string; progress: number
   </>
 );
 
+// ADDED (export only): `radial-gradient(RX RY at cx cy, ...)` as a centred gradient in a moved, clipped box (see webExportCompat/compat.ts).
+const ExportRadial: React.FC<{ width: number; height: number; rx: number; ry: number; cx: number; cy: number; stops: Array<{ color: string; at: number }> }> = ({ width, height, rx, ry, cx, cy, stops }) => {
+  const g = sizedRadial({ radiusX: rx, radiusY: ry, cx, cy, stops });
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width, height, overflow: "hidden", pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: g.left, top: g.top, width: g.width, height: g.height, background: g.background }} />
+    </div>
+  );
+};
+
 // ─── The vertical "phone" video player (carries the reel motion) ─
 const PlayerBody: React.FC<SocialReelProps> = (p) => {
   const frame = useCurrentFrame();
@@ -373,12 +386,16 @@ const PlayerBody: React.FC<SocialReelProps> = (p) => {
         }}
       />
       {/* soft vignette for legibility */}
+      {p.exportRadials ? (
+        <ExportRadial width={608} height={1080} rx={608 * 1.2} ry={1080 * 0.8} cx={304} cy={1080 * 0.35} stops={[{ color: "rgba(0,0,0,0)", at: 0.4 }, { color: "rgba(0,0,0,0.45)", at: 1 }]} />
+      ) : (
       <AbsoluteFill
         style={{
           background:
             "radial-gradient(120% 80% at 50% 35%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.45) 100%)",
         }}
       />
+      )}
 
       <TopBar brandName={p.brandName} handle={p.handle} accent={p.accentColor} />
       <ActionRail accent={p.accentColor} likeCount={p.likeCount} frame={frame} />
@@ -487,13 +504,17 @@ export const SocialReel: React.FC<SocialReelProps> = (props) => {
   return (
     <AbsoluteFill
       style={{
-        background:
-          "radial-gradient(120% 120% at 50% 0%, #2a2d3a 0%, #14151c 55%, #0b0c11 100%)",
+        background: props.exportRadials
+          ? "#0b0c11"
+          : "radial-gradient(120% 120% at 50% 0%, #2a2d3a 0%, #14151c 55%, #0b0c11 100%)",
         alignItems: "center",
         justifyContent: "center",
         fontFamily: SANS,
       }}
     >
+      {props.exportRadials && (
+        <ExportRadial width={1920} height={1080} rx={1920 * 1.2} ry={1080 * 1.2} cx={960} cy={0} stops={[{ color: "#2a2d3a", at: 0 }, { color: "#14151c", at: 0.55 }, { color: "#0b0c11", at: 1 }]} />
+      )}
       <div
         style={{
           width: playerW,

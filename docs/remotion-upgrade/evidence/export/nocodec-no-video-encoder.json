@@ -1,0 +1,11 @@
+{
+ "opts": {
+  "seconds": 1,
+  "tag": "nocodec-no-video-encoder"
+ },
+ "seconds": 0.068,
+ "ok": false,
+ "reason": "unsupported-browser",
+ "error": "This browser cannot encode video right now. Browsers without WebCodecs video encoding — or with H.264 encoding disabled — cannot produce the file in-page. Supported alternatives: render in a recent Chrome, Edge or Safari build for MP4/H.264, or in Firefox for WebM/VP9.",
+ "ms": 66
+}

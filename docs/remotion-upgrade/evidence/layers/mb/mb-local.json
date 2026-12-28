@@ -1,0 +1,41 @@
+{
+ "shape-off": {
+  "solid_red_x": [
+   864,
+   1055
+  ],
+  "partial_edge_px_on_row": 0
+ },
+ "shape-blur": {
+  "solid_red_x": [
+   898,
+   1063
+  ],
+  "partial_edge_px_on_row": 52
+ },
+ "shape-trail": {
+  "solid_red_x": [
+   864,
+   1055
+  ],
+  "partial_edge_px_on_row": 84
+ },
+ "shape-blur-local-diff": 12.4,
+ "shape-trail-local-diff": 8.75,
+ "lottie-blur-vs-off-whole-frame-maxdiff": 163,
+ "lottie-blur-changed-px": 7944,
+ "lottie-blur-changed-bbox": [
+  380,
+  484,
+  959,
+  597
+ ],
+ "text-blur-vs-off-whole-frame-maxdiff": 255,
+ "text-blur-changed-px": 11190,
+ "text-blur-changed-bbox": [
+  435,
+  388,
+  751,
+  459
+ ]
+}

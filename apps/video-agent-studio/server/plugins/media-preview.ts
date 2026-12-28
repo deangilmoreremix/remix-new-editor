@@ -1,28 +1,16 @@
 import type { Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, stat, unlink, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, stat, unlink, utimes, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { isSafeUploadName, resolveUploadFile, serveDiskFile, uploadDir, uploadReadDirs } from '../media-dir.ts';
-import { ffmpegBin, ffprobeBin } from '../media-binaries.ts';
-import { resolveHwDecodeArgs } from '../media-acceleration.ts';
-import { ffmpegThreadArgs, spawnMediaProcess } from '../media-process.ts';
 import { derivativeQueue, type DerivativeWork } from '../derivative-queue.ts';
-import { handlePreviewProxy, handlePreviewProxyFile, runPreviewProcess } from '../preview-proxy.ts';
+import { clearPreviewProbeCache, handlePreviewProxy, handlePreviewProxyFile } from '../preview-proxy.ts';
 import { capturePreviewGenerationEpoch, invalidatePreviewGenerations, isPreviewGenerationCurrent } from '../preview-cache-epoch.ts';
 import { editorCredentialAuthorized } from '../editor-auth.ts';
+import { PEAKS_PER_SECOND, probe, computePeaks, buildFilmstrip, buildFrame } from './media-preview-transforms.ts';
 
-const PEAKS_PER_SECOND = 100; // source samplesPerPeak = sampleRate/100
-const MAX_PEAK_BINS = 12_000; // Reduce the density of ultra-long assets (far wider than any screen pixel width, no loss of appearance)
-const PCM_RATE = 8000; // The peak envelope is sufficient and decoding is fast
-const STRIP_HEIGHT = 44;
-const MIN_STRIP_FRAMES = 8;
-const MAX_STRIP_FRAMES = 32;
-const SECONDS_PER_STRIP_FRAME = 8;
-const FFMPEG_TIMEOUT_MS = 5 * 60_000;
-const MAX_STRIP_WIDTH = 2048;
 const PREVIEW_TRANSFORM_VERSION = 'preview-v3';
 const DEFAULT_PREVIEW_MAX_BYTES = 512 * 1024 * 1024;
 const PREVIEW_GC_INTERVAL_MS = 5 * 60_000;
@@ -150,173 +138,9 @@ export async function deleteMediaPreviewDerivatives(name: string): Promise<numbe
   return removed;
 }
 
-function abortError(): Error {
-  const error = new Error('derivative request cancelled');
-  error.name = 'AbortError';
-  return error;
-}
-
-function run(cmd: string, args: string[], signal: AbortSignal, timeoutMs = FFMPEG_TIMEOUT_MS): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const child = spawnMediaProcess(cmd, [...ffmpegThreadArgs(), ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
-    let stderr = '';
-    let timedOut = false;
-    const abort = () => child.kill('SIGKILL');
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutMs);
-    if (signal.aborted) abort();
-    else signal.addEventListener('abort', abort, { once: true });
-    child.stderr?.on('data', (chunk: Buffer) => {
-      stderr += String(chunk);
-      if (stderr.length > 8000) stderr = stderr.slice(-4000);
-    });
-    child.on('error', (error) => {
-      clearTimeout(timer);
-      signal.removeEventListener('abort', abort);
-      reject(error);
-    });
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      signal.removeEventListener('abort', abort);
-      if (signal.aborted) reject(abortError());
-      else if (timedOut) reject(new Error(`${cmd} timed out`));
-      else if (code === 0) resolve();
-      else reject(new Error(`${cmd} exit ${code}: ${stderr.slice(-400)}`));
-    });
-  });
-}
-
-interface Probe { durationMs: number; width: number; height: number; hasAudio: boolean }
-
-async function probe(file: string, signal: AbortSignal): Promise<Probe> {
-  const { stdout } = await runPreviewProcess(ffprobeBin(), [
-    '-v', 'error', '-print_format', 'json',
-    '-show_entries', 'format=duration:stream=codec_type,width,height',
-    file,
-  ], signal, 30_000);
-  const parsed = JSON.parse(stdout) as {
-    format?: { duration?: string };
-    streams?: Array<{ codec_type?: string; width?: number; height?: number }>;
-  };
-  const video = parsed.streams?.find((stream) => stream.codec_type === 'video');
-  return {
-    durationMs: Math.max(0, Math.round(Number(parsed.format?.duration ?? 0) * 1000)),
-    width: video?.width ?? 0,
-    height: video?.height ?? 0,
-    hasAudio: !!parsed.streams?.some((stream) => stream.codec_type === 'audio'),
-  };
-}
-
-interface PeakState {
-  peaks: number[];
-  samplesPerBin: number;
-  binMax: number;
-  inBin: number;
-  carry: Buffer | null;
-}
-
-function appendPcmPeaks(chunk: Buffer, state: PeakState): void {
-  let buffer = state.carry ? Buffer.concat([state.carry, chunk]) : chunk;
-  state.carry = null;
-  const usable = buffer.length - (buffer.length % 2);
-  if (usable < buffer.length) state.carry = buffer.subarray(usable);
-  for (let index = 0; index < usable; index += 2) {
-    state.binMax = Math.max(state.binMax, Math.abs(buffer.readInt16LE(index)) / 32768);
-    state.inBin += 1;
-    if (state.inBin < state.samplesPerBin) continue;
-    state.peaks.push(Math.round(state.binMax * 1000) / 1000);
-    state.binMax = 0;
-    state.inBin = 0;
-  }
-}
-
-function computePeaks(file: string, durationMs: number, signal: AbortSignal): Promise<number[]> {
-  const seconds = Math.max(0.001, durationMs / 1000);
-  const bins = Math.max(1, Math.min(MAX_PEAK_BINS, Math.round(seconds * PEAKS_PER_SECOND)));
-  const state: PeakState = {
-    peaks: [], samplesPerBin: Math.max(1, Math.floor((PCM_RATE * seconds) / bins)),
-    binMax: 0, inBin: 0, carry: null,
-  };
-  return new Promise((resolve, reject) => {
-    const child = spawnMediaProcess(ffmpegBin(), [
-      '-nostdin', '-hide_banner', '-loglevel', 'error',
-      ...ffmpegThreadArgs(),
-      '-i', file, '-vn', '-ac', '1', '-ar', String(PCM_RATE), '-f', 's16le', '-',
-    ], { stdio: ['ignore', 'pipe', 'pipe'] });
-    let stderr = '';
-    let timedOut = false;
-    const abort = () => child.kill('SIGKILL');
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, FFMPEG_TIMEOUT_MS);
-    if (signal.aborted) abort();
-    else signal.addEventListener('abort', abort, { once: true });
-    child.stdout?.on('data', (chunk: Buffer) => appendPcmPeaks(chunk, state));
-    child.stderr?.on('data', (chunk: Buffer) => { stderr = (stderr + String(chunk)).slice(-2000); });
-    child.on('error', (error) => {
-      clearTimeout(timer);
-      signal.removeEventListener('abort', abort);
-      reject(error);
-    });
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      signal.removeEventListener('abort', abort);
-      if (signal.aborted) reject(abortError());
-      else if (timedOut) reject(new Error('ffmpeg peaks timed out'));
-      else if (code !== 0) reject(new Error(`ffmpeg peaks exit ${code}: ${stderr.slice(-300)}`));
-      else {
-        if (state.inBin > 0) state.peaks.push(Math.round(state.binMax * 1000) / 1000);
-        resolve(state.peaks);
-      }
-    });
-  });
-}
-
-async function buildFilmstrip(file: string, probeResult: Probe, out: string, signal: AbortSignal): Promise<void> {
-  const seconds = Math.max(0.001, probeResult.durationMs / 1000);
-  const aspect = probeResult.width > 0 && probeResult.height > 0 ? probeResult.width / probeResult.height : 16 / 9;
-  const cellWidth = Math.max(24, Math.min(160, Math.round(STRIP_HEIGHT * aspect))) & ~1;
-  const desiredFrames = Math.max(MIN_STRIP_FRAMES, Math.min(MAX_STRIP_FRAMES, Math.round(seconds / SECONDS_PER_STRIP_FRAME)));
-  const frameCount = Math.min(desiredFrames, Math.floor(MAX_STRIP_WIDTH / cellWidth));
-  const work = await mkdtemp(join(tmpdir(), 'cc-strip-'));
-  try {
-    const cells = Array.from({ length: frameCount }, (_, index) => ({
-      time: ((index + 0.5) / frameCount) * seconds,
-      path: join(work, `f-${String(index).padStart(3, '0')}.jpg`),
-    }));
-    for (const cell of cells) {
-      await run(ffmpegBin(), [
-        '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
-        ...(await resolveHwDecodeArgs(ffmpegBin(), undefined)),
-        '-ss', String(cell.time), '-i', file, '-frames:v', '1',
-        '-vf', `scale=${cellWidth}:${STRIP_HEIGHT}:force_original_aspect_ratio=increase,crop=${cellWidth}:${STRIP_HEIGHT}`,
-        '-q:v', '5', cell.path,
-      ], signal);
-    }
-    const present = cells.filter((cell) => existsSync(cell.path));
-    if (!present.length) throw new Error('no frames extracted');
-    await run(ffmpegBin(), [
-      '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
-      '-i', join(work, 'f-%03d.jpg'), '-vf', `tile=${present.length}x1`,
-      '-frames:v', '1', '-q:v', '6', out,
-    ], signal);
-  } finally {
-    await rm(work, { recursive: true, force: true });
-  }
-}
-
-async function buildFrame(file: string, time: number, out: string, signal: AbortSignal): Promise<void> {
-  await run(ffmpegBin(), [
-    '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
-    ...(await resolveHwDecodeArgs(ffmpegBin(), undefined)),
-    '-ss', String(time), '-i', file, '-frames:v', '1', '-an',
-    '-vf', 'scale=960:540:force_original_aspect_ratio=decrease',
-    '-q:v', '3', out,
-  ], signal, 30_000);
-}
-
 async function readCachedPreview(path: string): Promise<Buffer> {
   const data = await readFile(path);
-  const now = new Date();
-  await utimes(path, now, now).catch(() => {});
-  await prunePreviewCache();
+  await markPreviewRead(path);
   return data;
 }
 
@@ -357,28 +181,67 @@ async function runDerivative<T>(
   }
 }
 
-function handleDerivativeError(
+/** A build the requester stopped waiting for (page reload, effect cleanup,
+ *  remount) is not a server fault: the derivative simply is not cached yet. */
+export function isDerivativeCancellation(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError';
+}
+
+export function handleDerivativeError(
   res: ServerResponse,
   logError: (message: string) => void,
   label: string,
   error: unknown,
 ): void {
   if (res.destroyed || res.writableEnded) return;
+  if (isDerivativeCancellation(error)) {
+    // Answer retryably instead of 500 so a cold first load can recover and the
+    // log does not read like a server failure. A live client usually never sees
+    // this: the queue gives it a fresh build (see DerivativeQueue.release).
+    res.setHeader('Retry-After', '1');
+    sendJson(res, 503, { error: 'derivative not ready', retryable: true });
+    return;
+  }
   const message = error instanceof Error ? error.message : String(error);
   logError(`[${label}] ${message}`);
   sendJson(res, /spawn|ENOENT/i.test(message) ? 503 : 500, { error: message });
 }
 
+// The preview player reads a proxy in thousands of small range requests. Scanning
+// and stat-ing the whole cache (twice) on each one made every chunk ~10x slower,
+// so first play sat silent for ~17 s while players initialized. Reads now only
+// mark the file as recently used; eviction runs in the background, coalesced.
+const PREVIEW_TOUCH_INTERVAL_MS = 60_000;
+const PREVIEW_READ_PRUNE_INTERVAL_MS = 30_000;
+const lastTouched = new Map<string, number>();
+let readPruneQueued = false;
+
+export function previewTouchDue(path: string, now: number, touched = lastTouched): boolean {
+  if (now - (touched.get(path) ?? -Infinity) < PREVIEW_TOUCH_INTERVAL_MS) return false;
+  touched.set(path, now);
+  return true;
+}
+
+async function markPreviewRead(path: string): Promise<void> {
+  if (previewTouchDue(path, Date.now())) {
+    const now = new Date();
+    await utimes(path, now, now).catch(() => {});
+  }
+  if (readPruneQueued) return;
+  readPruneQueued = true;
+  setTimeout(() => {
+    readPruneQueued = false;
+    void prunePreviewCache();
+  }, PREVIEW_READ_PRUNE_INTERVAL_MS).unref?.();
+}
+
 async function serveCachedFile(req: IncomingMessage, res: ServerResponse, cache: string): Promise<void> {
-  const now = new Date();
-  await utimes(cache, now, now).catch(() => {});
   activePreviewPaths.add(cache);
   try {
-    await prunePreviewCache();
+    await markPreviewRead(cache);
     await serveDiskFile(req, res, cache);
   } finally {
     activePreviewPaths.delete(cache);
-    void prunePreviewCache();
   }
 }
 
@@ -386,7 +249,7 @@ async function handleWaveform(req: IncomingMessage, res: ServerResponse, logErro
   try {
     const hit = await resolveReq(req, res);
     if (!hit) return;
-    const cache = previewCachePath(hit.name, hit.source, 'peaks', 'json');
+    const cache = previewCachePath(hit.name, hit.source, 'waveform-v2.peaks', 'json');
     if (!existsSync(cache)) {
       await runDerivative(req, res, cache, async (signal) => {
         if (existsSync(cache)) return;
@@ -394,8 +257,7 @@ async function handleWaveform(req: IncomingMessage, res: ServerResponse, logErro
         const body = !probeResult.hasAudio
           ? { peaks: [], peaksPerSecond: PEAKS_PER_SECOND, durationMs: probeResult.durationMs }
           : {
-              peaks: await computePeaks(hit.file, probeResult.durationMs, signal),
-              peaksPerSecond: PEAKS_PER_SECOND,
+              ...await computePeaks(hit.file, probeResult.durationMs, signal),
               durationMs: probeResult.durationMs,
             };
         await atomicPreviewBuild(cache, (tmp) => writeFile(tmp, JSON.stringify(body)));
@@ -495,7 +357,11 @@ export function mediaPreviewPlugin(): Plugin {
         handleError: (res: ServerResponse, label: string, error: unknown) => handleDerivativeError(res, logError, label, error),
       };
       void prunePreviewCache();
-      const cleanupTimer = setInterval(() => { void prunePreviewCache(); }, PREVIEW_GC_INTERVAL_MS);
+      const cleanupTimer = setInterval(() => {
+        lastTouched.clear();
+        clearPreviewProbeCache();
+        void prunePreviewCache();
+      }, PREVIEW_GC_INTERVAL_MS);
       cleanupTimer.unref?.();
       server.httpServer?.once('close', () => clearInterval(cleanupTimer));
       server.middlewares.use('/api/waveform', (req, res) => {

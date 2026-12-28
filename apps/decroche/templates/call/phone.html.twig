@@ -1,0 +1,102 @@
+{# The phone screen: not a chat. Pick up, talk, listen, hang up; the transcript comes after. #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'call.title'|trans({'%name%': scenario.persona.name}) }}{% endblock %}
+{% block page %}
+{% set persona = scenario.persona %}
+{% set situation = scenario.situation %}
+{% set incoming = situation and situation.isIncoming %}
+{% set lines = call.lines %}
+{% set last = lines|last %}
+{% set lastIsPersona = last.speaker.value == 'persona' %}
+{% set labels = {
+    ringing: 'call.state.ringing'|trans, speaking: 'call.state.speaking'|trans, your_turn: 'call.state.your_turn'|trans,
+    you_talk: 'call.state.you_talk'|trans, mic_off: 'call.state.mic_off'|trans, mic_blocked: 'call.state.mic_blocked'|trans,
+    mic_blocked_help: 'call.mic_blocked_help'|trans, time_up: 'call.state.time_up'|trans, hung_up: 'call.state.hung_up'|trans,
+    ended: 'call.state.ended'|trans, analysing: 'call.analysing'|trans, crackled: 'call.crackled'|trans,
+    no_recognition: 'call.no_recognition'|trans, resume: 'call.state.resume'|trans, voice_server: 'call.voice.server'|trans, voice_pocket: 'call.voice.pocket'|trans,
+    voice_browser: 'call.voice.browser'|trans, sample: 'call.voice.sample'|trans,
+} %}
+<main class="callscreen" id="main" data-state="{{ incoming ? 'incoming' : 'idle' }}"
+     data-controller="call"
+     data-action="keydown.esc@window->call#closeSheet"
+     data-call-talk-url-value="{{ path('call_talk', {id: call.id}) }}"
+     data-call-token-value="{{ csrf_token('call-' ~ call.id) }}"
+     data-call-language-value="{{ company().language.value }}"
+     data-call-speech-locale-value="{{ company().language.speechLocale }}"
+     data-call-persona-value="{{ persona.name }}"
+     data-call-left-value="{{ secondsLeft }}"
+     data-call-elapsed-value="{{ scenario.minutes * 60 - secondsLeft }}"
+     data-call-incoming-value="{{ incoming ? 'true' : 'false' }}"
+     data-call-resumed-value="{{ call.sellerTurns > 0 ? 'true' : 'false' }}"
+     data-call-opening-value="{{ lastIsPersona ? last.text }}"
+     data-call-opening-audio-value="{{ voice and lastIsPersona ? path('call_voice', {id: call.id, n: lines|length - 1}) }}"
+     data-call-sample-audio-value="{{ voice ? path('call_voice', {id: call.id, n: 0}) }}"
+     data-call-edge-voice-value="{{ voice }}"
+     data-call-labels-value="{{ labels|json_encode }}">
+    <header class="cs-top">
+        <span>{{ call.isReplay ? 'call.replay'|trans ~ ' · ' }}{{ situation ? situation.label : scenario.type|trans }}</span>
+        <span class="cs-clock" title="{{ 'call.left_title'|trans }}"><b data-call-target="clock">--:--</b> {{ 'call.left'|trans }}</span>
+    </header>
+
+    <div class="cs-who">
+        <button type="button" class="avatar cs-avatar" data-action="call#interrupt" aria-label="{{ 'call.interrupt'|trans }}">{{ persona.initials }}</button>
+        <h1 class="cs-name">{{ persona.name }}</h1>
+        <p class="cs-sub">{{ persona.role }} · {{ persona.company }}</p>
+        <p class="cs-status" role="status"><span class="cs-since" data-call-target="since" hidden>00:00</span><span class="cs-state" data-call-target="state">{{ (incoming ? 'call.state.incoming' : 'call.state.ready')|trans }}</span></p>
+    </div>
+
+    <div class="cs-caption" data-call-target="caption" data-you="{{ 'call.you'|trans }}" aria-live="polite"></div>
+
+    <div class="cs-controls">
+        <form class="cs-keypad" data-call-target="keypad" data-action="call#type" hidden>
+            <input data-call-target="input" maxlength="2000" autocomplete="off" placeholder="{{ 'call.keypad_placeholder'|trans }}" aria-label="{{ 'call.keypad_placeholder'|trans }}">
+            <button class="cs-send" aria-label="{{ 'action.send'|trans }}"><twig:Icon name="arrow-right" /></button>
+        </form>
+        <div class="cs-keys" data-call-target="keys" role="group" aria-label="{{ 'call.keys'|trans }}" hidden>
+            <button type="button" class="cs-key" data-key="mute" data-action="call#toggleMute" aria-pressed="false"><i><twig:Icon name="mic-off" /></i><span>{{ 'call.key.mute'|trans }}</span></button>
+            <button type="button" class="cs-key" data-key="speaker" data-action="call#toggleSpeaker" aria-pressed="false"><i><twig:Icon name="volume-x" /></i><span>{{ 'call.key.speaker'|trans }}</span></button>
+            <button type="button" class="cs-key" data-key="subs" data-action="call#toggleSubs" aria-pressed="false"><i><twig:Icon name="captions" /></i><span>{{ 'call.key.captions'|trans }}</span></button>
+            <button type="button" class="cs-key" data-key="keypad" data-action="call#toggleKeypad" aria-pressed="false"><i><twig:Icon name="keyboard" /></i><span>{{ 'call.key.keypad'|trans }}</span></button>
+            <button type="button" class="cs-key" data-key="sheet" data-action="call#toggleSheet" aria-pressed="false"><i><twig:Icon name="clipboard" /></i><span>{{ 'call.key.sheet'|trans }}</span></button>
+        </div>
+        {# Before the call: a labelled, still button (it only pulses for an incoming call). During the call: hang up. #}
+        <button type="button" class="cs-pickup" data-call-target="pickup" data-action="call#pickUp"><twig:Icon name="phone" /><span>{{ (incoming ? 'call.pick_up_name' : 'call.dial_name')|trans({'%name%': persona.firstName}) }}</span></button>
+        <form method="post" action="{{ path('call_finish', {id: call.id}) }}" data-call-target="finish" data-controller="follow" data-follow-overlay-value="debrief-overlay" data-action="call#hangUp follow#submit" hidden>
+            <input type="hidden" name="_token" value="{{ csrf_token('call-' ~ call.id) }}">
+            <button class="cs-hangup"><twig:Icon name="phone" /><span>{{ 'call.hang_up'|trans }}</span></button>
+        </form>
+        <p class="cs-hint" data-call-target="hint">{{ (incoming ? 'call.hint.incoming' : 'call.hint.outgoing')|trans }} {{ 'call.hint.talk'|trans }}</p>
+    </div>
+
+    <aside class="cs-sheet" data-call-target="sheet" aria-labelledby="sheet-title" hidden>
+        <div class="cs-sheet-head"><h2 id="sheet-title" tabindex="-1">{{ 'call.sheet.title'|trans }}</h2><button type="button" class="btn ghost sm" data-action="call#closeSheet">{{ 'action.hide'|trans }}</button></div>
+        <div class="stack">
+            <div class="block">
+                <p class="small"><b>{{ 'call.sheet.goal'|trans }}</b> {{ scenario.goal }}</p>
+                {% if scenario.objectives %}
+                    <ol class="numbered small">{% for objective in scenario.objectives %}<li><span>{{ objective }}</span></li>{% endfor %}</ol>
+                {% endif %}
+            </div>
+            <div class="block">
+                <p class="label" id="uncovered-label">{{ 'call.sheet.uncovered'|trans }}</p>
+                <div class="brief-dots" role="img" data-call-target="dots" aria-label="{{ 'call.sheet.uncovered'|trans }} — {{ call.revealedCount }} / {{ call.briefSheet|length }}">{% for section in call.briefSheet %}<i data-call-target="dot" class="{{ section.found ? 'on' }}"></i>{% endfor %}</div>
+            </div>
+            <details class="block" open><summary>{{ 'call.sheet.context'|trans }}</summary><p class="small">{{ scenario.context }}</p></details>
+            {% if scenario.material %}
+                <details class="block"><summary>{{ situation and situation.material ? situation.material : 'call.sheet.document'|trans }}</summary><div class="doc small">{{ scenario.material|document }}</div></details>
+            {% endif %}
+            <div class="cs-options">
+                <label class="check"><input type="checkbox" data-call-target="barge" data-action="call#toggleBarge"> <span>{{ 'call.sheet.barge'|trans }}</span></label>
+                {% if voice %}<label class="check"><input type="checkbox" data-call-target="browserVoice" data-action="call#toggleBrowserVoice"> <span>{{ 'call.sheet.browser_voice'|trans }}</span></label>{% endif %}
+                <div><button type="button" class="btn sm" data-action="call#testVoice"><twig:Icon name="volume" />{{ 'call.sheet.test_voice'|trans }}</button></div>
+                <p class="tiny faint" data-call-target="voiceNote"></p>
+            </div>
+            <form method="post" action="{{ path('call_abandon', {id: call.id}) }}" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'call.abandon_confirm'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('call-' ~ call.id) }}">
+                <button class="btn ghost danger block">{{ 'call.abandon'|trans }}</button>
+            </form>
+        </div>
+    </aside>
+</main>
+{{ include('play/_draw_overlay.html.twig', {id: 'debrief-overlay', title: 'call.analysing'|trans, text: 'call.analysing_text'|trans, fallback: 'call.error.debrief_failed'}) }}
+{% endblock %}

@@ -3,7 +3,7 @@ import { trackEnd } from './types';
 import { hasOperationalTranscript } from '../transcript/types';
 import { capFade } from './clipFit';
 import { scaleItemKeyframes, upsertKeyframe } from './keyframes';
-import { timelineFramesToSourceFrames } from './sourceLimit';
+import { sourceSpanForSpeed } from './sourceLimit';
 import { coerceKeyframeValue, supportsKeyframeProperty } from './keyframeRegistry';
 import { planSlip } from './slip';
 import { createMediaSourceRevision } from './mediaSourceRevision';
@@ -143,7 +143,7 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
       if (lockedItem(s, a.id) || !Number.isFinite(a.volume)) return s;
       return {
         ...s,
-        items: s.items.map((it) => (it.id === a.id ? { ...it, volume: Math.max(0, Math.min(2, a.volume)) } : it)),
+        items: s.items.map((it) => (it.id === a.id ? withClipVolume(it, Math.max(0, Math.min(2, a.volume))) : it)),
       };
     case 'setFade':
       if (lockedItem(s, a.id)
@@ -222,8 +222,11 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
       // vs rendered audio and captions (audio overruns the clip end).
       if (target.kind === 'audio' && hasOperationalTranscript(target)) return s;
       const rate = Math.max(0.1, Math.min(8, a.rate));
-      // preserve the source span: newDuration = sourceSpan / rate
-      const sourceSpan = timelineFramesToSourceFrames(target, target.durationInFrames);
+      // preserve the source span: newDuration = sourceSpan / rate.
+      // The span comes from the clip's authoritative source range (speedSpan), not from
+      // the already-rounded duration × old rate: that derivation fed each step's rounding
+      // error into the next and a slider sweep did not come back to the original cut.
+      const sourceSpan = sourceSpanForSpeed(target);
       const durationInFrames = Math.max(1, Math.round(sourceSpan / rate));
       const oldEnd = target.startFrame + target.durationInFrames;
       const deltaEnd = (target.startFrame + durationInFrames) - oldEnd;
@@ -237,6 +240,7 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
             return {
               ...it,
               playbackRate: rate,
+              speedSpan: sourceSpan,
               durationInFrames,
               ...(it.keyframes ? { keyframes: scaleItemKeyframes(it.keyframes, durationInFrames / it.durationInFrames) } : {}),
             };
@@ -319,4 +323,25 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
     default:
       return undefined;
   }
+}
+
+// A volume curve overrides item.volume, so a plain set would change nothing you
+// can hear. With a curve, the clip level is its loudest point: scale the whole
+// curve to put that point at `volume`, keeping its shape (ducking, swells).
+export function withClipVolume(item: TimelineItem, volume: number): TimelineItem {
+  const kfs = item.keyframes?.volume;
+  if (!kfs?.length) return { ...item, volume };
+  const peak = kfs.reduce((max, kf) => Math.max(max, kf.value), 0);
+  // After the slider reaches zero, the curve still overrides item.volume.
+  // Raising a silent curve must restore an audible level at its existing points.
+  const factor = peak > 0 ? volume / peak : 0;
+  const points = kfs.map((kf) => ({
+    ...kf,
+    value: peak > 0 ? Math.max(0, Math.min(2, kf.value * factor)) : volume,
+  }));
+  return {
+    ...item,
+    volume,
+    keyframes: { ...item.keyframes, volume: points },
+  };
 }

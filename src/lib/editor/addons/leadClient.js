@@ -9,6 +9,23 @@
  * caller falls back to posting the webhooks directly from the browser.
  */
 
+/**
+ * Request options for an OWNER action of the lead-capture function (list, deliveries, signing-secret, integration-*,
+ * test-webhooks). The function only treats the caller as signed in when `Authorization` carries a token other than the
+ * anonymous key, but supabase-js sends the anonymous key on every functions call (its functions client is rebuilt on each
+ * access, so the identity src/lib/supabase.js puts on `rest` and `storage` never reaches it). Without this the lead list
+ * came back empty and signing-secret / integrations / webhook tests answered "Sign in". Returns the plain options when
+ * there is no verified identity, so anonymous callers behave exactly as before. Never logs the token.
+ */
+async function ownerOptions(body) {
+  try {
+    const { getSupabaseAccessToken } = await import('../../supabase.js');
+    const token = await getSupabaseAccessToken();
+    if (token) return { body, headers: { Authorization: `Bearer ${token}` } };
+  } catch { /* no verified identity: send the request as before */ }
+  return { body };
+}
+
 export const WEBHOOK_REGEX = /^https:\/\/[a-z0-9.-]+(?::\d+)?(\/[^\s]*)?$/i;
 
 export function isValidWebhookUrl(url) {
@@ -133,16 +150,14 @@ export async function testWebhooks(urls, payload, fetchImpl = globalThis.fetch) 
  */
 export async function testWebhooksViaServer(supabase, urls, { projectId, clipId, kind, data } = {}) {
   try {
-    const { data: r, error } = await supabase.functions.invoke('lead-capture', {
-      body: {
-        action: 'test-webhooks',
-        webhooks: urls.filter(isValidWebhookUrl),
-        projectId: projectId ? String(projectId) : null,
-        clipId: clipId != null ? String(clipId) : null,
-        kind,
-        data: sanitizeLeadData(data),
-      },
-    });
+    const { data: r, error } = await supabase.functions.invoke('lead-capture', await ownerOptions({
+      action: 'test-webhooks',
+      webhooks: urls.filter(isValidWebhookUrl),
+      projectId: projectId ? String(projectId) : null,
+      clipId: clipId != null ? String(clipId) : null,
+      kind,
+      data: sanitizeLeadData(data),
+    }));
     if (error || !r || r.ok !== true || !Array.isArray(r.results)) return { ok: false, error: r?.error || error?.message || 'Lead backend unavailable' };
     return { ok: true, total: r.results.length, failed: r.results.filter((x) => !x.ok).length, signed: !!r.signed, results: r.results };
   } catch (err) {
@@ -171,7 +186,7 @@ export function webhookTestMessage(res) {
 /** Recent webhook deliveries for the signed-in owner: [{ ok, url_host, http_status, attempts, error, created_at, kind }]. */
 export async function fetchDeliveries(supabase) {
   try {
-    const { data, error } = await supabase.functions.invoke('lead-capture', { body: { action: 'deliveries' } });
+    const { data, error } = await supabase.functions.invoke('lead-capture', await ownerOptions({ action: 'deliveries' }));
     if (error || !data?.ok || !Array.isArray(data.deliveries)) return { ok: false, rows: [], error: error?.message || data?.error || 'Could not load deliveries' };
     return { ok: true, rows: data.deliveries };
   } catch (err) {
@@ -190,7 +205,7 @@ export function deliveriesSummary(rows, limit = 5) {
 /** The owner's webhook signing secret, for their receiver: { ok, configured, secret, error }. */
 export async function fetchSigningSecret(supabase) {
   try {
-    const { data, error } = await supabase.functions.invoke('lead-capture', { body: { action: 'signing-secret' } });
+    const { data, error } = await supabase.functions.invoke('lead-capture', await ownerOptions({ action: 'signing-secret' }));
     if (error || !data?.ok) return { ok: false, configured: false, secret: null, error: data?.error || error?.message || 'Sign in to view your signing secret' };
     return { ok: true, configured: !!data.configured, secret: data.secret || null, error: null };
   } catch (err) {
@@ -207,7 +222,7 @@ export const espListLabel = (provider) => (provider === 'kit' ? 'Kit tag ID (opt
 
 async function integrationCall(supabase, body) {
   try {
-    const { data, error } = await supabase.functions.invoke('lead-capture', { body });
+    const { data, error } = await supabase.functions.invoke('lead-capture', await ownerOptions(body));
     if (error || !data) return { ok: false, error: data?.error || error?.message || 'Lead backend unavailable' };
     return data.ok === true ? data : { ok: false, error: data.error || 'Request failed' };
   } catch (err) {
@@ -246,9 +261,9 @@ export function integrationStatusText(provider, status) {
  */
 export async function fetchLeads(supabase, { projectId, clipId }) {
   try {
-    const { data, error } = await supabase.functions.invoke('lead-capture', {
-      body: { action: 'list', projectId: projectId ? String(projectId) : null, clipId: clipId != null ? String(clipId) : null },
-    });
+    const { data, error } = await supabase.functions.invoke('lead-capture', await ownerOptions(
+      { action: 'list', projectId: projectId ? String(projectId) : null, clipId: clipId != null ? String(clipId) : null },
+    ));
     if (error || !data?.ok || !Array.isArray(data.leads)) return [];
     return data.leads.map((l) => ({ ...l.data, submittedAt: l.created_at }));
   } catch {
@@ -262,9 +277,9 @@ export async function fetchLeads(supabase, { projectId, clipId }) {
  */
 export async function fetchLeadRows(supabase, { projectId, clipId } = {}) {
   try {
-    const { data, error } = await supabase.functions.invoke('lead-capture', {
-      body: { action: 'list', projectId: projectId ? String(projectId) : null, clipId: clipId != null ? String(clipId) : null },
-    });
+    const { data, error } = await supabase.functions.invoke('lead-capture', await ownerOptions(
+      { action: 'list', projectId: projectId ? String(projectId) : null, clipId: clipId != null ? String(clipId) : null },
+    ));
     if (error || !data?.ok || !Array.isArray(data.leads)) return { ok: false, rows: [], error: error?.message || data?.error || 'Could not load leads' };
     return {
       ok: true,

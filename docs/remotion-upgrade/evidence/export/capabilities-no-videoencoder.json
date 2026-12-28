@@ -1,0 +1,52 @@
+{
+ "opts": {
+  "tag": "capabilities-no-videoencoder"
+ },
+ "seconds": 0.069,
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "video": {
+  "mp4": [],
+  "webm": [],
+  "mkv": [],
+  "mov": []
+ },
+ "audio": {
+  "mp4": [
+   "aac",
+   "opus",
+   "mp3",
+   "pcm-s16",
+   "flac"
+  ],
+  "webm": [
+   "opus"
+  ],
+  "mkv": [
+   "aac",
+   "opus",
+   "mp3",
+   "pcm-s16",
+   "flac"
+  ],
+  "mov": [
+   "aac",
+   "opus",
+   "mp3",
+   "pcm-s16",
+   "flac"
+  ]
+ },
+ "mediaRecorder": {
+  "video/mp4;codecs=avc1": true,
+  "video/webm;codecs=vp9": true,
+  "video/webm;codecs=vp8": true,
+  "video/webm;codecs=av1": true
+ },
+ "webCodecs": {
+  "VideoEncoder": "undefined",
+  "AudioEncoder": "function",
+  "VideoDecoder": "function"
+ },
+ "crossOriginIsolated": false,
+ "hardwareConcurrency": 4
+}

@@ -19,11 +19,11 @@ export function createResearchClient({ fetchImpl = globalThis.fetch?.bind(global
   const json = async (res) => { try { return await res.json(); } catch { return {}; } };
 
   /** Begin (or reuse) a job. `jobId` makes a repeated start idempotent on the service side. */
-  async function start({ website, depth = 'quick', maxPages, categories, jobId, signal }) {
+  async function start({ website, depth = 'quick', maxPages, categories, profileSections, includeAssets, jobId, signal }) {
     let res;
     try {
       res = await fetchImpl(base, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal,
-        body: JSON.stringify({ websiteUrl: website, depth, ...(maxPages ? { maxPages } : {}), ...(categories?.length ? { categories } : {}), ...(jobId ? { jobId } : {}) }) });
+        body: JSON.stringify({ websiteUrl: website, depth, ...(maxPages ? { maxPages } : {}), ...(categories?.length ? { categories } : {}), ...(profileSections?.length ? { profileSections } : {}), ...(includeAssets === false ? { includeAssets: false } : {}), ...(jobId ? { jobId } : {}) }) });
     } catch (e) { return fail(0, e?.name === 'AbortError' ? 'cancelled' : 'could not reach the research service', { retryable: e?.name !== 'AbortError' }); }
     const body = await json(res);
     if (res.status === 429) return fail(429, 'too many requests, try again shortly', { retryable: true, retryAfter: Number(res.headers?.get?.('Retry-After')) || 60 });
@@ -34,12 +34,14 @@ export function createResearchClient({ fetchImpl = globalThis.fetch?.bind(global
 
   async function status(jobId, { signal } = {}) {
     let res;
-    try { res = await fetchImpl(`${base}?jobId=${encodeURIComponent(jobId)}`, { headers: { Accept: 'application/json' }, signal }); }
+    try { res = await fetchImpl(`${base}/status?jobId=${encodeURIComponent(jobId)}`, { headers: { Accept: 'application/json' }, signal }); }
     catch (e) { return fail(0, e?.name === 'AbortError' ? 'cancelled' : 'network', { network: e?.name !== 'AbortError' }); }
     if (res.status === 404) return fail(404, 'the research job was not found (it may have expired)', { gone: true });
     const body = await json(res);
     if (!res.ok) return fail(res.status, body?.error || 'status unavailable', { network: res.status >= 500 });
-    return { ok: true, status: STATUS_MAP[String(body.status || '').toLowerCase()] || 'running', pagesCrawled: Number(body.pagesCrawled) || 0, providers: body.providerAttempts || [], body };
+    // A job the user stopped is saved as an error with the code CANCELLED: it is a stop, not a failure.
+    const mapped = String(body.errorCode || '') === 'CANCELLED' ? 'cancelled' : STATUS_MAP[String(body.status || '').toLowerCase()] || 'running';
+    return { ok: true, status: mapped, pagesCrawled: Number(body.pagesCrawled) || 0, providers: body.providerAttempts || [], body };
   }
 
   /** Ask the service to stop a job. Returns whether it accepted. A job that cannot be reached is still marked cancelled locally by the caller. */

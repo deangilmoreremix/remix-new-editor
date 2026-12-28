@@ -12,6 +12,14 @@ export default [
     ],
   },
   {
+    id: 'smartchat', route: 'smartchat', version: 1,
+    steps: [
+      { title: 'SmartChat', body: 'A video editor you drive by chatting with an AI agent, with a full timeline beside the chat.', target: header('smartchat'), side: 'bottom' },
+      { title: 'The editor', body: 'Chat on the left, media and preview in the middle, timeline below. Pick a starter or describe the edit you want, then fine-tune it on the timeline.', target: '#va-iframe', side: 'over' },
+      { title: 'Back to SmartVideo', body: 'Your SmartChat projects stay inside the editor. Use this button to return to SmartVideo.', target: '#va-back', side: 'bottom' },
+    ],
+  },
+  {
     id: 'zackd', route: 'zackd', version: 1,
     steps: [
       { title: 'Zack D Studio', body: 'One curiosity question becomes a script, 3D character sheets, keyframes, video clips and a final cut.', target: header('zackd'), side: 'bottom' },
@@ -19,6 +27,13 @@ export default [
       { title: 'Look and voice', body: 'Choose the visual style and the narrator voice.', target: ['#z-look-btn', '#z-voice-btn'], side: 'top' },
       { title: 'Templates and advanced', body: 'Start from a template, or open Advanced for fine control.', target: ['#z-templates-btn', '#z-advanced-btn'], side: 'top' },
       { title: 'Build it step by step', body: 'The main button moves you through the pipeline: script, approve, character sheets, keyframes, clips, final.', target: 'button[data-step]', side: 'top' },
+    ],
+  },
+  {
+    id: 'microdrama', route: 'microdrama', version: 1,
+    steps: [
+      { title: 'MicroDrama Studio', body: 'One story idea becomes a short drama video.', target: header('microdrama'), side: 'bottom' },
+      { title: 'Your story', body: 'Type a story idea, or paste a scene script in Script to Video mode.', target: '#md-prompt-textarea', side: 'top' },
     ],
   },
   {

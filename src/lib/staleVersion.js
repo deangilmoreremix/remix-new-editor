@@ -14,6 +14,23 @@ export function isStaleChunkError(err) {
   return STALE.test(text);
 }
 
+/**
+ * Run a page loader. If it fails because a code file could not be fetched, wait briefly and try once more:
+ * a one-off 502 or dropped connection often clears on its own. Any other error is rethrown at once.
+ * (shortcut: browsers may remember a failed import for this tab, so the retry can fail the same way; the
+ * caller then shows the Reload panel. Upgrade if retries are found to be wasted in practice.)
+ */
+export async function loadWithRetry(load, { retries = 1, delayMs = 700, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await load();
+    } catch (err) {
+      if (attempt >= retries || !isStaleChunkError(err)) throw err;
+      await wait(delayMs);
+    }
+  }
+}
+
 /** Show the reload banner once. Returns the banner element. */
 export function showReloadBanner({ doc = globalThis.document, reload = () => globalThis.location.reload() } = {}) {
   if (!doc?.body) return null;

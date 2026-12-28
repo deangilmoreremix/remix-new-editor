@@ -27,6 +27,18 @@ describe('outreach on landing page designs', () => {
   });
 });
 
+describe('01H: approved research fills page tokens, one contact at a time', () => {
+  const watch = (id) => `https://smartvid.app/watch/abc12345?c=${id}`;
+  it('fills city and industry from that contact\'s approved research only, and never the prospect\'s own offer', () => {
+    const a = new URL(landingLink('https://smartvid.app/p/page12345', watch('a'), { firstName: 'Ann', company: 'Acme' }, { city: 'Tampa', industry: 'Plumbing', offer: '20% off' }));
+    const b = new URL(landingLink('https://smartvid.app/p/page12345', watch('b'), { firstName: 'Bob', company: 'Beta' }, {}));
+    expect(a.searchParams.get('city')).toBe('Tampa'); expect(a.searchParams.get('industry')).toBe('Plumbing');
+    expect(a.searchParams.has('offer')).toBe(false);
+    expect(b.searchParams.has('city')).toBe(false); expect(b.searchParams.has('industry')).toBe(false);
+    expect(b.toString()).not.toMatch(/Tampa|Plumbing|Ann|Acme/);
+  });
+});
+
 describe('your own landing page, exactly as you made it', () => {
   it('copies every design in full: nothing added, nothing rewritten, original untouched', async () => {
     const { campaignPageConfig } = await import('../landingPage.js');

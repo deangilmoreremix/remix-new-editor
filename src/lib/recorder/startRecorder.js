@@ -10,34 +10,63 @@ export const MEDIA_RECORDER_OPTIONS = {
   videoKeyFrameIntervalDuration: 2 * 1000,
 };
 export const SAVE_EVERY_MS = 10_000;
+/** How long Stop waits for the last piece to reach the recovery journal before carrying on. */
+export const JOURNAL_FLUSH_WAIT_MS = 5000;
+/** How long Stop waits for the recorder's `stop` event (it follows the final piece) before carrying on with the pieces it has. */
+export const STOP_EVENT_WAIT_MS = 15000;
+const withinMs = (promise, ms) => new Promise((resolve) => {
+  const timer = setTimeout(resolve, ms);
+  promise.then(() => { clearTimeout(timer); resolve(); }, () => { clearTimeout(timer); resolve(); });
+});
 
-export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage }) {
+// `journal` (optional, Video Outreach): { open(info) } returns a keeper of every piece as it arrives (src/lib/outreach/recordingRecovery.js),
+// so an interrupted recording can be recovered. `sliceMs` is then how often pieces are handed over.
+export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {}, journal = null, sliceMs = SAVE_EVERY_MS }) {
   const mimeType = findGoodSupportedCodec(stream.getAudioTracks().length > 0, { audioOnly, Recorder });
   const extension = audioOnly ? 'webm' : getExtension(mimeType);
   const filename = `${prefix}${timestamp}.${extension}`;
-  const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType } : { ...MEDIA_RECORDER_OPTIONS, mimeType };
+  // recorderOptions lets a caller with a size budget (e.g. a visitor's video reply) lower the bitrates.
+  const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType, ...recorderOptions } : { ...MEDIA_RECORDER_OPTIONS, mimeType, ...recorderOptions };
   const recorder = new Recorder(stream, options);
   const writer = await createFileStorage(filename, mimeType, { storage });
+  let kept = null;
+  if (journal?.open) { try { kept = await journal.open({ id: filename.replace(/\.[^.]+$/, ''), prefix, mimeType, startedAt: timestamp }); } catch { kept = null; } }
 
-  const periodic = new AbortController();
-  recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) writer.write(data); }, { signal: periodic.signal });
+  // Every piece is written in the order it arrives, from the start until the recorder's own `stop` event. Stop used to resolve at the FIRST
+  // piece after stop(): a timed (timeslice) piece already on its way arrived first and the real final piece was dropped.
+  const writes = [];
+  const keeps = [];
+  recorder.addEventListener('dataavailable', ({ data }) => {
+    if (!data?.size) return;
+    writes.push(writer.write(data)); // the writer queues in order
+    if (kept) keeps.push(Promise.resolve(kept.append(data)).catch(() => {}));
+  });
 
   let stopped = null;
   const stopAndWaitUntilDone = () => {
     if (stopped) return stopped;
-    periodic.abort();
     const controller = new AbortController();
     stopped = new Promise((resolve, reject) => {
-      recorder.addEventListener('error', () => reject(new Error(`Error recording ${prefix}`)), { once: true, signal: controller.signal });
-      recorder.addEventListener('dataavailable', ({ data }) => {
-        writer.write(data).then(() => resolve({
-          prefix, mimeType, endDate: Date.now(),
-          data: () => writer.save(),
-          releaseData: () => writer.release(),
-        })).catch(reject);
-      }, { once: true, signal: controller.signal });
-      if (recorder.state === 'inactive') reject(new Error(`Recorder for ${prefix} already stopped`));
-      else recorder.stop();
+      let timer = null;
+      const finish = () => {
+        clearTimeout(timer);
+        // The last piece must be in the file and the journal before the take counts as finished, or it could land after the journal is cleared.
+        // The journal wait is bounded, so a journal that never answers (IndexedDB blocked) cannot hang Stop.
+        Promise.all(writes)
+          .then(() => withinMs(Promise.all(keeps), JOURNAL_FLUSH_WAIT_MS))
+          .then(() => resolve({
+            prefix, mimeType, endDate: Date.now(), journal: kept,
+            data: () => writer.save(),
+            releaseData: () => writer.release(),
+          })).catch(reject);
+      };
+      recorder.addEventListener('error', () => { clearTimeout(timer); reject(new Error(`Error recording ${prefix}`)); }, { once: true, signal: controller.signal });
+      // `stop` is fired after the final dataavailable.
+      recorder.addEventListener('stop', finish, { once: true, signal: controller.signal });
+      if (recorder.state === 'inactive') { clearTimeout(timer); reject(new Error(`Recorder for ${prefix} already stopped`)); return; }
+      // A recorder that never reports `stop` must not hang Stop for ever: carry on with what has arrived.
+      timer = setTimeout(finish, STOP_EVENT_WAIT_MS);
+      recorder.stop();
     });
     stopped.finally(() => controller.abort()).catch(() => {});
     return stopped;
@@ -45,6 +74,8 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
 
   for (const track of stream.getTracks()) track.addEventListener('ended', () => { stopAndWaitUntilDone().catch(() => {}); }, { once: true });
 
-  recorder.start(SAVE_EVERY_MS);
-  return { recorder, stream, mimeType, stopAndWaitUntilDone };
+  recorder.start(kept ? sliceMs : SAVE_EVERY_MS);
+  // Save what has been recorded so far now (the page is being hidden or closed, or something went wrong), instead of waiting for the next piece.
+  const checkpoint = () => { try { if (recorder.state !== 'inactive') recorder.requestData(); } catch { /* the recorder is stopping */ } };
+  return { recorder, stream, mimeType, stopAndWaitUntilDone, checkpoint };
 }

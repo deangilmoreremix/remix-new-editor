@@ -22,7 +22,7 @@
 //        `cd apps/video-agent-studio && npm run build`.
 //   3. The OpenChatCut dev server starts and responds.
 //   4. SmartVideo's route exists in src/lib/router.js
-//        (asserts 'video-agent-studio' key + the shell module).
+//        (asserts the 'smartchat' key loads the shell module).
 //   5. The iframe URL is configured
 //        (asserts VITE_VIDEO_AGENT_STUDIO_URL or default).
 //   6. The shell loads the complete application
@@ -139,13 +139,13 @@ function step5RouteExists() {
     return { step: '5. SmartVideo route exists', status: 'FAIL', detail: `${router} not found` };
   }
   const src = readFileSync(router, 'utf8');
-  if (!/['"]?video-agent-studio['"]?\s*:/.test(src)) {
-    return { step: '5. SmartVideo route exists', status: 'FAIL', detail: "'video-agent-studio' not in src/lib/router.js" };
+  if (!/['"]?smartchat['"]?\s*:\s*\(\)\s*=>\s*import\([^)]*VideoAgentStudioShell/.test(src)) {
+    return { step: '5. SmartVideo route exists', status: 'FAIL', detail: "'smartchat' does not load VideoAgentStudioShell in src/lib/router.js" };
   }
   if (!src.includes('VideoAgentStudioShell')) {
     return { step: '5. SmartVideo route exists', status: 'FAIL', detail: "route does not resolve to VideoAgentStudioShell" };
   }
-  return { step: '5. SmartVideo route exists', status: 'PASS', detail: "video-agent-studio -> VideoAgentStudioShell" };
+  return { step: '5. SmartVideo route exists', status: 'PASS', detail: "smartchat -> VideoAgentStudioShell" };
 }
 
 function step6IframeConfigured() {
@@ -172,8 +172,8 @@ function step7ShellLoadsCompleteApp() {
   if (!src.includes('export function VideoAgentStudioShell')) {
     return { step: '7. Shell loads the complete application', status: 'FAIL', detail: "shell does not export VideoAgentStudioShell" };
   }
-  if (!src.includes('SmartVideo Video Agent Studio 2')) {
-    return { step: '7. Shell loads the complete application', status: 'FAIL', detail: "shell does not include the product name 'SmartVideo Video Agent Studio 2'" };
+  if (!/productName:\s*'SmartChat'/.test(src)) {
+    return { step: '7. Shell loads the complete application', status: 'FAIL', detail: "shell does not include the product name 'SmartChat'" };
   }
   if (!/Retry|retry/i.test(src)) {
     return { step: '7. Shell loads the complete application', status: 'FAIL', detail: "shell has no Retry button" };

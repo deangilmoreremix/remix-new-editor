@@ -1,11 +1,11 @@
-import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { messageParticipants } from "./participants";
 import { PERSON_RECIPIENTS, resolveDraftRecipients, type DraftRecipients } from "./draftRecipients";
 import { formatAiInstructions } from "./ai/instructions";
 import { db } from "@/lib/db";
 import { companies, people } from "@/lib/leads/schema";
 import { generateCrmDraft, type DraftCompletion, type DraftRevisionRequest, type GenerateCrmDraftInput } from "./ai/draft";
-import { loadCallContextMessages } from "./callHistory";
+import { loadCallContextMessages, loadRecordedMeetingMessages } from "./callHistory";
 import { draftNow, loadDraftNow, loadDraftSender } from "./draftSender";
 import { AUTO_REPLY_HOLD_MS, isAppliedClassificationStatus } from "./autoFollowUpRules";
 import { appendCrmEvent } from "./events";
@@ -18,6 +18,9 @@ import {
   withCrmTransaction,
 } from "./repository";
 import { draftInOrg, lockCrmRecord } from "./records";
+import { describeMeetingAction } from "./calendar";
+import { draftReferralsFrom, unreadableContactIn } from "./draftReferrals";
+import { ASK_FOR_CONTACT_STAGE_KEYS } from "./referralRules";
 import {
   openMeetingStartAtInTransaction,
   releaseStepRunDraftLinks,
@@ -33,15 +36,17 @@ import {
   crmDraftKnowledgeCitations,
   crmDrafts,
   crmRecords,
+  crmReferrals,
   crmSequenceRuns,
   crmSequences,
   crmSequenceStepRuns,
   crmSequenceSteps,
-  crmSettings,
   crmSubcategories,
 } from "./schema";
 import { assertCurrentCrmContext } from "./stateMachine";
 import { inOrg } from "@/lib/tenancy/scope";
+import { loadDraftCalendar, resolveMeetingOutput, type DraftCalendarContext } from "./calendar.server";
+import { loadPipelineSettingsInTransaction } from "./pipelineSettings";
 
 export type CrmDraft = typeof crmDrafts.$inferSelect;
 
@@ -49,7 +54,77 @@ export type CrmDraft = typeof crmDrafts.$inferSelect;
 type PreparedDraft = {
   draft: CrmDraft;
   promptInput: GenerateCrmDraftInput;
+  /** The calendar the writer was shown, to check its `meeting` against (calendar.server.ts). */
+  calendar?: DraftCalendarContext | null;
 };
+
+/**
+ * The team's Cal.com calendar for the draft, read after the drafting
+ * transaction (it waits on Cal.com) and never failing it: no API key, no
+ * booking page or Cal.com down simply means a draft without a calendar.
+ */
+async function withDraftCalendar(prepared: PreparedDraft): Promise<PreparedDraft> {
+  const [record] = await db.select({ pipelineId: crmRecords.pipelineId }).from(crmRecords)
+    .where(and(inOrg(crmRecords), eq(crmRecords.id, prepared.draft.crmRecordId))).limit(1);
+  if (!record) return prepared;
+  const calendar = await loadDraftCalendar({
+    recordId: prepared.draft.crmRecordId,
+    pipelineId: record.pipelineId,
+    timeZone: prepared.promptInput.now?.timeZone ?? "UTC",
+    attendeeEmail: prepared.promptInput.person.email ?? null,
+  });
+  return calendar ? { ...prepared, calendar, promptInput: { ...prepared.promptInput, calendar: calendar.calendar } } : prepared;
+}
+
+/**
+ * The people the reply being answered pointed us to (crm_referrals read from
+ * the record's latest inbound message, not dismissed), for the immediate
+ * reply only: it goes to the referrer, thanks them and asks for what is
+ * missing to reach the new contact (draftReferrals.ts). A follow-up does not
+ * repeat that. Read fresh each time, so a regenerate after a person filled
+ * in an email no longer asks for it.
+ */
+async function withDraftReferrals(prepared: PreparedDraft): Promise<PreparedDraft> {
+  if (prepared.promptInput.sequenceStep.stepType !== "reply") return prepared;
+  const [record] = await db.select({ latestInboundMessageId: crmRecords.latestInboundMessageId }).from(crmRecords)
+    .where(and(inOrg(crmRecords), eq(crmRecords.id, prepared.draft.crmRecordId))).limit(1);
+  const messageId = record?.latestInboundMessageId;
+  if (!messageId) return prepared;
+  // The referrals this message named, and the earlier ones it completed (a
+  // number sent after the name fills in the first message's referral).
+  const [rows, [message]] = await Promise.all([
+    db.select({
+      name: crmReferrals.name,
+      email: crmReferrals.email,
+      phone: crmReferrals.phone,
+      linkedinUrl: crmReferrals.linkedinUrl,
+      role: crmReferrals.role,
+      companyName: crmReferrals.companyName,
+      anonymous: crmReferrals.anonymous,
+      status: crmReferrals.status,
+      kind: crmReferrals.kind,
+      leadCreatedAt: crmReferrals.leadCreatedAt,
+    }).from(crmReferrals)
+      .where(and(
+        inOrg(crmReferrals),
+        eq(crmReferrals.crmRecordId, prepared.draft.crmRecordId),
+        or(eq(crmReferrals.sourceMessageId, messageId), eq(crmReferrals.lastMessageId, messageId)),
+      ))
+      .orderBy(asc(crmReferrals.createdAt)),
+    db.select({ channel: crmConversationMessages.channel, text: crmConversationMessages.bodyText })
+      .from(crmConversationMessages).where(eq(crmConversationMessages.id, messageId)).limit(1),
+  ]);
+  const referrals = draftReferralsFrom(rows, { channel: message?.channel ?? null, text: message?.text ?? null });
+  // A contact sent as a card or a file is only worth mentioning when the reply
+  // is about someone else to talk to and we did not get a usable detail.
+  const aboutAReferral = referrals.length > 0
+    || ASK_FOR_CONTACT_STAGE_KEYS.includes(prepared.promptInput.acceptedClassification.subcategoryKey ?? "");
+  const unreadableContact = aboutAReferral && !referrals.some((referral) => referral.known.length > 0)
+    ? unreadableContactIn(message?.text ?? null)
+    : null;
+  if (!referrals.length && !unreadableContact) return prepared;
+  return { ...prepared, promptInput: { ...prepared.promptInput, referrals, unreadableContact } };
+}
 
 function scalarAttributes(raw: Record<string, unknown> | null | undefined) {
   return Object.fromEntries(Object.entries(raw ?? {}).filter((entry): entry is [string, string | number | boolean | null] => {
@@ -88,10 +163,13 @@ async function loadDraftSubject(
     .from(crmConversationMessages)
     .where(inArray(crmConversationMessages.conversationId, [...new Set([conversationId, ...alsoConversationIds])]))
     .orderBy(asc(crmConversationMessages.sentAt), asc(crmConversationMessages.id));
-  // A WhatsApp conversation also gets the lead's recent call summaries.
-  const calls = messages[0]?.channel === "whatsapp"
-    ? await loadCallContextMessages(tx, record.personId)
-    : [];
+  // A WhatsApp conversation also gets the lead's recent call summaries; every
+  // draft gets the record's recorded meetings (a demo's recap and the
+  // follow-ups after it are written from what was said and agreed there).
+  const calls = [
+    ...(messages[0]?.channel === "whatsapp" ? await loadCallContextMessages(tx, record.personId) : []),
+    ...await loadRecordedMeetingMessages(tx, { recordId: record.id, personId: record.personId }),
+  ];
 
   const [subcategory] = record.subcategoryId
     ? await tx.select().from(crmSubcategories).where(eq(crmSubcategories.id, record.subcategoryId)).limit(1)
@@ -117,11 +195,8 @@ async function loadDraftSubject(
   const now = await loadDraftNow();
   const meetingStartAt = await openMeetingStartAtInTransaction(tx, record.id);
   const meeting = meetingStartAt ? draftNow(meetingStartAt, now.timeZone) : null;
-  const [settings] = await tx
-    .select({ draftInstructions: crmSettings.draftInstructions, bookingUrl: crmSettings.bookingUrl })
-    .from(crmSettings)
-    .where(eq(crmSettings.pipelineId, record.pipelineId))
-    .limit(1);
+  // The record's pipeline, falling back to the default pipeline's (pipelineSettings.ts).
+  const settings = await loadPipelineSettingsInTransaction(tx, record.pipelineId);
 
   return {
     knowledge: retrieved.entries,
@@ -166,6 +241,7 @@ async function loadDraftSubject(
     stageChange: stageMove,
     instructions: formatAiInstructions(settings?.draftInstructions),
     bookingLink: Boolean(settings?.bookingUrl?.trim()),
+    caseStudyLink: Boolean(settings?.caseStudyUrl?.trim()),
     sender,
     now,
     meeting,
@@ -368,6 +444,10 @@ async function finishGeneratedDraft(
       });
     }
 
+    // A meeting the writer named only counts when it is one of the free
+    // times it was shown; anything else is dropped and the message stands.
+    const meeting = resolveMeetingOutput(generated.meeting, prepared.calendar ?? null);
+    if (meeting?.ok && meeting.action.action === "book" && recipients.toEmail) meeting.action.attendeeEmail = recipients.toEmail;
     const now = new Date();
     const [updated] = await tx.update(crmDrafts).set({
       subject: generated.subject,
@@ -375,6 +455,7 @@ async function finishGeneratedDraft(
       aiBodyHtml: generated.bodyHtml,
       toEmail: recipients.toEmail,
       ccEmails: recipients.ccEmails,
+      meetingAction: meeting?.ok ? meeting.action : null,
       editedBodyText: null,
       editedBodyHtml: null,
       status: "awaiting_review",
@@ -473,6 +554,8 @@ async function finishGeneratedDraft(
         model: generated.model,
         ...(prepared.promptInput.revision ? { reviewerFeedback: prepared.promptInput.revision.reviewerFeedback } : {}),
         ...(autoSendAt ? { autoSend: true, autoSendAt: autoSendAt.toISOString() } : {}),
+        ...(prepared.calendar ? { calendar: true } : {}),
+        ...(meeting?.ok ? { meeting: describeMeetingAction(meeting.action) } : meeting ? { meetingDropped: meeting.reason } : {}),
       },
       contextVersion: record.contextVersion,
     });
@@ -636,8 +719,9 @@ export async function generateFallbackDraft(
   revision: DraftRevisionRequest | null = null,
   scheduled: ScheduledFollowUpDraft | null = null,
 ): Promise<CrmDraft | null> {
-  const prepared = await withCrmTransaction((tx) => loadFallbackDraftContext(tx, recordId, scheduled));
-  if (!prepared) return null;
+  const loaded = await withCrmTransaction((tx) => loadFallbackDraftContext(tx, recordId, scheduled));
+  if (!loaded) return null;
+  const prepared = await withDraftCalendar(await withDraftReferrals(loaded));
   try {
     const generated = await generateCrmDraft({ ...prepared.promptInput, revision, trace: draftTrace(prepared) }, dependencies);
     return await finishGeneratedDraft(prepared, generated);
@@ -679,8 +763,10 @@ export async function generateDraftForStep(
   if (!regenerating && await skipReminderWithoutMeeting(stepRunId)) {
     throw new CrmConflictError("The meeting this reminder was for is no longer booked or has started; the step was skipped");
   }
-  const prepared = await withCrmTransaction((tx) => loadDraftContext(tx, stepRunId, regenerating));
+  const loaded = await withCrmTransaction((tx) => loadDraftContext(tx, stepRunId, regenerating));
+  let prepared = loaded;
   try {
+    prepared = await withDraftCalendar(await withDraftReferrals(loaded));
     const generated = await generateCrmDraft({ ...prepared.promptInput, revision, trace: draftTrace(prepared) }, dependencies);
     return await finishGeneratedDraft(prepared, generated, { personRequested: regenerating });
   } catch (error) {
@@ -721,6 +807,33 @@ export async function updateDraft(input: {
       eventType: "draft.edited", actorType: "authenticated_operator", actorRef: input.actorRef,
       fromData: { draftId: draft.id, revision: draft.revision },
       toData: { draftId: draft.id, revision: updated!.revision }, contextVersion: record.contextVersion,
+    });
+    return updated!;
+  });
+}
+
+/**
+ * "Don't book": the draft goes out as written but changes nothing on the
+ * calendar. Only before its send has touched Cal.com.
+ */
+export async function removeDraftMeetingAction(input: { draftId: string; revision: number; actorRef?: string | null }): Promise<CrmDraft> {
+  return withCrmTransaction(async (tx) => {
+    const [draft] = await tx.select().from(crmDrafts)
+      .where(and(draftInOrg(), eq(crmDrafts.id, input.draftId))).limit(1).for("update");
+    if (!draft) throw new CrmNotFoundError("CRM draft", input.draftId);
+    if (draft.status !== "awaiting_review") throw new CrmConflictError("Only awaiting-review drafts can be changed");
+    if (draft.revision !== input.revision) throw new CrmConflictError("Draft revision is stale");
+    if (!draft.meetingAction) return draft;
+    if (draft.meetingAction.status !== "pending") throw new CrmConflictError("This meeting was already sent to Cal.com");
+    const record = await lockCrmRecord(tx, draft.crmRecordId);
+    const [updated] = await tx.update(crmDrafts).set({ meetingAction: null, revision: draft.revision + 1, updatedAt: new Date() })
+      .where(eq(crmDrafts.id, draft.id)).returning();
+    await appendCrmEvent(tx, {
+      personId: record.personId, crmRecordId: record.id, pipelineId: record.pipelineId,
+      eventType: "draft.meeting_removed", actorType: "authenticated_operator", actorRef: input.actorRef,
+      toData: { draftId: draft.id, revision: updated!.revision },
+      meta: { meeting: describeMeetingAction(draft.meetingAction) },
+      contextVersion: record.contextVersion,
     });
     return updated!;
   });

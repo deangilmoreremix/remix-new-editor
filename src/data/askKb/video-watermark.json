@@ -139,7 +139,7 @@
   ],
   "troubleshootingSteps": [
     {
-      "issue": "The prompt box is greyed out",
+      "issue": "The prompt box is grayed out",
       "steps": [
         "This is expected after uploading a video for watermark removal.",
         "Click Generate.",

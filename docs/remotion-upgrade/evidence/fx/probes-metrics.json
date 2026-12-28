@@ -1,0 +1,413 @@
+{
+ "noise": 0.0,
+ "rows": [
+  {
+   "id": "neutral",
+   "label": "nothing applied",
+   "group": "reference",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "brightness",
+   "label": "brightness(1.4)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.27,
+   "noise_floor": 0.0,
+   "effect_preview": 23.85,
+   "effect_export": 23.59
+  },
+  {
+   "id": "contrast",
+   "label": "contrast(1.5)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.22,
+   "noise_floor": 0.0,
+   "effect_preview": 18.52,
+   "effect_export": 18.49
+  },
+  {
+   "id": "saturate",
+   "label": "saturate(0.2)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 42.73,
+   "effect_export": 42.73
+  },
+  {
+   "id": "hue-rotate",
+   "label": "hue-rotate(90deg)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 76.34,
+   "effect_export": 76.34
+  },
+  {
+   "id": "grayscale",
+   "label": "grayscale(1)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 53.45,
+   "effect_export": 53.45
+  },
+  {
+   "id": "sepia",
+   "label": "sepia(1)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.06,
+   "noise_floor": 0.0,
+   "effect_preview": 56.52,
+   "effect_export": 56.47
+  },
+  {
+   "id": "invert",
+   "label": "invert(1)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.1,
+   "noise_floor": 0.0,
+   "effect_preview": 168.64,
+   "effect_export": 168.73
+  },
+  {
+   "id": "blur",
+   "label": "blur(6px)",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.69,
+   "noise_floor": 0.0,
+   "effect_preview": 12.95,
+   "effect_export": 13.23
+  },
+  {
+   "id": "drop-shadow",
+   "label": "drop-shadow (black) on a card",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 88.52,
+   "effect_export": 88.52
+  },
+  {
+   "id": "glow",
+   "label": "drop-shadow (colored glow) on a card",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 88.52,
+   "effect_export": 88.52
+  },
+  {
+   "id": "gradient-multistop",
+   "label": "CSS linear-gradient, 4 smooth stops",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 9.03,
+   "noise_floor": 0.0,
+   "effect_preview": 52.3,
+   "effect_export": 46.5
+  },
+  {
+   "id": "box-shadow",
+   "label": "box-shadow",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.06,
+   "noise_floor": 0.0,
+   "effect_preview": 94.37,
+   "effect_export": 94.39
+  },
+  {
+   "id": "text-shadow",
+   "label": "text-shadow",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 0.3,
+   "noise_floor": 0.0,
+   "effect_preview": 89.45,
+   "effect_export": 89.6
+  },
+  {
+   "id": "backdrop-blur",
+   "label": "backdrop-filter: blur",
+   "group": "css filter",
+   "baseline": "neutral",
+   "parity": 9.63,
+   "noise_floor": 0.0,
+   "effect_preview": 14.88,
+   "effect_export": 6.64
+  },
+  {
+   "id": "css-radial",
+   "label": "radial-gradient vignette (CSS)",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 0.05,
+   "noise_floor": 0.0,
+   "effect_preview": 12.23,
+   "effect_export": 12.23
+  },
+  {
+   "id": "canvas-vignette",
+   "label": "canvas radial vignette (current product path)",
+   "group": "gradient",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 12.45,
+   "effect_export": 12.45
+  },
+  {
+   "id": "blend-multiply",
+   "label": "mix-blend-mode: multiply",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.1,
+   "noise_floor": 0.0,
+   "effect_preview": 53.02,
+   "effect_export": 53.02
+  },
+  {
+   "id": "blend-screen",
+   "label": "mix-blend-mode: screen",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.15,
+   "noise_floor": 0.0,
+   "effect_preview": 80.66,
+   "effect_export": 80.66
+  },
+  {
+   "id": "blend-overlay",
+   "label": "mix-blend-mode: overlay",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.09,
+   "noise_floor": 0.0,
+   "effect_preview": 10.36,
+   "effect_export": 10.36
+  },
+  {
+   "id": "blend-soft-light",
+   "label": "mix-blend-mode: soft-light",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.07,
+   "noise_floor": 0.0,
+   "effect_preview": 9.39,
+   "effect_export": 9.39
+  },
+  {
+   "id": "blend-color-dodge",
+   "label": "mix-blend-mode: color-dodge",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.13,
+   "noise_floor": 0.0,
+   "effect_preview": 49.42,
+   "effect_export": 49.42
+  },
+  {
+   "id": "blend-difference",
+   "label": "mix-blend-mode: difference",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.25,
+   "noise_floor": 0.0,
+   "effect_preview": 99.1,
+   "effect_export": 99.1
+  },
+  {
+   "id": "blend-plus-lighter",
+   "label": "mix-blend-mode: plus-lighter",
+   "group": "blend mode",
+   "baseline": "neutral",
+   "parity": 0.16,
+   "noise_floor": 0.0,
+   "effect_preview": 102.07,
+   "effect_export": 102.07
+  },
+  {
+   "id": "mask-gradient",
+   "label": "mask-image linear-gradient",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 45.02,
+   "effect_export": 45.02
+  },
+  {
+   "id": "mask-radial",
+   "label": "mask-image radial-gradient (product Soft Masked Image)",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 26.85,
+   "noise_floor": 0.0,
+   "effect_preview": 26.85,
+   "effect_export": 0.0
+  },
+  {
+   "id": "mask-svg-url",
+   "label": "mask-image: url(SVG data URI with radialGradient)",
+   "group": "mask",
+   "baseline": "neutral",
+   "exportError": "Could not load mask-image URL data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2236%22%20viewBox%3D%220%200%2064%2036%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220.38%22%20stop-color%3D%22%23000%22%2F%3E%3Cstop%20offset%3D%220.98%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2236%22%20fill%3D%22url(%23g)%22%2F%3E%3C%2Fsvg%3E: Expected a raster image, but received Content-Type \"image/svg+xml\"",
+   "verdict": "export-failed"
+  },
+  {
+   "id": "mask-png-url",
+   "label": "mask-image: url(canvas PNG with radial alpha)",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 54.28,
+   "effect_export": 54.28
+  },
+  {
+   "id": "mask-linear-x2",
+   "label": "mask-image: two linear gradients, mask-composite intersect",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 21.43,
+   "noise_floor": 0.0,
+   "effect_preview": 43.44,
+   "effect_export": 39.25
+  },
+  {
+   "id": "clip-circle",
+   "label": "clip-path: circle()",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 0.1,
+   "noise_floor": 0.0,
+   "effect_preview": 47.42,
+   "effect_export": 47.44
+  },
+  {
+   "id": "clip-polygon",
+   "label": "clip-path: polygon()",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 0.09,
+   "noise_floor": 0.0,
+   "effect_preview": 43.33,
+   "effect_export": 43.33
+  },
+  {
+   "id": "rounded-clip",
+   "label": "border-radius + overflow hidden",
+   "group": "mask",
+   "baseline": "neutral",
+   "parity": 0.04,
+   "noise_floor": 0.0,
+   "effect_preview": 90.25,
+   "effect_export": 90.25
+  },
+  {
+   "id": "grain-canvas",
+   "label": "film grain: canvas noise tile",
+   "group": "grain",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 34.36,
+   "effect_export": 34.36
+  },
+  {
+   "id": "grain-svg",
+   "label": "film grain: SVG feTurbulence",
+   "group": "grain",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 21.48,
+   "effect_export": 21.48
+  },
+  {
+   "id": "split-svg-filter",
+   "label": "RGB split: SVG filter (feOffset)",
+   "group": "rgb split",
+   "baseline": "neutral",
+   "parity": 4.05,
+   "noise_floor": 0.0,
+   "effect_preview": 4.05,
+   "effect_export": 0.0
+  },
+  {
+   "id": "split-text-stack",
+   "label": "RGB split: stacked colored text copies",
+   "group": "rgb split",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 94.72,
+   "effect_export": 94.73
+  },
+  {
+   "id": "split-text-shadow",
+   "label": "RGB split: text-shadow offsets",
+   "group": "rgb split",
+   "baseline": "neutral",
+   "parity": 0.18,
+   "noise_floor": 0.0,
+   "effect_preview": 95.26,
+   "effect_export": 95.38
+  },
+  {
+   "id": "light-leak",
+   "label": "@remotion/light-leaks <LightLeak>",
+   "group": "remotion",
+   "baseline": "neutral",
+   "parity": 0.0,
+   "noise_floor": 0.0,
+   "effect_preview": 93.59,
+   "effect_export": 93.59
+  },
+  {
+   "id": "motion-still",
+   "label": "motion subject, no blur (reference)",
+   "group": "remotion",
+   "baseline": "neutral",
+   "parity": 0.01,
+   "noise_floor": 0.0,
+   "effect_preview": 78.4,
+   "effect_export": 78.4
+  },
+  {
+   "id": "camera-motion-blur",
+   "label": "@remotion/motion-blur <CameraMotionBlur>",
+   "group": "remotion",
+   "baseline": "motion-still",
+   "parity": 0.3,
+   "noise_floor": 0.01,
+   "effect_preview": 1.99,
+   "effect_export": 2.1
+  },
+  {
+   "id": "trail",
+   "label": "@remotion/motion-blur <Trail>",
+   "group": "remotion",
+   "baseline": "motion-still",
+   "parity": 0.02,
+   "noise_floor": 0.01,
+   "effect_preview": 1.57,
+   "effect_export": 1.58
+  }
+ ]
+}

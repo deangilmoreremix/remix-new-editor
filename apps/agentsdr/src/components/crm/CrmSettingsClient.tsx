@@ -10,6 +10,7 @@ import {
   RiEditLine,
   RiMoreLine,
   RiPriceTag3Line,
+  RiRouteLine,
 } from "@remixicon/react";
 import * as Badge from "@/components/alignui/badge";
 import * as Button from "@/components/alignui/button";
@@ -27,7 +28,14 @@ import { Callout, Field } from "@/components/settings/SettingsKit";
 import { CategoriesSkeleton } from "@/components/settings/SettingsSkeletons";
 import { cn } from "@/utils/cn";
 import { useDialogs } from "@/components/DialogProvider";
+import type { CrmPipelinesResponse, CrmPipelineSummary } from "@/lib/crm/pipelineTypes";
+import { PipelineBar, StageAutomationDialog } from "./PipelineSettings";
+import { SEQUENCE_GROUP_LABEL, SEQUENCE_GROUP_ORDER, sequenceGroupKey } from "./CrmSequencesClient";
+import { parseStaleAfterDays, STALE_AFTER_DAYS_MAX } from "@/lib/crm/dealFields";
+import { useMembers, usePipelineCategories } from "./PipelineControls";
 import { BOOKING_LINK_TOKEN, parseBookingUrl } from "@/lib/crm/bookingLinkToken";
+import { CASE_STUDY_LINK_TOKEN, parseCaseStudyUrl } from "@/lib/crm/caseStudyLinkToken";
+import { TextField } from "@/components/calls/fields";
 import {
   asList,
   asObject,
@@ -146,6 +154,87 @@ function BookingLinkSection() {
   );
 }
 
+/** The pipeline's case study page: what `{{case_study_link}}` in a CRM message becomes. */
+function CaseStudyLinkSection() {
+  const [saved, setSaved] = useState<string | null>(null);
+  const [value, setValue] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    crmFetch<{ caseStudyUrl?: string | null }>("/settings/case-study-link")
+      .then((result) => {
+        if (!live) return;
+        const url = result.caseStudyUrl ?? null;
+        setSaved(url);
+        setValue(url ?? "");
+        setLoaded(true);
+      })
+      .catch((cause) => { if (live) { setError(errorMessage(cause)); setLoaded(true); } });
+    return () => { live = false; };
+  }, []);
+
+  const save = async () => {
+    setError("");
+    setJustSaved(false);
+    const trimmed = value.trim();
+    if (trimmed) {
+      const parsed = parseCaseStudyUrl(trimmed);
+      if (!parsed.ok) { setError(parsed.error); return; }
+    }
+    setBusy(true);
+    try {
+      const result = await crmFetch<{ caseStudyUrl?: string | null }>("/settings/case-study-link", {
+        method: "PUT",
+        body: JSON.stringify({ caseStudyUrl: trimmed || null }),
+      });
+      const url = result.caseStudyUrl ?? null;
+      setSaved(url);
+      setValue(url ?? "");
+      setJustSaved(true);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const dirty = value.trim() !== (saved ?? "");
+
+  return (
+    <Frame>
+      <FrameHeader
+        title="Case study page"
+        description={<>Write {CASE_STUDY_LINK_TOKEN} in a CRM message (or let the AI draft do it) and it becomes this page with the lead&apos;s own code, so a booking made from the page shows up on their record.</>}
+      />
+      <FramePanel className="space-y-3 p-4 sm:p-4">
+        {!loaded ? (
+          <p className="text-paragraph-sm text-text-sub-600">Loading…</p>
+        ) : (
+          <>
+            <TextField label="Case study page" value={value} placeholder="https://kandid.ai/dynamic-storefront" onChange={(next) => { setValue(next); setJustSaved(false); }} />
+            {!saved && (
+              <Callout tone="warning">
+                No case study page is set, so messages containing {CASE_STUDY_LINK_TOKEN} cannot be sent until it is.
+              </Callout>
+            )}
+            {error && <Callout tone="error">{error}</Callout>}
+            <div className="flex items-center gap-3">
+              <Button.Root variant="primary" mode="filled" size="small" onClick={() => void save()} disabled={busy || !dirty}>
+                {busy ? "Saving…" : "Save"}
+              </Button.Root>
+              {justSaved && !error && <span role="status" className="text-paragraph-xs text-success-base">Saved</span>}
+            </div>
+          </>
+        )}
+      </FramePanel>
+    </Frame>
+  );
+}
+
 /** What the add/edit dialog is open for. */
 type Editor =
   | { mode: "add"; category: CategoryKey }
@@ -156,6 +245,22 @@ export default function CrmSettingsClient() {
   const [items, setItems] = useState<Category[]>([]);
   const [sequences, setSequences] = useState<Sequence[]>([]);
   const [pipelineId, setPipelineId] = useState("");
+  const [pipelines, setPipelines] = useState<CrmPipelineSummary[]>([]);
+  const [pipelinesLoaded, setPipelinesLoaded] = useState(false);
+  const [selectedId, setSelectedId] = useState("");
+  const [automationFor, setAutomationFor] = useState<Category | null>(null);
+  const members = useMembers();
+  const stageLists = usePipelineCategories(pipelines);
+  const handoffNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const pipeline of pipelines) {
+      for (const category of stageLists.byPipeline.get(pipeline.id) ?? []) {
+        for (const sub of asList<Category>(category.subcategories)) names.set(String(sub.id), `${pipeline.name} · ${String(sub.name)}`);
+      }
+    }
+    return names;
+  }, [pipelines, stageLists.byPipeline]);
+  const handoffLabel = (item: Category) => item.handoffSubcategoryId ? handoffNames.get(String(item.handoffSubcategoryId)) ?? "Another pipeline" : null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -171,12 +276,23 @@ export default function CrmSettingsClient() {
     });
   const [busyKey, setBusyKey] = useState("");
 
+  /** The pipeline tabs; `select` opens that one, else the open tab stays (or the default opens first). */
+  const loadPipelines = useCallback(async (select?: string) => {
+    try {
+      const result = await crmFetch<CrmPipelinesResponse>("/pipelines");
+      const list = asList<CrmPipelineSummary>(result, ["pipelines"]).filter((item) => item.active !== false).sort((a, b) => a.position - b.position);
+      setPipelines(list);
+      setSelectedId((current) => select && list.some((item) => item.id === select) ? select : current && list.some((item) => item.id === current) ? current : (list.find((item) => item.isDefault) ?? list[0])?.id ?? "");
+    } catch { /* without pipelines the page shows the default one, as before */ } finally { setPipelinesLoaded(true); }
+  }, []);
+  useEffect(() => { void loadPipelines(); }, [loadPipelines]);
+
   const load = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     setError("");
     try {
       const [categoryResult, sequenceResult] = await Promise.all([
-        crmFetch("/categories"),
+        crmFetch(selectedId ? `/categories?pipelineId=${encodeURIComponent(selectedId)}` : "/categories"),
         crmFetch("/sequences?includeArchived=true"),
       ]);
       const config = asObject(categoryResult);
@@ -195,11 +311,11 @@ export default function CrmSettingsClient() {
     } finally {
       if (showLoading) setLoading(false);
     }
-  }, []);
+  }, [selectedId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (pipelinesLoaded) void load();
+  }, [load, pipelinesLoaded]);
 
   const openAdd = (category: CategoryKey) => {
     setOpenCategories((current) => new Set(current).add(category));
@@ -224,7 +340,7 @@ export default function CrmSettingsClient() {
         await crmFetch("/subcategories", {
           method: "POST",
           body: JSON.stringify({
-            pipelineId,
+            pipelineId: selectedId || pipelineId,
             categoryKey: editor.category,
             name: values.name.trim(),
             description,
@@ -320,6 +436,15 @@ export default function CrmSettingsClient() {
   return (
     <div className="space-y-4">
       <BookingLinkSection />
+      <CaseStudyLinkSection />
+      {pipelines.length > 0 && <PipelineBar
+        pipelines={pipelines}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        members={members}
+        onChanged={async (select) => { await loadPipelines(select); }}
+        onError={setError}
+      />}
       {error && (
         <Callout
           tone="error"
@@ -363,12 +488,26 @@ export default function CrmSettingsClient() {
               busyKey={busyKey}
               onAdd={() => openAdd(category)}
               onEdit={(item) => setEditor({ mode: "edit", item })}
+              onAutomation={setAutomationFor}
+              handoffLabel={handoffLabel}
               onSetActive={setActive}
               onDelete={remove}
               onAssign={assign}
+              onReload={() => load(false)}
             />
           ))}
         </>
+      )}
+
+      {automationFor && (
+        <StageAutomationDialog
+          key={itemId(automationFor)}
+          stage={automationFor}
+          pipelines={pipelines}
+          currentPipelineId={selectedId || pipelineId}
+          onClose={() => setAutomationFor(null)}
+          onChanged={() => load(false)}
+        />
       )}
 
       {editor && (
@@ -394,10 +533,17 @@ function CategorySection({
   busyKey,
   onAdd,
   onEdit,
+  onAutomation,
+  handoffLabel,
   onSetActive,
   onDelete,
   onAssign,
+  onReload,
 }: {
+  onAutomation: (item: Category) => void;
+  handoffLabel: (item: Category) => string | null;
+  /** A row saved a setting of its own (quiet days): re-read the stages. */
+  onReload: () => void;
   category: CategoryKey;
   items: Category[];
   sequences: Sequence[];
@@ -465,13 +611,13 @@ function CategorySection({
               description="Add one to define how replies are classified and which sequence follows."
             />
           ) : (
-            <Table.Root className="min-w-180 [&>table]:table-fixed">
+            <Table.Root className="min-w-200 [&>table]:table-fixed">
               <caption className="sr-only">{CATEGORY_LABELS[category]} subcategories and their sequences</caption>
               <Table.Header>
                 <Table.Row>
-                  <Table.Head scope="col" className="w-[28%] px-4">Subcategory</Table.Head>
-                  <Table.Head scope="col" className="px-4">Classification description</Table.Head>
-                  <Table.Head scope="col" className="w-60 px-4">Sequence</Table.Head>
+                  <Table.Head scope="col" className="px-4">Subcategory</Table.Head>
+                  <Table.Head scope="col" className="w-64 px-4">Sequence</Table.Head>
+                  <Table.Head scope="col" className="w-96 px-4" title="Once nothing is planned for a lead (no follow-up, task or meeting) and nothing has happened for this many days, this happens.">When nothing is pending</Table.Head>
                   <Table.Head scope="col" className="w-14 px-4"><span className="sr-only">Actions</span></Table.Head>
                 </Table.Row>
               </Table.Header>
@@ -483,9 +629,12 @@ function CategorySection({
                     sequences={sequences}
                     busyKey={busyKey}
                     onEdit={onEdit}
+                    onAutomation={onAutomation}
+                    handoffLabel={handoffLabel(item)}
                     onSetActive={onSetActive}
                     onDelete={onDelete}
                     onAssign={onAssign}
+                    onReload={onReload}
                   />
                 ))}
               </Table.Body>
@@ -502,10 +651,17 @@ function SubcategoryRow({
   sequences,
   busyKey,
   onEdit,
+  onAutomation,
+  handoffLabel,
   onSetActive,
   onDelete,
   onAssign,
+  onReload,
 }: {
+  onReload: () => void;
+  onAutomation: (item: Category) => void;
+  /** "Pipeline · Stage" this stage hands leads to, if any. */
+  handoffLabel: string | null;
   item: Category;
   sequences: Sequence[];
   busyKey: string;
@@ -518,7 +674,6 @@ function SubcategoryRow({
   const archived = item.active === false;
   const sequenceId = String(item.sequenceId ?? item.sequence_id ?? "");
   const stageRank = item.stageRank == null ? null : Number(item.stageRank);
-  const description = classificationDescription(item);
   const name = String(item.name ?? "Unnamed");
   const records = Number(item.activeRecordCount ?? item.recordCount ?? 0);
   const busy = busyKey.endsWith(`:${id}`);
@@ -533,20 +688,9 @@ function SubcategoryRow({
         <p className="mt-1 text-paragraph-xs text-text-sub-600">
           {records.toLocaleString("en-US")} active {records === 1 ? "record" : "records"} · {stageRank != null ? `Stage ${stageRank}` : "Not a funnel stage"}
         </p>
-      </Table.Cell>
-      <Table.Cell className="px-4 py-3 align-top">
-        {description ? (
-          <p className="line-clamp-2 text-paragraph-sm text-text-sub-600" title={description}>{description}</p>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onEdit(item)}
-            disabled={Boolean(busyKey)}
-            className="rounded text-paragraph-sm text-text-soft-400 underline decoration-dotted underline-offset-2 outline-none transition hover:text-text-sub-600 focus-visible:ring-2 focus-visible:ring-primary-base"
-          >
-            Add a description so the AI knows when to use it
-          </button>
-        )}
+        <button type="button" onClick={() => onAutomation(item)} disabled={Boolean(busyKey)} className="mt-1 max-w-full truncate rounded text-paragraph-xs text-primary-base outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary-base">
+          {handoffLabel ? `Tasks · hands off to ${handoffLabel}` : "Tasks"}
+        </button>
       </Table.Cell>
       <Table.Cell className="px-4 py-3 align-top">
         <SequenceDropdown
@@ -555,6 +699,9 @@ function SubcategoryRow({
           disabled={archived || Boolean(busyKey)}
           onChange={(value) => void onAssign(item, value)}
         />
+      </Table.Cell>
+      <Table.Cell className="px-4 py-3 align-top">
+        <WhenNothingPendingCell item={item} name={name} disabled={archived || Boolean(busyKey)} onSaved={onReload} />
       </Table.Cell>
       <Table.Cell className="px-4 py-3 align-top">
         <div className="flex justify-end">
@@ -568,6 +715,10 @@ function SubcategoryRow({
               <Dropdown.Item onSelect={() => onEdit(item)}>
                 <Dropdown.ItemIcon as={RiEditLine} />
                 Edit
+              </Dropdown.Item>
+              <Dropdown.Item onSelect={() => onAutomation(item)}>
+                <Dropdown.ItemIcon as={RiRouteLine} />
+                Tasks…
               </Dropdown.Item>
               {/* Archiving is gone, but rows archived before it was removed
                   would otherwise have no way back. */}
@@ -590,6 +741,82 @@ function SubcategoryRow({
   );
 }
 
+type WhenQuiet = "bring_back" | "close" | "loop";
+const WHEN_QUIET_OPTIONS: { value: WhenQuiet; label: string; dot: string }[] = [
+  { value: "close", label: "Close", dot: "bg-error-base" },
+  { value: "bring_back", label: "Bring back to me", dot: "bg-warning-base" },
+  { value: "loop", label: "Long-term loop", dot: "bg-success-base" },
+];
+
+/**
+ * What a stage does once nothing is pending (crm_subcategories.when_quiet after
+ * quiet_after_days), as one sentence with inline controls: "[Close] after [3]
+ * days". The choice saves on change, the days on blur or Enter; every stage
+ * has days (1 to 365). See actionGroups.server.ts crmNoReplyNeedsNextStepSql.
+ */
+function WhenNothingPendingCell({ item, name, disabled, onSaved }: { item: Category; name: string; disabled: boolean; onSaved: () => void }) {
+  const savedWhen: WhenQuiet = item.whenQuiet === "close" || item.whenQuiet === "loop" ? item.whenQuiet : "bring_back";
+  const savedDays = typeof item.quietAfterDays === "number" ? item.quietAfterDays : null;
+  const [days, setDays] = useState(savedDays === null ? "" : String(savedDays));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { setDays(savedDays === null ? "" : String(savedDays)); }, [savedDays]);
+  const parsed = days.trim() === "" ? ({ ok: false } as const) : parseStaleAfterDays(Number(days));
+  const patch = async (body: Record<string, unknown>) => {
+    setSaving(true);
+    setError("");
+    try {
+      await crmFetch(`/subcategories/${itemId(item)}`, { method: "PATCH", body: JSON.stringify(body) });
+      onSaved();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        <Select.Root size="xsmall" value={savedWhen} disabled={disabled || saving} onValueChange={(value) => { if (value !== savedWhen) void patch({ whenQuiet: value }); }}>
+          <Select.Trigger aria-label={`${name}: what happens when nothing is pending`} className="w-auto min-w-40">
+            {/* The chosen option shows with its own dot; no second dot here. */}
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Content>
+            {WHEN_QUIET_OPTIONS.map((candidate) => (
+              <Select.Item key={candidate.value} value={candidate.value}>
+                <span className="flex items-center gap-2">
+                  <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", candidate.dot)} />
+                  {candidate.label}
+                </span>
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Root>
+        <span className="text-paragraph-xs text-text-sub-600">after</span>
+        <Input.Root size="xsmall" className="w-16" hasError={!parsed.ok || Boolean(error)}>
+          <Input.Wrapper>
+            <Input.Input
+              type="number"
+              min={1}
+              max={STALE_AFTER_DAYS_MAX}
+              step={1}
+              value={days}
+              disabled={disabled || saving}
+              aria-label={`${name}: days with nothing happening before this applies`}
+              onChange={(event) => setDays(event.target.value)}
+              onBlur={() => { if (parsed.ok && parsed.value !== savedDays) void patch({ quietAfterDays: parsed.value }); }}
+              onKeyDown={(event) => { if (event.key === "Enter") (event.target as HTMLInputElement).blur(); }}
+            />
+          </Input.Wrapper>
+        </Input.Root>
+        <span className="text-paragraph-xs text-text-sub-600">days</span>
+      </div>
+      {(!parsed.ok || error) && <p className="mt-1 text-paragraph-xs text-error-base">{!parsed.ok ? "1–365" : error}</p>}
+    </div>
+  );
+}
+
 function SequenceDropdown({
   value,
   sequences,
@@ -607,29 +834,37 @@ function SequenceDropdown({
     }
     return sequences;
   }, [sequences, value]);
+  const grouped = useMemo(() => SEQUENCE_GROUP_ORDER
+    .map((group) => ({ group, rows: options.filter((sequence) => sequenceGroupKey(sequence) === group) }))
+    .filter((entry) => entry.rows.length > 0), [options]);
 
   return (
     <Select.Root size="xsmall" value={value} disabled={disabled} onValueChange={onChange}>
       <Select.Trigger aria-label="Sequence" className="w-full"><Select.Value /></Select.Trigger>
       <Select.Content>
         <Select.Item value="">No sequence</Select.Item>
-        {options.map((sequence) => {
-          const assignable = sequenceIsAssignable(sequence);
-          const suffix = sequence.status !== "active"
-            ? " — archived"
-            : assignable
-              ? ""
-              : " — publish first";
-          return (
-            <Select.Item
-              key={String(sequence.id)}
-              value={String(sequence.id)}
-              disabled={!assignable && String(sequence.id) !== value}
-            >
-              {String(sequence.name ?? "Unnamed sequence")}{suffix}
-            </Select.Item>
-          );
-        })}
+        {grouped.map(({ group, rows }) => (
+          <Select.Group key={group}>
+            <Select.GroupLabel>{SEQUENCE_GROUP_LABEL[group]}</Select.GroupLabel>
+            {rows.map((sequence) => {
+              const assignable = sequenceIsAssignable(sequence);
+              const suffix = sequence.status !== "active"
+                ? " — archived"
+                : assignable
+                  ? ""
+                  : " — publish first";
+              return (
+                <Select.Item
+                  key={String(sequence.id)}
+                  value={String(sequence.id)}
+                  disabled={!assignable && String(sequence.id) !== value}
+                >
+                  {String(sequence.name ?? "Unnamed sequence")}{suffix}
+                </Select.Item>
+              );
+            })}
+          </Select.Group>
+        ))}
       </Select.Content>
     </Select.Root>
   );

@@ -30,13 +30,13 @@ export function campaignReview(contacts, research, template, { now = Date.now(),
 }
 
 // A cell that starts with = + - @ would run as a formula in a spreadsheet: it is made plain text.
-const cell = (v) => { let t = String(v ?? '').replace(/\r?\n/g, ' '); if (/^[=+\-@\t]/.test(t)) t = `'${t}`; return /[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+export const csvCell = (v) => { let t = String(v ?? '').replace(/\r?\n/g, ' '); if (/^[=+\-@\t]/.test(t)) t = `'${t}`; return /[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 
 /** The prospects that are not ready, as CSV text: what to fix for each. */
 export function exceptionsCsv(rows) {
   const head = ['Name', 'Company', 'Website', 'State', 'What is missing', 'Page'];
   const label = { needs: 'Missing something', blocked: 'Failed or blocked', 'not-started': 'Not researched' };
-  const body = (rows || []).filter((r) => r.state !== 'ready').map((r) => [r.name, r.company, r.website, label[r.state] || r.state, r.reasons.join('; '), r.page].map(cell).join(','));
+  const body = (rows || []).filter((r) => r.state !== 'ready').map((r) => [r.name, r.company, r.website, label[r.state] || r.state, r.reasons.join('; '), r.page].map(csvCell).join(','));
   return [head.join(','), ...body].join('\r\n') + '\r\n';
 }
 

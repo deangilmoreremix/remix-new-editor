@@ -47,9 +47,30 @@ export const ENTRIES: Record<string, HelpEntry> = {
   'publish email send': e('Add to MailerLite', 'Add the contacts and link to MailerLite.', 'Sends the chosen contacts, each with the video link, to your MailerLite account in batches. It never sends an email. It is greyed out and says why until the account is connected, there are contacts, and the link is valid.', ['Finish steps 1 to 3.', 'Press Add to MailerLite.', 'Read the result, then send your campaign in MailerLite.']),
 };
 
-// Closest existing clip: the Publish tab shares one generic recording today (see docs/TIMELINE_EDITOR_HELP_AUDIT.md).
+// Demo clips recorded on production. The Email clip only points at the MailerLite token and Add steps (the QA account has no key), so the token, connect and send cards have no clip.
 export const CLIPS: Record<string, string> = {
-  'publish tab share': 'export-and-publish',
-  'publish tab social': 'export-and-publish',
-  'publish tab email': 'export-and-publish',
+  'publish tab share': 'publish-share-leads',
+  'publish tab social': 'publish-social',
+  'publish social source exports': 'publish-social',
+  'publish social source media': 'publish-social',
+  'publish social source templates': 'publish-social',
+  'publish social aspect': 'publish-social',
+  'publish social video': 'publish-social',
+  'publish tab contacts': 'publish-contacts',
+  'publish contacts source all': 'publish-contacts',
+  'publish contacts source imported': 'publish-contacts',
+  'publish contacts source leads': 'publish-contacts',
+  'publish contacts source landing': 'publish-contacts',
+  'publish contacts import': 'publish-contacts',
+  'publish contacts export': 'publish-contacts',
+  'publish contacts search': 'publish-contacts',
+  'publish tab email': 'publish-email',
+  'publish email step connect': 'publish-email',
+  'publish email step who': 'publish-email',
+  'publish email step link': 'publish-email',
+  'publish email step send': 'publish-email',
+  'publish email audience all': 'publish-email',
+  'publish email audience imported': 'publish-email',
+  'publish email audience leads': 'publish-email',
+  'publish email audience landing': 'publish-email',
 };

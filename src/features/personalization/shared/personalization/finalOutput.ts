@@ -138,7 +138,7 @@ export function webRenderUnsupportedMessage(profile?: WebRenderProfile): string 
   return [
     `This browser cannot encode video${attempted} right now.`,
     'Browsers without WebCodecs video encoding — or with H.264 encoding disabled — cannot produce the file in-page.',
-    'Supported alternatives: render in a recent Chrome, Edge or Safari build for MP4/H.264, or in Firefox for WebM/VP9.',
+    'The in-page export was verified in current Chrome and Firefox (MP4/H.264 in both): open this project in one of those, or in Edge.',
   ].join(' ')
 }
 

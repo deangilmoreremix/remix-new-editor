@@ -70,7 +70,20 @@ const GRAPHITE: SkinTokens = {
 // success is **semantic color**, unified across skins (inherited from graphite); text comparison text/panel ≥ 7,
 // textDim/panel ≥ 4.5, onAccent/accent ≥ 4.5 (script skin-by-skin assertion, individual official grayscale
 // Fine-tune L to meet the standard). Pastel accent skin (Mocha/Arctic/Tokyo Night/Latte) onAccent uses dark fonts.
+// [smartvideo] SmartChat = the host app's own look (packages/tokens: near-black surfaces, zinc text,
+// lime #d9ff00 primary with black text). Track/clip colours stay the graphite semantics.
+const SMARTCHAT: SkinTokens = {
+  ...GRAPHITE,
+  bg: '#050505', inset: '#080808', panel: '#0a0a0a', panelAlt: '#141414', hover: '#1f1f23',
+  border: '#27272a', borderLight: '#3f3f46',
+  text: '#f4f4f5', textMuted: '#a1a1aa', textDim: '#8b8b95', textStrong: '#ffffff',
+  accent: '#d9ff00', accentDeep: '#c4e600', accentRgb: '217,255,0', onAccent: '#050505',
+  gold: '#f59e0b', select: '#3b82f6', success: '#22c55e', danger: '#ef4444',
+  tlTrack: '#0f0f12', tlSidePanel: '#0c0c0e',
+};
+
 export const SKINS: readonly SkinDef[] = [
+  { id: 'smartchat', nameZh: '智聊', tokens: SMARTCHAT },
   { id: 'graphite', nameZh: '石墨', tokens: GRAPHITE },
   {
     id: 'midnight', nameZh: '墨黑',
@@ -139,7 +152,7 @@ export const SKINS: readonly SkinDef[] = [
 ];
 
 const STORAGE_KEY = 'cc.skin';
-export const DEFAULT_SKIN = 'graphite';
+export const DEFAULT_SKIN = 'smartchat'; // [smartvideo] was 'graphite'
 
 const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 

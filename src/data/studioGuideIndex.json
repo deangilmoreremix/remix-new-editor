@@ -254,7 +254,7 @@
         "name": "Campaign Studio",
         "route": "campaign",
         "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
-        "features": 10,
+        "features": 12,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },
       {
@@ -284,7 +284,7 @@
         "slug": "director",
         "name": "Director",
         "route": "director",
-        "shortDescription": "AI agentic editor with 48 agents that analyse and edit an existing video through chat.",
+        "shortDescription": "AI agentic editor with 48 agents that analyze and edit an existing video through chat.",
         "features": 12,
         "thumbnail": "/guides/director/overview.webp"
       },
@@ -301,8 +301,16 @@
         "name": "Lead Finder",
         "route": "leadfinder",
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
-        "features": 18,
+        "features": 22,
         "thumbnail": "/guides/lead-finder/overview.webp"
+      },
+      {
+        "slug": "microdrama-studio",
+        "name": "MicroDrama Studio",
+        "route": "microdrama",
+        "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+        "features": 6,
+        "thumbnail": "/guides/microdrama-studio/overview.webp"
       },
       {
         "slug": "motion-director",
@@ -317,7 +325,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 20,
+        "features": 22,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -332,8 +340,8 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
-        "features": 4,
+        "shortDescription": "Plan, bulk-schedule, move and review posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
+        "features": 6,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
       {
@@ -349,16 +357,40 @@
         "name": "SmartAgentSDR",
         "route": "agentsdr",
         "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
-        "features": 14,
+        "features": 17,
         "thumbnail": "/guides/smartagentsdr/overview.webp"
+      },
+      {
+        "slug": "smartchat",
+        "name": "SmartChat",
+        "route": "smartchat",
+        "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
+        "features": 23,
+        "thumbnail": "/guides/smartchat/overview.webp"
+      },
+      {
+        "slug": "smartreports",
+        "name": "SmartReports",
+        "route": "smartreports",
+        "shortDescription": "Audit a local business and export the report.",
+        "features": 20,
+        "thumbnail": "/guides/smartreports/overview.webp"
+      },
+      {
+        "slug": "smartsales",
+        "name": "SmartSales AI",
+        "route": "smartsales",
+        "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
+        "features": 13,
+        "thumbnail": "/guides/smartsales/overview.webp"
       },
       {
         "slug": "smartsocial",
         "name": "SmartSocial",
         "route": "social",
-        "shortDescription": "Plan, write, design and approve social posts in one workspace, and turn a spreadsheet into personalized videos.",
-        "features": 4,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "shortDescription": "Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo account.",
+        "features": 5,
+        "thumbnail": "/guides/smartsocial/overview.webp"
       },
       {
         "slug": "smartwarmupai",
@@ -381,7 +413,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 66,
+        "features": 75,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -389,7 +421,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 4,
+        "features": 24,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {

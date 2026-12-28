@@ -1,0 +1,98 @@
+{
+ "rows": [
+  {
+   "id": "mg:751adbfe-0a1d-4d9d-97d5-21d050c75442",
+   "kind": "mg",
+   "exportMs": 105608,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 70107,
+     "previewPx": 68019,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.558,
+     "unionMad": 10.18,
+     "mismatchPx": 6974,
+     "mismatchFrac": 0.0994
+    },
+    {
+     "t": 1.6,
+     "exportPx": 92460,
+     "previewPx": 90833,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.782,
+     "unionMad": 4.09,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    },
+    {
+     "t": 2.4,
+     "exportPx": 91304,
+     "previewPx": 89908,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9999452378866205,
+     "mad": 0.955,
+     "unionMad": 4.04,
+     "mismatchPx": 0,
+     "mismatchFrac": 0
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 10.18,
+   "maxMismatchPx": 6974,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 6974 px (10% of the drawn area) after blurring away anti-aliasing"
+  },
+  {
+   "id": "rui:cursor-path",
+   "kind": "rui",
+   "exportMs": 6812,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 312,
+     "previewPx": 339,
+     "previewCoveredByExport": 0.0029498525073746312,
+     "exportCoveredByPreview": 0.003205128205128205,
+     "mad": 1.426,
+     "unionMad": 74.78,
+     "mismatchPx": 432,
+     "mismatchFrac": 0.6636
+    },
+    {
+     "t": 1.6,
+     "exportPx": 380,
+     "previewPx": 416,
+     "previewCoveredByExport": 0,
+     "exportCoveredByPreview": 0,
+     "mad": 1.426,
+     "unionMad": 83.81,
+     "mismatchPx": 867,
+     "mismatchFrac": 1.0892
+    },
+    {
+     "t": 2.4,
+     "exportPx": 473,
+     "previewPx": 542,
+     "previewCoveredByExport": 0,
+     "exportCoveredByPreview": 0,
+     "mad": 0.383,
+     "unionMad": 82.05,
+     "mismatchPx": 1222,
+     "mismatchFrac": 1.2039
+    }
+   ],
+   "parity": 0,
+   "maxUnionMad": 83.81,
+   "maxMismatchPx": 1222,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0)"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

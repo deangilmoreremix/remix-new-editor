@@ -39,7 +39,7 @@ describe('OpenverseAudioPicker', () => {
     fireEvent.change(screen.getByTestId('oa-length'), { target: { value: 'shortest' } })
     await search('door')
     const url = String(fetchMock.mock.calls[0][0])
-    expect(url).toContain('/api/openverse/audio/search')
+    expect(url).toContain('/api/openverse/picker/audio/search')
     expect(url).toContain('category=sound_effect')
     expect(url).toContain('length=shortest')
     expect(url).toContain('license_type=commercial')

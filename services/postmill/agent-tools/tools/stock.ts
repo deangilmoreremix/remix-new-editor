@@ -34,7 +34,7 @@ export const openverseSearch = defineSpec({
   summarize: (a) => `Search Openverse ${a.kind} for "${a.query}"`,
   async handler(args, { actor, deps }) {
     const p = args.page ?? 1;
-    const body = await search(deps.smartvideoFor(actor), `/api/openverse/${args.kind}/search`, {
+    const body = await search(deps.smartvideoFor(actor), `/api/openverse/picker/${args.kind}/search`, {
       q: args.query, page: p, page_size: PAGE_SIZE, license_type: args.allowModification ? 'commercial,modification' : 'commercial',
     }, 'Openverse');
     const items = normalizeOpenverse(args.kind, body);

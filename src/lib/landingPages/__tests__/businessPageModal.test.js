@@ -101,3 +101,17 @@ describe('approval wording', () => {
     expect(o.quotes[0].permission).toBe('granted');
   });
 });
+
+describe('the chosen look', () => {
+  it('sets the page design and keeps the business colour', () => {
+    const profile = { businessName: { value: 'Pipe Pros' }, industry: { value: 'plumbing' }, brandColors: [{ value: '#0a7d4b' }] };
+    const clean = planFromChoices({ profile, videoUrl: 'https://v.example/a.mp4' });
+    const other = clean.matches.find((m) => m.designClass && m.designClass !== 'clean');
+    expect(other).toBeTruthy();
+    const chosen = planFromChoices({ profile, videoUrl: 'https://v.example/a.mp4', designId: other.id });
+    expect(chosen.chosen).toBe(other.id);
+    expect(chosen.editorData.root.props.design).toBe(other.designClass);
+    expect(chosen.editorData.content.length).toBe(clean.editorData.content.length);
+  });
+});
+

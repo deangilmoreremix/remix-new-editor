@@ -17,6 +17,7 @@ interface ModelCapabilityEditorProps {
   readonly backend: ModelBackend;
   readonly provider: LlmProvider;
   readonly modelId: string;
+  readonly codexImageInput?: boolean;
   readonly rawOverrides: string;
   readonly onChange: (value: string) => void;
 }
@@ -82,7 +83,7 @@ function NumericOverride({ label, value, resolved, minimum, onCommit }: {
 }
 
 export function ModelCapabilityEditor({
-  backend, provider, modelId, rawOverrides, onChange,
+  backend, provider, modelId, rawOverrides, onChange, codexImageInput,
 }: ModelCapabilityEditorProps) {
   const t = useT();
   const [error, setError] = useState('');
@@ -90,8 +91,8 @@ export function ModelCapabilityEditor({
   const identity = { backend, provider, modelId: modelId.trim() } as const;
   const records = parseRecords(rawOverrides);
   const override = findModelCapabilityOverride(records, identity);
-  const resolved = resolveModelCapabilities(identity, records);
-  const inherited = resolveModelCapabilities(identity);
+  const resolved = resolveModelCapabilities(identity, records, codexImageInput);
+  const inherited = resolveModelCapabilities(identity, [], codexImageInput);
   const update = (patch: OverridePatch): void => {
     try {
       const next = updateModelCapabilityOverride(records, identity, patch);
@@ -121,7 +122,7 @@ export function ModelCapabilityEditor({
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flexShrink: 0 }}>
           {override && <button type="button" onClick={() => update(Object.fromEntries(
-            ['contextWindowTokens', 'maxInputTokens', 'maxOutputTokens', 'supportsTools', 'supportsImages', 'supportsReasoning', 'reasoningEfforts', 'defaultReasoningEffort']
+            ['contextWindowTokens', 'maxInputTokens', 'maxOutputTokens', 'supportsTools', 'supportsImages', 'allowAudioInput', 'supportsReasoning', 'reasoningEfforts', 'defaultReasoningEffort']
               .map((field) => [field, undefined]),
           ))} style={clearStyle}>{t('清除覆盖')}</button>}
           <button type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}
@@ -143,6 +144,13 @@ export function ModelCapabilityEditor({
             onChange={booleanUpdate('supportsTools')} />
           <BooleanOverride label="图片输入" resolved={resolved.supportsImages}
             onChange={booleanUpdate('supportsImages')} />
+          {backend === 'api' && (provider === 'gemini' || provider === 'openai') && (
+            <label style={fieldStyle}>
+              <span>{t('允许按需发送音频片段（实验性，仅 Gemini 或 OpenAI Chat 的音频模型）')}</span>
+              <input type="checkbox" checked={override?.allowAudioInput === true}
+                onChange={event => update({ allowAudioInput: event.target.checked || undefined })} />
+            </label>
+          )}
           <BooleanOverride label="推理能力" resolved={resolved.supportsReasoning}
             onChange={booleanUpdate('supportsReasoning')} />
         </div>

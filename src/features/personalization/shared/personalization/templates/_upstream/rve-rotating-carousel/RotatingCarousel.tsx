@@ -65,6 +65,8 @@
 // overflow: hidden`) — the adapter puts a brand photo/logo there. Cards
 // without content render exactly as upstream.
 //
+// ADDED too: OPTIONAL `paintBackToFront` (default undefined): the cards are put in z order in the DOM (the web renderer ignores z-index).
+//
 // NOT TOUCHED: the orbit maths (`angle = frame * rotationSpeed`, the
 // sin/cos placement, `(z + 1) / 2` depth and `zIndex`) and the layout rules.
 // ---------------------------------------------------------------------------
@@ -108,6 +110,8 @@ export type RotatingCarouselProps = {
   labelWhiteSpace?: React.CSSProperties["whiteSpace"];
   /** ADDED: nodes drawn filling each card's icon square. */
   cardContents?: Array<React.ReactNode | null | undefined>;
+  /** ADDED (video export only): the web renderer ignores z-index, so draw the cards back to front in DOM order. */
+  paintBackToFront?: boolean;
 };
 
 export const defaultRotatingCarouselProps = {
@@ -171,6 +175,7 @@ export const RotatingCarousel: React.FC<RotatingCarouselProps> = ({
   titleWhiteSpace,
   labelWhiteSpace,
   cardContents,
+  paintBackToFront,
 }) => {
   const frame = useCurrentFrame();
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -215,7 +220,7 @@ export const RotatingCarousel: React.FC<RotatingCarouselProps> = ({
           alignItems: "center",
         }}
       >
-        {cards.map((label, i) => {
+        {cards.map((label, i) => ({ label, i })).sort((a, b) => (paintBackToFront ? Math.cos(angle + (a.i * Math.PI * 2) / cards.length) - Math.cos(angle + (b.i * Math.PI * 2) / cards.length) : 0)).map(({ label, i }) => {
           const cardAngle = angle + (i * Math.PI * 2) / cards.length;
           const x = Math.sin(cardAngle) * radius;
           const z = Math.cos(cardAngle);

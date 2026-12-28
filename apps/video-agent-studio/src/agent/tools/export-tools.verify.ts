@@ -7,7 +7,7 @@ import type { ProjectDoc } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import { subscribeAgentExportSubmissions } from '../../export/agentExportTracking';
 import type { AgentContext } from '../context';
-import { execExportTool, EXPORT_TOOL_NAMES, EXPORT_TOOL_SCHEMAS, __resetExportSessionJobs } from './export-tools';
+import { execExportTool, fetchRenderJob, EXPORT_TOOL_NAMES, EXPORT_TOOL_SCHEMAS, __resetExportSessionJobs } from './export-tools';
 import { executeGenerateCommand } from './generate-tool-handlers';
 
 const draft = makeDraft(docFromTimeline({ fps: 30, width: 1920, height: 1080, items: [], selectedId: null, assets: [] }));
@@ -147,6 +147,7 @@ assert.strictEqual(readablePostedState?.items?.[0]?.src, '/media/uploads/readabl
 // ProjectDoc snapshot, while unreachable revoked blobs never enter preflight.
 const asyncNested = nestedExportContext();
 type CapturedExportSubmission = {
+  fps?: number;
   state?: ProjectDoc['timelines'][number];
   project?: ProjectDoc;
   timelineId?: string;
@@ -202,15 +203,25 @@ try {
   }) as typeof fetch;
   const syncNestedPromise = executeGenerateCommand(
     'submit_export',
-    { format: 'video', timelineId: 'root' },
+    { format: 'video', timelineId: 'root', fps: 24 },
     syncNested.ctx,
-  ) as Promise<{ ok?: boolean }>;
+  ) as Promise<{ ok?: boolean; status?: string; fps?: number; delivery?: string; sizeBytes?: number; next?: string }>;
   syncNested.doc.timelines[1]!.items[0]!.src = BLOB_B;
-  assert.strictEqual((await syncNestedPromise).ok, true);
+  const direct = await syncNestedPromise;
+  assert.strictEqual(direct.ok, true);
+  assert.strictEqual(direct.status, 'completed');
+  assert.strictEqual(direct.delivery, 'download-requested');
+  assert.strictEqual(direct.fps, 24);
+  assert.strictEqual(direct.sizeBytes, 5);
+  assert.ok(!('renderId' in direct));
+  assert.match(direct.next ?? '', /Do not poll/);
 } finally {
   globalThis.document = previousDocument;
 }
 const postedSyncNested = syncNestedBody as CapturedExportSubmission;
+assert.strictEqual(postedSyncNested.fps, 24);
+assert.strictEqual(postedSyncNested.state?.fps, 30, 'output cadence must not reinterpret a 30fps timeline');
+assert.strictEqual(postedSyncNested.project?.timelines.find(t => t.id === 'root')?.fps, 30);
 assert.strictEqual(postedSyncNested.timelineId, 'root');
 assert.strictEqual(postedSyncNested.state?.id, 'root');
 assert.strictEqual(postedSyncNested.project?.timelines[1]?.items[0]?.src, '/media/uploads/child-blob.png');
@@ -279,6 +290,30 @@ globalThis.fetch = (async () => new Response(JSON.stringify({ error: 'render job
 const missing = await execExportTool('track_export', { renderId: 'nope', action: 'status' }, ctx) as { error?: string; ok?: boolean };
 assert.ok(missing.error, 'unknown renderId should return an error field');
 assert.ok(!('ok' in missing), 'a transport error should not claim ok:true');
+
+// The Agent preserves queue failure details and rejects malformed status responses.
+const queueFailure = {
+  stage: 'queue', code: 'export_queue_full', retryable: true,
+  cleanupStatus: 'not-required', targetPath: null, message: 'Export queue is full',
+};
+globalThis.fetch = async () => Response.json({ failure: queueFailure }, { status: 429 });
+assert.deepStrictEqual(await execExportTool('submit_render_job', {}, ctx), {
+  error: queueFailure.message, code: queueFailure.code, retryable: true,
+});
+assert.deepStrictEqual(await fetchRenderJob('r-123'), {
+  error: queueFailure.message, code: queueFailure.code, retryable: true,
+});
+globalThis.fetch = async () => Response.json({ id: 'r-123', status: 'failed', progress: 0, failure: queueFailure });
+assert.deepStrictEqual(await execExportTool('track_export', { renderId: 'r-123', action: 'wait' }, ctx), {
+  ok: true, renderId: 'r-123', status: 'failed', progress: 0,
+  error: queueFailure.message, code: queueFailure.code, retryable: true,
+});
+globalThis.fetch = async () => Response.json({ id: 'r-123', status: 'invalid', progress: 10 });
+assert.deepStrictEqual(await execExportTool('track_export', { renderId: 'r-123', action: 'wait' }, ctx), {
+  error: 'track_export failed (200)',
+});
+globalThis.fetch = async () => { throw new Error('connection closed'); };
+assert.deepStrictEqual(await fetchRenderJob('r-123'), { error: 'connection closed' });
 
 // ── Schema requires action and supports renderIds/latest/onlyActive/timelineId/timeoutSeconds ──
 {
@@ -365,6 +400,7 @@ assert.ok(!('ok' in missing), 'a transport error should not claim ok:true');
 {
   __resetExportSessionJobs();
   const none = await execExportTool('track_export', { action: 'status' }, ctx) as { error?: string };
+  assert.match(none.error ?? '', /completed submit_export.*Do not submit a new render/);
   assert.ok(none.error?.includes('renderIds'), 'empty-session latest points at renderIds');
 }
 

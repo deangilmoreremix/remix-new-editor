@@ -95,6 +95,20 @@ describe('on the research card', () => {
     expect(draft.prospectPages['1'].published).toBe(true)
     expect(draft.prospectPages['1'].link).toContain('/p/page12345'); expect(draft.prospectPages['1'].link).toContain('c=1')
   })
+  it('01H: the personal link carries this prospect\'s approved city and industry, and nobody else\'s', async () => {
+    savePage.mockResolvedValue({ id: 'page12345', url: 'https://app.example/p/page12345' })
+    draft.contacts = [...draft.contacts, { id: '2', firstName: 'Zed', lastName: '', email: 'z@y.example', company: 'Other', website: 'https://other.example', address: '' }] as never
+    draft.campaign = { id: 'camp1', url: 'https://app.example/watch/abcd1234', links: [{ contactId: '1', link: 'https://app.example/watch/abcd1234?c=1' }, { contactId: '2', link: 'https://app.example/watch/abcd1234?c=2' }] } as never
+    await open()
+    draft.research['1'].overrides = { ...(draft.research['1'].overrides || {}), city: 'Tampa', industry: 'Plumbing' }
+    click($('[data-outreach-prospect-page-make]')); await flush(); redraw()
+    checkPage.mockResolvedValueOnce(true); click($('[data-outreach-prospect-page-check]')); await flush(); redraw()
+    const q = new URL(draft.prospectPages['1'].link).searchParams
+    expect(q.get('city')).toBe('Tampa'); expect(q.get('industry')).toBe('Plumbing'); expect(q.get('c')).toBe('1'); expect(q.get('firstname')).toBe('Mike')
+    // the second prospect has nothing approved: nothing of the first one appears on their link
+    const other = prospectPageLink({ ...draft.prospectPages['1'], published: true }, 'https://app.example/watch/abcd1234?c=2', draft.contacts[1] as never, panel.landingTokensFor(draft.contacts[1] as never))
+    expect(other).not.toContain('Tampa'); expect(other).not.toContain('Plumbing'); expect(other).toContain('firstname=Zed')
+  })
   it('does nothing and says why when the campaign has no video yet', async () => {
     draft.campaign = null as never
     await open()

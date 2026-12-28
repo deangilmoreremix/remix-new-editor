@@ -31,7 +31,7 @@ E-R existing and reusable · E-I existing but incomplete · E-V existing, awaiti
 | 6a | Postmill provider framework adapted to it; no auto-publish | PM + NEW | Adapter not built |
 | 7 | Openverse in existing stock providers | **Done, backend only** | `netlify/functions/openverse.js` + `/api/openverse/*` redirect + 5 passing tests in remix-new-editor. Files copied to OpenHiggsBolt, **tests not run there (no node_modules)**. Frontend picker (images and audio, provenance display, import into projects) not built |
 | 7a | Pexels and Pixabay stay operational | E-V | Unit tests pass (12/12 with Openverse); no live calls made |
-| 8 | Video Outreach, Video Pages, Puck, thumbnails, tracking | E-R | Preserve. Re-check latest status of PRs #546/#549/#544 and #390/#397/#400 before touching |
+| 8 | Video Outreach, Video Pages, editor, thumbnails, tracking | E-R | Preserve. Re-check latest status of PRs #546/#549/#544 and #390/#397/#400 before touching |
 | 9 | Full original Postmill port (frontend, backend, composer, calendar, agents, MCP, Designer, Creative Suite, brand, inbox, analytics, settings) | PM | Not started. Largest item; see Blockers |
 | 10 | Fix unresolved integration issues | E-I | Text alignment, fonts, codec limits, bulk concurrency, batch recovery, Scrapling, Beam, account isolation, entitlements: see tracker rows |
 
@@ -53,7 +53,7 @@ E-R existing and reusable · E-I existing but incomplete · E-V existing, awaiti
 | 20 Authorized MuAPI publish | BLOCKED until a test account and explicit approval |
 | 21 Calendar dates never trigger publishing | Not run (calendar not imported) |
 | 22 Postmill agents use SmartVideo tools | Not run |
-| 23-24 Puck Video Pages, entitlements | Not run |
+| 23-24 editor Video Pages, entitlements | Not run |
 | 25 Production builds and regressions | Not run for this change set |
 | 26 Cross-repo parity | `netlify/functions` Openverse files identical; rest pending |
 

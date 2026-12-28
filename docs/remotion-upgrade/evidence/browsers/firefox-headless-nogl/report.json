@@ -1,0 +1,20 @@
+{
+ "browser": "firefox",
+ "steps": {
+  "probe": {
+   "ok": true,
+   "ms": 1624,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+  },
+  "export-video": {
+   "ok": false,
+   "ms": 97,
+   "exportOk": false,
+   "reason": "unsupported-browser",
+   "error": "Firefox cannot export video in the page: WebGL is not available here (hardware acceleration is off, the graphics driver is blocklisted, or Firefox runs without a GPU or software GL), and the export draws 3D transforms with it. The video is not rendered on a server instead. Try a recent Chrome or Edge, or open this project there.",
+   "exportMs": 92
+  }
+ },
+ "version": "162.0.1",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+}

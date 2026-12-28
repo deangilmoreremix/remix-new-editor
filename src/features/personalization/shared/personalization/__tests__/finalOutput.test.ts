@@ -129,7 +129,7 @@ describe('webRenderUnsupportedMessage', () => {
     expect(message).toContain('MP4 (H.264)')
     expect(message).toMatch(/Chrome/)
     expect(message).toMatch(/Firefox/)
-    expect(message).toMatch(/WebM\/VP9/)
+    expect(message).toMatch(/verified in current Chrome and Firefox/)
   })
 
   it('is still actionable without a profile', () => {

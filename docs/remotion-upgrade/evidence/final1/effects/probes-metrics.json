@@ -1,0 +1,47 @@
+{
+ "cornerpin": {
+  "parity": 0.0,
+  "effect_preview": 45.13,
+  "effect_export": 45.13
+ },
+ "tile": {
+  "parity": 0.0,
+  "effect_preview": 0.06,
+  "effect_export": 0.0
+ },
+ "chromatic": {
+  "parity": 0.0,
+  "effect_preview": 9.55,
+  "effect_export": 9.53
+ },
+ "pixelate": {
+  "parity": 0.0,
+  "effect_preview": 10.0,
+  "effect_export": 10.0
+ },
+ "scanlines": {
+  "parity": 0.0,
+  "effect_preview": 52.99,
+  "effect_export": 52.99
+ },
+ "duotone": {
+  "parity": 0.0,
+  "effect_preview": 71.11,
+  "effect_export": 71.11
+ },
+ "halftone": {
+  "parity": 0.0,
+  "effect_preview": 78.13,
+  "effect_export": 78.13
+ },
+ "gridlines": {
+  "parity": 0.0,
+  "effect_preview": 12.16,
+  "effect_export": 12.16
+ },
+ "starburst": {
+  "parity": 0.34,
+  "effect_preview": 41.61,
+  "effect_export": 41.95
+ }
+}

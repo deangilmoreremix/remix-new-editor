@@ -16,6 +16,10 @@ export const TERMINAL = Object.freeze(new Set(['complete', 'failed', 'cancelled'
 const ACTIVE = new Set(['queued', 'running']);
 /** Batch sizes the product targets; each is gated on a measured benchmark before it is switched on (see docs/video-outreach/BENCHMARK.md). */
 export const BATCH_TARGETS = Object.freeze([30, 100, 250, 500]);
+/** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured. */
+export const ENABLED_BATCH = 30;
+/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps 60 profiles (research/store.js). */
+export const QUICK_BATCH = 50;
 
 const blank = (contactId, identity, depth, jobId, now) => ({
   contactId: String(contactId), identity, depth, jobId, status: 'queued', startedAt: now, updatedAt: now, attempts: 1, progress: null, error: '',
@@ -31,10 +35,10 @@ export function begin(research, contact, { jobId, depth = 'quick', now = new Dat
   const id = String(contact.id);
   const prev = research?.[id];
   if (prev && ACTIVE.has(prev.status) && prev.identity === el.identity && DEPTHS[prev.depth] >= DEPTHS[depth]) return { research, started: false, reason: 'already running', jobId: prev.jobId };
-  // The user's choices belong to THAT business: they carry over a refresh of the same site, never onto a different one (the website was changed).
+  // The user's choices (and the campaign review decision) belong to THAT business: they carry over a refresh of the same site, never onto a different one (the website was changed).
   const same = prev && prev.identity === el.identity;
   const rec = { ...blank(id, el.identity, depth, jobId, now), ...(prev ? { attempts: (prev.attempts || 0) + 1 } : {}),
-    ...(same ? { approved: prev.approved, overrides: prev.overrides, rejectedAssets: prev.rejectedAssets, selectedBackground: prev.selectedBackground, snapshot: prev.snapshot } : {}) };
+    ...(same ? { approved: prev.approved, overrides: prev.overrides, rejectedAssets: prev.rejectedAssets, selectedBackground: prev.selectedBackground, snapshot: prev.snapshot, ...(prev.review ? { review: prev.review } : {}) } : {}) };
   return { research: put(research, id, rec), started: true, reason: '', jobId };
 }
 
@@ -115,6 +119,8 @@ export function planBatch({ contacts, selectedIds = null, research = {}, depth =
     const rec = research?.[String(c.id)];
     if (!el.ok) skipped.push({ contactId: String(c.id), reason: el.reason });
     else if (rec && ACTIVE.has(rec.status) && rec.identity === el.identity && DEPTHS[rec.depth] >= DEPTHS[depth]) skipped.push({ contactId: String(c.id), reason: 'already being researched' });
+    // A finished prospect whose stored result is still valid at this depth is left exactly as it is (no new job id, no rewritten record): running a batch twice does nothing the second time.
+    else if (!refresh && rec?.status === 'complete' && rec.identity === el.identity && DEPTHS[rec.depth] >= DEPTHS[depth] && cacheSatisfies(cache(el.identity), { website: c.website, depth }, { now }).ok) skipped.push({ contactId: String(c.id), reason: 'already researched' });
     else eligible.push({ contact: c, identity: el.identity });
   }
   const groups = new Map();

@@ -20,6 +20,10 @@
 //   sender                   { name, title } from the Page step, for the name strap
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
+import { MAX_VOICEOVERS, newVoiceover } from '../../lib/outreach/audioInserts.js';
+import { audioLibraryControls } from './AudioControls.js';
+import { EXPORT_FORMATS, EXPORT_RESOLUTIONS, EXPORT_FPS, formatBytes } from '../../lib/outreach/exportPlan.js';
+import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -52,6 +56,13 @@ export function renderEditorTools(o) {
     t.addEventListener('click', () => o.setTab(k));
     tabs.appendChild(t);
   });
+  if (o.history) {
+    // Undo / redo of the recipe (the recording itself is never changed, so stepping back is always safe).
+    const undo = btn('Undo', { attr: 'data-edit-undo' }); undo.disabled = !o.history.canUndo(); undo.title = 'Undo the last change';
+    const redo = btn('Redo', { attr: 'data-edit-redo' }); redo.disabled = !o.history.canRedo(); redo.title = 'Redo the change you undid';
+    undo.addEventListener('click', () => o.history.undo()); redo.addEventListener('click', () => o.history.redo());
+    tabs.append(undo, redo);
+  }
   box.appendChild(tabs);
   const body = el('div', 'flex flex-col gap-3');
   const pane = { cut, look, background, audio, captions, add, broll, chapters, exportTab }[o.tab === 'export' ? 'exportTab' : o.tab] || cut;
@@ -125,6 +136,27 @@ function timeRange(item, o, onChange) {
 
 // ---------------------------------------------------------------- panes
 
+// The last details read (the panel can be redrawn without reading the file again).
+let detailsCache = null;
+/** Video details (MediaInfo, in the browser) for the recording or imported video this edit starts from. */
+function detailsPanel(body, o) {
+  const box = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
+  box.setAttribute('data-video-details', '');
+  box.appendChild(heading('Video details'));
+  const rows = el('dl', 'grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1 text-xs');
+  const paint = (rowsList) => { rows.replaceChildren(); rowsList.forEach(([k, v]) => { const dt = el('dt', 'text-white/50', k); const dd = el('dd', 'text-white/85', v); dd.setAttribute('data-detail', k); rows.append(dt, dd); }); };
+  const go = btn('Show video details', { attr: 'data-video-details-read' });
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Reading…';
+    try { const r = await o.actions.mediaDetails(); if (r) { detailsCache = r; paint(r.rows); } go.textContent = 'Read again'; }
+    catch { go.textContent = 'Could not read this video'; }
+    go.disabled = false;
+  });
+  if (detailsCache && detailsCache.src === o.sourceUrl) paint(detailsCache.rows);
+  box.append(go, rows, note('Read by MediaInfo in your browser (WebAssembly). Nothing is uploaded.'));
+  body.appendChild(box);
+}
+
 function cut(body, o) {
   body.appendChild(o.cutPanel);
   const sil = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
@@ -139,10 +171,74 @@ function cut(body, o) {
   });
   sil.appendChild(row);
   body.appendChild(sil);
+  splitTools(body, o);
+  if (o.actions.mediaDetails) detailsPanel(body, o);
   const tr = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
   tr.appendChild(heading('Transitions'));
   tr.appendChild(choices('Where pieces meet', TRANSITIONS, o.edit.transition, (k) => o.update((e) => { e.transition = k; }), 'data-transition'));
   body.appendChild(tr);
+}
+
+// What the Freeze hold slider shows before a freeze frame exists.
+let holdPref = 1;
+const r1 = (n) => Math.round(n * 100) / 100;
+
+/** Split at the playhead, put the parts in a new order, and hold a frame. All of it runs in the FFmpeg finishing pass when you apply. */
+function splitTools(body, o) {
+  const f = o.edit.finish;
+  const total = Number(o.seconds) || 0;
+  const parts = f.segments.length ? f.segments : (total > 0 ? [[0, r1(total)]] : []);
+  const wrap = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
+  wrap.setAttribute('data-split-tools', '');
+  wrap.appendChild(heading('Split, reorder and freeze frame'));
+  const msg = el('p', 'text-[11px] text-amber-300 empty:hidden'); msg.setAttribute('role', 'status'); msg.setAttribute('data-split-msg', '');
+  const set = (fn) => o.update((e) => { fn(e.finish); const sg = e.finish.segments; if (sg.length === 1 && sg[0][0] <= 0.05 && sg[0][1] >= total - 0.05) e.finish.segments = []; });
+  const at = () => r1(Number(o.now()) || 0);
+
+  const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const split = btn('Split at playhead', { primary: true, attr: 'data-split-here' });
+  split.disabled = f.segments.length >= MAX_SEGMENTS || (!f.segments.length && !(total > 0));
+  split.addEventListener('click', () => {
+    const t = at();
+    const i = parts.findIndex(([a, b]) => t - a >= MIN_PART && b - t >= MIN_PART);
+    if (i < 0) { msg.textContent = `Move the playhead at least ${MIN_PART} s inside a part first (play, or step with , and .), then split.`; return; }
+    set((fin) => { const next = parts.map((p) => [...p]); next.splice(i, 1, [parts[i][0], t], [t, parts[i][1]]); fin.segments = next; });
+  });
+  const join = btn('Join all parts', { attr: 'data-split-join' });
+  join.disabled = !f.segments.length;
+  join.addEventListener('click', () => set((fin) => { fin.segments = []; }));
+  row.append(split, join, el('span', 'text-white/50', `at ${at().toFixed(2)} s \u00b7 ${parts.length} part${parts.length === 1 ? '' : 's'} (up to ${MAX_SEGMENTS})`));
+  wrap.append(row, msg);
+
+  const list = el('div', 'flex flex-col gap-1 text-xs'); list.setAttribute('data-split-parts', '');
+  parts.forEach(([a, b], i) => {
+    const r = el('div', 'flex flex-wrap items-center gap-2 text-white/75');
+    r.setAttribute('data-split-part', String(i));
+    const mv = (to) => set((fin) => { const next = parts.map((p) => [...p]); const [x] = next.splice(i, 1); next.splice(to, 0, x); fin.segments = next; });
+    const up = btn('Earlier', { attr: 'data-split-earlier' }); up.disabled = i === 0; up.setAttribute('data-split-earlier', String(i)); up.addEventListener('click', () => mv(i - 1));
+    const dn = btn('Later', {}); dn.disabled = i === parts.length - 1; dn.setAttribute('data-split-later', String(i)); dn.addEventListener('click', () => mv(i + 1));
+    const rm = btn('Delete part', {}); rm.disabled = parts.length < 2; rm.setAttribute('data-split-delete', String(i));
+    rm.addEventListener('click', () => set((fin) => { fin.segments = parts.filter((_, k) => k !== i).map((p) => [...p]); }));
+    r.append(el('span', 'w-44 tabular-nums', `Part ${i + 1}: ${a.toFixed(2)} s to ${b.toFixed(2)} s (${(b - a).toFixed(2)} s)`), up, dn, rm);
+    list.appendChild(r);
+  });
+  wrap.appendChild(list);
+
+  const z = f.freeze;
+  const fr = el('div', 'flex flex-col gap-2 pt-1');
+  fr.append(slider('Freeze for', z ? z.hold : holdPref, { min: FREEZE_RANGE[0], max: FREEZE_RANGE[1], step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-freeze-hold' },
+    (v, soft) => { holdPref = v; if (z) o.update((e) => { if (e.finish.freeze) e.finish.freeze.hold = v; }, { soft }); }));
+  const frow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const go = btn(z ? 'Move freeze to playhead' : 'Freeze frame at playhead', { primary: true, attr: 'data-freeze-here' });
+  go.addEventListener('click', () => o.update((e) => { e.finish.freeze = { at: at(), hold: z ? z.hold : holdPref }; }));
+  const off = btn('Remove freeze', { attr: 'data-freeze-remove' }); off.disabled = !z;
+  off.addEventListener('click', () => o.update((e) => { e.finish.freeze = null; }));
+  frow.append(go, off, el('span', 'text-white/50', z ? `Holding the picture at ${z.at.toFixed(2)} s for ${z.hold.toFixed(1)} s (sound is silent meanwhile)` : 'No freeze frame'));
+  fr.appendChild(frow);
+  wrap.appendChild(fr);
+  const out = finishedDuration(f, total);
+  wrap.appendChild(note(`${frameReadout(at(), o.fps)}. Finished length after parts, freeze and speed: ${out > 0 ? `${out.toFixed(2)} s` : 'worked out when you apply'}. Part times are on the video as it plays in this preview (after your trim and cuts); change the trim or cuts later and check the parts again. Everything is done by FFmpeg when you press Apply edits.`));
+  body.appendChild(wrap);
 }
 
 function look(body, o) {
@@ -211,6 +307,7 @@ function pictureFinish(body, o) {
   const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
   body.append(
     heading('Finishing touches (FFmpeg, when you apply)'),
+    slider('Playback speed (sound and picture)', f.speed, { min: 0.5, max: 2, step: 0.25, show: (v) => `${v.toFixed(2).replace(/0$/, '')}×`, attr: 'data-finish-speed' }, set('speed')),
     slider('Sharpen', f.sharpen, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-finish-sharpen' }, set('sharpen')),
     slider('Shadows', f.shadows, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-shadows' }, set('shadows')),
     slider('Highlights', f.highlights, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-highlights' }, set('highlights')),
@@ -221,14 +318,45 @@ function pictureFinish(body, o) {
   );
 }
 
+// The last before/after listen (object URLs), kept so the panel can be redrawn without losing it.
+let rnPreview = null;
+/** Background noise removal with the RNNoise model (off by default): strength, a before/after listen and the size note. */
+function rnnoiseControls(f, o) {
+  const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/[0.08] p-3');
+  box.setAttribute('data-finish-rnnoise-box', '');
+  box.append(
+    el('div', 'text-xs font-bold text-white/85', 'Remove background noise (model)'),
+    slider('Strength', f.rnnoise, { min: 0, max: 1, step: 0.05, show: (v) => (v === 0 ? 'Off' : `${Math.round(v * 100)}%`), attr: 'data-finish-rnnoise' }, (v, soft) => o.update((e) => { e.finish.rnnoise = v; }, { soft })),
+    note('Takes out a fan, street, keyboard or room noise as well as hiss, using a small model that runs in your browser (RNNoise). It is off until you raise Strength. The first time it downloads about 149 KB, which your browser keeps; your sound never leaves this device. A voice can sound a little thinner at full strength, so listen first. If your browser cannot run it, Apply skips it and says so.'),
+  );
+  const row = el('div', 'flex flex-wrap items-center gap-2');
+  const listen = btn('Listen: before and after', { attr: 'data-finish-rnnoise-preview' });
+  listen.addEventListener('click', async () => {
+    if (!o.actions?.denoisePreview) return;
+    const r = await o.actions.denoisePreview(f.rnnoise > 0 ? f.rnnoise : 0.8);
+    if (r) { rnPreview = r; o.update(() => {}); }
+  });
+  row.appendChild(listen);
+  box.appendChild(row);
+  if (rnPreview) {
+    const player = (label, url, attr) => { const w = el('label', 'flex items-center gap-2 text-xs text-white/65'); const a = el('audio'); a.controls = true; a.src = url; a.setAttribute(attr, ''); a.className = 'h-8 flex-1'; w.append(el('span', 'w-14', label), a); return w; };
+    box.append(player('Before', rnPreview.before, 'data-rnnoise-before'), player('After', rnPreview.after, 'data-rnnoise-after'), note(`The first ${Math.round(rnPreview.seconds)} seconds of your sound. Apply cleans the whole video.`));
+  }
+  return box;
+}
+
 /** Sound finishing: fades, a mute for chosen sections, and light clean-up, run by FFmpeg in the browser when you apply. */
 function soundFinish(body, o) {
   const f = o.edit.finish;
+  const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
   body.append(
     heading('Finishing touches (FFmpeg, when you apply)'),
     check('Reduce steady background noise (mild: a hum or fan, not a voice)', f.noise, (on) => o.update((e) => { e.finish.noise = on; }), 'data-finish-noise'),
+    rnnoiseControls(f, o),
     check('Clearer voice (thins rumble and mud, lifts the presence)', f.voice, (on) => o.update((e) => { e.finish.voice = on; }), 'data-finish-voice'),
     check('Even out loud and quiet words', f.compress, (on) => o.update((e) => { e.finish.compress = on; }), 'data-finish-compress'),
+    slider('Bass', f.bass, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-bass' }, set('bass')),
+    slider('Treble', f.treble, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-treble' }, set('treble')),
     slider('Fade in', f.fadeIn, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadein' }, (v, soft) => o.update((e) => { e.finish.fadeIn = v; }, { soft })),
     slider('Fade out', f.fadeOut, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadeout' }, (v, soft) => o.update((e) => { e.finish.fadeOut = v; }, { soft })),
   );
@@ -292,20 +420,46 @@ function audio(body, o) {
     check('Make it louder and even (loudness to -16 LUFS with FFmpeg when you apply)', a.louder, (on) => o.update((e) => { e.audio.louder = on; }), 'data-audio-louder'),
   );
   soundFinish(body, o);
-  body.append(heading('Background music'));
-  if (a.music) {
-    const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
-    const rm = btn('Remove'); rm.addEventListener('click', () => o.update((e) => { e.audio.music = null; }));
-    row.append(el('span', 'text-white/80', `♪ ${a.music.name}`), rm);
-    body.append(row, slider('Music volume', a.music.volume, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-music-volume' }, (v, soft) => o.update((e) => { e.audio.music.volume = v; }, { soft })));
-  } else {
-    body.appendChild(filePick('Add music', 'audio/*', async (file) => {
-      const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
-      if (src) o.update((e) => { e.audio.music = { src, name: file.name, volume: 0.15, duration }; });
-    }, 'data-music-file'));
-    body.appendChild(note('Music plays quietly under your voice. Use music you have the rights to.'));
-  }
+  audioLibraryControls(body, o, { el, btn, slider, check, note, heading }); // music, ducking, sound effects, the free library, credits
+  voiceoverControls(body, o);
 }
+
+/** Voiceover insertion: a recorded, uploaded or locally spoken (Kokoro, free) clip placed at the playhead and mixed over the recording. */
+function voiceoverControls(body, o) {
+  const list = o.edit.audio.voiceovers || [];
+  body.append(heading('Voiceovers'));
+  list.forEach((v, i) => {
+    const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+    row.setAttribute('data-voiceover-row', v.id);
+    const rm = btn('Remove', { attr: 'data-voiceover-remove' });
+    rm.addEventListener('click', () => o.update((e) => { e.audio.voiceovers = e.audio.voiceovers.filter((_, j) => j !== i); }));
+    row.append(el('span', 'text-white/80', `\u{1F399} ${v.name} at ${fmt(v.at)}${v.duration ? ` (${v.duration.toFixed(1)} s)` : ''}`), rm);
+    body.append(row, slider('Voiceover volume', v.volume, { min: 0, max: 1, show: (x) => `${Math.round(x * 100)}%`, attr: 'data-voiceover-volume' }, (x, soft) => o.update((e) => { e.audio.voiceovers[i].volume = x; }, { soft })));
+  });
+  const full = list.length >= MAX_VOICEOVERS;
+  const add = (src, name, duration) => o.update((e) => { e.audio.voiceovers = [...e.audio.voiceovers, newVoiceover({ src, name, at: Math.max(0, o.now() || 0), duration, volume: 1 })]; });
+  const pick = filePick('Add a voiceover (recording or audio file) at the playhead', 'audio/*', async (file) => {
+    const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
+    if (src) add(src, file.name.replace(/\.[^.]+$/, ''), duration);
+  }, 'data-voiceover-file');
+  if (full) pick.querySelectorAll('input,button').forEach((n) => { n.disabled = true; });
+  body.append(pick);
+  if (o.actions.speakVoiceover) {
+    const row = el('div', 'flex flex-wrap items-center gap-2');
+    const text = el('input', 'min-w-[12rem] flex-1 rounded-lg border border-white/10 bg-transparent px-2 py-1 text-xs text-white/85');
+    text.type = 'text'; text.placeholder = 'Type what to say (free local voice)'; text.setAttribute('data-voiceover-text', ''); text.setAttribute('aria-label', 'Voiceover text');
+    const go = btn('Speak it at the playhead', { attr: 'data-voiceover-speak' }); go.disabled = full;
+    go.addEventListener('click', async () => {
+      const t = text.value.trim(); if (!t) return;
+      const r = await o.actions.speakVoiceover(t);
+      if (r?.src) add(r.src, t.slice(0, 40), r.duration || 0);
+    });
+    row.append(text, go);
+    body.append(row);
+  }
+  body.append(note(`Voiceovers are mixed over your recording at the time shown. Up to ${MAX_VOICEOVERS}. The spoken ones use the free voice that runs in your browser.`));
+}
+
 
 function captions(body, o) {
   const c = o.edit.captions;
@@ -545,7 +699,31 @@ function devicePresets(o) {
   return wrap;
 }
 
+// Format, resolution, frame rate and the estimated file size. Only what this browser can encode is offered (o.exportInfo()).
+function outputChoices(body, o) {
+  const info = o.exportInfo?.();
+  if (!info) return;
+  const set = (patch) => o.update((e) => { e.output = { ...e.output, ...patch }; });
+  const wrap = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
+  wrap.setAttribute('data-export-output', '');
+  const formats = EXPORT_FORMATS.map((f) => [f.id, `${f.label}${info.support && info.support.formats[f.id]?.ok === false ? ' (not in this browser)' : ''}`]);
+  wrap.append(
+    choices('Format', formats.filter(([id]) => !info.support || info.support.formats[id]?.ok !== false || id === info.output.format), info.output.format, (k) => set({ format: k }), 'data-export-format'),
+    choices('Resolution', EXPORT_RESOLUTIONS, info.output.resolution, (k) => set({ resolution: k }), 'data-export-resolution'),
+    choices('Frame rate', EXPORT_FPS.map((f) => [String(f), `${f} fps`]), String(info.output.fps), (k) => set({ fps: Number(k) }), 'data-export-fps'),
+  );
+  const size = el('p', 'text-xs text-white/70', `${info.size.width}×${info.size.height}, ${fmt(info.seconds)} long: up to about ${formatBytes(info.estimate.bytes)}. A quiet picture comes out smaller.`);
+  size.setAttribute('data-export-estimate', '');
+  wrap.appendChild(size);
+  const chosen = info.support?.formats[info.output.format];
+  if (chosen && !chosen.ok) wrap.appendChild(el('p', 'text-[11px] text-amber-300', `${chosen.reason} ${info.format !== info.output.format ? `${info.format.toUpperCase()} will be made instead.` : ''}`));
+  info.warnings.forEach((w) => { const p = el('p', `text-[11px] ${w.severity === 'blocker' ? 'text-red-300' : 'text-amber-300'}`, w.message); p.setAttribute('data-export-warning', w.id); p.setAttribute('role', 'status'); wrap.appendChild(p); });
+  wrap.appendChild(note('Rendered and encoded in this browser (WebCodecs); nothing is uploaded for it and nothing paid is used. Louder sound, noise removal, speed and the file-size presets below finish with FFmpeg and always make an MP4.'));
+  body.appendChild(wrap);
+}
+
 function exportTab(body, o) {
+  outputChoices(body, o);
   body.append(
     devicePresets(o),
     choices('File size', QUALITY.map(([k, n]) => [k, n]), o.edit.quality, (k) => o.update((e) => { e.quality = k; }), 'data-export-quality'),

@@ -1,0 +1,9 @@
+PASS gs-char@90: preview==export :: MAD=0.502 text-region MAD=2.05 lit pixels preview/export=1.01 (22041/21869)
+PASS gs-char-early@5: preview==export :: MAD=0.090 text-region MAD=3.03 lit pixels preview/export=1.03 (816/791)
+PASS gs-char-early@30: preview==export :: MAD=0.213 text-region MAD=3.00 lit pixels preview/export=1.02 (7049/6889)
+PASS gs-char-outline@90: preview==export :: MAD=0.615 text-region MAD=2.41 lit pixels preview/export=1.00 (40296/40256)
+PASS gs-word@90: preview==export :: MAD=0.561 text-region MAD=2.32 lit pixels preview/export=1.01 (31193/30859)
+PASS gs-line@90: preview==export :: MAD=0.566 text-region MAD=2.34 lit pixels preview/export=1.01 (31168/30921)
+PASS gs-settled-char@140: preview==export :: MAD=0.547 text-region MAD=2.25 lit pixels preview/export=1.01 (31093/30805)
+PASS gs-settled-word@140: preview==export :: MAD=0.561 text-region MAD=2.32 lit pixels preview/export=1.01 (31193/30859)
+8/8 passed

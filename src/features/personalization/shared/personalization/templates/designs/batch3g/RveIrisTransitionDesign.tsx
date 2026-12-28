@@ -17,14 +17,18 @@ import { IrisTransition } from '../../_upstream/rve-iris-transition/IrisTransiti
 import type { RemotionDesignComponentProps } from '../../types'
 import { RveDesignStage } from '../rveSharedDesign'
 import { BrandCardContent, TRANSPARENT_SCENE, brandPalette } from './batch3gShared'
+import { outsideCircleStyle, useWebExportCompat } from '../webExportCompat/compat'
 
 export const RveIrisTransitionDesign: React.FC<RemotionDesignComponentProps> = (props) => {
   const palette = brandPalette(props)
+  // Export only: the web renderer does not draw a sized radial gradient, so the outside layer is a fill with a clip-path hole.
+  const exporting = useWebExportCompat()
   return (
     <RveDesignStage designId="rve-iris-transition" props={props}>
       <IrisTransition
         backgroundColor="transparent"
         irisOutsideColor={palette.deep}
+        outsideStyle={exporting ? ({ radiusPx, width, height }) => outsideCircleStyle({ width, height, radius: radiusPx, color: palette.deep }) : undefined}
         sceneA={{ background: palette.cardBackground, content: <BrandCardContent props={props} /> }}
         sceneB={TRANSPARENT_SCENE}
       />

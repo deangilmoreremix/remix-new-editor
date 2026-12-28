@@ -1,0 +1,2 @@
+Decoded MP4 frame vs still-export of the same frame (mean abs RGB diff, 0-255): {15: 1.21, 60: 1.26, 120: 1.26}
+Decoded MP4 frame vs still of a DIFFERENT frame: {'15v60': 9.02, '60v120': 2.23, '15v120': 8.98}

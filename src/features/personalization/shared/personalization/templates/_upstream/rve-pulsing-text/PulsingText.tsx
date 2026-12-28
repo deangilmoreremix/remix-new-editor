@@ -49,6 +49,8 @@
 // adapter can instead pass `glowFilter: "none"` plus a `box-shadow` glow,
 // which both the preview and the rasteriser draw identically.
 //
+// EDITED AGAIN (slice designs4, hash re-pinned on purpose): the optional `exportGlow` prop (export-only halo drawn as an SVG, see its comment).
+//
 // NOT TOUCHED: the per-character pulse and opacity interpolations (lines
 // 33-50, including the upstream's negative-modulo behaviour before each
 // character's delay), the 6-frame stagger, the weights and the stacking.
@@ -76,6 +78,12 @@ export type PulsingTextProps = {
   glowFilter?: string;
   /** ADDED. Not set upstream. */
   glowShadow?: string;
+  /**
+   * ADDED (slice designs4, export only). The web renderer draws a box-shadow's blur but ignores its spread radius, so the halo came out
+   * as a thin ring around a hard disc. With this prop each halo gets an inline SVG that draws the same shadow (a circle grown by `spread`,
+   * Gaussian-blurred with sigma = blur / 2, with the disc itself cut out as a browser clips an outer shadow) and `glowShadow` is not written.
+   */
+  exportGlow?: { color: string; blur: number; spread: number; size: number };
 };
 
 export const defaultPulsingTextProps: Required<Omit<PulsingTextProps, "glowShadow">> = {
@@ -97,8 +105,11 @@ export const PulsingText: React.FC<PulsingTextProps> = ({
   glowColor = defaultPulsingTextProps.glowColor,
   glowFilter = defaultPulsingTextProps.glowFilter,
   glowShadow,
+  exportGlow,
 }) => {
   const frame = useCurrentFrame();
+  // ADDED (export only): unique prefix for the SVG ids of `exportGlow` (two instances in one document must not share ids).
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   // `fps` is read but unused upstream too; kept verbatim.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { fps } = useVideoConfig();
@@ -164,11 +175,44 @@ export const PulsingText: React.FC<PulsingTextProps> = ({
                 background: glowColor,
                 borderRadius: "50%",
                 filter: glowFilter,
-                ...(glowShadow ? { boxShadow: glowShadow } : null),
+                ...(glowShadow && !exportGlow ? { boxShadow: glowShadow } : null),
                 opacity: opacity,
                 zIndex: 1,
               }}
-            />
+            >
+              {exportGlow ? (
+                <svg
+                  width={exportGlow.size + (exportGlow.spread + exportGlow.blur * 2) * 2}
+                  height={exportGlow.size + (exportGlow.spread + exportGlow.blur * 2) * 2}
+                  viewBox={`0 0 ${exportGlow.size + (exportGlow.spread + exportGlow.blur * 2) * 2} ${exportGlow.size + (exportGlow.spread + exportGlow.blur * 2) * 2}`}
+                  style={{ position: "absolute", left: -(exportGlow.spread + exportGlow.blur * 2), top: -(exportGlow.spread + exportGlow.blur * 2), overflow: "visible" }}
+                >
+                  <defs>
+                    <filter id={`pt-glow-${uid}-${i}`} x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation={exportGlow.blur / 2} />
+                    </filter>
+                    <mask id={`pt-hole-${uid}-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                      <rect x="0" y="0" width="100%" height="100%" fill="#fff" />
+                      <circle
+                        cx={exportGlow.spread + exportGlow.blur * 2 + exportGlow.size / 2}
+                        cy={exportGlow.spread + exportGlow.blur * 2 + exportGlow.size / 2}
+                        r={exportGlow.size / 2}
+                        fill="#000"
+                      />
+                    </mask>
+                  </defs>
+                  <g mask={`url(#pt-hole-${uid}-${i})`}>
+                    <circle
+                      cx={exportGlow.spread + exportGlow.blur * 2 + exportGlow.size / 2}
+                      cy={exportGlow.spread + exportGlow.blur * 2 + exportGlow.size / 2}
+                      r={exportGlow.size / 2 + exportGlow.spread}
+                      fill={exportGlow.color}
+                      filter={`url(#pt-glow-${uid}-${i})`}
+                    />
+                  </g>
+                </svg>
+              ) : null}
+            </div>
           </div>
         );
       })}

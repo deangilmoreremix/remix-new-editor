@@ -16,7 +16,7 @@ type Row = { id: string; settings?: { source?: string; cinegenProjectId?: string
 /** Fired when a card is opened while a project is already open (the app shell switches projects). */
 export const OPEN_PROJECT_EVENT = 'remix:cinegen-open-project';
 
-export function createOverviewDeps(o: { onOpenProject: (cinegenProjectId: string) => void; onToast?: (msg: string, kind?: string) => void; onPublish?: () => void }) {
+export function createOverviewDeps(o: { onOpenProject: (cinegenProjectId: string) => void; onToast?: (msg: string, kind?: string) => void; onPublish?: () => void; openFollowup?: typeof openCinegenFollowup }) {
   const toast = o.onToast ?? (() => {});
   const open = (row?: Row) => {
     const id = row?.settings?.cinegenProjectId;
@@ -27,7 +27,7 @@ export function createOverviewDeps(o: { onOpenProject: (cinegenProjectId: string
     navigate: (page: string) => import('../../../lib/router.js').then((m) => m.navigate(page)),
     onToast: toast,
     onUnreadChanged: () => window.dispatchEvent(new Event('remix:notifications-changed')),
-    openFollowup: openCinegenFollowup, // Create follow-up builds a CineGen project (also for videos made elsewhere)
+    openFollowup: o.openFollowup ?? openCinegenFollowup, // Create follow-up builds a CineGen project (also for videos made elsewhere); the overview passes the one that offers the clip chooser first
   };
   return {
     getClient,

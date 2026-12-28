@@ -1,9 +1,11 @@
 import { constants as fsConstants } from 'node:fs';
 import { copyFile, link, readdir, stat, unlink } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { ffmpegBin } from '../media-binaries.ts';
 import { ffmpegThreadArgs, spawnMediaProcess } from '../media-process.ts';
 import { isSafeUploadName } from '../media-dir.ts';
+import { H264_HARDWARE_MAX_DIMENSION } from '../../src/export/mediaSettings.ts';
 import {
   h264EncoderAttempts,
   h264EncoderFallbackReason,
@@ -123,8 +125,7 @@ export async function unlinkWithRetry(path: string, attempts = 3, delayMs = 100)
   }
 }
 
-/** Remove only expired async-export artifacts; ordinary user media is never matched. */
-export async function cleanupStaleExportFiles(
+/** Remove only expired async-export artifacts; ordinary user media is never matched. */export async function cleanupStaleExportFiles(
   directory: string,
   options: CleanupStaleExportOptions = {},
 ): Promise<number> {
@@ -147,6 +148,52 @@ export async function cleanupStaleExportFiles(
       const info = await stat(path);
       if (now - info.mtimeMs < retentionMs) continue;
       if (await options.shouldRetain?.(match[1])) continue;
+      await unlinkWithRetry(path);
+      removed += 1;
+    } catch (error) {
+      if (errorCode(error) === 'ENOENT') continue;
+      options.onError?.(path, error);
+    }
+  }
+  return removed;
+}
+
+const RETAINED_EXPORT_FILENAME = /^openchatcut-export-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:mp4|webm|mov|mp3|wav)$/i;
+export const RETAINED_EXPORT_TTL_MS = 24 * 60 * 60_000;
+
+interface CleanupRetainedExportOptions {
+  directory?: string;
+  now?: number;
+  ttlMs?: number;
+  onError?: (path: string, error: unknown) => void;
+}
+
+/**
+ * Remove sync-export renders that were kept because the render succeeded but the
+ * download to the client failed (see the `/export` route). They live in `tmpdir()`
+ * under a fresh UUID that no route addresses, so nothing else ever collects them;
+ * without this bound a failed multi-GB download would leak disk permanently.
+ */
+export async function cleanupRetainedExportOutputs(
+  options: CleanupRetainedExportOptions = {},
+): Promise<number> {
+  const directory = options.directory ?? tmpdir();
+  const now = options.now ?? Date.now();
+  const ttlMs = Math.max(0, options.ttlMs ?? RETAINED_EXPORT_TTL_MS);
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (errorCode(error) === 'ENOENT') return 0;
+    throw error;
+  }
+  let removed = 0;
+  for (const entry of entries) {
+    if (!entry.isFile() || !RETAINED_EXPORT_FILENAME.test(entry.name)) continue;
+    const path = join(directory, entry.name);
+    try {
+      const info = await stat(path);
+      if (now - info.mtimeMs < ttlMs) continue;
       await unlinkWithRetry(path);
       removed += 1;
     } catch (error) {
@@ -272,6 +319,7 @@ export async function retimeFps(
   targetFps: number,
   codec: 'h264' | 'vp8',
   targetBitrate: number,
+  outputSize?: { width: number; height: number },
   signal?: AbortSignal,
 ): Promise<H264EncoderOutcome | undefined> {
   await unlink(output).catch(() => {});
@@ -288,7 +336,7 @@ export async function retimeFps(
       ], signal);
       return undefined;
     }
-    return await retimeH264(base, input, output, targetFps, targetBitrate, signal);
+    return await retimeH264(base, input, output, targetFps, targetBitrate, outputSize, signal);
   } catch (error) {
     await unlink(output).catch(() => {});
     throw error;
@@ -301,11 +349,22 @@ async function retimeH264(
   output: string,
   targetFps: number,
   targetBitrate: number,
+  outputSize: { width: number; height: number } | undefined,
   signal?: AbortSignal,
 ): Promise<H264EncoderOutcome> {
-  const preferred = await resolveH264Encoder(ffmpegBin());
+  const probed = await resolveH264Encoder(ffmpegBin());
   let fallbackReason: string | undefined;
   let lastError: unknown;
+  // Same cap the render pass applies (remotion/render.mjs): a hardware
+  // encoder cannot take a frame above 4096 px per side, so trying it here only
+  // wastes a full pass and replaces the render's accurate "frame too large"
+  // reason with a misleading "device unavailable".
+  const oversized = outputSize !== undefined
+    && (outputSize.width > H264_HARDWARE_MAX_DIMENSION || outputSize.height > H264_HARDWARE_MAX_DIMENSION);
+  const preferred = oversized ? 'libx264' : probed;
+  if (oversized && probed !== 'libx264') {
+    fallbackReason = `${probed}: frame ${outputSize.width}x${outputSize.height} exceeds the hardware H.264 limit of ${H264_HARDWARE_MAX_DIMENSION}`;
+  }
   for (const encoder of h264EncoderAttempts(preferred)) {
     try {
       const args = [

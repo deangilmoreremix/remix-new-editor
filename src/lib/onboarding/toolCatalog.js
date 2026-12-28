@@ -7,16 +7,16 @@ import { getStudio } from '../studioDirectory.js';
 
 /**
  * The picker's groups: what each studio helps you accomplish (Create, Enhance, Produce, Localize, Automate, Scale).
- * Every one of the 42 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
+ * Every one of the 46 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
  * own grouping.
  */
 export const PURPOSE_GROUPS = Object.freeze([
   { title: 'Create', blurb: 'Make new images, videos and characters from an idea.', ids: ['image', 'video', 'cinema', 'cinema-template', 'character', 'influencer', 'commercial', 'brand', 'animate', 'smart-video-studio'] },
   { title: 'Enhance', blurb: 'Improve what you already have: effects, edits, sharper quality.', ids: ['effects', 'ai-vfx', 'edit', 'upscale'] },
-  { title: 'Produce', blurb: 'Plan, cut, voice and render a finished video.', ids: ['storyboard', 'director', 'motion-director', 'timeline', 'render', 'videotools', 'audio', 'recorder', 'media-hub'] },
+  { title: 'Produce', blurb: 'Plan, cut, voice and render a finished video.', ids: ['storyboard', 'director', 'motion-director', 'timeline', 'smartchat', 'render', 'videotools', 'audio', 'recorder', 'media-hub'] },
   { title: 'Localize', blurb: 'Give your video a face and a voice.', ids: ['lipsync', 'avatar'] },
-  { title: 'Automate', blurb: 'Let an AI agent do the work.', ids: ['video-agent', 'zackd', 'viral', 'workbench', 'find-my-brand'] },
-  { title: 'Scale', blurb: 'Reach more people: templates, outreach, pages and your library.', ids: ['explore', 'templates', 'academy', 'library', 'content-library', 'outreach', 'smartwarmupai', 'agentsdr', 'personalizer', 'leadfinder', 'website-builder', 'social'] },
+  { title: 'Automate', blurb: 'Let an AI agent do the work.', ids: ['video-agent', 'zackd', 'microdrama', 'viral', 'workbench', 'find-my-brand'] },
+  { title: 'Scale', blurb: 'Reach more people: templates, outreach, pages and your library.', ids: ['explore', 'templates', 'academy', 'library', 'content-library', 'outreach', 'smartwarmupai', 'smartreports', 'agentsdr', 'smartsales', 'social', 'personalizer', 'leadfinder', 'website-builder'] },
 ]);
 
 /** The picker's menu: [{ title, blurb, items: [{ id, label, name, description, thumb, fallback, icon, group, href }] }].

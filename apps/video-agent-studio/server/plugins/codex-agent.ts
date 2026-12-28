@@ -23,6 +23,7 @@ import {
   MINIMUM_CODEX_VERSION,
   type CodexInstallation,
 } from '../codex/installation.ts';
+import { reviewInput, reviewClient, UnsupportedReviewAudio } from '../codex/review-input.ts';
 import { codexTurnManager } from '../codex/turn-manager.ts';
 
 const JSON_BODY_LIMIT = 4 * 1024 * 1024;
@@ -121,9 +122,9 @@ async function requireClient(): Promise<{ installation: CodexInstallation; clien
   if (!installation.path || !installation.supported) {
     throw new HttpError(503, unavailableMessage(installation));
   }
-  if (activeClient?.executablePath !== installation.path) {
+  if (activeClient?.executablePath !== installation.path || activeClient.version !== installation.version) {
     activeClient?.stop();
-    activeClient = new CodexAppServerClient(installation.path);
+    activeClient = new CodexAppServerClient(installation.path, [], installation.version);
   }
   if (!activeClient) throw new HttpError(503, unavailableMessage(installation));
   return { installation, client: activeClient };
@@ -177,7 +178,7 @@ async function codexStatus(): Promise<CodexAgentStatus> {
       version: installation.version,
       account: null,
       loginPending: activeClient?.loginPending ?? false,
-      error: 'Codex app-server is unavailable. Restart OpenChatCut and try again.',
+      error: 'Codex app-server is unavailable. Restart SmartChat and try again.',
     };
   }
 }
@@ -219,6 +220,7 @@ export function mapCodexModels(value: unknown): CodexAgentModel[] {
     const supportedReasoningEfforts = mapReasoningEfforts(model?.supportedReasoningEfforts);
     const defaultReasoningEffort = reasoningEffort(model?.defaultReasoningEffort);
     models.push({
+      ...(Array.isArray(model?.inputModalities) ? { supportsImages: model.inputModalities.includes('image') } : {}),
       id: rawId,
       label: displayName || rawId,
       isDefault: model?.isDefault === true,
@@ -311,6 +313,7 @@ function validTool(value: unknown): value is CodexTurnRequest['tools'][number] {
     && typeof tool.name === 'string'
     && /^[A-Za-z0-9_-]{1,128}$/.test(tool.name)
     && (tool.description === undefined || (typeof tool.description === 'string' && tool.description.length <= 16_384))
+    && (tool.deferLoading === undefined || typeof tool.deferLoading === 'boolean')
     && object(tool.inputSchema),
   );
 }
@@ -318,6 +321,10 @@ function validTool(value: unknown): value is CodexTurnRequest['tools'][number] {
 export function parseCodexTurnRequest(body: Record<string, unknown>): CodexTurnRequest {
   if (!Array.isArray(body.tools) || body.tools.length > 512 || !body.tools.every(validTool)) {
     throw new HttpError(400, 'tools are invalid');
+  }
+  const media = reviewInput(body.reviewInput);
+  if (body.reviewInput !== undefined && (!media || body.askOnly !== true || body.tools.length)) {
+    throw new HttpError(400, 'Invalid review attachments');
   }
   const names = body.tools.map((tool) => tool.name);
   if (new Set(names).size !== names.length) throw new HttpError(400, 'tool names must be unique');
@@ -344,6 +351,7 @@ export function parseCodexTurnRequest(body: Record<string, unknown>): CodexTurnR
     ...(resolvedEffort ? { reasoningEffort: resolvedEffort } : {}),
     askOnly: body.askOnly === true,
     tools: body.tools,
+    ...(media ? { reviewInput: media } : {}),
   };
 }
 
@@ -385,9 +393,15 @@ async function streamTurn(req: IncomingMessage, res: ServerResponse, body: Recor
   res.once('close', disconnect);
   if (req.aborted || res.destroyed) disconnect();
   try {
-    await codexTurnManager.run(client, request, emit, controller.signal);
-  } catch {
-    emit({ type: 'error', message: 'Codex could not run this turn.' });
+    const selected = await reviewClient(client, request, controller.signal);
+    try {
+      await codexTurnManager.run(selected, request, emit, controller.signal);
+    } finally {
+      if (selected !== client) selected.stop();
+    }
+  } catch (error) {
+    emit({ type: 'error', message: error instanceof UnsupportedReviewAudio
+      ? 'Audio input unavailable before submission' : 'Codex could not run this turn.' });
   } finally {
     finished = true;
     req.off('aborted', disconnect);

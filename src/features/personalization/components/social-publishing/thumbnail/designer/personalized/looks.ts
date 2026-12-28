@@ -34,6 +34,8 @@ export interface LookCtx {
   subtitle: string
   badge: string
   placeholders: boolean
+  /** True when a card built around a missing picture (QR code, before and after) uses its bare wording and layout. */
+  bare: boolean
   has(slot: Slot): boolean
   /** Marks a slot as needed, so a missing one is reported (and a placeholder drawn in previews). */
   want(slot: Slot): boolean
@@ -79,9 +81,11 @@ function portrait(c: LookCtx, r: Rot, o: Partial<ImageLayer> = {}) {
 }
 /** A round portrait with a ring. */
 function bubble(c: LookCtx, slot: 'presenter' | 'contact', cx: number, cy: number, dia: number, ring = '#ffffff') {
-  const r = R_(cx - dia / 2, cy - dia / 2, dia, dia)
-  const l = c.pic(slot, r, { mask: 'circle', fit: 'cover', focus: { x: 0.5, y: 0.25 }, shadow: shadow(c, 0.8) })
-  if (l) c.disc(cx, cy, dia, { stroke: ring, strokeWidth: Math.max(4, Math.round(dia * 0.035)), name: 'Photo ring' })
+  // A large upright portrait (as in the reference designs) rather than a small circle: the same centre, inside the box the old circle used, so it never covers anything new.
+  const w = Math.round(dia * 0.84), h = Math.round(dia)
+  const r = R_(cx - w / 2, Math.max(0, cy - h / 2), w, h)
+  const l = c.pic(slot, r, { mask: 'rounded', fit: 'cover', focus: { x: 0.5, y: 0.22 }, shadow: shadow(c, 0.8) })
+  if (l) c.rect(r, { stroke: ring, strokeWidth: Math.max(4, Math.round(dia * 0.03)), radius: 0.12, name: 'Photo ring' })
   return l
 }
 /** Initials from a real name, drawn in a circle when there is no photo (never an invented person). */
@@ -115,7 +119,7 @@ LOOKS['website-audit'] = (c) => {
   const sc = win.screen
   const ringW = Math.max(4, Math.round(S.h * 0.011))
   const spots: [number, number, number][] = [[0.22, 0.3, 0.2], [0.72, 0.5, 0.17], [0.38, 0.78, 0.15]]
-  spots.forEach(([fx, fy, fd], i) => {
+  ;(c.has('screenshot') || c.placeholders ? spots : []).forEach(([fx, fy, fd], i) => {
     const cx = sc.x + sc.w * fx, cy = sc.y + sc.h * fy, dia = sc.h * fd
     c.disc(cx, cy, dia, { stroke: c.accent, strokeWidth: ringW, name: `Audit marker ${i + 1}` })
     const nb = Math.round(S.h * 0.075)
@@ -147,11 +151,14 @@ LOOKS['business-opportunity'] = (c) => {
   const { S } = c
   const win = c.browser(sr(c, 0.42, 0.12, 0.54, 0.7), 2)
   const sc = win.screen
-  c.rect({ ...R_(sc.x + sc.w * 0.1, sc.y + sc.h * 0.2, sc.w * 0.55, sc.h * 0.16), rotation: -2 }, { fill: c.rgba(c.accent, 0.45), name: 'Highlight' })
+  const page = c.has('screenshot') || c.placeholders
+  if (page) c.rect({ ...R_(sc.x + sc.w * 0.1, sc.y + sc.h * 0.2, sc.w * 0.55, sc.h * 0.16), rotation: -2 }, { fill: c.rgba(c.accent, 0.45), name: 'Highlight' })
   // a magnifying glass over the page
   const mx = sc.x + sc.w * 0.66, my = sc.y + sc.h * 0.62, md = sc.h * 0.5
-  c.disc(mx, my, md, { fill: c.rgba('#ffffff', 0.12), stroke: '#ffffff', strokeWidth: Math.max(6, Math.round(S.h * 0.018)), name: 'Magnifier' })
-  c.rect({ ...R_(mx + md * 0.28, my + md * 0.42, md * 0.55, S.h * 0.03), rotation: 45 }, { fill: '#ffffff', radius: 0.5, name: 'Magnifier handle' })
+  if (page) {
+    c.disc(mx, my, md, { fill: c.rgba('#ffffff', 0.12), stroke: '#ffffff', strokeWidth: Math.max(6, Math.round(S.h * 0.018)), name: 'Magnifier' })
+    c.rect({ ...R_(mx + md * 0.28, my + md * 0.42, md * 0.55, S.h * 0.03), rotation: 45 }, { fill: '#ffffff', radius: 0.5, name: 'Magnifier handle' })
+  }
   c.play(sc.x + sc.w * 0.2, sc.y + sc.h * 0.7, Math.round(S.h * 0.13), 'accent')
   if (c.want('presenter') || c.placeholders) bubble(c, 'presenter', S.x + S.w * 0.46, S.y + S.h * 0.78, Math.round(S.h * 0.36))
   c.logo(R_(c.m, S.y + S.h * 0.07, S.w * 0.18, S.h * 0.12), { plate: true })
@@ -307,41 +314,64 @@ LOOKS['animated-presenter'] = (c) => {
 }
 
 // ===================================================================== before / after family
-function compare(c: LookCtx, tilted: boolean) {
+/** No before or after picture to show: a bold headline layout with a big play button, never two empty frames. */
+function bareCompare(c: LookCtx, tilted: boolean): Zone {
   const { S } = c
+  const cx = S.x + S.w * (c.tall ? 0.5 : 0.78), cy = S.y + S.h * (c.tall ? 0.5 : 0.5)
+  const big = Math.round(S.h * (c.tall ? 0.34 : 0.34))
+  if (tilted) [1.5, 1.95, 2.4].forEach((k, i) => c.disc(cx, cy, big * k, { stroke: c.rgba(c.accent, 0.5 - i * 0.15), strokeWidth: Math.max(3, Math.round(S.h * 0.008)), name: 'Pulse ring' }))
+  else c.stripes(R_(S.x, S.y + S.h * 0.9, S.w, S.h * 0.1), 45, c.accent, Math.round(S.w / (S.h * 0.1) * 1.1), c.rgba('#000000', 0.35))
+  if (c.has('screenshot')) { const win = c.browser(sr(c, 0.5, 0.14, 0.46, 0.62), tilted ? 2 : -2); c.play(win.screen.x + win.screen.w / 2, win.screen.y + win.screen.h / 2, Math.round(S.h * 0.15), 'glass') }
+  else c.play(cx, cy, big, 'accent')
+  c.logo(R_(c.m, S.y + S.h * 0.07, S.w * 0.2, S.h * 0.12), { plate: true })
+  c.rect(R_(c.m, c.H * (tilted ? 0.64 : 0.62), c.W * 0.12, Math.max(5, c.H * 0.012)), { fill: c.accent, radius: 0.5, name: 'Rule' })
+  return zone(c, { head: R_(c.m, c.H * 0.24, c.W * (c.has('screenshot') ? 0.42 : 0.6), c.H * 0.36), sub: R_(c.m, c.H * 0.68, c.W * 0.5, c.H * 0.1) })
+}
+function compare(c: LookCtx, tilted: boolean): Zone | void {
+  const { S } = c
+  const have = (['before', 'after'] as const).filter((k) => c.has(k))
+  if (!c.placeholders && !have.length) return bareCompare(c, tilted)
+  // a preview shows both stand-ins; an export shows only the pictures that exist (one picture fills the frame, with no divider)
+  const shown = c.placeholders ? (['before', 'after'] as const) : have
+  const pair = shown.length === 2
   const frame = c.tall ? (tilted ? sr(c, 0.04, 0.4, 0.92, 0.5) : sr(c, 0.05, 0.38, 0.9, 0.52)) : tilted ? sr(c, 0.04, 0.24, 0.92, 0.6) : sr(c, 0.05, 0.22, 0.9, 0.62)
+  const tag = (k: 'before' | 'after') => (k === 'before' ? '#ef4444' : '#22c55e')
+  const label = (k: 'before' | 'after') => k.toUpperCase()
   if (!tilted) {
-    const half = R_(frame.x, frame.y, frame.w / 2, frame.h)
+    const panels = pair ? [R_(frame.x, frame.y, frame.w / 2, frame.h), R_(frame.x + frame.w / 2, frame.y, frame.w / 2, frame.h)] : [R_(frame.x, frame.y, frame.w, frame.h)]
     c.want('before'); c.want('after')
-    c.rect(R_(frame.x - 8, frame.y - 8, frame.w + 16, frame.h + 16), { fill: '#ffffff', radius: 0.03, shadow: shadow(c), name: 'Compare frame' })
-    c.pic('before', half, { fit: 'cover' })
-    c.pic('after', R_(frame.x + frame.w / 2, frame.y, frame.w / 2, frame.h), { fit: 'cover' })
-    c.rect(R_(frame.x + frame.w / 2 - 3, frame.y, 6, frame.h), { fill: '#ffffff', name: 'Divider' })
-    const hd = Math.round(S.h * 0.12)
-    c.disc(frame.x + frame.w / 2, frame.y + frame.h / 2, hd, { fill: '#ffffff', shadow: shadow(c, 0.6), name: 'Handle' })
-    c.label('◀ ▶', R_(frame.x + frame.w / 2 - hd / 2, frame.y + frame.h / 2 - hd * 0.25, hd, hd * 0.5), { align: 'center', color: '#111827', size: Math.round(hd * 0.34), font: 'sans', fontWeight: 900, strokeWidth: 0, shadow: null })
-    c.pill('BEFORE', R_(frame.x + 14, frame.y + 14, c.W * 0.13, c.H * 0.06), '#ef4444')
-    c.pill('AFTER', R_(frame.x + frame.w - c.W * 0.13 - 14, frame.y + 14, c.W * 0.13, c.H * 0.06), '#22c55e')
+    if (!c.placeholders) c.rect(R_(frame.x - 8, frame.y - 8, frame.w + 16, frame.h + 16), { fill: '#ffffff', radius: 0.03, shadow: shadow(c), name: 'Compare frame' })
+    shown.forEach((k, i) => c.pic(k, panels[i], { fit: 'cover' }))
+    if (pair) {
+      c.rect(R_(frame.x + frame.w / 2 - 3, frame.y, 6, frame.h), { fill: '#ffffff', name: 'Divider' })
+      const hd = Math.round(S.h * 0.12)
+      c.disc(frame.x + frame.w / 2, frame.y + frame.h / 2, hd, { fill: '#ffffff', shadow: shadow(c, 0.6), name: 'Handle' })
+      c.label('◀ ▶', R_(frame.x + frame.w / 2 - hd / 2, frame.y + frame.h / 2 - hd * 0.25, hd, hd * 0.5), { align: 'center', color: '#111827', size: Math.round(hd * 0.34), font: 'sans', fontWeight: 900, strokeWidth: 0, shadow: null })
+      c.pill('BEFORE', R_(frame.x + 14, frame.y + 14, c.W * 0.13, c.H * 0.06), '#ef4444')
+      c.pill('AFTER', R_(frame.x + frame.w - c.W * 0.13 - 14, frame.y + 14, c.W * 0.13, c.H * 0.06), '#22c55e')
+    } else c.pill(label(shown[0]), R_(frame.x + 14, frame.y + 14, c.W * 0.13, c.H * 0.06), tag(shown[0]))
   } else {
     const a = R_(frame.x, frame.y + frame.h * 0.04, frame.w * 0.43, frame.h * 0.86)
     const b = R_(frame.x + frame.w * 0.52, frame.y, frame.w * 0.48, frame.h * 0.96)
+    const solo = R_(frame.x + frame.w * 0.2, frame.y, frame.w * 0.6, frame.h * 0.96)
     c.want('before'); c.want('after')
-    ;[[a, -4], [b, 3]].forEach(([r, deg]) => c.rect({ ...R_((r as R).x - 10, (r as R).y - 10, (r as R).w + 20, (r as R).h + 20), rotation: deg as number }, { fill: '#ffffff', radius: 0.02, shadow: shadow(c), name: 'Photo frame' }))
-    c.pic('before', { ...a, rotation: -4 }, { fit: 'cover' })
-    c.pic('after', { ...b, rotation: 3 }, { fit: 'cover', border: { color: c.accent, width: Math.max(4, Math.round(S.h * 0.01)) } })
-    const ax = frame.x + frame.w * 0.475, ay = frame.y + frame.h * 0.5
-    c.disc(ax, ay, S.h * 0.15, { fill: c.accent, shadow: shadow(c, 0.6), name: 'Arrow disc' })
-    c.label('→', R_(ax - S.h * 0.075, ay - S.h * 0.075, S.h * 0.15, S.h * 0.14), { align: 'center', color: '#0f172a', size: Math.round(S.h * 0.12), font: 'sans', fontWeight: 900, strokeWidth: 0, shadow: null })
-    c.pill('BEFORE', R_(a.x + 4, a.y + a.h - c.H * 0.1, c.W * 0.12, c.H * 0.055), '#ef4444')
-    c.pill('AFTER', R_(b.x + 4, b.y + b.h - c.H * 0.1, c.W * 0.12, c.H * 0.055), '#22c55e')
+    const boxes: [R, number][] = pair ? [[a, -4], [b, 3]] : [[solo, shown[0] === 'before' ? -3 : 3]]
+    if (!c.placeholders) boxes.forEach(([r, deg]) => c.rect({ ...R_(r.x - 10, r.y - 10, r.w + 20, r.h + 20), rotation: deg }, { fill: '#ffffff', radius: 0.02, shadow: shadow(c), name: 'Photo frame' }))
+    shown.forEach((k, i) => c.pic(k, { ...boxes[i][0], rotation: boxes[i][1] }, k === 'after' ? { fit: 'cover', border: { color: c.accent, width: Math.max(4, Math.round(S.h * 0.01)) } } : { fit: 'cover' }))
+    if (pair) {
+      const ax = frame.x + frame.w * 0.475, ay = frame.y + frame.h * 0.5
+      c.disc(ax, ay, S.h * 0.15, { fill: c.accent, shadow: shadow(c, 0.6), name: 'Arrow disc' })
+      c.label('→', R_(ax - S.h * 0.075, ay - S.h * 0.075, S.h * 0.15, S.h * 0.14), { align: 'center', color: '#0f172a', size: Math.round(S.h * 0.12), font: 'sans', fontWeight: 900, strokeWidth: 0, shadow: null })
+    }
+    shown.forEach((k, i) => c.pill(label(k), R_(boxes[i][0].x + 4, boxes[i][0].y + boxes[i][0].h - c.H * 0.1, c.W * (k === 'before' ? 0.12 : 0.12), c.H * 0.055), tag(k)))
   }
   c.head(R_(c.m, c.H * (c.tall ? 0.05 : 0.05), c.W - c.m * 2 - c.W * (c.tall ? 0.24 : 0.14), c.H * (c.tall ? 0.12 : 0.13)))
   c.sub(R_(c.m, S.y + S.h * (c.tall ? 0.93 : 0.86), c.W * 0.5, c.H * 0.065))
   c.play(c.W - c.m - Math.round(c.H * 0.055), c.H * 0.1, Math.round(c.H * 0.11), 'accent')
   c.logo(R_(c.W * 0.6, S.y + S.h * (c.tall ? 0.93 : 0.86), c.W * 0.12, c.H * 0.07))
 }
-LOOKS['before-after'] = (c) => { c.bg({ angle: 90 }); compare(c, false) }
-LOOKS['case-study'] = (c) => { c.bg({ angle: 45 }); compare(c, true) }
+LOOKS['before-after'] = (c) => { c.bg({ angle: 90 }); return compare(c, false) }
+LOOKS['case-study'] = (c) => { c.bg({ angle: 45 }); return compare(c, true) }
 
 // ===================================================================== product / offer family
 LOOKS['product-showcase'] = (c) => {
@@ -482,7 +512,8 @@ LOOKS['beauty-wellness'] = (c) => {
   c.rect(R_(arch.x + S.w * 0.015, arch.y + S.h * 0.02, arch.w, arch.h), { stroke: c.accent, strokeWidth: Math.max(3, Math.round(S.h * 0.006)), radius: 0.5, name: 'Arch outline' })
   const src = c.d.serviceUrls[0] || c.d.photoUrls[0] || c.d.productUrls[0] || ''
   if (c.want('photo') && src) c.picUrl(src, arch, { fit: 'cover', mask: 'rounded' }, 'Photo')
-  else c.rect(arch, { fill: c.rgba('#ffffff', 0.35), radius: 0.5, name: 'Arch' })
+  else if (c.placeholders) c.rect(arch, { fill: c.rgba('#ffffff', 0.35), radius: 0.5, name: 'Arch' })
+  else c.rect(arch, { fill: c.rgba(c.accent, 0.16), gradient: { from: c.rgba(c.accent, 0.3), to: c.rgba(c.accent, 0.06), angle: 90 }, radius: 0.5, name: 'Arch' })
   c.rect(arch, { stroke: '#ffffff', strokeWidth: Math.max(4, Math.round(S.h * 0.01)), radius: 0.5, name: 'Arch frame' })
   c.disc(S.x + S.w * 0.52, S.y + S.h * 0.8, S.h * 0.3, { fill: c.rgba(c.accent, 0.35), name: 'Soft circle' })
   c.logo(R_(c.m, S.y + S.h * 0.07, S.w * 0.18, S.h * 0.12), { plate: true })
@@ -497,12 +528,13 @@ LOOKS['brand-spotlight'] = (c) => {
   const { S } = c
   c.rect(sr(c, 0.5, 0, 0.5, 1), { fill: c.rgba('#ffffff', 0.08), name: 'Right panel' })
   const card = sr(c, 0.52, 0.1, 0.42, 0.5)
-  c.rect(card, { fill: '#ffffff', radius: 0.07, shadow: shadow(c), name: 'Logo card' })
+  const showCard = c.has('logo') || !!c.d.businessName || c.placeholders
+  if (showCard) c.rect(card, { fill: '#ffffff', radius: 0.07, shadow: shadow(c), name: 'Logo card' })
   if (c.want('logo') && c.has('logo')) c.pic('logo', R_(card.x + card.w * 0.12, card.y + card.h * 0.14, card.w * 0.76, card.h * 0.72), { fit: 'contain' })
   else if (c.d.businessName) c.label(c.d.businessName, R_(card.x + card.w * 0.08, card.y + card.h * 0.2, card.w * 0.84, card.h * 0.6), { color: c.from, font: 'display', size: Math.round(S.h * 0.12), align: 'center', strokeWidth: 0, shadow: null })
   else if (c.placeholders) c.want('logo')
   const sw = [c.hasBrand ? c.brand : c.accent, c.accent, c.to, '#ffffff']
-  sw.forEach((col, i) => c.disc(card.x + card.w * (0.18 + i * 0.21), card.y + card.h + S.h * 0.09, S.h * 0.085, { fill: col, stroke: 'rgba(255,255,255,0.7)', strokeWidth: 3, name: 'Brand swatch' }))
+  if (showCard) sw.forEach((col, i) => c.disc(card.x + card.w * (0.18 + i * 0.21), card.y + card.h + S.h * 0.09, S.h * 0.085, { fill: col, stroke: 'rgba(255,255,255,0.7)', strokeWidth: 3, name: 'Brand swatch' }))
   if (c.want('presenter') || c.placeholders) bubble(c, 'presenter', S.x + S.w * 0.55, S.y + S.h * 0.8, Math.round(S.h * 0.34))
   c.play(S.x + S.w * 0.22, S.y + S.h * 0.84, Math.round(S.h * 0.12), 'accent')
   return zone(c, { head: R_(c.m, c.H * 0.24, c.W * 0.4, c.H * 0.36), sub: R_(c.m, c.H * 0.62, c.W * 0.38, c.H * 0.08) })
@@ -512,12 +544,13 @@ LOOKS['testimonial'] = (c) => {
   const { S } = c
   c.label('“', R_(c.m * 0.8, S.y + S.h * 0.02, S.w * 0.2, S.h * 0.4), { color: c.accent, font: 'serif', size: Math.round(S.h * 0.55), strokeWidth: 0, shadow: null, lineHeight: 1 })
   const card = sr(c, 0.58, 0.14, 0.36, 0.7)
-  c.rect({ ...R_(card.x + S.w * 0.015, card.y + S.h * 0.02, card.w, card.h), rotation: 3 }, { fill: c.accent, radius: 0.05, name: 'Frame offset' })
-  if (c.want('presenter') || c.placeholders) portrait(c, { ...card, rotation: -1 }, { mask: 'rounded' })
+  const face = c.want('presenter') || c.placeholders
+  if (face) c.rect({ ...R_(card.x + S.w * 0.015, card.y + S.h * 0.02, card.w, card.h), rotation: 3 }, { fill: c.accent, radius: 0.05, name: 'Frame offset' })
+  if (face) portrait(c, { ...card, rotation: -1 }, { mask: 'rounded' })
   c.want('logo'); c.logo(R_(card.x + card.w * 0.06, card.y + card.h * 0.84, card.w * 0.5, card.h * 0.12), { plate: true })
   c.play(card.x + card.w * 0.84, card.y + card.h * 0.88, Math.round(S.h * 0.12), 'accent')
   c.rect(R_(c.m, S.y + S.h * 0.8, S.w * 0.08, Math.max(4, S.h * 0.01)), { fill: c.accent, name: 'Rule' })
-  return zone(c, { head: R_(c.m, c.H * 0.3, c.W * 0.5, c.H * 0.36), sub: R_(c.m, c.H * 0.84, c.W * 0.4, c.H * 0.07) })
+  return zone(c, { head: R_(c.m, c.H * 0.3, c.W * (face ? 0.5 : 0.84), c.H * 0.36), sub: R_(c.m, c.H * 0.84, c.W * 0.4, c.H * 0.07) })
 }
 LOOKS['onboarding'] = (c) => {
   c.bg({ angle: 50 })
@@ -560,7 +593,7 @@ LOOKS['linkedin-profile'] = (c) => {
   c.rect(R_(card.x, card.y + card.h * 0.15, card.w, card.h * 0.15), { fill: '#38bdf8', gradient: { from: '#2fa3e6', to: '#38bdf8', angle: 20 }, name: 'Banner' })
   const dia = Math.round(S.h * 0.36), cx = card.x + card.w * 0.17, cy = card.y + card.h * 0.3
   if (c.want('contact') && c.has('contact')) bubble(c, 'contact', cx, cy, dia)
-  else { c.disc(cx, cy, dia, { fill: '#e2e8f0', stroke: '#ffffff', strokeWidth: 8, name: 'Photo ring' }); initials(c, cx, cy, dia * 0.9, '#cbd5e1', '#334155'); if (c.placeholders) c.want('contact') }
+  else { const named = !!(c.d.fullName || c.d.firstName).trim(); c.disc(cx, cy, dia, { fill: named ? '#e2e8f0' : '#0a66c2', stroke: '#ffffff', strokeWidth: 8, name: 'Photo ring' }); if (named) initials(c, cx, cy, dia * 0.9, '#cbd5e1', '#334155'); if (c.placeholders) c.want('contact') }
   c.label(c.headline, R_(card.x + card.w * 0.34, card.y + card.h * 0.38, card.w * 0.6, card.h * 0.3), { color: '#0f172a', font: 'sans', size: Math.round(S.h * 0.085), align: 'left', fontWeight: 800, strokeWidth: 0, shadow: null })
   c.label(c.subtitle, R_(card.x + card.w * 0.34, card.y + card.h * 0.7, card.w * 0.6, card.h * 0.12), { color: '#475569', font: 'sans', size: Math.round(S.h * 0.052), align: 'left', fontWeight: 600, strokeWidth: 0, shadow: null })
   c.logo(R_(card.x + card.w * 0.04, card.y + card.h * 0.72, card.w * 0.2, card.h * 0.18))
@@ -572,10 +605,17 @@ LOOKS['social-profile'] = (c) => {
   c.disc(S.x + S.w * 0.18, S.y + S.h * 0.18, S.h * 0.3, { fill: c.rgba('#ffffff', 0.12), name: 'Bubble' })
   c.disc(S.x + S.w * 0.9, S.y + S.h * 0.86, S.h * 0.22, { fill: c.rgba('#ffffff', 0.12), name: 'Bubble' })
   const cx = S.x + S.w * 0.7, cy = S.y + S.h * 0.5, dia = Math.round(S.h * 0.7)
+  const photo = c.want('contact') && c.has('contact')
+  const hasName = !!(c.d.fullName || c.d.firstName).trim()
   c.disc(cx, cy, dia * 1.12, { gradient: { from: '#fde68a', to: '#f472b6', angle: 45 }, fill: '#f472b6', name: 'Story ring' })
   c.disc(cx, cy, dia * 1.04, { fill: '#ffffff', name: 'Ring gap' })
-  if (c.want('contact') && c.has('contact')) c.pic('contact', R_(cx - dia / 2, cy - dia / 2, dia, dia), { mask: 'circle', fit: 'cover', focus: { x: 0.5, y: 0.25 } })
-  else { c.disc(cx, cy, dia, { fill: c.rgba('#ffffff', 0.25), name: 'Photo' }); initials(c, cx, cy, dia * 0.8, c.rgba('#ffffff', 0.35), '#ffffff'); if (c.placeholders) c.want('contact') }
+  if (photo) c.pic('contact', R_(cx - dia / 2, cy - dia / 2, dia, dia), { mask: 'circle', fit: 'cover', focus: { x: 0.5, y: 0.25 } })
+  else {
+    // no photo: a solid brand disc with the real initials (or just the disc), never an empty white circle
+    c.disc(cx, cy, dia, { fill: c.from, gradient: { from: c.shade(c.from, 0.04), to: c.to, angle: 45 }, name: 'Photo' })
+    if (hasName) initials(c, cx, cy, dia * 0.8, c.rgba('#ffffff', 0.18), '#ffffff')
+    if (c.placeholders) c.want('contact')
+  }
   c.burst(cx + dia * 0.42, cy - dia * 0.42, S.h * 0.14, { fill: c.accent, name: 'Spark' })
   c.play(cx + dia * 0.36, cy + dia * 0.42, Math.round(S.h * 0.15), 'accent')
   c.logo(R_(c.m, S.y + S.h * 0.07, S.w * 0.18, S.h * 0.11), { plate: true })
@@ -587,18 +627,28 @@ LOOKS['qr-card'] = (c) => {
   c.bg({ angle: 45 })
   const { S } = c
   const card = sr(c, 0.56, 0.1, 0.38, 0.8)
-  c.rect(card, { fill: '#ffffff', radius: 0.06, shadow: shadow(c), name: 'QR card' })
-  const q = Math.min(card.w * 0.74, card.h * 0.62)
-  const qr = R_(card.x + (card.w - q) / 2, card.y + card.h * 0.1, q, q)
-  const arm = q * 0.2, t = Math.max(5, Math.round(S.h * 0.012))
-  ;([[qr.x - t * 2, qr.y - t * 2, 1, 1], [qr.x + qr.w + t * 2, qr.y - t * 2, -1, 1], [qr.x - t * 2, qr.y + qr.h + t * 2, 1, -1], [qr.x + qr.w + t * 2, qr.y + qr.h + t * 2, -1, -1]] as [number, number, number, number][]).forEach(([x, y, sx, sy]) => {
-    c.rect(R_(sx > 0 ? x : x - arm, sy > 0 ? y : y - t, arm, t), { fill: c.accent, name: 'Corner' })
-    c.rect(R_(sx > 0 ? x : x - t, sy > 0 ? y : y - arm, t, arm), { fill: c.accent, name: 'Corner' })
-  })
-  c.want('qr'); c.pic('qr', qr, { fit: 'contain' })
-  c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.16), { fill: c.accent, radius: 0.35, name: 'Scan ribbon' })
-  c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.07), { fill: c.accent, name: 'Scan ribbon' })
-  c.label('SCAN TO WATCH', R_(card.x + card.w * 0.05, card.y + card.h * 0.865, card.w * 0.9, card.h * 0.1), { align: 'center', color: '#111827', font: 'sans', size: Math.round(S.h * 0.055), fontWeight: 900, letterSpacing: 2, strokeWidth: 0, shadow: null })
+  c.want('qr')
+  if (c.bare) {
+    // no QR code to scan: a glass video card with a big play button and an honest ribbon
+    c.rect(card, { fill: c.rgba('#ffffff', 0.1), stroke: c.rgba('#ffffff', 0.5), strokeWidth: Math.max(3, Math.round(S.h * 0.006)), radius: 0.06, shadow: shadow(c), name: 'Video card' })
+    c.play(card.x + card.w / 2, card.y + card.h * 0.42, Math.round(Math.min(card.w * 0.5, card.h * 0.36)), 'accent')
+    c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.16), { fill: c.accent, radius: 0.35, name: 'Watch ribbon' })
+    c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.07), { fill: c.accent, name: 'Watch ribbon' })
+    c.label('WATCH NOW', R_(card.x + card.w * 0.05, card.y + card.h * 0.865, card.w * 0.9, card.h * 0.1), { align: 'center', color: '#111827', font: 'sans', size: Math.round(S.h * 0.05), fontWeight: 900, letterSpacing: 2, strokeWidth: 0, shadow: null })
+  } else {
+    c.rect(card, { fill: '#ffffff', radius: 0.06, shadow: shadow(c), name: 'QR card' })
+    const q = Math.min(card.w * 0.74, card.h * 0.62)
+    const qr = R_(card.x + (card.w - q) / 2, card.y + card.h * 0.1, q, q)
+    const arm = q * 0.2, t = Math.max(5, Math.round(S.h * 0.012))
+    ;([[qr.x - t * 2, qr.y - t * 2, 1, 1], [qr.x + qr.w + t * 2, qr.y - t * 2, -1, 1], [qr.x - t * 2, qr.y + qr.h + t * 2, 1, -1], [qr.x + qr.w + t * 2, qr.y + qr.h + t * 2, -1, -1]] as [number, number, number, number][]).forEach(([x, y, sx, sy]) => {
+      c.rect(R_(sx > 0 ? x : x - arm, sy > 0 ? y : y - t, arm, t), { fill: c.accent, name: 'Corner' })
+      c.rect(R_(sx > 0 ? x : x - t, sy > 0 ? y : y - arm, t, arm), { fill: c.accent, name: 'Corner' })
+    })
+    c.pic('qr', qr, { fit: 'contain' })
+    c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.16), { fill: c.accent, radius: 0.35, name: 'Scan ribbon' })
+    c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.07), { fill: c.accent, name: 'Scan ribbon' })
+    c.label('SCAN TO WATCH', R_(card.x + card.w * 0.05, card.y + card.h * 0.865, card.w * 0.9, card.h * 0.1), { align: 'center', color: '#111827', font: 'sans', size: Math.round(S.h * 0.055), fontWeight: 900, letterSpacing: 2, strokeWidth: 0, shadow: null })
+  }
   c.want('logo'); c.logo(R_(c.m, S.y + S.h * 0.07, S.w * 0.2, S.h * 0.13), { plate: true })
   c.play(S.x + S.w * 0.12, S.y + S.h * 0.84, Math.round(S.h * 0.11), 'glass')
   return zone(c, { head: R_(c.m, c.H * 0.28, c.W * 0.46, c.H * 0.36), sub: R_(c.m, c.H * 0.66, c.W * 0.44, c.H * 0.1) })

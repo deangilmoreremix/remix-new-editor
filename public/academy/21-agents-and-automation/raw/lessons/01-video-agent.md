@@ -80,9 +80,13 @@ Click Render & Download and keep the tab open, because rendering happens in your
 
 ## What it is
 
-Animation Agent is a prompt-to-animation studio. You describe an animation such as animated text, a bar chart, chat bubbles or a logo intro. The agent first checks that your prompt really describes a visual animation, then writes React animation code, and the result plays immediately in a live preview player. You keep chatting to change it (colors, text, timing), you can also edit the code directly, and when you are happy you click Render & Download to render an MP4 inside your own browser tab. The finished MP4 is also uploaded and saved to your library. It runs on your own OpenAI API key, so you need to add that key in Settings before it can generate. It makes designed motion graphics from code; it does not edit your footage and does not generate photorealistic AI video.
+Animation Agent is a prompt-to-animation studio. You describe an animation such as animated text, a bar chart, chat bubbles or a logo intro. The agent first checks that your prompt really describes a visual animation. It then writes React animation code, and the result plays immediately in a live preview player.
 
-**Best for:** Creators and marketers who want animated titles, kinetic typography, simple data charts, chat or UI mockup animations, logo intros and social motion graphics from a text description, and who already have (or are willing to add) an OpenAI API key.
+You keep chatting to change it, for example its colors, text or timing. You can also edit the code directly. When you are happy, you click Render & Download to render an MP4 inside your own browser tab. The finished MP4 is also uploaded and saved to your library.
+
+The studio runs on your own OpenAI API key, so you need to add that key in Settings before it can generate. It makes designed motion graphics from code. It does not edit your footage, and it does not generate photorealistic AI video.
+
+**Best for:** Creators and marketers who want animated titles, kinetic typography, simple data charts, chat or UI mockup animations, logo intros and social motion graphics from a text description. They should already have an OpenAI API key or be willing to add one.
 
 ## When to use it
 
@@ -177,7 +181,7 @@ A button in the chat input (title 'Use current frame of Preview as image in chat
 
 ### Settings (Duration and FPS)
 
-The Settings button above the player opens a dialog titled 'Settings' ('Configure your animation settings.') with Duration (frames) and FPS, and shows the resulting video length, for example 'Video length: 5.00s (150 frames / 30 FPS)'. Close with the Close button.
+The Settings button above the player opens a dialog titled 'Settings' ('Configure your animation settings.'). It has Duration (frames) and FPS, and it shows the resulting video length, for example 'Video length: 5.00s (150 frames / 30 FPS)'. Close the dialog with the Close button.
 
 **Why use it:** Set how long the animation runs and how smooth it is before rendering.
 
@@ -207,7 +211,7 @@ When a render finishes, the Animation Agent page uploads the MP4 and saves it as
 
 ### Prompt Examples
 
-Under the first-screen box a row labelled 'Prompt Examples' has chips named Typewriter text, Chat messages, Metric counters, Bar chart and Doge screensaver. Clicking a chip fills the box with a ready-made prompt that you can edit before sending.
+Under the first-screen box a row labeled 'Prompt Examples' has chips named Typewriter text, Chat messages, Metric counters, Bar chart and Doge screensaver. Clicking a chip fills the box with a ready-made prompt that you can edit before sending.
 
 **Why use it:** A quick way to see what kind of prompt works.
 
@@ -237,7 +241,9 @@ On the Video Preview tab the animation plays in a 16:9 player (1920 by 1080) wit
 
 ### Assistant Chat sidebar
 
-The left sidebar, 'Assistant Chat', lists your messages and the assistant's answers. Each answer says 'Generating...' while working (hover the book icon to see 'Skills used' names) and afterwards shows what changed: each targeted edit is listed with its line number, or 'Full code rewrite'. Failed edits show an error such as 'API Error', 'Validation Error' or 'Edit Failed'. The panel can be collapsed with the arrow button and reopened. A 'Reset' button (tooltip 'Start over') asks 'Start over? This will reset your animation.' and returns to the first screen.
+The left sidebar, 'Assistant Chat', lists your messages and the assistant's answers. Each answer says 'Generating...' while working. Hover the book icon to see the 'Skills used' names. Afterwards the answer shows what changed. Each targeted edit is listed with its line number, or 'Full code rewrite'.
+
+Failed edits show an error such as 'API Error', 'Validation Error' or 'Edit Failed'. The panel can be collapsed with the arrow button and reopened. A 'Reset' button (tooltip 'Start over') asks 'Start over? This will reset your animation.' and returns to the first screen.
 
 **Why use it:** Keep track of what the agent did and start fresh when you want to.
 
@@ -247,7 +253,7 @@ The left sidebar, 'Assistant Chat', lists your messages and the assistant's answ
 
 ### Automatic error fixing
 
-When the code the agent wrote does not compile, the page adds a 'Compilation error: ...' message to the chat and automatically sends 'Fix the compilation error' for you, up to 3 attempts, until the animation compiles.
+When the code the agent wrote does not compile, the page adds a 'Compilation error: ...' message to the chat. It then automatically sends 'Fix the compilation error' for you, up to 3 attempts, until the animation compiles.
 
 **Why use it:** Saves you from copying errors back into the chat.
 
@@ -257,7 +263,9 @@ When the code the agent wrote does not compile, the page adds a 'Compilation err
 
 ### Code examples gallery
 
-A 'View Code examples' link under the first-screen box opens a gallery of ready-made animations (such as animated shapes, falling spheres, a gold price chart, a histogram, a Lottie animation, a progress bar, text rotation, a typewriter highlight and a word carousel), grouped by category (Text, Charts, Animation, 3D, Other). Pick one in the left list to see its name and description, with the same Code and Video Preview tabs, Settings and Render & Download controls. A panel button hides or shows the list.
+A 'View Code examples' link under the first-screen box opens a gallery of ready-made animations. Examples include animated shapes, falling spheres, a gold price chart, a histogram, a Lottie animation, a progress bar, text rotation, a typewriter highlight and a word carousel. They are grouped by category (Text, Charts, Animation, 3D, Other).
+
+Pick one in the left list to see its name and description. It has the same Code and Video Preview tabs, Settings and Render & Download controls. A panel button hides or shows the list.
 
 **Why use it:** Study working animations or start from one.
 
@@ -277,7 +285,7 @@ In the Brand Kit window, pick 'Animation Agent' in the 'Make with' list and pres
 
 ### Create landing page and Retarget after saving
 
-Once a render has been saved to your library ('Saved to your library'), two text buttons appear next to the status: 'Create landing page' (tooltip 'Put this on a landing page') and 'Retarget' (tooltip 'Track viewers of this video and get follow-up suggestions'). Create landing page opens the landing-page picker with your video; Retarget sets up viewer tracking for the video and opens its Retarget view in Analytics.
+Once a render has been saved to your library ('Saved to your library'), two text buttons appear next to the status. They are 'Create landing page' (tooltip 'Put this on a landing page') and 'Retarget' (tooltip 'Track viewers of this video and get follow-up suggestions'). Create landing page opens the landing-page picker with your video. Retarget sets up viewer tracking for the video and opens its Retarget view in Analytics.
 
 **Why use it:** Share the animation on a page and follow up with the people who watched it.
 

@@ -132,6 +132,25 @@ function withAbortableFetch<T>(signal: AbortSignal, fn: () => Promise<T>): Promi
   loadChain = run.catch(() => undefined);
   return run;
 }
+/**
+ * Where the ONNX runtime's wasm comes from, and where it runs. By default Transformers.js loads the runtime from cdn.jsdelivr.net and runs the
+ * model on the page's own thread, which froze the page for up to 10 s while the voice model loaded and for the whole of each sentence. Here the
+ * runtime files are the ones bundled with the studio (the same copy kokoro.worker.js uses: kokoro-js's nested Transformers.js 3.x runtime, which must be paired with `kokoro-js`'s own `env`, never the app's 4.x one) and
+ * `proxy` runs the session in a worker, so the page keeps responding. A browser that cannot start the proxy worker keeps the old behaviour.
+ */
+export async function configureOnnxRuntime(t: { env: { backends?: { onnx?: { wasm?: Record<string, unknown> } } } }): Promise<void> {
+  const wasm = t.env.backends?.onnx?.wasm;
+  if (!wasm) return;
+  try {
+    const [mjs, bin] = await Promise.all([
+      import('../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'),
+      import('../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'),
+    ]);
+    const abs = (u: string) => new URL(u, globalThis.location?.href ?? 'http://localhost/').href;
+    wasm.wasmPaths = { mjs: abs((mjs as { default: string }).default), wasm: abs((bin as { default: string }).default) };
+  } catch { /* bundled files not available (tests, other hosts): the library's default CDN location is used */ }
+  if (typeof Worker !== 'undefined') wasm.proxy = true;
+}
 async function transformers() {
   const t = await import('@huggingface/transformers');
   t.env.useBrowserCache = true;
@@ -179,6 +198,9 @@ function loadAudioModelOn(m: AudioModel, device: 'webgpu' | 'wasm', io: { signal
     if (m.loader.kind === 'kokoro') {
       const { KokoroTTS } = await import('kokoro-js');
       await transformers();
+      // kokoro-js runs on its own nested Transformers.js 3.x (its own ONNX runtime), not the app's 4.x copy, and its exported `env` only has `wasmPaths`:
+      // configure the nested copy itself (the same file kokoro-js imports, and the one kokoro.worker.js takes its runtime files from)
+      try { await configureOnnxRuntime(await import('../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers') as never); } catch { /* not installed at that path: the library's own defaults apply */ }
       const tts = await withAbort(KokoroTTS.from_pretrained(m.loader.repo, { dtype: m.loader.dtype as 'q8', device, progress_callback: track as never }), io.signal);
       return kokoroRuntime(tts as unknown as Parameters<typeof kokoroRuntime>[0]);
     }

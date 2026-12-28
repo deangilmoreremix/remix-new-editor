@@ -9,7 +9,7 @@ import { C, badgeStyle, panelStyle, secondaryButtonStyle, softPanelStyle } from 
 import { SocialIcons, type SocialLinks } from '../SocialIcons'
 import { displayUrl } from '../displayUrl'
 
-export interface ReadyItem { label: string; count: number; /** Said plainly when nothing was found: not an error. */ none: string }
+export interface ReadyItem { label: string; count: number; /** Said plainly when nothing was found: not an error. */ none: string; /** A way forward when nothing was found, e.g. add one by hand. */ action?: { label: string; onClick: () => void } }
 
 interface Props {
   name: string
@@ -28,6 +28,9 @@ interface Props {
   ready: ReadyItem[]
   onSave: () => void
   onRefresh?: () => void
+  /** A deep crawl in progress can be stopped from here, so Cancel is never below the results. */
+  onCancel?: () => void
+  pagesScanned?: number
 }
 
 const chip = {
@@ -36,7 +39,7 @@ const chip = {
 } as const
 
 export function FoundBusinessCard({
-  name, industry, location, logoUrl, phone, website, title, description, socialLinks, socialTitles, found, discovering, ready, onSave, onRefresh,
+  name, industry, location, logoUrl, phone, website, title, description, socialLinks, socialTitles, found, discovering, ready, onSave, onRefresh, onCancel, pagesScanned = 0,
 }: Props) {
   const place = [industry, location].filter(Boolean).join(' · ')
   const initials = (name || '?').split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
@@ -96,10 +99,23 @@ export function FoundBusinessCard({
             <li key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 13, color: r.count > 0 ? C.text : C.muted2 }}>
               {r.count > 0 ? <Check size={14} color={C.green} aria-hidden /> : <span aria-hidden style={{ width: 14, textAlign: 'center' }}>–</span>}
               <span>{r.count > 0 ? `${r.label} ${r.count}` : r.none}</span>
+              {r.count === 0 && r.action && (
+                <button type="button" data-testid="ready-action" onClick={r.action.onClick} style={{ background: 'none', border: 0, padding: 0, color: C.cyan, fontSize: 12, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 2 }}>
+                  {r.action.label}
+                </button>
+              )}
             </li>
           ))}
         </ul>
       </div>
+
+      {onCancel && (
+        <div style={{ marginTop: 14 }}>
+          <button type="button" data-testid="card-cancel" onClick={onCancel} style={{ ...secondaryButtonStyle, minHeight: 34 }}>
+            Cancel{pagesScanned > 0 ? ` (${pagesScanned} pages scanned)` : ''}
+          </button>
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         <button type="button" onClick={onSave} style={{ ...secondaryButtonStyle, minHeight: 36 }}>Save this business</button>

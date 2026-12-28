@@ -387,21 +387,26 @@ export function renderProjectsPanel(host, deps) {
         await duplicateProject(await deps.getClient(), id); toast('Project duplicated', 'success'); await refresh();
       } else if (name === 'delete') {
         const card = cards.find((x) => x.id === id);
-        const note = card?.published ? ' Its published video will be unpublished, so the public link stops working.' : '';
+        // The write below takes every linked video offline whatever the card says, so the warning must never depend on the card:
+        // a stale card or a failed publication lookup would otherwise hide that a live public link is about to stop working.
+        const note = card?.published
+          ? ' Its published video will be unpublished, so the public link stops working.'
+          : ' If it has a published video, that video will be unpublished too, so its public link stops working.';
         if (globalThis.confirm(`Delete "${row?.name}"?${note} You can ask support to restore it later; leads and notifications are kept.`)) {
           const client = await deps.getClient();
           // Delete first; only then take the public videos offline, so a failed delete never leaves a live project
           // with a dead public link. Every video linked to the project is unpublished (one per published timeline).
           await deleteProject(client, id);
-          let unpublishError = null;
-          if (card?.published) {
-            const { error } = await client.from('published_videos').update({ published: false }).eq('project_id', id);
-            let e2 = null;
-            if (card.publishedId) ({ error: e2 } = await client.from('published_videos').update({ published: false }).eq('id', card.publishedId));
-            unpublishError = error || e2;
-          }
+          // Always, not only when the card says published: a stale card must never leave a live link to a deleted project.
+          const { error } = await client.from('published_videos').update({ published: false }).eq('project_id', id);
+          let e2 = null;
+          if (card?.publishedId) ({ error: e2 } = await client.from('published_videos').update({ published: false }).eq('id', card.publishedId));
+          const unpublishError = error || e2;
           if (unpublishError) toast('Project deleted, but its public video could not be unpublished — unpublish it from the Share panel', 'error');
           else toast(card?.published ? 'Project deleted and its video unpublished' : 'Project deleted', 'success');
+          // Tell the overview a project is gone, so a video it left live shows up for unpublishing without a reload. Sent
+          // before the redraw, so a redraw that throws cannot swallow it (that is when an orphan most needs to show).
+          try { globalThis.window?.dispatchEvent(new CustomEvent('remix:projects-changed')); } catch { /* no window */ }
           ui.selected = null; await refresh(); drawDetail();
         }
       }

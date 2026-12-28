@@ -807,5 +807,58 @@ export default {
       "Medium: transcribe it, fix two words and one speaker label, and export an .srt. Success: the subtitles play correctly with the video.",
       "Hard: turn a 10 minute talk into an .srt, a Markdown article and an FAQ. Success: three files with the article checked against the transcript."
     ]
+  },
+  "microdrama": {
+    "title": "Turn One Story Idea into a Short Drama",
+    "summary": "Type an idea or paste a scene script, choose the look and shape, follow the progress and download the finished drama.",
+    "time": "~30 minutes",
+    "problem": "You want a short story video, but you do not want to write a storyboard and generate and join every shot by hand.",
+    "concept": [
+      "Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.",
+      "The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.",
+      "The video shape is 16:9, 9:16 or 1:1. Under Advanced, clips are 5 or 10 seconds and the video model is Seedance 2 (falls back to Kling 2.1 Master if it fails) or Kling 2.1 Master only.",
+      "Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.",
+      "You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.",
+      "Videos are removed soon after you leave, so download yours as soon as it is ready."
+    ],
+    "steps": [
+      {
+        "title": "Choose the mode and write your story",
+        "body": "Add your MuAPI key in Settings first. Then pick Idea to Video and type one clear story idea, or pick Script to Video and paste your scene script (a brief title is optional).",
+        "example": "A night-shift nurse finds a letter dated ten years from now",
+        "expect": "The Generate button becomes active."
+      },
+      {
+        "title": "Pick the style and shape",
+        "body": "Choose a visual style, then 16:9 for widescreen, 9:16 for phones or 1:1 for square.",
+        "example": "Cinematic, 9:16",
+        "expect": "The buttons show your choices."
+      },
+      {
+        "title": "Set the advanced options",
+        "body": "Open Advanced to choose 5s or 10s clips and the video model, and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.",
+        "example": "5s clips, Seedance 2",
+        "expect": "Your clip length and model are shown in the panel."
+      },
+      {
+        "title": "Generate and follow the progress",
+        "body": "Click Generate. This spends credits on your MuAPI key and can take many minutes. The card shows the stages from Story to Done, a percentage and a pipeline log.",
+        "expect": "A new card with a progress bar; then the finished video."
+      },
+      {
+        "title": "Download straight away",
+        "body": "Play the video, then click Download to save it. Open shows it in a new tab. Videos are removed soon after you leave, so do not rely on the card as your copy.",
+        "expect": "The video file is saved on your device."
+      }
+    ],
+    "launchIt": [
+      "Keep your own copy of every drama you want to use.",
+      "Try 9:16 for a phone-first short story."
+    ],
+    "exercises": [
+      "Easy: run one of the example ideas with 5s clips and download the result.",
+      "Medium: write a two-character idea, choose a style and add one extra requirement.",
+      "Hard: write your own scene script, use Script to Video and compare the result with your idea run."
+    ]
   }
 };

@@ -15,6 +15,8 @@
 //   upstream : } from "../../pixel-kit";
 //   this copy: } from "../pixel-kit";
 // No other byte of the upstream body differs.
+// EDITED COPY (slice designs4, hash re-pinned on purpose): the internal canvas height is derived from the frame (tallCanvasHeight), so taller
+// frames (9:16, 4:5, 1:1, 4:3) get more rows instead of a letterbox; at 16:9 the height is the original 270 and nothing else changes.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -25,17 +27,17 @@
 // pulse; optional beats/waveform for MV use. Reuse: pixel-kit (BitmapText count, particleField drips,
 // CRT/dither skin). Horizontal 480x270 (data-pack readout loop).
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   PixelStage, BitmapText, PixelDither, CrtScanlines, CrtVignette, CrtNoise,
-  particleField, idlePulse, computePulse, rgb, lerpRGB, type RGB, type BeatEvent,
+  particleField, tallCanvasHeight, idlePulse, computePulse, rgb, lerpRGB, type RGB, type BeatEvent,
 } from "../pixel-kit";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 180; // 6s — fill rises 0→100% then holds, seamless count-up gauge
 
 const IW = 480;
-const IH = 270;
+const IH0 = 270;
 const snap = (n: number) => Math.round(n);
 const seed = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -81,6 +83,11 @@ export const PouroverDripFillGauge: React.FC<PouroverDripFillGaugeProps> = ({
   toneBg, toneDark, toneMid, toneLight, fillSpeed, showDrips, beats, waveform,
 }) => {
   const frame = useCurrentFrame();
+  // Tall frames: the canvas gains rows (no letterbox); the apparatus sits at 45% of the extra height, the dashboard stays at the bottom.
+  const { width: VW, height: VH } = useVideoConfig();
+  const IH = tallCanvasHeight(IW, IH0, VW, VH);
+  const lift = Math.round((IH - IH0) * 0.45);
+  const dashLift = Math.round((IH - IH0) * 0.12); // keeps the readout above the platform UI strip
   const RAMP4: RGB[] = [hexToRgb(toneBg), hexToRgb(toneDark), hexToRgb(toneMid), hexToRgb(toneLight)];
   const cBg = RAMP4[0], cDark = RAMP4[1], cMid = RAMP4[2], cLight = RAMP4[3];
 
@@ -146,7 +153,7 @@ export const PouroverDripFillGauge: React.FC<PouroverDripFillGaugeProps> = ({
 
   // --- count-up readout dashboard (lower-third, bottom-left) ---
   const readout = `${pct}%`;
-  const gaugeBarX = 300, gaugeBarY = 236, gaugeBarW = 150, gaugeBarH = 8;
+  const gaugeBarX = 300, gaugeBarY = IH - 34 - dashLift, gaugeBarW = 150, gaugeBarH = 8;
   const fillW = snap(gaugeBarW * progress);
 
   // carafe glass outline rows (left + right walls)
@@ -168,6 +175,8 @@ export const PouroverDripFillGauge: React.FC<PouroverDripFillGaugeProps> = ({
           {/* background tonal wash + subtle floor shadow under the apparatus */}
           <rect x={0} y={0} width={IW} height={IH} fill={rgb(cBg)} />
           <rect x={0} y={IH - 30} width={IW} height={30} fill={rgb(lerpRGB(cBg, cDark, 0.35))} />
+
+          <g transform={`translate(0 ${lift})`}>
           <rect x={snap(cx - 70)} y={carBot + 2} width={140} height={5} fill={rgb(lerpRGB(cBg, [0, 0, 0], 0.4), 0.6)} />
 
           {/* dripper bottle (water source) — stout pixel kettle/dripper at top */}
@@ -210,11 +219,12 @@ export const PouroverDripFillGauge: React.FC<PouroverDripFillGaugeProps> = ({
           {glassWalls}
           {/* carafe base */}
           <rect x={snap(cx - carHalfBot)} y={carBot} width={carHalfBot * 2} height={3} fill={rgb(cDark)} />
+          </g>
 
           {/* ---- dashboard readout (lower-third) ---- */}
           {/* big count-up percent, bottom-left */}
-          <BitmapText text={readout} x={18} y={IH - 40} cell={4} color={rgb(boostLight(cLight, pulse))} align="left" />
-          <BitmapText text="VOLUME" x={18} y={IH - 52} cell={1} color={rgb(cMid)} align="left" />
+          <BitmapText text={readout} x={18} y={IH - 40 - dashLift} cell={4} color={rgb(boostLight(cLight, pulse))} align="left" />
+          <BitmapText text="VOLUME" x={18} y={IH - 52 - dashLift} cell={1} color={rgb(cMid)} align="left" />
 
           {/* gauge bar bottom-right, mirrors the same progress */}
           <rect x={gaugeBarX} y={gaugeBarY} width={gaugeBarW} height={gaugeBarH} fill="none" stroke={rgb(cDark)} strokeWidth={1} />

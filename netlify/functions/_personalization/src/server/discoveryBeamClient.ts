@@ -81,6 +81,8 @@ export interface BeamJobStatus {
   checkpoint_available?: boolean
   /** True when this request is reading another request's crawl of the same site. */
   shared_crawl?: boolean
+  /** What this crawl has used so far: documents read, bytes, seconds and mode. Counts only; absent on a worker that predates it. */
+  usage?: { pages_fetched: number; bytes_fetched: number; elapsed_seconds: number; mode: string } | null
   result?: BeamDiscoveryResponse
   error?: string
 }

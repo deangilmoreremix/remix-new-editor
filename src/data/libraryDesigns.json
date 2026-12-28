@@ -4085,8 +4085,9 @@
     "source": "HyperFrames",
     "name": "Instagram Follow",
     "description": "Animated Instagram follow overlay with profile card and follow button",
-    "poster": "/hyperframes/thumbs/instagram-follow.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/instagram-follow.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/instagram-follow.mp4"
   },
   {
     "id": "macos-notification",
@@ -4104,8 +4105,9 @@
     "source": "HyperFrames",
     "name": "Notification Cascade",
     "description": "Phone notifications land one after another and stack up the screen, each banner pushing the pile down as it arrives, before the whole sta…",
-    "poster": "/hyperframes/thumbs/notification-cascade.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/notification-cascade.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/notification-cascade.mp4"
   },
   {
     "id": "reddit-post",
@@ -4123,8 +4125,9 @@
     "source": "HyperFrames",
     "name": "Share-Sheet Carousel",
     "description": "A share sheet springs up from the bottom of the phone and cycles previews inside its card on a fast cut rhythm while the blurred ground s…",
-    "poster": "/hyperframes/thumbs/share-sheet-carousel.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/share-sheet-carousel.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/share-sheet-carousel.mp4"
   },
   {
     "id": "slack-notification-ad",
@@ -4162,8 +4165,9 @@
     "source": "HyperFrames",
     "name": "TikTok Follow",
     "description": "Animated TikTok follow overlay with profile card and follow button",
-    "poster": "/hyperframes/thumbs/tiktok-follow.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/tiktok-follow.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/tiktok-follow.mp4"
   },
   {
     "id": "x-post",

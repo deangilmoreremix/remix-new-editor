@@ -1,0 +1,56 @@
+{# The OpenAI key for BYOK: save it, replace it or clear it. Write-only: the page shows a mask, never the key. #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'settings.ai_key.title'|trans }}{% endblock %}
+{% block body %}
+<header class="page-head">
+    <div class="page-head-text">
+        <h1>{{ 'settings.ai_key.title'|trans }}</h1>
+        <p class="lead">{{ 'settings.ai_key.lead'|trans }}</p>
+    </div>
+    <div class="page-actions"><a class="btn ghost" href="{{ path('settings') }}">{{ 'action.back'|trans }}</a></div>
+</header>
+
+<section class="panel" aria-labelledby="ai-key-title">
+    <div class="section-head"><h2 id="ai-key-title" class="list-title">{{ 'settings.ai_key.title'|trans }}</h2></div>
+
+    {% if encryptionError is not null %}
+        <p class="text-warn">{{ encryptionError }}</p>
+    {% endif %}
+
+    {% if hasStored %}
+        {% if keyStatus == 'invalid' %}
+            <p class="text-warn" role="alert">{{ 'settings.ai_key.invalid'|trans }}</p>
+        {% endif %}
+        <p class="small muted">
+            {% if masked is not null %}
+                {{ 'settings.ai_key.saved'|trans }}
+            {% else %}
+                {{ 'settings.ai_key.unreadable'|trans }}
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="small muted">{{ 'settings.ai_key.not_saved'|trans }}</p>
+    {% endif %}
+
+        <form method="post" action="{{ path('settings_ai_key') }}" class="stack mt-l">
+            <input type="hidden" name="_token" value="{{ csrf_token('settings-ai-key') }}">
+            <input type="hidden" name="action" value="save">
+            <div class="field">
+                <label for="openai-key-input">{{ 'settings.ai_key.label'|trans }}</label>
+                <input id="openai-key-input" name="key" type="password" autocomplete="new-password" required minlength="8" placeholder="{{ masked ?? 'sk-…' }}">
+                <p class="help">{{ 'settings.ai_key.help'|trans }}</p>
+            </div>
+            <div class="form-actions"><button class="btn primary">{{ 'action.save'|trans }}</button></div>
+        </form>
+
+        {% if hasStored %}
+            <div class="row between mt-l">
+                <form method="post" action="{{ path('settings_ai_key') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('settings-ai-key') }}">
+                    <input type="hidden" name="action" value="clear">
+                    <button class="btn danger">{{ 'settings.ai_key.clear'|trans }}</button>
+                </form>
+            </div>
+        {% endif %}
+</section>
+{% endblock %}

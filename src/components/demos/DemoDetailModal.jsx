@@ -24,7 +24,7 @@ import { MINIMAX_MODEL, loadDemoPrompt } from '../../data/minimaxH3Demos.js';
 import { personalizeDemoAsset } from './personalizeDemo.js';
 import { createThisStyle } from '../../lib/minimax/createThisStyle.js';
 import { describeAsset, toMediaDemo, sourceLabel, sourceTone } from './assetShape.js';
-import { personalizeTourFor, clampToChapter, formatDuration as formatTourDuration } from '../landing/common/demoPlayer.js';
+import { personalizeTourFor, allPromos, clampToChapter, formatDuration as formatTourDuration } from '../landing/common/demoPlayer.js';
 
 const FOCUSABLE = [
   'a[href]',
@@ -108,6 +108,52 @@ export function PersonalizeHowTo() {
         >
           <track kind="captions" label="English" srcLang="en" src={tour.captions} default />
         </video>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The three product promos, collapsed by default. No video element exists until the section is
+ * opened, and each one preloads nothing until it is played.
+ */
+export function PromoStrip() {
+  const promos = allPromos();
+  const [open, setOpen] = useState(false);
+  if (!promos.length) return null;
+  return (
+    <div className="mt-4 border-t border-white/8 pt-4" data-mmx-promos>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="mmx-promos-list"
+        onClick={() => setOpen((v) => !v)}
+        className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55 transition hover:text-white"
+      >
+        {open ? 'Hide' : 'Watch'}: product overviews ({promos.length})
+      </button>
+      {open ? (
+        <div id="mmx-promos-list" className="mt-3 space-y-4">
+          {promos.map((promo) => (
+            <figure key={promo.slug} data-mmx-promo={promo.slug}>
+              <video
+                className="aspect-video w-full rounded-xl bg-black"
+                controls
+                playsInline
+                preload="none"
+                poster={promo.poster}
+                crossOrigin="anonymous"
+                aria-label={`${promo.name} promo video`}
+                src={promo.mp4}
+              >
+                <track kind="captions" label="English" srcLang="en" src={promo.captions} default />
+              </video>
+              <figcaption className="mt-2 text-sm font-semibold text-white">
+                {promo.name} <span className="font-normal text-white/50">· {formatTourDuration(promo.seconds)}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       ) : null}
     </div>
   );
@@ -435,6 +481,7 @@ export function DemoDetailModal({ asset, source = 'minimax', onClose }) {
             ) : null}
 
             <PersonalizeHowTo />
+            <PromoStrip />
 
             {info.rightsNote ? (
               <p className="mt-2 text-[11px] leading-relaxed text-white/25">{info.rightsNote}</p>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
 import { discoveryJobNote } from '../discoveryJobNotes'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
@@ -13,8 +13,10 @@ import type { BusinessOwnership, DiscoveredAsset } from '../types'
 import { DiscoveredAssetGrid, discoveredAssetDisplayUrl, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
 import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
+import { DiscoveryIntelPanel } from '../../../../../components/bizintel/discovery/DiscoveryIntelPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
+import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
 import { PhotoCheck } from './PhotoCheck'
 import { FoundContentTabs } from './FoundContentTabs'
@@ -23,6 +25,7 @@ import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
+import { foundAssetCounts } from './foundAssetCounts'
 import { verifyBusinessIdentity } from '../businessIdentity'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 
@@ -36,6 +39,9 @@ const SIMPLE_MODE_DROP_ZONES: DiscoveredAssetDropZone[] = [
 ]
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { AssetIntelligencePanel } from './SmartTools'
+import { PracticeCallAction } from './PracticeCallAction'
+import { briefingFromLead, briefingFromProfile } from '../../../../../lib/smartsales/briefing'
+import { SiteAuditPanel } from '../../../../../components/bizintel/audit/SiteAuditPanel'
 
 const RADIUS_OPTIONS = [5, 15, 50]
 
@@ -124,6 +130,8 @@ export function StepFindBusiness({
   const [searchRadius, setSearchRadius] = useState(15)
   const [searchFormOpen, setSearchFormOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [showAllResults, setShowAllResults] = useState(false)
+  const searchPanelRef = useRef<HTMLDivElement>(null)
 
   const searchReady = Boolean(searchNiche && searchLocation.trim())
   const isAnonymous = access !== 'authenticated'
@@ -146,7 +154,9 @@ export function StepFindBusiness({
   const discoveredLogos = discoveredAssets.filter(
     (asset) => !asset.rejected && asset.category === 'logo'
   )
-  const logoCount = discoveredLogos.length
+  // Discovered logos still in the review list, plus the ones a finished discovery has already placed in the library (auto-import takes them out of the list).
+  const foundCounts = foundAssetCounts({ discovered: discoveredAssets, library: assets, researchLogoUrl: businessResearch?.status === 'done' ? businessResearch.result?.logoUrl || '' : '' })
+  const logoCount = foundCounts.logos
   const cutoutIds = cutoutAssetIds(discoveredAssets)
   const selectedDiscoveredCount = discoveredAssets.filter(
     (asset) => asset.selected && !asset.rejected
@@ -155,10 +165,11 @@ export function StepFindBusiness({
   // A visitor who is not signed in can still use the photos in this video; only saving them to the library needs an account.
   const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
   const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
-  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
+  // With results on screen the website form folds into one line; Change brings it back (same fields, same handlers).
+  const nonLogoCount = foundCounts.photos
   const ready: ReadyItem[] = [
-    { label: 'Logos', count: logoCount, none: 'No logo found yet' },
-    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet' },
+    { label: 'Logos', count: logoCount, none: 'No logo found on the website', action: { label: 'Add a logo in Advanced Editing', onClick: () => setViewMode('advanced') } },
+    { label: 'Photos', count: nonLogoCount, none: 'No photos found on the website' },
     ...(!isAnonymous && discoveredProfile
       ? [
           { label: 'Services & products', count: (discoveredProfile.services ?? []).length + (discoveredProfile.products ?? []).length, none: 'No services published' },
@@ -166,6 +177,12 @@ export function StepFindBusiness({
         ]
       : []),
   ]
+  // A search that comes back is brought into view, wherever the page was scrolled.
+  useEffect(() => {
+    if (businessSearchResults.length === 0) return
+    const el = searchPanelRef.current
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [businessSearchResults.length])
   // Going full screen once, the first time results arrive: there is a lot to look at. Never repeated after the person leaves it.
   useEffect(() => {
     if (discoveryStatus === 'reviewing' && discoveredCount > 0) requestFullscreenOnce()
@@ -229,7 +246,9 @@ export function StepFindBusiness({
       </div>
 
       {/* ── (a) Search local businesses ─────────────────────────────────── */}
-      <div style={panelStyle}>
+      {/* With a business already found it sits at the bottom, as before; once a search is open or has results it moves up
+          next to the found card so the results are never off-screen. */}
+      <div ref={searchPanelRef} style={{ ...panelStyle, ...(showFoundTabs && (searchFormOpen || businessSearchResults.length > 0) ? { order: -1 } : null) }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Search size={15} color={C.cyan} />
           <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>
@@ -315,45 +334,36 @@ export function StepFindBusiness({
         )}
 
         {businessSearchResults.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2" data-testid="pz-guided-results" style={{ gap: 6, marginTop: 10 }}>
-            {businessSearchResults.slice(0, 8).map((business) => {
-              const active = selectedBusiness?.id === business.id
-              return (
-                <div key={business.id} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 12px' }}>
-                  <div style={{ flex: 1, minWidth: 180 }}>
-                    <div style={{ color: C.text, fontSize: 13, fontWeight: 700 }}>{businessLabel(business)}</div>
-                    <div style={{ color: C.muted, fontSize: 11, marginTop: 1 }}>
-                      {[business.category, [business.city, business.region].filter(Boolean).join(', '), business.phone].filter(Boolean).join(' · ')}
-                    </div>
-                    <BusinessEnrichmentDetail business={business} />
-                    {!isOwnedWebsite(business.website) && (business.facebook || business.instagram || business.website) && (
-                      <div style={{ color: C.muted2, fontSize: 11 }}>Social page only — we'll look for its website</div>
-                    )}
-                    {business.ownership && (
-                      <div style={{ marginTop: 3 }}>
-                        <span style={ownershipBadgeStyle(business.ownership)}>
-                          {ownershipLabel(business.ownership)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <button data-help="use this business"
-                    type="button"
-                    onClick={() => selectBusiness(business)}
-                    style={{
-                      ...secondaryButtonStyle,
-                      minHeight: 34,
-                      border: `1px solid ${active ? C.cyanBorder : C.border}`,
-                      color: active ? C.cyan : C.text,
-                    }}
-                  >
-                    {active ? 'Selected' : 'Use this'}
-                  </button>
-                </div>
-              )
-            })}
+          <div data-testid="pz-guided-results">
+            <ul data-testid="business-results" style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
+              {businessSearchResults.slice(0, showAllResults ? undefined : 8).map((business) => (
+                <FoundBusinessRow
+                  key={business.id}
+                  name={businessLabel(business)}
+                  category={business.category}
+                  place={[business.city, business.region].filter(Boolean).join(', ')}
+                  phone={business.phone}
+                  website={isOwnedWebsite(business.website) ? business.website : undefined}
+                  address={business.address}
+                  email={business.email}
+                  openingHours={business.openingHours}
+                  socialLinks={{ facebook: business.facebook, instagram: business.instagram, linkedin: business.linkedin, youtube: business.youtube, tiktok: business.tiktok }}
+                  socialOnly={!isOwnedWebsite(business.website) && Boolean(business.facebook || business.instagram || business.website)}
+                  ownership={business.ownership}
+                  active={selectedBusiness?.id === business.id}
+                  onUse={() => selectBusiness(business)}
+                  extra={<><PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact /><BusinessEnrichmentDetail business={business} /></>}
+                />
+              ))}
+            </ul>
+            {businessSearchResults.length > 8 && (
+              <button type="button" data-testid="results-more" onClick={() => setShowAllResults((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 32, marginTop: 10 }}>
+                {showAllResults ? 'Show fewer' : `Show ${businessSearchResults.length - 8} more`}
+              </button>
+            )}
           </div>
         )}
+        {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} accent="#d9ff00" />}
         {!isAnonymous && businessSearchResults.length > 1 && (
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
@@ -424,6 +434,7 @@ export function StepFindBusiness({
         <p style={hintStyle}>
           We read the public page for your logo, photos and business details. Nothing is generated and nothing is charged.
         </p>
+        {!isAnonymous && website.trim() && <SiteAuditPanel website={website} accent={C.cyan} />}
         {websiteHint && (
           <p style={{ ...hintStyle, color: C.danger }}>{websiteHint}</p>
         )}
@@ -521,7 +532,7 @@ export function StepFindBusiness({
                 name={businessName}
                 industry={clientForm.industry}
                 location={clientForm.location}
-                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : researchSummary?.logoUrl || undefined}
+                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : (assets?.primaryLogo?.uploadedUrl || assets?.primaryLogo?.url || assets?.logos?.[0]?.uploadedUrl || assets?.logos?.[0]?.url) || researchSummary?.logoUrl || undefined}
                 phone={clientForm.phone}
                 website={website}
                 title={researchSummary?.title}
@@ -533,7 +544,24 @@ export function StepFindBusiness({
                 ready={ready}
                 onSave={() => saveClient()}
                 onRefresh={!isAnonymous && website.trim() ? () => { void runDiscoveryWorkflow(website.trim()) } : undefined}
+                onCancel={discoveryStatus === 'discovering' && discoveryDepth !== 'quick' ? cancelDiscovery : undefined}
+                pagesScanned={discoveryPagesCrawled}
               />
+              {/* Scrapling profile / Asset Finder results already in memory -> SmartSales AI. No new discovery request. */}
+              {!isAnonymous && (discoveredProfile || discoveredCount > 0) && businessName.trim() && (
+                <div style={{ marginTop: 10 }}>
+                  <PracticeCallAction
+                    briefing={briefingFromProfile(discoveredProfile, {
+                      source: discoveredProfile ? 'scrapling' : 'assetfinder',
+                      name: businessName,
+                      businessId: selectedBusiness?.id ?? null,
+                      category: clientForm.industry,
+                      website,
+                      assetCount: discoveredCount,
+                    })}
+                  />
+                </div>
+              )}
             </div>
 
             {showFoundTabs && (

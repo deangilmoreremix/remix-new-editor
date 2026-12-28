@@ -6,7 +6,7 @@ import { loadWaveform, type WaveformData } from './editor/waveform'
 import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
 import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind } from '../preview/audioMix'
+import { DEFAULT_DUCK, MAX_AUDIO_TRACKS, SOLO_VIDEO, normalizeVolumeKeys, type AudioTrack, type AudioTrackKind } from '../preview/audioMix'
 
 /**
  * Audio mix (Step 4): the video's own sound and any number of tracks (music, voiceover) with volume, fades, start, trim, mute and
@@ -82,7 +82,7 @@ export function AudioPanel(): React.JSX.Element {
                 <button type="button" data-testid="audio-track-solo" aria-pressed={solo === t.id} onClick={() => toggleSolo(t.id)} style={{ ...chipStyle(solo === t.id), minHeight: 24, fontSize: 10 }}>Solo</button>
                 <button type="button" data-testid="audio-track-delete" aria-label={`Remove ${t.name}`} onClick={() => removeAudioTrack(t.id)} style={{ ...secondaryButtonStyle, minHeight: 24, width: 28, padding: 0, display: 'grid', placeItems: 'center' }}><Trash2 size={12} aria-hidden /></button>
               </div>
-              <WaveStrip track={t} videoDurationSec={durationSec} />
+              <WaveStrip track={t} videoDurationSec={durationSec} onDuration={(d) => { if (t.fileDuration === undefined || Math.abs(t.fileDuration - d) > 0.01) setTrack(t.id, { fileDuration: d }) }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ fontSize: 9, color: C.muted2 }}>Volume</span>
                 <input data-testid="audio-track-volume" type="range" aria-label={`${t.name} volume`} min={0} max={1} step={0.01} value={t.volume} onChange={(e) => setTrack(t.id, { volume: Number(e.target.value) })} style={{ flex: 1, accentColor: C.cyan }} />
@@ -104,8 +104,39 @@ export function AudioPanel(): React.JSX.Element {
                 {num(`audio-fadein-${t.id}`, 'Fade in (s)', t.fadeIn, 0, 30, 0.1, (v) => setTrack(t.id, { fadeIn: v }))}
                 {num(`audio-fadeout-${t.id}`, 'Fade out (s)', t.fadeOut, 0, 30, 0.1, (v) => setTrack(t.id, { fadeOut: v }))}
               </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: C.muted2 }}>
+                  <input data-testid={`audio-loop-${t.id}`} type="checkbox" checked={t.loop === true} onChange={(e) => setTrack(t.id, { loop: e.target.checked ? true : undefined })} />
+                  Loop until the end
+                </label>
+                <label htmlFor={`audio-keys-${t.id}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: C.muted2, flex: 1, minWidth: 160 }}>
+                  Volume points
+                  <input id={`audio-keys-${t.id}`} data-testid={`audio-keys-${t.id}`} type="text" aria-label="Volume points as seconds:level pairs, for example 0:1, 2:0.3, 4:1" placeholder="0:1, 2:0.3, 4:1" defaultValue={(t.volumeKeys ?? []).map((k) => `${k.t}:${k.v}`).join(', ')}
+                    onBlur={(e) => {
+                      const pairs = e.target.value.split(/[,;]/).map((p) => p.trim().split(':').map(Number)).filter((p) => p.length === 2).map(([tt, v]) => ({ t: tt, v }))
+                      setTrack(t.id, { volumeKeys: normalizeVolumeKeys(pairs) })
+                    }}
+                    style={{ ...inputStyle, minHeight: 26, padding: '0 6px', fontSize: 11, flex: 1 }} />
+                </label>
+              </div>
             </div>
           ))}
+
+          {tracks.some((t) => t.kind === 'voiceover') && tracks.some((t) => t.kind === 'music') && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: C.text }}>
+                <input data-testid="audio-duck" type="checkbox" checked={previewSettings.audioDuck?.enabled === true} onChange={(e) => updatePreviewComposition({ audioDuck: e.target.checked ? { enabled: true, ...previewSettings.audioDuck } : undefined })} />
+                Lower music under the voiceover
+              </label>
+              {previewSettings.audioDuck?.enabled && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: C.muted2 }}>
+                  Music level under voice
+                  <input data-testid="audio-duck-level" type="range" aria-label="Music level while the voiceover plays" min={0} max={1} step={0.05} value={previewSettings.audioDuck.level ?? DEFAULT_DUCK.level}
+                    onChange={(e) => updatePreviewComposition({ audioDuck: { ...previewSettings.audioDuck!, enabled: true, level: Number(e.target.value) } })} style={{ accentColor: C.cyan }} />
+                </label>
+              )}
+            </div>
+          )}
 
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {(['music', 'voiceover'] as const).map((kind) => (
@@ -133,12 +164,13 @@ export function AudioPanel(): React.JSX.Element {
 }
 
 /** A waveform drawn on a strip as wide as the video, positioned and sized by the track's start, skip and length. */
-function WaveStrip({ track, videoDurationSec }: { track: AudioTrack; videoDurationSec: number }) {
+function WaveStrip({ track, videoDurationSec, onDuration }: { track: AudioTrack; videoDurationSec: number; onDuration?: (sec: number) => void }) {
   const [wave, setWave] = useState<WaveformData | null>(null)
   useEffect(() => {
     let live = true
-    void loadWaveform(track.url).then((w) => { if (live) setWave(w) })
+    void loadWaveform(track.url).then((w) => { if (live) { setWave(w); if (w?.durationSec) onDuration?.(w.durationSec) } })
     return () => { live = false }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the file changes, not for every parent render
   }, [track.url])
   const total = Math.max(0.1, videoDurationSec)
   const fileLeft = wave ? Math.max(0, wave.durationSec - track.trimStart) : 0

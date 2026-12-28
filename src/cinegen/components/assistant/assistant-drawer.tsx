@@ -23,6 +23,7 @@ import { isCliCopilotProvider, type CliLlmProviderId } from '@cinegen/lib/llm/cl
 import { buildModeSystemPrompt, buildProjectContext } from '@cinegen/lib/llm/project-context';
 import type { CopilotActionDispatch } from '@cinegen/lib/llm/skill-actions';
 import { getApiKey, getOpenAiApiKey } from '@cinegen/lib/utils/api-key';
+import { demoClipsKnowledge } from '@cinegen/lib/help/assistant-clips';
 import '@/styles/director-tab.css';
 
 interface AssistantDrawerProps {
@@ -161,6 +162,7 @@ export function AssistantDrawer({ open, onClose, projectId, state, dispatch }: A
       const systemPrompt = [
         ASSISTANT_SYSTEM,
         buildModeSystemPrompt('ask'),
+        demoClipsKnowledge(),
         directorBrief(state.director),
         projectContext,
         canvasAssistantContext(state.nodes, state.edges, activeSpace),

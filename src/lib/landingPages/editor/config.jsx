@@ -10,10 +10,18 @@ import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
 import { EDITABLE_TEMPLATES } from './designs.js';
 import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
-import { ThanksContext, AfterSubmitContext } from './context.js';
-import { AFTER_SUBMIT_OPTIONS } from '../afterSubmit.js';
+import { ThanksContext, AfterSubmitContext, InteractiveContext } from './context.js';
+import { interactiveField, formDefField, defaultFormDef } from './InteractiveFields.jsx';
+import { sanitizeInteractive } from '../interactive/cues.js';
+import { EDITOR_AFTER_OPTIONS } from '../afterSubmit.js';
+import { imageLookFields } from './imageLook.js';
 import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
+import { videoResponseConfig } from './videoResponse.jsx';
+import { ProfileCards, ImageGallery, FaqSection, ContactDetails } from './profileBlocks.jsx';
+import { Countdown, PackagesCard, CalculatorBlock, ProposalAcceptance } from './salesBlocks.jsx';
+import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
+import { withVisibility } from './visibility.jsx';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
 // Designs may ship extra components (editor/extensions/NN-name.jsx exporting `components`), merged in automatically.
@@ -21,12 +29,13 @@ const EXT = Object.entries(import.meta.glob('./extensions/*.jsx', { eager: true 
 const EXT_COMPONENTS = Object.assign({}, ...EXT.map((m) => m.components || {}));
 
 const T = (label) => ({ type: 'text', label });
+const ALT_LABEL = 'Description for screen readers (required: say what it shows; leave empty only when it is purely decorative)';
 const A = (label) => ({ type: 'textarea', label });
 const iconField = { type: 'select', label: 'Icon', options: [{ label: 'None', value: '' }, ...ICON_KEYS.map((k) => ({ label: k, value: k }))] };
 const cols = { type: 'select', label: 'Width (grid columns)', options: [1, 2, 3, 4, 5, 6].map((n) => ({ label: `${n}`, value: n })) };
 const buttonArray = { type: 'array', label: 'Buttons', arrayFields: { label: T('Text'), url: T('Link (https, mailto: or tel:)'), style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] } }, getItemSummary: (i) => i.label || 'Button', defaultItemProps: { label: 'Button', url: '', style: 'secondary' } };
 const linkArray = (label) => ({ type: 'array', label, arrayFields: { label: T('Text'), url: T('Link (optional)') }, getItemSummary: (i) => i.label || 'Link', defaultItemProps: { label: 'Link', url: '' } });
-const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
+const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] }, step: { type: 'select', label: 'Step (multi-step form; 1 = single step)', options: [1, 2, 3, 4].map((n) => ({ label: `${n}`, value: n })) }, showIf: { type: 'object', label: 'Only show when an earlier box\u2026', objectFields: { key: T('Earlier box name (a-z)'), op: { type: 'select', label: '\u2026', options: [{ label: 'equals', value: 'equals' }, { label: 'does not equal', value: 'notEquals' }, { label: 'is one of (comma separated)', value: 'in' }, { label: 'is filled in', value: 'exists' }, { label: 'is empty', value: 'notExists' }, { label: 'contains', value: 'contains' }] }, value: T('Value') } } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
 
 // Every design's form gets the same controls: the full box list and the List Builder / Lead Generator options.
 for (const c of Object.values(EXT_COMPONENTS)) {
@@ -46,14 +55,15 @@ export const editorConfig = {
       headingFont: { type: 'select', label: 'Heading font', options: FONT_OPTIONS },
       bodyFont: { type: 'select', label: 'Body font', options: FONT_OPTIONS },
       thanks: T('Thank-you message after an email sign-up'),
-      afterSubmitAction: { type: 'select', label: 'After the form is sent', options: AFTER_SUBMIT_OPTIONS.map(([value, label]) => ({ label, value })) },
-      afterSubmitUrl: T('Button / redirect link (https, mailto: or tel:)'),
-      afterSubmitButtonText: T('Button text (for "Show a button")'),
+      afterSubmitAction: { type: 'select', label: 'After the form is sent', options: EDITOR_AFTER_OPTIONS.map(([value, label]) => ({ label, value })) },
+      afterSubmitUrl: T('Button / redirect / download / booking link (https), or a section such as #pricing'),
+      afterSubmitButtonText: T('Button text (for a button, download or booking)'),
       formError: T('Message when a form cannot send'),
+      interactive: interactiveField(),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),
     },
-    defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', afterSubmitAction: 'message', afterSubmitUrl: '', afterSubmitButtonText: '', greeting: '', formError: 'Could not send. Please try again.' },
-    render: ({ children, design, accent, background, text, surface, headingFont, bodyFont, thanks, greeting, formError, afterSubmitAction, afterSubmitUrl, afterSubmitButtonText }) => {
+    defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', afterSubmitAction: 'message', afterSubmitUrl: '', afterSubmitButtonText: '', interactive: {}, greeting: '', formError: 'Could not send. Please try again.' },
+    render: ({ children, design, accent, background, text, surface, headingFont, bodyFont, thanks, greeting, formError, afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, interactive }) => {
       const ok = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : d);
       const acc = ok(accent, '#2563eb');
       // Button text: white on dark accents, near-black on light ones, so every accent stays readable.
@@ -64,19 +74,22 @@ export const editorConfig = {
       const fh = fontStack(headingFont); const fb = fontStack(bodyFont);
       if (fh) style['--pk-fh'] = fh;
       if (fb) style['--pk-fb'] = fb;
-      return <ContactAccent className={`pk-page pk-d-${String(design || 'clean').replace(/[^a-z0-9-]/gi, '')}`} style={style} {...(fh ? { 'data-fh': '' } : {})} {...(fb ? { 'data-fb': '' } : {})}><ThanksContext.Provider value={thanks || 'Thanks! Check your inbox.'}><AfterSubmitContext.Provider value={{ afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, formError }}><C.LeadAnchorFallback /><C.PersonalGreeting text={greeting} />{children}</AfterSubmitContext.Provider></ThanksContext.Provider></ContactAccent>;
+      return <ContactAccent className={`pk-page pk-d-${String(design || 'clean').replace(/[^a-z0-9-]/gi, '')}`} style={style} {...(fh ? { 'data-fh': '' } : {})} {...(fb ? { 'data-fb': '' } : {})}><ThanksContext.Provider value={thanks || 'Thanks! Check your inbox.'}><AfterSubmitContext.Provider value={{ afterSubmitAction, afterSubmitUrl, afterSubmitButtonText, formError }}><InteractiveContext.Provider value={sanitizeInteractive(interactive)}><C.LeadAnchorFallback /><C.PersonalGreeting text={greeting} />{children}</InteractiveContext.Provider></AfterSubmitContext.Provider></ThanksContext.Provider></ContactAccent>;
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'MultiStepForm', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
+    business: { title: 'Business info (from a website)', components: ['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails', 'Countdown', 'PackagesCard', 'CalculatorBlock', 'ProposalAcceptance'] },
+    replies: { title: 'Visitor replies', components: ['VideoResponse'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
   components: {
     ...EXT_COMPONENTS,
+    VideoResponse: videoResponseConfig,
     NavBar: {
       label: 'Menu bar',
-      fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), logoAlt: T('Screen-reader description of the brand mark (alt text)'), links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text'), ctaUrl: T('Button link (empty = scrolls to the form)') },
+      fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), logoAlt: T('Screen-reader description of the brand mark (alt text)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, logoMode: { type: 'radio', label: 'Show the logo', options: [{ label: 'With the name', value: 'name' }, { label: 'Logo only (name is read aloud)', value: 'logo' }] }, links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text'), ctaUrl: T('Button link (empty = scrolls to the form)') },
       defaultProps: { brand: 'Your brand', logo: '', links: [{ label: 'Product', url: '' }, { label: 'Pricing', url: '' }], loginLabel: 'Log In', loginUrl: '', ctaLabel: 'Book a Demo', logoAlt: '', ctaUrl: '' },
       render: (p) => <C.NavBar {...p} />,
     },
@@ -84,6 +97,7 @@ export const editorConfig = {
       label: 'Hero (headline, video, form)',
       fields: {
         variant: { type: 'radio', label: 'Arrangement', options: [{ label: 'Headline, video, form', value: 'copy-video-form' }, { label: 'Video, headline, form', value: 'video-copy-form' }, { label: 'Photo story (photo behind the headline)', value: 'story' }, { label: 'Headline + form left, big video right', value: 'duo' }] },
+        logo: T('Logo image (https link, shown above the headline)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] },
         background: T('Background photo (https link)'),
         eyebrow: T('Small label above the headline'),
         headline: A('Headline (wrap words in [[double brackets]] to highlight)'),
@@ -108,6 +122,12 @@ export const editorConfig = {
         formFields: HERO_FIELDS, submitLabel: 'Send', privacy: '',
       },
       render: (p) => <C.Hero {...p} />,
+    },
+    MultiStepForm: {
+      label: 'Multi-step form (steps, progress, qualification)',
+      fields: { title: T('Form title'), anchor: T('Link name (a-z, 0-9, - or _; lets a button scroll here)'), def: formDefField() },
+      defaultProps: { title: 'Tell us what you need', anchor: '', def: defaultFormDef() },
+      render: (p) => <C.MultiStepForm {...p} />,
     },
     Strip: {
       label: 'Strip (logos, icons or numbers)',
@@ -152,7 +172,7 @@ export const editorConfig = {
       render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
     CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), label2: T('Second button text (empty = none)'), url2: T('Second button link'), icon: iconField, icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', label2: '', url2: '', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
-    Footer: { label: 'Footer', fields: { logo: T('Footer logo (https link)'), logoAlt: T('Screen-reader description of the footer mark (alt text)'), text: T('Footer text'), links: linkArray('Footer links'), social: { type: 'array', label: 'Social icons', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { logo: '', logoAlt: '', text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [], social: [] }, render: (p) => <C.Footer {...p} /> },
+    Footer: { label: 'Footer', fields: { logo: T('Footer logo (https link)'), logoAlt: T('Screen-reader description of the footer mark (alt text)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, text: T('Footer text'), links: linkArray('Footer links'), social: { type: 'array', label: 'Social icons', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { logo: '', logoAlt: '', text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [], social: [] }, render: (p) => <C.Footer {...p} /> },
     OutreachActions: {
       label: 'Video outreach: sender, Like, booking',
       fields: { senderName: T('Your name'), senderTitle: T('Your title and company'), senderPhoto: T('Your photo (https link)'), senderPhotoAlt: T('Screen-reader description of you (alt text)'), likeLabel: T('Like button text'), likedLabel: T('Text after it is pressed'), like: { type: 'radio', label: 'Like button', options: [{ label: 'Show', value: 'yes' }, { label: 'Hide', value: 'no' }] }, ctaLabel: T('Button text'), ctaUrl: T('Button link (https)'), calendarUrl: T('Booking calendar to embed (https, empty = none)'), calendarTitle: T('Calendar heading') },
@@ -173,13 +193,94 @@ export const editorConfig = {
         button2Url: T('Second button link'),
         image: T('Picture (https link)'),
         imageAlt: T('Picture description for screen readers'),
+        ...imageLookFields,
         background: T('Banner photo (https link)'),
         points: { type: 'array', label: 'Points beside a banner', arrayFields: { text: T('Text') }, getItemSummary: (i) => i.text || 'Point', defaultItemProps: { text: 'New point' } },
       },
       defaultProps: { variant: 'split', side: 'right', title: 'See it in [[action]]', text: 'Say what the picture shows in a sentence or two.', bullets: [{ text: 'First point' }, { text: 'Second point' }], buttonLabel: 'Watch the demo video', buttonUrl: '#video', button2Label: '', button2Url: '', image: '', imageAlt: '', background: '', points: [] },
       render: (p) => <C.Showcase {...p} />,
     },
-    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] } }, defaultProps: { src: '', alt: '', rounded: 'yes' }, render: (p) => <C.PageImage {...p} /> },
+    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] }, ...imageLookFields }, defaultProps: { src: '', alt: '', rounded: 'yes', fit: 'cover', ratio: '', focusX: 50, focusY: 50 }, render: (p) => <C.PageImage {...p} /> },
+
+    Countdown: {
+      label: 'Countdown to a deadline',
+      fields: { label: T('Text before the clock'), endsAt: T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), offerFrom: T('Starts showing (date, empty = already started)'), expiredText: T('Text once the deadline has passed') },
+      defaultProps: { label: 'Offer ends in', endsAt: '', expiredText: 'This offer has ended' },
+      render: (p) => <Countdown {...p} />,
+    },
+
+    PackagesCard: {
+      label: 'Packages and prices',
+      fields: {
+        title: T('Heading'), text: A('Text under the heading'), highlightLabel: T('Label on the highlighted plan'),
+        plans: { type: 'array', label: 'Plans (up to 4)', arrayFields: { name: T('Plan name'), price: T('Price (a number; empty = Contact us)'), currency: T('Currency code (e.g. USD)'), interval: { type: 'select', label: 'Billed', options: [{ label: 'Once', value: 'once' }, { label: 'Every month', value: 'month' }, { label: 'Every year', value: 'year' }] }, terms: T('Terms (e.g. 30-day guarantee)'), features: A('What is included (one per line)'), url: T('Checkout link (a hosted checkout such as Stripe, PayPal or Gumroad, https only)'), highlighted: { type: 'radio', label: 'Highlight this plan', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.name || 'Plan', defaultItemProps: { name: 'Plan', price: '', currency: 'USD', interval: 'once', terms: '', features: '', url: '', highlighted: false } },
+        offerFrom: T('Offer starts (date, empty = already started)'), offerLabel: T('Offer deadline text (optional, e.g. Offer ends in)'), offerEndsAt: T('Offer deadline (date and time, e.g. 2026-12-31T23:59:00Z; empty = no countdown)'),
+      },
+      defaultProps: { title: 'Choose your plan', text: '', highlightLabel: 'Most popular', plans: [{ name: 'Starter', price: '', currency: 'USD', interval: 'once', terms: '', features: 'One personalised video', url: '', highlighted: false }, { name: 'Pro', price: '', currency: 'USD', interval: 'month', terms: '', features: 'Everything in Starter\nAnalytics', url: '', highlighted: true }], offerLabel: '', offerEndsAt: '' },
+      render: (p) => <PackagesCard {...p} />,
+    },
+    CalculatorBlock: {
+      label: 'Savings calculator',
+      fields: {
+        title: T('Heading'), text: A('Text'),
+        inputs: { type: 'array', label: 'Inputs (up to 6)', arrayFields: { key: T('Name (letters, digits and _)'), label: T('Question'), unit: T('Unit'), min: { type: 'number', label: 'Lowest' }, max: { type: 'number', label: 'Highest' }, step: { type: 'number', label: 'Step' }, default: { type: 'number', label: 'Starting value' } }, getItemSummary: (i) => i.label || 'Input', defaultItemProps: { key: 'amount', label: 'Amount', unit: '', min: 0, max: 100, step: 1, default: 10 } },
+        resultLabel: T('Result label'), resultUnit: T('Result unit (e.g. $)'), decimals: { type: 'number', label: 'Decimals (0 to 2)', min: 0, max: 2 },
+        expression: { type: 'textarea', label: 'Formula (JSON: a number, {"in":"name"}, or {"op":"add|sub|mul|div|min|max","args":[…]})' },
+        assumptions: A('Assumptions shown under the result (one per line, at least one)'),
+      },
+      defaultProps: { title: 'What could you save?', text: '', inputs: [{ key: 'calls', label: 'Calls handled per week', unit: 'calls', min: 0, max: 500, step: 5, default: 100 }, { key: 'minutes', label: 'Minutes saved per call', unit: 'min', min: 0, max: 30, step: 1, default: 5 }], resultLabel: 'Hours saved per month', resultUnit: 'h', decimals: 0, expression: '{"op":"div","args":[{"op":"mul","args":[{"in":"calls"},{"in":"minutes"},4]},60]}', assumptions: 'Four weeks in a month.\nThis is an estimate, not a promise.' },
+      render: (p) => <CalculatorBlock {...p} />,
+    },
+    ProposalAcceptance: {
+      label: 'Proposal acceptance',
+      fields: {
+        title: T('Heading'), proposalText: A('Proposal text (one paragraph per line)'), version: { type: 'number', label: 'Version (raise it when you change the text)', min: 1, max: 999 },
+        consentLabel: T('Tick-box text'), buttonLabel: T('Button text'), successText: T('Message after accepting'),
+      },
+      defaultProps: { title: 'Your proposal', proposalText: 'What we will do: describe the work.\nWhat it costs and when: add the price and dates.\nHow to say yes: tick the box below.', version: 1, consentLabel: 'I have read this proposal and agree to proceed', buttonLabel: 'Accept this proposal', successText: 'Thank you. Your acknowledgment has been recorded.' },
+      render: (p) => <ProposalAcceptance {...p} />,
+    },
+    ProfileCards: {
+      label: 'Product, service, team or event cards',
+      fields: {
+        role: { type: 'select', label: 'What the cards show', options: PROFILE_CARD_ROLES.map((r) => ({ label: { products: 'Products', services: 'Services', team: 'Team', events: 'Events', ratings: 'Ratings', offers: 'Offers', locations: 'Locations' }[r], value: r })) },
+        title: T('Heading'), text: A('Text under the heading'),
+        items: { type: 'array', label: 'Cards (up to 12)', arrayFields: { image: T('Picture (https link, optional)'), imageAlt: T(ALT_LABEL), title: T('Title'), text: A('Text'), meta: T('Short fact (price, date, rating)'), url: T('Link (https, mailto: or tel:)'), linkLabel: T('Link text'), offerMeta: T('Offer badge (shown only while the offer runs)'), validFrom: T('Offer starts (date, optional)'), validUntil: T('Offer ends (date, optional)') }, getItemSummary: (i) => i.title || 'Card', defaultItemProps: { image: '', imageAlt: '', title: 'Card', text: '', meta: '', url: '', linkLabel: '' } },
+      },
+      defaultProps: { role: 'services', title: 'What we offer', text: '', items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
+      render: (p) => <ProfileCards {...p} />,
+    },
+    ImageGallery: {
+      label: 'Picture gallery',
+      fields: {
+        title: T('Heading (optional)'),
+        layout: { type: 'select', label: 'Layout', options: [{ label: 'Grid', value: 'grid' }, { label: 'Carousel (swipe or scroll)', value: 'carousel' }, { label: 'Masonry (mixed heights)', value: 'masonry' }] },
+        lightbox: { type: 'radio', label: 'Open a picture larger when it is clicked', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
+        images: { type: 'array', label: 'Pictures (up to 24)', arrayFields: { src: T('Picture (https link)'), alt: T(ALT_LABEL), caption: T('Caption (optional)') }, getItemSummary: (i) => i.caption || i.alt || 'Picture', defaultItemProps: { src: '', alt: '', caption: '' } },
+      },
+      defaultProps: { title: 'Gallery', layout: 'grid', lightbox: 'yes', images: [] },
+      render: (p) => <ImageGallery {...p} />,
+    },
+    FaqSection: {
+      label: 'Questions and answers (accordion)',
+      fields: {
+        title: T('Heading (optional)'),
+        items: { type: 'array', label: 'Questions (up to 20)', arrayFields: { q: T('Question'), a: A('Answer') }, getItemSummary: (i) => i.q || 'Question', defaultItemProps: { q: 'Question?', a: 'Answer.' } },
+      },
+      defaultProps: { title: 'Frequently asked questions', items: [] },
+      render: (p) => <FaqSection {...p} />,
+    },
+
+    ContactDetails: {
+      label: 'Contact details (the business\u2019s own)',
+      fields: {
+        title: T('Heading (optional)'), name: T('Business name'),
+        protect: { type: 'radio', label: 'Hide the email address until a visitor clicks "Show"', options: [{ label: 'No', value: 'no' }, { label: 'Yes (reduces spam)', value: 'yes' }] },
+        items: { type: 'array', label: 'Details (up to 20)', arrayFields: { kind: { type: 'select', label: 'What it is', options: [{ label: 'Phone', value: 'phone' }, { label: 'Email', value: 'email' }, { label: 'Address', value: 'address' }, { label: 'Opening hours', value: 'hours' }, { label: 'Contact page', value: 'page' }, { label: 'Contact form link', value: 'form' }, { label: 'Branch', value: 'location' }, { label: 'Social profile', value: 'social' }] }, label: T('Label'), text: A('Text (the number, address, hours or link text)'), to: T('Link (https, mailto: or tel:)'), hours: T('Hours of this branch'), phoneText: T('Phone shown (branch)'), dial: T('Phone to dial (branch, digits)'), note: T('Short note (branch)') }, getItemSummary: (i) => `${i.label || i.kind || 'Detail'}: ${i.text || ''}`.slice(0, 60), defaultItemProps: { kind: 'phone', label: 'Phone', text: '', to: '' } },
+      },
+      defaultProps: { title: 'Contact us', name: '', protect: 'no', items: [] },
+      render: (p) => <ContactDetails {...p} />,
+    },
 
     LeadMagnetCard: { label: 'Download / sign-up card', fields: { columns: cols, tag: T('Small label'), title: T('Title'), cover: T('Text on the book cover'), text: A('Text'), placeholder: T('Email box hint'), buttonLabel: T('Button text') }, defaultProps: { columns: 2, tag: 'FREE RESOURCE', title: 'Get the free playbook', cover: 'The Personalized Video Playbook', text: 'A short guide with templates and scripts.', placeholder: 'Enter your email', buttonLabel: 'Send me the playbook' }, render: (p) => <C.LeadMagnetCard {...p} /> },
     TableCard: { label: 'Table (e.g. leads)', fields: { columns: cols, title: T('Title'), windowTitle: T('Window title (shows a product window)'), windowSubtitle: T('Window subtitle'), sidebar: { type: 'array', label: 'Window sidebar', arrayFields: { label: T('Label') }, getItemSummary: (i) => i.label || 'Item', defaultItemProps: { label: 'Item' } }, kpis: { type: 'array', label: 'Numbers above the table', arrayFields: { value: T('Number'), label: T('Label') }, getItemSummary: (i) => i.value || 'KPI', defaultItemProps: { value: '0', label: 'Label' } }, headings: T('Column headings (comma separated)'), rows: { type: 'array', label: 'Rows', arrayFields: { name: T('Name'), col2: T('Column 2'), col3: T('Column 3'), tag: T('Status') }, getItemSummary: (i) => i.name || 'Row', defaultItemProps: { name: 'Name', col2: '', col3: '', tag: '' } } }, defaultProps: { columns: 2, title: 'Lead tracker', windowTitle: '', windowSubtitle: '', sidebar: [], kpis: [], headings: 'Lead, Company, Status', rows: [{ name: 'Sarah Chen', col2: 'Acme Co.', col3: '', tag: 'Hot lead' }, { name: 'James Miller', col2: 'BrightTech', col3: '', tag: 'New' }] }, render: (p) => <C.TableCard {...p} /> },
@@ -197,6 +298,8 @@ export const editorConfig = {
 
 // Every section gets its own background / text colour and photo; video slots get viewer options.
 withSectionStyle(editorConfig.components, editorConfig.categories.sections.components);
+// The business-info sections (cards, gallery, questions, contact details) get the same colour and photo options.
+withSectionStyle(editorConfig.components, editorConfig.categories.business.components);
 // The design-specific sections too (the *Card ones are dropped into a Grid, so they are not sections of their own).
 withSectionStyle(editorConfig.components, Object.keys(EXT_COMPONENTS).filter((n) => !/Card$/.test(n)));
 withViewerOptions(editorConfig.components);
@@ -206,3 +309,5 @@ withAltFill(editorConfig.components);
 // Every text and link field gets an "Insert field" menu, and links / pictures accept {{tokens}} (filled per contact).
 withTokenPickers(editorConfig.components);
 withTokenUrls(editorConfig.components);
+// Every section can be shown only on some devices, only on (or off) a personal link, by a personal-link value, or within a date window.
+withVisibility(editorConfig.components);

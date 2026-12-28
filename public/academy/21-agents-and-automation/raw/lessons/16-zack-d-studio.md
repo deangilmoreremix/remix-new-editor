@@ -75,7 +75,11 @@ Under the final cut click Free Captions, fix wrong words, pick a look and render
 
 ## What it is
 
-You type a topic or question (or pick one of the seed ideas or a template). The action button then follows the pipeline step by step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, and Render final cut. You can edit the script beats before approving. Each paid step asks for confirmation first and any failed item can be retried with Redo. The final cut is assembled in your browser, and you can add a voice-over, background music and AI captions, then download the MP4 or the captions as an .srt file. Finished work is kept in a History sidebar.
+You type a topic or question, or pick one of the seed ideas or a template. The action button then follows the pipeline step by step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, and Render final cut.
+
+You can edit the script beats before approving. Each paid step asks for confirmation first, and any failed item can be retried with Redo.
+
+The final cut is assembled in your browser. You can add a voice-over, background music and AI captions, then download the MP4 or the captions as an .srt file. Finished work is kept in a History sidebar.
 
 **Best for:** Creators who want a short explainer or story video from a single question without writing a script or storyboard themselves.
 
@@ -103,7 +107,7 @@ You type a topic or question (or pick one of the seed ideas or a template). The 
 - Edit narration and scene text per beat; Rewrite script.
 - Per-card actions: Download, Landing page, Retarget, Copy prompt, Redo, full-screen view.
 - Voice and music cards: generate narration and a music track.
-- Final cut actions: Download MP4, Download .srt, Save to library, New project, Render again.
+- Final cut actions: Download MP4, Download .srt, Save to library, New project and Render again.
 - Project autosaved in the browser and unfinished generations resume after reload.
 - History sidebar of saved shorts: replay or remove.
 
@@ -159,7 +163,7 @@ The prompt bar at the top takes one curiosity question (placeholder 'Ask one cur
 
 ### Look picker
 
-The 'Look' pill in the prompt bar opens a list of three 3D looks: 'Plasticine clay (upstream)' (the default, shown as 'Exactly upstream'), 'Translucent glass' and 'Bright toy studio' (both marked 'Extra look, not in upstream'). The look changes the style text added to the character sheet and keyframe image prompts.
+The 'Look' pill in the prompt bar opens a list of three 3D looks. 'Plasticine clay (upstream)' is the default and is shown as 'Exactly upstream'. 'Translucent glass' and 'Bright toy studio' are both marked 'Extra look, not in upstream'. The look changes the style text that is added to the character sheet and keyframe image prompts.
 
 **Why use it:** Change the material and lighting of the whole short without rewriting prompts.
 
@@ -169,7 +173,7 @@ The 'Look' pill in the prompt bar opens a list of three 3D looks: 'Plasticine cl
 
 ### Narration voice picker
 
-The voice pill opens 'Narration voice' with 13 voices: Casual Guy (default), Deep Voice Man, Friendly Person, Patient Man, Determined Man, Decent Boy, Wise Woman, Calm Woman, Lively Girl, Inspirational girl, Exuberant Girl, Sweet Girl 2, plus the upstream default voice (hinted 'Upstream default (not verified on MuAPI)'). The chosen voice is used when you generate narration.
+The voice pill opens 'Narration voice' with 13 voices. The voices are Casual Guy (default), Deep Voice Man, Friendly Person, Patient Man, Determined Man, Decent Boy, Wise Woman, Calm Woman, Lively Girl, Inspirational girl, Exuberant Girl and Sweet Girl 2. The thirteenth is the upstream default voice, hinted 'Upstream default (not verified on MuAPI)'. The chosen voice is used when you generate narration.
 
 **Why use it:** Match the voice-over to the tone of the story.
 
@@ -179,13 +183,17 @@ The voice pill opens 'Narration voice' with 13 voices: Casual Guy (default), Dee
 
 ### Advanced options
 
-The 'Advanced' pill shows a 'Final cut and prompts' panel with four checkboxes: "Keep the clips' own sound (Veo audio)" (on by default), 'Mix in the narration and music I generated' (off until narration or music exists, then it switches on by itself), 'Trim each clip to its planned 2-4 s shot length' and 'Add character descriptions to the image prompts (consistency boost)'. The 9:16 pill next to the Look and voice pills is fixed: shorts are always vertical.
+The 'Advanced' pill shows a 'Final cut and prompts' panel with four checkboxes.
+
+The first is "Keep the clips' own sound (Veo audio)", which is on by default. The second is 'Mix in the narration and music I generated'. It is off until narration or music exists, and then it switches on by itself. The third is 'Trim each clip to its planned 2-4 s shot length'. The fourth is 'Add character descriptions to the image prompts (consistency boost)'.
+
+The 9:16 pill next to the Look and voice pills is fixed. Shorts are always vertical.
 
 **Why use it:** Control what goes into the final cut and how closely the images stick to your characters.
 
 **You need:** None.
 
-**Watch out:** The first option is the upstream behaviour. A changed option applies to the next render or the next image you generate; if you change a clip or narration while a render is encoding, you are asked to render again.
+**Watch out:** The first option is the upstream behavior. A changed option applies to the next render or the next image you generate; if you change a clip or narration while a render is encoding, you are asked to render again.
 
 ### Edit and rewrite the script
 
@@ -209,7 +217,9 @@ Each character sheet, keyframe and clip is a card. Hover (desktop) or use the bu
 
 ### Voice and music cards
 
-Once every shot has a clip, a 'Voice and music' section appears with a 'Narration' card (shows the full narration text) and a 'Music' card, each with a player and a button: 'Generate narration', 'Generate music (optional)' or 'Regenerate narration' / 'Regenerate music'. Each asks for confirmation first. The music length is the planned video length plus 5 seconds. Generating either one switches on 'Mix in the narration and music I generated'.
+Once every shot has a clip, a 'Voice and music' section appears. It has a 'Narration' card, which shows the full narration text, and a 'Music' card. Each card has a player and a button. The button reads 'Generate narration', 'Generate music (optional)', 'Regenerate narration' or 'Regenerate music'.
+
+Each button asks for confirmation first. The music length is the planned video length plus 5 seconds. Generating either one switches on 'Mix in the narration and music I generated'.
 
 **Why use it:** Add a voice-over and a soundtrack to the final cut.
 

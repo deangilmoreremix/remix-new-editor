@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createAnalytics, consentMode, randomId, ENDPOINT } from '../analyticsClient.js';
+import { createAnalytics, consentMode, randomId, ENDPOINT, DEFAULT_FLUSH_MS } from '../analyticsClient.js';
 
 const mem = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, m }; };
 const timers = () => {
@@ -164,6 +164,19 @@ describe('playback tracking', () => {
     expect(total).toBeGreaterThan(11);
     expect(total).toBeLessThanOrEqual(12);
     expect(watch.every((e) => e.t1 - e.t0 <= 120)).toBe(true);
+  });
+
+  it('queues a watch segment after 5 s of playback, and the periodic flush is at most 8 s', async () => {
+    const { a, t, fetchImpl } = make();
+    play(a, 0, 4.5);
+    expect(a._state().queue.some((e) => e.type === 'watch')).toBe(false);
+    play(a, 5, 6);
+    expect(a._state().queue.some((e) => e.type === 'watch')).toBe(true);
+    expect(DEFAULT_FLUSH_MS).toBe(8000);
+    await t.run(); // first (2 s) flush sends the queue, then the next watch event re-arms at the default interval
+    expect(fetchImpl).toHaveBeenCalled();
+    play(a, 6.5, 12);
+    expect(t.q.some((x) => x.ms === DEFAULT_FLUSH_MS)).toBe(true);
   });
 
   it('a hidden tab is not watch time', () => {

@@ -338,12 +338,16 @@ const STUDIO_THUMBNAILS = {
   academy: '/thumbnails/studios/academy.webp',
   'cinema-template': '/thumbnails/studios/cinema-template.webp',
   zackd: '/thumbnails/studios/zackd.webp',
-  social: '/thumbnails/categories/social.webp',
+  microdrama: '/thumbnails/studios/storyboard.webp',
   'media-hub': '/thumbnails/studios/smartviddownloader.webp',
   smartwarmupai: '/thumbnails/studios/smartwarmupai.webp',
   agentsdr: '/thumbnails/studios/agentsdr.webp',
+  smartsales: '/thumbnails/studios/smartsales.webp',
+  smartreports: '/thumbnails/studios/smartreports.svg',
+  social: '/thumbnails/studios/social.webp',
   director: '/thumbnails/studios/director.webp',
   timeline: '/thumbnails/studios/timeline.webp',
+  smartchat: '/thumbnails/studios/smartchat.webp',
   workbench: '/thumbnails/studios/workbench.webp',
   'website-builder': '/thumbnails/studios/website-builder.webp',
   'video-pages': '/thumbnails/studios/video-pages.webp',
@@ -356,6 +360,7 @@ const STUDIO_THUMBNAILS = {
 
 const HERO_THUMBNAILS = {
   zackd: '/thumbnails/heroes/zackd.webp',
+  smartsales: '/thumbnails/heroes/smartsales.webp',
   image: '/thumbnails/heroes/image.webp',
   video: '/thumbnails/heroes/video.webp',
   videoagent: '/thumbnails/heroes/videoagent.webp.png',
@@ -407,6 +412,7 @@ const BANNER_FOCUS = {
   avatar: '50% 40%',
   edit: '50% 40%',
   lipsync: '50% 40%',
+  smartchat: '50% 35%', // the artwork fills the picture top to bottom: keep the 9:16 preview frame and the timeline both in view
 };
 
 const TOOL_THUMBNAILS = {

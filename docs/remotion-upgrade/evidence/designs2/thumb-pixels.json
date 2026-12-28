@@ -1,0 +1,404 @@
+{
+ "summary": {
+  "slot": "overlay",
+  "galleryCards": 134,
+  "galleryThumbFailsDom": 0,
+  "sampled": 30,
+  "nonBlank": 30,
+  "animates": 30,
+  "blank": [],
+  "notAnimating": []
+ },
+ "rows": [
+  {
+   "id": "Animated Headline",
+   "name": "Animated Headline",
+   "still": {
+    "lumaStd": 51.16,
+    "colors": 122,
+    "awayPct": 99.7
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 24.61,
+   "hoverAvsBPct": 16.58,
+   "animates": true
+  },
+  {
+   "id": "Animated Text",
+   "name": "Animated Text",
+   "still": {
+    "lumaStd": 25.51,
+    "colors": 118,
+    "awayPct": 99.7
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 9.63,
+   "hoverAvsBPct": 0.7,
+   "animates": true
+  },
+  {
+   "id": "Gradient Sweep Headline",
+   "name": "Gradient Sweep Headline",
+   "still": {
+    "lumaStd": 34.2,
+    "colors": 346,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 14.86,
+   "hoverAvsBPct": 7.3,
+   "animates": true
+  },
+  {
+   "id": "Karaoke Captions",
+   "name": "Karaoke Captions",
+   "still": {
+    "lumaStd": 26.97,
+    "colors": 159,
+    "awayPct": 98.5
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 17.56,
+   "hoverAvsBPct": 2.71,
+   "animates": true
+  },
+  {
+   "id": "Pulsing Letters",
+   "name": "Pulsing Letters",
+   "still": {
+    "lumaStd": 23.67,
+    "colors": 206,
+    "awayPct": 98.6
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 8.69,
+   "hoverAvsBPct": 1.81,
+   "animates": true
+  },
+  {
+   "id": "Logo Bounce Drop",
+   "name": "Logo Bounce Drop",
+   "still": {
+    "lumaStd": 20.11,
+    "colors": 82,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 10.43,
+   "hoverAvsBPct": 7.13,
+   "animates": true
+  },
+  {
+   "id": "Particle Logo Pop",
+   "name": "Particle Logo Pop",
+   "still": {
+    "lumaStd": 20.16,
+    "colors": 115,
+    "awayPct": 99.7
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 13.9,
+   "hoverAvsBPct": 1.9,
+   "animates": true
+  },
+  {
+   "id": "Logo Typewriter",
+   "name": "Logo Typewriter",
+   "still": {
+    "lumaStd": 21.33,
+    "colors": 107,
+    "awayPct": 98.6
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 8.16,
+   "hoverAvsBPct": 0.32,
+   "animates": true
+  },
+  {
+   "id": "Name Card",
+   "name": "Name Card",
+   "still": {
+    "lumaStd": 53.33,
+    "colors": 97,
+    "awayPct": 98.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 16.46,
+   "hoverAvsBPct": 13.82,
+   "animates": true
+  },
+  {
+   "id": "Dark Card Lower Third",
+   "name": "Dark Card Lower Third",
+   "still": {
+    "lumaStd": 23.47,
+    "colors": 102,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 12.98,
+   "hoverAvsBPct": 5.66,
+   "animates": true
+  },
+  {
+   "id": "Stacked Bars Lower Third",
+   "name": "Stacked Bars Lower Third",
+   "still": {
+    "lumaStd": 24.25,
+    "colors": 117,
+    "awayPct": 99.5
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 9.76,
+   "hoverAvsBPct": 2.8,
+   "animates": true
+  },
+  {
+   "id": "Countdown to CTA",
+   "name": "Countdown to CTA",
+   "still": {
+    "lumaStd": 22.68,
+    "colors": 93,
+    "awayPct": 98.6
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 8.4,
+   "hoverAvsBPct": 1.03,
+   "animates": true
+  },
+  {
+   "id": "Dot Grid Wave",
+   "name": "Dot Grid Wave",
+   "still": {
+    "lumaStd": 26.32,
+    "colors": 235,
+    "awayPct": 98.5
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 9.33,
+   "hoverAvsBPct": 15.66,
+   "animates": true
+  },
+  {
+   "id": "Film Grain",
+   "name": "Film Grain",
+   "still": {
+    "lumaStd": 21.07,
+    "colors": 89,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 7.3,
+   "hoverAvsBPct": 0,
+   "animates": true
+  },
+  {
+   "id": "Matrix Rain",
+   "name": "Matrix Rain",
+   "still": {
+    "lumaStd": 23.08,
+    "colors": 181,
+    "awayPct": 97.5
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 10.49,
+   "hoverAvsBPct": 3.91,
+   "animates": true
+  },
+  {
+   "id": "Ink Spread Intro",
+   "name": "Ink Spread Intro",
+   "still": {
+    "lumaStd": 20.32,
+    "colors": 84,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 97.41,
+   "hoverAvsBPct": 59.14,
+   "animates": true
+  },
+  {
+   "id": "Impact Shake Intro",
+   "name": "Impact Shake Intro",
+   "still": {
+    "lumaStd": 19.64,
+    "colors": 85,
+    "awayPct": 98.6
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 92.39,
+   "hoverAvsBPct": 97.82,
+   "animates": true
+  },
+  {
+   "id": "Fade Through Black",
+   "name": "Fade Through Black",
+   "still": {
+    "lumaStd": 19.86,
+    "colors": 87,
+    "awayPct": 98.5
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 98.04,
+   "hoverAvsBPct": 92.24,
+   "animates": true
+  },
+  {
+   "id": "Pixel Dissolve",
+   "name": "Pixel Dissolve",
+   "still": {
+    "lumaStd": 20.32,
+    "colors": 88,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 64.66,
+   "hoverAvsBPct": 59.15,
+   "animates": true
+  },
+  {
+   "id": "Pour-Over Fill Gauge",
+   "name": "Pour-Over Fill Gauge",
+   "still": {
+    "lumaStd": 44.7,
+    "colors": 153,
+    "awayPct": 93.3
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 12.43,
+   "hoverAvsBPct": 2.41,
+   "animates": true
+  },
+  {
+   "id": "Bar Chart Race",
+   "name": "Bar Chart Race",
+   "still": {
+    "lumaStd": 60.9,
+    "colors": 255,
+    "awayPct": 98.3
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 23.35,
+   "hoverAvsBPct": 3.5,
+   "animates": true
+  },
+  {
+   "id": "Before & After Chart",
+   "name": "Before & After Chart",
+   "still": {
+    "lumaStd": 30.58,
+    "colors": 182,
+    "awayPct": 97.2
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 11.44,
+   "hoverAvsBPct": 1.74,
+   "animates": true
+  },
+  {
+   "id": "Step Timeline",
+   "name": "Step Timeline",
+   "still": {
+    "lumaStd": 28.67,
+    "colors": 261,
+    "awayPct": 99.7
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 9.04,
+   "hoverAvsBPct": 0.49,
+   "animates": true
+  },
+  {
+   "id": "Social Reel Promo",
+   "name": "Social Reel Promo",
+   "still": {
+    "lumaStd": 26.2,
+    "colors": 259,
+    "awayPct": 85.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 8.39,
+   "hoverAvsBPct": 2.82,
+   "animates": true
+  },
+  {
+   "id": "Pixel Typewriter Quote",
+   "name": "Pixel Typewriter Quote",
+   "still": {
+    "lumaStd": 36.9,
+    "colors": 98,
+    "awayPct": 90.6
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 10.01,
+   "hoverAvsBPct": 2.05,
+   "animates": true
+  },
+  {
+   "id": "Waving Welcome",
+   "name": "Waving Welcome",
+   "still": {
+    "lumaStd": 19.64,
+    "colors": 85,
+    "awayPct": 98.6
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 98.59,
+   "hoverAvsBPct": 1.9,
+   "animates": true
+  },
+  {
+   "id": "Credits Roll",
+   "name": "Credits Roll",
+   "still": {
+    "lumaStd": 25.42,
+    "colors": 145,
+    "awayPct": 94.1
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 10.11,
+   "hoverAvsBPct": 3.02,
+   "animates": true
+  },
+  {
+   "id": "Image Carousel",
+   "name": "Image Carousel",
+   "still": {
+    "lumaStd": 59.77,
+    "colors": 257,
+    "awayPct": 90
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 47.83,
+   "hoverAvsBPct": 46.82,
+   "animates": true
+  },
+  {
+   "id": "Photo Stack",
+   "name": "Photo Stack",
+   "still": {
+    "lumaStd": 68.93,
+    "colors": 487,
+    "awayPct": 88.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 21.13,
+   "hoverAvsBPct": 20.31,
+   "animates": true
+  },
+  {
+   "id": "Animated Bar Chart",
+   "name": "Animated Bar Chart",
+   "still": {
+    "lumaStd": 28.68,
+    "colors": 142,
+    "awayPct": 97.4
+   },
+   "nonBlank": true,
+   "hoverVsStillPct": 14.14,
+   "hoverAvsBPct": 3.17,
+   "animates": true
+  }
+ ]
+}

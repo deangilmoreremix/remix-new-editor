@@ -22,6 +22,7 @@ import { TitleSplit } from '../../_upstream/rve-title-split/TitleSplit'
 import { DESIGN_FONT_STACK } from '../fonts'
 import { TRANSPARENT, type DesignAdapterProps } from '../shared'
 import { RveDesignStage } from '../rveSharedDesign'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import {
   brandPrimary,
   brandText,
@@ -60,6 +61,7 @@ export const RveTitleSplitDesign: React.FC<DesignAdapterProps> = (props) => {
   const fontPx = fitFontPx(props.width * 0.88, longest, 5 * rem, SPACED_CAPS_RATIO, 0.4)
 
   const text = brandText(props)
+  const exporting = useWebExportCompat()
 
   return (
     <RveDesignStage designId={RVE_TITLE_SPLIT_ID} props={props}>
@@ -75,6 +77,7 @@ export const RveTitleSplitDesign: React.FC<DesignAdapterProps> = (props) => {
         gap={px(0.25 * rem)}
         travel={120 * unit}
         fontFamily={DESIGN_FONT_STACK}
+        exportGlowCopy={exporting}
       />
     </RveDesignStage>
   )

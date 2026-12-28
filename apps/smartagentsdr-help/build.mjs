@@ -56,7 +56,8 @@ const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$
 function frontmatterOf(file) {
   const raw = fs.readFileSync(file, "utf8");
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
-  return { fm: m ? YAML.parse(m[1]) ?? {} : {}, body: m ? raw.slice(m[0].length) : raw };
+  // Upstream writes the placeholder "<Name>" in prose (crm/action-required.mdx), which MDX reads as an unclosed component.
+  return { fm: m ? YAML.parse(m[1]) ?? {} : {}, body: (m ? raw.slice(m[0].length) : raw).replace(/"<Name> /g, '"&lt;Name> ') };
 }
 const pages = new Map(); // url ("quickstart/") -> page
 const missing = [];
@@ -141,7 +142,7 @@ function remarkBrand(ctx) {
       if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
         let gone = false;
         for (const a of node.attributes ?? []) if (a.type === "mdxJsxAttribute" && typeof a.value === "string") {
-          if (a.name === "href" || a.name === "src") { const r = resolveHref(a.value, ctx.url); if (r.missing) gone = true; else if (r.drop) a.value = ""; else if (r.href) a.value = r.href; }
+          if (a.name === "href" || a.name === "src" || a.name === "poster") { const r = resolveHref(a.value, ctx.url); if (r.missing) gone = true; else if (r.drop) a.value = ""; else if (r.href) a.value = r.href; }
           else a.value = rebrand(a.value);
         }
         if (gone && parent && typeof index === "number") { parent.children.splice(index, 1); return index; }
@@ -193,7 +194,12 @@ function jsxHandler(state, node) {
 
 const parser = (md) => (md ? unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm) : unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm).use(remarkMdx));
 function render(page) {
-  const { body, fm } = frontmatterOf(page.file);
+  const { fm, ...source } = frontmatterOf(page.file);
+  // Upstream's Tasks page still describes a CRM → Tasks screen that its own code replaced with Action required (src/app/crm/tasks/page.tsx).
+  // Menu directions upstream's docs have not caught up with: the sidebar says Funnel, and sending rules are under each channel in Settings.
+  const current = source.body.replaceAll("CRM → Pipeline", "CRM → Funnel")
+    .replace("**Workspace → Sending rules** (`/workspace/sending-rules`)", "**Settings → Email, LinkedIn or WhatsApp → Sending rules**");
+  const body = page.id === "crm/tasks" ? `> **Note:** there is no separate CRM Tasks page. Tasks that are due appear in **CRM → Action required**, where you mark them done. The to-dos you add from the email inbox are under **Email → Inbox → Tasks**.\n\n${current}` : current;
   const ctx = { url: page.id, toc: [] }; // page.id: relative links resolve from the source file's folder
   const processor = parser(page.md).use(remarkBrand, ctx)
     .use(remarkRehype, { handlers: { mdxJsxFlowElement: jsxHandler, mdxJsxTextElement: jsxHandler, html: anchorHandler }, passThrough: [] }).use(rehypeStringify, { allowDangerousHtml: false });

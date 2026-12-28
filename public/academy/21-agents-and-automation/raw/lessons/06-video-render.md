@@ -82,7 +82,11 @@ Click Save as Template so Duplicate Render can reuse the settings on the next vi
 
 ## What it is
 
-Video Render (#/render, not in the side menu) edits videos made in other studios. If no video is selected it shows 'Choose a video to render' with a grid of your library videos. Once a video is loaded you pick a look preset (Luxury Brand Grade, Documentary Contrast, Film Trailer Punch or Emotional Story Tone), set Output Format, Frame Rate and Quality, and use action buttons such as Export Video, Download Frame, Queue Render, Trailer Cut, Social Resize and Remix Scene, plus AI tiles like Create Shorts, Generate Highlights, Add Subtitles and Dub / Voiceover. Exports happen in your browser. A render queue lists jobs with progress and a Download render link, and you can save drafts and templates.
+Video Render (#/render, not in the side menu) edits videos made in other studios. If no video is selected, it shows 'Choose a video to render' with a grid of your library videos.
+
+Once a video is loaded, you pick a look preset (Luxury Brand Grade, Documentary Contrast, Film Trailer Punch or Emotional Story Tone). You set Output Format, Frame Rate and Quality. You then use action buttons such as Export Video, Download Frame, Queue Render, Trailer Cut, Social Resize and Remix Scene. There are also AI tiles like Create Shorts, Generate Highlights, Add Subtitles and Dub / Voiceover.
+
+Exports happen in your browser. A render queue lists jobs with progress and a Download render link, and you can save drafts and templates.
 
 **Best for:** Anyone who has a generated video and wants a polished export, a trailer or short version, resized social variants or a delivery package without building a timeline.
 
@@ -161,7 +165,7 @@ Starts the export in your browser, shows progress, validates the result and show
 
 ### Queue Render
 
-Adds a job to the render queue ('Queued: ...'). The queue lists status, shows errors for failed jobs, offers Remove and, when done, a Download render link. A background processor works through the queue. Empty queue says 'No jobs in queue'.
+Adds a job to the render queue ('Queued: ...'). The queue lists status, shows errors for failed jobs, offers Remove and, when a job is done, a Download render link. A background processor works through the queue. An empty queue says 'No jobs in queue'.
 
 **Why use it:** Line up renders.
 
@@ -201,7 +205,9 @@ Exports a delivery package in MP4 (H.264) and WebM (VP9). It reports 'Delivery p
 
 ### AI tiles
 
-Create Shorts plans and exports vertical short clips. Generate Highlights detects standout scenes. Add Subtitles makes a subtitled video and reports the number of segments. Dub / Voiceover asks for the narration text in a browser prompt (Enter voiceover script:) and makes the narration. The code also contains an AI Auto-Edit action, but no button on the page triggers it. Messages include 'Script is required for voiceover', 'No highlight scenes detected' and 'Could not generate short - no suitable scenes found'.
+Create Shorts plans and exports vertical short clips. Generate Highlights detects standout scenes. Add Subtitles makes a subtitled video and reports the number of segments. Dub / Voiceover asks for the narration text in a browser prompt (Enter voiceover script:) and makes the narration.
+
+The code also contains an AI Auto-Edit action, but no button on the page triggers it. Messages include 'Script is required for voiceover', 'No highlight scenes detected' and 'Could not generate short - no suitable scenes found'.
 
 **Why use it:** Fast repurposing.
 
@@ -241,7 +247,11 @@ Two buttons sit under the "Video Render" banner. Start Render runs the same expo
 
 ### Preview player, status cards and progress panel
 
-The video loads in a player with controls. A badge top-left shows the preset and current action (for example "Film Trailer Punch · Ready") and a badge bottom-right the active action. Above the player the header shows the video title, its ID and a Processing preview updated pill, plus a Connected Pipeline card with the current preset. Below it three cards show Duration (m:ss), Resolution and Estimated Time (about one minute per five seconds of video). In the sidebar the progress panel shows the current status (for example Exporting master video, Ready), a percentage bar and a step list (Scene Detection, Highlight Detection, Clip Generation, Subtitles, Final Export).
+The video loads in a player with controls. A badge at the top left shows the preset and current action (for example "Film Trailer Punch · Ready"). A badge at the bottom right shows the active action.
+
+Above the player, the header shows the video title, its ID and a Processing preview updated pill, plus a Connected Pipeline card with the current preset. Below it, three cards show Duration (m:ss), Resolution and Estimated Time (about one minute per five seconds of video).
+
+In the sidebar, the progress panel shows the current status (for example Exporting master video, Ready), a percentage bar and a step list. The steps are Scene Detection, Highlight Detection, Clip Generation, Subtitles and Final Export.
 
 **Why use it:** Check the source, follow an export while it runs and see what the studio is doing.
 
@@ -328,7 +338,7 @@ WebM (VP9), MP4 (H.264) and MP4 (H.265), limited to those your browser can encod
 
 **What is the default quality?**
 
-The Quality slider starts at 82, labelled High quality master export from 85 upward.
+The Quality slider starts at 82, labeled High quality master export from 85 upward.
 
 **Which social sizes does Social Resize make?**
 

@@ -228,6 +228,55 @@ describe('layout core', () => {
     const page = activePageAt(modelPages(caps, { combineMs: 5000 }), ms);
     return layoutCaptionFrame({ page, style: { fontSize: 6, ...st }, ms, width: W, height: H, measure: meas });
   };
+  it('maxLines shrinks the text until the page fits in that many lines, and never goes under the floor', () => {
+    const f = (st) => frameAt(500, { fontSize: 20, ...st }, 150, 1000);
+    const free = f({});
+    const capped = f({ maxLines: 1 });
+    const lineCount = (fr) => new Set(fr.words.map((w) => w.y ?? w.top ?? 0)).size;
+    expect(free.requestedPx).toBe(200);
+    expect(capped.fontPx).toBeLessThan(capped.requestedPx);
+    expect(capped.fontPx).toBeGreaterThanOrEqual(30);
+    expect(lineCount(capped)).toBeLessThanOrEqual(1);
+    expect(f({ maxLines: 6 }).fontPx).toBeGreaterThanOrEqual(capped.fontPx);
+    const tiny = frameAt(500, { fontSize: 20, maxLines: 1 }, 20, 1000);
+    expect(tiny.fontPx).toBeGreaterThanOrEqual(30 - 1e-6);
+  });
+  it('maxLines 1 that cannot be met at the floor shows the page piece by piece, one line each, never above the limit', () => {
+    // 8 words of 6 characters at 10px per character per em-scaled size: the whole page needs 2+ lines even at the 3% floor.
+    const long = words('alpha1', 'bravo2', 'charl3', 'delta4', 'echo55', 'fox666', 'golf77', 'hotel8');
+    const meas2 = (t) => t.length * 10;
+    const at = (ms) => layoutCaptionFrame({ page: { startMs: 0, durationMs: 3600, tokens: long.map((w) => ({ text: w.text, fromMs: w.startMs, toMs: w.endMs })) }, style: { fontSize: 6, maxLines: 1 }, ms, width: 200, height: 1000, measure: meas2 });
+    const first = at(100);
+    const last = at(3300);
+    expect(first.regrouped.pieces).toBeGreaterThan(1);
+    expect(first.regrouped.piece).toBe(0);
+    expect(last.regrouped.piece).toBe(first.regrouped.pieces - 1);
+    // every piece is on one line, so the frame has one distinct baseline
+    [first, last, at(1700)].forEach((fr) => expect(new Set(fr.words.map((w) => Math.round(w.cy))).size).toBe(1));
+    // the words shown are the ones being spoken; nothing is dropped over the whole page
+    const seen = new Set();
+    for (let ms = 0; ms < 3600; ms += 100) at(ms).words.forEach((w) => seen.add(w.text));
+    expect([...seen].sort()).toEqual(['alpha1', 'bravo2', 'charl3', 'delta4', 'echo55', 'fox666', 'golf77', 'hotel8']);
+    // a page that already fits is not regrouped
+    expect(layoutCaptionFrame({ page: { startMs: 0, durationMs: 800, tokens: [{ text: 'hi', fromMs: 0, toMs: 400 }] }, style: { fontSize: 6, maxLines: 1 }, ms: 100, width: 400, height: 1000, measure: meas2 }).regrouped).toBeUndefined();
+  });
+  it('optional typography: letter spacing widens words, case changes text, outline and shadow come from the style, and an old style is unchanged', () => {
+    const base = frameAt(500, { fontSize: 6 }, 1000, 1000);
+    const again = frameAt(500, { fontSize: 6, letterSpacing: 0, textCase: undefined, strokeWidth: undefined }, 1000, 1000);
+    expect(again).toEqual(base);
+    const spaced = frameAt(500, { fontSize: 6, letterSpacing: 0.1 }, 1000, 1000);
+    expect(spaced.words[0].width).toBeCloseTo(base.words[0].width + 5 * 0.1 * 60, 5); // 5 letters x 0.1em x 60px
+    expect(spaced.words[0].spacingPx).toBeCloseTo(6, 5);
+    expect(frameAt(500, { textCase: 'upper' }).words.map((w) => w.text)).toEqual(['HELLO', 'BRAVE', 'NEW', 'WORLD']);
+    expect(frameAt(500, { uppercase: true }).words[0].text).toBe('HELLO');
+    expect(frameAt(500, { textCase: 'title' }).words[1].text).toBe('Brave');
+    expect(frameAt(500, { textCase: 'lower', uppercase: true }).words[0].text).toBe('hello');
+    expect(frameAt(500, { stroke: true, strokeWidth: 0.1 }).words[0].outlinePx).toBeCloseTo(6, 5);
+    expect(frameAt(500, { stroke: true }).words[0].outlinePx).toBeCloseTo(3.6, 5);
+    expect(frameAt(500, { shadow: false }).words[0].shadow).toBeNull();
+    expect(frameAt(500, { shadow: { color: '#ff00ff', blur: 0, distance: 0.1 } }).words[0].shadow).toEqual({ color: '#ff00ff', blur: 0, offsetY: 6, offsetX: 6 });
+    expect(base.words[0].shadow).toMatchObject({ offsetY: 2 }); // the old default shadow
+  });
   it('is pure data: no canvas or DOM needed', () => {
     const f = frameAt(500);
     expect(f.words.map((w) => w.text)).toEqual(['hello', 'brave', 'new', 'world']);

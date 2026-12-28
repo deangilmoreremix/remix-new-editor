@@ -1,0 +1,7 @@
+[
+{"id":"fps24","fps":24,"prefs":{"quality":"low","resolution":"720p"}},
+{"id":"fps30","fps":30,"prefs":{"quality":"low","resolution":"720p"}},
+{"id":"fps60","fps":60,"prefs":{"quality":"low","resolution":"720p"}},
+{"id":"gif169","videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":6,"prefs":{"format":"gif"}},
+{"id":"gif916-fps24","aspect":"9:16","fps":24,"videoUrl":"http://localhost:5331/__v/src20.mp4","seconds":4,"prefs":{"format":"gif"}}
+]

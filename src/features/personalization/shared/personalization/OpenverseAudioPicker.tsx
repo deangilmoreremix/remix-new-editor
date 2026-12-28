@@ -1,5 +1,5 @@
 /**
- * Openverse audio picker (music, sound effects, ambient). Searches through our own /api/openverse proxy (commercial-use
+ * Openverse audio picker (music, sound effects, ambient). Searches through our own /api/openverse/picker proxy (commercial-use
  * licences only) and plays previews with an HTMLAudioElement. Import copies the file and hands back the provenance.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'

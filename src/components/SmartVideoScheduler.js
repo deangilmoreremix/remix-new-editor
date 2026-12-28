@@ -1,6 +1,8 @@
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createHeroSection } from '../lib/thumbnails.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { loadGenerationHistory } from '../lib/generationHistory.js';
+import socialPublishing from '../lib/socialPublishing.js';
 import {
   authorizeScheduling, browserTimeZone, cancelScheduledPost, duplicateScheduledPost, getPreviewUrls, getScheduleState, listScheduledPosts,
   publishScheduledPostNow, rescheduleScheduledPost, resolveUnknownPost, retryFailedPost, updateScheduledPost,
@@ -12,8 +14,10 @@ import {
 } from '../lib/schedulerCalendar.js';
 import { el, renderDay, renderMonth, renderQueue, renderWeek } from './scheduler/calendarViews.js';
 import { renderPostDetail } from './scheduler/postDetail.js';
+import { openBulkSchedule } from './scheduler/bulkDialog.js';
+import { renderHistory } from './scheduler/historyPanel.js';
 
-const CALENDAR_TABS = ['Calendar', 'Schedule', 'Analytics'];
+const CALENDAR_TABS = ['Calendar', 'Schedule', 'History', 'Analytics'];
 const REFRESH_MS = 30_000;
 const PREVIEW_TTL_MS = 50 * 60 * 1000; // signed preview links last an hour
 const PREFS_KEY = 'smartvideo.scheduler.prefs';
@@ -68,6 +72,7 @@ export function SmartVideoScheduler() {
 
   const startZone = isValidTimeZone(prefs.tz) ? prefs.tz : browserTimeZone();
   const filters = { platforms: new Set(), account: '', status: 'all', query: '' };
+  const historyFilters = { from: '', to: '', platform: '', account: '', campaign: '', status: 'all', query: '' };
   const view = {
     mode: VIEWS.some(([id]) => id === prefs.view) ? prefs.view : 'month',
     tz: startZone,
@@ -463,12 +468,40 @@ export function SmartVideoScheduler() {
     return wrap;
   }
 
+  function openBulk() {
+    openBulkSchedule({
+      tz: view.tz,
+      existing: posts,
+      listAccounts: () => socialPublishing.listAccounts(socialPublishing.getExternalUserId()),
+      loadLibrary: loadGenerationHistory,
+      onDone: (results) => {
+        const made = results.filter((r) => r.status === 'scheduled').length;
+        load();
+        loadState();
+        if (made > 0) say('ok', `${made} post${made === 1 ? '' : 's'} scheduled. They are on your calendar.`);
+      },
+    });
+  }
+
   function renderSchedule() {
-    return message(
-      'Schedule a post',
-      'Pick a video or image, write the copy, choose an account and a time. Your Muapi key is stored encrypted only until the post has published.',
-      true,
-    );
+    const box = el('div', 'flex flex-col items-center justify-center py-16 text-center gap-4');
+    box.appendChild(el('h3', 'text-lg font-bold text-white', 'Schedule posts'));
+    box.appendChild(el('p', 'text-sm text-white/50 max-w-md',
+      'Schedule one post with the Publish window, or schedule many videos at once with a caption template, a start time, an interval and a daily limit. You review every post before anything is sent. Your Muapi key is stored encrypted only until the posts have published.'));
+    const row = el('div', 'flex flex-wrap items-center justify-center gap-3');
+    row.appendChild(primaryButton('Schedule a post'));
+    const bulk = el('button', 'px-5 py-2.5 rounded-xl text-sm font-bold border border-white/20 text-white hover:bg-white/10 transition-all', 'Bulk schedule');
+    bulk.type = 'button';
+    bulk.dataset.action = 'bulk-schedule';
+    bulk.onclick = openBulk;
+    row.appendChild(bulk);
+    box.appendChild(row);
+    return box;
+  }
+
+  function renderHistoryTab() {
+    if (loading && posts.length === 0) return message('Loading…');
+    return renderHistory({ posts, tz: view.tz, filters: historyFilters, onChange: () => renderTabContent() });
   }
 
   function renderAnalytics() {
@@ -494,7 +527,9 @@ export function SmartVideoScheduler() {
 
   function renderTabContent() {
     contentArea.replaceChildren();
-    const node = activeTab === 'Calendar' ? renderCalendar() : activeTab === 'Schedule' ? renderSchedule() : renderAnalytics();
+    const node = activeTab === 'Calendar' ? renderCalendar()
+      : activeTab === 'Schedule' ? renderSchedule()
+        : activeTab === 'History' ? renderHistoryTab() : renderAnalytics();
     contentArea.appendChild(node);
   }
 

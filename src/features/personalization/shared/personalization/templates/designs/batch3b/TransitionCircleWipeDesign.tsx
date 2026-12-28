@@ -24,6 +24,7 @@ import { Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion'
 import { TransitionCircleWipe } from '../../_upstream/transition-circle-wipe/TransitionCircleWipe'
 import { DesignStage, pickColor, slotText, type DesignAdapterProps } from '../shared'
 import { Timebox, charsPerLine, fitWords } from './shared'
+import { irisHoleClipPath, useWebExportCompat } from '../webExportCompat/compat'
 
 /**
  * The design's length. The upstream default is 90; the layer's own length
@@ -71,6 +72,15 @@ const IrisMask: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const frame = useCurrentFrame()
   const { width, height, durationInFrames } = useVideoConfig()
   const hole = circleWipeHoleRadius(frame, width, height, durationInFrames)
+  // Export only: the web renderer ignores `mask-image: radial-gradient`, so the same hole is punched with `clip-path: path(evenodd)`.
+  const exportCompat = useWebExportCompat()
+  if (exportCompat) {
+    return (
+      <div data-batch3b-iris-hole={hole.toFixed(1)} style={{ position: 'absolute', inset: 0, clipPath: irisHoleClipPath({ width, height, cx: width / 2, cy: height / 2, radius: hole }) }}>
+        {children}
+      </div>
+    )
+  }
   const mask =
     hole > 0
       ? `radial-gradient(circle at 50% 50%, transparent ${hole.toFixed(1)}px, #000 ${(hole + 1).toFixed(1)}px)`

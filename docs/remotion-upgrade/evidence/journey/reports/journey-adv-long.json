@@ -1,0 +1,481 @@
+{
+ "MODE": "advanced",
+ "CASE": "long",
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 2647,
+   "detail": {}
+  },
+  {
+   "step": "A0 switch to Advanced Editing",
+   "ok": true,
+   "ms": 1916,
+   "detail": {}
+  },
+  {
+   "step": "A1 Client: find-my-brand (stubbed research + asset discovery)",
+   "ok": true,
+   "ms": 5334,
+   "detail": {}
+  },
+  {
+   "step": "A2 Assets tab: discovered assets auto-assigned (approve = keep)",
+   "ok": true,
+   "ms": 1210,
+   "detail": {
+    "assigned": "4 assets assigned across 3 blocks"
+   }
+  },
+  {
+   "step": "A3 Create > Source video: upload audio-click clip",
+   "ok": true,
+   "ms": 7109,
+   "detail": {}
+  },
+  {
+   "step": "A4 Overlays: live editor appears for the uploaded clip (prompt-only source regression)",
+   "ok": true,
+   "ms": 4395,
+   "detail": {
+    "frame": {
+     "w": 617.3,
+     "h": 347.2
+    },
+    "aspect": "1920 / 1080",
+    "handles": [
+     "Move Logo",
+     "Move Business name",
+     "Move Headline"
+    ]
+   }
+  },
+  {
+   "step": "A5 Overlays: add a design (editor-add-design)",
+   "ok": true,
+   "ms": 1784,
+   "detail": {
+    "dialog": "ADD A DESIGN | UNDO | REDO | SNAP: ON | RESTORE DEFAULT LAYOUT | ADDED TO YOUR VIDEO | No animated designs yet — pick one below. Your layout and edits stay as they are. | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on the vide"
+   }
+  },
+  {
+   "step": "A6 pick a recommended design (add on top)",
+   "ok": true,
+   "ms": 3109,
+   "detail": {
+    "id": "design-rec-rve-picture-in-picture",
+    "added": "ADDED TO YOUR VIDEO | Picture in Picture | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's backgrou"
+   }
+  },
+  {
+   "step": "A7 manual edit: drag Headline in the live editor",
+   "ok": true,
+   "ms": 1930,
+   "detail": {
+    "dxFrac": 0,
+    "dyFrac": -0.1714,
+    "leftFrac": 0.0214,
+    "topFrac": 0.6829,
+    "topElementBefore": "Move Headline"
+   }
+  },
+  {
+   "step": "A8 layout quality (one-click fixes panel)",
+   "ok": true,
+   "ms": 1971,
+   "detail": {
+    "fixes": "ONE-CLICK FIXES | 3 TO FIX · 3 NOT CHECKED | Fix placement — 1 overlay sit where they cover the subject, text or the frame edge. | FIX | Fix readability — 2 text issues (contrast, on-screen time or length) can be fixed. | FIX | Fix cropping — Not checked: follow the subject first (Step 2 or the “Follow the subject” panel). | FIX | Fix audio — Not checked: run “Check my video” in Step 2. | FIX | Optimize assets — Not checked: run “Optimize discovered assets” in Step 1. | FIX | FIX ALL SAFE ISSUES | REVIEW ALL | Show guides for | LINKEDIN (1",
+    "clickedFixAll": true,
+    "after": "ONE-CLICK FIXES | 1 TO FIX · 3 NOT CHECKED | Fix placement — 1 overlay sit where they cover the subject, text or the frame edge. | FIX | Fix readability — 2 readability notes have no safe automatic fix. | FIX | Fix cropping — Not checked: follow the subject first (Step 2 or the “Follow the subject” panel). | FIX | Fix audio — Not checked: run “Check my video” in Step 2. | FIX | Optimize assets — Not checked: run “Optimize discovere"
+   }
+  },
+  {
+   "step": "B1 switch to Simple Mode: state shared (video kept)",
+   "ok": true,
+   "ms": 3307,
+   "detail": {
+    "body": "journey harness: production modal mounted by src/features/personalization/mount.jsx | ✦ | Personalize this demo | Turn this demo into a custom version for yourself, your business, or a customer. Personalize the person, branding, products, prompt, offer and CTA. | ADVANCED EDITING | ? | ⛶ | × | ✓ | Find your business | STEP 1 | 2 | Your video | STEP 2 | 3 | Personalize | STEP 3 | 4 | Preview and approve | STEP 4 | Choose a video to per"
+   }
+  },
+  {
+   "step": "B2 Simple step 3: type details (shared state)",
+   "ok": true,
+   "ms": 1121,
+   "detail": {}
+  },
+  {
+   "step": "B3 preview: advanced edits (design + dragged headline) survived the mode switch",
+   "ok": true,
+   "ms": 5930,
+   "detail": {
+    "hasDesign": true,
+    "frac": {
+     "leftFrac": 0.0209,
+     "topFrac": 0.6828
+    },
+    "advancedFrac": {
+     "leftFrac": 0.0214,
+     "topFrac": 0.6829
+    },
+    "outOfFrame": [],
+    "texts": [
+     {
+      "text": "The",
+      "left": 19.5,
+      "right": 66.1,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "International",
+      "left": 71.3,
+      "right": 224.8,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "Association",
+      "left": 229.9,
+      "right": 373.3,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "of",
+      "left": 378.5,
+      "right": 403.5,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "Certified",
+      "left": 408.7,
+      "right": 515.1,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "Heating,",
+      "left": 520.3,
+      "right": 623.2,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "Ventilation",
+      "left": 628.4,
+      "right": 759.2,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "and",
+      "left": 764.4,
+      "right": 809.7,
+      "top": 280.6,
+      "bottom": 310.5,
+      "dir": "ltr"
+     },
+     {
+      "text": "Air",
+      "left": 19.5,
+      "right": 55.3,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Conditioning",
+      "left": 60.4,
+      "right": 215.7,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Contractors",
+      "left": 220.9,
+      "right": 365.4,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "of",
+      "left": 370.6,
+      "right": 395.5,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Greater",
+      "left": 400.7,
+      "right": 491.4,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Metropolitan",
+      "left": 496.6,
+      "right": 651.3,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Springfield",
+      "left": 656.4,
+      "right": 789.9,
+      "top": 308.3,
+      "bottom": 338.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Reliable",
+      "left": 19.5,
+      "right": 105.7,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "comfort",
+      "left": 110.3,
+      "right": 198,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "for",
+      "left": 202.6,
+      "right": 233.9,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "every",
+      "left": 238.5,
+      "right": 301.1,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "home",
+      "left": 305.6,
+      "right": 367.5,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "and",
+      "left": 372,
+      "right": 413.2,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "every",
+      "left": 417.8,
+      "right": 480.4,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "season",
+      "left": 484.9,
+      "right": 564.5,
+      "top": 354.5,
+      "bottom": 382,
+      "dir": "ltr"
+     },
+     {
+      "text": "of",
+      "left": 19.5,
+      "right": 42.1,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "the",
+      "left": 46.7,
+      "right": 82.4,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "year,",
+      "left": 87,
+      "right": 142.1,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "installed",
+      "left": 146.7,
+      "right": 240.3,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "by",
+      "left": 244.8,
+      "right": 272.2,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "certified",
+      "left": 276.8,
+      "right": 369.8,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "local",
+      "left": 374.3,
+      "right": 426.5,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "technicians",
+      "left": 431,
+      "right": 558.6,
+      "top": 379.2,
+      "bottom": 406.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "The International Association of Certified Heating, Ventilat",
+      "left": 18.8,
+      "right": 823.9,
+      "top": 270.3,
+      "bottom": 300.3,
+      "dir": "ltr"
+     },
+     {
+      "text": "Air Conditioning Contractors of Greater Metropolitan Springf",
+      "left": 18.8,
+      "right": 804.8,
+      "top": 298.6,
+      "bottom": 328.6,
+      "dir": "ltr"
+     },
+     {
+      "text": "Reliable comfort for every home and every season",
+      "left": 18.8,
+      "right": 620.2,
+      "top": 343.7,
+      "bottom": 373.7,
+      "dir": "ltr"
+     },
+     {
+      "text": "of the year, installed by certified local technicians",
+      "left": 18.8,
+      "right": 612.6,
+      "top": 371,
+      "bottom": 401,
+      "dir": "ltr"
+     }
+    ]
+   }
+  },
+  {
+   "step": "B4 layout quality check + apply safe fixes",
+   "ok": true,
+   "ms": 1060,
+   "detail": {
+    "before": {
+     "status": "Review required",
+     "score": "Score 90/100"
+    },
+    "appliedSafe": false,
+    "after": {
+     "status": "Review required",
+     "score": "Score 90/100"
+    }
+   }
+  },
+  {
+   "step": "B5 approve",
+   "ok": true,
+   "ms": 278,
+   "detail": {}
+  },
+  {
+   "step": "B6 create video WITHOUT AI (Render branded video) + download",
+   "ok": true,
+   "ms": 32024,
+   "detail": {
+    "file": "o-adv-long/final-advanced-long.mp4",
+    "name": "personalized-mxpvigku.mp4",
+    "bytes": 1985951
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

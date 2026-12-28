@@ -1,0 +1,17 @@
+{% extends 'onboarding/layout.html.twig' %}
+{% block heading %}{{ 'onboarding.team.title'|trans }}{% endblock %}
+{% block lead %}<p class="lead">{{ 'onboarding.team.lead'|trans }}</p>{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {class: 'form'}}) }}
+    {{ form_row(form.emails) }}
+    {{ form_row(form.role) }}
+    <div><button class="btn" name="action" value="invite"><twig:Icon name="mail" />{{ 'onboarding.team.create'|trans }}</button></div>
+    {% if invitations %}
+        <section class="stack" aria-labelledby="links-title">
+            <h2 id="links-title" class="label">{{ 'onboarding.team.links'|trans }}</h2>
+            {{ include('team/_invitations.html.twig', {invitations: invitations, withdraw: false}) }}
+        </section>
+    {% endif %}
+    {{ include('onboarding/_foot.html.twig', {label: (invitations ? 'action.continue' : 'onboarding.team.later')|trans, name: 'action', value: 'continue'}) }}
+{{ form_end(form) }}
+{% endblock %}

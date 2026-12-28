@@ -1,0 +1,130 @@
+// Usage: PORT=5343 CHROMIUM_PATH=... IDS_FILE=ids.json SHARD=0/2 node libverify.mjs <outDir> [id,id,...]
+// Library animations (mg:, rui:, tpl: and HyperFrames ids) through the PRODUCTION paths, preview vs export, at 3 times each:
+//  export  = exportPersonalizedVideo (first pass) -> addLibraryAnimationsToVideo (the timeline engine in the sandboxed export-runner), MP4 decoded with ffmpeg
+//  preview = the production LibraryAnimationsLayer (sandboxed code-preview.html frame) over the same background frame, screenshot at the same frame
+// Both are compared at 960x540 against the background alone. Needs vite.layers.config.mjs; pages: ml.html (export hook) and libprev.html.
+import { chromium } from 'playwright'
+import { PNG } from 'pngjs'
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+const [outDir, idsArg] = process.argv.slice(2)
+fs.mkdirSync(outDir, { recursive: true })
+const PORT = process.env.PORT ?? 5343
+let IDS = idsArg ? idsArg.split(',') : JSON.parse(fs.readFileSync(process.env.IDS_FILE, 'utf8'))
+if (process.env.SHARD) { const [i, n] = process.env.SHARD.split('/').map(Number); IDS = IDS.filter((_, k) => k % n === i) }
+const TS = (process.env.TS ?? '0.8,1.6,2.4').split(',').map(Number)
+const W = 960, H = 540, THR = 40
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
+const errors = [], external = new Set()
+const newPage = async (url, vp) => {
+  const p = await browser.newPage({ viewport: vp })
+  p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)))
+  if (process.env.CONSOLE) p.on('console', (m) => console.log('console:', m.text().slice(0, Number(process.env.CONSOLE))))
+  p.on('request', (r) => { const u = r.url(); if (!u.startsWith(`http://localhost:${PORT}`) && !/^(data|blob):/.test(u) && !/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(u)) external.add(u.replace(/\?.*/, '').slice(0, 100)) })
+  await p.goto(`http://localhost:${PORT}/${url}`, { waitUntil: 'networkidle', timeout: 180000 }); await p.waitForFunction(() => window.__ready === true)
+  return p
+}
+let exportPage = await newPage('ml.html', { width: 1000, height: 1800 })
+let previewPage = await newPage('libprev.html', { width: 960, height: 540 })
+// Slice final8: STABLE=1 makes the preview side wait until the sandboxed frame has really rendered the seeked frame (two identical screenshots 600 ms apart, at most
+// STABLE_MAX_MS) instead of a fixed sleep: on a loaded machine a hyperframes block needs 5 to 12 s after mount, and a fixed 3.5 s sleep screenshots its initial
+// state (cursor-drag-drop, avatar-group-hover looked 6 % different for that reason only).
+const STABLE = process.env.STABLE === '1'
+const settle = async (f, bare = null) => { const t0 = Date.now(); let prev = null, same = 0; if (bare) { while (Date.now() - t0 < 12000) { if (Buffer.compare(await previewPage.locator('#stage').screenshot(), bare) !== 0) break; await previewPage.waitForTimeout(500) } } while (Date.now() - t0 < Number(process.env.STABLE_MAX_MS ?? 25000)) { const b = await previewPage.locator('#stage').screenshot(); if (prev && Buffer.compare(prev, b) === 0) { if (++same >= 2) return } else same = 0; prev = b; await previewPage.waitForTimeout(600) } }
+const PER_ITEM_MS = Number(process.env.ITEM_TIMEOUT_MS ?? 150000)
+const exp = async (id, patch) => {
+  const timeout = new Promise((res) => setTimeout(() => res({ ok: false, error: `timed out after ${PER_ITEM_MS} ms (no result from the exporter)`, reason: 'timeout' }), PER_ITEM_MS))
+  const call = () => exportPage.evaluate((c) => window.__exportVideo(c), { id, aspect: '16:9', kind: 'headline', hideText: true, videoUrl: '/fixtures/ml-ramp.mp4', isImageSource: false, posterUrl: null, noDim: true, patch, ...(process.env.EXPORT_SCALE ? { exportScale: Number(process.env.EXPORT_SCALE) } : {}) })
+  const safe = async () => { try { return await call() } catch (e) { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }); try { return await call() } catch (e2) { return { ok: false, error: `harness: ${String(e2.message).slice(0, 160)}`, reason: 'harness' } } } }
+  const r = await Promise.race([timeout, safe()])
+  if (!r.ok) { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); exportPage = await newPage('ml.html', { width: 1000, height: 1800 }) }
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms: r.ms }
+  const f = `${outDir}/_tmp.${r.ext}`; fs.writeFileSync(f, Buffer.from(r.b64, 'base64')); return { ok: true, f, ms: r.ms, bytes: r.bytes }
+}
+const decode = (f, t, out) => { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', '-vf', `scale=${W}:${H}:flags=area`, out]); return PNG.sync.read(fs.readFileSync(out)) }
+const diffMask = (a, b) => { const m = new Uint8Array(W * H); let n = 0; for (let i = 0; i < W * H; i++) { const j = i * 4; if (Math.abs(a.data[j] - b.data[j]) + Math.abs(a.data[j + 1] - b.data[j + 1]) + Math.abs(a.data[j + 2] - b.data[j + 2]) > THR) { m[i] = 1; n++ } } return { m, n } }
+const dilate = (m, r) => { const t = new Uint8Array(W * H), o = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!m[y * W + x]) continue; for (let k = Math.max(0, x - r); k <= Math.min(W - 1, x + r); k++) t[y * W + k] = 1 } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!t[y * W + x]) continue; for (let k = Math.max(0, y - r); k <= Math.min(H - 1, y + r); k++) o[k * W + x] = 1 } return o }
+const covered = (a, bDil) => { let n = 0, c = 0; for (let i = 0; i < W * H; i++) if (a[i]) { n++; if (bDil[i]) c++ } return n ? c / n : null }
+// mean abs difference per channel over the pixels where EITHER frame differs from the background (so a small animation's errors are not averaged away by an empty frame)
+const unionMad = (a, b, ma, mb) => { let s = 0, n = 0; for (let i = 0; i < W * H; i++) if (ma[i] || mb[i]) { const j = i * 4; s += Math.abs(a.data[j] - b.data[j]) + Math.abs(a.data[j + 1] - b.data[j + 1]) + Math.abs(a.data[j + 2] - b.data[j + 2]); n++ } return n ? s / (n * 3) : 0 }
+// 5x5 box blur of one PNG's channels (cancels anti-aliasing / sub-pixel text differences), then count pixels that still differ strongly
+const blur = (png) => { const out = new Float32Array(W * H * 3); const r = 2; for (let c = 0; c < 3; c++) { const tmp = new Float32Array(W * H); for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x <= r; x++) s += png.data[(y * W + Math.min(W - 1, Math.max(0, x))) * 4 + c]; for (let x = 0; x < W; x++) { tmp[y * W + x] = s / (2 * r + 1); s += png.data[(y * W + Math.min(W - 1, x + r + 1)) * 4 + c] - png.data[(y * W + Math.max(0, x - r)) * 4 + c] } } for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { out[(y * W + x) * 3 + c] = s / (2 * r + 1); s += tmp[Math.min(H - 1, y + r + 1) * W + x] - tmp[Math.max(0, y - r) * W + x] } } } return out }
+// Slice final5: SHIFT_TOL (default 1) lets the export be up to that many 960x540 pixels (2 px of the 1080p output) off the preview in x and/or y: a
+// browser snaps a baseline / box edge to a whole pixel inside a scaled block, the renderer does not (mg:17a91a44: one text line 1 px lower, 4000 px of
+// glyph edges, visually identical). `n` is the count at the best shift; `n0` is the strict count at no shift (reported as strictStatus).
+const SHIFT_TOL = Number(process.env.SHIFT_TOL ?? 1)
+const mismatch = (a, b, ma, mb) => {
+  const A = blur(a), B = blur(b); let u = 0; for (let i = 0; i < W * H; i++) if (ma[i] || mb[i]) u++
+  const count = (dx, dy) => { let n = 0; for (let y = Math.max(0, -dy); y < Math.min(H, H - dy); y++) for (let x = Math.max(0, -dx); x < Math.min(W, W - dx); x++) { const i = y * W + x, j = (y + dy) * W + x + dx; if (Math.abs(A[i * 3] - B[j * 3]) + Math.abs(A[i * 3 + 1] - B[j * 3 + 1]) + Math.abs(A[i * 3 + 2] - B[j * 3 + 2]) > 90) n++ } return n }
+  const n0 = count(0, 0); let n = n0, sh = [0, 0]
+  if (SHIFT_TOL > 0 && n0 > 120) for (let dy = -SHIFT_TOL; dy <= SHIFT_TOL; dy++) for (let dx = -SHIFT_TOL; dx <= SHIFT_TOL; dx++) { if (!dx && !dy) continue; const c = count(dx, dy); if (c < n) { n = c; sh = [dx, dy] } }
+  return { n, n0, sh, frac: u ? n / u : 0, frac0: u ? n0 / u : 0 }
+}
+const mad = (a, b) => { let s = 0; for (let i = 0; i < W * H * 4; i += 4) s += Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]); return s / (W * H * 3) }
+const b64 = (f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`
+
+const base = await exp('libverify-base', { durationInFrames: 90 })
+if (!base.ok) { console.log('BASE FAILED', base); process.exit(1) }
+const baseFrames = TS.map((t, i) => { const f = `${outDir}/_base${i}.png`; return { png: decode(base.f, t, f), f } })
+const report = process.env.REPORT ?? `${outDir}/report.json`
+const rows = fs.existsSync(report) && process.env.RESUME ? JSON.parse(fs.readFileSync(report, 'utf8')).rows.filter((r) => !/Another render|timed out|harness/.test(r.reason ?? '')) : []
+const done = new Set(rows.map((r) => r.id))
+const KEEP = new Set((process.env.KEEP_IDS ?? '').split(',').filter(Boolean))
+const flush = () => fs.writeFileSync(report, JSON.stringify({ rows, errors: errors.slice(0, 30), external: [...external] }, null, 1))
+for (const id of IDS) {
+  if (done.has(id)) continue
+  const anim = { id: `la-${id.replace(/\W/g, '_')}`, blockId: id, placement: 'overlay', title: id, startFrame: 0, durationInFrames: 90, props: {} }
+  const row = { id, kind: id.startsWith('mg:') ? 'mg' : id.startsWith('rui:') ? 'rui' : id.startsWith('tpl:') ? 'tpl' : 'hf' }
+  const safe = id.replace(/\W/g, '_')
+  // ---- export
+  const r = await exp(`libverify-${id}`, { durationInFrames: 90, libraryAnimations: [anim] })
+  if (!r.ok) { rows.push({ ...row, status: 'FAIL', reason: `export: ${String(r.error).slice(0, 300)}`, exportMs: r.ms }); console.log('FAIL', id, String(r.error).slice(0, 160)); flush(); continue }
+  row.exportMs = r.ms
+  const expFrames = TS.map((t, i) => decode(r.f, t, `${outDir}/_e${i}.png`))
+  // ---- preview
+  const prev = []
+  for (let attempt = 0; attempt < 2; attempt++) { prev.length = 0; delete row.previewError
+  try {
+    await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[0].f))
+    let bareShot = null; if (STABLE) { await previewPage.evaluate(([a, f]) => window.__show(a, f), [[], 0]); await previewPage.waitForTimeout(700); bareShot = await previewPage.locator('#stage').screenshot() }
+    await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], 0]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_MOUNT_MS ?? 3500))
+    if (STABLE) await settle(`${outDir}/_s.png`, bareShot)
+    for (let i = 0; i < TS.length; i++) {
+      await previewPage.evaluate((u) => window.__setBg(u), b64(baseFrames[i].f))
+      await previewPage.evaluate(([a, f]) => window.__show(a, f), [[anim], Math.round(TS[i] * 30)]); await previewPage.waitForTimeout(Number(process.env.PREVIEW_SEEK_MS ?? 900))
+      if (STABLE) await settle(`${outDir}/_s.png`)
+      const f = `${outDir}/_p${i}.png`; await previewPage.locator('#stage').screenshot({ path: f }); prev.push(PNG.sync.read(fs.readFileSync(f)))
+    }
+  break } catch (e) { row.previewError = String(e.message).slice(0, 200); await previewPage.close({ runBeforeUnload: false }).catch(() => {}); previewPage = await newPage('libprev.html', { width: 960, height: 540 }) } }
+  row.times = TS.map((t, i) => {
+    const e = diffMask(expFrames[i], baseFrames[i].png); const p = prev[i] ? diffMask(prev[i], baseFrames[i].png) : { m: new Uint8Array(W * H), n: 0 }
+    const eD = dilate(e.m, 4), pD = dilate(p.m, 4)
+    return { t, exportPx: e.n, previewPx: p.n, previewCoveredByExport: covered(p.m, eD), exportCoveredByPreview: covered(e.m, pD), mad: prev[i] ? +mad(expFrames[i], prev[i]).toFixed(3) : null, unionMad: prev[i] ? +unionMad(expFrames[i], prev[i], e.m, p.m).toFixed(2) : null, ...(prev[i] ? (() => { const q = mismatch(expFrames[i], prev[i], e.m, p.m); return { mismatchPx: q.n, mismatchFrac: +q.frac.toFixed(4), mismatchPx0: q.n0, mismatchFrac0: +q.frac0.toFixed(4), shift: q.sh } })() : {}) }
+  })
+  const MIN = 40
+  const expMax = Math.max(...row.times.map((x) => x.exportPx)), prevMax = Math.max(...row.times.map((x) => x.previewPx))
+  const both = row.times.filter((x) => x.previewPx >= MIN && x.exportPx >= MIN)
+  const par = both.length ? Math.min(...both.map((x) => Math.min(x.previewCoveredByExport ?? 1, x.exportCoveredByPreview ?? 1))) : null
+  row.parity = par === null ? null : +par.toFixed(3)
+  row.maxUnionMad = both.length ? Math.max(...both.map((x) => x.unionMad ?? 0)) : null
+  const MM_PX = Number(process.env.MM_PX ?? 120), MM_FRAC = Number(process.env.MM_FRAC ?? 0.03)
+  row.maxMismatchPx = both.length ? Math.max(...both.map((x) => x.mismatchPx ?? 0)) : null
+  const bad = both.filter((x) => (x.mismatchPx ?? 0) > MM_PX && (x.mismatchFrac ?? 0) > MM_FRAC)
+  const bad0 = both.filter((x) => (x.mismatchPx0 ?? 0) > MM_PX && (x.mismatchFrac0 ?? 0) > MM_FRAC) // the strict (no shift allowed) judgement
+  if (row.previewError) { row.status = expMax >= MIN ? 'WEAK' : 'FAIL'; row.reason = `preview: ${row.previewError}` }
+  else if (expMax < MIN && prevMax >= MIN) { row.status = 'FAIL'; row.reason = 'the export drew nothing visible where the preview shows the animation' }
+  else if (expMax < MIN) { row.status = 'WEAK'; row.reason = 'nothing visible at the three sampled times in preview or export (late start or empty frame)' }
+  else if (prevMax < MIN) { row.status = 'WEAK'; row.reason = 'the export shows the animation but the sandboxed preview frame showed nothing at the sampled times' }
+  else if (par !== null && par < 0.6) { row.status = 'WEAK'; row.reason = `preview and export disagree (coverage ${row.parity})` }
+  else if (bad.length) { row.status = 'WEAK'; row.reason = `export differs from the preview in ${Math.max(...bad.map((x) => x.mismatchPx))} px (${Math.round(Math.max(...bad.map((x) => x.mismatchFrac)) * 100)}% of the drawn area) after blurring away anti-aliasing` }
+  else { row.status = 'PASS' }
+  row.strictStatus = row.status === 'PASS' && bad0.length ? 'WEAK' : row.status
+  rows.push(row)
+  console.log(row.status, id, `${r.ms}ms`, JSON.stringify(row.times.map((x) => [x.exportPx, x.previewPx, x.mismatchPx, x.mismatchFrac])), row.parity ?? '')
+  if (row.status !== 'PASS' || KEEP.has(id)) for (let i = 0; i < TS.length; i++) { fs.copyFileSync(`${outDir}/_e${i}.png`, `${outDir}/${safe}-export-${TS[i]}.png`); if (prev[i]) fs.copyFileSync(`${outDir}/_p${i}.png`, `${outDir}/${safe}-preview-${TS[i]}.png`) }
+  fs.rmSync(r.f, { force: true }); flush()
+}
+flush()
+const c = (s) => rows.filter((r) => r.status === s).length
+console.log('done', rows.length, 'PASS', c('PASS'), 'WEAK', c('WEAK'), 'FAIL', c('FAIL'), 'external', external.size)
+await browser.close(); process.exit(0)

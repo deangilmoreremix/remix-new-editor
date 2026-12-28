@@ -3,10 +3,11 @@
 // and legacy-copy behavior. Isolated development profiles use only their profile media
 // directory: no legacy fallback, legacy copy, MEDIA_DIR override, or R2 read-through.
 import { createReadStream, existsSync } from 'node:fs';
-import { copyFile, mkdir, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rename, stat, unlink, utimes, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { homedir } from 'node:os';
 import { basename, isAbsolute, join, resolve } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { getKey, type KeyName } from './keystore.ts';
 import { getUploadObjectToFile, r2Config } from './r2.ts';
 import {
@@ -29,6 +30,21 @@ export function isSafeUploadName(name: string): boolean {
     return code < 0x20 || code === 0x7f;
   })) return false;
   return true;
+}
+
+/** Safe upload name addressed by a `/media/uploads/<name>` source (query/hash dropped, %-decoded); null otherwise. */
+export function uploadNameOfSource(source: string): string | null {
+  const rawPathname = source.split(/[?#]/, 1)[0] ?? '';
+  let pathname: string;
+  try {
+    pathname = decodeURIComponent(rawPathname);
+  } catch {
+    return null;
+  }
+  const prefix = '/media/uploads/';
+  if (!pathname.startsWith(prefix)) return null;
+  const name = pathname.slice(prefix.length);
+  return isSafeUploadName(name) ? name : null;
 }
 
 /** Expand ~/ and require an absolute path; illegal (relative path) returns null. */
@@ -261,6 +277,22 @@ export function mimeFor(name: string): string {
   return MIME[ext] ?? 'application/octet-stream';
 }
 
+/**
+ * True when a streamed-media failure means the requester walked away
+ * (seek, preview scrub, cancelled ASR read, page reload) rather than a
+ * server fault. `stream.pipeline` surfaces a client teardown as
+ * `ERR_STREAM_PREMATURE_CLOSE` ("Premature close"); socket drops surface as
+ * `ECONNRESET`. These are expected during scrubbing/ASR and should be
+ * normalized to a quiet log instead of an error line.
+ */
+export function isClientStreamAbort(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === 'AbortError') return true;
+  const code = (error as NodeJS.ErrnoException).code;
+  if (code === 'ERR_STREAM_PREMATURE_CLOSE' || code === 'ECONNRESET') return true;
+  return /premature close|socket hang up|client aborted/i.test(error.message);
+}
+
 /** GET/HEAD A disk file, supports single segment Range (206/416, video seek dependent). */
 export async function serveDiskFile(req: IncomingMessage, res: ServerResponse, file: string): Promise<void> {
   const info = await stat(file);
@@ -296,8 +328,8 @@ export async function serveDiskFile(req: IncomingMessage, res: ServerResponse, f
   }
   if (status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`;
   res.writeHead(status, headers);
-  if (req.method === 'HEAD') { res.end(); return; }
-  createReadStream(file, { start, end }).pipe(res);
+  if (req.method === 'HEAD' || info.size === 0) { res.end(); return; }
+  await pipeline(createReadStream(file, { start, end }), res);
 }
 
 // ── Start synchronization ────────────────────────────────────────────────────────
@@ -322,6 +354,10 @@ export async function syncUploadDirectories(
     const part = join(target, `.${entry.name}.sync`);
     try {
       await copyFile(join(source, entry.name), part);
+      // copyFile resets the timestamps; keep the original ones so a migrated
+      // asset is the same file to anything that looks at its mtime.
+      const original = await stat(join(source, entry.name));
+      await utimes(part, original.atime, original.mtime);
       await rename(part, join(target, entry.name));
       copied += 1;
     } catch (err) {

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createViewPromptButton } from '../sections/minimax/ui.js';
 import { pickRelatedDemos } from '../sections/minimax/relatedDemos.js';
-import { personalizeTourFor, clampToChapter } from '../common/demoPlayer.js';
+import { personalizeTourFor, clampToChapter, allPromos } from '../common/demoPlayer.js';
 
 afterEach(() => {
   // Close a view a test left open, so its page lock is released before the next test starts.
@@ -215,5 +215,57 @@ describe('clampToChapter', () => {
     video.currentTime = 25;
     video.dispatchEvent(new Event('timeupdate'));
     expect(video.pause).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('product overviews in the detail view', () => {
+  it('lists the three promos with their guide links, and downloads nothing until one is played', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-promos-card]');
+    expect(card.textContent).toContain('Product overviews');
+    expect(card.closest('aside')).toBeNull();
+    expect(card.getAttribute('aria-labelledby')).toBe('mmx-detail-promos-title');
+    const slugs = [...card.querySelectorAll('[data-mmx-promo]')].map((el) => el.getAttribute('data-mmx-promo'));
+    expect(slugs).toEqual(['smartwarmupai', 'video-outreach', 'smart-video-viral']);
+    expect([...card.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(slugs.map((s) => `/studios/${s}/`));
+    expect(card.textContent).toContain('SmartWarmupAI');
+    expect(card.querySelector('video')).toBeNull();
+  });
+
+  it('plays one promo with captions, and carries no price or offer wording', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-promos-card]');
+    expect(card.textContent).not.toMatch(/\$|offer|upgrade|lifetime|free|included/i);
+    card.querySelector('[data-mmx-promo="video-outreach"] [data-demo-player] button').click();
+    const video = card.querySelector('video');
+    expect(video.getAttribute('src')).toBe('/promo-videos/video-outreach-promo.mp4');
+    expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
+  });
+
+  it('releases the promo players when the view closes, and when a related demo replaces it', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-promos-card]');
+    card.querySelector('[data-mmx-promo="smartwarmupai"] [data-demo-player] button').click();
+    const video = card.querySelector('video');
+    video.pause = vi.fn();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(detail()).toBeNull();
+    expect(video.pause).toHaveBeenCalled();
+  });
+});
+
+describe('allPromos', () => {
+  it('returns the three real promos in order', () => {
+    expect(allPromos().map((p) => p.slug)).toEqual(['smartwarmupai', 'video-outreach', 'smart-video-viral']);
+  });
+  it('skips an entry with no video or poster instead of rendering a dead player', () => {
+    const good = { name: 'A', src: '/a.mp4', poster: '/a.webp', captions: '/a.vtt', seconds: 10 };
+    const list = allPromos({ studios: { a: good, noSrc: { ...good, src: '' }, noPoster: { ...good, poster: '' }, junk: null } });
+    expect(list.map((p) => p.slug)).toEqual(['a']);
+    expect(allPromos({})).toEqual([]);
+    expect(allPromos(null)).toEqual([]);
   });
 });

@@ -11,8 +11,8 @@
 import { MINIMAX_MODEL, formatDuration, ratioToNumber, loadDemoPrompt as loadMiniMaxDemoPrompt } from '../../../../data/minimaxH3Demos.js';
 import { createMediaFrame } from './mediaFrame.js';
 import { createStyleLink, createPersonalizeButton, escapeHtml, injectMinimaxStyles, getRegisteredDemos } from './ui.js';
-import { pickRelatedDemos } from './relatedDemos.js';
-import { createDemoPlayer, personalizeTourFor, formatDuration as formatTourDuration } from '../../common/demoPlayer.js';
+import { aspectLabel, pickRelatedDemos } from './relatedDemos.js';
+import { createDemoPlayer, personalizeTourFor, allPromos, formatDuration as formatTourDuration } from '../../common/demoPlayer.js';
 
 const FOCUSABLE = ['a[href]', 'button:not([disabled])', 'textarea', 'input', 'select', 'video[controls]', '[tabindex]:not([tabindex="-1"])'].join(',');
 const RASTER_POSTER = /\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i;
@@ -84,6 +84,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
   const previouslyFocused = trigger || document.activeElement;
   let frame = null;
   let howTo = null;
+  let promoPlayers = [];
   let closed = false;
   let current = { demo, options };
   let renderToken = 0;
@@ -91,6 +92,8 @@ export function openDemoDetail(demo, trigger, options = {}) {
   const cleanupFrame = () => {
     howTo?.stop?.();
     howTo = null;
+    promoPlayers.forEach((player) => player?.stop?.());
+    promoPlayers = [];
     if (!frame) return;
     frame.cleanup?.();
     frame.remove();
@@ -107,6 +110,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
 
     const related = pickRelatedDemos(d, getRegisteredDemos());
     const tour = personalizeTourFor();
+    const promos = allPromos();
     const ratio = ratioToNumber(d.aspectRatio);
     const tags = (d.tags || []).slice(0, 4);
     overlay.setAttribute('aria-labelledby', `mmx-detail-title-${d.slug}`);
@@ -128,7 +132,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
                 <h2 id="mmx-detail-title-${escapeHtml(d.slug)}" class="mt-4 text-2xl font-black text-white sm:text-3xl">${escapeHtml(d.title)}</h2>
                 ${d.useCase ? `<p class="mt-2 text-sm leading-6 text-white/65">${escapeHtml(d.useCase)}</p>` : ''}
                 <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  ${[['Model', opts.model || MINIMAX_MODEL], ['Duration', formatDuration(d)], ['Aspect', d.aspectRatio || '—'], ['Category', d.category || '—']]
+                  ${[['Model', opts.model || MINIMAX_MODEL], ['Duration', formatDuration(d)], ['Aspect', aspectLabel(d.aspectRatio) || '—'], ['Category', d.category || '—']]
                     .map(([k, v]) => `<div class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5"><dt class="text-[11px] uppercase tracking-wider text-white/40">${escapeHtml(k)}</dt><dd class="mt-0.5 truncate text-sm font-semibold text-white/90">${escapeHtml(v)}</dd></div>`).join('')}
                 </dl>
                 <div class="mt-5">
@@ -153,7 +157,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
                     <button type="button" data-mmx-related="${i}" aria-label="View related demo: ${escapeHtml(r.demo.title)}" class="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-white/20 hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70">
                       <div class="aspect-video w-full overflow-hidden rounded-xl bg-black/40">${thumbHtml(r.demo)}</div>
                       <p class="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-white/85">${escapeHtml(r.demo.title)}</p>
-                      <p class="mt-1 text-[11px] text-white/50">${escapeHtml(r.demo.aspectRatio || 'Demo')}</p>
+                      <p class="mt-1 text-[11px] text-white/50">${escapeHtml(aspectLabel(r.demo.aspectRatio) || 'Demo')}</p>
                     </button>`).join('')}</div>`
                 : '<p class="mt-4 text-sm text-white/50">No related demos yet.</p>'}
             </div>
@@ -162,6 +166,15 @@ export function openDemoDetail(demo, trigger, options = {}) {
               <h3 id="mmx-detail-howto-title" class="text-sm font-semibold uppercase tracking-[0.25em] text-white/50">How personalizing works</h3>
               <p class="mt-2 text-xs leading-5 text-white/55">Find a business, add its logo and name, compare, and download. ${escapeHtml(formatTourDuration(tour.seconds))}, with captions.</p>
               <div data-mmx-howto class="mt-4 overflow-hidden rounded-2xl"></div>
+            </section>` : ''}
+            ${promos.length ? `<section aria-labelledby="mmx-detail-promos-title" class="mt-6 rounded-3xl border border-white/10 bg-white/[0.02] p-5" data-mmx-promos-card>
+              <h3 id="mmx-detail-promos-title" class="text-sm font-semibold uppercase tracking-[0.25em] text-white/50">Product overviews</h3>
+              <p class="mt-2 text-xs leading-5 text-white/55">Short, narrated walkthroughs of the products behind these demos.</p>
+              ${promos.map((promo) => `<div class="mt-4" data-mmx-promo-item>
+                <div data-mmx-promo="${escapeHtml(promo.slug)}" class="overflow-hidden rounded-2xl"></div>
+                <p class="mt-2 text-sm font-semibold text-white">${escapeHtml(promo.name)} <span class="font-normal text-white/50">· ${escapeHtml(formatTourDuration(promo.seconds))}</span></p>
+                <a href="/studios/${escapeHtml(promo.slug)}/" class="mt-1 inline-block text-xs text-[#d9ff00] hover:underline">See the full guide &rarr;</a>
+              </div>`).join('')}
             </section>` : ''}
         </div>
         </div>
@@ -178,6 +191,15 @@ export function openDemoDetail(demo, trigger, options = {}) {
       howTo = createDemoPlayer({ label: tour.name, poster: tour.poster, src: tour.mp4, captions: tour.captions, start: tour.start, end: tour.end });
       howToHost.appendChild(howTo);
     }
+
+    // The three promo videos; each is a click-to-play player, so nothing downloads until played.
+    promos.forEach((promo) => {
+      const promoHost = overlay.querySelector(`[data-mmx-promo="${promo.slug}"]`);
+      if (!promoHost) return;
+      const player = createDemoPlayer({ label: `${promo.name} promo video`, poster: promo.poster, src: promo.mp4, captions: promo.captions });
+      promoPlayers.push(player);
+      promoHost.appendChild(player);
+    });
 
     // Create This Style + Personalize This Demo (the same buttons the card and View Prompt use).
     const actions = overlay.querySelector('[data-mmx-detail-actions]');

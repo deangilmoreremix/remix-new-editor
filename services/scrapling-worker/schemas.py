@@ -84,6 +84,7 @@ class DiscoveredAsset(BaseModel):
     orientation: Optional[str] = None  # landscape | portrait | square
     transparency_hint: Optional[str] = None  # likely | possible | unlikely (from file type and name, not pixels)
     reason: Optional[str] = None  # one readable line on why it was classified this way
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 # ── Business information ─────────────────────────────────────────────────────
@@ -93,6 +94,7 @@ class BusinessContact(BaseModel):
     source_url: str
     method: str  # mailto | tel | json-ld | microdata | page-text | obfuscated-decoded
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class BusinessHours(BaseModel):
@@ -123,6 +125,7 @@ class ProductCatalogItem(BaseModel):
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one product (a demonstration), never guessed
     benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
     purchase_url: Optional[str] = None  # where the page lets a shopper buy it (an offer's own address, or an add-to-cart / buy link on its page), never guessed
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class ServiceCatalogItem(BaseModel):
@@ -143,6 +146,7 @@ class ServiceCatalogItem(BaseModel):
     featured: Optional[bool] = None
     booking_url: Optional[str] = None  # where the page lets a customer book it (a reserve action, an offer address, or a booking link on its page), never guessed
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one service (a demonstration), never guessed
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class Testimonial(BaseModel):
@@ -158,6 +162,15 @@ class Testimonial(BaseModel):
     # What it is about, when the page says: a product or service name (Review.itemReviewed, or the item it was nested in),
     # or a success story's own heading. Used only to match a review to the product or service it is about.
     about: Optional[str] = None
+    # Added for Task 04 (VP-011). All as the page published them; absent when it did not. Older readers ignore unknown fields.
+    author_role: Optional[str] = None  # job title next to the author's name
+    author_company: Optional[str] = None  # business the author works for
+    author_image: Optional[str] = None  # the author's photo address, as published
+    best_rating: Optional[float] = None  # Review.reviewRating.bestRating
+    published_by: Optional[str] = None  # "third_party" when the quote comes from a review platform's widget or page; None = the site's own
+    source_name: Optional[str] = None  # the platform / publisher named by the markup ("Google", "Trustpilot" ...)
+    platform: Optional[str] = None  # google | yelp | trustpilot | facebook | tripadvisor | ... when recognised
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class RatingSummary(BaseModel):
@@ -166,6 +179,7 @@ class RatingSummary(BaseModel):
     count: Optional[int] = None
     best: Optional[float] = None
     source_url: str
+    method: str = "json-ld"  # json-ld | microdata | page-text (a visible sentence that labels itself a rating)
 
 
 class Offer(BaseModel):
@@ -177,9 +191,50 @@ class Offer(BaseModel):
     promo_code: Optional[str] = None
     conditions: Optional[str] = None  # "on orders over $50; new customers only"
     limited: Optional[bool] = None  # True only when the text itself says it is limited ("limited time", "while supplies last")
+    # Added for Task 03 (VP-008): as published, never calculated. Older workers do not send these, so every one is optional.
+    title: Optional[str] = None  # the offer's own name/heading when the structured data gives one
+    valid_from: Optional[str] = None  # ISO date or date-time exactly as the page states it
+    price: Optional[str] = None  # a price the offer states (JSON-LD Offer price), kept as text
+    price_currency: Optional[str] = None
+    # Added for Task 03A (VP-008 completion). Same rule: published words only, never calculated; older workers send none of these.
+    description: Optional[str] = None  # the offer's own description when it differs from `text`
+    discount_percent: Optional[float] = None  # 20.0 for "20% off"; only when the text states a percentage
+    discount_amount: Optional[str] = None  # "$50" for "$50 off", kept as printed (no currency is assumed)
+    availability: Optional[str] = None  # schema.org availability exactly as published (e.g. "LimitedAvailability"); never turned into a scarcity claim
+    image_url: Optional[str] = None  # the offer's, or its product's / event's, own picture
+    url: Optional[str] = None  # the page or link the offer itself points to (purchase / booking / details), absolute
     source_url: str
-    method: str  # json-ld | page-text
+    method: str  # json-ld | page-text | tracked-element
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
+
+
+class VideoItem(BaseModel):
+    """A video the site itself publishes (VP-007). Nothing is searched for, downloaded or re-hosted: this is only the address and what the page printed about it."""
+    url: str  # https/http address of the file or the embed
+    kind: str  # file (a hosted video file or HLS playlist) | embed (a provider's player or watch page)
+    provider: Optional[str] = None  # youtube | vimeo | wistia for an embed; None for a file
+    title: Optional[str] = None  # title / aria-label / JSON-LD name / link text as published
+    thumbnail_url: Optional[str] = None  # poster attribute, JSON-LD thumbnailUrl or og:image next to an og:video; never derived from the provider
+    source_url: str  # the page the video was found on
+    method: str  # video-tag | iframe | json-ld | og-video | link
+    confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
+
+
+class ContactPoint(BaseModel):
+    """A contact detail the site publishes (VP-009): a phone or email link, a contact page, or a contact form. Business-owned details only."""
+    kind: str  # phone | email | contact_page | contact_form | address | hours (address and hours are Task 03A additions; older readers ignore unknown kinds)
+    value: str  # the number / address / URL / opening-hours text as published
+    label: Optional[str] = None  # link text or form heading as published
+    source_url: str
+    method: str  # tel | mailto | link | form | json-ld | html-address | text
+    confidence: float
+    # Added for Task 03A (VP-009). A detail that belongs to one branch carries that branch's id (the `location_id` of an entry in `locations`).
+    location_id: Optional[str] = None
+    location_name: Optional[str] = None
+    contact_type: Optional[str] = None  # schema.org ContactPoint.contactType as published ("customer service", "sales" ...)
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class SellingPoint(BaseModel):
@@ -188,14 +243,26 @@ class SellingPoint(BaseModel):
     source_url: str
     method: str  # page-text
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class FaqItem(BaseModel):
     question: str
     answer: str
     source_url: str
+    method: str  # json-ld | microdata | page-markup
+    confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
+
+
+class FaqQuestion(BaseModel):
+    """A question the site publishes (FAQPage / Question markup) with NO answer text. Kept apart from FaqItem so an answer is never invented
+    and every consumer of `faqs` can keep relying on `answer`. The customer supplies the answer in review."""
+    question: str
+    source_url: str
     method: str  # json-ld | page-markup
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class PublishedEvent(BaseModel):
@@ -205,8 +272,9 @@ class PublishedEvent(BaseModel):
     location: Optional[str] = None
     url: Optional[str] = None
     source_url: str
-    method: str  # json-ld
+    method: str  # json-ld | microdata | page-markup
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class CallToAction(BaseModel):
@@ -216,6 +284,8 @@ class CallToAction(BaseModel):
     detail: Optional[str] = None  # reservation | appointment | booking | shopping | quote | contact: the kind of link, from its own words
     source_url: str
     confidence: float
+    method: Optional[str] = None  # anchor-text | booking-platform | cta-class (added in Phase 26; older rows have none)
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class BrandProfile(BaseModel):
@@ -241,6 +311,7 @@ class BrandProfile(BaseModel):
     tone_of_voice: Optional[str] = None
     source_url: str
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class HistoryFact(BaseModel):
@@ -250,6 +321,7 @@ class HistoryFact(BaseModel):
     source_url: str
     method: str  # json-ld | page-text
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class PersonFact(BaseModel):
@@ -261,6 +333,7 @@ class PersonFact(BaseModel):
     source_url: str
     method: str  # json-ld | page-markup
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class BusinessProfile(BaseModel):
@@ -282,17 +355,48 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    video_items: list[VideoItem] = Field(default_factory=list)  # the same videos with title, thumbnail, kind and source page; `videos` stays for older readers
+    contact_points: list[ContactPoint] = Field(default_factory=list)  # every extra phone, email, contact page and contact form the site publishes
+    # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
+    jobs: list[dict] = Field(default_factory=list)
+    menu_items: list[dict] = Field(default_factory=list)
+    listings: list[dict] = Field(default_factory=list)
+    credentials: list[dict] = Field(default_factory=list)
     offers: list[Offer] = Field(default_factory=list)
     selling_points: list[SellingPoint] = Field(default_factory=list)
     about_text: Optional[str] = None
     about_source_url: Optional[str] = None
+    about_method: Optional[str] = None  # json-ld | meta-tag | page-text: how the description was read (VO-05)
     content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
     ctas: list[CallToAction] = Field(default_factory=list)
+    # Phase 26 (site_signals.py). Every row carries source_url, method and confidence. Empty when the site publishes nothing.
+    ratings: list[dict] = Field(default_factory=list)  # every rating/review the site itself publishes (JSON-LD / microdata), one row each
+    team_members: list[dict] = Field(default_factory=list)  # name + role only, never personal contact data
+    headlines: list[dict] = Field(default_factory=list)  # page h1 / hero text
+    industry_hints: list[dict] = Field(default_factory=list)  # published schema.org @type / OpenGraph category, never guessed
+    # Typed FAQs and events (business_extractor + site_signals merged by the crawler) and the site's published average rating.
     rating_summary: Optional[RatingSummary] = None
     faqs: list[FaqItem] = Field(default_factory=list)
+    # Questions the site published with no answer text ("question found, answer needed"). Additive; never holds an answer.
+    unanswered_questions: list[FaqQuestion] = Field(default_factory=list)
     events: list[PublishedEvent] = Field(default_factory=list)
+    # VO-05: where the business name came from (as published), and a per-section summary of extracted vs inferred facts (provenance.py).
+    name_source_url: Optional[str] = None
+    name_method: Optional[str] = None
+    provenance: dict[str, dict] = Field(default_factory=dict)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+
+
+class JobUsage(BaseModel):
+    pages_crawled: int = 0
+    bytes_fetched: int = 0  # response body bytes read over the network for this job (pages, sitemap, robots, css)
+    duration_ms: int = 0
+    pages_blocked: int = 0  # pages that were a challenge / block page and were skipped
+    # Live counters (kept from the remix-new-editor worker, whose status route and client type read these names). Counts only; no price is assumed.
+    pages_fetched: int = 0  # documents read over the network
+    elapsed_seconds: float = 0.0
+    mode: str = ""  # the depth, plus "+render" when a browser was allowed
 
 
 # ── Discovery response ───────────────────────────────────────────────────────
@@ -309,8 +413,11 @@ class DiscoveryResponse(BaseModel):
     business_profile: Optional[BusinessProfile] = None
     duration_ms: int = 0
     cache_hit: bool = False
+    cached_at: Optional[str] = None  # when a cache_hit result was first read from the site (ISO time)
     compute_estimate_cents: Optional[float] = None
     error: Optional[str] = None
+    usage: Optional["JobUsage"] = None  # per-job metering (Phase 26); no billing logic
+    blocked_reason: Optional[str] = None  # set when a real CAPTCHA / bot challenge / auth wall stopped the crawl
 
 
 # ── Job status ───────────────────────────────────────────────────────────────
@@ -325,5 +432,6 @@ class JobStatusResponse(BaseModel):
     checkpoint_available: bool = False
     result: Optional[DiscoveryResponse] = None
     error: Optional[str] = None
+    usage: Optional[JobUsage] = None
     # True when this request is reading another request's crawl of the same site instead of starting its own.
     shared_crawl: bool = False

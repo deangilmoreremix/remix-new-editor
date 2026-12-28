@@ -28,6 +28,7 @@
 import React from 'react'
 import { LogoIntro } from '../../_upstream/brito-logo-intro/LogoIntro'
 import { TRANSPARENT, pickColor, slotText, type DesignAdapterProps } from '../shared'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import { BritoDesignStage, BritoLogoPlaceholder } from './britoShared'
 
 export const BRITO_LOGO_INTRO_ID = 'brito-logo-intro'
@@ -43,6 +44,7 @@ export const BritoLogoIntroDesign: React.FC<DesignAdapterProps> = (props) => {
   const accent = pickColor([props.colors?.accent], '#0EA5E9')
   const logo = typeof props.media?.logo === 'string' ? props.media.logo.trim() : ''
   const name = slotText(props, 'businessName')
+  const exporting = useWebExportCompat()
 
   return (
     <BritoDesignStage designId={BRITO_LOGO_INTRO_ID} props={props} overlay>
@@ -52,6 +54,7 @@ export const BritoLogoIntroDesign: React.FC<DesignAdapterProps> = (props) => {
         accentColor={accent}
         backgroundColor={TRANSPARENT}
         particleCount={PARTICLE_COUNT}
+        exportClipOutsideFilter={exporting}
         logoPlaceholder={
           <BritoLogoPlaceholder size={LOGO_SIZE} primary={primary} accent={accent} name={name} />
         }

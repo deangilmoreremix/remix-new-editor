@@ -3,7 +3,7 @@
 // (`curl https://huggingface.co/<repo>/raw/main/README.md` and `/api/models/<repo>`); the "how" of each check is stored in `licence.how` and shown in the UI.
 // FreeCut (MIT) names the same repos in src/shared/utils/browser-whisper-models.ts, infrastructure/analysis/embeddings/clip-worker.ts and lfm/gemma workers.
 
-export type ModelKind = 'asr' | 'embedding' | 'caption';
+export type ModelKind = 'asr' | 'embedding' | 'caption' | 'text';
 export type LicenceStatus =
   /** Licence declared on the exact repo that is downloaded. */
   | 'verified'
@@ -43,6 +43,8 @@ export interface ModelEntry {
   disabledReason?: string;
   /** Whisper only: word-level timestamps need the `_timestamped` export (cross-attention outputs). */
   wordTimestamps?: boolean;
+  /** Text models only: the ONNX variant (transformers.js `dtype`) loaded on each backend. */
+  dtype?: { wasm: string; webgpu: string };
 }
 
 const MB = 1024 * 1024;
@@ -88,6 +90,16 @@ export const MODEL_CATALOG: readonly ModelEntry[] = [
     sizeBytes: { wasm: 260 * MB, webgpu: 260 * MB }, languages: 'en', enabled: true,
     licence: { name: 'Apache-2.0', spdx: 'Apache-2.0', url: 'https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct', status: 'verified',
       how: 'Model card front matter of the downloaded repo says license: apache-2.0 (bases SmolLM2-135M-Instruct and SigLIP are Apache-2.0).', checkedOn: CHECKED },
+  },
+  {
+    id: 'smollm2-360m-instruct', kind: 'text', name: 'SmolLM2 360M Instruct (writing helper)', repo: 'HuggingFaceTB/SmolLM2-360M-Instruct',
+    purpose: 'Drafts short outreach text (scripts, headlines, email intros) from facts you approved. Runs on this device; nothing is sent anywhere. English works best.',
+    sourceUrl: 'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct',
+    // Exact byte counts (the UI divides by 1024 * 1024). webgpu: onnx/model_q4f16.onnx 272,737,275 + tokenizer/config 2,130,984; wasm: onnx/model_q4.onnx 387,943,246 + the same small files.
+    // Measured in Chromium on 2026-12-27 from the Content-Length of each request and the stored size (the earlier "392 / 277 MB" mixed decimal MB with MiB and overstated both by about 5%).
+    sizeBytes: { wasm: 390_074_230, webgpu: 274_868_259 }, languages: 'en', enabled: true, dtype: { wasm: 'q4', webgpu: 'q4f16' },
+    licence: { name: 'Apache-2.0', spdx: 'Apache-2.0', url: 'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct', status: 'verified',
+      how: 'Model card front matter of the downloaded repo says license: apache-2.0 (base model HuggingFaceTB/SmolLM2-360M, also Apache-2.0); the ONNX files are in the same repo. Read from the Hugging Face API on 2026-12-16.', checkedOn: '2026-12-16' },
   },
   {
     id: 'lfm2.5-vl-450m', kind: 'caption', name: 'LFM2.5-VL 450M (FreeCut\'s captioner)', repo: 'LiquidAI/LFM2.5-VL-450M-ONNX',

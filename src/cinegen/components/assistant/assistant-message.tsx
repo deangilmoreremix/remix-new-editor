@@ -13,6 +13,8 @@ import {
 import type { WorkspaceState } from '@cinegen/types/workspace';
 import { AssistantMarkdown } from './assistant-markdown';
 import { cliChatErrorMessage } from '@cinegen/lib/llm/cli-chat-error';
+import { clipsForAssistantQuestion } from '@cinegen/lib/help/assistant-clips';
+import { HelpClip } from '@cinegen/components/ui/help-clip';
 
 interface AssistantMessageViewProps {
   message: AssistantMessage;
@@ -34,6 +36,8 @@ export function AssistantMessageView({
     return parsed && assistantActionRunnable(parsed) ? parsed : null;
   }, [message, priorUser, state.activeSpaceId, state.spaces]);
 
+  const clips = useMemo(() => (message.role === 'assistant' && !message.error ? clipsForAssistantQuestion(priorUser) : []), [message.role, message.error, priorUser]);
+
   if (message.role === 'user') {
     return <div className="asst-m asst-m--user">{message.content}</div>;
   }
@@ -47,6 +51,11 @@ export function AssistantMessageView({
           <AssistantMarkdown>{body}</AssistantMarkdown>
         </div>
       ) : null}
+      {clips.length > 0 && (
+        <div className="help-clips" role="group" aria-label={clips.length > 1 ? 'Watch the demos' : 'Watch the demo'}>
+          {clips.map((clip) => <HelpClip key={clip.id} clip={clip} />)}
+        </div>
+      )}
       {action && !message.applied && (
         <div className="asst-action">
           <div>

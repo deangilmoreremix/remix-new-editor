@@ -1,5 +1,5 @@
 /**
- * Pre-publish quality checks for a Video Page (the editor's Puck data), run before anything goes live.
+ * Pre-publish quality checks for a Video Page (the editor's editor data), run before anything goes live.
  *
  * Static and instant: nothing is fetched, so a link is checked for being a safe shape and for pointing at a section that exists,
  * not for answering. A "broken media" check that needs the network is a separate, opt-in step (see `checkMediaReachable`).
@@ -11,6 +11,7 @@
  */
 import { PUBLIC_TOKEN_KEYS } from './templates.js';
 import { contrastRatio } from './businessPage.js';
+import { pageModelFromEditor, selfAuditRules } from '../bizintel/audit/selfAuditRules.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const TOKEN = /\{\{\s*([a-z0-9_]+)\s*(?:\|([^}]*))?\}\}/gi;
@@ -33,7 +34,7 @@ export function walk(content, fn, path = []) {
 const strings = (props) => { const out = []; const rec = (v, key) => { if (typeof v === 'string') out.push([key, v]); else if (Array.isArray(v)) v.forEach((x) => rec(x, key)); else if (v && typeof v === 'object' && !isComponent(v)) Object.entries(v).forEach(([k, x]) => rec(x, k)); }; Object.entries(props || {}).forEach(([k, v]) => rec(v, k)); return out; };
 
 /**
- * @param {{root?:{props?:object}, content?:object[]}} data  Puck editor data
+ * @param {{root?:{props?:object}, content?:object[]}} data  page editor data
  * @param {{knownTokens?:string[]}} [o]
  * @returns {{issues:{severity:'error'|'warning', code:string, section:string, message:string}[], errors:number, warnings:number, ok:boolean}}
  */
@@ -98,6 +99,10 @@ export function prePublishChecks(data, o = {}) {
       if ((text.match(/\{\{/g) || []).length !== (text.match(/\}\}/g) || []).length) add('error', 'broken-token', path, 'A {{personal detail}} is missing a closing }}.');
     }
   });
+
+  // ----- SEO metadata and conversion basics (shared rules module, mirrored in the OpenHiggsBolt quality gate) -----
+  // Metadata rules need the saved page (`o.page`); without it only the conversion rules run. Advice only, never an error.
+  selfAuditRules(pageModelFromEditor({ editor: data, page: o.page || {} })).filter((h) => h.group === 'conversion' || o.page).forEach((h) => add('warning', h.id, ['Page'], `${h.message} ${h.fix}`));
 
   // ----- colour contrast of the page itself -----
   const r = data?.root?.props || {};

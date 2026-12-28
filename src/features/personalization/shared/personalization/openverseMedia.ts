@@ -1,6 +1,6 @@
 /**
  * Openverse results -> the shape the stock pickers use, with the provenance Openverse requires kept attached.
- * Pure functions only (no network): the picker calls our own /api/openverse proxy and passes the JSON here.
+ * Pure functions only (no network): the picker calls our own /api/openverse/picker proxy and passes the JSON here.
  */
 
 import { parseRetryAfter } from './audioPickerModel'
@@ -127,7 +127,7 @@ export async function searchOpenverse(
 ): Promise<OpenverseSearchResult> {
   const q = query.trim().slice(0, 100)
   if (!q) return { ok: true, items: [], hasMore: false }
-  const url = new URL(`/api/openverse/${kind}/search`, 'http://local')
+  const url = new URL(`/api/openverse/picker/${kind}/search`, 'http://local')
   url.searchParams.set('q', q)
   url.searchParams.set('page', String(Math.max(1, opts.page ?? 1)))
   url.searchParams.set('page_size', String(PAGE_SIZE))

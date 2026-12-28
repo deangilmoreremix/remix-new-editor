@@ -31,7 +31,7 @@ import {
   useScopeId,
 } from './batch3aShared'
 
-const MAX_TITLE_LENGTH = 28
+const MAX_TITLE_LENGTH = 48
 const MAX_SUBTITLE_LENGTH = 48
 
 export const ShatterRevealDesign: React.FC<DesignAdapterProps> = (props) => {

@@ -8,6 +8,7 @@
  */
 import type { PreviewAspectRatio } from '../preview/types'
 import type { RemotionDesignCategory, RemotionDesignMediaRole, RemotionDesignTemplate } from './types'
+import { designSupportsAspect } from './aspectSupport'
 
 export type DesignGoalId = 'introduce' | 'promote-offer' | 'show-product' | 'brand-moment' | 'stand-out'
 
@@ -69,7 +70,7 @@ export function recommendDesigns(input: RecommendInput): DesignRecommendation[] 
   const scored: DesignRecommendation[] = []
   for (const design of designs) {
     if (input.isSupported && !input.isSupported(design)) continue
-    if (design.aspectRatios && !design.aspectRatios.includes(aspectRatio)) continue
+    if (!designSupportsAspect(design.aspectRatios, aspectRatio)) continue
     if (design.previewCompatible === false) continue
     // A design that needs a picture the customer does not have would render empty.
     if ((design.requiredMedia ?? []).some((role) => !available[role])) continue

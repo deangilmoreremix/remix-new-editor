@@ -23,7 +23,6 @@ const ALIASES = {
   'product shot': 'product-shot-studio',
   academy: 'smart-video-academy',
   content: 'content-library',
-  brightbean: 'smart-video-scheduler',
   'media hub': 'smartviddownloader',
   'video downloader': 'smartviddownloader',
   'brand photo studio': 'photo-studio',
