@@ -127,8 +127,9 @@ test('always-on host: --redis-local gives matching Redis URL and compose passwor
   assert.equal(decodeURIComponent(new URL(svc.REDIS_URL).password), compose.REDIS_PASSWORD)
   assert.ok(compose.REDIS_PASSWORD.length >= 32)
   const ready = { ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'evt', INNGEST_SIGNING_KEY: 'sig' }
-  assert.deepEqual(fails(checkService(ready)), [])
-  assert.ok(fails(checkService({ ...ready, REDIS_URL: 'redis://:pw@cache.example.com:6379' })).includes('REDIS_URL'), 'plain redis:// to a remote host must be refused')
+  assert.deepEqual(fails(checkService(ready, { mode: 'always-on' })), [])
+  assert.ok(fails(checkService(ready)).includes('REDIS_URL'), 'the compose sidecar is accepted only with --mode always-on; the default (Beam) mode needs an external rediss:// Redis')
+  assert.ok(fails(checkService({ ...ready, REDIS_URL: 'redis://:pw@cache.example.com:6379' }, { mode: 'always-on' })).includes('REDIS_URL'), 'plain redis:// to a remote host must be refused')
   assert.ok(fails(checkService({ ...ready, REDIS_URL: 'rediss://cache.example.com:6379' })).includes('REDIS_URL has a password'))
   assert.equal(svc.VIDEO_RENDER_CONCURRENCY, '1')
   assert.equal(buildFiles({ socialHost: 'a.example', apiHost: 'b.example' }).files['compose.env'], undefined)
@@ -187,21 +188,22 @@ test('beam pod definition: explicit entrypoint and ports, no secret values, refu
   assert.match(src, /entrypoint=\["bash", "\/app\/smartvideo\/entrypoint\.sh"\]/)
   assert.match(src, /ports=\[5000, 3000\]/)
   assert.match(src, /endswith\("\.beam\.cloud"\)/)
-  assert.match(src, /SMARTVIDEO_EMBEDDED_REDIS/)
+  assert.doesNotMatch(src, /"SMARTVIDEO_EMBEDDED_REDIS":/, 'a sleeping pod must not hold Redis inside itself')
   assert.doesNotMatch(src, /BEGIN (PRIVATE|PUBLIC) KEY|postgresql:\/\/|redis:\/\/:[^<]/)
   for (const name of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET', 'INNGEST_SIGNING_KEY', 'SSO_CLIENT_SECRET']) assert.match(src, new RegExp(`"${name}"`))
   const compiled = spawnSync('python3', ['-c', 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")', join(here, '../beam/beam_app.py')])
   assert.equal(compiled.status, 0, String(compiled.stderr))
 })
 
-test('gen-keys: the embedded-Redis host can be loopback (single-container hosts) and preflight accepts it', () => {
+test('gen-keys: a loopback (in-container) Redis can still be generated for local runs, but preflight refuses it in both modes (PORT-FIX-08)', () => {
   const { files } = buildFiles({ socialHost: 'social.smartvid.app', apiHost: 'api.social.smartvid.app', redisLocal: true, redisHost: '127.0.0.1' })
   const svc = parseEnv(files['service.env'])
   assert.equal(new URL(svc.REDIS_URL).host, '127.0.0.1:6379')
-  assert.deepEqual(fails(checkService({ ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'e', INNGEST_SIGNING_KEY: 's' })), [])
+  const ready = { ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'e', INNGEST_SIGNING_KEY: 's' }
+  for (const mode of ['beam', 'always-on']) assert.ok(fails(checkService(ready, { mode })).includes('REDIS_URL is not loopback'), mode)
 })
 
-test('seamless login: generated config, example env and the Beam pod turn SMARTVIDEO_SSO on; preflight warns when it is off', () => {
+test('seamless login: generated config, example env and the Beam pod turn SMARTVIDEO_SSO on; preflight fails when it is off', () => {
   const { files } = gen()
   const svc = parseEnv(files['service.env'])
   assert.equal(svc.SMARTVIDEO_SSO, '1')
@@ -209,19 +211,20 @@ test('seamless login: generated config, example env and the Beam pod turn SMARTV
   assert.match(readFileSync(join(here, '../env.example'), 'utf8'), /^SMARTVIDEO_SSO=1$/m)
   const row = (env) => checkService(env).find((r) => r.name === 'SMARTVIDEO_SSO')
   assert.equal(row(filled(svc)).status, 'PASS')
-  assert.equal(row({ ...filled(svc), SMARTVIDEO_SSO: '' }).status, 'WARN')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_SSO: '' }).status, 'FAIL')
   const patch = readFileSync(join(here, '../../patches/0006-smartvideo-seamless-login.patch'), 'utf8')
   for (const needle of ['SMARTVIDEO_SSO', 'setupCompletedAt', 'smartvideo-sign-in', 'SMARTVIDEO_SSO_SESSION_SECONDS']) assert.match(patch, new RegExp(needle))
 })
 
-test('scale-to-zero: generated config and the Beam pod both turn it on; preflight warns when it is off', () => {
+test('scale-to-zero: generated config and the Beam pod both turn it on; preflight fails when it is off on Beam (warns on the always-on host)', () => {
   const { files } = gen()
   const svc = parseEnv(files['service.env'])
   assert.equal(svc.SMARTVIDEO_SCALE_TO_ZERO, '1')
   assert.match(readFileSync(join(here, '../beam/beam_app.py'), 'utf8'), /"SMARTVIDEO_SCALE_TO_ZERO": "1"/)
   const row = (env) => checkService(env).find((r) => r.name === 'SMARTVIDEO_SCALE_TO_ZERO')
   assert.equal(row(filled(svc)).status, 'PASS')
-  assert.equal(row({ ...filled(svc), SMARTVIDEO_SCALE_TO_ZERO: '' }).status, 'WARN')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_SCALE_TO_ZERO: '' }).status, 'FAIL')
+  assert.equal(checkService({ ...filled(svc), SMARTVIDEO_SCALE_TO_ZERO: '' }, { mode: 'always-on' }).find((r) => r.name === 'SMARTVIDEO_SCALE_TO_ZERO').status, 'WARN')
   const patch = readFileSync(join(here, '../../patches/0005-smartvideo-scale-to-zero-schedules.patch'), 'utf8')
   for (const id of ['comments-collection', 'comms-matrix-sync', 'analytics-collection']) assert.match(patch, new RegExp(id))
 })

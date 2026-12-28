@@ -4,6 +4,124 @@
 
 **Nothing is deployed.** No infrastructure was created, purchased or contacted; no DNS record for `social.smartvid.app` exists; no image has been built. This document lists what a deployment needs, read from the source, so the missing pieces are explicit.
 
+## PORT-FIX-08 part A: the single source of truth for configuring the shared service (2026-12-28)
+
+> Everything in this section was produced without deploying, applying a migration, spending, or calling any live service (Beam, Supabase, Inngest, Clerk, Redis, DNS). `preflight.mjs` reads environment files only. The host-app side (Netlify settings, headers, routes, per-app secrets) is documented by PORT-FIX-08 part B; this section owns the Postmill service, its Beam definition, its Compose fallback and the checker.
+
+### Modes
+| Mode | Meaning | What changes in `preflight.mjs` |
+|---|---|---|
+| `beam` (default) | The target: one pod that **sleeps** when nobody uses it, SSO host mode (`SMARTVIDEO_SSO=1`), customer-owned OpenAI keys only. | `SMARTVIDEO_SCALE_TO_ZERO` must be `1` (FAIL otherwise); Redis must be an external `rediss://` URL with a password; the Compose sidecar address is refused. |
+| `always-on` (`--mode always-on`) | The Docker Compose fallback in `deploy/host/`: Caddy, Postmill and a persistent Redis container on one host that never sleeps. | `SMARTVIDEO_SCALE_TO_ZERO` unset is advice only; `redis://:<password>@redis:6379` (the Compose sidecar) is accepted. Everything else is identical. |
+
+There is no "local" mode: the local-testing escapes (`SSO_INSECURE_COOKIE`, `SSRF_ALLOWED_PRIVATE_CIDRS`, `INNGEST_DEV`, `NODE_EXTRA_CA_CERTS`, `SSO_REPLAY_STORE=memory`, `SMARTVIDEO_EMBEDDED_REDIS=1`, a loopback Redis) are refused in both modes, and `entrypoint.sh` also exits 65 on the first three.
+
+### Environment matrix (service, SSO host mode)
+Class: **R** required, **O** optional, **S** secret (Beam secret or platform secret manager, never in a file in git), **B** build-time (`docker build --build-arg`, baked into the image), **P** public (safe to print). Default = what the templates and `beam_app.py` set. "Owner" = the value only the owner can supply.
+
+| Variable | Class | Default / value | Checked by preflight | Notes |
+|---|---|---|---|---|
+| `MAIN_URL`, `FRONTEND_URL` | R | `https://social.smartvid.app` | https origin, equal to each other, not `*.beam.cloud` | The login cookie is scoped to the registrable domain of `FRONTEND_URL`. |
+| `NEXT_PUBLIC_BACKEND_URL` | R | `https://api.social.smartvid.app` | https; WARN if it shares the frontend origin | Backend on its own origin (the AI Designer socket needs it). Runtime value: upstream's entrypoint rewrites the placeholder. |
+| `BACKEND_INTERNAL_URL` | R | `http://localhost:3000` | present | Loopback inside the container; the only `http://` value allowed. |
+| `IS_GENERAL`, `DISABLE_REGISTRATION`, `USE_INNGEST` | R | `true` | `DISABLE_REGISTRATION` and `USE_INNGEST` must be `true` | |
+| `VIDEO_RENDER_CONCURRENCY` | O | `1` | WARN if not `1` | One headless-Chromium render at a time. |
+| `SMARTVIDEO_SCALE_TO_ZERO` | R (Beam) | `1` | FAIL if not `1` in `beam` mode, WARN in `always-on` | Patches 0005 and 0025: no minutely or hourly Inngest job; 9 crons at most, none more than daily. |
+| `SMARTVIDEO_SSO` | R | `1` | FAIL if not `1` | Patch 0006. Without it customers meet Postmill's own login. |
+| `SMARTVIDEO_SSO_SESSION_SECONDS` | O | 28800 | WARN outside 300 to 86400 | Absolute session cap. |
+| `SMARTVIDEO_CALENDAR_SHARE` | O (set to `1`) | `1` | FAIL for any value but `1`, empty or `0`; WARN when not `1` | Patches 0010, 0111. Exactly `1` turns the four logged-out share families on. |
+| `SMARTVIDEO_AI_PROVIDERS` | R | `openai` | FAIL unless exactly `openai` | Patch 0100: customer-owned OpenAI key only. |
+| `SMARTVIDEO_MASTRA_SCHEMA` | R | `postmill` | FAIL unless `postmill` | Patch 0013. Requires migration 0004 (applied). |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `OPENROUTER_API_KEY` and the other platform AI variables in `preflight.mjs` | forbidden | unset | FAIL if any is set | No platform AI key exists; every organization pays OpenAI itself. |
+| `CLERK_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MUAPI_API_KEY`, `MIGRATION_DATABASE_URL`, `POSTMILL_APPROVAL_SIGNING_KEY`, `POSTMILL_BRIDGE_PRIVATE_KEY`, `POSTMILL_SSO_PRIVATE_KEY`, `TELEGRAM_TOKEN`, `LINE_CHANNEL_ACCESS_TOKEN` | forbidden | unset | FAIL if any is set | Host-app or administrator secrets; the service must not hold them. |
+| `SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` | O | empty | FAIL on an id the classification table does not enable | Can only narrow the provider set. |
+| `SMARTVIDEO_ALLOWED_FUNCTION_IDS`, `SMARTVIDEO_BLOCKED_FUNCTION_IDS`, `SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS`, `SMARTVIDEO_PUBLISHING_RULES` | not variables | unset | FAIL if set | **The Inngest gate is a closed allow-list in code** (patch 0001); these are code constants, a variable of that name does nothing, and preflight refuses one so nobody believes the gate was widened. |
+| `JWT_SECRET` | R, S | gen-keys (48 random bytes) | at least 32 characters, at least 10 distinct characters | Session tokens. |
+| `WEBHOOK_SIGNING_SECRET` | O, S (set it) | gen-keys | at least 32 characters; WARN when unset (falls back to `JWT_SECRET`, so rotating sessions would break every webhook receiver) | Patch 0121. |
+| `SSO_SIGNING_SECRET`, `SSO_CLIENT_SECRET`, `POSTMILL_OAUTH_CLIENT_SECRET` | R, S | gen-keys | at least 32 characters; all four secrets above differ from each other; the two client secrets are equal | |
+| `SSO_CLIENT_ID`, `POSTMILL_OAUTH_CLIENT_ID` | R | `smartvideo-sso` | equal | |
+| `SSO_HOST_APPS` | R, P | JSON of host id to `{publicKeyPem, label, home}` | ed25519 public keys, https homes; WARN if `smartvid` or `go` is missing | Public keys only, but kept with the secrets. |
+| `POSTMILL_GENERIC_OAUTH`, `POSTMILL_OAUTH_AUTH_URL`, `POSTMILL_OAUTH_TOKEN_URL`, `POSTMILL_OAUTH_USERINFO_URL`, `NEXT_PUBLIC_POSTMILL_OAUTH_DISPLAY_NAME`, `SSO_PORT` | R | broker URLs under `FRONTEND_URL` | URLs must be `FRONTEND_URL` + `/sso/...` | |
+| `DATABASE_URL` | R, S | owner supplies | `postmill_runtime` role, host/db guard, `schema=postmill`, search_path (if any) starts with `postmill`, no `sslmode=disable`; WARN on the 6543 pooler without `pgbouncer=true` | Never the public schema, never an owner role. |
+| `POSTMILL_ALLOWED_DB_HOST`, `POSTMILL_ALLOWED_DB_NAME` | R | `bzxohkrxcwodllketcpz`, `postgres` | guard | |
+| `REDIS_URL` | R (SSO mode), S | owner supplies | present, `rediss://`, password, not loopback; Compose sidecar only with `--mode always-on` | **Must be a real Redis.** The invitation ledger (patch 0110) uses `EVAL`, rate limits and the publish idempotency record (30 days) and the approval `SET NX` (patch 0009) need it, and so does the SSO single-use store. Postmill's in-memory stand-in is not an option. Must support `EVAL` (a REST-only Redis does not). |
+| `SSO_REPLAY_REDIS_URL` | O, S | unset (uses `REDIS_URL`) | same rules as `REDIS_URL` | |
+| `SSO_REPLAY_STORE=memory`, `SMARTVIDEO_EMBEDDED_REDIS=1` | forbidden | unset | FAIL if set | In-process or in-container state is erased at every sleep and is not shared. `entrypoint.sh` can still start an embedded Redis for local runs; `beam_app.py` no longer sets it. |
+| `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | R, S | owner supplies | present | Hosted Inngest keys (decision open, see "Inngest"). |
+| `INNGEST_SERVE_ORIGIN` | R | the backend origin | https | |
+| `INNGEST_BASE_URL` | not chosen | unset | WARN if set | Would point the SDK at a self-hosted Inngest; not decided. |
+| `UPLOAD_DIRECTORY` or `S3_BUCKET` + `S3_ACCESS_KEY_ID` (+ the other `S3_*`) | R (one of) | `/uploads` | one of the two | A sleeping pod needs a durable volume or object storage; persistence across scale-to-zero is **unmeasured**. |
+| `SMARTVIDEO_APPROVAL_PUBLIC_KEYS` | O, P | empty | WARN when empty; FAIL when malformed; with `--remix`/`--ohb` the host's signing key must match | Unset: Bluesky Publish Now answers 503 and nothing publishes (fail closed). |
+| `SMARTVIDEO_AGENT_RATE_PER_USER_MIN` / `_PER_ORG_MIN` / `_MAX_STEPS` / `_MAX_OUTPUT_TOKENS` / `_TIMEOUT_MS` | O | 12, 30, 10, 4096, 120000 | FAIL when not a number, WARN outside the clamp (1-120, 1-600, 1-25, 256-32768, 10000-600000) | Patch 0100. In memory per process; reset at every sleep. |
+| `SMARTVIDEO_INVITE_TTL_HOURS` | O | 72 | FAIL not a number; WARN outside 1-336 | Patch 0110. Invitations live in Redis. |
+| `SMARTVIDEO_WEBHOOKS_MAX_PER_ORG`, `SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE`, `WEBHOOK_TIMEOUT_MS` | O | 10, 60, 5000 | same | Patch 0121. Delivery status and the per-minute budget are in memory per server. |
+| `SMARTVIDEO_AGENT_TOOLS_MODULE`, `SMARTVIDEO_HOST_BASE_URL`, `POSTMILL_AGENT_ACTOR_PRIVATE_KEY` (S), `POSTMILL_AGENT_ACTOR_ORIGIN`, `POSTMILL_AGENT_PAID_GENERATION`, `POSTMILL_AGENT_MAX_SPEND_USD_PER_CALL` | O, all or none | unset (tools off) | partly set = FAIL; actor key its own ed25519 pair; origin = `FRONTEND_URL`; host base URL is one `SSO_HOST_APPS` home; WARN that one built module serves one host app | **Open limit:** the built tools module and `SMARTVIDEO_HOST_BASE_URL` serve one host app, so the shared service keeps the agent tools **off** until the module can choose the host per customer. `gen-keys.mjs --agent-actor <smartvid|go>` writes the pair for one host for a single-host trial. |
+| `SMARTVIDEO_FRAME_ANCESTORS` | B | `https://smartvid.app,https://go.smartvid.app` | `--build-args`: present, exact https origins, no wildcard/http, covers every host | Missing means `frame-ancestors 'none'`: neither app can embed Social. |
+| `NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS` | B | `https://smartvid.app=smartvid,https://go.smartvid.app=go` | `--build-args`: exact origins, ids match `SSO_HOST_APPS` | |
+| `SMARTVIDEO_API_HOST` | B | `api.social.smartvid.app` | `--build-args`: bare host equal to the host of `NEXT_PUBLIC_BACKEND_URL` | nginx serves the backend on it. |
+| `SSO_INSECURE_COOKIE`, `SSRF_ALLOWED_PRIVATE_CIDRS`, `INNGEST_DEV`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED=0` | forbidden | unset | FAIL | Local-testing escapes. |
+
+Host-app variables that the service documentation must still name (verified by a test that scans `services/postmill` for every `SMARTVIDEO_*`/`POSTMILL_*` it reads): `POSTMILL_SSO_PRIVATE_KEY`, `POSTMILL_BRIDGE_PRIVATE_KEY`, `POSTMILL_APPROVAL_SIGNING_KEY` (host signing keys, never on the service), `POSTMILL_BRIDGE_PAID_GENERATION`, `POSTMILL_BRIDGE_MAX_JOBS`, `POSTMILL_BRIDGE_MAX_SPEND_USD`, `POSTMILL_APPROVAL_MAX_JOBS`, `POSTMILL_APPROVAL_MAX_SPEND_USD` (host-side spend and size ceilings, read by the approvals service and bridge token endpoints; unset = paid grants refused), `POSTMILL_AGENT_PROJECT_STORE` (host-side, set to `1` only once the host accepts the actor token on the saved-project routes). Their per-app settings are in the part B document.
+
+### Checker: `services/postmill/deploy/preflight.mjs`
+```
+node preflight.mjs service <service.env> [--mode beam|always-on] [--build-args build-args.txt] [--strict]
+node preflight.mjs host remix|ohb <host.env>
+node preflight.mjs all --service <service.env> --remix <host-remix.env> --ohb <host-ohb.env> --build-args build-args.txt [--mode ...] [--strict]
+node preflight.mjs service --dry        # no file: the process environment only
+```
+It prints one `PASS / WARN / FAIL` table per group (service, build arguments, each host, cross-checks) with a count line and, at the end, a summary. Values are never printed. **Exit codes:** `0` no FAIL (WARN allowed unless `--strict`), `1` at least one FAIL (or a WARN under `--strict`), `2` usage error (unknown mode, missing file, missing option). `--dry` is accepted everywhere and changes nothing: the tool has no network code at all (no database, Redis, Beam, Inngest or DNS probe), which is also what a CI job can assert. `all` requires `--build-args` because frame ancestors are baked into the image and a wrong value needs a rebuild.
+
+**Refusals (FAIL):** missing or placeholder required variable; http (not https) origins; `*.beam.cloud` origin; platform AI key or base URL; host-app or administrator secrets on the service; `DATABASE_URL` that is not `postmill_runtime`, not the approved host/database, not `schema=postmill`, with a search_path that does not start with `postmill`, or with `sslmode=disable`; `REDIS_URL` missing, `redis://` to a non-sidecar host, passwordless, loopback, or in-memory; `SSO_REPLAY_STORE=memory`; `SMARTVIDEO_EMBEDDED_REDIS=1`; `SMARTVIDEO_SCALE_TO_ZERO` not `1` in Beam mode; `SMARTVIDEO_SSO` not `1`; a calendar-share value other than `1`, empty or `0`; `SMARTVIDEO_AI_PROVIDERS` other than `openai`; `SMARTVIDEO_MASTRA_SCHEMA` other than `postmill`; JWT or SSO secrets shorter than 32 characters, repetitive, or equal to one another; partial or wrong agent-tools configuration; frame ancestors missing, wildcard, http, or not covering both hosts; bridge hosts that do not match `SSO_HOST_APPS`; host SSO/bridge keys missing, not ed25519, not a pair, or equal to each other; bad spend caps; mismatched approval or actor key pairs across service and host; local-testing escapes. **Advice (WARN):** approval public keys unset, calendar share unset, webhook secret unset, no spend cap on a host, agent tools on a two-host service, out-of-range tunables. 44 tests in `deploy/test/` cover every one.
+
+### Generating values: `services/postmill/deploy/gen-keys.mjs`
+Writes only to a git-ignored directory (mode 0600): `service.env`, `host-remix.env`, `host-ohb.env`, `build-args.txt`; `--redis-local` adds `compose.env` for the Compose fallback only (for Beam `REDIS_URL` stays `REPLACE_ME`: an external Redis is the owner's to provide); `--agent-actor <smartvid|go>` adds `agent-tools.env` and the host's public key line. It generates: `JWT_SECRET`, `WEBHOOK_SIGNING_SECRET`, `SSO_SIGNING_SECRET`, `SSO_CLIENT_SECRET`, an SSO key pair and a bridge key pair per host. It does not generate (the owner provides): `DATABASE_URL`, `REDIS_URL`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`, each host's approvals signing key pair (and the matching `SMARTVIDEO_APPROVAL_PUBLIC_KEYS`), spend caps. `env.example` and `env.hosts.example` are regenerated from it by `make-templates.mjs`; a test fails if they drift.
+
+### Scale-to-zero rules (Beam)
+1. **Never an always-on container.** `beam_app.py` refuses a `POSTMILL_KEEP_WARM_SECONDS` outside 60 to 900 (default **300**; the earlier runbook text used 600, which was Beam's default, not a measured choice, and is superseded for the trial) and sets one pod, no replica count.
+2. `SMARTVIDEO_SCALE_TO_ZERO=1` is required; the registered Inngest schedule is then 9 crons, none more than daily (list in the runbook, "Beam").
+3. **State lives outside the container.** Redis is external and durable; the database is Supabase; uploads need a Beam Volume or S3 (`/uploads` on a container disk is deleted at sleep). Anything held in process memory is lost at every sleep and is by design only a convenience: webhook delivery status and per-minute budgets, agent rate counters, the comments-refresh cooldown.
+4. **Secrets are Beam secrets** referenced by name (`SECRET_NAMES` and the optional list in `POSTMILL_BEAM_OPTIONAL_SECRETS`); no value is in the file, in `ENV`, or in the image. The file asserts that no secret name is also an inline value and that no AI key, host secret or local-testing variable can be a secret or env value. Optional tunables are copied from the deployer's environment only when set.
+5. **Wake path:** the host app's handoff function sends `GET /api/health/live` to the service before opening the iframe (`POSTMILL_WAKE_PROBE=off` disables it) and shows a "starting" state until it answers. That first answer is the cold-start measurement.
+6. **Shutdown:** `entrypoint.sh` traps `SIGTERM`/`SIGINT`, forwards `TERM` to the broker and to upstream's supervisor and exits 0. Beam's stop signal and grace period are not documented.
+7. One container at a time. No second replica exists in any file.
+
+### What is unmeasured (owner-run checklist for an approved trial; nothing below has been run)
+Beam's documentation (read 2026-12-16) does not state the following, and this work did not call Beam. Treat each as unknown, not as a promise:
+| # | Unknown | How to measure during an approved trial | Pass criterion the owner sets |
+|---|---|---|---|
+| 1 | Cold start (time from first request to a healthy `/api/health/live`) | After 30 min idle, `curl -w '%{time_total}' https://social.smartvid.app/api/health/live` five times on different days; record each | The host's "starting" state is acceptable to customers |
+| 2 | Idle cost and whether the pod really stops | `beam container list` shows no running container `keep_warm_seconds` after the last request, and still none an hour later with Inngest connected; compare Beam's billed usage at start and end | Billed time tracks use, not wall-clock |
+| 3 | Lowest `keep_warm_seconds` Beam accepts, and whether an open WebSocket or an Inngest call counts as an active connection | Open Social, leave the tab idle past the timeout, watch whether the pod stays up and the socket survives; repeat with the tab closed and an Inngest daily job due | Pod sleeps when no person is present |
+| 4 | WebSockets (AI Designer, collaboration) through Beam's URL and the custom hostname | Open the Designer, run a chat turn, watch the socket survive 10 minutes | No `Invalid namespace`, no drops |
+| 5 | Custom domain for the pod (`social.smartvid.app`, `api.social.smartvid.app`) | Ask Beam or attach a proxy we control; check the login cookie is not scoped to `.beam.cloud` | Both hostnames answer over TLS |
+| 6 | Inngest callbacks reaching a sleeping pod: do they wake it, how long before Inngest retries, are runs lost | Trigger a daily function manually while asleep; read the run in the Inngest dashboard | Run succeeds or retries and succeeds |
+| 7 | Volume persistence across sleep, write access for a non-root user, `/dev/shm` size for Chromium | Upload a file, sleep, wake, read it; run one render | File survives; render completes |
+| 8 | Graceful shutdown: grace period before SIGKILL | Send a stop, look at the container log for the broker and supervisor exiting | Clean exit |
+| 9 | Memory and CPU at idle and during a render | Beam metrics | Fits the 2 vCPU / 4 GiB plan |
+| 10 | Request timeout for long calls (uploads, renders) | One large upload and one render | No cut-off |
+| 11 | Redis latency and `EVAL` support from the pod to the chosen Redis | Run one invitation create/accept and one Publish Now approval against a test organization | Works; added latency acceptable |
+No dollar figure in these documents is a measurement: the arithmetic in the runbook ("Cost model") uses rates reported by a search on 2026-12-16 and is not checked against an invoice.
+
+### Inngest: decision inputs (no account, no provisioning, nothing chosen)
+| Question | Hosted Inngest | Self-hosted Inngest |
+|---|---|---|
+| What the service needs | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`, a public https `INNGEST_SERVE_ORIGIN` Inngest can call | Its own server (an always-on component, which cuts against scale-to-zero cost), a database and Redis for it, `INNGEST_BASE_URL` on the service, our own signing keys |
+| Does it remove wake-ups? | No: the engine still calls the service for each scheduled tick; the schedule is what we reduced (patches 0005, 0025) | No, same |
+| Volume with the current schedule | At most 9 daily or weekly crons plus a run per minute while a media job is pending; the free allowance (sources disagree on 50,000 runs a month) is unconfirmed | Not applicable |
+| Unknowns | Callback wake behaviour (checklist 6); account terms; retry window against a cold pod | Operating cost and the always-on host |
+**The gate stays a closed allow-list in code** (patch 0001): only reviewed function ids register, `post-publish-*`, `autopost-process`, `missing-post-finder`, `post-import-published` and the renewal reminders never do, and an id on neither list is not registered and fails a spec. Neither Inngest option changes that. `preflight.mjs` warns if `INNGEST_BASE_URL` is set (self-hosting not decided) and fails on `INNGEST_DEV`.
+
+### What the owner must provide (nothing here exists yet)
+1. Approval to run a Beam trial and its budget cap, then the Beam secrets listed in `SECRET_NAMES` (`beam secret create NAME`).
+2. An **external durable Redis** with a password, TLS, and `EVAL` support (any managed Redis or Valkey); its `rediss://` URL as `REDIS_URL`. Provider and price are the owner's choice; none was looked up.
+3. The Supabase `postmill_runtime` password and the connection string (session pooler or direct host; `?schema=postmill`). Migrations 0005 and 0006 are written but **not applied**; the spend ledger, agent spend and the reservation sweep stay unavailable until the owner approves them (see `DATABASE_MIGRATIONS.md`).
+4. An Inngest decision and its two keys.
+5. DNS and TLS for `social.smartvid.app` and `api.social.smartvid.app` pointing at a hostname we control (Beam custom domain support is unconfirmed, checklist 5).
+6. Each host app's approvals signing key pair; the public halves go into `SMARTVIDEO_APPROVAL_PUBLIC_KEYS`.
+7. A container registry for the built image (`SMARTVIDEO_POSTMILL_IMAGE`); no image has been built.
+8. Spend caps per host only when paid generation is approved.
+
 ## Components
 | Component | Source | Needs |
 |---|---|---|
@@ -40,7 +158,7 @@
 | `SSRF_ALLOWED_PRIVATE_CIDRS` | upstream | used locally only with a loopback proxy; **must not be set in production** |
 | `SMARTVIDEO_FRAME_ANCESTORS` | carried patch `0004-smartvideo-frame-ancestors.patch` (Postmill frontend, **build time**) | unset = upstream default `frame-ancestors 'none'` (cannot be framed). Comma-separated exact origins that may embed Postmill. See "Embedding Postmill in a host page" |
 
-Templates now exist: `services/postmill/deploy/env.example` (the service) and `env.hosts.example` (both host apps), generated from `gen-keys.mjs` so they cannot drift. The step-by-step procedure, the image definition and the pre-deploy checker are in `DEPLOYMENT_RUNBOOK.md`.
+Templates: `services/postmill/deploy/env.example` (the service) and `env.hosts.example` (both host apps), generated from `gen-keys.mjs` so they cannot drift; the authoritative matrix and the checker are in the PORT-FIX-08 section above. The step-by-step procedure and the image definition are in `DEPLOYMENT_RUNBOOK.md`.
 
 ## Embedding Postmill in a host page (frame-ancestors)
 Upstream Postmill sends `Content-Security-Policy: frame-ancestors 'none'` from the Next.js frontend (`apps/frontend/next.config.ts`) and sends no `X-Frame-Options`. The Social pages of both host apps put Postmill in an iframe (`<postmill>/sso/handoff?token=...`), so a deployment must allow exactly the host origins. Patch `0004-smartvideo-frame-ancestors.patch` does this and nothing else.
@@ -60,7 +178,7 @@ Upstream Postmill sends `Content-Security-Policy: frame-ancestors 'none'` from t
 - **Registration:** without patch 0006 the sign-in page also shows the e-mail/password sign-up form (`/auth/can-register` returned `{"register":true}` locally). Set `DISABLE_REGISTRATION=true` in production so SSO is the only way in. With `SMARTVIDEO_SSO=1` no form is rendered at all and SSO provisioning still works with registration closed (`canRegister` always allows the generic provider; verified in `evidence/seamless-login/`).
 
 ## Undecided (not evaluated)
-- Hosting runtime: Beam, other scale-to-zero platforms, an always-on VM/container. No WebSocket, streaming, cold-start, shutdown or idle-cost measurement exists. See `COST_AND_INFRASTRUCTURE_REPORT.md`.
+- Hosting runtime: Beam is the target; its scale-to-zero behaviour is unmeasured (checklist above). No WebSocket, streaming, cold-start, shutdown or idle-cost measurement exists. See `COST_AND_INFRASTRUCTURE_REPORT.md`.
 - Hosted vs self-hosted Inngest.
 - Whether `social.smartvid.app` is served through Netlify rewrites or its own origin; `netlify.toml` contains no Postmill rule today.
 - Object storage for uploads (upstream default is a local `/uploads` volume).

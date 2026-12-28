@@ -4,14 +4,15 @@
 // public-key fingerprints, never a secret. Existing output is never overwritten without --force.
 //
 //   node services/postmill/deploy/gen-keys.mjs [--out .postmill-secrets] [--social-host social.smartvid.app]
-//        [--api-host api.social.smartvid.app] [--redis-local [--redis-host 127.0.0.1]] [--force]
+//        [--api-host api.social.smartvid.app] [--redis-local [--redis-host redis]] [--agent-actor smartvid|go] [--force]
 //
 // Files written:
 //   service.env     values for the Postmill container (secrets plus the URLs derived from the host names)
 //   host-remix.env  values for smartvid.app   (remix-new-editor, host id "smartvid")
 //   host-ohb.env    values for go.smartvid.app (OpenHiggsBolt,   host id "go")
 //   build-args.txt  the docker build arguments (no secrets)
-//   compose.env     only with --redis-local (use --redis-host 127.0.0.1 for the in-container Redis on Beam): the password for the Redis container that runs beside Postmill on the always-on host
+//   compose.env     only with --redis-local: the password for the Redis container that runs beside Postmill on the always-on host (never for Beam: a sleeping host needs an EXTERNAL durable Redis, REDIS_URL stays REPLACE_ME)
+//   agent-tools.env only with --agent-actor <host>: service-side agent tools variables (single host app; see DEPLOYMENT_CONFIGURATION.md)
 import { generateKeyPairSync, randomBytes, createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, existsSync, chmodSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -29,7 +30,8 @@ const pair = () => {
 }
 export const fingerprint = (publicPem) => createHash('sha256').update(publicPem.trim()).digest('hex').slice(0, 16)
 
-export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost = 'redis' }) {
+export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost = 'redis', agentActor = null }) {
+  if (agentActor !== null && !(agentActor in HOSTS)) throw new Error(`agentActor must be one of ${Object.keys(HOSTS).join(', ')}`)
   const social = `https://${socialHost}`
   const api = `https://${apiHost}`
   const sso = {}, bridge = {}
@@ -39,6 +41,7 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
   const clientSecret = b64(32)
   const redisPassword = b64(32) // base64url: safe inside a redis:// URL
   const files = {}
+  let actorFingerprint = null
   files['service.env'] = [
     '# Postmill container environment. Put these in the platform secret manager; do not commit, do not `source` this file.',
     `MAIN_URL=${social}`, `FRONTEND_URL=${social}`, `NEXT_PUBLIC_BACKEND_URL=${api}`, 'BACKEND_INTERNAL_URL=http://localhost:3000',
@@ -49,21 +52,40 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
     'SMARTVIDEO_SCALE_TO_ZERO=1',
     '# No Postmill login: the SmartVideo sign-in is passed along, first sign-ins are registered automatically and skip the setup wizard (patch 0006). Unset = upstream login.',
     'SMARTVIDEO_SSO=1',
+    '# Optional, SSO mode: absolute Postmill session lifetime in seconds (default 28800 = 8 h, clamped 300 to 86400). Sessions are never extended; the customer reopens Social from the SmartVideo app for a fresh handoff, which re-checks Clerk and the entitlement.',
+    '# SMARTVIDEO_SSO_SESSION_SECONDS=28800',
+    '# The identity broker keeps handoff ids and codes in REDIS_URL (or SSO_REPLAY_REDIS_URL) and fails closed when Redis is down. Never set SSO_REPLAY_STORE=memory or SMARTVIDEO_EMBEDDED_REDIS=1 on a deployment (preflight refuses both).',
     '# Client calendar sharing (patches 0010, 0111): an admin makes a read-only, expiring, revocable link to the PLANNING calendar (planning only: nothing on it publishes). Also gates the analytics, campaign and design public links. Unset = every logged-out link answers 404. Must be exactly 1 to turn on; the backend and the frontend read this same value.',
     'SMARTVIDEO_CALENDAR_SHARE=1',
     "# AI assistant (patch 0100): the customer's OWN OpenAI key from Settings > AI is the only AI key. The service holds none; with no key the assistant answers 'Add your OpenAI key in Settings > AI.'. The list is the only providers an organization may save; set but empty allows none.",
     'SMARTVIDEO_AI_PROVIDERS=openai',
     '# Agent memory lives in the postmill schema (patch 0013, tables from migrations 0001 and 0004); the agents refuse to start without it and send no DDL.',
     'SMARTVIDEO_MASTRA_SCHEMA=postmill',
-    '# Optional spend and abuse limits for the assistant (patch 0100); defaults shown, clamped by the code. The customer pays OpenAI for what it uses.',
+    '# Optional spend and abuse limits for the assistant (patch 0100); defaults shown, clamped by the code (per user 1-120, per organization 1-600 runs a minute, steps 1-25, output tokens 256-32768, timeout 10000-600000 ms). In memory per process. The customer pays OpenAI for what it uses.',
     '# SMARTVIDEO_AGENT_RATE_PER_USER_MIN=12',
     '# SMARTVIDEO_AGENT_RATE_PER_ORG_MIN=30',
     '# SMARTVIDEO_AGENT_MAX_STEPS=10',
     '# SMARTVIDEO_AGENT_MAX_OUTPUT_TOKENS=4096',
     '# SMARTVIDEO_AGENT_TIMEOUT_MS=120000',
-    '# BUILD-TIME (docker build --build-arg, not runtime; see the Dockerfile header): the embedding allow-lists. They are baked into the image, so changing them needs a rebuild.',
-    '# SMARTVIDEO_FRAME_ANCESTORS=https://smartvid.app,https://go.smartvid.app',
-    '# NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=https://smartvid.app=smartvid,https://go.smartvid.app=go',
+    '# Optional (patch 0110): lifetime of a team invitation link in hours (default 72, clamped to 1-336). Invitations live in Redis, so REDIS_URL must be a durable, real Redis (the ledger uses EVAL). Synthetic SSO addresses are never mailed.',
+    '# SMARTVIDEO_INVITE_TTL_HOURS=72',
+    '# Optional (patch 0121): webhooks one organization may have (default 10, 1-50) and deliveries it may make per minute on one server (default 60, 1-600). Delivery is inline and best effort; WEBHOOK_TIMEOUT_MS may only lower the 5 second ceiling.',
+    '# SMARTVIDEO_WEBHOOKS_MAX_PER_ORG=10',
+    '# SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE=60',
+    '# WEBHOOK_TIMEOUT_MS=5000',
+    '# SmartVideo agent tools (OFF unless the module path is set; see AGENT_TOOLS_HOOK.md). The built file is per host app, so a service shared by both apps cannot use it yet: leave all of these unset on the shared service. If set, every one must be set (preflight checks).',
+    '# SMARTVIDEO_AGENT_TOOLS_MODULE=/opt/smartvideo/smartvideo-agent-tools.mjs',
+    '# SMARTVIDEO_HOST_BASE_URL=https://smartvid.app',
+    '# POSTMILL_AGENT_ACTOR_PRIVATE_KEY=   # ed25519 PKCS8 PEM, newlines as \\n; node gen-keys.mjs --agent-actor <smartvid|go>; its own key pair, never the bridge or SSO key',
+    '# POSTMILL_AGENT_ACTOR_ORIGIN=https://social.smartvid.app',
+    '# POSTMILL_AGENT_PAID_GENERATION=0   # 1 lets an agent PROPOSE a paid generation; the customer still approves each one on the host screen',
+    '# POSTMILL_AGENT_MAX_SPEND_USD_PER_CALL=5',
+    '# BUILD-TIME (docker build --build-arg, not runtime; see the Dockerfile header and build-args.txt): the embedding allow-lists. They are baked into the image, so changing them needs a rebuild. preflight checks them with --build-args.',
+    `# SMARTVIDEO_FRAME_ANCESTORS=${Object.values(HOSTS).map((h) => h.home).join(',')}`,
+    `# NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=${Object.entries(HOSTS).map(([id, h]) => `${h.home}=${id}`).join(',')}`,
+    '# Secret used to sign outgoing webhooks (HMAC). Separate from JWT_SECRET so rotating one does not break the other; when unset the code falls back to JWT_SECRET (preflight warns).',
+    `WEBHOOK_SIGNING_SECRET=${b64(48)}`,
+    '# Optional: S3-compatible storage instead of the /uploads volume (set S3_BUCKET and the S3_* keys per upstream docs, then UPLOAD_DIRECTORY may stay unused). A host that sleeps needs one or the other to be durable.',
     `JWT_SECRET=${b64(48)}`,
     "# Filled in by hand: the runtime role's connection string (...@<project host>:5432/postgres?schema=postmill), the Redis URL, Inngest keys.",
     'DATABASE_URL=REPLACE_ME', 'POSTMILL_ALLOWED_DB_HOST=bzxohkrxcwodllketcpz', 'POSTMILL_ALLOWED_DB_NAME=postgres', `REDIS_URL=${redisLocal ? `redis://:${redisPassword}@${redisHost}:6379` : 'REPLACE_ME'}`,
@@ -88,7 +110,23 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
       `${h.publicPrefix}POSTMILL_BRIDGE_PUBLIC_KEY=${oneLine(bridge[id].publicPem)}`,
       `${h.publicPrefix}POSTMILL_BRIDGE_ORIGINS=${social}`,
       '# CLERK_SECRET_KEY already exists on this site.',
+      '# Optional, per host (see DEPLOYMENT_CONFIGURATION.md): approvals signing key pair (POSTMILL_APPROVAL_SIGNING_KEY here, its public half in the service SMARTVIDEO_APPROVAL_PUBLIC_KEYS), spend caps, agent-actor public key.',
+      '# POSTMILL_SPEND_DAILY_CAP_USD=   # positive number; at least one cap is needed for any paid spend to be approved',
+      '# POSTMILL_SPEND_MONTHLY_CAP_USD=   # positive number, at least the daily cap',
+      '# POSTMILL_AGENT_ACTOR_PUBLIC_KEY=   # only with the agent tools: public half of the service POSTMILL_AGENT_ACTOR_PRIVATE_KEY',
+      '# POSTMILL_AGENT_ACTOR_ORIGINS=   # only with the agent tools: exact https Postmill origin(s)',
     ].join('\n') + '\n'
+  }
+  if (agentActor) {
+    // One dedicated Ed25519 pair for the 60-second agent actor token. The service holds the private half, the host the public half.
+    const a = pair(), h = HOSTS[agentActor]
+    files['agent-tools.env'] = [
+      `# Postmill service side of the agent tools for host "${agentActor}" (${h.home}). Append to service.env. One built module serves ONE host app: do not use on a service shared by both until the module can choose the host.`,
+      'SMARTVIDEO_AGENT_TOOLS_MODULE=/opt/smartvideo/smartvideo-agent-tools.mjs', `SMARTVIDEO_HOST_BASE_URL=${h.home}`,
+      `POSTMILL_AGENT_ACTOR_PRIVATE_KEY=${oneLine(a.privatePem)}`, `POSTMILL_AGENT_ACTOR_ORIGIN=${social}`, 'POSTMILL_AGENT_PAID_GENERATION=0', 'POSTMILL_AGENT_MAX_SPEND_USD_PER_CALL=5',
+    ].join('\n') + '\n'
+    files[h.file] += [`POSTMILL_AGENT_ACTOR_PUBLIC_KEY=${oneLine(a.publicPem)}`, `POSTMILL_AGENT_ACTOR_ORIGINS=${social}`].join('\n') + '\n'
+    actorFingerprint = { [agentActor]: fingerprint(a.publicPem) }
   }
   if (redisLocal) files['compose.env'] = `# Read by docker compose for the always-on host (services/postmill/deploy/host). Same password as REDIS_URL in service.env.\nREDIS_PASSWORD=${redisPassword}\n`
   files['build-args.txt'] = [
@@ -97,7 +135,7 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
     `NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=${Object.entries(HOSTS).map(([id, h]) => `${h.home}=${id}`).join(',')}`,
   ].join('\n') + '\n'
   const fingerprints = Object.fromEntries(Object.keys(HOSTS).map((id) => [id, { sso: fingerprint(sso[id].publicPem), bridge: fingerprint(bridge[id].publicPem) }]))
-  return { files, fingerprints }
+  return { files, fingerprints, actorFingerprint }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -109,9 +147,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // exit 1 = inside a git work tree but not ignored; any other failure (not a repo, no git) is allowed.
     if (e.status === 1) { console.error(`gen-keys: ${out} is not git-ignored; choose an ignored path (default .postmill-secrets/)`); process.exit(2) }
   }
-  const { files, fingerprints } = buildFiles({ socialHost: opt('--social-host', 'social.smartvid.app'), apiHost: opt('--api-host', 'api.social.smartvid.app'), redisLocal: process.argv.includes('--redis-local'), redisHost: opt('--redis-host', 'redis') })
+  const agentActor = opt('--agent-actor', null)
+  const { files, fingerprints, actorFingerprint } = buildFiles({ agentActor, socialHost: opt('--social-host', 'social.smartvid.app'), apiHost: opt('--api-host', 'api.social.smartvid.app'), redisLocal: process.argv.includes('--redis-local'), redisHost: opt('--redis-host', 'redis') })
   mkdirSync(out, { recursive: true, mode: 0o700 }); chmodSync(out, 0o700)
   for (const [name, text] of Object.entries(files)) { const p = join(out, name); writeFileSync(p, text, { mode: 0o600 }); chmodSync(p, 0o600); console.log(`wrote ${p}`) }
   console.log('public-key fingerprints (sha256, first 16 hex):'); for (const [id, f] of Object.entries(fingerprints)) console.log(`  ${id}: sso ${f.sso}  bridge ${f.bridge}`)
+  if (actorFingerprint) console.log(`agent actor public key fingerprint: ${JSON.stringify(actorFingerprint)}`)
   console.log('Secrets were written to the files only. Fill the REPLACE_ME values in service.env by hand (REDIS_URL is already set with --redis-local), then run preflight.mjs.')
 }

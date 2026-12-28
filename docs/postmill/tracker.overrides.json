@@ -3813,6 +3813,107 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-host-app-configuration",
+      "title": "Host app deployment configuration for SmartSocial (PORT-FIX-08 part B): every host variable listed per app with build/runtime, secret and key-pairing rules, .env.example and Netlify secrets-scan omit list for the public bridge values, CSP frame-src (OHB, one exact origin) and frame-ancestors (remix, exact list) confirmed, iframe/same-site cookie mode documented, ordered migration plan 0005/0006 and the public CREATE finding, owner checklist",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "docs/postmill/HOST_APP_CONFIGURATION.md",
+            "symbol": "Pairing table"
+          },
+          {
+            "file": "docs/postmill/MIGRATION_PLAN.md",
+            "symbol": "Ordered plan"
+          }
+        ],
+        "tests": [
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "note": "Static documentation and config only. No deploy, no live call, no migration applied, no key generated. Migrations 0005, 0006 and public.postmill_approvals remain pending the owner; the open public-schema CREATE-to-PUBLIC finding needs the owner's decision."
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify.toml",
+            "symbol": "SECRETS_SCAN_OMIT_KEYS"
+          },
+          {
+            "file": ".env.example",
+            "symbol": "POSTMILL_URL"
+          }
+        ],
+        "tests": [
+          "src/test/postmillHostConfig.test.ts"
+        ],
+        "note": "6 static tests: .env.example names every host variable the code reads, names only, esbuild bundling of the three TypeScript functions, public-only omit keys, no wildcard in frame-ancestors, no publishing call in the Postmill functions."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify.toml",
+            "symbol": "SECRETS_SCAN_OMIT_KEYS"
+          },
+          {
+            "file": "middleware.js",
+            "symbol": "POSTMILL_FRAME"
+          },
+          {
+            "file": ".env.example",
+            "symbol": "POSTMILL_URL"
+          }
+        ],
+        "tests": [
+          "tests/postmill-host-config.vitest.test.ts"
+        ],
+        "note": "5 static tests: .env.example names every host variable the code reads, names only, public-only omit keys, frame-src is the single parsed POSTMILL_URL origin (no wildcard, no hard-coded host), no publishing call in the Postmill routes."
+      }
+    },
+    {
+      "id": "PM-SV-deploy-config-readiness",
+      "title": "Deployment configuration of the shared Postmill service (PORT-FIX-08 part A): complete env templates, a preflight readiness checker with a PASS/WARN/FAIL table and exit codes that refuses unsafe combinations (platform AI keys, public schema, in-memory or loopback Redis, scale-to-zero off, http hosts, bad frame ancestors, missing keys), a Beam pod definition that scales to zero with Beam secrets, an owner measurement checklist; nothing deployed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/deploy/preflight.mjs",
+            "symbol": "checkBuild"
+          },
+          {
+            "file": "services/postmill/deploy/preflight.mjs",
+            "symbol": "runCli"
+          },
+          {
+            "file": "services/postmill/deploy/gen-keys.mjs",
+            "symbol": "WEBHOOK_SIGNING_SECRET"
+          },
+          {
+            "file": "services/postmill/deploy/beam/beam_app.py",
+            "symbol": "KEEP_WARM_MAX"
+          },
+          {
+            "file": "docs/postmill/DEPLOYMENT_CONFIGURATION.md",
+            "symbol": "What is unmeasured"
+          }
+        ],
+        "tests": [
+          "services/postmill/deploy/test/preflight.test.mjs",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "note": "node --test over services/postmill/deploy/test: every preflight refusal (platform AI keys, host secrets on the service, public schema or owner role, missing or in-memory or embedded or loopback or passwordless Redis, SCALE_TO_ZERO off on Beam, SSO off, calendar share not exactly 1, http or beam.cloud origins, short or shared secrets, partial agent tools, frame ancestors missing or wildcard, bridge host mismatch, key pairs that do not match), the CLI table and exit codes 0/1/2, --dry, and the Beam definition executed against a stub of the beam module (keep-warm bounded 60 to 900, secrets by name, no inline secret, no embedded Redis). NOT done: no Beam call, no deploy, no image build, no real Redis, no migration applied (0005 and 0006 stay unapplied), no Inngest account. Cold start, idle cost, WebSockets, volume persistence, callbacks to a sleeping pod and the lowest keep-warm Beam accepts are UNMEASURED; DEPLOYMENT_CONFIGURATION.md lists a measurement checklist for an approved trial."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }

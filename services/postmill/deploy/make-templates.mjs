@@ -11,6 +11,7 @@ const { files } = buildFiles({ socialHost: 'social.smartvid.app', apiHost: 'api.
 const hint = {
   JWT_SECRET: '=REPLACE_ME   # at least 32 random characters; gen-keys.mjs makes one',
   SSO_SIGNING_SECRET: '=REPLACE_ME   # gen-keys.mjs',
+  WEBHOOK_SIGNING_SECRET: '=REPLACE_ME   # gen-keys.mjs; at least 32 characters, different from JWT_SECRET',
   SSO_CLIENT_SECRET: '=REPLACE_ME   # gen-keys.mjs; same value as POSTMILL_OAUTH_CLIENT_SECRET',
   POSTMILL_OAUTH_CLIENT_SECRET: '=REPLACE_ME   # same value as SSO_CLIENT_SECRET',
   SSO_HOST_APPS: `='{"smartvid":{"publicKeyPem":"-----BEGIN PUBLIC KEY-----\\n...\\n-----END PUBLIC KEY-----","label":"SmartVideo AI","home":"https://smartvid.app"},"go":{"publicKeyPem":"...","label":"SmartVideo GO AI","home":"https://go.smartvid.app"}}'`,
