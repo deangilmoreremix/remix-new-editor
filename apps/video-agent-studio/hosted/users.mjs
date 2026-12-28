@@ -1,0 +1,108 @@
+// Each SmartCut user gets a permanent Linux user ID and a folder only that ID can read. The gate runs as root and owns everything here
+// except the inside of <root>/users/<key>, which belongs to its user and must be treated as hostile (links, odd names).
+import { chmodSync, closeSync, fsyncSync, lchownSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync,
+  writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { userKey } from './token.mjs';
+
+const KEEP = new Set(['users', 'unassigned', 'registry.json']);
+const KEY = /^[0-9a-f]{32}$/;
+
+const statOf = (path) => lstatSync(path, { throwIfNoEntry: false });
+
+/** Makes `path` a real directory (never a link to one) and returns it. */
+function directory(path) {
+  if (!statOf(path)) mkdirSync(path, { recursive: true, mode: 0o700 });
+  if (!lstatSync(path).isDirectory()) throw new Error(`${path} is not a directory`);
+  return path;
+}
+
+/** The registry as a Map of user key to uid. Anything doubtful throws: numbering again would give one user another's files. */
+function readRegistry(file, usersDir, baseUid) {
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch (error) {
+    if (error.code !== 'ENOENT' || readdirSync(usersDir).length) throw new Error(`Cannot read ${file}: ${error.message}`, { cause: error });
+    return new Map();
+  }
+  let users;
+  try { users = JSON.parse(text).users; } catch { /* reported below */ }
+  const entries = users && typeof users === 'object' && !Array.isArray(users) ? Object.entries(users) : null;
+  const sound = entries?.every(([key, uid]) => KEY.test(key) && Number.isSafeInteger(uid) && uid >= baseUid)
+    && new Set(entries.map(([, uid]) => uid)).size === entries.length;
+  if (!sound) throw new Error(`${file} is corrupt; repair or restore it`);
+  return new Map(entries);
+}
+
+// Written aside, flushed, then renamed over the old one, so a killed process cannot leave half a registry.
+function writeRegistry(file, users) {
+  const temp = `${file}.tmp`;
+  rmSync(temp, { force: true });
+  const fd = openSync(temp, 'wx', 0o600);
+  try {
+    writeFileSync(fd, JSON.stringify({ users: Object.fromEntries(users) }));
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(temp, file);
+}
+
+function bytesIn(path) {
+  const stat = statOf(path);
+  if (!stat) return 0; // removed while we were counting
+  if (!stat.isDirectory()) return stat.size;
+  // Names as bytes: a name that is not UTF-8 would otherwise not be found again, and so not counted.
+  let names;
+  try { names = readdirSync(path, { encoding: 'buffer' }); } catch (error) {
+    if (error.code === 'ENOENT') return 0;
+    throw error;
+  }
+  return names.reduce((sum, name) => sum + bytesIn(Buffer.concat([Buffer.from(path), Buffer.from('/'), name])), 0);
+}
+
+export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
+  const usersDir = join(root, 'users');
+  // User IDs may pass through these two to their own folder, but not list them.
+  for (const path of [root, usersDir]) chmodSync(directory(path), 0o711);
+  const file = join(root, 'registry.json');
+  const users = readRegistry(file, usersDir, baseUid);
+
+  return {
+    ensure(sub) {
+      const key = userKey(sub);
+      let uid = users.get(key);
+      if (uid === undefined) {
+        uid = [...users.values()].reduce((next, used) => Math.max(next, used + 1), baseUid);
+        // Saved before the folder exists, so a folder never has a uid the registry has forgotten.
+        writeRegistry(file, new Map(users).set(key, uid));
+        users.set(key, uid);
+      }
+      const dir = directory(join(usersDir, key));
+      chmodSync(dir, 0o700);
+      // The user can change what is inside `dir`, so nothing here may follow a link (hence lchown, and no chmod).
+      for (const sub of ['data', 'tmp']) chown(directory(join(dir, sub)), uid, uid);
+      chown(dir, uid, uid);
+      return { key, uid, dir };
+    },
+
+    usedBytes(key) {
+      if (!KEY.test(key)) throw new Error('Not a user key');
+      return bytesIn(join(usersDir, key));
+    },
+  };
+}
+
+/** Moves what the single shared editor left in `root` to a folder no user can read. Returns the names moved. Run before any editor starts. */
+export function migrateShared(root) {
+  mkdirSync(root, { recursive: true });
+  const aside = directory(join(root, 'unassigned'));
+  chmodSync(aside, 0o700);
+  const names = readdirSync(root).filter((name) => !KEEP.has(name));
+  for (const name of names) {
+    // rename() would replace a file from an earlier run, so take a free name.
+    let to = join(aside, name);
+    for (let n = 1; statOf(to); n += 1) to = join(aside, `${name}.${n}`);
+    renameSync(join(root, name), to);
+  }
+  return names;
+}
