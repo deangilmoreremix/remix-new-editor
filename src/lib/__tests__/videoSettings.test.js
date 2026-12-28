@@ -22,3 +22,9 @@ describe('videoSettings', () => {
       .toEqual({ duration: 5 });
   });
 });
+
+test('fits a duration to the step the model declares', () => {
+  const m = { inputs: { duration: { minValue: 5, maxValue: 10, step: 5, default: 5 } } };
+  expect(videoSettings(m, { duration: 7 }).duration).toBe(5);
+  expect(videoSettings(m, { duration: 8 }).duration).toBe(10);
+});

@@ -110,4 +110,55 @@ describe('studio settings', () => {
     expect(params.model).toBe('wan2.7-reference-to-video');
     expect(params.images_list).toHaveLength(4);
   });
+
+  const mountVideo = () => {
+    const el = VideoStudio();
+    document.body.appendChild(el);
+    return el;
+  };
+
+  test('a finished video-to-video run submits nothing else', async () => {
+    const process = vi.spyOn(muapi, 'processV2V').mockResolvedValue({ url: 'https://cdn.muapi.ai/o.mp4', id: '1' });
+    const t2v = vi.spyOn(muapi, 'generateVideo').mockResolvedValue({ url: 'https://cdn.muapi.ai/o2.mp4', id: '2' });
+    vi.spyOn(muapi, 'estimateV2VCost').mockResolvedValue({});
+    localStorage.setItem('prefill_model', 'topaz-upscale-video-precision');
+    const el = mountVideo();
+    await pickFile([...el.querySelectorAll('input[type="file"][accept="video/*"]')].pop(), 'v.mp4', 'video/mp4');
+    await vi.waitFor(() => {
+      el.querySelector('[aria-label="Generate video"]').click();
+      expect(process).toHaveBeenCalled();
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(t2v).not.toHaveBeenCalled();
+  });
+
+  test('attached audio can be removed', async () => {
+    const generate = vi.spyOn(muapi, 'generateVideo').mockResolvedValue({ url: 'https://cdn.muapi.ai/o.mp4', id: '1' });
+    localStorage.setItem('prefill_model', 'wan2.7-text-to-video');
+    const el = mountVideo();
+    await pickFile(el.querySelector('input[type="file"][accept="audio/*"]'), 'a.mp3', 'audio/mpeg');
+    el.querySelector('#v-audio-btn').click();
+    el.querySelector('textarea').value = 'a boat';
+    await vi.waitFor(() => {
+      el.querySelector('[aria-label="Generate video"]').click();
+      expect(generate).toHaveBeenCalled();
+    });
+    expect(generate.mock.calls[0][0]).not.toHaveProperty('audio_url');
+  });
+
+  test('Upscale closes the empty Advanced panel when the method takes no factor', () => {
+    const el = UpscaleStudio();
+    document.body.appendChild(el);
+    const choose = (name) => {
+      [...el.querySelectorAll('button')].find((b) => b.textContent.includes('Upscale')).click();
+      [...document.querySelectorAll('button, [role="option"], [data-model-id]')].find((b) => b.textContent.includes(name)).click();
+    };
+    choose('Topaz Upscale');
+    const toggle = el.querySelector('#upscale-advanced-btn');
+    toggle.click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    choose('Seed Upscale');
+    expect(toggle.style.display).toBe('none');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
 });

@@ -160,7 +160,7 @@ function forwardDeclaredInputs(payload, modelInfo, params) {
         if (key === 'seed' && Number(value) === -1) continue;
         if (schema.type === 'array') {
             if (!Array.isArray(value)) value = [value];
-            value = value.filter(Boolean);
+            value = value.filter((item) => item !== undefined && item !== null && item !== '');
             if (!value.length) continue;
         }
         payload[key] = value;

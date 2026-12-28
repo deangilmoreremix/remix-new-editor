@@ -357,6 +357,8 @@ genBtn.type = 'button';
     // Only methods whose backend takes `upscale_factor` get the control.
     const hasFactors = selectedMethod.factors.length > 0;
     factorGroup.style.display = hasFactors ? '' : 'none';
+    // Close the panel before hiding the only control that can close it.
+    if (!hasFactors && !advanced.panel.classList.contains('hidden')) advanced.button.click();
     advanced.button.style.display = hasFactors ? '' : 'none';
     if (!hasFactors) return;
     selectedMethod.factors.forEach(f => {

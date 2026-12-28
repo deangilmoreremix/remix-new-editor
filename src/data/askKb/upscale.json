@@ -4,7 +4,7 @@
   "route": "#/upscale",
   "description": "Upscale Suite makes a low-resolution or soft image larger and sharper with AI. You upload an image, pick one of three upscale methods, click Upscale Image and download the bigger result.",
   "shortDescription": "Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).",
-  "fullDescription": "Upscale Suite is a small, single-purpose studio. At the top you choose a method with a button that defaults to 'AI Upscaler'. The method list has three entries. AI Upscaler is general-purpose, with a 2x or 4x scale factor. Topaz Upscale is premium Topaz-quality enhancement. Seed Upscale is SeedVR2 high-fidelity upscaling.\n\nYou upload an image (or pick a Pexels stock photo) and click 'Upscale Image'. The enlarged image appears below with a Download link and a Publish to Social button. The header reads 'Upscale and enhance images up to 4x with AI'. The studio upscales still images, and the three methods are image-upscale models.",
+  "fullDescription": "Upscale Suite is a small, single-purpose studio. At the top you choose a method with a button that defaults to 'AI Upscaler'. The method list has three entries. AI Upscaler is general-purpose and has no scale factor. Topaz Upscale is premium Topaz-quality enhancement. Seed Upscale is SeedVR2 high-fidelity upscaling.\n\nYou upload an image (or pick a Pexels stock photo) and click 'Upscale Image'. The enlarged image appears below with a Download link and a Publish to Social button. The header reads 'Upscale and enhance images up to 4x with AI'. The studio upscales still images, and the three methods are image-upscale models.",
   "bestFor": "Anyone with a good picture that is too small, blurry or low resolution for print, a website banner or a presentation: old photos, AI images generated at a small size, screenshots, product photos.",
   "whenToUse": [
     "A picture is too small or pixelated for where you want to use it.",
@@ -88,16 +88,16 @@
       "restrictions": "Information only; the text comes from the studio instructions and does not change any setting."
     }
   ],
-  "howToUse": "1. Open Upscale Suite from the side menu (Upscale). 2. Click the method button at the top (it shows 'AI Upscaler') and choose AI Upscaler, Topaz Upscale or Seed Upscale. 3. Click the upload button at the left of the form and add your image (or click the Pexels button to choose a stock photo).\n\n4. If you chose AI Upscaler, click Advanced and pick 2x or 4x under Scale Factor. 5. Click 'Upscale Image'. 6. Wait while the button says 'Upscaling...'. 7. When the result card appears, click Download to save the larger image, or Publish to Social to share it.",
+  "howToUse": "1. Open Upscale Suite from the side menu (Upscale). 2. Click the method button at the top (it shows 'AI Upscaler') and choose AI Upscaler, Topaz Upscale or Seed Upscale. 3. Click the upload button at the left of the form and add your image (or click the Pexels button to choose a stock photo).\n\n4. If you chose Topaz Upscale, click Advanced and pick 2x, 4x or 8x under Scale Factor. 5. Click 'Upscale Image'. 6. Wait while the button says 'Upscaling...'. 7. When the result card appears, click Download to save the larger image, or Publish to Social to share it.",
   "howToSteps": [
     "Choose a method with the method button.",
     "Upload the image (or pick one from Pexels).",
-    "For AI Upscaler, open Advanced and choose 2x or 4x.",
+    "For Topaz Upscale, open Advanced and choose 2x, 4x or 8x.",
     "Click Upscale Image.",
     "Download or Publish to Social from the result card."
   ],
   "gettingStarted": [
-    "Keep AI Upscaler and 2x for your first try; it is the default.",
+    "Keep AI Upscaler for your first try; it is the default.",
     "Compare the result by opening the original and the download side by side.",
     "If you want a different look, run the same image with Topaz Upscale or Seed Upscale."
   ],
@@ -268,7 +268,7 @@
     {
       "title": "Compare three methods on an old photo",
       "steps": [
-        "Upload the photo and run AI Upscaler at 2x; download.",
+        "Upload the photo and run AI Upscaler; download.",
         "Click the method button, choose Topaz Upscale, click Upscale Image; download.",
         "Choose Seed Upscale and repeat.",
         "Open the three downloads side by side and keep the best."
@@ -289,7 +289,7 @@
       "description": "Increase pixel size of web images.",
       "steps": [
         "Upload",
-        "Choose AI Upscaler and 4x",
+        "Choose Topaz Upscale and 4x",
         "Upscale Image",
         "Download"
       ],

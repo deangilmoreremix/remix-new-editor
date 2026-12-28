@@ -40,6 +40,10 @@ describe('declared inputs are forwarded', () => {
     expect((await sent('generateVideo', { model: 'wan2.7-text-to-video', prompt: 'x', audio_url: AUD })).audio_url).toBe(AUD);
   });
 
+  test('keeps zero in a declared array', async () => {
+    expect((await sent('generateI2I', { model: 'grok-imagine-image-2-edit', image_url: IMG, prompt: 'x', mask_indexs: [0, 1] })).mask_indexs).toEqual([0, 1]);
+  });
+
   test('generateI2V sends all reference images and quality, with no invented settings', async () => {
     const body = await sent('generateI2V', { model: 'seedance-2-omni-reference', image_url: IMG, images_list: [IMG, IMG2], prompt: 'x', quality: 'basic' });
     expect(body.images_list).toEqual([IMG, IMG2]);

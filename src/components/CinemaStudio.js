@@ -1759,7 +1759,7 @@ export function CinemaStudio() {
             }
 
             pendingJob = createPendingJobTracker('cinema', {
-                settings: { prompt: basePrompt, ...currentSettings, resolution: resolution || resBtn.dataset.value },
+                settings: { prompt: basePrompt, ...currentSettings, resolution: resolution || resBtn.dataset.value, duration, aspect_ratio: aspectRatio },
             }, { maxAttempts: 180 });
             let res;
             if (useFrameToFrame) {
@@ -1840,7 +1840,9 @@ export function CinemaStudio() {
                     settings: {
                         prompt: basePrompt,
                         ...currentSettings,
-                        resolution: resolution || resBtn.dataset.value
+                        resolution: resolution || resBtn.dataset.value,
+                        duration,
+                        aspect_ratio: aspectRatio
                     }
                 });
 

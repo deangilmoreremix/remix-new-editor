@@ -435,7 +435,14 @@ export function VideoStudio() {
     audioBtn.className = 'shrink-0 h-10 px-3 mt-1.5 rounded-xl border text-xs font-bold bg-white/5 border-white/10 text-secondary hover:bg-white/10 hover:border-primary/40';
     audioBtn.textContent = '🎵 Audio';
     audioBtn.style.display = 'none';
-    audioBtn.onclick = () => audioFileInput.click();
+    const clearAudio = () => {
+        uploadedAudioUrl = null;
+        audioFileInput.value = '';
+        audioBtn.textContent = '🎵 Audio';
+        audioBtn.title = '';
+    };
+    // A second click removes the attached file.
+    audioBtn.onclick = () => (uploadedAudioUrl ? clearAudio() : audioFileInput.click());
     audioFileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -444,7 +451,7 @@ export function VideoStudio() {
         audioBtn.textContent = 'Uploading…';
         try {
             uploadedAudioUrl = await uploadMediaFile(file);
-            audioBtn.title = file.name;
+            audioBtn.title = `${file.name} (click to remove)`;
         } catch (err) {
             showToast('Failed to upload audio: ' + err.message, 'error');
         } finally {
@@ -1179,6 +1186,7 @@ generateBtn.type = 'button';
     let controlsModelId = selectedModel;
     const syncInputControls = (model) => {
       audioBtn.style.display = model?.inputs?.audio_url ? '' : 'none';
+      if (!model?.inputs?.audio_url) clearAudio();
 
       const effects = model?.inputs?.name?.enum || [];
       effectSelect.style.display = effects.length ? '' : 'none';
@@ -1982,6 +1990,7 @@ generateBtn.type = 'button';
         resetToPromptBar();
         textarea.value = '';
         picker.reset();
+        clearAudio();
         uploadedImageUrl = null;
         imageMode = false;
         uploadedVideoUrl = null;
@@ -2275,6 +2284,7 @@ generateBtn.type = 'button';
                 } else {
                     throw new Error('No video URL returned by API');
                 }
+                return; // done: the text-to-video call below must not run too
             } else if (imageMode) {
                 const i2vParams = {
                     ...advancedValues(),
@@ -2296,7 +2306,9 @@ generateBtn.type = 'button';
                 if (selectedEffect) i2vParams.name = selectedEffect;
                 if (uploadedAudioUrl) i2vParams.audio_url = uploadedAudioUrl;
                 const references = referenceImages();
-                if (references.length > 1) i2vParams.images_list = references;
+                // On a start/end-frame model the end frame control owns the second slot.
+                const endFrameOwnsList = uploadedEndImageUrl && currentModel?.inputs?.images_list?.maxItems === 2;
+                if (references.length > 1 && !endFrameOwnsList) i2vParams.images_list = references;
                 const durations = getCurrentDurations(selectedModel);
                 if (durations.length > 0) i2vParams.duration = selectedDuration;
                 const resolutions = getCurrentResolutions(selectedModel);
