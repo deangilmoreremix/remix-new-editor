@@ -1,0 +1,46 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation.
+    at /home/user/remix-new-editor/.claude/worktrees/agent-ad807c8c8503b6fb6/docs/remotion-upgrade/harness/q33-cmp.mjs:23:14 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation.
+    at /home/user/remix-new-editor/.claude/worktrees/agent-ad807c8c8503b6fb6/docs/remotion-upgrade/harness/q33-cmp.mjs:28:24 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation.
+    at /home/user/remix-new-editor/.claude/worktrees/agent-ad807c8c8503b6fb6/docs/remotion-upgrade/harness/q33-cmp.mjs:23:14 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5
+rve-masonry-gallery 9:16 ov=0  WORST f24 0.74% fallbacks=[] | 0:0 6:0.14 12:0.43 18:0.6 24:0.74 30:0.71 36:0.67 42:0.49 48:0.5 54:0.5 60:0.5 66:0.5 72:0.5 78:0.5 84:0.49 90:0.51 96:0.51 102:0.51 108:0.51
+rve-masonry-gallery 1:1 ov=0 norich snap=off WORST f24 0.98% fallbacks=[] | 0:0 6:0.2 12:0.77 18:0.92 24:0.98 30:0.84 36:0.63 42:0.55 48:0.55 54:0.56 60:0.56 66:0.56 72:0.55 78:0.54 84:0.55 90:0.52 96:0.52 102:0.52 108:0.52
+rve-masonry-gallery 1:1 ov=0  WORST f24 0.98% fallbacks=[] | 0:0 6:0.2 12:0.77 18:0.92 24:0.98 30:0.84 36:0.63 42:0.55 48:0.55 54:0.56 60:0.56 66:0.56 72:0.55 78:0.54 84:0.55 90:0.52 96:0.52 102:0.52 108:0.52
+rve-masonry-gallery 4:5 ov=0 norich snap=off WORST f18 0.87% fallbacks=[] | 0:0 6:0.15 12:0.52 18:0.87 24:0.82 30:0.78 36:0.67 42:0.55 48:0.55 54:0.55 60:0.55 66:0.55 72:0.55 78:0.55 84:0.54 90:0.54 96:0.54 102:0.54 108:0.54
+rve-masonry-gallery 4:5 ov=0  WORST f18 0.87% fallbacks=[] | 0:0 6:0.15 12:0.52 18:0.87 24:0.82 30:0.78 36:0.67 42:0.55 48:0.55 54:0.55 60:0.55 66:0.55 72:0.55 78:0.55 84:0.54 90:0.54 96:0.54 102:0.54 108:0.54
+rve-masonry-gallery 4:3 ov=0 norich snap=off WORST f30 0.92% fallbacks=[] | 0:0 6:0.16 12:0.81 18:0.9 24:0.9 30:0.92 36:0.69 42:0.59 48:0.59 54:0.6 60:0.6 66:0.6 72:0.59 78:0.56 84:0.56 90:0.52 96:0.52 102:0.52 108:0.52
+rve-masonry-gallery 4:3 ov=0  WORST f30 0.92% fallbacks=[] | 0:0 6:0.16 12:0.81 18:0.9 24:0.9 30:0.92 36:0.69 42:0.59 48:0.59 54:0.6 60:0.6 66:0.6 72:0.59 78:0.56 84:0.56 90:0.52 96:0.52 102:0.52 108:0.52
+rve-masonry-gallery 21:9 ov=0 norich snap=off WORST f30 0.9% fallbacks=[] | 0:0 6:0.17 12:0.65 18:0.85 24:0.88 30:0.9 36:0.76 42:0.64 48:0.64 54:0.65 60:0.65 66:0.65 72:0.62 78:0.56 84:0.54 90:0.48 96:0.48 102:0.48 108:0.48
+rve-masonry-gallery 21:9 ov=0  WORST f30 0.9% fallbacks=[] | 0:0 6:0.17 12:0.65 18:0.85 24:0.88 30:0.9 36:0.76 42:0.64 48:0.64 54:0.65 60:0.65 66:0.65 72:0.62 78:0.56 84:0.54 90:0.48 96:0.48 102:0.48 108:0.48
+rve-masonry-gallery 16:9 ov=0 norich snap=off WORST f30 0.85% fallbacks=[] | 0:0 6:0.17 12:0.54 18:0.78 24:0.84 30:0.85 36:0.66 42:0.59 48:0.6 54:0.6 60:0.6 66:0.58 72:0.58 78:0.49 84:0.5 90:0.44 96:0.44 102:0.44 108:0.44
+rve-masonry-gallery 16:9 ov=0  WORST f30 0.85% fallbacks=[] | 0:0 6:0.17 12:0.54 18:0.78 24:0.84 30:0.85 36:0.66 42:0.59 48:0.6 54:0.6 60:0.6 66:0.58 72:0.58 78:0.49 84:0.5 90:0.44 96:0.44 102:0.44 108:0.44
+rve-masonry-gallery 9:16 ov=0 norich snap=off WORST f24 0.74% fallbacks=[] | 0:0 6:0.14 12:0.43 18:0.6 24:0.74 30:0.71 36:0.67 42:0.49 48:0.5 54:0.5 60:0.5 66:0.5 72:0.5 78:0.5 84:0.49 90:0.51 96:0.51 102:0.51 108:0.51
+DONE2

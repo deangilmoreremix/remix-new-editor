@@ -3,14 +3,11 @@
  * made safe for every file system, and de-duplicated (`-2`, `-3`) so two recipients never overwrite each other when downloaded together.
  */
 import type { BatchRecord } from './BatchPersonalizationQueue'
+import { asciiFileStem, safeFileStem, uniqueStems } from '../../downloadFileName'
 
 export const DEFAULT_NAME_PATTERN = '{{business_name}}'
 
-/** Keeps letters and digits from any script (Arabic, CJK, accents), turns everything else into `-`, and bounds the length. */
-export function safeFileStem(raw: string, max = 80): string {
-  const s = raw.normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '')
-  return (s.length > max ? s.slice(0, max).replace(/-+$/g, '') : s) || 'video'
-}
+export { safeFileStem }
 
 /** `{{business_name}}`, `{{name}}`, `{{n}}` (position, 1-based) and `{{id}}`. Unknown tokens are dropped (never written into a file name). */
 export function resolveNamePattern(pattern: string, record: Pick<BatchRecord, 'id' | 'label' | 'profile'>, position: number): string {
@@ -25,14 +22,11 @@ export function resolveNamePattern(pattern: string, record: Pick<BatchRecord, 'i
   return (pattern || DEFAULT_NAME_PATTERN).replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_m, k: string) => values[k.toLowerCase()] ?? '')
 }
 
-/** Final unique file names (with extension) for the given jobs, in order. */
+/**
+ * Final unique file names (with extension) for the given jobs, in order. The names go to `<a download>`, where Chromium turns a name with any non-ASCII
+ * character into `download`, so they are ASCII: accents lose their marks, other scripts get a short hash of the name (`asciiFileStem`). An ASCII name is unchanged.
+ */
 export function batchFileNames(pattern: string, records: ReadonlyArray<Pick<BatchRecord, 'id' | 'label' | 'profile'>>, extensions: ReadonlyArray<string>): string[] {
-  const seen = new Map<string, number>()
-  return records.map((r, i) => {
-    const stem = safeFileStem(resolveNamePattern(pattern, r, i + 1))
-    const key = stem.toLowerCase()
-    const n = (seen.get(key) ?? 0) + 1
-    seen.set(key, n)
-    return `${n === 1 ? stem : `${stem}-${n}`}.${extensions[i] || 'mp4'}`
-  })
+  const stems = uniqueStems(records.map((r, i) => asciiFileStem(resolveNamePattern(pattern, r, i + 1))))
+  return stems.map((stem, i) => `${stem}.${extensions[i] || 'mp4'}`)
 }

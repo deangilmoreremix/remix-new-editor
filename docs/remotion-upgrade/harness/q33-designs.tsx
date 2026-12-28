@@ -1,0 +1,85 @@
+/**
+ * slice final33 (harness only, not shipped): masonry variants that put each card type the canvas path now paints (border, box-shadow, url() background,
+ * CSS filter) into the product's own MasonryGallery + RveDesignStage, registered as overlay designs so they go through the real composition, the real
+ * Player and the real export. Used with the layer-scale option of __cmpInfo / __cmpMount / __cmpCapture (the editor's size control).
+ */
+import React from 'react'
+import { Img } from 'remotion'
+import { MasonryGallery } from '../../../src/features/personalization/shared/personalization/templates/_upstream/rve-masonry-gallery/MasonryGallery'
+import { RveDesignStage } from '../../../src/features/personalization/shared/personalization/templates/designs/rveSharedDesign'
+import { BrandMediaFill, brandGradients, brandPalette, canvasScale, fitLine, isPortrait, sceneBackground } from '../../../src/features/personalization/shared/personalization/templates/designs/batch3h/media'
+import { slotText, type DesignAdapterProps } from '../../../src/features/personalization/shared/personalization/templates/designs/shared'
+import { registerRemotionDesignTemplate } from '../../../src/features/personalization/shared/personalization/templates'
+import type { RemotionDesignTemplate } from '../../../src/features/personalization/shared/personalization/templates/types'
+
+const LAND = [{ col: 0, height: '45%', delay: 0 }, { col: 0, height: '50%', delay: 6 }, { col: 1, height: '55%', delay: 3 }, { col: 1, height: '40%', delay: 9 }, { col: 2, height: '40%', delay: 5 }, { col: 2, height: '55%', delay: 11 }]
+const PORT = [{ col: 0, height: '30%', delay: 0 }, { col: 0, height: '36%', delay: 6 }, { col: 0, height: '28%', delay: 10 }, { col: 1, height: '36%', delay: 3 }, { col: 1, height: '26%', delay: 8 }, { col: 1, height: '32%', delay: 12 }]
+
+/** A detailed raster (checks + diagonal ramp), so a sampling or placement error shows. */
+function raster(w: number, h: number, hue: number): string {
+  const c = document.createElement('canvas'); c.width = w; c.height = h
+  const x = c.getContext('2d')!
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, `hsl(${hue},80%,45%)`); g.addColorStop(1, `hsl(${hue + 70},80%,60%)`)
+  x.fillStyle = g; x.fillRect(0, 0, w, h)
+  x.fillStyle = 'rgba(255,255,255,.35)'
+  for (let i = 0; i < w; i += 40) for (let j = 0; j < h; j += 40) if (((i + j) / 40) % 2 === 0) x.fillRect(i, j, 40, 40)
+  x.strokeStyle = '#fff'; x.lineWidth = 5; x.strokeRect(10, 10, w - 20, h - 20)
+  return c.toDataURL('image/png')
+}
+let pics: string[] | null = null
+const picture = (i: number) => { if (!pics) pics = [0, 60, 120, 200, 260, 320].map((h) => raster(480, 360, h)); return pics[i % pics.length] }
+
+export type Variant = 'border' | 'shadow' | 'urlbg' | 'filter' | 'all' | 'plain'
+
+function content(variant: Variant, i: number, label: string, fontPx: number, textColor: string, showLabel: boolean, k: number): { content: React.ReactNode; gradient?: string } {
+  const abs: React.CSSProperties = { position: 'absolute' }
+  const u = (n: number) => Math.round(n * k)
+  const text = showLabel ? <div style={{ ...abs, left: '8%', right: '8%', bottom: '10%', fontSize: fontPx, fontWeight: 800, color: textColor, textShadow: `0 ${u(2)}px ${u(8)}px rgba(0,0,0,.6)`, lineHeight: 1.1 }}>{label}</div> : null
+  if (variant === 'border') return { content: <><Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /><div style={{ ...abs, inset: 0, boxSizing: 'border-box', border: `${u(6)}px solid rgba(255,255,255,.9)`, borderRadius: u(14) }} /><div style={{ ...abs, left: '18%', top: '18%', width: '40%', height: '30%', boxSizing: 'border-box', border: `${u(3)}px solid #fbbf24`, borderLeftWidth: u(8), borderRadius: u(10), background: 'rgba(0,0,0,.25)' }} />{text}</> }
+  if (variant === 'shadow') return { content: <><div style={{ ...abs, inset: 0, background: 'linear-gradient(135deg,#1e293b,#334155)' }} /><div style={{ ...abs, left: '14%', top: '14%', width: '50%', height: '44%', borderRadius: u(12), background: `linear-gradient(135deg,hsl(${i * 50},85%,55%),hsl(${i * 50 + 60},85%,45%))`, boxShadow: `${u(4)}px ${u(10)}px ${u(22)}px ${u(2)}px rgba(0,0,0,.65), 0 0 ${u(10)}px rgba(255,255,255,.35)` }} />{text}</> }
+  if (variant === 'urlbg') return { gradient: `url("${picture(i)}") center / cover no-repeat`, content: <><div style={{ ...abs, left: '12%', top: '12%', width: '46%', height: '40%', backgroundImage: `url("${picture(i + 2)}")`, backgroundSize: 'contain', backgroundPosition: '20% 80%', backgroundRepeat: 'no-repeat', backgroundColor: 'rgba(255,255,255,.15)', borderRadius: u(10) }} />{text}</> }
+  if (variant === 'filter') return { content: <><Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: i % 3 === 0 ? 'grayscale(1) contrast(1.25)' : i % 3 === 1 ? 'brightness(0.8) saturate(1.5) hue-rotate(25deg)' : 'blur(3px) sepia(0.6)' }} /><div style={{ ...abs, left: '14%', top: '14%', width: '34%', height: '26%', background: '#f59e0b', borderRadius: u(10), filter: `drop-shadow(${u(3)}px ${u(6)}px ${u(8)}px rgba(0,0,0,.7))` }} />{text}</> }
+  if (variant === 'all') return { gradient: `url("${picture(i + 1)}") center / cover no-repeat`, content: <><div style={{ ...abs, left: '10%', top: '10%', width: '46%', height: '40%', borderRadius: u(12), boxSizing: 'border-box', border: `${u(4)}px solid #fff`, background: `hsl(${i * 60},80%,50%)`, boxShadow: `${u(3)}px ${u(8)}px ${u(18)}px rgba(0,0,0,.6)`, filter: 'saturate(1.3)' }} /><Img src={picture(i + 3)} style={{ ...abs, right: '8%', bottom: '8%', width: '40%', height: '34%', objectFit: 'cover', filter: 'grayscale(.8)' }} />{text}</> }
+  return { content: <Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> }
+}
+
+function makeDesign(variant: Variant): React.FC<DesignAdapterProps> {
+  const C: React.FC<DesignAdapterProps> = (props) => {
+    const k = canvasScale(props)
+    const portrait = isPortrait(props)
+    const layout = portrait ? PORT : LAND
+    const columnCount = portrait ? 2 : 3
+    const gap = Math.round(16 * k)
+    const gradients = brandGradients(props)
+    const { text: textColor } = brandPalette(props)
+    const colWidth = (props.width * 0.9 - gap * (columnCount - 1)) / columnCount
+    const labelPx = Math.round(40 * k)
+    const label = fitLine(slotText(props, 'businessName', ['headline']), colWidth * 0.85, labelPx, 32)
+    const labelIndex = portrait ? 0 : 2
+    const blocks = layout.map((item, i) => {
+      const c = variant === 'plain' ? { content: <BrandMediaFill image={null} label={label} background={gradients[i]} fontSizePx={labelPx} textColor={textColor} showLabel={i === labelIndex} />, gradient: undefined } : content(variant, i, label, labelPx, textColor, i === labelIndex, k)
+      return { ...item, gradient: c.gradient ?? gradients[i], content: c.content }
+    })
+    return (
+      <RveDesignStage designId={`q33-masonry-${variant}`} props={props}>
+        <MasonryGallery blocks={blocks} columnCount={columnCount} background={sceneBackground(props)} padding={`${Math.round(32 * k)}px`} gap={`${gap}px`} borderRadius={`${Math.round(14 * k)}px`} />
+      </RveDesignStage>
+    )
+  }
+  return C
+}
+
+export function registerQ33Designs(): void {
+  for (const v of ['plain', 'border', 'shadow', 'urlbg', 'filter', 'all'] as Variant[]) {
+    const t: RemotionDesignTemplate = {
+      id: `q33-masonry-${v}`, name: `q33 masonry ${v}`, description: 'harness only', category: 'full-scene',
+      source: { repository: 'harness', repositoryUrl: 'https://example.invalid', sourcePath: 'q33', license: 'MIT', attribution: 'harness' } as RemotionDesignTemplate['source'],
+      component: makeDesign(v), textSlots: [{ key: 'businessName', field: 'businessName', label: 'Business name', primary: true }],
+      colors: [{ role: 'primary', label: 'p' }, { role: 'accent', label: 'a' }, { role: 'text', label: 't' }],
+      media: [], animation: { durationInFrames: 60, delayInFrames: 0, easing: 'spring' },
+      placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none' },
+      capabilities: { preview: true, browserExport: true }, previewCompatible: true,
+    }
+    registerRemotionDesignTemplate(t)
+  }
+}

@@ -16,10 +16,14 @@ import { DesignGallery } from '../../../src/features/personalization/shared/pers
 import { DESIGN_CATEGORY_LABELS } from '../../../src/features/personalization/shared/personalization/guided/layerChanges'
 import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
-import { setMasonryCardsCanvasEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+import { setMasonryCardsCanvasEnabled, setMasonryRichCardsEnabled, setMasonryTextSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
 import { setExportLocalSnapEnabled, setExportLocalBoxSnapEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/localSnap'
 import { setPixelAlignEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/pixelAlign'
 import { setPremultipliedGradientEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/compat'
+import { registerQ33Designs } from './q33-designs'
+import { batchFileNames } from '../../../src/features/personalization/shared/personalization/localAI/batch/overlayBatchNaming'
+import { underscoreFileStem, uniqueStems } from '../../../src/features/personalization/shared/personalization/downloadFileName'
+import { downloadWebExportBlob } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
 const LONG = 'The International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield'
@@ -36,6 +40,11 @@ const w = window as unknown as Record<string, unknown>
 w.__noFixtures = () => { IMG.logo = ''; IMG.product = ''; IMG.service = ''; return true } // slice final25: designs without brand pictures (placeholder + label paths)
 w.__localSnap = setExportLocalSnapEnabled; w.__boxSnap = setExportLocalBoxSnapEnabled; w.__premul = setPremultipliedGradientEnabled; w.__pixAlign = setPixelAlignEnabled // slice final25
 w.__masonryUnsupported = (reason: string) => { ((w.__mu as string[] | undefined) ?? (w.__mu = [])).push(reason) } // slice final28: why a masonry card fell back to the DOM path
+w.__q33Names = (labels: string[], ext: string) => batchFileNames('{{business_name}}', labels.map((l, i) => ({ id: `r${i}`, label: l, profile: { variables: { businessName: l } } as never })), labels.map(() => ext)) // slice final33
+w.__q33Underscore = (labels: string[]) => uniqueStems(labels.map(underscoreFileStem), '_')
+w.__q33Download = (name: string) => downloadWebExportBlob(new Blob([`video bytes for ${name}`], { type: 'video/mp4' }), name)
+registerQ33Designs() // slice final33: harness-only masonry card variants
+w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode // slice final33
 w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards
 // Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
 // displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).
@@ -68,15 +77,17 @@ const DECLARED: Record<string, { rule: 'duplicate-business-name'; reason: string
   'community-chat': { rule: 'duplicate-business-name', reason: 'a chat room: the room name and the author of the messages are both the business, by design' },
 }
 
-function buildDesign(id: string, aspect: string, dataKey: string): { props: PreviewInputProps; frame: number } | null {
+function buildDesign(id: string, aspect: string, dataKey: string, overlay?: { scale: number; x?: number; y?: number }): { props: PreviewInputProps; frame: number } | null {
   const d = getRemotionDesignTemplate(id)
   if (!d) return null
   const data = AUDIT_DATA[dataKey]
   const brand = { ...data, logoUrl: IMG.logo, productUrl: IMG.product, serviceUrl: IMG.service } as unknown as PreviewInputProps['brand']
   const base = createDefaultPreviewSettings({ aspectRatio: aspect as never, showEndCard: false })
   const ctx = { ...data, logoUrl: IMG.logo, productUrl: IMG.product, serviceUrl: IMG.service }
-  const isScene = d.role === 'scene'
+  const isScene = d.role === 'scene' && !overlay
   let settings = applyDesignTemplate(base, id, ctx as never, isScene ? 'intro' : 'overlay')
+  // slice final33: the design as an on-screen layer resized the way the editor's size control does (layer.scale): its stage is then scaled
+  if (overlay) settings = { ...settings, layers: settings.layers.map((l) => (l.designId === id ? { ...l, scale: overlay.scale, x: overlay.x ?? 0.5, y: overlay.y ?? 0.5, endFrame: 400 } : l)) }
   settings = { ...settings, showEndCard: false }
   const dur = Math.max(1, Math.round(settings.durationInFrames))
   let rest = Math.round(settings.fps * 1.5)
@@ -286,14 +297,14 @@ w.__auditSupported = (id: string, aspect: string) => isRemotionDesignTemplateSup
 
 // ---- Preview-vs-export comparison hooks (slice tplfix): one design, native size, any frame, any export-fallback setting ----
 let cmpRoot: ReturnType<typeof createRoot> | null = null
-w.__cmpInfo = (c: { id: string; aspect: string; data?: string }) => {
-  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+w.__cmpInfo = (c: { id: string; aspect: string; data?: string; overlay?: { scale: number; x?: number; y?: number } }) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium', c.overlay)
   if (!b) return null
   const s = b.props.settings
   return { width: s.width, height: s.height, frames: totalDurationInFrames(s), restFrame: b.frame, fps: s.fps }
 }
-w.__cmpMount = (c: { id: string; aspect: string; data?: string; frame: number }) => new Promise<boolean>((resolve) => {
-  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+w.__cmpMount = (c: { id: string; aspect: string; data?: string; frame: number; overlay?: { scale: number; x?: number; y?: number } }) => new Promise<boolean>((resolve) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium', c.overlay)
   if (!b) return resolve(false)
   const s = b.props.settings
   cmpRoot?.unmount()
@@ -314,8 +325,8 @@ w.__cmpExportMp4 = async (c: { id: string; aspect: string; data?: string; scale?
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, ext: r.extension, b64: btoa(bin) }
 }
-w.__cmpCapture = async (c: { id: string; aspect: string; data?: string; frame: number }) => {
-  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium')
+w.__cmpCapture = async (c: { id: string; aspect: string; data?: string; frame: number; overlay?: { scale: number; x?: number; y?: number } }) => {
+  const b = buildDesign(c.id, c.aspect, c.data ?? 'medium', c.overlay)
   if (!b) return { ok: false, error: 'unknown design' }
   const r = await captureCompositionFrame({ inputProps: b.props, frame: c.frame })
   if (!r.ok) return { ok: false, error: r.error }
