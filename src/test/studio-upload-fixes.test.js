@@ -289,7 +289,7 @@ describe('AudioStudio generate params', () => {
 
   test('omits resolved-null schema params and keeps non-media values — never sends explicit null', async () => {
     localStorageStore.set(audioPersistKey('test-muapi-key'), JSON.stringify({
-      selectedModelId: 'flux-3-audio',
+      selectedModelId: 'lyria-3-pro',
       params: { reference_audios: STALE_URL, warmth: 7 },
     }));
 
@@ -309,7 +309,7 @@ describe('AudioStudio generate params', () => {
     expect(params.warmth).toBe(7);
     // The abort controller is declared, assigned and wired into the call.
     expect(params.signal).toBeInstanceOf(AbortSignal);
-    expect(params.model).toBe('flux-3-audio');
+    expect(params.model).toBe('lyria-3-pro');
     expect(params.prompt).toBe('a calm ambient track');
   }, 30000);
 
