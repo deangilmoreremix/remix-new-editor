@@ -78,3 +78,4 @@ describe('poster and approvals', () => {
     expect(previewVariantFor({}, cfg)).toBeNull();
   });
 });
+

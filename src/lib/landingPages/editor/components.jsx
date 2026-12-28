@@ -94,6 +94,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   // A personal link can carry the contact's own video / picture ({{video}}, {{image}}): they beat the slot and the page's.
   const contactVideo = isPlayableVideo(tokens?.video) ? httpsMedia(tokens.video) : '';
   const contactImage = safeImageUrl(tokens?.image) || '';
+  const ownThumb = !!slotImage && !!page?.variantPoster && page.variantPoster === slotImage;
   const fired = useRef(new Set());
   const ref = useRef(null);
   const [started, setStarted] = useState(false);
@@ -171,9 +172,10 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
   // An animated cover (a GIF made in the thumbnail designer) moves over the picture until the video is played. A contact's own
   // picture beats it, so a personal link never shows another person's cover. With "reduce motion" the browser's still first frame is used.
-  const coverUrl = contactImage ? '' : safeImageUrl(viewer.cover) || '';
+  const coverUrl = contactImage || ownThumb ? '' : safeImageUrl(viewer.cover) || '';
   const reduceMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage || coverUrl;
+  // A thumbnail made or uploaded for this prospect (page.variantPoster, set from their saved page) is the owner's explicit choice and beats the contact's general picture token.
+  const userImage = (ownThumb && safeImageUrl(slotImage)) || contactImage || safeImageUrl(t(slotImage)) || pageImage || coverUrl;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
   // An embed's own picture (found with the video, else YouTube's) beats the design's stock picture, never the owner's own.
   const embedPicture = embed ? safeImageUrl(embedMeta?.thumbnail) || providerThumbnail(embed) || '' : '';

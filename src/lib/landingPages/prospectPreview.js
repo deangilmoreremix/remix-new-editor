@@ -22,7 +22,7 @@ export function buildProspectPreview(page, fields, variantRaw) {
   const title = fillTokens(page?.title || '', tokens).replace(/\{\{|\}\}/g, '');
   if (!cfg.editor) return { data: null, tokens, applied: [], fallbacks: ['This page has no editable design to preview'], title };
   const r = Object.keys(variant).length ? applyVariantToPuck(cfg.editor, variant) : { data: cfg.editor, applied: [], fallbacks: [] };
-  return { data: r.data, tokens, applied: r.applied, fallbacks: r.fallbacks, title };
+  return { data: r.data, tokens, applied: r.applied, fallbacks: r.fallbacks, title, poster: variant.poster || '' };
 }
 
 /** Draw the preview into `host`. The page's private business profile is removed first so it can never reach a rendered component. */
@@ -31,6 +31,6 @@ export async function mountProspectPreview(host, page, fields, variantRaw) {
   if (!built.data) return { ...built, destroy: () => {} };
   const { mountEditablePage } = await import('./editor/mount.jsx');
   const { businessProfile: _p, imports: _i, ...publicConfig } = page.config || {};
-  const view = mountEditablePage(host, { page: { ...page, title: built.title, config: publicConfig }, data: built.data, tokens: built.tokens, handlers: {}, preview: true, personalLink: true });
+  const view = mountEditablePage(host, { page: { ...page, title: built.title, ...(built.poster ? { variantPoster: built.poster } : {}), config: publicConfig }, data: built.data, tokens: built.tokens, handlers: {}, preview: true, personalLink: true });
   return { ...built, destroy: () => view.destroy() };
 }

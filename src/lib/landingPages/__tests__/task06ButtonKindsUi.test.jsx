@@ -43,8 +43,8 @@ describe('picker helpers', () => {
 });
 
 async function mount(node) { const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host); await act(async () => { root.render(node); }); return { host, root }; }
-const setSelect = (el, v) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('change', { bubbles: true })); };
-const setInput = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+const setSelect = (el, v) => { Object.getOwnPropertyDescriptor(globalThis.HTMLSelectElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('change', { bubbles: true })); };
+const setInput = (el, v) => { Object.getOwnPropertyDescriptor(globalThis.HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
 
 describe('the button row', () => {
   it('picking a kind changes the item; typing a bad destination shows an inline error; a Custom button shows none', async () => {

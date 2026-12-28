@@ -567,7 +567,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         const { businessProfile: _p, imports: _i, ...publicConfig } = current.config || {};
         const data = applyOfferWindows(applyVariantToPuck(current.config.editor, variant).data, Date.now());
         viewHost.replaceChildren(); const inner = el('div'); viewHost.appendChild(inner);
-        viewHandle = mountEditablePage(inner, { page: { ...current, poster_url: posterForVariant(current.poster_url, variant), config: publicConfig }, data, tokens: editorTokens, handlers: {}, preview: true, personalLink: true });
+        viewHandle = mountEditablePage(inner, { page: { ...current, poster_url: posterForVariant(current.poster_url, variant), ...(variant.poster ? { variantPoster: variant.poster } : {}), config: publicConfig }, data, tokens: editorTokens, handlers: {}, preview: true, personalLink: true });
         host.style.display = 'none'; viewHost.style.display = '';
       };
       viewBox.addEventListener('change', () => { void syncView(); });

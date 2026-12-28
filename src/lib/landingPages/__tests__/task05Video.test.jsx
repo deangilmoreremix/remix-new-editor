@@ -150,3 +150,13 @@ describe('Task 06 button kinds and destination checks', () => {
     for (const u of ['javascript:alert(1)', 'data:text/html,x', '//evil.test', 'mailto:a@b.co', 'https://u:p@evil.test/x']) expect(resolveAfterSubmit({ afterSubmitAction: 'redirect', afterSubmitUrl: u }).action, u).toBe('message');
   });
 });
+
+describe('a prospect\'s own thumbnail', () => {
+  it('beats the contact\'s general picture token as the cover before play, only when it is that prospect\'s saved thumbnail', async () => {
+    const t = (page, tokens) => <PageContext.Provider value={ctx(page, { tokens })}><VideoPlayer slotImage="https://img.test/thumb.png" slotVideo="https://cdn.test/a.mp4" /></PageContext.Provider>;
+    const own = await mount(t({ video_url: '', variantPoster: 'https://img.test/thumb.png' }, { image: 'https://img.test/token.png' }));
+    expect(own.host.querySelector('video').getAttribute('poster')).toBe('https://img.test/thumb.png');
+    const plain = await mount(t({ video_url: '' }, { image: 'https://img.test/token.png' }));
+    expect(plain.host.querySelector('video').getAttribute('poster')).toBe('https://img.test/token.png');
+  });
+});

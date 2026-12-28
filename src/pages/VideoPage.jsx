@@ -169,7 +169,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     // Sections the visitor must not see (personal-link, personal-value and date rules) are taken out before drawing; device rules are CSS.
     const dataAt = (now) => filterHiddenSections(applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now), { tokens, personalLink, now });
     // A prospect's own video never wears the page's picture for the page's own video.
-    const shownPage = contactVariant ? { ...page, poster_url: posterForVariant(page.poster_url, contactVariant) } : page;
+    const shownPage = contactVariant ? { ...page, poster_url: posterForVariant(page.poster_url, contactVariant), ...(contactVariant.poster ? { variantPoster: contactVariant.poster } : {}) } : page;
     let current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink });
     let timer = null;
     // A page left open across the start or end of an offer is mounted again once at that moment.
