@@ -470,7 +470,11 @@ export function VideoStudio() {
         createReferenceUpload('video', ['video_files', 'videos_list', 'reference_videos', 'reference_video_urls', 'reference_video_url']),
         createReferenceUpload('audio', ['audio_files', 'audios_list', 'reference_audios']),
     ];
-    referenceUploads.forEach((ref) => topRow.appendChild(ref.element));
+    // Their own line: in the top row they squeeze the prompt box.
+    const referenceRow = document.createElement('div');
+    referenceRow.className = 'flex flex-wrap gap-3 px-2';
+    referenceRow.style.display = 'none';
+    referenceUploads.forEach((ref) => referenceRow.appendChild(ref.element));
     const referenceParams = () => Object.assign({}, ...referenceUploads.map((ref) => ref.params()));
 
     const showVideoIcon = () => {
@@ -812,6 +816,7 @@ export function VideoStudio() {
     topRow.appendChild(toolbar);
 
     bar.appendChild(topRow);
+    bar.appendChild(referenceRow);
 
     // Extend mode banner (shown when extend model is active, not editable by user)
     const extendBanner = document.createElement('div');
@@ -1214,6 +1219,7 @@ generateBtn.type = 'button';
       audioBtn.style.display = model?.inputs?.audio_url ? '' : 'none';
       if (!model?.inputs?.audio_url) clearAudio();
       referenceUploads.forEach((ref) => ref.sync(model));
+      referenceRow.style.display = referenceUploads.some((ref) => ref.element.style.display !== 'none') ? '' : 'none';
 
       const effects = model?.inputs?.name?.enum || [];
       effectSelect.style.display = effects.length ? '' : 'none';

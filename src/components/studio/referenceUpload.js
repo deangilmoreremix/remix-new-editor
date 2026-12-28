@@ -16,7 +16,7 @@ export function createReferenceUpload(kind, keys) {
   let urls = [];
 
   const element = document.createElement('div');
-  element.className = 'shrink-0 flex items-center gap-1 mt-1.5';
+  element.className = 'flex items-center gap-1';
   element.style.display = 'none';
 
   const input = document.createElement('input');

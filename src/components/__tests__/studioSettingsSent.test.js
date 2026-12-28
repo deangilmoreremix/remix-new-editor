@@ -72,7 +72,7 @@ describe('studio settings', () => {
     document.body.appendChild(el);
     expect(el.querySelector('#v-audio-btn').style.display).toBe('');
     await pickFile(el.querySelector('input[type="file"][accept="audio/*"]'), 'a.mp3', 'audio/mpeg');
-    const video = [...el.querySelectorAll('input[type="file"][accept="video/*"]')].pop();
+    const video = [...el.querySelectorAll('input[type="file"][accept="video/*"]:not([data-ref-input])')].pop();
     await pickFile(video, 'v.mp4', 'video/mp4');
     el.querySelector('#v-advanced-btn').click();
     const mode = [...el.querySelectorAll('#v-advanced-controls-container select')]
@@ -123,7 +123,7 @@ describe('studio settings', () => {
     vi.spyOn(muapi, 'estimateV2VCost').mockResolvedValue({});
     localStorage.setItem('prefill_model', 'topaz-upscale-video-precision');
     const el = mountVideo();
-    await pickFile([...el.querySelectorAll('input[type="file"][accept="video/*"]')].pop(), 'v.mp4', 'video/mp4');
+    await pickFile([...el.querySelectorAll('input[type="file"][accept="video/*"]:not([data-ref-input])')].pop(), 'v.mp4', 'video/mp4');
     await vi.waitFor(() => {
       el.querySelector('[aria-label="Generate video"]').click();
       expect(process).toHaveBeenCalled();
