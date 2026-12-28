@@ -18,6 +18,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const errors = [], external = new Set()
 const newPage = async (url, vp) => {
   const p = await browser.newPage({ viewport: vp })
+  if (process.env.INIT_SCRIPT) await p.addInitScript(process.env.INIT_SCRIPT) // probes: define window hooks in every frame
   p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)))
   if (process.env.CONSOLE) p.on('console', (m) => console.log('console:', m.text().slice(0, Number(process.env.CONSOLE))))
   p.on('request', (r) => { const u = r.url(); if (!u.startsWith(`http://localhost:${PORT}`) && !/^(data|blob):/.test(u) && !/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(u)) external.add(u.replace(/\?.*/, '').slice(0, 100)) })
