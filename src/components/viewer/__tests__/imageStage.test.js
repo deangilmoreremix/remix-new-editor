@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createImageStage } from '../imageStage.js';
 
 let s;
@@ -71,7 +71,7 @@ describe('image stage', () => {
 
 describe('actual size', () => {
   it('shows a picture smaller than the frame at its own size, until Fit', () => {
-    const s = createImageStage({ url: 'https://x.test/small.jpg' });
+    s = createImageStage({ url: 'https://x.test/small.jpg' });
     document.body.appendChild(s.el);
     const frame = s.el.querySelector('.ims-frame');
     Object.defineProperties(frame, { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
@@ -80,6 +80,43 @@ describe('actual size', () => {
     expect(s.img.style.objectFit).toBe('none');
     s.el.querySelector('[data-tool="fit"]').click();
     expect(s.img.style.objectFit).toBe('contain');
-    s.destroy();
+  });
+});
+
+describe('actual size after other view tools', () => {
+  const sized = (w, h) => {
+    s = createImageStage({ url: 'https://x.test/p.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: w }, naturalHeight: { value: h } });
+    return (tool) => s.el.querySelector(`[data-tool="${tool}"]`).click();
+  };
+  it('leaves Fill frame', () => {
+    const press = sized(1600, 800);
+    press('view'); press('fit-cover'); press('actual');
+    expect(s.img.style.objectFit).toBe('contain');
+    expect(s.img.style.transform).toContain('scale(2)');
+  });
+  it('allows for the shrink of a quarter turn', () => {
+    const press = sized(1600, 800);
+    press('rotate-right'); press('actual');
+    expect(s.img.style.transform).toContain('scale(2) rotate(90deg)');
+  });
+  it('zoom out leaves a small picture at its own size', () => {
+    const press = sized(200, 100);
+    press('actual'); press('zoom-out');
+    expect(s.img.style.objectFit).toBe('none');
+  });
+});
+
+describe('previous and next inside full screen', () => {
+  it('adds buttons that step through the pictures', () => {
+    s = createImageStage({ url: 'https://x.test/p.jpg' });
+    document.body.appendChild(s.el);
+    const step = vi.fn();
+    s.addSteps(step);
+    s.el.querySelector('[data-tool="prev"]').click();
+    s.el.querySelector('[data-tool="next"]').click();
+    expect(step.mock.calls).toEqual([[-1], [1]]);
   });
 });
