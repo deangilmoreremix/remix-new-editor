@@ -18,7 +18,7 @@ import {
 } from "remotion";
 import { mixTowardsHex, offCenterRadial } from "../../designs/webExportCompat/compat";
 import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
-import { alignClipTextBox } from "../../designs/webExportCompat/pixelAlign";
+import { alignClipTextBox, snapTransformedOrigin } from "../../designs/webExportCompat/pixelAlign";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 110;
@@ -60,7 +60,10 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
   const { width, height, fps } = useVideoConfig();
   // ADDED (export only): the clipped-text block sits on whole pixels so the renderer composites its glyph layer 1:1 (pixelAlign.ts).
   const titleRef = React.useRef<HTMLSpanElement>(null);
+  const groupRef = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
+    // the group is snapped first (a browser rounds the box of a transformed element), then the clipped-text block inside it
+    if (exportCompat && groupRef.current) snapTransformedOrigin(groupRef.current);
     if (exportCompat && titleRef.current) alignClipTextBox(titleRef.current);
   });
 
@@ -165,6 +168,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
       )}
 
       <div
+        ref={groupRef}
         style={{
           position: "relative",
           display: "flex",

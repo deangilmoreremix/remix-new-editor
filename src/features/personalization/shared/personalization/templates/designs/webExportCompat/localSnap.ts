@@ -33,6 +33,20 @@ export function isIdentityTransform(value: string | null | undefined): boolean {
   return Math.abs(a - 1) < eps && Math.abs(d - 1) < eps && Math.abs(b) < eps && Math.abs(c) < eps && Math.abs(e) < eps && Math.abs(f) < eps
 }
 
+/**
+ * True for a matrix that only translates (scale 1, no rotation): measured in slice final28 (social-reel info card, FadeIn `translateY`): a browser
+ * does NOT start a new snapping space at such a node, it rounds the layout position in the space above and adds the translation afterwards.
+ */
+export function isTranslateOnly(value: string | null | undefined): boolean {
+  if (!value || value === 'none') return true
+  const m = /^matrix\(([^)]*)\)$/.exec(value.trim())
+  if (!m) return false
+  const n = m[1].split(',').map((v) => parseFloat(v))
+  if (n.length !== 6 || n.some((v) => Number.isNaN(v))) return false
+  const eps = 1e-6
+  return Math.abs(n[0] - 1) < eps && Math.abs(n[3] - 1) < eps && Math.abs(n[1]) < eps && Math.abs(n[2]) < eps
+}
+
 const ATTR = 'data-export-local-snap'
 
 interface Saved {
@@ -59,12 +73,21 @@ function restoreAll(root: Element): void {
   })
 }
 
-/** The nearest element (`el` itself included, `stop` excluded) whose transform is not the identity, else null. */
+/** The nearest element (`el` itself included, `stop` excluded) whose transform scales / rotates (a pure translation is not a snapping space), else null. */
 function snapSpace(el: HTMLElement, stop: Element | null): HTMLElement | null {
   for (let p: HTMLElement | null = el; p && p !== stop; p = p.parentElement) {
-    if (!isIdentityTransform(getComputedStyle(p).transform)) return p
+    if (!isTranslateOnly(getComputedStyle(p).transform)) return p
   }
   return null
+}
+
+/** Runs `fn` with the transform of every translate-only element between `el` (included) and `space` (excluded) switched off: their translation is added after the browser's rounding. */
+function withoutTranslations<T>(el: HTMLElement, space: HTMLElement, fn: () => T): T {
+  const kept: Array<[HTMLElement, string]> = []
+  for (let p: HTMLElement | null = el; p && p !== space; p = p.parentElement) {
+    if (p.style.transform && getComputedStyle(p).transform !== 'none') { kept.push([p, p.style.transform]); p.style.transform = 'none' }
+  }
+  try { return fn() } finally { for (const [p, t] of kept) p.style.transform = t }
 }
 
 /** Product of the x scale of every transformed ancestor above `node` (pure scale/translate chains; anything else gives null = leave alone). */
@@ -148,8 +171,7 @@ function applyBoxes(root: HTMLElement, stop: Element | null): number {
     const keepOwn = el.style.transform
     space.style.transform = 'none'
     if (own) el.style.transform = 'none'
-    const sr = space.getBoundingClientRect()
-    const er = el.getBoundingClientRect()
+    const { sr, er } = withoutTranslations(parent, space, () => ({ sr: space.getBoundingClientRect(), er: el.getBoundingClientRect() }))
     space.style.transform = keepSpace
     if (own) el.style.transform = keepOwn
     const left = (er.left - sr.left) / kp
@@ -211,12 +233,14 @@ export function applyExportLocalSnap(root: HTMLElement): number {
     if (kp === null) return null
     const keep = node.style.transform
     node.style.transform = 'none'
-    const nr = node.getBoundingClientRect()
-    // the text's own box (first line): its top is the line box top plus a whole half-leading, so rounding it is rounding the line box
-    const range = document.createRange()
-    range.selectNodeContents(text)
-    const rects = range.getClientRects()
-    const er = rects.length > 0 ? rects[0] : range.getBoundingClientRect()
+    const { nr, er } = withoutTranslations(el, node, () => {
+      const nr = node.getBoundingClientRect()
+      // the text's own box (first line): its top is the line box top plus a whole half-leading, so rounding it is rounding the line box
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      const rects = range.getClientRects()
+      return { nr, er: rects.length > 0 ? rects[0] : range.getBoundingClientRect() }
+    })
     node.style.transform = keep
     return { node, top: (er.top - nr.top) / kp, left: (er.left - nr.left) / kp }
   }

@@ -88,23 +88,51 @@ export interface FitRect {
   dh: number
 }
 
-/** `object-fit` of an image of natural size (iw, ih) in a box (w, h), `object-position: 50% 50%`. */
-export function objectFitRect(fit: string, iw: number, ih: number, w: number, h: number): FitRect | null {
+export interface ObjectPosition {
+  /** `%` of the free space or `px` offset, per axis */
+  x: { value: number; unit: '%' | 'px' }
+  y: { value: number; unit: '%' | 'px' }
+}
+
+/** A computed `object-position` ("50% 50%", "10px 20%", "0px 0px"); null when it uses anything else. */
+export function parseObjectPosition(value: string | null | undefined): ObjectPosition | null {
+  if (!value) return { x: { value: 50, unit: '%' }, y: { value: 50, unit: '%' } }
+  const parts = value.trim().split(/\s+/)
+  if (parts.length !== 2) return null
+  const one = (v: string): { value: number; unit: '%' | 'px' } | null => {
+    const m = /^(-?\d*\.?\d+)(%|px)$/.exec(v)
+    return m ? { value: parseFloat(m[1]), unit: m[2] as '%' | 'px' } : null
+  }
+  const x = one(parts[0])
+  const y = one(parts[1])
+  return x && y ? { x, y } : null
+}
+
+const place = (free: number, p: { value: number; unit: '%' | 'px' }) => (p.unit === '%' ? (free * p.value) / 100 : p.value)
+
+/**
+ * `object-fit` of an image of natural size (iw, ih) in a box (w, h) with an `object-position` (default 50% 50%). `none` draws the natural size,
+ * `scale-down` the smaller of `none` and `contain`; `cover` crops the source, the others place the destination rectangle.
+ */
+export function objectFitRect(fit: string, iw: number, ih: number, w: number, h: number, position: ObjectPosition = { x: { value: 50, unit: '%' }, y: { value: 50, unit: '%' } }): FitRect | null {
   if (!(iw > 0) || !(ih > 0) || !(w > 0) || !(h > 0)) return null
   if (fit === 'fill' || fit === '') return { sx: 0, sy: 0, sw: iw, sh: ih, dx: 0, dy: 0, dw: w, dh: h }
   if (fit === 'cover') {
     const k = Math.max(w / iw, h / ih)
     const sw = w / k
     const sh = h / k
-    return { sx: (iw - sw) / 2, sy: (ih - sh) / 2, sw, sh, dx: 0, dy: 0, dw: w, dh: h }
+    // `%` positions the crop window in the source; a `px` position on a cropped axis is not drawn here
+    if (position.x.unit !== '%' || position.y.unit !== '%') return null
+    return { sx: (iw - sw) * (position.x.value / 100), sy: (ih - sh) * (position.y.value / 100), sw, sh, dx: 0, dy: 0, dw: w, dh: h }
   }
-  if (fit === 'contain') {
-    const k = Math.min(w / iw, h / ih)
-    const dw = iw * k
-    const dh = ih * k
-    return { sx: 0, sy: 0, sw: iw, sh: ih, dx: (w - dw) / 2, dy: (h - dh) / 2, dw, dh }
-  }
-  return null
+  let k: number
+  if (fit === 'contain') k = Math.min(w / iw, h / ih)
+  else if (fit === 'none') k = 1
+  else if (fit === 'scale-down') k = Math.min(1, w / iw, h / ih)
+  else return null
+  const dw = iw * k
+  const dh = ih * k
+  return { sx: 0, sy: 0, sw: iw, sh: ih, dx: place(w - dw, position.x), dy: place(h - dh, position.y), dw, dh }
 }
 
 /** CSS properties the canvas painter does not reproduce: a card using one of them keeps the DOM path. */
@@ -118,4 +146,17 @@ export function paintableStyle(cs: { filter: string; transform: string; boxShado
   if (parseFloat(cs.borderTopWidth) > 0) return false
   if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/^linear-gradient\(/i.test(cs.backgroundImage)) return false
   return true
+}
+
+/** The first property of `cs` the canvas painter does not reproduce (for the harness / diagnostics), or 'none'. */
+export function unpaintableProp(cs: Parameters<typeof paintableStyle>[0]): string {
+  if (cs.filter && cs.filter !== 'none') return `filter ${cs.filter.slice(0, 30)}`
+  if (cs.transform && cs.transform !== 'none') return 'transform'
+  if (cs.boxShadow && cs.boxShadow !== 'none') return 'box-shadow'
+  if (cs.clipPath && cs.clipPath !== 'none') return 'clip-path'
+  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') return `mix-blend-mode ${cs.mixBlendMode}`
+  if (cs.textDecorationLine && cs.textDecorationLine !== 'none') return 'text-decoration'
+  if (parseFloat(cs.borderTopWidth) > 0) return 'border'
+  if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/^linear-gradient\(/i.test(cs.backgroundImage)) return `background-image ${cs.backgroundImage.slice(0, 30)}`
+  return 'none'
 }

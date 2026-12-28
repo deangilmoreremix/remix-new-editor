@@ -35,6 +35,7 @@ const IMG: Record<'logo' | 'product' | 'service', string> = { logo: svg(600, 200
 const w = window as unknown as Record<string, unknown>
 w.__noFixtures = () => { IMG.logo = ''; IMG.product = ''; IMG.service = ''; return true } // slice final25: designs without brand pictures (placeholder + label paths)
 w.__localSnap = setExportLocalSnapEnabled; w.__boxSnap = setExportLocalBoxSnapEnabled; w.__premul = setPremultipliedGradientEnabled; w.__pixAlign = setPixelAlignEnabled // slice final25
+w.__masonryUnsupported = (reason: string) => { ((w.__mu as string[] | undefined) ?? (w.__mu = [])).push(reason) } // slice final28: why a masonry card fell back to the DOM path
 w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards
 // Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
 // displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).

@@ -16,7 +16,7 @@ export function snapShift(value: number): number {
 }
 
 const ATTR = 'data-export-pixel-align'
-const PROPS = ['position', 'left', 'top', 'paddingLeft'] as const
+const PROPS = ['position', 'left', 'top', 'paddingLeft', 'paddingTop', 'marginBottom'] as const
 
 function restore(el: HTMLElement): void {
   const saved = el.getAttribute(ATTR)
@@ -35,15 +35,35 @@ export function setPixelAlignEnabled(value: boolean): void {
   enabled = value
 }
 
-function identityChain(el: HTMLElement): boolean {
+/**
+ * True when every transformed ancestor of `el` is a pure uniform scale plus translation (a settling spring is such a chain for its whole run; slice
+ * final28 measured the layer resample on the entrance frames 14 to 30, where the group is scaled 0.86 to 1). Anything rotated / skewed / scaled unevenly
+ * is left alone.
+ */
+function uniformScaleChain(el: HTMLElement): boolean {
   for (let p: HTMLElement | null = el; p; p = p.parentElement) {
     const t = getComputedStyle(p).transform
     if (!t || t === 'none') continue
     const m = new DOMMatrix(t)
-    // a settling spring is within a few thousandths of the identity for several frames before it ends
-    if (!(m.is2D && Math.abs(m.a - 1) < 0.002 && Math.abs(m.d - 1) < 0.002 && Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && Math.abs(m.e) < 0.05 && Math.abs(m.f) < 0.05)) return false
+    if (!(m.is2D && m.a > 0 && Math.abs(m.a - m.d) < 1e-6 && Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6)) return false
   }
   return true
+}
+
+function isIdentityMatrix(t: string): boolean {
+  const m = new DOMMatrix(t)
+  return Math.abs(m.a - 1) < 1e-6 && Math.abs(m.d - 1) < 1e-6 && Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && Math.abs(m.e) < 1e-6 && Math.abs(m.f) < 1e-6
+}
+
+/** Product of the scales of the transformed ancestors (1 for a plain layout). */
+function chainScale(el: HTMLElement): number {
+  let k = 1
+  for (let p: HTMLElement | null = el; p; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    if (!t || t === 'none') continue
+    k *= new DOMMatrix(t).a
+  }
+  return k
 }
 
 function firstGlyphLeft(el: HTMLElement): number | null {
@@ -64,12 +84,32 @@ function firstGlyphLeft(el: HTMLElement): number | null {
  */
 export function alignClipTextBox(el: HTMLElement): boolean {
   restore(el)
-  if (!enabled || typeof DOMMatrix === 'undefined' || typeof el.getBoundingClientRect !== 'function' || !identityChain(el)) return false
+  if (!enabled || typeof DOMMatrix === 'undefined' || typeof el.getBoundingClientRect !== 'function' || !uniformScaleChain(el)) return false
   const cs = getComputedStyle(el)
   const r0 = el.getBoundingClientRect()
-  const dy = snapShift(r0.top)
+  // the rect is in device px: a move of `d` device px is `d / k` px in the block's own (scaled) space
+  const k = chainScale(el)
+  // The browser rounds the block top in the space of the nearest transformed ancestor (the whole device space when there is none) and keeps its fractional
+  // offsets under the scale, so the glyphs move by that rounding only (`glyphDy`, in that space). The BOX then goes to the whole device pixel above it
+  // (floor) and its top padding grows by the same amount, so the layer the renderer draws for the clipped text is composited 1:1 without moving a glyph.
+  let space: HTMLElement | null = null
+  for (let p: HTMLElement | null = el.parentElement; p; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    if (t && t !== 'none' && !isIdentityMatrix(t)) { space = p; break }
+  }
+  let topLocal = r0.top
+  if (space) {
+    const keepT = space.style.transform
+    space.style.transform = 'none'
+    topLocal = el.getBoundingClientRect().top - space.getBoundingClientRect().top
+    space.style.transform = keepT
+  }
+  const glyphDy = snapShift(topLocal)
+  const boxTop = r0.top + glyphDy * k
+  const boxDy = (Math.floor(boxTop + 1e-6) - boxTop) / k
+  const dy = glyphDy + boxDy
   const saved: Record<string, string> = {}
-  for (const k of PROPS) saved[k] = el.style[k]
+  for (const key of PROPS) saved[key] = el.style[key]
   el.setAttribute(ATTR, JSON.stringify(saved))
   if (cs.position === 'static') el.style.position = 'relative'
   const baseTop = parseFloat(cs.top)
@@ -77,9 +117,13 @@ export function alignClipTextBox(el: HTMLElement): boolean {
   const bt = Number.isNaN(baseTop) ? 0 : baseTop
   const bl = Number.isNaN(baseLeft) ? 0 : baseLeft
   el.style.top = `${+(bt + dy).toFixed(4)}px`
+  if (Math.abs(boxDy) > 0.0005) {
+    el.style.paddingTop = `${+((parseFloat(cs.paddingTop) || 0) - boxDy).toFixed(4)}px`
+    el.style.marginBottom = `${+((parseFloat(cs.marginBottom) || 0) + boxDy).toFixed(4)}px`
+  }
   // horizontal: box to the whole pixel on its left (floor), glyphs unchanged
   const g0 = firstGlyphLeft(el)
-  const dx = Math.floor(r0.left + 1e-6) - r0.left
+  const dx = (Math.floor(r0.left + 1e-6) - r0.left)
   if (g0 !== null && Math.abs(dx) > 0.005) {
     const pad0 = parseFloat(cs.paddingLeft) || 0
     const b0 = r0.left
@@ -94,9 +138,69 @@ export function alignClipTextBox(el: HTMLElement): boolean {
       if (Number.isFinite(p) && p >= 0 && p <= 64) {
         el.style.paddingLeft = `${+(pad0 + p).toFixed(4)}px`
         const g2 = firstGlyphLeft(el) ?? g0
-        el.style.left = `${+(bl + (g0 - g2)).toFixed(4)}px`
+        el.style.left = `${+(bl + (g0 - g2) / k).toFixed(4)}px`
       } else el.style.paddingLeft = saved.paddingLeft
     } else el.style.paddingLeft = saved.paddingLeft
   }
+  return true
+}
+
+const ORIGIN_ATTR = 'data-export-origin-snap'
+const ORIGIN_PROPS = ['position', 'left', 'top', 'transformOrigin'] as const
+
+function restoreOrigin(el: HTMLElement): void {
+  const saved = el.getAttribute(ORIGIN_ATTR)
+  if (saved === null) return
+  try {
+    const o = JSON.parse(saved) as Record<string, string>
+    for (const k of ORIGIN_PROPS) el.style[k] = o[k] ?? ''
+  } catch { /* written by someone else */ }
+  el.removeAttribute(ORIGIN_ATTR)
+}
+
+/**
+ * Export only (slice final28): a browser snaps the layout box of a TRANSFORMED element to whole pixels in its parent's space (origin `round`, far edge
+ * `round(origin + size)`) and resolves `transform-origin` against that snapped box; the content inside keeps its fractional offsets from the snapped
+ * origin. The web renderer uses the exact box. With a 0.86 -> 1 entrance spring on a flex-centred group (scene-gradient-text-sweep) the exact and the
+ * snapped box differ by up to half a pixel in both axes, which is a whole-pixel text shift on some frames (1.3 to 1.7 % of the frame instead of 0.5 %).
+ *
+ * Moves `el` by `round(origin) - origin` (relative offset) and pins `transform-origin` to the centre of the snapped box. Only for an element whose
+ * ancestors up to `parent` are not transformed (their space is then the device space). Safe to call after every render. Returns true when it changed anything.
+ */
+export function snapTransformedOrigin(el: HTMLElement): boolean {
+  restoreOrigin(el)
+  const parent = el.parentElement
+  if (!enabled || !parent || typeof DOMMatrix === 'undefined' || typeof el.getBoundingClientRect !== 'function') return false
+  for (let p: HTMLElement | null = parent; p; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    if (t && t !== 'none') return false
+  }
+  const cs = getComputedStyle(el)
+  if (!cs.transform || cs.transform === 'none' || isIdentityMatrix(cs.transform)) return false
+  const keep = el.style.transform
+  el.style.transform = 'none'
+  const r = el.getBoundingClientRect()
+  const pr = parent.getBoundingClientRect()
+  el.style.transform = keep
+  const q = (v: number) => Math.round(v * 64) / 64
+  const left = r.left - pr.left
+  const top = r.top - pr.top
+  const l2 = Math.round(q(left))
+  const t2 = Math.round(q(top))
+  const w2 = Math.round(q(left + r.width)) - l2
+  const h2 = Math.round(q(top + r.height)) - t2
+  const dx = l2 - left
+  const dy = t2 - top
+  const saved: Record<string, string> = {}
+  for (const k of ORIGIN_PROPS) saved[k] = el.style[k]
+  el.setAttribute(ORIGIN_ATTR, JSON.stringify(saved))
+  if (cs.position === 'static') el.style.position = 'relative'
+  const bl = parseFloat(cs.left)
+  const bt = parseFloat(cs.top)
+  el.style.left = `${+((Number.isNaN(bl) ? 0 : bl) + dx).toFixed(4)}px`
+  el.style.top = `${+((Number.isNaN(bt) ? 0 : bt) + dy).toFixed(4)}px`
+  // only the default `50% 50%` is re-pinned (to the centre of the snapped box); an explicit origin keeps its value
+  const [ox, oy] = cs.transformOrigin.split(' ').map((v) => parseFloat(v))
+  if (Math.abs(ox - r.width / 2) < 0.01 && Math.abs(oy - r.height / 2) < 0.01) el.style.transformOrigin = `${+(w2 / 2).toFixed(4)}px ${+(h2 / 2).toFixed(4)}px`
   return true
 }
