@@ -18,7 +18,7 @@ generation". Without the key explanation those would mislead.
 | V1 | frontend | Create & Personalize, $47 | 13 min | ample |
 | V2 | oto1 /oto1/ | Create & Publish, $77 (21 studios) | 14 min | 17 min of studio reels |
 | V3 | oto2 /oto2/ | Marketing & Client Acquisition, $197 | 13 min | about 17 min |
-| V4 | oto3 /oto3/ | AI Agent Studio, $97 | 10 min | **about 3 min: gap** |
+| V4 | oto3 /oto3/ | AI Agent Studio, $97 | 10 min | tours 6 min, reels 3 min |
 | V5 | oto4 /oto4/ | Ultimate Editing & Viral, $127 | 10 min | 3 min of reels plus 55 min of timeline clips |
 | D1 | oto1 /ds1/ | $57 once, or $9.97/mo | 10 min | from V2 |
 | D2 | oto2 /ds2/ | $147 once, or $29.97/mo | 10 min | from V3 |
@@ -100,22 +100,37 @@ Every chosen clip gets a frame check for key or credit screens.
 Stock footage is not needed. Many clips are 720p; deliver at 1080p and accept some
 softness. Reel narration is kept where it reads well; its voice must match the new one.
 
-### OTO3 gap
-Only the director, motion-director and video-agent reels and a few short loops exist.
-The `director-*` timeline clips show the Timeline Editor's Director stage, not confirmed
-to be the OTO3 studio. Choices: record about 6 minutes of the three agent studios
-(recommended), or make V4 and D3 about 5 minutes from what exists.
+### Feature tours (every offer)
+The public `tour-videos` bucket holds a full tour per studio (base URL in
+`src/data/guideVideos.json`): silent, 1440 wide, captions burned in. About 80 minutes
+across the five offers. These are the backbone, with reels for openings and montages.
+Their scripts (`scripts/guide-videos/narration/`) are the starting voiceover text.
+
+This replaces the earlier "OTO3 gap": tours, reels and timeline clips are enough for
+all offers, so no new recording is planned.
+
+## Feature coverage rule
+See `2026-12-28-smartvid-vsl-feature-audit.md`: 914 features (147 front end, 319 OTO1,
+302 OTO2, 53 OTO3, 93 OTO4). Every one appears in its offer video. The main ones are
+demonstrated and narrated; the rest appear as on-screen feature lists beside the
+footage of their studio. Downsells carry the same list. A script is not approved until
+every box in its section is ticked. 28 entries mention keys, providers or credits and
+are reworded. Studio notes and limitations are checked before a claim is made.
+
+Director (OTO3) needs a video loaded from the Render studio, which is not listed in any
+offer. Confirm buyers have it before the video shows Director.
 
 ## Tools and budget
-- New voiceover only for openings, bridges, offers and closes, about 7,600 words or
-  43,000 ElevenLabs credits (estimate). About 74,000 are left this cycle. Voicing all
-  145 minutes afresh would not fit. OpenAI TTS is the fallback.
+- The tours are silent, so the five main videos need voiceover nearly throughout.
+  Downsells and the bundle reuse that audio. Estimate: about 72,000 ElevenLabs credits
+  against about 74,000 left, so no room for retakes. Buy more, wait for the reset, or
+  use OpenAI TTS for drafts.
 - Music: ElevenLabs or Pixabay, ducked under speech, final loudness -14 LUFS.
 - Render: HyperFrames (installed) or Remotion (needs install). Recommendation: HyperFrames.
 - No generated video clips. Any paid generation is quoted first.
 
 ## Order of work
-1. Clip log: every finished clip mapped to a video, with key/credit screens marked.
+1. Clip log: every feature mapped to a clip, with key/credit screens marked.
 2. V1 script, then a 60-90 s sample. Approve voice and look.
 3. V1-V5 in turn, then D1-D4, then B1.
 4. Each: 1080p MP4, captions, chapters, poster, script file, in `projects/<name>/`.
@@ -135,5 +150,5 @@ The pages state that AI provider charges are billed separately. The videos will 
 mention it, by the owner's choice; a viewer who only watches will not learn it there.
 
 ## Open decisions
-1. OTO3: record new footage (recommended) or make V4 and D3 shorter.
+1. Lengths: keep as tabled (recommended), or stretch V3 (302 features) to 15 minutes.
 2. Voiceover only (recommended) or presenter; HyperFrames (recommended) or Remotion.
