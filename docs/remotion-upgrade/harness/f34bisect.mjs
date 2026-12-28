@@ -10,7 +10,7 @@ const T = Number(tArg), W = 960, H = 540
 const [x0, y0, x1, y1] = (cropArg ?? `0,0,${W},${H}`).split(',').map(Number)
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const pg = await browser.newPage({ viewport: { width: 1000, height: 1800 } })
-pg.on('console', (c) => { if (process.env.CONSOLE) console.log('c:', c.text().slice(0, 200)) })
+if (process.env.INIT_SCRIPT) await pg.addInitScript(process.env.INIT_SCRIPT); pg.on('console', (c) => { if (process.env.CONSOLE) console.log('c:', c.text().slice(0, Number(process.env.CONSOLE) || 200)) })
 await pg.goto(`http://localhost:${process.env.PORT}/ml.html`, { waitUntil: 'networkidle', timeout: 180000 }); await pg.waitForFunction(() => window.__ready === true)
 const anim = { id: `la-${id.replace(/\W/g, '_')}`, blockId: id, placement: 'overlay', title: id, startFrame: 0, durationInFrames: 90, props: {} }
 const t0 = Date.now()
