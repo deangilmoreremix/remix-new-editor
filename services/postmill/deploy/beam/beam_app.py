@@ -60,6 +60,10 @@ ENV = {
     "SMARTVIDEO_SCALE_TO_ZERO": "1",
     # No Postmill login page, popup, company prompt or setup wizard: the SmartVideo sign-in is passed along (patch 0006).
     "SMARTVIDEO_SSO": "1",
+    # The customer's own OpenAI key (Settings > AI) is the only AI key; the pod holds none (patch 0100).
+    "SMARTVIDEO_AI_PROVIDERS": "openai",
+    # Agent memory in the postmill schema, no DDL at runtime (patch 0013); the agents refuse to run without it (patch 0100).
+    "SMARTVIDEO_MASTRA_SCHEMA": "postmill",
     "UPLOAD_DIRECTORY": "/uploads",
     "POSTMILL_ALLOWED_DB_HOST": "bzxohkrxcwodllketcpz",
     "POSTMILL_ALLOWED_DB_NAME": "postgres",

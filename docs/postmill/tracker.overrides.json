@@ -3666,6 +3666,56 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-customer-ai-key",
+      "title": "The original Postmill AI agents on the customer's own OpenAI key only (PORT-FIX-05 part A, patch 0100): OpenAI-only provider list, key-only credentials, no platform key, honest missing-key state, fail-closed Mastra schema check, per-person and per-organization rate limit, step, token and time bounds",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0100-smartvideo-customer-ai-key.patch",
+            "symbol": "assertAgentRuntimeEnv"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/customerAiKeyPatch.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "note": "Patch 0100 applied after 0001-0091 with zero rejects, fuzz or offsets. The two pure modules (provider allow-list and key-only credentials and readiness; rate limit, bounds, timeout) run with plain vitest (31 tests) and again from the host test (9 tests, source pins included: no migration, no deployment key read, no confirmation gate touched). The Nest and frontend specs (organization settings service: list, refuse, encrypted at rest, never returned, no fallback; Mastra fail-closed; Settings > AI notice) are written but not run here. No live OpenAI call, database, browser or build; the 422, 429 and 503 answers are pinned in the source, not requested; the Mastra defaultOptions name was not type-checked."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-agent-brand-tools",
+      "title": "Brand memory and the SmartVideo tool registry for the original Postmill agents (PORT-FIX-05 part B, patch 0101): brand profile for content, media and ops specialists, SmartVideo tool paragraph from the registered names, embeddings only on the customer's own OpenAI account, entitlement-required answers",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0101-smartvideo-brand-memory-and-agent-tools.patch",
+            "symbol": "setBrandProfileResolver"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/brandMemoryPatch.test.ts",
+          "services/postmill/agent-tools/test/agentRegistry.test.ts"
+        ],
+        "note": "Patch 0101 generated against the stack through 0100 and applied with zero rejects, fuzz or offsets (apply-patches.sh onto a copy; vendor/postmill untouched). Specs run in the patched tree: brand-prompt, specialist-guide (real specialist builders, two organizations), embedding-gate, ai-model.provider (non-OpenAI embedding fallback now text-only), load.tools.service additions, ai-user brand DTO limits, plus the upstream rag and ai-rag specs for the text-only and pgvector-unavailable paths. Host specs run in both repositories: agent-tools agentRegistry.test.ts (registered through the real hook code, read routes against the host actor allow-list, paid tool starts nothing without SpendAuthorization, entitlement-required answers for all 21 tools) and muapi brandMemoryPatch.test.ts. KNOWN GAPS stated in PUBLISHING_ARCHITECTURE section 16: the three stock-search tools and the two project tools use host routes that accept no actor token (401), so they cannot work over the agent token until the hosts add them; 14 specs fail identically with and without 0101 in the patched tree. NOT VERIFIED: any live database or pgvector 0.8.0, migration 0002 on the real project, any AI provider or OpenAI call, the deployed backend, the web agent or brand settings UI in a browser, next build, the SpendAuthorization hand-off through upstream's confirmation re-run in the deployed backend."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }
