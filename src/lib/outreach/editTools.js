@@ -18,6 +18,8 @@
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
 import { framingOffset, fillScale } from './faceFrame.js';
 import { FINISH, normalizeFinish, finishWanted } from './finishFilters.js';
+import { normalizeVoiceovers, voiceoverTracks } from './audioInserts.js';
+import { normalizeOutput, isDefaultOutput } from './exportPlan.js';
 import { cleanTrack, trackPlan, segmentKeyframes } from './reframe.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
@@ -36,7 +38,7 @@ export const STICKERS = ['wave', 'thumbs up', 'clap', 'rocket', 'fire', 'party p
 export const LOWER_THIRD_TEMPLATE = 'classic-bar';
 
 export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, faceFrame: false, focal: null, follow: false, followHands: false, autoZoom: false, track: null, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
-export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null });
+export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null, voiceovers: [] });
 export const CAPTIONS = Object.freeze({ burn: false, preset: 'classic', position: 'bottom', color: '#FFFFFF', size: 5.5 });
 export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'office', color: '#20232a' });
 
@@ -44,8 +46,8 @@ export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'offic
 export function blankEdit() {
   return {
     trimStart: 0, trimEnd: null, cuts: [], before: null, after: null,
-    look: { ...LOOK }, audio: { ...AUDIO }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
-    overlays: [], broll: [], transition: 'none', quality: 'standard', v: 2,
+    look: { ...LOOK }, audio: { ...AUDIO, voiceovers: [] }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
+    overlays: [], broll: [], transition: 'none', quality: 'standard', output: normalizeOutput(), v: 2,
   };
 }
 
@@ -85,6 +87,7 @@ export function normalizeEdit(e = {}) {
       volume: clamp(e.audio?.volume, 0, 1, 1),
       louder: !!e.audio?.louder,
       music: e.audio?.music && okUrl(e.audio.music.src) ? { src: e.audio.music.src, name: String(e.audio.music.name || 'Music').slice(0, 80), volume: clamp(e.audio.music.volume, 0, 1, 0.15), duration: clamp(e.audio.music.duration, 0, 1e5, 0) } : null,
+      voiceovers: normalizeVoiceovers(e.audio?.voiceovers),
     },
     captions: { ...b.captions, ...(e.captions || {}), burn: !!e.captions?.burn, size: clamp(e.captions?.size, 2, 12, 5.5) },
     background: { ...b.background, ...(e.background || {}) },
@@ -93,9 +96,12 @@ export function normalizeEdit(e = {}) {
     broll: Array.isArray(e.broll) ? e.broll.filter((o) => o && o.id && (o.src || o.kind === 'website')) : [],
     transition: TRANSITIONS.some(([k]) => k === e.transition) ? e.transition : 'none',
     quality: QUALITY.some(([k]) => k === e.quality) ? e.quality : 'standard',
+    output: normalizeOutput(e.output),
     v: 2,
   };
 }
+
+export { savedClip } from './savedClip.js'; // lives in its own tiny module so the studio can save clips before this file is loaded
 
 /** Is this addition filled in per prospect (so it must not be burned into the video)? */
 export const isPersonal = (o) => o?.kind === 'website' || /\{\{\s*\w+\s*\}\}/.test(`${o?.text || ''} ${o?.title || ''}`);
@@ -107,8 +113,8 @@ export function hasRenderableEdits(edit, main) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   const cut = !(segs.length === 1 && segs[0].src === main.src && segs[0].from === 0 && Math.abs(segs[0].to - main.duration) < 0.05);
-  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || finishWanted(e.finish)
-    || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard';
+  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || e.audio.voiceovers.length > 0 || finishWanted(e.finish)
+    || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard' || !isDefaultOutput(e.output);
 }
 
 // ---------------------------------------------------------------- silences, captions, chapters
@@ -389,7 +395,7 @@ const aspectRatio = (a) => { const [w, h] = String(a).split(':').map(Number); re
  * @param o.lines  caption lines in the main video's time (draft.captions.lines), for burned-in captions
  * @returns {{ project, segs, seconds, aspect }}
  */
-export function editProject({ main, edit, lines = [] }) {
+export function editProject({ main, edit, lines = [], voiceovers = true }) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   if (!segs.length) throw new Error('Nothing is left to keep. Undo a cut or the trim.');
@@ -435,6 +441,9 @@ export function editProject({ main, edit, lines = [] }) {
     const len = e.audio.music.duration > 0 ? Math.min(seconds, e.audio.music.duration) : seconds;
     tracks.push({ id: 'track-music', type: 'audio', name: 'Music', muted: false, solo: false, items: [{ id: 'music', type: 'audio', src: e.audio.music.src, start: 0, end: round(len), volume: e.audio.music.volume }] });
   }
+  // With `voiceovers: false` they are left out of the render: when parts are re-ordered or a freeze frame is added they are mixed in after
+  // the finishing pass instead (mediaTools.finishVideo), so they play in one piece.
+  if (voiceovers) tracks.push(...voiceoverTracks(e, seconds));
   return { project: { title: 'Outreach edit', timelineSeconds: seconds, tracks }, segs, seconds, aspect };
 }
 
@@ -456,7 +465,7 @@ export function personalTracks(edit, T, { fallbackShot = '' } = {}) {
 /** A key for the recipe as rendered: when it equals the last applied key, the video is up to date. */
 export function recipeKey(edit, sourceUrl) {
   const e = normalizeEdit(edit);
-  return JSON.stringify([sourceUrl, e.trimStart, e.trimEnd, e.cuts, e.look, e.audio, e.captions, e.background, e.finish, e.overlays.filter((o) => !isPersonal(o)), e.broll.filter((o) => !isPersonal(o)), e.transition, e.quality, e.before?.src || null, e.after?.src || null]);
+  return JSON.stringify([sourceUrl, e.trimStart, e.trimEnd, e.cuts, e.look, e.audio, e.captions, e.background, e.finish, e.overlays.filter((o) => !isPersonal(o)), e.broll.filter((o) => !isPersonal(o)), e.transition, e.quality, e.before?.src || null, e.after?.src || null, ...(isDefaultOutput(e.output) ? [] : [e.output])]);
 }
 
 /** The background pass's cache key (the MediaPipe pass is redone only when these change). */
