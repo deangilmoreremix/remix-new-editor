@@ -40,7 +40,7 @@
     "On small screens a Filters button opens a bottom sheet with the same controls and an Apply Filters button.",
     "Hero counters, auto-rotating trending preview and Hero/Feed scroll dots.",
     "Rails: Trending (top 20), Categories pills that filter, and Providers counts.",
-    "Prompt viewer: full prompt with Copy Prompt and Create This Style.",
+    "Image viewer: click a picture card to zoom, edit, download, personalize or put it on a video page.",
     "Mobile Filters sheet, Reset All Filters and Retry on errors."
   ],
   "featureExplanations": [
@@ -129,11 +129,11 @@
       "restrictions": "Provider cards are informational; use the Model drop-down to filter by one."
     },
     {
-      "feature": "Prompt viewer",
-      "explanation": "\"View Full Prompt ›\" on a long prompt, or a video card from the Trending rail, opens a detail viewer. It shows the title, full prompt, model, author, category, date and tags. A video prompt also plays its video. The viewer's buttons are \"Copy Prompt\" (toast \"Prompt copied!\", or \"Failed to copy\") and \"Create This Style\".",
-      "whyToUse": "Read a long prompt in full and act on it without leaving the viewer.",
-      "inputRequired": "None",
-      "restrictions": "The viewer for a text-only prompt has no picture. Close it with Escape or its close button."
+      "feature": "Image viewer",
+      "explanation": "Click a picture card, a Trending tile or \"View Full Prompt ›\" to open the viewer. Around the picture: Improve Picture, Zoom & View, Info, Full screen, zoom, rotate, flip, Edit with AI, Remove Background, Before / After, Crop and Restore Original. Beside it: the prompt, Download image, Get link, Publish to Social, Copy Prompt, Personalize, Video Pages, Create This Style, Regenerate, Save to Assets, Source and Edit image (Photo Editor). Use the arrows to step through the pictures in the list.",
+      "whyToUse": "Look closely at a picture and act on it without leaving the feed.",
+      "inputRequired": "A picture from the feed.",
+      "restrictions": "Editing tools need the picture's site to allow it; otherwise a message says so. Edits never change the original. Video cards open the video viewer."
     },
     {
       "feature": "Filters bottom sheet and empty states",
