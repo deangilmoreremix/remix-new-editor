@@ -1,5 +1,7 @@
-// The only public listener of the hosted SmartCut. It signs users in with the host site's one-use token, then proxies each request to
-// that user's own editor (pool.mjs). An editor runs its user's code, so nothing it sends back may change the gate's cookies or headers.
+// The only public listener of the hosted SmartCut. It signs users in with the host site's one-use token (exchange.js), then proxies
+// each request to that user's own editor (pool.mjs). An editor runs its user's code, so nothing it sends back may change the gate's
+// cookies or headers.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { Transform } from 'node:stream';
@@ -23,6 +25,9 @@ const STILLS_BUSY = 'Too many previews at once, try again in a moment';
 const MAX_JOB_ANSWER = 1024 * 1024;
 const POLL_MS = 5000;
 const SHIM = readFileSync(new URL('shim.js', import.meta.url), 'utf8');
+const EXCHANGE = readFileSync(new URL('exchange.js', import.meta.url), 'utf8');
+// A token is a few hundred bytes.
+const MAX_TOKEN = 4096;
 const HOP_BY_HOP = ['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'proxy-connection', 'te', 'trailer',
   'transfer-encoding', 'upgrade'];
 // Never passed to an editor: cookies (the session is one), the gate's own headers, and anything that would make it answer with
@@ -56,6 +61,39 @@ const OPENER_POLICY = 'same-origin';
 const page = (text) => '<!doctype html><meta charset="utf-8"><title>SmartCut</title>'
   + '<body style="margin:0;padding:64px 24px;background:#111214;color:#fff;font:600 16px system-ui,sans-serif;text-align:center">'
   + `<p>${text}</p>`;
+
+/** The page that signs a user in, and the policy under which it runs that one script and asks nothing but the gate. */
+function exchangePage(siteOrigins, framing) {
+  const config = JSON.stringify({ siteOrigins, reopen: REOPEN }).replaceAll('<', '\\u003c');
+  const script = `(() => {\n${EXCHANGE}\nsmartcutExchange(window, ${config});\n})();`;
+  return {
+    html: page('').replace('<p></p>', '') + `<script>${script}</script>`,
+    policy: `default-src 'none'; script-src 'sha256-${createHash('sha256').update(script).digest('base64')}'; style-src 'unsafe-inline'; `
+      + `connect-src 'self'; base-uri 'none'; form-action 'none'; ${framing}`,
+  };
+}
+
+/** The whole body as text, or null if it is longer than `most` bytes or does not arrive in time. */
+function readText(req, most, ms) {
+  return new Promise((resolve) => {
+    const chunks = [];
+    let size = 0;
+    const done = (text) => {
+      clearTimeout(timer);
+      req.off('data', take);
+      resolve(text);
+    };
+    const take = (chunk) => {
+      size += chunk.length;
+      if (size > most) done(null);
+      else chunks.push(chunk);
+    };
+    const timer = setTimeout(() => done(null), ms);
+    req.on('data', take);
+    req.once('end', () => done(Buffer.concat(chunks).toString('utf8')));
+    req.once('close', () => done(null));
+  });
+}
 
 const hasBody = (req) => req.headers['content-length'] !== undefined || req.headers['transfer-encoding'] !== undefined;
 
@@ -105,6 +143,7 @@ export function createGate({
   const { origin, host } = new URL(publicOrigin);
   const sites = siteOrigins.map((site) => new URL(site).origin);
   const framing = `frame-ancestors ${sites.join(' ') || "'none'"}`;
+  const signIn = exchangePage(sites, framing);
   const used = new Map(); // token jti -> its exp, for as long as the token would still verify
 
   /** The status of a job, asked of the editor that runs it: never through the pool, which would start a new one. */
@@ -153,17 +192,27 @@ export function createGate({
     discard(req);
   }
 
-  function exchange(req, res, query) {
-    if (req.method !== 'GET') { reply(req, res, 405); return; }
-    const claims = verifyToken(new URLSearchParams(query).get('token'), secret, origin, now());
+  async function exchange(req, res) {
+    if (req.method === 'GET') {
+      reply(req, res, 200, signIn.html, {
+        'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': signIn.policy, 'Referrer-Policy': 'no-referrer',
+      });
+      return;
+    }
+    if (req.method !== 'POST') { reply(req, res, 405); return; }
+    // Only the page above may sign anyone in. Another site's page or form names itself here (or, in a browser too old for that, says
+    // nothing), and is refused before its token counts as used.
+    if (req.headers.origin !== origin || (req.headers['sec-fetch-site'] ?? 'same-origin') !== 'same-origin') {
+      reply(req, res, 403, 'Forbidden');
+      return;
+    }
+    const claims = verifyToken(await readText(req, MAX_TOKEN, unreadBodyMs), secret, origin, now());
     for (const [jti, exp] of used) if (exp <= Math.floor(now() / 1000)) used.delete(jti);
     if (!claims || used.has(claims.jti)) { reply(req, res, 401, REOPEN); return; }
     used.set(claims.jti, claims.exp);
     const key = userKey(claims.sub);
     const last = cookiesNamed(req, 'sc_last');
-    reply(req, res, 302, '', {
-      Location: '/',
-      'Referrer-Policy': 'no-referrer',
+    reply(req, res, 204, '', {
       'Set-Cookie': [cookie('sc_session', signSession(claims.sub, secret, origin, now()), SESSION_SECONDS), cookie('sc_last', key, LAST_SECONDS)],
       // The browser may hold another user's data for this address. A second sc_last is not the gate's doing, so it counts as that.
       ...(last.length === 1 && last[0] === key ? {} : { 'Clear-Site-Data': '"cache", "storage"' }),
@@ -332,7 +381,7 @@ export function createGate({
     if (req.headers['sec-fetch-dest'] === 'document') { reply(req, res, 403, OUTSIDE); return; }
     // A service worker would stay in the browser and see the next user's requests.
     if (req.headers['service-worker'] !== undefined) { reply(req, res, 403); return; }
-    if (path === '/_gate/exchange') { exchange(req, res, queryAt < 0 ? '' : req.url.slice(queryAt + 1)); return; }
+    if (path === '/_gate/exchange') { await exchange(req, res); return; }
     if (path === '/_gate/logout') { logout(req, res); return; }
 
     const sessions = cookiesNamed(req, 'sc_session').map((value) => verifySession(value, secret, origin, now())).filter(Boolean);

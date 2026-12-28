@@ -1,4 +1,6 @@
 /* global Netlify, Headers, AbortSignal */
+import { publicPagePolicy } from '../../src/lib/landingPages/calendarHosts.js';
+
 /**
  * Netlify Edge Function for video landing pages (/p/<slug>).
  *
@@ -11,6 +13,7 @@
  *    rule sends X-Frame-Options: SAMEORIGIN, and Netlify merges header rules
  *    instead of overriding them, so framing headers are rewritten here. Only
  *    the embed variant is relaxed; a normal page stays unframeable.
+ * 3. Frames: either way the page may frame only booking calendars and video players (publicPagePolicy).
  */
 const ID = /^[A-Za-z0-9_-]{8,32}$/;
 // A custom link name (VP-105): lowercase letters, digits and single hyphens, 3-60 characters. Looked up on the `slug` column.
@@ -86,10 +89,9 @@ export default async (request, context) => {
   const response = await context.next();
   const headers = new Headers(response.headers);
 
-  if (url.searchParams.get('embed') === '1') {
-    headers.delete('x-frame-options');
-    headers.set('content-security-policy', 'frame-ancestors *');
-  }
+  const anywhere = url.searchParams.get('embed') === '1';
+  if (anywhere) headers.delete('x-frame-options');
+  headers.set('content-security-policy', publicPagePolicy(headers.get('content-security-policy'), { anywhere }));
 
   const type = headers.get('content-type') || '';
   const id = decodeURIComponent(url.pathname.replace(/^\/p\//, '').split('/')[0] || '');

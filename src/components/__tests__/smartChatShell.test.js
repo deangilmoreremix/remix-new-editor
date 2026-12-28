@@ -9,7 +9,7 @@ const upgrade = vi.fn(async () => false);
 vi.mock('../../lib/clerkEntitlements.js', () => ({ openUpgradePrompt: (...args) => upgrade(...args) }));
 
 const EDITOR = 'https://editor.example.test';
-const SESSION = `${EDITOR}/_gate/exchange?token=abc`;
+const SESSION = `${EDITOR}/_gate/exchange`;
 const MIN = 60_000;
 
 let listeners;
@@ -31,7 +31,17 @@ function fakeClerk(user = { id: 'user_1' }) {
 
 const settle = () => vi.advanceTimersByTimeAsync(10);
 
-async function mountShell({ dev = false, url = '' } = {}, args) {
+/** What the gate's page and then the editor do in the frame. Returns what the shell posted to it. */
+async function signInto(el) {
+  const posted = vi.spyOn(frameOf(el).contentWindow, 'postMessage');
+  say(el, { type: 'smartcut.exchange' });
+  say(el, { type: 'smartcut.signed-in' });
+  frameOf(el).dispatchEvent(new Event('load'));
+  await vi.advanceTimersByTimeAsync(200);
+  return posted.mock.calls;
+}
+
+async function mountShell({ dev = false, url = '', signIn = true } = {}, args) {
   vi.resetModules();
   vi.stubEnv('DEV', dev);
   vi.stubEnv('VITE_VIDEO_AGENT_STUDIO_URL', url);
@@ -40,6 +50,7 @@ async function mountShell({ dev = false, url = '' } = {}, args) {
   document.body.appendChild(el);
   mounted.push(el);
   await settle();
+  if (signIn && src(el)?.startsWith(SESSION)) await signInto(el);
   return el;
 }
 
@@ -72,7 +83,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async (url, init) => {
     requests.push({ url: String(url), init });
     if (String(url) !== '/api/smartcut/session') return new Response(null, { status: 204 });
-    const [status, body] = answers.shift() ?? [200, { url: SESSION }];
+    const [status, body] = answers.shift() ?? [200, { url: SESSION, token: `token-${sessionRequests().length}` }];
     return new Response(JSON.stringify(body), { status });
   }));
 });
@@ -206,6 +217,58 @@ describe('SmartChat shell: opening', () => {
     await settle();
     expect(src(el)).toBe(SESSION);
     expect(sessionRequests()).toHaveLength(2);
+  });
+});
+
+describe('SmartChat shell: signing in to the editor', () => {
+  const TOKEN = (n = 1) => [{ type: 'smartcut.token', token: `token-${n}` }, EDITOR];
+  const opaque = (el) => frameOf(el).style.opacity === '1';
+  const tokens = (posted) => posted.mock.calls.filter(([data]) => data.type === 'smartcut.token');
+
+  it('gives the token to the gate\'s page only when it asks, once, and never in an address', async () => {
+    const el = await mountShell({ signIn: false });
+    const posted = vi.spyOn(frameOf(el).contentWindow, 'postMessage');
+    expect(src(el)).not.toContain('token');
+    say(el, { type: 'smartcut.exchange' }, { origin: 'https://evil.example.test' });
+    say(el, { type: 'smartcut.exchange' }, { source: window });
+    expect(tokens(posted)).toEqual([]);
+    say(el, { type: 'smartcut.exchange' });
+    say(el, { type: 'smartcut.exchange' });
+    expect(tokens(posted)).toEqual([TOKEN()]);
+  });
+
+  it('keeps the splash until the editor itself has loaded', async () => {
+    const el = await mountShell({ signIn: false });
+    frameOf(el).dispatchEvent(new Event('load')); // the gate's page
+    await vi.advanceTimersByTimeAsync(200);
+    expect(opaque(el)).toBe(false);
+    await signInto(el);
+    expect(opaque(el)).toBe(true);
+  });
+
+  it('shows the error with Retry when the token is refused or the page never answers; Retry brings a new token', async () => {
+    const el = await mountShell({ signIn: false });
+    say(el, { type: 'smartcut.refused' });
+    expect(src(el)).toBe('about:blank');
+    expect(panel(el).textContent).toContain('SmartChat did not load');
+    panel(el).querySelector('#va-retry').click();
+    await settle();
+    const posted = await signInto(el);
+    expect(posted).toContainEqual(TOKEN(2));
+    expect(opaque(el)).toBe(true);
+
+    el.cleanup();
+    el.remove();
+    const silent = await mountShell({ signIn: false });
+    frameOf(silent).dispatchEvent(new Event('load'));
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(panel(silent).textContent).toContain('SmartChat did not load');
+  });
+
+  it('does not frame an address that came without a token', async () => {
+    answers = [[200, { url: SESSION }]];
+    const el = await mountShell();
+    expect(panel(el).textContent).toContain('SmartChat did not load');
   });
 });
 

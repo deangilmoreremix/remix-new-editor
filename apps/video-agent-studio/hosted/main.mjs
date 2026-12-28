@@ -102,10 +102,11 @@ export async function start(
   logHardlinks();
   // Only to free disk space, and each editor start empties its own user's tmp, so a failure here does not keep the server down.
   await clearTmps(users).catch((error) => console.error('[gate] could not empty the tmp folders:', error.message));
+  const lowest = new Map(); // for watchDisk, across the editors of one user
   const pool = createPool({
     users, max: MAX_EDITORS, idleMs: EDITOR_IDLE_MS,
     async spawnEditor(user, options) {
-      const end = await watchDisk(user, { quota: USER_QUOTA_BYTES, stop: (key) => pool.release(key), ...disk });
+      const end = await watchDisk(user, { quota: USER_QUOTA_BYTES, lowest, stop: (key) => pool.release(key), ...disk });
       try {
         const editor = await spawn(user, { publicOrigin, ...options });
         editor.down.then(end);

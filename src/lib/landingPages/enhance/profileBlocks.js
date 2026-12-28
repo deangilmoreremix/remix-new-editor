@@ -10,6 +10,7 @@
  * https and free of characters that could leave an attribute or a CSS url(). `sanitizePuckBlocks` walks a Puck content
  * tree and applies it to every such section (sanitizePuck in templates.js calls it). Pure and idempotent.
  */
+import { isCalendarUrl } from '../calendarHosts.js';
 import { sanitizeVideoSlot } from './embedProviders.js';
 import { ICON_KEYS } from '../siteIcons.js';
 
@@ -206,6 +207,8 @@ export function sanitizePuckBlocks(content) {
       // A logo address (header, hero, footer) is a design token, one of the design's own pictures, or a plain https address; anything else is dropped here as well as at render time.
       else if (k === 'logo' && typeof v === 'string' && ['NavBar', 'Hero', 'Footer'].includes(c.type)) { next[k] = cleanLogoAddress(v); if (next[k] !== v) changed = true; }
       else if (k === 'slotVideo' && typeof v === 'string') { next[k] = sanitizeVideoSlot(v); if (next[k] !== v) changed = true; }
+      // The booking calendar is framed on the public page: only the known booking sites.
+      else if (k === 'calendarUrl' && c.type === 'OutreachActions') { next[k] = isCalendarUrl(v) ? String(v).trim() : ''; if (next[k] !== v) changed = true; }
       else next[k] = v;
     });
     return changed ? { ...c, props: next } : c;

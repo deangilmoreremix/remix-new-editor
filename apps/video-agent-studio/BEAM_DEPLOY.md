@@ -125,10 +125,15 @@ The address appears in three places, which must name the same origin:
 | --- | --- |
 | `SMARTCUT_URL` on Netlify | Missing or wrong: SmartChat says it is not available yet, or frames another address |
 | `SMARTCUT_PUBLIC_ORIGIN` on Beam | The gate refuses every sign-in: tokens are signed for the origin of `SMARTCUT_URL` |
-| `frame-src` in `netlify.toml` (in this repository) | The browser blocks the frame |
+| `frame-src` in `netlify.toml` (in this repository) | The browser blocks the frame. Public pages (`/p`, `/watch`, `/v`) get their own list, without the editor, from `src/lib/landingPages/calendarHosts.js` |
 
 If `beam deployment list` shows another stable address than the one above, change all three.
 `VITE_VIDEO_AGENT_STUDIO_URL` is for local development only; production does not read it.
+
+The site's server returns the sign-in address and a one-use token separately. The page frames the address, the gate's page
+in the frame asks for the token, and the site posts it there. A token is never part of an address, so opening
+`<address>/_gate/exchange` by hand, or with an old `?token=` link, signs nobody in. Site and server must be of the same
+version: with only one of them updated, SmartChat says that it did not load.
 
 ## Staging checklist (required before real users)
 
@@ -174,8 +179,10 @@ tried here with a deployed server; if it does not open a root shell, ask Beam).
 - [ ] **AI chat.** With a model key saved in Settings, the agent answers and edits.
 - [ ] **render-still.** Project thumbnails appear on the project list, and the agent can look
       at a frame. (In the sandbox this failed for lack of access to Google Fonts.)
-- [ ] **Logout.** Sign out of the site, then open the editor's frame address again: it says
-      "Reopen SmartCut to keep editing". Sign in as another user: their own projects show.
+- [ ] **Logout.** Sign out of the site with SmartChat open: the editor closes. In the browser's tools,
+      the editor's `sc_session` cookie is gone. Sign in as another user: their own projects show.
+- [ ] **Only the editor's own page can sign in.** `curl -i -X POST -d x <address>/_gate/exchange`
+      and the same with `-H 'Origin: https://example.com'` both answer 403.
 - [ ] **Isolation.** `node hosted/proof.mjs` passes (see "Check it works").
 
 ## Check it works

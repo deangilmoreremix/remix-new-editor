@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createServer, request } from 'node:http';
 import { connect } from 'node:net';
 import { once } from 'node:events';
@@ -64,6 +65,7 @@ async function setup(t, { editor, acquire, upstreamPort, now, unreadBodyMs, quot
 /** `user` adds that user's session cookie. */
 function send(port, path, { method = 'GET', headers = {}, body, user } = {}) {
   const all = { host: HOST, ...headers };
+  for (const name of Object.keys(all)) if (all[name] === undefined) delete all[name];
   if (user) all.cookie = [`sc_session=${signSession(user, SECRET, ORIGIN)}`, headers.cookie].filter(Boolean).join('; ');
   return new Promise((resolve, reject) => {
     const req = request({ host: '127.0.0.1', port, path, method, headers: all, agent: false }, (res) => {
@@ -78,6 +80,8 @@ function send(port, path, { method = 'GET', headers = {}, body, user } = {}) {
 }
 
 const write = (user, extra = {}) => ({ user, method: 'POST', body: 'data', headers: { origin: ORIGIN, 'x-sc-user': userKey(user), ...extra } });
+/** Signs in the way the gate's own page does. */
+const signIn = (port, token, headers = {}) => send(port, '/_gate/exchange', { method: 'POST', body: token, headers: { origin: ORIGIN, ...headers } });
 const cookiesOf = (reply) => reply.headers['set-cookie'] ?? [];
 
 async function until(check) {
@@ -124,14 +128,33 @@ test('a wrong Host is 421', async (t) => {
   assert.equal(pool.acquired.length, 0);
 });
 
-test('exchange sets the session, redirects, and a token works once', async (t) => {
+test('the sign-in page says nothing of a token, and runs only its own script in a frame of the sites', async (t) => {
   const { port, pool } = await setup(t);
-  const path = `/_gate/exchange?token=${encodeURIComponent(signToken('alice', SECRET, ORIGIN))}`;
-  const reply = await send(port, path);
-  assert.equal(reply.status, 302);
-  assert.equal(reply.headers.location, '/');
+  const reply = await send(port, '/_gate/exchange');
+  assert.equal(reply.status, 200);
+  assert.match(reply.headers['content-type'], /^text\/html/);
   assert.equal(reply.headers['cache-control'], 'no-store');
   assert.equal(reply.headers['referrer-policy'], 'no-referrer');
+  const policy = reply.headers['content-security-policy'].split('; ');
+  assert.equal(policy[0], "default-src 'none'");
+  assert.equal(policy.at(-1), CSP);
+  const script = /<script>([\s\S]*)<\/script>/.exec(reply.body)[1];
+  assert.ok(policy.includes(`script-src 'sha256-${createHash('sha256').update(script).digest('base64')}'`));
+  // An address with a token in it, as it once was, signs nobody in and does not use the token up.
+  const token = signToken('alice', SECRET, ORIGIN);
+  const old = await send(port, `/_gate/exchange?token=${token}`, { headers: { origin: ORIGIN } });
+  assert.deepEqual([old.status, old.body, cookiesOf(old)], [200, reply.body, []]);
+  assert.equal((await send(port, `/_gate/exchange?token=${token}`, { method: 'POST', headers: { origin: ORIGIN } })).status, 401);
+  assert.equal((await signIn(port, token)).status, 204);
+  assert.equal(pool.acquired.length, 0);
+});
+
+test('exchange sets the session, and a token works once', async (t) => {
+  const { port, pool } = await setup(t);
+  const token = signToken('alice', SECRET, ORIGIN);
+  const reply = await signIn(port, token);
+  assert.equal(reply.status, 204);
+  assert.equal(reply.headers['cache-control'], 'no-store');
   const session = cookiesOf(reply).find((c) => c.startsWith('sc_session='));
   for (const flag of ['HttpOnly', 'Secure', 'SameSite=None', 'Partitioned', 'Path=/', 'Max-Age=43200']) {
     assert.ok(session.split('; ').includes(flag), flag);
@@ -139,38 +162,58 @@ test('exchange sets the session, redirects, and a token works once', async (t) =
   const forwarded = await send(port, '/x', { headers: { cookie: session.split(';')[0] } });
   assert.equal(forwarded.status, 200);
   assert.deepEqual(pool.acquired, ['alice']);
-  const again = await send(port, path);
+  const again = await signIn(port, token);
   assert.equal(again.status, 401);
   assert.equal(cookiesOf(again).length, 0);
+});
+
+test('only the gate\'s own page may sign in: any other origin, or none, is refused and the token stays unused', async (t) => {
+  const { port } = await setup(t);
+  const token = signToken('alice', SECRET, ORIGIN);
+  for (const headers of [
+    { origin: 'https://evil.test' }, { origin: SITES[0] }, { origin: 'null' }, { origin: undefined }, { origin: `${ORIGIN}.evil.test` },
+    { 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': 'same-site' }, { 'sec-fetch-site': 'none' },
+  ]) {
+    const reply = await signIn(port, token, headers);
+    assert.equal(reply.status, 403, JSON.stringify(headers));
+    assert.deepEqual(cookiesOf(reply), []);
+  }
+  assert.equal((await signIn(port, token, { 'sec-fetch-site': 'same-origin' })).status, 204);
 });
 
 test('a used token stays used until it expires', async (t) => {
   let skew = 0;
   const { port } = await setup(t, { now: () => Date.now() + skew });
   // Signed with the gate's clock 25 s behind: it expires 85 s from the gate's first look, past any fixed 60 s memory.
-  const path = `/_gate/exchange?token=${signToken('alice', SECRET, ORIGIN, Date.now() + 25_000)}`;
-  assert.equal((await send(port, path)).status, 302);
+  const token = signToken('alice', SECRET, ORIGIN, Date.now() + 25_000);
+  assert.equal((await signIn(port, token)).status, 204);
   skew = 75_000;
-  assert.equal((await send(port, `/_gate/exchange?token=${signToken('bob', SECRET, ORIGIN, Date.now() + skew)}`)).status, 302);
-  assert.equal((await send(port, path)).status, 401);
+  assert.equal((await signIn(port, signToken('bob', SECRET, ORIGIN, Date.now() + skew))).status, 204);
+  assert.equal((await signIn(port, token)).status, 401);
 });
 
 test('exchange refuses bad tokens and other methods without using up the token', async (t) => {
-  const { port, pool } = await setup(t);
+  const { port, pool } = await setup(t, { unreadBodyMs: 50 });
   const token = signToken('alice', SECRET, ORIGIN);
-  for (const path of ['/_gate/exchange', '/_gate/exchange?token=', '/_gate/exchange?token=a.b', '/_gate/exchange?token=%E0%A4%A',
-    `/_gate/exchange?token=${signToken('alice', SECRET, ORIGIN, Date.now() - 120_000)}`, `/_gate/exchange?token=${signSession('alice', SECRET, ORIGIN)}`]) {
-    assert.equal((await send(port, path)).status, 401, path);
+  for (const bad of ['', 'a.b', '%E0%A4%A', signToken('alice', SECRET, ORIGIN, Date.now() - 120_000), signSession('alice', SECRET, ORIGIN),
+    `${token}${' '.repeat(5000)}`]) {
+    assert.equal((await signIn(port, bad)).status, 401, bad);
   }
-  assert.equal((await send(port, `/_gate/exchange?token=${token}`, { method: 'HEAD' })).status, 405);
-  assert.equal((await send(port, `/_gate/exchange?token=${token}`)).status, 302);
+  // A body that never ends.
+  const socket = connect(port, '127.0.0.1');
+  socket.write(`POST /_gate/exchange HTTP/1.1\r\nHost: ${HOST}\r\nOrigin: ${ORIGIN}\r\nContent-Length: 1000\r\n\r\nabc`);
+  const [answer] = await once(socket, 'data');
+  assert.match(String(answer), /^HTTP\/1\.1 401 /);
+  socket.destroy();
+  for (const method of ['HEAD', 'PUT', 'DELETE']) assert.equal((await send(port, '/_gate/exchange', { method })).status, 405);
+  assert.equal((await signIn(port, token)).status, 204);
   assert.equal((await send(port, '/_gate/other', { user: 'alice' })).status, 404);
   assert.equal(pool.acquired.length, 0);
 });
 
 test('exchange clears the browser unless the last user was this one', async (t) => {
   const { port } = await setup(t);
-  const exchange = (cookie) => send(port, `/_gate/exchange?token=${signToken('alice', SECRET, ORIGIN)}`, { headers: cookie ? { cookie } : {} });
+  const exchange = (cookie) => signIn(port, signToken('alice', SECRET, ORIGIN), cookie ? { cookie } : {});
   const fresh = await exchange();
   assert.equal(fresh.headers['clear-site-data'], '"cache", "storage"');
   const last = cookiesOf(fresh).find((c) => c.startsWith('sc_last='));
@@ -504,7 +547,7 @@ test('more than one last user clears the browser', async (t) => {
   const { port } = await setup(t);
   const mine = `sc_last=${userKey('alice')}`;
   for (const cookie of [`${mine}; sc_last=${userKey('bob')}`, `sc_last=${userKey('bob')}; ${mine}`, `${mine}; ${mine}`]) {
-    const reply = await send(port, `/_gate/exchange?token=${signToken('alice', SECRET, ORIGIN)}`, { headers: { cookie } });
+    const reply = await signIn(port, signToken('alice', SECRET, ORIGIN), { cookie });
     assert.equal(reply.headers['clear-site-data'], '"cache", "storage"', cookie);
   }
 });
@@ -762,16 +805,18 @@ test('a refusal shown as a page is readable in a dark frame', async (t) => {
 
 test('nothing of the editor opens as a page of its own, and a token tried that way is not used up', async (t) => {
   const { port, pool } = await setup(t);
-  const exchange = `/_gate/exchange?token=${signToken('alice', SECRET, ORIGIN)}`;
-  for (const path of [exchange, '/', '/media/uploads/a.mp4', '/assets/a.svg', '/_gate/logout', '/_gate/x']) {
+  const token = signToken('alice', SECRET, ORIGIN);
+  for (const path of ['/_gate/exchange', '/', '/media/uploads/a.mp4', '/assets/a.svg', '/_gate/logout', '/_gate/x']) {
     const reply = await send(port, path, { user: 'alice', headers: { 'sec-fetch-dest': 'document' } });
     assert.equal(reply.status, 403, path);
     assert.match(reply.body, /opens only inside the SmartVideo site/);
     assert.equal(reply.headers['cross-origin-opener-policy'], COOP);
     assert.deepEqual(cookiesOf(reply), []);
   }
+  assert.equal((await signIn(port, token, { 'sec-fetch-dest': 'document' })).status, 403);
   assert.equal(pool.acquired.length, 0);
-  assert.equal((await send(port, exchange, { headers: { 'sec-fetch-dest': 'iframe' } })).status, 302);
+  assert.equal((await send(port, '/_gate/exchange', { headers: { 'sec-fetch-dest': 'iframe' } })).status, 200);
+  assert.equal((await signIn(port, token, { 'sec-fetch-dest': 'empty' })).status, 204);
 });
 
 test('every answer has the gate\'s opener policy, whatever the editor sends', async (t) => {
@@ -780,7 +825,7 @@ test('every answer has the gate\'s opener policy, whatever the editor sends', as
     'Cross-Origin-Opener-Policy-Report-Only': 'unsafe-none; report-to="x"', 'Cross-Origin-Embedder-Policy': 'credentialless',
   }).end('<p>x') });
   for (const [path, options, status] of [['/', { user: 'alice' }, 200], ['/assets/a.svg', { user: 'alice' }, 200], ['/', {}, 401],
-    ['/health', {}, 200], ['/', { headers: { host: 'evil.test' } }, 421], [`/_gate/exchange?token=${signToken('bob', SECRET, ORIGIN)}`, {}, 302]]) {
+    ['/health', {}, 200], ['/', { headers: { host: 'evil.test' } }, 421], ['/_gate/exchange', {}, 200], ['/_gate/exchange', { method: 'POST' }, 403]]) {
     const reply = await send(port, path, options);
     assert.equal(reply.status, status, path);
     assert.equal(reply.headers['cross-origin-opener-policy'], COOP, path);
@@ -792,7 +837,7 @@ test('every answer has the gate\'s opener policy, whatever the editor sends', as
 test('a token or session for another editor with the same secret is refused', async (t) => {
   const { port, pool } = await setup(t);
   const other = 'https://other-editor.test';
-  assert.equal((await send(port, `/_gate/exchange?token=${signToken('alice', SECRET, other)}`)).status, 401);
+  assert.equal((await signIn(port, signToken('alice', SECRET, other))).status, 401);
   assert.equal((await send(port, '/', { headers: { cookie: `sc_session=${signSession('alice', SECRET, other)}` } })).status, 401);
   assert.equal(pool.acquired.length, 0);
 });

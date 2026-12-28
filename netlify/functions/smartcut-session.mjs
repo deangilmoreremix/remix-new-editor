@@ -1,14 +1,15 @@
 // netlify/functions/smartcut-session.mjs
 //
-// POST /api/smartcut/session → { url }
+// POST /api/smartcut/session → { url, token }
 //
 // Single sign-on for the hosted SmartChat editor (apps/video-agent-studio, served from its own origin behind hosted/gate.mjs). The editor
 // has no login page: this endpoint is how a customer gets in.
 //
 //   1. withClerkAuth verifies the caller's Clerk session JWT (401).
 //   2. Paid only: the Clerk Billing feature `smartvideo_full_access`, or `legacy_access` in their public metadata (403).
-//   3. It returns a URL on the editor carrying a one-use token signed for 60 seconds and for that editor's origin alone. The page loads
-//      it in its frame; the gate verifies it and sets its own session cookie.
+//   3. It returns the editor's sign-in address and a one-use token, signed for 60 seconds and for that editor's origin alone. The page
+//      loads the address in its frame and posts the token to it (postMessage, never in the address: whoever can choose the address of
+//      a frame on this site could sign their own editor in there). The gate verifies it and sets its own session cookie.
 //
 // Environment (Netlify, server only): CLERK_SECRET_KEY (+ the Clerk settings used by _shared/clerkAuth.js), SMARTCUT_SSO_SECRET (>= 32
 // random characters, the same value as the Beam secret of that name), SMARTCUT_URL (https address of the editor).
@@ -52,7 +53,7 @@ export function createHandler({ fetchImpl = fetch } = {}) {
     if (checkFailed) return json(502, { error: 'clerk_unavailable' });
     if (!paid) return json(403, { error: 'not_entitled' });
 
-    return json(200, { url: `${origin}/_gate/exchange?token=${encodeURIComponent(signToken(userId, secret, origin))}` });
+    return json(200, { url: `${origin}/_gate/exchange`, token: signToken(userId, secret, origin) });
   };
 }
 

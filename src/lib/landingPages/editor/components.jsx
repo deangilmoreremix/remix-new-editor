@@ -13,7 +13,7 @@ import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
 import { outreachPlayerSrc } from '../../outreach/landingPage.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
+import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl, isCalendarUrl } from '../templates.js';
 import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from './context.js';
 import { InteractiveLayer } from './InteractiveLayer.jsx';
 import { MultiStepFormView } from './MultiStepForm.jsx';
@@ -951,7 +951,8 @@ export function OutreachActions({ senderName, senderTitle, senderPhoto, senderPh
   const t = useTokens();
   const { handlers, preview } = usePage();
   const [liked, setLiked] = useState(false);
-  const cal = /^https:\/\//i.test(String(calendarUrl || '')) ? safeUrl(calendarUrl) : '';
+  // Whoever wrote the page chose this address: in a frame here, any other site could act on the visitor's SmartVideo tabs.
+  const cal = isCalendarUrl(calendarUrl) ? safeUrl(calendarUrl) : '';
   const href = safeUrl(ctaUrl);
   const photo = imgUrl(senderPhoto);
   const name = t(senderName);

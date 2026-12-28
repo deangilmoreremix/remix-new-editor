@@ -105,9 +105,12 @@ const ok = async (path, options) => {
 
 const claimsOf = (token) => JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8'));
 
+/** As the gate's own sign-in page sends it. */
+const exchange = (token) => ({ method: 'POST', body: Buffer.from(token), headers: { 'content-type': 'text/plain' } });
+
 async function signIn(token) {
-  const res = await http(`/_gate/exchange?token=${encodeURIComponent(token)}`);
-  need(res.status === 302, `the token exchange answered ${res.status}`);
+  const res = await http('/_gate/exchange', exchange(token));
+  need(res.status === 204, `the token exchange answered ${res.status}`);
   const cookies = Object.fromEntries((res.headers['set-cookie'] ?? []).map((line) => line.split(';')[0].split('=')));
   need(cookies.sc_session && cookies.sc_last, 'no session cookie was set');
   return { session: cookies.sc_session, key: cookies.sc_last, cookie: `sc_session=${cookies.sc_session}`, user: cookies.sc_last };
@@ -271,8 +274,19 @@ await attack('session with a changed signature', '/api/keys', {
 await attack('A\'s sign-in token used as a session', '/api/keys', { ...refused, cookie: `sc_session=${tokenA}` });
 await attack('a forged A cookie beside B\'s own', '/api/keys', { ...mine, cookie: `${forged}; ${B.cookie}`, also: noKey });
 for (const [whose, token] of [['A', tokenA], ['B', tokenB]]) {
-  await attack(`${whose}'s used sign-in token again`, `/_gate/exchange?token=${encodeURIComponent(token)}`, {
-    ...refused, ...nobody, also: (res) => need(!res.headers['set-cookie'], 'a cookie was set'),
+  await attack(`${whose}'s used sign-in token again`, '/_gate/exchange', {
+    ...refused, ...nobody, ...exchange(token), also: (res) => need(!res.headers['set-cookie'], 'a cookie was set'),
+  });
+}
+
+// Whoever chooses the address of a frame, or posts a form from one, must not be able to sign an editor in.
+await attack('a token in the sign-in address', `/_gate/exchange?token=${encodeURIComponent(tokenB)}`, {
+  ...nobody, status: [200], also: (res) => need(!res.headers['set-cookie'], 'a cookie was set'),
+});
+for (const [what, headers] of [['another site', { origin: 'https://evil.example' }], ['a page without an origin', { origin: 'null' }],
+  ['another site that hides its origin', { 'sec-fetch-site': 'cross-site' }]]) {
+  await attack(`a sign-in sent by ${what}`, '/_gate/exchange', {
+    ...nobody, ...exchange(tokenB), status: [403], headers, also: (res) => need(!res.headers['set-cookie'], 'a cookie was set'),
   });
 }
 
@@ -281,7 +295,7 @@ const asTab = (res) => {
   need(!res.headers['set-cookie'], 'a cookie was set');
   need(res.headers['cross-origin-opener-policy'] === 'same-origin', 'the opener policy is missing');
 };
-for (const [what, path] of [['the sign-in address', '/_gate/exchange?token=x'], ['the editor', '/'], ['B\'s media list', '/upload/list']]) {
+for (const [what, path] of [['the sign-in address', '/_gate/exchange'], ['the editor', '/'], ['B\'s media list', '/upload/list']]) {
   await attack(`${what} as a tab of its own`, path, { status: [403], headers: { 'sec-fetch-dest': 'document' }, also: asTab });
 }
 await attack('the editor\'s page in the frame', '/', {

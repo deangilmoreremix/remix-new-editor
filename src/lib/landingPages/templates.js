@@ -12,9 +12,12 @@ import { sanitizeInteractive } from './interactive/cues.js';
 import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
 import { EDITABLE_TEMPLATES } from './editor/designs.js';
+import { isCalendarUrl } from './calendarHosts.js';
 import { sanitizePuckBlocks } from './enhance/profileBlocks.js';
 import { sanitizeShowWhenTree } from './editor/showWhenBounds.js';
 import { sanitizeExtras } from './enhance/configExtras.js';
+
+export { isCalendarUrl };
 
 export const TEMPLATES = Object.freeze([
   {
@@ -562,7 +565,7 @@ export function sanitizeEditorData(input) {
       // Website-profile blocks (cards, gallery, questions, contact details) and embedded-video slots are bounded and allow-listed here as well as when they render.
       content: sanitizeShowWhenTree(sanitizePuckBlocks(input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60))),
       root: { props },
-      zones: plain(input.zones),
+      zones: Object.fromEntries(Object.entries(plain(input.zones)).map(([k, v]) => [k, Array.isArray(v) ? sanitizePuckBlocks(v) : v])),
     });
     if (json.length > 150000) return null;
     return JSON.parse(json);
@@ -702,18 +705,6 @@ export function sanitizeConfig(input) {
 }
 
 export const CTA_KINDS = Object.freeze(['link', 'calendar', 'phone', 'sms', 'download', 'form']);
-
-/** Booking sites whose pages may be embedded under the player (https only, exact host or subdomain). */
-const CALENDAR_HOSTS = ['calendly.com', 'cal.com', 'tidycal.com', 'youcanbook.me', 'savvycal.com', 'calendar.google.com', 'calendar.app.google', 'zcal.co', 'chilipiper.com', 'acuityscheduling.com', 'outlook.office365.com', 'outlook.office.com'];
-const HUBSPOT_MEETINGS = /^meetings(-[a-z0-9]+)?\.hubspot\.com$/;
-
-export function isCalendarUrl(value) {
-  let u;
-  try { u = new URL(String(value || '').trim()); } catch { return false; }
-  if (u.protocol !== 'https:' || u.username || u.password) return false;
-  const host = u.hostname.toLowerCase();
-  return HUBSPOT_MEETINGS.test(host) || CALENDAR_HOSTS.some((d) => host === d || host.endsWith(`.${d}`));
-}
 
 /** Phone number for tel:/sms: links: digits with an optional leading +; '' when it doesn't look like a number. */
 export function cleanPhone(value) {

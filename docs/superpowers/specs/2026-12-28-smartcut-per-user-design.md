@@ -62,7 +62,9 @@ Not measured: exporting or rendering a video, large media, a real project, start
 ### 2. Signing in
 
 - The host site's server (Netlify function on remix, Next route on GO) checks the Clerk session and access, then returns
-  `<editor>/_gate/exchange?token=…`: signed with a shared secret, 60 seconds, one use, in the format of `ssoToken.mjs`.
+  `<editor>/_gate/exchange` and, apart from it, a token: signed with a shared secret, 60 seconds, one use, in the format of
+  `ssoToken.mjs`. The gate's page at that address takes the token by postMessage from the site around it and posts it to the gate.
+  (Changed after the final review: with the token in the address, a frame on a public page could sign another user's editor in.)
 - Paid users only: remix requires the `smartvideo_full_access` feature or `legacy_access`; GO requires `smartvideo_go` or the
   super user (`requireApiEntitlement`). Anyone else gets 403.
 - The gate sets an `HttpOnly; Secure` session cookie, 12 hours at most. Signing out of the site calls the gate to end it, so

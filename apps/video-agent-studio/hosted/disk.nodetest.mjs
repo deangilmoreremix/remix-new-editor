@@ -81,6 +81,49 @@ test('a user already over the quota can come in and delete, but not add', async 
   assert.deepEqual(stopped, ['k']);
 });
 
+test('starting the editor again gives no new room to a user over the quota', async (t) => {
+  const lowest = new Map();
+  const run = (data) => watched(t, { data }, { lowest });
+  const first = await run(2 * GIB);
+  first.now.data += 15 * MIB;
+  await first.look();
+  assert.deepEqual(first.stopped, []);
+  first.end();
+  const second = await run(2 * GIB + 15 * MIB);
+  await second.look();
+  second.now.data += 3 * MIB; // 18 MiB since the first
+  await second.look();
+  assert.deepEqual(second.stopped, ['k']);
+  // Stopped for that, the user can still come in and delete.
+  const third = await run(2 * GIB + 18 * MIB);
+  third.now.data += MIB / 2;
+  await third.look();
+  assert.deepEqual(third.stopped, []);
+  third.now.data = 1.5 * GIB;
+  await third.look();
+  third.end();
+  // What was deleted counts from then on.
+  const fourth = await run(1.5 * GIB);
+  fourth.now.data += 17 * MIB;
+  await fourth.look();
+  assert.deepEqual(fourth.stopped, ['k']);
+});
+
+test('a user back under the quota starts afresh, and going over it again is stopped', async (t) => {
+  const lowest = new Map();
+  const over = await watched(t, { data: 2 * GIB }, { lowest });
+  over.now.data = 0.5 * GIB;
+  await over.look();
+  assert.equal(lowest.size, 0);
+  over.now.data = GIB + MIB;
+  await over.look();
+  assert.deepEqual(over.stopped, ['k']);
+  // Now over the quota by what was there when it was stopped, or a little more: not a reason to stop the next one.
+  const next = await watched(t, { data: GIB + 200 * MIB }, { lowest });
+  await next.look();
+  assert.deepEqual(next.stopped, []);
+});
+
 test('tmp counts beyond what a render needs', async (t) => {
   const { now, stopped, look } = await watched(t, { data: 900 * MIB });
   now.tmp = 256 * MIB;
@@ -109,6 +152,27 @@ test('disk space that goes quickly is looked into at once', async (t) => {
   now.free -= 200 * MIB;
   await sleep(50);
   assert.deepEqual(stopped, ['k']);
+});
+
+test('a disk that fills up is seen while the folder is still being measured', async (t) => {
+  let measuring = false;
+  const slow = { usage: async () => { if (measuring) await new Promise((resolve) => { setTimeout(resolve, 60_000).unref(); }); measuring = true; return { data: 0, tmp: 0 }; } };
+  const { now, stopped } = await watched(t, { free: GIB }, slow);
+  await sleep(20);
+  now.free = 600 * MIB; // used, but not yet low
+  await sleep(20);
+  assert.deepEqual(stopped, []);
+  now.free = 400 * MIB;
+  await sleep(20);
+  assert.deepEqual(stopped, ['k']);
+});
+
+test('a disk that was nearly full already is not the fault of an editor that renders a preview', async (t) => {
+  const { now, stopped, look } = await watched(t, { free: 450 * MIB, data: 10 * MIB });
+  now.free -= 160 * MIB;
+  now.tmp = 160 * MIB;
+  await look();
+  assert.deepEqual(stopped, []);
 });
 
 test('a folder that cannot be counted is judged by the disk space that goes', async (t) => {

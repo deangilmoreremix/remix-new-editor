@@ -2,7 +2,7 @@
  * smartcut-session.test.js
  *
  * The SmartChat editor's sign-in endpoint: only a paid customer (Clerk Billing feature `smartvideo_full_access`, or legacy access) gets a
- * one-use URL on the editor. The token is checked with the editor gate's own verifier, so the two sides cannot drift apart.
+ * one-use token for the editor. The token is checked with the editor gate's own verifier, so the two sides cannot drift apart.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createHandler, handler, smartcutOrigin } from '../smartcut-session.mjs';
@@ -49,14 +49,13 @@ describe('smartcut-session', () => {
     }
   });
 
-  it('gives a buyer and a legacy customer an exchange URL the gate accepts', async () => {
+  it('gives a buyer and a legacy customer the sign-in address and a token the gate accepts', async () => {
     for (const [claims, metadata] of [[{ fea: 'u:smartvideo_full_access' }, {}], [{}, { legacy_access: true }]]) {
       const res = await call(createHandler({ fetchImpl: fakeFetch(metadata) }), claims);
       expect(res.statusCode).toBe(200);
       expect(res.headers['Cache-Control']).toBe('no-store');
-      const { url } = JSON.parse(res.body);
-      expect(url.startsWith(`${ORIGIN}/_gate/exchange?token=`)).toBe(true);
-      const token = new URL(url).searchParams.get('token');
+      const { url, token } = JSON.parse(res.body);
+      expect(url).toBe(`${ORIGIN}/_gate/exchange`);
       expect(verifyToken(token, SECRET, ORIGIN)?.sub).toBe('user_123');
       expect(verifyToken(token, SECRET, 'https://other-editor.example.test')).toBeNull();
     }

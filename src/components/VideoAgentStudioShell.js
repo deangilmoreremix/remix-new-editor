@@ -10,8 +10,9 @@
 //     project state, media store, generation adapter, credit
 //     ledger, event bus, or any other SmartVideo backend system.
 //     Its one tie is sign-in: on a deployed site the frame address
-//     comes from /api/smartcut/session (paid users only), and the
-//     hosted editor is paused when nobody is using it.
+//     and a one-use token come from /api/smartcut/session (paid
+//     users only), and the hosted editor is paused when nobody is
+//     using it.
 //  2. The shell does NOT mutate the upstream OpenChatCut source.
 //     The studio is shipped as a `git subtree` at
 //     `apps/video-agent-studio/`. Subtree updates
@@ -194,6 +195,8 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   let waitingFor = ''; // 'signin' while the panel asks the viewer to sign in
   let refused = ''; // who was asked to sign in: nothing is asked of the server again until this changes
   let revealed = false;
+  let token = ''; // for the editor's sign-in page, which is in the frame first and asks for it
+  let signingIn = false; // until that page has said that the editor comes next
   let healthPing = null;
   let readyTimeout = null;
   let busy = false;
@@ -211,6 +214,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     clearTimers();
     framed = false;
     busy = false;
+    token = '';
     iframe.style.opacity = '0';
     if (iframe.getAttribute('src')) iframe.src = 'about:blank';
   };
@@ -281,15 +285,18 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     });
   };
 
-  const frame = (url) => {
+  /** `oneUse` is the sign-in token. It never goes into an address: whoever could choose one would sign anybody in as themselves. */
+  const frame = (url, oneUse = '') => {
     editorOrigin = editorOriginOf(url);
+    token = oneUse;
+    signingIn = oneUse !== '';
     framed = true;
     revealed = false;
     busy = false;
     lastInput = Date.now();
     hiddenSince = document.visibilityState === 'hidden' ? lastInput : null;
     // The OpenChatCut routes by URL hash (#/editor/<projectId>, see apps/video-agent-studio/src/app/appShell.ts); with no project
-    // the plain address opens its project list. The hash survives the gate's redirect after the sign-in exchange.
+    // the plain address opens its project list. The gate's sign-in page keeps the hash.
     iframe.src = initialProjectId ? `${url}#/editor/${encodeURIComponent(initialProjectId)}` : url;
     // Optional: send a health.ping once. The studio can reply with health.pong; we don't wait for the reply.
     healthPing = window.setTimeout(() => {
@@ -303,7 +310,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     readyTimeout = window.setTimeout(() => { if (!revealed) failed(); }, 30_000);
   };
 
-  /** Gets the editor's address and loads it. Every Retry and Resume signs in again: the address works once. */
+  /** Gets the editor's address and loads it. Every Retry and Resume signs in again: the token works once. */
   async function open({ afterUpgrade = false } = {}) {
     unframe();
     waitingFor = '';
@@ -322,9 +329,9 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     let status = 0;
     let answer = {};
     try {
-      const token = await clerk.session?.getToken?.();
-      if (!token) { if (!stale()) askSignIn(); return; }
-      const res = await fetch(SESSION_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+      const jwt = await clerk.session?.getToken?.();
+      if (!jwt) { if (!stale()) askSignIn(); return; }
+      const res = await fetch(SESSION_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${jwt}` } });
       status = res.status;
       answer = await res.json().catch(() => ({}));
     } catch {
@@ -333,10 +340,10 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     if (stale()) return;
     // Someone else signed in while we were asking: never show them this editor.
     if (clerk.user?.id !== user) { open(); return; }
-    if (status === 200 && editorOriginOf(answer.url)) {
+    if (status === 200 && editorOriginOf(answer.url) && typeof answer.token === 'string' && answer.token) {
       sessionUser = user;
       rememberSmartcutSession(editorOriginOf(answer.url), user);
-      frame(answer.url);
+      frame(answer.url, answer.token);
       return;
     }
     if (status === 401) { askSignIn(); return; }
@@ -375,7 +382,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   // The shell treats the iframe as "ready" when its load event fires, or on a `studio.ready` / `health.pong` message. It never reads
   // or relays any project, media, generation or export data.
   const reveal = () => {
-    if (revealed || !framed) return;
+    if (revealed || !framed || signingIn) return;
     revealed = true;
     splash.remove();
     iframe.style.opacity = '1';
@@ -388,6 +395,13 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     if (!framed || event.origin !== editorOrigin || event.source !== iframe.contentWindow) return;
     const data = event.data;
     if (!data || typeof data !== 'object') return;
+    if (data.type === 'smartcut.exchange' && token) {
+      const once = token;
+      token = '';
+      iframe.contentWindow.postMessage({ type: 'smartcut.token', token: once }, editorOrigin);
+    }
+    if (data.type === 'smartcut.signed-in') signingIn = false;
+    if (data.type === 'smartcut.refused') { failed(); return; }
     if (data.type === 'studio.ready' || data.type === 'health.pong') reveal();
     if (data.type === 'smartcut.active') onInput();
     if (data.type === 'smartcut.busy') {

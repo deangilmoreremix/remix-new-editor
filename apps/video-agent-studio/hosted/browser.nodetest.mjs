@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createGate } from './gate.mjs';
-import { signToken, userKey } from './token.mjs';
+import { signSession, signToken, userKey } from './token.mjs';
 
 function playwright() {
   const require = createRequire(import.meta.url);
@@ -51,6 +51,8 @@ describe('the gate in a browser', { skip: !tls && 'needs Playwright, its Chromiu
       <a id="tab" target="_blank" href="/media/uploads/out.mp4">open</a></body></html>`,
     mallory: () => `<!doctype html><html><head></head><body style="height:100vh">mallory's page<script>
       const seen = [];
+      const fetched = [];
+      setInterval(async () => { try { fetched.push(await (await fetch('/')).text()); } catch {} }, 50);
       onclick = () => {
         const other = open('${sites[0]}/chat?as=victim');
         setInterval(() => {
@@ -80,12 +82,36 @@ describe('the gate in a browser', { skip: !tls && 'needs Playwright, its Chromiu
         return;
       }
       const token = signToken(searchParams.get('as') ?? 'mallory', SECRET, editorOrigin);
-      const exchange = `${editorOrigin}/_gate/exchange?token=${encodeURIComponent(token)}`;
-      if (hostname === 'evil.test') { res.writeHead(302, { Location: exchange }).end(); return; }
+      const exchange = `${editorOrigin}/_gate/exchange`;
+      if (hostname === 'evil.test') {
+        // `how` she tries to have her own editor signed in here.
+        const form = `<form method="post" enctype="text/plain" action="${editorOrigin}/_gate/exchange">
+          <textarea name="${token}"></textarea></form>`;
+        const ways = {
+          form: `<!doctype html>${form}<script>document.forms[0].submit()</script>`,
+          fetch: `<!doctype html><script>fetch('${editorOrigin}/_gate/exchange', { method: 'POST', mode: 'no-cors', credentials: 'include',
+            body: '${token}' }).finally(() => location.replace('${editorOrigin}/'));</script>`,
+        };
+        const way = ways[searchParams.get('how')];
+        if (way) res.writeHead(200, { 'Content-Type': 'text/html' }).end(way);
+        else res.writeHead(302, { Location: `${exchange}?token=${encodeURIComponent(token)}` }).end();
+        return;
+      }
+      // A public page of the site, on which its author chose the frame's address.
+      if (searchParams.has('frame')) {
+        res.writeHead(200, { 'Content-Type': 'text/html' })
+          .end(`<!doctype html><iframe sandbox="${SANDBOX}" src="${evil}/?how=${searchParams.get('frame')}" style="width:600px;height:400px"></iframe>`);
+        return;
+      }
       res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><script>
         const told = [];
-        addEventListener('message', (event) => told.push([event.origin, event.data.type]));</script>
-        <iframe sandbox="${SANDBOX}" src="${exchange}" style="width:600px;height:400px"></iframe>`);
+        addEventListener('message', (event) => {
+          told.push([event.origin, event.data.type]);
+          if (event.origin === '${editorOrigin}' && event.data.type === 'smartcut.exchange') {
+            event.source.postMessage({ type: 'smartcut.token', token: '${token}' }, '${editorOrigin}');
+          }
+        });</script>
+        <iframe sandbox="${SANDBOX}" src="${exchange}#/editor/7" style="width:600px;height:400px"></iframe>`);
     }).listen(0, '127.0.0.1');
     await once(front, 'listening');
     const at = (host) => `https://${host}:${front.address().port}`;
@@ -129,12 +155,13 @@ describe('the gate in a browser', { skip: !tls && 'needs Playwright, its Chromiu
       const frame = await frameOf(page);
       assert.equal(await frame.locator('#p').innerText(), PRIVATE);
       const loads = asked.map(({ path, dest, status }) => [path, dest, status]);
-      const dest = old ? undefined : 'iframe';
-      assert.deepEqual(loads.slice(0, 2), [['/_gate/exchange', dest, 302], ['/', dest, 200]]);
+      const [dest, own] = old ? [] : ['iframe', 'empty'];
+      assert.deepEqual(loads.slice(0, 3), [['/_gate/exchange', dest, 200], ['/_gate/exchange', own, 204], ['/', dest, 200]]);
+      assert.equal(page.frames()[1].url(), `${editorOrigin}/#/editor/7`);
       const inner = page.frames()[1];
       assert.equal(await inner.evaluate(async () => (await fetch('/api/project-store', { method: 'POST', body: '{}' })).status), 200);
       await frame.locator('#p').click();
-      assert.deepEqual((await page.evaluate('told'))[0], [editorOrigin, 'smartcut.active']);
+      assert.deepEqual(await page.evaluate('told'), ['exchange', 'signed-in', 'active'].map((type) => [editorOrigin, `smartcut.${type}`]));
       // The way the editor saves an export: it fetches the file and hands it over as a blob.
       const downloading = page.waitForEvent('download');
       await inner.evaluate(async () => {
@@ -148,9 +175,9 @@ describe('the gate in a browser', { skip: !tls && 'needs Playwright, its Chromiu
   });
 
   // Mallory sends the victim to her own editor, whose page then opens the victim's SmartChat and looks into its frame.
-  async function attack(t) {
+  async function attack(t, start = (page) => page.goto(evil)) {
     const page = await newPage(t);
-    await page.goto(evil);
+    await start(page);
     const opened = page.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
     await page.mouse.click(200, 200);
     const other = await opened;
@@ -170,9 +197,66 @@ describe('the gate in a browser', { skip: !tls && 'needs Playwright, its Chromiu
 
   it('where the browser does not say what it loads for, the opener policy alone keeps the two apart', async (t) => {
     withoutFetchMetadata = true;
-    const { other, seen } = await attack(t);
+    // She is signed in here already, as on a shared computer: no address does that any more.
+    const { other, seen } = await attack(t, async (page) => {
+      const context = page.context();
+      await context.addCookies([{ name: 'sc_session', value: signSession('mallory', SECRET, editorOrigin), url: editorOrigin, secure: true, sameSite: 'None' }]);
+      await page.goto(editorOrigin);
+      await context.clearCookies();
+    });
     assert.ok(other, 'the attack did not run');
     assert.ok(seen.length > 0);
+  });
+
+  // The same, but in a frame that a public page of the site gives her: with one click, or with none once the victim opens SmartChat.
+  async function framedAttack(t, how, click) {
+    const page = await newPage(t);
+    await page.goto(`${sites[0]}/p/hers?frame=${how}`);
+    await sleep(500);
+    if (how) assert.deepEqual(asked.map(({ path, status }) => [path, status])[0], ['/_gate/exchange', 403]);
+    const inner = page.frames()[1];
+    let popup = null;
+    if (click) {
+      const opened = page.context().waitForEvent('page', { timeout: 1500 }).catch(() => null);
+      await page.mouse.click(200, 200);
+      popup = await opened;
+      if (popup) await frameOf(popup);
+    } else {
+      const own = await page.context().newPage();
+      await own.goto(`${sites[0]}/chat?as=victim`);
+      await frameOf(own);
+    }
+    await sleep(300);
+    const got = await inner.evaluate(click ? 'seen' : 'fetched').catch(() => []);
+    assert.ok(!got.join().includes(PRIVATE), 'the victim\'s editor was read by another user\'s page');
+    assert.ok(!popup, 'her editor ran on the site');
+  }
+  for (const [way, how] of [['by its address', ''], ['by a form', 'form'], ['by a request', 'fetch']]) {
+    for (const old of [false, true]) {
+      for (const click of [true, false]) {
+        const name = `${way}, ${click ? 'then reads a frame after one click' : 'then asks for the page with no click'}${old ? ', old browser' : ''}`;
+        it(`a framed page of hers cannot sign in her editor ${name}`, async (t) => {
+          withoutFetchMetadata = old;
+          await framedAttack(t, how, click);
+        });
+      }
+    }
+  }
+
+  it('the sign-in page takes a token only from the site around it', async (t) => {
+    const page = await newPage(t);
+    await page.goto(`${sites[0]}/p/hers?frame=`);
+    await sleep(300);
+    // From the frame itself: as good as from any window that is not the site's page around it.
+    const token = signToken('mallory', SECRET, editorOrigin);
+    await page.frames()[1].evaluate((value) => window.postMessage({ type: 'smartcut.token', token: value }, '*'), token);
+    await sleep(300);
+    assert.deepEqual(asked.map(({ path, status }) => [path, status]), [['/_gate/exchange', 200]]);
+    const before = page.frames()[1].url();
+    await page.evaluate(([value, to]) => frames[0].postMessage({ type: 'smartcut.token', token: value }, to), ['not a token', editorOrigin]);
+    await page.frames()[1].getByText('Reopen SmartCut to keep editing').waitFor({ timeout: 5000 });
+    assert.equal(page.frames()[1].url(), before);
+    assert.deepEqual(await page.context().cookies(), []);
   });
 
   it('a link in the frame to a new tab gets the refusal, not the file', async (t) => {
