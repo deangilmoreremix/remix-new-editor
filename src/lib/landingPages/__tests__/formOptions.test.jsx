@@ -7,7 +7,7 @@ vi.hoisted(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; globalThis.Resize
 import { LeadForm } from '../editor/components.jsx';
 import { PageContext } from '../editor/context.js';
 import { editorConfig } from '../editor/config.jsx';
-import { normalizeOptions, afterSubmitPlan, personalizePage, formOptionsField, FORM_OPTION_DEFAULTS } from '../editor/formOptions.jsx';
+import { normalizeOptions, afterSubmitPlan, personalizePage, formOptionsField, FORM_OPTION_DEFAULTS, hasTracking } from '../editor/formOptions.jsx';
 import { collectTexts } from '../rewrite.js';
 import { EDITABLE_TEMPLATES } from '../editor/designs.js';
 
@@ -61,11 +61,12 @@ describe('List Builder / Lead Generator options on the design\'s own form', () =
     expect(afterSubmitPlan(normalizeOptions({ afterAction: 'redirect', afterUrl: 'https://example.com/ty' }))).toMatchObject({ action: 'redirect', url: 'https://example.com/ty' });
   });
   it('adds a privacy link, a pointer, tracking and look overrides only when asked', () => {
-    const { root } = mount(ctx(), <LeadForm fields={FIELDS} privacy="We never share your details." options={{ privacyLink: 'https://example.com/privacy', privacyLinkText: 'Our policy', pointer: true, pointerText: 'Start here', buttonColor: '#0b6e4f', boxRadius: 20, gtmId: 'GTM-ABCD12' }} />);
+    const { root } = mount(ctx(), <LeadForm fields={FIELDS} privacy="We never share your details." options={{ privacyLink: 'https://example.com/privacy', privacyLinkText: 'Our policy', pointer: true, pointerText: 'Start here', buttonColor: '#0b6e4f', boxRadius: 20, gtmId: 'GTM-ABCD12', fbPixelId: '123456789' }} />);
     expect(root.querySelector('.pk-privacy a').textContent).toBe('Our policy'); expect(root.querySelector('.pk-privacy').textContent).toContain('never share');
     expect(root.querySelector('.pk-pointer').textContent).toContain('Start here');
     expect(root.querySelector('button[type=submit]').style.background).toMatch(/rgb\(11, 110, 79\)|#0b6e4f/i); expect(root.querySelector('input').style.borderRadius).toBe('20px');
-    expect([...document.head.querySelectorAll('script')].some((s) => /gtm\.js\?id=GTM-ABCD12/.test(s.src))).toBe(true);
+    expect([...document.head.querySelectorAll('script')].some((s) => /fbevents\.js/.test(s.src))).toBe(true);
+    expect([...document.querySelectorAll('script')].some((s) => /googletagmanager/.test(s.src))).toBe(false); // retired, a saved id is ignored
     document.body.innerHTML = ''; const prev = mount(ctx({ preview: true }), <LeadForm fields={FIELDS} options={{ pointer: true }} />); expect(prev.root.querySelector('.pk-pointer')).toBeNull();
   });
   it('the gate shows the design\'s own form full screen once, can be skipped, and never shows in the editor', async () => {
@@ -91,9 +92,10 @@ describe('List Builder / Lead Generator options on the design\'s own form', () =
   });
   it('makes unsafe or odd stored options safe', () => {
     const o = normalizeOptions({ kind: 'evil', afterUrl: 'javascript:alert(1)', privacyLink: 'http://x', buttonColor: 'red; x', boxRadius: 999, pointerSeconds: -4, skipText: ' '.repeat(5), gtmId: 'x'.repeat(50) });
-    expect(o).toMatchObject({ kind: 'lead-generator', afterUrl: '', privacyLink: '', buttonColor: '', boxRadius: 40, pointerSeconds: 0, skipText: 'Skip' }); expect(o.gtmId.length).toBe(12);
+    expect(o).toMatchObject({ kind: 'lead-generator', afterUrl: '', privacyLink: '', buttonColor: '', boxRadius: 40, pointerSeconds: 0, skipText: 'Skip' }); expect(o).not.toHaveProperty('gtmId');
     expect(normalizeOptions(null)).toMatchObject({ gate: false, pointer: false, boxRadius: null });
-    expect(Object.keys(FORM_OPTION_DEFAULTS)).toEqual(expect.arrayContaining(['kind', 'gate', 'skip', 'afterAction', 'pointer', 'gtmId']));
+    expect(Object.keys(FORM_OPTION_DEFAULTS)).toEqual(expect.arrayContaining(['kind', 'gate', 'skip', 'afterAction', 'pointer', 'gaMeasurementId']));
+    expect(FORM_OPTION_DEFAULTS).not.toHaveProperty('gtmId'); expect(hasTracking({ gtmId: 'GTM-ABCD12' })).toBe(false); expect(formOptionsField().objectFields).not.toHaveProperty('gtmId');
   });
   it('every design form carries the options field and the full box list', () => {
     const withForm = [];

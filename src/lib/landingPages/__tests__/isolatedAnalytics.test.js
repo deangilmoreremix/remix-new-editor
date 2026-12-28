@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+/* global DOMParser */
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { sendToIsolatedGa, gaFrameHtml, gaClientId } from '../editor/isolatedAnalytics.js';
+
+const frames = () => [...document.querySelectorAll('iframe[data-sv-analytics]')];
+let n = 0;
+const freshId = () => `G-TEST${String(n += 1).padStart(4, '0')}`; // one frame per id per document
+beforeEach(() => { document.body.innerHTML = ''; localStorage.clear(); });
+
+describe('Google Analytics in an isolated frame', () => {
+  it('never gives the frame the site\'s origin', () => {
+    expect(sendToIsolatedGa(freshId(), { pageView: true })).toBe(true);
+    expect(frames()[0].getAttribute('sandbox')).toBe('allow-scripts');
+    expect(document.querySelectorAll('script')).toHaveLength(0);
+  });
+  it('refuses anything that is not a G- id', () => {
+    for (const id of ['GTM-ABCD12', 'AW-123456789', 'g-abcd1234', 'G-AB"onload', 'G-ABCD1234&l=x', '', null]) expect(sendToIsolatedGa(id, {})).toBe(false);
+    expect(frames()).toHaveLength(0);
+  });
+  it('starts once per id, then passes later events on after the frame has loaded', () => {
+    const id = freshId(); sendToIsolatedGa(id, { event: 'generate_lead' }); sendToIsolatedGa(id, { event: 'generate_lead' });
+    expect(frames()).toHaveLength(1);
+    const post = vi.fn(); Object.defineProperty(frames()[0], 'contentWindow', { value: { postMessage: post } });
+    expect(post).not.toHaveBeenCalled();
+    frames()[0].dispatchEvent(new Event('load')); expect(post.mock.calls).toEqual([[{ svGaEvent: 'generate_lead' }, '*']]);
+    sendToIsolatedGa(id, { event: 'generate_lead' }); expect(post).toHaveBeenCalledTimes(2);
+  });
+  it('text from the page cannot end the frame\'s script', () => {
+    const html = gaFrameHtml('G-ABCD1234', { page_title: '</script><script>alert(1)</script>\u2028', page_location: 'https://x.test/?a=<b>&c' });
+    expect(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script')).toHaveLength(2); expect(html).not.toContain('\u2028'); expect(html).not.toContain('alert(1)</script>');
+  });
+  it('keeps one client id per visitor, and carries over the one Google Analytics had set before', () => {
+    const win = { localStorage, document: { cookie: 'a=1; _ga=GA1.1.123456789.1700000000; b=2' } };
+    expect(gaClientId(win)).toBe('123456789.1700000000'); expect(gaClientId({ localStorage, document: { cookie: '' } })).toBe('123456789.1700000000');
+    localStorage.setItem('sv_ga_client', '"}</script>'); expect(gaClientId({ localStorage, document: { cookie: '' } })).toMatch(/^\d+\.\d+$/);
+    expect(gaClientId({ get localStorage() { throw new Error('blocked'); }, document: { cookie: '' } })).toMatch(/^\d+\.\d+$/);
+  });
+});

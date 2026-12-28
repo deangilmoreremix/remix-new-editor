@@ -1,21 +1,25 @@
 /**
- * Conversion trackers for published (/watch) videos: Facebook Pixel, Google Analytics 4,
- * TikTok Pixel and Google Tag Manager.
+ * Conversion trackers for published (/watch) videos: Facebook Pixel, Google Analytics 4
+ * and TikTok Pixel.
  *
  * Each id lives on the Lead Generator clip or the List Builder in the published project
- * (`fbPixelId`, `gaMeasurementId`, `tiktokPixelId`, `gtmId`). After a lead is saved we fire one
+ * (`fbPixelId`, `gaMeasurementId`, `tiktokPixelId`). After a lead is saved we fire one
  * bare "lead" event per configured tracker. Form answers are NEVER sent (they are personal data),
  * and nothing loads when the viewer opted out (Do-Not-Track / GPC / ?consent=off|essential),
  * matching the first-party analytics. Ids are validated before they go into a script URL.
  *
- * Only the published player fires the GA4 / TikTok / GTM trackers, so test submissions in the
+ * Only the published player fires the GA4 / TikTok trackers, so test submissions in the
  * editor never pollute the owner's analytics.
+ *
+ * SECURITY: the owner of the video is not the site, and this page shares the site's origin with every signed-in visitor. A Tag Manager
+ * container runs scripts its owner wrote, so it is never loaded (a `gtmId` saved earlier is ignored), and Google Analytics, which can carry
+ * such a container behind any G- id, runs in an isolated frame (landingPages/editor/isolatedAnalytics.js).
  */
 import { consentMode } from './analyticsClient.js';
+import { sendToIsolatedGa } from '../../landingPages/editor/isolatedAnalytics.js';
 
 const FB_ID = /^\d{5,20}$/;
 const GA_ID = /^G-[A-Z0-9]{6,12}$/;
-const GTM_ID = /^GTM-[A-Z0-9]{4,10}$/;
 const TIKTOK_ID = /^[A-Z0-9]{10,30}$/;
 
 const normalize = (raw, re) => {
@@ -38,7 +42,7 @@ function leadConfig(project, kind, clipId) {
   return null;
 }
 
-/** { fb?, ga?, tiktok?, gtm? }: only the trackers that are configured with a valid id. */
+/** { fb?, ga?, tiktok? }: only the trackers that are configured with a valid id. */
 export function trackersFor(project, kind, clipId) {
   const c = leadConfig(project, kind, clipId);
   if (!c) return {};
@@ -46,11 +50,9 @@ export function trackersFor(project, kind, clipId) {
   const fb = normalize(c.fbPixelId, FB_ID);
   const ga = normalize(c.gaMeasurementId, GA_ID);
   const tiktok = normalize(c.tiktokPixelId, TIKTOK_ID);
-  const gtm = normalize(c.gtmId, GTM_ID);
   if (fb) out.fb = fb;
   if (ga) out.ga = ga;
   if (tiktok) out.tiktok = tiktok;
-  if (gtm) out.gtm = gtm;
   return out;
 }
 
@@ -118,28 +120,9 @@ export function safePageLocation(href) {
   }
 }
 
-// Google Analytics 4: gtag.js, then the standard `generate_lead` event.
+// Google Analytics 4: the standard `generate_lead` event, sent from the isolated frame.
 function fireGa(win, id) {
-  if (!win.dataLayer) win.dataLayer = [];
-  // gtag.js reads the `arguments` object itself, so this must be a plain function that pushes it.
-  if (!win.gtag) win.gtag = function gtag() { win.dataLayer.push(arguments); }; // eslint-disable-line prefer-rest-params
-  if (once(win, `ga:${id}`)) {
-    addScript(win, `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);
-    win.gtag('js', new Date());
-    const page_location = safePageLocation(win.location?.href);
-    win.gtag('config', id, { send_page_view: false, ...(page_location ? { page_location } : {}) });
-  }
-  win.gtag('event', 'generate_lead', { send_to: id });
-}
-
-// Google Tag Manager: the container loader, then a `generate_lead` dataLayer event the container can act on.
-function fireGtm(win, id) {
-  if (!win.dataLayer) win.dataLayer = [];
-  if (once(win, `gtm:${id}`)) {
-    win.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    addScript(win, `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`);
-  }
-  win.dataLayer.push({ event: 'generate_lead' });
+  if (!sendToIsolatedGa(id, { win, event: 'generate_lead', pageLocation: safePageLocation(win.location?.href) })) throw new Error('bad id');
 }
 
 const TT_METHODS = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group',
@@ -192,6 +175,5 @@ export function fireLeadTrackers(trackers = {}, { win = globalThis, mode = conse
   };
   run('ga', trackers.ga, fireGa);
   run('tiktok', trackers.tiktok, fireTikTok);
-  run('gtm', trackers.gtm, fireGtm);
   return fired;
 }

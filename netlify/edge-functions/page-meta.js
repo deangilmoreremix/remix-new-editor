@@ -124,9 +124,9 @@ export default async (request, context) => {
     ].filter(Boolean).join('\n    ');
     if (f.noindex) headers.set('x-robots-tag', 'noindex, nofollow');
     html = /<title>[\s\S]*?<\/title>/i.test(html)
-      ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+      ? html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
       : html;
-    html = html.replace(/<\/head>/i, `    ${tags}\n  </head>`);
+    html = html.replace(/<\/head>/i, () => `    ${tags}\n  </head>`);
     headers.set('cache-control', 'public, max-age=0, s-maxage=60');
   }
   headers.delete('content-length');

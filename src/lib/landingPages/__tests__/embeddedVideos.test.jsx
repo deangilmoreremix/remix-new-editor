@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* global DOMParser, MessageEvent */
 /* global createTracker, cleanBrowserEvent, normalizeVideo, withEmbedProviders, withPageTracking -- used only by skipped cases: those pieces are not ported to this repo */
 // VP-007: embedded business videos (YouTube, Vimeo, Wistia) inside the page's video player.
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -271,20 +272,27 @@ describe('Vimeo and Wistia adapters', () => {
     from('https://player.vimeo.com', JSON.stringify({ event: 'error', data: { name: 'PrivacyError' } })); expect(events.onError).toHaveBeenCalledWith('vimeo-PrivacyError');
     h.destroy(); expect(container.querySelector('iframe')).toBeNull();
   });
-  it('Wistia: loads E-v1.js on demand and drives the video through its iframe API', async () => {
+  it('Wistia: player and E-v1.js live in an isolated frame, and only events cross over', async () => {
     const container = document.createElement('div'); document.body.appendChild(container);
     const events = { onReady: vi.fn(), onPlay: vi.fn(), onPause: vi.fn(), onEnded: vi.fn(), onTime: vi.fn(), onError: vi.fn() };
-    const p = createEmbedPlayer({ embed: parseEmbed('https://wi.st/medias/abc123xyz9'), container, events });
-    const frame = container.querySelector('iframe'); expect(frame.src).toMatch(/^https:\/\/fast\.wistia\.net\/embed\/iframe\/abc123xyz9\?/); expect(frame.className).toBe('wistia_embed');
-    const script = document.querySelector('script[data-vp-embed]'); expect(script.src).toBe('https://fast.wistia.net/assets/external/E-v1.js');
-    script.dispatchEvent(new Event('load')); await wait();
-    const bound = {}; const video = { bind: (n, f) => { bound[n] = f; }, play: vi.fn(), pause: vi.fn(), time: vi.fn(), duration: () => 90, remove: vi.fn() };
-    expect(window._wq).toHaveLength(1); expect(window._wq[0].id).toBe('abc123xyz9'); window._wq[0].onReady(video);
-    const h = await p; expect(events.onReady).toHaveBeenCalled();
-    bound.play(); bound.timechange(7); bound.pause(); bound.end();
-    expect(events.onPlay).toHaveBeenCalled(); expect(events.onTime).toHaveBeenCalledWith(7, 90); expect(events.onPause).toHaveBeenCalled(); expect(events.onEnded).toHaveBeenCalled();
-    h.seek(15); h.play(); expect(video.time).toHaveBeenCalledWith(15); expect(video.play).toHaveBeenCalled();
+    const p = createEmbedPlayer({ embed: parseEmbed('https://wi.st/medias/abc123xyz9'), container, events, title: '"><script>alert(1)</script>' });
+    const frame = container.querySelector('iframe');
+    expect(frame.getAttribute('sandbox')).toMatch(/allow-scripts/); expect(frame.getAttribute('sandbox')).not.toMatch(/same-origin/); // the owner's Wistia plugins would run as this site
+    expect(document.querySelector('script[data-vp-embed]')).toBeNull(); expect(window._wq).toBeUndefined(); // nothing of Wistia in the page
+    const inner = new DOMParser().parseFromString(frame.srcdoc, 'text/html');
+    expect(inner.querySelector('iframe.wistia_embed').src).toMatch(/^https:\/\/fast\.wistia\.net\/embed\/iframe\/abc123xyz9\?/);
+    expect([...inner.querySelectorAll('script[src]')].map((x) => x.src)).toEqual(['https://fast.wistia.net/assets/external/E-v1.js']); expect(inner.querySelectorAll('script')).toHaveLength(2);
+    const sent = []; const player = { postMessage: (m) => sent.push(m) }; Object.defineProperty(frame, 'contentWindow', { value: player });
+    const say = (data, source = player) => window.dispatchEvent(new MessageEvent('message', { data, source }));
+    say({ svWistia: 'ready' }, window); say({ svWistia: 'play' }); expect(events.onReady).not.toHaveBeenCalled(); expect(events.onPlay).not.toHaveBeenCalled(); // another sender, or too early
+    say({ svWistia: 'ready' }); const h = await p; expect(events.onReady).toHaveBeenCalledTimes(1);
+    say({ svWistia: 'play' }); say({ svWistia: 'time', a: 7, b: 90 }); say({ svWistia: 'pause' }); say({ svWistia: 'end' }); say({ svWistia: 'time', a: 'x', b: {} }); say(null); say('play');
+    expect(events.onPlay).toHaveBeenCalledTimes(1); expect(events.onTime.mock.calls).toEqual([[7, 90], [0, 0]]); expect(events.onPause).toHaveBeenCalledTimes(1); expect(events.onEnded).toHaveBeenCalledTimes(1);
+    h.seek(15); h.play(); h.pause(); expect(sent).toEqual([{ svWistiaDo: 'seek', a: 15 }, { svWistiaDo: 'play', a: undefined }, { svWistiaDo: 'pause', a: undefined }]);
     h.destroy(); expect(container.querySelector('iframe')).toBeNull();
+    const again = createEmbedPlayer({ embed: parseEmbed('https://wi.st/medias/abc123xyz9'), container });
+    const f2 = container.querySelector('iframe'); const w2 = {}; Object.defineProperty(f2, 'contentWindow', { value: w2 }); say({ svWistia: 'blocked' }, w2);
+    await expect(again).rejects.toThrow('script blocked'); expect(container.querySelector('iframe')).toBeNull();
   });
   it('only the two provider scripts can ever be requested, and an unknown provider is rejected', async () => {
     const container = document.createElement('div');

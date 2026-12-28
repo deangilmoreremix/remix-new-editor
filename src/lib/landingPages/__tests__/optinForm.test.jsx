@@ -21,12 +21,13 @@ describe('List Builder / Lead Generator on a page', () => {
     const pub = publicOptinConfig(raw);
     ['webhookEnabled', 'webhook', 'webhook2', 'emailEnabled', 'emailAddress', 'espProvider', 'espListId', '_localLeads'].forEach((k) => expect(pub).not.toHaveProperty(k));
     expect(pub.caption).toBe('Join us'); expect(pub.fbPixelId).toBe('123456789');
+    expect(publicOptinConfig({ ...raw, gtmId: 'GTM-ABCD12' })).not.toHaveProperty('gtmId'); // retired: dropped from a page saved earlier
     expect(JSON.stringify(editorConfig.components.ListBuilderForm.defaultProps)).not.toMatch(/webhook|email(Address|Enabled)|espProvider/);
   });
   it('the page editor offers the timeline schema minus the private delivery fields, with tracking ids', () => {
     const keys = pageOptinFields(defaultListBuilder('list-builder')).map((f) => f.key);
-    ['caption', 'btnText', 'elements', 'fontFamily', 'buttonBackground', 'pointerEnabled', 'afterSubmitAction', 'privacyDisclaimer', 'enableSkipButton', 'enabled', 'fbPixelId', 'gtmId'].forEach((k) => expect(keys).toContain(k));
-    ['webhook', 'webhookEnabled', 'emailEnabled', 'emailAddress', 'espProvider', 'espListId'].forEach((k) => expect(keys).not.toContain(k));
+    ['caption', 'btnText', 'elements', 'fontFamily', 'buttonBackground', 'pointerEnabled', 'afterSubmitAction', 'privacyDisclaimer', 'enableSkipButton', 'enabled', 'fbPixelId', 'gaMeasurementId', 'tiktokPixelId'].forEach((k) => expect(keys).toContain(k));
+    ['webhook', 'webhookEnabled', 'emailEnabled', 'emailAddress', 'espProvider', 'espListId', 'gtmId'].forEach((k) => expect(keys).not.toContain(k));
     expect(pageOptinFields(defaultListBuilder('lead-generator')).find((f) => f.key === 'elements').fieldTypes.map(([t]) => t)).toContain('phone');
   });
   it('the standalone sections stay registered for saved pages but are no longer offered as new designs', () => {
@@ -77,13 +78,26 @@ describe('List Builder / Lead Generator on a page', () => {
     expect(personalizerTokens({ 'FIRST NAME': 'Dana', COMPANY: 'Acme', EMAIL: 'a@b.co' })).toEqual({ firstname: 'Dana', company: 'Acme' });
   });
   it('accepts only real tracking ids and loads nothing in the editor', () => {
-    expect(pixelIds({ fbPixelId: '123456789', gaMeasurementId: 'G-ABCD1234', tiktokPixelId: 'C4ABC123DEF', gtmId: 'GTM-ABCD12' })).toEqual({ fb: '123456789', ga: 'G-ABCD1234', tiktok: 'C4ABC123DEF', gtm: 'GTM-ABCD12' });
-    expect(pixelIds({ fbPixelId: '<script>', gaMeasurementId: 'x', tiktokPixelId: '"; alert(1)', gtmId: 'GTM-' })).toEqual({ fb: '', ga: '', tiktok: '', gtm: '' });
+    expect(pixelIds({ fbPixelId: '123456789', gaMeasurementId: 'G-ABCD1234', tiktokPixelId: 'C4ABC123DEF', gtmId: 'GTM-ABCD12' })).toEqual({ fb: '123456789', ga: 'G-ABCD1234', tiktok: 'C4ABC123DEF' });
+    expect(pixelIds({ fbPixelId: '<script>', gaMeasurementId: 'x', tiktokPixelId: '"; alert(1)', gtmId: 'GTM-' })).toEqual({ fb: '', ga: '', tiktok: '' });
+    ['GTM-ABCD12', 'AW-123456789', 'GT-ABCD1234', 'UA-1234-1'].forEach((gaMeasurementId) => expect(pixelIds({ gaMeasurementId }).ga).toBe('')); // only G- ids are Google Analytics
     const before = document.head.querySelectorAll('script').length;
     mount(null, ctx({ preview: true }), <PixelLoader config={{ fbPixelId: '123456789' }} />);
     expect(document.head.querySelectorAll('script').length).toBe(before);
-    mount(null, ctx(), <PixelLoader config={{ gtmId: 'GTM-ABCD12' }} />);
-    expect([...document.head.querySelectorAll('script')].some((s) => /googletagmanager\.com\/gtm\.js\?id=GTM-ABCD12/.test(s.src))).toBe(true);
+    mount(null, ctx(), <PixelLoader config={{ fbPixelId: '123456789', tiktokPixelId: 'C4ABC123DEF' }} />);
+    const srcs = [...document.head.querySelectorAll('script')].map((s) => s.src);
+    expect(srcs.some((s) => /connect\.facebook\.net/.test(s))).toBe(true); expect(srcs.some((s) => /analytics\.tiktok\.com/.test(s))).toBe(true);
+  });
+  it('never loads Tag Manager, and keeps the Google tag (which can carry a container) out of the page', () => {
+    delete globalThis.dataLayer; delete globalThis.gtag;
+    mount(null, ctx({ preview: true }), <PixelLoader config={{ gaMeasurementId: 'G-ABCD1234' }} />);
+    expect(document.querySelector('iframe')).toBeNull();
+    mount(null, ctx(), <PixelLoader config={{ gtmId: 'GTM-ABCD12', gaMeasurementId: 'G-ABCD1234' }} />);
+    expect([...document.querySelectorAll('script')].filter((s) => /googletagmanager/.test(s.src))).toEqual([]);
+    expect(globalThis.dataLayer).toBeUndefined(); expect(globalThis.gtag).toBeUndefined();
+    const frame = document.querySelector('iframe[data-sv-analytics]');
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts'); // allow-same-origin here would hand the author the site's origin
+    expect(frame.srcdoc).toContain('gtag/js?id=G-ABCD1234'); expect(frame.srcdoc).toContain('"send_page_view":true'); expect(frame.srcdoc).not.toContain('GTM-');
   });
   it('the AI rewrite sees the form words only, and the settings survive saving', () => {
     const cfg = { ...publicOptinConfig(defaultListBuilder('list-builder')), caption: 'Join our list today', btnText: 'Count me in', fontFamily: 'Raleway', backgroundColor: '#112233' };
