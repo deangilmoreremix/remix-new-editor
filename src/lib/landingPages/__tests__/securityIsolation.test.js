@@ -1,4 +1,5 @@
 // @vitest-environment node
+/* global structuredClone */
 // Task 07 security (remix): owner B can read or change NOTHING of owner A through the REAL server route `handle()` and its REAL data layer
 // (netlify/functions/landing-pages-server.js + src/lib/landingPages/server/*), signed-out callers get 401, and the public routes only touch pages that
 // are live right now. The database is an in-memory multi-owner stand-in WITHOUT row-level security: the second wall (RLS, grants, anon RPCs) is
