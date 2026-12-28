@@ -4,6 +4,7 @@ import { showToast } from '../lib/loading.js';
 import { navigate } from '../lib/router.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
+import { findItem } from '../lib/viral/findItem.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { createStudioPromoButton } from './studio/studioPromoButton.js';
@@ -624,8 +625,8 @@ export function SmartVideoViral() {
   container.addEventListener('click', (e) => {
     const railItem = e.target.closest('[data-rail-item-id]');
     if (railItem) {
-      const id = parseInt(railItem.getAttribute('data-rail-item-id'), 10);
-      const item = prompts.find(p => p.imglumeId === id);
+      const id = railItem.getAttribute('data-rail-item-id');
+      const item = findItem(prompts, id);
       if (item && item.mediaType === 'video') openVideoModal(item);
       const mainCard = document.querySelector(`.smart-card[data-imglume-id="${id}"]`);
       if (mainCard) {
@@ -877,15 +878,14 @@ export function SmartVideoViral() {
         if (!videoSrc) { showToast('No video source available', 'error', 2000); return; }
         const card = btn.closest('.smart-card');
         const itemId = card?.getAttribute('data-imglume-id');
-        const item = prompts.find(p => p.imglumeId === parseInt(itemId, 10));
+        const item = findItem(prompts, itemId);
         if (item) openVideoModal(item);
       });
     });
     gridEl.querySelectorAll('.copy-prompt-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = prompts.find(p => p.imglumeId === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         navigator.clipboard.writeText(item.prompt || '').then(() => {
           showToast('Prompt copied to clipboard!', 'success', 2000);
@@ -905,9 +905,7 @@ export function SmartVideoViral() {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Compare as strings: Seedance ids are strings ("seedance-1402").
-        const id = btn.getAttribute('data-id');
-        const item = prompts.find(p => String(p.imglumeId) === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         const { openViralPersonalization } = await import('../features/personalization/mount.jsx');
         openViralPersonalization(item, { trigger: btn });
@@ -917,16 +915,14 @@ export function SmartVideoViral() {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = prompts.find(p => p.imglumeId === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         openItemInStudio(item);
       });
     });
     gridEl.querySelectorAll('.view-full-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = prompts.find(p => p.imglumeId === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         const detailView = new MediaDetailView({
           mediaUrl: '',
