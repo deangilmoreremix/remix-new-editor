@@ -249,7 +249,7 @@ test('an export rendered in the browser is busy while its encoder is open', asyn
 });
 
 test('an upload is busy while it is in flight, by fetch', async () => {
-  for (const path of ['/upload?name=a.mp4', '/upload/multipart/part?uploadId=1&part=1', '/upload/hydrate', '/api/import-url']) {
+  for (const path of ['/upload?name=a.mp4', '/upload/multipart/part?uploadId=1&part=1', '/upload/hydrate', '/api/import-url', '/api/normalize-media']) {
     let release;
     const { window, busy } = browser({ answer: () => new Promise((resolve) => { release = resolve; }) });
     const sent = window.fetch(path, { method: path.includes('part') ? 'PUT' : 'POST' });

@@ -192,6 +192,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   let editorOrigin = '';
   let sessionUser = ''; // whose editor session is in the frame
   let waitingFor = ''; // 'signin' while the panel asks the viewer to sign in
+  let refused = ''; // who was asked to sign in: nothing is asked of the server again until this changes
   let revealed = false;
   let healthPing = null;
   let readyTimeout = null;
@@ -248,9 +249,12 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
     });
   };
 
+  const identity = (user, session) => (user ? `${user.id}|${session?.id ?? ''}` : '');
+
   const askSignIn = () => {
     unframe();
     waitingFor = 'signin';
+    refused = identity(window.Clerk?.user, window.Clerk?.session);
     showPanel({
       title: VIDEO_AGENT_STUDIO_BRAND.signInTitle,
       body: VIDEO_AGENT_STUDIO_BRAND.signInBody,
@@ -354,11 +358,12 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   function follow(clerk) {
     if (stopListening || typeof clerk.addListener !== 'function') return;
     stopListening = () => {};
-    const stop = clerk.addListener(({ user }) => {
+    const stop = clerk.addListener(({ user, session }) => {
       if (closed || user === undefined) return;
       if (user === null) {
+        refused = '';
         if (!waitingFor) { sessionUser = ''; askSignIn(); }
-      } else if (waitingFor === 'signin' || (sessionUser && user.id !== sessionUser)) {
+      } else if (waitingFor === 'signin' ? identity(user, session ?? clerk.session) !== refused : sessionUser && user.id !== sessionUser) {
         sessionUser = '';
         open();
       }
@@ -400,6 +405,7 @@ export function VideoAgentStudioShell({ initialProjectId } = {}) {
   window.addEventListener('message', onMessage);
 
   iframe.addEventListener('load', () => {
+    busy = false; // a new page has no work running; its shim says so again if it starts some
     // The OpenChatCut dev server can take a while to compile the first time. Defer reveal a tick to allow postMessage
     // readiness messages to arrive first.
     const mine = ticket;

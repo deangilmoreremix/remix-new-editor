@@ -160,6 +160,21 @@ describe('SmartChat shell: opening', () => {
     expect(sessionRequests()).toHaveLength(2);
   });
 
+  it('after a 401, asks again only when the user or the session changes', async () => {
+    clerk.session.id = 'sess_1';
+    answers = [[401, {}]];
+    const el = await mountShell();
+    clerk.emit({ id: 'user_1' }); // Clerk reports often, with nothing new
+    clerk.emit({ id: 'user_1' });
+    await settle();
+    expect(sessionRequests()).toHaveLength(1);
+    clerk.session.id = 'sess_2';
+    clerk.emit({ id: 'user_1' });
+    await settle();
+    expect(sessionRequests()).toHaveLength(2);
+    expect(src(el)).toBe(SESSION);
+  });
+
   it('says it is not available yet on 503 not_configured', async () => {
     answers = [[503, { error: 'not_configured' }]];
     const el = await mountShell();
@@ -257,6 +272,14 @@ describe('SmartChat shell: pause', () => {
     await vi.advanceTimersByTimeAsync(4 * MIN);
     expect(src(el)).toBe(SESSION);
     await vi.advanceTimersByTimeAsync(MIN + 11_000);
+    expect(paused(el)).toBe(true);
+  });
+
+  it('forgets "busy" when the frame loads a new page', async () => {
+    const el = await mountShell();
+    say(el, { type: 'smartcut.busy', busy: true });
+    frameOf(el).dispatchEvent(new Event('load'));
+    await vi.advanceTimersByTimeAsync(15 * MIN + 11_000);
     expect(paused(el)).toBe(true);
   });
 

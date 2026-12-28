@@ -88,7 +88,7 @@ function smartcutShim(window, { user, siteOrigins }) {
     return () => { pending.delete(request); update(); };
   };
   /** Whether a request adds media: the site must not pause the editor under it. */
-  const isUpload = (method, path) => (method === 'POST' || method === 'PUT') && /^\/(upload(\/|$)|api\/import-url$)/.test(path);
+  const isUpload = (method, path) => (method === 'POST' || method === 'PUT') && /^\/(upload(\/|$)|api\/(import-url|normalize-media)$)/.test(path);
 
   /** What to do with the answer to a request that starts, asks about or ends an export, or null for any other request. */
   function exportRequest(method, path) {
