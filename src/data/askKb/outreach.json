@@ -118,7 +118,7 @@
     "Recorder microphone gain (-12 to +12 dB) with a limiter, and a Test my microphone that plays your original sound next to the cleaned-up one",
     "Teleprompter script position (top, middle, bottom) and {{firstname}} / {{company}} filled in from a chosen prospect while you read; the presenter's shape, place, zoom and brightness are remembered",
     "Only one recording at a time across tabs; an interrupted take is saved at once when the page is hidden, frozen or closed; Download uses the Save dialog where the browser has one",
-    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button"
+    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button"
   ],
   "featureExplanations": [
     {
@@ -270,7 +270,7 @@
     },
     {
       "feature": "Editor tools",
-      "explanation": "On the Record step, click the scissors icon. The editor has these tabs.\n\nCut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions. Look: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame). Audio: waveform, volume, Make it louder (FFmpeg loudness) and background music. Captions: burned-in captions in 5 styles, plus .srt and .vtt downloads.\n\nText & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).\n\nThe video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.",
+      "explanation": "On the Record step, click the scissors icon. The editor has these tabs.\n\nCut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions. Look: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame). Audio: waveform, volume, Make it louder (FFmpeg loudness), background music and sound effects. Music has volume, start, trim, fades, repeat and ducking (it dips under your voice, 35% by default for new music). The free sound library searches Openverse and Wikimedia Commons for sound effects, music and ambient sound, shows each sound's licence and credit, and offers only CC0, public domain and CC BY (CC BY-SA is a switch you turn on; non-commercial, no-derivatives and unknown licences are never offered). Sounds made on this computer (whooshes, pops, risers, stingers, short music beds) are original and need no credit. You can also upload your own file and say where it came from. Copy credits gives the attribution text for the description. Captions: burned-in captions in 5 styles, plus .srt and .vtt downloads.\n\nText & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).\n\nThe video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.",
       "whyToUse": "Polish one recording before it becomes hundreds of personal videos, with free tools that run in your browser."
     },
     {
@@ -747,7 +747,8 @@
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
     "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
     "The email kit does not send mail; the domain health check shows readiness, not inbox placement.",
-    "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once."
+    "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once.",
+    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https."
   ],
   "limitationDetails": [
     {
@@ -986,6 +987,13 @@
     "src/lib/outreach/exportPlan.js",
     "src/lib/outreach/editHistory.js",
     "src/lib/outreach/audioInserts.js",
+    "src/lib/outreach/audio/audioSearch.js",
+    "src/lib/outreach/audio/audioLicense.js",
+    "src/lib/outreach/audio/audioMix.js",
+    "src/lib/outreach/audio/audioImport.js",
+    "src/lib/outreach/audio/soundGen.js",
+    "src/components/outreach/AudioLibraryPane.js",
+    "src/components/outreach/AudioControls.js",
     "src/lib/outreach/mediaDetails.js"
   ],
   "verification": {

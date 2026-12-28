@@ -1,5 +1,9 @@
 # VO-06 parity: Video Outreach recording, audio enhancement, editing and export (remix-new-editor)
 
+**Status: merged.** remix-new-editor pull request 639 was merged into `develop` as `6e65b4096c86369826727e5ce89d760ecb3dbbbf` (head `d0ed39390`).
+OpenHiggsBolt pull request 499 (the source of this port) was merged into `main` as `a91ec48ff2cb32119e327feb554fda59ec161bbf`.
+Nothing in VO-06 is production-verified.
+
 Source of the work: OpenHiggsBolt branch `feat/vo-06-complete`, commit `eb3448048e9366a794915a1701d7717be4a02d8b`
 (`VO-06: strength test uses the whole stage latency of the denoise worklet`). Every item was checked against this repository
 first (path mapping `apps/video-outreach/src/` to `src/`); only what was missing or broken is ported. RNE keeps its own
@@ -120,3 +124,100 @@ vitest suites listed in the PR; Chromium (synthetic) 7 of 7.
 | RNNoise (xiph, local) | noise removal | existing | AudioWorklet browsers | unchanged |
 
 No API keys and no paid services are involved in any of the above.
+
+## VO-06 carried forward
+
+**To VO-11 (Firefox, Safari, mobile)**
+
+- Live recording sync needs insertable streams (`MediaStreamTrackProcessor`/`Generator`): Chromium only. Other browsers keep the old, slightly late, live monitor.
+- Web Locks are missing in old Safari, so two tabs can record at once there.
+- The File System Access save path (`showSaveFilePicker`) is Chromium only; other browsers download.
+- WebCodecs / `VideoEncoder` support and `MediaRecorder` codecs differ by browser (WebM VP8/VP9 and Opus in Chromium and Firefox, MP4 in Safari), so the export format and size options differ.
+- VO-07: Ogg (Wikimedia Commons audio is mostly Ogg) may not decode on Safari, and the library, preview and export were never run on Firefox, Safari, Android or iPhone.
+
+**To VO-12 (final production verification and parity)**
+
+- Nothing in VO-06 or VO-07 has been run on go.smartvid.app or smartvid.app.
+- Real camera, microphone and screen runs: every recording so far used Chromium's fake devices and canvas/ffmpeg stand-ins.
+- The live-sync offset on real devices (only a synthetic Chromium fixture was measured).
+- Screen + Camera recovery and the File System Access write path in a real browser.
+- Re-run the full `npm run build` on the final `develop` and review the stubbed imports (the build's `stub-legacy-unresolved` plugin stubs many legacy imports: 101 `[STUB]` lines on the VO-07 build, none in a file changed by VO-06 or VO-07).
+- VO-07: live Openverse verification from an unthrottled network (anonymous requests from the sandbox answered HTTP 429), and a real file download from `upload.wikimedia.org` (blocked by the sandbox proxy, HTTP 403).
+- VO-07: Freesound stays disabled until its API terms are authorised for commercial use.
+
+## VO-07 parity: free sound effects, background music and audio library (remix-new-editor)
+
+Source of the work: OpenHiggsBolt branch `feat/vo-07-audio` (final commit `bd05b168`). Evidence levels: **unit**, **build**, **browser (synthetic)**
+(real Chromium, real studio, real MP4 and WebM exports analysed with ffprobe and ffmpeg, but stand-in providers, storage and host page),
+**live-provider** and **production = none** (see below). No new dependencies, tables, migrations, pricing or entitlement changes; no paid API,
+no AI credits, no customer key, no Beam deployment, no server processing.
+
+### What RNE already had, and what was missing
+
+| Area | State in RNE before | Done here |
+| --- | --- | --- |
+| Stock picker | `StockMediaBrowser.js` (Pexels/Pixabay/Openverse images, normalized audio route); Outreach had none | not duplicated; the Outreach Audio tab got a lazy library pane |
+| Openverse proxy | `netlify/functions/openverse.js`: normalized `/audio/search` (stock browser) and raw `/picker/audio/search` (`_shared/openversePicker.js`) | `excluded_source` pass-through added to the picker route only |
+| Wikimedia Commons | images only | `/audio/search` and `normalizeCommonsAudio` (same licence rule as images) |
+| Freesound | `docs/slices/freesound.md`: needs its own agreement for commercial use | stays off: provider flag false, nothing requested, Freesound-hosted Openverse results dropped on the server request and again in the client |
+| Music in the editor | one uploaded file with a volume | music with start, trim, fades, repeat, mute, ducking and a licence record |
+| Sound effects | none | up to the library limit, placed at a time, per-effect volume, mute, licence |
+| Ducking | `duckingKeyframes` in `editor/agent/audioGen.js` (templates only) | `startLevel`/`endLevel` options so a looped piece joins without a fade; used by the studio mix |
+| Generated sound | none for Outreach | `soundGen.js` (seeded, offline, WAV): effects, stingers, short music beds; original, no credit |
+| Finishing pass | `finishVideo` mixes voiceovers after a re-arranged finish | effects go with the voiceovers (`deferredMix`, `voiceoversAfterFinish`) |
+| Licence and credit | `_shared/mediaLicense.js` for images | per-asset licence record in `draft.edit.audio`, credits text with a Copy button |
+
+### Ported files
+
+`src/lib/outreach/audio/{audioLicense,audioMix,audioSearch,audioImport,soundGen}.js`, `src/components/outreach/{AudioLibraryPane,AudioControls}.js`,
+changes in `src/lib/outreach/editTools.js`, `src/components/outreach/EditorTools.js`, `src/components/OutreachStudio.js`,
+`src/lib/editor/agent/audioGen.js`, `netlify/functions/wikimedia.js`, `netlify/functions/_shared/openversePicker.js`, `src/data/askKb/outreach.json`;
+tests beside the code plus `tests/e2e/outreach-scale/outreach-vo07-audio.spec.js` and `playwright.outreach-vo07.config.js`.
+
+Differences from the OpenHiggsBolt version, found while porting:
+
+- **Openverse route.** RNE's `/api/openverse/audio/search` is the stock browser's normalized route (parameter `query`, no `license` filter, different record shape). The client calls the raw `/api/openverse/picker/audio/search` route, so `excluded_source` was added there (the OpenHiggsBolt proxy has one route). Without this the library would have received HTTP 400.
+- RNE's studio defers voiceovers with `arrangeWanted` (reorder or freeze); a speed-only change is not deferred, and the same rule now applies to effects.
+- RNE has no `savedEdit.js` or `editPath.js`; the "defaults keep the quick cuts-only path" test now compares the audio recipe with `blankEdit()` (what `onlyCuts()` in the studio does).
+- The old `EditorTools.test.js` case that uploaded through `[data-music-file]` now asserts the library entry points; the own-file upload is tested in `AudioLibrary.test.js`.
+
+### Behaviour kept identical to OpenHiggsBolt
+
+CC0, public domain and CC BY by default (BY-SA only when ticked; NC, ND and unknown never offered), `license_type=commercial,modification`, debounced
+and de-duplicated search with an LRU cache and a hold on HTTP 429, https-only imports capped at 25 MB with retry and cancel, lazy-loaded library and
+generator, ducking 35 % for new music (a saved recipe with music and no `duck` field keeps ducking off), the licence record stored in the existing draft
+recipe (so templates and each prospect's version reuse it).
+
+### Provider and licence matrix
+
+| Provider | Key for customers | Offered licences | Evidence |
+| --- | --- | --- | --- |
+| Openverse | none (anonymous, server proxy; optional server token) | CC0, PDM, CC BY (BY-SA opt-in); Freesound excluded | unit + browser (stand-in). **Live: HTTP 429** from the sandbox ("Request was throttled", retry in about 41,000 s). Not verified live. |
+| Wikimedia Commons | none | same allow-list from each file's licence metadata | unit + browser (stand-in). **Live search: HTTP 200** through the real handler for "piano" (18 results, 2 hidden by the licence rule) and "whoosh" (10 results); the real response carries `imageinfo[].duration` (for example 81.2 s), so the field is confirmed. The file host `upload.wikimedia.org` was blocked by the sandbox proxy (HTTP 403), so no real file was downloaded, previewed or exported. The first live results were CC BY-SA, which are hidden until share-alike is ticked. |
+| Freesound | would need its own commercial agreement | n/a | disabled; no request |
+| Generated | none | original, no credit | unit + browser (synthetic) |
+| Uploads | none | "your own file" | unit + browser (synthetic) |
+
+### Library limits
+
+25 MB per imported file; https only; MP3, WAV, FLAC, Ogg/Opus, WebM audio (MIDI and tracker formats are refused); search results 20 per page; a 429 puts the
+provider on hold for the Retry-After time (60 s when absent); music is capped by the recording length and looped when shorter.
+
+### Evidence
+
+| Item | Level | Result |
+| --- | --- | --- |
+| Search, licence rules, mix data, import, generator, picker UI, studio tab | unit | `src/lib/outreach/audio` (5 files, 47 tests), `AudioLibrary.test.js` (8 tests), proxy tests in `netlify/functions/__tests__` |
+| `npm run lint` | lint | exit 0 (warnings only, none in changed files) |
+| `npm run build` | build | exit 0; lazy chunks `soundGen` and the library pane are emitted; no `[STUB]` line names a file changed here |
+| Library open, search, licence filter, credits, preview, add, replace with a generated loop, two effects, ducking default, reload | browser (synthetic) | `tests/e2e/outreach-scale/outreach-vo07-audio.spec.js`: 40 of 40 checks (`docs/vo-07-rne-chromium.json`); providers, storage and host page were stand-ins |
+| Real MP4 (H.264 + AAC) and WebM (VP9 + Opus) exports, FFmpeg finishing pass (loudness) and a freeze-frame export (effects mixed after the finishing pass) | browser (synthetic) | all decode with no errors; effects at 5.000 s and 7.300 s (5.005 and 7.305 s on the freeze-frame export) by cross-correlation; ducking -9.09 dB and -9.01 dB under speech, 0 dB in the gap (35 % is -9.1 dB); loop repeats the start of the track 9.6 s later (correlation 1.000); fade-out reaches -45 dBFS; loudness -15.4 LUFS |
+| Frame grid | browser (synthetic) | at 24 fps the second tile of a 9.6 s loop starts on frame 230 (9.583 s), 17 ms early; 30 fps lands on the frame. Inaudible, not changed |
+| Production | none | not run |
+
+### Remaining limits
+
+- Live Openverse is unverified (429), live Wikimedia audio files are unverified (host blocked); the stand-in runs prove the studio, not the providers.
+- Ogg decoding and mobile behaviour: VO-11. Production verification and real-device runs: VO-12.
+- Share-alike results add a credit and licence obligation to the finished video.
+- ZzFX and Tone.js were not added; the seeded generator covers effects, stingers and short beds without a dependency.

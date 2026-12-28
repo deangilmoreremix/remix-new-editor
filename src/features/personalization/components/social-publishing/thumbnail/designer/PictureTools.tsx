@@ -39,7 +39,7 @@ export default function PictureTools({ onTool, busy }: { onTool: (tool: PictureT
       </div>
 
       <details className="rounded-lg border border-white/10 p-2" data-testid="ai-picture-tools">
-        <summary className="cursor-pointer text-[11px] font-semibold text-white/70"><Sparkles size={11} className="mr-1 inline" />AI tools (optional, uses your OpenAI key)</summary>
+        <summary className="cursor-pointer text-[11px] font-semibold text-white/70"><Sparkles size={11} className="mr-1 inline" />AI tools (optional, paid: uses your OpenAI key and credits)</summary>
         <div className="mt-2 space-y-2">
           <select aria-label="AI tool" value={aiId} onChange={(e) => setAiId(e.target.value as EditorOperationId)} className="w-full rounded-lg px-2 py-1.5 text-[11px] outline-none" style={inputStyle}>
             {AI_TOOL_IDS.map((id) => <option key={id} value={id}>{aiToolLabel(id)}</option>)}
@@ -52,7 +52,7 @@ export default function PictureTools({ onTool, busy }: { onTool: (tool: PictureT
             className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-[11px] font-semibold disabled:opacity-50"
             style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.25)', color: 'white' }}
           >
-            {busy === aiId ? <><Loader2 size={13} className="animate-spin" />Working…</> : 'Apply with AI'}
+            {busy === aiId ? <><Loader2 size={13} className="animate-spin" />Working…</> : 'Apply with AI (paid)'}
           </button>
           <p className="text-[10px] text-white/30">Works on the whole picture. Undo brings the old one back.</p>
         </div>
