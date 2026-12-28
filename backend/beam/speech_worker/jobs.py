@@ -15,6 +15,10 @@ from queue import Queue
 QUEUED, RUNNING, DONE, FAILED, CANCELLED = "queued", "running", "done", "failed", "cancelled"
 
 
+class KeyConflict(Exception):
+    """The Idempotency-Key was used before with different parameters."""
+
+
 def write_wav(path, samples, sample_rate):
     """16-bit mono PCM from a float array in [-1, 1] (numpy array, list or torch tensor already moved to cpu)."""
     import numpy as np
@@ -38,11 +42,25 @@ class JobStore:
             raise KeyError(job_id)
         return os.path.join(self.root, job_id)
 
-    def create(self, params):
+    def create(self, params, key=None):
         job_id = uuid.uuid4().hex
         os.makedirs(self._dir(job_id))
-        self._write(job_id, {"id": job_id, "status": QUEUED, "createdAt": self.clock(), "params": params})
+        job = {"id": job_id, "status": QUEUED, "createdAt": self.clock(), "params": params}
+        if key:
+            job["idempotencyKey"] = key
+        self._write(job_id, job)
         return job_id
+
+    def find_by_key(self, key):
+        """The live job created with this Idempotency-Key, or None. Jobs are few (TTL-bounded), so a scan is enough."""
+        for name in os.listdir(self.root):
+            try:
+                job = self.get(name)
+            except KeyError:
+                continue
+            if job.get("idempotencyKey") == key:
+                return job
+        return None
 
     def _write(self, job_id, job):
         tmp = os.path.join(self._dir(job_id), "job.json.tmp")
@@ -92,13 +110,26 @@ class Runner:
 
     def __init__(self, store, synth):
         self.store, self.synth = store, synth
+        self.submit_lock = threading.Lock()
         self.queue = Queue()
         threading.Thread(target=self._loop, daemon=True).start()
 
-    def submit(self, params):
-        job_id = self.store.create(params)
-        self.queue.put(job_id)
-        return job_id
+    def submit(self, params, key=None):
+        """Returns the job id. With a key, replaying the same key returns the existing job instead of a second (billed) one;
+        the same key with different parameters raises KeyConflict."""
+        if not key:
+            job_id = self.store.create(params)
+            self.queue.put(job_id)
+            return job_id
+        with self.submit_lock:  # lookup + create must be one step, or two racing retries both create a job
+            existing = self.store.find_by_key(key)
+            if existing:
+                if existing["params"] != params:
+                    raise KeyConflict(key)
+                return existing["id"]
+            job_id = self.store.create(params, key)
+            self.queue.put(job_id)
+            return job_id
 
     def cancel(self, job_id):
         """Queued jobs never start; a running one cannot be interrupted, but its result is discarded. Returns the final status."""

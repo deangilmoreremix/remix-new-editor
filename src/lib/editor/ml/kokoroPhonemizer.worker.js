@@ -11,6 +11,10 @@
  */
 import { phonemizeClauses } from '../agent/kokoroPhonemes.js';
 import dataUrl from '@echogarden/espeak-ng-emscripten/espeak-ng.data?url';
+import { withStallTimeout } from './stallWatchdog.js';
+
+// The 24 MB language data: if no bytes arrive for this long the download is aborted and reported (a partial file is never cached).
+const STALL_MS = 60_000;
 
 const CACHE = 'kokoro-espeak-v1';
 let loading = null;
@@ -20,17 +24,22 @@ async function fetchData(id) {
   const cache = await caches.open(CACHE).catch(() => null);
   const hit = cache && await cache.match(url);
   if (hit) return hit.arrayBuffer();
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`The phonemizer download failed (HTTP ${res.status}).`);
-  const total = Number(res.headers.get('content-length')) || 24014553;
-  const reader = res.body.getReader(); const parts = []; let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value); got += value.length;
-    self.postMessage({ id, type: 'progress', stage: 'download', model: 'espeak-ng', progress: Math.min(1, got / total) });
-  }
-  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  const ctl = new AbortController();
+  const buf = await withStallTimeout(async (touch) => {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) throw new Error(`The phonemizer download failed (HTTP ${res.status}).`);
+    const total = Number(res.headers.get('content-length')) || 24014553;
+    const reader = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) {
+      touch();
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      self.postMessage({ id, type: 'progress', stage: 'download', model: 'espeak-ng', progress: Math.min(1, got / total) });
+    }
+    const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+    return all;
+  }, { ms: STALL_MS, message: 'The phonemizer download stalled (no data for 60 seconds). Check your connection and try again.', onStall: () => ctl.abort() });
   if (cache) await cache.put(url, new Response(buf, { headers: { 'content-type': 'application/octet-stream' } })).catch(() => {});
   return buf.buffer;
 }
