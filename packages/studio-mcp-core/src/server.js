@@ -78,7 +78,7 @@ export function createBrandedServer({ brand, catalog, client }) {
   server.registerTool(p('estimate_cost'), {
     title: `${brand.name}: estimate cost`,
     description: 'Estimate the credit cost of a generation before running it.',
-    inputSchema: { model: z.string(), inputs: z.record(z.any()).optional() },
+    inputSchema: { model: z.string(), inputs: z.record(z.string(), z.any()).optional() },
   }, guard(async ({ model, inputs }) => {
     const { endpoint, payload } = catalog.buildRequest(model, inputs);
     return json(await client.estimate(endpoint, payload));
@@ -93,7 +93,7 @@ export function createBrandedServer({ brand, catalog, client }) {
       description: `${tool.description} Pick a model with ${p('search_models')} (kind: ${tool.kinds.join('/')}) and read its fields with ${p('get_model')}.`,
       inputSchema: {
         model: z.string().describe('Model key from search_models'),
-        inputs: z.record(z.any()).describe('Model inputs, e.g. { prompt, aspect_ratio }. Media inputs must be public https URLs.'),
+        inputs: z.record(z.string(), z.any()).describe('Model inputs, e.g. { prompt, aspect_ratio }. Media inputs must be public https URLs.'),
         wait: z.boolean().optional().describe('Wait for the result (default true). If false, or on timeout, returns a request_id for get_result.'),
       },
     }, guard(async ({ model, inputs, wait = true }) => {
@@ -143,7 +143,7 @@ export function createBrandedServer({ brand, catalog, client }) {
     server.registerTool(p('studio_call'), {
       title: `${brand.name}: run a tab tool`,
       description: 'Run one tool in an open tab (get ids from studio_sessions). Reads run silently; changes may ask the user in the tab. If the tab is slow you get a command id: poll it with studio_result. Tools that delete or publish need confirm: true.',
-      inputSchema: { session: z.string().min(8).max(64), tool: z.string().min(2).max(64), args: z.record(z.any()).optional(), confirm: z.boolean().optional(), wait_seconds: z.number().int().min(0).max(25).optional() },
+      inputSchema: { session: z.string().min(8).max(64), tool: z.string().min(2).max(64), args: z.record(z.string(), z.any()).optional(), confirm: z.boolean().optional(), wait_seconds: z.number().int().min(0).max(25).optional() },
     }, guard(async ({ session, tool, args, confirm, wait_seconds }) => json(await client.scoped({ confirm, tool: `tab:${tool}` }).bridge('call', { session, tool, args: args || {}, wait_ms: (wait_seconds ?? 20) * 1000 }))));
 
     server.registerTool(p('studio_result'), {
