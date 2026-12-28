@@ -472,9 +472,20 @@ export class MediaDetailView {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const action = el.getAttribute('data-action');
+        // A browser ignores "download" on another site's file and would leave the app for it, so save it here.
+        if (action === 'download' && this.mediaType === 'video' && /^https:\/\/video\.twimg\.com\//.test(this.mediaUrl)) {
+          e.preventDefault();
+          void this._saveVideo();
+          return;
+        }
         this._handleAction(action, el);
       });
     });
+  }
+
+  async _saveVideo() {
+    const { downloadMedia } = await import('../lib/resultActions/download.js');
+    await downloadMedia(this.mediaUrl, { filename: 'viral-video', kind: 'video', onStatus: this.onToast || undefined });
   }
 
   _handleAction(action, el) {

@@ -27,3 +27,18 @@ describe('a video.twimg.com video in the popup', () => {
     expect(policy()).not.toBe('no-referrer');
   });
 });
+
+vi.mock('../../../lib/resultActions/download.js', () => ({ downloadMedia: vi.fn(async () => ({ ok: true })) }));
+const { downloadMedia } = await import('../../../lib/resultActions/download.js');
+
+// A plain cross-origin <a download> ignores "download" and leaves the app for the video file.
+describe('Download on a video.twimg.com video', () => {
+  it('saves the file without leaving the page', async () => {
+    const view = new MediaDetailView({ mediaUrl: 'https://video.twimg.com/a.mp4', mediaType: 'video', title: 'T' });
+    view.show();
+    const click = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+    view.container.querySelector('[data-action="download"]').dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(downloadMedia).toHaveBeenCalledWith('https://video.twimg.com/a.mp4', expect.objectContaining({ kind: 'video' })));
+  });
+});

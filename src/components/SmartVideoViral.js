@@ -989,6 +989,7 @@ export function SmartVideoViral() {
       mediaUrl: videoSrc,
       mediaType: 'video',
       title: item.title || 'Video',
+      onToast: (m) => showToast(m, 'info', 3000),
       prompt: item.prompt || '',
       model: item.recommendedModel || '',
       source: item.recommendedModel || '',
