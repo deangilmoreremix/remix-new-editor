@@ -246,3 +246,45 @@ every item below is **unit** (a regression test that failed before the fix) unle
 
 Declined or left as a limitation: fades spread across every repeat of a looped track (the first and last repeat carry the fades; a very short last repeat
 fades faster than asked), and a finished add that is overtaken by a newer one is prevented by the lock rather than by comparing generations.
+
+## VO-08: free browser-based eye-contact tracking, coaching and reports (remix-new-editor, phase 1)
+
+Branch `claude/vo-08-eye-contact`. Scope of this repository's phase: tracking, live coaching, reports and teleprompter guidance. The experimental pixel-correction prototype is built separately in OpenHiggsBolt and is not part of this change. The feature **measures and coaches; it does not correct eye contact**, and the guide text says so. Port instructions: `docs/vo-08-port-note.md`.
+
+Evidence levels used below: **unit** (vitest, synthetic landmarks), **build** (full `npm run build`), **browser (synthetic)** (headless Chromium with a fake camera, which has no face), **real face** (none), **production** (none).
+
+### Reused, not rebuilt
+
+| Existing | Used for |
+| --- | --- |
+| `outreach/faceFrame.js` `gazeVector` (irises, head turn, downward gaze) | the per-frame input; `faceFrame.js` is unchanged, `eyeContactSummary` still exists |
+| MediaPipe Face Landmarker through `vision/loader.js` (`@mediapipe/tasks-vision`, cached `face_landmarker.task`, Apache-2.0 per its model card) | the one tracking engine, live (VIDEO mode) and on recordings (IMAGE mode); it already returns the blink blendshapes. No second engine, no new dependency |
+| `vision/scan.js` `scanVideo`, `vision/consent.js`, `liveCoach.js` `startLiveLoop`, `recorder/presenterAssist.js` | the recording scan, the one-time download question, the live loop at 8 readings a second, and the optional presenter-help wiring |
+| `RecorderModal` live strip (`[data-live-strip]`) and teleprompter overlay | the indicator is a DOM overlay on the preview, like the teleprompter; the recorded stream never contains it |
+| Existing Browser check card `renderEyeCheck` | extended (now `components/outreach/EyeContactReport.js`), no second panel |
+
+### Completed
+
+| Item | Where | Evidence |
+| --- | --- | --- |
+| Pure logic: sensitivity presets (relaxed 1.3x, standard 1x, strict 0.8x of the first check's limits), enter/exit limits 25% apart, minimum dwell (300 to 500 ms), blink filter (closures up to 400 ms never count; longer = "eyes closed", left out), reading detection (down for 2 s or more with at least 2 side-to-side sweeps; steady down stays "down"; sustained sideways stays "away"), personal calibration, per-second timeline, report, teleprompter advice | `outreach/gazeCoach.js` | unit: 34 tests (blinks, glances, flapping at the limit, reading vs down vs away, calibration shifts, refusal of bad calibrations, storage, throttled warnings, timeline, report, score) |
+| Personal calibration (look at the lens 3 s; median offsets and a spread-based widening of the limits capped at 1.5x; refused when moving, too few frames or implausibly off-centre; localStorage; reset) | `gazeCoach.js`, `RecorderModal.jsx` | unit; browser (synthetic): with no face the calibration is refused with the right message and nothing is stored |
+| Live coaching: toggle (OFF by default, remembered once switched on, consent question before the 4 MB face model), indicator with lens marker, sensitivity, calibrate and reset buttons, throttled warnings (only while recording, never in a blink, 2.5 to 5 s minimum, 8 to 20 s cool-down), models load only on enable and are freed on disable, stop and close | `RecorderModal.jsx`, `presenterAssist.js`, `vision/loader.js` (`close(kind, mode)`) | unit; browser (synthetic): default off with no model loaded; toggle asks, loads, shows the chip inside `.preview-viewport` (not a canvas), live loop 6.7 readings a second at a median 27.7 ms per reading on the fake camera; switching off or closing frees the face task |
+| Teleprompter guidance: one-click "move to the top", "narrower", "smaller font" in the live strip and, after a take, "for your next take" in the report; new Width setting (full, medium, narrow) | `teleprompter.js`, `RecorderModal.jsx`, `EyeContactReport.js` | unit; browser (synthetic): clicking the live buttons changed and saved position, width and the overlay box style |
+| Reports: % toward the camera, away, down, reading, consistency score, timeline bar, clickable ranges that seek the preview, recommendations, coverage and eyes-shut time, "Not sure" with no score when the eyes were clear in under 40% of the video; sensitivity re-reads the saved frames without a new scan | `EyeContactReport.js`, `OutreachStudio.js` | unit; browser (synthetic): real scan and real model on a take from the fake camera gives "Not sure" with 0% coverage (correct, there is no face); the range-click seek was run on a real `<video>` element with SYNTHETIC frames |
+
+### Consistency score
+
+`100 - 40*min(1, notLooking/0.5) - 35*min(1, longestRun/8 s) - 25*min(1, runsPerMinute/6)`, rounded and clamped to 0 to 100, over runs of away, down or reading that last at least 1 second. `notLooking` is the share of rated time (eyes clear) spent away, down or reading. All the constants are starting points, not fitted to real faces.
+
+### Not verified (stated plainly)
+
+- **Real faces: nothing.** The thresholds (0.14 gaze, 0.12 turn, 0.22 down, scaled by sensitivity), the blink threshold (blendshape score 0.6, eye-aspect ratio 0.12 as a fallback), the reading rule, the calibration widening reference (0.025) and the score weights were never run on a real face or a real recording of someone reading a script. Blink handling on real faces (including the lids lowering when looking down, which may be read as closure) is unverified. The unit tests prove the logic on synthetic landmarks only.
+- The browser run used Chromium's fake camera, which shows no face, so the live indicator was only seen in "No face", and "looking", "away", "down" and "reading" were never seen live in a browser. The advice buttons were exercised by setting the state by hand.
+- GPU: not available, the model ran on the CPU delegate. Timings above are for a model with no face in the picture; a face costs more.
+- Long recordings are sampled up to 400 frames (6 a second for the first 67 seconds, thinner after), so line-by-line reading is detected only when frames are about 0.25 s apart or closer; a long video's reading shows as "down".
+- The report is computed from the saved recording after the take, not carried over from the live session.
+- Only `RecorderModal.jsx` (the Video Outreach recorder) has the live coach; the full Remotion Recorder (`features/recorder/app`) has its own teleprompter and was not changed.
+- Chromium may contact `odml.pa.googleapis.com` on its own (seen in the headless run); the app's own requests went to `storage.googleapis.com` (face model) and itself (wasm, bundled).
+- Production: nothing has been run on smartvid.app.
+
