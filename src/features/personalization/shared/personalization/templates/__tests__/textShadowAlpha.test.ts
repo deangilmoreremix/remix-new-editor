@@ -26,7 +26,7 @@ describe('isShadowPass', () => {
   })
   it('is false without a shadow, with a transparent one, or with a gradient fill', () => {
     expect(isShadowPass({ ...base, shadowColor: 'rgba(0, 0, 0, 0)' })).toBe(false)
-    expect(isShadowPass({ ...base, shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0 })).toBe(false)
+    expect(isShadowPass({ ...base, shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0 })).toBe(true)
     expect(isShadowPass({ ...base, fillStyle: {} })).toBe(false)
   })
 })

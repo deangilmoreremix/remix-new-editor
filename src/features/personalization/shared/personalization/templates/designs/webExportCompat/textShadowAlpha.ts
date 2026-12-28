@@ -81,7 +81,8 @@ export function opaqueCanvasColor(value: unknown): string | null {
 export function isShadowPass(state: { shadowColor: unknown; shadowBlur: number; shadowOffsetX: number; shadowOffsetY: number; fillStyle: unknown }): boolean {
   const sa = canvasColorAlpha(state.shadowColor)
   if (sa === null || sa <= 0) return false
-  if (!(state.shadowBlur > 0 || state.shadowOffsetX !== 0 || state.shadowOffsetY !== 0)) return false
+  // A zero-blur, zero-offset shadow (CSS `0 0 0 colour`) is NOT drawn by a canvas, but Chromium's DOM text paints it as a same-shape glyph under the text (it darkens the
+  // anti-aliased edge). It is still a shadow pass here: the shifted-back offset below makes the canvas cast it.
   return canvasColorAlpha(state.fillStyle) !== null
 }
 

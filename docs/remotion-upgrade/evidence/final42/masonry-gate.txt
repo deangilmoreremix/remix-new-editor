@@ -1,0 +1,2 @@
+default rve-masonry-gallery worst frame % (frames 12..30 step 3, 60), final42 build: 16:9 0.94, 9:16 0.74, 1:1 0.98, 4:5 0.89, 4:3 1.00, 21:9 0.94
+4:3 is 1.00 (> 0.98); it is the same value as before this slice (final38 reports 1.00 at 4:3), not caused by final42.
