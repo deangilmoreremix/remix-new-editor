@@ -20,7 +20,7 @@
   ],
   "keyFeatures": [
     "Three upscale methods in a provider-style picker: AI Upscaler (MuAPI), Topaz Upscale (Topaz) and Seed Upscale (ByteDance).",
-    "Scale Factor choice of 2x or 4x for AI Upscaler (default 2x), found in the Advanced panel.",
+    "Scale Factor choice of 2x, 4x or 8x for Topaz Upscale (default 2x), found in the Advanced panel.",
     "Upload an image with the picker button, or browse stock photos with the Pexels button.",
     "'Upscale Image' button that shows 'Upscaling...' while it works.",
     "Result card with the enlarged image, a Download link and a Publish to Social button.",
@@ -33,17 +33,17 @@
   "featureExplanations": [
     {
       "feature": "Method picker",
-      "explanation": "The button at the top shows the current method (default 'AI Upscaler') with a provider logo. Click it to open a list with AI Upscaler ('General-purpose AI upscaling with 2x/4x factor'), Topaz Upscale ('Premium Topaz-quality enhancement') and Seed Upscale ('SeedVR2 high-fidelity upscaling').",
+      "explanation": "The button at the top shows the current method (default 'AI Upscaler') with a provider logo. Click it to open a list with AI Upscaler ('General-purpose AI upscaling'), Topaz Upscale ('Premium Topaz-quality enhancement with 2x/4x/8x factor') and Seed Upscale ('SeedVR2 high-fidelity upscaling').",
       "whyToUse": "Different methods give different looks; try more than one on important images.",
       "inputRequired": "None.",
-      "restrictions": "Choosing a method resets the scale factor: AI Upscaler goes back to 2x; Topaz and Seed Upscale have no factor button."
+      "restrictions": "Choosing a method resets the scale factor: Topaz Upscale starts at 2x; AI Upscaler and Seed Upscale have no factor."
     },
     {
       "feature": "Scale Factor",
-      "explanation": "Click the Advanced button (it changes to Less) to open the panel. For AI Upscaler it shows a 'Scale Factor' label with 2x and 4x buttons.",
-      "whyToUse": "2x doubles width and height; 4x makes the image four times wider and taller.",
+      "explanation": "With Topaz Upscale selected, click the Advanced button (it changes to Less) to see the 'Scale Factor' label with 2x, 4x and 8x buttons.",
+      "whyToUse": "Each number multiplies the width and height of the image.",
       "inputRequired": "None (default 2x).",
-      "restrictions": "Only AI Upscaler shows a factor here. For Topaz Upscale and Seed Upscale the studio sends no factor, so the model's own default is used. If you need to choose a Topaz factor (1, 2, 4 or 8) or a Seed resolution (2k, 4k or 8k), use the Upscale tool in Edit Studio."
+      "restrictions": "Only Topaz Upscale takes a factor. The Advanced button is hidden for AI Upscaler and Seed Upscale, which use their own default size. To choose a Seed resolution (2k, 4k or 8k), use the Upscale tool in Edit Studio."
     },
     {
       "feature": "Upload and Pexels",
@@ -104,7 +104,7 @@
   "inputs": [
     "Method",
     "Image to upscale",
-    "Scale Factor (AI Upscaler only)",
+    "Scale Factor (Topaz Upscale only)",
     "Optional attachments (reference images/videos)",
     "Custom thumbnail"
   ],
@@ -134,10 +134,10 @@
     },
     {
       "name": "Scale Factor",
-      "description": "2x or 4x, shown as buttons in the Advanced panel.",
+      "description": "2x, 4x or 8x, shown as buttons in the Advanced panel.",
       "required": false,
-      "whenToUse": "Use 2x for most images; 4x for very small ones.",
-      "restrictions": "Shown only for AI Upscaler. The other two methods show no factor."
+      "whenToUse": "Use 2x for most images; 4x or 8x for very small ones.",
+      "restrictions": "Shown only for Topaz Upscale."
     },
     {
       "name": "Attachments",
@@ -148,14 +148,14 @@
     }
   ],
   "generationModes": [
-    "Image upscale (AI Upscaler, 2x or 4x)",
+    "Image upscale (AI Upscaler)",
     "Image upscale (Topaz Upscale)",
     "Image upscale (Seed Upscale / SeedVR2)"
   ],
   "modeExplanations": [
     {
       "mode": "AI Upscaler",
-      "description": "General-purpose AI upscaling with a 2x or 4x factor. Catalog description: 'AI-powered image upscaling and resolution enhancement.'",
+      "description": "General-purpose AI upscaling. Catalog description: 'AI-powered image upscaling and resolution enhancement.'",
       "useCase": "Everyday enlargement; the default."
     },
     {
@@ -169,7 +169,7 @@
       "useCase": "Restoring and enlarging images to a target resolution."
     }
   ],
-  "modelCapabilities": "Upscale Suite offers exactly three methods, each tied to one model id. AI Upscaler is ai-image-upscaler (MuAPI), described as 'general-purpose AI upscaling with 2x/4x factor'. Topaz Upscale is topaz-image-upscale (Topaz), described as 'premium Topaz-quality enhancement'. Seed Upscale is seedvr2-image-upscale (ByteDance SeedVR2), described as 'high-fidelity upscaling'.\n\nThe public model catalog also lists other upscalers (Topaz Upscale Image Creative, Generative and Precision). They are not offered in this studio.\n\nEdit Studio has a note for the same models. AI Image Upscaler is a 'quick, clean upscale, good everyday default'. Topaz Image Upscale is 'pro-grade enlargement (choose 2x, 4x or 8x) that recovers fine detail'. Seedvr2 Image Upscale 'upscales to a resolution you choose, up to 4K', and the model schema lists 2k, 4k and 8k.\n\nNo price, speed or quality scores for these three models are stated in the code or in the model comparison data, so none are given here.",
+  "modelCapabilities": "Upscale Suite offers exactly three methods, each tied to one model id. AI Upscaler is ai-image-upscaler (MuAPI), described as 'general-purpose AI upscaling'. Topaz Upscale is topaz-image-upscale (Topaz), described as 'premium Topaz-quality enhancement'. Seed Upscale is seedvr2-image-upscale (ByteDance SeedVR2), described as 'high-fidelity upscaling'.\n\nThe public model catalog also lists other upscalers (Topaz Upscale Image Creative, Generative and Precision). They are not offered in this studio.\n\nEdit Studio has a note for the same models. AI Image Upscaler is a 'quick, clean upscale, good everyday default'. Topaz Image Upscale is 'pro-grade enlargement (choose 2x, 4x or 8x) that recovers fine detail'. Seedvr2 Image Upscale 'upscales to a resolution you choose, up to 4K', and the model schema lists 2k, 4k and 8k.\n\nNo price, speed or quality scores for these three models are stated in the code or in the model comparison data, so none are given here.",
   "outputs": [
     "An upscaled image shown in a result card",
     "A Download link for the image",
@@ -177,7 +177,7 @@
   ],
   "limitations": [
     "Image upscaling only; there is no video upscaling method in this studio.",
-    "The scale factor choice (2x/4x) exists only for AI Upscaler in this studio.",
+    "The scale factor choice (2x/4x/8x) exists only for Topaz Upscale in this studio.",
     "No before/after comparison slider on this page.",
     "No batch upscaling; one image at a time.",
     "No denoise, face-enhancement or color-correction options.",
@@ -191,9 +191,9 @@
       "workaround": "Use Video Tools (#/videotools) or another video studio for video."
     },
     {
-      "limitation": "No factor control for Topaz and Seed Upscale here",
-      "impact": "You cannot choose 4x or 8k on this page for those two methods.",
-      "workaround": "Open Edit Studio (#/edit), choose the Upscale tool, pick the model and use its own setting (Topaz factor or SeedVR2 resolution)."
+      "limitation": "No factor or resolution control for AI Upscaler and Seed Upscale here",
+      "impact": "You cannot choose the output size on this page for those two methods.",
+      "workaround": "Use Topaz Upscale for a factor, or Edit Studio's (#/edit) Upscale tool for a SeedVR2 resolution."
     },
     {
       "limitation": "No comparison view",
@@ -206,8 +206,8 @@
     "Alert 'Error: ...': the upscale failed. Read the message, try again, or switch to another method.",
     "An upgrade prompt appears when you click Upscale Image: your account does not have full access. Upgrade or sign in, then try again.",
     "A sign-in / API key dialog opens: complete it; the upscale restarts automatically afterwards.",
-    "I cannot find a 4x option: it only exists for AI Upscaler, inside the Advanced panel (click Advanced).",
-    "The Advanced panel is empty or says 'No advanced options for this model.': Topaz Upscale and Seed Upscale have no factor control on this page.",
+    "I cannot find a 4x option: choose Topaz Upscale, then click Advanced.",
+    "There is no Advanced button: AI Upscaler and Seed Upscale have no factor control.",
     "'Reference uploaded' toast appeared but nothing changed: attachments are optional extras and do not change the main result in a way the code confirms.",
     "My uploaded file will not load: images must be 10MB or smaller. Compress or resize and retry.",
     "The result still looks soft: the source may be too low quality. Try Topaz Upscale or Seed Upscale, or start from a better original."
@@ -224,7 +224,7 @@
     {
       "issue": "Need a larger output than 2x",
       "steps": [
-        "With AI Upscaler selected, click Advanced and choose 4x.",
+        "Choose Topaz Upscale, click Advanced and choose 4x or 8x.",
         "Or upscale the result again (download it, upload it and run another 2x).",
         "Or use Edit Studio's Upscale tool with Topaz (up to 8x) or Seedvr2 (up to 8k)."
       ]
@@ -246,8 +246,8 @@
     },
     {
       "problem": "Factor buttons missing",
-      "whyItHappens": "Only AI Upscaler has them, and they sit in Advanced.",
-      "howToFix": "Choose AI Upscaler and click Advanced."
+      "whyItHappens": "Only Topaz Upscale has them, and they sit in Advanced.",
+      "howToFix": "Choose Topaz Upscale and click Advanced."
     },
     {
       "problem": "Cannot upload a big file",
@@ -261,7 +261,7 @@
       "steps": [
         "Generate and download an image in Image Studio.",
         "Open Upscale Suite and upload it.",
-        "Keep AI Upscaler, open Advanced, choose 4x.",
+        "Choose Topaz Upscale, open Advanced, choose 4x.",
         "Click Upscale Image and then Download."
       ]
     },
@@ -309,7 +309,7 @@
   "faqs": [
     {
       "question": "How much bigger will my image be?",
-      "answer": "With AI Upscaler you choose 2x or 4x (default 2x). For Topaz Upscale and Seed Upscale this page does not let you choose; use Edit Studio's Upscale tool for Topaz factors 1/2/4/8 or SeedVR2 resolutions 2k/4k/8k."
+      "answer": "With Topaz Upscale you choose 2x, 4x or 8x (default 2x). AI Upscaler and Seed Upscale have no size control here; Edit Studio's Upscale tool offers SeedVR2 resolutions 2k/4k/8k."
     },
     {
       "question": "Can I upscale a video here?",
@@ -325,7 +325,7 @@
     },
     {
       "question": "Is there a prompt box?",
-      "answer": "No. Upscaling needs only the image and, for AI Upscaler, a factor."
+      "answer": "No. Upscaling needs only the image and, for Topaz Upscale, a factor."
     },
     {
       "question": "How big can the source file be?",
@@ -352,7 +352,7 @@
   "bestPractices": [
     "Keep a copy of the original.",
     "Download the upscaled result right away; only the latest one is shown on the page.",
-    "Use Edit Studio's Upscale tool when you need Topaz 4x/8x or SeedVR2 resolution control or a Before/After slider."
+    "Use Edit Studio's Upscale tool when you need SeedVR2 resolution control or a Before/After slider."
   ],
   "relatedStudios": [
     "image",
@@ -384,8 +384,8 @@
   "notConfirmed": [
     "Exact output pixel size for each method and factor.",
     "Maximum input resolution accepted by each method.",
-    "Whether the AI Upscaler actually receives and honours the 2x/4x factor (the studio sends it; the model schema in the app lists no inputs for it).",
-    "What factor or resolution Topaz Upscale and Seed Upscale use by default when this page sends none (Edit Studio's schema shows Topaz default 2 and SeedVR2 default 4k).",
+    "The output size AI Upscaler produces; it takes no factor.",
+    "What resolution Seed Upscale uses by default (Edit Studio's schema shows 4k).",
     "Price/credits, speed and quality ranking of the three methods.",
     "Whether the optional attachment toolbar (reference images or videos) has any effect on an upscale.",
     "What effect, if any, the optional attachment toolbar files have on an upscale."

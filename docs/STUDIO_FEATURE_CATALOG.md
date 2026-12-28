@@ -228,8 +228,8 @@ Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).
 
 | Feature | What it does |
 |---|---|
-| Method picker | The button at the top shows the current method (default 'AI Upscaler') with a provider logo. Click it to open a list with AI Upscaler ('General-purpose AI upscaling with 2x/4x factor'), Topaz Upscale ('Premium Topaz-quality enhancement') and Seed Upscale ('Se… |
-| Scale Factor | Click the Advanced button (it changes to Less) to open the panel. For AI Upscaler it shows a 'Scale Factor' label with 2x and 4x buttons. |
+| Method picker | The button at the top shows the current method (default 'AI Upscaler') with a provider logo. Click it to open a list with AI Upscaler ('General-purpose AI upscaling'), Topaz Upscale ('Premium Topaz-quality enhancement with 2x/4x/8x factor') and Seed Upscale (… |
+| Scale Factor | With Topaz Upscale selected, click the Advanced button (it changes to Less) to see the 'Scale Factor' label with 2x, 4x and 8x buttons. |
 | Upload and Pexels | The round picker button at the left of the form opens the upload panel (upload a file, choose from your upload history, paste, or use a URL). The compass-style button titled 'Browse stock photos from Pexels' lets you pick a free stock photo. The hint text nex… |
 | Upscale Image | Starts the job. The button becomes 'Upscaling...' and returns to 'Upscale Image' when done. The finished image appears in a result card. |
 | Result card: Download and Publish to Social | Download saves the enlarged image. Publish to Social opens the social publishing dialog with the image. |
@@ -366,7 +366,7 @@ Turn one product photo into styled shots with 30 brand-aware presets.
 | Photo style presets | 30 presets in 6 categories (General, Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware). Each button shows the name and aspect ratio, e.g. 'Studio white · 1:1'; hover shows its style description. Click to select (it turns highlighted), click ag… |
 | Select all | Each category has 'Select all', which selects its 5 presets; it then reads 'Clear'. |
 | Generation Mode | The 'Brand API' button switches to 'Direct MuAPI' and back. Direct MuAPI shows 'MuAPI Model (I2I)' with 'Select a model...' and the image editing models that take a prompt. |
-| Advanced MuAPI settings | In Direct MuAPI mode a card shows Negative Prompt, Seed ('-1 for random'), Steps, Guidance Scale, Denoise Strength, CFG Scale, Style ('e.g. photorealistic'), Strength and a Prompt Extend checkbox. |
+| Advanced MuAPI settings | In Direct MuAPI mode, after you pick a model, a card shows only the settings that model supports (for example Seed, Negative Prompt or Strength). |
 | Generate Product Photos | Makes one photo per selected preset, two at a time, under a 'Generating product photos...' overlay. The button reads 'Generating…' meanwhile. |
 | Result cards and Download | Each result shows the photo, '<style> · <category>' and '<aspect> · <resolution>', with a Download link. |
 | Personalize | On a result card, 'Personalize' opens the Personalize window for that photo (shown at 1:1). |
@@ -607,7 +607,7 @@ Turn any image or product shot into a 3-12s video with AI motion.
 | Motion Prompt and suggestion chips | A text area with the placeholder 'Describe the motion or effect (optional)'. Five chips fill it for you. They are 'Slow pan across the scene with subtle motion', 'Zoom into the subject with gentle focus pull', 'Drift camera to the right with parallax'. The la… |
 | Duration and Resolution | Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p, 720p (default), 1080p. |
 | Model: Seedance Lite (default) / Choose a model | A toggle button beside the label Model. In the default state it reads Seedance Lite (default). Press it and it reads Choose a model, a MuAPI Model (I2V) drop-down appears with Select a model... as the first entry, plus the advanced fields. |
-| Advanced model fields | After Choose a model is on: Negative Prompt (Things to avoid...), Seed (-1 for random), Steps (20), Guidance Scale (7.5), Denoise Strength (0.7), CFG Scale (0.5), Thumbnail URL (https://...), and a Prompt Extend checkbox. Placeholders show typical values; emp… |
+| Advanced model fields | After Choose a model is on and a model is picked, only the settings that model supports are shown (for example Negative Prompt or Seed), plus Thumbnail URL. Empty fields are not sent. |
 | Use My Brand | A card labeled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window. |
 | Result and Animation History | After Animate, a card shows the looping video with the length and resolution (for example 5s, 720p), the label Image to Video and a Download button. Below, Animation History (Recent animations for your brand.) shows up to 8 saved animations. |
 | Source: From campaign asset | The third source tab. It shows a drop-down labeled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small pre… |
@@ -809,7 +809,7 @@ Design a consistent AI influencer and their content.
 | Shuffle and Reset | Shuffle picks a random option in every sub-category. Reset clears every choice so no attribute wording is sent. |
 | Style Preset | Twenty chips: Realistic, DigitalCam, Quiet luxury, FashionShow, 90s Grain, Sunset beach, Amalfi Summer, Bimbocore, Vintage PhotoBooth, Gorpcore, Indie sleaze, Fairycore, Avant-garde, Y2K Posters, Grunge, Coquette core, Tokyo Streetstyle, 2049, Night rider, Gl… |
 | Output Format | Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3). Quick ratio buttons 3:4, 1:1, 9:16 and 16:9 above the preview change the aspect ratio sent. |
-| Style Intensity and Seed lock (Advanced) | Style Intensity is a 0-100% slider in steps of 5, default 70%, sent as 0.0-1.0. Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed. |
+| Seed lock (Advanced) | Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed. |
 | Additional instructions | Text box with placeholder 'Additional instructions (optional)'. If empty, 'Fashion editorial photo, professional quality' is used. |
 | History strip | A side strip labeled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again. |
 | Result preview and Save | A 3:4 preview area shows the newest image with a Save button that downloads it. Generate and Generate Content buttons both start a run. |

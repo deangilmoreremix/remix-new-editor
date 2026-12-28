@@ -115,7 +115,7 @@
       "explanation": "The Advanced button (tooltip 'Show advanced options'; it reads 'Less' while open) shows an 'Advanced Options' card under the prompt bar with a close (X) button. It always offers Duration (s), 1 to 60, and Resolution (1K, 2K, 4K), and adds the selected model's own extra controls such as negative prompt and seed when the model has them.",
       "whyToUse": "Fine-tune a shot beyond the toolbar.",
       "inputRequired": "None.",
-      "restrictions": "Style, batch count and prompt are not shown here. When the selected model lists its own durations, the first listed duration is used for the clip, so the Duration (s) value only applies to models that list none."
+      "restrictions": "Style, batch count and prompt are not shown here. The chosen duration is kept when the model accepts it, otherwise the nearest allowed or default value is used."
     },
     {
       "feature": "GTM Boost",
@@ -258,7 +258,7 @@
     },
     {
       "name": "Resolution",
-      "description": "1K, 2K, 4K in the picker; default label 2K. For video, if the model lists its own resolutions the first one is used unless you changed the resolution yourself.",
+      "description": "The picker lists the selected video model's own resolutions (for example 720p or 1080p); 1K, 2K, 4K apply to still images and to models that list none. A value the model does not accept is replaced by its default.",
       "required": false,
       "whenToUse": "Higher for final output.",
       "restrictions": "Model dependent."
@@ -308,7 +308,7 @@
   ],
   "limitations": [
     "Camera, lens, focal length, aperture, movement and look are added as words to the prompt; they are not physical settings.",
-    "Clip duration is taken from the selected model's first listed duration; the Advanced 'Duration (s)' field only applies to models that list no durations, and there is no dedicated duration button on the main toolbar.",
+    "There is no dedicated duration button on the main toolbar; set Duration (s) in the Advanced panel. A value the model does not accept is replaced by the nearest allowed or default one.",
     "Cinema Studio only runs text-to-video, image-to-video, first/last-frame video and stills; it has no extend, edit or motion-transfer tools (use Video Studio).",
     "Empty prompt: nothing happens and no message is displayed.",
     "You need an API key and credits."
@@ -322,7 +322,7 @@
     {
       "limitation": "Fixed clip length",
       "impact": "You cannot pick a duration on the toolbar.",
-      "workaround": "Open Advanced to see whether the model offers a duration control, or use Video Studio where Duration is a button."
+      "workaround": "Set Duration (s) in the Advanced panel."
     },
     {
       "limitation": "No extend or edit tools",
@@ -389,7 +389,7 @@
     },
     {
       "problem": "Resolution changed by itself",
-      "whyItHappens": "On model change the resolution takes the model's first listed value unless you set it yourself.",
+      "whyItHappens": "On model change the resolution takes the model's first listed value unless you set it yourself, and a value the model does not accept is replaced by its default.",
       "howToFix": "Pick the resolution after choosing the model."
     }
   ],
@@ -455,7 +455,7 @@
     },
     {
       "question": "Can I set the video length?",
-      "answer": "There is no duration button on the main toolbar. The studio uses the model's first listed duration; check the Advanced panel for extra controls."
+      "answer": "There is no duration button on the main toolbar. Set Duration (s) in the Advanced panel."
     },
     {
       "question": "Can I use my own picture?",
@@ -527,7 +527,7 @@
     }
   ],
   "notConfirmed": [
-    "Exact clip duration used in Cinema Studio (code takes the first duration listed for the model; the Advanced panel may offer a duration control, not verified).",
+    "Which durations each model accepts when it lists no range.",
     "Exact prices, credits and render times per model.",
     "Which Advanced options appear for each model (they are generated from the model's inputs).",
     "Whether the root audit CINEMA_STORYBOARD_EFFECTS_AUDIT.md statement that Cinema only routes to Video Studio is still true; the code shows Cinema generates directly, so the audit was treated as outdated.",
