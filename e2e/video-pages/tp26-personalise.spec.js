@@ -141,6 +141,8 @@ test('Task 04: select, preview as the prospect, save, reopen, public route; send
   expect(a.readable).toContain('Video for Sunshine Dental');     // the tab title
   expect(await a.locator('img[alt]').evaluateAll((l) => l.map((i) => i.alt))).toContain('Sunshine Dental photo and extra');
   expect(a.raw.toLowerCase()).toContain('sunshine-logo');
+  expect(a.raw.toLowerCase(), 'their brand colour').toContain('--pk-accent: #0b7285');
+  expect(a.raw, 'their hero picture').toContain('sunshine-pic');
   expect(await a.locator('video, [class*=pk-video]').count(), 'the page\'s video is still there').toBeGreaterThan(0);
   for (const x of [a, b, generic]) { expect(x.raw, 'no raw token in the page').not.toMatch(/\{\{|\}\}/); expect(x.readable, 'no raw token in any label').not.toMatch(/\{\{|\}\}/); expect(x.errs).toEqual([]); }
   expect(generic.readable).toContain('Video for you');            // sensible fallback

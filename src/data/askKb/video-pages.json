@@ -66,7 +66,9 @@
     "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients.",
     "Business profile control in the editor's Design tab: search your saved businesses, preview them, tick what to use and apply it to the page. Text you edited by hand is kept unless you choose Replace, and Undo restores the page. Choosing a business reads no website; Refresh re-reads your account copy only when you press it.",
     "Page goal when creating from a website: personalized video outreach, agency service presentation, website audit, product demonstration, service promotion, appointment booking, business introduction, plus the older leads and sales goals. The goal reorders the three recommended designs; any other design can still be chosen.",
-    "A page made from a website cannot be published with the design's sample names, numbers, quotes or placeholder words unless the owner confirms 'Publish anyway'; the server enforces this for every caller."
+    "A page made from a website cannot be published with the design's sample names, numbers, quotes or placeholder words unless the owner confirms 'Publish anyway'; the server enforces this for every caller.",
+    "Personalised words for each business (Personal links tab, Prepare a campaign): the headline reads like \"Hey Sarah, we created this video specifically for Sunshine Dental.\", the description names your business and one approved service, and the tick box \"Add button text for each business\" writes button words such as \"Book a call about Sunshine Dental\". A missing first name, business, industry or service gives a shorter sentence, never a gap or a {{token}}. The button's link stays yours.",
+    "Preview as this prospect: under Review in Prepare a campaign, press Preview as this prospect to see that business's page (their name, logo, colour, headline, description and your own button and video) before anything is saved or shared. The preview changes nothing and sends nothing."
   ],
   "featureExplanations": [
     {
@@ -209,6 +211,12 @@
       "explanation": "In Page from a website, pick a business already saved in your clients to start from it without reading the website again. You still check and approve every fact and picture.",
       "whyToUse": "Reuse work you already did.",
       "inputRequired": "A signed-in account with a saved business."
+    },
+    {
+      "feature": "Preview as this prospect",
+      "explanation": "Shows exactly what one business's own link will show, using only the facts you approved. Your button link, your videos and your own edits to the page stay as they are, and nothing is saved, sent or looked up.",
+      "whyToUse": "Check the words, name and picture before you share the link.",
+      "inputRequired": "A page with an editable design and a business added as a contact."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -290,7 +298,8 @@
     "Scoring rule text is saved with the page and is not a secret. A score adds up the points you set; it does not predict who will buy.",
     "The quality menu switches between files you list; the page does not convert or resize video.",
     "The picture focal point crops by browser; very small frames can still hide part of a picture.",
-    "The Business profile control in the editor applies text facts (name, tagline, description, phone, services, products, offers, questions, locations). Pictures, videos and quotes need your rights or permission decision, so they are added from the full-profile website flow."
+    "The Business profile control in the editor applies text facts (name, tagline, description, phone, services, products, offers, questions, locations). Pictures, videos and quotes need your rights or permission decision, so they are added from the full-profile website flow.",
+    "Personalised words use fixed sentence patterns from facts you approved (first name, business, industry, one approved service or product, your business name); they are not written by AI and make no claims. A prospect's value can never show a raw {{token}} or HTML; a link is accepted only as a full http(s) address, and the button link on a personal page is always the one you set."
   ],
   "limitationDetails": [
     {
@@ -488,6 +497,14 @@
     {
       "question": "Does using a saved business read the website again?",
       "answer": "No. A saved business is reused as it is and you approve each fact and picture; a website is read only when you press Read the website."
+    },
+    {
+      "question": "Can a business's own link change where my button goes?",
+      "answer": "No. A personal page changes the button's words only. The destination stays your booking or contact link, and a calendar or checkout button is switched only if you turn that option on."
+    },
+    {
+      "question": "What shows when I do not know a prospect's name or business?",
+      "answer": "A shorter sentence: \"We created this video specifically for you.\" Nothing in braces ever appears on the page, in the tab title, in picture descriptions, in button or form labels, or in the link preview."
     }
   ],
   "glossary": {
@@ -596,7 +613,10 @@
     "src/components/landingPages/qualificationPanel.js",
     "src/components/landingPages/pageToolsPanel.js",
     "src/components/landingPages/embedPanel.js",
-    "src/components/landingPages/pageTypeFilter.js"
+    "src/components/landingPages/pageTypeFilter.js",
+    "src/lib/landingPages/prospectPreview.js",
+    "src/lib/landingPages/tokenSweep.js",
+    "src/lib/landingPages/enhance/variants.js"
   ],
   "verification": {
     "status": "code-review",
