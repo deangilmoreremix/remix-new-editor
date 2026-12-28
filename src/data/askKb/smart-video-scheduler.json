@@ -2,9 +2,9 @@
   "id": "smart-video-scheduler",
   "name": "Smart Video Scheduler",
   "route": "#/smart-video-scheduler",
-  "description": "A social post calendar and queue. The Calendar tab shows your scheduled posts in month, week, day or queue views, where you can drag a post to a new time, edit it, copy it to a draft, cancel it, publish it now, or fix a failed one. Schedule opens the Publish to Social window ready to schedule, and Analytics shows counts of your scheduled, published and failed posts.",
-  "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
-  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler) is where you schedule social posts and manage them. It has three tabs.\n\nCalendar opens by default. It has four views: Month, Week, Day and Queue (a list by day). Use Today and the arrows to move around. Filter by platform, account or status, and search by title, caption or file name.\n\nTimes are shown in a time zone you can change (your own by default). Every time is also shown in UTC in the details.\n\nEach item is one destination. A post to YouTube and Instagram is two items that succeed or fail separately. Click an item to see its preview, the other destinations of the same post, and the actions that apply.\n\nDrag a scheduled post to another day (or hour, in Week and Day views) to reschedule it. The new time keeps the time of day and is saved on the server straight away.\n\nEdit changes the title, caption or visibility. Reschedule picks an exact date and time. Publish now sends it on the next minute's run. Copy to draft makes an editable copy that is not sent until you schedule it. Cancel stops a pending post.\n\nA post that is being published, or is already published, cannot be changed. A failed post shows the reason in plain words. You can retry it only when the platform clearly refused it for a temporary reason: throttled, unavailable or low MuAPI balance.\n\nIf a post stopped while publishing and nobody can tell whether it went out, it is marked Outcome unknown and is never re-sent automatically. Check the platform, then mark it published (optionally with its link) or not published, which turns it into a draft.\n\nIf scheduling permission was turned off, affected posts show Authorization required until you reconnect. A banner appears when an administrator has paused scheduled publishing.\n\nSchedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use. That window is attached to this calendar: it has a 'View scheduled posts' link next to the When options, and after you schedule a post it offers 'View in calendar'. Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement.\n\nScheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok, Instagram or Facebook account.",
+  "description": "A social post calendar and queue. The Calendar tab shows your scheduled posts in month, week, day or queue views, where you can drag a post to a new time, edit it, copy it to a draft, cancel it, publish it now, or fix a failed one. Schedule opens the Publish to Social window for one post, or Bulk schedule for many videos at once. History lists everything that was scheduled or published, with filters and a CSV download, and Analytics shows counts of your scheduled, published and failed posts.",
+  "shortDescription": "Plan, bulk-schedule, move and review posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
+  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler) is where you schedule social posts and manage them. It has four tabs.\n\nCalendar opens by default. It has four views: Month, Week, Day and Queue (a list by day). Use Today and the arrows to move around. Filter by platform, account or status, and search by title, caption or file name.\n\nTimes are shown in a time zone you can change (your own by default). Every time is also shown in UTC in the details.\n\nEach item is one destination. A post to YouTube and Instagram is two items that succeed or fail separately. Click an item to see its preview, the other destinations of the same post, and the actions that apply.\n\nDrag a scheduled post to another day (or hour, in Week and Day views) to reschedule it. The new time keeps the time of day and is saved on the server straight away.\n\nEdit changes the title, caption or visibility. Reschedule picks an exact date and time. Publish now sends it on the next minute's run. Copy to draft makes an editable copy that is not sent until you schedule it. Cancel stops a pending post.\n\nA post that is being published, or is already published, cannot be changed. A failed post shows the reason in plain words. You can retry it only when the platform clearly refused it for a temporary reason: throttled, unavailable or low MuAPI balance.\n\nIf a post stopped while publishing and nobody can tell whether it went out, it is marked Outcome unknown and is never re-sent automatically. Check the platform, then mark it published (optionally with its link) or not published, which turns it into a draft.\n\nIf scheduling permission was turned off, affected posts show Authorization required until you reconnect. A banner appears when an administrator has paused scheduled publishing.\n\nSchedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use. That window is attached to this calendar: it has a 'View scheduled posts' link next to the When options, and after you schedule a post it offers 'View in calendar'. Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement.\n\nScheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok, Instagram or Facebook account.\n\nSchedule has two buttons. 'Schedule a post' opens the Publish to Social window for one post. 'Bulk schedule' schedules many videos at once: choose videos from your library (or paste links, one per line, such as your personalized videos), choose the connected accounts, write one caption template with variables such as {{name}}, then set the start time, the minutes between posts, the most posts per day and the hours posts may go out. You review every post, can untick one or edit its caption, tick two confirmations, and only then are they scheduled, one at a time. A video that is already scheduled or published for the same accounts is skipped, and sending the same batch twice never creates a second copy.\n\nHistory lists every scheduled and published post with its status and a link to the published post. Filter by date range, platform, account, campaign, status or search, see totals by platform, account and campaign, and download what you see as a CSV file. It is your own scheduling record: views and engagement are not shown because they are not available, and costs are not estimated because publishing is billed to your own MuAPI account.",
   "bestFor": "Planning posts ahead for YouTube, TikTok and Instagram and checking whether they went out.",
   "whenToUse": [
     "You want a post to go out later instead of now.",
@@ -26,6 +26,9 @@
     "Plain-language reasons for failures and a safe retry only when the platform clearly refused.",
     "Time zone picker; times are stored in UTC and shown in the zone you choose.",
     "Preview of the video and thumbnail in the details.",
+    "Bulk schedule: many videos, many accounts, a caption template, a start time, an interval, a daily limit and a daily time window, with a review before anything is sent.",
+    "Already-scheduled videos are skipped and repeats never create duplicates; one failing post does not stop the rest.",
+    "History tab with filters, totals by platform, account and campaign, and a CSV download.",
     "Analytics tab: counts of scheduled, published and failed posts."
   ],
   "featureExplanations": [
@@ -38,10 +41,24 @@
     },
     {
       "feature": "Schedule tab",
-      "explanation": "Click 'Schedule a post' to open the Publish to Social window in schedule mode. Choose media, thumbnail, copy, an account and when to publish, then click Schedule.",
+      "explanation": "Click 'Schedule a post' to open the Publish to Social window in schedule mode. Choose media, thumbnail, copy, an account and when to publish, then click Schedule. Click 'Bulk schedule' to schedule many videos at once.",
       "whyToUse": "To queue a post for later.",
       "inputRequired": "A media file or public https link, a connected account, and a Muapi key added in Settings.",
       "restrictions": "The time must be at least a minute away and within 90 days. You can have up to 100 pending posts. Your Muapi key is stored encrypted only until your posts have published, then removed."
+    },
+    {
+      "feature": "Bulk schedule",
+      "explanation": "Four steps: choose videos (library or pasted links), choose accounts and write a caption template, set the start, minutes between posts, posts per day and daily hours, then review every post. Untick a post to leave it out or edit its caption, confirm, and the posts are scheduled one at a time with a result for each.",
+      "whyToUse": "To schedule a batch of personalized videos or a week of content without opening the Publish window for each one.",
+      "inputRequired": "At least one video and one connected account.",
+      "restrictions": "Up to 100 videos in a batch and 100 unsent posts in total, at least 5 minutes apart, at most 50 a day, and all within 90 days. A video already scheduled or published for the same account is skipped."
+    },
+    {
+      "feature": "History tab",
+      "explanation": "Every scheduled and published post with its status and a link to the live post. Filter by date range, platform, account, campaign, status or search text, and download exactly what you see as a CSV file.",
+      "whyToUse": "To check what went out, what failed and why, and to keep a record.",
+      "inputRequired": "None.",
+      "restrictions": "Shows your own posts only, newest 200 on screen (the CSV has all of them). It has no views or engagement and no cost estimates."
     },
     {
       "feature": "Analytics tab",
@@ -58,13 +75,15 @@
       "restrictions": "Only available before publishing starts."
     }
   ],
-  "howToUse": "1. Open #/smart-video-scheduler. 2. Click 'Schedule' then 'Schedule a post' (or the button on an empty Calendar). 3. In the window, add your media, thumbnail and copy, pick an account on the Platform step, choose a time under 'When', and click Schedule. 4. Open Calendar to see the post and its status. 5. Click Cancel on a post that has not started publishing if you change your mind.",
+  "howToUse": "1. Open #/smart-video-scheduler. 2. Click 'Schedule' then 'Schedule a post' (or the button on an empty Calendar). 3. In the window, add your media, thumbnail and copy, pick an account on the Platform step, choose a time under 'When', and click Schedule. 4. Open Calendar to see the post and its status. 5. Click Cancel on a post that has not started publishing if you change your mind. 6. To schedule many videos at once, click 'Bulk schedule' on the Schedule tab. 7. Open History to see everything that was scheduled or published, and download a CSV.",
   "howToSteps": [
     "Open #/smart-video-scheduler.",
     "Click '+ New post' (or 'Schedule a post' on the Schedule tab).",
     "Add media, thumbnail and copy, and pick an account on the Platform step.",
     "Choose a time under 'When' and click Schedule.",
-    "Open Calendar to follow the post, drag it to move it, or click it to edit, publish now, copy or cancel."
+    "Open Calendar to follow the post, drag it to move it, or click it to edit, publish now, copy or cancel.",
+    "To schedule many videos, click Schedule, then 'Bulk schedule', and follow the four steps.",
+    "Open History to check results or download a CSV."
   ],
   "gettingStarted": [
     "Add your Muapi key in Settings.",
@@ -103,15 +122,11 @@
     "Retry is offered only when the platform clearly refused the post for a temporary reason; an interrupted post is marked Outcome unknown and is never re-sent automatically.",
     "Dragging keeps the time of day (in Week and Day views, the minutes); use Reschedule for an exact time.",
     "TikTok has no thumbnail option; the thumbnail is applied to Instagram and YouTube only.",
-    "Analytics shows counts only, not views or engagement.",
-    "Previews of uploaded files use short-lived links that are refreshed while the page is open."
+    "Previews of uploaded files use short-lived links that are refreshed while the page is open.",
+    "Bulk schedule takes up to 100 videos at a time; posts are at least 5 minutes apart, at most 50 a day and within 90 days.",
+    "History and Analytics show your own scheduling record, not views, likes or other engagement, and no cost estimates."
   ],
   "limitationDetails": [
-    {
-      "limitation": "No editing or rescheduling",
-      "impact": "You cannot change the time or copy of a scheduled post.",
-      "workaround": "Cancel the post and schedule it again."
-    },
     {
       "limitation": "Interrupted posts are not retried",
       "impact": "A post marked Failed with 'Publishing was interrupted' may or may not have reached the platform.",
@@ -121,6 +136,11 @@
       "limitation": "No platform analytics",
       "impact": "You cannot see views or engagement here.",
       "workaround": "Use each platform's own analytics."
+    },
+    {
+      "limitation": "Bulk batches are capped",
+      "impact": "A batch holds up to 100 videos, and you can have 100 unsent posts at a time.",
+      "workaround": "Schedule the rest after some posts have published, or in a second batch."
     }
   ],
   "troubleshooting": [
@@ -155,6 +175,16 @@
         "Pick your account, choose 'Tomorrow 9 AM', and click Schedule.",
         "Open Calendar to confirm it is Scheduled."
       ]
+    },
+    {
+      "title": "Schedule a week of personalized videos",
+      "steps": [
+        "Open #/smart-video-scheduler and click Schedule, then 'Bulk schedule'.",
+        "Tick the videos, or paste one link per line with the person's name.",
+        "Pick your accounts and write a caption such as 'Hi {{name}}, I made this for you.'",
+        "Set the start, 60 minutes between posts and 3 a day.",
+        "Review each post, edit any caption, tick both confirmations and click Schedule."
+      ]
     }
   ],
   "useCases": [
@@ -183,7 +213,19 @@
     },
     {
       "question": "Can I edit or reschedule a post?",
-      "answer": "Not yet. Cancel it and schedule it again."
+      "answer": "Yes. Click the post on the Calendar, then Edit or Reschedule, or drag it to another day. A post that is already publishing, submitted or published cannot be changed."
+    },
+    {
+      "question": "Can I schedule many personalized videos at once?",
+      "answer": "Yes. On the Schedule tab click 'Bulk schedule', choose the videos and accounts, write a caption template, set the start time, interval and daily limit, review every post, and confirm. Nothing is sent before you confirm."
+    },
+    {
+      "question": "What if I press Schedule twice, or run the same batch again?",
+      "answer": "No duplicates are created. A video that is already scheduled or published for the same accounts is skipped, and a repeated request returns the post that already exists."
+    },
+    {
+      "question": "Can I download my publishing history?",
+      "answer": "Yes. Open the History tab, set the filters you want and click Export CSV."
     }
   ],
   "glossary": {
@@ -195,7 +237,9 @@
     "Pick a thumbnail before scheduling; it is applied when the post goes out.",
     "Use Copy to draft to reuse a post for another day or platform.",
     "Check the Calendar after the time passes to confirm it published.",
-    "From any Publish to Social window, use 'View scheduled posts' to jump to this calendar."
+    "From any Publish to Social window, use 'View scheduled posts' to jump to this calendar.",
+    "In Bulk schedule, name each pasted video so {{name}} fills in, and check the review step before confirming.",
+    "Set a campaign name in Bulk schedule to filter and export that batch in History."
   ],
   "bestPractices": [
     "Use a public https media URL that will still exist at the scheduled time.",
@@ -246,12 +290,16 @@
     "components/modals/SocialPublishModal.jsx",
     "supabase/functions/social-schedule/index.ts",
     "supabase/functions/social-schedule-worker/index.ts",
-    "src/lib/router.js"
+    "src/lib/router.js",
+    "src/components/scheduler/bulkDialog.js",
+    "src/components/scheduler/historyPanel.js",
+    "src/lib/bulkSchedule.js",
+    "src/lib/publishingHistory.js"
   ],
   "verification": {
     "status": "code-review",
-    "verifiedAt": "2026-12-13",
+    "verifiedAt": "2026-12-27",
     "verifiedBy": "Code review (LLM-assisted)",
-    "evidence": "Read the calendar, detail panel, scheduling client and edge functions. Exercised the page in jsdom tests (views, filters, time zones, drag and drop, every action, XSS escaping) and the database rules in SQL tests. Not exercised against a live backend or real social accounts."
+    "evidence": "Read the calendar, detail panel, bulk dialog, history panel, scheduling client and edge functions. Exercised the page, the bulk dialog and the history panel in jsdom tests (views, filters, time zones, drag and drop, every action, batches of 10, 50 and 100 with mocked publishing, duplicate prevention, partial failure, CSV escaping) and the database rules in SQL tests. Not exercised against a live backend or real social accounts."
   }
 }
