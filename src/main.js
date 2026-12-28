@@ -29,6 +29,7 @@ import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
 import { mountLandingPageButtons } from './components/studio/landingPageAttach.js';
 import { mountStaleVersionGuard } from './lib/staleVersion.js';
 import { ensureClerkLoaded, onClerkSignedIn } from './lib/clerkInit.js';
+import { watchSmartcutSignOut } from './lib/smartcutSession.js';
 import { claimSavedItemsIfSignedIn } from './lib/savedClaim.js';
 import { perfMonitor } from './lib/performance.js';
 import { analytics } from './lib/analytics.js';
@@ -146,6 +147,9 @@ try {
   }
 
   app.innerHTML = '';
+
+  // Signing out ends the SmartChat editor's own session too, on whichever page it happens (does nothing for someone who never opened it).
+  watchSmartcutSignOut();
 
   // Compute initial page from URL (deep linking + studio query param)
   // Both URL forms work: clean paths (/signin) and the older hash routes (/#/signin,

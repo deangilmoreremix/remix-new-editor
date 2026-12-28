@@ -54,6 +54,14 @@
   to = "/.netlify/functions/smartsales-session"
   force = true
 
+# SmartChat editor session: POST /api/smartcut/session → Netlify function that checks the purchase, mints a
+# 60-second one-use token and returns the editor's /_gate/exchange URL.
+[[redirects]]
+  from = "/api/smartcut/session"
+  to = "/.netlify/functions/smartcut-session"
+  status = 200
+  force = true
+
 # Security headers
 [[headers]]
   for = "/*"

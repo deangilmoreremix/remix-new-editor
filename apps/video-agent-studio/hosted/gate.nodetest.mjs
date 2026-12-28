@@ -745,3 +745,18 @@ test('one still at a time per user reaches the editor', async (t) => {
   assert.equal(seen.length, 3, 'the one whose client left never reached the editor');
   await until(() => pool.held === pool.released);
 });
+
+test('a refusal shown as a page is readable in a dark frame', async (t) => {
+  const { port } = await setup(t, { acquire: () => { throw new BusyError(); } });
+  for (const [options, status, text] of [[{ user: 'alice' }, 503, BUSY], [{}, 401, 'Reopen SmartCut to keep editing']]) {
+    for (const dest of ['iframe', 'document']) {
+      const reply = await send(port, '/', { ...options, headers: { 'sec-fetch-dest': dest } });
+      assert.equal(reply.status, status);
+      assert.match(reply.headers['content-type'], /^text\/html/);
+      assert.match(reply.body, /background:#111214;color:#fff/);
+      assert.ok(reply.body.includes(`>${text}<`), reply.body);
+    }
+    const asked = await send(port, '/x.js', { ...options, headers: { 'sec-fetch-dest': 'script' } });
+    assert.equal(asked.body, text);
+  }
+});

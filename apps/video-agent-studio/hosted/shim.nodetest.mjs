@@ -38,7 +38,7 @@ function browser({ answer = () => json({}), framed = true } = {}) {
 
   const window = {
     location: { href: `${ORIGIN}/?x=1`, origin: ORIGIN, reload: () => { log.reloads += 1; } },
-    URL, Headers, Request,
+    URL, Headers, Request, Blob,
     Date: { now: () => clock },
     XMLHttpRequest: XHR,
     VideoEncoder: Encoder,
@@ -246,4 +246,53 @@ test('an export rendered in the browser is busy while its encoder is open', asyn
   await tick();
   assert.deepEqual(busy(), [true, false, true, false]);
   assert.equal(timers.size, 0);
+});
+
+test('an upload is busy while it is in flight, by fetch', async () => {
+  for (const path of ['/upload?name=a.mp4', '/upload/multipart/part?uploadId=1&part=1', '/upload/hydrate', '/api/import-url']) {
+    let release;
+    const { window, busy } = browser({ answer: () => new Promise((resolve) => { release = resolve; }) });
+    const sent = window.fetch(path, { method: path.includes('part') ? 'PUT' : 'POST' });
+    assert.deepEqual(busy(), [true], path);
+    release(json({}));
+    await sent;
+    assert.deepEqual(busy(), [true, false], path);
+  }
+  const lost = browser({ answer: () => { throw new TypeError('offline'); } });
+  await assert.rejects(lost.window.fetch('/upload?name=a', { method: 'POST' }), TypeError);
+  assert.deepEqual(lost.busy(), [true, false]);
+});
+
+test('reading, listing and deleting media are not uploads', async () => {
+  const { window, busy } = browser();
+  await window.fetch('/upload/list');
+  await window.fetch('/upload?name=a', { method: 'DELETE' });
+  await window.fetch('https://api.example.com/upload', { method: 'POST' });
+  await window.fetch('/uploads-are-not-this', { method: 'POST' });
+  assert.deepEqual(busy(), []);
+});
+
+test('an upload is busy while it is in flight, by XMLHttpRequest, to the editor or to storage', () => {
+  for (const [method, url] of [['POST', '/upload?name=a'], ['PUT', 'https://storage.example.com/bucket/a']]) {
+    const { window, busy } = browser();
+    const xhr = new window.XMLHttpRequest();
+    xhr.open(method, url);
+    xhr.send(new Blob(['x']));
+    assert.deepEqual(busy(), [true], url);
+    xhr.events.loadend();
+    assert.deepEqual(busy(), [true, false], url);
+  }
+});
+
+test('busy stays on until every export and upload has ended', async () => {
+  const { window, busy } = browser();
+  const upload = new window.XMLHttpRequest();
+  upload.open('POST', '/upload?name=a');
+  upload.send('x');
+  const encoder = new window.VideoEncoder({});
+  encoder.configure({});
+  upload.events.loadend();
+  assert.deepEqual(busy(), [true]);
+  encoder.close();
+  assert.deepEqual(busy(), [true, false]);
 });

@@ -44,6 +44,12 @@ function cookiesNamed(req, name) {
   });
 }
 
+// A refusal that the frame shows as its page needs its own colours: plain text would be dark on the site's dark background.
+const AS_PAGE = ['document', 'iframe'];
+const page = (text) => '<!doctype html><meta charset="utf-8"><title>SmartCut</title>'
+  + '<body style="margin:0;padding:64px 24px;background:#111214;color:#fff;font:600 16px system-ui,sans-serif;text-align:center">'
+  + `<p>${text}</p>`;
+
 const hasBody = (req) => req.headers['content-length'] !== undefined || req.headers['transfer-encoding'] !== undefined;
 
 function withShim(html, user, siteOrigins) {
@@ -129,10 +135,14 @@ export function createGate({
     if (!req.complete) setTimeout(() => { if (!req.complete) req.socket.destroy(); }, unreadBodyMs).unref();
   }
 
-  /** A short answer of the gate's own. */
+  /** A short answer of the gate's own. Every `text` is one of the gate's or the pool's constants, so none needs escaping. */
   function reply(req, res, status, text = '', headers = {}) {
     if (res.headersSent || res.destroyed) { res.destroy(); return; }
-    res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...headers }).end(text);
+    const shown = status >= 400 && AS_PAGE.includes(req.headers['sec-fetch-dest']);
+    res.writeHead(status, {
+      'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...headers,
+      ...(shown ? { 'Content-Type': 'text/html; charset=utf-8' } : {}),
+    }).end(shown ? page(headers['Content-Type'] === 'application/json' ? JSON.parse(text).error : text) : text);
     discard(req);
   }
 

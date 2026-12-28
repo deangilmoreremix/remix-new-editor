@@ -4,7 +4,7 @@
   "route": "#/smartchat",
   "description": "SmartChat is a video editor you drive by chatting with an AI agent. It has a full timeline editor, a media pool, captions, transcript editing and an effects and templates library, and an agent panel that edits the project for you.",
   "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-  "fullDescription": "SmartChat is the OpenChatCut video editor, shown inside SmartVideo. The left side is an agent chat: you describe the edit you want, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video.\n\nThe agent works on the same project you see on the right, which has a media pool, a preview, and a multi-track timeline (video, audio and caption tracks) with selection, trim, slip, rate-stretch, blade and keyframe pen tools. Tabs hold My Media, Sequences, Library, Transcript, Captions and Skills. When you are done, Export MP4 renders the video.\n\nThe editor runs as its own app that SmartVideo frames; it is only available on sites where a SmartChat address has been set up.",
+  "fullDescription": "SmartChat is the OpenChatCut video editor, shown inside SmartVideo. The left side is an agent chat: you describe the edit you want, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video.\n\nThe agent works on the same project you see on the right, which has a media pool, a preview, and a multi-track timeline (video, audio and caption tracks) with selection, trim, slip, rate-stretch, blade and keyframe pen tools. Tabs hold My Media, Sequences, Library, Transcript, Captions and Skills. When you are done, Export MP4 renders the video.\n\nThe editor runs as its own app that SmartVideo frames. It is included with SmartVideo full access: you are signed in to it with your SmartVideo account, and your projects, media and provider keys are kept apart from other users'. When nobody is using it the page shows 'SmartCut is paused'; press Resume to carry on.",
   "bestFor": "People who want to cut and polish a video by describing the edit in plain language and then fine-tuning on a real timeline: talking-head clean-ups, captions, highlight clips, motion titles and product stories.",
   "whenToUse": [
     "You want an AI agent to do the first cut and you will refine it by hand.",
@@ -88,7 +88,8 @@
       "feature": "External agents (MCP)",
       "explanation": "The plug icon in the top bar shows how to connect an outside coding agent to this editor so it uses the same editing tools as the built-in agent.",
       "whyToUse": "Use the agent you already work with.",
-      "inputRequired": "A running SmartChat editor and the agent's MCP setup."
+      "inputRequired": "A running SmartChat editor and the agent's MCP setup.",
+      "restrictions": "Not available on the hosted site: an outside agent cannot sign in to the editor."
     },
     {
       "feature": "Product library",
@@ -202,7 +203,7 @@
       "restrictions": "Cards are in English."
     }
   ],
-  "howToUse": "Open SmartChat from the side menu (Editors). Click New Project, or open the Sample Project. Add your media in My Media. In the chat, describe the edit or choose a starter. Review what the agent did on the timeline, adjust it with the editing tools, add captions or library effects, then press Export MP4.",
+  "howToUse": "Sign in with an account that has SmartVideo full access and open SmartChat from the side menu (Editors). Click New Project, or open the Sample Project. Add your media in My Media. In the chat, describe the edit or choose a starter. Review what the agent did on the timeline, adjust it with the editing tools, add captions or library effects, then press Export MP4.",
   "howToSteps": [
     "Open SmartChat from Editors in the side menu.",
     "Click New Project, or open the Sample Project.",
@@ -218,12 +219,14 @@
     "Ask the agent for a clean first cut."
   ],
   "inputs": [
+    "A SmartVideo account with full access",
     "Video, audio and image files",
     "A text request to the agent",
     "Optional model provider key or sign-in (Settings)",
     "Optional transcription provider (Settings)"
   ],
   "requiredInputs": [
+    "SmartVideo full access",
     "A project",
     "Media to edit"
   ],
@@ -278,16 +281,20 @@
     "Subtitle files (SRT)"
   ],
   "limitations": [
-    "SmartChat only opens on sites where a SmartChat address is set up; otherwise the page says it is not available yet.",
+    "Paid users only: SmartChat needs SmartVideo full access.",
     "The built-in agent and every generation feature need providers configured in Settings.",
-    "Projects live in the editor's own storage, not in your SmartVideo Library.",
-    "SmartChat is a separate app inside SmartVideo: it does not use your SmartVideo credits or saved keys.",
-    "Some caption display fonts are not bundled and fall back to the default font."
+    "Some caption display fonts are not bundled and fall back to the default font.",
+    "Projects live in the editor's own storage under your account, not in your SmartVideo Library. Each user has 1 GB.",
+    "SmartChat does not use your SmartVideo credits or saved keys.",
+    "The editor pauses after 5 minutes in a hidden tab or 15 minutes without input, but not while an export or upload is running.",
+    "Only a few people can use it at once. When it is full the page says 'The editor is busy, try again in a few minutes'.",
+    "One export or render runs at a time across all users.",
+    "On the hosted site, an outside coding agent on your computer cannot connect to the editor."
   ],
   "limitationDetails": [
     {
       "limitation": "Not connected yet",
-      "impact": "On a site with no SmartChat address the page shows 'SmartChat is not available yet'.",
+      "impact": "On a site where the editor is not set up the page shows 'SmartChat is not available yet'.",
       "workaround": "Wait until the editor is connected to the site."
     },
     {
@@ -309,12 +316,25 @@
       "limitation": "The agent's visual checks can fail when the preview renderer cannot reach its fonts.",
       "impact": "It may say it could not inspect a frame and fall back to reading the timeline.",
       "workaround": "Play the timeline yourself to check the result."
+    },
+    {
+      "limitation": "SmartCut is paused",
+      "impact": "The editor is closed after 5 minutes in a hidden tab or 15 minutes without input, so its server can sleep.",
+      "workaround": "Press Resume. Your projects are saved."
+    },
+    {
+      "limitation": "The editor is busy",
+      "impact": "Other people are using all the places.",
+      "workaround": "Open SmartChat again in a few minutes."
     }
   ],
   "troubleshooting": [
     "If the page says SmartChat did not load, press Retry and check your connection.",
     "If the chat says capabilities are not configured, open Settings and add a model provider.",
-    "If captions look different from the preview, check the caption font in Captions."
+    "If captions look different from the preview, check the caption font in Captions.",
+    "If the page says SmartCut is paused, press Resume.",
+    "If the page says to sign in, sign in with your SmartVideo account.",
+    "If the editor says 'Reopen SmartCut to keep editing', leave SmartChat and open it again."
   ],
   "troubleshootingSteps": [
     {
@@ -463,6 +483,18 @@
     {
       "question": "What video shapes can I make?",
       "answer": "Widescreen 16:9, vertical 9:16, square 1:1, 4:3 and 3:4."
+    },
+    {
+      "question": "Who can use SmartChat?",
+      "answer": "People with SmartVideo full access. Sign in with your SmartVideo account; there is no second login."
+    },
+    {
+      "question": "Why did the editor pause?",
+      "answer": "It pauses after 5 minutes in a hidden tab or 15 minutes without input. Press Resume. It does not pause while an export or upload is running."
+    },
+    {
+      "question": "Can other users see my projects?",
+      "answer": "No. Each user has their own editor, projects, media and keys."
     }
   ],
   "glossary": {
@@ -518,7 +550,6 @@
     }
   ],
   "notConfirmed": [
-    "Whether a SmartChat address is configured for a given deployment (it is set per site).",
     "How the built-in agent behaves with each model provider, which was not run.",
     "Rendering an MP4 end to end, which was not run in this review.",
     "Generation of images, voice, video, music and sound effects, which was not run.",
@@ -527,7 +558,8 @@
     "Product library video generation was not run with a model in testing.",
     "Screen replacement and motion tracking were not run end to end in testing.",
     "Captions, transcripts and wording-based cuts were not run, because no speech model was available.",
-    "Media generation (images, video, voice, music) was not tested."
+    "Media generation (images, video, voice, music) was not tested.",
+    "Signing in to the hosted editor and the pause were checked by automated tests, not yet on the live site."
   ],
   "sourceFiles": [
     "src/components/VideoAgentStudioShell.js",
@@ -536,7 +568,10 @@
     "apps/video-agent-studio/src/App.tsx",
     "apps/video-agent-studio/src/Editor.tsx",
     "apps/video-agent-studio/src/skins.ts",
-    "apps/video-agent-studio/SMARTVIDEO-CHANGES.md"
+    "apps/video-agent-studio/SMARTVIDEO-CHANGES.md",
+    "netlify/functions/smartcut-session.mjs",
+    "src/lib/smartcutSession.js",
+    "apps/video-agent-studio/hosted/gate.mjs"
   ],
   "verification": {
     "status": "code-review",

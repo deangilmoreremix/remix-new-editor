@@ -22,7 +22,7 @@ function smartcutShim(window, { user, siteOrigins }) {
     window.addEventListener(type, active, { capture: true, passive: true });
   }
 
-  // Exports: requests still in flight, server render jobs, and encoders of an export rendered here in the browser.
+  // Exports and uploads: requests still in flight, server render jobs, and encoders of an export rendered here in the browser.
   const pending = new Set();
   const jobs = new Set();
   const encoders = new Set();
@@ -80,6 +80,16 @@ function smartcutShim(window, { user, siteOrigins }) {
   };
   const isRead = (method) => method === 'GET' || method === 'HEAD';
 
+  /** Counts as busy until the returned function is called. */
+  const hold = () => {
+    const request = {};
+    pending.add(request);
+    update();
+    return () => { pending.delete(request); update(); };
+  };
+  /** Whether a request adds media: the site must not pause the editor under it. */
+  const isUpload = (method, path) => (method === 'POST' || method === 'PUT') && /^\/(upload(\/|$)|api\/import-url$)/.test(path);
+
   /** What to do with the answer to a request that starts, asks about or ends an export, or null for any other request. */
   function exportRequest(method, path) {
     const job = /^\/export\/job\/([^/]+)$/.exec(path)?.[1];
@@ -98,11 +108,12 @@ function smartcutShim(window, { user, siteOrigins }) {
         fail() {},
       };
     }
+    if (isUpload(method, path)) {
+      const over = hold();
+      return { done: over, fail: over };
+    }
     if (method !== 'POST' || !['/export', '/export/job', '/export/stage', '/render-clip'].includes(path)) return null;
-    const request = {};
-    pending.add(request);
-    update();
-    const over = () => { pending.delete(request); update(); };
+    const over = hold();
     return {
       done(response) {
         if (path !== '/export/job' || !response.ok) { over(); return; }
@@ -146,17 +157,22 @@ function smartcutShim(window, { user, siteOrigins }) {
 
   const xhr = window.XMLHttpRequest.prototype;
   const { open, send } = xhr;
-  const opened = new WeakMap(); // request -> its method, when it goes to the editor
+  const opened = new WeakMap(); // request -> its method and, when it goes to the editor, its address
   xhr.open = function (method, url, ...rest) {
-    if (sameOrigin(url)) opened.set(this, String(method).toUpperCase());
-    else opened.delete(this);
+    opened.set(this, { method: String(method).toUpperCase(), url: sameOrigin(url) });
     return open.call(this, method, url, ...rest);
   };
   xhr.send = function (body) {
-    const method = opened.get(this);
-    if (method !== undefined) {
-      if (!isRead(method)) this.setRequestHeader('x-sc-user', user);
-      this.addEventListener('loadend', () => gateSays(this.getResponseHeader('x-sc-gate')), { once: true });
+    const { method, url } = opened.get(this) ?? {};
+    // A file sent straight to storage elsewhere is an upload too.
+    const uploading = url ? isUpload(method, url.pathname) : method === 'PUT' && body instanceof window.Blob;
+    if (url && !isRead(method)) this.setRequestHeader('x-sc-user', user);
+    if (url || uploading) {
+      const over = uploading ? hold() : null;
+      this.addEventListener('loadend', () => {
+        over?.();
+        if (url) gateSays(this.getResponseHeader('x-sc-gate'));
+      }, { once: true });
     }
     return send.call(this, body);
   };
