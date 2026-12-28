@@ -2,6 +2,8 @@
 
 GET    /v1/health            -> { ok, engine, model, languages, voices, controls, maxChars, gpu, usdPerHour, coldStartSec, keepWarmSec, ttlSec }
 POST   /v1/jobs   {text, language, ...engine fields} -> 202 { id }
+                         optional Idempotency-Key header: replaying a key returns the same job (no second billed run);
+                         the same key with different fields -> 409
 GET    /v1/jobs/{id}         -> { id, status: queued|running|done|failed|cancelled, elapsedSec, error? }
 GET    /v1/jobs/{id}/audio   -> audio/wav (only when done)
 DELETE /v1/jobs/{id}         -> { status } cancels if unfinished, always deletes the job and its audio
@@ -11,9 +13,12 @@ import os
 import time
 
 import engines
-from jobs import DONE, JobStore, Runner
+import re
+
+from jobs import DONE, JobStore, KeyConflict, Runner
 
 MAX_CHARS = int(os.environ.get("MAX_CHARS", "500"))
+KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 
 
 def build_app(engine, synth=None, root=None):
@@ -25,7 +30,7 @@ def build_app(engine, synth=None, root=None):
     runner = Runner(store, synth or engines.make_synth(engine))
     app = FastAPI(title=f"Smart Speech worker: {engine}")
     origins = [o for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o]
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"], allow_headers=["Authorization", "Content-Type"])
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"], allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
 
     def auth(request: Request):
         token = os.environ.get("SPEECH_WORKER_TOKEN", "")
@@ -48,7 +53,10 @@ def build_app(engine, synth=None, root=None):
                 "keepWarmSec": float(os.environ.get("KEEP_WARM_SECONDS", "180")), "ttlSec": store.ttl}
 
     @app.post("/v1/jobs", status_code=202, dependencies=[Depends(auth)])
-    def create(body: dict):
+    def create(body: dict, request: Request):
+        key = request.headers.get("idempotency-key")
+        if key is not None and not KEY_RE.match(key):
+            raise HTTPException(422, "Idempotency-Key must be 1-128 letters, digits or . _ : -")
         if len(str(body.get("text", ""))) > MAX_CHARS:
             raise HTTPException(422, f"Text is longer than {MAX_CHARS} characters.")
         try:
@@ -56,7 +64,10 @@ def build_app(engine, synth=None, root=None):
         except (ValueError, TypeError) as e:
             raise HTTPException(422, str(e))
         store.sweep()
-        return {"id": runner.submit(params)}
+        try:
+            return {"id": runner.submit(params, key)}
+        except KeyConflict:
+            raise HTTPException(409, "That Idempotency-Key was already used with different text or settings.")
 
     @app.get("/v1/jobs/{job_id}", dependencies=[Depends(auth)])
     def status(job_id: str):
