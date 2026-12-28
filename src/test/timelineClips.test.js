@@ -117,4 +117,28 @@ describe('in-app help clips', () => {
     for (const c of manifest.clips) expect(used.has(c.id), `no help card shows "${c.id}"`).toBe(true);
   });
 
+
+  it('shows the five Analytics clips on the Video Analytics & Retarget guide page, and every file exists', async () => {
+    const kb = (await import('../data/askKb/video-analytics-retarget.json')).default;
+    const { renderGuideHtml } = await import('../components/guides/renderGuide.js');
+    const ids = manifest.pages['video-analytics-retarget'];
+    expect(ids).toEqual(['analytics-views', 'analytics-overview', 'analytics-engagement', 'analytics-heatmaps', 'analytics-demo-videos']);
+    for (const id of ids) {
+      const c = manifest.clips.find((x) => x.id === id);
+      expect(c, id).toBeTruthy();
+      expect(fs.existsSync(path.join(PUBLIC, manifest.base, c.file)), `${id} video`).toBe(true);
+      expect(fs.existsSync(path.join(PUBLIC, manifest.base, c.poster)), `${id} poster`).toBe(true);
+    }
+    const guide = buildGuides({ 'video-analytics-retarget': kb }, {}, {}, null, null, null, manifest).find((g) => g.slug === 'video-analytics-retarget');
+    expect(guide.clips.map((c) => c.id)).toEqual(ids);
+    expect(guide.clipsSubset).toBe(true);
+    const html = renderGuideHtml(guide, 1);
+    for (const id of ids) expect(html).toContain(`/timeline-demo/${id}.mp4`);
+    expect(html).toContain('preload="none"');
+    expect(html).not.toMatch(/autoplay/i);
+    expect(html).toContain('voice-over');
+    // The Timeline Editor guide keeps all of its clips and its own wording.
+    const tl = buildGuides({ timeline: timelineKb }, {}, {}, null, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
+    expect(tl.clipsSubset).toBe(false);
+  });
 });

@@ -251,12 +251,13 @@ export async function syncBusinessProfiles(local: ClientProfile[]): Promise<Clie
  * The same pass, but first checks whose businesses are on this device (see `scopeLocalToAccount`) and only then reads them, so a
  * different account's businesses are never merged or uploaded. Returns the snapshot it merged from, for `rebaseAfterSync`.
  */
-export async function syncBusinessProfilesScoped(readLocal: () => ClientProfile[]): Promise<{ merged: ClientProfile[]; snapshot: ClientProfile[]; scope: ScopeResult } | null> {
+export async function syncBusinessProfilesScoped(readLocal: () => ClientProfile[]): Promise<{ merged: ClientProfile[]; snapshot: ClientProfile[]; scope: ScopeResult; serverIds: ReadonlySet<string> } | null> {
   // Taken BEFORE the network calls, so anything edited while the sync runs counts as newer than it.
   const startedAt = Date.now()
   const read = await readServerProfiles()
   if (!read) return null
   const server = read.profiles
+  const serverIds: ReadonlySet<string> = new Set(server.map((r) => r.clientId))   // what the server held BEFORE this pass sent anything
   const scope = scopeLocalToAccount(read.owner)
   const local = readLocal()
   const tombstones = readTombstones()
@@ -269,7 +270,7 @@ export async function syncBusinessProfilesScoped(readLocal: () => ClientProfile[
   const held = new Set(server.map((r) => r.clientId).filter((id) => !tombstones.has(id)))
   pushes.forEach((c, i) => { if (pushed[i]) held.add(c.id) })
   writeSynced(held, startedAt)
-  return { merged: result.merged, snapshot: local, scope }
+  return { merged: result.merged, snapshot: local, scope, serverIds }
 }
 
 /**

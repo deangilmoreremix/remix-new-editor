@@ -104,5 +104,9 @@ export const CLIPS: Record<string, string> = {
   'llm skill description': 'llm-skill-builder',
   'llm save skill': 'llm-skill-builder',
   'llm use skill in chat': 'llm-skill-builder',
+  'llm blank skill': 'llm-skill-builder-more',
+  'llm import skill': 'llm-skill-builder-more',
+  'llm copy skill md': 'llm-skill-builder-more',
+  'llm delete skill': 'llm-skill-builder-more',
   'llm open chat history': 'llm-chat-history',
 };

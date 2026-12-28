@@ -22,6 +22,7 @@ import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThu
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { navigate } from '../lib/router.js';
 import { consumeStudioPrefill } from '../lib/studioPrefill.js';
+import { takeEditVideo } from '../lib/editHandoff.js';
 import { saveGeneratedAsset } from '../lib/assets/assetActions.js';
 import { getVideoStudioAsset } from '../lib/personalizerAdapters.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
@@ -457,6 +458,32 @@ export function VideoStudio() {
         }
     };
 
+    // Puts an already-hosted video in the source slot, the same way an upload does.
+    const applySourceVideo = (url, name) => {
+        uploadedVideoUrl = url;
+        showVideoReady(name);
+        if (imageMode) {
+            picker.reset();
+            uploadedImageUrl = null;
+            imageMode = false;
+        }
+        const keepChosenModel = v2vMode && v2vModels.some((m) => m.id === selectedModel);
+        v2vMode = true;
+        if (keepChosenModel) {
+            refreshVideoCost(v2vModels.find((m) => m.id === selectedModel));
+            if (v2vNeedsImage() && !uploadedImageUrl) picker.trigger.click();
+        } else {
+            selectedModel = v2vModels[0].id;
+            selectedModelName = v2vModels[0].name;
+            const modelLabel = container.querySelector('#v-model-btn-label');
+            if (modelLabel) modelLabel.textContent = selectedModelName;
+            updateModelBtnIcon();
+            updateControlsForModel(selectedModel);
+            textarea.placeholder = 'Video ready — click Generate to remove watermark';
+            textarea.disabled = true;
+        }
+    };
+
     videoFileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -470,31 +497,7 @@ export function VideoStudio() {
         showVideoSpinner();
         try {
             const url = await uploadMediaFile(file);
-            uploadedVideoUrl = url;
-            showVideoReady(file.name);
-
-            // Switch to v2v mode
-            if (imageMode) {
-                picker.reset();
-                uploadedImageUrl = null;
-                imageMode = false;
-            }
-            // A workflow picked from the Source menu already chose its model (and
-            // needs the prompt); only fall back to watermark removal otherwise.
-            const keepChosenModel = v2vMode && v2vModels.some((m) => m.id === selectedModel);
-            v2vMode = true;
-            if (keepChosenModel) {
-                refreshVideoCost(v2vModels.find((m) => m.id === selectedModel));
-                if (v2vNeedsImage() && !uploadedImageUrl) picker.trigger.click();
-            } else {
-                selectedModel = v2vModels[0].id;
-                selectedModelName = v2vModels[0].name;
-                document.getElementById('v-model-btn-label').textContent = selectedModelName;
-                updateModelBtnIcon();
-                updateControlsForModel(selectedModel);
-                textarea.placeholder = 'Video ready — click Generate to remove watermark';
-                textarea.disabled = true;
-            }
+            applySourceVideo(url, file.name);
         } catch (err) {
             showVideoIcon();
             if (err.message === 'Please sign in and add api credits.') {
@@ -2355,6 +2358,10 @@ generateBtn.type = 'button';
         _videoStudioOutsideClickHandler = null;
       }
     };
+
+  const editVideo = takeEditVideo('video');
+  // Deferred so the controls are in place before the video is applied.
+  if (editVideo) setTimeout(() => applySourceVideo(editVideo.url, editVideo.name), 0);
 
   return container;
 }

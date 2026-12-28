@@ -68,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 66, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 68, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -446,7 +446,7 @@ test('a hosted instance never offers or loads the example company or its demo da
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) and never drifts from them', async () => {
+test('the pod mirrors the studio sales scenarios (56 scenarios, 9 categories) and never drifts from them', async () => {
   const { SALES_SCENARIOS, CATEGORIES } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/salesScenarios.js')).href);
   const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
   const unq = (t) => t.replace(/\\(['\\])/g, '$1');
@@ -455,8 +455,8 @@ test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) an
   const rowRe = new RegExp(`^\\s+'([a-z0-9-]+)' => \\[${str('name')}, ${str('category')}, ${str('role')}, ${str('objective')}, ${str('situation')}, ${str('hidden')}, 'pod' => (null|'[a-z_]+')\\],$`, 'gm');
   const section = php.slice(php.indexOf('const array SCENARIOS = ['), php.indexOf('\n    ];', php.indexOf('const array SCENARIOS = [')));
   const rows = [...section.matchAll(rowRe)].map((m) => ({ id: m[1], name: unq(m[2]), category: unq(m[3]), role: unq(m[4]), objective: unq(m[5]), situation: unq(m[6]), hidden: unq(m[7]), pod: m[8] === 'null' ? null : m[8].slice(1, -1) }));
-  assert.equal(SALES_SCENARIOS.length, 40);
-  assert.equal(rows.length, 40, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
+  assert.equal(SALES_SCENARIOS.length, 56);
+  assert.equal(rows.length, 56, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
   assert.deepEqual(rows, SALES_SCENARIOS.map((s) => ({ id: s.id, name: s.name, category: s.category, role: s.customerRole, objective: s.objective, situation: plain(s.situation), hidden: plain(s.hidden[0]), pod: s.podSituation || null })),
     'SmartSalesLibrary::SCENARIOS drifted from src/data/smartsales/salesScenarios.js (regenerate it from the registry)');
   const cats = [...php.slice(php.indexOf('const array SCENARIO_CATEGORIES = ['), php.indexOf('];', php.indexOf('const array SCENARIO_CATEGORIES = [')))
@@ -467,6 +467,23 @@ test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) an
   assert.match(context, /'dealValue' => preg_match\('\/\^\[1-9\]\[0-9\]\{2,6\}\$\/'/, 'the deal size is digits only');
   assert.match(context, /The buyer never agrees just because the seller asks for the sale/);
   assert.match(context, /MeetingType::Negotiation/);
+});
+
+test('the discovered business facts: same limits, allow-list and labels on the studio and the pod (no drift)', async () => {
+  const ts = await import(pathToFileURL(join(APP, '../../src/lib/smartsales/discovered.ts')).href).catch(() => null);
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  const tsSource = readFileSync(join(APP, '../../src/lib/smartsales/discovered.ts'), 'utf8');
+  const num = (src, re) => Number(src.match(re)?.[1]);
+  assert.equal(num(context, /MAX_DISCOVERED_LENGTH = (\d+);/), num(tsSource, /DISCOVERED_TOTAL_MAX = (\d+);/), 'total cap');
+  assert.equal(num(context, /MAX_DISCOVERED_NAME = (\d+);/), num(tsSource, /DISCOVERED_NAME_MAX = (\d+);/), 'name cap');
+  assert.equal(num(context, /MAX_DISCOVERED_WEBSITE = (\d+);/), num(tsSource, /DISCOVERED_WEBSITE_MAX = (\d+);/), 'website cap');
+  assert.equal(num(context, /MAX_DISCOVERED_ITEM = (\d+);/), num(tsSource, /DISCOVERED_ITEM_MAX = (\d+);/), 'item cap');
+  assert.equal(num(context, /MAX_DISCOVERED_ITEMS = (\d+);/), num(tsSource, /DISCOVERED_ITEMS_MAX = (\d+);/), 'item count');
+  void ts;
+  assert.ok(context.includes("\"Discovered from the business's own website (real):\""));
+  assert.ok(context.includes("'Simulated by the trainer (not real):'"));
+  assert.ok(!/KEYS = \[[^\]]*discovered/.test(context), 'discovered is validated on its own, not as a 200-character key');
+  assert.match(context, /looksSensitive/, 'emails, phones and keys are dropped');
 });
 
 test('the pod names the studio practice library by its own ids and never drifts from it (25 industries, 12 objections)', async () => {

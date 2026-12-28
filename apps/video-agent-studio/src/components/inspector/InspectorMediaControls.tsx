@@ -335,7 +335,7 @@ export function ZoomControl({ zoom, mixed, onChange, getLocalFrame, fps, onSetKe
     <div className="cc-insp-stack">
       <label className="cc-insp-row">
         <span className="cc-insp-label">{t('曲线')}</span>
-        <select className="cc-insp-select" value={mixed?.shape ? '__mixed' : zoom?.shape ?? ''} onChange={(e) => {
+        <select data-help="zoom curve" className="cc-insp-select" value={mixed?.shape ? '__mixed' : zoom?.shape ?? ''} onChange={(e) => {
           const v = e.target.value as ZoomShape | '';
           if (!v) onChange(null);
           else onChange({ shape: v });
@@ -417,7 +417,7 @@ export function TransitionControl({ transition, fps, onAdd, onSet, onRemove, aud
       </div>
       <label style={{ fontSize: 11, color: theme.textDim, display: 'flex', alignItems: 'center', gap: 8 }}>
         {t('类型')}
-        <select value={shown?.type ?? ''} style={selStyle} onChange={(e) => {
+        <select data-help="transition type" value={shown?.type ?? ''} style={selStyle} onChange={(e) => {
           const v = e.target.value as TransitionType | '';
           if (!v) { if (shown) onRemove(); }
           else if (shown) onSet({ type: v });

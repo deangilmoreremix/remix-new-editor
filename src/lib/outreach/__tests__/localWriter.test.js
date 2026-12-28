@@ -49,7 +49,7 @@ describe('buildLocalMessages', () => {
   it('asks for no name when the person turns names off', () => {
     expect(buildLocalMessages('intro', { facts, useName: false })[0].content).toMatch(/Do not address the prospect by name/);
   });
-  it('has 12 kinds, as the checklist lists', () => { expect(LOCAL_TASK_IDS).toHaveLength(12); });
+  it('has 13 kinds: the 12 on the checklist and the product or service promotion script', () => { expect(LOCAL_TASK_IDS).toHaveLength(13); expect(LOCAL_TASK_IDS).toContain('promo'); });
 });
 
 describe('groundingCheck: anything not in the facts is flagged', () => {

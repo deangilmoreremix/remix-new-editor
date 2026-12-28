@@ -77,14 +77,16 @@ export class ModelManager {
       const q = checkQuota(need, caps.storage);
       if (!q.ok) throw new Error(q.message);
       this.set(id, { status: 'downloading', totalBytes: need, backend });
+      let downloaded = 0;
       await this.d.loader.prepare(m, backend, {
         signal: ac.signal,
         // files are announced one by one, so the reported total alone would jump to 100% early: never go below the catalogue estimate
-        onProgress: (loaded, total) => { const t = Math.max(total, need); this.set(id, { loadedBytes: loaded, totalBytes: t, progress: Math.min(1, t ? loaded / t : 0) }); },
+        onProgress: (loaded, total) => { downloaded = Math.max(downloaded, loaded); const t = Math.max(total, need); this.set(id, { loadedBytes: loaded, totalBytes: t, progress: Math.min(1, t ? loaded / t : 0) }); },
       });
       if (ac.signal.aborted) throw new DownloadCancelled();
       const usage = (await this.d.cache.usageByRepo())[m.repo];
-      const bytes = usage?.bytes ?? 0;
+      // The stored size is read right after the last file lands and can still miss the big model file (seen: "1 MB" for a 372 MB model); what was downloaded is a floor for it.
+      const bytes = Math.max(usage?.bytes ?? 0, downloaded);
       await this.d.cache.store.setMarker({ id, repo: m.repo, backend, bytes, at: this.d.now?.() ?? Date.now() });
       this.set(id, { status: 'installed', progress: 1, installedBytes: bytes, backend });
     } catch (e) {

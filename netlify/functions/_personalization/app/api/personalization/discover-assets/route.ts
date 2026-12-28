@@ -599,7 +599,8 @@ export async function GET(req: NextRequest) {
     ? (job.telemetry_json as Record<string, unknown>)
     : null
   const beamJobId = telemetry?.['beamJobId'] as string | undefined
-  if (beamJobId && isBeamConfigured()) {
+  // A job that already finished is answered from its saved row: the worker scales to zero, and asking it again would only wake it.
+  if (beamJobId && isBeamConfigured() && (job.status === 'queued' || job.status === 'running')) {
     const beamStatus = await getBeamJobStatus(beamJobId, correlationId)
     if (isBeamTransportError(beamStatus)) {
       // Beam unreachable: fall back to the stored job row (may be stale).

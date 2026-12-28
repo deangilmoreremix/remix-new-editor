@@ -365,7 +365,7 @@
         "name": "SmartChat",
         "route": "smartchat",
         "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-        "features": 7,
+        "features": 23,
         "thumbnail": "/guides/smartchat/overview.webp"
       },
       {
@@ -373,15 +373,15 @@
         "name": "SmartReports",
         "route": "smartreports",
         "shortDescription": "Audit a local business and export the report.",
-        "features": 11,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "features": 20,
+        "thumbnail": "/guides/smartreports/overview.webp"
       },
       {
         "slug": "smartsales",
         "name": "SmartSales AI",
         "route": "smartsales",
         "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-        "features": 11,
+        "features": 13,
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {
@@ -413,7 +413,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 78,
+        "features": 79,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -421,7 +421,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 9,
+        "features": 24,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {

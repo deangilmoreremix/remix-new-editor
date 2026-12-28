@@ -20,6 +20,7 @@ vi.mock('../../lib/landingPages/client.js', async (orig) => {
   return {
     ...real,
     pageUrl: (id) => `https://smartvid.app/p/${id}`,
+    pageShareUrl: (page) => `https://smartvid.app/p/${page.slug || page.id}`,
     listPages: async () => store.rows,
     updatePage: async (_c, id, patch) => {
       store.updates.push({ id, ...patch });

@@ -40,20 +40,25 @@ from security import (
     SSRFError,
     is_blocked_address,
     is_blocked_hostname,
+    detect_challenge,
     is_captcha_or_block,
     validate_redirect,
     validate_url,
     validate_url_pinned,
 )
 from typing import Callable
-from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
+from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, FaqItem, FaqQuestion, ProductCatalogItem, PublishedEvent
 from asset_intel import describe_asset, score_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
+from structured_facts import structured_facts
+from site_signals import extract_site_signals, merge_rows
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
 import shopify
+from provenance import annotate
+from throttle import THROTTLE
 from image_filter import is_junk_image
 from scrapling.parser import Selector
 from durable_checkpoint import save_checkpoint as _durable_save, load_checkpoint as _durable_load
@@ -100,6 +105,18 @@ def canonical_page_url(url: str) -> str:
     return f"{netloc}{path}" + (f"?{query}" if query else "")
 
 
+def _max_browsers() -> int:
+    try:
+        return max(1, int(os.environ.get("SCRAPLING_MAX_BROWSERS", "1")))
+    except ValueError:
+        return 1
+
+
+# Headless browsers running at once in this process. StealthyFetcher.fetch opens and closes its own browser for every call (no
+# process outlives the call), so this bound is also the bound on Chromium processes the worker can hold.
+_BROWSER_SLOTS = threading.BoundedSemaphore(_max_browsers())
+
+
 @dataclass
 class CrawlConfig:
     max_pages: int = 8
@@ -131,6 +148,43 @@ class CrawlResult:
     cache_hit: bool = False
     error: Optional[str] = None
     checkpoint_id: Optional[str] = None
+    bytes_fetched: int = 0
+    pages_blocked: int = 0
+    blocked_reason: Optional[str] = None
+
+
+_LOGO_HINT = re.compile(r"logo|wordmark|brandmark|site-?brand|navbar-?brand", re.I)
+
+
+def _logo_region(img: Any) -> str | None:
+    """'header-logo' / 'footer-logo' for an <img> that looks like the site's logo AND sits in the header (or nav) / footer; otherwise None.
+    Only a logo-looking picture gets a region, so ordinary pictures in a header keep their old classification."""
+    try:
+        attrs = img.attrib
+        mine = " ".join(str(attrs.get(k) or "") for k in ("class", "id", "alt", "src", "data-src"))
+        if not _LOGO_HINT.search(mine):
+            return None
+        node = img
+        for _ in range(8):
+            node = getattr(node, "parent", None)
+            if node is None:
+                break
+            tag = str(getattr(node, "tag", "") or "").lower()
+            nattrs = getattr(node, "attrib", {}) or {}
+            tail = f"{nattrs.get('class') or ''} {nattrs.get('id') or ''}".lower()
+            if tag == "footer" or re.search(r"\bfooter\b", tail):
+                return "footer-logo"
+            if tag in ("header", "nav") or re.search(r"\b(header|masthead|navbar|site-header)\b", tail):
+                return "header-logo"
+    except Exception:
+        return None
+    return None
+
+
+
+def stable_asset_id(source_url: str) -> str:
+    """`disc_` plus a hash of the picture's address (fragment ignored): stable across crawls, distinct per picture."""
+    return "disc_" + hashlib.sha256(source_url.split("#", 1)[0].encode("utf-8")).hexdigest()[:12]
 
 
 def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
@@ -160,13 +214,15 @@ class ScraplingCrawler:
         self._pages: dict[str, str] = {}
         self._throttle_s = 0.0  # extra delay added after the site answered 429/503
         self._retry_after: float | None = None
+        self._bytes_fetched = 0  # usage metering: response bytes read for this job
+        self._bytes_lock = threading.Lock()
+        self._challenges: dict[str, str] = {}  # url -> why a non-200 response was a real challenge/block page
         # Called after the homepage and after every page, with the result so far (partial results while running).
         self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
         self._rendered_pages = 0
-        # What this crawl has used, counted at the one place pages are read (_http_get). Read by the worker's usage accounting.
-        self._usage_lock = threading.Lock()
-        self._pages_fetched = 0
-        self._bytes_fetched = 0
+        self._pages_known = 0
+        self._last_payload: dict | None = None
+        self._pages_fetched = 0  # documents read at _http_get (VO-05 parity: from the RNE usage counters)
         # What a browser actually showed for the first page it rendered (see _render_sync). None when no page was rendered.
         self._rendered_style: dict | None = None
 
@@ -183,7 +239,7 @@ class ScraplingCrawler:
 
     def usage_snapshot(self) -> dict:
         """Pages fetched, bytes read, seconds since start and the mode. Counts only."""
-        with self._usage_lock:
+        with self._bytes_lock:
             pages, size = self._pages_fetched, self._bytes_fetched
         elapsed = round(time.monotonic() - self._start_time, 2) if self._start_time else 0.0
         return {"pages_fetched": pages, "bytes_fetched": size, "elapsed_seconds": elapsed,
@@ -245,7 +301,7 @@ class ScraplingCrawler:
             self._fingerprints.discard(self._fingerprint(url))
         self._visited = {u for u in self._visited if u in restored}
 
-    def _save_checkpoint(self, result: CrawlResult) -> None:
+    def _save_checkpoint(self, result: CrawlResult, final: str | None = None) -> None:
         if not self._checkpoint_path:
             return
         payload = {
@@ -259,7 +315,10 @@ class ScraplingCrawler:
             # The pages the business profile is built from. Without them a resumed crawl would skip these pages and
             # build the profile from only the pages fetched after the restart, losing facts found on the earlier ones.
             "pages": dict(self._packed_pages),
+            # Read from the Supabase row (payload->progress) to show progress without asking the worker; see progress_state().
+            "progress": self.progress_state(result, final),
         }
+        self._last_payload = payload
         # File-based checkpoint (local/dev).
         try:
             with open(self._checkpoint_path, "w", encoding="utf-8") as f:
@@ -269,6 +328,32 @@ class ScraplingCrawler:
         # Durable Supabase checkpoint (survives worker termination / scale to zero).
         try:
             _durable_save(self.config.job_id or result.website_url, payload)
+        except Exception:
+            pass
+
+    def progress_state(self, result: CrawlResult, status: str | None = None) -> dict:
+        """What a status screen needs, small enough to read straight from the checkpoint row. `status` is running while the crawl
+        goes on; the last save says complete / error / cancelled, and the worker adds timed_out when its time limit stops a crawl."""
+        if status is None:
+            status = "cancelled" if self._cancelled else "running"
+        return {
+            "status": status,
+            "depth": self.config.depth,
+            "pages_crawled": result.pages_crawled,
+            "pages_known": max(self._pages_known, result.pages_crawled),
+            "max_pages": self.config.max_pages,
+            "assets_found": len(result.assets),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def save_terminal(self, status: str) -> None:
+        """Record how a crawl ended when it did not reach its own final save (the worker's time limit): the last payload, new status."""
+        payload = getattr(self, "_last_payload", None)
+        if not isinstance(payload, dict):
+            return
+        payload = {**payload, "progress": {**(payload.get("progress") or {}), "status": status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        try:
+            _durable_save(self.config.job_id or payload.get("website_url", ""), payload)
         except Exception:
             pass
 
@@ -448,11 +533,23 @@ class ScraplingCrawler:
             return result
         homepage_html = await self._fetch(website_url)
         if homepage_html is None:
-            result.error = "Homepage could not be fetched"
+            if website_url in self._challenges:
+                result.blocked_reason = self._challenges[website_url]
+                result.pages_blocked = 1
+                result.error = "Site blocks automated access (CAPTCHA / auth wall)"
+            else:
+                result.error = "Homepage could not be fetched"
+            result.bytes_fetched = self._bytes_fetched
+            result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
             return result
 
-        if is_captcha_or_block(homepage_html):
+        homepage_block = detect_challenge(homepage_html, 200)
+        if homepage_block:
+            result.blocked_reason = homepage_block
+            result.pages_blocked = 1
             result.error = "Site blocks automated access (CAPTCHA / auth wall)"
+            result.bytes_fetched = self._bytes_fetched
+            result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
             return result
 
         if website_url not in self._visited:
@@ -524,11 +621,15 @@ class ScraplingCrawler:
             if not self._is_allowed_by_robots(url):
                 return
             async with semaphore:
-                await asyncio.sleep(self._crawl_delay_s(url))
+                # One slot at a time per host, shared by every job on this worker (throttle.py): the pool above is only an upper bound.
+                await asyncio.sleep(THROTTLE.reserve(urlparse(url).hostname or "", self._crawl_delay_s(url)))
+                if self._cancelled:
+                    return
                 html = await self._fetch(url)
                 if html is None:
                     return
-                if is_captcha_or_block(html):
+                if detect_challenge(html, 200):
+                    result.pages_blocked += 1
                     return
                 if self._seen_content(html):
                     self._visited.add(url)  # not fetched again, and not counted as another page
@@ -567,6 +668,9 @@ class ScraplingCrawler:
             if asset.source_url in seen:
                 continue
             seen.add(asset.source_url)
+            # The same picture gets the same id on every read of the site, so a caller can keep an approval or a rejection it already
+            # recorded when part of the site is read again (the random id used to change on every crawl).
+            asset.id = stable_asset_id(asset.source_url)
             deduped.append(asset)
         result.assets = _best_in_order(deduped, self.config.max_assets)
         result.raw_candidates = len(deduped)
@@ -577,6 +681,16 @@ class ScraplingCrawler:
             store = await load_store(website_url)
             profile = await asyncio.to_thread(extract_business_profile, self._pages, website_url, store)
             flush_store(store)
+            structured_faqs: list[dict] = []
+            for _field, _rows in structured_facts(self._pages).items():
+                if _field == "faqs":
+                    structured_faqs = _rows  # FAQs are merged with the extractor's and the signals' below
+                    continue
+                setattr(profile, _field, _rows)
+            try:  # Phase 26 signals: additive, and never allowed to fail the crawl
+                self._merge_site_signals(profile, structured_faqs)
+            except Exception:  # noqa: BLE001
+                pass
             if previous_profile is not None:
                 profile = self._backfill_profile(profile, previous_profile)
             self._merge_shopify_products(profile)
@@ -593,15 +707,19 @@ class ScraplingCrawler:
                 self._merge_logos(result)
             if self.config.profile_sections:
                 result.business_profile = restrict_profile(profile, self.config.profile_sections)
+        if result.business_profile is not None:
+            annotate(result.business_profile, result.assets)  # extracted vs inferred, per fact and per section (provenance.py)
         if not self.config.include_assets:
             result.assets = []
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
-        self._save_checkpoint(result)
+        result.bytes_fetched = self._bytes_fetched
+        self._save_checkpoint(result, final="cancelled" if self._cancelled else "complete")
         return result
 
     def _notify(self, result: CrawlResult, pages_known: int) -> None:
         """Tell the job store how far the crawl is. Never lets a reporting failure break the crawl."""
+        self._pages_known = pages_known
         if self.on_progress is None:
             return
         try:
@@ -609,11 +727,42 @@ class ScraplingCrawler:
         except Exception:
             pass
 
+    def _merge_site_signals(self, profile: BusinessProfile, structured_faqs: list[dict]) -> None:
+        """One FAQ list and one events list: what the extractor found, the schema.org facts and the Phase 26 signals, one row per
+        question or event (the higher-confidence row wins). A FAQ row with no answer never enters `faqs` (it needs both); it goes to
+        `unanswered_questions` instead, so the customer can see the question was found and supply the answer. No answer text is invented."""
+        signals = extract_site_signals(self._pages)
+        all_rows = [f.model_dump() for f in profile.faqs] + list(structured_faqs) + list(signals.pop("faqs", []))
+        # Split BEFORE merging: a high-confidence question with no answer must not displace a lower-confidence row that has one.
+        faq_rows = merge_rows("faqs", [r for r in all_rows if r.get("answer")])
+        profile.faqs = [
+            FaqItem(question=r["question"], answer=r["answer"], source_url=r["source_url"], method=r.get("method") or "page-markup",
+                    confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
+            for r in faq_rows if r.get("question")
+        ]
+        answered = {f.question.strip().lower() for f in profile.faqs}
+        open_rows = merge_rows("faqs", [r for r in all_rows if r.get("question") and not r.get("answer") and r.get("source_url")])
+        profile.unanswered_questions = [
+            FaqQuestion(question=r["question"].strip(), source_url=r["source_url"], method=r.get("method") or "page-markup",
+                        confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
+            for r in open_rows if r["question"].strip().lower() not in answered
+        ]
+        event_rows = merge_rows("events", [e.model_dump() for e in profile.events], signals.pop("events", []))
+        events: list[PublishedEvent] = []
+        for r in event_rows:
+            try:
+                events.append(PublishedEvent(**{k: r.get(k) for k in PublishedEvent.model_fields if k in r}))
+            except Exception:  # noqa: BLE001
+                continue
+        profile.events = events
+        for _field, _rows in signals.items():
+            setattr(profile, _field, _rows)
+
     @staticmethod
     def _backfill_profile(new: BusinessProfile, old: BusinessProfile) -> BusinessProfile:
         """A resumed crawl only re-reads some pages, so facts from the earlier run fill whatever this run found nothing for."""
         for name in BusinessProfile.model_fields:
-            if name in ("extracted_at", "content_hash", "extraction_method"):
+            if name in ("extracted_at", "content_hash", "extraction_method", "provenance"):
                 continue
             if not getattr(new, name) and getattr(old, name):
                 setattr(new, name, getattr(old, name))
@@ -759,6 +908,10 @@ class ScraplingCrawler:
             self._throttle_s = min(self._throttle_s + 1.0, 5.0)
             time.sleep(wait)
             status, body = self._http_get(url, html_only=True)
+        if status != 200 and status is not None and body:
+            reason = detect_challenge(body, status)
+            if reason:
+                self._challenges[url] = reason
         if status != 200:
             return None
         if self.config.render_js and self._looks_js_shell(body):
@@ -783,6 +936,18 @@ class ScraplingCrawler:
         address is checked once more after. Any failure returns None so the static HTML is used instead."""
         if self._rendered_pages >= self.MAX_RENDERED_PAGES:
             return None
+        # Browsers are the heaviest thing this worker runs: at most SCRAPLING_MAX_BROWSERS at once across all jobs (default 1).
+        # A page that cannot get a slot in time is read from its static HTML instead of queueing a job behind a browser.
+        if not _BROWSER_SLOTS.acquire(timeout=self.BROWSER_SLOT_WAIT_S):
+            return None
+        try:
+            return self._render_guarded(url)
+        finally:
+            _BROWSER_SLOTS.release()
+
+    BROWSER_SLOT_WAIT_S = 30.0
+
+    def _render_guarded(self, url: str) -> str | None:
         self._rendered_pages += 1
         try:
             from scrapling.fetchers import StealthyFetcher
@@ -918,7 +1083,7 @@ class ScraplingCrawler:
                             body.extend(chunk)
                             if len(body) > limit:
                                 break
-                        with self._usage_lock:
+                        with self._bytes_lock:
                             self._pages_fetched += 1
                             self._bytes_fetched += min(len(body), limit)
                         return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
@@ -974,6 +1139,8 @@ class ScraplingCrawler:
             "/about", "/about-us", "/our-story", "/team", "/our-team", "/staff",
             "/services", "/products", "/gallery", "/portfolio", "/projects", "/work",
             "/contact", "/locations", "/store", "/shop", "/menu",
+            # Task 04 (VP-010, VP-011): branch / store-locator pages and testimonial pages are worth reading early.
+            "/branches", "/stores", "/store-locator", "/find-us", "/our-locations", "/testimonials", "/reviews", "/customer-stories",
         )
 
         def score(url: str) -> int:
@@ -996,7 +1163,8 @@ class ScraplingCrawler:
         seen_urls: set[str] = set()
 
         def add_image(raw_url: str, alt: str | None = None, context: str | None = None,
-                      width: str | None = None, height: str | None = None) -> None:
+                      width: str | None = None, height: str | None = None,
+                      as_logo: bool = False) -> None:
             if not raw_url or raw_url.startswith("data:"):
                 return
             try:
@@ -1005,11 +1173,13 @@ class ScraplingCrawler:
                 return
             if absolute in seen_urls:
                 return
-            if is_junk_image(absolute, width, height):
+            # A site icon / apple-touch icon is a deliberate brand picture, not a tracking favicon: it skips the junk filter
+            # (only a clearly bad address still goes) and is always a logo candidate. Backward-compatible: nothing else changes.
+            if is_junk_image(absolute, width, height) and not (as_logo and not re.search(r"(?:pixel|beacon|tracking|spacer|1x1)", absolute, re.I)):
                 return
             seen_urls.add(absolute)
 
-            category = self._classify_by_url(absolute, alt or "", context or "")
+            category = "logo" if as_logo else self._classify_by_url(absolute, alt or "", context or "")
             if self.config.categories and category not in self.config.categories:
                 return
 
@@ -1036,10 +1206,12 @@ class ScraplingCrawler:
         for img in page.css("img"):
             attrs = img.attrib
             alt = attrs.get("alt")
+            # Where on the page a logo sits: the header or footer of the site. The profile reads this as the logo's source.
+            where = _logo_region(img)
             # Lazy-loaded images keep the real URL in data-* attributes.
             raw = attrs.get("src") or attrs.get("data-src") or attrs.get("data-lazy-src")
             if raw and not raw.startswith("data:"):
-                add_image(raw, alt, width=attrs.get("width"), height=attrs.get("height"))
+                add_image(raw, alt, context=where, width=attrs.get("width"), height=attrs.get("height"))
             srcset = attrs.get("srcset") or attrs.get("data-srcset")
             if srcset and last_srcset(srcset):
                 add_image(last_srcset(srcset), alt, width=attrs.get("width"), height=attrs.get("height"))
@@ -1047,6 +1219,18 @@ class ScraplingCrawler:
             raw = last_srcset(source.attrib.get("srcset", ""))
             if raw:
                 add_image(raw)
+        for link in page.css("link[rel]"):
+            rel = (link.attrib.get("rel") or "").lower().split()
+            href = link.attrib.get("href")
+            if not href or not rel:
+                continue
+            if "apple-touch-icon" in rel or "apple-touch-icon-precomposed" in rel:
+                add_image(href, context="apple-touch-icon", as_logo=True)
+            elif "icon" in rel or "mask-icon" in rel:
+                # sizes="32x32" style hints are kept as the picture's width / height when they are plain numbers
+                sizes = (link.attrib.get("sizes") or "").lower().split("x")
+                w, h = (sizes[0], sizes[1]) if len(sizes) == 2 and all(p.isdigit() for p in sizes) else (None, None)
+                add_image(href, context="site-icon", width=w, height=h, as_logo=True)
         for meta in page.css("meta"):
             prop = (meta.attrib.get("property") or meta.attrib.get("name") or "").lower()
             if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src") and meta.attrib.get("content"):

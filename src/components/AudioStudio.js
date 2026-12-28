@@ -4,7 +4,8 @@ import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.j
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { audioModels } from '../lib/models.js';
-import { modelHasField, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
+import { createObjectListField } from './studio/objectListField.js';
+import { modelHasField, takesPrompt, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
 import { AuthModal } from './AuthModal.js';
 import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
 import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
@@ -12,7 +13,8 @@ import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/pe
 import { createInlineInstructions } from './InlineInstructions.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { mountModelSelector } from '../lib/modelSelectorUI.js';
+import { mountTemplateModelSelector } from '../lib/modelSelectorUI.js';
+import { AUDIO_TABS, audioPickerEntries } from '../lib/audioModelPicker.js';
 import { showToast } from '../lib/loading.js';
 import { formatErrorMessage } from '../lib/errorMessages.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
@@ -246,6 +248,13 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       return;
     }
 
+    if (schema.type === 'array' && schema.items?.type === 'object') {
+      controlsContainer.appendChild(createObjectListField(key, schema, schemaParams[key], (rows) => {
+        setSchemaParams(prev => ({ ...prev, [key]: rows }));
+      }));
+      return;
+    }
+
     if (schema.type === 'boolean') {
       const wrapper = document.createElement('div');
       wrapper.className = 'flex items-center justify-between bg-zinc-900 border border-zinc-700/80 rounded p-4 transition-all hover:border-zinc-600';
@@ -268,8 +277,21 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       const isOn = schemaParams[key] !== undefined ? schemaParams[key] : (schema.default || false);
       toggle.className = `w-11 h-6 rounded-full p-1 transition-all duration-300 relative shrink-0 ${isOn ? 'bg-primary' : 'bg-zinc-800'}`;
       toggle.innerHTML = `<div class="w-4 h-4 rounded-full bg-black shadow-md transform transition-all duration-300 ${isOn ? 'translate-x-5 bg-white' : 'translate-x-0'}"></div>`;
+      toggle.dataset.toggle = key;
+      toggle.setAttribute('role', 'switch');
+      toggle.setAttribute('aria-label', schema.title || key);
+      toggle.setAttribute('aria-checked', String(isOn));
+      let on = isOn;
       toggle.addEventListener('click', () => {
-        setSchemaParams(prev => ({ ...prev, [key]: !prev[key] }));
+        on = !on;
+        setSchemaParams(prev => ({ ...prev, [key]: on }));
+        toggle.setAttribute('aria-checked', String(on));
+        toggle.classList.toggle('bg-primary', on);
+        toggle.classList.toggle('bg-zinc-800', !on);
+        toggle.firstElementChild.classList.toggle('translate-x-5', on);
+        toggle.firstElementChild.classList.toggle('bg-white', on);
+        toggle.firstElementChild.classList.toggle('translate-x-0', !on);
+        toggle.firstElementChild.classList.toggle('bg-black', !on);
       });
       wrapper.appendChild(toggle);
       controlsContainer.appendChild(wrapper);
@@ -604,38 +626,70 @@ export function AudioStudio() {
   modelWrapper.style.animationDelay = '0.1s';
   container.appendChild(modelWrapper);
 
-  let modelSelectorEl = null;
-  let selectedProvider = 'all';
-  let searchQuery = '';
+  const modelTrigger = document.createElement('button');
+  modelTrigger.type = 'button';
+  modelTrigger.dataset.audioModelTrigger = '';
+  modelTrigger.className = 'mx-auto flex items-center gap-2 max-w-full bg-white/5 border border-white/10 hover:border-primary/50 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition-colors';
+  modelTrigger.innerHTML = '<span class="truncate"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0"><polyline points="6 9 12 15 18 9"/></svg>';
+  modelTrigger.setAttribute('aria-haspopup', 'dialog');
+  modelTrigger.setAttribute('aria-expanded', 'false');
+  const showModelName = () => {
+    modelTrigger.querySelector('span').textContent = selectedModel.name;
+    modelTrigger.setAttribute('aria-label', `Model: ${selectedModel.name}`);
+  };
+  showModelName();
+  modelWrapper.appendChild(modelTrigger);
 
-  const refreshModelSelector = () => {
-    if (modelSelectorEl) {
-      modelSelectorEl.remove();
+  // The picker is attached to <body>, so it must be removed when the studio
+  // leaves the page (the router swaps content without firing hashchange).
+  let modelPicker = null;
+  let leaveObserver = null;
+  const forgetPicker = () => {
+    leaveObserver?.disconnect();
+    leaveObserver = null;
+    modelPicker = null;
+    modelTrigger.setAttribute('aria-expanded', 'false');
+  };
+  modelTrigger.addEventListener('click', (event) => {
+    if (modelPicker) {
+      modelPicker.close();
+      return;
     }
-    modelSelectorEl = mountModelSelector(modelWrapper, {
-      models: audioModels,
+    const byKeyboard = event.detail === 0;
+    // A fresh picker each time, so a late close can't remove a reopened panel.
+    const picker = mountTemplateModelSelector({
+      anchor: modelTrigger,
       selectedModelId: selectedModel.id,
-      selectedProvider,
-      search: searchQuery,
-      showProviderName: true,
-      onSelectModel: (model) => {
+      entries: audioPickerEntries(audioModels),
+      tabs: AUDIO_TABS,
+      onSelectModel: (entry) => {
+        const model = audioModels.find((m) => m.id === entry.id);
+        if (!model || model.id === selectedModel.id) return;
         selectedModel = model;
         selectedModelId = model.id;
         schemaParams = {};
+        showModelName();
         updateFormVisibility();
         schedulePersist();
       },
-      onSelectProvider: (provider) => {
-        selectedProvider = provider;
-        refreshModelSelector();
-      },
-      onSearch: (query) => {
-        searchQuery = query;
-        refreshModelSelector();
+      onClose: () => {
+        if (modelPicker !== picker) return;
+        forgetPicker();
+        if (byKeyboard && document.activeElement === document.body) modelTrigger.focus({ preventScroll: true });
       },
     });
-  };
-  refreshModelSelector();
+    modelPicker = picker;
+    picker.open();
+    // The panel sits at the end of <body>, far from the button in tab order.
+    if (byKeyboard) picker.panel.querySelector('input')?.focus({ preventScroll: true });
+    modelTrigger.setAttribute('aria-expanded', 'true');
+    leaveObserver = new MutationObserver(() => {
+      if (modelTrigger.isConnected) return;
+      picker.cleanup();
+      forgetPicker();
+    });
+    leaveObserver.observe(document.body, { childList: true, subtree: true });
+  });
 
   // Form card
   const formCard = document.createElement('div');
@@ -1089,7 +1143,7 @@ export function AudioStudio() {
 
   function updateFormVisibility() {
     const modelType = selectedModel.type;
-    const supportsPrompt = selectedModel.hasPrompt !== false;
+    const supportsPrompt = takesPrompt(selectedModel);
     promptGroup.classList.toggle('hidden', !supportsPrompt);
 
     const supportsStyles = selectedModel.supportsStyles || modelType === 'music';
@@ -1375,7 +1429,7 @@ export function AudioStudio() {
   // Generate button handler
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (selectedModel.hasPrompt !== false && !prompt.trim()) {
+    if (takesPrompt(selectedModel) && !prompt.trim()) {
       showToast('Please enter a prompt for this model.', 'error');
       return;
     }
@@ -1413,6 +1467,11 @@ export function AudioStudio() {
       for (let i = 0; i < schemaKeys.length; i += 1) {
         const key = schemaKeys[i];
         const value = schemaParams[key];
+        // Lists of objects (speakers, lines) are data, not media references.
+        if (Array.isArray(value) && value.some((item) => item && typeof item === 'object' && !item.assetId && !item.url)) {
+          resolvedSchemaParams[key] = value;
+          continue;
+        }
         if (Array.isArray(value)) {
           const resolvedList = await resolveMuapiMediaRefs(value.map(asRef));
           if (resolvedList.length) resolvedSchemaParams[key] = resolvedList;

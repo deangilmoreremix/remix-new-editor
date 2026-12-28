@@ -1,0 +1,182 @@
+{
+ "job_id": "job_fixture",
+ "status": "complete",
+ "depth": "complete_profile",
+ "provider_used": "scrapling_beam",
+ "provider_attempted": "scrapling_beam",
+ "pages_crawled": 2,
+ "raw_candidates": 1,
+ "discovered_assets": [
+  {
+   "id": "disc_fixture0001",
+   "source_url": "https://joes.example/m.jpg",
+   "preview_url": "https://joes.example/m.jpg",
+   "category": "product",
+   "confidence": 0.7,
+   "quality_score": null,
+   "relevance_score": null,
+   "source_page": "https://joes.example/",
+   "alt_text": "Margherita",
+   "context_text": null,
+   "extraction_method": "scrapling_static",
+   "extracted_at": "2026-12-01T00:00:00Z",
+   "business_id": null,
+   "location_id": null,
+   "related_name": "Margherita",
+   "related_kind": "product"
+  }
+ ],
+ "business_profile": {
+  "name": "Joe's Pizza",
+  "category": null,
+  "address": "1 Main St, Austin, TX, 78701",
+  "city": "Austin",
+  "phone": {
+   "value": "+1 512 555 0100",
+   "source_url": "https://joes.example/",
+   "method": "json-ld",
+   "confidence": 0.9
+  },
+  "email": {
+   "value": "hello@joes.example",
+   "source_url": "https://joes.example/",
+   "method": "json-ld",
+   "confidence": 0.9
+  },
+  "website": "https://joes.example/",
+  "social_profiles": {
+   "facebook": "https://www.facebook.com/joespizza"
+  },
+  "opening_hours": [
+   {
+    "day": "monday",
+    "open": "11:00",
+    "close": "22:00",
+    "source_url": "https://joes.example/",
+    "confidence": 0.9
+   },
+   {
+    "day": "tuesday",
+    "open": "11:00",
+    "close": "22:00",
+    "source_url": "https://joes.example/",
+    "confidence": 0.9
+   }
+  ],
+  "products": [
+   {
+    "name": "Margherita",
+    "description": "Classic",
+    "price": "USD 12.50",
+    "image_url": "https://joes.example/m.jpg",
+    "source_url": "https://joes.example/",
+    "confidence": 0.9
+   }
+  ],
+  "services": [
+   {
+    "name": "Catering",
+    "description": "Parties",
+    "price": null,
+    "image_url": null,
+    "source_url": "https://joes.example/",
+    "confidence": 0.9
+   }
+  ],
+  "testimonials": [
+   {
+    "text": "Best pizza in town",
+    "author": "Ann",
+    "source_url": "https://joes.example/",
+    "confidence": 0.9
+   }
+  ],
+  "brand": {
+   "primary_color": "#c0392b",
+   "accent_color": "#f39c12",
+   "palette": [
+    "#c0392b",
+    "#f39c12"
+   ],
+   "typography": "Lato, Playfair Display",
+   "logo_variants": [
+    "https://joes.example/logo.png"
+   ],
+   "slogan": "Slice of Austin",
+   "headline": "Joe's Pizza",
+   "messaging": "Wood-fired pizza in Austin since 1999.",
+   "personality": null,
+   "tone_of_voice": null,
+   "differentiators": [],
+   "selling_points": [],
+   "offers": [],
+   "cta_links": [],
+   "booking_links": [],
+   "source_url": "https://joes.example/",
+   "confidence": 0.6
+  },
+  "multi_location": false,
+  "locations": [
+   {
+    "location_id": "loc_1",
+    "name": "Joe's Pizza",
+    "address": "1 Main St, Austin, TX, 78701",
+    "city": "Austin",
+    "phone": "+1 512 555 0100",
+    "source_url": "https://joes.example/",
+    "method": "json-ld",
+    "confidence": 0.85
+   }
+  ],
+  "videos": [
+   "https://joes.example/tour.mp4"
+  ],
+  "faqs": [
+   {
+    "question": "Do you deliver?",
+    "answer": "Yes, within 5 miles.",
+    "source_url": "https://joes.example/"
+   }
+  ],
+  "jobs": [],
+  "menu_items": [],
+  "listings": [],
+  "credentials": [],
+  "offers": [
+   {
+    "text": "Family owned and licensed since 1999. Free delivery on big orders.",
+    "valid_until": null,
+    "source_url": "https://joes.example/",
+    "method": "page-text",
+    "confidence": 0.5
+   }
+  ],
+  "selling_points": [
+   {
+    "text": "Family owned and licensed since 1999.",
+    "kind": "credential",
+    "source_url": "https://joes.example/",
+    "method": "page-text",
+    "confidence": 0.5
+   }
+  ],
+  "about_text": "Joe opened the first shop in 1999 and has fed Austin neighbours with wood-fired pizza made from scratch ever since, every single day.",
+  "about_source_url": "https://joes.example/about",
+  "content_hash": "e90ad9cb7475a61b",
+  "ctas": [
+   {
+    "url": "https://joes.example/book",
+    "text": "Book a table",
+    "intent": "booking",
+    "source_url": "https://joes.example/",
+    "confidence": 0.7
+   }
+  ],
+  "extraction_method": "scrapling_static",
+  "extracted_at": "2026-12-01T00:00:00Z"
+ },
+ "duration_ms": 1234,
+ "cache_hit": false,
+ "compute_estimate_cents": null,
+ "error": null
+}

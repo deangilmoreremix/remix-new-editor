@@ -6,7 +6,41 @@
 // preview, so it is never recorded).
 
 export const TELEPROMPTER_KEY = 'recorder-teleprompter';
-export const DEFAULTS = { on: false, script: '', wpm: 140, fontSize: 24, follow: false };
+export const DEFAULTS = { on: false, script: '', wpm: 140, fontSize: 24, follow: false, position: 'top' };
+
+// Where the script sits over the preview. The camera is usually at the top of the screen, so 'top' keeps your eyes near it.
+export const PROMPTER_POSITIONS = [
+  { id: 'top', label: 'Top (near the camera)' },
+  { id: 'middle', label: 'Middle' },
+  { id: 'bottom', label: 'Bottom' },
+];
+export const prompterPosition = (p) => (PROMPTER_POSITIONS.some((x) => x.id === p) ? p : DEFAULTS.position);
+
+/** CSS for the overlay box at a position (a band 42% of the preview high). */
+export function prompterBoxStyle(position) {
+  const top = { top: '0', middle: '29%', bottom: '58%' }[prompterPosition(position)];
+  return `inset:auto;top:${top};left:0;right:0;height:42%;`;
+}
+
+const TOKEN_RE = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g;
+
+/**
+ * Fill {{firstname}}, {{company}} and the other prospect variables in a script from one contact (then the fallbacks).
+ * Line breaks are kept. A variable with no value is left out, and the gap it leaves is closed.
+ */
+export function personalizeScript(script, contact = {}, fallbacks = {}) {
+  const values = {};
+  for (const [k, v] of Object.entries(contact || {})) values[k.toLowerCase()] = v;
+  const fb = {};
+  for (const [k, v] of Object.entries(fallbacks || {})) fb[k.toLowerCase()] = v;
+  return String(script || '').split(/\r?\n/).map((line) => line.replace(TOKEN_RE, (_, key) => {
+    const k = key.toLowerCase();
+    return String(values[k] ?? '').trim() || String(fb[k] ?? '').trim();
+  }).replace(/[ \t]{2,}/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim()).join('\n');
+}
+
+/** Which {{variables}} the script uses (lower case), so the panel can say which prospect values it needs. */
+export const scriptVariables = (script) => [...new Set([...String(script || '').matchAll(TOKEN_RE)].map((m) => m[1].toLowerCase()))];
 
 export function teleprompterSettings(t = {}) {
   return {
@@ -16,6 +50,7 @@ export function teleprompterSettings(t = {}) {
     fontSize: Math.max(14, Math.min(48, Math.round(Number(t.fontSize) || DEFAULTS.fontSize))),
     // Scroll to where you are as you speak (src/lib/recorder/voiceFollow.js) instead of at `wpm`.
     follow: !!t.follow,
+    position: prompterPosition(t.position),
   };
 }
 

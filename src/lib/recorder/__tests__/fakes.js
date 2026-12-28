@@ -23,7 +23,8 @@ export class FakeRecorder extends globalThis.EventTarget {
   pause() { this.state = 'paused'; }
   resume() { this.state = 'recording'; }
   flush(text = 'x') { this.dispatchEvent(dataEvent(new Blob([text]))); }
-  stop() { this.state = 'inactive'; globalThis.queueMicrotask(() => this.dispatchEvent(dataEvent(new Blob(['end'])))); }
+  // Like a real MediaRecorder: the last piece arrives as a dataavailable event and THEN the `stop` event is fired.
+  stop() { this.state = 'inactive'; globalThis.queueMicrotask(() => { this.dispatchEvent(dataEvent(new Blob(['end']))); this.dispatchEvent(new Event('stop')); }); }
 }
 FakeRecorder.all = [];
 
@@ -54,3 +55,20 @@ export function fakeOpfs() {
 }
 
 export const blobText = (b) => new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsText(b); });
+
+/**
+ * A MediaRecorder as Chrome behaves when stop() is called while a timed piece (timeslice) is already queued: that timed piece is
+ * delivered first, then the final piece, then `stop`. `inFlight` lists the timed pieces that are queued at the moment of stop().
+ */
+export class LateTimedRecorder extends FakeRecorder {
+  constructor(stream, options) { super(stream, options); this.inFlight = []; }
+  stop() {
+    this.state = 'inactive';
+    const queued = this.inFlight.splice(0);
+    globalThis.setTimeout(() => {
+      for (const t of queued) this.dispatchEvent(dataEvent(new Blob([t])));
+      globalThis.setTimeout(() => { this.dispatchEvent(dataEvent(new Blob(['END']))); this.dispatchEvent(new Event('stop')); }, 2);
+    }, 2);
+  }
+}
+LateTimedRecorder.supported = FakeRecorder.supported;
