@@ -2,28 +2,28 @@
  "generated": "2026-12-23",
  "method": "libverify.mjs: export (exportPersonalizedVideo -> addLibraryAnimationsToVideo, 1080p, 3 s) decoded with ffmpeg vs the production LibraryAnimationsLayer preview frame, at 0.8 / 1.6 / 2.4 s, compared at 960x540 against the background alone",
  "totals": {
+  "hf": {
+   "total": 147,
+   "pass": 143,
+   "weak": 4,
+   "fail": 0
+  },
   "mg": {
    "total": 232,
-   "pass": 232,
-   "weak": 0,
+   "pass": 231,
+   "weak": 1,
    "fail": 0
   },
   "rui": {
    "total": 168,
-   "pass": 167,
-   "weak": 1,
+   "pass": 168,
+   "weak": 0,
    "fail": 0
   },
   "tpl": {
    "total": 118,
    "pass": 118,
    "weak": 0,
-   "fail": 0
-  },
-  "hf": {
-   "total": 147,
-   "pass": 146,
-   "weak": 1,
    "fail": 0
   }
  },
@@ -741,10 +741,10 @@
    "parity": 1,
    "maxUnionMad": 12.59,
    "maxMismatchPx": 0,
-   "status": "WEAK",
+   "status": "PASS",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": "export lacks the battery bar and nub (385 px) at all three times; cause not isolated (slice-final32)"
+   "reason": "fixed in slice-final34 (renderCompatFinal24); strict PASS"
   },
   {
    "id": "camera-dolly-zoom",
@@ -2829,8 +2829,8 @@
    "parity": 1,
    "maxUnionMad": 7.2,
    "maxMismatchPx": 0,
-   "status": "PASS",
-   "reason": "part of it looks different in the downloaded video (up to about 100% of the animation area differs from the preview).",
+   "status": "WEAK",
+   "reason": "export differs from the preview (up to 8208 px at 2.4 s); cause not isolated (slice-final34)",
    "strictStatus": "PASS",
    "measured": "PASS",
    "probe": "export differs from the preview in 13347 px (112% of the drawn area) after blurring away anti-aliasing",
@@ -3290,10 +3290,10 @@
    "parity": 1,
    "maxUnionMad": 5.15,
    "maxMismatchPx": 0,
-   "status": "PASS",
+   "status": "WEAK",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": ""
+   "reason": "export lacks the dark card behind the content (up to 9911 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)"
   },
   {
    "id": "locked-nucleus-orbit",
@@ -17564,8 +17564,8 @@
    "parity": 0.282,
    "maxUnionMad": 3.79,
    "maxMismatchPx": 0,
-   "status": "PASS",
-   "reason": "",
+   "status": "WEAK",
+   "reason": "export differs from the preview in 7781 / 50873 px at 0.8 s only; cause not isolated (slice-final34)",
    "strictStatus": "WEAK",
    "measured": "WEAK",
    "probe": "measured WEAK only at 0.8 s (coverage 0.285 of a faint entrance state); decoded export frame and preview frame at 0.8 s, 1.6 s, 2.4 s compared by eye are the same layout, text and colours (mismatchPx 0 at all three times)",
@@ -23901,9 +23901,9 @@
    "parity": 1,
    "maxUnionMad": 2.82,
    "maxMismatchPx": 0,
-   "status": "WEAK",
+   "status": "PASS",
    "measured": "PASS",
-   "reason": "3153 px differ at 0.8 s (letter g lit pink in the export, dark in the preview); cause not isolated (slice-final32)",
+   "reason": "fixed in slice-final34 (renderCompatFinal24); strict PASS",
    "probe": "",
    "carried": true
   },
@@ -28839,10 +28839,10 @@
    "parity": 1,
    "maxUnionMad": 4.55,
    "maxMismatchPx": 14575,
-   "status": "PASS",
+   "status": "WEAK",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": ""
+   "reason": "export differs from the preview in 4180 / 14999 / 16402 px; cause not isolated (slice-final34)"
   },
   {
    "id": "svg-line-draw-loader",
@@ -29360,10 +29360,10 @@
    "parity": 1,
    "maxUnionMad": 5.21,
    "maxMismatchPx": 1,
-   "status": "PASS",
+   "status": "WEAK",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": ""
+   "reason": "export lacks the dark card behind the content (up to 9446 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)"
   },
   {
    "id": "tilt-card",

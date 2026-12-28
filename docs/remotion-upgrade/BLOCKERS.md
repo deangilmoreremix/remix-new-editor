@@ -155,3 +155,12 @@ Still open:
 - Designs: faded headlines drew the text shadow 3 times (export-only group marker added), generic stage rounding added, lib-lt lower thirds were undrawn on narrow frames (fixed). 146 designs at 16:9 and 9:16, 8 frames each: none above 1.0 (worst rve-matrix-rain 0.96). Masonry card borders, shadows, url backgrounds and filters now canvas-drawn (worst 0.97); inset shadows, dashed borders, clip-path, blend modes and layered backgrounds still on the DOM path.
 - Batch downloads: Chromium saves non-ASCII a.download names as "download"; downloadFileName.ts gives ASCII, accent-folded or hashed names (not transliterated).
 - Chromium only; frames sampled.
+
+## Round 15 (final34 to final39)
+- Library: 660 pass / 5 weak / 0 fail (656 strict). camcorder-hud and rui:neon-flicker-text fixed (renderCompatFinal24). Still weak, causes not found: hw-path-text, instagram-follow, tiktok-follow (export lacks the dark card; applyOpacityGroupCompat restores it but the trigger is unknown), mg:ss-step-list, stop-motion-cadence.
+- Designs: rve-blinds-transition now flat bands (worst 16:9 0.65, 9:16 0.69); text-shadow alpha fix generic (canvas fillText patch); rve-matrix-rain, rve-title-split fixed; rotated snap for rve-polaroid-frame. camera-shake 21:9 frame 37 is 1.05 (1 px text-top rounding, regresses if fixed). Not fixed: translucent-text shadow residual on shatter-reveal, kinetic-word-stack, scene-gradient-text-sweep (different cause).
+- Masonry cards: dashed borders (16:9 0.54), clip-path/path(), tiled and layered gradients (1.5-2.2%), child blend now canvas-drawn. Not exact: dotted borders (approximate), a card's own mix-blend-mode (needs a backdrop), tiled hard-edge gradients (1.5-2.2%), card border+shadow at 1:1 / 4:5 / 4:3 (1.1-1.4 on the test picture), url() background 1:1 checker (1.14).
+- Audio: export measured against the source with real speech: 0 ms lag, ducking -10.41 dB vs -10.46 expected. The live Player duck stall cannot be mitigated without hooking @remotion/media's private GainNode.
+- Browsers: Firefox 162 exports at 16:9 and 9:16 (text within 1.5 px, audio 0 ms, colour a few levels off). WebKitGTK export crashes in this VM; Safari untested.
+- Bidi: number split and export offset fixed; three per-character cases, one embedding spanning a wrapped line in per-word mode, and one parenthesis case still above the gate.
+- Chromium only except as noted; frames sampled.

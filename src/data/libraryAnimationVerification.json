@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-28",
+  "generated": "2026-12-29",
   "verified": [
     "ai-answer-rank",
     "ai-chat-reveal",
@@ -12,6 +12,7 @@
     "beat-accent",
     "beat-freeze-cut",
     "bottom-up-letters",
+    "camcorder-hud",
     "camera-dolly-zoom",
     "caret-swap",
     "chat-message",
@@ -43,14 +44,12 @@
     "hw-arrow",
     "hw-box-label",
     "hw-frame",
-    "hw-path-text",
     "hw-scribble-transition",
     "hw-text-cloud",
     "hw-title",
     "hw-write-title",
     "icon-morph-beat",
     "input-feedback",
-    "instagram-follow",
     "locked-nucleus-orbit",
     "logo-outro",
     "lower-third-bild",
@@ -300,7 +299,6 @@
     "mg:ss-price-tag",
     "mg:ss-quote-card",
     "mg:ss-social-actions",
-    "mg:ss-step-list",
     "micro-transitions",
     "mk-background",
     "mk-callout-highlight",
@@ -416,6 +414,7 @@
     "rui:metric-ticker",
     "rui:motion-trail",
     "rui:multi-device-lineup",
+    "rui:neon-flicker-text",
     "rui:news-ticker-bar",
     "rui:notification-stack",
     "rui:opencode",
@@ -505,7 +504,6 @@
     "staggered-fade-up",
     "starfield",
     "sticky-mock-swap",
-    "stop-motion-cadence",
     "svg-line-draw-loader",
     "swirl-vortex",
     "tabs-slide-indicator",
@@ -513,7 +511,6 @@
     "text-state-swap",
     "thermal-distortion",
     "thread-message-stack",
-    "tiktok-follow",
     "tilt-card",
     "top-down-letters",
     "tpl:free:bar-chart-anim",
@@ -667,8 +664,11 @@
     "zoom-through-transition"
   ],
   "weak": {
-    "camcorder-hud": "export lacks the battery bar and nub (385 px) at all three sample times; cause not isolated (slice-final32)",
-    "rui:neon-flicker-text": "export differs from the preview in 3153 px at 0.8 s (letter g lit pink in the export); cause not isolated (slice-final32)"
+    "hw-path-text": "export differs from the preview (up to 8208 px at 2.4 s); cause not isolated (slice-final34)",
+    "instagram-follow": "export lacks the dark card behind the content (up to 9911 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)",
+    "tiktok-follow": "export lacks the dark card behind the content (up to 9446 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)",
+    "mg:ss-step-list": "export differs from the preview in 7781 / 50873 px at 0.8 s only; cause not isolated (slice-final34)",
+    "stop-motion-cadence": "export differs from the preview in 4180 / 14999 / 16402 px; cause not isolated (slice-final34)"
   },
   "fail": {}
 }
