@@ -24,6 +24,7 @@ import {
 import * as RemotionNs from 'remotion'
 import { Video, Audio } from '@remotion/media'
 import { ExportOpacityGroups } from '../templates/designs/webExportCompat/ExportOpacityGroups'
+import { ExportGroupMarker } from '../templates/designs/webExportCompat/ExportGroupMarker'
 import { ExactAnimatedImage } from './ExactAnimatedImage'
 import { planVideoSegments, sourceSecondsAtFrame, trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
 import { VideoLayersLayer } from './VideoLayersLayer'
@@ -1099,6 +1100,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     data-testid={decorative ? undefined : 'entrance-word'}
                     style={mixed ? { opacity: w.opacity, ...(stroke ? { position: 'relative' as const } : {}) } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
                   >
+                    {/* Export only: a faded word is composited as one group (the renderer draws a text-shadowed glyph once per shadow plus once, so alpha < 1 stacked up to 1 - (1 - a)^3). */}
+                    {w.opacity < 1 ? <ExportGroupMarker /> : null}
                     {split && mixed ? strokedParts(word, stroke, allParts, partStart(offset + i)) : <>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[offset + i] ?? 0, runAnalysis)}</>}
                   </span>
                 </React.Fragment>
@@ -1122,6 +1125,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 </AbsoluteFill>
               ) : null}
               <AbsoluteFill style={textBoxStyle}>
+                {typeof textBoxStyle.opacity === 'number' && textBoxStyle.opacity < 1 ? <ExportGroupMarker /> : null}
                 {/* Inside the text's own wrapper, so the box moves, fades and takes effects with the text it sits behind. */}
                 {typoMetrics && layer.typography?.background ? (
                   <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />

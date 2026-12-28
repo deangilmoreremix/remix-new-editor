@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { isIdentityTransform, isTranslateOnly, snapDeltaY, snapEdge } from '../designs/webExportCompat/localSnap'
-import { snapShift } from '../designs/webExportCompat/pixelAlign'
+import { snapShift, snapStageTransforms, setPixelAlignEnabled } from '../designs/webExportCompat/pixelAlign'
 import { parseCssColor, premultipliedGradient } from '../designs/webExportCompat/compat'
 
 describe('snapDeltaY (text top rounded in the local space, half up)', () => {
@@ -95,5 +95,67 @@ describe('isTranslateOnly (a translation does not start a snapping space, slice 
     expect(isTranslateOnly('matrix(0.99, 0, 0, 0.99, 0, 3)')).toBe(false)
     expect(isTranslateOnly('matrix(0.7, 0.7, -0.7, 0.7, 0, 0)')).toBe(false)
     expect(isTranslateOnly('matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)')).toBe(false)
+  })
+})
+
+describe('snapStageTransforms (a browser rounds the paint offset of a scaled stage)', () => {
+  class Matrix {
+    a = 1; b = 0; c = 0; d = 1; e = 0; f = 0; is2D = true
+    constructor(t?: string) {
+      const m = t ? /^matrix\(([^)]*)\)$/.exec(t) : null
+      if (m) [this.a, this.b, this.c, this.d, this.e, this.f] = m[1].split(',').map(Number)
+    }
+  }
+  const realMatrix = (globalThis as { DOMMatrix?: unknown }).DOMMatrix
+  afterEach(() => { vi.restoreAllMocks(); (globalThis as { DOMMatrix?: unknown }).DOMMatrix = realMatrix; setPixelAlignEnabled(true) })
+
+  function setup(transform: string, rect: { left: number; top: number; width: number; height: number }) {
+    (globalThis as { DOMMatrix?: unknown }).DOMMatrix = Matrix
+    const root = document.createElement('div')
+    const stage = document.createElement('div')
+    stage.style.position = 'absolute'; stage.style.transform = transform
+    root.appendChild(stage); document.body.appendChild(root)
+    const parentRect = { left: 0, top: 0, width: 1920, height: 1080, right: 1920, bottom: 1080, x: 0, y: 0, toJSON: () => ({}) }
+    vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(parentRect as DOMRect)
+    vi.spyOn(stage, 'getBoundingClientRect').mockImplementation(() => ({ ...rect, right: rect.left + rect.width, bottom: rect.top + rect.height, x: rect.left, y: rect.top, toJSON: () => ({}) }) as DOMRect)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => (el === stage ? { transform, position: 'absolute', left: '656.25px', top: '0px', transformOrigin: '0px 0px' } : { transform: 'none', position: 'static', left: 'auto', top: 'auto', transformOrigin: '0 0' }) as unknown as CSSStyleDeclaration)
+    return { root, stage }
+  }
+
+  it('moves a scale(1.6875) stage centred at left 656.25 to the whole pixel 656 (the PixelStage of the pixel designs)', () => {
+    const { root, stage } = setup('matrix(1.6875, 0, 0, 1.6875, 0, 0)', { left: 656.25, top: 0, width: 360, height: 640 })
+    expect(snapStageTransforms(root)).toBe(1)
+    expect(parseFloat(stage.style.left)).toBeCloseTo(656, 4)
+    expect(parseFloat(stage.style.top)).toBeCloseTo(0, 4)
+  })
+  it('gives the position back when the next render has no transform (the write is undone first)', () => {
+    const { root, stage } = setup('matrix(1.6875, 0, 0, 1.6875, 0, 0)', { left: 656.25, top: 0, width: 360, height: 640 })
+    snapStageTransforms(root)
+    expect(stage.getAttribute('data-export-stage-snap')).not.toBeNull()
+    vi.mocked(window.getComputedStyle).mockImplementation(() => ({ transform: 'none', position: 'static', left: 'auto', top: 'auto', transformOrigin: '0 0' }) as unknown as CSSStyleDeclaration)
+    expect(snapStageTransforms(root)).toBe(0)
+    expect(stage.getAttribute('data-export-stage-snap')).toBeNull()
+  })
+  it('leaves rotated elements, identity matrices and an already whole-pixel stage alone', () => {
+    const rotated = setup('matrix(0.94, 0.33, -0.33, 0.94, 0, 0)', { left: 79.9, top: 79.9, width: 100, height: 100 })
+    expect(snapStageTransforms(rotated.root)).toBe(0)
+    const identity = setup('matrix(1, 0, 0, 1, 0, 0)', { left: 10.4, top: 3.3, width: 100, height: 100 })
+    expect(snapStageTransforms(identity.root)).toBe(0)
+  })
+  it('does not move a small card riding a spring around scale 1 (measured worse: rve-gallery-grid 9:16 0.83 -> 0.93 %)', () => {
+    const { root, stage } = setup('matrix(0.999704, 0, 0, 0.999704, 0, 0)', { left: 124.797, top: 133.594, width: 449.2, height: 484.3 })
+    expect(snapStageTransforms(root)).toBe(0)
+    expect(stage.style.left).toBe('')
+  })
+  it('moves an element that spans most of the design even when its scale is close to 1 (scene-kinetic-word-stack, scale 0.9989 across the frame width)', () => {
+    const { root, stage } = setup('matrix(0.998851, 0, 0, 0.998851, 0, 0)', { left: 0, top: 623.5, width: 1920, height: 300 })
+    expect(snapStageTransforms(root)).toBe(1)
+    expect(parseFloat(stage.style.top)).toBeCloseTo(0.5, 3) // 623.5 -> 624: a relative offset of +0.5 on the mocked base top 0
+  })
+  it('does nothing when the correction is switched off', () => {
+    setPixelAlignEnabled(false)
+    const { root, stage } = setup('matrix(1.6875, 0, 0, 1.6875, 0, 0)', { left: 656.25, top: 0, width: 360, height: 640 })
+    expect(snapStageTransforms(root)).toBe(0)
+    expect(stage.style.left).toBe('')
   })
 })
