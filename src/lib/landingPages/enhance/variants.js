@@ -48,6 +48,27 @@ export function sanitizeVariant(raw) {
   return JSON.stringify(clean).length > VARIANT_LIMITS.bytes ? {} : clean;
 }
 
+/**
+ * The words for one prospect's page, from plain facts only (their first name, business and industry, one APPROVED service or product, the
+ * sender's own business name). Fixed formulas, no model, no claims, no numbers; a missing fact gives a shorter sentence, never a gap or a token.
+ *   headline  "Hey Sarah, we created this video specifically for Sunshine Dental."
+ *   subhead   "Here is how <Sender> can help <Sunshine Dental> with <approved service>." (parts left out when unknown)
+ *   ctaLabel  "Book a call about Sunshine Dental" (only when asked for: the destination stays the sender's)
+ * Every value is cleaned: braces and accent marks removed, whitespace collapsed, length clamped.
+ */
+export function personalCopy({ firstname = '', company = '', industry = '', service = '', sender = '', cta = false } = {}) {
+  const w = (x, n) => String(x ?? '').replace(/\{\{|\}\}|\[\[|\]\]|[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const first = w(firstname, 40); const co = w(company, 80); const ind = w(industry, 60); const svc = w(service, 80); const from = w(sender, 80);
+  const forWhom = co ? `for ${co}` : first ? 'for you' : 'for you';
+  const headline = `${first ? `Hey ${first}, we` : 'We'} created this video specifically ${forWhom}.`;
+  const what = svc || (ind ? `your ${ind.toLowerCase()} business` : '');
+  const subhead = what || co
+    ? `Here is how ${from || 'we'} can help${co ? ` ${co}` : ''}${svc ? ` with ${svc}` : ind ? ` as a ${ind.toLowerCase()} business` : ''}.`
+    : '';
+  const ctaLabel = cta ? (co ? `Book a call about ${co}` : 'Book a call') : '';
+  return { headline: headline.slice(0, 160), subhead: subhead.slice(0, 300), ctaLabel: ctaLabel.slice(0, 60) };
+}
+
 /** What must be missing before a contact's page is ready (VP-055 / VP-120 use this). */
 export function variantReadiness(variant, { needsVideo = false } = {}) {
   const v = sanitizeVariant(variant); const missing = [];
@@ -103,7 +124,16 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   if (v.heroImage) { if (hero) { hero.props.slotImage = v.heroImage; applied.push('hero image'); } else fallbacks.push('hero image'); }
   if (v.video) { if (hero) { hero.props.slotVideo = v.video; applied.push('video'); } else fallbacks.push('video'); }
   // The label changes; the destination (url) never does.
-  if (v.ctaLabel) { if (bar) { bar.props.label = v.ctaLabel; applied.push('button text'); } else fallbacks.push('button text'); }
+  // Where the button text goes: the page's CtaBar, else the Hero's first button, else the Hero form button, else the menu bar button
+  // (the same boxes the headline generator fills). Only the words are written; a button's link is the sender's and is never touched.
+  if (v.ctaLabel) {
+    const btn = hero && Array.isArray(hero.props.buttons) && hero.props.buttons[0] && typeof hero.props.buttons[0].label === 'string' ? hero.props.buttons[0] : null;
+    if (bar) { bar.props.label = v.ctaLabel; applied.push('button text'); }
+    else if (btn) { btn.label = v.ctaLabel; applied.push('button text'); }
+    else if (hero && typeof hero.props.submitLabel === 'string' && hero.props.showForm !== 'no') { hero.props.submitLabel = v.ctaLabel; applied.push('button text'); }
+    else if (nav && typeof nav.props.ctaLabel === 'string' && nav.props.ctaLabel) { nav.props.ctaLabel = v.ctaLabel; applied.push('button text'); }
+    else fallbacks.push('button text');
+  }
   if (v.offer) {
     if (expired(v.offer.endsAt, now)) fallbacks.push('offer (ended)');
     else if (bar) { bar.props.text = v.offer.terms ? `${v.offer.name} — ${v.offer.terms}` : v.offer.name; applied.push('offer'); } else fallbacks.push('offer');

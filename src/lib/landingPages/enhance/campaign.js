@@ -9,7 +9,7 @@ import { cell } from '../csv.js';
 import { personalUrl } from '../ids.js';
 import { isCalendarUrl } from '../templates.js';
 import { checkoutHref } from './sales.js';
-import { sanitizeVariant, variantReadiness, variantStale } from './variants.js';
+import { sanitizeVariant, variantReadiness, variantStale, personalCopy } from './variants.js';
 
 const clip = (v, n = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const MAX_BATCH = 200;          // first release: small batches; raise only after benchmarking and owner approval
@@ -23,7 +23,7 @@ export const businessKey = (c) => clip(c?.fields?.company || c?.company || '', 8
  * @param {{id:string, fields:Record<string,string>}[]} contacts
  * @param {Record<string, object>} profilesByKey   approved/public profiles from the profile cache (no discovery here)
  */
-export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVideo = false, useBusinessLinks = false } = {}) {
+export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVideo = false, useBusinessLinks = false, sender = '', buttonText = false } = {}) {
   return (contacts || []).slice(0, MAX_BATCH).map((c) => {
     const key = businessKey(c); const found = profilesByKey?.[key] || null; const f = c.fields || {};
     // Two saved businesses with the same name cannot be told apart by name, so neither fills the page (never one business's content on another's page).
@@ -31,12 +31,15 @@ export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVid
     const name = profile?.business?.name?.value || f.company || '';
     const pics = (profile?.assets || []).filter((a) => a.approved && ['owned', 'licensed'].includes(a.rights) && !a.isSiteLogo && a.type === 'image');
     const logo = (profile?.assets || []).find((a) => a.id === profile?.brand?.logoId && a.approved && ['owned', 'licensed'].includes(a.rights));
+    // Words for this prospect: first name, business, industry, the first APPROVED service or product, and the sender's own business name.
+    const approved = [...(profile?.services || []), ...(profile?.products || [])].find((x) => x?.approved && x?.name);
+    const copy = name ? personalCopy({ firstname: f.firstname, company: name, industry: f.industry || profile?.industry || '', service: approved?.name || '', sender, cta: buttonText }) : { headline: '', subhead: '', ctaLabel: '' };
     const raw = {
-      headline: name ? `${f.firstname ? `${f.firstname}, a` : 'A'} video for ${name}` : '',
+      headline: copy.headline, ctaLabel: copy.ctaLabel,
       logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '',
       services: (profile?.services || []).filter((s) => s.approved).map((s) => ({ name: s.name, description: s.description })),
       products: (profile?.products || []).filter((p) => p.approved).map((p) => ({ name: p.name, description: p.description, image: p.image })),
-      accent: profile?.accent || '', subhead: profile?.subhead || '', offer: profile?.offer || null,
+      accent: profile?.accent || '', subhead: profile ? (profile.subhead || copy.subhead) : '', offer: profile?.offer || null,
       // the business's own booking / checkout link: only when the owner turned it on, and only if it is a calendar / hosted-checkout link (the variant keeps nothing else)
       ...(useBusinessLinks ? { bookingUrl: profile?.bookingUrl || '', purchaseUrl: profile?.purchaseUrl || '' } : {}),
       approvedProfileRevision: profile?.revision || 0,

@@ -3,6 +3,7 @@
 // each personal page is, approve and save the complete ones (at most CHUNK_SIZE saves in flight), cancel / resume / retry, export links.
 // Nothing here discovers anything: it only reads the profiles already saved in this browser. Nothing is sent or published from here.
 import { createTip } from '../../lib/landingPages/tip.js';
+import { mountProspectPreview } from '../../lib/landingPages/prospectPreview.js';
 import { toContactFields } from '../../lib/landingPages/customerProfile.js';
 import { loadCustomers as defaultLoadCustomers } from '../../lib/landingPages/customerSources.js';
 import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl } from '../../lib/landingPages/client.js';
@@ -65,11 +66,13 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   const pageId = page.id;
   const vKey = `${pageId}:pages`;
   const profileRevision = Number(page.config?.profileRevision) || 0;
+  // The sender's own business name (public page settings only, never the private business profile).
+  const senderName = String(page.config?.sender?.name || page.config?.brand?.name || '');
 
   const root = el('section', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-4');
   root.setAttribute('aria-label', 'Campaign preparation');
   const S = {
-    customers: [], loaded: false, skipped: new Set(), useBusinessLinks: false, includeEmail: false,
+    customers: [], loaded: false, skipped: new Set(), useBusinessLinks: false, buttonText: false, includeEmail: false,
     videos: [], overrides: {}, batch: null, running: false, note: '', approved: new Set(), vBatch: null, vRunning: false, vNote: '', chooseOpen: true,
   };
 
@@ -96,7 +99,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
   const needsVideo = () => S.videos.some((v) => v.businessKey) || Object.values(S.overrides).some(Boolean);
   const assignment = () => assignVideos(contacts(), S.videos, S.overrides);
-  const itemsNow = () => prepareVariants(contacts(), profilesByKey(), { videos: assignment().assigned, needsVideo: needsVideo(), useBusinessLinks: S.useBusinessLinks });
+  const itemsNow = () => prepareVariants(contacts(), profilesByKey(), { videos: assignment().assigned, needsVideo: needsVideo(), useBusinessLinks: S.useBusinessLinks, sender: senderName, buttonText: S.buttonText });
   const stateOf = (id) => contactVariantState(contacts().find((c) => c.id === id)?.fields || {}, profileRevision);
 
   // ---- batch 1: add customers as contacts
@@ -288,6 +291,29 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     return sec;
   }
 
+  // Read-only preview of one prospect's page (nothing is saved, sent or looked up).
+  let previewView = null;
+  async function openPreview(i) {
+    try { previewView?.destroy(); } catch { /* ignore */ }
+    previewView = null;
+    const c = contacts().find((x) => x.id === i.contactId);
+    S.preview = { id: i.contactId, label: i.label, applied: [], fallbacks: [], pending: true };
+    draw();
+    const host = root.querySelector('[data-prospect-preview-host]');
+    if (!host) return;
+    const view = await (deps.mountProspectPreview || mountProspectPreview)(host, page, c?.fields || {}, i.variant);
+    previewView = view;
+    S.preview = { id: i.contactId, label: i.label, applied: view.applied, fallbacks: view.fallbacks, pending: false };
+    drawPreviewNote();
+  }
+  function closePreview() { try { previewView?.destroy(); } catch { /* ignore */ } previewView = null; S.preview = null; draw(); }
+  function drawPreviewNote() {
+    const n = root.querySelector('[data-prospect-preview-note]');
+    if (!n || !S.preview) return;
+    const p = S.preview;
+    n.textContent = `Preview as ${p.label}: ${p.applied.length ? `changed ${p.applied.join(', ')}` : 'nothing changed'}.${p.fallbacks.length ? ` Shows your standard page for: ${p.fallbacks.join(', ')}.` : ''} Your button links and videos are unchanged. Nothing is saved or sent.`;
+  }
+
   function personalPage(i, items) {
     void items;
     const st = stateOf(i.contactId);
@@ -310,6 +336,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       if (v.logo) lines.appendChild(el('span', '', 'Logo: included'));
       if (v.accent) { const s = el('span', '', `Colour: ${v.accent}`); s.dataset.accent = v.accent; lines.appendChild(s); }
       if (v.subhead) lines.appendChild(el('span', '', `Subheading: ${v.subhead}`));
+      if (v.ctaLabel) lines.appendChild(el('span', '', `Button text: ${v.ctaLabel} (button link stays yours)`));
       if (v.offer) lines.appendChild(el('span', '', `Offer: ${v.offer.name}${v.offer.endsAt ? ` (until ${String(v.offer.endsAt).slice(0, 10)})` : ''}`));
       if (v.bookingUrl) lines.appendChild(el('span', '', `Booking link: ${v.bookingUrl}`));
       if (v.purchaseUrl) lines.appendChild(el('span', '', `Checkout link: ${v.purchaseUrl}`));
@@ -317,7 +344,12 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       if (v.services?.length) lines.appendChild(el('span', '', `Services: ${v.services.map((x) => x.name).join(', ')}`));
       if (v.products?.length) lines.appendChild(el('span', '', `Products: ${v.products.map((x) => x.name).join(', ')}`));
       lines.appendChild(el('span', 'text-white/40', "Replaces the matching text and pictures on this person's link only. Button destinations stay as you set them, except the calendar and checkout buttons when you turned that on."));
-      d.appendChild(lines); wrap.appendChild(d);
+      d.appendChild(lines);
+      // Preview as this prospect, before saving or sharing: their name, logo, colour, headline and description, with your button and your videos kept.
+      const pv = el('button', 'mt-1 underline text-white/80 self-start', 'Preview as this prospect'); pv.type = 'button'; pv.dataset.prospectPreview = i.contactId;
+      pv.setAttribute('aria-label', `Preview as ${i.label}`);
+      pv.addEventListener('click', () => { void openPreview(i); });
+      d.appendChild(pv); wrap.appendChild(d);
     }
     return wrap;
   }
@@ -352,6 +384,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   function drawCheck() {
     const sec = box('2. Check each page');
     sec.appendChild((() => { const c = check("Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)", S.useBusinessLinks, (on) => { S.useBusinessLinks = on; draw(); }); const w = el('div', 'flex items-center gap-1'); w.append(c, createTip('bulkBusinessLinks')); return w; })());
+    sec.appendChild(check('Add button text for each business, such as "Book a call about Sunshine Dental" (the button still goes to your own link; off by default)', S.buttonText, (on) => { S.buttonText = on; S.approved = new Set(); draw(); }, 'Add button text for each business'));
     const items = itemsNow();
     const report = readinessReport(items);
     if (!report.total) { sec.appendChild(el('p', 'text-xs text-white/40', 'No contacts yet. Add saved businesses above first.')); return { sec, items, report }; }
@@ -417,7 +450,25 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     ex.appendChild(check('Include email addresses in the file (off by default)', S.includeEmail, (on) => { S.includeEmail = on; draw(); }));
     ex.appendChild(btn(`Export ${report.ready} approved link${report.ready === 1 ? '' : 's'} (CSV)`, () => exportApproved(items, report), { disabled: !report.ready }));
     kids.push(ex);
+    if (S.preview) {
+      const box2 = el('div', 'rounded-xl border border-white/15 bg-black/30 p-2 flex flex-col gap-2'); box2.setAttribute('role', 'region'); box2.setAttribute('aria-label', 'Prospect preview');
+      const note = el('p', 'text-xs text-white/70', ''); note.dataset.prospectPreviewNote = ''; note.setAttribute('role', 'status');
+      const host = el('div', 'rounded-lg overflow-y-auto max-h-[70vh] bg-white'); host.dataset.prospectPreviewHost = '';
+      box2.append(note, btn('Close preview', closePreview), host);
+      kids.push(box2);
+    }
     root.replaceChildren(...kids);
+    if (S.preview && !S.preview.pending && previewView) { /* the drawn preview was replaced: draw it again */ void reopenPreview(); }
+  }
+  async function reopenPreview() {
+    const p = S.preview; if (!p || S.reopening) return;
+    S.reopening = true;
+    try {
+      const c = contacts().find((x) => x.id === p.id);
+      const it = itemsNow().find((x) => x.contactId === p.id);
+      const host = root.querySelector('[data-prospect-preview-host]');
+      if (host && it) { try { previewView?.destroy(); } catch { /* ignore */ } previewView = await (deps.mountProspectPreview || mountProspectPreview)(host, page, c?.fields || {}, it.variant); drawPreviewNote(); }
+    } finally { S.reopening = false; }
   }
 
   root.refresh = () => draw();   // the Contacts tab calls this after it reloads its list (a CSV import adds contacts from outside this panel)
