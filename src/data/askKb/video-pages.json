@@ -64,7 +64,9 @@
     "Private pages: hidden even from people who hold the link, offered only when the database confirms it can enforce this.",
     "Brand kits, saved sections and my templates follow you to another computer when you are signed in.",
     "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients.",
-    "Business profile control in the editor's Design tab: search your saved businesses, preview them, tick what to use and apply it to the page. Text you edited by hand is kept unless you choose Replace, and Undo restores the page. Choosing a business reads no website; Refresh re-reads your account copy only when you press it."
+    "Business profile control in the editor's Design tab: search your saved businesses, preview them, tick what to use and apply it to the page. Text you edited by hand is kept unless you choose Replace, and Undo restores the page. Choosing a business reads no website; Refresh re-reads your account copy only when you press it.",
+    "Page goal when creating from a website: personalized video outreach, agency service presentation, website audit, product demonstration, service promotion, appointment booking, business introduction, plus the older leads and sales goals. The goal reorders the three recommended designs; any other design can still be chosen.",
+    "A page made from a website cannot be published with the design's sample names, numbers, quotes or placeholder words unless the owner confirms 'Publish anyway'; the server enforces this for every caller."
   ],
   "featureExplanations": [
     {
@@ -478,6 +480,14 @@
     {
       "question": "Does choosing a saved business read its website again?",
       "answer": "No. Choosing a business only previews it. Nothing is read from the website; Refresh only re-reads your account copy when you press it."
+    },
+    {
+      "question": "Why am I asked 'Publish anyway?' on a page made from my website?",
+      "answer": "The design still holds made-up sample content (names, numbers, quotes or placeholder text). Replace it with your own, or confirm to publish it. Until you confirm, the server refuses to publish the page."
+    },
+    {
+      "question": "Does using a saved business read the website again?",
+      "answer": "No. A saved business is reused as it is and you approve each fact and picture; a website is read only when you press Read the website."
     }
   ],
   "glossary": {
