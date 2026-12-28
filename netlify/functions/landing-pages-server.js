@@ -9,6 +9,7 @@
 //     POST { action: 'heat',    pageId, session, events, contactId? }   -> { ok, accepted, stored }  heat samples via the service role (record_page_heat need not be anon-callable)
 //   Owner (Authorization: Bearer <Clerk session token>)
 //     POST { action: 'revoke' | 'restore', pageId, contactId } -> { ok, revoked }
+//     POST { action: 'regenerate', pageId, contactId }       -> { ok, contactId }   new opaque id; the old link then shows the standard page
 //     POST { action: 'variant', pageId, contactId, variant }   -> { ok }   (variant null clears it)
 //     POST { action: 'save', pageId, patch, expectedVersion?, overwrite? } -> { ok, page, version }  publish quality gate, also on saves to a live page;
 //                                                              a stale expectedVersion (title+config changed elsewhere) -> 409 STALE_PAGE unless overwrite:true.
@@ -24,7 +25,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { verifyClerkToken } from './_shared/clerkAuth.js';
 import { resolvePublicContact } from '../../src/lib/landingPages/server/contactVariant.js';
-import { setContactVariant, clearContactVariant, setLinkRevoked } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
+import { setContactVariant, clearContactVariant, setLinkRevoked, regenerateContactLink } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
 import { recordInteractions, recordHeat, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
 import { HttpError } from '../../src/lib/landingPages/server/errors.js';
 import { getOwnedPage, prepareOwnerConfig, validPageId } from '../../src/lib/landingPages/server/pages.js';
@@ -139,7 +140,7 @@ export async function savePage(db, userId, pageId, patch = {}, { expectedVersion
   return withClaimedSlug(res.data, await readClaimedSlug(db, userId, pageId));
 }
 
-const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner']);
+const OWNER_ACTIONS = new Set(['revoke', 'restore', 'regenerate', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner']);
 // Public actions that also read a sign-in when one is sent, only to leave the page's own owner out of its numbers (no sign-in is ever required).
 const OPTIONAL_AUTH_ACTIONS = new Set(['events']);
 
@@ -185,6 +186,10 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
       case 'restore': {
         await setLinkRevoked(db, userId, b.pageId, b.contactId, b.action === 'revoke');
         return json(200, { ok: true, revoked: b.action === 'revoke' });
+      }
+      case 'regenerate': {
+        const c = await regenerateContactLink(db, userId, b.pageId, b.contactId);
+        return json(200, { ok: true, contactId: c.id });
       }
       case 'variant': {
         if (b.variant === null) await clearContactVariant(db, userId, b.pageId, b.contactId);

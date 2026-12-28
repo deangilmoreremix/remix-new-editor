@@ -260,7 +260,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const body = JSON.parse(req.postData() || '{}');
     const auth = req.headers().authorization || '';
     const token = auth.replace(/^Bearer\s+/i, '');
-    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner', 'events'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
+    const userId = body.action && ['revoke', 'restore', 'regenerate', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner', 'events'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
     resetCapabilityCache();   // the stand-in database changes under the 60 second cache when a test switches a feature
     const out = await handle(body, { db: serviceClient, userId, addressKey: '203.0.113.9' });
     return { status: out.statusCode, headers: out.headers, body: out.body };

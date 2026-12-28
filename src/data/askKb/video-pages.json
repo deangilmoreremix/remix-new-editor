@@ -149,7 +149,7 @@
     },
     {
       "feature": "Bulk personalized pages",
-      "explanation": "Prepare a campaign (Contacts tab) adds your saved businesses as contacts in groups of 5 (up to 200 a batch), shows what each personal page is missing, and saves only the pages you approve. Cancel, Resume and Retry failed work without duplicates; each item is tried at most 3 times. A video is matched by company or picked per contact. Business booking and checkout links are used only if you tick that option. The picture shows stand-in sample data, not a live business.",
+      "explanation": "Prepare a campaign (Contacts tab) adds your saved businesses as contacts in groups of 5 (up to 200 a batch), leaves out duplicates (same website, same name, already a contact) and rows with no name, each with its reason, marks every business Ready or Needs information, shows what each personal page is missing, and saves only the pages you approve. Cancel, Resume and Retry failed work without duplicates; each item is tried at most 3 times. A video is matched by company or picked per contact. Business booking and checkout links are used only if you tick that option. The picture shows stand-in sample data, not a live business. The counts line reads: selected, ready, completed, need attention, failed.",
       "whyToUse": "Send each business a link whose page shows its own name, color and offer.",
       "inputRequired": "A published page and saved business profiles."
     },
@@ -251,6 +251,12 @@
       "explanation": "The Analytics tab lists how many visits viewed the page, played, watched half, finished, clicked a button or booking link and sent the form, each only after the step before. Video by player shows plays and milestones for a video file, YouTube, Vimeo and Wistia; if a player never tells the page where it is, the row says progress is unavailable instead of showing zeros. In Contacts, each personal link shows what happened on that link (opened, video played, milestones, clicks, form sent); it describes the link, not a verified person.",
       "whyToUse": "See where visitors drop off, which player is measured, and which personal links were opened.",
       "inputRequired": "A published page with some visits."
+    },
+    {
+      "feature": "Link tools for many personal links",
+      "explanation": "In Personal links, every contact shows its link status (Personal page, Standard page, Out of date or Link off). Copy link, Preview, Turn link off or on, and New link work on one contact. New link gives that person a fresh link; the old one then shows your standard page, and every other link keeps working. Copy all links copies every link that is on. Export link status (CSV) writes name, business, link and status, never e-mail addresses.",
+      "whyToUse": "Share many personal links and shut one off without touching the rest.",
+      "inputRequired": "Personal links added to a page."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -552,6 +558,14 @@
     {
       "question": "What headline does a prospect with no business name get?",
       "answer": "A generic but friendly one: \"We created this video specifically for you.\" (with their first name when known). It never shows an empty headline or a {{ }} placeholder."
+    },
+    {
+      "question": "How do I stop one personal link without affecting the others?",
+      "answer": "Open Personal links, find the contact and choose Turn link off. That link shows your standard page with nothing about the business. Turn link on brings it back. Choose New link to replace it with a different address; the old address then shows your standard page."
+    },
+    {
+      "question": "Why was a business left out of the campaign list?",
+      "answer": "It shares a website or name with a business already in the list, it is already a contact on this page, or it has no name. The list says which reason applies. Nothing is looked up on the web to decide this."
     }
   ],
   "glossary": {

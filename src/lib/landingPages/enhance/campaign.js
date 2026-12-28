@@ -184,3 +184,70 @@ export function campaignCsv(items, contacts, pageId, origin, { includeEmail = fa
   });
   return lines.join('\r\n');
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// bulk business selection (Task 07): screen the saved businesses BEFORE anything is added
+
+/** The website's host without "www." ('' when it is not a usable address). Used only to spot the same business twice. */
+export function siteHost(v) {
+  const s = clip(v, 300); if (!s) return '';
+  try { const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`); return /\./.test(u.hostname) ? u.hostname.replace(/^www\./i, '').toLowerCase() : ''; } catch { return ''; }
+}
+
+/**
+ * Decide, for each saved business, whether it can be chosen: 'ready', 'needs-info' (chosen but something is missing; `missing` says what),
+ * 'duplicate' (same website, name or person as an earlier one, or already a contact: left out, `reason` says why) or
+ * 'invalid' (no name or company at all). Uses only what is already saved on the record; nothing is looked up or scraped.
+ * @param {{id:string, label:string, fields:Record<string,string>|null, dupe?:boolean, customer?:object}[]} rows in the order shown
+ */
+export function screenProspects(rows) {
+  const seenSite = new Map(); const seenName = new Map();
+  return (rows || []).map((r) => {
+    const f = r.fields || {}; const company = clip(f.company, 80);
+    const base = { id: r.id, label: r.label, company };
+    if (!r.fields || !(f.company || f.firstname)) return { ...base, state: 'invalid', missing: [], blocking: [], reason: 'No business name or person name' };
+    if (r.dupe) return { ...base, state: 'duplicate', missing: [], blocking: [], reason: 'Already a contact on this page' };
+    const host = siteHost(r.customer?.business?.website); const nk = businessKey({ fields: f }) || `p:${clip(f.firstname, 40).toLowerCase()}`;
+    const sameSite = host && seenSite.get(host); const sameName = !sameSite && seenName.get(nk);
+    if (sameSite || sameName) return { ...base, state: 'duplicate', missing: [], blocking: [], reason: sameSite ? `Same website as ${sameSite}` : `Same name as ${sameName}` };
+    if (host) seenSite.set(host, r.label); seenName.set(nk, r.label);
+    const p = r.customer ? profileFromCustomer(r.customer) : null;
+    const blocking = []; const also = [];
+    if (!p || !p.assets.some((a) => a.type === 'image' && !a.isSiteLogo)) blocking.push('approved picture');
+    if (!p || !p.assets.some((a) => a.id === 'logo')) also.push('logo');
+    if (!p || !p.accent) also.push('brand colour');
+    if (!p || !(p.services.length || p.products.length)) also.push('products or services');
+    return { ...base, state: blocking.length ? 'needs-info' : 'ready', missing: [...blocking, ...also], blocking, reason: '' };
+  });
+}
+
+/** The five numbers shown while preparing a bulk campaign. */
+export function bulkCounts({ selected = 0, items = [], saved = null, added = null, approvedCount = 0 } = /** @type {any} */ ({})) {
+  const ready = items.filter((i) => i.status === 'ready').length;
+  return { selected, ready, completed: approvedCount, needsAttention: items.length - ready, failed: (saved?.failed || 0) + (added?.failed || 0) };
+}
+
+const STATE_WORDS = { approved: 'Personal page', stale: 'Out of date', none: 'Standard page' };
+/** Status words for one contact's link (matches what the public link shows). */
+export function linkStatus(contact, pageRevision = 0) {
+  if (contact?.fields?.linkRevoked === true) return 'Link off';
+  return STATE_WORDS[contactVariantState(contact?.fields || {}, pageRevision)] || 'Standard page';
+}
+
+/** CSV of every personal link: name, business, link, status. No e-mail address is written. */
+export function linksStatusCsv(contacts, pageId, origin, pageRevision = 0) {
+  const lines = [['name', 'business', 'link', 'status'].join(',')];
+  (contacts || []).forEach((c) => {
+    const f = c.fields || {};
+    lines.push([`${f.firstname || ''} ${f.lastname || ''}`.trim(), f.company, personalUrl(pageId, c.id, origin), linkStatus(c, pageRevision)].map(cell).join(','));
+  });
+  return lines.join('\r\n');
+}
+
+/** Plain text for "Copy all links": one "Name, Business: link" per line; links that are turned off are left out. */
+export function linksText(contacts, pageId, origin) {
+  return (contacts || []).filter((c) => c?.fields?.linkRevoked !== true).map((c) => {
+    const f = c.fields || {}; const who = [`${f.firstname || ''} ${f.lastname || ''}`.trim(), f.company].filter(Boolean).join(', ');
+    return `${who || 'Contact'}: ${personalUrl(pageId, c.id, origin)}`;
+  }).join('\n');
+}

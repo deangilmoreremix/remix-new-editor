@@ -500,3 +500,23 @@ Owner isolation and public-ingestion review, remix side. Details: `docs/video-pa
 - Same result as OpenHiggsBolt for B-versus-A, signed-out, personal-link and non-live-page probes; found and fixed here: lead-capture accepted private pages and stored invented contact ids, heat samples bypassed the server, and the lead count was browser-written (forgeable). The lead count is now written by lead-capture with the service role; heat goes through a new `heat` action of `landing-pages-server`.
 - No migration written here: the shared database gets one canonical hardening SQL from OpenHiggsBolt (`docs/video-pages/pending-migrations/`). Deploy lead-capture and the web app before applying it.
 - Remaining: browser `recordPageEvent` still uses the anon RPC for non-lead kinds (needs a server action if that RPC is removed); real RLS and production grants not exercised here.
+
+## Task 07 bulk port (selection, links, per-link controls)
+
+Equivalent of the OpenHiggsBolt Task 07 bulk work, done natively on remix's own panel (`campaignPanel.js`, `contactsPanel.js`), not copied blind. Evidence: vitest (`enhanceBulkSelection.test.js`, `serverRegenerateLink.test.js`, existing `campaignPanel.test.js`) and real Chromium against STAND-INS (`e2e/video-pages/tp34-bulk.spec.js`; not production: no real Supabase RLS, Clerk or hosted storage).
+
+| Requirement | State before | Result |
+|---|---|---|
+| Choose many saved businesses, Lead Finder results, imported contacts, CSV | Working (Task 09: `customerSources` loads saved clients and Lead Finder leads; the existing CSV importer fills the same list) | Reused, unchanged |
+| Duplicates and invalid rows left out with a reason | Missing (already-contacts were silently hidden; same website or name in the list were both added) | Implemented: `screenProspects` (same website host, same name, already a contact, no name), each listed under "Left out" with the reason |
+| Ready vs needs information | Incomplete (only shown after contacts were added) | Implemented before adding: each business shows Ready or "Needs information: approved picture"; nothing is scraped |
+| One page, many people, no duplicate page records | Working (contact-variant system, sender button and booking kept, manual edits kept) | Reused; tp34 checks the page row count is unchanged and the sender's booking, checkout and plain button survive on every link |
+| Progress counts | Incomplete (two separate counters) | Implemented: `5 selected · 5 ready · 5 completed · 0 need attention · 0 failed` |
+| Cancel, resume, retry, 5 in flight, batches of 1/5/30/100 | Working (tp09 30-business run) | Reused; unit test covers 1, 5, 30 and 100 with a retry that never repeats a success |
+| Copy one link, turn one off or on, generic page on a turned-off link | Working | Reused; status text per contact added |
+| Preview a link | Incomplete (only inside the campaign table) | "Preview" in the contact list |
+| Copy all links, status export (name, business, link, status, no e-mail) | Missing | Implemented (`linksText`, `linksStatusCsv`); a turned-off link is left out of Copy all |
+| New link for one person (old link dies, others untouched) | Missing | Implemented: server action `regenerate` (new opaque id, same fields and approved page, old row deleted after the new one is written), client `regenerateContactLink`, "New link" button. Past view counts stay with the old id |
+| Unpublished page resolves to nothing; no contact data in the URL | Working | Reused (`?c=` is an opaque 12 character id) |
+
+Stand-ins, tests and files: `src/lib/landingPages/enhance/campaign.js`, `server/contactVariantAdmin.js`, `client.js`, `netlify/functions/landing-pages-server.js` (new `regenerate` owner action), `e2e/video-pages/support/backend.js` (stand-in accepts `regenerate`), `__tests__/helpers/fakeLandingDb.js` (`delete` added). No migration. Deploy dependency: the `landing-pages-server` Netlify function must be redeployed for New link.

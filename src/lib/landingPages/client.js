@@ -355,6 +355,19 @@ export async function setContactLinkOff(pageId, contactId, revoked, opts = {}) {
 }
 
 /**
+ * Owner: replace one contact's personal link with a NEW one (new opaque id; the old link then shows the standard page).
+ * THROWS when it did not happen (the old link keeps working). @returns {Promise<string>} the new contact id
+ */
+export async function regenerateContactLink(pageId, contactId, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to make a new link.');
+  const r = await callPagesServer({ action: 'regenerate', pageId, contactId }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so the link was not changed. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not make a new link');
+  return String(r.body.contactId || '');
+}
+
+/**
  * Owner: save one contact's approved personal page (the variant). Only the server function can do this: it re-checks and sanitizes the
  * variant, so a browser can never store anything outside the allow-list. THROWS when it cannot be reached or refuses (nothing is stored then).
  */

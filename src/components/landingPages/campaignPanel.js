@@ -11,7 +11,7 @@ import { loadCustomers as defaultLoadCustomers } from '../../lib/landingPages/cu
 import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl, pageUrl } from '../../lib/landingPages/client.js';
 import {
   MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
-  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
+  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch, screenProspects, bulkCounts,
 } from '../../lib/landingPages/enhance/campaign.js';
 
 /**
@@ -94,9 +94,11 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       const fields = toContactFields(c);
       if (!fields) return null;
       const dupe = !!((c.email && have.has(`e:${String(c.email).toLowerCase()}`)) || have.has(`n:${String(fields.firstname || '').toLowerCase()}|${businessKey({ fields })}`));
-      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe };
+      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe, customer: c };
     }).filter(Boolean);
   };
+  // Each saved business screened before anything is added: ready, needs information (what is missing), or left out with the reason (duplicate / no name). Nothing is looked up.
+  const screened = () => { const rows = resolved(); const by = new Map(screenProspects(rows).map((x) => [x.id, x])); return rows.map((r) => ({ ...r, screen: by.get(r.id) })); };
   const profilesByKey = () => profilesByBusinessKey(S.customers);
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
   const needsVideo = () => S.videos.some((v) => v.businessKey) || Object.values(S.overrides).some(Boolean) || Object.values(S.links).some(Boolean);
@@ -147,7 +149,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       draw();
     }
   }
-  const chosen = () => resolved().filter((r) => !r.dupe && !S.skipped.has(r.id));
+  const chosen = () => screened().filter((r) => ['ready', 'needs-info'].includes(r.screen.state) && !S.skipped.has(r.id));
   const start = () => {
     const ids = chosen().map((c) => c.id);
     if (!ids.length) return;
@@ -256,7 +258,9 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   function drawAdd() {
     const sec = box('1. Add customers');
     const all = resolved();
-    const candidates = all.filter((r) => !r.dupe);
+    const sc = screened();
+    const candidates = sc.filter((r) => ['ready', 'needs-info'].includes(r.screen.state));
+    const leftOut = sc.filter((r) => !['ready', 'needs-info'].includes(r.screen.state));
     const picked = chosen();
     const b = S.batch;
     if (!b) {
@@ -271,10 +275,19 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
         const tools = el('div', 'mt-1 flex flex-wrap gap-2');
         tools.append(btn('Select all', () => { S.skipped = new Set(); draw(); }), btn('Select none', () => { S.skipped = new Set(candidates.map((x) => x.id)); draw(); }));
         const ul = el('ul', 'mt-1 grid gap-1 sm:grid-cols-2');
-        candidates.forEach((x) => { const li = el('li'); li.appendChild(check(x.label, !S.skipped.has(x.id), (on) => { if (on) S.skipped.delete(x.id); else S.skipped.add(x.id); draw(); }, `Include ${x.label}`)); ul.appendChild(li); });
+        candidates.forEach((x) => {
+          const li = el('li'); li.dataset.prospect = x.id; li.appendChild(check(x.label, !S.skipped.has(x.id), (on) => { if (on) S.skipped.delete(x.id); else S.skipped.add(x.id); draw(); }, `Include ${x.label}`));
+          li.appendChild(el('span', x.screen.state === 'ready' ? 'text-[11px] text-emerald-300 ml-6' : 'text-[11px] text-amber-300 ml-6', x.screen.state === 'ready' ? 'Ready' : `Needs information: ${x.screen.blocking.join(', ')}`));
+          ul.appendChild(li);
+        });
         tools.appendChild(createTip('bulkSelect'));
         d.append(tools, ul);
         sec.appendChild(d);
+      }
+      if (leftOut.length) {
+        const lo = el('ul', 'text-[11px] text-white/50 list-disc pl-4'); lo.setAttribute('aria-label', 'Left out');
+        leftOut.forEach((x) => lo.appendChild(el('li', '', `${x.label}: left out. ${x.screen.reason}`)));
+        sec.appendChild(lo);
       }
       const shared = Object.values(profilesByKey()).filter((p) => p?.ambiguous).map((p) => String(p.names?.[0] || '')).filter(Boolean);
       if (shared.length) {
@@ -508,6 +521,8 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     const items = itemsNow();
     const report = readinessReport(items);
     if (!report.total) { sec.appendChild(el('p', 'text-xs text-white/40', 'No contacts yet. Add saved businesses above first.')); return { sec, items, report }; }
+    const bc = bulkCounts({ selected: report.total, items, saved: S.vBatch ? counts(S.vBatch) : null, added: S.batch ? counts(S.batch) : null, approvedCount: items.filter((i) => stateOf(i.contactId) === 'approved').length });
+    const cl = el('p', 'text-xs font-bold text-white', `${bc.selected} selected · ${bc.ready} ready · ${bc.completed} completed · ${bc.needsAttention} need attention · ${bc.failed} failed`); cl.dataset.bulkCounts = ''; cl.setAttribute('role', 'status'); sec.appendChild(cl);
     const st = el('p', 'text-xs text-white/70', `${report.ready} of ${report.total} personal pages are complete (${report.completeness}% average completeness). ${report.note}`);
     st.setAttribute('role', 'status'); sec.appendChild(st);
     if (contacts().length > MAX_BATCH) sec.appendChild(el('p', 'text-[11px] text-white/40', `Showing the first ${MAX_BATCH} contacts.`));
