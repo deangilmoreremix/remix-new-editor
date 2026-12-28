@@ -317,7 +317,7 @@ export async function InfluencerStudio() {
   let uploadedUrl = null;
   let selectedStyle = STYLE_PRESETS[0];
   let selectedFormat = FORMAT_PRESETS[0];
-  let selectedModel = { id: 'higgsfield-soul-image-to-image', name: 'Influencer Image' };
+  let selectedModel = { id: 'hf-soul-image-to-image', name: 'Influencer Image' };
   let customThumbnailUrl = getCustomThumbnailFromCache('influencer-studio');
   // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
   // in-memory copy in sync so the next generation uses it.
@@ -1148,7 +1148,8 @@ export async function InfluencerStudio() {
         model: selectedModel.id,
         image_url: uploadedUrl,
         prompt,
-        style: selectedStyle,
+        // Not a catalog model, so its style goes through extraParams.
+        extraParams: { style: selectedStyle },
         aspect_ratio: selectedFormat.ar,
         thumbnail_url: customThumbnailUrl || undefined,
       };
