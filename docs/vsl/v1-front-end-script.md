@@ -7,16 +7,16 @@ About 14 minutes. **VO** is spoken. **Screen** names the finished video to show.
 Paths: `P/` = `public/landing/personalized/`, `T/x` = the studio tour for `x`,
 `R/x` = `public/guide-reels/x.mp4`.
 
-## 0. Hook (0:00-0:30). Two versions to test
+## 0. Hook (0:00-0:28). Chosen opening: "the ignored pitch"
 
-**Hook A: the client**
-VO: Watch this. Here's a video for a coffee shop. Here's one for a car dealer. A dentist. A florist. A boxing gym. Every one carries that business's own name, its own look and its own offer. Now imagine sending a business owner a video that's already about them, before you've even had your first call. In the next few minutes, I'll show you how to make one.
+VO: If you're trying to win local business clients, your pitch is probably getting ignored. Not because you're bad at what you do. Because it looks like every other message they got this week. So stop sending a pitch. Send them a video that's already about them: their name, their colors, their offer. Stay with me, and I'll show you how to find the business, pull in its brand, and make that video, without filming a thing.
 
-**Hook B: your own business**
-VO: Your business needs video. You know it, and you keep putting it off, because filming takes a day, editing takes another, and the finished thing still looks like everyone else's. What if you could start with a finished video and simply make it yours? Your name, your logo, your colors, your offer. Let me show you.
+Screen: "Your pitch is getting ignored." from the first frame over a stack of identical
+messages; a plain demo wiping into a named business's version at 0:13; three quick cuts
+(name, colors, offer); then find, brand, make. Word-group captions throughout.
 
-Screen: `P/early-bird-coffee`, `P/apex-motors`, `P/brightsmile-dental`, `P/bloom-room-florist`, `P/ringside-fitness`, two seconds each.
-Cards: "Example" · business name on each clip.
+Alternative to test later (business owners): "You know your business needs video. So why
+haven't you made it?"
 
 ## 1. The problem (0:30-2:00)
 
