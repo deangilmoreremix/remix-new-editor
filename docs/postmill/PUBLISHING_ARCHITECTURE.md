@@ -134,3 +134,46 @@ The seven `unsupported` rows were re-read against the vendored adapters; none ha
 | Add Channel offers only enabled providers | `launches/helpers/add-channel-visibility.spec.ts` |
 | host mirror and capability merge | `muapi/test/nativePublishPatch.test.ts`, `channelCapabilities.test.ts`, deploy test |
 | built backend and browser | `docs/postmill/evidence/v2-shared-native-gate/README.md`, `docs/postmill/evidence/v2-all-native-providers/README.md` |
+
+## 11. Native action foundation (PORT-FIX-02 phase 1, patch 0070)
+
+> Foundation only. **No reply, like, delete or thread call is wired to a provider by this patch, and no new action is open to a customer.** Later slices restore (a) approved reply and like on comments, (b) threads and first comment under one approval, (c) approved remote delete, each by calling the interfaces below. Scheduled, automatic, repeat, autopost, plug and RSS publishing stay closed; MuAPI is unchanged; no developer application is added. Implemented but unverified: proven with unit tests only, nothing live.
+
+### 11.1 Action capability table (`providerActions.ts`)
+
+One row per enabled native provider (a test requires the key set to equal the table's `enabled` set). A flag is true only where the upstream adapter, or the family base it extends, **defines** the method (`replyToComment`, `likeComment`, `deletePost`, `comment`); `muapi/test/providerActions.test.ts` reads the vendored sources and fails on any difference, and checks `firstComment` and `deletePost` against the kernel `PROVIDER_CAPABILITIES`. `thread` and `firstComment` are the same upstream method (`comment`: Postmill publishes item 1 with `post` and the rest with `comment`).
+
+| Provider | reply | like | delete | thread | firstComment |
+|---|---|---|---|---|---|
+| bluesky, mastodon, gotosocial, akkoma, friendica | yes | yes | yes | yes | yes |
+| telegram, misskey, sharkey | yes | no | yes | yes | yes |
+| pixelfed | no | no | yes | yes | yes |
+| wordpress | yes | no | yes | no | no |
+| discourse | no | no | no | yes | yes |
+| hashnode | yes | no | no | no | no |
+| matrix, devto, medium, line | no | no | no | no | no |
+
+Surfaced as `smartvideo.actions` on the Add Channel catalog item and on every channel row (`integration.manager.ts`), and as `actions` in the host's `describeChannelCapability`. The frontend helper `nativeActionAvailable(providerId, action)` reads the same table so a like button on Telegram or a thread on WordPress can be hidden.
+
+### 11.2 Remote target id validators
+
+`isValidTargetId(provider, 'comment' | 'post', id)`: fully anchored, length capped, no `/ ? # % ..` or whitespace. Bluesky: `at://did:plc:<24>|did:web:<host>/app.bsky.feed.post/<rkey>`; Telegram: positive message id (a media group is a comma list, delete only); Mastodon and Friendica: positive numeric, GoToSocial: 26 character ULID, Akkoma: alphanumeric FlakeId, Misskey and Sharkey: 8 to 32 alphanumerics, Pixelfed: numeric (post only), WordPress: positive integer up to 12 digits, Hashnode: 24 hex ObjectId (comment only). A provider without a row for the kind (Matrix, Discourse, DEV, Medium, LINE, every blocked id) accepts nothing. `ACTION_TARGET_KIND` maps reply and like to `comment`, delete to `post`.
+
+### 11.3 Action approvals (`nativeActionContent.ts`, `nativeActionApproval.ts`)
+
+| | publish (unchanged) | reply | like | delete | thread |
+|---|---|---|---|---|---|
+| document `action` | `publish_now_native` | `reply_native` | `like_native` | `delete_native` | `thread_native` |
+| signing domain | `postmill-approval/v1\npublish\n...` | `...\nnative-action:reply\n...` | `native-action:like` | `native-action:delete` | `native-action:thread` |
+| `targetId` | none | comment id | comment id | remote post id | head post id |
+| hashed content | post | text | like or unlike | (settings) | every item, in order |
+
+Every action document: `action, provider, integrationId, organizationId, postId, targetId, contentHash, approvedBy, approvedAt, expiresAt, signature` (a thread adds `itemCount`; no other field is accepted). Bound to the signed-in person, organization, provider, account, local post, remote target and the content hash the SERVER recomputes. Same Ed25519 keys (`SMARTVIDEO_APPROVAL_PUBLIC_KEYS`, rotation lists), same window (at most 15 minutes, 1 minute clock skew), same single use (Redis `SET NX`, key `smartvideo:native-action-approval:<id>` where `id` is the SHA-256 of the signed bytes). The signing domain differs per action, so a signature made for one action never verifies for another and the single-use ids never collide; the existing publish and Telegram reply approvals are untouched. An action the provider does not have is never signed (`action_unsupported`) and never verifies (`approval_action_unsupported`). A schedule, calendar or automation field refuses (`scheduled_publish_refused`).
+
+A thread covers 2 to 25 items, head first (`items[0].id` is the head post), unique ids, per item text and https media (media count limited by the provider's table row); `itemCount` is signed and the server's own count must equal it (`approval_wrong_items`), and the hash covers each item's id, text, media and settings in order, so a partial, extra, reordered or edited child is refused.
+
+### 11.4 Host endpoints and what later slices call
+
+Host (`services/postmill/host-core`, identical in both apps; each app's route or function forwards the JSON body, so no per-app change was needed beyond specs): `POST /api/postmill/approvals` (OpenHiggsBolt) and `/.netlify/functions/postmill-approvals` (remix-new-editor) now accept `approve_native_reply`, `approve_native_like`, `approve_native_delete`, `approve_native_thread` with `{ content, contentHash?, display?, ttlMinutes? }`, answering `{ ok, approval, summary }`; client `createApprovalClient(...).approveNativeReply / approveNativeLike / approveNativeDelete / approveNativeThread`. Rows are recorded with kind `publish` (the database check allows only `publish` and `spend`; no migration), and `redeem` refuses them (wrong signing domain).
+
+Postmill server (a later slice): build the expectation from its own data, then `verifyAndConsumeNativeActionApproval(kind, approval, expectation, store)` (store: the existing `NativePublishStore`, which has `setIfAbsent`), then perform the one provider call inside the existing approved context. Content for the preview: `buildNativeActionContent(kind, raw, tenantId)` (same function on the host and the server).

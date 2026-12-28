@@ -168,6 +168,10 @@ Source: `libraries/nestjs-libraries/src/smartvideo/providerClassification.ts` (m
 | `blocked` | 22 | rule a: the MuAPI eight (youtube, instagram, tiktok, facebook, linkedin, pinterest, threads, x: MuAPI is the exclusive publisher) and instagram-standalone, linkedin-page, reddit, gmb, dribbble, discord, slack, kick, twitch, tumblr, vk, whop, mewe, wrapcast (each needs a developer application) |
 | `unsupported` | 7 | peertube, lemmy (b: store the account password); listmonk (b: admin password, and not a social channel); nostr (b: private key custody); skool (b: session cookies); odysee (c: works only with private-network SSRF allowance); moltbook (e: service cannot be verified) |
 
+### Action capabilities of the 16 enabled providers (patch 0070, PORT-FIX-02 phase 1)
+
+What each upstream adapter implements beyond publish (reply, like, delete, thread, first comment), read from the vendored sources and pinned by a test: Bluesky, Mastodon, GoToSocial, Akkoma, Friendica all five; Telegram, Misskey, Sharkey all but like; Pixelfed delete, thread and first comment; WordPress reply and delete; Discourse thread and first comment; Hashnode reply; Matrix, DEV, Medium and LINE none. Table, id validators and the action approvals: `PUBLISHING_ARCHITECTURE.md` section 11. These actions stay closed until a later slice wires them behind the approvals.
+
 ### The seven unsupported providers, reviewed one by one against the vendored adapters (patch 0024)
 
 The owner asked whether their blockers can be resolved through existing upstream functionality without weakening security. Answer: no, for all seven. Paths are under `vendor/postmill/libraries/providers/<name>/src/v1/`.

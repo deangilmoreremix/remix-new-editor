@@ -301,3 +301,47 @@ describe('patch 0022: the table is the only place a provider is switched on', ()
     expect(Object.keys(NATIVE_PUBLISH_PROVIDERS).sort()).toEqual(PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled').map((e) => e.id).sort())
   })
 })
+
+// ---- PORT-FIX-02, patch 0070: the action foundation --------------------------------------------------------------------------------
+describe('patch 0070: native action foundation', () => {
+  const p0070 = readFileSync(join(repo, 'services/postmill/patches/0070-smartvideo-native-action-foundation.patch'), 'utf8')
+  const files = [...p0070.matchAll(/^\+\+\+ b\/(\S+)\t/gm)].map((m) => m[1]).sort()
+  const SV = 'libraries/nestjs-libraries/src/smartvideo'
+
+  it('carries providerActions.ts, nativeActionContent.ts and nativeActionApproval.ts byte for byte from the host copies', () => {
+    expect(createdBy(p0070, `${SV}/providerActions.ts`)).toBe(read('services/postmill/muapi/src/providerActions.ts'))
+    expect(createdBy(p0070, `${SV}/publish/nativeActionContent.ts`)).toBe(read('services/postmill/muapi/src/publish/nativeActionContent.ts'))
+    expect(createdBy(p0070, `${SV}/publish/nativeActionApproval.ts`)).toBe(read('services/postmill/muapi/src/publish/nativeActionApproval.ts'))
+  })
+
+  it('touches only the new foundation files, their specs, the UI helper and the two capability lines of the integration manager', () => {
+    expect(files).toEqual([
+      'apps/frontend/src/components/launches/helpers/native-action-support.spec.ts',
+      'apps/frontend/src/components/launches/helpers/native-action-support.ts',
+      'libraries/nestjs-libraries/src/integrations/integration.manager.ts',
+      `${SV}/providerActions.spec.ts`,
+      `${SV}/providerActions.ts`,
+      `${SV}/publish/nativeActionApproval.spec.ts`,
+      `${SV}/publish/nativeActionApproval.ts`,
+      `${SV}/publish/nativeActionContent.ts`,
+    ])
+  })
+
+  it('wires no provider call, opens nothing and changes no provider, service, route, workflow, schema or table', () => {
+    expect(files.filter((f) => /libraries\/providers\/|\.service\.ts$|controller|workflows?\/|inngest|schema\.prisma|migrations?\/|providerClassification|nativeApproval\.ts$|nativeContent\.ts$/i.test(f))).toEqual([])
+    const added = p0070.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n')
+    // nothing in it calls a provider write or reads the environment
+    expect(added).not.toMatch(/\.(replyToComment|likeComment|deletePost|comment)\(\s*(id|integration)/)
+    expect(added).not.toMatch(/process\.env/)
+    expect(added).not.toMatch(/requireApprovedNativePublish|runApproved|setInterval|setTimeout|cron/i)
+  })
+
+  it('the integration manager hunk adds only the actions flags', () => {
+    const start = p0070.indexOf(`diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts`)
+    const next = p0070.indexOf('\ndiff -ruN ', start + 1)
+    const hunk = p0070.slice(start, next < 0 ? undefined : next)
+    const removed = hunk.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'))
+    expect(removed).toHaveLength(2)
+    expect(removed.every((l) => /smartvideo: (describeProviderCapability|describeMuapiChannel)/.test(l))).toBe(true)
+  })
+})

@@ -16,6 +16,7 @@ import { buildPublishContent } from './content'
 import {
   NATIVE_APPROVAL_ACTION, NATIVE_APPROVAL_DEFAULT_TTL_MS, NATIVE_APPROVAL_MAX_TTL_MS, buildNativePublishContent, type NativePublishApproval,
 } from '../../muapi/src/publish/nativeContent'
+import { NATIVE_ACTION_APPROVAL_ACTIONS, NATIVE_ACTION_DEFAULT_TTL_MS, NATIVE_ACTION_MAX_TTL_MS, buildNativeActionContent, nativeActionSigningKind, type NativeActionApproval, type NativeActionKind } from '../../muapi/src/publish/nativeActionContent'
 import { DEFAULT_PLAN_LIMITS, buildPlanFromRequest, type PlanLimits } from './plan'
 import { verifyApprovalSignature, type ApprovalSigner } from './signing'
 import { docHashOf, type HostApprovalStore } from './store'
@@ -153,6 +154,48 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
       action: NATIVE_APPROVAL_ACTION,
     }
     approval.signature = deps.signer.sign('publish', approval as unknown as Record<string, unknown>)
+    try {
+      await deps.store.issue('publish', approval as never, approval.signature)
+    } catch (e) {
+      if (!isDuplicate(e)) throw e
+      return err(409, 'approval_already_issued', 'An identical approval was just issued. Try again.')
+    }
+    return { status: 200, body: { ok: true, approval, summary: built.summary } }
+  }
+
+  /**
+   * PORT-FIX-02: an approval for ONE exact native ACTION (reply, like, delete or thread). Same trust rules as `approve_native_publish`: the
+   * approver and tenant are the authenticated user, the content hash is recomputed here (a client hash is only compared), the window is
+   * this server's clock and at most 15 minutes. Signed in a per-action domain (`native-action:<kind>`), so neither a publish approval nor an
+   * approval of another action can be redeemed for this one. Recorded in the same single-use store (rows keep kind `publish`).
+   * Nothing is performed here: the Postmill server verifies the approval and consumes it before it calls the provider.
+   */
+  async function approveNativeAction(kind: NativeActionKind, userId: string, body: Record<string, unknown>): Promise<HttpResult> {
+    const raw = isObj(body.content) ? body.content : body
+    const display = isObj(body.display) ? body.display : {}
+    const built = buildNativeActionContent(kind, raw, userId, { accountName: typeof display.accountName === 'string' ? display.accountName : undefined, accountHandle: typeof display.accountHandle === 'string' ? display.accountHandle : undefined })
+    if (!built.ok) return err(422, built.code, built.message, { issues: built.issues })
+    if (body.contentHash !== undefined && body.contentHash !== built.contentHash) {
+      return err(409, 'content_hash_mismatch', 'What you were shown is not what the server sees. Review it and confirm again.', { serverContentHash: built.contentHash })
+    }
+    const ttl = ttlFrom(body.ttlMinutes, Math.min(NATIVE_ACTION_DEFAULT_TTL_MS, limits.publishDefaultTtlMs), Math.min(NATIVE_ACTION_MAX_TTL_MS, limits.publishMaxTtlMs))
+    if (typeof ttl !== 'number') return ttl
+    const t = now()
+    const c = built.content
+    const approval: NativeActionApproval = {
+      action: NATIVE_ACTION_APPROVAL_ACTIONS[kind],
+      provider: c.provider,
+      integrationId: c.integrationId,
+      organizationId: c.organizationId,
+      postId: c.postId,
+      targetId: c.targetId,
+      contentHash: built.contentHash,
+      approvedBy: userId,
+      approvedAt: iso(t),
+      expiresAt: iso(t + ttl),
+      ...(c.kind === 'thread' ? { itemCount: c.items.length } : {}),
+    }
+    approval.signature = deps.signer.sign(nativeActionSigningKind(kind), approval as unknown as Record<string, unknown>)
     try {
       await deps.store.issue('publish', approval as never, approval.signature)
     } catch (e) {
@@ -414,6 +457,10 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
       try {
         if (action === 'approve_publish') res = await approvePublish(userId, body)
         else if (action === 'approve_native_publish') res = await approveNativePublish(userId, body)
+        else if (action === 'approve_native_reply') res = await approveNativeAction('reply', userId, body)
+        else if (action === 'approve_native_like') res = await approveNativeAction('like', userId, body)
+        else if (action === 'approve_native_delete') res = await approveNativeAction('delete', userId, body)
+        else if (action === 'approve_native_thread') res = await approveNativeAction('thread', userId, body)
         else if (action === 'preview_spend') res = await previewSpend(userId, body)
         else if (action === 'approve_spend') res = await approveSpend(userId, body)
         else if (action === 'redeem') res = await redeem(userId, body)

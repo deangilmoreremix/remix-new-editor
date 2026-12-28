@@ -5,6 +5,7 @@
  * (`../providerClassification.ts`, the same file the Postmill backend carries). Connection status comes from the channel row.
  */
 import { PLATFORM_CAPABILITIES, isPublishPlatform } from './capabilities'
+import { actionCapabilitiesOf, type ProviderActionCapability } from '../providerActions'
 import {
   PROVIDER_CLASSIFICATION, describeProviderCapability, type ProviderConnectionState, type ProviderConnectionStatus, type ProviderVerdict,
 } from '../providerClassification'
@@ -28,6 +29,8 @@ export interface ChannelCapability {
   supportsVideo: boolean
   comments: boolean
   replies: boolean
+  /** PORT-FIX-02: what the upstream adapter implements beyond publish (reply, like, delete, thread, first comment). MuAPI platforms have none here. */
+  actions: ProviderActionCapability
   verdict: ProviderVerdict
   connection: ProviderConnectionStatus
   reason: string
@@ -54,6 +57,7 @@ export function describeChannelCapability(id: unknown, state?: ProviderConnectio
       supportsVideo: c.media.includes('video'),
       comments: false,
       replies: false,
+      actions: actionCapabilitiesOf(undefined),
       verdict: base.verdict,
       connection: base.connection,
       reason: base.reason,
@@ -73,6 +77,7 @@ export function describeChannelCapability(id: unknown, state?: ProviderConnectio
     supportsVideo: base.media.video,
     comments: base.comments,
     replies: base.replies,
+    actions: actionCapabilitiesOf(base.publishRoute === 'native-approved' ? base.id : undefined),
     verdict: base.verdict,
     connection: base.connection,
     reason: base.reason,

@@ -7,6 +7,12 @@ import type { PublishApproval } from '../../muapi/src/publish/types'
 import type { SpendAuthorization } from '../../muapi/src/spend'
 
 export type ApprovalKind = 'publish' | 'spend'
+/**
+ * The signing domain of a document. `publish` and `spend` are the original two. PORT-FIX-02: each native action approval (reply, like, delete,
+ * thread) has its OWN domain, so a signature made for one can never verify for another. Rows are still stored with kind `publish` (the
+ * database check allows only `publish` and `spend`; the document's `action` keeps the rows apart).
+ */
+export type SigningKind = ApprovalKind | 'native-action:reply' | 'native-action:like' | 'native-action:delete' | 'native-action:thread'
 export type ApprovalDoc = PublishApproval | SpendAuthorization
 
 /** One issued approval. The row exists ONLY because a host endpoint signed and stored it; a forged document has no row. */

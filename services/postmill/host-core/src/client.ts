@@ -5,6 +5,7 @@
 import type { PublishApproval } from '../../muapi/src/publish/types'
 import type { SpendAuthorization } from '../../muapi/src/spend'
 import type { PublishSummary } from './content'
+import type { NativeActionApproval, NativeActionDisplay, NativeActionSummary } from '../../muapi/src/publish/nativeActionContent'
 import type { NativePublishApproval, NativePublishDisplay, NativePublishSummary } from '../../muapi/src/publish/nativeContent'
 import type { PlanSummary } from './plan'
 import type { GenerationRequest } from '../../muapi/src/capabilities'
@@ -44,6 +45,9 @@ function createPoster(opts: ApprovalClientOptions) {
   }
 }
 
+type NativeActionExtra = { contentHash?: string; display?: NativeActionDisplay; ttlMinutes?: number }
+type NativeActionResponse = { ok: true; approval: NativeActionApproval; summary: NativeActionSummary }
+
 export function createApprovalClient(opts: ApprovalClientOptions) {
   const post = createPoster(opts)
   return {
@@ -52,6 +56,14 @@ export function createApprovalClient(opts: ApprovalClientOptions) {
     /** PUB-02: server-signed Publish Now approval for one native (Bluesky) post. `content` is what the Postmill server's preview returned. */
     approveNativePublish: (content: Record<string, unknown>, extra: { contentHash?: string; display?: NativePublishDisplay; ttlMinutes?: number } = {}) =>
       post<{ ok: true; approval: NativePublishApproval; summary: NativePublishSummary }>({ action: 'approve_native_publish', content, ...extra }),
+    /**
+     * PORT-FIX-02: server-signed approvals for ONE exact native action. `content` is what the Postmill server's preview returned (ids, text, items);
+     * the host recomputes the hash and signs in a per-action domain. Nothing is performed by these calls.
+     */
+    approveNativeReply: (content: Record<string, unknown>, extra: NativeActionExtra = {}) => post<NativeActionResponse>({ action: 'approve_native_reply', content, ...extra }),
+    approveNativeLike: (content: Record<string, unknown>, extra: NativeActionExtra = {}) => post<NativeActionResponse>({ action: 'approve_native_like', content, ...extra }),
+    approveNativeDelete: (content: Record<string, unknown>, extra: NativeActionExtra = {}) => post<NativeActionResponse>({ action: 'approve_native_delete', content, ...extra }),
+    approveNativeThread: (content: Record<string, unknown>, extra: NativeActionExtra = {}) => post<NativeActionResponse>({ action: 'approve_native_thread', content, ...extra }),
     previewSpend: (plan: Record<string, unknown>) => post<{ ok: true; plan: PlanSummary; maxSpendUsdLimit: number }>({ action: 'preview_spend', plan }),
     approveSpend: (plan: Record<string, unknown>, extra: { planHash?: string; maxSpendUsd?: number; acceptUnpriced?: boolean; ttlMinutes?: number } = {}) =>
       post<{ ok: true; authorization: SpendAuthorization; signature: string; plan: PlanSummary }>({ action: 'approve_spend', plan, ...extra }),
