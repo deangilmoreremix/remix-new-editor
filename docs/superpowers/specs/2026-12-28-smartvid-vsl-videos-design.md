@@ -40,8 +40,8 @@ upgrades 1-4) reusing V1-V5 footage; offer stack ($545 bought separately, $397 b
 questions from the page FAQ; close. No staged live chat, attendee counts or countdowns.
 
 ## Approaches
-1. **Screen-footage VSL (picked as recommendation).** AI voiceover over real product
-   recordings, animated sales graphics and b-roll. Uses the `hybrid` pipeline.
+1. **Screen-footage VSL (picked as recommendation).** AI voiceover over the completed
+   product videos, with new text and price cards. Uses the `hybrid` pipeline.
    Honest and cheap; no on-camera face.
 2. **Presenter VSL.** An avatar or filmed host (`avatar-spokesperson`). More personal;
    the repo registry shows no avatar provider configured.
@@ -57,23 +57,37 @@ its director in `skills/pipelines/hybrid/`, a checkpoint and `skills/meta/review
 | idea (brief, angle) | idea-director | creative/storytelling, meta/creative-intake | yes |
 | script | script-director | creative/long-form, meta/voice-performance-director | yes |
 | scene_plan | scene-director | creative/broll-planning, meta/taste-direction | yes |
-| assets | asset-director | .agents/skills: text-to-speech, elevenlabs, music, playwright-recording | yes |
+| assets | asset-director | .agents/skills: text-to-speech, elevenlabs, music | yes |
 | edit | edit-director | creative/video-editing, sound-design | no |
 | compose | compose-director | meta/bespoke-composition, .agents/skills/hyperframes*, ffmpeg | no |
 | publish | publish-director | subtitles, chapters, poster | yes |
 
-## Structure of every VSL (timings for 13 min)
-| Time | Beat |
-|------|------|
-| 0:00-0:30 | Hook: the result on screen, then the time lost switching tools |
-| 0:30-2:00 | Problem, plus a first proof (before/after) |
-| 2:00-3:00 | The mechanism: one workspace, from a business to a finished, personalized video |
-| 3:00-8:30 | Demonstrations in 3-4 chapters of real screens, each ending on a business use |
-| 8:30-10:00 | A worked example from start to finish |
-| 10:00-11:30 | Offer stack, price, what is and is not included |
-| 11:30-13:00 | Objections (from the page FAQ), recap, call to action |
+## Conversion structure (timings for 13 min)
+These are sales letters, not tours. Footage is proof for a claim, never the subject.
 
-Pattern change every 45-90 s; 150-160 words per minute (about 2,000 words per 13 min).
+| Time | Beat | Job | Footage |
+|------|------|-----|---------|
+| 0:00-0:30 | Hook | A finished result and one promise | personalized before/after clips |
+| 0:30-2:00 | Problem and cost of doing nothing | Lost time, tool switching, generic videos | studio clips plus on-screen words |
+| 2:00-3:00 | The new way | Name the offer and what changes | platform tour, reels |
+| 3:00-8:30 | Three or four "so you can" blocks | Outcome, then proof, then who pays for that work | studio tours and reels |
+| 8:30-9:00 | Feature wall | Show the breadth; every feature on screen | reel montage |
+| 9:00-10:30 | Value stack and price | What you get, then the price; soft call to action | studio thumbnails in motion |
+| 10:30-12:00 | Objections | Page FAQ: skill, time, fit, what is included | short clips answering each |
+| 12:00-13:00 | Close | Two choices, recap, call to action | best results |
+
+- Calls to action: one light mention near 3:00, then at the price and at the close.
+- Every block ends on a benefit, not a button name. Tour captions name controls, so
+  crop or cover them where the voiceover is selling.
+- Change the picture every 5-10 s in the first 3 minutes.
+- V1 gets two alternative 30 s hooks, so the page can test them.
+- Proof is the product's own output. No testimonials were found on the sampled pages.
+
+## Clip rule
+Every product shot comes from a completed video: reels, tours, timeline clips, promos,
+personalized clips and the walkthrough picture. The only new material is voiceover,
+music and the text, price and feature cards. The clip log lists the source file of each
+shot. No new recording, stock footage or generated clips.
 
 ## Angle per video
 - V1: "Make and personalize professional marketing videos for any business."
@@ -145,6 +159,12 @@ offer. Confirm buyers have it before the video shows Director.
 - Personalized demo businesses are labelled as examples.
 - The landing page sources are not in this repo, so embedding the videos needs access to
   those sites.
+
+## Conversion blockers on the pages
+- No checkout link is configured, so a call to action cannot sell yet.
+- The refund policy page is a placeholder. The videos promise no guarantee. An approved
+  one would be the strongest single addition to the offer section.
+- Real customer results, with permission, would be the next strongest.
 
 ## Note on cost disclosure
 The pages state that AI provider charges are billed separately. The videos will not
