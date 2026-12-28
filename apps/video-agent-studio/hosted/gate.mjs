@@ -7,8 +7,10 @@ import { signSession, userKey, verifySession, verifyToken } from './token.mjs';
 
 const SESSION_SECONDS = 12 * 60 * 60;
 const LAST_SECONDS = 365 * 24 * 60 * 60;
-const MAX_HTML = 8 * 1024 * 1024;
+// The editor's one page is a few KB.
+const MAX_HTML = 1024 * 1024;
 const UNREAD_BODY_MS = 10_000;
+const BUILT_FILE_SECONDS = 24 * 60 * 60;
 const REOPEN = 'Reopen SmartCut to keep editing';
 const SHIM = readFileSync(new URL('shim.js', import.meta.url), 'utf8');
 const HOP_BY_HOP = ['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'proxy-connection', 'te', 'trailer',
@@ -19,8 +21,8 @@ const NOT_FORWARDED = [...HOP_BY_HOP, 'cookie', 'x-sc-editor', 'x-sc-user', 'acc
   'expect'];
 // Never passed to a browser from an editor.
 const NOT_RETURNED = [...HOP_BY_HOP, 'set-cookie', 'clear-site-data', 'content-security-policy-report-only', 'x-frame-options',
-  'service-worker-allowed', 'strict-transport-security', 'alt-svc', 'x-sc-gate'];
-// Built files, the same for every user. Everything else is one user's and must not be stored.
+  'service-worker-allowed', 'strict-transport-security', 'alt-svc', 'x-sc-gate', 'nel', 'report-to', 'reporting-endpoints'];
+// Built files, the same for every user, which this browser may keep. Everything else is one user's and must not be stored.
 const SHARED_FILES = /^\/(assets|fonts|models)\//;
 
 const cookie = (name, value, maxAge) => `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`;
@@ -34,16 +36,6 @@ function cookiesNamed(req, name) {
 }
 
 const hasBody = (req) => req.headers['content-length'] !== undefined || req.headers['transfer-encoding'] !== undefined;
-
-/** A short answer of the gate's own. */
-function reply(req, res, status, text = '', headers = {}) {
-  if (res.headersSent || res.destroyed) { res.destroy(); return; }
-  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...headers }).end(text);
-  // What is left of the body is thrown away, but not waited for without limit.
-  req.unpipe();
-  req.resume();
-  if (!req.complete) setTimeout(() => { if (!req.complete) req.socket.destroy(); }, UNREAD_BODY_MS).unref();
-}
 
 function withShim(html, user, siteOrigins) {
   const config = JSON.stringify({ user, siteOrigins }).replaceAll('<', '\\u003c');
@@ -70,11 +62,25 @@ function requestHeaders(req, editorSecret) {
 }
 
 /** `pool` is createPool(). */
-export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date.now }) {
+export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date.now, unreadBodyMs = UNREAD_BODY_MS }) {
   const { origin, host } = new URL(publicOrigin);
   const sites = siteOrigins.map((site) => new URL(site).origin);
   const framing = `frame-ancestors ${sites.join(' ') || "'none'"}`;
   const used = new Map(); // token jti -> its exp, for as long as the token would still verify
+
+  /** Throws away what is left of a request's body, but does not wait for it without limit. */
+  function discard(req) {
+    req.unpipe();
+    req.resume();
+    if (!req.complete) setTimeout(() => { if (!req.complete) req.socket.destroy(); }, unreadBodyMs).unref();
+  }
+
+  /** A short answer of the gate's own. */
+  function reply(req, res, status, text = '', headers = {}) {
+    if (res.headersSent || res.destroyed) { res.destroy(); return; }
+    res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...headers }).end(text);
+    discard(req);
+  }
 
   function exchange(req, res, query) {
     if (req.method !== 'GET') { reply(req, res, 405); return; }
@@ -83,12 +89,13 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
     if (!claims || used.has(claims.jti)) { reply(req, res, 401, REOPEN); return; }
     used.set(claims.jti, claims.exp);
     const key = userKey(claims.sub);
+    const last = cookiesNamed(req, 'sc_last');
     reply(req, res, 302, '', {
       Location: '/',
       'Referrer-Policy': 'no-referrer',
       'Set-Cookie': [cookie('sc_session', signSession(claims.sub, secret, now()), SESSION_SECONDS), cookie('sc_last', key, LAST_SECONDS)],
-      // The browser may hold another user's data for this address.
-      ...(cookiesNamed(req, 'sc_last')[0] === key ? {} : { 'Clear-Site-Data': '"cache", "storage"' }),
+      // The browser may hold another user's data for this address. A second sc_last is not the gate's doing, so it counts as that.
+      ...(last.length === 1 && last[0] === key ? {} : { 'Clear-Site-Data': '"cache", "storage"' }),
     });
   }
 
@@ -111,7 +118,10 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
     }
     // Every policy applies, so the editor's own can only narrow the gate's.
     headers['content-security-policy'] = [headers['content-security-policy'], framing].filter(Boolean);
-    if (!SHARED_FILES.test(path)) headers['cache-control'] = 'private, no-store';
+    // Said by the gate alone: an editor's "public" would let a proxy on the way serve one user's editor to another.
+    headers['cache-control'] = SHARED_FILES.test(path) && [200, 206, 304].includes(from.statusCode)
+      ? `private, max-age=${BUILT_FILE_SECONDS}`
+      : 'private, no-store';
 
     const html = /^\s*(text\/html|application\/xhtml\+xml)/i.test(headers['content-type'] ?? '')
       && ![204, 206, 304].includes(from.statusCode);
@@ -162,8 +172,7 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
       req.socket.off('close', end);
       release();
       upstream?.destroy();
-      req.unpipe();
-      req.resume();
+      discard(req);
     };
     res.once('close', end);
     req.socket.once('close', end);
@@ -178,6 +187,8 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
     upstream.on('upgrade', (_response, socket) => { socket.destroy(); failed(); });
     upstream.on('response', (from) => {
       answered = true;
+      // A 101 without an Upgrade header arrives here, and must not be said to the browser.
+      if (from.statusCode < 200) { from.destroy(); failed(); return; }
       try { respond(req, res, from, path, key); } catch { from.destroy(); failed(); }
     });
     if (hasBody(req)) req.pipe(upstream);
@@ -196,8 +207,10 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
     if (path === '/_gate/exchange') { exchange(req, res, queryAt < 0 ? '' : req.url.slice(queryAt + 1)); return; }
     if (path === '/_gate/logout') { logout(req, res); return; }
 
-    const session = cookiesNamed(req, 'sc_session').map((value) => verifySession(value, secret, now())).find(Boolean);
-    if (!session) { reply(req, res, 401, REOPEN, { 'x-sc-gate': 'reopen' }); return; }
+    const sessions = cookiesNamed(req, 'sc_session').map((value) => verifySession(value, secret, now())).filter(Boolean);
+    const [session] = sessions;
+    // Genuine sessions of two users cannot both be the gate's doing, so neither is believed.
+    if (!session || sessions.some((other) => other.sub !== session.sub)) { reply(req, res, 401, REOPEN, { 'x-sc-gate': 'reopen' }); return; }
     if (path.startsWith('/_gate/')) { reply(req, res, 404); return; }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       if (req.headers.origin !== origin) { reply(req, res, 403, 'Forbidden'); return; }

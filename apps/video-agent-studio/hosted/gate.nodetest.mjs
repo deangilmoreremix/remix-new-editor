@@ -23,7 +23,7 @@ async function listen(server) {
 }
 
 /** A gate in front of a fake editor. `editor(req, res)` answers; by default it echoes what it was sent. */
-async function setup(t, { editor, acquire, upstreamPort, now } = {}) {
+async function setup(t, { editor, acquire, upstreamPort, now, unreadBodyMs } = {}) {
   const seen = [];
   const upstream = createServer((req, res) => {
     const record = { method: req.method, url: req.url, headers: req.headers, body: '', aborted: false };
@@ -47,7 +47,7 @@ async function setup(t, { editor, acquire, upstreamPort, now } = {}) {
       return () => { this.released += 1; };
     },
   };
-  const gate = createGate({ secret: SECRET, publicOrigin: ORIGIN, siteOrigins: SITES, pool, now });
+  const gate = createGate({ secret: SECRET, publicOrigin: ORIGIN, siteOrigins: SITES, pool, now, unreadBodyMs });
   const gatePort = await listen(gate);
   t.after(() => {
     for (const server of [gate, upstream]) { server.close(); server.closeAllConnections(); }
@@ -276,7 +276,7 @@ test('the script put in the page runs and stamps writes with the user', async (t
 test('compressed or oversized HTML is refused rather than served without the shim', async (t) => {
   const { port } = await setup(t, {
     editor: (req, res) => {
-      if (req.url === '/big') return res.writeHead(200, { 'Content-Type': 'text/html' }).end('x'.repeat(9 * 1024 * 1024));
+      if (req.url === '/big') return res.writeHead(200, { 'Content-Type': 'text/html' }).end('x'.repeat(1.5 * 1024 * 1024));
       return res.writeHead(200, { 'Content-Type': 'TEXT/HTML', 'Content-Encoding': 'gzip' }).end(gzipSync('<head></head>'));
     },
   });
@@ -298,7 +298,16 @@ test('media is private and never stored; other bytes pass unchanged', async (t) 
   assert.equal(media.headers['content-range'], 'bytes 0-3/9');
   assert.equal(media.headers['cache-control'], 'private, no-store');
   assert.equal(media.headers['content-security-policy'], CSP);
-  assert.equal((await send(port, '/assets/a.js', { user: 'alice' })).headers['cache-control'], 'public, max-age=9');
+});
+
+test('built files may be kept by this browser only, whatever the editor says', async (t) => {
+  const { port } = await setup(t, {
+    editor: (req, res) => res.writeHead(req.url.endsWith('gone') ? 404 : 200, { 'Cache-Control': 'public, max-age=31536000' }).end('x'),
+  });
+  for (const path of ['/assets/a.js', '/fonts/a.woff2', '/models/a.onnx']) {
+    assert.equal((await send(port, path, { user: 'alice' })).headers['cache-control'], 'private, max-age=86400', path);
+  }
+  assert.equal((await send(port, '/assets/gone', { user: 'alice' })).headers['cache-control'], 'private, no-store');
 });
 
 test('a service worker is never served', async (t) => {
@@ -466,4 +475,62 @@ test('upgrades are refused', async (t) => {
 test('a slow upload is not cut off by the server\'s request timeout', async (t) => {
   const { gate } = await setup(t);
   assert.equal(gate.requestTimeout, 0);
+});
+
+test('an editor answering 101 is a failure, not passed on', async (t) => {
+  const { port, pool } = await setup(t, {
+    editor: (req) => req.socket.write('HTTP/1.1 101 Switching Protocols\r\n\r\n'),
+  });
+  const reply = await send(port, '/x', { user: 'alice' });
+  assert.equal(reply.status, 502);
+  await until(() => pool.released === 1);
+});
+
+test('reporting headers from an editor are dropped', async (t) => {
+  const { port } = await setup(t, {
+    editor: (req, res) => res.writeHead(200, { NEL: '{}', 'Report-To': '{}', 'Reporting-Endpoints': 'a="https://evil.test"' }).end(),
+  });
+  const reply = await send(port, '/x', { user: 'alice' });
+  for (const name of ['nel', 'report-to', 'reporting-endpoints']) assert.equal(reply.headers[name], undefined, name);
+});
+
+test('more than one last user clears the browser', async (t) => {
+  const { port } = await setup(t);
+  const mine = `sc_last=${userKey('alice')}`;
+  for (const cookie of [`${mine}; sc_last=${userKey('bob')}`, `sc_last=${userKey('bob')}; ${mine}`, `${mine}; ${mine}`]) {
+    const reply = await send(port, `/_gate/exchange?token=${signToken('alice', SECRET)}`, { headers: { cookie } });
+    assert.equal(reply.headers['clear-site-data'], '"cache", "storage"', cookie);
+  }
+});
+
+test('sessions naming different users are refused', async (t) => {
+  const { port, pool } = await setup(t);
+  const of = (user) => `sc_session=${signSession(user, SECRET)}`;
+  for (const cookie of [`${of('alice')}; ${of('bob')}`, `${of('bob')}; ${of('alice')}`]) {
+    const reply = await send(port, '/x', { headers: { cookie } });
+    assert.equal(reply.status, 401);
+    assert.equal(reply.headers['x-sc-gate'], 'reopen');
+  }
+  assert.equal(pool.acquired.length, 0);
+  assert.equal((await send(port, '/x', { headers: { cookie: `${of('alice')}; ${of('alice')}; sc_session=junk` } })).status, 200);
+});
+
+test('a body still unsent after the answer is not waited for without limit', async (t) => {
+  const { port, pool } = await setup(t, {
+    unreadBodyMs: 100,
+    editor: (req, res) => { req.resume(); res.writeHead(413).end('too big'); },
+  });
+  for (const [path, status] of [['/upload', 413], ['/health', 200]]) {
+    const socket = connect(port, '127.0.0.1');
+    socket.on('error', () => {});
+    socket.write(`POST ${path} HTTP/1.1\r\nHost: ${HOST}\r\nOrigin: ${ORIGIN}\r\nx-sc-user: ${userKey('alice')}\r\n`
+      + `Cookie: sc_session=${signSession('alice', SECRET)}\r\nContent-Length: 1000\r\n\r\nsome`);
+    let text = '';
+    socket.setEncoding('utf8').on('data', (chunk) => { text += chunk; });
+    const closed = await Promise.race([once(socket, 'close').then(() => true), sleep(2000, false, { ref: false })]);
+    socket.destroy();
+    assert.ok(closed, path);
+    assert.match(text, new RegExp(`^HTTP/1\\.1 ${status}`), path);
+  }
+  assert.equal(pool.released, 1);
 });
