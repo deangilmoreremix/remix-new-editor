@@ -6,7 +6,7 @@
 // preview, so it is never recorded).
 
 export const TELEPROMPTER_KEY = 'recorder-teleprompter';
-export const DEFAULTS = { on: false, script: '', wpm: 140, fontSize: 24, follow: false, position: 'top' };
+export const DEFAULTS = { on: false, script: '', wpm: 140, fontSize: 24, follow: false, position: 'top', width: 'full' };
 
 // Where the script sits over the preview. The camera is usually at the top of the screen, so 'top' keeps your eyes near it.
 export const PROMPTER_POSITIONS = [
@@ -16,10 +16,19 @@ export const PROMPTER_POSITIONS = [
 ];
 export const prompterPosition = (p) => (PROMPTER_POSITIONS.some((x) => x.id === p) ? p : DEFAULTS.position);
 
-/** CSS for the overlay box at a position (a band 42% of the preview high). */
-export function prompterBoxStyle(position) {
+// How wide the script is. A narrower column means the eyes sweep less from side to side, so it looks less like reading.
+export const PROMPTER_WIDTHS = [
+  { id: 'full', label: 'Full width', margin: 0 },
+  { id: 'medium', label: 'Medium', margin: 15 },
+  { id: 'narrow', label: 'Narrow (nearer the lens)', margin: 28 },
+];
+export const prompterWidth = (w) => (PROMPTER_WIDTHS.some((x) => x.id === w) ? w : DEFAULTS.width);
+
+/** CSS for the overlay box at a position (a band 42% of the preview high) and width (centred). */
+export function prompterBoxStyle(position, width = DEFAULTS.width) {
   const top = { top: '0', middle: '29%', bottom: '58%' }[prompterPosition(position)];
-  return `inset:auto;top:${top};left:0;right:0;height:42%;`;
+  const m = PROMPTER_WIDTHS.find((x) => x.id === prompterWidth(width)).margin;
+  return `inset:auto;top:${top};left:${m}%;right:${m}%;height:42%;`;
 }
 
 const TOKEN_RE = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g;
@@ -51,6 +60,7 @@ export function teleprompterSettings(t = {}) {
     // Scroll to where you are as you speak (src/lib/recorder/voiceFollow.js) instead of at `wpm`.
     follow: !!t.follow,
     position: prompterPosition(t.position),
+    width: prompterWidth(t.width),
   };
 }
 

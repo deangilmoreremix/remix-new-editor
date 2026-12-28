@@ -462,7 +462,8 @@
     "Use SSML tags for advanced speech control (where the chosen speech model supports them).",
     "Combine multiple sound effects for ambience.",
     "Write numbers and acronyms the way you want them spoken.",
-    "Download your favorite results; history is only stored in this browser."
+    "Download your favorite results; history is only stored in this browser.",
+    "To sing with your own voice: clone it with Suno Voice Cloning, then pick Suno Create, Extend or Remix, put the voice ID in 'Cloned voice ID' (or click 'Use my last cloned voice') and type lyrics."
   ],
   "bestPractices": [
     "Test with a short prompt and duration first.",

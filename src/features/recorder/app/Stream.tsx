@@ -8,22 +8,28 @@ import {
 } from "./helpers/get-video-stream";
 import { Prefix } from "./helpers/prefixes";
 import { useMediaSources } from "./state/media-sources";
-import { EFFECTS_CHANGED_EVENT } from "./CameraEffects";
+import { EFFECTS_CHANGED_EVENT, EYE_COMPARE_EVENT, EYE_STATUS_EVENT } from "./CameraEffects";
 // @ts-expect-error JS module without types
-import { applyCameraEffects, effectsSettings, loadEffects } from "../../../lib/recorder/effects.js";
+import { applyCameraEffects, effectsSettings, getEyeSession, loadEffects } from "../../../lib/recorder/effects.js";
 
 // Browser studio addition: camera effects (blur, virtual background, touch-up) on camera sources.
 // Recorder's Mirror stays a preview-only toggle, so the effects' mirror is not used here.
 const withCameraEffects = async (stream: MediaStream, source: SelectedSource): Promise<MediaStream> => {
   if (source.type !== "camera") return stream;
   try {
-    const fx = await applyCameraEffects(stream, effectsSettings({ ...loadEffects(), mirror: false }));
+    // The experimental eye adjustment is opted into in the panel for this page only (never read from storage).
+    const fx = await applyCameraEffects(stream, effectsSettings({ ...loadEffects(), mirror: false, eyeCorrect: getEyeSession() }), {
+      onEyeStatus: (st: unknown) => window.dispatchEvent(new CustomEvent(EYE_STATUS_EVENT, { detail: st })),
+    });
+    rawCamera = stream; // the untouched camera, for "hold to see original" (preview only)
     return fx.stream as MediaStream;
   } catch (e) {
     console.error("Camera effects failed", e);
     return stream;
   }
 };
+
+let rawCamera: MediaStream | null = null;
 
 const container: React.CSSProperties = {
   flex: 1,
@@ -67,6 +73,25 @@ export const Stream: React.FC<{
   }, []);
 
   const sourceRef = useRef<HTMLVideoElement>(null);
+  // Hold-to-compare shows the untouched camera on top of the preview. It is a separate element, so the recorded track never changes.
+  const rawRef = useRef<HTMLVideoElement>(null);
+  const [showRaw, setShowRaw] = useState(false);
+  useEffect(() => {
+    const onCompare = (e: Event) => {
+      const on = (e as CustomEvent<boolean>).detail === true;
+      if (on && rawRef.current && rawCamera) {
+        rawRef.current.srcObject = new MediaStream(rawCamera.getVideoTracks());
+        rawRef.current.play().catch(() => {});
+      }
+      setShowRaw(on && !!rawCamera);
+    };
+    window.addEventListener(EYE_COMPARE_EVENT, onCompare);
+    const el = rawRef.current;
+    return () => {
+      window.removeEventListener(EYE_COMPARE_EVENT, onCompare);
+      if (el) el.srcObject = null;
+    };
+  }, []);
 
   const videoStyle: React.CSSProperties = useMemo(() => {
     return {
@@ -121,6 +146,8 @@ export const Stream: React.FC<{
     setMediaStream(prefix, { type: "loading" });
 
     const cleanup: (() => void)[] = [];
+    // Closing the recorder (or restarting the camera) while the camera is still starting must not leave a pipeline running.
+    let cancelled = false;
 
     getVideoStream({
       preferPortrait,
@@ -130,6 +157,11 @@ export const Stream: React.FC<{
     })
       .then((stream) => withCameraEffects(stream, selectedVideoSource))
       .then((stream) => {
+        if (cancelled) {
+          stream.getVideoTracks().forEach((track) => track.stop());
+          stream.getAudioTracks().forEach((track) => track.stop());
+          return;
+        }
         const videoTrack = stream.getVideoTracks()[0];
         if (!videoTrack) {
           throw new Error("No video track");
@@ -188,6 +220,7 @@ export const Stream: React.FC<{
       });
 
     return () => {
+      cancelled = true;
       cleanup.forEach((f) => f());
     };
   }, [
@@ -240,6 +273,13 @@ export const Stream: React.FC<{
   return (
     <AbsoluteFill style={container} id={prefix + "-video-container"}>
       <video ref={sourceRef} muted style={videoStyle} />
+      <video
+        ref={rawRef}
+        muted
+        playsInline
+        aria-hidden={!showRaw}
+        style={{ ...videoStyle, position: "absolute", inset: 0, margin: "auto", display: showRaw ? "block" : "none", pointerEvents: "none" }}
+      />
       {mediaStream.streamState.type === "loading" ? <Spinner /> : null}
       {mediaStream.streamState.type === "error" ? (
         <AbsoluteFill
