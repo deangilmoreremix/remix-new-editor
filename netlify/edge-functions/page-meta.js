@@ -102,7 +102,8 @@ export default async (request, context) => {
 
   let html = await response.text();
   if (page) {
-    const f = previewFacts(page, { personal: url.searchParams.has('c') });
+    const personalKeys = ['c', 'firstname', 'lastname', 'company', 'role', 'city', 'industry', 'custom1', 'custom2', 'custom3'];
+    const f = previewFacts(page, { personal: personalKeys.some((k) => url.searchParams.has(k)) });
     const title = esc(f.title);
     const description = esc(f.description);
     const ogTitle = esc(f.ogTitle);
@@ -127,7 +128,10 @@ export default async (request, context) => {
       ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
       : html;
     html = html.replace(/<\/head>/i, `    ${tags}\n  </head>`);
-    headers.set('cache-control', 'public, max-age=0, s-maxage=60');
+    // A shared cache must never hold one prospect's link as another's: a personal link (?c=) or a link carrying a person's own values
+    // (?firstname=...) is private and never stored. The head it gets is the page's generic copy either way (no prospect value is written here).
+    const personalised = personalKeys.some((k) => url.searchParams.has(k));
+    headers.set('cache-control', personalised ? 'private, no-store' : 'public, max-age=0, s-maxage=60');
   }
   headers.delete('content-length');
   return new Response(html, { status: response.status, statusText: response.statusText, headers });
