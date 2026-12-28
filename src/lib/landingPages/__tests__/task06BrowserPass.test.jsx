@@ -89,7 +89,7 @@ describe('typed phone numbers and the bottom bar', () => {
     for (const v of ['+', '+1', '+1 555', '+1 555 987', '+1 555 987 6543']) { set(v); expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ url: v })); }
     item = { ...item, url: '+1 555 987 6543' };
     act(() => r.render(<PageContext.Provider value={ctx()}><CtaButtonRow id="b0" item={item} onChange={onChange} onRemove={() => {}} /></PageContext.Provider>));
-    act(() => { root.querySelector('#b0-url').dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+    act(() => { root.querySelector('#b0-url').dispatchEvent(new window.FocusEvent('focusout', { bubbles: true })); });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ url: 'tel:+15559876543' }));
   });
   it('a stored tel: value and a still-raw typed number both render as tel:', () => {
