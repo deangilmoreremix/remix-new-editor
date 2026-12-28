@@ -814,8 +814,12 @@ export function pageRequiredProblem(data: Record<string, string>, config: Json |
       const n = (seen.get(base) ?? 0) + 1;
       seen.set(base, n);
       const token = n === 1 ? base : `${base}_${n}`;
-      const filled = (have.get(token) ?? "") !== "";
-      if (have.has(token)) overlap++;
+      // An answer is matched by its label token, or (a sender that uses the field's key, e.g. NAME / EMAIL) by the key, so that a form-style
+      // post with the wrong labels is judged by the same required boxes instead of slipping past them.
+      const keyToken = String(f?.key ?? "").trim().toUpperCase();
+      const via = have.has(token) ? token : (n === 1 && keyToken && have.has(keyToken) ? keyToken : "");
+      const filled = via !== "" && (have.get(via) ?? "") !== "";
+      if (via) overlap++;
       const conditional = f?.showIf && typeof f.showIf === "object" && (f.showIf as Json).key;
       if (f?.required === true && !conditional && !filled) missing.push(label.replace(/^your\s+/i, "") || "this field");
     }

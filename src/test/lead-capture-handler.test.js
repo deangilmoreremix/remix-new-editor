@@ -116,6 +116,24 @@ describe('lead-capture page branch (handler level)', () => {
     const r = await send({ pageId: 'pageAAAA01', data: { 'WHAT IS YOUR BIGGEST GOAL?': 'More leads' } });
     expect(r.body).toEqual({ ok: true, stored: true });
   });
+  it('a form-style post that uses the field KEYS (NAME / EMAIL) is judged by the same required boxes; a sign-up or question answer still is not', async () => {
+    const a = await send({ pageId: 'pageAAAA01', data: { NAME: 'Ann' } });
+    expect(a.status).toBe(400); expect(a.body.error).toBe('Please fill in: Email.');
+    const b = await send({ pageId: 'pageAAAA01', data: { name: 'Ann', email: 'ann@x.test' } });
+    expect(b.body).toEqual({ ok: true, stored: true });
+    expect((await send({ pageId: 'pageAAAA01', data: { 'I WANT TO SIGN UP': 'yes' } })).body).toEqual({ ok: true, stored: true });
+    expect(state.leads).toHaveLength(2);
+  });
+  it('honeypot, consent and a malformed submission id apply to an unmatched submission too (and old clients without them stay accepted)', async () => {
+    state.pages[0].config = { editor: editor(), consent: { notice: 'I agree.' } };
+    const q = { 'WHAT IS YOUR BIGGEST GOAL?': 'More leads' };
+    expect((await send({ pageId: 'pageAAAA01', data: q, consent: false })).body).toMatchObject({ ok: false, code: 'CONSENT' });
+    const hp = await send({ pageId: 'pageAAAA01', data: q, signals: { hp: 'x' } });
+    expect(hp.body).toEqual({ ok: true, stored: true }); expect(state.leads).toHaveLength(0);
+    expect((await send({ pageId: 'pageAAAA01', data: q, source: { submissionId: 'bad id!' } })).body).toEqual({ ok: true, stored: true });
+    expect(state.leads[0].source.submissionId).toBeUndefined();
+    expect((await send({ pageId: 'pageAAAA01', data: { Q2: 'a' } })).body).toEqual({ ok: true, stored: true });   // old client: no consent, no signals
+  });
   it('a hidden-field (honeypot) submission looks stored but is dropped', async () => {
     const r = await send({ pageId: 'pageAAAA01', data: GOOD, signals: { hp: 'http://spam.test' } });
     expect(r.body).toEqual({ ok: true, stored: true });
