@@ -683,3 +683,65 @@ test('the slot frees when the client gives up, or the editor cannot start', asyn
   jobs.waiting.shift().end('video');
   assert.equal((await next).status, 200);
 });
+
+test('external MCP is not offered', async (t) => {
+  const { port, pool } = await setup(t);
+  for (const path of ['/api/external-mcp', '/api/external-mcp/mcp', '/api/external-mcp/mcp?a=1', '/api/external-mcp/mcp/x']) {
+    for (const options of [{ user: 'alice' }, write('alice', { authorization: 'Bearer token' })]) {
+      assert.equal((await send(port, path, options)).status, 404, path);
+    }
+  }
+  assert.equal(pool.acquired.length, 0);
+});
+
+test('an export being downloaded no longer holds the slot', async (t) => {
+  const open = [];
+  const { port } = await setup(t, { editor: (req, res) => {
+    req.resume();
+    res.writeHead(200, { 'Content-Type': 'video/mp4' });
+    res.write('first bytes');
+    open.push(res); // and never more
+  } });
+  const stalled = request({ host: '127.0.0.1', port, path: '/export', method: 'POST', agent: false, headers: { host: HOST,
+    origin: ORIGIN, 'x-sc-user': userKey('alice'), cookie: `sc_session=${signSession('alice', SECRET)}` } });
+  stalled.on('error', () => {});
+  stalled.end('data');
+  const [response] = await once(stalled, 'response');
+  t.after(() => stalled.destroy());
+  assert.equal(response.statusCode, 200);
+  const other = request({ host: '127.0.0.1', port, path: '/export', method: 'POST', agent: false, headers: { host: HOST,
+    origin: ORIGIN, 'x-sc-user': userKey('bob'), cookie: `sc_session=${signSession('bob', SECRET)}` } });
+  other.on('error', () => {});
+  other.end('data');
+  const [next] = await once(other, 'response');
+  t.after(() => other.destroy());
+  assert.equal(next.statusCode, 200);
+});
+
+test('one still at a time per user reaches the editor', async (t) => {
+  const waiting = [];
+  const { port, seen, pool } = await setup(t, { editor: (req, res) => { req.resume(); waiting.push(res); } });
+  const first = send(port, '/render-still', write('alice'));
+  await until(() => waiting.length === 1);
+  const gone = request({ host: '127.0.0.1', port, path: '/render-still', method: 'POST', agent: false, headers: { host: HOST,
+    origin: ORIGIN, 'x-sc-user': userKey('alice'), cookie: `sc_session=${signSession('alice', SECRET)}` } });
+  gone.on('error', () => {});
+  gone.end('data');
+  await sleep(30);
+  const third = send(port, '/render-still', write('alice'));
+  const bob = send(port, '/render-still', write('bob'));
+  await until(() => waiting.length === 2);
+  await sleep(30);
+  assert.equal(seen.length, 2, 'bob does not wait for alice');
+  gone.destroy();
+  await sleep(30);
+  waiting[0].end('1');
+  waiting[1].end('b');
+  assert.equal((await first).body, '1');
+  assert.equal((await bob).body, 'b');
+  await until(() => waiting.length === 3);
+  waiting[2].end('3');
+  assert.equal((await third).body, '3');
+  assert.equal(seen.length, 3, 'the one whose client left never reached the editor');
+  await until(() => pool.held === pool.released);
+});

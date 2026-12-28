@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { Transform } from 'node:stream';
-import { createLimits, isRender, needsRoom } from './limits.mjs';
+import { createLimits, isRender, needsRoom, under } from './limits.mjs';
 import { BusyError } from './pool.mjs';
 import { signSession, userKey, verifySession, verifyToken } from './token.mjs';
 
@@ -17,6 +17,7 @@ const REOPEN = 'Reopen SmartCut to keep editing';
 const STORAGE_FULL = 'Your SmartCut storage is full. Delete some media and try again';
 const DISK_FULL = 'SmartCut is full, try again later';
 const EXPORT_BUSY = 'Another export is running, try again in a few minutes';
+const STILLS_BUSY = 'Too many previews at once, try again in a moment';
 // An answer about a job is small. More than this is not one.
 const MAX_JOB_ANSWER = 1024 * 1024;
 const POLL_MS = 5000;
@@ -219,19 +220,29 @@ export function createGate({
     if (grant === null) { refusal(req, res, 413, STORAGE_FULL); return; }
     const render = isRender(req.method, path);
     let slot;
+    let turn;
     let editor;
+    // For a request that goes no further.
+    const drop = () => {
+      slot?.finish();
+      turn?.();
+      grant?.done(false);
+    };
     try {
       if (render) {
         slot = await limits.exportStarted(userId);
-        if (!slot) { grant?.done(false); refusal(req, res, 409, EXPORT_BUSY); return; }
+        if (!slot) { drop(); refusal(req, res, 409, EXPORT_BUSY); return; }
+      }
+      if (req.method === 'POST' && under(path, '/render-still')) {
+        turn = await limits.stillTurn(userId);
+        if (!turn) { drop(); refusal(req, res, 429, STILLS_BUSY); return; }
       }
       if (!req.socket.destroyed) editor = await pool.acquire(sub);
     } catch (error) {
-      slot?.finish();
-      grant?.done(false);
+      drop();
       throw error;
     }
-    if (!editor || req.socket.destroyed) { slot?.finish(); grant?.done(false); return; }
+    if (!editor || req.socket.destroyed) { drop(); return; }
     const { port, secret: editorSecret, key } = editor;
     if (slot) pool.down(key).then(slot.finish);
     // Held until this exchange is over, however it ends: an upload or a stream can outlast the editor's idle time.
@@ -247,6 +258,7 @@ export function createGate({
       req.socket.off('close', end);
       release();
       if (!slot?.isJob()) slot?.finish();
+      turn?.();
       grant?.done(kept);
       upstream?.destroy();
       discard(req);
@@ -264,6 +276,8 @@ export function createGate({
     upstream.on('upgrade', (_response, socket) => { socket.destroy(); failed(); });
     upstream.on('response', (from) => {
       answered = true;
+      // The rendering is done; what is left is the download, which its reader could stall for as long as they like.
+      if (render === 'request') slot.finish();
       // A 101 without an Upgrade header arrives here, and must not be said to the browser.
       if (from.statusCode < 200) { from.destroy(); failed(); return; }
       kept = from.statusCode < 300;
@@ -305,6 +319,8 @@ export function createGate({
     // Genuine sessions of two users cannot both be the gate's doing, so neither is believed.
     if (!session || sessions.some((other) => other.sub !== session.sub)) { reply(req, res, 401, REOPEN, { 'x-sc-gate': 'reopen' }); return; }
     if (path.startsWith('/_gate/')) { reply(req, res, 404); return; }
+    // External MCP renders inside the editor, past the export limit, so hosted users do not get it.
+    if (under(path, '/api/external-mcp')) { reply(req, res, 404); return; }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       if (req.headers.origin !== origin) { reply(req, res, 403, 'Forbidden'); return; }
       // The tab was opened by whoever is named here; the cookie may since have become someone else's.

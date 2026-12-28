@@ -129,11 +129,11 @@ test('a job that stays running for too long is stopped', async (t) => {
 test('which requests add media, matched as the editor\'s router would', () => {
   const free = ['/api/project-store', '/api/project-store/merge', '/api/project-store/project-document/write', '/llm/v1/messages',
     '/api/agent-runs', '/api/agent-runs/x/events', '/api/external-agent/poll', '/generate/progress', '/render-still',
-    '/api/asr-models/delete', '/api/model-packs/delete', '/api/model-packs/cancel'];
+    '/api/asr-models/delete', '/api/model-packs/delete', '/api/model-packs/cancel', '/api/keys/test'];
   for (const path of free) assert.equal(needsRoom('POST', path), false, path);
   const metered = ['/upload', '/upload/', '/upload/presign', '/upload/hydrate', '/upload/multipart/init', '/upload/multipart/part',
     '/upload/multipart/complete', '/api/import-url', '/export', '/export/job', '/export/job/x/promote', '/export/stage',
-    '/render-clip', '/generate/video', '/generate/image', '/generate/voice', '/generate/sound', '/generate/music',
+    '/render-clip', '/api/keys', '/api/keys/storage/preview', '/generate/video', '/generate/image', '/generate/voice', '/generate/sound', '/generate/music',
     '/generate/subtitles', '/e2b/run', '/api/export-destinations', '/api/normalize-media', '/api/extract-audio',
     '/api/isolate-voice', '/api/external-mcp/mcp', '/api/mobile-upload', '/api/firecrawl/batch', '/anything-new',
     // none of these is an exempt route to the editor, or is one that a handler would read as something else
@@ -154,4 +154,39 @@ test('which requests render', () => {
   for (const path of ['/export/job/r1', '/export/job/r1/promote', '/export/stage', '/export/stage/x', '/exportx', '/Export',
     '/export.json', '//export', '/render-still']) assert.equal(isRender('POST', path), null, path);
   for (const method of ['GET', 'DELETE']) assert.equal(isRender(method, '/export'), null);
+});
+
+test('the other routes that render inside the editor, read as their handlers read them', () => {
+  for (const path of ['/api/external-agent/jianying-export', '/api/external-agent/x/../jianying-export',
+    '/api/external-agent//x/jianying-export', '/api/external-agent/%2e/jianying-export', '/api/external-agent\\jianying-export',
+    '/api/external-agent/jianying-export#a', '/api/agent-runs/listen', '/api/agent-runs/x/../listen', '/api/agent-runs//x/listen',
+    '/api/agent-runs/api/agent-runs/listen', '/api/resource-preview/render', '/api/resource-preview/render/x']) {
+    // "\\" straight after the mount is not a match for the editor's router, so it renders nothing
+    const want = path === '/api/external-agent\\jianying-export' ? null : 'request';
+    assert.equal(isRender('POST', path), want, path);
+  }
+  for (const path of ['/api/external-agent/poll', '/api/external-agent/jianying-export/x', '/api/agent-runs', '/api/agent-runs/listening',
+    '/api/agent-runs/abc/start', '/api/resource-preview', '/api/external-agent//[', '/api/agent-runs//[']) {
+    assert.equal(isRender('POST', path), null, path);
+  }
+});
+
+test('one still at a time for each user; the rest wait their turn', async (t) => {
+  const { limits } = make(t, { maxStillsWaiting: 2 });
+  const first = await limits.stillTurn('a');
+  const order = [];
+  const second = limits.stillTurn('a').then((done) => { order.push(2); return done; });
+  const third = limits.stillTurn('a').then((done) => { order.push(3); return done; });
+  assert.equal(await limits.stillTurn('a'), null, 'the queue is bounded');
+  (await limits.stillTurn('b'))();
+  await sleep(0);
+  assert.deepEqual(order, []);
+  first();
+  first(); // a release counts once
+  await sleep(0);
+  assert.deepEqual(order, [2]);
+  (await second)();
+  (await third)();
+  assert.deepEqual(order, [2, 3]);
+  (await limits.stillTurn('a'))();
 });

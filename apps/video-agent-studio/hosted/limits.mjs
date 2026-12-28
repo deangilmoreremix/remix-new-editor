@@ -3,12 +3,12 @@
 export const USER_QUOTA_BYTES = 1024 ** 3;
 const NEW_USER_FREE_BYTES = 1024 ** 3;
 
-const under = (path, route) => path === route || path.startsWith(`${route}/`);
+export const under = (path, route) => path === route || path.startsWith(`${route}/`);
 
 // The only writes still passed on for a user with no room left: saving projects, the editor tab's own traffic, and deleting. Anything
 // else, an editor route added later included, counts as adding media.
 const NEEDS_NO_ROOM = ['/api/project-store', '/api/agent-runs', '/api/external-agent', '/llm', '/generate/progress', '/render-still',
-  '/api/asr-models/delete', '/api/model-packs/delete', '/api/model-packs/cancel'];
+  '/api/asr-models/delete', '/api/model-packs/delete', '/api/model-packs/cancel', '/api/keys/test'];
 // Spellings that some handler behind a matching prefix might read as another path: those are never exempt.
 const ODD_PATH = /[%\\#]|\/\/|(^|\/)\.\.?(\/|$)/;
 
@@ -19,10 +19,24 @@ export function needsRoom(method, path) {
   return !NEEDS_NO_ROOM.some((route) => under(path, route));
 }
 
+// Two handlers read the path left after their mount as a URL, resolving dot segments and more. This reads it the way they do.
+function routed(path, mount, alsoStrips = '') {
+  let rest = path.slice(mount.length) || '/';
+  if (alsoStrips && rest.startsWith(alsoStrips)) rest = rest.slice(alsoStrips.length) || '/';
+  try { return new URL(rest, 'http://localhost').pathname; } catch { return null; } // the handler fails on it too
+}
+
 /** 'request' for a render that ends with its request, 'job' for one that goes on after it, null for anything else. */
 export function isRender(method, path) {
   if (method !== 'POST') return null;
-  if (under(path, '/render-clip')) return 'request';
+  if (under(path, '/render-clip') || under(path, '/api/resource-preview/render')) return 'request';
+  // A CapCut draft export renders the motion graphics; the AI agent's listening renders the timeline's sound.
+  if (under(path, '/api/external-agent')) {
+    return routed(path, '/api/external-agent') === '/jianying-export' ? 'request' : null;
+  }
+  if (under(path, '/api/agent-runs')) {
+    return routed(path, '/api/agent-runs', '/api/agent-runs') === '/listen' ? 'request' : null;
+  }
   if (!under(path, '/export') || under(path, '/export/stage')) return null;
   if (!under(path, '/export/job')) return 'request';
   return /^\/export\/job\/*$/.test(path) ? 'job' : null;
@@ -35,11 +49,12 @@ export function isRender(method, path) {
  */
 export function createLimits({
   usedBytes, quota = USER_QUOTA_BYTES, pollJob, hold, stopEditor, known, freeBytes, now = Date.now, cacheMs = 10_000,
-  pollMs = 10_000, maxMs = 2 * 60 * 60 * 1000, maxPollFailures = 6,
+  pollMs = 10_000, maxMs = 2 * 60 * 60 * 1000, maxPollFailures = 6, maxStillsWaiting = 16,
 }) {
   const sizes = new Map(); // user key -> {bytes, at}
   const arriving = new Map(); // user key -> bytes promised to uploads still running
   let slot = null; // the one export or render
+  const stills = new Map(); // user key with a still in flight -> those waiting for their turn
 
   // The walk is synchronous and the user decides how long it takes, so its answer is kept for a while.
   function size(key) {
@@ -147,7 +162,29 @@ export function createLimits({
     };
   }
 
+  /**
+   * One still at a time for each user: a preview is light beside an export, so it takes no slot, but must not be piled up. Resolves,
+   * when it is this request's turn, the function that ends the turn; null if too many are waiting already.
+   */
+  function stillTurn(key) {
+    const turn = () => {
+      let over = false;
+      return () => {
+        if (over) return;
+        over = true;
+        const next = stills.get(key).shift();
+        if (next) next(turn());
+        else stills.delete(key);
+      };
+    };
+    const waiting = stills.get(key);
+    if (!waiting) { stills.set(key, []); return Promise.resolve(turn()); }
+    if (waiting.length >= maxStillsWaiting) return Promise.resolve(null);
+    return new Promise((resolve) => waiting.push(resolve));
+  }
+
   return {
+    stillTurn,
     admits: (sub) => known(sub) || freeBytes() >= NEW_USER_FREE_BYTES,
     allowUpload,
     exportStarted,

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { userKey } from './token.mjs';
+import { emptyTmp } from './users.mjs';
 
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 const ENTRY = fileURLToPath(new URL('editor.mjs', import.meta.url));
@@ -126,20 +127,23 @@ function relayOutput(streams, key, write, limit, windowMs) {
  * ended, `exited` once nothing of its user is left running. A start that fails, takes too long, is aborted through `signal` or sends
  * anything unsound is killed, and rejects after the same clean-up.
  *
- * Nothing is started until no process of the user is left (`reapUser`), whatever an earlier reap ended with.
+ * Nothing is started until no process of the user is left (`reapUser`), whatever an earlier reap ended with; the user's tmp folder
+ * is then emptied (`clearTmp`).
  *
  * The editor reports its port as one JSON line on fd 3. That is a plain pipe on purpose: Node's own IPC channel throws inside the
  * parent on a malformed message, which would let a user crash the gate.
  */
 export async function spawnEditor(user, {
   publicOrigin, signal, timeoutMs = 60_000, entry = ENTRY, nodeArgs = ['--import', 'tsx'], cwd = APP_DIR,
-  write = (text) => process.stdout.write(text), logLimit = 65_536, logWindowMs = 10_000, reapUser = reap,
+  write = (text) => process.stdout.write(text), logLimit = 65_536, logWindowMs = 10_000, reapUser = reap, clearTmp = emptyTmp,
 }) {
   const { key, uid } = user;
   assertUserUid(uid);
   const aborted = () => new Error('The editor was stopped while starting');
   if (signal?.aborted) throw aborted();
   if (!await reapUser(uid)) throw new Error(`Processes of uid ${uid} are still running`);
+  // Only now that nothing of the user runs. What an earlier editor left there would count against the quota for good.
+  await clearTmp(user);
   if (signal?.aborted) throw aborted();
   const secret = randomBytes(32).toString('base64url');
   // Detached: its own process group.

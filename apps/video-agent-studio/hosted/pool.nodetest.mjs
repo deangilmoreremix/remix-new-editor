@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, chownSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, chownSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -316,7 +316,9 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
       ${code}
       setInterval(() => {}, 1000);`);
     chmodSync(entry, 0o644);
-    const editor = spawnEditor({ key: `key${id}`, uid, dir }, { publicOrigin: 'http://127.0.0.1', entry, nodeArgs: [], cwd: dir, ...options, uid: undefined });
+    const editor = spawnEditor({ key: `key${id}`, uid, dir }, { publicOrigin: 'http://127.0.0.1', entry, nodeArgs: [], cwd: dir,
+      // These fakes share one home, and some start at the same moment; the real clean-up is for one user at a time.
+      clearTmp: async () => {}, ...options, uid: undefined });
     return { editor, uid, note: () => JSON.parse(readFileSync(join(dir, `note${id}`), 'utf8')) };
   };
   // Gone, or dead and only waiting to be reaped.
@@ -467,6 +469,27 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
     const started = start(`note(1); send('{"port":4321}');`, { reapUser: async () => false });
     await assert.rejects(started.editor, /still running/);
     assert.throws(() => started.note(), /ENOENT/);
+  });
+
+  it('empties the user\'s tmp after clearing their processes, before the editor starts', async () => {
+    const steps = [];
+    const uid = nextUid += 1;
+    const editor = await start(`send('{"port":4321}');`, {
+      uid, reapUser: async () => { steps.push('reap'); return true; }, clearTmp: async (user) => { steps.push(['tmp', user.uid]); },
+    }).editor;
+    assert.deepEqual(steps.slice(0, 2), ['reap', ['tmp', uid]]);
+    editor.kill();
+    await editor.exited;
+  });
+
+  it('really empties tmp when not told otherwise', async () => {
+    const stale = join(dir, 'tmp', 'stale');
+    mkdirSync(join(dir, 'tmp'), { recursive: true });
+    writeFileSync(stale, 'x');
+    const editor = await start(`send('{"port":4321}');`, { clearTmp: undefined }).editor;
+    assert.throws(() => readFileSync(stale), /ENOENT/);
+    editor.kill();
+    await editor.exited;
   });
 
   it('clears what is left of the user before starting an editor', async () => {

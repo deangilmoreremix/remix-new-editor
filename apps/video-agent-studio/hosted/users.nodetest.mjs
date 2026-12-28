@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { userKey } from './token.mjs';
-import { migrateShared, openUsers } from './users.mjs';
+import { emptyTmp, migrateShared, openUsers } from './users.mjs';
 
 const mode = (p) => lstatSync(p).mode & 0o777;
 const read = (p) => readFileSync(p, 'utf8');
@@ -198,6 +198,35 @@ describe('user folders', () => {
     assert.equal(users.usedBytes(a.key), 10);
     assert.equal(users.usedBytes(a.key, { maxEntries: 5 }), Infinity);
     assert.equal(users.usedBytes(a.key, { maxMs: -1 }), Infinity);
+  });
+
+  it('empties a user\'s tmp without following links', async () => {
+    const chowned = [];
+    const users = open();
+    const a = users.ensure('a');
+    const tmp = join(a.dir, 'tmp');
+    const outside = join(base, 'outside');
+    mkdirSync(outside);
+    writeFileSync(join(outside, 'kept'), 'x');
+    writeFileSync(join(a.dir, 'data', 'kept'), 'x');
+    symlinkSync(outside, join(tmp, 'dir'));
+    symlinkSync(join(outside, 'kept'), join(tmp, 'file'));
+    mkdirSync(join(tmp, 'sub', 'deeper'), { recursive: true });
+    symlinkSync(outside, join(tmp, 'sub', 'deeper', 'dir'));
+    writeFileSync(Buffer.concat([Buffer.from(`${tmp}/`), Buffer.from([0xff])]), 'x');
+    execFileSync('/bin/sh', ['-c', 'i=0; while [ $i -lt 25 ]; do mkdir "$0" && cd -P "$0" || exit 1; i=$((i+1)); done', 'd'.repeat(200)],
+      { cwd: tmp });
+    await emptyTmp(a, (...args) => chowned.push(args));
+    assert.deepEqual(readdirSync(tmp), []);
+    assert.deepEqual(chowned, [[tmp, a.uid, a.uid]]);
+    assert.deepEqual(readdirSync(outside), ['kept']);
+    assert.deepEqual(readdirSync(join(a.dir, 'data')), ['kept']);
+
+    rmSync(tmp, { recursive: true });
+    symlinkSync(outside, tmp);
+    await emptyTmp(a, () => {});
+    assert.ok(lstatSync(tmp).isDirectory());
+    assert.deepEqual(readdirSync(outside), ['kept']);
   });
 
   it('knows who is new, and how much disk is free', () => {

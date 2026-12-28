@@ -1,8 +1,10 @@
 // Each SmartCut user gets a permanent Linux user ID and a folder only that ID can read. The gate runs as root and owns everything here
 // except the inside of <root>/users/<key>, which belongs to its user and must be treated as hostile (links, odd names).
+import { execFile } from 'node:child_process';
 import { chmodSync, closeSync, fsyncSync, lchownSync, lstatSync, mkdirSync, opendirSync, openSync, readdirSync, readFileSync, renameSync,
   rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { userKey } from './token.mjs';
 
 const KEEP = new Set(['users', 'unassigned', 'registry.json']);
@@ -81,6 +83,18 @@ function bytesIn(path, budget) {
   } finally {
     dir?.closeSync();
   }
+}
+
+/**
+ * Removes everything in a user's tmp folder, where an editor that was killed leaves its half-made files. Only call this while none
+ * of the user's processes run. The work is root's, in a folder the user controls, so it is left to `rm`, which removes links without
+ * following them and copes with names and depths that Node's own removal does not.
+ */
+export async function emptyTmp({ dir, uid }, chown = lchownSync) {
+  const tmp = join(dir, 'tmp');
+  await promisify(execFile)('/bin/rm', ['-rf', '--', tmp], { timeout: 60_000 });
+  mkdirSync(tmp, { mode: 0o700 });
+  chown(tmp, uid, uid);
 }
 
 export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
