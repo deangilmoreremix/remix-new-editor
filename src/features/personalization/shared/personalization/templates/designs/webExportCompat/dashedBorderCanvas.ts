@@ -10,8 +10,12 @@
  *  - the pattern starts at the end of the top-left corner (the canvas `roundRect` start point), running clockwise;
  *  - a box WITHOUT rounded corners is different: every side is its own line (dashes at both ends, the gap refitted to the side's whole length, open path),
  *    clipped to the mitred quarter of the ring; round dots run from half a width in from each corner.
- * Measured agreement (per box, pixels differing by more than 40 summed RGB): dashed worst 40 (rounded) and 84 (square), dotted a few hundred to about
- * 1900 (the dot positions are right to a fraction of a pixel, which is all the edge pixels of a dot show).
+ * Dotted rule (final50): the dot count is the closed fit of the INTEGER length (`floor(Skia length)`), and the pitch is that length / count minus 0.01 px
+ * (Blink's `kEpsilon`; the earlier "floor(length) - 1" was this epsilon times about a hundred dots). On a square box the bottom and left sides are drawn
+ * in reading order, so the epsilon accumulates from the other corner.
+ * Measured agreement (per box, pixels differing by more than 40 summed RGB): dashed worst 40 (rounded) and 84 (square); dotted rounded 4 to 12 px wide:
+ * 0 to 10 (even widths), about 100 (odd widths: the top row of each dot differs by 14 levels), square 40 to 116. Dotted of 3 px or less on a square
+ * box (pixel-snapped dashes with a length-dependent phase) and fractional box sizes are not exact.
  */
 
 type P = [number, number]
@@ -49,6 +53,9 @@ export function skiaRRectLength(w: number, h: number, r: number): number {
   return 2 * (w - 2 * rr) + 2 * (h - 2 * rr) + 4 * skiaQuarterLength(rr)
 }
 
+/** Blink subtracts this from the dot pitch (`kEpsilon`, 1.0e-2f). */
+export const DOT_PITCH_EPSILON = 0.01
+
 export type DashKind = 'dashed' | 'dotted'
 
 /** Blink's `SelectBestDashGap` (closed path: dashes and gaps alternate all the way round; open path: both ends are dashes). */
@@ -85,7 +92,8 @@ export function dashPattern(kind: DashKind, width: number, length: number, close
   if (kind === 'dotted' && width <= 3) return { dash: width, gap: width, intervals: [width, width], round: false }
   // the path length reaches the browser's dash code as an integer
   const gap = selectBestDashGap(Math.floor(length), base.dash, base.gap, closed)
-  if (kind === 'dotted') return { dash: 0, gap: base.dash + gap, intervals: [0, base.dash + gap], round: true }
+  // Blink spaces dots one epsilon (0.01 px) closer than the fitted pitch (measured: the DOM pitch is a constant 0.0096 to 0.0114 px below length / count)
+  if (kind === 'dotted') return { dash: 0, gap: base.dash + gap - DOT_PITCH_EPSILON, intervals: [0, base.dash + gap - DOT_PITCH_EPSILON], round: true }
   return { dash: base.dash, gap, intervals: [base.dash, gap], round: false }
 }
 
@@ -193,13 +201,18 @@ export function strokeSquareBorder(ctx: CanvasRenderingContext2D, box: DashBox, 
       len = Math.floor(side.len - width)
       gap = selectBestDashGap(len, 0, 2 * width, false)
     } else gap = thin ? base.gap : selectBestDashGap(len, base.dash, base.gap, false)
+    const span = round ? side.len - width : side.len
+    let ex = sx + side.dx * span
+    let ey = sy + side.dy * span
+    // Blink draws dots on the bottom and left side in reading order (left to right, top to bottom), so the 0.01 px pitch epsilon accumulates from the other corner
+    if (round && (side.dx < 0 || side.dy < 0)) { [sx, ex] = [ex, sx]; [sy, ey] = [ey, sy] }
     t.beginPath()
     t.moveTo(sx, sy)
-    t.lineTo(sx + side.dx * (round ? side.len - width : side.len), sy + side.dy * (round ? side.len - width : side.len))
+    t.lineTo(ex, ey)
     t.lineWidth = round ? width : width * 2.2
     t.strokeStyle = color
     t.lineCap = round ? 'round' : 'butt'
-    t.setLineDash(round ? [0, gap] : [base.dash, gap])
+    t.setLineDash(round ? [0, gap - DOT_PITCH_EPSILON] : [base.dash, gap])
     t.stroke()
     t.globalCompositeOperation = 'destination-in'
     t.fillStyle = '#000'
