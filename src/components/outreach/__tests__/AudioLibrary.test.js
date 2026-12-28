@@ -153,3 +153,91 @@ describe('the audio library browser in the Audio tool (browser DOM, mocked netwo
     expect(edit().audio.duck).toEqual({ on: true, amount: 0.35 });
   });
 });
+
+describe('review fixes in the audio library browser (browser DOM, mocked network: unit-level)', () => {
+  beforeEach(() => { document.body.innerHTML = ''; closeAudioLibrary(); resetSearchState(); HTMLMediaElement.prototype.play = vi.fn(async () => {}); HTMLMediaElement.prototype.pause = vi.fn(); HTMLMediaElement.prototype.load = vi.fn(); });
+  afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); });
+
+  it('the left-out count adds up across "Show more", and a length filter is not reported as a licence exclusion', async () => {
+    let page = 0;
+    const { fetchMock } = setup();
+    fetchMock.mockImplementation(async (url) => {
+      if (!String(url).startsWith('/api/')) return json({});
+      page += 1;
+      return json(page === 1 ? { results: [hit(), hit({ id: 'n1', license: 'by-nc' })], page_count: 2 } : { results: [hit({ id: 'a3', title: 'Second' })], page_count: 2 });
+    });
+    $('[data-audio-browse-music]').click();
+    await until(() => $('[data-audio-tab="music"]')); $('[data-audio-tab="music"]').click();
+    await until(() => $('[data-audio-more]'));
+    expect(document.body.textContent).toContain('1 more result was left out because of their licence');
+    $('[data-audio-more]').click();
+    await until(() => document.querySelectorAll('[data-audio-item]').length === 2);
+    expect(document.body.textContent).toContain('1 more result was left out because of their licence'); // page 2 hid none: the first page's one is still counted
+  });
+  it('the tabs are wired to their panel and move with Left, Right, Home and End', async () => {
+    setup();
+    $('[data-audio-browse-music]').click();
+    await until(() => $('[data-audio-tab="music"]')); $('[data-audio-tab="music"]').click();
+    const panel = $('[role="tabpanel"]');
+    expect(panel).not.toBeNull();
+    expect(panel.getAttribute('aria-labelledby')).toBe($('[data-audio-tab="music"]').id);
+    expect($('[data-audio-tab="music"]').getAttribute('aria-controls')).toBe(panel.id);
+    expect($('[data-audio-tab="music"]').tabIndex).toBe(0); expect($('[data-audio-tab="sfx"]').tabIndex).toBe(-1);
+    const key = (k) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    $('[data-audio-tab="music"]').focus();
+    key('ArrowRight'); expect($('[data-audio-tab="sfx"]').getAttribute('aria-selected')).toBe('true'); expect(document.activeElement.getAttribute('data-audio-tab')).toBe('sfx');
+    key('End'); expect($('[data-audio-tab="uploaded"]').getAttribute('aria-selected')).toBe('true');
+    key('ArrowRight'); expect($('[data-audio-tab="music"]').getAttribute('aria-selected')).toBe('true'); // wraps
+    key('ArrowLeft'); expect($('[data-audio-tab="uploaded"]').getAttribute('aria-selected')).toBe('true');
+    key('Home'); expect($('[data-audio-tab="music"]').getAttribute('aria-selected')).toBe('true');
+  });
+  it('the Search button submits the form', async () => {
+    setup();
+    $('[data-audio-browse-music]').click();
+    await until(() => $('[data-audio-tab="music"]')); $('[data-audio-tab="music"]').click();
+    await until(() => $('[data-audio-query]'));
+    expect($('[data-audio-query]').form.querySelector('button').type).toBe('submit');
+  });
+  it('a tab chosen in the picker is kept when the tool redraws after something is added', async () => {
+    const { edit } = setup();
+    $('[data-audio-browse-sfx]').click();
+    await until(() => $('[data-audio-tab="generated"]')); $('[data-audio-tab="generated"]').click();
+    await until(() => $('[data-audio-add="gen-sfx-pop-1"]')); $('[data-audio-add="gen-sfx-pop-1"]').click();
+    await until(() => (edit().audio.sfx || []).length === 1);
+    await until(() => $('[data-audio-tab="generated"]'));
+    expect($('[data-audio-tab="generated"]').getAttribute('aria-selected')).toBe('true');
+  });
+  it('an effect is placed where the playhead was when Add was pressed, not where it is when the copy finishes', async () => {
+    const { o, edit, actions } = (() => { const s = setup(); return { ...s, actions: s.o.actions }; })();
+    let resolveUpload; actions.upload = vi.fn(() => new Promise((r) => { resolveUpload = r; }));
+    let t = 4; o.now = () => t;
+    $('[data-audio-browse-sfx]').click();
+    await until(() => $('[data-audio-add]'));
+    $('[data-audio-add]').click();
+    await until(() => actions.upload.mock.calls.length === 1);
+    t = 9; resolveUpload('https://store.test/x.mp3');
+    await until(() => (edit().audio.sfx || []).length === 1);
+    expect(edit().audio.sfx[0].at).toBe(4);
+  });
+  it('"Add my own sound effect" is off at the 24-effect limit', async () => {
+    const { o } = setup();
+    o.update((e) => { e.audio.sfx = Array.from({ length: 24 }, (_, i) => ({ id: `s${i}`, src: 'https://cdn.test/s.mp3', at: i })); });
+    $('[data-audio-browse-music]').click();
+    await until(() => $('[data-audio-tab="uploaded"]')); $('[data-audio-tab="uploaded"]').click();
+    await until(() => $('[data-audio-own-sfx]'));
+    expect($('[data-audio-own-sfx]').previousElementSibling.disabled).toBe(true);
+  });
+  it('a sound being checked with Listen stops when its controls are removed', async () => {
+    const { o } = setup();
+    const players = [];
+    const RealAudio = globalThis.Audio;
+    vi.stubGlobal('Audio', function Audio(src) { const a = new RealAudio(); players.push(a); return a; });
+    o.update((e) => { e.audio.sfx = [{ id: 's1', src: 'https://cdn.test/s.mp3', at: 1 }]; });
+    $('[data-sfx-row] [data-audio-solo]').click();
+    expect(players).toHaveLength(1);
+    HTMLMediaElement.prototype.pause.mockClear();
+    $('[data-sfx-remove]').click(); // the row, and its Listen button, are gone
+    players[0].dispatchEvent(new Event('timeupdate'));
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  });
+});

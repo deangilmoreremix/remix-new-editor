@@ -7,9 +7,11 @@ import { creditsFor, attributionSummary } from '../../lib/outreach/audio/audioLi
 const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 let pickerMode = ''; // '' closed | 'music' | 'sfx' | 'replace' — kept across the tool's redraws (every change redraws it)
 let paneHandle = null;
+let pickerFresh = false; // true from the moment the picker is opened until its pane is first drawn: only then does the opened mode choose the tab
+let soloStop = null; // stops the one sound being checked with Listen (only one plays at a time)
 
 /** Close the browser (used when a project is closed, and by tests). */
-export function closeAudioLibrary() { pickerMode = ''; paneHandle?.destroy(); paneHandle = null; }
+export function closeAudioLibrary() { pickerMode = ''; pickerFresh = false; paneHandle?.destroy(); paneHandle = null; soloStop?.(); }
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 const sec = (v) => `${v.toFixed(1)} s`;
@@ -25,11 +27,15 @@ function licenceLine(a, ui) {
 function soloPreview(src, ui) {
   const b = ui.btn('Listen', { attr: 'data-audio-solo' });
   let a = null;
+  const stop = () => { if (a) { a.pause(); a.removeAttribute?.('src'); a = null; } b.textContent = 'Listen'; if (soloStop === stop) soloStop = null; };
   b.addEventListener('click', () => {
-    if (a) { a.pause(); a = null; b.textContent = 'Listen'; return; }
-    a = new Audio(src); b.textContent = 'Stop';
-    a.addEventListener('ended', () => { a = null; b.textContent = 'Listen'; });
-    a.play().catch(() => { a = null; b.textContent = 'Listen'; });
+    if (a) { stop(); return; }
+    soloStop?.(); // another sound that is playing stops first
+    a = new Audio(src); b.textContent = 'Stop'; soloStop = stop;
+    a.addEventListener('ended', stop);
+    // The tool is redrawn on every change and when another tab opens, which removes this button: its sound stops with it (nothing else could stop it).
+    a.addEventListener('timeupdate', () => { if (!b.isConnected) stop(); });
+    a.play().catch(stop);
   });
   return b;
 }
@@ -37,7 +43,7 @@ function soloPreview(src, ui) {
 export function audioLibraryControls(body, o, ui) {
   const { el, btn, slider, check, note, heading } = ui;
   const a = o.edit.audio;
-  const open = (mode) => { pickerMode = pickerMode === mode ? '' : mode; o.setTab('audio'); }; // redraws the tool
+  const open = (mode) => { pickerMode = pickerMode === mode ? '' : mode; pickerFresh = !!pickerMode; o.setTab('audio'); }; // redraws the tool
 
   body.append(heading('Background music'));
   if (a.music) {
@@ -89,7 +95,8 @@ export function audioLibraryControls(body, o, ui) {
   paneHandle?.destroy(); paneHandle = null;
   if (pickerMode) {
     const mode = pickerMode;
-    import('./AudioLibraryPane.js').then((m) => { if (paneBox.isConnected) paneHandle = m.mountAudioLibrary(paneBox, { o, ui, mode }); });
+    const fresh = pickerFresh;
+    import('./AudioLibraryPane.js').then((m) => { if (paneBox.isConnected) { pickerFresh = false; paneHandle = m.mountAudioLibrary(paneBox, { o, ui, mode, fresh }); } });
   }
 
   const credits = creditsFor(o.edit);
