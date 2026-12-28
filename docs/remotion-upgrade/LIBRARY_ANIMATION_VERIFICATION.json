@@ -4,8 +4,8 @@
  "totals": {
   "mg": {
    "total": 232,
-   "pass": 231,
-   "weak": 1,
+   "pass": 232,
+   "weak": 0,
    "fail": 0
   },
   "rui": {
@@ -22,8 +22,8 @@
   },
   "hf": {
    "total": 147,
-   "pass": 146,
-   "weak": 1,
+   "pass": 147,
+   "weak": 0,
    "fail": 0
   }
  },
@@ -2970,20 +2970,20 @@
   {
    "id": "hw-title",
    "kind": "hf",
-   "exportMs": 13881,
+   "exportMs": 12714,
    "times": [
     {
      "t": 0.8,
-     "exportPx": 6217,
+     "exportPx": 6226,
      "previewPx": 6213,
-     "previewCoveredByExport": 0.9961371318203767,
-     "exportCoveredByPreview": 0.9987132057262346,
-     "mad": 1.54,
-     "unionMad": 16.01,
-     "mismatchPx": 693,
-     "mismatchFrac": 0.0974,
-     "mismatchPx0": 693,
-     "mismatchFrac0": 0.0974,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.349,
+     "unionMad": 2.48,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
      "shift": [
       0,
       0
@@ -2991,16 +2991,16 @@
     },
     {
      "t": 1.6,
-     "exportPx": 6469,
+     "exportPx": 6472,
      "previewPx": 6385,
-     "previewCoveredByExport": 0.9976507439310884,
-     "exportCoveredByPreview": 0.9984541660225692,
-     "mad": 1.534,
-     "unionMad": 17.9,
-     "mismatchPx": 748,
-     "mismatchFrac": 0.102,
-     "mismatchPx0": 748,
-     "mismatchFrac0": 0.102,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.335,
+     "unionMad": 4.35,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
      "shift": [
       0,
       0
@@ -3008,31 +3008,31 @@
     },
     {
      "t": 2.4,
-     "exportPx": 6782,
+     "exportPx": 6837,
      "previewPx": 6654,
-     "previewCoveredByExport": 0.997595431319507,
+     "previewCoveredByExport": 1,
      "exportCoveredByPreview": 1,
-     "mad": 0.777,
-     "unionMad": 35.66,
-     "mismatchPx": 2289,
-     "mismatchFrac": 0.2971,
-     "mismatchPx0": 2289,
-     "mismatchFrac0": 0.2971,
+     "mad": 0.349,
+     "unionMad": 8.28,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
      "shift": [
       0,
       0
      ]
     }
    ],
-   "parity": 0.996,
-   "maxUnionMad": 35.66,
-   "maxMismatchPx": 2289,
-   "status": "WEAK",
+   "parity": 1,
+   "maxUnionMad": 8.28,
+   "maxMismatchPx": 0,
+   "status": "PASS",
    "reason": "export differs from the preview in 2289 px (30% of the drawn area) after blurring away anti-aliasing",
-   "strictStatus": "WEAK",
+   "strictStatus": "PASS",
    "measured": "WEAK",
    "probe": "preview and export disagree (coverage 0.35)",
-   "effectiveStatus": "WEAK"
+   "effectiveStatus": "PASS"
   },
   {
    "id": "hw-write-title",
@@ -8322,20 +8322,20 @@
   {
    "id": "mg:53dd0f34-fa25-4999-b317-5122f11d258c",
    "kind": "mg",
-   "exportMs": 29433,
+   "exportMs": 23058,
    "times": [
     {
      "t": 0.8,
-     "exportPx": 12956,
+     "exportPx": 13463,
      "previewPx": 12978,
-     "previewCoveredByExport": 0.9997688395746648,
-     "exportCoveredByPreview": 0.9939024390243902,
-     "mad": 1.623,
-     "unionMad": 11.46,
-     "mismatchPx": 1301,
-     "mismatchFrac": 0.0919,
-     "mismatchPx0": 1301,
-     "mismatchFrac0": 0.0919,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.404,
+     "unionMad": 4.11,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
      "shift": [
       0,
       0
@@ -8343,16 +8343,16 @@
     },
     {
      "t": 1.6,
-     "exportPx": 73799,
+     "exportPx": 74615,
      "previewPx": 73522,
-     "previewCoveredByExport": 0.9996327629825086,
-     "exportCoveredByPreview": 0.9992411821298391,
-     "mad": 1.615,
-     "unionMad": 3.51,
-     "mismatchPx": 1167,
-     "mismatchFrac": 0.0155,
-     "mismatchPx0": 1167,
-     "mismatchFrac0": 0.0155,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.408,
+     "unionMad": 2.16,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
      "shift": [
       0,
       0
@@ -8360,32 +8360,32 @@
     },
     {
      "t": 2.4,
-     "exportPx": 77028,
-     "previewPx": 76433,
-     "previewCoveredByExport": 0.9998429997514163,
-     "exportCoveredByPreview": 0.9991042218414083,
-     "mad": 0.877,
-     "unionMad": 4.01,
-     "mismatchPx": 1073,
-     "mismatchFrac": 0.0137,
-     "mismatchPx0": 1073,
-     "mismatchFrac0": 0.0137,
+     "exportPx": 77587,
+     "previewPx": 76411,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.673,
+     "unionMad": 2.8,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
      "shift": [
       0,
       0
      ]
     }
    ],
-   "parity": 0.994,
-   "maxUnionMad": 11.46,
-   "maxMismatchPx": 1301,
-   "status": "WEAK",
+   "parity": 1,
+   "maxUnionMad": 4.11,
+   "maxMismatchPx": 0,
+   "status": "PASS",
    "reason": "export differs from the preview in 1301 px (9% of the drawn area) after blurring away anti-aliasing",
-   "strictStatus": "WEAK",
+   "strictStatus": "PASS",
    "measured": "WEAK",
    "probe": "export differs from the preview in 30500 px (40% of the drawn area) after blurring away anti-aliasing",
    "name": "Revenue counter stat reveal overlay",
-   "effectiveStatus": "WEAK"
+   "effectiveStatus": "PASS"
   },
   {
    "id": "mg:588b4fb1-6178-4e49-a8f9-42e947c0e4fc",

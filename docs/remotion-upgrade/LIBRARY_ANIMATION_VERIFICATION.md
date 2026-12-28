@@ -13,10 +13,10 @@ Result (46 ids, `evidence/final25/sweep-h.json`): mg:c6508fa2 strict WEAK -> ful
 
 | kind | items | PASS | WEAK | FAIL |
 |---|---|---|---|---|
-| mg | 232 | 231 | 1 | 0 |
+| mg | 232 | 232 | 0 | 0 |
 | rui | 168 | 168 | 0 | 0 |
 | tpl | 118 | 118 | 0 | 0 |
-| hf | 147 | 146 | 1 | 0 |
+| hf | 147 | 147 | 0 | 0 |
 
 Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s and 2.4 s (960x540, threshold 40), parity = worst coverage, max union MAD = mean abs difference over the drawn area):
 
@@ -67,7 +67,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | hw-path-text | PASS | 781 / 3073 / 5714 | 779 / 3079 / 5720 | 1 | 7.2 |  |
 | hw-scribble-transition | PASS | 459527 / 305314 / 0 | 458951 / 304376 / 0 | 1 | 1.26 |  |
 | hw-text-cloud | PASS | 1217 / 24911 / 24606 | 1292 / 25084 / 24882 | 0.954 | 5.24 |  |
-| hw-title | WEAK | 6217 / 6469 / 6782 | 6213 / 6385 / 6654 | 0.996 | 35.66 | export differs from the preview in 2289 px (30% of the drawn area) after blurring away anti-aliasing |
+| hw-title | PASS | 6226 / 6472 / 6837 | 6213 / 6385 / 6654 | 1 | 8.28 |  |
 | hw-write-title | PASS | 415 / 1143 / 1754 | 408 / 1138 / 1739 | 1 | 4.42 |  |
 | icon-morph-beat | PASS | 12454 / 2799 / 2635 | 18160 / 5706 / 7439 | 0.626 | 12.19 |  |
 | input-feedback | PASS | 518400 / 518271 / 518197 | 518400 / 518268 / 518213 | 1 | 0.48 |  |
@@ -159,7 +159,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | mg:4de08f53-df3a-47ed-bd45-e541386b27fa (carried, not re-swept) | PASS | 422827 / 360380 / 517232 | 380245 / 329717 / 516627 | 0.925 | 1.64 |  |
 | mg:4dfa6822-7089-4908-a4e5-3e4d5720f2df (carried, not re-swept) | PASS | 3293 / 3300 / 3329 | 3256 / 3297 / 3314 | 1 | 6.04 |  |
 | mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a | PASS | 518400 / 518290 / 518130 | 518400 / 518259 / 518163 | 1 | 1.61 |  |
-| mg:53dd0f34-fa25-4999-b317-5122f11d258c | WEAK | 12956 / 73799 / 77028 | 12978 / 73522 / 76433 | 0.994 | 11.46 | export differs from the preview in 1301 px (9% of the drawn area) after blurring away anti-aliasing |
+| mg:53dd0f34-fa25-4999-b317-5122f11d258c | PASS | 13463 / 74615 / 77587 | 12978 / 73522 / 76411 | 1 | 4.11 |  |
 | mg:588b4fb1-6178-4e49-a8f9-42e947c0e4fc (carried, not re-swept) | PASS | 518400 / 518343 / 517917 | 518400 / 518330 / 517842 | 1 | 6.11 |  |
 | mg:58b32a8f-8d9e-4521-85d6-277dfb37fd68 (carried, not re-swept) | PASS | 2867 / 3096 / 6665 | 2894 / 3016 / 6574 | 1 | 26.15 |  |
 | mg:5957f338-1913-4571-8f5d-07304f691bec (carried, not re-swept) | PASS | 518400 / 518399 / 518358 | 518400 / 518400 / 518383 | 1 | 6.48 |  |

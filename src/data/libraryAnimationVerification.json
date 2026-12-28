@@ -47,6 +47,7 @@
     "hw-path-text",
     "hw-scribble-transition",
     "hw-text-cloud",
+    "hw-title",
     "hw-write-title",
     "icon-morph-beat",
     "input-feedback",
@@ -138,6 +139,7 @@
     "mg:4de08f53-df3a-47ed-bd45-e541386b27fa",
     "mg:4dfa6822-7089-4908-a4e5-3e4d5720f2df",
     "mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a",
+    "mg:53dd0f34-fa25-4999-b317-5122f11d258c",
     "mg:588b4fb1-6178-4e49-a8f9-42e947c0e4fc",
     "mg:58b32a8f-8d9e-4521-85d6-277dfb37fd68",
     "mg:5957f338-1913-4571-8f5d-07304f691bec",
@@ -666,9 +668,6 @@
     "yt-prism-title",
     "zoom-through-transition"
   ],
-  "weak": {
-    "mg:53dd0f34-fa25-4999-b317-5122f11d258c": "part of it looks different in the downloaded video (up to about 9% of the animation area differs from the preview).",
-    "hw-title": "part of it looks different in the downloaded video (up to about 30% of the animation area differs from the preview)."
-  },
+  "weak": {},
   "fail": {}
 }

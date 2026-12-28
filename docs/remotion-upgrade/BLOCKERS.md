@@ -143,3 +143,9 @@ Still open:
 - Designs: rve-masonry-gallery is below 1.0 at all six ratios on the sampled frames (0.73-0.97; the canvas falls back to DOM cards in a scaled stage or with unsupported card content); social-reel 9:16 1.52 -> 0.91 on 4 frames but frames 28, 47 and 102 of an 8-frame check are 1.05, 1.05 and 1.16; scene-gradient-text-sweep 9:16 1.56 -> 0.54 and 4:5 1.09 -> 0.58, but its entrance spring (frames 14-30) is unchanged at 1.46-1.72 (9:16) and 1.17 (4:5 frame 22).
 - Library: 663 effective pass / 2 weak / 0 fail (661 strict); hw-title and mg:53dd0f34 remain weak (causes in ANI-006).
 - Bidi: see TXT-007. WebP and 2D transitions: see EXP-016 and TRN-003.
+
+## Round 13 (final28 to final30)
+- Designs, worst frame per ratio (every 3rd frame at 16:9, 9:16, 1:1; every 6th at 4:5, 4:3, 21:9): social-reel 0.20-0.54; scene-gradient-text-sweep 0.18-0.60 over its design frames; rve-masonry-gallery 0.74-0.98. Not fixed: scene-gradient-text-sweep 9:16 frames 111-126 (1.0-1.21) where the scene has ended and the headline overlay fades in at low opacity (scene-neon-sign 1.11 at 111); masonry text in a scaled stage, and cards with filter/border/box-shadow/url background still fall back; the scaled-stage masonry gain was measured only with a temporary hook; the stage-offset rounding likely applies to other scaled-stage adapters (untouched).
+- Library: see ANI-006 (665 pass / 0 weak, 663 strict).
+- Bidi: see TXT-007.
+- Chromium only; frames sampled.

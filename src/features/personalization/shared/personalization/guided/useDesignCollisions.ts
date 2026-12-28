@@ -65,6 +65,8 @@ export function useDesignCollisions(settings: PersonalizationPreviewSettings, br
       return changed
     }
     const measure = () => {
+      // A poll can fire after its document is gone (a test environment torn down, a page unloading): nothing to measure then.
+      if (typeof document === 'undefined') return
       const stage = findStage()
       if (!stage) return
       if (ingest(measureStageItems(stage, settings.width, settings.height))) setTick((n) => n + 1)
