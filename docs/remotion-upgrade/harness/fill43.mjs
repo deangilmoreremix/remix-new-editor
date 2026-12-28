@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 const text = process.argv[2].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
 const mode = process.argv[3] ?? 'char'
 const HIDE = { businessName: { visible: false }, headline: { visible: false }, offer: { visible: false }, cta: { visible: false }, tagline: { visible: false }, logo: { visible: false }, productImage: { visible: false }, serviceImage: { visible: false } }
-const c = { id: 'x', aspect: '16:9', frame: 90, brand: { businessName: '', headline: text, offer: '', cta: '' }, layerPatch: { ...HIDE, headline: { visible: true, color: '#ffffff', x: 0.5, y: 0.45, scale: 0.09, animation: 'none', typography: { outline: { color: '#ff0000', width: 0.05 } }, ...(mode === 'plain' ? {} : { motion: { stagger: mode } }) } } }
+const c = { id: 'x', aspect: '16:9', frame: 90, brand: { businessName: '', headline: text, offer: '', cta: '' }, layerPatch: { ...HIDE, headline: { visible: true, color: '#ffffff', x: 0.5, y: 0.45, scale: 0.09, animation: 'none', typography: { outline: { color: '#ff0000', width: 0.05 } }, ...(mode === 'plain' ? {} : (mode === 'wordanim' ? { animation: 'slide-up' } : { motion: { stagger: mode } })) } } }
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 const p = await b.newPage({ viewport: { width: 1000, height: 1200 } })
 await p.goto(`http://localhost:${process.env.PORT ?? 5484}/`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.__ready === true)

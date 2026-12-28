@@ -64,6 +64,21 @@ export function mergeUnitRuns(us: ReadonlyArray<MixedUnit>): MixedUnit[] {
   return out
 }
 
+/**
+ * Words of one row (final52): neighbouring words with the same fade are written as ONE tspan, the spaces between them inside it. One tspan per word breaks the
+ * shaping run of the SVG image (the kerning across the word gap and the Latin/Hebrew run order), so a settled word entrance drifted 1 px against the real text
+ * (`abc, (d) abc 1,234.5` in Hebrew: 1415 hot px). Where the fades differ (entrance in progress) the words stay apart with the space outside, as before.
+ */
+export function mergeWordRuns(ws: ReadonlyArray<{ text: string; opacity: number }>): Array<{ text: string; opacity: number; gapBefore: boolean }> {
+  const out: Array<{ text: string; opacity: number; gapBefore: boolean }> = []
+  ws.forEach((w, k) => {
+    const last = out[out.length - 1]
+    if (last && last.opacity === w.opacity) last.text += ' ' + w.text
+    else out.push({ text: w.text, opacity: w.opacity, gapBefore: k > 0 })
+  })
+  return out
+}
+
 /** `dy` for one tspan so it sits `lift` px lower than the baseline (each tspan shifts the ones after it, so only the CHANGE from the previous one is applied). */
 export function liftShift(lift: number | undefined, prev: number | undefined): { dy?: number } {
   const d = Math.round(((lift ?? 0) - (prev ?? 0)) * 100) / 100
@@ -972,8 +987,8 @@ export const OutlineStrokeUnderlay: React.FC<{
                 )
               }
               return (
-                <text key={i} x={x + pad} y={baseline(i) + pad} transform={oblique ? obliqueTransform(x + pad, baseline(i) + pad) : undefined} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? rowWords(line, i).map((w, k) => (
-                  <React.Fragment key={k}>{k > 0 ? ' ' : null}<tspan fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan></React.Fragment>
+                <text key={i} x={x + pad} y={baseline(i) + pad} transform={oblique ? obliqueTransform(x + pad, baseline(i) + pad) : undefined} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? mergeWordRuns(rowWords(line, i)).map((w, k) => (
+                  <React.Fragment key={k}>{w.gapBefore ? ' ' : null}<tspan fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan></React.Fragment>
                 )) : carried[i] ? carried[i] + line : line || ' '}</text>
               )
             })}
