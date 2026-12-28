@@ -302,7 +302,7 @@ export class MediaDetailView {
          </div>`
       : `<div class="mdv-media-wrap">
            <div class="mdv-media-inner">
-             <img src="${escapeHtml(this.mediaUrl)}" alt="${escapeHtml(this.title || 'Preview')}" class="mdv-media-element" loading="eager" />
+             ${this.mediaUrl ? `<img src="${escapeHtml(this.mediaUrl)}" alt="${escapeHtml(this.title || 'Preview')}" class="mdv-media-element" loading="eager" />` : ''}
            </div>
            ${this.model ? `<div class="mdv-model-badge">${escapeHtml(this.model)}</div>` : ''}
          </div>`;

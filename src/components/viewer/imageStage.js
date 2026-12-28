@@ -72,6 +72,7 @@ export function createImageStage({ url, alt = '' } = {}) {
     state.native = false;
     missing.hidden = true;
     img.src = next;
+    paint();
     root.dispatchEvent(new CustomEvent('ims:change', { detail: next }));
   };
   const reset = () => { state.native = false; state.view = { ...VIEW_DEFAULTS }; state.picture = normalizePicture(); showPanel(''); paint(); };

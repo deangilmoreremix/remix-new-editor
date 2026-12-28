@@ -7,6 +7,7 @@ import { MediaDetailView } from './MediaDetailView.js';
 import { findItem } from '../lib/viral/findItem.js';
 import { getPreviewMedia } from '../lib/viral/previewMedia.js';
 import { openViralViewer } from './viewer/openViralViewer.js';
+import { sourceLink } from '../lib/viral/sourceLink.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { createStudioPromoButton } from './studio/studioPromoButton.js';
@@ -817,7 +818,7 @@ export function SmartVideoViral() {
               <button class="copy-prompt-btn btn-primary-modern" data-id="${item.imglumeId}" title="Copy prompt to clipboard">Copy Prompt</button>
               <button class="personalize-demo-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Personalize this demo for a business" aria-haspopup="dialog">Personalize This Demo</button>
               <button class="create-style-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Create this style in studio">Create This Style</button>
-              ${item.source?.url || item.curation?.recordUrl ? `<a href="${escapeHtml(item.source?.url || item.curation?.recordUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary-modern" title="View source post">Source</a>` : ''}
+              ${sourceLink(item.source?.url || item.curation?.recordUrl)}
             </div>
          </div>
        </div>

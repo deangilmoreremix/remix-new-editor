@@ -40,7 +40,8 @@ export function buildImageActions({ item, getUrl, sourceUrl, onCreateStyle, toas
   async function webUrl() {
     const url = getUrl();
     if (isWeb(url)) return url;
-    if (!uploads.has(url)) uploads.set(url, await d.uploadImage(url));
+    // Held as soon as it starts, so a second click waits for the same upload; a failed one is forgotten.
+    if (!uploads.has(url)) uploads.set(url, Promise.resolve(d.uploadImage(url)).catch((err) => { uploads.delete(url); throw err; }));
     return uploads.get(url);
   }
   const withWebUrl = (then) => async () => {

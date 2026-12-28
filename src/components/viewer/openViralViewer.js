@@ -65,6 +65,8 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
       const address = view.stage.getUrl();
       // The picture itself, read through the app when its host refuses the browser; the address if that fails too.
       const imageBlob = /^https?:/i.test(address) ? await pictureFetch(address).then((r) => (r.ok ? r.blob() : null)).catch(() => null) : null;
+      // Closed or stepped on while loading.
+      if (view.stage?.getUrl() !== address) return;
       openPhotoEditor({
         ...(imageBlob ? { imageBlob } : { imageUrl: address }),
         title: item.title,

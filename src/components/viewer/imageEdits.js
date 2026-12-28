@@ -161,7 +161,7 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
       case 'ai': {
         const mine = generation;
         d.openAiEditor({ url, onApply: (result) => { if (mine === generation) apply(result.dataUrl, { isCutout: result.transparent }); } })
-          .then((close) => { closeEditor = close; })
+          .then((close) => { if (mine === generation) closeEditor = close; else close?.(); })
           .catch((err) => { console.warn('[image viewer] editor failed to open', err); toast('The image editor could not open.'); });
         break;
       }
