@@ -17,7 +17,7 @@ import { createInteractionQueue } from '../lib/landingPages/interactive/interact
 import { visitSession } from '../lib/landingPages/visitSession.js';
 import { clickEvent } from '../lib/landingPages/clickTracking.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
-import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
+import { tokensFromQuery, sanitizeConfig, fillTokens } from '../lib/landingPages/templates.js';
 import { publicQualification } from '../lib/landingPages/enhance/formRules.js';
 import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
 import { claimedSlug } from '../lib/landingPages/enhance/publishing.js';
@@ -94,7 +94,8 @@ export async function mountVideoPage(container, id, deps = {}) {
   }
   const tokens = { ...fromUrl, ...fromContact };
 
-  document.title = page.title || 'Video';
+  // The tab title never shows a raw {{token}}: it is filled from this link's own values (or the fallback), else left out.
+  document.title = fillTokens(page.title || '', tokens).replace(/\{\{|\}\}/g, '') || 'Video';
   // Same consent rules as the /watch analytics: with Do-Not-Track, Global Privacy Control or consent=off nothing is recorded; with an
   // essential-only choice events are counted but not tied to the contact. The page itself still personalizes and the lead form still works.
   const consent = (deps.consent || consentMode)();

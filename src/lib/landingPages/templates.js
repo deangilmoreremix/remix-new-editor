@@ -313,7 +313,13 @@ export const getTemplate = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLAT
 export function safeUrl(value) {
   const s = String(value ?? '').trim();
   if (!s || s.length > 2048) return '';
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(s)) return '';
+  if (/^https?:\/\//i.test(s)) {
+    // Checked with the URL parser, not just the first letters: a link that does not parse, or whose scheme is anything but http(s), is dropped.
+    try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname ? s : ''; } catch { return ''; }
+  }
+  if (/^(mailto:|tel:)/i.test(s)) return s;
   return '';
 }
 
@@ -802,10 +808,18 @@ export function formatDuration(seconds) {
 export function fillTokens(text, tokens = {}) {
   return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
     const v = tokens[key];
-    if (v != null && String(v).trim() !== '') return String(v).trim();
-    return fallback != null ? fallback.trim() : '';
+    if (v != null && cleanTokenValue(v) !== '') return cleanTokenValue(v);
+    return fallback != null ? cleanTokenValue(fallback) : '';
   });
 }
+
+/**
+ * A prospect's value is plain words: braces and accent markers inside it are removed (so a value such as "Acme {{secret}}" can never
+ * show a raw token or be read as one), as are control characters and the bidi override marks that can flip the text around it.
+ * Right-to-left words, emoji and quotes are kept (the renderer escapes them).
+ */
+// eslint-disable-next-line no-control-regex
+const cleanTokenValue = (v) => String(v).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\{\{|\}\}|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
 
 /**
  * Fill tokens inside a link or picture address. A whole-URL token (their logo, picture, video, website, button link)

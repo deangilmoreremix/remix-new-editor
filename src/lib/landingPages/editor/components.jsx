@@ -27,10 +27,21 @@ import { EmbedFrame } from './embedPlayer.jsx';
 
 const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
 
+/** {{sender}} and {{brand}}: the sender's own business name from the page's public settings (never the private business profile). */
+const ownTokens = (page) => {
+  const c = page?.config && typeof page.config === 'object' ? page.config : {};
+  const out = {};
+  const sender = String(c.sender?.name || '').trim(); const brand = String(c.brand?.name || '').trim();
+  if (sender) out.sender = sender; else if (brand) out.sender = brand;
+  if (brand) out.brand = brand;
+  return out;
+};
+
 export function useTokens() {
   const { tokens, page } = usePage();
-  const own = { ...tokens, duration: '' };
-  return (s) => fillTokens(String(s ?? ''), own, page);
+  // Page-owned tokens always win over a prospect's values, so a prospect can never speak as the sender.
+  const own = { ...tokens, sender: '', brand: '', ...ownTokens(page), duration: '' };
+  return (s) => fillTokens(String(s ?? ''), own);
 }
 
 /** Text with [[accent]] markers: the marked words get the accent style. */
