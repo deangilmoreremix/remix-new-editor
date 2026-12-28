@@ -137,7 +137,12 @@ export function buildProposals(profile, puckData, opts = {}) {
     if (isSenderOwnedPath(o.path) || (o.also || []).some((a) => isSenderOwnedPath(a.path))) return;   // never a sender-owned destination (see SENDER_OWNED_KEY)
     const old = getAt(puckData, o.path);
     const also = (o.also || []).map((a) => ({ ...a, old: getAt(puckData, a.path) }));
-    if (!same(old, o.next) || also.some((a) => !same(a.old, a.next))) out.push(proposal({ old, ...o, ...(also.length ? { also } : {}) }));
+    if (!same(old, o.next) || also.some((a) => !same(a.old, a.next))) {
+      // `opts.original` (the design's own starting data): wording the owner already changed from the design's text is theirs, so a profile change to it is offered but never ticked by default.
+      const orig = opts.original ? getAt(opts.original, o.path) : undefined;
+      const theirs = o.group === 'copy' && typeof old === 'string' && old.trim() && typeof orig === 'string' && old !== orig;
+      out.push(proposal({ old, ...o, ...(theirs ? { warnings: [...(o.warnings || []), 'You changed these words. Applying this replaces them.'] } : {}), ...(also.length ? { also } : {}) }));
+    }
   };
 
   // ---- brand slots (the same slots applyCustomerToPuck owns)
