@@ -6,7 +6,7 @@
 // never leaves it and there are no credits. Respellings are what the person types: nothing is guessed.
 import {
   LOCAL_MODEL, LOCAL_VOICE_OPTIONS, VOICEOVER_LINES, MIN_SPEED, MAX_SPEED, clampSpeed, localVoiceId, localLanguageSupport,
-  deviceAdvice, probeDevice, parseRespellings, respellingsToText, respellingsFor, spokenText, sizeNote, modelStatus, removeModel,
+  deviceAdvice, probeDevice, probeDeviceAsync, localVoiceStatus, onLocalVoiceStatus, cancelLocalVoice, parseRespellings, respellingsToText, respellingsFor, spokenText, sizeNote, modelStatus, removeModel,
   clearLocalGreetings, splitSegments, renderSegments, replaceSegment, joinSegments, placementReport,
 } from '../../lib/outreach/localVoiceover.js';
 
@@ -18,8 +18,29 @@ import {
  */
 export function createLocalVoicePanel(o) {
   const { el, button } = o.ui;
-  const state = { status: null, note: '', segments: null, busy: false };
-  const device = () => deviceAdvice(o.device || probeDevice());
+  const state = { status: null, note: '', segments: null, busy: false, probe: null, probing: false, live: null };
+  // The sync probe cannot tell a real GPU from `navigator.gpu` merely existing; the model manager's detector can. Asked once, on first render.
+  const device = () => deviceAdvice(o.device || state.probe || probeDevice());
+  function ensureProbe() {
+    if (o.device || state.probe || state.probing) return;
+    state.probing = true;
+    probeDeviceAsync().then((p) => { state.probe = p; }).catch(() => { state.probe = probeDevice(); }).finally(() => { state.probing = false; if (state.live?.isConnected) o.rerender(); });
+  }
+
+  // Download / load / speaking progress, updated in place (a full rerender per progress event would rebuild the whole step).
+  function paintLive() {
+    const box = state.live;
+    if (!box?.isConnected) return;
+    const s = localVoiceStatus();
+    box.hidden = s.phase === 'idle';
+    if (box.hidden) return;
+    const pct = Math.round(Math.max(0, Math.min(1, s.fraction)) * 100);
+    box.querySelector('[data-local-voice-progress-text]').textContent = `${s.message || (s.phase === 'speaking' ? 'Speaking…' : 'Preparing…')}${s.device ? ` (${s.device === 'webgpu' ? 'graphics card' : 'processor'})` : ''}`;
+    const bar = box.querySelector('[data-local-voice-progress-bar]');
+    bar.style.width = `${pct}%`; bar.parentElement.setAttribute('aria-valuenow', String(pct));
+    box.setAttribute('data-local-voice-phase', s.phase);
+  }
+  onLocalVoiceStatus(() => paintLive());
 
   async function refreshStatus() { state.status = await modelStatus(); o.rerender(); }
 
@@ -96,6 +117,7 @@ export function createLocalVoicePanel(o) {
     box.setAttribute('data-local-voice', '');
     const lang = localLanguageSupport(draft.language);
     const dev = device();
+    ensureProbe();
     box.appendChild(el('p', 'text-xs text-white/60', `Free voice that runs in this browser (${LOCAL_MODEL.name}, ${LOCAL_MODEL.licence}). No credits. ${LOCAL_MODEL.languages.join(' and ')} only.`));
     if (!lang.ok) { const w = el('p', 'text-xs text-amber-300', lang.reason); w.setAttribute('data-local-voice-language', ''); box.appendChild(w); }
     if (dev.message) { const w = el('p', `text-xs ${dev.level === 'unsupported' ? 'text-red-300' : 'text-amber-300'}`, dev.message); w.setAttribute('data-local-voice-device', dev.level); box.appendChild(w); }
@@ -141,6 +163,19 @@ export function createLocalVoicePanel(o) {
       });
       box.append(el('div', 'text-xs font-semibold text-secondary', `Only for ${[pc.firstName, pc.lastName].filter(Boolean).join(' ') || pc.email || 'this prospect'} (wins over the list above)`), one);
     }
+
+    // Live progress of the model download, the load from the browser's saved copy, and each sentence. Hidden when nothing is running.
+    const live = el('div', 'flex flex-col gap-1.5 rounded-xl border border-primary/30 bg-primary/5 p-3');
+    live.setAttribute('data-local-voice-live', ''); live.hidden = true; live.setAttribute('role', 'status');
+    const track = el('div', 'h-1.5 w-full overflow-hidden rounded-full bg-white/10'); track.setAttribute('role', 'progressbar'); track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100');
+    const fill = el('div', 'h-full bg-primary'); fill.setAttribute('data-local-voice-progress-bar', ''); fill.style.width = '0%'; track.appendChild(fill);
+    const liveText = el('span', 'flex-1 text-xs text-white/80'); liveText.setAttribute('data-local-voice-progress-text', '');
+    const stop = button('Stop', { small: true }); stop.setAttribute('data-local-voice-cancel', ''); stop.addEventListener('click', () => cancelLocalVoice());
+    const liveRow = el('div', 'flex items-center gap-2'); liveRow.append(liveText, stop);
+    live.append(liveRow, track);
+    box.appendChild(live);
+    state.live = live;
+    Promise.resolve().then(paintLive);
 
     // Model download and cache controls.
     const model = el('div', 'flex flex-wrap items-center gap-2 text-[11px] text-white/55');

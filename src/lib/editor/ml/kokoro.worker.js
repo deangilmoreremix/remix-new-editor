@@ -12,6 +12,7 @@ import { KokoroTTS, env } from 'kokoro-js';
 import ortMjs from '../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url';
 import ortWasm from '../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url';
 import { LOCAL_MODELS } from './modelRegistry.js';
+import { chunkText, concatSamples, encodeWav } from '../../../cinegen/lib/local-ai/wav';
 
 env.wasmPaths = { mjs: new URL(ortMjs, self.location.href).href, wasm: new URL(ortWasm, self.location.href).href };
 
@@ -46,9 +47,17 @@ self.onmessage = async ({ data }) => {
     if (task !== 'speak') throw new Error(`Unknown task: ${task}`);
     const text = String(input.text || '').trim();
     if (!text) throw new Error('Nothing to say');
-    const audio = await tts.generate(text, { voice: input.voice || 'af_heart', speed: Number(input.speed) || 1 });
-    const wav = audio.toBlob();
-    self.postMessage({ id, type: 'done', result: { wav, duration: audio.audio.length / audio.sampling_rate } });
+    // kokoro-js cuts what it is given at about 510 phoneme tokens (a few sentences) without saying so, so a long script is spoken sentence by sentence
+    // and joined (the same split the in-page engine uses, cinegen audio-runtime kokoroRuntime).
+    const voice = input.voice || 'af_heart'; const speed = Number(input.speed) || 1;
+    const parts = chunkText(text); const out = []; let rate = 24000;
+    for (const [i, part] of parts.entries()) {
+      self.postMessage({ id, type: 'progress', stage: 'speak', model: 'kokoro', progress: i / parts.length, message: `Speaking part ${i + 1} of ${parts.length}` });
+      const a = await tts.generate(part, { voice, speed });
+      rate = a.sampling_rate; out.push(a.audio, new Float32Array(Math.round(rate * 0.12)));
+    }
+    const samples = concatSamples(out);
+    self.postMessage({ id, type: 'done', result: { wav: encodeWav(samples, rate), duration: samples.length / rate } });
   } catch (err) {
     self.postMessage({ id, type: 'error', message: String(err?.message || err) });
   }

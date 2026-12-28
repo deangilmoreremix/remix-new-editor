@@ -3,6 +3,8 @@ import type { Backend } from './catalog';
 
 export interface EnvProbe {
   hasWebGpu: boolean;
+  /** the WebGPU adapter offers `shader-f16` (the fp16 ONNX kernels, e.g. SmolLM2's q4f16 file, need it; without it they run but return empty output). Absent in older probes. */
+  hasShaderF16?: boolean;
   /** WebAssembly present */
   hasWasm: boolean;
   /** WASM SIMD validates (onnxruntime-web picks the simd build) */
@@ -28,16 +30,16 @@ export interface Capabilities extends EnvProbe {
 const SIMD_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
 
 export async function probeEnvironment(g: typeof globalThis = globalThis): Promise<EnvProbe> {
-  const nav = (g as { navigator?: Navigator & { gpu?: { requestAdapter?: () => Promise<unknown> } } }).navigator;
-  let hasWebGpu = false;
-  try { hasWebGpu = !!(nav?.gpu && await nav.gpu.requestAdapter?.()); } catch { hasWebGpu = false; }
+  const nav = (g as { navigator?: Navigator & { gpu?: { requestAdapter?: () => Promise<{ features?: { has?: (f: string) => boolean } } | null> } } }).navigator;
+  let hasWebGpu = false; let hasShaderF16 = false;
+  try { const adapter = nav?.gpu ? await nav.gpu.requestAdapter?.() : null; hasWebGpu = !!adapter; hasShaderF16 = !!adapter?.features?.has?.('shader-f16'); } catch { hasWebGpu = false; hasShaderF16 = false; }
   const wa = (g as { WebAssembly?: typeof WebAssembly }).WebAssembly;
   let hasSimd = false;
   try { hasSimd = !!wa && wa.validate(SIMD_PROBE); } catch { hasSimd = false; }
   let storage: EnvProbe['storage'];
   try { storage = await nav?.storage?.estimate?.(); } catch { storage = undefined; }
   return {
-    hasWebGpu, hasWasm: !!wa, hasSimd,
+    hasWebGpu, hasShaderF16, hasWasm: !!wa, hasSimd,
     crossOriginIsolated: !!(g as { crossOriginIsolated?: boolean }).crossOriginIsolated,
     hasSharedArrayBuffer: typeof (g as { SharedArrayBuffer?: unknown }).SharedArrayBuffer !== 'undefined',
     hasIndexedDb: typeof (g as { indexedDB?: unknown }).indexedDB !== 'undefined',

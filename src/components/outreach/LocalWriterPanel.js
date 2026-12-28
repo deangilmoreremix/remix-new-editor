@@ -9,22 +9,29 @@
 //   - Nothing is used or sent automatically: a draft sits in a box until you press "Use this draft"; this panel never sends anything.
 //   - The download is yours to start: it shows the size and licence, a progress bar, Cancel, and a Delete button removes it from this device.
 //   - A device that cannot run it well gets the built-in templates and a plain message, not a slow model.
-//   - No paid service is called and no credits are used. The only network request is the one that fetches the model files from huggingface.co.
-import { LOCAL_TASKS, LOCAL_TASK_IDS, collectFacts, writeLocalDraft } from '../../lib/outreach/localWriter.js';
+//   - No paid service is called and no credits are used. The only network requests fetch the model files (huggingface.co) and the ONNX Runtime WebAssembly files (cdn.jsdelivr.net).
+import { LOCAL_TASKS, LOCAL_TASK_IDS, collectFacts, writeLocalDraft, fitText, spokenScript, tokenizeCompany } from '../../lib/outreach/localWriter.js';
 import { templateDraft } from '../../lib/outreach/localWriterFallback.js';
 import { LOCAL_MODEL_ID, localRuntime, assessDevice, makeGenerator } from '../../lib/outreach/localLlm.js';
 import { clock } from '../../lib/outreach/transcript.js';
 
 const fmtMb = (b) => `${Math.max(1, Math.round(b / 1048576))} MB`;
+// The browser's own words for a dropped connection are "network error" / "Failed to fetch": say what happened and what to do.
+const friendly = (err) => (/network|failed to fetch|load failed|connection|timed? ?out/i.test(String(err?.message)) ? 'The download was interrupted by a network problem. Nothing was kept. Check your connection and press Download to try again.' : (err?.message || 'The download failed.'));
+const FORCE_KEY = 'ov-local-writer-force-v1';
+const rememberedForce = () => { try { return globalThis.localStorage?.getItem(FORCE_KEY) === '1'; } catch { return false; } };
+const rememberForce = (on) => { try { if (on) globalThis.localStorage?.setItem(FORCE_KEY, '1'); else globalThis.localStorage?.removeItem(FORCE_KEY); } catch { /* storage blocked: it is asked again next time */ } };
 const asMs = (at) => { const [m, s] = String(at).split(':').map(Number); return ((m || 0) * 60 + (s || 0)) * 1000; };
 
 /**
- * @param {{ getDraft:()=>object, applyDraft:(task:string, text:string, chapters:{at:string,title:string}[]|null)=>void, rerender:()=>void, ui:{el:Function,button:Function,field:Function} }} o
+ * `speak(text) -> Promise<Blob>` is optional: the app's free local voice (Kokoro, localVoiceover.speakLocal). When given, a script can be heard before it is used.
+ * @param {{ getDraft:()=>object, applyDraft:(task:string, text:string, chapters:{at:string,title:string}[]|null)=>void, rerender:()=>void, ui:{el:Function,button:Function,field:Function}, speak?:(text:string, o:{signal:AbortSignal})=>Promise<Blob> }} o
  */
-export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
+export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui, speak }) {
   const { el, button } = ui;
   const s = {
-    open: false, task: 'script', contactId: '', notes: '', language: 'English', useName: true,
+    open: false, task: 'script', contactId: '', notes: '', tone: '', language: 'English', useName: true, variant: 0,
+    audio: null, speaking: false, speakAbort: null,
     env: null, // { assess, installed, installedBytes, status, progress, error } filled by refresh()
     force: false, busy: false, note: '', result: null, checked: false, abort: null, runtime: null,
   };
@@ -37,6 +44,8 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
       const assess = assessDevice(caps, { deviceMemory: globalThis.navigator?.deviceMemory ?? null }, r.model);
       await r.rt.manager.refresh();
       const st = r.rt.manager.state(LOCAL_MODEL_ID);
+      // "Try the model anyway" is a choice the person made once on a processor-only device: remember it while the model is on this device, so a later visit does not ask again.
+      if (st?.status === 'installed' && assess.mode === 'templates' && assess.canTry && rememberedForce()) s.force = true;
       s.env = { assess, status: st?.status || 'not-installed', progress: st?.progress || 0, loaded: st?.loadedBytes || 0, total: st?.totalBytes || 0, installedBytes: st?.installedBytes || 0, error: st?.error || '' };
     } catch (err) {
       s.env = { assess: { mode: 'templates', canTry: false, message: 'The local model code could not be loaded here. The built-in templates are used instead.' }, status: 'unavailable', progress: 0, error: err?.message || '' };
@@ -47,33 +56,33 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
   async function download() {
     const r = s.runtime; if (!r) return;
     s.note = '';
-    const unsub = r.rt.manager.subscribe(() => { const st = r.rt.manager.state(LOCAL_MODEL_ID); if (st && s.env) { Object.assign(s.env, { status: st.status, progress: st.progress, loaded: st.loadedBytes, total: st.totalBytes, error: st.error || '' }); rerender(); } });
+    const unsub = r.rt.manager.subscribe(() => { const st = r.rt.manager.state(LOCAL_MODEL_ID); if (st && s.env) { Object.assign(s.env, { status: st.status, progress: st.progress, loaded: st.loadedBytes, total: st.totalBytes, installedBytes: st.installedBytes || s.env.installedBytes || 0, error: st.error || '' }); rerender(); } });
     try {
       // `acceptedLicence` is passed only by this click, after the size, source and licence were shown above the button.
       await r.rt.manager.download(LOCAL_MODEL_ID, { acceptedLicence: true, backend: s.env?.assess?.backend || undefined });
       s.note = 'The model is on this device. Nothing is written until you press Write.';
     } catch (err) {
-      s.note = err?.name === 'AbortError' ? 'Download cancelled. Nothing was kept.' : (err?.message || 'The download failed.');
+      s.note = err?.name === 'AbortError' ? 'Download cancelled. Nothing was kept.' : friendly(err);
     } finally { unsub(); await refresh(); }
   }
   const cancelDownload = () => { s.runtime?.rt.manager.cancel(LOCAL_MODEL_ID); };
   async function removeModel() {
-    try { await s.runtime.rt.manager.remove(LOCAL_MODEL_ID); s.note = 'The model was deleted from this device. You will be asked before it downloads again.'; } catch (err) { s.note = err?.message || 'Could not delete it.'; }
+    try { await s.runtime.rt.manager.remove(LOCAL_MODEL_ID); s.force = false; rememberForce(false); s.note = 'The model was deleted from this device. You will be asked before it downloads again.'; } catch (err) { s.note = err?.message || 'Could not delete it.'; }
     await refresh();
   }
 
-  async function write(useModel) {
+  async function write(useModel, variant = 0) {
     const draft = getDraft();
     const contact = (draft.contacts || []).find((c) => String(c.id) === String(s.contactId)) || {};
     const research = draft.research?.[String(contact.id)] || null;
     const { facts } = collectFacts({ contact, research });
     const lines = draft.captions?.lines || [];
     const transcript = lines.slice(0, 60).map((l) => ({ at: clock(l.startMs), text: l.text }));
-    s.busy = true; s.note = ''; s.result = null; s.checked = false; s.abort = new AbortController(); rerender();
+    s.busy = true; s.note = ''; s.result = null; s.checked = false; s.variant = variant; clearAudio(); s.abort = new AbortController(); rerender();
     try {
       if (useModel) {
         const r = s.runtime;
-        const out = await writeLocalDraft(s.task, { facts, userText: s.notes, language: s.language, useName: s.useName, transcript }, { generate: makeGenerator(r), signal: s.abort.signal });
+        const out = await writeLocalDraft(s.task, { facts, userText: s.notes, tone: s.tone, variant, language: s.language, useName: s.useName, transcript }, { generate: makeGenerator(r), signal: s.abort.signal });
         s.result = { ...out, source: 'model' };
       } else {
         const t = await templateDraft(s.task, { contact, research, lines });
@@ -87,9 +96,35 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
 
   const accept = () => {
     const out = s.result; if (!out) return;
-    applyDraft(out.task, out.text, out.chapters ? out.chapters.map((c) => ({ startMs: asMs(c.at), title: c.title })) : null);
-    s.note = `${LOCAL_TASKS[out.task].label} added. Nothing was sent.`; s.result = null; s.checked = false; rerender();
+    const limit = LOCAL_TASKS[out.task].limit;
+    let base = out.text;
+    if (out.task === 'intro') { // one greeting template for every prospect: the prospect it was written for must not be named in it
+      const d = getDraft(); const contact = (d.contacts || []).find((c) => String(c.id) === String(s.contactId)) || {};
+      base = tokenizeCompany(base, { contact, facts: collectFacts({ contact, research: d.research?.[String(contact.id)] || null }).facts });
+    }
+    const text = limit ? fitText(base, limit) : base;
+    applyDraft(out.task, text, out.chapters ? out.chapters.map((c) => ({ startMs: asMs(c.at), title: c.title })) : null);
+    s.note = `${LOCAL_TASKS[out.task].label} added${text.length < base.trim().length ? ` (shortened to fit the ${limit} character limit)` : ''}. Nothing was sent.`; s.result = null; s.checked = false; clearAudio(); rerender();
   };
+
+  function clearAudio() { s.speakAbort?.abort(); s.speakAbort = null; s.speaking = false; if (s.audio?.url) URL.revokeObjectURL(s.audio.url); s.audio = null; }
+  // Hand the draft to the app's free local voice and play it back. Nothing is saved or attached; the voice step does that.
+  async function hear() {
+    const out = s.result; if (!out || !speak) return;
+    const draft = getDraft();
+    const contact = (draft.contacts || []).find((c) => String(c.id) === String(s.contactId)) || {};
+    const text = spokenScript(out.text, contact, draft.fallbacks);
+    if (!text) { s.note = 'There is nothing to say yet.'; rerender(); return; }
+    clearAudio(); s.speaking = true; s.note = ''; s.speakAbort = new AbortController(); rerender();
+    try { const blob = await speak(text, { signal: s.speakAbort.signal }); s.audio = { url: URL.createObjectURL(blob), text }; }
+    catch (err) { s.note = err?.name === 'AbortError' ? 'Stopped.' : (err?.message || 'The voice could not be made.'); }
+    finally { s.speaking = false; s.speakAbort = null; rerender(); }
+  }
+  // Let go of the model's memory without deleting the download: the next draft loads it again.
+  async function freeMemory() {
+    try { s.runtime?.rt.client.dispose(); s.note = 'Memory released. The model stays downloaded and loads again for the next draft.'; } catch (err) { s.note = err?.message || 'Could not release it.'; }
+    rerender();
+  }
 
   function render() {
     const box = el('div', 'flex flex-col gap-3 rounded-xl border border-white/10 p-3');
@@ -115,7 +150,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
       dev.setAttribute('data-local-writer-fallback', '');
       if (assess.canTry && !s.force) {
         const tryIt = button('Try the model anyway', { small: true }); tryIt.setAttribute('data-local-writer-force', '');
-        tryIt.addEventListener('click', () => { s.force = true; rerender(); });
+        tryIt.addEventListener('click', () => { s.force = true; rememberForce(true); rerender(); });
         dev.append(' ', tryIt);
       }
       box.appendChild(dev);
@@ -126,7 +161,10 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
       if (installed) {
         m.appendChild(el('div', 'text-white/80', `${model.name} is on this device (${fmtMb(s.env.installedBytes)}). It stays in this browser until you delete it.`));
         const del = button('Delete the model from this device', { small: true }); del.setAttribute('data-local-writer-delete', '');
-        del.addEventListener('click', removeModel); m.appendChild(del);
+        del.addEventListener('click', removeModel);
+        const free = button('Free memory', { small: true }); free.setAttribute('data-local-writer-free', ''); free.disabled = s.busy;
+        free.title = 'Stop the model running in the background. The download stays on this device.'; free.addEventListener('click', freeMemory);
+        const mrow = el('div', 'flex flex-wrap gap-2'); mrow.append(del, free); m.appendChild(mrow);
       } else if (status === 'downloading' || status === 'queued') {
         const pct = Math.round((s.env.progress || 0) * 100);
         m.appendChild(el('div', 'text-white/80', `Downloading ${model.name}: ${pct}% (${fmtMb(s.env.loaded)} of about ${fmtMb(s.env.total)}). You can keep working.`));
@@ -138,7 +176,7 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
         m.appendChild(el('div', 'text-white/80', `One-time download of about ${size} from huggingface.co, kept in this browser. Model: ${model.name}, licence ${model.licence.name} (free to use commercially). The model works on this device; your facts and notes are never sent anywhere.`));
         const d = button(`Download the model (${size})`, { small: true, primary: true }); d.setAttribute('data-local-writer-download', '');
         d.addEventListener('click', download); m.appendChild(d);
-        if (status === 'error' && s.env.error) m.appendChild(el('div', 'text-red-300', s.env.error));
+        if (status === 'error' && s.env.error) m.appendChild(el('div', 'text-red-300', friendly({ message: s.env.error })));
       }
       box.appendChild(m);
     }
@@ -166,6 +204,10 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
     notes.placeholder = 'What you want to say, in your own words (the draft may repeat these facts)'; notes.value = s.notes; notes.setAttribute('data-local-writer-notes', '');
     notes.addEventListener('input', () => { s.notes = notes.value; });
     box.appendChild(ui.field('What you want to say', notes));
+    const tone = el('input', 'w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white outline-none focus:border-primary/60');
+    tone.type = 'text'; tone.maxLength = 120; tone.placeholder = 'e.g. warm, plain-spoken, no jargon'; tone.value = s.tone; tone.setAttribute('data-local-writer-tone', '');
+    tone.addEventListener('input', () => { s.tone = tone.value; });
+    box.appendChild(ui.field('Brand tone (optional)', tone));
 
     const tasks = el('div', 'flex flex-wrap gap-1.5');
     for (const id of LOCAL_TASK_IDS) { const b = button(LOCAL_TASKS[id].label, { small: true, selected: s.task === id }); b.setAttribute('data-local-writer-task', id); b.addEventListener('click', () => { s.task = id; s.result = null; rerender(); }); tasks.appendChild(b); }
@@ -205,7 +247,17 @@ export function createLocalWriterPanel({ getDraft, applyDraft, rerender, ui }) {
       use.disabled = needCheck && !s.checked;
       use.addEventListener('click', () => { if (LOCAL_TASKS[out.task].fills) accept(); else { try { navigator.clipboard?.writeText(out.text); s.note = 'Copied. Nothing was sent.'; } catch { s.note = 'Select the text above and copy it.'; } rerender(); } });
       const dis = button('Discard', { small: true }); dis.setAttribute('data-local-writer-discard', ''); dis.addEventListener('click', () => { s.result = null; s.checked = false; rerender(); });
-      acts.append(use, dis); d.appendChild(acts);
+      acts.append(use, dis);
+      if (out.source === 'model') { const again = button('Write again', { small: true }); again.setAttribute('data-local-writer-again', ''); again.disabled = s.busy; again.title = 'A different wording, from the same facts'; again.addEventListener('click', () => write(true, (s.variant || 0) + 1)); acts.appendChild(again); }
+      if (speak && LOCAL_TASKS[out.task].fills && ['script', 'greeting'].includes(LOCAL_TASKS[out.task].fills)) {
+        const hearBtn = button(s.speaking ? 'Making the voice…' : 'Hear it with the free local voice', { small: true }); hearBtn.setAttribute('data-local-writer-hear', ''); hearBtn.disabled = s.speaking;
+        hearBtn.addEventListener('click', hear); acts.appendChild(hearBtn);
+        if (s.speaking) { const stopV = button('Stop', { small: true }); stopV.setAttribute('data-local-writer-hear-stop', ''); stopV.addEventListener('click', () => s.speakAbort?.abort()); acts.appendChild(stopV); }
+      }
+      d.appendChild(acts);
+      if (s.audio) { const au = el('audio', 'w-full'); au.controls = true; au.src = s.audio.url; au.setAttribute('data-local-writer-audio', ''); d.append(au, el('p', 'text-[11px] text-white/45', 'Made on this device with the free local voice. Choose the voice and use it in the Voice step; nothing was saved or sent.')); }
+      const lim = LOCAL_TASKS[out.task].limit;
+      if (lim && out.text.trim().length > lim) d.appendChild(el('p', 'text-[11px] text-amber-300', `This field holds ${lim} characters. “Use this draft” keeps the first whole sentence or words that fit (now ${out.text.trim().length}).`));
       box.appendChild(d);
     }
     return box;

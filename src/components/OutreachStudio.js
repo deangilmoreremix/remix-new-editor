@@ -59,7 +59,7 @@ import { createStudioPromoButton } from './studio/studioPromoButton.js';
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
 import {
   STEPS, SETUP_STEPS, STOCK_VOICES, FIRST_NAME_FALLBACKS, CONTACT_FIELDS, CSV_TEMPLATE, MAX_CONTACTS,
-  loadDraft, saveDraft, contactPickerSupported, contactsFromPicker, liveCampaigns, stepErrors, fillTemplate, speakRequest, tokensIn,
+  loadDraft, saveDraft, voiceSummary, contactPickerSupported, contactsFromPicker, liveCampaigns, stepErrors, fillTemplate, speakRequest, tokensIn,
   parseCsv, guessMapping, contactsFromRows, contactsFromLeads, makeContact, mergeContacts, contactProfile, contactValues,
   buildCampaignProject, campaignLinks, siteKey, sitesToCapture, calendarEmbedUrl,
   SITE_ERROR, siteErrorFor, MISSING_MODES, onMissingOf, siteStatus, backgroundProblems,
@@ -1226,8 +1226,10 @@ export function OutreachStudio() {
     getDraft: () => draft,
     rerender: () => render(),
     ui: { el, button, field },
+    // A drafted script can be heard with the free local voice (Kokoro) before it is used; the existing speakLocal asks before its one-time download.
+    speak: async (text, { signal } = {}) => { const m = await import('../lib/outreach/localVoiceover.js'); return (await m.speakLocal({ text, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal })).blob; },
     applyDraft: (task, text, chapters) => {
-      if (task === 'script' || task === 'teleprompter') draft.script = text;
+      if (task === 'script' || task === 'teleprompter' || task === 'promo') draft.script = text;
       else if (task === 'intro') draft.greeting = text.slice(0, 70);
       else if (task === 'headline' || task === 'landing') draft.header = text;
       else if (task === 'description') draft.message = text;
@@ -3229,6 +3231,8 @@ export function OutreachStudio() {
               const made = await voiceFromCache(draft, spoken, async () => {
                 const r = await lv.speakLocal({ text: spoken, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal: abort.signal });
                 const url = await audio.persistAudio(URL.createObjectURL(r.blob), { upload: uploadToStorage, name: 'greeting' });
+                // persistAudio keeps the browser-only blob: address when the upload fails; a published campaign cannot play that, so this prospect is retried instead of silently getting a dead link.
+                if (url.startsWith('blob:')) throw new Error('The greeting could not be saved. Check your connection and sign-in, then generate again to retry this prospect.');
                 return { url, duration: r.durationSec };
               });
               persist();
@@ -3236,6 +3240,7 @@ export function OutreachStudio() {
             },
           });
           variants = out.variants;
+          lv.releaseLocalVoice().catch(() => {}); // the batch is done: free the model's memory (its files stay downloaded)
           if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Generate again to retry only those: everything already voiced is reused.`;
         } else ({ variants } = await voiceForContacts({
           text: draft.greeting,
@@ -3390,7 +3395,7 @@ export function OutreachStudio() {
     for (const [label, value] of [
       ['Contacts', draft.contacts.length],
       ['Greeted by name', personal ? named : 0],
-      ['Voice', draft.voice.mode === 'clone' ? 'Your cloned voice' : (draft.voice.stockVoice || '').replace(/_/g, ' ')],
+      ['Voice', voiceSummary(draft.voice)],
       ['Booking button', draft.cta.enabled ? draft.cta.label : 'Off'],
     ]) {
       const f = el('div', 'rounded-xl border border-white/10 bg-white/[0.03] p-3');
