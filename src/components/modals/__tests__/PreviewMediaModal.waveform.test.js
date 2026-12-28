@@ -27,4 +27,15 @@ describe('PreviewMediaModal waveform', () => {
     modal.close();
     await vi.waitFor(() => expect(modal._waveLoading).toBe(false));
   });
+
+  test('a load torn down before the import resolves creates nothing', async () => {
+    ws.create.mockClear();
+    const modal = new PreviewMediaModal({ mediaUrl: 'https://example.com/clip.mp4', mediaType: 'video' });
+    modal.open();
+    modal.handleControlAction('toggle-waveform');
+    modal.teardown();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(ws.create).not.toHaveBeenCalled();
+    modal.close();
+  });
 });
