@@ -4,6 +4,7 @@
  * anything it cannot reproduce, and the card then keeps the DOM path, as before.
  */
 import { splitTopLevel } from './shatterCanvas'
+import { clipPathSupported } from './clipPathCanvas'
 
 export interface LengthBox {
   top: number
@@ -15,6 +16,8 @@ export interface LengthBox {
 export interface BorderSpec {
   widths: LengthBox
   color: string
+  /** set for a uniform dashed / dotted border (all four sides drawn, one width, one colour); absent = solid (slice final38) */
+  dash?: 'dashed' | 'dotted'
 }
 
 /** Computed border of an element: every non-zero side solid and of one colour (a mixed one is not painted here); null = no border; 'unsupported' otherwise. */
@@ -34,13 +37,22 @@ export function parseBorder(cs: {
   if (cs.borderImageSource && cs.borderImageSource !== 'none') return 'unsupported'
   const eff = { top: drawn[0] ? w.top : 0, right: drawn[1] ? w.right : 0, bottom: drawn[2] ? w.bottom : 0, left: drawn[3] ? w.left : 0 }
   let color: string | null = null
+  let style: string | null = null
   for (let i = 0; i < 4; i++) {
     if (!drawn[i]) continue
-    if (styles[i] !== 'solid') return 'unsupported'
+    if (styles[i] !== 'solid' && styles[i] !== 'dashed' && styles[i] !== 'dotted') return 'unsupported'
+    if (style === null) style = styles[i]
+    else if (styles[i] !== style) return 'unsupported'
     if (color === null) color = colors[i]
     else if (colors[i] !== color) return 'unsupported'
   }
-  return color === null ? null : { widths: eff, color }
+  if (color === null) return null
+  if (style === 'dashed' || style === 'dotted') {
+    // Blink strokes a dashed / dotted border as one pattern: only a box with the same width on all four sides is reproduced (`dashedBorderCanvas.ts`)
+    if (!drawn.every(Boolean) || !(w.top === w.right && w.right === w.bottom && w.bottom === w.left)) return 'unsupported'
+    return { widths: eff, color, dash: style }
+  }
+  return { widths: eff, color }
 }
 
 export interface BoxShadowSpec {
@@ -212,111 +224,6 @@ export function canvasBlendOperation(mode: string | null | undefined): string | 
   return mode && BLEND_MODES.has(mode) ? mode : null
 }
 
-export type ClipShape =
-  | { kind: 'polygon'; points: Array<[number, number]>; evenodd: boolean }
-  | { kind: 'inset'; left: number; top: number; width: number; height: number; radii: number[] }
-  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
-
-/** A CSS length / percentage in px along an axis of length `whole` (or `NaN`). */
-function lenPx(token: string, whole: number): number {
-  const t = token.trim()
-  if (/^-?\d*\.?\d+(?:e-?\d+)?px$/i.test(t)) return parseFloat(t)
-  if (/^-?\d*\.?\d+%$/.test(t)) return (whole * parseFloat(t)) / 100
-  if (/^-?0$/.test(t)) return 0
-  return NaN
-}
-
-/** `inset()` 1 to 4 offsets expanded to top / right / bottom / left. */
-function expandSides(parts: string[]): [string, string, string, string] | null {
-  if (parts.length === 1) return [parts[0], parts[0], parts[0], parts[0]]
-  if (parts.length === 2) return [parts[0], parts[1], parts[0], parts[1]]
-  if (parts.length === 3) return [parts[0], parts[1], parts[2], parts[1]]
-  if (parts.length === 4) return [parts[0], parts[1], parts[2], parts[3]]
-  return null
-}
-
-/**
- * A computed `clip-path` basic shape (`polygon`, `inset` with optional `round`, `circle`, `ellipse`) resolved against the border box (w x h css px).
- * An optional reference box keyword is accepted only when it is `border-box` (the default); everything else (`path()`, `url()`, `margin-box`, a shape
- * the parser does not know) returns null and the caller keeps the DOM path.
- */
-export function parseClipPath(value: string | null | undefined, w: number, h: number): ClipShape | null {
-  if (!value) return null
-  let v = value.trim().replace(/\s+/g, ' ')
-  if (v === 'none') return null
-  v = v.replace(/\s+border-box$/, '').replace(/^border-box\s+/, '')
-  const m = /^([a-z-]+)\((.*)\)$/i.exec(v)
-  if (!m) return null
-  const fn = m[1].toLowerCase()
-  const body = m[2].trim()
-  if (fn === 'polygon') {
-    const parts = splitTopLevel(body)
-    let evenodd = false
-    if (/^(nonzero|evenodd)$/i.test(parts[0].trim())) { evenodd = parts[0].trim().toLowerCase() === 'evenodd'; parts.shift() }
-    const points: Array<[number, number]> = []
-    for (const p of parts) {
-      const xy = p.trim().split(' ')
-      if (xy.length !== 2) return null
-      const x = lenPx(xy[0], w)
-      const y = lenPx(xy[1], h)
-      if (Number.isNaN(x) || Number.isNaN(y)) return null
-      points.push([x, y])
-    }
-    return points.length >= 3 ? { kind: 'polygon', points, evenodd } : null
-  }
-  if (fn === 'inset') {
-    const [offs, rad] = body.split(/\sround\s/)
-    const sides = expandSides(offs.trim().split(' '))
-    if (!sides) return null
-    const t = lenPx(sides[0], h)
-    const r = lenPx(sides[1], w)
-    const b = lenPx(sides[2], h)
-    const l = lenPx(sides[3], w)
-    if ([t, r, b, l].some(Number.isNaN)) return null
-    const width = w - l - r
-    const height = h - t - b
-    if (!(width > 0) || !(height > 0)) return null
-    let radii = [0, 0, 0, 0]
-    if (rad !== undefined) {
-      if (rad.includes('/')) return null
-      const rs = expandSides(rad.trim().split(' '))
-      if (!rs) return null
-      radii = [lenPx(rs[0], w), lenPx(rs[1], w), lenPx(rs[2], w), lenPx(rs[3], w)]
-      if (radii.some(Number.isNaN)) return null
-    }
-    return { kind: 'inset', left: l, top: t, width, height, radii }
-  }
-  if (fn === 'circle' || fn === 'ellipse') {
-    const [shape, at] = body.split(/(?:^|\s)at\s/)
-    const toks = shape.trim() === '' ? [] : shape.trim().split(' ')
-    const pos = (at ?? '50% 50%').trim().split(' ')
-    if (pos.length !== 2) return null
-    const kw = (t: string, whole: number): number => (t === 'center' ? whole / 2 : t === 'left' || t === 'top' ? 0 : t === 'right' || t === 'bottom' ? whole : lenPx(t, whole))
-    const cx = kw(pos[0], w)
-    const cy = kw(pos[1], h)
-    if (Number.isNaN(cx) || Number.isNaN(cy)) return null
-    const side = (c: number, whole: number, k: string): number | null => (k === 'closest-side' ? Math.min(c, whole - c) : k === 'farthest-side' ? Math.max(c, whole - c) : null)
-    if (fn === 'circle') {
-      if (toks.length > 1) return null
-      const t = toks[0] ?? 'closest-side'
-      let r: number | null = null
-      if (t === 'closest-side') r = Math.min(cx, w - cx, cy, h - cy)
-      else if (t === 'farthest-side') r = Math.max(cx, w - cx, cy, h - cy)
-      else r = lenPx(t, Math.sqrt((w * w + h * h) / 2))
-      if (r === null || !(r >= 0) || Number.isNaN(r)) return null
-      return { kind: 'ellipse', cx, cy, rx: r, ry: r }
-    }
-    if (toks.length !== 0 && toks.length !== 2) return null
-    const t0 = toks[0] ?? 'closest-side'
-    const t1 = toks[1] ?? 'closest-side'
-    const rx = side(cx, w, t0) ?? lenPx(t0, w)
-    const ry = side(cy, h, t1) ?? lenPx(t1, h)
-    if (!(rx >= 0) || !(ry >= 0)) return null
-    return { kind: 'ellipse', cx, cy, rx, ry }
-  }
-  return null
-}
-
 /** Resolved background layers of a computed style (`background-image` and its companions are comma lists that cycle). */
 export interface BgLayerSpec {
   image: string
@@ -348,6 +255,24 @@ export function insetShadowHole(pad: { left: number; top: number; width: number;
   return { left: pad.left + spread, top: pad.top + spread, width: w, height: h, radius: Math.min(r, w / 2, h / 2) }
 }
 
+/** The layers of a computed `background-image` when every one is a `linear-gradient(...)` (several layers, slice final38); null for anything else (url, radial, conic, repeating). */
+export function gradientLayers(value: string | null | undefined): string[] | null {
+  if (!value || value === 'none') return null
+  const layers = splitTopLevel(value)
+  return layers.length > 0 && layers.every((l) => /^linear-gradient\(/i.test(l)) ? layers : null
+}
+
+/** One entry of a comma list of a computed background property, cycled over the layers (CSS repeats a short list). */
+export function layerValue(list: string | null | undefined, index: number, fallback: string): string {
+  const parts = list ? splitTopLevel(list) : []
+  return parts.length ? parts[index % parts.length] : fallback
+}
+
+/** True when one gradient layer is a single plain tile covering the positioning area (the earlier, whole-box fill applies). */
+export function isPlainTile(tile: BgTile, aw: number, ah: number): boolean {
+  return Math.abs(tile.w - aw) < 1e-6 && Math.abs(tile.h - ah) < 1e-6 && Math.abs(tile.x) < 1e-6 && Math.abs(tile.y) < 1e-6
+}
+
 /** The first computed property of an element the rich canvas painter does not reproduce, or null when it paints everything the element uses. */
 export function unpaintableRich(cs: {
   filter: string; transform: string; boxShadow: string; clipPath: string; backgroundImage: string; mixBlendMode: string; textDecorationLine: string
@@ -356,10 +281,10 @@ export function unpaintableRich(cs: {
   borderTopStyle: string; borderRightStyle: string; borderBottomStyle: string; borderLeftStyle: string
   borderTopColor: string; borderRightColor: string; borderBottomColor: string; borderLeftColor: string
   borderImageSource?: string
-}, isCard: boolean, deviceScale = 1, box?: { width: number; height: number }): string | null {
+}, isCard: boolean, deviceScale = 1): string | null {
   if (cs.transform && cs.transform !== 'none') return 'transform'
-  // clip-path: a basic shape is painted as a mask (needs the element size to resolve percentages: the caller passes it through `box`)
-  if (cs.clipPath && cs.clipPath !== 'none' && (!box || !parseClipPath(cs.clipPath, box.width, box.height))) return 'clip-path'
+  // clip-path: basic shapes and path() are painted as a mask (`clipPathCanvas.ts`)
+  if (cs.clipPath && cs.clipPath !== 'none' && !clipPathSupported(cs.clipPath)) return 'clip-path'
   if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') {
     // the card's own blend mode needs the scene behind it, which is not on this canvas: DOM path. A child blends with the card's own content.
     if (isCard) return `mix-blend-mode ${cs.mixBlendMode} on the card itself`
@@ -368,7 +293,6 @@ export function unpaintableRich(cs: {
   if (cs.textDecorationLine && cs.textDecorationLine !== 'none') return 'text-decoration'
   const shadows = parseBoxShadows(cs.boxShadow)
   if (!shadows) return 'box-shadow (unparsed)'
-  if (isCard && cs.clipPath && cs.clipPath !== 'none' && shadows.length) return 'clip-path with box-shadow on the card'
   if (cs.filter && cs.filter !== 'none') {
     if (canvasFilter(cs.filter, deviceScale) === null) return `filter ${cs.filter.slice(0, 30)}`
   }
@@ -379,7 +303,6 @@ export function unpaintableRich(cs: {
     for (const l of layers) {
       if (parseBackgroundUrl(l.image)) continue
       if (!/^linear-gradient\(/i.test(l.image)) return `background-image ${l.image.slice(0, 30)}`
-      if (!plainGradientLayer(l) && layers.length > 1) return `background layer ${l.image.slice(0, 20)} size ${l.size}`
     }
     // background-clip / -origin are lists too (one entry per layer); the painter reads the first entry for every layer, so every entry must agree
     const clips = (cs.backgroundClip ?? '').split(',').map((v) => v.trim()).filter(Boolean)

@@ -35,8 +35,11 @@ export function splitTopLevel(value: string): string[] {
   return parts
 }
 
-/** `linear-gradient(135deg, #111 0%, #222 50%, #333 100%)` -> angle and stops; null for anything else (`to right`, radial, repeating, calc). */
-export function parseLinearGradient(css: string): ParsedLinearGradient | null {
+/**
+ * `linear-gradient(135deg, #111 0%, #222 50%, #333 100%)` -> angle and stops; null for anything else (`to right`, radial, repeating, calc). A stop position in `px`
+ * needs the gradient line's length (`lineLength`, slice final38); without it the gradient is not parsed.
+ */
+export function parseLinearGradient(css: string, lineLength?: number): ParsedLinearGradient | null {
   const match = /^\s*linear-gradient\((.*)\)\s*$/is.exec(css)
   if (!match) return null
   const parts = splitTopLevel(match[1])
@@ -51,9 +54,16 @@ export function parseLinearGradient(css: string): ParsedLinearGradient | null {
   if (rest.length < 2) return null
   const raw: Array<{ color: string; position: number | null }> = []
   for (const part of rest) {
-    const m = /^(.*?)(?:\s+(-?\d*\.?\d+)%)?$/s.exec(part.trim())
+    const m = /^(.*?)(?:\s+(-?\d*\.?\d+)(%|px))?$/s.exec(part.trim())
     if (!m || !m[1] || /calc\(|var\(/.test(part)) return null
-    raw.push({ color: m[1].trim(), position: m[2] === undefined ? null : Number(m[2]) / 100 })
+    let position: number | null = null
+    if (m[2] !== undefined) {
+      if (m[3] === 'px') {
+        if (!(lineLength && lineLength > 0)) return null
+        position = Number(m[2]) / lineLength
+      } else position = Number(m[2]) / 100
+    }
+    raw.push({ color: m[1].trim(), position })
   }
   if (raw[0].position === null) raw[0].position = 0
   if (raw[raw.length - 1].position === null) raw[raw.length - 1].position = 1

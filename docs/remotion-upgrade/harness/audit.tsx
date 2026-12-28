@@ -16,7 +16,7 @@ import { DesignGallery } from '../../../src/features/personalization/shared/pers
 import { DESIGN_CATEGORY_LABELS } from '../../../src/features/personalization/shared/personalization/guided/layerChanges'
 import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
-import { setMasonryCardsCanvasEnabled, setMasonryRichCardsEnabled, setMasonryTextSnapMode, setMasonryBgTileMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+import { setMasonryCardsCanvasEnabled, setMasonryRichCardsEnabled, setMasonryTextSnapMode, setMasonryBgTileMode, setMasonryLocalBoxMode, setMasonryImgStageSnap } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
 import { setStageTextSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/useExportLocalSnap'
 import { setExportLocalSnapEnabled, setExportLocalBoxSnapEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/localSnap'
 import { setPixelAlignEnabled, setRotatedStageSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/pixelAlign'
@@ -56,7 +56,7 @@ import { setMasonryCardRelativeSnap } from '../../../src/features/personalizatio
 import { setMasonryTextCardMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
 w.__masonryCardRel = setMasonryCardRelativeSnap; w.__textCard = setMasonryTextCardMode
 w.__masonryFinal35 = setMasonryFinal35Enabled; w.__rotSnap = setRotatedStageSnapMode; w.__stageText = setStageTextSnapMode
-w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode ; w.__masonryBgTile = setMasonryBgTileMode // slices final33, final39
+w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode ; w.__masonryBgTile = setMasonryBgTileMode; w.__masonryLocalBox = setMasonryLocalBoxMode; w.__masonryImgStage = setMasonryImgStageSnap // slices final33, final38, final39
 w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards
 // Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
 // displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).

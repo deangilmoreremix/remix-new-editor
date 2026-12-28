@@ -10,14 +10,16 @@
  * Supported content: background colours, `linear-gradient`s and `url()` pictures (size / position / repeat) with a radius, `<img>` with
  * `object-fit` cover / contain / fill / none / scale-down, text with a first text-shadow, and (slice final33) uniform solid borders, outer
  * box-shadows (canvas `shadowBlur`, the same Gaussian sigma = blur / 2 as CSS) and CSS filters (canvas `ctx.filter`, the element painted as a group).
- * Anything else (transform, clip-path, inset shadow, a dashed or two-coloured border, ...) reports `onUnsupported`, and the caller keeps the DOM path.
+ * Anything else (transform, clip-path, inset shadow, an unequal-sided dashed or a two-coloured border, ...) reports `onUnsupported`, and the caller keeps the DOM path.
  */
 import React from 'react'
 import { continueRender, delayRender } from 'remotion'
-import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns } from './shatterCanvas'
+import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns, splitTopLevel } from './shatterCanvas'
 import { snapDeltaY } from './localSnap'
 import { withRawCanvasText } from './textShadowAlpha'
-import { backgroundLayers, final35Feature, backgroundTile, blinkSingleTile, positionFractions, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, parseClipPath, shadowShape, tileStarts, unpaintableRich, type BgLayerSpec, type BoxShadowSpec, type ClipShape } from './richCardCanvas'
+import { backgroundLayers, final35Feature, backgroundTile, blinkSingleTile, plainGradientLayer, positionFractions, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich, isPlainTile, type BgLayerSpec, type BoxShadowSpec } from './richCardCanvas'
+import { strokeDashedBorder } from './dashedBorderCanvas'
+import { parseClipPath, shapePath2D, type ClipShape } from './clipPathCanvas'
 import { cardPlacement, clampRadius, snapBox, snapChildInCard, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
 
 export interface MasonryCardState {
@@ -93,6 +95,16 @@ export function setMasonryTextSnapMode(value: MasonryTextSnapMode): void {
   textSnapMode = value
 }
 
+/**
+ * Where the boxes of a card's children are snapped (slice final38 harness switch, kept for the old harness scripts): `card` = in the card's own space (slice
+ * final37's `snapChildInCard`, the default), `stage` = in the stage's space (the rule before).
+ */
+export type LocalBoxMode = 'card' | 'stage'
+
+export function setMasonryLocalBoxMode(value: LocalBoxMode): void {
+  cardRelativeSnap = value === 'card'
+}
+
 /** The card's own background is drawn this much beyond its box so that the anti-aliased mask, not the hard fill edge, decides the edge pixels. */
 const BLEED = 3
 const LAYER_MARGIN = 3
@@ -117,11 +129,16 @@ interface PaintEnv {
 }
 
 function fillFor(ctx: Ctx, css: string, w: number, h: number): string | CanvasGradient | null {
-  const g = parseLinearGradient(css)
+  // the gradient line's length is needed for stop positions in px
+  const probe = /^\s*linear-gradient\(\s*(-?\d*\.?\d+)deg/i.exec(css)
+  const angle = probe ? Number(probe[1]) : 180
+  const lineLen = Math.hypot(gradientLine(angle, w, h).x1 - gradientLine(angle, w, h).x0, gradientLine(angle, w, h).y1 - gradientLine(angle, w, h).y0)
+  const g = parseLinearGradient(css, lineLen)
   if (!g) return null
   const line = gradientLine(g.angleDeg, w, h)
   const grad = ctx.createLinearGradient(line.x0, line.y0, line.x1, line.y1)
-  for (const stop of g.stops) grad.addColorStop(stop.position, stop.color)
+  // a colour the canvas cannot parse throws: report it as 'not painted' (the card keeps the DOM path) instead of failing the render
+  try { for (const stop of g.stops) grad.addColorStop(stop.position, stop.color) } catch { return null }
   return grad
 }
 
@@ -155,12 +172,24 @@ function snapCoord(env: PaintEnv, isCard: boolean, axis: 0 | 1, v: number): numb
   return Math.round(v)
 }
 
+let imgStageSnap = true
+
+/** Harness/test hook (slice final38): false = an <img> is snapped in the card's space like any box. */
+export function setMasonryImgStageSnap(value: boolean): void {
+  imgStageSnap = value
+}
+
+function imgCardSnap(el: Element): boolean {
+  return !(imgStageSnap && el instanceof HTMLImageElement)
+}
+
 function relBox(env: PaintEnv, el: Element, isCard = false): LayoutBox {
   const abs = floatBox(env, el)
   // Slice final37 (measured with a nested DOM test, 0 mismatching pixels vs 800 to 1100): inside a card with a non-identity transform a browser snaps a
   // child box in the CARD's space: the card's origin is rounded in the stage, then the child's offset from it (and its size) are rounded again. A card with
   // an identity transform is not a snapping space, so the child is snapped in the stage like everything else.
-  if (!isCard && cardRelativeSnap && cardIsTransformed(env.cardScale)) return snapChildInCard(abs, env.cardLocal)
+  // a picture (<img>) keeps the stage-space rule (slice final38: with the card rule its picture got 1 px resampling lines on some cards, boxes improved)
+  if (!isCard && cardRelativeSnap && imgCardSnap(el) && cardIsTransformed(env.cardScale)) return snapChildInCard(abs, env.cardLocal)
   return snapBox(abs)
 }
 
@@ -324,7 +353,7 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   // the card itself is drawn hidden and untransformed on purpose
   const box0 = relBox(env, el, isCard)
   const reason = richEnabled
-    ? unpaintableRich({ ...cssSubset(cs), transform: isCard ? 'none' : cs.transform }, isCard, env.scale, box0)
+    ? unpaintableRich({ ...cssSubset(cs), transform: isCard ? 'none' : cs.transform }, isCard, env.scale)
     : (paintableStyle({ filter: cs.filter, transform: isCard ? 'none' : cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, borderTopWidth: cs.borderTopWidth, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine })
         ? null
         : `style ${unpaintableProp({ filter: cs.filter, transform: isCard ? 'none' : cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, borderTopWidth: cs.borderTopWidth, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine })}`)
@@ -333,7 +362,9 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   const opacity = isCard ? 1 : parseFloat(cs.opacity)
   // The card's own filter, clip-path and blend are applied by the caller when it composites the card layer (a blur or drop-shadow reaches beyond the card mask)
   const filter = richEnabled && !isCard ? canvasFilter(cs.filter, env.scale) : 'none'
-  const clip = richEnabled && !isCard ? parseClipPath(cs.clipPath, box0.width, box0.height) : null
+  // a child's clip-path (slice final38: basic shapes and path(), `clipPathCanvas.ts`)
+  const clip = richEnabled && !isCard && cs.clipPath && cs.clipPath !== 'none' ? parseClipPath(cs.clipPath, box0) : null
+  if (richEnabled && !isCard && cs.clipPath && cs.clipPath !== 'none' && !clip) { env.unsupported = 'clip-path'; return }
   const blend = richEnabled && !isCard ? canvasBlendOperation(cs.mixBlendMode) : null
   if ((filter && filter !== 'none') || clip || blend) {
     // CSS applies filter, then clip-path, then opacity, then the blend mode, to the element as a group (itself and its children): paint it on its own bitmap
@@ -374,22 +405,11 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   paintBody(env, el, cs, isCard, opacity)
 }
 
-/** Keeps only what lies inside a `clip-path` basic shape (anti-aliased: a path fill, not `ctx.clip()`), the shape resolved on the element's border box. */
+/** Keeps only what lies inside a `clip-path` shape (anti-aliased: a path fill, not `ctx.clip()`), the shape resolved on the element's border box. */
 function maskWithClip(ctx: Ctx, clip: ClipShape, box: LayoutBox): void {
   ctx.globalCompositeOperation = 'destination-in'
   ctx.fillStyle = '#000'
-  ctx.beginPath()
-  if (clip.kind === 'polygon') {
-    clip.points.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(box.left + px, box.top + py) : ctx.lineTo(box.left + px, box.top + py)))
-    ctx.closePath()
-    ctx.fill(clip.evenodd ? 'evenodd' : 'nonzero')
-  } else if (clip.kind === 'inset') {
-    ctx.roundRect(box.left + clip.left, box.top + clip.top, clip.width, clip.height, clip.radii)
-    ctx.fill()
-  } else {
-    ctx.ellipse(box.left + clip.cx, box.top + clip.cy, clip.rx, clip.ry, 0, 0, Math.PI * 2)
-    ctx.fill()
-  }
+  ctx.fill(shapePath2D(clip, box), clip.evenodd ? 'evenodd' : 'nonzero')
 }
 
 function cssSubset(cs: CSSStyleDeclaration) {
@@ -437,6 +457,7 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
       const layer = layers[li]
       const url = richEnabled ? parseBackgroundUrl(layer.image) : null
       if (url) paintUrlBackground(env, cs, layer, url, box, bw, bleed, radius, bgTileMode === 'old' || isCard ? null : { fl: floatBox(env, el), snap: (axis, v) => snapCoord(env, isCard, axis, v) })
+      else if (richEnabled && !plainGradientLayer(layer)) paintGradientTiles(env, cs, layer, box, bw, bleed, radius)
       else {
         ctx.save()
         // a gradient is laid out on the padding box (the border box when there is no border)
@@ -458,7 +479,11 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
     const shadows = parseBoxShadows(cs.boxShadow) ?? []
     for (let i = shadows.length - 1; i >= 0; i--) if (shadows[i].inset) paintInsetShadow(ctx, box, shapeRadius, bw, shadows[i], env.scale)
   }
-  if (border && border !== 'unsupported') paintBorder(ctx, box, shapeRadius, border.widths, border.color)
+  if (border && border !== 'unsupported') {
+    // a uniform dashed / dotted border follows Blink's own dash rule (slice final38, `dashedBorderCanvas.ts`)
+    if (border.dash) strokeDashedBorder(ctx, box, shapeRadius, border.widths.top, border.dash, border.color)
+    else paintBorder(ctx, box, shapeRadius, border.widths, border.color)
+  }
   if (el instanceof HTMLImageElement) {
     if (!el.complete || el.naturalWidth === 0) env.pending.push(el)
     else {
@@ -479,6 +504,42 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
   for (const node of Array.from(el.childNodes)) {
     if (node.nodeType === Node.TEXT_NODE) paintText(env, node as Text, cs)
     else if (node instanceof HTMLElement) paintElement(env, node, false)
+  }
+  ctx.restore()
+}
+
+/** A tiled `linear-gradient` layer (slice final38): each tile is a gradient fill of its own rectangle, on whole local pixels. */
+function paintGradientTiles(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLayerSpec, box: LayoutBox, bw: { top: number; right: number; bottom: number; left: number }, bleed: number, radius: number): void {
+  const { ctx } = env
+  const inset = cs.backgroundOrigin.split(',')[0].trim() === 'border-box' ? { top: 0, right: 0, bottom: 0, left: 0 } : bw
+  const aw = box.width - inset.left - inset.right
+  const ah = box.height - inset.top - inset.bottom
+  const clipInset = cs.backgroundClip.split(',')[0].trim() === 'padding-box' ? bw : { top: 0, right: 0, bottom: 0, left: 0 }
+  const tile = backgroundTile(layer.size, layer.position, layer.repeat, aw, ah, aw, ah)
+  const xs = tile ? tileStarts(tile.x, tile.w, aw, tile.repeatX) : null
+  const ys = tile ? tileStarts(tile.y, tile.h, ah, tile.repeatY) : null
+  if (!tile || !xs || !ys) { env.unsupported = `background ${layer.size} / ${layer.position} / ${layer.repeat}`; return }
+  ctx.save()
+  ctx.beginPath()
+  roundedRectPath(ctx, box.left + clipInset.left - bleed, box.top + clipInset.top - bleed, box.width - clipInset.left - clipInset.right + bleed * 2, box.height - clipInset.top - clipInset.bottom + bleed * 2, radius)
+  ctx.clip()
+  const plain = isPlainTile(tile, aw, ah)
+  for (const ty of ys) {
+    for (const tx of xs) {
+      ctx.save()
+      // the browser places a tile on whole local pixels (position) and sizes it in whole local pixels
+      const sx = plain ? tx : Math.round(tx)
+      const sy = plain ? ty : Math.round(ty)
+      const tw = plain ? tile.w : Math.max(1, Math.round(tile.w))
+      const th = plain ? tile.h : Math.max(1, Math.round(tile.h))
+      ctx.translate(box.left + inset.left + sx, box.top + inset.top + sy)
+      const f = fillFor(ctx, layer.image, tw, th)
+      if (!f) { env.unsupported = `background-image ${layer.image.slice(0, 40)}`; ctx.restore(); ctx.restore(); return }
+      ctx.fillStyle = f
+      const e = plain ? bleed : 0
+      ctx.fillRect(-e, -e, tw + 2 * e, th + 2 * e)
+      ctx.restore()
+    }
   }
   ctx.restore()
 }
@@ -522,18 +583,40 @@ function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLay
 }
 
 /** The card's own outer box-shadows, cast on the main bitmap (outside the card's mask) under the stage and card transform. */
-function paintCardShadows(ctx: Ctx, el: HTMLElement, placement: ReturnType<typeof cardPlacement>, k: number, scale: number): void {
+function paintCardShadows(ctx: Ctx, el: HTMLElement, placement: ReturnType<typeof cardPlacement>, k: number, scale: number, clip: ClipShape | null = null): void {
   const cs = getComputedStyle(el)
   const shadows = (parseBoxShadows(cs.boxShadow) ?? []).filter((sh) => !sh.inset)
   if (!shadows.length) return
-  ctx.save()
-  ctx.scale(k, k)
-  ctx.translate(placement.cx, placement.cy)
-  ctx.scale(scale, scale)
-  ctx.translate(-placement.cx, -placement.cy)
+  // with a clip-path the shadow is cast on its own bitmap and masked by the shape
+  let target = ctx
+  let tmp: HTMLCanvasElement | null = null
+  if (clip) {
+    tmp = document.createElement('canvas')
+    tmp.width = ctx.canvas.width
+    tmp.height = ctx.canvas.height
+    const t = tmp.getContext('2d')
+    if (!t) return
+    target = t
+  }
+  target.save()
+  target.scale(k, k)
+  target.translate(placement.cx, placement.cy)
+  target.scale(scale, scale)
+  target.translate(-placement.cx, -placement.cy)
   const radius = clampRadius(parseRadius(cs.borderRadius), placement.box.width, placement.box.height)
-  for (let i = shadows.length - 1; i >= 0; i--) paintOuterShadow(ctx, placement.box, radius, shadows[i], scale * k)
-  ctx.restore()
+  for (let i = shadows.length - 1; i >= 0; i--) paintOuterShadow(target, placement.box, radius, shadows[i], scale * k)
+  if (clip && tmp) {
+    target.globalCompositeOperation = 'destination-in'
+    target.fillStyle = '#000'
+    target.fill(shapePath2D(clip, placement.box), clip.evenodd ? 'evenodd' : 'nonzero')
+  }
+  target.restore()
+  if (tmp) {
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(tmp, 0, 0)
+    ctx.restore()
+  }
 }
 
 export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ rootRef, cardsRef, onUnsupported }) => {
@@ -607,9 +690,15 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
         lctx.fillStyle = '#000'
         roundedPath(lctx, placement.box.left, placement.box.top, placement.box.width, placement.box.height, clampRadius(card.radius, placement.box.width, placement.box.height))
         lctx.fill()
-        // the card's own clip-path is one more mask, its own filter (blur / drop-shadow reach beyond the mask) runs on the composited layer
+        // the card's own clip-path masks its layer AND its box-shadow (CSS clips everything the element paints); its own filter (blur / drop-shadow
+        // reach beyond the mask) runs on the composited layer
         const cardCs = richEnabled ? getComputedStyle(card.el) : null
-        const cardClip = cardCs ? parseClipPath(cardCs.clipPath, placement.box.width, placement.box.height) : null
+        const cardClip = cardCs && cardCs.clipPath !== 'none' ? parseClipPath(cardCs.clipPath, placement.box) : null
+        if (cardCs && cardCs.clipPath !== 'none' && !cardClip) {
+          if (!reported.current) { reported.current = true; (globalThis as { __masonryUnsupported?: (reason: string) => void }).__masonryUnsupported?.('clip-path'); onUnsupported() }
+          ctx.clearRect(0, 0, W, H)
+          return []
+        }
         if (cardClip) maskWithClip(lctx, cardClip, placement.box)
         const cardFilter = cardCs ? canvasFilter(cardCs.filter, card.scale * k) : null
         ctx.save()
@@ -621,13 +710,13 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
           grp.height = H
           const gctx = grp.getContext('2d')
           if (gctx) {
-            paintCardShadows(gctx, card.el, placement, k, card.scale)
+            paintCardShadows(gctx, card.el, placement, k, card.scale, cardClip)
             gctx.drawImage(layer, bounds.x, bounds.y)
             ctx.filter = cardFilter
             ctx.drawImage(grp, 0, 0)
           }
         } else {
-          if (richEnabled) paintCardShadows(ctx, card.el, placement, k, card.scale)
+          if (richEnabled) paintCardShadows(ctx, card.el, placement, k, card.scale, cardClip)
           ctx.drawImage(layer, bounds.x, bounds.y)
         }
         ctx.restore()
