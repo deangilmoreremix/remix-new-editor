@@ -148,6 +148,8 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const has = (s: Slot) => !!srcs[s]
   const want = (s: Slot) => (tpl.needs.includes(s) ? (has(s) ? (used.includes(s) || used.push(s), true) : (missing.includes(s) || missing.push(s), false)) : has(s))
   const slotName: Record<Slot, string> = { screenshot: 'Website screenshot', presenter: 'Presenter', logo: 'Logo', photo: 'Photo', contact: 'Contact photo', before: 'Before', after: 'After', qr: 'QR code' }
+  /** What a preview stand-in says (designer previews only, never exported). */
+  const slotHint: Record<Slot, string> = { screenshot: 'Add a website picture', presenter: 'Add a presenter photo', logo: 'Add a logo', photo: 'Add a photo', contact: 'Add a contact photo', before: 'Add a before picture', after: 'Add an after picture', qr: 'Add a QR code' }
 
   const m = Math.round(W * 0.05)
   // looks whose words are written inside the artwork (cards, bubbles, boards) have no text column to leave room for,
@@ -165,8 +167,8 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const burst = (cx: number, cy: number, dia: number, ov: Partial<ShapeLayer> = {}) => add(shapeBase('burst', { x: cx - dia / 2, y: cy - dia / 2, w: dia, h: dia, rotation: ov.rotation ?? 0 }, { name: 'Burst', ...ov })) as ShapeLayer
 
   const placeholder = (slot: Slot, r: R & { rotation?: number }, round = false) => {
-    add(shapeBase(round ? 'circle' : 'rect', r, { name: `${slotName[slot]} (preview)`, fill: 'rgba(255,255,255,0.2)', stroke: 'rgba(255,255,255,0.55)', strokeWidth: Math.max(2, Math.round(H * 0.004)) }))
-    const t = makeTextLayer(project, 'subtitle', slotName[slot])
+    add(shapeBase(round ? 'circle' : 'rect', r, { name: `${slotName[slot]} (preview)`, fill: 'rgba(15,23,42,0.45)', stroke: 'rgba(255,255,255,0.7)', strokeWidth: Math.max(2, Math.round(H * 0.004)) }))
+    const t = makeTextLayer(project, 'subtitle', slotHint[slot])
     const lh = Math.min(H * 0.06, r.h * 0.3)
     add(fitText({ ...t, x: r.x, y: round ? r.y + r.h / 2 - lh / 2 : r.y + H * 0.015, w: r.w, h: lh, align: 'center', fontSize: Math.round(lh * 0.6), color: '#ffffff', fontWeight: 600, fontFamily: FONTS.sans }, measure, 8))
   }
@@ -188,8 +190,10 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const picUrl = (url: string, r: R & { rotation?: number }, opts: Partial<ImageLayer> = {}, name?: string) => place('photo', url, r, opts, name)
 
   // ---- text
-  const headline = o.headline?.trim() ? scrubTokens(clampText(o.headline.trim(), 90)) : pickWording(tpl.headlines, d)
-  const subtitle = o.subtitle !== undefined && o.headline?.trim() ? scrubTokens(clampText(o.subtitle.trim(), 90)) : pickWording(tpl.subtitles, d)
+  // A card built around a picture the contact does not have (QR code, before and after) says something honest instead: its bare wording.
+  const bare = !!tpl.bare && !o.placeholders && (tpl.look === 'qr-card' ? !has('qr') : !has('before') && !has('after'))
+  const headline = o.headline?.trim() ? scrubTokens(clampText(o.headline.trim(), 90)) : pickWording(bare ? tpl.bare!.headlines : tpl.headlines, d)
+  const subtitle = o.subtitle !== undefined && o.headline?.trim() ? scrubTokens(clampText(o.subtitle.trim(), 90)) : pickWording(bare ? tpl.bare!.subtitles : tpl.subtitles, d)
   const badge = tpl.badge ?? ''
   const label = (value: string, r: R & { rotation?: number }, ov: Partial<TextLayer> & { size?: number; font?: 'display' | 'serif' | 'sans' | 'hand' | 'marker'; min?: number } = {}): TextLayer | null => {
     if (!value) return null
@@ -272,6 +276,16 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   }
 
   // ---- mockups
+  /**
+   * The inside of a device or browser when the contact has no website picture. Never a blank box and never an invented page:
+   * the brand colours with the business name (real data) and quiet placeholder bars. Previews draw the labelled stand-in instead.
+   */
+  const brandPage = (r: R & { rotation?: number }, withName: boolean, radius = 0) => {
+    rect(r, { fill: from, gradient: { from: shade(from, 0.03), to, angle: 35 }, radius, name: 'Brand page' })
+    if (withName && d.businessName) label(d.businessName, { ...R_(r.x + r.w * 0.08, r.y + r.h * 0.08, r.w * 0.84, r.h * 0.24), rotation: r.rotation ?? 0 }, { font: 'display', size: Math.round(r.h * 0.17), min: 8, strokeWidth: 0, shadow: null, name: 'Business name' })
+    rect({ ...R_(r.x + r.w * 0.08, r.y + r.h * 0.8, r.w * 0.5, Math.max(3, r.h * 0.035)), rotation: r.rotation ?? 0 }, { fill: rgba(ink, 0.22), radius: 0.5, name: 'Page line' })
+    rect({ ...R_(r.x + r.w * 0.08, r.y + r.h * 0.88, r.w * 0.34, Math.max(3, r.h * 0.035)), rotation: r.rotation ?? 0 }, { fill: accent, radius: 0.5, name: 'Page accent' })
+  }
   const grp = (cx: number, cy: number, deg: number) => (r: R): R & { rotation: number } => {
     const a = (deg * Math.PI) / 180
     const rx = r.x + r.w / 2 - cx, ry = r.y + r.h / 2 - cy
@@ -299,7 +313,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     const screen: R = R_(outer.x + g.pad, outer.y + g.bar, outer.w - g.pad * 2, outer.h - g.bar - g.pad)
     if (has('screenshot')) { const l = pic('screenshot', T(screen), { fit: 'cover', focus: { x: 0.5, y: 0 } }); if (l) { used.includes('screenshot') || used.push('screenshot') } }
     else if (o.placeholders && tpl.needs.includes('screenshot')) { placeholder('screenshot', T(screen)) }
-    else rect(T(screen), { fill: dark ? '#111827' : '#f1f5f9', name: 'Empty page' })
+    else brandPage(T(screen), true)
     if (tpl.needs.includes('screenshot') && !has('screenshot') && !missing.includes('screenshot')) missing.push('screenshot')
     return { screen: R_(screen.x, screen.y, screen.w, screen.h), outer }
   }
@@ -316,7 +330,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     const screen: R = R_(outer.x + g.bez, outer.y + g.bez, outer.w - g.bez * 2, outer.h - g.bez * 2)
     if (has('screenshot')) { pic('screenshot', T(screen), { fit: 'cover', focus: { x: 0.5, y: 0 } }); used.includes('screenshot') || used.push('screenshot') }
     else if (o.placeholders && tpl.needs.includes('screenshot')) placeholder('screenshot', T(screen))
-    else rect(T(screen), { fill: '#111827', name: 'Empty page' })
+    else brandPage(T(screen), true)
     if (tpl.needs.includes('screenshot') && !has('screenshot') && !missing.includes('screenshot')) missing.push('screenshot')
     const baseR = R_(outer.x - outer.w * 0.06, outer.y + outer.h, outer.w * 1.12, baseH(ww))
     rect(T(baseR), { fill: '#cbd5e1', gradient: { from: '#e2e8f0', to: '#94a3b8', angle: 90 }, radius: 0.5, shadow: shotShadow(0.6, outer.h), name: 'Laptop base' })
@@ -332,7 +346,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     const bez = Math.round(pw * 0.06)
     const screen: R = R_(outer.x + bez, outer.y + bez * 1.5, outer.w - bez * 2, outer.h - bez * 3)
     if (has('screenshot')) pic('screenshot', T(screen), { fit: 'cover', mask: 'rounded', focus: { x: 0.5, y: 0 }, name: 'Phone screenshot' })
-    else rect(T(screen), { fill: '#111827', radius: 0.08, name: 'Empty page' })
+    else brandPage(T(screen), false, 0.08)
     rect(T(R_(outer.x + outer.w * 0.36, outer.y + bez * 0.5, outer.w * 0.28, bez * 0.6)), { fill: '#1f2937', radius: 0.5, name: 'Phone speaker' })
     return { screen }
   }
@@ -358,7 +372,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const stack = (): Zone => ({ head: R_(m, S.y + S.h + H * 0.022, W - m * 2, Math.round(H * 0.17)), sub: R_(m, S.y + S.h + H * 0.022 + H * 0.18, W - m * 2, Math.round(H * 0.07)) })
 
   const ctx: LookCtx = {
-    tpl, d, W, H, tall, S, m, from, to, accent, ink, light, hasBrand: !!brand, brand, fonts, headline, subtitle, badge, placeholders: !!o.placeholders,
+    tpl, d, W, H, tall, S, m, from, to, accent, ink, light, hasBrand: !!brand, brand, fonts, headline, subtitle, badge, placeholders: !!o.placeholders, bare,
     has, want, aspect: (slot) => { const k = o.assetSizes?.[srcs[slot]]; return k && k.h > 0 ? k.w / k.h : fallbackSize[slot][0] / fallbackSize[slot][1] },
     bg: (b) => { project = { ...project, background: { ...project.background, ...b } } },
     rect, disc, burst, pic, picUrl, label, head: (r, ov = {}) => stdText('headline', headline, r, ov), sub: (r, ov = {}) => stdText('subtitle', subtitle, r, ov),
