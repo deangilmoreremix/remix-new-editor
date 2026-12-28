@@ -28,6 +28,21 @@ describe('headline, description and button words', () => {
     expect(personalCopy({ company: 'Sunshine Dental', industry: 'Dentist' }).subhead).toBe('Here is how we can help Sunshine Dental as a dentist business.');
     for (const c of [personalCopy({}), personalCopy({ firstname: '{{x}}', company: '[[Evil]]<b>', sender: '{{sender}}' })]) expect(JSON.stringify(c)).not.toMatch(/\{\{|\}\}|\[\[|<b>/);
   });
+  it('a prospect with no business name or no first name still gets a safe headline (never empty, never a {{ }} token)', () => {
+    const rows = prepareVariants([
+      { id: 'n1', fields: { firstname: 'Sarah' } },
+      { id: 'n2', fields: { company: 'Sunshine Dental' } },
+      { id: 'n3', fields: {} },
+      { id: 'n4', fields: { firstname: '{{firstname}}', company: '{{company}}' } },
+    ], {}, { buttonText: true });
+    expect(rows.slice(0, 3).map((r) => r.variant.headline)).toEqual([
+      'Hey Sarah, we created this video specifically for you.',
+      'We created this video specifically for Sunshine Dental.',
+      'We created this video specifically for you.',
+    ]);
+    for (const r of rows) { expect(r.variant.headline).toBeTruthy(); expect(JSON.stringify(r.variant)).not.toMatch(/\{\{|\}\}/); }
+    expect(rows[2].variant.ctaLabel).toBe('Book a call');
+  });
   it('prepareVariants uses the approved service and the sender name, and never a service that is not approved', () => {
     const cust = { business: { name: 'Sunshine Dental' }, tokens: { company: 'Sunshine Dental' }, profile: { services: [{ name: 'Whitening' }] }, brand: {}, image: 'https://img.test/p.png' };
     const profiles = profilesByBusinessKey([cust]);

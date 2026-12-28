@@ -33,7 +33,8 @@ export function prepareVariants(contacts, profilesByKey, { videos = {}, posters 
     const logo = (profile?.assets || []).find((a) => a.id === profile?.brand?.logoId && a.approved && ['owned', 'licensed'].includes(a.rights));
     // Words for this prospect: first name, business, industry, the first APPROVED service or product, and the sender's own business name.
     const approved = [...(profile?.services || []), ...(profile?.products || [])].find((x) => x?.approved && x?.name);
-    const copy = name ? personalCopy({ firstname: f.firstname, company: name, industry: f.industry || profile?.industry || '', service: approved?.name || '', sender, cta: buttonText }) : { headline: '', subhead: '', ctaLabel: '' };
+    // No business name (or no first name) still gets a safe sentence ("We created this video specifically for you."), never an empty headline.
+    const copy = personalCopy({ firstname: f.firstname, company: name, industry: f.industry || profile?.industry || '', service: approved?.name || '', sender, cta: buttonText });
     const raw = {
       headline: copy.headline, ctaLabel: copy.ctaLabel,
       logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '', poster: posters[c.id] || '',
