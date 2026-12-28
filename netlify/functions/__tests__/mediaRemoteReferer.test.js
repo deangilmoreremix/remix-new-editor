@@ -28,4 +28,15 @@ describe('media proxy Referer for hotlink-protected hosts', () => {
     expect(h.Referer).toBeUndefined()
     expect(h['User-Agent']).toBe('OpenHiggsBolt-Personalization-Preview')
   })
+
+  it('refuses a type a browser would open as a page on this site, and tells it not to guess', async () => {
+    for (const type of ['video/mp4, text/html', 'video/x+xml', 'image/svg+xml', 'text/html;video/mp4']) {
+      fetchMock.mockResolvedValue(new Response('<script>1</script>', { status: 200, headers: { 'content-type': type } }))
+      expect((await call(CDN)).status, type).toBe(415)
+    }
+    fetchMock.mockResolvedValue(new Response('abc', { status: 200, headers: { 'content-type': 'Video/MP4; codecs="avc1"' } }))
+    const ok = await call(CDN)
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('x-content-type-options')).toBe('nosniff')
+  })
 })
