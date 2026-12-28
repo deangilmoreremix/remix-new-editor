@@ -7,6 +7,7 @@ Customer uploads and personalization assets are **not** listed here because this
 ## Columns
 
 - `status`: `ready`, `needs review`, `duplicate` (see `duplicate_of`) or `do not use`.
+- `third-party-example`: the clip was collected from an outside prompt gallery on GitHub. This covers every template demo clip and prompt gallery file.
 - `flags`: `test`, `claim` (states a statistic), `visible-branding`, `watermark`, `third-party-example`, `third-party-brand`, `third-party-ip`, `third-party-style`, `political`, `real-person`, `unreadable`.
 - `landing_section`: a suggestion by video type, not a placement.
 - `used`: a text search of `src/` for the file's path or name. It misses paths built at run time.
