@@ -255,12 +255,9 @@ test('TP29d owner switches the price off on a products section, saves, reopens: 
   await expect.poll(() => !!canvas(p), { timeout: 30_000 }).toBe(true);
   await expect(canvas(p).locator('body')).toContainText('$77.00');
   await canvas(p).getByText('Our products').first().click();
-  const hide = p.getByRole('radio', { name: 'Hide' });
-  const priceGroup = p.locator('[class*="Field"], div').filter({ hasText: /^Show the price or short fact/ }).last();
-  await priceGroup.getByText('Hide', { exact: true }).first().click();
+  await p.locator("xpath=(//*[normalize-space(text())='Show the price or short fact']/following::label[normalize-space(.)='Hide'])[1]//input").evaluate((el) => el.click());   // Puck's radio input is visually hidden inside its styled label
   await expect(canvas(p).locator('body')).not.toContainText('$77.00');
   await expect(canvas(p).locator('body')).toContainText('generic text');
-  void hide;
   await modal.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => row.config.editor.content.find((c) => c.type === 'ProfileCards').props.showPrice, { timeout: 30_000 }).toBe('no');
   const cards = row.config.editor.content.find((c) => c.type === 'ProfileCards').props;
