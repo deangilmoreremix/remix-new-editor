@@ -5,6 +5,7 @@
 const t = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const LISTS = [
   ['Product', (p) => (p.products || []).map((f) => t(f.value?.name))],
+  ['Product price', (p) => (p.products || []).filter((f) => f.value?.price).map((f) => `${t(f.value.name)}: ${t(f.value.price)}`)],
   ['Service', (p) => (p.services || []).map((f) => t(f.value?.name))],
   ['Offer', (p) => (p.offers || []).map((f) => t(f.value?.text || f.value?.name || f.value))],
   ['Location', (p) => (p.locations || []).map((f) => t(f.value?.address))],
@@ -13,6 +14,8 @@ const LISTS = [
   ['Logo', (p) => (p.brand?.logos || []).map((f) => t(f.value?.url))],
   ['Wording', (p) => (p.brand?.messaging || []).map((f) => `${t(f.value?.kind)}: ${t(f.value?.text)}`)],
   ['Testimonial', (p) => (p.testimonials || []).map((f) => t(f.value?.quote))],
+  ['Person', (p) => (p.people || []).map((f) => t(f.value?.name))],
+  ['Call to action', (p) => (p.ctas || []).map((f) => `${t(f.value?.text)}: ${t(f.value?.url)}`)],
   ['Business name', (p) => [t(p.businessName?.value)]],
 ];
 

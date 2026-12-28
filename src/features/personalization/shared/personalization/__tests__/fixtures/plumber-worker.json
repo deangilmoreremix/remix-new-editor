@@ -1,11 +1,13 @@
 {
  "business_profile": {
+  "about_method": "meta-tag",
   "about_source_url": "https://riverside.example/",
   "about_text": "Family plumbers serving Tampa since 1998.",
   "address": "12 River Rd, Tampa, FL",
   "brand": {
    "accent_color": "#f6b26b",
    "background_color": "#ffffff",
+   "basis": "extracted",
    "body_font": "Poppins",
    "body_style": null,
    "body_weight": null,
@@ -33,26 +35,88 @@
   },
   "category": "Plumber",
   "city": "Tampa",
+  "contact_points": [
+   {
+    "basis": "extracted",
+    "confidence": 0.7,
+    "contact_type": null,
+    "kind": "contact_page",
+    "label": "Contact us",
+    "location_id": null,
+    "location_name": null,
+    "method": "link",
+    "source_url": "https://riverside.example/",
+    "value": "https://riverside.example/contact"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "phone",
+    "label": null,
+    "location_id": "loc_1",
+    "location_name": "Riverside Plumbing",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "+1 813 555 0142"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "email",
+    "label": null,
+    "location_id": "loc_1",
+    "location_name": "Riverside Plumbing",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "hello@riverside.example"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.85,
+    "contact_type": null,
+    "kind": "address",
+    "label": "Riverside Plumbing",
+    "location_id": "loc_1",
+    "location_name": "Riverside Plumbing",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "12 River Rd, Tampa, FL"
+   }
+  ],
   "content_hash": "393dfc96cfd4b244",
+  "credentials": [
+   {
+    "kind": "rating",
+    "source_url": "https://riverside.example/",
+    "text": "4.8 out of 5 from 212 reviews, as published on the page"
+   }
+  ],
   "ctas": [
    {
+    "basis": "extracted",
     "confidence": 0.7,
     "detail": "booking",
     "intent": "booking",
+    "method": "anchor-text",
     "source_url": "https://riverside.example/",
     "text": "Book a visit",
     "url": "https://riverside.example/book"
    },
    {
+    "basis": "extracted",
     "confidence": 0.7,
     "detail": "contact",
     "intent": "contact",
+    "method": "anchor-text",
     "source_url": "https://riverside.example/",
     "text": "Contact us",
     "url": "https://riverside.example/contact"
    }
   ],
   "email": {
+   "basis": "extracted",
    "confidence": 0.9,
    "method": "json-ld",
    "source_url": "https://riverside.example/",
@@ -61,8 +125,47 @@
   "events": [],
   "extraction_method": "scrapling_static",
   "faqs": [],
+  "headlines": [
+   {
+    "basis": "extracted",
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/",
+    "subtext": null,
+    "text": "Plumbing you can count on"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/contact",
+    "subtext": null,
+    "text": "Contact"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/services",
+    "subtext": null,
+    "text": "Our services"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/about",
+    "subtext": null,
+    "text": "About Riverside"
+   }
+  ],
   "history": [
    {
+    "basis": "extracted",
     "confidence": 0.9,
     "method": "json-ld",
     "source_url": "https://riverside.example/",
@@ -70,6 +173,7 @@
     "year": 1998
    },
    {
+    "basis": "inferred",
     "confidence": 0.5,
     "method": "page-text",
     "source_url": "https://riverside.example/about",
@@ -77,51 +181,293 @@
     "year": 1998
    }
   ],
+  "industry_hints": [
+   {
+    "basis": "extracted",
+    "confidence": 0.9,
+    "kind": "schema-type",
+    "label": "Plumber",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "Plumber"
+   }
+  ],
+  "jobs": [],
+  "listings": [],
   "locations": [
    {
     "address": "12 River Rd, Tampa, FL",
+    "basis": "extracted",
     "city": "Tampa",
     "confidence": 0.85,
+    "email": "hello@riverside.example",
     "location_id": "loc_1",
     "method": "json-ld",
     "name": "Riverside Plumbing",
     "phone": "+1 813 555 0142",
-    "source_url": "https://riverside.example/"
+    "region": "FL",
+    "source_url": "https://riverside.example/",
+    "street": "12 River Rd"
    }
   ],
+  "menu_items": [],
   "multi_location": false,
   "name": "Riverside Plumbing",
+  "name_method": "json-ld",
+  "name_source_url": "https://riverside.example/",
   "offers": [
    {
+    "availability": null,
+    "basis": "inferred",
     "conditions": "new customers only",
     "confidence": 0.5,
+    "description": null,
     "discount": "20% off",
+    "discount_amount": null,
+    "discount_percent": 20.0,
+    "image_url": null,
     "limited": true,
     "method": "page-text",
+    "price": null,
+    "price_currency": null,
     "promo_code": "SPRING20",
     "season": "spring",
     "source_url": "https://riverside.example/",
     "text": "Spring special: 20% off drain cleaning with code SPRING20, new customers only. Limited time.",
+    "title": null,
+    "url": null,
+    "valid_from": null,
     "valid_until": null
    }
   ],
   "opening_hours": [],
   "people": [],
   "phone": {
+   "basis": "extracted",
    "confidence": 0.9,
    "method": "json-ld",
    "source_url": "https://riverside.example/",
    "value": "+1 813 555 0142"
   },
   "products": [],
+  "provenance": {
+   "booking_purchase_links": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "anchor-text"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "brand_colors": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "css"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "business_name": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "json-ld"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "contact": {
+    "basis": "extracted",
+    "count": 6,
+    "methods": [
+     "json-ld",
+     "link"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "ctas": {
+    "basis": "extracted",
+    "count": 2,
+    "methods": [
+     "anchor-text"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "description": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "meta-tag"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "headlines": {
+    "basis": "extracted",
+    "count": 4,
+    "methods": [
+     "html-h1"
+    ],
+    "source_urls": [
+     "https://riverside.example/",
+     "https://riverside.example/contact",
+     "https://riverside.example/services",
+     "https://riverside.example/about"
+    ]
+   },
+   "locations": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "json-ld"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "logos": {
+    "basis": "inferred",
+    "count": 1,
+    "methods": [
+     "scrapling_static"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "offers": {
+    "basis": "inferred",
+    "count": 1,
+    "methods": [
+     "page-text"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "other_assets": {
+    "basis": "inferred",
+    "count": 4,
+    "methods": [
+     "scrapling_static"
+    ],
+    "source_urls": [
+     "https://riverside.example/",
+     "https://riverside.example/contact",
+     "https://riverside.example/about"
+    ]
+   },
+   "people": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "product_images": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "product_prices": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "products": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "service_images": {
+    "basis": "inferred",
+    "count": 3,
+    "methods": [
+     "scrapling_static"
+    ],
+    "source_urls": [
+     "https://riverside.example/services"
+    ]
+   },
+   "services": {
+    "basis": "extracted",
+    "count": 3,
+    "methods": [],
+    "source_urls": [
+     "https://riverside.example/services"
+    ]
+   },
+   "testimonials": {
+    "basis": "extracted",
+    "count": 2,
+    "methods": [
+     "json-ld"
+    ],
+    "source_urls": [
+     "https://riverside.example/"
+    ]
+   },
+   "videos": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   }
+  },
   "rating_summary": {
    "best": null,
    "count": 212,
+   "method": "json-ld",
    "source_url": "https://riverside.example/",
    "value": 4.8
   },
+  "ratings": [
+   {
+    "basis": "extracted",
+    "best_rating": 5.0,
+    "confidence": 0.9,
+    "item_name": "Riverside Plumbing",
+    "item_type": "Plumber",
+    "kind": "aggregate",
+    "method": "json-ld",
+    "published_by": "site",
+    "rating_count": null,
+    "rating_value": 4.8,
+    "review_count": 212,
+    "source_url": "https://riverside.example/",
+    "worst_rating": null
+   },
+   {
+    "basis": "extracted",
+    "best_rating": 5.0,
+    "confidence": 0.85,
+    "item_name": null,
+    "item_type": "AggregateRating",
+    "kind": "aggregate",
+    "method": "json-ld",
+    "published_by": "site",
+    "rating_count": null,
+    "rating_value": 4.8,
+    "review_count": 212,
+    "source_url": "https://riverside.example/",
+    "worst_rating": null
+   }
+  ],
   "selling_points": [
    {
+    "basis": "extracted",
     "confidence": 0.8,
     "kind": "service_area",
     "method": "json-ld",
@@ -129,6 +475,7 @@
     "text": "Serves Tampa, Brandon"
    },
    {
+    "basis": "inferred",
     "confidence": 0.5,
     "kind": "guarantee",
     "method": "page-text",
@@ -136,6 +483,7 @@
     "text": "Every job comes with a 100% satisfaction guarantee."
    },
    {
+    "basis": "inferred",
     "confidence": 0.6,
     "kind": "reason",
     "method": "page-text",
@@ -143,6 +491,7 @@
     "text": "Fixed prices agreed before we start"
    },
    {
+    "basis": "inferred",
     "confidence": 0.6,
     "kind": "reason",
     "method": "page-text",
@@ -150,6 +499,7 @@
     "text": "Same-day repairs across the city"
    },
    {
+    "basis": "inferred",
     "confidence": 0.5,
     "kind": "experience",
     "method": "page-text",
@@ -161,6 +511,7 @@
    {
     "amount": "90",
     "area_served": null,
+    "basis": "extracted",
     "benefits": [],
     "booking_url": null,
     "category": null,
@@ -180,6 +531,7 @@
    {
     "amount": null,
     "area_served": null,
+    "basis": "extracted",
     "benefits": [],
     "booking_url": null,
     "category": null,
@@ -199,6 +551,7 @@
    {
     "amount": null,
     "area_served": null,
+    "basis": "extracted",
     "benefits": [],
     "booking_url": null,
     "category": null,
@@ -217,7 +570,10 @@
    }
   ],
   "social_profiles": {},
+  "team_members": [],
   "testimonials": [],
+  "unanswered_questions": [],
+  "video_items": [],
   "videos": [],
   "website": "https://riverside.example/"
  },
@@ -226,10 +582,11 @@
   {
    "alt_text": "Riverside Plumbing logo",
    "aspect_ratio": 3.0,
+   "basis": "inferred",
    "business_id": null,
    "category": "logo",
    "confidence": 0.7,
-   "context_text": null,
+   "context_text": "header-logo",
    "extraction_method": "scrapling_static",
    "height": 200,
    "id": "disc_00",
@@ -250,6 +607,7 @@
   {
    "alt_text": "Riverside Plumbing van outside a home",
    "aspect_ratio": 1.778,
+   "basis": "inferred",
    "business_id": null,
    "category": "branded_vehicle",
    "confidence": 0.7,
@@ -274,6 +632,7 @@
   {
    "alt_text": "Our shop on River Rd",
    "aspect_ratio": 1.778,
+   "basis": "inferred",
    "business_id": null,
    "category": "storefront",
    "confidence": 0.7,
@@ -298,6 +657,7 @@
   {
    "alt_text": "Leak repair under a sink",
    "aspect_ratio": 1.5,
+   "basis": "inferred",
    "business_id": null,
    "category": "service",
    "confidence": 0.7,
@@ -322,6 +682,7 @@
   {
    "alt_text": "Drain cleaning",
    "aspect_ratio": 1.5,
+   "basis": "inferred",
    "business_id": null,
    "category": "service",
    "confidence": 0.7,
@@ -346,6 +707,7 @@
   {
    "alt_text": "Water heater installation",
    "aspect_ratio": 1.5,
+   "basis": "inferred",
    "business_id": null,
    "category": "service",
    "confidence": 0.7,
@@ -370,6 +732,7 @@
   {
    "alt_text": "Maria Lopez, owner",
    "aspect_ratio": 0.8,
+   "basis": "inferred",
    "business_id": null,
    "category": "team",
    "confidence": 0.7,
@@ -394,6 +757,7 @@
   {
    "alt_text": "Our crew",
    "aspect_ratio": 1.778,
+   "basis": "inferred",
    "business_id": null,
    "category": "team",
    "confidence": 0.7,

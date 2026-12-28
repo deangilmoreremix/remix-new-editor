@@ -1,11 +1,13 @@
 {
  "business_profile": {
+  "about_method": null,
   "about_source_url": null,
   "about_text": null,
   "address": null,
   "brand": {
    "accent_color": null,
    "background_color": null,
+   "basis": "inferred",
    "body_font": null,
    "body_style": null,
    "body_weight": null,
@@ -30,12 +32,29 @@
   },
   "category": null,
   "city": null,
+  "contact_points": [
+   {
+    "basis": "extracted",
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "phone",
+    "label": null,
+    "location_id": null,
+    "location_name": null,
+    "method": "json-ld",
+    "source_url": "https://tea.example/",
+    "value": "+1 813 555 0188"
+   }
+  ],
   "content_hash": "1327de967f33061a",
+  "credentials": [],
   "ctas": [
    {
+    "basis": "extracted",
     "confidence": 0.7,
     "detail": "shopping",
     "intent": "purchase",
+    "method": "anchor-text",
     "source_url": "https://tea.example/",
     "text": "Shop now",
     "url": "https://tea.example/shop"
@@ -45,14 +64,51 @@
   "events": [],
   "extraction_method": "scrapling_static",
   "faqs": [],
+  "headlines": [
+   {
+    "basis": "extracted",
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://tea.example/",
+    "subtext": null,
+    "text": "Loose leaf tea, made well"
+   },
+   {
+    "basis": "extracted",
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://tea.example/shop",
+    "subtext": null,
+    "text": "Shop"
+   }
+  ],
   "history": [],
+  "industry_hints": [
+   {
+    "basis": "extracted",
+    "confidence": 0.9,
+    "kind": "schema-type",
+    "label": "Store",
+    "method": "json-ld",
+    "source_url": "https://tea.example/",
+    "value": "Store"
+   }
+  ],
+  "jobs": [],
+  "listings": [],
   "locations": [],
+  "menu_items": [],
   "multi_location": false,
   "name": "Riverside Tea",
+  "name_method": "json-ld",
+  "name_source_url": "https://tea.example/",
   "offers": [],
   "opening_hours": [],
   "people": [],
   "phone": {
+   "basis": "extracted",
    "confidence": 0.9,
    "method": "json-ld",
    "source_url": "https://tea.example/",
@@ -62,6 +118,7 @@
    {
     "amount": "12.50",
     "availability": "in_stock",
+    "basis": "extracted",
     "benefits": [],
     "category": "Tea",
     "confidence": 0.9,
@@ -90,6 +147,7 @@
    {
     "amount": "14.00",
     "availability": "out_of_stock",
+    "basis": "extracted",
     "benefits": [],
     "category": "Tea",
     "confidence": 0.9,
@@ -110,6 +168,7 @@
    {
     "amount": "32.00",
     "availability": "in_stock",
+    "basis": "extracted",
     "benefits": [],
     "category": "Gift",
     "confidence": 0.9,
@@ -128,11 +187,164 @@
     "video_urls": []
    }
   ],
+  "provenance": {
+   "booking_purchase_links": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "anchor-text"
+    ],
+    "source_urls": [
+     "https://tea.example/"
+    ]
+   },
+   "brand_colors": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "business_name": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "json-ld"
+    ],
+    "source_urls": [
+     "https://tea.example/"
+    ]
+   },
+   "contact": {
+    "basis": "extracted",
+    "count": 2,
+    "methods": [
+     "json-ld"
+    ],
+    "source_urls": [
+     "https://tea.example/"
+    ]
+   },
+   "ctas": {
+    "basis": "extracted",
+    "count": 1,
+    "methods": [
+     "anchor-text"
+    ],
+    "source_urls": [
+     "https://tea.example/"
+    ]
+   },
+   "description": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "headlines": {
+    "basis": "extracted",
+    "count": 2,
+    "methods": [
+     "html-h1"
+    ],
+    "source_urls": [
+     "https://tea.example/",
+     "https://tea.example/shop"
+    ]
+   },
+   "locations": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "logos": {
+    "basis": "inferred",
+    "count": 1,
+    "methods": [
+     "scrapling_static"
+    ],
+    "source_urls": [
+     "https://tea.example/"
+    ]
+   },
+   "offers": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "other_assets": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "people": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "product_images": {
+    "basis": "inferred",
+    "count": 3,
+    "methods": [
+     "scrapling_static"
+    ],
+    "source_urls": [
+     "https://tea.example/shop"
+    ]
+   },
+   "product_prices": {
+    "basis": "extracted",
+    "count": 3,
+    "methods": [],
+    "source_urls": [
+     "https://tea.example/shop"
+    ]
+   },
+   "products": {
+    "basis": "extracted",
+    "count": 3,
+    "methods": [],
+    "source_urls": [
+     "https://tea.example/shop"
+    ]
+   },
+   "service_images": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "services": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "testimonials": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   },
+   "videos": {
+    "basis": "none",
+    "count": 0,
+    "methods": [],
+    "source_urls": []
+   }
+  },
   "rating_summary": null,
+  "ratings": [],
   "selling_points": [],
   "services": [],
   "social_profiles": {},
+  "team_members": [],
   "testimonials": [],
+  "unanswered_questions": [],
+  "video_items": [],
   "videos": [],
   "website": "https://tea.example/"
  },
@@ -141,6 +353,7 @@
   {
    "alt_text": "Riverside Tea logo",
    "aspect_ratio": 3.0,
+   "basis": "inferred",
    "business_id": null,
    "category": "logo",
    "confidence": 0.7,
@@ -165,6 +378,7 @@
   {
    "alt_text": "Green tea in a bowl",
    "aspect_ratio": 1.0,
+   "basis": "inferred",
    "business_id": null,
    "category": "product",
    "confidence": 0.7,
@@ -189,6 +403,7 @@
   {
    "alt_text": "Black tea leaves",
    "aspect_ratio": 1.0,
+   "basis": "inferred",
    "business_id": null,
    "category": "product",
    "confidence": 0.7,
@@ -213,6 +428,7 @@
   {
    "alt_text": "Tea sampler box",
    "aspect_ratio": 1.0,
+   "basis": "inferred",
    "business_id": null,
    "category": "product",
    "confidence": 0.7,
