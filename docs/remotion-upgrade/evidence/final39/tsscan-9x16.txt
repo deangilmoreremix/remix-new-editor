@@ -1,0 +1,46 @@
+lower-third                    [{"f":18,"n":1,"colorA":[1],"op":[0.714],"sh":1},{"f":112,"n":1,"colorA":[1],"op":[0.467],"sh":1}]
+glitch-text                    [{"f":112,"n":1,"colorA":[1],"op":[0.889],"sh":2}]
+rve-popping-text               [{"f":18,"n":9,"colorA":[1],"op":[0.836,0],"sh":5},{"f":37,"n":7,"colorA":[1],"op":[0.999,0.398,0],"sh":5},{"f":75,"n":2,"colorA":[1],"op":[0.951,0],"sh":5}]
+shatter-reveal                 [{"f":18,"n":36,"colorA":[1],"op":[0.488],"sh":1},{"f":37,"n":36,"colorA":[1],"op":[0.892],"sh":1}]
+gradient-text-sweep            [{"f":18,"n":1,"colorA":[0],"op":[0.894],"sh":1},{"f":37,"n":1,"colorA":[0],"op":[1],"sh":1},{"f":75,"n":1,"colorA":[0],"op":[1],"sh":1},{"f":112,"n":1,"colorA":[0],"op":[0.94],"sh":1}]
+kinetic-word-stack             [{"f":18,"n":4,"colorA":[1],"op":[0.303,0],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0],"sh":1},{"f":112,"n":5,"colorA":[1],"op":[0.973],"sh":1}]
+ink-spread-transition          [{"f":18,"n":1,"colorA":[1],"op":[0],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.045],"sh":1},{"f":75,"n":2,"colorA":[1],"op":[0.643],"sh":1}]
+parallax-pan                   [{"f":18,"n":2,"colorA":[1],"op":[0.829,0.746],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.9],"sh":1},{"f":75,"n":1,"colorA":[1],"op":[0.9],"sh":1},{"f":112,"n":1,"colorA":[1],"op":[0.9],"sh":1}]
+particle-snow                  [{"f":18,"n":1,"colorA":[1],"op":[0],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.28],"sh":1}]
+brito-captioned-short          [{"f":18,"n":2,"colorA":[1],"op":[0.55],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0.55],"sh":1},{"f":75,"n":2,"colorA":[1],"op":[0.55],"sh":1},{"f":112,"n":2,"colorA":[1],"op":[0.55],"sh":1}]
+rve-bounce-text                [{"f":18,"n":2,"colorA":[1],"op":[0.983,0.26],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.994],"sh":1}]
+rve-title-split                [{"f":37,"n":1,"colorA":[0],"op":[1],"sh":1},{"f":75,"n":1,"colorA":[0],"op":[1],"sh":1},{"f":112,"n":1,"colorA":[0],"op":[1],"sh":1}]
+rve-animated-list              [{"f":18,"n":1,"colorA":[1],"op":[0.957],"sh":1}]
+rve-chart-animation            [{"f":18,"n":1,"colorA":[0.75],"op":[1],"sh":1},{"f":37,"n":1,"colorA":[0.75],"op":[1],"sh":1},{"f":75,"n":1,"colorA":[0.75],"op":[1],"sh":1},{"f":112,"n":1,"colorA":[0.75],"op":[1],"sh":1}]
+rve-countdown-timer            [{"f":18,"n":1,"colorA":[1],"op":[0.75],"sh":1},{"f":75,"n":1,"colorA":[1],"op":[0.6],"sh":1}]
+rve-geometric-patterns         [{"f":18,"n":1,"colorA":[1],"op":[0],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.542],"sh":1}]
+rve-cross-dissolve             [{"f":18,"n":2,"colorA":[1],"op":[0.76],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0.507],"sh":1}]
+rve-fade-through-black         [{"f":18,"n":2,"colorA":[1],"op":[0.6],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0.178],"sh":1},{"f":75,"n":2,"colorA":[1],"op":[0],"sh":1}]
+rve-film-burn                  [{"f":75,"n":2,"colorA":[1],"op":[0],"sh":1}]
+rve-letterbox-reveal           [{"f":18,"n":2,"colorA":[1],"op":[0.1],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0.733],"sh":1}]
+rve-morph-transition           [{"f":18,"n":2,"colorA":[1],"op":[0.6],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0.178],"sh":1}]
+rve-pixel-transition           [{"f":18,"n":2,"colorA":[1],"op":[0.545],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0],"sh":1}]
+rve-zoom-through               [{"f":18,"n":2,"colorA":[1],"op":[0.52],"sh":1},{"f":37,"n":2,"colorA":[1],"op":[0.013],"sh":1}]
+rve-image-carousel             [{"f":18,"n":3,"colorA":[1],"op":[0.85,0.65,0.29],"sh":1},{"f":37,"n":3,"colorA":[1],"op":[0.692,0.808,0.385],"sh":1},{"f":75,"n":3,"colorA":[1],"op":[0.425,0.875,0.625],"sh":1},{"f":112,"n":3,"colorA":[1],"op":[0.24,0.567,0.933],"sh":1}]
+rve-image-zoom-reveal          [{"f":18,"n":1,"colorA":[1],"op":[0],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.042],"sh":1}]
+rve-matrix-rain                [{"f":18,"n":38,"colorA":[0.804,0.925,0.796],"op":[1],"sh":1},{"f":37,"n":38,"colorA":[0.77,0.894,0.757],"op":[1],"sh":1},{"f":75,"n":38,"colorA":[0.69,0.83,0.682],"op":[1],"sh":1},{"f":112,"n":38,"colorA":[0.62,0.77,0.608],"op":[1],"sh":1}]
+scene-kinetic-text             [{"f":150,"n":11,"colorA":[1],"op":[0],"sh":2}]
+scene-gradient-text-sweep      [{"f":31,"n":1,"colorA":[0],"op":[1],"sh":1},{"f":65,"n":1,"colorA":[0],"op":[1],"sh":1}]
+scene-kinetic-word-stack       [{"f":32,"n":2,"colorA":[1],"op":[0],"sh":1},{"f":135,"n":3,"colorA":[1],"op":[0.688,0],"sh":2}]
+scene-shatter-reveal           [{"f":32,"n":36,"colorA":[1],"op":[0.808],"sh":1},{"f":135,"n":3,"colorA":[1],"op":[0.688,0],"sh":2}]
+scene-rve-logo-typewriter      [{"f":135,"n":3,"colorA":[1],"op":[0.688,0],"sh":2}]
+scene-rve-text-highlight       [{"f":135,"n":3,"colorA":[1],"op":[0.688,0],"sh":2}]
+lib-lt-accent-underline        [{"f":18,"n":1,"colorA":[1],"op":[0.577],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.92],"sh":1},{"f":75,"n":1,"colorA":[1],"op":[0.92],"sh":1},{"f":112,"n":1,"colorA":[1],"op":[0.92],"sh":1}]
+lib-lt-kicker-name             [{"f":18,"n":1,"colorA":[1],"op":[0.946],"sh":1}]
+lib-lt-side-rule               [{"f":18,"n":2,"colorA":[1],"op":[0.967,0.758],"sh":1},{"f":37,"n":1,"colorA":[1],"op":[0.92],"sh":1},{"f":75,"n":1,"colorA":[1],"op":[0.92],"sh":1},{"f":112,"n":1,"colorA":[1],"op":[0.92],"sh":1}]
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation.
+    at /home/user/remix-new-editor/.claude/worktrees/agent-aa830af46d3c94812/docs/remotion-upgrade/harness/q37-tsscan.mjs:21:16 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5

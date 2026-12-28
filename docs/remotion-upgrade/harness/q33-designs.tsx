@@ -27,7 +27,7 @@ function raster(w: number, h: number, hue: number): string {
   return c.toDataURL('image/png')
 }
 let pics: string[] | null = null
-const picture = (i: number) => { if (!pics) pics = [0, 60, 120, 200, 260, 320].map((h) => raster(480, 360, h)); return pics[i % pics.length] }
+const picture = (i: number) => { const photo = (globalThis as { __photoUrl?: string }).__photoUrl; if (photo) return photo; if (!pics) pics = [0, 60, 120, 200, 260, 320].map((h) => raster(480, 360, h)); return pics[i % pics.length] }
 
 export type Variant = 'border' | 'shadow' | 'urlbg' | 'filter' | 'all' | 'plain'
 

@@ -1,0 +1,21 @@
+ON  lower-third 9:16 ov=0  WORST f18 0.03% | 18:0.03 37:0.03 75:0.03 112:0
+ON  glitch-text 9:16 ov=0  WORST f18 0.29% | 18:0.29 37:0.27 75:0 112:0
+ON  rve-popping-text 9:16 ov=0  WORST f75 0.08% | 18:0.04 37:0.05 75:0.08 112:0.07
+ON  shatter-reveal 9:16 ov=0  WORST f18 0.36% | 18:0.36 37:0.32 75:0.04 112:0.04
+OFF shatter-reveal 9:16 ov=0 tsfix=off WORST f18 0.36% | 18:0.36 37:0.32 75:0.04 112:0.04
+ON  gradient-text-sweep 9:16 ov=0  WORST f75 0.11% | 18:0.06 37:0.08 75:0.11 112:0.05
+ON  kinetic-word-stack 9:16 ov=0  WORST f75 0.34% | 18:0.13 37:0.17 75:0.34 112:0.34
+OFF kinetic-word-stack 9:16 ov=0 tsfix=off WORST f75 0.34% | 18:0.13 37:0.28 75:0.34 112:0.34
+ON  ink-spread-transition 9:16 ov=0  WORST f75 0.01% | 18:0 37:0 75:0.01 112:0
+ON  parallax-pan 9:16 ov=0  WORST f18 0.08% | 18:0.08 37:0.01 75:0.01 112:0.01
+ON  particle-snow 9:16 ov=0  WORST f37 0.3% | 18:0 37:0.3 75:0.02 112:0.02
+ON  brito-captioned-short 9:16 ov=0  WORST f18 0.12% | 18:0.12 37:0.09 75:0.08 112:0.06
+ON  rve-bounce-text 9:16 ov=0  WORST f18 0.16% | 18:0.16 37:0.11 75:0.11 112:0.11
+ON  rve-title-split 9:16 ov=0  WORST f18 0% | 18:0 37:0 75:0 112:0
+ON  rve-animated-list 9:16 ov=0  WORST f37 0.47% | 18:0.36 37:0.47 75:0.22 112:0.22
+OFF rve-animated-list 9:16 ov=0 tsfix=off WORST f37 0.48% | 18:0.41 37:0.48 75:0.43 112:0.43
+ON  rve-chart-animation 9:16 ov=0  WORST f37 0.55% | 18:0.39 37:0.55 75:0.55 112:0.55
+OFF rve-chart-animation 9:16 ov=0 tsfix=off WORST f37 0.6% | 18:0.44 37:0.6 75:0.6 112:0.6
+ON  rve-countdown-timer 9:16 ov=0  WORST f18 0.02% | 18:0.02 37:0 75:0.01 112:0.02
+ON  rve-geometric-patterns 9:16 ov=0  WORST f112 0.25% | 18:0.06 37:0.11 75:0.22 112:0.25
+DONE
