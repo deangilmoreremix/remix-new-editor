@@ -1,0 +1,73 @@
+rve-masonry-gallery 16:9 ov=0 box=stage WORST f30 0.85% fallbacks=[..] | 12:0.54 21:0.81 30:0.85 60:0.6
+rve-masonry-gallery 16:9 ov=0 box=card WORST f30 0.85% fallbacks=[..] | 12:0.59 21:0.81 30:0.85 60:0.57
+rve-masonry-gallery 9:16 ov=0 box=stage WORST f30 0.71% fallbacks=[..] | 12:0.43 21:0.63 30:0.71 60:0.5
+rve-masonry-gallery 9:16 ov=0 box=card WORST f30 0.71% fallbacks=[..] | 12:0.43 21:0.63 30:0.71 60:0.5
+rve-masonry-gallery 1:1 ov=0 box=stage WORST f21 0.93% fallbacks=[..] | 12:0.77 21:0.93 30:0.84 60:0.56
+rve-masonry-gallery 1:1 ov=0 box=card WORST f30 0.86% fallbacks=[..] | 12:0.68 21:0.84 30:0.86 60:0.56
+rve-masonry-gallery 4:5 ov=0 box=stage WORST f21 0.89% fallbacks=[..] | 12:0.52 21:0.89 30:0.78 60:0.55
+rve-masonry-gallery 4:5 ov=0 box=card WORST f21 0.89% fallbacks=[..] | 12:0.52 21:0.89 30:0.78 60:0.55
+rve-masonry-gallery 4:3 ov=0 box=stage WORST f21 1% fallbacks=[..] | 12:0.81 21:1 30:0.92 60:0.6
+rve-masonry-gallery 4:3 ov=0 box=card WORST f30 0.95% fallbacks=[..] | 12:0.7 21:0.89 30:0.95 60:0.6
+rve-masonry-gallery 21:9 ov=0 box=stage WORST f21 0.94% fallbacks=[..] | 12:0.65 21:0.94 30:0.9 60:0.65
+rve-masonry-gallery 21:9 ov=0 box=card WORST f21 0.93% fallbacks=[..] | 12:0.64 21:0.93 30:0.89 60:0.63
+q33-masonry-plain 16:9 ov=0.8 box=stage WORST f60 0.19% fallbacks=[..] | 12:0.11 21:0.12 30:0.14 60:0.19 | TEXT(px>40/meanSAD) 12:405px/3.42 21:247px/2.69 30:266px/2.77 60:310px/2.96
+q33-masonry-plain 16:9 ov=0.8 box=card WORST f60 0.19% fallbacks=[..] | 12:0.11 21:0.12 30:0.14 60:0.19 | TEXT(px>40/meanSAD) 12:405px/3.42 21:247px/2.69 30:266px/2.77 60:310px/2.96
+q33-masonry-plain 9:16 ov=0.8 box=stage WORST f30 0.13% fallbacks=[..] | 12:0.05 21:0.08 30:0.13 60:0.13 | TEXT(px>40/meanSAD) 12:597px/5.41 21:441px/4.05 30:467px/4.24 60:368px/3.41
+q33-masonry-plain 9:16 ov=0.8 box=card WORST f30 0.13% fallbacks=[..] | 12:0.05 21:0.08 30:0.13 60:0.13 | TEXT(px>40/meanSAD) 12:597px/5.41 21:441px/4.05 30:467px/4.24 60:368px/3.41
+q33-masonry-plain 1:1 ov=0.8 box=stage WORST f60 0.27% fallbacks=[..] | 12:0.16 21:0.15 30:0.22 60:0.27 | TEXT(px>40/meanSAD) 12:0px/1.31 21:83px/1.89 30:99px/2.10 60:146px/2.53
+q33-masonry-plain 1:1 ov=0.8 box=card WORST f60 0.27% fallbacks=[..] | 12:0.16 21:0.15 30:0.22 60:0.27 | TEXT(px>40/meanSAD) 12:0px/1.31 21:83px/1.89 30:99px/2.10 60:146px/2.53
+q33-masonry-plain 4:5 ov=0.8 box=stage WORST f60 0.3% fallbacks=[..] | 12:0.13 21:0.26 30:0.26 60:0.3 | TEXT(px>40/meanSAD) 12:1579px/22.78 21:1467px/22.35 30:1519px/22.71 60:1482px/22.12
+q33-masonry-plain 4:5 ov=0.8 box=card WORST f60 0.3% fallbacks=[..] | 12:0.12 21:0.26 30:0.25 60:0.3 | TEXT(px>40/meanSAD) 12:1579px/22.78 21:1467px/22.35 30:1519px/22.71 60:1482px/22.12
+q33-masonry-plain 4:3 ov=0.8 box=stage WORST f60 0.19% fallbacks=[..] | 12:0.1 21:0.15 30:0.18 60:0.19 | TEXT(px>40/meanSAD) 12:95px/1.93 21:223px/3.11 30:170px/2.51 60:94px/1.90
+q33-masonry-plain 4:3 ov=0.8 box=card WORST f60 0.19% fallbacks=[..] | 12:0.1 21:0.15 30:0.18 60:0.19 | TEXT(px>40/meanSAD) 12:95px/1.93 21:223px/3.11 30:170px/2.51 60:94px/1.90
+q33-masonry-plain 21:9 ov=0.8 box=stage WORST f60 0.19% fallbacks=[..] | 12:0.15 21:0.15 30:0.13 60:0.19 | TEXT(px>40/meanSAD) 12:640px/3.93 21:267px/2.47 30:354px/2.88 60:326px/2.82
+q33-masonry-plain 21:9 ov=0.8 box=card WORST f60 0.19% fallbacks=[..] | 12:0.15 21:0.15 30:0.13 60:0.19 | TEXT(px>40/meanSAD) 12:640px/3.93 21:267px/2.47 30:354px/2.88 60:326px/2.82
+q33-masonry-border 16:9 ov=0.8 box=stage WORST f21 0.49% fallbacks=[..] | 12:0.34 21:0.49 30:0.41 60:0.45 | TEXT(px>40/meanSAD) 12:1822px/23.49 21:1649px/22.72 30:1621px/22.77 60:286px/6.06
+q33-masonry-border 16:9 ov=0.8 box=card WORST f21 0.57% fallbacks=[..] | 12:0.33 21:0.57 30:0.53 60:0.53 | TEXT(px>40/meanSAD) 12:1822px/23.49 21:1649px/22.72 30:1621px/22.77 60:286px/6.06
+q33-masonry-border 9:16 ov=0.8 box=stage WORST f60 0.43% fallbacks=[..] | 12:0.12 21:0.34 30:0.4 60:0.43 | TEXT(px>40/meanSAD) 12:251px/2.13 21:692px/5.85 30:570px/4.79 60:701px/5.72
+q33-masonry-border 9:16 ov=0.8 box=card WORST f60 0.3% fallbacks=[..] | 12:0.05 21:0.21 30:0.27 60:0.3 | TEXT(px>40/meanSAD) 12:251px/2.13 21:692px/5.85 30:570px/4.79 60:701px/5.72
+q33-masonry-border 1:1 ov=0.8 box=stage WORST f30 0.94% fallbacks=[..] | 12:0.64 21:0.88 30:0.94 60:0.89 | TEXT(px>40/meanSAD) 12:880px/21.78 21:862px/21.91 30:952px/23.21 60:81px/4.80
+q33-masonry-border 1:1 ov=0.8 box=card WORST f30 0.55% fallbacks=[..] | 12:0.38 21:0.51 30:0.55 60:0.5 | TEXT(px>40/meanSAD) 12:880px/21.78 21:862px/21.91 30:952px/23.21 60:81px/4.80
+q33-masonry-border 4:5 ov=0.8 box=stage WORST f60 0.89% fallbacks=[..] | 12:0.34 21:0.72 30:0.78 60:0.89 | TEXT(px>40/meanSAD) 12:1475px/23.35 21:1580px/23.28 30:1560px/22.68 60:1659px/23.41
+q33-masonry-border 4:5 ov=0.8 box=card WORST f60 1.27% fallbacks=[..] | 12:0.7 21:1.15 30:1.19 60:1.27 | TEXT(px>40/meanSAD) 12:1475px/23.35 21:1580px/23.28 30:1560px/22.68 60:1659px/23.41
+q33-masonry-border 4:3 ov=0.8 box=stage WORST f21 0.94% fallbacks=[..] | 12:0.53 21:0.94 30:0.88 60:0.85 | TEXT(px>40/meanSAD) 12:1302px/23.79 21:1337px/24.32 30:1239px/23.50 60:170px/5.49
+q33-masonry-border 4:3 ov=0.8 box=card WORST f21 0.48% fallbacks=[..] | 12:0.28 21:0.48 30:0.38 60:0.37 | TEXT(px>40/meanSAD) 12:1302px/23.79 21:1337px/24.32 30:1239px/23.50 60:170px/5.49
+q33-masonry-border 21:9 ov=0.8 box=stage WORST f21 0.63% fallbacks=[..] | 12:0.42 21:0.63 30:0.49 60:0.52 | TEXT(px>40/meanSAD) 12:2094px/22.29 21:2365px/24.21 30:2193px/23.24 60:415px/6.30
+q33-masonry-border 21:9 ov=0.8 box=card WORST f21 0.42% fallbacks=[..] | 12:0.28 21:0.42 30:0.29 60:0.31 | TEXT(px>40/meanSAD) 12:2094px/22.29 21:2365px/24.21 30:2193px/23.24 60:415px/6.30
+q33-masonry-all 16:9 ov=0.8 box=stage WORST f21 0.96% fallbacks=[..] | 12:0.72 21:0.96 30:0.93 60:0.82 | TEXT(px>40/meanSAD) 12:2183px/25.07 21:2027px/24.58 30:1969px/24.47 60:677px/7.60
+q33-masonry-all 16:9 ov=0.8 box=card WORST f21 0.65% fallbacks=[..] | 12:0.46 21:0.65 30:0.64 60:0.58 | TEXT(px>40/meanSAD) 12:2028px/25.20 21:1831px/23.71 30:1638px/23.65 60:614px/7.77
+q33-masonry-all 9:16 ov=0.8 box=stage WORST f30 1.16% fallbacks=[..] | 12:0.52 21:1.1 30:1.16 60:1.14 | TEXT(px>40/meanSAD) 12:1122px/9.96 21:1432px/12.96 30:1357px/12.47 60:1585px/13.65
+q33-masonry-all 9:16 ov=0.8 box=card WORST f30 0.71% fallbacks=[..] | 12:0.29 21:0.65 30:0.71 60:0.67 | TEXT(px>40/meanSAD) 12:391px/3.54 21:742px/7.11 30:616px/5.84 60:736px/6.74
+q33-masonry-all 1:1 ov=0.8 box=stage WORST f30 1.56% fallbacks=[..] | 12:1.03 21:1.42 30:1.56 60:1.49 | TEXT(px>40/meanSAD) 12:1002px/22.98 21:1002px/23.16 30:1030px/24.29 60:205px/5.92
+q33-masonry-all 1:1 ov=0.8 box=card WORST f30 1.34% fallbacks=[..] | 12:0.77 21:1.17 30:1.34 60:1.25 | TEXT(px>40/meanSAD) 12:995px/23.43 21:1054px/23.66 30:1059px/24.75 60:199px/6.16
+q33-masonry-all 4:5 ov=0.8 box=stage WORST f60 1.05% fallbacks=[..] | 12:0.72 21:1.01 30:1.01 60:1.05 | TEXT(px>40/meanSAD) 12:2013px/27.07 21:2157px/27.01 30:2053px/26.08 60:2168px/26.80
+q33-masonry-all 4:5 ov=0.8 box=card WORST f60 0.91% fallbacks=[..] | 12:0.54 21:0.77 30:0.89 60:0.91 | TEXT(px>40/meanSAD) 12:1338px/22.71 21:1616px/22.98 30:1512px/22.11 60:1626px/22.89
+q33-masonry-all 4:3 ov=0.8 box=stage WORST f30 1.36% fallbacks=[..] | 12:0.85 21:1.34 30:1.36 60:1.32 | TEXT(px>40/meanSAD) 12:1330px/23.95 21:1368px/24.51 30:1256px/23.69 60:189px/5.57
+q33-masonry-all 4:3 ov=0.8 box=card WORST f30 1.26% fallbacks=[..] | 12:0.72 21:1.23 30:1.26 60:1.22 | TEXT(px>40/meanSAD) 12:1373px/24.86 21:1502px/25.52 30:1286px/24.56 60:228px/6.28
+q33-masonry-all 21:9 ov=0.8 box=stage WORST f21 0.84% fallbacks=[..] | 12:0.65 21:0.84 30:0.76 60:0.73 | TEXT(px>40/meanSAD) 12:2095px/22.55 21:2365px/24.47 30:2202px/23.48 60:418px/6.47
+q33-masonry-all 21:9 ov=0.8 box=card WORST f21 0.57% fallbacks=[..] | 12:0.38 21:0.57 30:0.51 60:0.46 | TEXT(px>40/meanSAD) 12:2094px/22.48 21:2415px/24.53 30:2203px/23.39 60:417px/6.38
+q33-masonry-shadow 16:9 ov=0.8 box=stage WORST f21 0.42% fallbacks=[..] | 12:0.34 21:0.42 30:0.4 60:0.36 | TEXT(px>40/meanSAD) 12:1976px/32.42 21:1782px/31.26 30:1743px/31.33 60:321px/4.53
+q33-masonry-shadow 16:9 ov=0.8 box=card WORST f21 0.19% fallbacks=[..] | 12:0.18 21:0.19 30:0.19 60:0.16 | TEXT(px>40/meanSAD) 12:1976px/32.42 21:1782px/31.26 30:1743px/31.33 60:321px/4.53
+q33-masonry-shadow 9:16 ov=0.8 box=stage WORST f60 0.21% fallbacks=[..] | 12:0.08 21:0.17 30:0.2 60:0.21 | TEXT(px>40/meanSAD) 12:316px/2.98 21:825px/8.43 30:693px/6.91 60:837px/8.43
+q33-masonry-shadow 9:16 ov=0.8 box=card WORST f60 0.16% fallbacks=[..] | 12:0.05 21:0.12 30:0.15 60:0.16 | TEXT(px>40/meanSAD) 12:316px/2.98 21:825px/8.43 30:693px/6.91 60:837px/8.43
+q33-masonry-shadow 1:1 ov=0.8 box=stage WORST f30 0.42% fallbacks=[..] | 12:0.34 21:0.38 30:0.42 60:0.38 | TEXT(px>40/meanSAD) 12:968px/30.35 21:932px/30.30 30:1018px/32.16 60:84px/3.11
+q33-masonry-shadow 1:1 ov=0.8 box=card WORST f30 0.28% fallbacks=[..] | 12:0.23 21:0.22 30:0.28 60:0.24 | TEXT(px>40/meanSAD) 12:968px/30.35 21:932px/30.30 30:1018px/32.16 60:84px/3.11
+q33-masonry-shadow 4:5 ov=0.8 box=stage WORST f21 0.38% fallbacks=[..] | 12:0.18 21:0.38 30:0.35 60:0.35 | TEXT(px>40/meanSAD) 12:1434px/31.37 21:1659px/34.51 30:1571px/33.41 60:1686px/34.58
+q33-masonry-shadow 4:5 ov=0.8 box=card WORST f21 0.34% fallbacks=[..] | 12:0.15 21:0.34 30:0.25 60:0.28 | TEXT(px>40/meanSAD) 12:1434px/31.37 21:1659px/34.51 30:1571px/33.41 60:1686px/34.58
+q33-masonry-shadow 4:3 ov=0.8 box=stage WORST f21 0.4% fallbacks=[..] | 12:0.29 21:0.4 30:0.38 60:0.32 | TEXT(px>40/meanSAD) 12:1410px/33.36 21:1438px/34.33 30:1330px/32.98 60:212px/3.95
+q33-masonry-shadow 4:3 ov=0.8 box=card WORST f30 0.24% fallbacks=[..] | 12:0.18 21:0.23 30:0.24 60:0.17 | TEXT(px>40/meanSAD) 12:1410px/33.36 21:1438px/34.33 30:1330px/32.98 60:212px/3.95
+q33-masonry-shadow 21:9 ov=0.8 box=stage WORST f21 0.42% fallbacks=[..] | 12:0.33 21:0.42 30:0.35 60:0.33 | TEXT(px>40/meanSAD) 12:2253px/31.09 21:2527px/33.93 30:2367px/32.59 60:487px/5.06
+q33-masonry-shadow 21:9 ov=0.8 box=card WORST f21 0.23% fallbacks=[..] | 12:0.2 21:0.23 30:0.19 60:0.16 | TEXT(px>40/meanSAD) 12:2253px/31.09 21:2527px/33.93 30:2367px/32.59 60:487px/5.06
+q33-masonry-filter 16:9 ov=0.8 box=stage WORST f21 0.46% fallbacks=[..] | 12:0.32 21:0.46 30:0.4 60:0.38 | TEXT(px>40/meanSAD) 12:1772px/21.11 21:1592px/20.45 30:1565px/20.51 60:263px/6.46
+q33-masonry-filter 16:9 ov=0.8 box=card WORST f21 0.58% fallbacks=[..] | 12:0.3 21:0.58 30:0.48 60:0.49 | TEXT(px>40/meanSAD) 12:1772px/21.11 21:1592px/20.45 30:1565px/20.51 60:263px/6.46
+q33-masonry-filter 9:16 ov=0.8 box=stage WORST f60 0.28% fallbacks=[..] | 12:0.08 21:0.15 30:0.25 60:0.28 | TEXT(px>40/meanSAD) 12:222px/2.92 21:646px/5.99 30:522px/5.06 60:657px/5.91
+q33-masonry-filter 9:16 ov=0.8 box=card WORST f60 0.24% fallbacks=[..] | 12:0.06 21:0.12 30:0.21 60:0.24 | TEXT(px>40/meanSAD) 12:222px/2.92 21:646px/5.99 30:522px/5.06 60:657px/5.91
+q33-masonry-filter 1:1 ov=0.8 box=stage WORST f60 0.86% fallbacks=[..] | 12:0.56 21:0.75 30:0.82 60:0.86 | TEXT(px>40/meanSAD) 12:845px/19.58 21:835px/19.70 30:912px/20.84 60:77px/5.31
+q33-masonry-filter 1:1 ov=0.8 box=card WORST f30 0.43% fallbacks=[..] | 12:0.33 21:0.33 30:0.43 60:0.41 | TEXT(px>40/meanSAD) 12:845px/19.58 21:835px/19.70 30:912px/20.84 60:77px/5.31
+q33-masonry-filter 4:5 ov=0.8 box=stage WORST f60 0.66% fallbacks=[..] | 12:0.34 21:0.55 30:0.56 60:0.66 | TEXT(px>40/meanSAD) 12:1482px/21.85 21:1623px/21.37 30:1595px/20.83 60:1659px/21.49
+q33-masonry-filter 4:5 ov=0.8 box=card WORST f60 1.13% fallbacks=[..] | 12:0.76 21:1.03 30:1.11 60:1.13 | TEXT(px>40/meanSAD) 12:1482px/21.85 21:1623px/21.37 30:1595px/20.83 60:1659px/21.49
+q33-masonry-filter 4:3 ov=0.8 box=stage WORST f21 0.86% fallbacks=[..] | 12:0.51 21:0.86 30:0.83 60:0.84 | TEXT(px>40/meanSAD) 12:1254px/21.31 21:1297px/21.78 30:1183px/21.08 60:147px/5.91
+q33-masonry-filter 4:3 ov=0.8 box=card WORST f21 0.34% fallbacks=[..] | 12:0.26 21:0.34 30:0.34 60:0.3 | TEXT(px>40/meanSAD) 12:1254px/21.31 21:1297px/21.78 30:1183px/21.08 60:147px/5.91
+q33-masonry-filter 21:9 ov=0.8 box=stage WORST f21 0.56% fallbacks=[..] | 12:0.34 21:0.56 30:0.48 60:0.47 | TEXT(px>40/meanSAD) 12:2025px/20.05 21:2295px/21.80 30:2128px/20.93 60:395px/6.60
+q33-masonry-filter 21:9 ov=0.8 box=card WORST f21 0.33% fallbacks=[..] | 12:0.27 21:0.33 30:0.27 60:0.27 | TEXT(px>40/meanSAD) 12:2025px/20.05 21:2295px/21.80 30:2128px/20.93 60:395px/6.60
+DONE

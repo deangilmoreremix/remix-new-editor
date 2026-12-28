@@ -1,0 +1,224 @@
+/**
+ * Blink's dashed / dotted border rule, measured in Chromium (slice final38, `docs/remotion-upgrade/harness/q38-*.mjs`) and reproduced for the masonry
+ * canvas path. A plain (rounded) box with one uniform dashed / dotted border is stroked along the centre line of the border as ONE closed path:
+ *  - dashed: dash = 3 x width and gap = 2 x width for widths under 3 px, dash = 2 x width and gap = width from 3 px up;
+ *  - dotted: round dots of the border width, pitch 2 x width (4 px and up); a dotted border of 3 px or less is square dashes of one width and one gap;
+ *  - the length is truncated to a whole number, the centre line sits `floor(width / 2)` inside the border box (not width / 2), and the stroke (2.2 x the
+ *    width) is clipped to the border ring;
+ *  - the gap is refitted so that the pattern closes (`SelectBestDashGap`, closed path), from the path length as Skia MEASURES it (curves are summed
+ *    from chords, not the exact arc length), which is a little shorter than the true length;
+ *  - the pattern starts at the end of the top-left corner (the canvas `roundRect` start point), running clockwise;
+ *  - a box WITHOUT rounded corners is different: every side is its own line (dashes at both ends, the gap refitted to the side's whole length, open path),
+ *    clipped to the mitred quarter of the ring; round dots run from half a width in from each corner.
+ * Measured agreement (per box, pixels differing by more than 40 summed RGB): dashed worst 40 (rounded) and 84 (square), dotted a few hundred to about
+ * 1900 (the dot positions are right to a fraction of a pixel, which is all the edge pixels of a dot show).
+ */
+
+type P = [number, number]
+
+function conicPoint(p0: P, p1: P, p2: P, w: number, t: number): P {
+  const a = (1 - t) * (1 - t)
+  const b = 2 * w * t * (1 - t)
+  const c = t * t
+  const d = a + b + c
+  return [(a * p0[0] + b * p1[0] + c * p2[0]) / d, (a * p0[1] + b * p1[1] + c * p2[1]) / d]
+}
+
+/** Length of one quarter-circle corner (a conic of weight sqrt(2)/2) the way SkContourMeasure sums it: chords, split while the mid point is further than `tol` (0.5) from the chord. */
+export function skiaQuarterLength(r: number, tol = 0.5): number {
+  if (!(r > 0)) return 0
+  const p0: P = [0, r]
+  const p1: P = [0, 0]
+  const p2: P = [r, 0]
+  const w = Math.SQRT1_2
+  const ONE = 1 << 30
+  const rec = (mint: number, minPt: P, maxt: number, maxPt: P): number => {
+    const half = (mint + maxt) >> 1
+    const hp = conicPoint(p0, p1, p2, w, half / ONE)
+    const big = ((maxt - mint) >> 10) !== 0
+    const dist = Math.max(Math.abs((minPt[0] + maxPt[0]) / 2 - hp[0]), Math.abs((minPt[1] + maxPt[1]) / 2 - hp[1]))
+    if (big && dist > tol) return rec(mint, minPt, half, hp) + rec(half, hp, maxt, maxPt)
+    return Math.hypot(minPt[0] - maxPt[0], minPt[1] - maxPt[1])
+  }
+  return rec(0, p0, ONE, p2)
+}
+
+/** Length Skia measures for a closed rounded rectangle of size (w, h) and uniform corner radius r. */
+export function skiaRRectLength(w: number, h: number, r: number): number {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2))
+  return 2 * (w - 2 * rr) + 2 * (h - 2 * rr) + 4 * skiaQuarterLength(rr)
+}
+
+export type DashKind = 'dashed' | 'dotted'
+
+/** Blink's `SelectBestDashGap` (closed path: dashes and gaps alternate all the way round; open path: both ends are dashes). */
+export function selectBestDashGap(length: number, dash: number, gap: number, closed: boolean): number {
+  const available = closed ? length : length + gap
+  const minN = Math.floor(available / (dash + gap))
+  const maxN = minN + 1
+  if (minN <= 0) return gap
+  const minGaps = closed ? minN : minN - 1
+  const maxGaps = closed ? maxN : maxN - 1
+  const minGap = minGaps > 0 ? (length - minN * dash) / minGaps : gap
+  const maxGap = maxGaps > 0 ? (length - maxN * dash) / maxGaps : -1
+  return maxGap <= 0 || Math.abs(minGap - gap) < Math.abs(maxGap - gap) ? minGap : maxGap
+}
+
+/** Blink's dash length and gap for a border of this width before the gap is refitted. */
+export function baseDash(kind: DashKind, width: number): { dash: number; gap: number } {
+  if (kind === 'dotted') return { dash: width, gap: width }
+  return width >= 3 ? { dash: width * 2, gap: width } : { dash: width * 3, gap: width * 2 }
+}
+
+export interface DashPattern {
+  dash: number
+  gap: number
+  /** canvas `setLineDash` intervals */
+  intervals: [number, number]
+  round: boolean
+}
+
+/** The pattern of a closed path of the given measured length. */
+export function dashPattern(kind: DashKind, width: number, length: number, closed = true): DashPattern {
+  const base = baseDash(kind, width)
+  // a dotted border of 3 px or less is drawn as square dashes of one width and one gap, with no refitting
+  if (kind === 'dotted' && width <= 3) return { dash: width, gap: width, intervals: [width, width], round: false }
+  // the path length reaches the browser's dash code as an integer
+  const gap = selectBestDashGap(Math.floor(length), base.dash, base.gap, closed)
+  if (kind === 'dotted') return { dash: 0, gap: base.dash + gap, intervals: [0, base.dash + gap], round: true }
+  return { dash: base.dash, gap, intervals: [base.dash, gap], round: false }
+}
+
+export interface DashBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Corner radius of the centre-line path: the box's radius shrunk by the (whole pixel) inset. */
+export function centerlineInset(width: number): number {
+  return Math.floor(width / 2)
+}
+
+/**
+ * Strokes a uniform dashed / dotted border of `width` on the border box with the given corner radius (all in the canvas's current units).
+ * The pattern is drawn on its own bitmap and masked with an anti-aliased ring (border box minus padding box), which is what the browser's clip does.
+ */
+export function strokeDashedBorder(ctx: CanvasRenderingContext2D, box: DashBox, radius: number, width: number, kind: DashKind, color: string): void {
+  const outer = Math.max(0, Math.min(radius, box.width / 2, box.height / 2))
+  // no inner rounding (radius <= width, or none at all): the sides are separate lines, the outer corner is trimmed by the rounded box
+  if (!(outer > width)) { strokeSquareBorder(ctx, box, width, kind, color, outer); return }
+  const inset = centerlineInset(width)
+  const cw = box.width - 2 * inset
+  const ch = box.height - 2 * inset
+  if (!(cw > 0) || !(ch > 0) || !(width > 0)) return
+  const outerR = Math.max(0, Math.min(radius, box.width / 2, box.height / 2))
+  const cr = Math.max(0, outerR - inset)
+  const pat = dashPattern(kind, width, skiaRRectLength(cw, ch, cr))
+  const tmp = document.createElement('canvas')
+  tmp.width = ctx.canvas.width
+  tmp.height = ctx.canvas.height
+  const t = tmp.getContext('2d')
+  if (!t) return
+  t.setTransform(ctx.getTransform())
+  t.beginPath()
+  if (cr > 0) t.roundRect(box.left + inset, box.top + inset, cw, ch, cr)
+  else t.rect(box.left + inset, box.top + inset, cw, ch)
+  // dots are exactly one border wide; dashes are drawn wider and trimmed by the ring mask
+  t.lineWidth = kind === 'dotted' && width > 3 ? width : width * 2.2
+  t.strokeStyle = color
+  t.lineCap = pat.round ? 'round' : 'butt'
+  t.setLineDash(pat.intervals)
+  t.stroke()
+  // ring mask
+  t.globalCompositeOperation = 'destination-in'
+  t.fillStyle = '#000'
+  t.beginPath()
+  if (outerR > 0) t.roundRect(box.left, box.top, box.width, box.height, outerR)
+  else t.rect(box.left, box.top, box.width, box.height)
+  const iw = box.width - 2 * width
+  const ih = box.height - 2 * width
+  if (iw > 0 && ih > 0) {
+    const ir = Math.max(0, outerR - width)
+    if (ir > 0) t.roundRect(box.left + width, box.top + width, iw, ih, ir)
+    else t.rect(box.left + width, box.top + width, iw, ih)
+  }
+  t.fill('evenodd')
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(tmp, 0, 0)
+  ctx.restore()
+}
+
+/**
+ * A box without rounded corners: each side is its own line from corner to corner (dashes at both ends, the gap refitted to the side length, `closed = false`),
+ * clipped to its own mitred quarter of the border ring.
+ */
+export function strokeSquareBorder(ctx: CanvasRenderingContext2D, box: DashBox, width: number, kind: DashKind, color: string, outerRadius = 0): void {
+  if (!(width > 0) || box.width <= 0 || box.height <= 0) return
+  const { left, top, width: w, height: h } = box
+  const bw = Math.min(width, w / 2, h / 2)
+  const half = centerlineInset(width)
+  const thin = kind === 'dotted' && width <= 3
+  const round = kind === 'dotted' && !thin
+  const sides: { len: number; x0: number; y0: number; dx: number; dy: number; poly: [number, number][] }[] = [
+    { len: w, x0: left, y0: top + (round ? width / 2 : half), dx: 1, dy: 0, poly: [[left, top], [left + w, top], [left + w - bw, top + bw], [left + bw, top + bw]] },
+    { len: h, x0: left + w - (round ? width / 2 : half), y0: top, dx: 0, dy: 1, poly: [[left + w, top], [left + w, top + h], [left + w - bw, top + h - bw], [left + w - bw, top + bw]] },
+    { len: w, x0: left + w, y0: top + h - (round ? width / 2 : half), dx: -1, dy: 0, poly: [[left + w, top + h], [left, top + h], [left + bw, top + h - bw], [left + w - bw, top + h - bw]] },
+    { len: h, x0: left + (round ? width / 2 : half), y0: top + h, dx: 0, dy: -1, poly: [[left, top + h], [left, top], [left + bw, top + bw], [left + bw, top + h - bw]] },
+  ]
+  const out = document.createElement('canvas')
+  out.width = ctx.canvas.width
+  out.height = ctx.canvas.height
+  const o = out.getContext('2d')
+  if (!o) return
+  const tr = ctx.getTransform()
+  for (const side of sides) {
+    const layer = document.createElement('canvas')
+    layer.width = out.width
+    layer.height = out.height
+    const t = layer.getContext('2d')
+    if (!t) return
+    t.setTransform(tr)
+    const base = thin ? { dash: width, gap: width } : baseDash(kind, width)
+    let sx = side.x0
+    let sy = side.y0
+    let len = Math.floor(side.len)
+    let gap: number
+    if (round) {
+      // dots sit on the border's centre line, from half a width in from each corner: dash 0, gap 2 x width, both ends dotted
+      sx += side.dx * (width / 2)
+      sy += side.dy * (width / 2)
+      len = Math.floor(side.len - width)
+      gap = selectBestDashGap(len, 0, 2 * width, false)
+    } else gap = thin ? base.gap : selectBestDashGap(len, base.dash, base.gap, false)
+    t.beginPath()
+    t.moveTo(sx, sy)
+    t.lineTo(sx + side.dx * (round ? side.len - width : side.len), sy + side.dy * (round ? side.len - width : side.len))
+    t.lineWidth = round ? width : width * 2.2
+    t.strokeStyle = color
+    t.lineCap = round ? 'round' : 'butt'
+    t.setLineDash(round ? [0, gap] : [base.dash, gap])
+    t.stroke()
+    t.globalCompositeOperation = 'destination-in'
+    t.fillStyle = '#000'
+    t.beginPath()
+    side.poly.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y)))
+    t.closePath()
+    t.fill()
+    o.drawImage(layer, 0, 0)
+  }
+  if (outerRadius > 0) {
+    o.globalCompositeOperation = 'destination-in'
+    o.setTransform(tr)
+    o.fillStyle = '#000'
+    o.beginPath()
+    o.roundRect(left, top, w, h, outerRadius)
+    o.fill()
+  }
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(out, 0, 0)
+  ctx.restore()
+}

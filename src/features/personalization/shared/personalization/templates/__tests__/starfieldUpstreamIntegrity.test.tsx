@@ -135,7 +135,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-logo-spin-reveal/LogoSpinReveal.tsx': { file: '664d1df053c0435210d9637838159165f05929afec8634cfe3224469f930d7bd' },
   'rve-logo-typewriter/LogoTypewriter.tsx': { file: 'abecdfac9b86469d0000f1dd8ff89e735f34f9ec8b6335871c0ab692851fda9b' },
   'rve-lower-third/LowerThird.tsx': { file: 'd40e3b13202faae6a59efc25b77c61822fa7ff641b000ff09db043418e14c309' },
-  'rve-masonry-gallery/MasonryGallery.tsx': { file: 'f189e6dc58969e63bd7e4c51d7d8c57e125d5b40dbb58e17c2f24eecb4a595a9' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2; final25: cards on one canvas in the export)
+  'rve-masonry-gallery/MasonryGallery.tsx': { file: '730ca2e08733f7c86ff4f492575d6a2c8d20164b067d339b5c230f202ab4a61a' }, // edited copy: export-only additions, re-pinned on purpose (slice designs2; final25: cards on one canvas in the export; final38: optional per-block cardStyle)
   'rve-matrix-rain/MatrixRain.tsx': { file: '38e6be6410f43828c15b437e87488d226787be207a117d7dbd6720d0fcbd8ae6' },
   'rve-morph-transition/MorphTransition.tsx': { file: '3724c666342932b281ab148a27eb9808a63405679ecc5cf58c1f1a6fce8181a0' },
   // Edited copy (C8): the grain is 8 opacity-bucket <path>s instead of ~14,400 <rect>s (export fix); hash re-pinned on purpose.

@@ -16,7 +16,7 @@ import { DesignGallery } from '../../../src/features/personalization/shared/pers
 import { DESIGN_CATEGORY_LABELS } from '../../../src/features/personalization/shared/personalization/guided/layerChanges'
 import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
-import { setMasonryCardsCanvasEnabled, setMasonryRichCardsEnabled, setMasonryTextSnapMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
+import { setMasonryCardsCanvasEnabled, setMasonryRichCardsEnabled, setMasonryTextSnapMode, setMasonryLocalBoxMode } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/MasonryCardsCanvasExport'
 import { setExportLocalSnapEnabled, setExportLocalBoxSnapEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/localSnap'
 import { setPixelAlignEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/pixelAlign'
 import { setPremultipliedGradientEnabled } from '../../../src/features/personalization/shared/personalization/templates/designs/webExportCompat/compat'
@@ -44,7 +44,7 @@ w.__q33Names = (labels: string[], ext: string) => batchFileNames('{{business_nam
 w.__q33Underscore = (labels: string[]) => uniqueStems(labels.map(underscoreFileStem), '_')
 w.__q33Download = (name: string) => downloadWebExportBlob(new Blob([`video bytes for ${name}`], { type: 'video/mp4' }), name)
 registerQ33Designs() // slice final33: harness-only masonry card variants
-w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode // slice final33
+w.__masonryRich = setMasonryRichCardsEnabled; w.__masonryTextSnap = setMasonryTextSnapMode; w.__masonryLocalBox = setMasonryLocalBoxMode // slice final33 / final38
 w.__masonryCanvas = setMasonryCardsCanvasEnabled // slice final25: false = the DOM cards (before), true = the canvas cards
 // Slice designs4: swaps the SVG fixture pictures for PNG rasters of the same drawings (vector pictures are re-rasterised by the browser at the
 // displayed scale in the preview, a bitmap is scaled in the export; real customer pictures are rasters).

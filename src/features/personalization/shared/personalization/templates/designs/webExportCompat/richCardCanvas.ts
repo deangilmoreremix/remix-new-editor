@@ -4,6 +4,7 @@
  * anything it cannot reproduce, and the card then keeps the DOM path, as before.
  */
 import { splitTopLevel } from './shatterCanvas'
+import { clipPathSupported } from './clipPathCanvas'
 
 export interface LengthBox {
   top: number
@@ -15,6 +16,8 @@ export interface LengthBox {
 export interface BorderSpec {
   widths: LengthBox
   color: string
+  /** set for a uniform dashed / dotted border (all four sides drawn, one width, one colour); absent = solid (slice final38) */
+  dash?: 'dashed' | 'dotted'
 }
 
 /** Computed border of an element: every non-zero side solid and of one colour (a mixed one is not painted here); null = no border; 'unsupported' otherwise. */
@@ -34,13 +37,22 @@ export function parseBorder(cs: {
   if (cs.borderImageSource && cs.borderImageSource !== 'none') return 'unsupported'
   const eff = { top: drawn[0] ? w.top : 0, right: drawn[1] ? w.right : 0, bottom: drawn[2] ? w.bottom : 0, left: drawn[3] ? w.left : 0 }
   let color: string | null = null
+  let style: string | null = null
   for (let i = 0; i < 4; i++) {
     if (!drawn[i]) continue
-    if (styles[i] !== 'solid') return 'unsupported'
+    if (styles[i] !== 'solid' && styles[i] !== 'dashed' && styles[i] !== 'dotted') return 'unsupported'
+    if (style === null) style = styles[i]
+    else if (styles[i] !== style) return 'unsupported'
     if (color === null) color = colors[i]
     else if (colors[i] !== color) return 'unsupported'
   }
-  return color === null ? null : { widths: eff, color }
+  if (color === null) return null
+  if (style === 'dashed' || style === 'dotted') {
+    // Blink strokes a dashed / dotted border as one pattern: only a box with the same width on all four sides is reproduced (`dashedBorderCanvas.ts`)
+    if (!drawn.every(Boolean) || !(w.top === w.right && w.right === w.bottom && w.bottom === w.left)) return 'unsupported'
+    return { widths: eff, color, dash: style }
+  }
+  return { widths: eff, color }
 }
 
 export interface BoxShadowSpec {
@@ -186,6 +198,31 @@ export function filterBleeds(value: string | null | undefined): boolean {
   return !!value && /(^|\s)(blur|drop-shadow)\(/i.test(value)
 }
 
+const BLEND_MODES = new Set(['multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'])
+
+/** A CSS `mix-blend-mode` as the canvas `globalCompositeOperation` of the same name (the formulas are the W3C compositing ones in both); null for `normal` and anything else. */
+export function blendOperation(mode: string | null | undefined): GlobalCompositeOperation | null {
+  return mode && BLEND_MODES.has(mode) ? (mode as GlobalCompositeOperation) : null
+}
+
+/** The layers of a computed `background-image` when every one is a `linear-gradient(...)` (several layers, slice final38); null for anything else (url, radial, conic, repeating). */
+export function gradientLayers(value: string | null | undefined): string[] | null {
+  if (!value || value === 'none') return null
+  const layers = splitTopLevel(value)
+  return layers.length > 0 && layers.every((l) => /^linear-gradient\(/i.test(l)) ? layers : null
+}
+
+/** One entry of a comma list of a computed background property, cycled over the layers (CSS repeats a short list). */
+export function layerValue(list: string | null | undefined, index: number, fallback: string): string {
+  const parts = list ? splitTopLevel(list) : []
+  return parts.length ? parts[index % parts.length] : fallback
+}
+
+/** True when one gradient layer is a single plain tile covering the positioning area (the earlier, whole-box fill applies). */
+export function isPlainTile(tile: BgTile, aw: number, ah: number): boolean {
+  return Math.abs(tile.w - aw) < 1e-6 && Math.abs(tile.h - ah) < 1e-6 && Math.abs(tile.x) < 1e-6 && Math.abs(tile.y) < 1e-6
+}
+
 /** The first computed property of an element the rich canvas painter does not reproduce, or null when it paints everything the element uses. */
 export function unpaintableRich(cs: {
   filter: string; transform: string; boxShadow: string; clipPath: string; backgroundImage: string; mixBlendMode: string; textDecorationLine: string
@@ -196,8 +233,9 @@ export function unpaintableRich(cs: {
   borderImageSource?: string
 }, isCard: boolean, deviceScale = 1): string | null {
   if (cs.transform && cs.transform !== 'none') return 'transform'
-  if (cs.clipPath && cs.clipPath !== 'none') return 'clip-path'
-  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') return `mix-blend-mode ${cs.mixBlendMode}`
+  if (cs.clipPath && cs.clipPath !== 'none' && !clipPathSupported(cs.clipPath)) return 'clip-path'
+  // a child blends with what the card has painted so far (the card is its own isolated group); the card's own blend needs the page beneath it
+  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal' && (isCard || !blendOperation(cs.mixBlendMode))) return `mix-blend-mode ${cs.mixBlendMode}`
   if (cs.textDecorationLine && cs.textDecorationLine !== 'none') return 'text-decoration'
   const shadows = parseBoxShadows(cs.boxShadow)
   if (!shadows) return 'box-shadow (unparsed)'
@@ -207,7 +245,7 @@ export function unpaintableRich(cs: {
     if (isCard && filterBleeds(cs.filter)) return 'filter blur / drop-shadow on the card itself'
   }
   if (parseBorder(cs) === 'unsupported') return 'border (style / colour)'
-  if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/^linear-gradient\(/i.test(cs.backgroundImage)) {
+  if (cs.backgroundImage && cs.backgroundImage !== 'none' && !gradientLayers(cs.backgroundImage)) {
     if (!parseBackgroundUrl(cs.backgroundImage)) return `background-image ${cs.backgroundImage.slice(0, 30)}`
     if (cs.backgroundClip && cs.backgroundClip !== 'border-box' && cs.backgroundClip !== 'padding-box') return `background-clip ${cs.backgroundClip}`
     if (cs.backgroundOrigin === 'content-box') return 'background-origin content-box'

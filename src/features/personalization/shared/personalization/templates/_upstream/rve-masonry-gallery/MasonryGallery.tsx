@@ -48,7 +48,7 @@
 // `position: relative; overflow: hidden` and draws the node filling it (the
 // adapter puts the brand photo, logo or brand placeholder there). A block
 // without `content` renders exactly as upstream. A block whose `col` is
-// outside `0..columnCount-1` is skipped instead of throwing.
+// outside `0..columnCount-1` is skipped instead of throwing. Also ADDED (slice final38): an optional per-block `cardStyle` (extra CSS for the card).
 //
 // NOT TOUCHED: the spring (`damping: 12`, `stiffness: 100`), the per-block
 // delays, the `0.8 + s * 0.2` scale and the `opacity: s` fade.
@@ -70,6 +70,8 @@ export type MasonryGalleryBlock = {
   delay: number;
   /** ADDED: optional node drawn filling the block. */
   content?: React.ReactNode;
+  /** ADDED (slice final38): extra CSS for the card itself (border, box-shadow, clip-path ...); never overrides the card's own height, background, radius, transform and opacity. */
+  cardStyle?: React.CSSProperties;
 };
 
 export type MasonryGalleryProps = {
@@ -176,6 +178,7 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
                   key={blockIdx}
                   ref={canvasMode ? (el) => { state.el = el; } : undefined}
                   style={{
+                    ...block.cardStyle,
                     height: block.height,
                     background: block.gradient,
                     borderRadius,
