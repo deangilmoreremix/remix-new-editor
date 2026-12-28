@@ -200,7 +200,7 @@ describe('the gate in a browser', { skip: !tls && 'needs Playwright, its Chromiu
     // She is signed in here already, as on a shared computer: no address does that any more.
     const { other, seen } = await attack(t, async (page) => {
       const context = page.context();
-      await context.addCookies([{ name: 'sc_session', value: signSession('mallory', SECRET, editorOrigin), url: editorOrigin, secure: true, sameSite: 'None' }]);
+      await context.addCookies([{ name: '__Host-sc_session', value: signSession('mallory', SECRET, editorOrigin), url: editorOrigin, secure: true, sameSite: 'None' }]);
       await page.goto(editorOrigin);
       await context.clearCookies();
     });

@@ -211,10 +211,10 @@ export function createGate({
     if (!claims || used.has(claims.jti)) { reply(req, res, 401, REOPEN); return; }
     used.set(claims.jti, claims.exp);
     const key = userKey(claims.sub);
-    const last = cookiesNamed(req, 'sc_last');
+    const last = cookiesNamed(req, '__Host-sc_last');
     reply(req, res, 204, '', {
-      'Set-Cookie': [cookie('sc_session', signSession(claims.sub, secret, origin, now()), SESSION_SECONDS), cookie('sc_last', key, LAST_SECONDS)],
-      // The browser may hold another user's data for this address. A second sc_last is not the gate's doing, so it counts as that.
+      'Set-Cookie': [cookie('__Host-sc_session', signSession(claims.sub, secret, origin, now()), SESSION_SECONDS), cookie('__Host-sc_last', key, LAST_SECONDS)],
+      // The browser may hold another user's data for this address. A second __Host-sc_last is not the gate's doing, so it counts as that.
       ...(last.length === 1 && last[0] === key ? {} : { 'Clear-Site-Data': '"cache", "storage"' }),
     });
   }
@@ -223,7 +223,7 @@ export function createGate({
     if (req.method !== 'POST') { reply(req, res, 405); return; }
     if (!sites.includes(req.headers.origin)) { reply(req, res, 403); return; }
     reply(req, res, 204, '', {
-      'Set-Cookie': cookie('sc_session', '', 0),
+      'Set-Cookie': cookie('__Host-sc_session', '', 0),
       'Access-Control-Allow-Origin': req.headers.origin,
       'Access-Control-Allow-Credentials': 'true',
       Vary: 'Origin',
@@ -384,7 +384,7 @@ export function createGate({
     if (path === '/_gate/exchange') { await exchange(req, res); return; }
     if (path === '/_gate/logout') { logout(req, res); return; }
 
-    const sessions = cookiesNamed(req, 'sc_session').map((value) => verifySession(value, secret, origin, now())).filter(Boolean);
+    const sessions = cookiesNamed(req, '__Host-sc_session').map((value) => verifySession(value, secret, origin, now())).filter(Boolean);
     const [session] = sessions;
     // Genuine sessions of two users cannot both be the gate's doing, so neither is believed.
     if (!session || sessions.some((other) => other.sub !== session.sub)) { reply(req, res, 401, REOPEN, { 'x-sc-gate': 'reopen' }); return; }

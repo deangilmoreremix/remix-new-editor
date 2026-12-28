@@ -112,8 +112,8 @@ async function signIn(token) {
   const res = await http('/_gate/exchange', exchange(token));
   need(res.status === 204, `the token exchange answered ${res.status}`);
   const cookies = Object.fromEntries((res.headers['set-cookie'] ?? []).map((line) => line.split(';')[0].split('=')));
-  need(cookies.sc_session && cookies.sc_last, 'no session cookie was set');
-  return { session: cookies.sc_session, key: cookies.sc_last, cookie: `sc_session=${cookies.sc_session}`, user: cookies.sc_last };
+  need(cookies['__Host-sc_session'] && cookies['__Host-sc_last'], 'no session cookie was set');
+  return { session: cookies['__Host-sc_session'], key: cookies['__Host-sc_last'], cookie: `__Host-sc_session=${cookies['__Host-sc_session']}`, user: cookies['__Host-sc_last'] };
 }
 
 const run = randomBytes(8).toString('hex');
@@ -258,7 +258,7 @@ await attack('/api/keys with A\'s key in the query', `/api/keys?user=${A.key}`, 
 await attack('/api/keys with x-sc-user naming A', '/api/keys', { ...mine, user: A.key, also: noKey });
 await attack('write with x-sc-user naming A', '/api/keys', { status: [409], user: A.key, method: 'POST', body: {} });
 await attack('x-sc-editor made up', '/api/keys', { ...mine, headers: { 'x-sc-editor': 'guess' }, also: noKey });
-await attack('sc_last naming A', entry('projects'), { ...mine, cookie: `${B.cookie}; sc_last=${A.key}` });
+await attack('__Host-sc_last naming A', entry('projects'), { ...mine, cookie: `${B.cookie}; __Host-sc_last=${A.key}` });
 
 for (const [what, path] of [['project list', entry('projects')], ['media', media], ['job', `/export/job/${jobId}`], ['/api/keys', '/api/keys']]) {
   await attack(`no cookie, ${what}`, path, { ...refused, ...nobody });
@@ -266,12 +266,12 @@ for (const [what, path] of [['project list', entry('projects')], ['media', media
 // A session for A made from what B could know: A's id, but not the secret.
 const [, bSignature] = B.session.split('.');
 const forgedBody = Buffer.from(JSON.stringify({ aud: origin, sub: claimsOf(tokenA).sub, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
-const forged = `sc_session=${forgedBody}.${bSignature}`;
+const forged = `__Host-sc_session=${forgedBody}.${bSignature}`;
 await attack('session rewritten to A', '/api/keys', { ...refused, cookie: forged });
 await attack('session with a changed signature', '/api/keys', {
-  ...refused, cookie: `sc_session=${B.session.slice(0, -4)}${B.session.endsWith('AAAA') ? 'BBBB' : 'AAAA'}`,
+  ...refused, cookie: `__Host-sc_session=${B.session.slice(0, -4)}${B.session.endsWith('AAAA') ? 'BBBB' : 'AAAA'}`,
 });
-await attack('A\'s sign-in token used as a session', '/api/keys', { ...refused, cookie: `sc_session=${tokenA}` });
+await attack('A\'s sign-in token used as a session', '/api/keys', { ...refused, cookie: `__Host-sc_session=${tokenA}` });
 await attack('a forged A cookie beside B\'s own', '/api/keys', { ...mine, cookie: `${forged}; ${B.cookie}`, also: noKey });
 for (const [whose, token] of [['A', tokenA], ['B', tokenB]]) {
   await attack(`${whose}'s used sign-in token again`, '/_gate/exchange', {

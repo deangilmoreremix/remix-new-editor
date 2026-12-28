@@ -132,7 +132,7 @@ describe('start and stop', asRoot, () => {
     const running = await start({ ...readConfig(ENV), dataRoot: rootDir(t) },
       { port: 0, spawn, disk: { usage: async () => ({ data, tmp: 0 }), tickMs: 5, measureMs: 5 } });
     t.after(() => running.stop());
-    const open = () => get(running.gate.address().port, '/', { cookie: `sc_session=${signSession('alice', SECRET, 'https://cut.test')}` });
+    const open = () => get(running.gate.address().port, '/', { cookie: `__Host-sc_session=${signSession('alice', SECRET, 'https://cut.test')}` });
     await open();
     data = 2048 * MIB;
     while (!started[0].killed) await new Promise((resolve) => setTimeout(resolve, 5));
@@ -164,7 +164,7 @@ describe('start and stop', asRoot, () => {
       while (!/^port \d+$/m.test(out)) await once(child.stdout, 'data');
       const port = Number(/^port (\d+)$/m.exec(out)[1]);
       // Nothing listens on the fake editor's port, so the answer is 502; the editor was started all the same.
-      assert.equal(await get(port, '/', { cookie: `sc_session=${signSession('alice', SECRET, 'https://cut.test')}` }), 502);
+      assert.equal(await get(port, '/', { cookie: `__Host-sc_session=${signSession('alice', SECRET, 'https://cut.test')}` }), 502);
       child.kill(signal);
       const [code] = await once(child, 'close');
       assert.equal(code, 0);

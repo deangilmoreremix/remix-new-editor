@@ -180,7 +180,7 @@ tried here with a deployed server; if it does not open a root shell, ask Beam).
 - [ ] **render-still.** Project thumbnails appear on the project list, and the agent can look
       at a frame. (In the sandbox this failed for lack of access to Google Fonts.)
 - [ ] **Logout.** Sign out of the site with SmartChat open: the editor closes. In the browser's tools,
-      the editor's `sc_session` cookie is gone. Sign in as another user: their own projects show.
+      the editor's `__Host-sc_session` cookie is gone. Sign in as another user: their own projects show.
 - [ ] **Only the editor's own page can sign in.** `curl -i -X POST -d x <address>/_gate/exchange`
       and the same with `-H 'Origin: https://example.com'` both answer 403.
 - [ ] **Isolation.** `node hosted/proof.mjs` passes (see "Check it works").
