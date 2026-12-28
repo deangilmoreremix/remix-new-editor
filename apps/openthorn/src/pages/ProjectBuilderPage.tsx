@@ -904,7 +904,7 @@ export default function ProjectBuilderPage() {
       if (e.key === 'Escape') exit()
     }
     const onMsg = (e: MessageEvent) => {
-      if (e.data?.__openthornEdit === 'escape') exit()
+      if (e.source === previewFrameRef.current?.contentWindow && e.data?.__openthornEdit === 'escape') exit()
     }
     window.addEventListener('keydown', onKey)
     window.addEventListener('message', onMsg)
@@ -918,7 +918,7 @@ export default function ProjectBuilderPage() {
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       const d = e.data
-      if (!d || !d.__openthornEdit) return
+      if (e.source !== previewFrameRef.current?.contentWindow || !d || !d.__openthornEdit) return // only the preview itself
       if (d.__openthornEdit === 'selected' && d.payload) {
         setSelection(d.payload as EditSelection)
       }

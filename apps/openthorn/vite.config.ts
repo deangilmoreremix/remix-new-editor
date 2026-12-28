@@ -283,7 +283,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                 'vendor-react': ['react', 'react-dom', 'react-router-dom'],
                 'vendor-motion': ['framer-motion'],
                 'vendor-esbuild': ['esbuild-wasm'],
-                'vendor-export': ['jszip', 'html2canvas'],
+                'vendor-export': ['jszip'],
               },
         },
       },
