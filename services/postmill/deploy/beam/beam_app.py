@@ -60,6 +60,8 @@ ENV = {
     "SMARTVIDEO_SCALE_TO_ZERO": "1",
     # No Postmill login page, popup, company prompt or setup wizard: the SmartVideo sign-in is passed along (patch 0006).
     "SMARTVIDEO_SSO": "1",
+    # Read-only, expiring, revocable planning-calendar links for clients; also the analytics, campaign and design links (patches 0010 and 0111). Unset = every logged-out link answers 404.
+    "SMARTVIDEO_CALENDAR_SHARE": "1",
     # The customer's own OpenAI key (Settings > AI) is the only AI key; the pod holds none (patch 0100).
     "SMARTVIDEO_AI_PROVIDERS": "openai",
     # Agent memory in the postmill schema, no DDL at runtime (patch 0013); the agents refuse to run without it (patch 0100).

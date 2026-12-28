@@ -284,3 +284,24 @@ test('PORT-FIX-05 (patch 0100): customer-owned OpenAI key and the postmill Mastr
   const patch = readFileSync(join(here, '../../patches/0100-smartvideo-customer-ai-key.patch'), 'utf8')
   for (const needle of ['SMARTVIDEO_AI_PROVIDERS', 'AgentRuntimeNotReady', 'Add your OpenAI key in Settings > AI.', 'enforceAgentRate']) assert.match(patch, new RegExp(needle))
 })
+
+test('PORT-FIX-06 part B (patch 0111): SMARTVIDEO_CALENDAR_SHARE=1 is in every deploy template; preflight warns when it is off and fails a value that silently leaves it off', () => {
+  const { files } = gen()
+  const svc = parseEnv(files['service.env'])
+  assert.equal(svc.SMARTVIDEO_CALENDAR_SHARE, '1')
+  assert.match(readFileSync(join(here, '../env.example'), 'utf8'), /^SMARTVIDEO_CALENDAR_SHARE=1$/m)
+  assert.match(readFileSync(join(here, '../beam/beam_app.py'), 'utf8'), /"SMARTVIDEO_CALENDAR_SHARE": "1"/)
+  const row = (env, name) => checkService(env).find((r) => r.name === name)
+  assert.equal(row(filled(svc), 'SMARTVIDEO_CALENDAR_SHARE').status, 'PASS')
+  assert.equal(row(filled(svc), 'SMARTVIDEO_CALENDAR_SHARE value').status, 'PASS')
+  // unset keeps the code path default-off (every logged-out link answers 404): a warning, not a failure
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: '' }, 'SMARTVIDEO_CALENDAR_SHARE').status, 'WARN')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: '' }, 'SMARTVIDEO_CALENDAR_SHARE value').status, 'PASS')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: '0' }, 'SMARTVIDEO_CALENDAR_SHARE value').status, 'PASS')
+  // the backend only accepts the exact value 1, so these would silently leave sharing off
+  for (const bad of ['true', 'yes', 'on', ' 1', '1 ']) assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: bad }, 'SMARTVIDEO_CALENDAR_SHARE value').status, 'FAIL', JSON.stringify(bad))
+  // the carried patches exist and name the same variable
+  for (const f of ['0010-smartvideo-calendar-share-switch.patch', '0111-smartvideo-calendar-share-and-org-settings.patch']) {
+    assert.match(readFileSync(join(here, '../../patches', f), 'utf8'), /SMARTVIDEO_CALENDAR_SHARE/)
+  }
+})

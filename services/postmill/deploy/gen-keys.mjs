@@ -49,6 +49,8 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost 
     'SMARTVIDEO_SCALE_TO_ZERO=1',
     '# No Postmill login: the SmartVideo sign-in is passed along, first sign-ins are registered automatically and skip the setup wizard (patch 0006). Unset = upstream login.',
     'SMARTVIDEO_SSO=1',
+    '# Client calendar sharing (patches 0010, 0111): an admin makes a read-only, expiring, revocable link to the PLANNING calendar (planning only: nothing on it publishes). Also gates the analytics, campaign and design public links. Unset = every logged-out link answers 404. Must be exactly 1 to turn on; the backend and the frontend read this same value.',
+    'SMARTVIDEO_CALENDAR_SHARE=1',
     "# AI assistant (patch 0100): the customer's OWN OpenAI key from Settings > AI is the only AI key. The service holds none; with no key the assistant answers 'Add your OpenAI key in Settings > AI.'. The list is the only providers an organization may save; set but empty allows none.",
     'SMARTVIDEO_AI_PROVIDERS=openai',
     '# Agent memory lives in the postmill schema (patch 0013, tables from migrations 0001 and 0004); the agents refuse to start without it and send no DDL.',

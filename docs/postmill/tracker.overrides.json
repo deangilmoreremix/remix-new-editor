@@ -3716,6 +3716,55 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-collab-under-sso",
+      "title": "Team invitations and membership under SmartVideo SSO (PORT-FIX-06 part A, patch 0110): copyable one-time invite link backed by a server-side ledger, acceptance only through the customer's own host session, upstream RBAC roles, revoke and expiry, no e-mail needed, no second login, no e-mail based account matching, synthetic addresses never mailed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0110-smartvideo-collab-under-sso.patch",
+            "symbol": "acceptSsoInvite"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/collabInvitePatch.test.ts"
+        ],
+        "note": "Patch 0110 generated against the stack through 0101 and applied with zero rejects, fuzz or offsets (apply-patches.sh onto a copy; vendor/postmill untouched). The ledger (single use, expiry, revoke, organization isolation, creation rate limit, open-invite cap, fail closed without Redis), the acceptance rules (existing member keeps the link, atomic claim before the join, link given back when the organization refuses, role from the server record, user id only) and the optional-e-mail plan run with plain vitest (the carried modules, 21 tests, plus 2 for the synthetic-address rule) and again from the host test (16 tests, source pins included: no migration, no password, no e-mail based lookup, create-user closed, one acceptance gate, synthetic address suppressed at the shared test and at the queue). The copy-link form, the open-invitation list, the refusal banner and the SWR-mode switch run in jsdom in a stubbed harness (12 tests). The Nest and Next specs (organization service wiring, first SSO sign-in joins by link, create-user guard, e-mail queue skip, proxy refusal redirect and 24 hour parked link) are written but not run here: the patched tree's dependencies are not installed. Acceptance needs the invitee's own host session; the broker already refuses a handoff without the social entitlement and never merges identities by e-mail (unchanged, tested in broker.test.mjs). NOT VERIFIED: any live Redis (Lua claim script, MockRedis has no eval so without REDIS_URL invitations answer 503), the deployed backend, a browser run of the invite, sign-in at the host and join round trip, billing seat limits (billing is off under SSO), e-mail delivery of the optional invitation."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-calendar-share-org-settings",
+      "title": "Calendar sharing and organization settings under SmartVideo SSO (PORT-FIX-06 part B, patch 0111): planning-only read-only calendar link for workspace admins (organization:update, per-link expiry at most 90 days, unguessable token, revoke issues a new token, org-isolated, rate limited, 'Planning only. Nothing on this page publishes automatically.'), every logged-out share family behind SMARTVIDEO_CALENDAR_SHARE=1 (now set in the deploy templates, default-off kept), public route inventory pinned, Settings under SSO with host-managed billing, password, e-mail and account deletion",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0111-smartvideo-calendar-share-and-org-settings.patch",
+            "symbol": "PUBLIC_ROUTE_INVENTORY"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/calendarSharePatch.test.ts",
+          "services/postmill/deploy/test/deploy.test.mjs"
+        ],
+        "note": "Patch 0111 generated against the stack through 0110 and applied with zero rejects, fuzz or offsets (apply-patches.sh onto a copy; vendor/postmill untouched). Run in the patched tree with installed dependencies: public-route-inventory spec (every /public controller listed, the four share families behind the switch and throttled, the calendar route set has no publish route), the in-memory share lifecycle spec (create, read, expire, revoke then new token, organization isolation, no secrets in the payload, approvals off by default), the org settings policy and guard specs, the account deletion guards, and the jsdom specs for the host-managed notice, the nav gate, the SmartVideo account page and the Security tab. Not run: no live backend, no browser, no real logged-out request, no load test of the throttles; the analytics and campaign report payloads and /public/stream are upstream's and were not re-audited; a customer whose plan ended keeps working links until they expire (at most 90 days). No migration. Notifications of publishing results are PORT-FIX-07."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }

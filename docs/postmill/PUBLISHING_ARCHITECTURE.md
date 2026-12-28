@@ -346,3 +346,108 @@ Every tool checks the paid-access answer of the host (`GET /api/postmill/agent-e
 ### Test evidence
 
 Patched copy (`vendor/postmill` + patches 0001 to 0101 through `apply-patches.sh`, zero reject, fuzz or offset; `vendor/postmill` untouched): `smartvideo/agent-brand` 3 spec files, `chat` area (specialist, publishing-rules, load.tools specs), `ai-model.provider.spec.ts`, `rag.service` and `ai-rag` specs, `apps/backend` `ai-user.brand-limits.spec.ts`. Host: `services/postmill/agent-tools` (342 tests), `services/postmill/muapi/test/brandMemoryPatch.test.ts` (10 tests), plus the other host suites listed in the tracker note.
+
+## 17. Collaboration under SSO (PORT-FIX-06 part A, patch 0110)
+
+Under `SMARTVIDEO_SSO=1` a Postmill member is a SmartVideo customer: signed in by the host app (Clerk), bridged by the existing broker session, with their own entitlement. Upstream's team flow assumed the opposite (the inviter types an e-mail address, a one-hour signed link goes out by mail, the invitee registers a Postmill account with a password), and the audit (`B-feature-audit.md`, item 14 and 15) could not show that it worked: e-mail is off in the SmartVideo deployments and every SSO account has a synthetic address (`<id>@<app>.sso.smartvid.app`). Patch 0110 replaces the flow in SSO mode only; with the variable unset nothing changes.
+
+### 17.1 What upstream does, and what SSO did to it
+
+| Step | Upstream | Under SSO before 0110 |
+|---|---|---|
+| Invite | `POST /settings/team` signs `{email, role, roleId, orgId, id, timeLimit}` into a link `/?org=<jwt>` (1 hour), optionally e-mailed | works, but the link is the only artifact: no list, no revoke, no state; e-mail goes nowhere when no provider is set |
+| Used marker | one column, `User.inviteId`, overwritten by the user's next invite | a later invite re-opens an earlier link |
+| Signed-out invitee | `/auth?org=` parks the jwt in a cookie, the login or register form joins | the broker sign-in ignored the cookie for a first-time customer: the invite was dropped without a word |
+| Signed-in invitee | `proxy.ts` posts `/user/join-org`, always redirects to `/?added=true` | same; a refused join looked like success |
+| "Create user" | `POST /settings/team/create-user` makes an account with a password | still open: a second login with a Postmill password |
+| Mail | invitation, digests, notification mail to the member's address | synthetic addresses were only skipped by the welcome and newsletter paths |
+
+### 17.2 The model
+
+- **The invite is a link the inviter copies.** `POST /settings/team` (permission `members:manage`, the inviter's role ceiling unchanged) now returns `{ url, id, expiresAt, role, emailed, emailSkipped? }`. The link is shown once. No e-mail address is needed or stored.
+- **A server-side ledger gives the link a life cycle** (`smartvideo/collab/invite-ledger.ts`, Redis only, no migration): one record per invite keyed by organization and a 128-bit id; default 72 hours (`SMARTVIDEO_INVITE_TTL_HOURS`, bounded 1 hour to 14 days); single use through an atomic read-and-delete; revocable (`DELETE /settings/team/invites/:id`, listed by `GET /settings/team/invites`, summary fields only, never the link); at most 25 open invites per organization and 30 created per hour; routes throttled. The signed link must match a live record, so an upstream style stateless link (5 character id) is refused in SSO mode. If Redis cannot be reached the answer is 503, never an accepted invite (without `REDIS_URL`, Postmill's in-memory stand-in has no `eval`, so invitations answer 503 instead of working unsafely).
+- **Acceptance needs the invitee's own host session.** The link only parks a cookie (24 hours under SSO, so the invitee can sign up or buy at the host first). The join happens in the existing places (`/user/join-org` for a signed-in customer, the OIDC callback for a returning one, and now also the first sign-in of a new customer) and always through `OrganizationService.addUserToOrg`, which in SSO mode claims the ledger record first. A customer without the `social` entitlement never receives a handoff (broker `tokens.mjs`), so they stop at the host's locked preview and cannot reach acceptance; the same address in two apps stays two identities (`broker.test.mjs`). The invite carries no address and the join is by user id only: **no account is matched or merged by e-mail**.
+- **An existing member opening a second link is told they are in and the link is not spent.** If the organization refuses the join (deleted, a seat limit when billing is on) the link is given back so it works after the cause is fixed. Seats are upstream's `_seatAvailable`; billing is off in the SSO deployments, so there is no seat cap and the UI claims none.
+- **Roles are upstream RBAC roles** (`roleId`, or the system `admin` and `member`). The role is read from the server record when the member joins, not from the link.
+- **No second login.** `POST /settings/team/create-user` answers 404 under SSO (`SsoNativeAuthDisabledGuard`); the Create User button is hidden; no password or registration code is added anywhere.
+- **Audit.** `invite.created`, `invite.accepted` and `invite.revoked` are written to the organization's audit log (no link, no secret in the metadata).
+
+### 17.3 E-mail, honestly
+
+E-mail is an optional extra only when the inviter ticks "Also e-mail the link", typed a real address, and the deployment has an e-mail provider (`GET /settings/team/invites` reports `emailAvailable`). In every other case nothing is sent and nothing fails: the answer says `emailSkipped: not_requested | no_address | synthetic_address | no_email_provider`, and the page shows the link to copy. A failing send never fails the invite.
+
+The synthetic SSO address is now treated as unmailable in the one function every e-mail path already asks (`isPlaceholderLoginEmail`): transactional mail, instant notification fan-out, the daily and weekly digest jobs restored by 0025 (queued rows for such a recipient are discarded, as upstream already does for placeholder addresses), the digest backfill. `EmailService.sendEmail` additionally skips the synthetic address before queueing. No bounce, no retry, no error line. The agent digest goes through the same notification path. Not changed: whether to pass the broker's real e-mail as the notification address (the audit's suggestion) is a separate decision and was not made here.
+
+### 17.4 The customer's view
+
+Team page: **Invite Member** opens "Create invite link" (optional note, role, optional e-mail); the link appears with "works once and expires in N hours, the person signs in to their own SmartVideo account", a Copy invite link button (and an honest message when the browser blocks copying), and **Open invitations** lists each one with Revoke. A customer whose link was used, revoked or expired, or whose workspace refused them, lands on the dashboard with a banner saying so and asking for a new link (`?inviteError=` from `proxy.ts`, reason words only).
+
+### 17.5 Not done, and not verified
+
+- Nothing in the broker, the bridge, host-core or the app routes changed; the entitlement and no-merge guarantees are the existing ones.
+- Member rows still show the synthetic address as the member's e-mail; masking it in the table was not done.
+- Revoking an invite does not remove a member who already joined (use Remove member).
+- An entitlement that ends after joining is not detected by Postmill; the 8 hour session cap (0006) and the host's handoff checks apply as before.
+- No live Redis (the Lua claim and counter scripts), no deployed backend, no browser run of the invite, host sign-in and join round trip.
+- The Nest and Next specs carried in the patch (organization service wiring, first-sign-in join, create-user guard, e-mail queue skip, proxy) are written but were not run: the patched tree's dependencies are not installed in this environment.
+
+### Test evidence
+
+Patched copy (`vendor/postmill` + patches 0001 to 0110 through `apply-patches.sh`, zero reject, fuzz or offset; `vendor/postmill` untouched). Run here: the carried ledger and acceptance specs (`smartvideo/collab/*.spec.ts`), the e-mail placeholder spec, the copy-link form, open-invitation list and refusal banner specs in jsdom with the framework modules stubbed. Host: `services/postmill/muapi/test/collabInvitePatch.test.ts` (extracts the carried modules from the patch and runs them), `services/postmill/broker/test/broker.test.mjs` (entitlement and no-merge, unchanged), `services/postmill/hook/test/hook-patch.test.mjs` test 7 (the whole set applies).
+
+## 18. Calendar sharing and organization settings (PORT-FIX-06 part B, patch 0111)
+
+### 18.1 What upstream does, and what we changed
+
+Upstream v2.0.0 lets a member make a link to the organization's calendar that anyone can open without logging in, and (optionally) approve posts or request changes; it also has public analytics, campaign-report and design-preview links. Until now `SMARTVIDEO_CALENDAR_SHARE=1` (patch 0010) was the only switch, it covered the calendar only, it was in no deploy template, and the analytics, campaign and design links were not behind any switch. Patch 0111 makes the calendar link safe to turn on, puts every logged-out share family behind the same switch, and turns the switch on in the deploy templates.
+
+### 18.2 The calendar link (the model)
+
+- **Who:** a workspace admin only. Reading, creating, changing and revoking the link need `organization:update` (the owner and admin roles; before 0111 `posts:update` was enough, which any editor holds). The "Share with client" button is hidden without it.
+- **What the viewer sees:** the planning calendar of ONE organization (everything, one campaign, or one brand): post text, planned dates, state (draft, planned, published history), the platform's name and picture. The page says "Planning only. Nothing on this page publishes automatically." (the server also returns `planningOnly: true` and the same sentence). There is no publish, schedule, connect or delete call on the public routes (pinned), no account token, no provider credential, no MuAPI key, no organization id and not the share token itself (pinned by `calendar-share.planning-only.spec.ts`; the repository selects an explicit field list).
+- **Approvals** stay what upstream made them: off unless the admin ticks the box, and the call only records a name and a note on a draft; it never schedules or publishes anything.
+- **Token:** 32 random bytes (64 hex). Unguessable, unique, never derived from an id. Post references inside the page are HMACs of the token, so they are not post ids.
+- **Expiry:** per link; default 7 days, at most 90 (upstream: one year). An expired link answers 404 the same as an unknown one, with no post read.
+- **Revoke:** disabling answers 404 at once. Enabling the same scope again issues a NEW token; the old link stays dead.
+- **Isolation:** one row per organization and scope; the posts query is bound to the row's organization. Two organizations never share a token or a result (pinned with an in-memory repository that behaves like the real one).
+- **Rate limit:** every public route carries its own throttle (calendar 60 reads and 10 reviews per minute; analytics and campaign 30 per minute; design preview 600 per hour); link management 20 per minute.
+- **A lapsed plan:** Postmill cannot see the host entitlement. The links of a customer whose plan ended keep answering until they expire (at most 90 days, default 7) or an admin revokes them. This is the reason for the 90 day cap. Not fixed here.
+
+### 18.3 Every public route and its protection
+
+`PUBLIC_ROUTE_INVENTORY` (`smartvideo/sharing/public-share.ts`) lists every backend controller under `/public`; `public-route-inventory.spec.ts` reads the source tree and fails when a new one is not listed. Verified = a spec that ran asserts it.
+
+| Controller (prefix) | Anonymous? | Protection | Behind `SMARTVIDEO_CALENDAR_SHARE=1`? | Verified by |
+|---|---|---|---|---|
+| `PublicCalendarShareController` `/public/calendar-share` | yes | share token, expiry, revoke, throttle, no secrets in the payload | yes | inventory spec, `calendar-share.planning-only.spec.ts`, `calendar-share.switch.spec.ts` (all ran) |
+| `PublicAnalyticsController` `/public/analytics-report` | yes | share token (rotate to revoke), whitelist report, throttle 30/min | yes (new in 0111) | inventory spec (guard and throttle ran); the report content is upstream's and was not re-audited |
+| `PublicCampaignController` `/public/campaign-report` | yes | share token, throttle 30/min | yes (new) | inventory spec (guard and throttle ran); report content not re-audited |
+| `PublicDesignShareController` `/public/design-share` | yes | share token, throttle (10 to 600), comments and approval need a name | yes (new) | inventory spec (guard and throttle ran) |
+| `PublicController` `/public` (`POST /t`, `POST /modify-subscription`, `GET /stream`) | yes | `/t` writes an anonymous tracking row; `modify-subscription` needs a server-signed token; `/stream` proxies an mp4 URL the caller supplies, no organization data | no | listed in the inventory only; behaviour is upstream's and not run here |
+| `PublicCatalogController` `/public/integrations` | yes | static provider list, no organization data | no | listed in the inventory only |
+| `PublicIntegrationsController`, `PublicAnalyticsV1Controller` `/public/v1` | no | organization API key or session | n/a | listed only; upstream's guards |
+
+The member side of every family (create or revoke a link: calendar, campaign, design, analytics) is behind the same switch, so the product never mints a link that answers 404. The designer's own team preview is not a link and is not gated (pinned).
+
+### 18.4 Settings under SSO (organization, members, roles)
+
+What upstream v2.0.0 has: Settings has no organization name or logo editor (the workspace name comes from the host company at first sign-in; there is no logo field in the schema), so none was invented. Workspaces are the organization selector; roles and members are on the Team page (patch 0110 owns invitations and membership).
+
+- **Settings > SmartVideo account** (only under `SMARTVIDEO_SSO=1`, every member): the workspace name (read only), the member's role, whether they may change workspace settings and share links (only an admin may), and the host-managed list with a link back to the SmartVideo account (the first origin of `NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS`, the variable Bulk Create and channel sync already use; plain https only, else `https://smartvid.app`).
+- **Billing and payment:** hidden. The app layout forces `billingEnabled` false under SSO, so the Subscription page, checkout dialogs and billing prompts do not appear; the sentence "Your plan, billing and payment details are managed in your SmartVideo account." is shown instead. No Postmill billing.
+- **Password and sign-in e-mail:** the Security tab shows the sentence and the link instead of the two forms (the routes already answer 404 under SSO, patch 0006).
+- **Delete account:** `DELETE /organizations/:id` and `DELETE /user/me` answer 403 with "This account is managed in your SmartVideo account. Delete it there." under SSO; unset, nothing changes.
+- **Roles:** upstream RBAC is untouched. Only `organization:update` edits workspace settings and share links; only `members:manage` changes members and roles (Team page, Part A); everyone else sees them read only or not at all.
+
+### 18.5 Not done, and not verified
+
+- No migration (none is needed: the existing `CalendarShare` row already has token, scope, expiry, enabled flag).
+- Notifications about publishing results are PORT-FIX-07.
+- No live backend, browser or deployed run: no real link was opened logged out, no throttle was exercised under load, the Settings page and the Security tab were rendered only in jsdom.
+- The analytics and campaign report payloads and `/public/stream` were not re-audited; they are upstream's.
+- An admin with an expired plan can still revoke; a customer whose entitlement ended keeps working links until expiry (18.2).
+- The Settings > Organization name and logo editor does not exist upstream and was not added.
+
+### Test evidence
+
+Patched copy (`vendor/postmill` + patches 0001 to 0111 through `apply-patches.sh`, zero reject, fuzz or offset; `vendor/postmill` untouched). Run there (Postmill's vitest with the installed dependencies of a sibling checkout): backend `public-route-inventory.spec.ts` (7), `account-deletion.host-managed.spec.ts` (2), the updated `calendar-share.controller.spec.ts` (5) and the existing calendar, design and RBAC coverage specs; libraries `calendar-share.planning-only.spec.ts` (9), `org-settings.policy.spec.ts` (5), `org-settings.guard.spec.ts` (2), the updated `calendar-share.service.spec.ts`; frontend `host-managed-notice.spec.tsx` (3), `settings-nav.host-managed.spec.tsx` (4), `settings/account/page.spec.tsx` (2), `user/me/page.sso.spec.tsx` (2), the public-calendar planning-only case (1) and the updated nav, share dialog and button specs. Host: `muapi/test/calendarSharePatch.test.ts` (14), `deploy/test/deploy.test.mjs` (22 with the new template test), `hook/test/hook-patch.test.mjs` (7, the apply test included).
