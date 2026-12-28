@@ -37,6 +37,7 @@ describe('patch 0091: drafts only for automated paths', () => {
 
   it('touches exactly the reviewed files, none of them a migration, a schema or vendor/postmill itself', () => {
     expect([...files].sort()).toEqual([
+      'apps/backend/src/api/routes/billing-cap-access.spec.ts', // PORT-FIX-10: the public status route now refuses `schedule` with 403 draft_only
       'apps/backend/src/public-api/routes/v1/public.integrations.controller.ts',
       'apps/backend/src/public-api/routes/v1/public.integrations.posts.spec.ts',
       'libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts',

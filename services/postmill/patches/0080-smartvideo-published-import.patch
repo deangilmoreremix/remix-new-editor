@@ -2692,3 +2692,65 @@ diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translat
 +  "import_published_import_selected": "Import selected",
 +  "import_published_menu": "Import published posts"
  }
+diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/smartvideo-native-gate.spec.ts
+--- a/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -133,8 +133,10 @@
+   const hits = (re: RegExp) => files.filter((f) => re.test(readFileSync(join(root, f), 'utf8'))).sort();
+ 
+   it('postSocial( is called only by the removed post-publish workflow and the approved service', () => {
++    // patch 0072: nativeThread.ts is the thread helper of the approved service (imported only by smartvideo-native-publish.service.ts, runs inside its approved context).
+     expect(hits(/\.postSocial\(/)).toEqual([
+       'apps/backend/src/inngest/functions/post-publish.ts',
++      'libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts',
+       'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts',
+     ]);
+   });
+@@ -151,7 +153,8 @@
+     for (const at of writes) {
+       const before = src.slice(0, at);
+       const methodStart = Math.max(before.lastIndexOf('\n  async '), before.lastIndexOf('\n  override async '));
+-      expect(before.slice(methodStart).includes('requireApprovedNativePublish('), src.slice(at, at + 40)).toBe(true);
++      // patch 0071: reply is bound to the approved comment and text through requireApprovedNativeAction, the other writes through requireApprovedNativePublish
++      expect(/requireApprovedNative(Publish|Action)\(/.test(before.slice(methodStart)), src.slice(at, at + 40)).toBe(true);
+     }
+   });
+ 
+@@ -186,7 +189,7 @@
+   it('the reply approval path is the only way a native provider reply can be sent (comments service refuses without it)', () => {
+     const svc = readFileSync(join(root, 'libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.service.ts'), 'utf8');
+     expect(svc).toContain('native_reply_needs_approval');
+-    expect(svc).toMatch(/_assertNativeReplyApproved\(post\.integration, 'comment'\)/);
++    expect(svc).toMatch(/_assertNativeReplyApproved\(post\.integration, 'comment'/); // patch 0071 adds the approved target and text as a third argument
+     expect(svc).toMatch(/_assertNativeReplyApproved\(post\.integration, 'post'\)/);
+   });
+ 
+@@ -194,7 +197,9 @@
+     // `approved.fixtures.ts` is the Telegram specs' test helper (it wraps the provider's write methods for adapter tests only; it is
+     // imported by spec files and nothing else). Its refusals are proven in social.adapter.gate.spec.ts.
+     expect(hits(/runWithApprovedNativePublish\(/).filter((f) => !f.includes('providers/kernel') && f !== 'libraries/providers/telegram/src/v1/approved.fixtures.ts')).toEqual([
++      'libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts', // patch 0072: thread helper of the approved publish service
+       'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts',
++      'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts', // patch 0073: approved remote delete
+       'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts',
+     ].filter(Boolean));
+   });
+@@ -291,7 +296,7 @@
+   const hits = (re: RegExp, list = files) => list.filter((f) => re.test(read(f))).sort();
+ 
+   it('thread comments (postComment) are published only by the removed post-publish workflow (through PostActivity)', () => {
+-    expect(hits(/\.postComment\(/)).toEqual(['apps/backend/src/inngest/functions/post-publish.ts', 'libraries/nestjs-libraries/src/inngest/activities/post.activity.ts']);
++    expect(hits(/\.postComment\(/)).toEqual(['apps/backend/src/inngest/functions/post-publish.ts', 'libraries/nestjs-libraries/src/inngest/activities/post.activity.ts', 'libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts']); // patch 0072: thread comments of the approved service
+   });
+ 
+   it('provider post/comment calls exist only inside PostActivity (postSocial / postComment), never in a route, tool or MCP handler', () => {
+@@ -300,7 +305,8 @@
+ 
+   it('the published-post import is only called by the blocked post-import-published function, and that function id is never registered', () => {
+     const callers = hits(/importPublishedPosts\(/);
+-    expect(callers.filter((f) => !/post\.activity\.ts$|posts\.repository\.ts$/.test(f))).toEqual(['apps/backend/src/inngest/functions/post-import-published.ts']);
++    // patch 0080: smartvideo-import.service.ts is the customer-clicked import (listing + approved storage), the only other caller
++    expect(callers.filter((f) => !/post\.activity\.ts$|posts\.repository\.ts$/.test(f))).toEqual(['apps/backend/src/inngest/functions/post-import-published.ts', 'libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts']);
+     const activities: any = new Proxy({}, { get: () => anything });
+     const anything: any = new Proxy(function () {}, { get: (_t, p) => (p === 'then' ? undefined : anything), apply: () => 1 });
+     const ids = (createFunctions(activities) as any[]).map((f) => String(f.opts.id));

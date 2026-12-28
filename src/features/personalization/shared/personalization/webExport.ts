@@ -143,6 +143,8 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    /** Container metadata tags (mediabunny `MetadataTags`); the export writes the credits as the description. */
+    metadata?: { description?: string } | null
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void

@@ -20,7 +20,8 @@ import guideVideos from '../data/guideVideos.json';
 
 const ROOT = path.resolve(__dirname, '../..');
 const STUDIO_TRACK_SLUGS = ACADEMY_TRACKS.filter((t) => t.order >= 17).map((t) => t.slug);
-const SKIPPED = new Set(['video-analytics-retarget', 'smart-video-studio']);
+// SmartSocial's guide covers the Postmill-based workspace; its Academy lesson (video, screenshots) is not authored yet.
+const SKIPPED = new Set(['video-analytics-retarget', 'smart-video-studio', 'social']);
 
 describe('studio Academy tracks', () => {
   it('adds tracks 17-23 after the original 16 without removing any', () => {

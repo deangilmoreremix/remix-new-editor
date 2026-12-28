@@ -3962,6 +3962,99 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-final-service-verification",
+      "title": "Final regression and end-to-end verification of the patched Postmill service (PORT-FIX-10 part B): baseline vs patched spec comparison, and the fully patched backend booted on a throwaway Postgres 16 and Redis through real HTTP (SSO handoff, brands, drafts and the draft-only clamp, calendar share, invites, import, autopost, agent and publish refusals, approval verification, webhook signature); defects found and fixed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "docs/postmill/FINAL_SERVICE_VERIFICATION.md",
+            "symbol": "End to end against a real database"
+          },
+          {
+            "file": "services/postmill/db/migrations/0005_postmill_spend_ledger.sql",
+            "symbol": "authorization"
+          },
+          {
+            "file": "services/postmill/host-agent-tools/src/pgAgentStores.ts",
+            "symbol": "authorization"
+          },
+          {
+            "file": "docs/postmill/evidence/final-service-verification/rig/e2e.mjs",
+            "symbol": "E12"
+          }
+        ],
+        "tests": [
+          "services/postmill/host-agent-tools/test/entry.test.ts",
+          "services/postmill/muapi/test/draftOnlyPatch.test.ts",
+          "services/postmill/muapi/test/importPatch.test.ts"
+        ],
+        "note": "Baseline vs patched: libraries 1 failing file on both (agent-budget, upstream), backend 1 failing file on both (template-store, upstream); 9 patched-only failing files found and fixed in patches 0073, 0080, 0091, 0101, 0110. Boot defects fixed (0090, 0110, 0120, 0121, migration 0005 reserved word). E2E: 31 PASS, 0 FAIL, 1 INFO against a throwaway Postgres 16 and Redis, as a non-owner runtime role. Held at unit-tested, not integration-tested: no browser or image evidence, the frontend was not booted and its unit suite is polluted by a duplicate React in the hoisted node_modules, no real provider, AI key, Inngest or Clerk, migrations applied only to a deleted scratch cluster. See the NOT RUN list in FINAL_SERVICE_VERIFICATION.md."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-final-host-verification",
+      "title": "Final regression checks of both host apps (PORT-FIX-10 part A): lint, build, type check and the full vitest suites run and every failure classified against the merge-base; regressions from the branch fixed (SmartSocial studio registries in remix, the Library popover crash, the credits metadata type, studio coverage manifests and the approval dialog layer in OpenHiggsBolt); nothing deployed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "docs/postmill/FINAL_HOST_VERIFICATION.md",
+            "symbol": "Classification of every failure"
+          },
+          {
+            "file": "src/lib/studioDirectory.js",
+            "symbol": "social"
+          },
+          {
+            "file": "src/lib/tours/defs/more.js",
+            "symbol": "SmartSocial"
+          }
+        ],
+        "tests": [
+          "src/lib/__tests__/studioDirectory.test.js",
+          "src/lib/onboarding/__tests__/toolCatalog.test.js",
+          "src/lib/tours/__tests__/registry.test.js",
+          "src/test/apps-guides.test.js"
+        ],
+        "note": "npm run build passes (exit 0); check:docs passes; full vitest run after the fixes fails only the 3 files that also fail on develop (studioMenu, localai manager, verify-beam-worker). npm run lint could not finish here: the type-aware project service (parserOptions.projectService) exhausts the heap even for a one-line file, on develop as well; a run without it found no error in the .js and .jsx files and only type-name no-undef artefacts in .ts and .tsx. No browser rig re-run except the demo page and the locked preview on a dev server. Studio count 41 to 42; will conflict with develop's MicroDrama counts on merge."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "docs/postmill/FINAL_HOST_VERIFICATION.md",
+            "symbol": "Classification of every failure"
+          },
+          {
+            "file": "packages/studio/src/components/AssetLibraryButton.jsx",
+            "symbol": "canPublish"
+          },
+          {
+            "file": "mcp/studios.json",
+            "symbol": "smartsocial"
+          }
+        ],
+        "tests": [
+          "packages/studio/src/components/__tests__/assetLibraryButton.test.jsx",
+          "tests/studioSaveCoverage.vitest.test.ts",
+          "tests/mcp/studio-coverage.test.js"
+        ],
+        "note": "npx tsc --noEmit: 0 errors after fixing webExport.ts. next build cannot run (missing submodule packages/Open-Poe-AI and the ai-agent module). Full vitest run: 10 files and 38 tests fail, all of them also fail on the main merge-base (thumbnail designer, byok, mcp, studioLayering, serverPublish, muapi tab). next lint: 2249 errors repo wide (mostly no-explicit-any), none new in changed files except 24 in four new test files. The /social locked preview could not be reached (Clerk script needs network)."
+      }
     }
   ]
 }

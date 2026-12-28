@@ -40,6 +40,7 @@ describe('patch 0080: published-post import', () => {
       'apps/backend/src/api/routes/smartvideo-import.controller.spec.ts',
       'apps/backend/src/api/routes/smartvideo-import.controller.ts',
       'apps/backend/src/inngest/functions/smartvideo-import.gate.spec.ts',
+      'apps/backend/src/smartvideo-native-gate.spec.ts', // PORT-FIX-10: allow-list of the source-scan gate spec now names the import service (a spec, not the gate)
       'apps/frontend/src/components/launches/menu/menu.tsx',
       'apps/frontend/src/components/smartvideo/import-published/import-published.dialog.spec.tsx',
       'apps/frontend/src/components/smartvideo/import-published/import-published.dialog.tsx',
@@ -61,7 +62,7 @@ describe('patch 0080: published-post import', () => {
   })
 
   it('does not touch providers, schema, migrations, the publish gate or any MuAPI / approval / action file', () => {
-    expect(files.filter((f) => /libraries\/providers\/|schema\.prisma|migrations?\/|smartvideo-function-gate|functions\/index|workflows?\/|providerActions|providerClassification|nativeApproval|nativeContent|nativeAction|nativeDelete|nativeThread|muapi|smartvideo-native-|bridge\/|protocol\.ts/i.test(f))).toEqual([])
+    expect(files.filter((f) => f !== 'apps/backend/src/smartvideo-native-gate.spec.ts' && /libraries\/providers\/|schema\.prisma|migrations?\/|smartvideo-function-gate|functions\/index|workflows?\/|providerActions|providerClassification|nativeApproval|nativeContent|nativeAction|nativeDelete|nativeThread|muapi|smartvideo-native-|bridge\/|protocol\.ts/i.test(f))).toEqual([])
     // the only edit under inngest/ is the activity's listing body moving into the shared helper
     expect(files.filter((f) => /inngest/i.test(f))).toEqual(['apps/backend/src/inngest/functions/smartvideo-import.gate.spec.ts', 'libraries/nestjs-libraries/src/inngest/activities/post.activity.ts'])
   })

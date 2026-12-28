@@ -7,7 +7,7 @@ import { getStudio } from '../studioDirectory.js';
 
 /**
  * The picker's groups: what each studio helps you accomplish (Create, Enhance, Produce, Localize, Automate, Scale).
- * Every one of the 40 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
+ * Every one of the 42 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
  * own grouping.
  */
 export const PURPOSE_GROUPS = Object.freeze([
@@ -16,7 +16,7 @@ export const PURPOSE_GROUPS = Object.freeze([
   { title: 'Produce', blurb: 'Plan, cut, voice and render a finished video.', ids: ['storyboard', 'director', 'motion-director', 'timeline', 'render', 'videotools', 'audio', 'recorder', 'media-hub'] },
   { title: 'Localize', blurb: 'Give your video a face and a voice.', ids: ['lipsync', 'avatar'] },
   { title: 'Automate', blurb: 'Let an AI agent do the work.', ids: ['video-agent', 'zackd', 'viral', 'workbench', 'find-my-brand'] },
-  { title: 'Scale', blurb: 'Reach more people: templates, outreach, pages and your library.', ids: ['explore', 'templates', 'academy', 'library', 'content-library', 'outreach', 'smartwarmupai', 'agentsdr', 'personalizer', 'leadfinder', 'website-builder'] },
+  { title: 'Scale', blurb: 'Reach more people: templates, outreach, pages and your library.', ids: ['explore', 'templates', 'academy', 'library', 'content-library', 'outreach', 'smartwarmupai', 'agentsdr', 'personalizer', 'leadfinder', 'website-builder', 'social'] },
 ]);
 
 /** The picker's menu: [{ title, blurb, items: [{ id, label, name, description, thumb, fallback, icon, group, href }] }].

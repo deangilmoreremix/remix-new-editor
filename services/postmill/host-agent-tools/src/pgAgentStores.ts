@@ -24,14 +24,14 @@ export function createPgAgentWriters(sql: SqlClient): { requests: AgentSpendRequ
     },
     async findApproved(userId, planHash, nowIso) {
       const res = await sql.query(
-        `SELECT authorization FROM postmill.agent_spend_request WHERE user_id = $1 AND plan_hash = $2 AND status = 'approved' AND authorization IS NOT NULL AND (authorization->>'expiresAt')::timestamptz > $3::timestamptz LIMIT 1`,
+        `SELECT "authorization" FROM postmill.agent_spend_request WHERE user_id = $1 AND plan_hash = $2 AND status = 'approved' AND "authorization" IS NOT NULL AND ("authorization"->>'expiresAt')::timestamptz > $3::timestamptz LIMIT 1`,
         [userId, planHash, nowIso],
       )
       return res.rows[0]?.authorization ?? null
     },
     async consume(userId, planHash, authorization, nowIso) {
       const res = await sql.query(
-        `UPDATE postmill.agent_spend_request SET status = 'consumed' WHERE user_id = $1 AND plan_hash = $2 AND status = 'approved' AND authorization = $3::jsonb AND (authorization->>'expiresAt')::timestamptz > $4::timestamptz RETURNING plan_hash`,
+        `UPDATE postmill.agent_spend_request SET status = 'consumed' WHERE user_id = $1 AND plan_hash = $2 AND status = 'approved' AND "authorization" = $3::jsonb AND ("authorization"->>'expiresAt')::timestamptz > $4::timestamptz RETURNING plan_hash`,
         [userId, planHash, JSON.stringify(authorization), nowIso],
       )
       return res.rows.length === 1
@@ -45,7 +45,7 @@ export function createPgAgentWriters(sql: SqlClient): { requests: AgentSpendRequ
   const jobs: AgentJobWriter = {
     async enqueue(j) {
       const res = await sql.query(
-        `INSERT INTO postmill.agent_generation_job (job_id, user_id, plan_hash, auth_hash, request, authorization, status, output_urls, estimated_usd, created_at, updated_at)
+        `INSERT INTO postmill.agent_generation_job (job_id, user_id, plan_hash, auth_hash, request, "authorization", status, output_urls, estimated_usd, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, 'queued', '[]'::jsonb, $7, $8, $9)
          ON CONFLICT DO NOTHING RETURNING job_id`,
         [j.jobId, j.userId, j.planHash, j.authHash, JSON.stringify(j.request), JSON.stringify(j.authorization), j.estimatedUsd, j.createdAt, j.updatedAt],

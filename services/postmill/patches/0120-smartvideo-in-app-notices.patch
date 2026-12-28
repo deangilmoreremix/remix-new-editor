@@ -613,7 +613,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.s
  import { isMuapiChannelIdentifier } from '../publish/muapiPublish';
  import { NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, redactSecrets } from '../publish/smartvideo-native-publish.service';
  import { listPublishedViaProvider, type ListPublishedDeps } from './listPublishedForImport';
-+import type { SmartVideoNoticeService } from '../notices/notice.service';
++import { SmartVideoNoticeService } from '../notices/notice.service';
 +import { importFailed, importSucceeded } from '../notices/notice-outcomes';
  
  /**
@@ -1677,7 +1677,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
  import { verifyAndConsumeNativeActionApproval, type NativeActionRefusalCode } from './nativeActionApproval';
  import { NATIVE_ACTION_APPROVAL_ACTIONS, buildNativeActionContent, type NativeActionContent, type NativeActionSummary } from './nativeActionContent';
  import { canonicalSettings } from './nativeContent';
-+import type { SmartVideoNoticeService } from '../notices/notice.service';
++import { SmartVideoNoticeService } from '../notices/notice.service';
 +import { actionFailed, actionSucceeded, type ActionTrace } from '../notices/notice-outcomes';
  import {
    NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, NativeStoreUnavailableError, hostUserIdOf, redactSecrets, redisNativePublishStore,
@@ -1767,7 +1767,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
    NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, NativeStoreUnavailableError, hostUserIdOf, redactSecrets, redisNativePublishStore, type NativePublishStore,
  } from './smartvideo-native-publish.service';
  
-+import type { SmartVideoNoticeService } from '../notices/notice.service';
++import { SmartVideoNoticeService } from '../notices/notice.service';
 +import { deleteFailed, deleteSucceeded, type ActionTrace } from '../notices/notice-outcomes';
 +
  /**
@@ -1848,7 +1848,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
  } from './nativeContent';
  import { checkMuapiPost, isMuapiChannelIdentifier, muapiPlatformOf } from './muapiPublish';
  import { isThreadedPost, loadThread, runThread, type ThreadActivity, type ThreadHost, type ThreadLoadedResult } from './nativeThread';
-+import type { SmartVideoNoticeService } from '../notices/notice.service';
++import { SmartVideoNoticeService } from '../notices/notice.service';
 +import { actionFailed, actionSucceeded, publishFailed, publishSucceeded, type ActionTrace } from '../notices/notice-outcomes';
  
  export const NATIVE_PUBLISH_AUDIT_ENTITY = 'smartvideo_native_publish';

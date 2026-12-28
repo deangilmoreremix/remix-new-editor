@@ -118,7 +118,18 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.sche
  import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
  import { IntegrationSchedulePostTool } from '../integration.schedule.post';
  import { executeTool, makeUser, makeOrganization } from './tool-test.harness';
-@@ -127,9 +126,10 @@
+@@ -76,6 +75,10 @@
+       getSocialIntegration: vi.fn().mockResolvedValue({
+         stripLinks: vi.fn().mockReturnValue(false),
+       }),
++      // SMARTVIDEO (patch 0091): every agent request is stored as a draft, and a draft resolves its provider without a channel check.
++      getSocialIntegrationUnchecked: vi.fn().mockReturnValue({
++        stripLinks: vi.fn().mockReturnValue(false),
++      }),
+     } as any,
+     {} as any,
+     {} as any,
+@@ -127,9 +130,10 @@
      expect(postsService.createPost).not.toHaveBeenCalled();
    });
  
@@ -131,7 +142,7 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.sche
      const { service: postsService, postRepository, subscriptionService } =
        makeBudgetPostsService(100);
      const { integrationService, guardrailService } = makeServices();
-@@ -139,25 +139,23 @@
+@@ -139,25 +143,23 @@
        guardrailService as any
      );
  
@@ -169,7 +180,7 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.sche
      const { integrationService, guardrailService } = makeServices();
      const tool = new IntegrationSchedulePostTool(
        postsService,
-@@ -173,35 +171,51 @@
+@@ -173,38 +175,55 @@
      });
  
      expect(result.output).toBeTruthy();
@@ -190,14 +201,15 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.sche
 +  it('0091 — "now" is refused before anything is validated or stored; the model gets an error it can read', async () => {
 +    const { postsService, integrationService, guardrailService } = makeServices();
 +    const tool = new IntegrationSchedulePostTool(postsService as any, integrationService as any, guardrailService as any);
-+    for (const type of ['now', 'queue', 'QUEUE']) {
++    // The tool's input schema only admits draft | schedule | now; queue and anything else are covered by agent-draft-only.spec.ts.
++    for (const type of ['now']) {
 +      const result = await executeTool(tool, {
 +        inputData: { socialPost: [{ ...baseInput.socialPost[0], type }] },
 +        organization: makeOrganization(),
 +        user,
 +        access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
 +      });
-+      expect(result).toEqual({ errors: expect.stringContaining('drafts only') });
++      expect(result).toEqual({ output: { errors: expect.stringContaining('drafts only') } });
 +    }
 +    expect(postsService.createPost).not.toHaveBeenCalled();
 +    expect(postsService.validatePosts).not.toHaveBeenCalled();
@@ -233,17 +245,33 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.sche
 +      expect(body.inter).toBeUndefined();
 +      expect(method).toBe('MCP');
 +    }
-+  });
-+
+   });
+ 
+-  it('4.2d — refuses to schedule onto a disabled/refresh-needed channel', async () => {
 +  it('0091 — the approval card for a requested schedule says draft (prepareApprovalArgs normalises) and refuses now', async () => {
 +    const { postsService, integrationService, guardrailService } = makeServices();
 +    const tool: any = new IntegrationSchedulePostTool(postsService as any, integrationService as any, guardrailService as any).run();
 +    const prepared = await tool.prepareApprovalArgs(baseInput, { requestContext: { get: (k: string) => (k === 'organization' ? JSON.stringify(makeOrganization()) : k === 'user' ? JSON.stringify(user) : undefined) } });
 +    expect(prepared.args.socialPost[0].type).toBe('draft');
-+    await expect(tool.prepareApprovalArgs({ socialPost: [{ ...baseInput.socialPost[0], type: 'now' }] }, { requestContext: { get: () => undefined } })).rejects.toThrow(/drafts only/);
-   });
++    await expect(tool.prepareApprovalArgs({ socialPost: [{ ...baseInput.socialPost[0], type: 'now' }] }, { requestContext: { get: (k: string) => (k === 'organization' ? JSON.stringify(makeOrganization()) : k === 'user' ? JSON.stringify(user) : undefined) } })).rejects.toThrow(/drafts only/);
++  });
++
++  it('4.2d (changed by 0091) — a request for a disabled/refresh-needed channel is still stored, as a draft: nothing is scheduled, so no publish can fail', async () => {
+     const { postsService, integrationService, guardrailService } =
+       makeServices({
+         integration: {
+@@ -230,8 +249,9 @@
+       access: { mode: 'user' },
+     });
  
-   it('4.2d — refuses to schedule onto a disabled/refresh-needed channel', async () => {
+-    expect(JSON.stringify(result)).toMatch(/disconnected or needs reauthentication/i);
+-    expect(postsService.createPost).not.toHaveBeenCalled();
++    expect(JSON.stringify(result)).not.toMatch(/disconnected or needs reauthentication/i);
++    expect(postsService.createPost).toHaveBeenCalledTimes(1);
++    expect(postsService.createPost.mock.calls[0][1].type).toBe('draft');
+   });
+ });
+ 
 diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts b/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts
 --- a/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts	2026-12-28 00:00:00.000000000 +0000
 +++ b/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts	2026-12-28 00:00:00.000000000 +0000
@@ -336,7 +364,7 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.
 +          inputData = normalized.args;
 +          draftClamped = normalized.clamped;
 +        } catch (err) {
-+          if (err instanceof DraftOnlyRefusal) return { errors: err.message } as any;
++          if (err instanceof DraftOnlyRefusal) return { output: { errors: err.message } } as any;
 +          throw err;
 +        }
          const org = parseOrg(toolContext);
@@ -478,7 +506,7 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.ts b
      return createTool({
        id: 'reschedulePost',
 -      description: `Reschedule a post to a new publish date. Re-queues the post and restarts the workflow. Requires mcp:posts:write scope.`,
-+      description: `Move the planning date of a post that is not published. Only the date changes: the post is NOT queued, nothing is published at that date, and no workflow starts. Requires mcp:posts:write scope.`,
++      description: `Reschedule a post that is not published: move its planning date. Only the date changes: the post is NOT queued, nothing is published at that date, and no workflow starts. Requires mcp:posts:write scope.`,
        inputSchema: z.object({
          id: z.string().describe('The post id'),
          date: z.string().describe('New publish date in ISO 8601 format'),
@@ -956,3 +984,27 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts b/libr
 +    );
 +  }
 +}
+diff -ruN a/apps/backend/src/api/routes/billing-cap-access.spec.ts b/apps/backend/src/api/routes/billing-cap-access.spec.ts
+--- a/apps/backend/src/api/routes/billing-cap-access.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/billing-cap-access.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -526,16 +526,14 @@
+       'draft'
+     );
+ 
++    // SMARTVIDEO (patch 0091): the public API only keeps drafts, so moving a post to the queue is refused (403 draft_only) before any cap is read.
+     postsService.changePostStatus.mockClear();
+     const err = await controller
+       .changePostStatus(org, 'post-1', { status: 'schedule' })
+       .catch((e) => e);
+-    expect(err).toBeInstanceOf(SubscriptionException);
+-    expect(err.getStatus()).toBe(HttpStatus.PAYMENT_REQUIRED);
+-    expect(err.getResponse()).toMatchObject({
+-      section: Sections.POSTS_PER_MONTH,
+-      action: AuthorizationActions.Create,
+-    });
++    expect(err).not.toBeInstanceOf(SubscriptionException);
++    expect(err.getStatus()).toBe(HttpStatus.FORBIDDEN);
++    expect(err.getResponse()).toMatchObject({ code: 'draft_only' });
+     expect(postsService.changePostStatus).not.toHaveBeenCalled();
+   });
+ });

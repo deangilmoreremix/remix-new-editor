@@ -1583,7 +1583,7 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.ser
 -      .invoke({
 -        content: description,
 -      });
-+      .invoke({ content: source.slice(0, AUTOPOST_MAX_SOURCE_CHARS) });
++      .invoke({ content: source.slice(0, AUTOPOST_MAX_SOURCE_CHARS) }) as { socialMediaPostContent?: string };
 +    return String(socialMediaPostContent || '').trim();
 +  }
  

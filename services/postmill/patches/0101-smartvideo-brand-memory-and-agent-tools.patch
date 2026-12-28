@@ -344,7 +344,15 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/agents/ops.agent.ts b/libraries/
 diff -ruN a/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts
 --- a/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts	2026-12-28 09:52:25.762409666 +0000
 +++ b/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts	2026-12-28 09:52:37.372983893 +0000
-@@ -98,6 +98,7 @@
+@@ -9,6 +9,7 @@
+ });
+ 
+ const mockModuleRefGet = vi.fn();
++const toolClassGets = () => mockModuleRefGet.mock.calls.filter((c) => c[0]?.name !== 'SmartVideoAgentPortService');
+ 
+ vi.mock('@postmill-ai/nestjs-libraries/ai/ai-model.provider', () => ({
+   AIModelProvider: class {
+@@ -98,6 +99,7 @@
  import { SUPERVISOR_TOOL_NAMES } from './load.tools.service';
  
  import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
@@ -352,7 +360,26 @@ diff -ruN a/libraries/nestjs-libraries/src/chat/load.tools.service.spec.ts b/lib
  
  // In-memory stand-in for RedisService — the gate only needs get/set/del.
  const stubRedis = () => {
-@@ -637,4 +638,23 @@
+@@ -170,7 +172,8 @@
+ 
+       const result = await service.loadTools();
+ 
+-      expect(mockModuleRefGet).toHaveBeenCalledTimes(1);
++      // patch 0003/0050: loadTools also asks for the optional SmartVideoAgentPortService (undefined here), which is not a tool class
++      expect(toolClassGets()).toHaveLength(1);
+       expect(mockModuleRefGet).toHaveBeenCalledWith(
+         { _type: 'ToolClass' },
+         { strict: false },
+@@ -197,7 +200,7 @@
+ 
+       const result = await service.loadTools();
+ 
+-      expect(mockModuleRefGet).toHaveBeenCalledTimes(2);
++      expect(toolClassGets()).toHaveLength(2);
+       expect(result).toEqual({
+         toolA: mockToolA,
+         toolB: mockToolB,
+@@ -637,4 +640,23 @@
        expect(shape.audienceNotes).toBeDefined();
      });
    });

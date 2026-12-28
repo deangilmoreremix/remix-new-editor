@@ -91,4 +91,11 @@ export default [
       { title: 'Paste a link', body: 'Add the link, pick the format, and download. Only download what you have the right to use.', target: null, side: 'over' },
     ],
   },
+  {
+    id: 'social', route: 'social', version: 1,
+    steps: [
+      { title: 'SmartSocial', body: 'Plan, write, design and approve social posts in one workspace, and turn a spreadsheet into personalized videos.', target: null, side: 'over' },
+      { title: 'You approve every post', body: 'The calendar is for planning. Nothing is published until you review it and approve it yourself.', target: null, side: 'over' },
+    ],
+  },
 ];

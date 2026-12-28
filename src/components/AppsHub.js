@@ -64,6 +64,7 @@ const MORE_APPS = [
   { id: 'smart-video-studio', name: 'Smart Video Studio', description: 'Every model in one studio: pick a model or app, fill the form and generate', icon: icon24('smart-video-studio'), badge: 'All models', color: 'bg-primary/10 text-primary border-primary/20' },
   { id: 'muapi-studio', name: 'SmartVid Studio', description: 'Every model in one studio: pick a model or app, fill the form and generate', icon: icon24('muapi-studio'), badge: 'All models', color: 'bg-primary/10 text-primary border-primary/20' },
   { id: 'media-hub', name: 'SmartVidDownloader', description: 'Download videos and audio from links, with transcripts and AI tools', icon: icon24('media-hub'), badge: 'Download', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
+  { id: 'social', name: 'SmartSocial', description: 'Plan, write, design and approve social posts, and turn a spreadsheet into personalized videos', icon: icon24('social'), badge: 'Social', color: 'bg-pink-500/10 text-pink-400 border-pink-500/20' },
   { id: 'render', name: 'Video Render', description: 'Export, queue and publish finished videos', icon: icon24('render'), badge: 'Render', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
 ];
 

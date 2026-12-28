@@ -58,7 +58,7 @@ describe('Postmill-side stores over SQL (a fake client, NOT Postgres)', () => {
     expect(f.calls.every((c) => /postmill\.agent_/.test(c.text))).toBe(true)
     expect(f.calls.every((c) => !c.text.includes('DROP TABLE'))).toBe(true) // user text only ever travels as a parameter
     const consume = f.calls[1]
-    expect(consume.text).toMatch(/UPDATE postmill\.agent_spend_request SET status = 'consumed' WHERE user_id = \$1 AND plan_hash = \$2 AND status = 'approved' AND authorization = \$3::jsonb/)
+    expect(consume.text).toMatch(/UPDATE postmill\.agent_spend_request SET status = 'consumed' WHERE user_id = \$1 AND plan_hash = \$2 AND status = 'approved' AND "authorization" = \$3::jsonb/)
     expect(consume.params[2]).toBe(JSON.stringify(auth))
     expect(f.calls[0].text).toMatch(/WHERE NOT \(postmill\.agent_spend_request\.status = 'approved'/)
   })
@@ -69,10 +69,10 @@ describe('Postmill-side stores over SQL (a fake client, NOT Postgres)', () => {
     expect(await w.jobs.get('u', 'j')).toBeNull()
   })
   it('reads an approved authorization only when it is unexpired, and maps job rows', async () => {
-    const f = fakeSql((text) => (text.includes('SELECT authorization') ? [{ authorization: { planHash: 'h' } }] : [{ job_id: 'j', user_id: 'u', plan_hash: 'h', auth_hash: 'a', request: { model: 'm' }, authorization: {}, status: 'running', output_urls: ['https://x.example.com/a.mp4'], error: null, estimated_usd: '0.10', created_at: '2026-12-26T10:00:00Z', updated_at: new Date(T) }]))
+    const f = fakeSql((text) => (text.includes('SELECT "authorization"') ? [{ authorization: { planHash: 'h' } }] : [{ job_id: 'j', user_id: 'u', plan_hash: 'h', auth_hash: 'a', request: { model: 'm' }, authorization: {}, status: 'running', output_urls: ['https://x.example.com/a.mp4'], error: null, estimated_usd: '0.10', created_at: '2026-12-26T10:00:00Z', updated_at: new Date(T) }]))
     const w = createPgAgentWriters(f.sql)
     expect(await w.requests.findApproved('u', 'h', 'now')).toEqual({ planHash: 'h' })
-    expect(f.calls[0].text).toContain("(authorization->>'expiresAt')::timestamptz > $3::timestamptz")
+    expect(f.calls[0].text).toContain(`("authorization"->>'expiresAt')::timestamptz > $3::timestamptz`)
     expect(await w.jobs.get('u', 'j')).toMatchObject({ status: 'running', estimatedUsd: 0.1, outputUrls: ['https://x.example.com/a.mp4'] })
   })
 })

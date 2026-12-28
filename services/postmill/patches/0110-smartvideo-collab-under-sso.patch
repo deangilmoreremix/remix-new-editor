@@ -1132,7 +1132,7 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/organizations/organiz
 +    );
 +    if (!result.ok) {
 +      Logger.warn(
-+        `SSO invite refused: user=${userId} org=${orgId} reason=${result.reason}`,
++        `SSO invite refused: user=${userId} org=${orgId} reason=${(result as { reason?: string }).reason}`,
 +        OrganizationService.name,
 +      );
 +      return false as const;
@@ -1265,9 +1265,9 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/organizations/organiz
 diff -ruN a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts
 --- a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts	1970-01-01 00:00:00.000000000 +0000
 +++ b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts	2026-12-28 00:00:00.000000000 +0000
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,42 @@
 +import { afterEach, describe, expect, it } from 'vitest';
-+import { isPlaceholderLoginEmail } from './email-verification';
++import { isPlaceholderLoginEmail, isProviderVerifiedEmail } from './email-verification';
 +
 +// Patch 0110: the broker's synthetic addresses are not mailboxes. Every e-mail path (transactional send, digests, notification fan-out,
 +// backfill) already asks this one question, so answering it here silences all of them without a bounce or an error.
@@ -1293,6 +1293,21 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/users/email-verificat
 +    expect(isPlaceholderLoginEmail(null)).toBe(true);
 +  });
 +});
++
++describe('isProviderVerifiedEmail with SMARTVIDEO_SSO', () => {
++  afterEach(() => {
++    delete process.env.SMARTVIDEO_SSO;
++  });
++
++  it('counts the host-verified synthetic address as verified (it is never mailed), and still refuses the other placeholders', () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(isProviderVerifiedEmail('user_2abc@smartvideo.sso.smartvid.app', true)).toBe(true);
++    expect(isProviderVerifiedEmail('user_2abc@smartvideo.sso.smartvid.app', false)).toBe(false);
++    expect(isProviderVerifiedEmail('7@facebook.login.postmill.local', true)).toBe(false);
++    expect(isProviderVerifiedEmail('0xwallet', true)).toBe(false);
++    expect(isProviderVerifiedEmail(undefined, true)).toBe(false);
++  });
++});
 diff -ruN a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts
 --- a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts	2026-12-28 00:00:00.000000000 +0000
 +++ b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts	2026-12-28 00:00:00.000000000 +0000
@@ -1316,6 +1331,19 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/users/email-verificat
    );
  }
  
+@@ -21,5 +28,11 @@
+   email: string | null | undefined,
+   emailVerified: boolean | undefined
+ ): boolean {
+-  return Boolean(email && emailVerified && !isPlaceholderLoginEmail(email));
++  // SmartVideo (patch 0110): the broker's synthetic address is no mailbox (so nothing is ever mailed to it), but the host only signs for a person whose
++  // real address it verified and the broker passes that on as `email_verified`, so an account made through SSO is verified.
++  return Boolean(
++    email &&
++      emailVerified &&
++      (!isPlaceholderLoginEmail(email) || isSsoSyntheticEmail(email.trim().toLowerCase()))
++  );
+ }
 diff -ruN a/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts b/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts
 --- a/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts	2026-12-28 00:00:00.000000000 +0000
 +++ b/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts	2026-12-28 00:00:00.000000000 +0000
@@ -1649,7 +1677,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.ts b/
 +const INCR_LUA = "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return n";
 +
 +// Loaded on first use, so importing this module (the organization service does, in every mode) never opens a Redis connection.
-+const redis = async (): Promise<any> => (await import('@postmill-ai/nestjs-libraries/redis/redis.service')).ioRedis;
++const redis = async (): Promise<any> => (await import('../../redis/redis.service')).ioRedis;
 +
 +export const redisInviteStore = (): InviteStore => ({
 +  set: (k, v, ttl) => bounded(async () => void (await (await redis()).set(k, v, 'EX', ttl))),

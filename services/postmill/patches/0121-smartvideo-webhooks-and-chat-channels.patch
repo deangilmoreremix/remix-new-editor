@@ -876,7 +876,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.s
  import { NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, redactSecrets } from '../publish/smartvideo-native-publish.service';
 +import { emitWebhook } from '../webhooks/webhook-sink';
  import { listPublishedViaProvider, type ListPublishedDeps } from './listPublishedForImport';
- import type { SmartVideoNoticeService } from '../notices/notice.service';
+ import { SmartVideoNoticeService } from '../notices/notice.service';
  import { importFailed, importSucceeded } from '../notices/notice-outcomes';
 @@ -254,6 +255,10 @@
      }
@@ -946,7 +946,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
  import { NATIVE_ACTION_APPROVAL_ACTIONS, buildNativeActionContent, type NativeActionContent, type NativeActionSummary } from './nativeActionContent';
  import { canonicalSettings } from './nativeContent';
 +import { emitWebhook } from '../webhooks/webhook-sink';
- import type { SmartVideoNoticeService } from '../notices/notice.service';
+ import { SmartVideoNoticeService } from '../notices/notice.service';
  import { actionFailed, actionSucceeded, type ActionTrace } from '../notices/notice-outcomes';
  import {
 @@ -243,6 +244,10 @@
@@ -1053,7 +1053,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-
 +import { emitWebhook } from '../webhooks/webhook-sink';
 +import { PUBLISH_FAILED_WEBHOOK_CODES } from '../webhooks/webhook-events';
  import { isThreadedPost, loadThread, runThread, type ThreadActivity, type ThreadHost, type ThreadLoadedResult } from './nativeThread';
- import type { SmartVideoNoticeService } from '../notices/notice.service';
+ import { SmartVideoNoticeService } from '../notices/notice.service';
  import { actionFailed, actionSucceeded, publishFailed, publishSucceeded, type ActionTrace } from '../notices/notice-outcomes';
 @@ -333,9 +335,16 @@
    async publishNow(orgId: string, user: Actor | undefined, body: { postId?: unknown; approval?: unknown }) {
@@ -1648,7 +1648,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.ts b
 +  for (const [key, value] of Object.entries(data)) {
 +    if (Object.keys(out).length >= MAX_KEYS) break;
 +    if (key === '__proto__' || key === 'constructor' || key === 'prototype' || SECRETISH_KEY.test(key)) continue;
-+    if (value === null || typeof value === 'boolean') out[key] = value;
++    if (value === null || typeof value === 'boolean') out[key] = value as boolean | null;
 +    else if (typeof value === 'number') {
 +      if (Number.isFinite(value)) out[key] = value;
 +    } else if (typeof value === 'string') out[key] = value.slice(0, MAX_STRING);

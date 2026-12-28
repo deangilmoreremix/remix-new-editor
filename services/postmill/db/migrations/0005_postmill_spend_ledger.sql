@@ -55,14 +55,14 @@ CREATE TABLE postmill.agent_spend_request (
     summary text NOT NULL,
     quoted_usd numeric(12,4) NOT NULL,
     status text NOT NULL DEFAULT 'pending',
-    authorization jsonb,
+    "authorization" jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     expires_at timestamp with time zone NOT NULL,
     CONSTRAINT agent_spend_request_pkey PRIMARY KEY (user_id, plan_hash),
     CONSTRAINT agent_spend_request_status_check CHECK (status IN ('pending', 'approved', 'rejected', 'consumed')),
     CONSTRAINT agent_spend_request_quote_check CHECK (quoted_usd >= 0),
     CONSTRAINT agent_spend_request_hash_check CHECK (plan_hash ~ '^[0-9a-f]{64}$'),
-    CONSTRAINT agent_spend_request_authorization_check CHECK (status NOT IN ('approved', 'consumed') OR authorization IS NOT NULL)
+    CONSTRAINT agent_spend_request_authorization_check CHECK (status NOT IN ('approved', 'consumed') OR "authorization" IS NOT NULL)
 );
 CREATE INDEX agent_spend_request_open_idx ON postmill.agent_spend_request (user_id, status, expires_at);
 
@@ -72,7 +72,7 @@ CREATE TABLE postmill.agent_generation_job (
     plan_hash text NOT NULL,
     auth_hash text NOT NULL,
     request jsonb NOT NULL,
-    authorization jsonb NOT NULL,
+    "authorization" jsonb NOT NULL,
     status text NOT NULL DEFAULT 'queued',
     output_urls jsonb NOT NULL DEFAULT '[]'::jsonb,
     error text,

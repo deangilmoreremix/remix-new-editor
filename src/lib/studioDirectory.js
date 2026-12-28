@@ -16,7 +16,7 @@ export const STUDIO_IDS = Object.freeze([
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
   'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'workbench', 'viral', 'personalizer', 'website-builder',
   'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'agentsdr', 'recorder', 'find-my-brand', 'render', 'media-hub',
-  'library', 'content-library',
+  'library', 'content-library', 'social',
 ]);
 
 // route id -> guide folder (public/guides/<slug>). Video Pages and Website Builder have none.
@@ -57,6 +57,7 @@ const DESCRIPTIONS = Object.freeze({
   avatar: 'AI avatars and lip sync video generation',
   audio: 'Generate music, speech and sound effects',
   'video-agent': 'AI-powered video production assistant',
+  social: 'Plan, write, design and approve social posts, and turn a spreadsheet into personalized videos',
   zackd: 'Directed, multi-beat AI videos from a template and a short brief',
   director: 'AI editor that cuts and directs your footage',
   timeline: 'Multi-track timeline for editing and rendering',

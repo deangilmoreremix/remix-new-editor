@@ -794,13 +794,13 @@ diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.n
 +    expect(r.channels[0]).toMatchObject({ supported: false, reasonCode: 'unsupported_provider' });
 +  });
 +
-+  it('is hidden for a post without a stored remote id, a bad id, a thread, a recurring or imported post and an unpublished post', async () => {
-+    for (const over of [{ releaseId: null }, { releaseId: 'missing' }, { releaseId: '../x' }, { intervalInDays: 7 }, { creationMethod: 'IMPORT' }, { state: 'QUEUE' }, { additionalReleases: [{ releaseId: '2' }] }]) {
++  it('is hidden for a post without a stored remote id, a bad id, a thread, a recurring post and an unpublished post; an imported post is refused outright (upstream: imported posts are read-only)', async () => {
++    for (const over of [{ releaseId: null }, { releaseId: 'missing' }, { releaseId: '../x' }, { intervalInDays: 7 }, { state: 'QUEUE' }, { additionalReleases: [{ releaseId: '2' }] }]) {
 +      const r = await preview([post('mastodon', over)]);
 +      expect(r.channels[0].nativeDelete, JSON.stringify(over)).toBeUndefined();
 +    }
 +    const thread = await preview([post('mastodon'), post('mastodon', { id: 'post-2', parentPostId: 'post-1', releaseId: '110123456789012346' })]);
-+    expect(thread.channels[0].nativeDelete).toBeUndefined();
++    expect(thread.channels[0].nativeDelete).toBeUndefined();    await expect(preview([post('mastodon', { creationMethod: 'IMPORT' })])).rejects.toThrow(/read-only/);
 +  });
 +
 +  it('is per channel: one approval per post, so two channels each carry their own post id', async () => {
