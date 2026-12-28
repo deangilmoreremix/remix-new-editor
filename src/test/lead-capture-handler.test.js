@@ -78,7 +78,7 @@ beforeEach(() => {
     { id: 'pageBBBB01', clerk_user_id: 'user_B', published: true, go_live_at: null, expires_at: null, config: { editor: editor() } },
     { id: 'pageDRAFT1', clerk_user_id: 'user_A', published: false, go_live_at: null, expires_at: null, config: { editor: editor() } },
   ];
-  state.leads = []; state.settings = []; state.events = []; state.n = 0;
+  state.leads = []; state.settings = []; state.events = []; state.coarse = []; state.n = 0;
   state.contacts = [{ id: 'cSunshine1', page_id: 'pageAAAA01', clerk_user_id: 'user_A', fields: { firstname: 'Sarah' } }];
 });
 

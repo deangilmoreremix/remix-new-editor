@@ -52,11 +52,12 @@ describe('who is counted', () => {
 });
 
 describe('a lead is counted only after the server stored it', () => {
-  it('stored: counted and the visit id travels with the submission', async () => {
+  it('stored: form_submit is counted, no browser "lead" event, and the visit id travels with the submission', async () => {
     const submitLead = vi.fn(async () => ({ stored: true, error: null }));
     const m = await mount({ submitLead });
     fillAndSend(m.root);
-    await vi.waitFor(() => expect(kinds(m.recordEvent)).toContain('lead'));
+    await vi.waitFor(() => expect(kinds(m.recordEvent)).toContain('form_submit'));
+    expect(kinds(m.recordEvent)).not.toContain('lead');   // the lead count is written by lead-capture (service role)
     expect(submitLead.mock.calls[0][0].session).toMatch(/^[A-Za-z0-9_-]{6,40}$/);
   });
   it('refused (error) or not stored: never counted', async () => {
