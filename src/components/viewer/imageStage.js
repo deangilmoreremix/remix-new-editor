@@ -1,0 +1,178 @@
+// The left column of the image viewer: the picture, its view tools and full screen. Nothing here changes the file;
+// zoom, rotate, flip and picture adjustments are how it is shown.
+import {
+  PICTURE_CONTROLS, PICTURE_PRESETS, VIEW_DEFAULTS, buildFilter, buildTransform, clampPan, nextZoomStep,
+  actualSizeZoom, normalizePicture,
+} from '../../lib/playback/viewAdjust.js';
+import '../../styles/image-stage.css';
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (tool, label, title) => {
+  const b = el('button', 'ims-btn', label);
+  b.type = 'button';
+  b.dataset.tool = tool;
+  if (title) { b.title = title; b.setAttribute('aria-label', title); }
+  return b;
+};
+
+export function createImageStage({ url, alt = '' } = {}) {
+  const state = { url, view: { ...VIEW_DEFAULTS }, picture: normalizePicture(), panel: '' };
+  const root = el('div', 'ims');
+  root.tabIndex = -1;
+
+  const top = el('div', 'ims-row');
+  top.append(
+    button('improve', 'Improve Picture'), button('view', 'Zoom & View'), button('info', 'Info'), button('fullscreen', 'Full screen'),
+  );
+  const panel = el('div', 'ims-panel');
+  panel.hidden = true;
+  const frame = el('div', 'ims-frame');
+  const img = el('img', 'ims-img');
+  img.alt = alt;
+  img.draggable = false;
+  frame.appendChild(img);
+  const bottom = el('div', 'ims-row');
+  bottom.append(
+    button('zoom-out', '−', 'Zoom out'), button('fit', 'Fit'), button('actual', '100%', 'Actual size'), button('zoom-in', '+', 'Zoom in'),
+    button('rotate-left', '↺', 'Rotate left'), button('rotate-right', '↻', 'Rotate right'), button('flip', 'Flip'),
+  );
+  const toolRow = el('div', 'ims-row ims-edit');
+  root.append(top, panel, frame, bottom, toolRow);
+
+  const box = () => ({ width: frame.clientWidth, height: frame.clientHeight });
+  function paint() {
+    img.style.transform = buildTransform(state.view, box());
+    img.style.filter = buildFilter(state.picture);
+    img.style.objectFit = state.view.fit;
+    frame.classList.toggle('is-zoomed', state.view.zoom > 1);
+  }
+  const setView = (over) => {
+    const v = { ...state.view, ...over };
+    state.view = { ...v, ...clampPan(v.panX, v.panY, v.zoom, box()) };
+    paint();
+  };
+  const setUrl = (next) => { state.url = next; img.src = next; };
+  const reset = () => { state.view = { ...VIEW_DEFAULTS }; state.picture = normalizePicture(); showPanel(''); paint(); };
+
+  function infoRows() {
+    let host = '';
+    let type = '';
+    try {
+      const u = new URL(state.url, globalThis.location?.href);
+      host = u.protocol === 'data:' ? 'Edited on this device' : u.host;
+      type = (u.protocol === 'data:' ? u.pathname.split(/[;,]/)[0].split('/')[1] : u.pathname.match(/\.(\w{3,4})$/)?.[1]) || '';
+    } catch { /* leave blank */ }
+    return [
+      ['Size', img.naturalWidth ? `${img.naturalWidth} × ${img.naturalHeight}` : 'Unknown'],
+      ['Type', type ? type.toUpperCase() : 'Unknown'],
+      ['From', host || 'Unknown'],
+    ];
+  }
+
+  function showPanel(name) {
+    state.panel = name;
+    panel.hidden = !name;
+    panel.replaceChildren();
+    if (name === 'improve') {
+      const presets = el('div', 'ims-row');
+      Object.entries(PICTURE_PRESETS).forEach(([id, p]) => {
+        const b = el('button', 'ims-btn', p.label);
+        b.type = 'button';
+        b.dataset.preset = id;
+        presets.appendChild(b);
+      });
+      const sliders = el('div', 'ims-sliders');
+      PICTURE_CONTROLS.forEach((c) => {
+        const label = el('label', 'ims-slider', c.label);
+        const input = el('input');
+        Object.assign(input, { type: 'range', min: c.min, max: c.max, step: 1, value: state.picture[c.key] });
+        input.dataset.picture = c.key;
+        label.appendChild(input);
+        sliders.appendChild(label);
+      });
+      panel.append(presets, sliders);
+    } else if (name === 'view') {
+      const row = el('div', 'ims-row');
+      row.append(button('fit-contain', 'Show whole picture'), button('fit-cover', 'Fill frame'), button('flip-v', 'Flip vertical'));
+      panel.appendChild(row);
+    } else if (name === 'info') {
+      const list = el('dl', 'ims-info');
+      infoRows().forEach(([k, v]) => list.append(el('dt', '', k), el('dd', '', v)));
+      panel.appendChild(list);
+    }
+  }
+
+  const isFullscreen = () => root.classList.contains('is-fullscreen');
+  function setFullscreen(on) {
+    root.classList.toggle('is-fullscreen', on);
+    root.querySelector('[data-tool="fullscreen"]').textContent = on ? 'Exit full screen' : 'Full screen';
+    if (on) root.focus();
+    paint();
+  }
+
+  const actions = {
+    improve: () => showPanel(state.panel === 'improve' ? '' : 'improve'),
+    view: () => showPanel(state.panel === 'view' ? '' : 'view'),
+    info: () => showPanel(state.panel === 'info' ? '' : 'info'),
+    fullscreen: () => setFullscreen(!isFullscreen()),
+    'zoom-in': () => setView({ zoom: nextZoomStep(state.view.zoom, 1) }),
+    'zoom-out': () => setView({ zoom: nextZoomStep(state.view.zoom, -1) }),
+    fit: () => { state.view = { ...VIEW_DEFAULTS }; paint(); },
+    actual: () => { const z = actualSizeZoom(img.naturalWidth, img.naturalHeight, box()); if (z) setView({ zoom: z }); },
+    'rotate-left': () => setView({ rotate: (state.view.rotate + 270) % 360 }),
+    'rotate-right': () => setView({ rotate: (state.view.rotate + 90) % 360 }),
+    flip: () => setView({ flipH: !state.view.flipH }),
+    'flip-v': () => setView({ flipV: !state.view.flipV }),
+    'fit-contain': () => setView({ fit: 'contain' }),
+    'fit-cover': () => setView({ fit: 'cover' }),
+  };
+  root.addEventListener('click', (e) => {
+    const preset = e.target.closest('[data-preset]');
+    if (preset) {
+      state.picture = normalizePicture(PICTURE_PRESETS[preset.dataset.preset].values);
+      showPanel('improve');
+      paint();
+      return;
+    }
+    const b = e.target.closest('[data-tool]');
+    if (b && actions[b.dataset.tool]) actions[b.dataset.tool]();
+  });
+  root.addEventListener('input', (e) => {
+    const key = e.target.dataset?.picture;
+    if (!key) return;
+    state.picture = normalizePicture({ ...state.picture, [key]: Number(e.target.value) });
+    paint();
+  });
+  // Handled here (and marked) so the popup around the stage does not also close on the same press.
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isFullscreen()) { e.preventDefault(); e.stopPropagation(); setFullscreen(false); }
+  });
+
+  let drag = null;
+  frame.addEventListener('pointerdown', (e) => {
+    if (state.view.zoom <= 1) return;
+    drag = { x: e.clientX - state.view.panX, y: e.clientY - state.view.panY };
+    frame.setPointerCapture?.(e.pointerId);
+  });
+  frame.addEventListener('pointermove', (e) => { if (drag) setView({ panX: e.clientX - drag.x, panY: e.clientY - drag.y }); });
+  ['pointerup', 'pointercancel'].forEach((t) => frame.addEventListener(t, () => { drag = null; }));
+
+  setUrl(url);
+  paint();
+  return {
+    el: root,
+    img,
+    toolRow,
+    setUrl,
+    getUrl: () => state.url,
+    reset,
+    isFullscreen,
+    exitFullscreen: () => setFullscreen(false),
+    destroy() { root.remove(); },
+  };
+}
