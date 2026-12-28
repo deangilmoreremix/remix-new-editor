@@ -16,7 +16,7 @@ const sectionsOf = (config) => config?.editor ?? config?.puck;
  */
 const reportFor = (config, page) => (sectionsOf(config) == null
   ? { issues: [], critical: [], warnings: [], ok: true }
-  : checkPage({ puck: sectionsOf(config), page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null }));
+  : checkPage({ puck: sectionsOf(config), page: { ...page, samplesStrict: config?.publish?.samplesOk === false }, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null }));
 
 /**
  * Refuses to publish a page whose saved content has a critical quality issue.

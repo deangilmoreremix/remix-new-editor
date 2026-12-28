@@ -84,6 +84,9 @@ const titleOf = (c) => String(c.props?.title || c.props?.headline || c.props?.he
  */
 export function checkPage({ puck, page = {}, templateId = '', imports = [], profile = null } = {}) {
   const issues = [];
+  // A page made from a website (config.publish.samplesOk === false) must not reach the public with the design's made-up names/quotes or placeholder words until the owner says so (samplesOk true).
+  const needsOwn = page?.samplesStrict === true || page?.config?.publish?.samplesOk === false;
+  const sampleSeverity = needsOwn ? SEVERITY.critical : SEVERITY.warning;
   const comps = componentsOf(puck);
   if (!puck || !Array.isArray(puck.content) || !comps.length) {
     issues.push(issue(SEVERITY.critical, 'empty-page', 'The page has no sections.'));
@@ -100,7 +103,7 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [], prof
         if (!KNOWN_TOKENS.has(name)) issues.push(issue(SEVERITY.warning, 'unknown-token', `“${titleOf(c)}” uses {{${name}}}, which is never filled in.`, { componentId: c.props.id, prop: key }));
         else if (fb === undefined && !OWN_TOKENS.has(name) && /^(firstname|lastname|company|role|city)$/.test(name)) issues.push(issue(SEVERITY.info, 'token-no-fallback', `“${titleOf(c)}” uses {{${name}}} with no fallback; visitors without a personal link see a gap.`, { componentId: c.props.id, prop: key }));
       }
-      if (/lorem ipsum|your (video|logo|brand) goes here/i.test(text)) issues.push(issue(SEVERITY.warning, 'placeholder-text', `“${titleOf(c)}” still holds placeholder text.`, { componentId: c.props.id, prop: key }));
+      if (/lorem ipsum|your (video|logo|brand) goes here/i.test(text)) issues.push(issue(sampleSeverity, 'placeholder-text', `“${titleOf(c)}” still holds placeholder text.`, { componentId: c.props.id, prop: key }));
     }
   });
 
@@ -144,7 +147,7 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [], prof
   // ---- sample content and unreviewed imports
   if (templateId) {
     const tpl = getTemplate(templateId);
-    sampleSections(puck, (tpl.puckData || tpl.editorData), tpl.sampleTypes || []).forEach((s) => issues.push(issue(SEVERITY.warning, 'sample-content', `“${s.title || s.type}” still uses the design’s sample content (made-up names, numbers or quotes).`, { componentId: s.id })));
+    sampleSections(puck, (tpl.puckData || tpl.editorData), tpl.sampleTypes || []).forEach((s) => issues.push(issue(sampleSeverity, 'sample-content', `“${s.title || s.type}” still uses the design’s sample content (made-up names, numbers or quotes).`, { componentId: s.id })));
   }
   importsOnPage(puck, imports).forEach((im) => {
     if (im.rights === 'rejected') issues.push(issue(SEVERITY.critical, 'rejected-asset', 'A picture you rejected is still on the page.', { componentId: im.path?.split('#')[0] }));

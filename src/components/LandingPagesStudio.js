@@ -488,6 +488,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           if (await save({})) { showPublishBlocked('sample content from the design is still on the page', left.map((x) => x.title || x.type), { toast: false }); showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500); }
           return;
         }
+        // The owner confirmed: a page made from a website (publish.samplesOk false) may now go out with the sample content.
+        if (left.length && current.config.publish?.samplesOk === false) { current.config = { ...current.config, publish: { ...current.config.publish, samplesOk: true } }; markDirty(); }
       }
       // Already live and asked to publish: keep it live and save the edits, never take it offline.
       await save(want === wasPublished ? {} : { published: want });
