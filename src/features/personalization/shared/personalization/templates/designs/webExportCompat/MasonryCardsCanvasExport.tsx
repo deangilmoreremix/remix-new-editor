@@ -14,7 +14,7 @@
 import React from 'react'
 import { continueRender, delayRender } from 'remotion'
 import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns } from './shatterCanvas'
-import { cardPlacement, clampRadius, snapBox, layerBounds, objectFitRect, paintableStyle, parseRadius, type LayoutBox } from './roundedCardCanvas'
+import { cardPlacement, clampRadius, snapBox, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
 
 export interface MasonryCardState {
   el: HTMLElement | null
@@ -55,7 +55,10 @@ interface PaintEnv {
   /** the gallery root's client origin: boxes are measured in its (whole-pixel) space */
   origin: { left: number; top: number }
   scale: number
-  unsupported: boolean
+  /** device px per css px of the gallery's (scaled) stage; 1 in a plain layout */
+  k: number
+  /** why the card cannot be drawn on the canvas (null = it can) */
+  unsupported: string | null
   pending: HTMLImageElement[]
 }
 
@@ -77,7 +80,7 @@ function roundedPath(ctx: Ctx, x: number, y: number, w: number, h: number, r: nu
 /** The box a browser paints for the element: its layout box snapped to whole pixels in the transformed ancestor's local space. */
 function relBox(env: PaintEnv, el: Element): LayoutBox {
   const r = el.getBoundingClientRect()
-  return snapBox({ left: r.left - env.origin.left, top: r.top - env.origin.top, width: r.width, height: r.height })
+  return snapBox({ left: (r.left - env.origin.left) / env.k, top: (r.top - env.origin.top) / env.k, width: r.width / env.k, height: r.height / env.k })
 }
 
 function paintText(env: PaintEnv, node: Text, cs: CSSStyleDeclaration): void {
@@ -114,9 +117,9 @@ function paintText(env: PaintEnv, node: Text, cs: CSSStyleDeclaration): void {
   }
   for (const run of splitLineRuns(text, rects.map((r) => r.top))) {
     const first = rects[run.start]
-    const halfLeading = (first.height - fontHeight) / 2
-    const x = first.left - env.origin.left
-    const baseline = first.top - env.origin.top + m.fontBoundingBoxAscent + halfLeading
+    const halfLeading = (first.height / env.k - fontHeight) / 2
+    const x = (first.left - env.origin.left) / env.k
+    const baseline = (first.top - env.origin.top) / env.k + m.fontBoundingBoxAscent + halfLeading
     ctx.fillText(text.slice(run.start, run.end), x, baseline)
   }
   ctx.restore()
@@ -131,7 +134,7 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   if (cs.display === 'none') return
   // the card itself is drawn hidden and untransformed on purpose
   const style = { filter: cs.filter, transform: isCard ? 'none' : cs.transform, boxShadow: cs.boxShadow, clipPath: cs.clipPath, backgroundImage: cs.backgroundImage, borderTopWidth: cs.borderTopWidth, mixBlendMode: cs.mixBlendMode, textDecorationLine: cs.textDecorationLine }
-  if (!paintableStyle(style)) { env.unsupported = true; return }
+  if (!paintableStyle(style)) { env.unsupported = `style ${unpaintableProp(style)}`; return }
   const { ctx } = env
   const box = relBox(env, el)
   const opacity = isCard ? 1 : parseFloat(cs.opacity)
@@ -153,7 +156,7 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
     ctx.save()
     ctx.translate(box.left, box.top)
     const f = fillFor(ctx, cs.backgroundImage, box.width, box.height)
-    if (!f) env.unsupported = true
+    if (!f) env.unsupported = `background-image ${cs.backgroundImage.slice(0, 40)}`
     else {
       ctx.fillStyle = f
       // the gradient is laid out on the box, the fill extends over the bleed
@@ -165,12 +168,17 @@ function paintElement(env: PaintEnv, el: HTMLElement, isCard: boolean): void {
   if (el instanceof HTMLImageElement) {
     if (!el.complete || el.naturalWidth === 0) env.pending.push(el)
     else {
-      const fit = objectFitRect(cs.objectFit === 'none' || cs.objectFit === 'scale-down' ? 'unsupported' : cs.objectFit || 'fill', el.naturalWidth, el.naturalHeight, box.width, box.height)
-      if (!fit || (cs.objectPosition && cs.objectPosition !== '50% 50%')) env.unsupported = true
+      const pos = parseObjectPosition(cs.objectPosition)
+      const fit = pos ? objectFitRect(cs.objectFit || 'fill', el.naturalWidth, el.naturalHeight, box.width, box.height, pos) : null
+      if (!fit) env.unsupported = `object-fit ${cs.objectFit} / position ${cs.objectPosition}`
       else {
         ctx.imageSmoothingEnabled = true
         ctx.imageSmoothingQuality = 'high'
+        ctx.save()
+        // `none` can draw beyond the image's own box: the picture is clipped to it (a whole-pixel rectangle, so the clip's missing anti-aliasing does not show)
+        if (cs.objectFit === 'none' || cs.objectFit === 'scale-down') { ctx.beginPath(); ctx.rect(box.left, box.top, box.width, box.height); ctx.clip() }
         ctx.drawImage(el, fit.sx, fit.sy, fit.sw, fit.sh, box.left + fit.dx, box.top + fit.dy, fit.dw, fit.dh)
+        ctx.restore()
       }
     }
   }
@@ -193,17 +201,20 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
     const draw = (): HTMLImageElement[] => {
       const rr = root.getBoundingClientRect()
       const k = root.offsetWidth > 0 ? rr.width / root.offsetWidth : 1
-      const W = root.offsetWidth
-      const H = root.offsetHeight
+      const ky = root.offsetHeight > 0 ? rr.height / root.offsetHeight : 1
       const ctx = canvas.getContext('2d')
-      if (!ctx || !(W > 0) || !(H > 0)) return [] // no canvas (jsdom)
-      if (Math.abs(k - 1) > 0.001) {
-        // a scaled stage would resample this bitmap: keep the DOM path
+      if (!ctx || !(root.offsetWidth > 0) || !(root.offsetHeight > 0)) return [] // no canvas (jsdom)
+      if (!(k > 0) || Math.abs(k - ky) > 0.001) {
+        // a stage scaled unevenly (or not at all measurable) would resample this bitmap: keep the DOM path
         if (!reported.current) { reported.current = true; onUnsupported() }
         return []
       }
-      canvas.style.width = `${W}px`
-      canvas.style.height = `${H}px`
+      // A scaled stage (slice final28): the bitmap holds DEVICE pixels (css size = bitmap / k), so the renderer composites it 1:1; the cards are placed in the
+      // stage's local space (snapping happens there) and painted under the stage scale.
+      const W = Math.round(root.offsetWidth * k)
+      const H = Math.round(root.offsetHeight * k)
+      canvas.style.width = `${W / k}px`
+      canvas.style.height = `${H / k}px`
       if (canvas.width !== W) canvas.width = W
       if (canvas.height !== H) canvas.height = H
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -212,9 +223,10 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
       for (const card of cardsRef.current) {
         if (!card.el || card.opacity <= 0 || card.scale <= 0) continue
         const r = card.el.getBoundingClientRect()
-        const layout: LayoutBox = { left: r.left - rr.left, top: r.top - rr.top, width: r.width, height: r.height }
+        const layout: LayoutBox = { left: (r.left - rr.left) / k, top: (r.top - rr.top) / k, width: r.width / k, height: r.height / k }
         const placement = cardPlacement(layout, card.scale)
-        const bounds = layerBounds(placement, LAYER_MARGIN, { width: W, height: H })
+        // the layer's whole-pixel bounds are in device pixels: the placement scaled by the stage scale
+        const bounds = layerBounds({ box: { left: placement.box.left * k, top: placement.box.top * k, width: placement.box.width * k, height: placement.box.height * k }, cx: placement.cx * k, cy: placement.cy * k, scale: card.scale }, LAYER_MARGIN, { width: W, height: H })
         if (!bounds) continue
         const layer = document.createElement('canvas')
         layer.width = bounds.w
@@ -222,19 +234,21 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
         const lctx = layer.getContext('2d')
         if (!lctx) continue
         lctx.translate(-bounds.x, -bounds.y)
+        lctx.scale(k, k)
         lctx.translate(placement.cx, placement.cy)
         lctx.scale(card.scale, card.scale)
         lctx.translate(-placement.cx, -placement.cy)
         const env: PaintEnv = {
           ctx: lctx,
           origin: { left: rr.left, top: rr.top },
-          scale: card.scale,
-          unsupported: false,
+          scale: card.scale * k,
+          k,
+          unsupported: null,
           pending,
         }
         paintElement(env, card.el, true)
         if (env.unsupported) {
-          if (!reported.current) { reported.current = true; onUnsupported() }
+          if (!reported.current) { reported.current = true; (globalThis as { __masonryUnsupported?: (reason: string) => void }).__masonryUnsupported?.(env.unsupported); onUnsupported() }
           ctx.clearRect(0, 0, W, H)
           return []
         }

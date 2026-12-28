@@ -62,9 +62,14 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
 
   const infoLines = [businessName, phone, website].filter((line) => line.length > 0)
 
+  const exportRadials = useWebExportCompat()
+  const exportQuant = exportRadials
   const s = Math.min(props.width / PLAYER_W, props.height / STAGE_H)
-  const left = (props.width - STAGE_W * s) / 2
-  const top = (props.height - STAGE_H * s) / 2
+  // Export only: a browser lays the stage box out on a 1/64 px grid (LayoutUnit, truncated), the renderer would use the exact value (0.789 vs 0.781 px at 9:16),
+  // which flips the rounding of every text baseline that lies close to a half pixel.
+  const layoutUnit = (v: number) => (exportQuant ? Math.round(v) : v)
+  const left = layoutUnit((props.width - STAGE_W * s) / 2)
+  const top = layoutUnit((props.height - STAGE_H * s) / 2)
   const backdrop = deepShade(palette.primary, 0.88)
 
   // The upstream hard-codes a "318" comment count on the action rail. A made-up
@@ -74,7 +79,6 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
   const hideFakeCount = `${scopeSelector(scopeId)} [style*="right: 28px"][style*="bottom: 130px"] > div:nth-child(2) > span { visibility: hidden !important; opacity: 0 !important; color: transparent !important; }`
 
   // Export only: the web renderer draws nothing for the upstream's off-centre radial gradients (stage backdrop, vignette).
-  const exportRadials = useWebExportCompat()
   // Export only: text blocks sit on the whole local pixel a browser paints them at (the renderer draws them at the exact fractional position).
   const stageRef = React.useRef<HTMLDivElement>(null)
   useExportLocalSnap(stageRef, exportRadials)

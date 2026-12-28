@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isIdentityTransform, snapDeltaY, snapEdge } from '../designs/webExportCompat/localSnap'
+import { isIdentityTransform, isTranslateOnly, snapDeltaY, snapEdge } from '../designs/webExportCompat/localSnap'
 import { snapShift } from '../designs/webExportCompat/pixelAlign'
 import { parseCssColor, premultipliedGradient } from '../designs/webExportCompat/compat'
 
@@ -80,5 +80,20 @@ describe('premultipliedGradient (CSS interpolates premultiplied, a canvas gradie
     const mid = stops[2]
     expect(mid.c[0]).toBeLessThan(80)
     expect(mid.a).toBeCloseTo((1 + 34 / 255) / 2, 3)
+  })
+})
+
+describe('isTranslateOnly (a translation does not start a snapping space, slice final28)', () => {
+  it('is true for none, the identity and any pure translation', () => {
+    expect(isTranslateOnly('none')).toBe(true)
+    expect(isTranslateOnly(undefined)).toBe(true)
+    expect(isTranslateOnly('matrix(1, 0, 0, 1, 0, 0)')).toBe(true)
+    expect(isTranslateOnly('matrix(1, 0, 0, 1, 0, 4.68492)')).toBe(true)
+  })
+  it('is false for a scale, a rotation or anything it cannot parse', () => {
+    expect(isTranslateOnly('matrix(1.77632, 0, 0, 1.77632, 0, 0)')).toBe(false)
+    expect(isTranslateOnly('matrix(0.99, 0, 0, 0.99, 0, 3)')).toBe(false)
+    expect(isTranslateOnly('matrix(0.7, 0.7, -0.7, 0.7, 0, 0)')).toBe(false)
+    expect(isTranslateOnly('matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)')).toBe(false)
   })
 })
