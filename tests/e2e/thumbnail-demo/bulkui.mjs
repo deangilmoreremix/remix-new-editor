@@ -1,4 +1,4 @@
-/* global process, console, window, document, localStorage, performance */
+/* global process, console, document, localStorage, URL */
 // Bulk at scale through the REAL designer UI (Bulk tab) in Chromium: N generated contacts pasted into the contact list, "Generate", Cancel part-way,
 // Generate again (resume), a page reload part-way and "Resume it", then the zip. Reports measured time, JS heap, Chromium process memory and zip size.
 //   Real: the designer, the Bulk tab, the bounded batch queue (concurrency 2), the render worker / canvas export, IndexedDB persistence, the zip.

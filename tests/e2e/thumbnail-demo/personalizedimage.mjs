@@ -1,4 +1,4 @@
-/* global process, console, window, document, localStorage, createImageBitmap, OffscreenCanvas, atob */
+/* global process, console, window, document, localStorage, createImageBitmap, OffscreenCanvas, atob, Buffer, URL, Blob */
 // "From a personalized image to a thumbnail" in REAL Chromium: the Personalization Modal's result screen -> "Design a thumbnail" -> the shared
 // designer dialog (designerDialog.js) opens on the picture -> a field is edited (a headline is added and typed) -> "Use this thumbnail" ->
 // the app's own upload code saves it -> the result screen shows "Thumbnail saved" with the link.
@@ -65,7 +65,7 @@ try {
   // the saved picture is the personalized picture WITH the edit: decode both in the page and compare
   const cmp = h ? await page.evaluate(async ({ saved, savedType, src }) => {
     const dec = async (b64, type) => { const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const bm = await createImageBitmap(new Blob([bytes], { type })); const c = new OffscreenCanvas(640, 360); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, 640, 360); return { w: bm.width, h: bm.height, d: x.getImageData(0, 0, 640, 360).data }; };
-    const S = await dec(saved, savedType), O = await dec(src, 'image/jpeg'); let diffAll = 0, n = 0, diffTop = 0, nt = 0, same = 0;
+    const S = await dec(saved, savedType), O = await dec(src, 'image/jpeg'); let diffAll = 0, n = 0, same = 0;
     for (let y = 0; y < 360; y++) for (let xx = 0; xx < 640; xx++) { const i = (y * 640 + xx) * 4; const d = (Math.abs(S.d[i] - O.d[i]) + Math.abs(S.d[i + 1] - O.d[i + 1]) + Math.abs(S.d[i + 2] - O.d[i + 2])) / 3; diffAll += d; n++; if (d < 12) same++; }
     return { w: S.w, h: S.h, meanDiff: +(diffAll / n).toFixed(2), sameShare: +(same / n).toFixed(3) };
   }, { saved: h.body.toString('base64'), savedType: h.type, src: SRC.toString('base64') }) : null;

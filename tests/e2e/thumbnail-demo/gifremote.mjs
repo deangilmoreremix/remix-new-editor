@@ -1,4 +1,4 @@
-/* global process, console, window, document, localStorage, ImageDecoder, createImageBitmap, OffscreenCanvas, atob, fetch */
+/* global process, console, window, document, localStorage, ImageDecoder, createImageBitmap, OffscreenCanvas, atob, fetch, Buffer, btoa*/
 // GIF and stills through the REAL designer UI with a REMOTE picture (a site that sends NO CORS headers), plus presenter / play-button movement.
 //   Real: the designer (mounted with its own `personalization` prop through tests/e2e/thumbnail-demo/harness/mountDesigner.jsx), the template list,
 //         the Export panel's "Create GIF", the PNG / JPEG / WebP "Use this thumbnail", the GIF and still download buttons, the shared picture loader
