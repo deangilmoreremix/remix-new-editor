@@ -73,11 +73,11 @@ export const SMARTSOCIAL_FAQ = fill([
 ]);
 
 export const SMARTSOCIAL_SCREENS = [
-  { id: 'calendar', alt: 'The content calendar showing a week of slots' },
-  { id: 'composer', alt: 'The post composer with a live preview' },
-  { id: 'designer', alt: 'The designer canvas with a text layer and a shape' },
-  { id: 'video-editor', alt: 'The video editor timeline' },
-  { id: 'bulk-create', alt: 'Bulk Create mapping spreadsheet columns to design variables' },
+  { id: 'calendar', alt: 'The SmartSocial Posts calendar in month view, with a failed and a published post' },
+  { id: 'composer', alt: 'The SmartSocial post composer with a channel picker and a live post preview' },
+  { id: 'designer', alt: 'The SmartSocial Designer start dialog: New Photo, New Video, Bulk Create and Import' },
+  { id: 'video-editor', alt: 'The SmartSocial video editor format picker for Reels, Shorts, TikTok, feed and landscape video' },
+  { id: 'bulk-create', alt: 'The SmartSocial Bulk Create dialog for choosing a design or template to use as the source' },
 ];
 
 export const SMARTSOCIAL_CSS = `

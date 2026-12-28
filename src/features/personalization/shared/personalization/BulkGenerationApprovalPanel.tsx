@@ -38,7 +38,7 @@ export function BulkGenerationApprovalPanel({ catalog, modelIds, store = bulkGen
       <div data-testid="bulk-generation-approved" style={box}>
         <strong>AI generation approved for one Bulk Create batch</strong>
         <span>{approved.request.kind} · {approved.request.model} · fills {approved.request.target} · {usd(approved.request.unitCostUsd)} per asset</span>
-        <span>Up to {approved.spend.maxJobs} jobs and {usd(approved.spend.maxSpendUsd)}. Reopen Bulk Create in Postmill so it picks this up. Reloading this page clears it.</span>
+        <span>Up to {approved.spend.maxJobs} jobs and {usd(approved.spend.maxSpendUsd)}. Reopen Bulk Create in SmartSocial so it picks this up. Reloading this page clears it.</span>
         <button type="button" onClick={() => store.set(null)}>Withdraw approval</button>
       </div>
     )

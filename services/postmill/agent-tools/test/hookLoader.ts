@@ -14,7 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../../..');
 const PATCH = join(root, 'services/postmill/patches/0003-smartvideo-agent-tools-hook.patch');
 const VENDOR = join(root, 'vendor/postmill/libraries/nestjs-libraries/src/chat');
-const GEN = join(here, '.gen');
+const GEN_ROOT = join(here, '.gen');
 const CHAT = 'libraries/nestjs-libraries/src/chat';
 
 export const hookSourcesPresent = existsSync(PATCH) && existsSync(join(VENDOR, 'tools/tool-permissions.ts'));
@@ -24,6 +24,8 @@ export async function loadRealHook(): Promise<{
   resolveToolPolicy: (name: string, input?: unknown) => unknown;
   registerExternalToolPolicy: (name: string, policy: unknown) => void;
 }> {
+  // One folder per call: two test files load the hook in parallel and must not delete each other's generated tree.
+  const GEN = join(GEN_ROOT, `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const tree = join(GEN, 'tree');
   rmSync(GEN, { recursive: true, force: true });
   mkdirSync(join(tree, CHAT, 'tools'), { recursive: true });

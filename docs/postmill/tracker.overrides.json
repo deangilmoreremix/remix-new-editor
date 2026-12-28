@@ -4098,6 +4098,39 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-screenshot-gap-fixes",
+      "title": "Fixes for the gaps the full-app screenshots exposed (patches 0132, 0133, 0134 and host changes): channel Menu mounted (import, Use as draft, reply, like, remote delete reachable), Welcome checklist, AI Media list, /billing, Broadcast email and Add Channel made truthful under SSO, Generate drafts now and the analytics share dialog say what happened, locked previews use real SmartSocial screenshots, agent tool titles say SmartSocial",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0132-smartvideo-channel-menu-reachable.patch",
+            "symbol": "channel-menu"
+          },
+          {
+            "file": "services/postmill/patches/0133-smartvideo-provider-lists-billing-broadcast.patch",
+            "symbol": "SsoHostManagedBillingGuard"
+          },
+          {
+            "file": "services/postmill/patches/0134-smartvideo-autopost-and-analytics-share-fixes.patch",
+            "symbol": "already_imported"
+          }
+        ],
+        "tests": [
+          "services/postmill/hook/test/hook-patch.test.mjs",
+          "services/postmill/agent-tools/test/agentRegistry.test.ts"
+        ],
+        "note": "Specs inside each patch (run on a scratch copy of the patched tree, single React): 0132 channel-menu and linked-post (33 tests), 0133 about 1,850 tests across the touched areas, 0134 outcomes and share-access (28 new tests plus extended frontend specs). The full stack 0001-0134 applies with zero offset, fuzz and rejects; hook-patch test 7 passes. BROWSER PASS (patches 0001-0134 built with next build and driven in real Chromium, 35 screens, local stand-ins): the Welcome checklist, Add Channel note, billing notices, OpenAI-only AI Media, in-app-only Broadcast, truthful autopost refusal, 'sharing is turned off' message and the published-post header menu work. FIVE DEFECTS FOUND, NOT YET FIXED: (1) channel Menu items ignore a real mouse click because useClickOutside is attached to the trigger button only (keyboard works); (2) the Posts-page Channels strip menu opens off-screen; (3) the analytics share dialog still says no access to the owner because GET /public/v1/analytics/share returns an empty body when no link exists and the hook's res.json() throws; (4) a MuAPI published post still offers 'Delete from platforms too' and its header reads 'Muapi Youtube'; (5) dashboard Next 7 days cards show raw HTML. Not exercised: the import listing, approval dialog, reply, like and delete. Agent tool titles and messages renamed to SmartSocial in services/postmill/agent-tools; the agentRegistry test helper no longer races on a shared scratch folder."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }

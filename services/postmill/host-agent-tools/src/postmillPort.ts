@@ -18,7 +18,7 @@
 import { ToolUserError } from '../../agent-tools/permissions'
 import type { PostmillPort } from '../../agent-tools/ports'
 
-const nope = (): never => { throw new ToolUserError('postmill_not_connected', 'Creating or reading Postmill drafts and campaigns from the agent is not connected on this deployment yet.') }
+const nope = (): never => { throw new ToolUserError('postmill_not_connected', 'Creating or reading SmartSocial drafts and campaigns from the agent is not connected on this deployment yet.') }
 export const unboundPostmillPort: PostmillPort = {
   createDraft: async () => nope(),
   createCampaign: async () => nope(),
@@ -47,7 +47,7 @@ function mapError(e: unknown, what: string): never {
   const msg = String((e as { message?: unknown } | null)?.message ?? '')
   if (typeof code === 'string' && REFUSAL.has(code)) throw new ToolUserError(code, msg.slice(0, 300))
   if (/campaign not found/i.test(msg)) throw new ToolUserError('campaign_not_found', 'No campaign with that id for this customer.')
-  throw new ToolUserError('postmill_error', `Postmill could not ${what}. Nothing was published.`)
+  throw new ToolUserError('postmill_error', `SmartSocial could not ${what}. Nothing was published.`)
 }
 
 export function createPostmillPort(svc: PostmillInProcessServices): PostmillPort {
