@@ -999,6 +999,18 @@
           "notExposed": "A studio control that repeats one request in the browser; call image_generate more than once to get several images."
         }
       }
+    },
+    "data-apis": {
+      "title": "Data APIs (read-only lookups on your own credits)",
+      "items": {
+        "Search, quote and run SEO, lead enrichment, scraping, market data and web research lookups": {
+          "tools": [
+            "data_api_search",
+            "data_api_estimate",
+            "data_api_call"
+          ]
+        }
+      }
     }
   },
   "controlled": {

@@ -289,3 +289,9 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | Feature | Tools | Reason / Live |
 |---|---|---|
 | batch_count | not exposed | A studio control that repeats one request in the browser; call image_generate more than once to get several images. |
+
+### Data APIs (read-only lookups on your own credits)
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| Search, quote and run SEO, lead enrichment, scraping, market data and web research lookups | `data_api_search`, `data_api_estimate`, `data_api_call` | not run |

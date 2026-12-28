@@ -61,12 +61,13 @@ export function createGatewayClient({ gatewayUrl, apiKey, brandName, fetchImpl =
     /** Allow-listed passthrough to the brand's workflow / agent API: { method, path, body } → upstream JSON. */
     raw: (method, path, body) => call('/raw', { method: 'POST', body: { method, path, body } }),
     sleep,
-    async upload({ url, filePath }) {
+    async upload({ url, filePath, dataBase64, filename }) {
       if (url) return call('/upload', { method: 'POST', body: { source_url: url } });
+      // Raw bytes go to the gateway as base64 (JSON); the gateway accepts up to 4 MB this way. Larger files need a public https link.
+      if (dataBase64) return call('/upload', { method: 'POST', body: { data_base64: dataBase64, filename } });
       const buf = await readFile(filePath);
-      const form = new FormData();
-      form.append('file', new Blob([buf]), basename(filePath));
-      return call('/upload', { method: 'POST', body: form });
+      if (buf.length > 4 * 1024 * 1024) throw new BrandedApiError('Files over 4 MB cannot be uploaded from disk. Host the file at a public https link and pass it as url.', { code: 'TOO_LARGE' });
+      return call('/upload', { method: 'POST', body: { data_base64: buf.toString('base64'), filename: basename(filePath) } });
     },
 
     /**

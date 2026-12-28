@@ -6,6 +6,7 @@ import {
   FIRST_LAST_FRAME_MODELS, VIDEO_EXTEND_MODELS, MUSIC_MODELS, LAYER_MODELS, WATERMARK_MODELS,
   buildFirstLastFramePayload, buildVideoExtendPayload, buildExtendBeforePayload, buildMusicPayload, buildLayerPayload, buildWatermarkPayload,
 } from '../src/lib/muapi/frameModels.js';
+import { DATA_API_DOMAINS, findDataApi, searchDataApis } from './dataApis.js';
 
 const keys = (t) => Object.keys(t);
 const oneOf = (t) => z.enum(keys(t)).optional().describe(`One of: ${keys(t).join(', ')}`);
@@ -68,6 +69,48 @@ customTools.push(
     description: 'Publish page HTML (up to 2 MB) for one of your sites to your own Cloudflare Pages account, and get its live link. Needs confirm: true. Your Cloudflare account must already be connected in the app; connecting it is never a tool.',
     input: { id: SITE_ID, html: z.string().min(1).max(2_000_000).describe('The full page HTML to publish') },
     run: (a, client) => client.studio('website', { action: 'deploy', id: a.id, html: a.html }),
+  },
+);
+
+// ── Data APIs: read-only lookups (SEO, lead enrichment, scraping/social-read, market data, web research) on your own key ──────
+const DATA_API_NAME = z.string().min(2).max(80).describe('api_name from data_api_search');
+const badInput = (message) => Object.assign(new Error(message), { code: 'BAD_INPUT' });
+const dataApi = (name, input) => {
+  const api = findDataApi(name);
+  if (!api) throw badInput('Unknown data API. Use data_api_search to find the names.');
+  const missing = (api.required_fields || []).filter((f) => input == null || input[f] === undefined || input[f] === '');
+  if (missing.length) throw badInput(`Missing required input: ${missing.join(', ')}. Fields: ${(api.input_fields || []).join(', ')}.`);
+  return api;
+};
+customTools.push(
+  {
+    name: 'data_api_search', risk: 'read',
+    description: 'Search the read-only data APIs: SEO (backlinks, rankings), lead enrichment (companies, people, emails), scraping and social reads, market data and web research. Returns each one\'s name, inputs and listed price. Free; nothing is called.',
+    input: { query: z.string().max(200).optional().describe('e.g. "backlinks", "company enrichment", "public posts"'), domain: z.enum(DATA_API_DOMAINS).optional(), limit: z.number().int().min(1).max(50).optional() },
+    run: async (a) => searchDataApis(a),
+  },
+  {
+    name: 'data_api_estimate', risk: 'read',
+    description: 'Get the current price quote for one data API and input before calling it. Free.',
+    input: { api_name: DATA_API_NAME, input: z.record(z.string(), z.any()).describe('The JSON input for that API (see its input_fields)') },
+    run: async (a, client) => { const api = dataApi(a.api_name, a.input); return { api_name: api.api_name, quote: await client.estimate(api.api_name, a.input) }; },
+  },
+  {
+    name: 'data_api_call', timeoutMs: 300_000,
+    description: 'Run one data API lookup on your own credits. max_cost_usd is required: a fresh quote is fetched first and the call is refused, with nothing spent, if the quote is higher. Waits for the result unless wait is false.',
+    input: { api_name: DATA_API_NAME, input: z.record(z.string(), z.any()).describe('The JSON input for that API'), max_cost_usd: z.number().min(0).max(1000).describe('The most you accept to spend on this call, in USD'), wait: z.boolean().optional() },
+    run: async (a, client) => {
+      const api = dataApi(a.api_name, a.input);
+      const quote = await client.estimate(api.api_name, a.input);
+      const cost = Number(quote?.cost);
+      if (!Number.isFinite(cost)) throw badInput('Could not get a price quote for this call, so nothing was run.');
+      if (cost > a.max_cost_usd) return { status: 'refused', reason: 'quote_above_limit', quoted_cost_usd: cost, max_cost_usd: a.max_cost_usd, message: 'The current quote is higher than max_cost_usd. Nothing was run or charged.' };
+      const submitted = await client.submit(api.api_name, a.input);
+      const id = submitted.request_id || submitted.id;
+      if (!id) return { status: 'completed', quoted_cost_usd: cost, outputs: submitted.outputs || [], result: submitted };
+      if (a.wait === false) return { status: 'processing', request_id: id, quoted_cost_usd: cost };
+      return { quoted_cost_usd: cost, ...(await client.wait(id, { timeoutMs: 300_000 })) };
+    },
   },
 );
 

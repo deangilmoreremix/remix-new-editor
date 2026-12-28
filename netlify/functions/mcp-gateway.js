@@ -97,6 +97,9 @@ export const STUDIOS = {
 const BRAND = 'SmartVid';
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_BODY_CHARS = 1_000_000; // JSON requests are prompts and URLs; files go through /upload by URL
+const UPLOAD_B64_MAX_BYTES = 4 * 1024 * 1024; // decoded; the base64 body is a third larger and must fit a function's request limit
+const MAX_UPLOAD_BODY_CHARS = 6_000_000;
+const UPLOAD_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' };
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 const fail = (statusCode, message) => json(statusCode, { error: { message } });
@@ -246,7 +249,7 @@ export function createHandler({ pollLimiter = createRateLimiter({ store: createM
   }
   let input = {};
   if (method === 'POST') {
-    if (String(event.body || '').length > MAX_BODY_CHARS) return fail(413, 'Request body is too large.');
+    if (String(event.body || '').length > (route === '/upload' ? MAX_UPLOAD_BODY_CHARS : MAX_BODY_CHARS)) return fail(413, 'Request body is too large.');
     try { input = event.body ? JSON.parse(event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body) : {}; }
     catch { return fail(400, 'Request body must be JSON.'); }
   }
@@ -325,6 +328,21 @@ export function createHandler({ pollLimiter = createRateLimiter({ store: createM
     }
 
     if (route === '/upload' && method === 'POST') {
+      // Raw bytes arrive as base64 in the JSON body (up to 4 MB decoded). Larger files: re-host a public https URL (below).
+      if (typeof input.data_base64 === 'string') {
+        const name = String(input.filename || 'image.jpg').split(/[\\/]/).pop().replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 100) || 'image.jpg';
+        const type = UPLOAD_TYPES[name.split('.').pop().toLowerCase()];
+        if (!type) return fail(400, 'Give a filename with a supported extension (png, jpg, jpeg, webp, gif, mp4, mov, webm, mp3, wav, m4a).');
+        const b64 = input.data_base64.replace(/^data:[^;,]*;base64,/, '').replace(/\s+/g, '');
+        if (!b64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length % 4 === 1) return fail(400, 'data_base64 must be base64.');
+        const raw = Buffer.from(b64, 'base64');
+        if (raw.length > UPLOAD_B64_MAX_BYTES) return fail(413, 'Files sent as bytes are limited to 4 MB. For larger files give a public https source_url.');
+        const bytesForm = new FormData();
+        bytesForm.append('file', new Blob([raw], { type }), name);
+        const sent = await upstream('/upload_file', { method: 'POST', form: bytesForm, key });
+        if (!sent.res.ok) return upstreamError(sent.res, sent.data);
+        return json(200, { url: sent.data.url || sent.data.file_url || sent.data.data?.url });
+      }
       // Multipart bodies exceed function limits; re-hosting a public https URL is the supported path.
       if (!(await publicHost(input.source_url))) return fail(400, 'Provide "source_url": a public https URL. (Direct uploads are not supported through this gateway.)');
       const src = await fetch(input.source_url, { redirect: 'error' });

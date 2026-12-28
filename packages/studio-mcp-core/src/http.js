@@ -20,7 +20,7 @@ export const bearerFrom = (request) => /^Bearer\s+(\S+)$/i.exec(request.headers.
  *   maxBodyBytes?: number,
  * }} o
  */
-export function createMcpHttpHandler({ brandName, authenticate, buildServer, limit, maxBodyBytes = 1_000_000 }) {
+export function createMcpHttpHandler({ brandName, authenticate, buildServer, limit, maxBodyBytes = 6_000_000 }) {
   return async function handle(request) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { Allow: 'POST, OPTIONS' } });
     // Stateless mode has no server-to-client stream and no session to end.

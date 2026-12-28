@@ -164,11 +164,12 @@ export function createBrandedServer({ brand, catalog, client }) {
 
   server.registerTool(p('upload_file'), {
     title: `${brand.name}: upload file`,
-    description: 'Upload a local file (path on the machine running this server) or re-host a URL, and get back a public URL usable as a media input.',
-    inputSchema: { file_path: z.string().optional(), url: z.string().url().optional() },
-  }, guard(async ({ file_path, url }) => {
-    if (!file_path && !url) throw new InputError('Provide file_path or url.');
-    return json(await client.upload({ filePath: file_path, url }));
+    description: 'Upload a file and get back a public URL usable as a media input. Give a public https url to re-host, data_base64 (raw bytes as base64, up to 4 MB, with a filename such as photo.png) when you have the bytes in memory, or a local file_path on the machine running this server.',
+    inputSchema: { file_path: z.string().optional(), url: z.string().url().optional(), data_base64: z.string().max(6_000_000).optional().describe('Base64 of the file (no data: prefix), up to 4 MB decoded'), filename: z.string().max(120).optional().describe('Name with extension, e.g. photo.png (needed with data_base64)') },
+  }, guard(async ({ file_path, url, data_base64, filename }) => {
+    if (!file_path && !url && !data_base64) throw new InputError('Provide url, data_base64 (with filename) or file_path.');
+    if (data_base64 && !filename) throw new InputError('Give a filename with an extension (for example photo.png) with data_base64.');
+    return json(await client.upload({ filePath: file_path, url, dataBase64: data_base64, filename }));
   }));
 
   server.registerTool(p('account_balance'), {

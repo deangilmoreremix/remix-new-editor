@@ -49,7 +49,9 @@ Open tabs: `_studio_sessions`, `_studio_call`, `_studio_result` run tools of a s
 Safeguards: actions that delete or publish need `confirm: true`, are capped per key per day and are audited. Saving API keys, creating keys, checkout and connecting social accounts are never tools.
 Jobs and account: `_get_result`, `_upload_file`, `_account_balance`.
 
-Flow: `search_models` → `get_model` (exact fields) → a generation tool with `{ model, inputs }`. Media inputs are public https URLs; `upload_file` re-hosts a URL. Long jobs return a `request_id` for `get_result`.
+Data APIs (read-only lookups on your own credits): `data_api_search` (free, from a bundled list of SEO, lead enrichment, scraping, market data and web research APIs), `data_api_estimate` (free quote) and `data_api_call`, which needs `max_cost_usd` and is refused, with nothing spent, if the fresh quote is higher.
+
+Flow: `search_models` → `get_model` (exact fields) → a generation tool with `{ model, inputs }`. Media inputs are public https URLs; `upload_file` re-hosts a URL, or raw bytes as base64 (up to 4 MB, with a filename). Long jobs return a `request_id` for `get_result`.
 
 ## Deploying and checking it live
 `mcp/DEPLOY.md` is the checklist (migration, `MCP_KEY_SECRET`, preview, key, smoke run). `npm run mcp:smoke` runs one cheapest call per model kind and per custom tool, refuses to spend without `--confirm-spend <max> --yes`, and `npm run mcp:coverage` turns the results into the Live column of `mcp/COVERAGE.md`.
