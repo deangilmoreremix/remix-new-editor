@@ -30,7 +30,7 @@ export function CtaButtonRow({ id, item, onChange, onRemove }) {
       <label htmlFor={`${id}-label`} style={lab}>Text</label>
       <input id={`${id}-label`} style={input} value={item.label || ''} maxLength={60} onChange={(e) => onChange({ ...item, label: e.target.value })} />
       <label htmlFor={`${id}-url`} style={lab}>Link (https, mailto: or tel:)</label>
-      <input id={`${id}-url`} style={input} value={item.url || ''} maxLength={2048} placeholder={kindPlaceholder(item.ctaKind)} aria-invalid={err ? 'true' : undefined} aria-describedby={err ? `${id}-err` : undefined} onChange={(e) => onChange({ ...item, url: storeDestination(item.ctaKind, e.target.value) })} />
+      <input id={`${id}-url`} style={input} value={item.url || ''} maxLength={2048} placeholder={kindPlaceholder(item.ctaKind)} aria-invalid={err ? 'true' : undefined} aria-describedby={err ? `${id}-err` : undefined} onChange={(e) => onChange({ ...item, url: e.target.value })} onBlur={() => { const v = storeDestination(item.ctaKind, item.url); if (v !== (item.url || '')) onChange({ ...item, url: v }); }} />
       <label htmlFor={`${id}-style`} style={lab}>Style</label>
       <select id={`${id}-style`} style={input} value={item.style || 'secondary'} onChange={(e) => onChange({ ...item, style: e.target.value })}>
         <option value="primary">Primary</option>

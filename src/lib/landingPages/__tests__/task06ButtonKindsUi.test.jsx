@@ -59,7 +59,10 @@ describe('the button row', () => {
     expect(m.host.querySelector('[data-cta-error]').textContent).toMatch(/phone/);
     expect(m.host.querySelector('#b0-url').getAttribute('aria-invalid')).toBe('true');
     await act(async () => { setInput(m.host.querySelector('#b0-url'), '+1 555 123 4567'); });
-    expect(item.url).toMatch(/^tel:/);
+    expect(item.url).toBe('+1 555 123 4567'); // kept as typed while typing
+    await act(async () => { m.root.render(draw(item)); });
+    await act(async () => { m.host.querySelector('#b0-url').dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+    expect(item.url).toMatch(/^tel:/); // cleaned when the box is left
     await act(async () => { m.root.render(draw({ label: 'Old button', url: 'https://x.test', style: 'primary' })); });
     expect(m.host.querySelector('[data-cta-error]')).toBeNull(); expect(m.host.querySelector('select[data-cta-kind]').value).toBe('');
   });

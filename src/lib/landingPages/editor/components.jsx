@@ -18,6 +18,9 @@ import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from '.
 import { InteractiveLayer } from './InteractiveLayer.jsx';
 import { MultiStepFormView } from './MultiStepForm.jsx';
 import { leadErrorText } from '../leadErrors.js';
+import { buttonHref } from './ctaKindPicker.js';
+import { buildCta } from '../enhance/ctaKinds.js';
+import { HONEYPOT_STYLE } from './leadGuards.js';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget, EDITOR_AFTER_ACTIONS } from '../afterSubmit.js';
 import { matchAfterRule } from '../enhance/sales.js';
 import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
@@ -608,17 +611,19 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
     if (sendingRef.current) return;
     if (consentNotice && !consent) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
-    const email = new FormData(e.currentTarget).get('email');
+    const fd = new FormData(e.currentTarget);
+    const email = fd.get('email');
     sendingRef.current = true;
     setState({ status: 'sending', error: '' });
     let res;
-    try { res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }, { kind: 'lead-form', ...(consentNotice ? { consent: true } : {}) }) ?? { error: 'Form is not available' }); } catch { res = { error: 'network', code: 'NETWORK' }; }
+    try { res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }, { kind: 'lead-form', hp: String(fd.get('website') || ''), ...(consentNotice ? { consent: true } : {}) }) ?? { error: 'Form is not available' }); } catch { res = { error: 'network', code: 'NETWORK' }; }
     sendingRef.current = false;
     setState(res?.error ? { status: 'idle', error: failMessage(res, failText) } : { status: 'done', error: '' });
   };
   return (
     <form className={`pk-mini ${className}`} onSubmit={onSubmit}>
       <label className="pk-mini-field"><span className="pk-sr">Email</span><input name="email" type="email" required maxLength={200} placeholder={t(placeholder)} /></label>
+      <div aria-hidden="true" style={HONEYPOT_STYLE}><input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
       {consentNotice ? <label className="pk-mini-consent" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: '0.85em' }}><input type="checkbox" name="pk-consent" data-pk-consent checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-required="true" /><span>{t(consentNotice)}</span></label> : null}
       <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'}>{t(label)}</button>
       <span className="pk-status" role="status">{state.error}</span>
@@ -687,7 +692,7 @@ export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH,
         <AccentText as="h1" className="pk-headline" text={headline} />
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
         {asList(bullets).length ? <ul className="pk-bullets">{asList(bullets).map((b, i) => <li key={i}>{t(b.text)}</li>)}</ul> : null}
-        {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={b.url}>{t(b.label)}</SafeLink>)}</div> : null}
+        {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div> : null}
       </div>
       <div className="pk-hero-video" id="video">
         <VideoPlayer poster={photo} slotImage={slotImage} slotVideo={slotVideo} bakedPlay={bakedPlay} />
@@ -928,7 +933,7 @@ export function ButtonCard({ columns, eyebrow, title, text, buttons }) {
       {eyebrow ? <span className="pk-eyebrow-plain">{t(eyebrow)}</span> : null}
       <h3 className="pk-card-title">{t(title)}</h3>
       {text ? <p className="pk-card-text">{t(text)}</p> : null}
-      <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={b.url}>{t(b.label)}</SafeLink>)}</div>
+      <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div>
     </CardShell>
   );
 }
@@ -962,9 +967,10 @@ export function Showcase({ variant = 'split', title, text, bullets, buttonLabel,
 }
 
 /** A full-width button bar (usually the last thing on a phone-style page). */
-export function CtaBar({ text, label, url, label2, url2, icon, icons }) {
+export function CtaBar({ text, label, url, label2, url2, icon, icons, ctaKind }) {
   const t = useTokens();
-  const href = safeUrl(url) || anchor(url) || '#lead';
+  const typed = ctaKind && url ? buildCta(ctaKind, { destination: url }) : null; // a number / address typed for Call business / Send email
+  const href = (typed?.ok && /^(tel:|mailto:)/i.test(typed.url) ? typed.url : '') || safeUrl(url) || anchor(url) || '#lead';
   const ext = /^https?:/i.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
   const social = (Array.isArray(icons) ? icons : []).filter((i) => i && ICON_PATHS[i.icon] && (safeUrl(i.url) || anchor(i.url))).slice(0, 6);
   if (!text) {
