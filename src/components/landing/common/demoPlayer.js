@@ -53,7 +53,7 @@ export function allPromos(promos = PROMOS) {
 }
 
 /**
- * The Personalization chapter of the platform tour (0:30 to 3:31), for the demo detail views.
+ * The Personalization chapter of the platform tour (2:57 to 6:42), for the demo detail views.
  * The captions file covers the whole tour, so its cue times stay valid for the chapter.
  */
 export function personalizeTourFor(promos = PROMOS) {

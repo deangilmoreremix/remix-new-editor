@@ -3,12 +3,12 @@
     "name": "SmartVideo platform tour",
     "src": "/promo-videos/smartvideo-platform-tour.mp4",
     "poster": "/promo-videos/smartvideo-platform-tour.poster.webp",
-    "seconds": 806,
+    "seconds": 985,
     "captions": "/promo-videos/smartvideo-platform-tour.vtt",
     "chapters": {
       "personalization": {
-        "start": 30,
-        "end": 211
+        "start": 177,
+        "end": 402
       }
     }
   },

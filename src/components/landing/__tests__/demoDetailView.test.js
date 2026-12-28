@@ -142,9 +142,9 @@ describe('clicking a demo video opens the detail view', () => {
 describe('personalizing walkthrough in the detail view', () => {
   it('points at the Personalization chapter of the platform tour, with its captions', () => {
     const tour = personalizeTourFor();
-    expect(tour.mp4).toBe('/promo-videos/smartvideo-platform-tour.mp4#t=30,211');
+    expect(tour.mp4).toBe('/promo-videos/smartvideo-platform-tour.mp4#t=177,402');
     expect(tour.captions).toBe('/promo-videos/smartvideo-platform-tour.vtt');
-    expect(tour.seconds).toBe(181);
+    expect(tour.seconds).toBe(225);
   });
 
   it('shows a click-to-play player that downloads nothing until it is played', async () => {
@@ -152,27 +152,27 @@ describe('personalizing walkthrough in the detail view', () => {
     await open(frame.querySelector('.poster'));
     const card = detail().querySelector('[data-mmx-howto-card]');
     expect(card.textContent).toContain('How personalizing works');
-    expect(card.textContent).toContain('3:01');
+    expect(card.textContent).toContain('3:45');
     expect(card.querySelector('[data-demo-player] video')).toBeNull();
     card.querySelector('[data-demo-player] button').click();
     const video = card.querySelector('video');
-    expect(video.getAttribute('src')).toContain('#t=30,211');
+    expect(video.getAttribute('src')).toContain('#t=177,402');
     expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
   });
 
   it('hands out the chapter range, and ends the player at the chapter end', async () => {
     const tour = personalizeTourFor();
-    expect([tour.start, tour.end]).toEqual([30, 211]);
+    expect([tour.start, tour.end]).toEqual([177, 402]);
     const { frame } = mountCard(demo('serum'));
     await open(frame.querySelector('.poster'));
     const card = detail().querySelector('[data-mmx-howto-card]');
     card.querySelector('[data-demo-player] button').click();
     const video = card.querySelector('video');
     video.pause = vi.fn();
-    video.currentTime = 212;
+    video.currentTime = 403;
     video.dispatchEvent(new Event('timeupdate'));
     expect(video.pause).toHaveBeenCalled();
-    expect(video.currentTime).toBe(30);
+    expect(video.currentTime).toBe(177);
   });
 
   it('keeps the walkthrough out of the Related demos landmark and inside the focus trap', async () => {
