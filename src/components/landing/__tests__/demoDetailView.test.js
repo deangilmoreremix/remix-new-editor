@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createViewPromptButton } from '../sections/minimax/ui.js';
+import { startPersonalizeRails, stopPersonalizeRails } from '../../demos/personalizeRails.js';
 import { pickRelatedDemos } from '../sections/minimax/relatedDemos.js';
 import { personalizeTourFor, clampToChapter, allPromos } from '../common/demoPlayer.js';
 
@@ -125,6 +126,52 @@ describe('clicking a demo video opens the detail view', () => {
     frame.querySelector('.rail-tab').click();
     await new Promise((r) => setTimeout(r, 30));
     expect(detail()).toBeNull();
+  });
+
+  it('never opens from a click inside the personalize stage, even though the stage closes mid-click', async () => {
+    // The stage buttons close the stage while the click is still being handled, which moves the form back into
+    // the card. A click-through that looked at where the target ends up would then read it as a click on the video
+    // (this is what sent go.smartvid.app visitors to the demo's own page). Use the real rail and stage, no stubs.
+    document.body.className = 'landing-page';
+    globalThis.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
+    globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+    const { card, frame } = mountCard(demo('serum'));
+    frame.querySelector('[data-pz-rail]')?.remove(); // mountCard's stand-in tab: this test mounts the real rail
+    frame.style.width = '380px';
+    const onPractice = vi.fn();
+    const onPreviewApprove = vi.fn(() => Promise.resolve(true));
+    stopPersonalizeRails(); // an earlier test that opened the detail view may have left the rails running with other handlers
+    startPersonalizeRails({ onPractice, onPreviewApprove });
+    try {
+      const tab = () => card.querySelector('[data-pz-rail] button');
+      const stage = () => document.querySelector('[data-pz-stage-root]');
+      const buttonNamed = (text) => [...stage().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text));
+      const settle = () => new Promise((r) => setTimeout(r, 30));
+
+      tab().click();
+      expect(stage()).not.toBeNull();
+      buttonNamed('See the real video').click();
+      await settle();
+      expect(onPractice).toHaveBeenCalledTimes(1);
+      expect(stage()).toBeNull();
+      expect(detail()).toBeNull();
+
+      tab().click();
+      buttonNamed('Preview and approve').click();
+      await settle();
+      expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+      expect(stage()).toBeNull();
+      expect(detail()).toBeNull();
+
+      tab().click();
+      stage().dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); // the dimmed backdrop closes it
+      stage()?.click();
+      await settle();
+      expect(detail()).toBeNull();
+    } finally {
+      stopPersonalizeRails();
+      document.body.className = '';
+    }
   });
 
   it('does nothing for a video on a card that has no View Prompt button', async () => {
