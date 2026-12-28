@@ -1,38 +1,54 @@
 # Viral feed viewers (Smart Video Viral and GO-Viral) - design
 
-Status: proposed, awaiting approval.
+Status: approved 2026-12-28 (layout, buttons).
 
 ## Intent
-Clicking any picture or video in either Viral feed opens a viewer that matches the finished viewer-parity design.
+Clicking any picture or video in either Viral feed opens a full viewer.
 
-## Design
-- **Videos:** the existing viewer (shared player on the left, details and actions on the right). No new video player.
-- **Images:** the same two-column frame with every button of the video viewer. Meaning on a still image:
-  - Play, skip back/forward, loop, speed, scrubber: a slideshow through the current list (speed = seconds per image).
-  - Captions / CC: show the prompt as a caption over the image.
-  - Improve Picture, Info, Zoom & View, Auto (shape), Advanced (capture, share, bookmarks): act on the image.
-  - Mini player and picture in picture: float the image. Picture in picture must be tested; images hosted elsewhere may block it.
-  - Mute, volume, sound, waveform: shown greyed out, since an image has no sound.
-  - Items with several images also show them as a strip.
-- **Full screen:** the viewer (image and video) fills the screen with its controls; Esc or the same button returns.
-- **Right panel (both):** title, author, model, date, prompt, Copy prompt, Create This Style,
-  Personalize This Demo, Source, More like this.
-- **Opening:** the whole card and the trending row open the viewer. Card buttons keep their current behaviour.
-- **Previous/next:** follows the list as currently filtered and sorted. Stacked layout on phones.
-- **Site styling:** each site keeps its own accent and panel style.
-- No Download or Publish on feed items: they are other creators' posts (builder's call, open to change).
+## Videos
+The existing video viewer (the finished viewer-parity design), with the Viral prompt and actions on the right.
+
+## Images: one new viewer, no video controls
+Two columns (picture left, details right); stacked on phones.
+
+- **Above the picture:** Improve Picture, Zoom & View, Info, Full screen.
+- **On the picture:** previous/next, position counter.
+- **Below:** zoom out, Fit, 100%, zoom in, rotate left/right, flip.
+- **Editing row:** Edit with AI, Remove Background, Before / After, Crop, Restore Original
+  (Before / After and Restore only after an edit).
+- **Details:** breadcrumb, title, tags, prompt with Copy.
+- **Actions:** Download image, Get link, Publish to Social, Personalize, Video Pages, Create This Style,
+  Regenerate, Save to Assets, Source (only with an original post), Delete (own images only), Edit image ▾.
+- **More like this** strip.
+- **Full screen:** picture and tools fill the screen; details hidden; Esc or the button returns.
+
+Video Pages opens the same page builder as "Create landing page", so there is one button.
+Left out as video-only: captions, retarget, add thumbnail, all transport and sound controls.
+
+## Opening and navigation
+The whole card and the trending row open the viewer; card buttons keep their behaviour.
+Previous/next follows the list as filtered and sorted.
+
+## Sites
+Both Viral feeds, each in its own accent colour.
+
+## Sources reused
+Smart Video detail view (`MediaDetailView.js`), Personalize asset viewer (`DiscoveredAssetGrid.tsx`,
+`DiscoveredAssetLightbox`), shared viewer's picture/view tools (`PreviewMediaModal.jsx`), result actions
+(`lib/resultActions`), GO Library viewer layout.
 
 ## Approaches considered
-- A, two-column Library layout (chosen for video; proposed for images): everything visible, mostly reuse.
-- B, full-screen with a pull-up drawer: bigger media, hides the prompt, more new work.
-- C, only connect the clicks: quickest, sites stay different, no image tools.
+- Two-column, combining existing viewers (chosen).
+- Full-screen with a pull-up drawer: hides the prompt, more new work.
+- Only connecting the clicks: sites stay different, no image tools.
 
-## What it touches
-- Smart Video Viral (`src/components/SmartVideoViral.js`): connect card clicks; the play button stops accepting clicks
-  once autoplay starts; text ids are read with `parseInt`, which breaks several buttons. Fix both.
-- Shared viewer (`PreviewMediaModal.jsx`, one copy in each repo): picture and view tools are video-only today and
-  need to work on images.
-- `MediaDetailView.js` (smartvid) and `GoAiViralStudio.tsx` (GO); GO reuses the Library viewer's layout.
+## Known faults to fix with it (Smart Video Viral)
+No click handler on images; the play button stops accepting clicks once autoplay starts;
+text ids are read with `parseInt`, breaking several buttons.
+
+## To verify while building
+Get link and Publish to Social with a picture; which editors sit under Edit image; editing tools on
+pictures hosted on other sites (the browser may refuse to read them).
 
 ## Not included
-Library and other studios' image viewing. Changes to the video player itself.
+Replacing the other studios' image viewers. Changes to the video player.
