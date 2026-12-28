@@ -1,0 +1,4 @@
+{# The status of a call: a word with a small mark (live ones blink). #}
+{% props call %}
+{% set tone = {live: 'live', debriefing: 'warn', done: '', abandoned: 'bad'}[call.status.value] %}
+<span class="tag {{ tone }}" {{ attributes }}>{{ call.status|trans }}</span>

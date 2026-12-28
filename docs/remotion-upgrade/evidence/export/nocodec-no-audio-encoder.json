@@ -1,0 +1,15 @@
+{
+ "opts": {
+  "seconds": 1,
+  "tag": "nocodec-no-audio-encoder"
+ },
+ "seconds": 1.991,
+ "ok": true,
+ "ext": "mp4",
+ "mime": "video/mp4",
+ "warning": null,
+ "ms": 1977,
+ "bytes": 121345,
+ "frames": 30,
+ "fps": 30
+}

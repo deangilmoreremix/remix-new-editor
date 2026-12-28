@@ -514,7 +514,7 @@
     "The exact number of automatic compile-error correction attempts.",
     "The exact model used on the live deployment, because environment variables VIDEO_AGENT_MODEL and VIDEO_AGENT_CLASSIFIER_MODEL can override defaults.",
     "Whether a Pexels or other library hand-off exists in the embedded app.",
-    "The route #/video-agent-studio is an alias that loads the same studio in the router. The separate OpenChatCut-based app in apps/video-agent-studio and the legacy VideoAgentPage/VideoAgentStudioShell components exist in the repo. They are not routed in src/lib/router.js, so they are not described as part of this studio.",
+    "The route #/video-agent-studio is an alias that loads the same studio in the router. The separate OpenChatCut-based editor in apps/video-agent-studio is a different studio, SmartChat (#/smartchat), and is not described as part of this one.",
     "The file netlify/functions/video-agent.js belongs to the Timeline editor's AI agent, not to this studio. It was not described as an Animation Agent feature.",
     "The counts of animations, motion graphics and ready-made blocks (starter projects, extra verified blocks) belong to the Timeline editor's Library and Add to timeline window, not to this studio, so they are not stated here."
   ],

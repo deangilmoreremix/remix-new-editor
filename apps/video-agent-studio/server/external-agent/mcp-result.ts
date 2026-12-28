@@ -1,3 +1,4 @@
+import { frameMime } from '../../shared/observation-grid.ts';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
   redactTextForAgentRuntime,
@@ -26,7 +27,12 @@ function embeddedImages(result: unknown): EmbeddedImage[] {
 }
 
 export function projectMcpReply(value: unknown): unknown {
-  const sanitized = sanitizeJsonForArtifact(value);
+  const images = embeddedImages(value);
+  const source = images.length && value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value as Record<string, unknown>)
+      .filter(([key]) => key !== '__images'))
+    : value;
+  const sanitized = sanitizeJsonForArtifact(source);
   if (!sanitized) {
     throw new ExternalEditorCallError(
       'failed',
@@ -39,7 +45,10 @@ export function projectMcpReply(value: unknown): unknown {
       'The external result was too large and no recoverable artifact reference was available.',
     );
   }
-  return JSON.parse(sanitized.body);
+  const projected = JSON.parse(sanitized.body) as unknown;
+  return images.length && projected && typeof projected === 'object' && !Array.isArray(projected)
+    ? { ...projected as Record<string, unknown>, __images: images }
+    : projected;
 }
 
 export function mcpToolError(error: unknown): {
@@ -65,7 +74,7 @@ export function toStructuredContent(result: unknown): Record<string, unknown> {
     ...rest,
     images: images.map((image) => ({
       frame: image.frame,
-      mimeType: image.mimeType ?? 'image/jpeg',
+      mimeType: image.mimeType ?? frameMime(image.base64),
     })),
   };
 }
@@ -77,7 +86,7 @@ export function toMcpContent(result: unknown): CallToolResult['content'] {
     ...embeddedImages(result).map((image) => ({
       type: 'image' as const,
       data: image.base64,
-      mimeType: image.mimeType ?? 'image/jpeg',
+      mimeType: image.mimeType ?? frameMime(image.base64),
     })),
   ];
 }

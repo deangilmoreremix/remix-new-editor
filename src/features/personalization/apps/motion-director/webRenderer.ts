@@ -146,12 +146,10 @@ export const renderVideoOnWeb = async (opts: RenderOptions): Promise<RenderResul
     // same payload at both levels so the props are guaranteed to reach
     // the component regardless of which path the web renderer takes.
     inputProps,
-    // Remotion license key. Without it the web renderer logs a warning and
-    // suppresses the usage/license telemetry POST to https://www.remotion.pro
-    // (which the CSP now allows). The team qualifies for Remotion's free
-    // license (fewer than 3 employees), so default to "free-license"; a
-    // company license can be supplied via NEXT_PUBLIC_REMOTION_LICENSE_KEY
-    // without a code change.
+    // Remotion license key. renderMediaOnWeb() always sends a usage event to https://www.remotion.pro (fire and forget, retried a few times
+    // on network errors, never blocks or fails the render). Without a key the renderer also logs a console warning; "free-license" declares
+    // eligibility for Remotion's Free License (https://remotion.dev/license) and sends no key. A company license key is read from
+    // VITE_REMOTION_LICENSE_KEY (REMOTION_LICENSE_KEY above), the same variable every other export path in the app uses.
     licenseKey: opts.licenseKey ?? REMOTION_LICENSE_KEY,
     videoCodec: opts.videoCodec ?? 'h264',
     audioCodec: opts.audioCodec ?? 'aac',

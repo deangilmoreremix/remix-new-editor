@@ -79,9 +79,11 @@ function portrait(c: LookCtx, r: Rot, o: Partial<ImageLayer> = {}) {
 }
 /** A round portrait with a ring. */
 function bubble(c: LookCtx, slot: 'presenter' | 'contact', cx: number, cy: number, dia: number, ring = '#ffffff') {
-  const r = R_(cx - dia / 2, cy - dia / 2, dia, dia)
-  const l = c.pic(slot, r, { mask: 'circle', fit: 'cover', focus: { x: 0.5, y: 0.25 }, shadow: shadow(c, 0.8) })
-  if (l) c.disc(cx, cy, dia, { stroke: ring, strokeWidth: Math.max(4, Math.round(dia * 0.035)), name: 'Photo ring' })
+  // A large upright portrait (as in the reference designs) rather than a small circle: the same centre, a taller frame.
+  const w = Math.round(dia * 0.94), h = Math.round(dia * 1.2)
+  const r = R_(cx - w / 2, Math.max(0, cy - h / 2), w, h)
+  const l = c.pic(slot, r, { mask: 'rounded', fit: 'cover', focus: { x: 0.5, y: 0.22 }, shadow: shadow(c, 0.8) })
+  if (l) c.rect(r, { stroke: ring, strokeWidth: Math.max(4, Math.round(dia * 0.03)), radius: 0.12, name: 'Photo ring' })
   return l
 }
 /** Initials from a real name, drawn in a circle when there is no photo (never an invented person). */

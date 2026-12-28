@@ -39,6 +39,7 @@ import { z } from "zod";
 import { zColor } from "@remotion/zod-types";
 import { BOUNCE, SNAPPY } from "../brito-lib/springs";
 import { mix, withAlpha } from "../brito-lib/colors";
+import { offCenterRadial } from "../../designs/webExportCompat/compat";
 
 export const logoIntroSchema = z.object({
   // File name inside public/. Referenced with staticFile() at render time.
@@ -53,6 +54,10 @@ export const logoIntroSchema = z.object({
 export type LogoIntroProps = z.infer<typeof logoIntroSchema> & {
   // DEVIATION D3: rendered in place of the <Img> when `logoSrc` is empty.
   logoPlaceholder?: React.ReactNode;
+  // D4 (slice designs4, edited copy, hash re-pinned on purpose): export only. A browser applies `filter` BEFORE `clip-path` on one element, so the
+  // wipe also cuts the drop shadow; the web renderer clips first, so the shadow was drawn unclipped. With this prop the clip sits on an outer
+  // element and the filter on an inner one, which both draw in the same order.
+  exportClipOutsideFilter?: boolean;
 };
 
 export const logoIntroDefaultProps: LogoIntroProps = {
@@ -128,9 +133,10 @@ export const LogoIntro: React.FC<LogoIntroProps> = ({
   backgroundColor,
   particleCount,
   logoPlaceholder,
+  exportClipOutsideFilter = false,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames, width, height } = useVideoConfig();
 
   // Scale overshoot: BOUNCE lets the logo punch past 1 and settle back.
   const pop = spring({ frame, fps, config: BOUNCE });
@@ -158,6 +164,25 @@ export const LogoIntro: React.FC<LogoIntroProps> = ({
   return (
     <AbsoluteFill style={{ backgroundColor }}>
       {/* Faint brand-tinted vignette so the mark sits on more than flat white. */}
+      {exportClipOutsideFilter ? (
+        // Export only: the web renderer draws a radial gradient only when it is centred in its element ("at 50% 48%" drew nothing), so the same
+        // gradient is a centred one in a moved box (offCenterRadial).
+        <AbsoluteFill style={{ overflow: "hidden" }}>
+          {(() => {
+            const box = offCenterRadial({
+              width,
+              height,
+              cx: width * 0.5,
+              cy: height * 0.48,
+              stops: [
+                { color: withAlpha(mix(brandColor, accentColor, 0.4), glow), at: 0 },
+                { color: withAlpha(backgroundColor, 0), at: 0.55 },
+              ],
+            });
+            return <div style={{ position: "absolute", left: box.left, top: box.top, width: box.width, height: box.height, background: box.background }} />;
+          })()}
+        </AbsoluteFill>
+      ) : (
       <AbsoluteFill
         style={{
           background: `radial-gradient(circle at 50% 48%, ${withAlpha(
@@ -166,6 +191,7 @@ export const LogoIntro: React.FC<LogoIntroProps> = ({
           )} 0%, ${withAlpha(backgroundColor, 0)} 55%)`,
         }}
       />
+      )}
 
       <Particles
         count={particleCount}
@@ -180,6 +206,26 @@ export const LogoIntro: React.FC<LogoIntroProps> = ({
           opacity: outro,
         }}
       >
+        {exportClipOutsideFilter ? (
+          <div
+            style={{
+              transform: `translateY(${settleY}px) scale(${scale})`,
+              clipPath: clip,
+              WebkitClipPath: clip,
+            }}
+          >
+            <div style={{ filter: `drop-shadow(0 24px 60px ${withAlpha(brandColor, 0.25)})` }}>
+              {logoSrc ? (
+                <Img
+                  src={logoSrc}
+                  style={{ width: 460, height: 460, objectFit: "contain" }}
+                />
+              ) : (
+                logoPlaceholder
+              )}
+            </div>
+          </div>
+        ) : (
         <div
           style={{
             transform: `translateY(${settleY}px) scale(${scale})`,
@@ -197,6 +243,7 @@ export const LogoIntro: React.FC<LogoIntroProps> = ({
             logoPlaceholder
           )}
         </div>
+        )}
       </AbsoluteFill>
     </AbsoluteFill>
   );

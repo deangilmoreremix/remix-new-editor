@@ -1,0 +1,22 @@
+# Offline database rehearsal — local throwaway Postgres 16, NOT the Supabase project
+# date: 2026-12-16T03:48:09Z
+# baseline sha256: f22f92f4865b8bde
+
+## guard unit tests
+# tests 7
+# pass 7
+# fail 0
+
+## simulate-supabase.sh (admin step + baseline as restricted role)
+postmill tables=99 enums=8 stray_in_other_schemas=0
+other-schema table list unchanged: yes
+existing rows unchanged: 2/1 -> 2/1
+
+## dry-run.sh (approval gate)
+baseline sha256: f22f92f4865b8bde (99 tables, 8 enums)
+DRY RUN: nothing applied. To apply after approval: POSTMILL_APPROVED_MIGRATION=f22f92f4865b8bde apply-baseline.sh
+wrong hash -> still dry run: ok
+postmill tables after apply: 99
+second apply refused: ok
+owner role refused: ok
+schema=public refused: ok

@@ -26,6 +26,12 @@ export interface AudioTrack {
   /** Seconds to play; undefined = until the file or the video ends. */
   length?: number
   muted: boolean
+  /** Repeat the (trimmed) file until the track's window ends. Needs the window to end: `length`, else the end of the video. */
+  loop?: boolean
+  /** Volume points, `t` seconds from where the track starts playing, `v` 0..1 as a multiple of `volume`; linear between points. */
+  volumeKeys?: VolumeKey[]
+  /** Length of the whole file in seconds, once known (the panel reads it from the waveform). Lets ducking end with the voiceover. */
+  fileDuration?: number
   /**
    * Track level in dB on top of `volume`, -24..+24 (default 0). "Narration level" in the panel; the normalizer sets it so the
    * clip lands on -16 LUFS. `volume` stays 0..1 (a fader), this one can lift a quiet recording above 1.0 gain.
@@ -79,6 +85,21 @@ export interface SpeechTrackInfo {
   fit?: { rate: number; extendSec: number; note?: string }
 }
 
+export interface VolumeKey { t: number; v: number }
+
+/** Lowers music while a voiceover plays. Computed from the voiceover's window (the file is not analysed), so it is exact in frames. */
+export interface AudioDuck {
+  enabled: boolean
+  /** Share of the music's level that remains under the voiceover, 0..1 (default 0.3). */
+  level?: number
+  /** Seconds to reach the lowered level BEFORE the voiceover starts (default 0.3). */
+  attack?: number
+  /** Seconds to return to the full level after the voiceover ends (default 0.6). */
+  release?: number
+}
+
+export const DEFAULT_DUCK: Required<Omit<AudioDuck, 'enabled'>> = { level: 0.3, attack: 0.3, release: 0.6 }
+
 export const MAX_AUDIO_TRACKS = 6
 export const MIN_TRACK_GAIN_DB = -24
 export const MAX_TRACK_GAIN_DB = 24
@@ -126,6 +147,8 @@ export interface AudioMixSettings {
   videoFadeOut?: number
   /** A track id or SOLO_VIDEO. Only that channel is audible. */
   audioSolo?: string
+  /** Music ducks under voiceover tracks when enabled. */
+  audioDuck?: AudioDuck
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -151,6 +174,9 @@ export function newAudioTrack(patch: Pick<AudioTrack, 'url' | 'name' | 'kind'> &
     ...(patch.loudness ? { loudness: patch.loudness } : {}),
     ...(patch.speech ? { speech: patch.speech } : {}),
     ...(patch.denoised && patch.originalUrl ? { denoised: true, originalUrl: patch.originalUrl } : {}),
+    ...(patch.loop ? { loop: true } : {}),
+    ...(patch.volumeKeys?.length ? { volumeKeys: patch.volumeKeys } : {}),
+    ...(patch.fileDuration !== undefined ? { fileDuration: patch.fileDuration } : {}),
   }
 }
 
@@ -205,7 +231,31 @@ export function normalizeAudioTrack(raw: unknown): AudioTrack | null {
   if (loudness) track.loudness = loudness
   const speech = normalizeSpeechInfo(raw.speech)
   if (speech) track.speech = speech
+  if (raw.loop === true) track.loop = true
+  const keys = normalizeVolumeKeys(raw.volumeKeys)
+  if (keys) track.volumeKeys = keys
+  if (finite(raw.fileDuration) && raw.fileDuration > 0) track.fileDuration = clamp(raw.fileDuration, 0.01, 36000)
   return track
+}
+
+export function normalizeVolumeKeys(raw: unknown): VolumeKey[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const keys: VolumeKey[] = []
+  for (const k of raw.slice(0, 64)) {
+    if (isRecord(k) && finite(k.t) && finite(k.v)) keys.push({ t: clamp(k.t, 0, 3600), v: clamp(k.v, 0, 1) })
+  }
+  keys.sort((a, b) => a.t - b.t)
+  return keys.length ? keys : undefined
+}
+
+/** Reads the saved ducking setting; only a deliberately enabled one is kept. */
+export function normalizeAudioDuck(raw: unknown): AudioDuck | undefined {
+  if (!isRecord(raw) || raw.enabled !== true) return undefined
+  const out: AudioDuck = { enabled: true }
+  if (finite(raw.level)) out.level = clamp(raw.level, 0, 1)
+  if (finite(raw.attack)) out.attack = clamp(raw.attack, 0, 5)
+  if (finite(raw.release)) out.release = clamp(raw.release, 0, 10)
+  return out
 }
 
 export function normalizeAudioTracks(raw: unknown): AudioTrack[] | undefined {
@@ -279,11 +329,58 @@ export function trackWindow(track: AudioTrack, fps: number, durationInFrames: nu
   return { startFrame, trimFrames: Math.round(track.trimStart * f), endFrame: end !== undefined ? Math.min(end, durationInFrames) : undefined }
 }
 
+/** The volume points' multiplier at `sec` seconds from the track's start (1 with no points; holds the first/last value outside them). */
+export function volumeKeyGain(keys: readonly VolumeKey[] | undefined, sec: number): number {
+  if (!keys?.length) return 1
+  if (sec <= keys[0].t) return keys[0].v
+  const last = keys[keys.length - 1]
+  if (sec >= last.t) return last.v
+  for (let i = 1; i < keys.length; i++) {
+    if (sec <= keys[i].t) {
+      const a = keys[i - 1], b = keys[i]
+      return b.t === a.t ? b.v : a.v + ((b.v - a.v) * (sec - a.t)) / (b.t - a.t)
+    }
+  }
+  return last.v
+}
+
+/** The frames a voiceover is heard: its window, ending at its length, else when its file runs out, else the end of the video. */
+function voiceWindow(track: AudioTrack, fps: number, durationInFrames: number): { from: number; to: number } {
+  const w = trackWindow(track, fps, durationInFrames)
+  const fileEnd = track.fileDuration !== undefined ? w.startFrame + Math.max(1, Math.round((track.fileDuration - track.trimStart) * fps)) : undefined
+  const ends = [w.endFrame, fileEnd, durationInFrames].filter((v): v is number => v !== undefined)
+  return { from: w.startFrame, to: Math.min(...ends) }
+}
+
+/**
+ * How far music is ducked at a frame, 1 = untouched. While any audible voiceover plays the music is at `level`; it reaches that
+ * level over `attack` seconds before the voice starts and climbs back over `release` seconds after it ends. Voiceovers themselves
+ * are never ducked.
+ */
+function trackDuckGainAt(mix: AudioMixSettings & { audioTracks?: AudioTrack[] }, track: AudioTrack, frame: number, fps: number, durationInFrames: number): number {
+  const duck = mix.audioDuck
+  if (!duck?.enabled || track.kind !== 'music') return 1
+  const level = clamp(duck.level ?? DEFAULT_DUCK.level, 0, 1)
+  const attack = Math.round(clamp(duck.attack ?? DEFAULT_DUCK.attack, 0, 5) * fps)
+  const release = Math.round(clamp(duck.release ?? DEFAULT_DUCK.release, 0, 10) * fps)
+  let depth = 0 // 0 = not ducked, 1 = fully ducked
+  for (const vo of mix.audioTracks ?? []) {
+    if (vo.kind !== 'voiceover' || !isAudible(vo, mix.audioSolo) || vo.volume <= 0) continue
+    const { from, to } = voiceWindow(vo, fps, durationInFrames)
+    let d = 0
+    if (frame >= from && frame < to) d = 1
+    else if (frame < from && attack > 0 && frame >= from - attack) d = (frame - (from - attack)) / attack
+    else if (frame >= to && release > 0 && frame < to + release) d = 1 - (frame - to) / release
+    depth = Math.max(depth, d)
+  }
+  return 1 - (1 - level) * clamp(depth, 0, 1)
+}
+
 /**
  * The track's gain at a composition frame: 0 outside its window, ramping in over `fadeIn` and out over `fadeOut`
  * (the end being where it stops: its length, or the end of the video), times its volume, and 0 if muted or not soloed.
  */
-export function trackGainAt(track: AudioTrack, frame: number, fps: number, durationInFrames: number, solo?: string, duck?: AudioMixSettings): number {
+export function trackGainAt(track: AudioTrack, frame: number, fps: number, durationInFrames: number, solo?: string, mix?: AudioMixSettings & { audioTracks?: AudioTrack[] }): number {
   if (!isAudible(track, solo)) return 0
   const f = Math.max(1, fps)
   const w = trackWindow(track, f, durationInFrames)
@@ -294,8 +391,12 @@ export function trackGainAt(track: AudioTrack, frame: number, fps: number, durat
   let g = 1
   if (fadeInFrames > 0) g = Math.min(g, clamp((frame - w.startFrame) / fadeInFrames, 0, 1))
   if (fadeOutFrames > 0) g = Math.min(g, clamp((end - frame) / fadeOutFrames, 0, 1))
-  const ducked = duck?.ducking?.enabled && track.kind === 'music' ? duckGainAt({ ...duck, fps: f, durationInFrames }, frame) : 1
-  return clamp(track.volume, 0, 1) * dbToLinear(clamp(track.gainDb ?? 0, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB)) * g * ducked * (duck ? masterGainAt(duck, frame) : 1)
+  const keyed = track.volumeKeys?.length ? volumeKeyGain(track.volumeKeys, (frame - w.startFrame) / f) : 1
+  // Two ducking settings can be present: the measured one (`ducking`, follows the real speech pauses) and the simple one (`audioDuck`); the deeper of the two applies.
+  const measured = mix?.ducking?.enabled && track.kind === 'music' ? duckGainAt({ ...mix, fps: f, durationInFrames }, frame) : 1
+  const simple = mix?.audioDuck?.enabled ? trackDuckGainAt(mix, track, frame, f, durationInFrames) : 1
+  const ducked = Math.min(measured, simple)
+  return clamp(track.volume, 0, 1) * dbToLinear(clamp(track.gainDb ?? 0, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB)) * g * keyed * ducked * (mix ? masterGainAt(mix, frame) : 1)
 }
 
 /** Spoken ranges (seconds) that duck the music: the plan's windows, else the audible voiceover tracks that have a known length. */
@@ -323,7 +424,14 @@ export function duckWindows(settings: AudioMixSettings & { fps: number; duration
  * Gain multiplier (0..1) from ducking at a composition frame. Ramps down over `attackSec` so the music is already low when the first
  * word starts, holds while any window is active, ramps back up over `releaseSec` after the last word. Windows combine by taking the lowest gain.
  */
-export function duckGainAt(settings: AudioMixSettings & { fps: number; durationInFrames: number }, frame: number): number {
+/** Music gain from ducking at a frame. Two forms: `duckGainAt(settings, frame)` follows the measured speech windows (`ducking`); `duckGainAt(mix, track, frame, fps, durationInFrames)` is the simple per-track duck (`audioDuck`). */
+export function duckGainAt(settings: AudioMixSettings & { fps: number; durationInFrames: number }, frame: number): number
+export function duckGainAt(mix: AudioMixSettings & { audioTracks?: AudioTrack[] }, track: AudioTrack, frame: number, fps: number, durationInFrames: number): number
+export function duckGainAt(a: AudioMixSettings, b: number | AudioTrack, frame?: number, fps?: number, durationInFrames?: number): number {
+  if (typeof b !== 'number') return trackDuckGainAt(a, b, frame as number, fps as number, durationInFrames as number)
+  return measuredDuckGainAt(a as AudioMixSettings & { fps: number; durationInFrames: number }, b)
+}
+function measuredDuckGainAt(settings: AudioMixSettings & { fps: number; durationInFrames: number }, frame: number): number {
   const d = settings.ducking
   if (!d?.enabled) return 1
   const depth = clamp(d.depth ?? 0.7, 0, 0.95)
@@ -353,5 +461,5 @@ export function normalizeDucking(raw: unknown): DuckingSettings | undefined {
 }
 
 export function hasMixEdits(s: AudioMixSettings): boolean {
-  return Boolean(s.ducking?.enabled) || Boolean(s.audioTracks?.length) || (s.videoVolume !== undefined && s.videoVolume < 1) || s.videoMuted === true || Boolean(s.audioSolo)
+  return Boolean(s.ducking?.enabled) || s.audioDuck?.enabled === true || Boolean(s.audioTracks?.length) || (s.videoVolume !== undefined && s.videoVolume < 1) || s.videoMuted === true || Boolean(s.audioSolo)
 }

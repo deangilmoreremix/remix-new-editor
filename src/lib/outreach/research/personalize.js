@@ -10,6 +10,8 @@ import { fillTemplate, contactValues, tokensIn } from '../draft.js';
 import { TTL_MS } from './profile.js';
 
 /** Facts a script can use, and the {{token}} that carries each one. */
+/** The longest customer quote a script will carry. Longer quotes are not used (never cut short). */
+export const TESTIMONIAL_MAX = 200;
 export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use' });
 const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last name', company: 'company', website: 'website', jobtitle: 'job title', email: 'email' });
 
@@ -39,8 +41,9 @@ export function researchValues(rec, { now = Date.now() } = {}) {
   set('industry', pick('industry'), 'no industry chosen');
   // A customer's quote is text only when you chose it AND permission for that exact quote is still ticked. Withdrawing permission removes it.
   const quote = text(a.testimonialQuote); const quoteId = a.testimonialQuoteId;
-  if (quote && quoteId && a.testimonialPermission?.[quoteId]) values.testimonial = quote.slice(0, 200);
-  else left.push({ token: 'testimonial', reason: quote ? 'permission for that quote was withdrawn' : 'no quote chosen for use' });
+  // A customer's words are used whole or not at all: cutting a quote short can change what they said.
+  if (quote && quoteId && a.testimonialPermission?.[quoteId] && quote.length <= TESTIMONIAL_MAX) values.testimonial = quote;
+  else left.push({ token: 'testimonial', reason: !quote ? 'no quote chosen for use' : quote.length > TESTIMONIAL_MAX ? `that quote is longer than ${TESTIMONIAL_MAX} characters and is not cut short; choose a shorter one` : 'permission for that quote was withdrawn' });
   const loc = pick('location'); const city = pick('city');
   set('location', loc, 'no approved location'); set('city', city, 'no approved city');
   // An offer the user typed is theirs to vouch for, but an end date they set that has passed still removes it. An approved researched offer needs a date or a same-day confirmation.

@@ -1,0 +1,590 @@
+{
+  "generatedBy": "local rig, patched copy of vendor/postmill built from services/postmill/apply-patches.sh (patches 0001-0007 + brand layer); simulated Clerk, real broker; fixture channel provider x only for the composer check",
+  "smartvid": {
+    "documentTitle": "Dashboard",
+    "ssBrandCookie": {
+      "name": "ss_brand",
+      "value": "smartvid",
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax",
+      "path": "/",
+      "expires": 1829036217.964138
+    },
+    "cookieReadableByJs": [
+      "ss_brand=smartvid"
+    ],
+    "iconLinks": [
+      {
+        "rel": "icon",
+        "sizes": "48x48",
+        "href": "/smartsocial/smartvid/favicon.ico"
+      },
+      {
+        "rel": "icon",
+        "sizes": "32x32",
+        "href": "/smartsocial/smartvid/favicon-32.png"
+      },
+      {
+        "rel": "icon",
+        "sizes": "192x192",
+        "href": "/smartsocial/smartvid/icon-192.png"
+      },
+      {
+        "rel": "apple-touch-icon",
+        "sizes": null,
+        "href": "/smartsocial/smartvid/apple-touch-icon.png"
+      }
+    ],
+    "railLogo": [
+      {
+        "src": "/smartsocial/smartvid/icon-192.png",
+        "renderedPx": 60,
+        "naturalWH": [
+          192,
+          192
+        ]
+      }
+    ],
+    "wordmark": [
+      {
+        "text": "SmartSocial",
+        "ariaLabel": "SmartSocial",
+        "smartColour": "rgb(255, 255, 255)",
+        "socialColour": "rgb(0, 209, 255)",
+        "socialBackgroundImage": "none",
+        "socialBackgroundClip": "border-box"
+      }
+    ],
+    "iconLoads": [
+      {
+        "url": "/smartsocial/smartvid/favicon.ico",
+        "status": 200,
+        "contentType": "image/x-icon",
+        "bytes": 4905,
+        "naturalWidthHeight": [
+          48,
+          48
+        ]
+      },
+      {
+        "url": "/smartsocial/smartvid/favicon-32.png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 1589,
+        "naturalWidthHeight": [
+          32,
+          32
+        ]
+      },
+      {
+        "url": "/smartsocial/smartvid/icon-192.png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 10928,
+        "naturalWidthHeight": [
+          192,
+          192
+        ]
+      },
+      {
+        "url": "/smartsocial/smartvid/apple-touch-icon.png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 7814,
+        "naturalWidthHeight": [
+          180,
+          180
+        ]
+      }
+    ],
+    "arrivedAt": "https://social.smartvid.test:5601/dashboard",
+    "redirectChain": [
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/dashboard",
+      "https://social.smartvid.test:5601/dashboard"
+    ]
+  },
+  "go": {
+    "documentTitle": "Dashboard",
+    "ssBrandCookie": {
+      "name": "ss_brand",
+      "value": "go",
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax",
+      "path": "/",
+      "expires": 1829036224.955492
+    },
+    "cookieReadableByJs": [
+      "ss_brand=go"
+    ],
+    "iconLinks": [
+      {
+        "rel": "icon",
+        "sizes": "48x48",
+        "href": "/smartsocial/go/favicon.ico"
+      },
+      {
+        "rel": "icon",
+        "sizes": "32x32",
+        "href": "/smartsocial/go/favicon-32.png"
+      },
+      {
+        "rel": "icon",
+        "sizes": "192x192",
+        "href": "/smartsocial/go/icon-192.png"
+      },
+      {
+        "rel": "apple-touch-icon",
+        "sizes": null,
+        "href": "/smartsocial/go/apple-touch-icon.png"
+      }
+    ],
+    "railLogo": [
+      {
+        "src": "/smartsocial/go/icon-192.png",
+        "renderedPx": 60,
+        "naturalWH": [
+          192,
+          192
+        ]
+      }
+    ],
+    "wordmark": [
+      {
+        "text": "SmartSocial",
+        "ariaLabel": "SmartSocial",
+        "smartColour": "rgb(255, 255, 255)",
+        "socialColour": "rgba(0, 0, 0, 0)",
+        "socialBackgroundImage": "linear-gradient(90deg, rgb(39, 201, 230), rgb(139, 92, 246))",
+        "socialBackgroundClip": "text"
+      }
+    ],
+    "iconLoads": [
+      {
+        "url": "/smartsocial/go/favicon.ico",
+        "status": 200,
+        "contentType": "image/x-icon",
+        "bytes": 5103,
+        "naturalWidthHeight": [
+          48,
+          48
+        ]
+      },
+      {
+        "url": "/smartsocial/go/favicon-32.png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 1657,
+        "naturalWidthHeight": [
+          32,
+          32
+        ]
+      },
+      {
+        "url": "/smartsocial/go/icon-192.png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 13688,
+        "naturalWidthHeight": [
+          192,
+          192
+        ]
+      },
+      {
+        "url": "/smartsocial/go/apple-touch-icon.png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 13573,
+        "naturalWidthHeight": [
+          180,
+          180
+        ]
+      }
+    ],
+    "arrivedAt": "https://social.smartvid.test:5601/dashboard",
+    "redirectChain": [
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/dashboard",
+      "https://social.smartvid.test:5601/dashboard"
+    ]
+  },
+  "anonymousIconFetch": [
+    {
+      "url": "/smartsocial/smartvid/icon-192.png",
+      "finalStatus": 200,
+      "ct": "image/png",
+      "finalUrl": "/smartsocial/smartvid/icon-192.png",
+      "chain": [
+        "200 /smartsocial/smartvid/icon-192.png"
+      ],
+      "cookiesSent": 0
+    },
+    {
+      "url": "/smartsocial/go/apple-touch-icon.png",
+      "finalStatus": 200,
+      "ct": "image/png",
+      "finalUrl": "/smartsocial/go/apple-touch-icon.png",
+      "chain": [
+        "200 /smartsocial/go/apple-touch-icon.png"
+      ],
+      "cookiesSent": 0
+    },
+    {
+      "url": "/smartsocial/smartvid/favicon.ico",
+      "finalStatus": 200,
+      "ct": "image/x-icon",
+      "finalUrl": "/smartsocial/smartvid/favicon.ico",
+      "chain": [],
+      "cookiesSent": 0
+    }
+  ],
+  "documentTitles": [
+    {
+      "requested": "/dashboard",
+      "finalPath": "/dashboard",
+      "title": "Dashboard"
+    },
+    {
+      "requested": "/launches",
+      "finalPath": "/posts",
+      "title": "SmartSocial Posts"
+    },
+    {
+      "requested": "/agents",
+      "finalPath": "/agents/new",
+      "title": "SmartSocial - Agent"
+    },
+    {
+      "requested": "/media",
+      "finalPath": "/media",
+      "title": "Media Tools"
+    },
+    {
+      "requested": "/media/designer",
+      "finalPath": "/media/designer",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/media/ai-designer",
+      "finalPath": "/media/ai-designer",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/media/queue",
+      "finalPath": "/media/queue",
+      "title": "Render Queue"
+    },
+    {
+      "requested": "/analytics",
+      "finalPath": "/analytics",
+      "title": "Analytics"
+    },
+    {
+      "requested": "/brands",
+      "finalPath": "/brands",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/campaigns",
+      "finalPath": "/campaigns",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/files",
+      "finalPath": "/files",
+      "title": "SmartSocial Files"
+    },
+    {
+      "requested": "/posts",
+      "finalPath": "/posts",
+      "title": "SmartSocial Posts"
+    },
+    {
+      "requested": "/replies",
+      "finalPath": "/replies",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/comments",
+      "finalPath": "/replies",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/notifications",
+      "finalPath": "/notifications",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/profile",
+      "finalPath": "/profile",
+      "title": "404: This page could not be found."
+    },
+    {
+      "requested": "/settings",
+      "finalPath": "/settings",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/channels",
+      "finalPath": "/settings/channels",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/storage",
+      "finalPath": "/settings/storage/providers",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/webhooks",
+      "finalPath": "/settings/webhooks",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/developers",
+      "finalPath": "/settings/developers",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/comms",
+      "finalPath": "/settings/comms",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/autopost",
+      "finalPath": "/settings/autopost",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/subscription",
+      "finalPath": "/settings/subscription",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/team",
+      "finalPath": "/settings/team",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/data",
+      "finalPath": "/settings/data",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/broadcast",
+      "finalPath": "/settings/broadcast",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/templates",
+      "finalPath": "/settings/templates",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/ai",
+      "finalPath": "/settings/ai/llm-providers",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/shortlinks",
+      "finalPath": "/settings/shortlinks",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/content",
+      "finalPath": "/settings/content/ai-media",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/vpn",
+      "finalPath": "/settings/vpn",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/settings/approved-apps",
+      "finalPath": "/settings/approved-apps",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "/billing",
+      "finalPath": "/billing",
+      "title": "SmartSocial Billing"
+    },
+    {
+      "requested": "/setup",
+      "finalPath": "/setup",
+      "title": "SmartSocial"
+    },
+    {
+      "requested": "composer-modal (from /launches)",
+      "title": "SmartSocial Posts"
+    }
+  ],
+  "pagesWithNoPostmillTextOrAttributes": [
+    "/dashboard",
+    "/launches",
+    "/agents",
+    "/media",
+    "/media/designer",
+    "/media/ai-designer",
+    "/media/queue",
+    "/analytics",
+    "/brands",
+    "/campaigns",
+    "/files",
+    "/posts",
+    "/replies",
+    "/comments",
+    "/notifications",
+    "/profile",
+    "/settings/channels",
+    "/settings/webhooks",
+    "/settings/comms",
+    "/settings/subscription",
+    "/settings/team",
+    "/settings/data",
+    "/settings/broadcast",
+    "/settings/ai",
+    "/settings/shortlinks",
+    "/settings/content",
+    "/settings/vpn",
+    "/settings/approved-apps",
+    "composer-modal (from /launches)"
+  ],
+  "leftoversByPage_browser": [
+    {
+      "page": "/settings",
+      "visible": [
+        "eate posts from an RSS feed. Add a feed, pick channels, and Postmill will publish new items for you. Webhooks Get automatic notifi"
+      ],
+      "attributes": []
+    },
+    {
+      "page": "/settings/storage",
+      "visible": [
+        "r files are stored. Mount a provider to make it active. PO Postmill Storage v1 0 B / 5 GB 0% ME MediaLocker Featured v1 Not confi"
+      ],
+      "attributes": [
+        "aria-label=Postmill Storage icon"
+      ]
+    },
+    {
+      "page": "/settings/developers",
+      "visible": [
+        " Access Apps Access Create and manage API keys to connect Postmill to your own tools and scripts. Use your API Key to automate ",
+        " building a product that schedules posts on behalf of other Postmill users, create an OAuth App under the \"Apps\" tab. Your users w",
+        "PI Key. API Keys Manage API keys for programmatic access to Postmill. Create Key No API keys yet. Create one to get started. MCP C"
+      ],
+      "attributes": []
+    },
+    {
+      "page": "/settings/autopost",
+      "visible": [
+        "eate posts from an RSS feed. Add a feed, pick channels, and Postmill will publish new items for you. Add Auto Post Rule No auto p"
+      ],
+      "attributes": []
+    },
+    {
+      "page": "/settings/templates",
+      "visible": [
+        "to sell Designer templates and follow their review status. Postmill Templates Not connected Use the organization’s store account",
+        " is requested. Workspace SmartVideo AI workspace templates.postmill.ai Every submitted design is reviewed before it can go on sal",
+        "mitted design is reviewed before it can go on sale. Connect Postmill Templates"
+      ],
+      "attributes": []
+    },
+    {
+      "page": "/billing",
+      "visible": [
+        " Yes Frequently Asked Questions Am I going to be charged by Postmill? To confirm credit card information Postmill will hold $2 and",
+        " be charged by Postmill? To confirm credit card information Postmill will hold $2 and release it immediately, you can cancel your ",
+        "ytime from settings without talking to a person Can I trust Postmill? Postmill is proudly open-source! We believe in an ethical an",
+        " settings without talking to a person Can I trust Postmill? Postmill is proudly open-source! We believe in an ethical and transpar",
+        "believe in an ethical and transparent culture, meaning that Postmill will live forever. You can check out the entire code or use i",
+        " the open-source repository, click here. What are channels? Postmill allows you to schedule your posts between different channels."
+      ],
+      "attributes": []
+    },
+    {
+      "page": "/setup",
+      "visible": [
+        "ks 8 VPN Move an existing organization (optional) Import a Postmill organization export into this empty workspace. You can also s"
+      ],
+      "attributes": []
+    }
+  ],
+  "leftoverClassification": {
+    "intended": [
+      "/settings/templates: Postmill Templates / templates.postmill.ai (separate service)",
+      "/billing: FAQ and marketing text (charged by Postmill, Can I trust Postmill, proudly open-source, Postmill allows you to schedule)"
+    ],
+    "MISSED_product_naming": [
+      "/settings and /settings/autopost: RSS autopost description: Postmill will publish new items for you (settings-nav.config.tsx, key autopost_description)",
+      "/settings/storage: provider card Postmill Storage and aria-label Postmill Storage icon (storage.tab.tsx, key postmill_storage)",
+      "/settings/developers: connect Postmill to your own tools; schedules posts on behalf of other Postmill users; Manage API keys for programmatic access to Postmill; connect Postmill MCP; OAuth app texts",
+      "/setup: Import a Postmill organization export (step-import.tsx; page is not on the SSO path)"
+    ]
+  },
+  "composerOpenedWithFixtureChannel": {
+    "path": "/posts/post",
+    "title": "SmartSocial",
+    "postmillOccurrences": 0
+  },
+  "agentPage": {
+    "note": "AI is not configured in the rig (no key), so the agent page shows the AI is not configured gate and the welcome message is never rendered; its text was checked in the English catalog instead"
+  },
+  "publicPreviewPage": {
+    "noStub": {
+      "title": "SmartSocial Preview",
+      "text": "Post not found",
+      "note": "the backend has no /public/posts/:id route in this build, so every id shows Post not found"
+    },
+    "withStubbedBackendRoute": {
+      "title": "SmartSocial Preview",
+      "text": "SmartSocial | Publication Date: December 20, 2026 10:00 AM | Stub Channel | @stub | MANUAL | Stub preview post for the brand check | Login / Register to add comments",
+      "postmill": 0,
+      "imgs": [
+        [
+          "/smartsocial/smartvid/icon-192.png",
+          192
+        ],
+        [
+          "/no-picture.jpg",
+          340
+        ],
+        [
+          "/_next/image?url=%2Ficons%2Fplatforms%2Fx.png&w=64&q=75",
+          32
+        ]
+      ],
+      "wm": true
+    }
+  },
+  "directVisitAuth": {
+    "title": "Open Social from SmartVideo",
+    "text": "Open Social from SmartVideo | Social has no separate sign-in. It opens from inside your SmartVideo account, so your existing sign-in is used. | Open it from the app you use: | SmartVideo AI | SmartVideo GO AI",
+    "navigation": [
+      "200 /auth",
+      "401 /sso/authorize",
+      "400 /sso/authorize",
+      "307 /",
+      "200 /auth",
+      "401 /sso/authorize",
+      "200 /p/cmxptpwld000c7d6kcee6xbc2",
+      "200 /p/cmxptpwld000c7d6kcee6xbc2"
+    ],
+    "cookies": [],
+    "postmillOccurrences": 0
+  },
+  "defaultGateCatalog": {
+    "social_providers_in_add_channel_catalog": "{\"social\":[],\"article\":[]}",
+    "integrations_list": "{\"integrations\":[]}"
+  }
+}

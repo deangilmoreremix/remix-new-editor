@@ -35,36 +35,9 @@ export function fileToDataUrl(file: Blob): Promise<string> {
   });
 }
 
-function decode(src: string, crossOrigin: boolean): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new window.Image();
-    if (crossOrigin) img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('The picture could not be loaded.'));
-    img.src = src;
-  });
-}
-
-/**
- * Loads a picture that is safe to export. data:/blob: URLs load directly; other URLs are loaded with CORS, then through
- * fetch as a fallback. A picture that only loads without CORS would taint the canvas, so it is refused.
- */
-export async function loadImage(src: string): Promise<HTMLImageElement> {
-  if (src.startsWith('data:') || src.startsWith('blob:')) return decode(src, false);
-  try {
-    return await decode(src, true);
-  } catch {
-    try {
-      const blob = await (await fetch(src)).blob();
-      if (!blob.type.startsWith('image/')) throw new Error('not an image');
-      return await decode(URL.createObjectURL(blob), false);
-    } catch {
-      throw new Error('This picture is hosted somewhere that does not allow editing it. Download it and upload it as a photo instead.');
-    }
-  }
-}
-
-export const naturalSize = (img: DrawableImage) => ({ w: (img.naturalWidth ?? (img.width as number)) || 1, h: (img.naturalHeight ?? (img.height as number)) || 1 });
+/** Picture loading is the shared thumbnail core's (src/lib/thumbnailCore/images.js), the same one Video Outreach uses. */
+export { loadImage } from '../../../../../../lib/thumbnailCore/images.js';
+export { naturalSize } from '../../../../../../lib/thumbnailCore/images.js';
 
 export { makeMeasure } from './measure';
 

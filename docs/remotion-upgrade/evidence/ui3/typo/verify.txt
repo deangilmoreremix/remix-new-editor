@@ -1,0 +1,42 @@
+PASS base: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.35 (case vs base MAD over frame 0.000)
+PASS font-anton: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=1.96 (case vs base MAD over frame 9.723)
+PASS font-playfair: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=1.98 (case vs base MAD over frame 8.346)
+PASS size-12: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=0.97 (case vs base MAD over frame 18.234)
+PASS size-5: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.58 (case vs base MAD over frame 10.558)
+PASS color-red: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=0.91 (case vs base MAD over frame 5.116)
+PASS outline-blue-thin: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.35 (case vs base MAD over frame 1.353)
+PASS outline-blue-thick: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.17 (case vs base MAD over frame 3.792)
+PASS outline-off: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.23 (case vs base MAD over frame 0.408)
+PASS shadow-none: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.34 (case vs base MAD over frame 0.060)
+PASS shadow-magenta: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.40 (case vs base MAD over frame 3.034)
+PASS bg-green: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=1.87 (case vs base MAD over frame 4.000)
+PASS ls-0: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.35 (case vs base MAD over frame 0.000)
+PASS ls-15: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.36 (case vs base MAD over frame 9.382)
+PASS ls-neg: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.29 (case vs base MAD over frame 7.409)
+PASS case-upper: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.78 (case vs base MAD over frame 9.973)
+PASS case-lower: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.33 (case vs base MAD over frame 3.840)
+PASS case-title: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=2.46 (case vs base MAD over frame 7.729)
+PASS combo: preview==export band MAD<=4 (anti-aliasing floor ~2.3) :: MAD=1.47 (case vs base MAD over frame 14.991)
+PASS font-anton: DOM family has Anton and export ink differs from base :: family="Capite Anton", "Capite IBM Plex Sans", "Personali ink=(185, 788, 1734, 979) base=(192, 796, 1728, 989)
+PASS font-playfair: DOM family has Playfair and export ink differs from base :: family="Capite Playfair Display", "Capite IBM Plex Sans", ink=(163, 800, 1592, 992) base=(192, 796, 1728, 989)
+PASS size-12: font px = 12% of frame height :: dom=129.6px want=129.6
+PASS size-12: export ink height scales with size :: ink h=426 base h=193 lines=3 base lines=2
+PASS size-5: font px = 5% of frame height :: dom=54.0px want=54.0
+PASS size-5: export ink height scales with size :: ink h=54 base h=193 lines=1 base lines=2
+PASS color-red: text red + spoken word green in export, no white text :: red=55570 green=5005 white=0
+PASS outline: blue pixel count grows with thickness (0.03em < 0.12em) :: thin=23397 thick=88239
+PASS outline-off: no outline pixels with the blue 12% outline switched off :: blue px=0 (same style with outline on: 88239)
+PASS outline thickness in px ~ strokeWidth*fontPx :: thin=3.0px want 2.6; thick=10.0px want 10.4
+PASS shadow-magenta: shadow offset to lower right ~ distance*fontPx :: right/bottom overhang dx=8 dy=8 want ~8.6
+PASS shadow-none: fewer soft-shadow pixels than base :: faint-pixel counts compared
+PASS bg-green: box drawn around the text :: green px=157929 bbox=(159, 783, 1761, 988) text union=(189,778,1731,994)
+PASS letter-spacing: DOM letter-spacing css px :: css=12.96px scale=2
+PASS letter-spacing: +15% widens ink, -4% narrows :: ink widths: -4%=1419 0=1536 +15%=1661 lines 2/2/2
+PASS case-upper: drawn text :: 'WE FIX HEATING AND COOLING THE SAME DAY YOU CALL US'
+PASS case-upper: export differs from base :: mean abs diff 9.973
+PASS case-lower: drawn text :: 'we fix heating and cooling the same day you call us'
+PASS case-lower: export differs from base :: mean abs diff 3.840
+PASS case-title: drawn text :: 'We Fix Heating And Cooling The Same Day You Call Us'
+PASS case-title: export differs from base (Title differs only in capitals) :: mean abs diff 7.729
+PASS combo: DOM family Oswald, uppercase, spacing, red outline pixels in export :: "Capite Oswald", "Capite IBM Plex Sans", red-outline px=110198
+41/41 passed

@@ -1,0 +1,225 @@
+{
+  "results": [
+    {
+      "label": "remix-pat",
+      "host": "https://app.smartvid.test:5602",
+      "sub": "user_pat_remix",
+      "popupOpened": true,
+      "companyPromptShown": false,
+      "popupClosed": true,
+      "popupUrls": [
+        "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC"
+      ],
+      "frameUrl": "https://social.smartvid.test:5601/setup",
+      "frameText": "Welcome — let's set up your workspace | A quick one-time setup to get Postmill ready. Only the LLM step is required — Postmill uses AI to help write posts, replies and media, so connect an AI provider ",
+      "cookies": [
+        {
+          "name": "auth",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "refresh_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "csrf_token",
+          "secure": true,
+          "httpOnly": false,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "i18next",
+          "secure": false,
+          "httpOnly": false,
+          "sameSite": "Lax",
+          "domain": "social.smartvid.test"
+        }
+      ]
+    },
+    {
+      "label": "go-pat",
+      "host": "https://go.smartvid.test:5603",
+      "sub": "user_pat_go",
+      "popupOpened": true,
+      "companyPromptShown": false,
+      "popupClosed": true,
+      "popupUrls": [
+        "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC"
+      ],
+      "frameUrl": "https://social.smartvid.test:5601/setup",
+      "frameText": "Welcome — let's set up your workspace | A quick one-time setup to get Postmill ready. Only the LLM step is required — Postmill uses AI to help write posts, replies and media, so connect an AI provider ",
+      "cookies": [
+        {
+          "name": "auth",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "refresh_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "csrf_token",
+          "secure": true,
+          "httpOnly": false,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "i18next",
+          "secure": false,
+          "httpOnly": false,
+          "sameSite": "Lax",
+          "domain": "social.smartvid.test"
+        }
+      ]
+    },
+    {
+      "label": "remix-sameid",
+      "host": "https://app.smartvid.test:5602",
+      "sub": "user_same_id",
+      "popupOpened": true,
+      "companyPromptShown": false,
+      "popupClosed": true,
+      "popupUrls": [
+        "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC"
+      ],
+      "frameUrl": "https://social.smartvid.test:5601/setup",
+      "frameText": "Welcome — let's set up your workspace | A quick one-time setup to get Postmill ready. Only the LLM step is required — Postmill uses AI to help write posts, replies and media, so connect an AI provider ",
+      "cookies": [
+        {
+          "name": "auth",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "refresh_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "csrf_token",
+          "secure": true,
+          "httpOnly": false,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "i18next",
+          "secure": false,
+          "httpOnly": false,
+          "sameSite": "Lax",
+          "domain": "social.smartvid.test"
+        }
+      ]
+    },
+    {
+      "label": "go-sameid",
+      "host": "https://go.smartvid.test:5603",
+      "sub": "user_same_id",
+      "popupOpened": true,
+      "companyPromptShown": false,
+      "popupClosed": true,
+      "popupUrls": [
+        "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC"
+      ],
+      "frameUrl": "https://social.smartvid.test:5601/setup",
+      "frameText": "Welcome — let's set up your workspace | A quick one-time setup to get Postmill ready. Only the LLM step is required — Postmill uses AI to help write posts, replies and media, so connect an AI provider ",
+      "cookies": [
+        {
+          "name": "auth",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "refresh_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "csrf_token",
+          "secure": true,
+          "httpOnly": false,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "i18next",
+          "secure": false,
+          "httpOnly": false,
+          "sameSite": "Lax",
+          "domain": "social.smartvid.test"
+        }
+      ]
+    },
+    {
+      "label": "remix-pat-second-login",
+      "host": "https://app.smartvid.test:5602",
+      "sub": "user_pat_remix",
+      "popupOpened": true,
+      "companyPromptShown": false,
+      "popupClosed": true,
+      "popupUrls": [
+        "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC"
+      ],
+      "frameUrl": "https://social.smartvid.test:5601/setup",
+      "frameText": "Welcome — let's set up your workspace | A quick one-time setup to get Postmill ready. Only the LLM step is required — Postmill uses AI to help write posts, replies and media, so connect an AI provider ",
+      "cookies": [
+        {
+          "name": "auth",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "refresh_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "csrf_token",
+          "secure": true,
+          "httpOnly": false,
+          "sameSite": "None",
+          "domain": ".smartvid.test"
+        },
+        {
+          "name": "i18next",
+          "secure": false,
+          "httpOnly": false,
+          "sameSite": "Lax",
+          "domain": "social.smartvid.test"
+        }
+      ]
+    }
+  ],
+  "users": [
+    "GENERIC|smartvid:user_pat_remix|user_pat_remix@smartvid.sso.smartvid.app",
+    "GENERIC|go:user_pat_go|user_pat_go@go.sso.smartvid.app",
+    "GENERIC|smartvid:user_same_id|user_same_id@smartvid.sso.smartvid.app",
+    "GENERIC|go:user_same_id|user_same_id@go.sso.smartvid.app"
+  ]
+}

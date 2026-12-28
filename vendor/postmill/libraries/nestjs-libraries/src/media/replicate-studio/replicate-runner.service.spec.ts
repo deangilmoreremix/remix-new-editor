@@ -1,0 +1,677 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { ProviderUpstreamError } from '@postmill-ai/provider-kernel';
+
+const mockSafeFetch = vi.fn();
+vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', () => ({
+  safeFetch: (url: string, init?: RequestInit) => mockSafeFetch(url, init),
+}));
+
+import { ReplicateRunnerService } from './replicate-runner.service';
+import { ReplicateCatalogService } from './replicate-catalog.service';
+
+function jsonResponse(body: unknown, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: new Headers({ 'content-type': 'application/json' }),
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  };
+}
+
+describe('ReplicateRunnerService', () => {
+  let runner: ReplicateRunnerService;
+  let mockCatalog: any;
+  let mockAiSettings: any;
+  let mockLifecycle: any;
+  let mockStorage: any;
+  let mockOrgMediaProviderSettings: any;
+  let mockFileService: any;
+  let mockVideoRender: any;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSafeFetch.mockReset();
+
+    mockCatalog = {
+      getReplicateKey: vi.fn().mockResolvedValue('test-key'),
+      getModel: vi.fn().mockResolvedValue({ versionId: 'community-version' }),
+    };
+
+    mockAiSettings = {
+      createMediaJob: vi.fn().mockResolvedValue({ id: 'job-1' }),
+      updateMediaJob: vi.fn().mockResolvedValue({}),
+      getMediaJobById: vi.fn().mockResolvedValue(null),
+    };
+
+    mockLifecycle = {
+      createPendingJob: vi.fn().mockResolvedValue({ id: 'job-1' }),
+      attachProviderJob: vi.fn().mockResolvedValue(undefined),
+      failJob: vi.fn().mockResolvedValue(undefined),
+      webhookUrlFor: vi.fn().mockReturnValue('https://api.example.com/webhook'),
+      completeJobWithBuffer: vi.fn().mockResolvedValue(true),
+    };
+
+    mockStorage = {
+      resolveAdapterForFolder: vi.fn().mockResolvedValue({
+        getFileUrl: vi.fn().mockReturnValue('https://public.example.com/file.png'),
+        readFile: vi.fn().mockResolvedValue(Buffer.from('file')),
+      }),
+      getLocalAdapterForOrg: vi.fn().mockResolvedValue({
+        getFileUrl: vi.fn().mockReturnValue('https://local.example.com/file.png'),
+        readFile: vi.fn().mockResolvedValue(Buffer.from('file')),
+      }),
+      assertWithinProviderQuota: vi.fn().mockResolvedValue(undefined),
+    };
+
+    mockOrgMediaProviderSettings = {};
+
+    mockFileService = {
+      getFileByPath: vi.fn().mockResolvedValue(null),
+      getFileById: vi.fn().mockResolvedValue({
+        id: 'file-1',
+        path: 'uploads/file.png',
+        folderId: 'folder-1',
+        organizationId: 'org1',
+      }),
+    };
+
+    mockVideoRender = {
+      enqueueMerge: vi.fn().mockResolvedValue({ jobId: 'merge-job-1' }),
+    };
+
+    runner = new ReplicateRunnerService(
+      mockCatalog as ReplicateCatalogService,
+      mockAiSettings,
+      mockLifecycle,
+      mockStorage,
+      mockOrgMediaProviderSettings,
+      mockFileService,
+      mockVideoRender,
+    );
+  });
+
+  describe('runSync', () => {
+    it('calls the official model URL without a version', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({
+          id: 'pred-1',
+          status: 'succeeded',
+          output: 'https://rep/out.png',
+        }),
+      );
+
+      const result = await runner.runSync('org1', '', {
+        modelId: 'black-forest-labs/flux-dev',
+        input: { prompt: 'cat' },
+        operation: 'image',
+      });
+
+      expect(result).toMatchObject({
+        status: 'succeeded',
+        kind: 'image',
+        urls: ['https://rep/out.png'],
+      });
+
+      const url = mockSafeFetch.mock.calls[0][0];
+      expect(url).toBe(
+        'https://api.replicate.com/v1/models/black-forest-labs/flux-dev/predictions',
+      );
+      const init = mockSafeFetch.mock.calls[0][1] as RequestInit;
+      const body = JSON.parse(init.body as string);
+      expect(body).not.toHaveProperty('version');
+      expect(init.headers).toMatchObject({
+        // Must stay under safeFetch's 30s budget — a longer hold is aborted
+        // client-side first, orphaning a running (billing) prediction.
+        Prefer: 'wait=25',
+        Authorization: 'Bearer test-key',
+      });
+    });
+
+    it('does not consume platform credits for image generation (BYOK)', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({
+          id: 'pred-1',
+          status: 'starting',
+        }),
+      );
+
+      const result = await runner.runSync(
+        'org1',
+        '',
+        {
+          modelId: 'black-forest-labs/flux-dev',
+          input: { prompt: 'cat' },
+          operation: 'image',
+        },
+        { creditType: 'ai_images' },
+      );
+
+      // No subscriptionService in this service; creditType is preserved in the job row only.
+      expect(result).toMatchObject({ status: 'pending', kind: 'image' });
+      expect(mockAiSettings.createMediaJob).toHaveBeenCalledWith(
+        expect.objectContaining({ creditType: 'ai_images' }),
+      );
+    });
+
+    it('resolves fileId inputs to public https URLs', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({
+          id: 'pred-1',
+          status: 'succeeded',
+          output: 'https://rep/out.png',
+        }),
+      );
+
+      await runner.runSync('org1', '', {
+        modelId: 'black-forest-labs/flux-dev',
+        input: { image: { fileId: 'file-1' } },
+        operation: 'image',
+      });
+
+      const init = mockSafeFetch.mock.calls[0][1] as RequestInit;
+      const body = JSON.parse(init.body as string);
+      expect(body.input.image).toBe('https://public.example.com/file.png');
+    });
+
+    it('throws ForbiddenException when file belongs to another org', async () => {
+      mockFileService.getFileById.mockResolvedValue({
+        id: 'file-1',
+        path: 'uploads/file.png',
+        folderId: 'folder-1',
+        organizationId: 'org2',
+      });
+
+      await expect(
+        runner.runSync('org1', '', {
+          modelId: 'black-forest-labs/flux-dev',
+          input: { image: { fileId: 'file-1' } },
+          operation: 'image',
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('1.5: rejects an off-allowlist modelId with BadRequestException (no provider call)', async () => {
+      await expect(
+        runner.runSync('org1', '', {
+          modelId: 'attacker/expensive-model',
+          input: { prompt: 'cat' },
+          operation: 'image',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it('extracts the preferred URL from an object output (named artifacts)', async () => {
+      // riffusion-style output shape — the sync path must not drop it either.
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({
+          id: 'pred-obj',
+          status: 'succeeded',
+          output: {
+            spectrogram: 'https://rep/spectrogram.jpg',
+            audio: 'https://rep/gen_sound.wav',
+          },
+        }),
+      );
+
+      const result = await runner.runSync('org1', '', {
+        modelId: 'black-forest-labs/flux-dev',
+        input: { prompt: 'cat' },
+        operation: 'image',
+      });
+
+      expect(result).toMatchObject({
+        status: 'succeeded',
+        kind: 'image',
+        urls: ['https://rep/gen_sound.wav'],
+      });
+    });
+  });
+
+  describe('runAsync', () => {
+    it('calls the community predictions URL with a version', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({ id: 'pred-2', status: 'starting' }),
+      );
+
+      const result = await runner.runAsync(
+        'org1',
+        '',
+        {
+          modelId: 'arielreplicate/robust_video_matting',
+          versionId: 'v-community',
+          input: { prompt: 'cat' },
+          operation: 'video',
+          folderId: 'folder-1',
+        },
+        { creditType: 'ai_videos' },
+      );
+
+      expect(result).toEqual({ jobId: 'job-1' });
+      const url = mockSafeFetch.mock.calls[0][0];
+      expect(url).toBe('https://api.replicate.com/v1/predictions');
+      const init = mockSafeFetch.mock.calls[0][1] as RequestInit;
+      const body = JSON.parse(init.body as string);
+      expect(body.version).toBe('v-community');
+    });
+
+    it('truncates over-long riffusion prompts (77-token CLIP cap) before posting', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({ id: 'pred-3', status: 'starting' }),
+      );
+
+      const longPrompt = 'x'.repeat(400);
+      await runner.runAsync('org1', '', {
+        modelId: 'riffusion/riffusion',
+        versionId: 'v-riffusion',
+        input: { prompt_a: longPrompt, prompt_b: 'short', denoising: 0.75 },
+        operation: 'audio',
+      });
+
+      const init = mockSafeFetch.mock.calls[0][1] as RequestInit;
+      const body = JSON.parse(init.body as string);
+      expect(body.input.prompt_a).toBe('x'.repeat(300));
+      expect(body.input.prompt_b).toBe('short');
+      expect(body.input.denoising).toBe(0.75);
+    });
+
+    it('truncates over-long veo prompts (1024-char cap) before posting', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({ id: 'pred-veo', status: 'starting' }),
+      );
+
+      const longPrompt = 'x'.repeat(1500);
+      await runner.runAsync('org1', '', {
+        modelId: 'google/veo-3.1',
+        input: { prompt: longPrompt, aspect_ratio: '16:9' },
+        operation: 'video',
+      });
+
+      const init = mockSafeFetch.mock.calls[0][1] as RequestInit;
+      const body = JSON.parse(init.body as string);
+      expect(body.input.prompt).toBe('x'.repeat(1024));
+      expect(body.input.aspect_ratio).toBe('16:9');
+    });
+
+    it('throws ProviderUpstreamError with the verbatim upstream detail on a create-time 422', async () => {
+      // Was: plain `Error("Replicate run failed: …")` — masked as a 500 by the
+      // route catch-all instead of the 502 envelope naming Replicate.
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({ detail: 'input.prompt: too long' }, 422),
+      );
+
+      const err = await runner
+        .runAsync('org1', '', {
+          modelId: 'google/veo-3.1',
+          input: { prompt: 'cat' },
+          operation: 'video',
+        })
+        .catch((e) => e);
+
+      expect(err).toBeInstanceOf(ProviderUpstreamError);
+      expect(err.kind).toBe('invalid_request');
+      expect(err.message).toContain('Replicate');
+      expect(err.message).toContain('input.prompt: too long');
+    });
+
+    it('throws BadRequestException when a community model is missing a version', async () => {
+      mockCatalog.getModel.mockResolvedValue({ versionId: '' });
+      mockSafeFetch.mockResolvedValue(jsonResponse({}));
+
+      await expect(
+        runner.runAsync(
+          'org1',
+          '',
+          {
+            modelId: 'arielreplicate/robust_video_matting',
+            input: { prompt: 'cat' },
+            operation: 'video',
+          },
+          { creditType: 'ai_videos' },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('1.5: rejects an off-allowlist modelId with BadRequestException (no provider call)', async () => {
+      await expect(
+        runner.runAsync(
+          'org1',
+          '',
+          {
+            modelId: 'attacker/expensive-model',
+            versionId: 'v-x',
+            input: { prompt: 'cat' },
+            operation: 'video',
+          },
+          { creditType: 'ai_videos' },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+    });
+
+    it('fails the job row instead of orphaning it when the provider call throws', async () => {
+      // The job row is created before the provider call; a throw there (402
+      // billing, upstream outage, timeout) must not leave it 'pending' with
+      // no pending:// ref — the poller skips those and the frontend polls a
+      // job that can never resolve.
+      mockSafeFetch.mockRejectedValue(new Error('Replicate run failed: Insufficient credit'));
+
+      await expect(
+        runner.runAsync(
+          'org1',
+          '',
+          {
+            modelId: 'bytedance/seedance-1-pro',
+            versionId: 'v-1',
+            input: { prompt: 'cat' },
+            operation: 'video',
+          },
+          { creditType: 'ai_videos' },
+        ),
+      ).rejects.toThrow('Insufficient credit');
+
+      expect(mockLifecycle.failJob).toHaveBeenCalledWith(
+        { id: 'job-1' },
+        expect.stringContaining('Insufficient credit'),
+      );
+      expect(mockLifecycle.attachProviderJob).not.toHaveBeenCalled();
+    });
+
+    it('creates a pending job with metadata', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({ id: 'pred-3', status: 'starting' }),
+      );
+
+      await runner.runAsync(
+        'org1',        '',
+        {
+          modelId: 'black-forest-labs/flux-dev',
+          input: { prompt: 'cat' },
+          operation: 'image',
+          folderId: 'folder-1',
+        },
+        { creditType: 'ai_images' },
+      );
+
+      expect(mockLifecycle.createPendingJob).toHaveBeenCalledWith(
+        expect.objectContaining({
+          organizationId: 'org1',
+          provider: 'replicate',
+          operation: 'image',
+          model: 'black-forest-labs/flux-dev',
+          folderId: 'folder-1',
+          creditType: 'ai_images',
+        }),
+      );
+    });
+
+    it('stores the PROVIDER version on the job row, not the community model hash (prod regression cmvfpl5mr001xsyaew7n678pg)', async () => {
+      mockSafeFetch.mockResolvedValue(
+        jsonResponse({ id: 'pred-9', status: 'starting' }),
+      );
+
+      await runner.runAsync(
+        'org1',
+        '',
+        {
+          modelId: 'arielreplicate/robust_video_matting',
+          versionId: '8cf61ea-model-hash',
+          input: { prompt: 'cat' },
+          operation: 'video',
+        },
+        { creditType: 'ai_videos' },
+      );
+
+      // The lifecycle defaults a missing version to 'v1' — the kernel reads
+      // this column as the PROVIDER version when polling (media/replicate@v1),
+      // so a model hash here made community-model jobs unresolvable.
+      const arg = mockLifecycle.createPendingJob.mock.calls[0][0];
+      expect(arg.version ?? 'v1').toBe('v1');
+      expect(arg.version).not.toBe('8cf61ea-model-hash');
+
+      // …while the model hash still reaches Replicate as the dispatch version.
+      const init = mockSafeFetch.mock.calls[0][1] as RequestInit;
+      expect(JSON.parse(init.body as string).version).toBe('8cf61ea-model-hash');
+    });
+  });
+
+  describe('model input contracts', () => {
+    const runVideo = (modelId: string, input: Record<string, unknown>) =>
+      runner.runAsync('org1', '', { modelId, input, operation: 'video' });
+
+    beforeEach(() => {
+      mockSafeFetch.mockResolvedValue(jsonResponse({ id: 'pred-video', status: 'starting' }));
+    });
+
+    it.each([
+      ['google/veo-3.1', 4],
+      ['google/veo-3.1', '6'],
+      ['google/veo-3.1', 8],
+      ['bytedance/seedance-1-pro', 5],
+      ['bytedance/seedance-1-pro', '10'],
+      ['kwaivgi/kling-v2.5-turbo-pro', 5],
+      ['kwaivgi/kling-v2.5-turbo-pro', 10],
+    ])('accepts %s duration %s before creating a job', async (modelId, duration) => {
+      await runVideo(modelId, { prompt: 'cat', duration });
+      expect(mockLifecycle.createPendingJob).toHaveBeenCalledTimes(1);
+      expect(mockSafeFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['google/veo-3.1', 5],
+      ['bytedance/seedance-1-pro', 6],
+      ['kwaivgi/kling-v2.5-turbo-pro', 2],
+      ['minimax/video-01', 6],
+    ])('rejects %s duration %s before job creation or provider access', async (modelId, duration) => {
+      await expect(runVideo(modelId, { prompt: 'cat', duration })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(mockCatalog.getReplicateKey).not.toHaveBeenCalled();
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it('does not fabricate an upstream duration for Video-01', async () => {
+      await runVideo('minimax/video-01', { prompt: 'cat' });
+      const body = JSON.parse(mockSafeFetch.mock.calls[0][1].body as string);
+      expect(body.input).toEqual({ prompt: 'cat' });
+      expect(body.input).not.toHaveProperty('duration');
+    });
+
+    it('rejects a legacy invalid Seedance media default before any job or provider fetch', async () => {
+      await expect(
+        runVideo('bytedance/seedance-1-pro', { prompt: 'cat', duration: 6 }),
+      ).rejects.toThrow('duration must be 5 or 10 seconds');
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it('resolves a real reference_images array recursively and preserves item order', async () => {
+      mockFileService.getFileById.mockImplementation(async (_orgId: string, fileId: string) => ({
+        id: fileId,
+        path: `uploads/${fileId}.png`,
+        folderId: 'folder-1',
+        organizationId: 'org1',
+      }));
+      mockStorage.resolveAdapterForFolder.mockResolvedValue({
+        getFileUrl: vi.fn((path: string) => `https://public.example.com/${path}`),
+      });
+
+      await runVideo('google/veo-3.1', {
+        prompt: 'cat',
+        aspect_ratio: '16:9',
+        duration: 8,
+        reference_images: [{ fileId: 'one' }, { fileId: 'two' }, { fileId: 'three' }],
+      });
+
+      const body = JSON.parse(mockSafeFetch.mock.calls[0][1].body as string);
+      expect(body.input.reference_images).toEqual([
+        'https://public.example.com/uploads/one.png',
+        'https://public.example.com/uploads/two.png',
+        'https://public.example.com/uploads/three.png',
+      ]);
+      expect(mockFileService.getFileById).toHaveBeenCalledTimes(3);
+    });
+
+    it('enforces org ownership for every nested reference file before job creation', async () => {
+      mockFileService.getFileById.mockImplementation(async (_orgId: string, fileId: string) => ({
+        id: fileId,
+        path: `uploads/${fileId}.png`,
+        folderId: 'folder-1',
+        organizationId: fileId === 'foreign' ? 'org2' : 'org1',
+      }));
+
+      await expect(
+        runVideo('google/veo-3.1', {
+          prompt: 'cat',
+          aspect_ratio: '16:9',
+          duration: 8,
+          reference_images: [{ fileId: 'mine' }, { fileId: 'foreign' }],
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['a scalar', 'https://cdn.example.com/one.png'],
+      ['four items', ['1', '2', '3', '4']],
+    ])('rejects %s reference_images input', async (_label, references) => {
+      await expect(
+        runVideo('google/veo-3.1', {
+          prompt: 'cat',
+          aspect_ratio: '16:9',
+          duration: 8,
+          reference_images: references,
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['9:16', 8],
+      ['16:9', 6],
+    ])('rejects reference mode with aspect %s and duration %s', async (aspect, duration) => {
+      await expect(
+        runVideo('google/veo-3.1', {
+          prompt: 'cat',
+          aspect_ratio: aspect,
+          duration,
+          reference_images: ['https://cdn.example.com/one.png'],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it('rejects a last-frame transition combined with references instead of silently ignoring it', async () => {
+      await expect(
+        runVideo('google/veo-3.1', {
+          prompt: 'cat',
+          aspect_ratio: '16:9',
+          duration: 8,
+          reference_images: ['https://cdn.example.com/one.png'],
+          last_frame: 'https://cdn.example.com/last.png',
+        }),
+      ).rejects.toThrow('cannot be combined');
+      expect(mockLifecycle.createPendingJob).not.toHaveBeenCalled();
+      expect(mockSafeFetch).not.toHaveBeenCalled();
+    });
+
+    it.each([[], null])('treats empty/null references as unset (%s)', async (references) => {
+      await runVideo('google/veo-3.1', {
+        prompt: 'cat',
+        aspect_ratio: '9:16',
+        duration: 6,
+        reference_images: references,
+      });
+      const body = JSON.parse(mockSafeFetch.mock.calls[0][1].body as string);
+      expect(body.input).not.toHaveProperty('reference_images');
+      expect(body.input.aspect_ratio).toBe('9:16');
+      expect(body.input.duration).toBe(6);
+    });
+  });
+
+  describe('getJob', () => {
+    const jobRow = (over: Record<string, unknown> = {}) => ({
+      id: 'job-1',
+      organizationId: 'org1',
+      operation: 'video',
+      status: 'failed',
+      artifactUrl: null,
+      error: 'NSFW content detected',
+      ...over,
+    });
+
+    it('returns the real failure reason for a failed job', async () => {
+      mockAiSettings.getMediaJobById.mockResolvedValue(jobRow());
+
+      const result = await runner.getJob('org1', 'job-1');
+
+      expect(result).toEqual({
+        status: 'failed',
+        result: null,
+        error: 'NSFW content detected',
+      });
+    });
+
+    it('returns the artifact urls and a null error for a completed job', async () => {
+      mockAiSettings.getMediaJobById.mockResolvedValue(
+        jobRow({ status: 'completed', artifactUrl: '/uploads/x.mp4', error: null }),
+      );
+
+      const result = await runner.getJob('org1', 'job-1');
+
+      expect(result).toEqual({
+        status: 'completed',
+        result: {
+          kind: 'video',
+          urls: ['/uploads/x.mp4'],
+          fileId: null,
+          fileType: null,
+          metadata: null,
+        },
+        error: null,
+      });
+    });
+
+    it('returns canonical playback metadata without internal provider fields', async () => {
+      mockAiSettings.getMediaJobById.mockResolvedValue(
+        jobRow({ status: 'completed', artifactUrl: '/uploads/x.mp4', error: null }),
+      );
+      mockFileService.getFileByPath.mockResolvedValue({
+        id: 'file-9',
+        type: 'video',
+        path: '/uploads/x.mp4',
+        metadata: {
+          dimensions: { width: 720, height: 1280 },
+          durationMs: 8000,
+          mime: 'video/mp4',
+          prompt: 'private prompt',
+          provider: 'internal provider detail',
+        },
+      });
+
+      const result = await runner.getJob('org1', 'job-1');
+
+      expect(mockFileService.getFileByPath).toHaveBeenCalledWith('org1', '/uploads/x.mp4');
+      expect(result.result).toEqual({
+        kind: 'video',
+        urls: ['/uploads/x.mp4'],
+        fileId: 'file-9',
+        fileType: 'video',
+        metadata: {
+          dimensions: { width: 720, height: 1280 },
+          durationMs: 8000,
+          mime: 'video/mp4',
+        },
+      });
+    });
+  });
+});

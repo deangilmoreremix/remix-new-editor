@@ -1,0 +1,2819 @@
+{
+  "upstream": {
+    "repo": "postmill-ai/postmill-app",
+    "commit": "21505377e1fdb4560b26856d86c9ab19465953c4"
+  },
+  "total": 428,
+  "byCategory": {
+    "AGENT": 10,
+    "AGENTDOC": 13,
+    "AGENTTOOL": 37,
+    "API": 69,
+    "MEDIAPROVIDERUI": 35,
+    "MEDIATOOL": 6,
+    "PLATFORM": 6,
+    "PROV-AI": 31,
+    "PROV-AUTH": 10,
+    "PROV-COMMS": 5,
+    "PROV-CONTENTPACK": 4,
+    "PROV-EMAIL": 7,
+    "PROV-MEDIA": 37,
+    "PROV-PAYMENTS": 4,
+    "PROV-SHORTLINK": 20,
+    "PROV-SOCIAL": 45,
+    "PROV-STORAGE": 14,
+    "PROV-VPN": 16,
+    "UI": 33,
+    "WORKFLOW": 26
+  },
+  "entries": [
+    {
+      "id": "PM-AGENT-agent-graph",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/agent/agent.graph.service.ts"
+    },
+    {
+      "id": "PM-AGENT-analytics.agent",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/analytics.agent.ts"
+    },
+    {
+      "id": "PM-AGENT-comms-surface",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/comms-surface.ts"
+    },
+    {
+      "id": "PM-AGENT-content.agent",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/content.agent.ts"
+    },
+    {
+      "id": "PM-AGENT-mastra-service",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/mastra.service.ts"
+    },
+    {
+      "id": "PM-AGENT-mcp-server",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/start.mcp.ts"
+    },
+    {
+      "id": "PM-AGENT-media.agent",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/media.agent.ts"
+    },
+    {
+      "id": "PM-AGENT-ops.agent",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/ops.agent.ts"
+    },
+    {
+      "id": "PM-AGENT-resolve-org-context",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/resolve-org-context.ts"
+    },
+    {
+      "id": "PM-AGENT-specialist-tool-subset",
+      "category": "AGENT",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/agents/specialist-tool-subset.ts"
+    },
+    {
+      "id": "PM-AGENTDOC-backend",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/backend.md"
+    },
+    {
+      "id": "PM-AGENTDOC-billing",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/billing.md"
+    },
+    {
+      "id": "PM-AGENTDOC-campaigns",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/campaigns.md"
+    },
+    {
+      "id": "PM-AGENTDOC-database",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/database.md"
+    },
+    {
+      "id": "PM-AGENTDOC-frontend",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/frontend.md"
+    },
+    {
+      "id": "PM-AGENTDOC-jobs",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/jobs.md"
+    },
+    {
+      "id": "PM-AGENTDOC-libraries",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/libraries.md"
+    },
+    {
+      "id": "PM-AGENTDOC-notifications",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/notifications.md"
+    },
+    {
+      "id": "PM-AGENTDOC-README",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/README.md"
+    },
+    {
+      "id": "PM-AGENTDOC-security",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/security.md"
+    },
+    {
+      "id": "PM-AGENTDOC-testing",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/testing.md"
+    },
+    {
+      "id": "PM-AGENTDOC-ui-standards",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/ui-standards.md"
+    },
+    {
+      "id": "PM-AGENTDOC-video-rendering",
+      "category": "AGENTDOC",
+      "upstreamPath": "agents/video-rendering.md"
+    },
+    {
+      "id": "PM-AGENTTOOL-analytics.best-time",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/analytics.best-time.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-analytics.overview",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/analytics.overview.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-analytics.post",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/analytics.post.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-analytics.recommendations",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/analytics.recommendations.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-analytics.watchlist",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/analytics.watchlist.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-brand.memory.reindex",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/brand.memory.reindex.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-brand.memory.search",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/brand.memory.search.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-brand.profile",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/brand.profile.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-campaign.create",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/campaign.create.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-campaign.dashboard",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/campaign.dashboard.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-campaign.tag",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/campaign.tag.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-campaign.update",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/campaign.update.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-comments.inbox",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/comments.inbox.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-comments.reply",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/comments.reply.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-designer.design",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/designer.design.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-files.search",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/files.search.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-generate.content",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/generate.content.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-generate.image",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/generate.image.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-generate.video",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/generate.video.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-integration.list",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-integration.schedule.post",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-integration.trigger",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/integration.trigger.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-integration.validation",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/integration.validation.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-media.job.status",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/media.job.status.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-media.models",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/media.models.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-media.providers",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/media.providers.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-media.studio.generate",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/media.studio.generate.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-posts.approve",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-posts.delete",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/posts.delete.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-posts.get",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/posts.get.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-posts.list",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-posts.reschedule",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-rag.search",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/rag.search.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-run.content.pipeline",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/run.content.pipeline.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-run.generator",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/run.generator.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-stock.search",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/stock.search.tool.ts"
+    },
+    {
+      "id": "PM-AGENTTOOL-upload.from.url",
+      "category": "AGENTTOOL",
+      "upstreamPath": "libraries/nestjs-libraries/src/chat/tools/upload.from.url.tool.ts"
+    },
+    {
+      "id": "PM-API-admin-defaults",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/admin-defaults.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-admin-notifications",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/admin-notifications.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-admin.orgs",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/admin.orgs.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-ai-designer",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/ai-designer.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-ai-moderate",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/ai-moderate.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-ai-settings",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/ai-settings.controller.ts",
+      "routes": 12
+    },
+    {
+      "id": "PM-API-ai-user",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/ai-user.controller.ts",
+      "routes": 22
+    },
+    {
+      "id": "PM-API-announcements",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/announcements.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-api-keys",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/api-keys.controller.ts",
+      "routes": 4
+    },
+    {
+      "id": "PM-API-approved-apps",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/approved-apps.controller.ts",
+      "routes": 4
+    },
+    {
+      "id": "PM-API-auth",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/auth.controller.ts",
+      "routes": 12
+    },
+    {
+      "id": "PM-API-autopost",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/autopost.controller.ts",
+      "routes": 6
+    },
+    {
+      "id": "PM-API-billing",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/billing.controller.ts",
+      "routes": 21
+    },
+    {
+      "id": "PM-API-brands",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/brands.controller.ts",
+      "routes": 5
+    },
+    {
+      "id": "PM-API-campaigns",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/campaigns.controller.ts",
+      "routes": 29
+    },
+    {
+      "id": "PM-API-channel-config.per-tenant",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/channel-config.per-tenant.controller.ts",
+      "routes": 7
+    },
+    {
+      "id": "PM-API-comms-oauth",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/comms-oauth.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-comms-settings",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/comms-settings.controller.ts",
+      "routes": 11
+    },
+    {
+      "id": "PM-API-comms-webhooks",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/comms-webhooks.controller.ts",
+      "routes": 2
+    },
+    {
+      "id": "PM-API-content-pack",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/content-pack.controller.ts",
+      "routes": 7
+    },
+    {
+      "id": "PM-API-copilot",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/copilot.controller.ts",
+      "routes": 4
+    },
+    {
+      "id": "PM-API-dashboard",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/dashboard.controller.ts",
+      "routes": 8
+    },
+    {
+      "id": "PM-API-deepgram",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/deepgram.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-design",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/design.controller.ts",
+      "routes": 44
+    },
+    {
+      "id": "PM-API-design-share",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/design-share.controller.ts",
+      "routes": 5
+    },
+    {
+      "id": "PM-API-email-webhooks",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/email-webhooks.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-enterprise",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/enterprise.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-federation",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/federation.controller.ts",
+      "routes": 8
+    },
+    {
+      "id": "PM-API-files",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/files.controller.ts",
+      "routes": 26
+    },
+    {
+      "id": "PM-API-health",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/health.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-heygen",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/heygen.controller.ts",
+      "routes": 10
+    },
+    {
+      "id": "PM-API-integrations",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/integrations.controller.ts",
+      "routes": 20
+    },
+    {
+      "id": "PM-API-media",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/media.controller.ts",
+      "routes": 38
+    },
+    {
+      "id": "PM-API-media-defaults",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/media-defaults.controller.ts",
+      "routes": 4
+    },
+    {
+      "id": "PM-API-media-jobs-webhook",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/media-jobs-webhook.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-media-provider",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/media-provider.controller.ts",
+      "routes": 7
+    },
+    {
+      "id": "PM-API-media-studio",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/media-studio.controller.ts",
+      "routes": 4
+    },
+    {
+      "id": "PM-API-meta-callbacks",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/meta-callbacks.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-monitor",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/monitor.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-no.auth.integrations",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/no.auth.integrations.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-notifications",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/notifications.controller.ts",
+      "routes": 8
+    },
+    {
+      "id": "PM-API-oauth",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/oauth.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-oauth-app",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/oauth-app.controller.ts",
+      "routes": 5
+    },
+    {
+      "id": "PM-API-org-ai-settings",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/org-ai-settings.controller.ts",
+      "routes": 12
+    },
+    {
+      "id": "PM-API-org-import",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/org-import.controller.ts",
+      "routes": 5
+    },
+    {
+      "id": "PM-API-org-portability",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/org-portability.controller.ts",
+      "routes": 5
+    },
+    {
+      "id": "PM-API-org-shortlink-settings",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/org-shortlink-settings.controller.ts",
+      "routes": 9
+    },
+    {
+      "id": "PM-API-org-vpn-settings",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/org-vpn-settings.controller.ts",
+      "routes": 5
+    },
+    {
+      "id": "PM-API-organizations",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/organizations.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-payments.webhooks",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/payments.webhooks.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-posts",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/posts.controller.ts",
+      "routes": 30
+    },
+    {
+      "id": "PM-API-providers",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/providers.controller.ts",
+      "routes": 6
+    },
+    {
+      "id": "PM-API-public",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/public.controller.ts",
+      "routes": 3
+    },
+    {
+      "id": "PM-API-public-catalog",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/public-catalog.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-rag",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/rag.controller.ts",
+      "routes": 10
+    },
+    {
+      "id": "PM-API-replicate-studio",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/replicate-studio.controller.ts",
+      "routes": 11
+    },
+    {
+      "id": "PM-API-roles",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/roles.controller.ts",
+      "routes": 8
+    },
+    {
+      "id": "PM-API-root",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/root.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-sets",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/sets.controller.ts",
+      "routes": 4
+    },
+    {
+      "id": "PM-API-settings",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/settings.controller.ts",
+      "routes": 7
+    },
+    {
+      "id": "PM-API-setup",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/setup.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-signature",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/signature.controller.ts",
+      "routes": 7
+    },
+    {
+      "id": "PM-API-social-comments",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/social-comments.controller.ts",
+      "routes": 12
+    },
+    {
+      "id": "PM-API-stock-media",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/stock-media.controller.ts",
+      "routes": 8
+    },
+    {
+      "id": "PM-API-storage",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/storage.controller.ts",
+      "routes": 15
+    },
+    {
+      "id": "PM-API-stripe",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/stripe.controller.ts",
+      "routes": 1
+    },
+    {
+      "id": "PM-API-template-store",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/template-store.controller.ts",
+      "routes": 13
+    },
+    {
+      "id": "PM-API-users",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/users.controller.ts",
+      "routes": 21
+    },
+    {
+      "id": "PM-API-webhooks",
+      "category": "API",
+      "upstreamPath": "apps/backend/src/api/routes/webhooks.controller.ts",
+      "routes": 6
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-azure",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/azure"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-bedrock",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/bedrock"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-black-forest-labs",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/black-forest-labs"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-deepgram",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/deepgram"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-deepinfra",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/deepinfra"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-did",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/did"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-elevenlabs",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/elevenlabs"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-fal",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/fal"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-fireworks",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/fireworks"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-gateway",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/gateway"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-genviral",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/genviral"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-google-ai",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/google-ai"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-groq",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/groq"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-hedra",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/hedra"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-heygen",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/heygen"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-higgsfield",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/higgsfield"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-ideogram",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/ideogram"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-leonardo",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/leonardo"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-ltx",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/ltx"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-luma",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/luma"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-minimax",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/minimax"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-openai",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/openai"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-openrouter",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/openrouter"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-qwen",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/qwen"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-recraft",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/recraft"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-reelfarm",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/reelfarm"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-replicate",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/replicate"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-runway",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/runway"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-siliconflow",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/siliconflow"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-suno",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/suno"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-tavus",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/tavus"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-togetherai",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/togetherai"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-vertex",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/vertex"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-wan",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/wan"
+    },
+    {
+      "id": "PM-MEDIAPROVIDERUI-xai",
+      "category": "MEDIAPROVIDERUI",
+      "upstreamPath": "apps/frontend/src/components/media-tools/xai"
+    },
+    {
+      "id": "PM-MEDIATOOL-ai-designer",
+      "category": "MEDIATOOL",
+      "upstreamPath": "apps/frontend/src/components/media-tools/ai-designer"
+    },
+    {
+      "id": "PM-MEDIATOOL-designer",
+      "category": "MEDIATOOL",
+      "upstreamPath": "apps/frontend/src/components/media-tools/designer"
+    },
+    {
+      "id": "PM-MEDIATOOL-kling-ai",
+      "category": "MEDIATOOL",
+      "upstreamPath": "apps/frontend/src/components/media-tools/kling-ai"
+    },
+    {
+      "id": "PM-MEDIATOOL-pika",
+      "category": "MEDIATOOL",
+      "upstreamPath": "apps/frontend/src/components/media-tools/pika"
+    },
+    {
+      "id": "PM-MEDIATOOL-stability-ai",
+      "category": "MEDIATOOL",
+      "upstreamPath": "apps/frontend/src/components/media-tools/stability-ai"
+    },
+    {
+      "id": "PM-MEDIATOOL-studio-kit",
+      "category": "MEDIATOOL",
+      "upstreamPath": "apps/frontend/src/components/media-tools/studio-kit"
+    },
+    {
+      "id": "PM-PLATFORM-browser-extension",
+      "category": "PLATFORM",
+      "upstreamPath": "apps/extension"
+    },
+    {
+      "id": "PM-PLATFORM-cli-commands",
+      "category": "PLATFORM",
+      "upstreamPath": "apps/commands"
+    },
+    {
+      "id": "PM-PLATFORM-e2e-tests",
+      "category": "PLATFORM",
+      "upstreamPath": "e2e"
+    },
+    {
+      "id": "PM-PLATFORM-i18n",
+      "category": "PLATFORM",
+      "upstreamPath": "i18n.json"
+    },
+    {
+      "id": "PM-PLATFORM-openapi",
+      "category": "PLATFORM",
+      "upstreamPath": "openapi.yml"
+    },
+    {
+      "id": "PM-PLATFORM-sdk",
+      "category": "PLATFORM",
+      "upstreamPath": "apps/sdk"
+    },
+    {
+      "id": "PM-PROV-AI-anthropic",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/anthropic",
+      "domain": "ai",
+      "providerId": "anthropic",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-apertus",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/apertus",
+      "domain": "ai",
+      "providerId": "apertus",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-azure",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/azure",
+      "domain": "ai",
+      "providerId": "azure",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-bedrock",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/bedrock",
+      "domain": "ai",
+      "providerId": "bedrock",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-bitdeer",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/bitdeer",
+      "domain": "ai",
+      "providerId": "bitdeer",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-cohere",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/cohere",
+      "domain": "ai",
+      "providerId": "cohere",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-deepinfra",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/deepinfra",
+      "domain": "ai",
+      "providerId": "deepinfra",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-deepseek",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/deepseek",
+      "domain": "ai",
+      "providerId": "deepseek",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-demonroute",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/demonroute",
+      "domain": "ai",
+      "providerId": "demonroute",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-fireworks",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/fireworks",
+      "domain": "ai",
+      "providerId": "fireworks",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-gateway",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/gateway",
+      "domain": "ai",
+      "providerId": "gateway",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-gmihub",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/gmihub",
+      "domain": "ai",
+      "providerId": "gmihub",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-google",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/google",
+      "domain": "ai",
+      "providerId": "google",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-groq",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/groq",
+      "domain": "ai",
+      "providerId": "groq",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-kimi",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/kimi",
+      "domain": "ai",
+      "providerId": "kimi",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-lightning",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/lightning",
+      "domain": "ai",
+      "providerId": "lightning",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-meta-llama",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/meta-llama",
+      "domain": "ai",
+      "providerId": "meta-llama",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-minimax",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/minimax",
+      "domain": "ai",
+      "providerId": "minimax",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-mistral",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/mistral",
+      "domain": "ai",
+      "providerId": "mistral",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-nvidia",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/nvidia",
+      "domain": "ai",
+      "providerId": "nvidia",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-openai",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/openai",
+      "domain": "ai",
+      "providerId": "openai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-openai-compatible",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/openai-compatible",
+      "domain": "ai",
+      "providerId": "openai-compatible",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-openrouter",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/openrouter",
+      "domain": "ai",
+      "providerId": "openrouter",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-perplexity",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/perplexity",
+      "domain": "ai",
+      "providerId": "perplexity",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-qwen",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/qwen",
+      "domain": "ai",
+      "providerId": "qwen",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-siliconflow",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/siliconflow",
+      "domain": "ai",
+      "providerId": "siliconflow",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-togetherai",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/togetherai",
+      "domain": "ai",
+      "providerId": "togetherai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-vertex",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/vertex",
+      "domain": "ai",
+      "providerId": "vertex",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-vultr",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/vultr",
+      "domain": "ai",
+      "providerId": "vultr",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-xai",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/xai",
+      "domain": "ai",
+      "providerId": "xai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AI-zai",
+      "category": "PROV-AI",
+      "upstreamPath": "libraries/providers/zai",
+      "domain": "ai",
+      "providerId": "zai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-apple",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/apple",
+      "domain": "auth",
+      "providerId": "apple",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-facebook",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/facebook",
+      "domain": "auth",
+      "providerId": "facebook",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-generic",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/generic",
+      "domain": "auth",
+      "providerId": "generic",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-github",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/github",
+      "domain": "auth",
+      "providerId": "github",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-google",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/google",
+      "domain": "auth",
+      "providerId": "google",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-linkedin",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/linkedin",
+      "domain": "auth",
+      "providerId": "linkedin",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-local",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/local",
+      "domain": "auth",
+      "providerId": "local",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-wallet",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/wallet",
+      "domain": "auth",
+      "providerId": "wallet",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-wrapcast-farcaster",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/wrapcast",
+      "domain": "auth",
+      "providerId": "farcaster",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-AUTH-x",
+      "category": "PROV-AUTH",
+      "upstreamPath": "libraries/providers/x",
+      "domain": "auth",
+      "providerId": "x",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-COMMS-discord",
+      "category": "PROV-COMMS",
+      "upstreamPath": "libraries/providers/discord",
+      "domain": "comms",
+      "providerId": "discord",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-COMMS-line",
+      "category": "PROV-COMMS",
+      "upstreamPath": "libraries/providers/line",
+      "domain": "comms",
+      "providerId": "line",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-COMMS-matrix",
+      "category": "PROV-COMMS",
+      "upstreamPath": "libraries/providers/matrix",
+      "domain": "comms",
+      "providerId": "matrix",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-COMMS-slack",
+      "category": "PROV-COMMS",
+      "upstreamPath": "libraries/providers/slack",
+      "domain": "comms",
+      "providerId": "slack",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-COMMS-telegram",
+      "category": "PROV-COMMS",
+      "upstreamPath": "libraries/providers/telegram",
+      "domain": "comms",
+      "providerId": "telegram",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-CONTENTPACK-adobe-stock",
+      "category": "PROV-CONTENTPACK",
+      "upstreamPath": "libraries/providers/adobe-stock",
+      "domain": "contentpack",
+      "providerId": "adobe-stock",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-CONTENTPACK-envato",
+      "category": "PROV-CONTENTPACK",
+      "upstreamPath": "libraries/providers/envato",
+      "domain": "contentpack",
+      "providerId": "envato",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-CONTENTPACK-magnific",
+      "category": "PROV-CONTENTPACK",
+      "upstreamPath": "libraries/providers/magnific",
+      "domain": "contentpack",
+      "providerId": "magnific",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-CONTENTPACK-vecteezy",
+      "category": "PROV-CONTENTPACK",
+      "upstreamPath": "libraries/providers/vecteezy",
+      "domain": "contentpack",
+      "providerId": "vecteezy",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-empty",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/empty",
+      "domain": "email",
+      "providerId": "empty",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-mailgun",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/mailgun",
+      "domain": "email",
+      "providerId": "mailgun",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-postmark",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/postmark",
+      "domain": "email",
+      "providerId": "postmark",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-resend",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/resend",
+      "domain": "email",
+      "providerId": "resend",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-sendgrid",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/sendgrid",
+      "domain": "email",
+      "providerId": "sendgrid",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-ses",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/ses",
+      "domain": "email",
+      "providerId": "ses",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-EMAIL-smtp",
+      "category": "PROV-EMAIL",
+      "upstreamPath": "libraries/providers/smtp",
+      "domain": "email",
+      "providerId": "smtp",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-azure",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/azure",
+      "domain": "media",
+      "providerId": "azure",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-bedrock",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/bedrock",
+      "domain": "media",
+      "providerId": "bedrock",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-black-forest-labs",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/black-forest-labs",
+      "domain": "media",
+      "providerId": "black-forest-labs",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-deepgram",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/deepgram",
+      "domain": "media",
+      "providerId": "deepgram",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-deepinfra",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/deepinfra",
+      "domain": "media",
+      "providerId": "deepinfra",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-did",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/did",
+      "domain": "media",
+      "providerId": "did",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-elevenlabs",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/elevenlabs",
+      "domain": "media",
+      "providerId": "elevenlabs",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-fal",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/fal",
+      "domain": "media",
+      "providerId": "fal",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-fireworks",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/fireworks",
+      "domain": "media",
+      "providerId": "fireworks",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-gateway",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/gateway",
+      "domain": "media",
+      "providerId": "gateway",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-genviral",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/genviral",
+      "domain": "media",
+      "providerId": "genviral",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-google-ai-google",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/google-ai",
+      "domain": "media",
+      "providerId": "google",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-groq",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/groq",
+      "domain": "media",
+      "providerId": "groq",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-hedra",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/hedra",
+      "domain": "media",
+      "providerId": "hedra",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-heygen",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/heygen",
+      "domain": "media",
+      "providerId": "heygen",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-higgsfield",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/higgsfield",
+      "domain": "media",
+      "providerId": "higgsfield",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-ideogram",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/ideogram",
+      "domain": "media",
+      "providerId": "ideogram",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-kling",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/kling",
+      "domain": "media",
+      "providerId": "kling",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-leonardo",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/leonardo",
+      "domain": "media",
+      "providerId": "leonardo",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-ltx",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/ltx",
+      "domain": "media",
+      "providerId": "ltx",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-luma",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/luma",
+      "domain": "media",
+      "providerId": "luma",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-minimax",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/minimax",
+      "domain": "media",
+      "providerId": "minimax",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-openai",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/openai",
+      "domain": "media",
+      "providerId": "openai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-openrouter",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/openrouter",
+      "domain": "media",
+      "providerId": "openrouter",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-qwen",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/qwen",
+      "domain": "media",
+      "providerId": "qwen",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-recraft",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/recraft",
+      "domain": "media",
+      "providerId": "recraft",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-reelfarm",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/reelfarm",
+      "domain": "media",
+      "providerId": "reelfarm",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-replicate",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/replicate",
+      "domain": "media",
+      "providerId": "replicate",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-runway",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/runway",
+      "domain": "media",
+      "providerId": "runway",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-siliconflow",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/siliconflow",
+      "domain": "media",
+      "providerId": "siliconflow",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-stability-stability-ai",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/stability",
+      "domain": "media",
+      "providerId": "stability-ai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-suno",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/suno",
+      "domain": "media",
+      "providerId": "suno",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-tavus",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/tavus",
+      "domain": "media",
+      "providerId": "tavus",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-togetherai",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/togetherai",
+      "domain": "media",
+      "providerId": "togetherai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-vertex",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/vertex",
+      "domain": "media",
+      "providerId": "vertex",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-wan",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/wan",
+      "domain": "media",
+      "providerId": "wan",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-MEDIA-xai",
+      "category": "PROV-MEDIA",
+      "upstreamPath": "libraries/providers/xai",
+      "domain": "media",
+      "providerId": "xai",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-PAYMENTS-apple",
+      "category": "PROV-PAYMENTS",
+      "upstreamPath": "libraries/providers/apple",
+      "domain": "payments",
+      "providerId": "apple",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-PAYMENTS-google",
+      "category": "PROV-PAYMENTS",
+      "upstreamPath": "libraries/providers/google",
+      "domain": "payments",
+      "providerId": "google",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-PAYMENTS-paypal",
+      "category": "PROV-PAYMENTS",
+      "upstreamPath": "libraries/providers/paypal",
+      "domain": "payments",
+      "providerId": "paypal",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-PAYMENTS-stripe",
+      "category": "PROV-PAYMENTS",
+      "upstreamPath": "libraries/providers/stripe",
+      "domain": "payments",
+      "providerId": "stripe",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-bitly",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/bitly",
+      "domain": "shortlink",
+      "providerId": "bitly",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-blink",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/blink",
+      "domain": "shortlink",
+      "providerId": "blink",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-cleanuri",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/cleanuri",
+      "domain": "shortlink",
+      "providerId": "cleanuri",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-cuttly",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/cuttly",
+      "domain": "shortlink",
+      "providerId": "cuttly",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-dub",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/dub",
+      "domain": "shortlink",
+      "providerId": "dub",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-isgd",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/isgd",
+      "domain": "shortlink",
+      "providerId": "isgd",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-linkly",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/linkly",
+      "domain": "shortlink",
+      "providerId": "linkly",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-lnkify",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/lnkify",
+      "domain": "shortlink",
+      "providerId": "lnkify",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-owly",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/owly",
+      "domain": "shortlink",
+      "providerId": "owly",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-pixelme",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/pixelme",
+      "domain": "shortlink",
+      "providerId": "pixelme",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-rebrandly",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/rebrandly",
+      "domain": "shortlink",
+      "providerId": "rebrandly",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-replug",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/replug",
+      "domain": "shortlink",
+      "providerId": "replug",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-shortio",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/shortio",
+      "domain": "shortlink",
+      "providerId": "shortio",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-sniply",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/sniply",
+      "domain": "shortlink",
+      "providerId": "sniply",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-switchy",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/switchy",
+      "domain": "shortlink",
+      "providerId": "switchy",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-t2m",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/t2m",
+      "domain": "shortlink",
+      "providerId": "t2m",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-tinycc",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/tinycc",
+      "domain": "shortlink",
+      "providerId": "tinycc",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-tinyurl",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/tinyurl",
+      "domain": "shortlink",
+      "providerId": "tinyurl",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-tly",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/tly",
+      "domain": "shortlink",
+      "providerId": "tly",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SHORTLINK-vgd",
+      "category": "PROV-SHORTLINK",
+      "upstreamPath": "libraries/providers/vgd",
+      "domain": "shortlink",
+      "providerId": "vgd",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-akkoma",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/akkoma",
+      "domain": "social",
+      "providerId": "akkoma",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-bluesky",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/bluesky",
+      "domain": "social",
+      "providerId": "bluesky",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-devto",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/devto",
+      "domain": "social",
+      "providerId": "devto",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-discord",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/discord",
+      "domain": "social",
+      "providerId": "discord",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-discourse",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/discourse",
+      "domain": "social",
+      "providerId": "discourse",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-dribbble",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/dribbble",
+      "domain": "social",
+      "providerId": "dribbble",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-facebook",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/facebook",
+      "domain": "social",
+      "providerId": "facebook",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-friendica",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/friendica",
+      "domain": "social",
+      "providerId": "friendica",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-gmb",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/gmb",
+      "domain": "social",
+      "providerId": "gmb",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-gotosocial",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/gotosocial",
+      "domain": "social",
+      "providerId": "gotosocial",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-hashnode",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/hashnode",
+      "domain": "social",
+      "providerId": "hashnode",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-instagram",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/instagram",
+      "domain": "social",
+      "providerId": "instagram",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-instagram-standalone",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/instagram-standalone",
+      "domain": "social",
+      "providerId": "instagram-standalone",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-kick",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/kick",
+      "domain": "social",
+      "providerId": "kick",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-lemmy",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/lemmy",
+      "domain": "social",
+      "providerId": "lemmy",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-line",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/line",
+      "domain": "social",
+      "providerId": "line",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-linkedin",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/linkedin",
+      "domain": "social",
+      "providerId": "linkedin",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-linkedin-page",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/linkedin-page",
+      "domain": "social",
+      "providerId": "linkedin-page",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-listmonk",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/listmonk",
+      "domain": "social",
+      "providerId": "listmonk",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-mastodon",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/mastodon",
+      "domain": "social",
+      "providerId": "mastodon",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-matrix",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/matrix",
+      "domain": "social",
+      "providerId": "matrix",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-medium",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/medium",
+      "domain": "social",
+      "providerId": "medium",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-mewe",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/mewe",
+      "domain": "social",
+      "providerId": "mewe",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-misskey",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/misskey",
+      "domain": "social",
+      "providerId": "misskey",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-moltbook",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/moltbook",
+      "domain": "social",
+      "providerId": "moltbook",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-nostr",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/nostr",
+      "domain": "social",
+      "providerId": "nostr",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-odysee",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/odysee",
+      "domain": "social",
+      "providerId": "odysee",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-peertube",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/peertube",
+      "domain": "social",
+      "providerId": "peertube",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-pinterest",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/pinterest",
+      "domain": "social",
+      "providerId": "pinterest",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-pixelfed",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/pixelfed",
+      "domain": "social",
+      "providerId": "pixelfed",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-reddit",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/reddit",
+      "domain": "social",
+      "providerId": "reddit",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-sharkey",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/sharkey",
+      "domain": "social",
+      "providerId": "sharkey",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-skool",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/skool",
+      "domain": "social",
+      "providerId": "skool",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-slack",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/slack",
+      "domain": "social",
+      "providerId": "slack",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-telegram",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/telegram",
+      "domain": "social",
+      "providerId": "telegram",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-threads",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/threads",
+      "domain": "social",
+      "providerId": "threads",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-tiktok",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/tiktok",
+      "domain": "social",
+      "providerId": "tiktok",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-tumblr",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/tumblr",
+      "domain": "social",
+      "providerId": "tumblr",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-twitch",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/twitch",
+      "domain": "social",
+      "providerId": "twitch",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-vk",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/vk",
+      "domain": "social",
+      "providerId": "vk",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-whop",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/whop",
+      "domain": "social",
+      "providerId": "whop",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-wordpress",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/wordpress",
+      "domain": "social",
+      "providerId": "wordpress",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-wrapcast",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/wrapcast",
+      "domain": "social",
+      "providerId": "wrapcast",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-x",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/x",
+      "domain": "social",
+      "providerId": "x",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-SOCIAL-youtube",
+      "category": "PROV-SOCIAL",
+      "upstreamPath": "libraries/providers/youtube",
+      "domain": "social",
+      "providerId": "youtube",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-backblaze-b2-backblaze_b2",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/backblaze-b2",
+      "domain": "storage",
+      "providerId": "backblaze_b2",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-cloudflare-r2-cloudflare_r2",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/cloudflare-r2",
+      "domain": "storage",
+      "providerId": "cloudflare_r2",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-digitalocean-spaces-digitalocean_spaces",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/digitalocean-spaces",
+      "domain": "storage",
+      "providerId": "digitalocean_spaces",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-hetzner",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/hetzner",
+      "domain": "storage",
+      "providerId": "hetzner",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-idrive-e2-idrive_e2",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/idrive-e2",
+      "domain": "storage",
+      "providerId": "idrive_e2",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-linode",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/linode",
+      "domain": "storage",
+      "providerId": "linode",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-local",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/local",
+      "domain": "storage",
+      "providerId": "local",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-medialocker",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/medialocker",
+      "domain": "storage",
+      "providerId": "medialocker",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-s3",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/s3",
+      "domain": "storage",
+      "providerId": "s3",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-s3-compatible-s3_compatible",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/s3-compatible",
+      "domain": "storage",
+      "providerId": "s3_compatible",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-scaleway",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/scaleway",
+      "domain": "storage",
+      "providerId": "scaleway",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-storj",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/storj",
+      "domain": "storage",
+      "providerId": "storj",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-vultr",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/vultr",
+      "domain": "storage",
+      "providerId": "vultr",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-STORAGE-wasabi",
+      "category": "PROV-STORAGE",
+      "upstreamPath": "libraries/providers/wasabi",
+      "domain": "storage",
+      "providerId": "wasabi",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-custom-proxy-custom",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/custom-proxy",
+      "domain": "vpn",
+      "providerId": "custom",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-cyberghost",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/cyberghost",
+      "domain": "vpn",
+      "providerId": "cyberghost",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-expressvpn",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/expressvpn",
+      "domain": "vpn",
+      "providerId": "expressvpn",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-hideme",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/hideme",
+      "domain": "vpn",
+      "providerId": "hideme",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-hotspotshield",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/hotspotshield",
+      "domain": "vpn",
+      "providerId": "hotspotshield",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-ipvanish",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/ipvanish",
+      "domain": "vpn",
+      "providerId": "ipvanish",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-mozillavpn",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/mozillavpn",
+      "domain": "vpn",
+      "providerId": "mozillavpn",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-mullvad",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/mullvad",
+      "domain": "vpn",
+      "providerId": "mullvad",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-nordvpn",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/nordvpn",
+      "domain": "vpn",
+      "providerId": "nordvpn",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-pia",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/pia",
+      "domain": "vpn",
+      "providerId": "pia",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-protonvpn",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/protonvpn",
+      "domain": "vpn",
+      "providerId": "protonvpn",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-purevpn",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/purevpn",
+      "domain": "vpn",
+      "providerId": "purevpn",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-surfshark",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/surfshark",
+      "domain": "vpn",
+      "providerId": "surfshark",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-tunnelbear",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/tunnelbear",
+      "domain": "vpn",
+      "providerId": "tunnelbear",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-vyprvpn",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/vyprvpn",
+      "domain": "vpn",
+      "providerId": "vyprvpn",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-PROV-VPN-windscribe",
+      "category": "PROV-VPN",
+      "upstreamPath": "libraries/providers/windscribe",
+      "domain": "vpn",
+      "providerId": "windscribe",
+      "upstreamStatus": "active"
+    },
+    {
+      "id": "PM-UI-agent",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/agent"
+    },
+    {
+      "id": "PM-UI-agents",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/agents"
+    },
+    {
+      "id": "PM-UI-ai",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/ai"
+    },
+    {
+      "id": "PM-UI-analytics",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/analytics"
+    },
+    {
+      "id": "PM-UI-api-keys",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/api-keys"
+    },
+    {
+      "id": "PM-UI-approved-apps",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/approved-apps"
+    },
+    {
+      "id": "PM-UI-auth",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/auth"
+    },
+    {
+      "id": "PM-UI-autopost",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/autopost"
+    },
+    {
+      "id": "PM-UI-billing",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/billing"
+    },
+    {
+      "id": "PM-UI-campaigns",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/campaigns"
+    },
+    {
+      "id": "PM-UI-comments",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/comments"
+    },
+    {
+      "id": "PM-UI-composer",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/composer"
+    },
+    {
+      "id": "PM-UI-dashboard",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/dashboard"
+    },
+    {
+      "id": "PM-UI-developer",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/developer"
+    },
+    {
+      "id": "PM-UI-errors",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/errors"
+    },
+    {
+      "id": "PM-UI-files",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/files"
+    },
+    {
+      "id": "PM-UI-launches",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/launches"
+    },
+    {
+      "id": "PM-UI-layout",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/layout"
+    },
+    {
+      "id": "PM-UI-media-tools",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/media-tools"
+    },
+    {
+      "id": "PM-UI-new-layout",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/new-layout"
+    },
+    {
+      "id": "PM-UI-notifications",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/notifications"
+    },
+    {
+      "id": "PM-UI-post-url-selector",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/post-url-selector"
+    },
+    {
+      "id": "PM-UI-preview",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/preview"
+    },
+    {
+      "id": "PM-UI-profile",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/profile"
+    },
+    {
+      "id": "PM-UI-provider-preview",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/provider-preview"
+    },
+    {
+      "id": "PM-UI-public-api",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/public-api"
+    },
+    {
+      "id": "PM-UI-sets",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/sets"
+    },
+    {
+      "id": "PM-UI-settings",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/settings"
+    },
+    {
+      "id": "PM-UI-setup",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/setup"
+    },
+    {
+      "id": "PM-UI-shared",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/shared"
+    },
+    {
+      "id": "PM-UI-standalone-modal",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/standalone-modal"
+    },
+    {
+      "id": "PM-UI-ui",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/ui"
+    },
+    {
+      "id": "PM-UI-webhooks",
+      "category": "UI",
+      "upstreamPath": "apps/frontend/src/components/webhooks"
+    },
+    {
+      "id": "PM-WORKFLOW-agent-digest",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/agent-digest.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-analytics-backfill",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/analytics-backfill.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-analytics-collection",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/analytics-collection.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-autopost-process",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/autopost-process.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-campaign-tag-purge",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/campaign-tag-purge.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-comments-collection",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/comments-collection.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-comms-inbound",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/comms-inbound.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-comms-matrix-sync",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/comms-matrix-sync.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-design-export",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/design-export.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-digest-email-daily",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/digest-email-daily.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-digest-email-weekly",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/digest-email-weekly.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-media-jobs-poll",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/media-jobs-poll.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-media-jobs-poll-job",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/media-jobs-poll-job.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-media-render",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/media-render.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-missing-post-finder",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/missing-post-finder.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-org-portability-export",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/org-portability-export.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-org-portability-import",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/org-portability-import.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-payments-expiry",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/payments-expiry.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-post-publish",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/post-publish.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-refresh-token",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/refresh-token.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-retention-purge",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/retention-purge.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-send-email",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/send-email.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-streak-tracker",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/streak-tracker.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-template-store-submission",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/template-store-submission.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-track-run",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/track-run.ts"
+    },
+    {
+      "id": "PM-WORKFLOW-video-thumbnail",
+      "category": "WORKFLOW",
+      "upstreamPath": "apps/backend/src/inngest/functions/video-thumbnail.ts"
+    }
+  ]
+}

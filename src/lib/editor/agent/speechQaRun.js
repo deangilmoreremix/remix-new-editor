@@ -36,7 +36,8 @@ export async function qaForLine({ url, script, timing, target, expected, fit, de
     sceneSec: Number.isFinite(target?.availableSec) ? (target.startSec ?? 0) + target.availableSec + (fit?.extendSec || 0) : undefined,
     heardText,
     captions: timing?.verified ? speechCaptionCues({ script, ...timing }, target?.startSec ?? 0) : undefined,
-    videoSec: target?.videoSec,
+    // A scene the fit extends makes the video that much longer (the host ripples what follows), so captions up to the extended end are inside it.
+    videoSec: Number.isFinite(target?.videoSec) ? target.videoSec + (Number.isFinite(fit?.extendSec) ? Math.max(0, fit.extendSec) : 0) : target?.videoSec,
     otherWindows: target?.otherWindows,
   });
   if (decodeError) checks.unshift({ id: 'decode', label: 'Audio can be read', status: 'warn', detail: `${decodeError} The audio level and clipping were not checked.`, fix: 'Preview the line and listen to it.' });

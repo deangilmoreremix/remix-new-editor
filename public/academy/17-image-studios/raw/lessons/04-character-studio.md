@@ -77,9 +77,13 @@ Click Download on your best images from the result card. Keep the reference phot
 
 ## What it is
 
-Character Studio (#/character, in the Audio & Avatars group of the side menu) is a single-image generator built around a reference face. You upload one clear face photo or short video clip (or pick a stock photo from Pexels), choose either Flux PuLID or Subject Reference as the model, describe the new look in the Character Description box, and click Generate Character. The result appears below the form with Download, Generate Again and Publish to Social buttons. Five Expression Presets (Happy, Sad, Angry, Surprised, Neutral) append expression wording to your description. A Saved Characters list and an Example Gallery sit lower on the page. The studio works on one image at a time and has no training step, no multi-photo reference and no seed lock.
+Character Studio (#/character, in the Audio & Avatars group of the side menu) is a single-image generator built around a reference face. You upload one clear face photo or short video clip, or pick a stock photo from Pexels. You choose either Flux PuLID or Subject Reference as the model, describe the new look in the Character Description box, and click Generate Character.
 
-**Best for:** Creators, marketers and storytellers who already have a face photo (of themselves with permission, a model, or a generated portrait) and want the same face in new outfits, settings and expressions for thumbnails, social posts, ads and concept art.
+The result appears below the form with Download, Generate Again and Publish to Social buttons. Five Expression Presets (Happy, Sad, Angry, Surprised, Neutral) append expression wording to your description. A Saved Characters list and an Example Gallery sit lower on the page.
+
+The studio works on one image at a time. It has no training step, no multi-photo reference and no seed lock.
+
+**Best for:** Creators, marketers and storytellers who already have a face photo and want the same face in new outfits, settings and expressions. The photo can be of themselves (with permission), a model, or a generated portrait. The results suit thumbnails, social posts, ads and concept art.
 
 ## When to use it
 
@@ -131,7 +135,7 @@ Upload a face photo or video with the upload button, or click the compass-style 
 
 ### Character Description
 
-A text box labelled Character Description. Placeholder: 'e.g. wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. Describe the scene, clothes and mood, not the face.
+A text box labeled Character Description. Placeholder: 'e.g. wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. Describe the scene, clothes and mood, not the face.
 
 **Why use it:** This is what changes between images while the face stays the same.
 
@@ -173,7 +177,7 @@ The Thumbnail button opens a thumbnail panel for this studio (1:1) where you can
 
 Personalize lets you use contact tokens in the description. When a contact profile is selected, tokens in your text are replaced with that contact's details before generating.
 
-**Why use it:** To make personalised batches of images for specific people or leads.
+**Why use it:** To make personalized batches of images for specific people or leads.
 
 **You need:** Optional; needs a contact profile.
 
@@ -371,7 +375,7 @@ Not here. Download the image and use Avatar, Lip Sync, Animate or Video studios.
 
 ## Related studios
 
-- **AI Influencer**: Alternative for designing a character from attributes with style presets Move there when: You do not have a reference photo or want to build a stylised character from options.
+- **AI Influencer**: Alternative for designing a character from attributes with style presets Move there when: You do not have a reference photo or want to build a stylized character from options.
 - **Image Studio**: Text-to-image generation Move there when: You do not need a specific face.
 - **Edit Studio**: 16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.
 - **Upscale Suite**: Post-processing Move there when: The portrait needs higher resolution.

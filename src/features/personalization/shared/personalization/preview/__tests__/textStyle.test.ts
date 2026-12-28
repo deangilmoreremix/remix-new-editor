@@ -225,3 +225,19 @@ describe('accent rule follows a rotated headline', () => {
     expect(accentRuleStyle('tagline', 'slide-up', box, 1920, 1080, '#f00', 'center', 30)).toBeNull()
   })
 })
+
+describe('right-to-left and alignment styles', () => {
+  it('sets direction only for right-to-left text', () => {
+    expect(layerTextStyle('headline', { fontSizePx: 40, color: '#fff', rtl: true }).direction).toBe('rtl')
+    expect(layerTextStyle('headline', { fontSizePx: 40, color: '#fff' }).direction).toBeUndefined()
+  })
+  it('pins single-line right-aligned text to the right edge of its box without a second transform fighting rotation', () => {
+    const s = layerTextStyle('headline', { fontSizePx: 40, color: '#fff', singleLine: true, align: 'right', rotation: 10 })
+    expect(s.left).toBe('100%')
+    expect(s.transform).toBe('translateX(-100%) rotate(10deg)')
+  })
+  it('justified single-line text falls back to left (there is nothing to justify)', () => {
+    expect(layerTextStyle('headline', { fontSizePx: 40, color: '#fff', singleLine: true, align: 'justify' }).textAlign).toBe('left')
+    expect(layerTextStyle('headline', { fontSizePx: 40, color: '#fff', align: 'justify' }).textAlign).toBe('justify')
+  })
+})

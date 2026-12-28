@@ -1,0 +1,210 @@
+export interface MediaProviderCapabilities {
+  image: boolean;
+  video: boolean;
+  audio: boolean;
+  avatar: boolean;
+  tts: boolean;
+  stt: boolean;
+  upscale: boolean;
+  bgRemove: boolean;
+  inpaint: boolean;
+  outpaint: boolean;
+
+  // Extended operation taxonomy for tenant media defaults.
+  videoBg?: boolean;
+  videoUpscale?: boolean;
+  videoToVideo?: boolean;
+}
+
+export interface MediaArtifactMetadata {
+  provider?: string;
+  model?: string;
+  mime?: string;
+  width?: number;
+  height?: number;
+  durationSeconds?: number;
+  fps?: number;
+  seed?: number;
+  costUsd?: number;
+  provenance?: string;
+  prompt?: string;
+  source?: string;
+  /**
+   * Hidden-from-library marker (e.g. 'design-preview'): the file listing
+   * excludes rows whose metadata carries any `internal` value.
+   */
+  internal?: string;
+  segments?: { start: number; end: number; text: string }[];
+}
+
+export interface MediaGenerationResult {
+  multi: boolean;
+  image?: string;
+  images?: string[];
+  metadata?: MediaArtifactMetadata;
+}
+
+export type MediaInputValue = string | number | boolean;
+
+// Per-provider credential schema for the Settings → Media modal. Most providers need a
+// single API key (the modal's default) and omit this; multi-field providers (e.g. Google
+// Vertex: project + location + service-account JSON) declare their fields here so the modal
+// renders them dynamically. Mirrors the AI provider's `AiCredentialField`.
+export interface MediaCredentialField {
+  key: string;
+  label: string;
+  type: 'string' | 'password' | 'textarea';
+  required: boolean;
+  placeholder?: string;
+  help?: string;
+}
+
+// Resolve a single API key from the per-call credential options, tolerating the common
+// credential map key names. Shared by every single-key media adapter.
+export function resolveApiKey(options?: MediaCredentialOptions): string | undefined {
+  return (
+    options?.apiKey ||
+    options?.credentials?.apiKey ||
+    options?.credentials?.key ||
+    options?.credentials?.token ||
+    undefined
+  );
+}
+
+export interface MediaCredentialOptions {
+  apiKey?: string;
+  credentials?: Record<string, string>;
+}
+
+export interface MediaGenerateOptions extends MediaCredentialOptions {
+  model?: string;
+  size?: string;
+  // Coarse aspect hint ('square' | 'wide' | 'tall') for callers that don't know
+  // provider-specific size tokens. Each adapter maps it to its closest supported
+  // size/aspect parameter; adapters without aspect support silently ignore it.
+  // An explicit `size` always wins over `aspect`.
+  aspect?: 'square' | 'wide' | 'tall';
+  n?: number;
+  quality?: string;
+  version?: string;
+  aspectRatio?: string;
+  loop?: boolean;
+  durationSeconds?: number;
+  avatarId?: string;
+  sourceUrl?: string;
+  voice?: string;
+  voiceId?: string;
+  /**
+   * Free-form delivery instructions for TTS models that accept them
+   * (gpt-4o-mini-tts `instructions`). Adapters on models without the concept
+   * silently ignore it — never forward it to an endpoint that rejects unknown
+   * fields (tts-1 / tts-1-hd).
+   */
+  instructions?: string;
+  format?: string;
+  mimeType?: string;
+  scale?: number;
+  voiceSettings?: { stability?: number; similarityBoost?: number };
+  webhookUrl?: string;
+  input?: Record<string, MediaInputValue>;
+}
+
+export interface MediaJobSubmission {
+  jobId: string;
+  artifactUrl?: string;
+  metadata?: MediaArtifactMetadata;
+}
+
+export interface MediaSlideshowResult {
+  slides: string[];
+}
+
+export interface MediaPollResult {
+  status: 'pending' | 'completed' | 'failed';
+  artifactUrl?: string;
+  slideshow?: MediaSlideshowResult;
+  // Additional finished artifacts from the SAME generation (e.g. Suno returns 2 clips). The
+  // primary lands as the job's artifact; each extra is landed by the lifecycle as its own
+  // sibling completed job (one render-queue card / File row per clip). Generic — any adapter
+  // that produces multiple artifacts per job may populate this.
+  extraArtifactUrls?: string[];
+  error?: string;
+  metadata?: MediaArtifactMetadata;
+}
+
+export type MediaOperation = 'image' | 'video' | 'audio';
+
+// Canonical outpainting modes. Each adapter maps these onto its provider-specific
+// tokens (e.g. Replicate flux-fill-pro's `outpaint` select values); callers never
+// send provider vocabulary across the API boundary.
+export type OutpaintMode =
+  | 'zoom-1.5x'
+  | 'zoom-2x'
+  | 'make-square'
+  | 'left'
+  | 'right'
+  | 'top'
+  | 'bottom';
+
+export const OUTPAINT_MODES: OutpaintMode[] = [
+  'zoom-1.5x',
+  'zoom-2x',
+  'make-square',
+  'left',
+  'right',
+  'top',
+  'bottom',
+];
+
+export const OUTPAINT_BACKGROUND_PROMPT =
+  'Extend only the existing background beyond the original image boundaries. Seamlessly continue the surrounding colors, gradients, lighting, shadows, perspective, and texture. Preserve the original subject and composition. Unless explicitly requested below, do not add text, letters, logos, watermarks, people, products, props, or any other new objects or foreground elements.';
+
+export const buildOutpaintPrompt = (prompt?: string): string => {
+  const guidance = prompt?.trim();
+  return guidance
+    ? `${OUTPAINT_BACKGROUND_PROMPT}\n\nAdditional guidance for the new background only: ${guidance}`
+    : OUTPAINT_BACKGROUND_PROMPT;
+};
+
+export interface MediaModelOption {
+  id: string;
+  label: string;
+}
+
+export interface MediaTestConnectionResult {
+  ok: boolean;
+  message: string;
+}
+
+export interface MediaCapability {
+  readonly identifier: string;
+  readonly name: string;
+  readonly capabilities: MediaProviderCapabilities;
+  readonly credentialFields?: MediaCredentialField[];
+
+  generateImage(prompt: string, options?: MediaGenerateOptions): Promise<MediaGenerationResult>;
+  generateVideo(prompt: string, options?: MediaGenerateOptions): Promise<MediaJobSubmission>;
+  generateAudio(prompt: string, options?: MediaGenerateOptions): Promise<MediaJobSubmission>;
+  generateAvatar(prompt: string, options?: MediaGenerateOptions): Promise<MediaJobSubmission>;
+
+  pollJob?(jobId: string, options?: MediaCredentialOptions): Promise<MediaPollResult>;
+  listModels?(operation: MediaOperation, options?: MediaCredentialOptions): Promise<MediaModelOption[]>;
+  testConnection?(options?: MediaCredentialOptions): Promise<MediaTestConnectionResult>;
+
+  textToSpeech?(text: string, options?: MediaGenerateOptions): Promise<Buffer | string>;
+  speechToText?(audio: Buffer, options?: MediaGenerateOptions): Promise<string>;
+  speechToTextWords?(audio: Buffer, options?: MediaGenerateOptions): Promise<{ text: string; words: { word: string; start: number; end: number }[] }>;
+  upscaleImage?(imageUrl: string, options?: MediaGenerateOptions): Promise<string>;
+  removeBackground?(imageUrl: string, options?: MediaGenerateOptions): Promise<string>;
+  inpaintImage?(imageUrl: string, maskUrl: string, prompt: string, options?: MediaGenerateOptions): Promise<string>;
+  outpaintImage?(imageUrl: string, mode: OutpaintMode, prompt?: string, options?: MediaGenerateOptions): Promise<string>;
+
+  listVoices?(options?: MediaCredentialOptions): Promise<Array<{ id: string; label: string; previewUrl?: string }>>;
+  upscaleVideo?(videoUrl: string, options?: MediaGenerateOptions): Promise<MediaJobSubmission>;
+  removeVideoBackground?(videoUrl: string, options?: MediaGenerateOptions): Promise<MediaJobSubmission>;
+}
+
+// Legacy alias: the per-org media-generation provider contract was historically named
+// `MediaProviderAdapter` in nestjs-libraries. The kernel `MediaCapability` is the identical
+// shape; consumers keep the old name via this alias (re-exported by the legacy interface).
+export type MediaProviderAdapter = MediaCapability;

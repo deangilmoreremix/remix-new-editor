@@ -1,0 +1,108 @@
+{
+  "runs": [
+    {
+      "label": "csv",
+      "file": "/tmp/rh-assets/businesses.csv",
+      "pngDefaultChecked": true,
+      "loaded": "10 data rows loaded",
+      "startButton": "Create 10 variations",
+      "mapping": {
+        "business_name": "business_name",
+        "headline": "headline"
+      },
+      "requests": [
+        "POST /media/designs",
+        "POST /media/designs/bulk-generate",
+        "POST /media/designs/bulk-create",
+        "GET /media/designs/bulk-create/cmxpq1ukc00177d1mlw0rgvaq",
+        "GET /media/designs/bulk-create/cmxpq1ukc00177d1mlw0rgvaq",
+        "GET /media/designs/bulk-create/cmxpq1ukc00177d1mlw0rgvaq",
+        "GET /media/designs/bulk-create/cmxpq1ukc00177d1mlw0rgvaq",
+        "GET /media/designs/bulk-create/cmxpq1ukc00177d1mlw0rgvaq",
+        "GET /media/designs/bulk-create/cmxpq1ukc00177d1mlw0rgvaq"
+      ],
+      "createBodyKeys": [
+        "doc",
+        "rows",
+        "nameBase",
+        "sourceName"
+      ],
+      "createRowCount": 10,
+      "createRowKeys": [
+        "business_name",
+        "headline"
+      ],
+      "firstRow": {
+        "business_name": "Bright Smile Dental",
+        "headline": "Bright Smile Dental: New patients"
+      },
+      "lastRow": {
+        "business_name": "Sunrise Realty Group",
+        "headline": "Sunrise Realty Group: Free home valuation"
+      },
+      "nameBase": "Untitled Design",
+      "sourceName": "Untitled Design",
+      "docHasVarText": true,
+      "jobId": "cmxpq1ukc00177d1mlw0rgvaq",
+      "createResponseKeys": [
+        "id",
+        "status",
+        "batchId"
+      ],
+      "finalState": "complete",
+      "resultText": "Bulk Create\n\nGenerate editable design variations from CSV or TSV data. Map columns to text, image, and color variables, preview one row, then create the batch.\n\nSource: Untitled Design\n\nSpreadsheet format\nBulk Create complete\n10 of 10 rows processed\n\nEvery row remains editable in Recent Designs. The ZIP also includes each .pdesign file, the source template, and the normalized CSV.\n\nDownload PNG bundle (.zip)\nOpen batch\nRow 1\nOpen editable design\nRow 2\nOpen editable design\nRow 3\nOpen editable design\nRow 4\nOpen editable design\nRow 5\nOpen editable design\nRow 6\nOpen editable design\nRow 7\nOpen edit"
+    },
+    {
+      "label": "tsv",
+      "file": "/tmp/postmill-run/data/businesses.tsv",
+      "pngDefaultChecked": true,
+      "loaded": "10 data rows loaded",
+      "startButton": "Create 10 variations",
+      "mapping": {
+        "business_name": "business_name",
+        "headline": "offer"
+      },
+      "requests": [
+        "POST /media/designs/bulk-generate",
+        "POST /media/designs/bulk-create",
+        "GET /media/designs/bulk-create/cmxpq2woc001b7d1m8dsc9pv7",
+        "GET /media/designs/bulk-create/cmxpq2woc001b7d1m8dsc9pv7",
+        "GET /media/designs/bulk-create/cmxpq2woc001b7d1m8dsc9pv7",
+        "GET /media/designs/bulk-create/cmxpq2woc001b7d1m8dsc9pv7",
+        "GET /media/designs/bulk-create/cmxpq2woc001b7d1m8dsc9pv7",
+        "GET /media/designs/bulk-create/cmxpq2woc001b7d1m8dsc9pv7"
+      ],
+      "createBodyKeys": [
+        "doc",
+        "rows",
+        "nameBase",
+        "sourceDesignId",
+        "sourceName"
+      ],
+      "createRowCount": 10,
+      "createRowKeys": [
+        "business_name",
+        "headline"
+      ],
+      "firstRow": {
+        "business_name": "Bright Smile Dental",
+        "headline": "New patients: free whitening"
+      },
+      "lastRow": {
+        "business_name": "Sunrise Realty Group",
+        "headline": "Free home valuation"
+      },
+      "nameBase": "Untitled Design",
+      "sourceName": "Untitled Design",
+      "docHasVarText": true,
+      "jobId": "cmxpq2woc001b7d1m8dsc9pv7",
+      "createResponseKeys": [
+        "id",
+        "status",
+        "batchId"
+      ],
+      "finalState": "complete",
+      "resultText": "Bulk Create\n\nGenerate editable design variations from CSV or TSV data. Map columns to text, image, and color variables, preview one row, then create the batch.\n\nSource: Untitled Design\n\nSpreadsheet format\nBulk Create complete\n10 of 10 rows processed\n\nEvery row remains editable in Recent Designs. The ZIP also includes each .pdesign file, the source template, and the normalized CSV.\n\nDownload PNG bundle (.zip)\nOpen batch\nRow 1\nOpen editable design\nRow 2\nOpen editable design\nRow 3\nOpen editable design\nRow 4\nOpen editable design\nRow 5\nOpen editable design\nRow 6\nOpen editable design\nRow 7\nOpen edit"
+    }
+  ]
+}

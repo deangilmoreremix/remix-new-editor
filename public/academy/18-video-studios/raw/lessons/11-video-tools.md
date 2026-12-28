@@ -75,7 +75,11 @@ Open Motion control, choose Objects swap, upload the clip and product references
 
 ## What it is
 
-Video Tools opens on the Tools tab. You choose a tool from the model button at the top (13 tools such as AI Video Upscaler, AI Video Upscaler Pro, Topaz Video Upscale, WAN 2.2 Edit Video, WAN 2.2 Animate, Luma Flash Reframe, Luma Modify Video, AI Clipping, Remix Video, HeyGen Video Translate, Seedance Watermark Remover, Wan 3.0 Upscale and AI Captions (Vadoo)), upload a Source Video (or pick a stock clip from Pexels), fill in the prompt or options if that tool offers them, and press Process Video. The result plays in the page with Download Video, Publish to Social and, for video files, Add AI Captions buttons. The Recast tab takes a Motion video and a Character image and makes the character perform that motion. The Motion control tab takes a Motion video and one or more Character images and rebuilds the scene with the new characters, either as Motion transfer or Objects swap. You can jump straight to a tab using ?mode=recast or ?mode=control in the URL.
+Video Tools opens on the Tools tab. You choose a tool from the model button at the top. There are 13 tools. They are AI Video Upscaler, AI Video Upscaler Pro, Topaz Video Upscale, WAN 2.2 Edit Video, WAN 2.2 Animate, Luma Flash Reframe and Luma Modify Video. The others are AI Clipping, Remix Video, HeyGen Video Translate, Seedance Watermark Remover, Wan 3.0 Upscale and AI Captions (Vadoo).
+
+Next, upload a Source Video, or pick a stock clip from Pexels. Fill in the prompt or options if that tool offers them, and press Process Video. The result plays in the page with Download Video, Publish to Social and, for video files, Add AI Captions buttons.
+
+The Recast tab takes a Motion video and a Character image and makes the character perform that motion. The Motion control tab takes a Motion video and one or more Character images. It rebuilds the scene with the new characters, either as Motion transfer or Objects swap. You can jump straight to a tab using ?mode=recast or ?mode=control in the URL.
 
 **Best for:** Creators who already have a video and want to improve, change, translate, reframe, caption or re-cast it, rather than generate a brand new clip from an image or text.
 
@@ -217,7 +221,7 @@ AI-generated animated captions with viral themes such as the Hormozi style.
 
 ### Recast tab
 
-Drive a character image with the motion from a video. Upload a Motion video and one Character image, choose a model (Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate), optionally an aspect ratio (Runway Act Two only: 16:9, 9:16, 1:1, 4:3, 3:4, 21:9) and Orientation: video (Follow the video) or Orientation: image (Follow the image), then press Generate.
+Drive a character image with the motion from a video. Upload a Motion video and one Character image. Then choose a model (Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate). Optionally choose an aspect ratio, which applies to Runway Act Two only (16:9, 9:16, 1:1, 4:3, 3:4, 21:9). Also choose Orientation: video (Follow the video) or Orientation: image (Follow the image). Then press Generate.
 
 **Why use it:** Make a still character perform a real performance or dance.
 
@@ -233,17 +237,23 @@ Rebuild a performance video with new characters and assets while keeping its mot
 
 **You need:** Motion video and at least one Character image.
 
-**Watch out:** Models differ: Seedance 2.5 Motion Control and its Intl and Spicy variants allow 4 to 30 seconds and up to 30 images with audio and bitrate options; Seedance 2.0 Motion Control allows 4 to 15 seconds and up to 9 images with quality (High or Basic) and audio options. Default duration is 5 seconds and default aspect ratio is 16:9.
+**Watch out:** Models differ. Seedance 2.5 Motion Control and its Intl and Spicy variants allow 4 to 30 seconds and up to 30 images, with audio and bitrate options. Seedance 2.0 Motion Control allows 4 to 15 seconds and up to 9 images, with quality (High or Basic) and audio options. The default duration is 5 seconds and the default aspect ratio is 16:9.
 
 ### Free AI Captions window (the '💬 Add AI Captions' button, also in Avatar, Cinema, Effects, Lip Sync, Video and Template studios)
 
-The window has five tabs: Generate, Script & Words, Motion & Style, Export and History. On Generate, 'Your videos' lists every video you made in the app (newest first, with a picture, search and studio filters; the one you opened it from is already picked), or choose 'Upload a file'. Pick the engine, model and language and press 'Generate captions — free': Whisper listens in your browser, so nothing is uploaded and no credits are used. Script & Words shows each line with its time: click a word to jump there, double-click to fix it, use Find & Replace, change the casing, nudge a line, split or delete lines. Motion & Style has 32 looks (Hormozi, MrBeast, Karaoke and more), each drawn on a real picture, with colour, font, size and position controls. 'Render video — free' burns the captions into the video in your browser; Export gives SRT, VTT, TXT and ASS. History keeps your caption jobs in this browser so you can reopen and edit them.
+The window has five tabs: Generate, Script & Words, Motion & Style, Export and History.
+
+On Generate, 'Your videos' lists every video you made in the app. The newest come first, with a picture, search and studio filters. The one you opened it from is already picked. You can also choose 'Upload a file'. Pick the engine, model and language and press 'Generate captions — free'. Whisper listens in your browser, so nothing is uploaded and no credits are used.
+
+Script & Words shows each line with its time. Click a word to jump there, or double-click to fix it. You can also use Find & Replace, change the casing, nudge a line, and split or delete lines.
+
+Motion & Style has 32 looks (Hormozi, MrBeast, Karaoke and more), each drawn on a real picture. It also has colour, font, size and position controls. 'Render video — free' burns the captions into the video in your browser. Export gives SRT, VTT, TXT and ASS. History keeps your caption jobs in this browser so you can reopen and edit them.
 
 **Why use it:** Caption any video you made without uploading it, fix wrong words, and download the captioned video or the subtitle files.
 
 ### Source Video (upload and stock clips)
 
-Under the label Source Video, the upload button opens the upload picker (video files accepted) and the compass button next to it (tooltip Browse stock videos from Pexels) opens a stock video browser titled Select Source Video. The hint beside them reads Upload a video or pick a stock clip. A stock clip shows an attribution chip under the form.
+Under the label Source Video, the upload button opens the upload picker (video files accepted). The compass button next to it (tooltip Browse stock videos from Pexels) opens a stock video browser titled Select Source Video. The hint beside them reads Upload a video or pick a stock clip. A stock clip shows an attribution chip under the form.
 
 **Why use it:** Give the tool the clip to work on, from your own files or from free stock footage.
 
@@ -265,7 +275,7 @@ For tools that take a prompt, a Prompt (optional) box appears (placeholder Descr
 
 The action row under the form has 🖼 Thumbnail (tooltip Generate a custom thumbnail), which opens the Thumbnail Studio window; the thumbnail you apply is sent with the next run and can be cleared there. Advanced (Show advanced options) opens the extra settings of the selected tool, or the note No advanced options for this model. Personalize opens the personalization popover for the prompt.
 
-**Why use it:** Fine-tune a tool, add a cover image to the result, or personalise prompt text.
+**Why use it:** Fine-tune a tool, add a cover image to the result, or personalize prompt text.
 
 **You need:** Optional.
 
@@ -283,7 +293,9 @@ A Native Audio on/off switch under the form. It appears only for tools whose set
 
 ### Process Video and result actions
 
-Process Video starts the job; the button then reads Processing... and is disabled. It first checks your plan access, asks for sign-in or an API key through a window if none is saved, and shows an alert Error: ... if the job fails. The finished clip appears in a player with Download Video, Publish to Social (opens the social publishing window) and, when the result is a video file, 💬 Add AI Captions, which swaps the preview and download for the captioned version and shows Preview updated with captions.
+Process Video starts the job. The button then reads Processing... and is disabled. It first checks your plan access. If no API key is saved, it asks for sign-in or a key through a window. If the job fails, it shows an alert Error: ... .
+
+The finished clip appears in a player with Download Video and Publish to Social (opens the social publishing window). When the result is a video file, the player also shows 💬 Add AI Captions. That button swaps the preview and download for the captioned version and shows Preview updated with captions.
 
 **Why use it:** Run the selected tool and save or share the result.
 
@@ -293,7 +305,9 @@ Process Video starts the job; the button then reads Processing... and is disable
 
 ### Recast and Motion control: checks and results
 
-Both tabs use the same Generate bar. Without a Motion video the bar shows Please upload a motion video first.; without a character image it shows Please upload a character image first. (Recast) or Please add at least one character image. (Motion control). While running a pending tile appears and a failed run shows the error with a retry. Finished videos are collected in a gallery and the last 30 are remembered in this browser. Bitrate (normal or high), Audio (off or on) and Quality (High or Basic) pills appear only for models that support them.
+Both tabs use the same Generate bar. Without a Motion video, the bar shows Please upload a motion video first. Without a character image, it shows Please upload a character image first. (Recast) or Please add at least one character image. (Motion control).
+
+While a job runs, a pending tile appears. A failed run shows the error with a retry. Finished videos are collected in a gallery, and the last 30 are remembered in this browser. Bitrate (normal or high), Audio (off or on) and Quality (High or Basic) pills appear only for models that support them.
 
 **Why use it:** Understand the required inputs and where finished videos go.
 

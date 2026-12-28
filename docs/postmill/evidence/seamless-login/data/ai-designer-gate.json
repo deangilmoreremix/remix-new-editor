@@ -1,0 +1,10 @@
+{
+  "gateVisible": true,
+  "setupRedirect": false,
+  "aiProviderConfigRows": "0",
+  "aiDesignerSessions": "0",
+  "nonLocalRequests": [
+    "https://js.stripe.com/clover/stripe.js",
+    "https://www.gravatar.com/avatar/16cdd09789606fe33004062cb3646544?d=404&s=200"
+  ]
+}

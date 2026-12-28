@@ -8,11 +8,15 @@ import {
   RiArrowDownSLine,
   RiArrowRightLine,
   RiCalendarScheduleLine,
+  RiCalendarEventLine,
   RiCheckLine,
+  RiCloseCircleLine,
   RiDeleteBinLine,
   RiErrorWarningLine,
+  RiQuestionAnswerLine,
   RiRefreshLine,
   RiSaveLine,
+  RiLoader4Line,
   RiSendPlaneLine,
   RiSparklingLine,
   RiTimerLine,
@@ -25,7 +29,10 @@ import { dangerButtonClass, fieldClass, primaryButtonClass, secondaryButtonClass
 import { defaultStageChangeNext, STAGE_CHANGE_NOTE_MAX, type StageChangeNext } from "@/lib/crm/stageChange";
 import { followUpNoteError, FOLLOW_UP_NOTE_MAX } from "@/lib/crm/followUpNote";
 import { daysBetween, followUpDateError, followUpDueIn, followUpDueOn, FOLLOW_UP_PRESETS, MAX_FOLLOW_UP_DAYS, toDateInputValue } from "@/lib/crm/followUpDate";
-import { asList, asObject, CATEGORY_COLOR, categoryColor, formatDate } from "./crm-utils";
+import { describeMeetingAction, type CrmDraftMeetingAction } from "@/lib/crm/calendar";
+import { CRM_CLOSE_OUTCOMES, CRM_CLOSE_OUTCOME_LABELS, CRM_CLOSE_REASONS, CRM_CLOSE_REASON_MAX_LENGTH, type CrmCloseOutcome } from "@/lib/crm/closeReasons";
+import { MeetingAnswerDialog } from "@/components/meetings/MeetingAnswerDialog";
+import { asList, asObject, CATEGORY_COLOR, categoryColor, displayName, formatDate } from "./crm-utils";
 
 type Data = Record<string, unknown>;
 
@@ -387,35 +394,75 @@ export function formatMeetingRange(startAt: unknown, endAt: unknown): string {
   return start.toDateString() === end.toDateString() ? `${head}–${time.format(end)}` : `${head} – ${day.format(end)}, ${time.format(end)}`;
 }
 
-export type MeetingOutcome = "showed" | "no_show";
+/** "Wed 2 Dec, 4:30 pm" in the reader's local time: the short form a row badge shows. */
+export function formatMeetingBadgeTime(startAt: unknown): string {
+  const start = new Date(String(startAt));
+  if (Number.isNaN(start.getTime())) return "";
+  const day = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" }).format(start);
+  const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(start);
+  return `${day}, ${time}`;
+}
 
-/** The two answers to "Did they show up?"; the caller posts them and refreshes. */
-export function MeetingOutcomeButtons({ busy, onAnswer, className }: { busy: boolean; onAnswer: (outcome: MeetingOutcome) => void; className?: string }) {
+/** A small pill saying the record has an upcoming meeting (null when there is none). */
+export function UpcomingMeetingBadge({ startAt, className }: { startAt: unknown; className?: string }) {
+  const label = startAt ? formatMeetingBadgeTime(startAt) : "";
+  if (!label) return null;
   return (
-    <div data-row-tools className={cn("flex shrink-0 items-center gap-1.5", className)}>
-      <button type="button" className={cn(primaryButtonClass, "h-8")} disabled={busy} onClick={() => onAnswer("showed")}><RiCheckLine className="size-4" aria-hidden="true" />Showed up</button>
-      <button type="button" className={cn(secondaryButtonClass, "h-8")} disabled={busy} onClick={() => onAnswer("no_show")}>No-show</button>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-bg-weak-50 px-1.5 py-0.5 text-label-xs text-text-sub-600 ring-1 ring-inset ring-stroke-soft-200", className)} title={`Meeting ${label}`}>
+      <RiCalendarEventLine className="size-3.5 shrink-0" aria-hidden="true" />Meeting {label}
+    </span>
+  );
+}
+
+function asMeetingAction(value: unknown): CrmDraftMeetingAction | null {
+  const item = asObject(value);
+  return item.action && item.timeZone ? item as unknown as CrmDraftMeetingAction : null;
+}
+
+/** What sending this draft will do on the calendar; a pending one can be dropped from the draft. */
+export function DraftMeetingChip({ draft, busy, onMutate }: { draft: Record<string, unknown>; busy?: boolean; onMutate: RowMutation }) {
+  const meeting = asMeetingAction(draft.meetingAction);
+  if (!meeting) return null;
+  const done = meeting.status === "done";
+  const text = done
+    ? "Booked on Cal.com"
+    : `Sending this ${describeMeetingAction(meeting).replace(/^./, (char) => char.toLowerCase())}${meeting.action === "book" && meeting.attendeeEmail ? ` · invite to ${meeting.attendeeEmail}` : ""}`;
+  const draftId = String(draft.id ?? "");
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-bg-weak-50 px-2.5 py-1.5 text-paragraph-xs text-text-sub-600 ring-1 ring-inset ring-stroke-soft-200">
+      <RiCalendarEventLine className="size-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 break-words">{text}</span>
+      {meeting.status === "pending" && draftId && (
+        <button type="button" disabled={busy} className="text-label-xs text-text-soft-400 underline-offset-2 hover:text-text-strong-950 hover:underline disabled:opacity-50" onClick={() => void onMutate(`/drafts/${draftId}`, { meetingAction: null, revision: Number(draft.revision ?? 1) }, "PATCH", "Meeting removed from this draft")}>Don&apos;t book</button>
+      )}
     </div>
   );
 }
 
-/** A row whose action is "Did they show up?": the meeting time and the two answers. */
-export function MeetingOutcomeTools({ recordId, meeting, busy, onMutate }: {
+/** "What happened?": opens the answer dialog for a meeting that has ended. */
+export function MeetingOutcomeButtons({ busy, onAnswer, className }: { busy: boolean; onAnswer: () => void; className?: string }) {
+  return (
+    <div data-row-tools className={cn("flex shrink-0 items-center gap-1.5", className)}>
+      <button type="button" className={cn(primaryButtonClass, "h-8")} disabled={busy} onClick={onAnswer}><RiQuestionAnswerLine className="size-4" aria-hidden="true" />What happened?</button>
+    </div>
+  );
+}
+
+/** A row whose action is "What happened in the meeting?": the meeting time and the button that opens the answer. */
+export function MeetingOutcomeTools({ recordId, meeting, busy, leadName, onDone }: {
   recordId: string;
   meeting: { id: string; startAt: string; endAt: string };
   busy: boolean;
-  onMutate: RowMutation;
+  leadName?: string | null;
+  /** The answer was saved: refresh the row. */
+  onDone?: () => void;
 }) {
-  const answer = (outcome: MeetingOutcome) => void onMutate(
-    `/records/${recordId}/meeting-outcome`,
-    { meetingId: meeting.id, outcome },
-    "POST",
-    outcome === "showed" ? "Marked as showed up" : "Marked as no-show",
-  );
+  const [open, setOpen] = useState(false);
   return (
     <div className="min-w-0 space-y-1.5">
       <p className="truncate text-label-sm text-text-strong-950" title={formatMeetingRange(meeting.startAt, meeting.endAt)}>Meeting {formatMeetingRange(meeting.startAt, meeting.endAt)}</p>
-      <MeetingOutcomeButtons busy={busy} onAnswer={answer} />
+      <MeetingOutcomeButtons busy={busy} onAnswer={() => setOpen(true)} />
+      {open && <MeetingAnswerDialog recordId={recordId} meetingId={meeting.id} leadName={leadName} open={open} onClose={() => setOpen(false)} onAnswered={() => onDone?.()} />}
     </div>
   );
 }
@@ -494,45 +541,74 @@ export function RegenerateDraftDialog({ open, onOpenChange, onSubmit, busy }: {
   );
 }
 
-/** The reason a discard records (crm_records.closed_reason), from every place a rep can discard. */
-export const DISCARD_LEAD_REASON = "Discarded by operator";
-export const DISCARD_LEAD_SUCCESS = "Lead discarded — it comes back if they reply";
+export const CLOSE_LEAD_SUCCESS = "Lead closed — it comes back if they reply";
+export const SEND_AND_CLOSE_SUCCESS = "Reply sent and lead closed";
 
 /**
- * Confirms "Discard lead" — one misclick otherwise drops a live lead off the
- * queue and throws away its draft. Discarding closes the record; a new reply
- * reopens it, and the Closed view can reopen it by hand.
+ * "Close lead": an outcome (lost, churned, not a lead) and a reason, both
+ * required. Closing takes the record off Action required, drops its draft and
+ * stops follow-ups and tasks; a new reply reopens it, and the Closed view can
+ * reopen it by hand.
  */
-export function DiscardLeadDialog({ open, onOpenChange, onConfirm, name }: {
+export function CloseLeadDialog({ open, onOpenChange, onConfirm, name, mode = "close" }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Resolves true when the lead was discarded; the dialog closes itself then. */
-  onConfirm: () => Promise<boolean>;
+  /** Resolves true when the lead was closed; the dialog closes itself then. */
+  onConfirm: (outcome: CrmCloseOutcome, reason: string) => Promise<boolean>;
   /** The lead's name, for the title; omitted reads "this lead". */
   name?: string | null;
+  /** "send": the same choice, but confirming sends the reply first and then closes ("Send and close"). */
+  mode?: "close" | "send";
 }) {
+  const sending = mode === "send";
   const [working, setWorking] = useState(false);
-  useEffect(() => { if (!open) setWorking(false); }, [open]);
+  const [outcome, setOutcome] = useState<CrmCloseOutcome | null>(null);
+  const [reason, setReason] = useState("");
+  useEffect(() => { if (!open) { setWorking(false); setOutcome(null); setReason(""); } }, [open]);
+  const pickOutcome = (next: CrmCloseOutcome) => {
+    setOutcome(next);
+    // A suggested reason of another outcome no longer fits; typed text stays.
+    if (CRM_CLOSE_OUTCOMES.some((key) => key !== next && CRM_CLOSE_REASONS[key].includes(reason))) setReason("");
+  };
+  const valid = outcome !== null && reason.trim().length > 0 && reason.trim().length <= CRM_CLOSE_REASON_MAX_LENGTH;
   const confirm = async () => {
-    if (working) return;
+    if (working || !outcome || !valid) return;
     setWorking(true);
-    const ok = await onConfirm();
+    const ok = await onConfirm(outcome, reason.trim());
     setWorking(false);
     if (ok) onOpenChange(false);
   };
   return (
     // Portaled, but React still bubbles clicks into a table row: swallow them.
-    <div className="contents" onClick={(event) => event.stopPropagation()}>
+    <div className="contents" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
     <Modal.Root open={open} onOpenChange={(next) => { if (!working) onOpenChange(next); }}>
       <Modal.Content size="max-w-md">
-        <Modal.Header icon={RiDeleteBinLine}>
-          <Modal.Title>Discard {name?.trim() || "this lead"}?</Modal.Title>
-          <Modal.Description>It leaves Action required, its draft is thrown away and no follow-ups go out. If they reply again it comes back on its own; you can also reopen it from Closed.</Modal.Description>
+        <Modal.Header icon={sending ? RiSendPlaneLine : RiCloseCircleLine}>
+          <Modal.Title>{sending ? "Send and close" : "Close"} {name?.trim() || "this lead"}?</Modal.Title>
+          <Modal.Description>{sending
+            ? "The reply goes out now, then the lead is closed: no follow-ups or tasks continue. If they reply again it comes back."
+            : "It leaves Action required, its draft is thrown away and no follow-ups or tasks continue. If they reply again it comes back; you can also reopen it from Closed."}</Modal.Description>
         </Modal.Header>
+        <Modal.Body className="space-y-3">
+          <div role="radiogroup" aria-label="Outcome" className="grid grid-cols-3 gap-2">
+            {CRM_CLOSE_OUTCOMES.map((key) => {
+              const selected = outcome === key;
+              return <button key={key} type="button" role="radio" aria-checked={selected} disabled={working} onClick={() => pickOutcome(key)} className={cn("h-9 rounded-lg px-2 text-label-sm ring-1 ring-inset transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-strong-950 disabled:opacity-60", selected ? "bg-bg-soft-200 text-text-strong-950 ring-stroke-sub-300" : "bg-bg-white-0 text-text-sub-600 ring-stroke-soft-200 hover:bg-bg-weak-50")}>{CRM_CLOSE_OUTCOME_LABELS[key]}</button>;
+            })}
+          </div>
+          <div>
+            <span className="text-label-xs text-text-sub-600">Reason</span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {outcome ? CRM_CLOSE_REASONS[outcome].map((chip) => <button key={chip} type="button" disabled={working} onClick={() => setReason(chip)} className={cn("rounded-full px-2.5 py-1 text-label-xs ring-1 ring-inset transition disabled:opacity-60", reason === chip ? "bg-bg-soft-200 text-text-strong-950 ring-stroke-sub-300" : "bg-bg-weak-50 text-text-sub-600 ring-stroke-soft-200 hover:bg-bg-soft-200 hover:text-text-strong-950")}>{chip}</button>)
+                : <span className="text-paragraph-xs text-text-soft-400">Pick an outcome first.</span>}
+            </div>
+            <input value={reason} maxLength={CRM_CLOSE_REASON_MAX_LENGTH} disabled={working || !outcome} onChange={(event) => setReason(event.target.value)} placeholder="Or write your own" aria-label="Reason" className={cn(fieldClass, "mt-2")} />
+          </div>
+        </Modal.Body>
         <Modal.Footer>
           <Modal.Close asChild><button type="button" className={secondaryButtonClass} disabled={working} autoFocus>Cancel</button></Modal.Close>
-          <button type="button" className={dangerButtonClass} disabled={working} onClick={() => void confirm()}>
-            <RiDeleteBinLine className="size-4" aria-hidden="true" />{working ? "Discarding…" : "Discard lead"}
+          <button type="button" className={sending ? primaryButtonClass : dangerButtonClass} disabled={working || !valid} onClick={() => void confirm()}>
+            {sending ? <RiSendPlaneLine className="size-4" aria-hidden="true" /> : <RiCloseCircleLine className="size-4" aria-hidden="true" />}{working ? (sending ? "Sending…" : "Closing…") : (sending ? "Send and close" : "Close lead")}
           </button>
         </Modal.Footer>
       </Modal.Content>
@@ -634,6 +710,17 @@ export function followUpSuccessMessage(at: Date): string {
 }
 
 /**
+ * The send button's face: the plane, or a spinner and "Sending…" from the
+ * moment it is pressed. A send goes through the provider before it answers
+ * (a few seconds on Gmail), so the click must show at once.
+ */
+export function SendButtonContent({ sending, label }: { sending: boolean; label: string }) {
+  return sending
+    ? <><RiLoader4Line className="size-4 animate-spin" aria-hidden="true" />Sending…</>
+    : <><RiSendPlaneLine className="size-4" aria-hidden="true" />{label}</>;
+}
+
+/**
  * The reply composer, trimmed to what an inline row needs: the message being
  * answered on one side, the editable draft on the other, and the same
  * Approve & send / Save / Regenerate / Discard set the record page has.
@@ -650,6 +737,10 @@ export function InlineDraftEditor({ action, onMutate, onClose, busy }: { action:
   const [body, setBody] = useState(initialBody);
   const [subject, setSubject] = useState(initialSubject);
   const [regenerateOpen, setRegenerateOpen] = useState(false);
+  const [sendCloseOpen, setSendCloseOpen] = useState(false);
+  // Set on the click itself, so the button changes on the next frame rather
+  // than waiting for the row's busy flag to come back through the parent.
+  const [sending, setSending] = useState(false);
   // A refresh after Save brings a new revision; the fields follow it so the
   // next send carries the revision the server knows about.
   useEffect(() => { setBody(initialBody); setSubject(initialSubject); }, [initialBody, initialSubject]);
@@ -659,9 +750,14 @@ export function InlineDraftEditor({ action, onMutate, onClose, busy }: { action:
   const stale = Number(draft.expectedContextVersion) !== Number(record.contextVersion);
   const dnc = Boolean(policy.doNotContact);
   const dirty = body !== initialBody || subject !== initialSubject;
-  const ready = Boolean(draftId && body.trim() && (channel !== "email" || subject.trim()) && !dnc && !stale && !busy);
+  const ready = Boolean(draftId && body.trim() && (channel !== "email" || subject.trim()) && !dnc && !stale && !busy && !sending);
   const requestSubject = channel === "email" ? subject : null;
   const payload = { subject: requestSubject, body, revision };
+  const send = async () => {
+    setSending(true);
+    try { await onMutate(`/drafts/${draftId}/send`, payload, "POST", "Reply queued for sending"); }
+    finally { setSending(false); }
+  };
 
   const inboundBody = String(inbound.bodyText ?? "").trim();
   const inboundSubject = String(inbound.subject ?? "").trim();
@@ -679,8 +775,9 @@ export function InlineDraftEditor({ action, onMutate, onClose, busy }: { action:
       <div className="flex min-w-0 flex-col gap-3">
         {dnc && <Warning tone="danger" title="Sending is blocked" detail="This person is marked as Do Not Contact." />}
         {stale && !dnc && <Warning tone="warning" title="This draft may be out of date" detail="A newer reply changed the conversation. Regenerate, or open the record to review before sending." />}
+        <DraftMeetingChip draft={draft} busy={busy} onMutate={onMutate} />
         {channel === "email" && <DraftRecipients draft={draft} personEmail={typeof person.email === "string" ? person.email : null} />}
-        {channel === "email" && <input aria-label="Subject" className={fieldClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Email subject" disabled={busy} />}
+        {channel === "email" && <input aria-label="Subject" className={fieldClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Email subject" disabled={busy || sending} />}
         <textarea
           aria-label="Reply"
           autoFocus
@@ -688,12 +785,14 @@ export function InlineDraftEditor({ action, onMutate, onClose, busy }: { action:
           value={body}
           onChange={(event) => setBody(event.target.value)}
           placeholder={`Write a ${channel === "linkedin" ? "LinkedIn" : channel === "whatsapp" ? "WhatsApp" : "email"} reply…`}
-          disabled={busy}
+          disabled={busy || sending}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={!ready} className={primaryButtonClass} onClick={() => void onMutate(`/drafts/${draftId}/send`, payload, "POST", "Reply queued for sending")}>
-            <RiSendPlaneLine className="size-4" aria-hidden="true" />{dirty ? "Save & send" : "Approve & send"}
+          <button type="button" disabled={!ready} aria-busy={sending || undefined} className={primaryButtonClass} onClick={() => void send()}>
+            <SendButtonContent sending={sending} label={dirty ? "Save & send" : "Approve & send"} />
           </button>
+          <button type="button" disabled={!ready} className={secondaryButtonClass} onClick={() => setSendCloseOpen(true)}>Send and close</button>
+          <CloseLeadDialog open={sendCloseOpen} onOpenChange={setSendCloseOpen} mode="send" name={displayName({ ...action, ...record })} onConfirm={(outcome, reason) => onMutate(`/drafts/${draftId}/send`, { ...payload, close: { outcome, reason } }, "POST", SEND_AND_CLOSE_SUCCESS)} />
           <button type="button" disabled={!draftId || !dirty || busy || !body.trim()} className={secondaryButtonClass} onClick={() => void onMutate(`/drafts/${draftId}`, payload, "PATCH", "Draft saved")}>
             <RiSaveLine className="size-4" aria-hidden="true" />Save
           </button>

@@ -1,0 +1,259 @@
+{
+ "live": false,
+ "passed": 32,
+ "failed": 0,
+ "results": [
+  {
+   "name": "stage measured",
+   "pass": true,
+   "detail": {
+    "width": 901,
+    "height": 507
+   }
+  },
+  {
+   "name": "click on canvas selects the star (aria-pressed + handles + toolbar)",
+   "pass": true
+  },
+  {
+   "name": "item inspector + shapes panel follow the canvas selection",
+   "pass": true
+  },
+  {
+   "name": "drag moves the star by the mouse distance (saved x/y, +-1.5% snap tolerance)",
+   "pass": true,
+   "detail": {
+    "before": [
+     0.75,
+     0.3
+    ],
+    "after": [
+     0.8832,
+     0.44
+    ],
+    "expectedDelta": [
+     0.1332,
+     0.1379
+    ]
+   }
+  },
+  {
+   "name": "SE handle resizes the star (saved width/height grow, circle/star stay square)",
+   "pass": true,
+   "detail": {
+    "before": 0.12,
+    "after": 0.1862,
+    "height": 0.1862
+   }
+  },
+  {
+   "name": "E handle on a rectangle changes the width only (the left edge stays)",
+   "pass": true,
+   "detail": {
+    "w": [
+     0.2,
+     0.2559
+    ],
+    "h": [
+     0.1,
+     0.1
+    ]
+   }
+  },
+  {
+   "name": "rotate handle turns the rectangle (about +90 degrees)",
+   "pass": true,
+   "detail": {
+    "rotation": 89.9
+   }
+  },
+  {
+   "name": "double-click on the rotate handle resets it",
+   "pass": true
+  },
+  {
+   "name": "toolbar lock saves locked:true",
+   "pass": true
+  },
+  {
+   "name": "a locked shape does not move when dragged",
+   "pass": true
+  },
+  {
+   "name": "a locked shape shows no resize handles",
+   "pass": true
+  },
+  {
+   "name": "a locked shape ignores arrow-key nudges",
+   "pass": true
+  },
+  {
+   "name": "unlocked: arrow key nudges by 1% of the frame",
+   "pass": true,
+   "detail": {
+    "before": 0.3279,
+    "after": 0.3379
+   }
+  },
+  {
+   "name": "Lottie clip drags like a layer",
+   "pass": true,
+   "detail": {
+    "before": [
+     0.8,
+     0.75
+    ],
+    "after": [
+     0.7001,
+     0.6306
+    ]
+   }
+  },
+  {
+   "name": "Lottie clip resizes with its aspect ratio kept (width only is stored)",
+   "pass": true,
+   "detail": {
+    "before": 0.12,
+    "after": 0.1749
+   }
+  },
+  {
+   "name": "row \"bring forward\" reorders the shape stack",
+   "pass": true,
+   "detail": {
+    "before": [
+     "shape-rect-1",
+     "shape-star-1"
+    ],
+    "after": [
+     "shape-star-1",
+     "shape-rect-1"
+    ]
+   }
+  },
+  {
+   "name": "forward at the end of the stack moves it above the text",
+   "pass": true
+  },
+  {
+   "name": "row eye hides the shape",
+   "pass": true
+  },
+  {
+   "name": "row eye shows it again",
+   "pass": true
+  },
+  {
+   "name": "row delete removes the shape",
+   "pass": true
+  },
+  {
+   "name": "Undo brings the deleted shape back",
+   "pass": true
+  },
+  {
+   "name": "Redo deletes it again",
+   "pass": true
+  },
+  {
+   "name": "trimming its timeline bar retimes the shape (startFrame grows, saved on the shape)",
+   "pass": true,
+   "detail": {
+    "before": 0,
+    "after": 29
+   }
+  },
+  {
+   "name": "keyframes from a motion preset are saved on the shape",
+   "pass": true,
+   "detail": {
+    "keyframes": [
+     {
+      "frame": 29,
+      "easing": "ease-in-out",
+      "dx": -0.06
+     },
+     {
+      "frame": 149,
+      "easing": "ease-in-out",
+      "dx": 0.06
+     }
+    ]
+   }
+  },
+  {
+   "name": "keyframe diamonds show on the shape's timeline track",
+   "pass": true
+  },
+  {
+   "name": "Arrange \"align left to each other\" lines up two shapes",
+   "pass": true,
+   "detail": {
+    "rectLeft": 0.19999999999999998,
+    "starLeft": 0.2
+   }
+  },
+  {
+   "name": "Arrange \"center horizontally in the video\" centres both",
+   "pass": true,
+   "detail": {
+    "rect": 0.5,
+    "star": 0.5
+   }
+  },
+  {
+   "name": "dropping a shape over the headline is reported by the layout-quality check",
+   "pass": true,
+   "detail": {
+    "before": [],
+    "after": [
+     "Text overlaps the shape “Star”.",
+     "Text overlaps the shape “Star”."
+    ],
+    "colliding": [
+     "businessName",
+     "shape-star-1",
+     "headline"
+    ]
+   }
+  },
+  {
+   "name": "\"Improve layout\" moves the text, not the shape, and clears the collision",
+   "pass": true,
+   "detail": {
+    "headline": [
+     [
+      0.08,
+      0.76,
+      0.045
+     ],
+     [
+      0.08,
+      0.56,
+      0.045
+     ]
+    ],
+    "remainingShapeCollisions": []
+   }
+  },
+  {
+   "name": "static stage draws film grain (stage pixels differ from the plain poster)",
+   "pass": true,
+   "detail": {
+    "meanAbsRgbDiff": 18.73
+   }
+  },
+  {
+   "name": "static stage draws the light leak (stage pixels differ from the plain poster)",
+   "pass": true,
+   "detail": {
+    "meanAbsRgbDiff": 88.98
+   }
+  },
+  {
+   "name": "no page errors",
+   "pass": true,
+   "detail": []
+  }
+ ]
+}

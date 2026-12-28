@@ -6,6 +6,8 @@
  */
 import { normalizeCaptions, type CaptionStyle } from './captions'
 import { normalizeLayerEffects, type LayerEffects } from './effects'
+import { NEW_ANIMATION_IDS } from './motionFx'
+import { normalizeTypography, type LayerTypography } from './textTypography'
 import type { PreviewAnimationId, PreviewBrandColors, PreviewLayer } from './types'
 
 export const MAX_TEXT_STYLES = 30
@@ -25,6 +27,12 @@ export interface TextLook {
   animationDelay?: number
   rotation?: number
   effects?: LayerEffects
+  /**
+   * Typography (tracking, line spacing, case, text opacity, outline, shadow, background, gradient, manual size, fit). `{}` means "this style
+   * has none" (applying it clears the layer's typography); ABSENT (styles saved before typography was captured) means "leave the layer's
+   * typography as it is". The 9-point anchor is placement, not look, so it is never saved and never overwritten.
+   */
+  typography?: LayerTypography
 }
 export type CaptionLook = Omit<CaptionStyle, 'preset'> & { preset?: string }
 
@@ -32,7 +40,7 @@ export type SavedTextStyle =
   | { id: string; name: string; kind: 'text'; style: TextLook }
   | { id: string; name: string; kind: 'captions'; style: CaptionLook }
 
-const ANIMATIONS: PreviewAnimationId[] = ['none', 'fade', 'slide-up', 'slide-down', 'slide-left', 'pop', 'logo-reveal', 'lower-third', 'cta-pulse']
+const ANIMATIONS: PreviewAnimationId[] = ['none', 'fade', 'slide-up', 'slide-down', 'slide-left', 'pop', 'logo-reveal', 'lower-third', 'cta-pulse', ...NEW_ANIMATION_IDS]
 const REFS: BrandRef[] = ['@primary', '@accent', '@text']
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -66,12 +74,20 @@ export function captureTextStyle(layer: PreviewLayer, brand: Brand): TextLook {
   if (layer.animationDelay) look.animationDelay = layer.animationDelay
   if (layer.rotation) look.rotation = layer.rotation
   if (layer.effects) look.effects = layer.effects
+  const { anchor: _anchor, ...typography } = layer.typography ?? {}
+  look.typography = typography
   return look
 }
 
 /** The patch that gives `layer` the look. Position, timing, text, lock and keyframes are never in it. */
-export function applyTextStyle(style: TextLook, brand: Brand): Partial<PreviewLayer> {
+export function applyTextStyle(style: TextLook, brand: Brand, current?: Pick<PreviewLayer, 'typography'>): Partial<PreviewLayer> {
+  const typography: Partial<PreviewLayer> = {}
+  if (style.typography) {
+    const merged = { ...style.typography, ...(current?.typography?.anchor ? { anchor: current.typography.anchor } : {}) }
+    typography.typography = normalizeTypography(merged)
+  }
   return {
+    ...typography,
     color: resolveBrandRef(style.color, brand),
     fontFamily: style.fontFamily,
     scale: style.scale,
@@ -116,6 +132,10 @@ function normalizeLook(raw: unknown): TextLook | undefined {
   if (finite(raw.rotation) && raw.rotation !== 0) out.rotation = clamp(raw.rotation, -180, 180)
   const effects = normalizeLayerEffects(raw.effects)
   if (effects) out.effects = effects
+  if (isRecord(raw.typography)) {
+    const { anchor: _anchor, ...rest } = raw.typography
+    out.typography = normalizeTypography(rest) ?? {}
+  }
   return out
 }
 

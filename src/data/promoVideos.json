@@ -4,7 +4,13 @@
     "src": "/promo-videos/smartvideo-platform-tour.mp4",
     "poster": "/promo-videos/smartvideo-platform-tour.poster.webp",
     "seconds": 806,
-    "captions": "/promo-videos/smartvideo-platform-tour.vtt"
+    "captions": "/promo-videos/smartvideo-platform-tour.vtt",
+    "chapters": {
+      "personalization": {
+        "start": 30,
+        "end": 211
+      }
+    }
   },
   "studios": {
     "smartwarmupai": {

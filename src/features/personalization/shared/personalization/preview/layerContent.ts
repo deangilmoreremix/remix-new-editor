@@ -4,6 +4,7 @@
  * checks and the placement engine all resolve content identically.
  */
 import type { PreviewInputProps, PreviewLayer } from './types'
+import { cleanCta, cleanFieldText } from './businessLayout'
 
 /** The layer's own text, or null when it has none (unset or cleared). */
 export function ownText(layer: PreviewLayer): string | null {
@@ -11,6 +12,14 @@ export function ownText(layer: PreviewLayer): string | null {
 }
 
 export function resolveLayerText(layer: PreviewLayer, brand: PreviewInputProps['brand']): string {
+  const raw = resolveRawLayerText(layer, brand)
+  // Missing / junk / raw-placeholder values draw nothing (see businessLayout.ts); real text is returned untouched except for
+  // invisible control characters and stray spacing.
+  if (!raw) return raw
+  return layer.kind === 'cta' ? cleanCta(raw) : cleanFieldText(raw, { multiline: true })
+}
+
+function resolveRawLayerText(layer: PreviewLayer, brand: PreviewInputProps['brand']): string {
   switch (layer.kind) {
     // Cleared text falls back like unset text, matching the editor.
     case 'businessName':

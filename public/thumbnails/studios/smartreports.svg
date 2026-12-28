@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="768" viewBox="0 0 1408 768" role="img" aria-label="SmartReports: a business audit with a score ring, findings and export buttons">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101216"/>
+      <stop offset="0.55" stop-color="#0b0c0f"/>
+      <stop offset="1" stop-color="#151a12"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9ff00" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#d9ff00" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181b20"/>
+      <stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+  </defs>
+  <rect width="1408" height="768" fill="url(#bg)"/>
+  <circle cx="1180" cy="120" r="300" fill="url(#glow)"/>
+  <g transform="translate(96 108)">
+    <rect width="1216" height="552" rx="28" fill="url(#card)" stroke="#262a31" stroke-width="2"/>
+    <!-- score ring -->
+    <g transform="translate(200 276)">
+      <circle r="116" fill="none" stroke="#262a31" stroke-width="22"/>
+      <circle r="116" fill="none" stroke="#d9ff00" stroke-width="22" stroke-linecap="round" stroke-dasharray="520 729" transform="rotate(-90)"/>
+      <text text-anchor="middle" y="22" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="700" fill="#f4f4f5">71</text>
+      <text text-anchor="middle" y="62" font-family="Inter, Arial, sans-serif" font-size="22" fill="#9aa0a6">of 100</text>
+    </g>
+    <!-- findings -->
+    <g transform="translate(404 92)" font-family="Inter, Arial, sans-serif">
+      <text font-size="34" font-weight="700" fill="#f4f4f5" y="30">SmartReports</text>
+      <text font-size="22" fill="#9aa0a6" y="68">Audit a business, scan a market, hand over the report</text>
+      <g transform="translate(0 112)" font-size="22" fill="#d4d4d8">
+        <rect width="700" height="64" rx="14" fill="#1b1f25"/><circle cx="34" cy="32" r="12" fill="#d9ff00"/><text x="64" y="40">No clear call to action above the fold</text>
+        <g transform="translate(0 80)"><rect width="700" height="64" rx="14" fill="#1b1f25"/><circle cx="34" cy="32" r="12" fill="#d9ff00" opacity="0.7"/><text x="64" y="40">Mobile text and tap targets are too small</text></g>
+        <g transform="translate(0 160)"><rect width="700" height="64" rx="14" fill="#1b1f25"/><circle cx="34" cy="32" r="12" fill="#d9ff00" opacity="0.45"/><text x="64" y="40">No video on the page</text></g>
+      </g>
+      <g transform="translate(0 388)" font-size="20" font-weight="600" fill="#0b0c0f">
+        <rect width="132" height="48" rx="12" fill="#d9ff00"/><text x="66" y="31" text-anchor="middle">Word</text>
+        <rect x="148" width="172" height="48" rx="12" fill="#d9ff00"/><text x="234" y="31" text-anchor="middle">PowerPoint</text>
+        <rect x="336" width="132" height="48" rx="12" fill="#d9ff00"/><text x="402" y="31" text-anchor="middle">Excel</text>
+        <rect x="484" width="196" height="48" rx="12" fill="#d9ff00"/><text x="582" y="31" text-anchor="middle">Video report</text>
+      </g>
+    </g>
+  </g>
+</svg>

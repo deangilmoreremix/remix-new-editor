@@ -317,3 +317,47 @@ describe('subtitles request is cancelled when the viewer goes away', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('the animated cover', () => {
+  const GIF = 'https://cdn.test/cover.gif';
+  const withCover = (viewer, extra = {}, page = { video_url: VIDEO, title: 'Hello Dental' }) => renderToString(
+    <PageContext.Provider value={ctx(page, extra)}><ViewerContext.Provider value={viewer}><VideoPlayer /></ViewerContext.Provider></PageContext.Provider>,
+  );
+  it('moves over the video until it is played, with a description and the play button above it', () => {
+    const out = withCover({ cover: GIF, alt: 'Priya\'s video' });
+    expect(out).toContain('pk-video-cover');
+    expect(attr(out, 'src')).toBeDefined();
+    expect(out).toMatch(/<img class="pk-video-cover" src="https:\/\/cdn\.test\/cover\.gif" alt="Priya&#x27;s video"/);
+    expect(out.indexOf('pk-video-cover')).toBeLessThan(out.indexOf('pk-video-play'));
+    expect(attr(out, 'poster')).toBe(GIF);                       // the still first frame is the poster fallback
+  });
+  it('describes itself from the page title when no description is set', () => {
+    expect(withCover({ cover: GIF })).toContain('alt="Preview of Hello Dental"');
+  });
+  it('a contact\'s own picture beats it, so a personal link never shows a shared cover over their picture', () => {
+    const out = withCover({ cover: GIF }, { tokens: { image: 'https://cdn.test/priya.png' } });
+    expect(out).not.toContain('pk-video-cover');
+    expect(attr(out, 'poster')).toBe('https://cdn.test/priya.png');
+  });
+  it('an unsafe cover address is ignored', () => {
+    const out = withCover({ cover: 'javascript:alert(1)' });
+    expect(out).not.toContain('pk-video-cover');
+    expect(out).not.toContain('javascript:');
+  });
+  it('no cover: nothing changes', () => {
+    expect(withCover({})).not.toContain('pk-video-cover');
+  });
+  it('with reduced motion the still first frame is used and nothing moves', () => {
+    const real = globalThis.matchMedia;
+    globalThis.matchMedia = (q) => ({ matches: /reduce/.test(q), addEventListener() {}, removeEventListener() {} });
+    try {
+      const out = withCover({ cover: GIF });
+      expect(out).not.toContain('pk-video-cover');
+      expect(attr(out, 'poster')).toBe(GIF);
+    } finally { globalThis.matchMedia = real; }
+  });
+  it('the editor offers the cover field with the designer, and it is a picture field', () => {
+    const fields = editorConfig.components.Hero?.fields || {};
+    expect(fields.viewerCover?.label).toMatch(/animated cover picture/i);
+  });
+});

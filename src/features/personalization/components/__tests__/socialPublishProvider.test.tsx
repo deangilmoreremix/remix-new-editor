@@ -4,6 +4,9 @@ import React, { act, useContext } from 'react'
 import { createRoot } from 'react-dom/client'
 import { SocialPublishProvider, SocialPublishContext } from '../SocialPublishProvider'
 
+const nav = vi.hoisted(() => ({ goTo: vi.fn() }))
+vi.mock('../../../../lib/routeUrl.js', async () => ({ ...(await vi.importActual<any>('../../../../lib/routeUrl.js')), goTo: nav.goTo }))
+
 beforeAll(() => {
   ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 })
@@ -47,6 +50,20 @@ describe('SocialPublishProvider as wired into the personalization modal', () => 
     }
     for (const step of ['Write', 'Thumbnail', 'Destinations', 'Review & Publish']) expect(text).toContain(step)
     expect(text).toContain('https://cdn.example.com/result.mp4')
+  })
+
+  it('links to the scheduling calendar: closes the window and opens the Smart Video Scheduler', () => {
+    document.body.innerHTML = ''
+    nav.goTo.mockClear()
+    const { host } = mount('key')
+    act(() => host.querySelector('button')!.click())
+    expect(document.body.textContent).toContain('Publish to social')
+    const link = document.querySelector('button[data-action="open-calendar"]') as HTMLButtonElement
+    expect(link).toBeTruthy()
+    expect(link.textContent).toContain('Scheduled posts')
+    act(() => link.click())
+    expect(nav.goTo).toHaveBeenCalledWith('smart-video-scheduler')
+    expect(document.body.textContent).not.toContain('Publish to social')
   })
 
   it('still opens without an API key (publishing itself is blocked later in Review)', () => {

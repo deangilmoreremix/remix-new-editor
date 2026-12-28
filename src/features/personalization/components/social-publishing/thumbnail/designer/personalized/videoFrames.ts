@@ -2,6 +2,7 @@
  * Frame extraction in the browser with its OWN video element, so the page's player is never disturbed.
  * Everything temporary is released: the object URL, the video, the canvases and (optionally) the face model.
  */
+import { seekTo } from '../../../../../../../lib/thumbnailCore/video.js'
 import { candidateTimes, pickFrames, sampleCount, type Box, type PickResult, type SampledFrame } from './framePick'
 
 export interface ExtractOptions { count?: number; signal?: AbortSignal; onProgress?: (done: number, total: number) => void; detectFaces?: boolean }
@@ -11,17 +12,8 @@ export interface FrameSource { capture(time: number, maxWidth?: number): Promise
 
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
 
-function seek(v: HTMLVideoElement, t: number): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const off = () => { v.removeEventListener('seeked', done); v.removeEventListener('error', fail); v.removeEventListener('emptied', gone); v.removeEventListener('abort', gone) }
-    const done = () => { off(); resolve() }
-    const fail = () => { off(); reject(new Error('The video could not be read at that point.')) }
-    // Releasing the video (load() with no source) drops a queued seeked event, so a waiting seek must end here instead of hanging.
-    const gone = () => { off(); reject(Object.assign(new Error('Cancelled'), { name: 'AbortError' })) }
-    v.addEventListener('seeked', done); v.addEventListener('error', fail); v.addEventListener('emptied', gone); v.addEventListener('abort', gone)
-    v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || t) - 0.05))
-  })
-}
+// Seeking is the shared core's (it also ends after a timeout instead of waiting forever).
+const seek = (v: HTMLVideoElement, t: number) => seekTo(v, t)
 
 /** Opens a video (File, Blob or URL) in a private element. Call dispose() when finished. */
 export async function openFrameSource(src: File | Blob | string): Promise<FrameSource> {

@@ -1,10 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { useAuthConfig } from '@ohb/lib/authConfig'
-import { DUB_MODEL_ID, DubCancelled, dubDisclosure, dubReadiness, estimateDub, runDub, type DubDeps } from '../dubJob'
+import {
+  DUB_MODEL_ID, DubCancelled, dubDisclosure, dubPersonalizedDisclosure, dubPersonalizedReadiness, dubReadiness, estimateDub, runDub, runDubPersonalized,
+  type DubDeps, type DubPersonalizedDeps, type DubPersonalizedStage,
+} from '../dubJob'
+import { toPlayablePreviewMediaUrl } from '../preview/remoteMedia'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 
-type Props = { videoSec?: number | null; deps?: DubDeps; languages?: readonly string[]; apiKeyOverride?: string }
+type Props = {
+  videoSec?: number | null; deps?: DubDeps; languages?: readonly string[]; apiKeyOverride?: string
+  /** The speech the person previewed. When there is one, "with my personalized speech" is offered. */
+  audio?: Blob | null; sampleAudio?: boolean; stale?: boolean; speechSec?: number | null
+  /** Tests inject these; the app loads the real ones only when Start is pressed. */
+  personalizedDeps?: Partial<Pick<DubPersonalizedDeps, 'fetchVideo' | 'muxAudio' | 'uploadFile'>>
+  /**
+   * Called once a personalized dub replaced the preview video. The speech is now part of that video, so a caller whose speech also sits in the audio mix
+   * uses this to silence the mix copy; the function it returns undoes that and runs when the person goes back to the original video.
+   */
+  onPersonalizedApplied?: () => (() => void) | void
+}
+
+const STAGE_TEXT: Record<DubPersonalizedStage, string> = {
+  preparing: 'Putting your speech on the video…', uploading: 'Uploading the prepared video…', dubbing: 'Dubbing (this can take a few minutes)…',
+}
+
+async function loadPersonalizedDeps(base: DubDeps, over: Props['personalizedDeps']): Promise<DubPersonalizedDeps> {
+  const [studio, mux] = await Promise.all([over?.uploadFile ? null : import('@ohb/packages/studio/src/muapi'), over?.muxAudio ? null : import('../localAI/audio/muxAudio')])
+  return {
+    ...base,
+    fetchVideo: over?.fetchVideo ?? (async (url, signal) => {
+      const res = await fetch(toPlayablePreviewMediaUrl(url), { signal })
+      if (!res.ok) throw new Error('The video could not be read in your browser.')
+      return res.blob()
+    }),
+    muxAudio: over?.muxAudio ?? (async (v, a, o) => { const r = await mux!.replaceVideoAudio(v, a, o); return { blob: r.blob } }),
+    uploadFile: over?.uploadFile ?? ((studio!.uploadFile) as DubPersonalizedDeps['uploadFile']),
+  }
+}
 
 async function loadDeps(): Promise<DubDeps> {
   const m = await import('@ohb/packages/studio/src/muapi')
@@ -20,7 +53,7 @@ async function loadLanguages(): Promise<readonly string[]> {
  * Dub the chosen video into another language with the existing premium translate model. Uses the person's MuAPI credits, so it only starts from the
  * Start button, after the cost note is on screen and the confirmation is ticked. The result returns to the preview with an undo.
  */
-export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverride }: Props): React.JSX.Element {
+export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverride, audio = null, sampleAudio = false, stale = false, speechSec, personalizedDeps, onPersonalizedApplied }: Props): React.JSX.Element {
   const { previewVideo, setPreviewVideo } = useDemoPersonalize()
   const { apiKey: storedKey } = useAuthConfig()
   const apiKey = apiKeyOverride ?? storedKey ?? ''
@@ -31,8 +64,11 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
   const [agreed, setAgreed] = useState(false)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState<{ url: string } | null>(null)
+  const [done, setDone] = useState<{ url: string; personalized: boolean } | null>(null)
+  const [mode, setMode] = useState<'as_is' | 'personalized'>('as_is')
+  const [stage, setStage] = useState<DubPersonalizedStage | null>(null)
   const original = useRef<typeof previewVideo>(null)
+  const restoreMix = useRef<(() => void) | null>(null)
   const abort = useRef<AbortController | null>(null)
   // A result for a video that has since been replaced, or one that arrives after this step was left, must never overwrite the newer choice.
   const currentUrl = useRef<string | undefined>(previewVideo?.url)
@@ -47,17 +83,20 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
     return () => { live = false }
   }, [open, languages.length])
 
-  const ready = dubReadiness({ videoUrl: previewVideo?.url, hasKey: !!apiKey, language, languages, videoSec })
+  const personalized = mode === 'personalized' && !!audio
+  const ready = personalized
+    ? dubPersonalizedReadiness({ videoUrl: previewVideo?.url, hasKey: !!apiKey, language, languages, videoSec, hasAudio: !!audio, sampleAudio, stale, speechSec })
+    : dubReadiness({ videoUrl: previewVideo?.url, hasKey: !!apiKey, language, languages, videoSec })
 
   // Ask the provider for a price once it is possible to, so the note can show a real figure. Never blocks or charges anything.
   useEffect(() => {
     setEstimate(null)
-    if (!open || !ready.ok || !previewVideo?.url) return
+    if (!open || !ready.ok || !previewVideo?.url || personalized) return
     const ctl = new AbortController(); let live = true
     void (async () => { const d = deps ?? await loadDeps(); const e = await estimateDub(d, previewVideo.url, language, ctl.signal); if (live) setEstimate(e) })().catch(() => undefined)
     return () => { live = false; ctl.abort() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, language, previewVideo?.url, ready.ok])
+  }, [open, language, previewVideo?.url, ready.ok, personalized])
 
   const start = async () => {
     if (!previewVideo?.url || !ready.ok || !agreed || running) return
@@ -66,19 +105,22 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
     const before = previewVideo
     try {
       const d = deps ?? await loadDeps()
-      const r = await runDub(d, { apiKey, videoUrl: before.url, language, languages, signal: ctl.signal })
+      const r = personalized && audio
+        ? await runDubPersonalized(await loadPersonalizedDeps(d, personalizedDeps), { apiKey, videoUrl: before.url, language, languages, signal: ctl.signal, audio, onStage: (st) => { if (mounted.current) setStage(st) } })
+        : await runDub(d, { apiKey, videoUrl: before.url, language, languages, signal: ctl.signal })
       if (!mounted.current) return
       if (currentUrl.current !== before.url) { setError('The video was changed while it was being dubbed, so that result was not applied. Start again on the video you want.'); return }
       original.current = before
-      setPreviewVideo?.({ url: r.url, poster: null, title: `${language} dub: ${before.title}`, kind: 'uploaded' })
-      setDone({ url: r.url })
+      setPreviewVideo?.({ url: r.url, poster: null, title: `${language} dub${personalized ? ' (personalized)' : ''}: ${before.title}`, kind: 'uploaded' })
+      setDone({ url: r.url, personalized })
+      if (personalized) { restoreMix.current?.(); restoreMix.current = onPersonalizedApplied?.() ?? null }
     } catch (e) {
       if (!mounted.current) return
       if (e instanceof DubCancelled) setError('Stopped waiting. The provider may still finish a job it already accepted.')
       else setError(e instanceof Error ? e.message : String(e))
-    } finally { if (mounted.current) setRunning(false); abort.current = null }
+    } finally { if (mounted.current) { setRunning(false); setStage(null) } abort.current = null }
   }
-  const undo = () => { if (original.current) { setPreviewVideo?.(original.current); original.current = null; setDone(null) } }
+  const undo = () => { if (original.current) { setPreviewVideo?.(original.current); original.current = null; setDone(null); restoreMix.current?.(); restoreMix.current = null } }
 
   return (
     <div data-testid="dub-panel" style={{ ...panelStyle, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -99,19 +141,31 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
               </select>
             </div>
           )}
-          <p data-testid="dub-cost" style={{ ...hintStyle, margin: 0 }}>{dubDisclosure(language, estimate)}</p>
+          {audio && (
+            <div role="radiogroup" aria-label="What to dub" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label style={{ fontSize: 11, color: C.text, display: 'flex', gap: 6, alignItems: 'center' }}>
+                <input type="radio" name="dub-mode" data-testid="dub-mode-as-is" checked={mode === 'as_is'} disabled={running} onChange={() => { setMode('as_is'); setAgreed(false) }} />
+                The video as it is
+              </label>
+              <label style={{ fontSize: 11, color: C.text, display: 'flex', gap: 6, alignItems: 'center' }}>
+                <input type="radio" name="dub-mode" data-testid="dub-mode-personalized" checked={mode === 'personalized'} disabled={running} onChange={() => { setMode('personalized'); setAgreed(false) }} />
+                With my personalized speech on it
+              </label>
+            </div>
+          )}
+          <p data-testid="dub-cost" style={{ ...hintStyle, margin: 0 }}>{personalized ? dubPersonalizedDisclosure(language) : dubDisclosure(language, estimate)}</p>
           <label style={{ fontSize: 11, color: C.text, display: 'flex', gap: 6, alignItems: 'center' }}>
             <input type="checkbox" data-testid="dub-agree" checked={agreed} disabled={running} onChange={(e) => setAgreed(e.target.checked)} />
             I understand this uses credits and sends my video address to the provider.
           </label>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="dub-start" disabled={!ready.ok || !agreed || running} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px' }}>
-              {running ? 'Dubbing…' : 'Start dubbing'}
+              {running ? (stage ? STAGE_TEXT[stage] : 'Dubbing…') : 'Start dubbing'}
             </button>
             {running && <button type="button" data-testid="dub-cancel" onClick={() => abort.current?.abort()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Stop waiting</button>}
             {done && original.current && <button type="button" data-testid="dub-undo" onClick={undo} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Use the original video</button>}
           </div>
-          {done && <div role="status" data-testid="dub-done" style={hintStyle}>Done. The preview now shows the dubbed video. Listen to it, then approve as usual; nothing else was generated.</div>}
+          {done && <div role="status" data-testid="dub-done" style={hintStyle}>Done. The preview now shows the dubbed video{done.personalized ? ' (made from your video with the personalized speech)' : ''}. Listen to it, then approve as usual; nothing else was generated.</div>}
           {error && <div role="alert" data-testid="dub-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
         </div>
       )}

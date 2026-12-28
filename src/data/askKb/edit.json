@@ -31,7 +31,7 @@
     "Before / After preview with Compare slider, Before and After buttons.",
     "Result actions: Download, Generate Again, 'Use result as new source' (chain edits).",
     "'This session' strip of earlier results (appears once you have 2 or more results).",
-    "Pexels stock photo browser as a source (button titled 'Browse stock photos from Pexels').",
+    "Pexels stock photo browser as a source (button titled 'Browse stock photos from Pexels'). The stock browser also has Openverse and Wikimedia Commons tabs for photos: type a search word, each result shows its licence and 'credit needed' where the licence requires it, and only files that allow commercial use and changes are listed.",
     "Cancel button while an edit is running.",
     "72 apps in 7 categories, each with its own presets, sliders and price on the Generate button; 27 make images and 45 make short videos.",
     "Source image panel: upload, Pexels stock photos, 'Remove' to clear it, and 'More reference images' for models that take several.",

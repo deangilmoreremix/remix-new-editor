@@ -20,6 +20,8 @@ export const TABLE = 'smartvideo_generations';
 export const HISTORY_OWNER_KEY = 'sv_history_owner';
 export const HISTORY_CLAIM_PREFIX = 'sv_history_claim:';
 export const HISTORY_UNSENT_PREFIX = 'sv_history_unsent:';
+// Thumbnail changes the account has not taken yet (its lookup failed): [{ url, thumbnail_url }], retried on the next load.
+export const HISTORY_THUMB_PREFIX = 'sv_history_thumb:';
 export const LOCAL_HISTORY_KEYS = ['muapi_history', 'video_history'];
 
 const TYPES = new Set(['image', 'video', 'audio']);
@@ -129,6 +131,48 @@ export async function deleteFromAccount(client, ownerId, url) {
   return !error;
 }
 
+/**
+ * Swaps the thumbnail of one saved result in the account's history. The table lets an owner read, insert and delete
+ * their rows but not update them, so this deletes the row and writes it back with the new thumbnail (same id and
+ * date). Before the delete the new row is kept in this browser's retry queue, and the delete is not attempted if that
+ * copy can't be kept. So if the connection drops between the delete and the write-back, the result is not lost: it
+ * stays in the queue and goes back up, with the new thumbnail, the next time the account is reachable.
+ * Returns 'updated', 'queued' (the swap was interrupted; the result is safe in the retry queue), or 'missing' when
+ * the account has no row for this result (it is still waiting to upload, or lives only in this browser). Throws,
+ * with the original row restored, if the account refuses the new row. `thumbnailUrl` is an https address, or null
+ * to go back to the result's own picture.
+ */
+export async function replaceThumbnailInAccount(client, ownerId, url, thumbnailUrl, storage = null) {
+  if (!ownerId || !url) return 'missing';
+  const key = httpsUrl(url) || url;
+  const { data, error } = await client.from(TABLE).select('*').eq('clerk_user_id', ownerId).eq('url', key).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return 'missing';
+  const next = { ...data, thumbnail_url: httpsUrl(thumbnailUrl) };
+  // A copy that survives a dropped connection: never delete the account's only copy without one.
+  if (!queueUnsent(storage, ownerId, [fromRow(next)])) {
+    throw new Error('The thumbnail could not be saved safely on this browser, so nothing was changed.');
+  }
+  const removed = await client.from(TABLE).delete().eq('clerk_user_id', ownerId).eq('url', key);
+  if (removed.error) {
+    dropUnsent(storage, ownerId, fromRow(next).url);
+    throw new Error(removed.error.message);
+  }
+  const written = await client.from(TABLE).insert(next).then((r) => r, (e) => ({ error: e instanceof Error ? e : new Error(String(e)) }));
+  if (!written.error) {
+    dropUnsent(storage, ownerId, fromRow(next).url);
+    return 'updated';
+  }
+  // The new row was refused. Put the original back; if even that can't be sent the new row stays queued, so the
+  // result still comes back (with the new thumbnail) once the account can be reached.
+  const restored = await client.from(TABLE).insert(data).then((r) => r, (e) => ({ error: e instanceof Error ? e : new Error(String(e)) }));
+  if (!restored.error) {
+    dropUnsent(storage, ownerId, fromRow(next).url);
+    throw new Error(written.error.message);
+  }
+  return 'queued';
+}
+
 const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); return true; } catch { return false; } };
 // Some studios rewrite their list without `type` (Video Studio): the list an entry is in says what it is.
@@ -186,6 +230,45 @@ export function queueUnsent(storage, ownerId, entries) {
 
 export const readUnsent = (storage, ownerId) => (storage && ownerId ? readList(storage, HISTORY_UNSENT_PREFIX + ownerId) : []);
 
+/**
+ * Sets the thumbnail of a saved result in this browser's copy and, for `ownerId`, in the retry queue (so a result still
+ * waiting to upload goes up with the new thumbnail). `thumbnailUrl` null goes back to the result's own address.
+ * Returns how many entries changed.
+ */
+export function setThumbnailInBrowser(storage, ownerId, url, thumbnailUrl) {
+  if (!storage || !url) return 0;
+  let changed = 0;
+  const apply = (key) => {
+    const list = readList(storage, key);
+    let hit = false;
+    const next = list.map((e) => {
+      if (!e || e.url !== url) return e;
+      hit = true;
+      return { ...e, thumbnail_url: thumbnailUrl || e.url };
+    });
+    if (hit && writeList(storage, key, next)) changed += next.filter((e) => e && e.url === url).length;
+  };
+  LOCAL_HISTORY_KEYS.forEach(apply);
+  if (ownerId) apply(HISTORY_UNSENT_PREFIX + ownerId);
+  return changed;
+}
+
+/** Remembers a thumbnail change the account has not taken yet. `thumbnailUrl` null means "back to the result itself". */
+export function queueThumbSwap(storage, ownerId, url, thumbnailUrl) {
+  if (!storage || !ownerId || !url) return false;
+  const key = HISTORY_THUMB_PREFIX + ownerId;
+  const rest = readList(storage, key).filter((e) => e && e.url !== url);
+  return writeList(storage, key, [{ url, thumbnail_url: httpsUrl(thumbnailUrl) }, ...rest].slice(0, MAX_UNSENT));
+}
+
+export const readThumbSwaps = (storage, ownerId) => (storage && ownerId ? readList(storage, HISTORY_THUMB_PREFIX + ownerId).filter((e) => e && e.url) : []);
+
+export function dropThumbSwap(storage, ownerId, url) {
+  if (!storage || !ownerId) return;
+  const list = readThumbSwaps(storage, ownerId);
+  if (list.some((e) => e.url === url)) writeList(storage, HISTORY_THUMB_PREFIX + ownerId, list.filter((e) => e.url !== url));
+}
+
 /** Drops a result from the retry queue (it was deleted before it could be sent). */
 export function dropUnsent(storage, ownerId, url) {
   if (!storage || !ownerId) return;
@@ -214,6 +297,14 @@ export async function sendPending(client, storage, ownerId) {
       const sent = new Set(unsent.map((e) => e.url));
       writeList(storage, HISTORY_UNSENT_PREFIX + ownerId, readUnsent(storage, ownerId).filter((e) => !sent.has(e.url)));
     } else ok = false;
+  }
+  // Thumbnail changes the account could not take earlier. Each is forgotten once the account has it (or is holding it
+  // in the retry queue above); if the account still can't be reached it stays for the next load.
+  for (const swap of readThumbSwaps(storage, ownerId)) {
+    try {
+      await replaceThumbnailInAccount(client, ownerId, swap.url, swap.thumbnail_url, storage);
+      dropThumbSwap(storage, ownerId, swap.url);
+    } catch { ok = false; }
   }
   return ok;
 }

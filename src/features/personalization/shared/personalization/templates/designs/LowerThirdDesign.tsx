@@ -30,12 +30,25 @@ import {
 const MAX_NAME_LENGTH = 28
 const MAX_TITLE_LENGTH = 40
 
+/**
+ * The upstream sizes the card by the composition WIDTH (0.42) but its text by the composition HEIGHT (0.058 / 0.026), so in a portrait frame
+ * the same 28 characters are far wider than the frame and the name was cut off at the design box (measured: "Smith & Sons Plur" in 9:16).
+ * The limits therefore follow what fits between the card's left edge and the right edge of the frame at the upstream's own font sizes
+ * (average glyph ≈ 0.6 em, left edge 0.06 w + the card's padding), never more than the original 28 / 40.
+ */
+export function lowerThirdTextLimits(width: number, height: number): { name: number; title: number } {
+  const avail = Math.max(1, width * 0.85)
+  const fit = (fontFactor: number, cap: number) => Math.max(8, Math.min(cap, Math.floor(avail / (0.6 * fontFactor * Math.max(1, height)))))
+  return { name: fit(0.058, MAX_NAME_LENGTH), title: fit(0.026, MAX_TITLE_LENGTH) }
+}
+
 export const LowerThirdDesign: React.FC<DesignAdapterProps> = (props) => {
+  const limits = lowerThirdTextLimits(props.width, props.height)
   const name = truncateText(
     slotValue(props, 'businessName') || slotValue(props, 'offer'),
-    MAX_NAME_LENGTH,
+    limits.name,
   )
-  const title = truncateText(slotValue(props, 'offer'), MAX_TITLE_LENGTH)
+  const title = truncateText(slotValue(props, 'offer'), limits.title)
 
   return (
     <DesignStage designId="lower-third" props={props}>

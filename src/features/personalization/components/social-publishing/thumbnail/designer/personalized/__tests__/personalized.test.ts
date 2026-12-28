@@ -96,10 +96,10 @@ describe('personalization', () => {
     const prev = compileThumbnail(TEMPLATES[0], SAMPLE_DATA, { width: 1280, height: 720, measure, placeholders: true })
     expect(prev.project.layers.some((l) => /preview/i.test(l.name))).toBe(true)
   })
-  it('places real assets, with a circle mask on the presenter', () => {
+  it('places real assets, with a rounded portrait mask on the presenter', () => {
     const c = compileThumbnail(TEMPLATES[0], real({ screenshotUrl: 'https://x/s.png', presenterUrl: 'https://x/p.png', logoUrl: 'https://x/l.png' }), { width: 1280, height: 720, measure })
     expect(c.used).toEqual(['screenshot', 'presenter', 'logo'])
-    expect(c.project.layers.find((l) => l.kind === 'image' && l.role === 'subject')).toMatchObject({ mask: 'circle' })
+    expect(c.project.layers.find((l) => l.kind === 'image' && l.role === 'subject')).toMatchObject({ mask: 'rounded' })
   })
   it('uses brand colours and keeps text readable on them', () => {
     const plain = compileThumbnail(TEMPLATES[1], real(), { width: 1280, height: 720, measure })
@@ -284,22 +284,22 @@ describe('resize', () => {
   })
 })
 describe('greeting layout with a presenter', () => {
-  it('keeps the headline clear of the presenter circle in square and tall shapes', () => {
+  it('keeps the headline clear of the presenter portrait in square and tall shapes', () => {
     const tpl = TEMPLATES.find((t) => t.id === 'personal-greeting')!
     for (const [w, h] of [[1080, 1080], [1080, 1920], [1080, 1350]]) {
       const c = compileThumbnail(tpl, { ...SAMPLE_DATA, isSample: false, firstName: 'Alexandria', presenterUrl: 'data:image/png;base64,AAAA' }, { width: w, height: h, measure: heuristicMeasure, assetSizes: { 'data:image/png;base64,AAAA': { w: 800, h: 800 } } })
-      const bubble = c.project.layers.find((l: any) => l.kind === 'image' && l.mask === 'circle') as any
+      const bubble = c.project.layers.find((l: any) => l.kind === 'image' && l.mask === 'rounded') as any
       expect(bubble, `${w}x${h} presenter`).toBeTruthy()
-      // the greeting is written on the whiteboard; no text layer may run under the presenter circle
+      // the greeting is written on the whiteboard; no text layer may run under the presenter portrait
       const texts = c.project.layers.filter((l: any) => l.kind === 'text' && /Alexandria/.test(l.text)) as any[]
       expect(texts.length, `${w}x${h} greeting text`).toBeGreaterThan(0)
       for (const t of texts) {
-        // the ink the text really occupies (not its whole box) against the presenter's circle
+        // the ink the text really occupies (not its whole box) against the presenter's portrait box
         const lay = textLayout(t, heuristicMeasure)
         const x0 = t.align === 'center' ? t.x + (t.w - lay.widest) / 2 : t.align === 'right' ? t.x + t.w - lay.widest : t.x
-        const cx = bubble.x + bubble.w / 2, cy = bubble.y + bubble.h / 2, r = bubble.w / 2
-        const nx = Math.max(x0, Math.min(cx, x0 + lay.widest)), ny = Math.max(t.y, Math.min(cy, t.y + lay.height))
-        expect(Math.hypot(nx - cx, ny - cy), `${w}x${h} greeting under presenter`).toBeGreaterThanOrEqual(r)
+        const overlapX = Math.min(x0 + lay.widest, bubble.x + bubble.w) - Math.max(x0, bubble.x)
+        const overlapY = Math.min(t.y + lay.height, bubble.y + bubble.h) - Math.max(t.y, bubble.y)
+        expect(overlapX > 0 && overlapY > 0, `${w}x${h} greeting under presenter`).toBe(false)
       }
     }
   })

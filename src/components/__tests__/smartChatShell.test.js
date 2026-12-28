@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+// SmartChat shell: on a deployed site with no SmartChat address it must say so (no spinner, no iframe address);
+// once an address is configured it frames that address and offers Retry.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+vi.mock('../../lib/studioChrome.js', () => ({ mountStudioChrome: (el, o) => { if (o?.currentRoute) el.dataset.studio = o.currentRoute; return {}; } }));
+vi.mock('../../lib/routeUrl.js', () => ({ goTo: vi.fn() }));
+
+async function mountShell(env, args) {
+  vi.resetModules();
+  vi.stubEnv('DEV', env.dev);
+  vi.stubEnv('VITE_VIDEO_AGENT_STUDIO_URL', env.url);
+  const { VideoAgentStudioShell } = await import('../VideoAgentStudioShell.js');
+  const el = VideoAgentStudioShell(args);
+  document.body.appendChild(el);
+  return el;
+}
+
+describe('SmartChat shell', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('shows "not available yet" and loads nothing when no address is configured on a deployed site', async () => {
+    const el = await mountShell({ dev: false, url: '' });
+    const frame = el.querySelector('#va-iframe');
+    expect(frame.getAttribute('src')).toBeNull();
+    expect(el.querySelector('#va-error').classList.contains('hidden')).toBe(false);
+    expect(el.querySelector('#va-error').textContent).toContain('SmartChat is not available yet');
+    expect(el.querySelector('#va-splash')).toBeNull();
+    expect(el.querySelector('#va-retry')).toBeNull();
+    expect(el.textContent).not.toMatch(/npm run/);
+    expect(el.dataset.studio).toBe('smartchat');
+    el.cleanup();
+  });
+
+  it('frames the configured address with SmartChat branding and a pill Retry button', async () => {
+    const el = await mountShell({ dev: false, url: 'https://smartchat.example.test' });
+    expect(el.querySelector('#va-iframe').getAttribute('src')).toBe('https://smartchat.example.test/');
+    expect(el.querySelector('h1').textContent).toBe('SmartChat');
+    expect(el.querySelector('#va-error').classList.contains('hidden')).toBe(true);
+    expect(el.querySelector('#va-retry').className).toMatch(/btn-primary-modern/);
+    expect(el.textContent).not.toMatch(/npm run/);
+    el.cleanup();
+  });
+
+  it('opens a given project through the editor\'s own #/editor/<id> route', async () => {
+    const el = await mountShell({ dev: false, url: 'https://smartchat.example.test/' }, { initialProjectId: 'p 1' });
+    expect(el.querySelector('#va-iframe').getAttribute('src')).toBe('https://smartchat.example.test/#/editor/p%201');
+    el.cleanup();
+  });
+});

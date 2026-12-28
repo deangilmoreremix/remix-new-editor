@@ -70,9 +70,9 @@ describe('Research card', () => {
     click($('[data-outreach-research-all]')); redraw(); click($$('[data-outreach-research-plan] button')[1]); redraw()
     expect($('[data-outreach-research-plan]')).toBeNull(); expect(starts).toEqual([])
   })
-  it('refuses a batch above the enabled size, with the reason', async () => {
+  it('lets a long quick scan list start (free), with a note, but refuses a deep scan above the enabled size, with the reason', async () => {
     draft.contacts = Array.from({ length: ENABLED_BATCH + 5 }, (_, i) => contact(String(i + 1), `https://site${i}.example`)) as never
-    redraw(); click($('[data-outreach-research-all]')); redraw()
+    redraw(); const depth = $('[data-outreach-research-depth]') as HTMLSelectElement; depth.value = 'deep'; depth.dispatchEvent(new Event('change')); redraw(); click($('[data-outreach-research-all]')); redraw()
     expect($('[data-outreach-research-plan]').textContent).toMatch(new RegExp(`more than ${ENABLED_BATCH} new websites`))
     expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(true)
   })
@@ -185,8 +185,13 @@ describe('after research', () => {
     expect($('[data-outreach-research-script]').textContent).toBe('Hi P1, I made this short video for Co1.') // no product approved: that sentence is left out
     const input = $('[data-outreach-research-field="product"]') as HTMLInputElement; input.value = 'tankless heaters'; input.dispatchEvent(new Event('change')); redraw()
     expect($('[data-outreach-research-script]').textContent).toMatch(/I noticed tankless heaters/)
+    // This script is longer than the spoken greeting allows, so it becomes the recording script and the greeting is left alone (Generate would refuse it).
+    const before = draft.greeting
     click($('[data-outreach-research-use-greeting]')); redraw()
-    expect(draft.greeting).toMatch(/\{\{product\}\}/)
+    expect(draft.greeting).toBe(before)
+    // The teleprompter fills no {{tokens}}, so the script is saved already written for this prospect: exactly what the preview shows.
+    expect(draft.script).toBe($('[data-outreach-research-script]').textContent); expect(draft.script).toMatch(/tankless heaters/); expect(draft.script).not.toMatch(/\{\{/)
+    expect($('[data-outreach-research-use-greeting]').textContent).toBe('Use as my recording script')
     expect(contactValues(draft.contacts[0] as never).product).toBe('tankless heaters') // the spoken greeting resolves from the same approved value
     expect(contactValues(draft.contacts[3] as never)).not.toHaveProperty('product') // another prospect is untouched
   })

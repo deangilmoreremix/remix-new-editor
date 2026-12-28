@@ -22,6 +22,8 @@
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
+import { cleanSpeechWords } from './speechCoach.js';
+import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -57,7 +59,8 @@ export function defaultDraft() {
   return {
     version: 1,
     video: null,
-    voice: { mode: 'clone', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: '', fallbackDuration: 0 },
+    voice: { mode: 'clone', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: '', fallbackDuration: 0, localVoice: 'af_heart', speed: 1, respell: {} },
+    respell: {}, // per-prospect respellings { [contactId]: { Nguyen: 'win' } } for the free local voice
     greeting: 'Hi {{firstname}}!',
     header: 'Hi {{firstname}}, I made this for you',
     message: 'Excited to show how we can help {{company}}.',
@@ -95,6 +98,10 @@ export function defaultDraft() {
     siteLogos: {},
     // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
     research: {},
+    // A prospect's own Video Page, made from their approved research: { [contact id]: { id, url, link, published, at } } (prospectPage.js). A draft until you publish it.
+    prospectPages: {},
+    // Saving research to the account (research/cloudSync.js): this campaign's id there, and the revision each prospect was last saved at.
+    syncId: '', syncRevisions: {},
     // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
     scenes: normalizeScenes({}), pageSettings: normalizePage({}), pageProfiles: [], brandProfiles: [],
     email: { ...DEFAULT_EMAIL },
@@ -104,6 +111,8 @@ export function defaultDraft() {
     language: 'English',
     // Captions of the recording (src/lib/outreach/transcript.js): { lang, lines, translations }.
     captions: null,
+    // The words Whisper heard, kept in this browser only for the speech coach (src/lib/outreach/speechCoach.js). Never published.
+    speechWords: [],
     // Lip-synced greetings already made (src/lib/outreach/lipsync.js): { [key]: our stored URL }, so Generate
     // doesn't pay again for the same recording and greeting.
     lipsyncCache: {},
@@ -121,6 +130,27 @@ export function defaultDraft() {
 }
 
 /** The saved draft merged over defaults, so older or partial drafts still load. */
+/** What this device last saw of the account's copy of each prospect: { [contact id]: { rev, hash } }. */
+export function cleanSyncRevisions(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  for (const [cid, r] of Object.entries(v).slice(0, 5000)) {
+    if (/^[A-Za-z0-9_-]{1,80}$/.test(cid) && r && Number.isInteger(r.rev) && r.rev >= 1 && typeof r.hash === 'string' && r.hash.length <= 20000) out[cid] = { rev: r.rev, hash: r.hash };
+  }
+  return out;
+}
+
+/** The saved per-prospect pages, kept only when each has a page id and an https address; at most 2000. */
+export function cleanProspectPages(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  for (const [cid, p] of Object.entries(v).slice(0, 2000)) {
+    if (!p || typeof p !== 'object' || !/^[A-Za-z0-9_-]{8,32}$/.test(String(p.id || '')) || !/^https:\/\//i.test(String(p.url || ''))) continue;
+    out[cid] = { id: String(p.id), url: String(p.url).slice(0, 2048), link: /^https:\/\//i.test(String(p.link || '')) ? String(p.link).slice(0, 4096) : '', published: p.published === true, at: String(p.at || '').slice(0, 40) };
+  }
+  return out;
+}
+
 export function loadDraft(storage = globalThis.localStorage) {
   const base = defaultDraft();
   try {
@@ -129,7 +159,8 @@ export function loadDraft(storage = globalThis.localStorage) {
     return {
       ...base,
       ...saved,
-      voice: { ...base.voice, ...(saved.voice || {}) },
+      voice: { ...base.voice, ...(saved.voice || {}), respell: cleanRespellings(saved.voice?.respell), speed: clampSpeed(saved.voice?.speed), localVoice: localVoiceId(saved.voice?.localVoice) },
+      respell: cleanProspectRespellings(saved.respell),
       fallbacks: { ...base.fallbacks, ...(saved.fallbacks || {}) },
       cta: { ...base.cta, ...(saved.cta || {}) },
       sender: { ...base.sender, ...(saved.sender || {}) },
@@ -142,6 +173,10 @@ export function loadDraft(storage = globalThis.localStorage) {
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
+      prospectPages: cleanProspectPages(saved.prospectPages),
+      speechWords: cleanSpeechWords(saved.speechWords),
+      syncId: /^[A-Za-z0-9_-]{4,64}$/.test(String(saved.syncId || '')) ? String(saved.syncId) : '',
+      syncRevisions: cleanSyncRevisions(saved.syncRevisions),
       scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
       pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
       brandProfiles: Array.isArray(saved.brandProfiles) ? saved.brandProfiles.filter((p) => p && typeof p.name === 'string' && p.values && typeof p.values === 'object').slice(0, 30) : [],
@@ -266,6 +301,9 @@ export function stepErrors(draft, step) {
     if (v.mode === 'clone') {
       if (!CLONE_VOICE_ID.test(v.cloneVoiceId || '')) errors.push('Clone your voice, or choose a stock voice.');
       if (!v.consent?.at) errors.push('Confirm the voice is your own before using it.');
+    } else if (v.mode === 'local') {
+      const lang = localLanguageSupport(draft.language);
+      if (!lang.ok) errors.push(lang.reason);
     } else if (!STOCK_VOICES.includes(v.stockVoice)) {
       errors.push('Choose a stock voice.');
     }
@@ -314,6 +352,8 @@ export function stepErrors(draft, step) {
 /** The voice the greeting is spoken in, as Smart Speech / agent-audio understand it. */
 export function voiceSettings(draft) {
   const v = draft.voice || {};
+  // Free local voice (Kokoro, in the browser): no cloud provider, no credits.
+  if (v.mode === 'local') return { provider: 'local-kokoro', voice: localVoiceId(v.localVoice), speed: clampSpeed(v.speed) };
   if (v.mode === 'clone' && CLONE_VOICE_ID.test(v.cloneVoiceId || '')) {
     return { provider: 'minimax', voice: v.cloneVoiceId, cloneVoiceId: v.cloneVoiceId };
   }
@@ -323,6 +363,8 @@ export function voiceSettings(draft) {
 /** The request body for /api/agent-audio that speaks `text` in the chosen voice. */
 export function speakRequest(draft, text) {
   const s = voiceSettings(draft);
+  // The cache key of a local greeting is this request: (text as spoken, voice, speed). Respellings are already in `text`.
+  if (s.provider === 'local-kokoro') return { provider: 'local-kokoro', text, voice: s.voice, speed: s.speed };
   // The greeting's language (Customize → Output language), spoken in that language by MiniMax.
   const lang = draft.language && draft.language !== 'English' ? { languageBoost: draft.language } : {};
   return { provider: 'minimax', text, voice: s.voice, speed: 1, ...(s.cloneVoiceId ? { cloneVoiceId: s.cloneVoiceId } : {}), ...lang };
@@ -558,6 +600,7 @@ export const onMissingOf = (draft) => (draft.background?.onMissing === 'error' ?
 /** A contact's website background: 'uploaded' (their own screenshot), 'own' (captured), 'error' (could not be captured), 'none' (no website), 'pending' (not checked yet). */
 export function siteStatus(draft, c) {
   if (/^https:\/\//i.test(String(c?.backgroundShot || ''))) return 'uploaded';
+  if (c?.backgroundPage && draft.siteShots?.[pageKey(c.backgroundPage)]) return 'own'; // the page they chose was captured, whatever happened to the home page
   const key = siteKey(c?.website);
   if (!key) return 'none';
   if (draft.siteShots?.[key]) return 'own';
@@ -648,6 +691,7 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
     contact: { firstName: c.firstName, lastName: c.lastName, name: fullName, email: c.email, company: c.company, ...(c.jobTitle ? { title: c.jobTitle } : {}) },
     social: { website: c.website },
     variables: {
+      ...tokenVariables(c), // approved research values (lower-case tokens: product, service, offer, city, ...); they do not overlap the contact fields below, which would win on a clash
       firstName: c.firstName, lastName: c.lastName, fullName, email: c.email, company: c.company, website: c.website,
       ...(c.jobTitle ? { jobTitle: c.jobTitle } : {}),
       ...(shot ? { websiteShotUrl: shot } : {}),
@@ -661,6 +705,8 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
 let tokenSource = null;
 /** Register `(contact) => ({ product: '...', ... })` (keys lower-cased); pass null to remove it. */
 export const registerTokenSource = (fn) => { tokenSource = typeof fn === 'function' ? fn : null; };
+/** The approved research values for a contact, for the voiced greeting (the same values the written text uses). */
+const tokenVariables = (c) => { try { return (tokenSource && tokenSource(c)) || {}; } catch { return {}; } };
 
 // Pictures and colours the user chose per prospect (research card) travel in that prospect's link as extra values. Register `(contact) => ({ productImageUrl: 'https://...', ... })`.
 let variableSource = null;
@@ -706,11 +752,11 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   const personal = tokensIn(greeting).length > 0;
 
   const tts = {
-    provider: 'minimax',
+    provider: voice.provider || 'minimax',
     voice: voice.voice,
     ...(voice.cloneVoiceId ? { cloneVoiceId: voice.cloneVoiceId } : {}),
     ...(draft.language && draft.language !== 'English' ? { languageBoost: draft.language } : {}),
-    speed: 1,
+    speed: voice.speed || 1,
     text: greeting,
     fallback: personal ? fillTemplate(greeting, {}, draft.fallbacks) : '',
     personalized: personal,
@@ -790,7 +836,9 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings)])];
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings),
+    // Approved research values (product, service, city, ...): a recipient's copy fills {{product}} etc. only from what the link carries.
+    ...(draft.contacts || []).flatMap((c) => Object.keys(tokenVariables(c)))])];
   return (draft.contacts || []).map((c) => ({
     contactId: c.id,
     name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email,
@@ -879,7 +927,7 @@ export function newDynamicVideo(from = {}, { keepVideo = false } = {}) {
   if (from.page) d.page = cleanPage(JSON.parse(JSON.stringify(from.page)));
   if (DYNAMIC_KINDS.some((k) => k.id === from.kind)) d.kind = from.kind;
   if (keepVideo && from.video) {
-    Object.assign(d, { video: from.video, captions: from.captions || null, script: from.script || '', greeting: from.greeting || d.greeting, header: from.header || d.header, message: from.message || d.message, background: { ...d.background, ...(from.background || {}) }, fallbacks: { ...d.fallbacks, ...(from.fallbacks || {}) } });
+    Object.assign(d, { video: from.video, captions: from.captions || null, speechWords: cleanSpeechWords(from.speechWords), script: from.script || '', greeting: from.greeting || d.greeting, header: from.header || d.header, message: from.message || d.message, background: { ...d.background, ...(from.background || {}) }, fallbacks: { ...d.fallbacks, ...(from.fallbacks || {}) } });
     d.voice = { ...d.voice, fallbackUrl: from.voice?.fallbackUrl || '', fallbackDuration: from.voice?.fallbackDuration || 0, lipsync: !!from.voice?.lipsync };
   }
   return d;

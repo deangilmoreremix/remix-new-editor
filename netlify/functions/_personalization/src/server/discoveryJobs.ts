@@ -1,6 +1,6 @@
 import { getSupabaseAdmin } from '../lib/supabaseServer'
 
-export type DiscoveryJobStatus = 'queued' | 'running' | 'complete' | 'error'
+export type DiscoveryJobStatus = 'queued' | 'running' | 'complete' | 'error' | 'cancelled'
 
 export interface DiscoveryJobRow {
   id: string

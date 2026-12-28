@@ -232,6 +232,8 @@ export function renderSharePanel(container, opts) {
       <p class="addon-field__hint"><a href="${esc(previewLink(link, tokens))}" target="_blank" rel="noopener">Preview as a recipient ↗</a> (sample details)</p>
       <label class="addon-field"><span>Email snippet (poster image URL optional)</span>
         <input type="text" data-share-poster value="${esc(ui.poster || '')}" placeholder="https://… poster image"/>
+        <button type="button" class="mini-btn" data-share-design-poster title="Make the poster picture in the free thumbnail designer (drawn in your browser, no credits)">${ui.designing ? 'Opening…' : 'Design a thumbnail'}</button>
+        ${ui.posterError ? `<span class="pz-warning" role="alert" data-share-poster-error>${esc(ui.posterError)}</span>` : ''}
         <span class="share-copy"><textarea readonly rows="3" data-share-snippet aria-label="Email snippet">${esc(ui.mergeSnippet)}</textarea><button type="button" class="mini-btn" data-share-snippetcopy>${ui.copied === 'snippet' ? 'Copied ✓' : 'Copy'}</button></span></label>
       ${unmapped.length ? `<p class="pz-warning">${esc(prov.label)} has no standard field for ${unmapped.map((k) => esc(k)).join(', ')}. Create a custom field with that name there, or those values stay blank.</p>` : ''}
       ${skipped.length ? `<p class="addon-field__hint">Not in the link (images can't be merge tags): ${skipped.map((k) => esc(k)).join(', ')}. Use personal links for those.</p>` : ''}
@@ -294,6 +296,17 @@ export function renderSharePanel(container, opts) {
     const b = e.target.closest('button');
     if (!b || !container.contains(b)) return;
     const d = b.dataset;
+    if (d.shareDesignPoster !== undefined) {
+      // The shared designer: it saves the picture with the app's own upload and hands back its https address.
+      ui.designing = true; ui.posterError = ''; draw();
+      try {
+        const open = opts.openDesigner || (async (ctx) => (await import('../../../components/thumbnail-free/designerDialog.js')).openThumbnailDesigner(ctx));
+        const r = await open({ source: 'video-editor', videoUrl: opts.posterVideoUrl?.() || '', headline: opts.defaultTitle || '' });
+        if (r?.url) ui.poster = r.url;
+      } catch (err) { ui.posterError = err?.message || 'The thumbnail designer could not open.'; }
+      ui.designing = false; draw();
+      return;
+    }
     if (d.sharePublish !== undefined) {
       // Read the title BEFORE redrawing: draw() rebuilds the input from saved state and would discard what was typed.
       const typedTitle = container.querySelector('[data-share-title]')?.value || opts.defaultTitle;

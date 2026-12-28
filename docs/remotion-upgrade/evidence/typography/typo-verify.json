@@ -1,0 +1,1122 @@
+[
+ {
+  "case": "base",
+  "check": "line0 width engine vs DOM",
+  "got": 1475.0,
+  "want": 1475.0,
+  "tol": 3.6875,
+  "result": "ok"
+ },
+ {
+  "case": "base",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1468.0,
+  "want": 1477.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "base",
+  "check": "export white left vs DOM left",
+  "got": 228.0,
+  "want": 222.5,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "base",
+  "check": "preview vs export white left",
+  "got": 228.0,
+  "want": 228.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "base",
+  "check": "preview vs export white right",
+  "got": 1696.0,
+  "want": 1696.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "line0 width engine vs DOM",
+  "got": 989.6,
+  "want": 989.6,
+  "tol": 2.47390625,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "line1 width engine vs DOM",
+  "got": 902.7,
+  "want": 902.7,
+  "tol": 2.2566796875,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 969.0,
+  "want": 977.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "export white left vs DOM left",
+  "got": 471.0,
+  "want": 465.2,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "preview vs export white left",
+  "got": 472.0,
+  "want": 471.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "preview vs export white right",
+  "got": 1440.0,
+  "want": 1440.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "line0 width engine vs DOM",
+  "got": 1354.8,
+  "want": 1354.7,
+  "tol": 3.386796875,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1352.0,
+  "want": 1360.6,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "export white left vs DOM left",
+  "got": 288.0,
+  "want": 282.6,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "preview vs export white left",
+  "got": 288.0,
+  "want": 288.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "preview vs export white right",
+  "got": 1640.0,
+  "want": 1640.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "line0 width engine vs DOM",
+  "got": 949.5,
+  "want": 949.5,
+  "tol": 2.3737109375,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "line1 width engine vs DOM",
+  "got": 836.6,
+  "want": 836.6,
+  "tol": 2.0915234375000002,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 942.0,
+  "want": 951.4,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "export white left vs DOM left",
+  "got": 491.0,
+  "want": 485.2,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "preview vs export white left",
+  "got": 492.0,
+  "want": 491.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "preview vs export white right",
+  "got": 1432.0,
+  "want": 1433.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-base",
+  "check": "line0 width engine vs DOM",
+  "got": 1548.3,
+  "want": 1548.2,
+  "tol": 3.8705859375,
+  "result": "ok"
+ },
+ {
+  "case": "line-base",
+  "check": "line1 width engine vs DOM",
+  "got": 1531.6,
+  "want": 1528.7,
+  "tol": 3.8217578125,
+  "result": "ok"
+ },
+ {
+  "case": "line-base",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1543.0,
+  "want": 1549.6,
+  "tol": 7.8,
+  "result": "ok"
+ },
+ {
+  "case": "line-base",
+  "check": "export white left vs DOM left",
+  "got": 189.0,
+  "want": 185.8,
+  "tol": 7.8,
+  "result": "ok"
+ },
+ {
+  "case": "line-base",
+  "check": "preview vs export white left",
+  "got": 190.0,
+  "want": 189.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-base",
+  "check": "preview vs export white right",
+  "got": 1730.0,
+  "want": 1732.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "line0 width engine vs DOM",
+  "got": 1548.3,
+  "want": 1548.2,
+  "tol": 3.8705859375,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "line1 width engine vs DOM",
+  "got": 1531.6,
+  "want": 1528.7,
+  "tol": 3.8217578125,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1543.0,
+  "want": 1549.6,
+  "tol": 7.8,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "export white left vs DOM left",
+  "got": 189.0,
+  "want": 185.8,
+  "tol": 7.8,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "preview vs export white left",
+  "got": 190.0,
+  "want": 189.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "preview vs export white right",
+  "got": 1730.0,
+  "want": 1732.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "line0 width engine vs DOM",
+  "got": 1548.3,
+  "want": 1548.2,
+  "tol": 3.8705859375,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "line1 width engine vs DOM",
+  "got": 1531.6,
+  "want": 1528.7,
+  "tol": 3.8217578125,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1543.0,
+  "want": 1549.6,
+  "tol": 7.8,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "export white left vs DOM left",
+  "got": 189.0,
+  "want": 185.8,
+  "tol": 7.8,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "preview vs export white left",
+  "got": 190.0,
+  "want": 189.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "preview vs export white right",
+  "got": 1730.0,
+  "want": 1732.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "line0 width engine vs DOM",
+  "got": 1475.0,
+  "want": 1475.0,
+  "tol": 3.6875,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1468.0,
+  "want": 1477.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "export white left vs DOM left",
+  "got": 198.0,
+  "want": 192.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "preview vs export white left",
+  "got": 198.0,
+  "want": 198.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "preview vs export white right",
+  "got": 1664.0,
+  "want": 1666.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "line0 width engine vs DOM",
+  "got": 1475.0,
+  "want": 1475.0,
+  "tol": 3.6875,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "export white width vs DOM text width (less trailing tracking)",
+  "got": 1468.0,
+  "want": 1477.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "export white left vs DOM left",
+  "got": 259.0,
+  "want": 253.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "preview vs export white left",
+  "got": 260.0,
+  "want": 259.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "preview vs export white right",
+  "got": 1726.0,
+  "want": 1727.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "shadow",
+  "check": "line0 width engine vs DOM",
+  "got": 1475.0,
+  "want": 1475.0,
+  "tol": 3.6875,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "line0 width engine vs DOM",
+  "got": 1475.0,
+  "want": 1475.0,
+  "tol": 3.6875,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "engine width change = chars x 0.04em x font",
+  "got": 120.3,
+  "want": 120.3,
+  "tol": 1.5,
+  "result": "ok"
+ },
+ {
+  "case": "ls-neg",
+  "check": "export white width change (n-1 gaps)",
+  "got": 116.0,
+  "want": 116.4,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "engine line count",
+  "got": 2.0,
+  "want": 2.0,
+  "tol": 0.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "DOM line count",
+  "got": 2.0,
+  "want": 2.0,
+  "tol": 0.0,
+  "result": "ok"
+ },
+ {
+  "case": "ls-pos",
+  "check": "export text rows (groups)",
+  "got": 2.0,
+  "want": 2.0,
+  "tol": 0.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "DOM row pitch = font x line-height",
+  "got": 58.5,
+  "want": 58.5,
+  "tol": 1.2,
+  "result": "ok"
+ },
+ {
+  "case": "line-tight",
+  "check": "engine pitch (box height / lines)",
+  "got": 58.5,
+  "want": 58.5,
+  "tol": 1.2,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "DOM row pitch = font x line-height",
+  "got": 110.5,
+  "want": 110.5,
+  "tol": 1.2,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "engine pitch (box height / lines)",
+  "got": 110.5,
+  "want": 110.5,
+  "tol": 1.2,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "export pitch difference loose-tight",
+  "got": 52.0,
+  "want": 52.0,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "line-loose",
+  "check": "export pitch vs engine",
+  "got": 111.0,
+  "want": 110.5,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "export outline extends left by width",
+  "got": 6.0,
+  "want": 5.8,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "export outline extends right by width",
+  "got": 6.0,
+  "want": 5.8,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "export outline extends top by width",
+  "got": 6.0,
+  "want": 5.8,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "preview vs export outline left",
+  "got": 222.0,
+  "want": 222.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "preview vs export outline right",
+  "got": 1702.0,
+  "want": 1702.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "preview vs export outline top",
+  "got": 336.0,
+  "want": 336.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "outline",
+  "check": "preview vs export outline bottom",
+  "got": 442.0,
+  "want": 443.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "shadow",
+  "check": "export shadow right edge offset",
+  "got": 8.0,
+  "want": 8.2,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "shadow",
+  "check": "export shadow bottom edge offset",
+  "got": 8.0,
+  "want": 8.2,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "shadow",
+  "check": "preview vs export shadow right",
+  "got": 1704.0,
+  "want": 1704.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "shadow",
+  "check": "preview vs export shadow bottom",
+  "got": 446.0,
+  "want": 445.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "export box width = widest line + 2 padding",
+  "got": 1552.0,
+  "want": 1552.6,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "export box height = lines + 2 vertical padding",
+  "got": 151.0,
+  "want": 151.3,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "preview svg path vs export box left",
+  "got": 183.7,
+  "want": 184.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "preview svg path vs export box top",
+  "got": 306.7,
+  "want": 307.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "preview svg path vs export box right",
+  "got": 1736.2,
+  "want": 1736.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "preview svg path vs export box bottom",
+  "got": 458.0,
+  "want": 458.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "preview pixels vs export box left",
+  "got": 184.0,
+  "want": 184.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "preview pixels vs export box right",
+  "got": 1736.0,
+  "want": 1736.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-single",
+  "check": "padding left of text (export)",
+  "got": 44.0,
+  "want": 38.8,
+  "tol": 19.400000000000002,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "export box width = widest line + 2 padding",
+  "got": 1368.0,
+  "want": 1368.5,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "export box height = lines + 2 vertical padding",
+  "got": 282.0,
+  "want": 282.7,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "preview svg path vs export box left",
+  "got": 275.6,
+  "want": 276.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "preview svg path vs export box top",
+  "got": 321.8,
+  "want": 322.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "preview svg path vs export box right",
+  "got": 1644.1,
+  "want": 1644.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "preview svg path vs export box bottom",
+  "got": 604.5,
+  "want": 604.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "preview pixels vs export box left",
+  "got": 276.0,
+  "want": 276.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "preview pixels vs export box right",
+  "got": 1644.0,
+  "want": 1644.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "line 0 box width at its centre row",
+  "got": 1368.0,
+  "want": 1368.5,
+  "tol": 4.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "line 1 box width at its centre row",
+  "got": 1293.0,
+  "want": 1293.3,
+  "tol": 4.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "line 2 box width at its centre row",
+  "got": 1102.0,
+  "want": 1103.2,
+  "tol": 4.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi",
+  "check": "padding left of text (export)",
+  "got": 35.0,
+  "want": 30.4,
+  "tol": 15.200000000000001,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "export box width = widest line + 2 padding",
+  "got": 1368.0,
+  "want": 1368.5,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "export box height = lines + 2 vertical padding",
+  "got": 282.0,
+  "want": 282.7,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "preview svg path vs export box left",
+  "got": 65.6,
+  "want": 66.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "preview svg path vs export box top",
+  "got": 321.8,
+  "want": 322.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "preview svg path vs export box right",
+  "got": 1434.1,
+  "want": 1434.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "preview svg path vs export box bottom",
+  "got": 604.5,
+  "want": 604.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "preview pixels vs export box left",
+  "got": 66.0,
+  "want": 66.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "preview pixels vs export box right",
+  "got": 1434.0,
+  "want": 1434.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "line 0 box width at its centre row",
+  "got": 1368.0,
+  "want": 1368.5,
+  "tol": 4.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "line 1 box width at its centre row",
+  "got": 1293.0,
+  "want": 1293.3,
+  "tol": 4.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "line 2 box width at its centre row",
+  "got": 1103.0,
+  "want": 1103.2,
+  "tol": 4.0,
+  "result": "ok"
+ },
+ {
+  "case": "bg-multi-left",
+  "check": "padding left of text (export)",
+  "got": 33.0,
+  "want": 30.4,
+  "tol": 15.200000000000001,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "export box width = widest line + 2 padding",
+  "got": 1394.0,
+  "want": 1394.7,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "export box height = lines + 2 vertical padding",
+  "got": 360.0,
+  "want": 360.2,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "preview svg path vs export box left",
+  "got": 262.4,
+  "want": 263.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "preview svg path vs export box top",
+  "got": 324.0,
+  "want": 324.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "preview svg path vs export box right",
+  "got": 1657.1,
+  "want": 1657.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "preview svg path vs export box bottom",
+  "got": 684.3,
+  "want": 684.0,
+  "tol": 2.5,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "preview pixels vs export box left",
+  "got": 262.0,
+  "want": 263.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "combo",
+  "check": "preview pixels vs export box right",
+  "got": 1656.0,
+  "want": 1657.0,
+  "tol": 5.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient",
+  "check": "start is red (r - b)",
+  "got": 235.0,
+  "want": 150.0,
+  "tol": 110.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient",
+  "check": "end is blue (b - r)",
+  "got": 233.6,
+  "want": 150.0,
+  "tol": 110.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient",
+  "check": "gradient direction red->blue",
+  "got": "ok",
+  "want": "",
+  "tol": "",
+  "result": "ok"
+ },
+ {
+  "case": "gradient-fx",
+  "check": "start is red (r - b)",
+  "got": 164.3,
+  "want": 150.0,
+  "tol": 110.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient-fx",
+  "check": "end is blue (b - r)",
+  "got": 157.4,
+  "want": 150.0,
+  "tol": 110.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient-fx",
+  "check": "gradient direction red->blue",
+  "got": "ok",
+  "want": "",
+  "tol": "",
+  "result": "ok"
+ },
+ {
+  "case": "gradient-multi",
+  "check": "start is red (r - b)",
+  "got": 230.7,
+  "want": 150.0,
+  "tol": 110.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient-multi",
+  "check": "end is blue (b - r)",
+  "got": 231.5,
+  "want": 150.0,
+  "tol": 110.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient-multi",
+  "check": "gradient direction red->blue",
+  "got": "ok",
+  "want": "",
+  "tol": "",
+  "result": "ok"
+ },
+ {
+  "case": "opacity",
+  "check": "export peak red channel (0.4 text over dark bg)",
+  "got": 104.0,
+  "want": 108.0,
+  "tol": 12.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity",
+  "check": "preview peak red channel",
+  "got": 106.0,
+  "want": 108.0,
+  "tol": 14.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity-fx",
+  "check": "export peak text value with shadow filter",
+  "got": 180.0,
+  "want": 181.5,
+  "tol": 14.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity-fx",
+  "check": "preview peak text value with shadow filter",
+  "got": 181.0,
+  "want": 181.5,
+  "tol": 14.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity-fx",
+  "check": "export shadow right edge = opaque case",
+  "got": 1704.0,
+  "want": 1704.0,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity-fx",
+  "check": "export shadow bottom edge = opaque case",
+  "got": 445.0,
+  "want": 445.0,
+  "tol": 3.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity-fx",
+  "check": "preview vs export shadow right edge",
+  "got": 1704.0,
+  "want": 1704.0,
+  "tol": 6.0,
+  "result": "ok"
+ },
+ {
+  "case": "opacity-fx",
+  "check": "preview vs export shadow bottom edge",
+  "got": 450.0,
+  "want": 445.0,
+  "tol": 6.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient-outline",
+  "check": "no outline pixels in export",
+  "got": 0.0,
+  "want": 0.0,
+  "tol": 0.0,
+  "result": "ok"
+ },
+ {
+  "case": "gradient-outline",
+  "check": "no outline pixels in preview",
+  "got": 0.0,
+  "want": 0.0,
+  "tol": 0.0,
+  "result": "ok"
+ },
+ {
+  "case": "upper",
+  "check": "DOM text is upper case",
+  "got": 1.0,
+  "want": 1.0,
+  "tol": 0.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "box left edge = x",
+  "got": 192.0,
+  "want": 192.0,
+  "tol": 1.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-left",
+  "check": "DOM text left = x",
+  "got": 192.0,
+  "want": 192.0,
+  "tol": 2.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "box right edge = x",
+  "got": 1728.0,
+  "want": 1728.0,
+  "tol": 1.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "DOM text right = x",
+  "got": 1728.0,
+  "want": 1728.0,
+  "tol": 2.0,
+  "result": "ok"
+ },
+ {
+  "case": "anchor-right",
+  "check": "export white right vs x",
+  "got": 1727.0,
+  "want": 1728.0,
+  "tol": 11.639999999999999,
+  "result": "ok"
+ }
+]

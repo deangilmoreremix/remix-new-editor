@@ -1,0 +1,26 @@
+{
+ "opts": {
+  "n": 4,
+  "seconds": 8,
+  "scale": 0.6667,
+  "cancelAfterMs": 1500,
+  "tag": "cancel-mid-render"
+ },
+ "seconds": 2.89,
+ "startedAfter": 221,
+ "releaseMs": 32,
+ "exportActiveAfterCancel": false,
+ "counts": {
+  "queued": 0,
+  "running": 0,
+  "done": 0,
+  "failed": 0,
+  "cancelled": 4,
+  "duplicate": 0,
+  "total": 4
+ },
+ "doneBlobs": 0,
+ "nextRenderOk": true,
+ "nextReason": null,
+ "heapMB": 35.9
+}

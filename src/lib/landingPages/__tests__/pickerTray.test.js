@@ -108,6 +108,28 @@ describe('studio content in the editor', () => {
     expect(hero.props.photo).toBe(STORED('uploaded.png'));
   });
 
+  it('while a placement is saving to the account, Escape, the close button and Save wait for it', async () => {
+    let release; const gate = new Promise((r) => { release = r; });
+    uploads.upload.mockImplementation(async () => { await gate; return { url: STORED('held.png') }; });
+    const onClose = vi.fn();
+    const { createPageFromVideo, mountPageEditor } = await open({ video: VIDEO, items: [SHOT], onClose });
+    await choose(menu(cards()[1]), (o) => /Hero: Placeholder image/.test(o.textContent));   // the upload is held open
+    expect(document.body.textContent).toContain('Saving to your account');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.querySelector('button[aria-label="Close"]').click();
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Save as my page').click();
+    await settle();
+    expect(document.querySelector('[data-editor-host]')).not.toBeNull();     // still in the editor
+    expect(document.querySelector('[data-design-grid]')).toBeNull();         // Escape did not go back to the designs
+    expect(onClose).not.toHaveBeenCalled();
+    expect(createPageFromVideo).not.toHaveBeenCalled();                      // Save did not start a second job over the placement
+    release(); await settle();
+    const hero = mountPageEditor.mock.calls.at(-1)[1].data.content.find((n) => n.type === 'Hero');
+    expect(hero.props.photo).toBe(STORED('held.png'));                       // the placement still landed
+    document.querySelector('button[aria-label="Close"]').click();
+    expect(onClose).toHaveBeenCalledTimes(1);                                // and closing works again afterwards
+  });
+
   it('a failed save names the problem and leaves the page as it was', async () => {
     uploads.upload.mockRejectedValue(new Error('Storage is full'));
     const { mountPageEditor } = await open({ video: VIDEO, items: [SHOT] });

@@ -1,0 +1,703 @@
+{
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 5694,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 657,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1012,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32650,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 806,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5636,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 19.5,
+      "right": 97.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 103.1,
+      "right": 230.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast,",
+      "left": 19.5,
+      "right": 73.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "friendly",
+      "left": 78.4,
+      "right": 164.1,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "repairs",
+      "left": 168.7,
+      "right": 245.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 18.8,
+      "right": 229.8,
+      "top": 329.1,
+      "bottom": 363.1,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast, friendly repairs",
+      "left": 18.8,
+      "right": 267.1,
+      "top": 370.8,
+      "bottom": 400.8,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5361/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4a pick a design (recommended, add on top)",
+   "ok": true,
+   "ms": 3200,
+   "detail": {
+    "id": "design-rec-rve-animated-list",
+    "added": "ADDED TO YOUR VIDEO | Animated Bullets | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on th"
+   }
+  },
+  {
+   "step": "4b manual edit (drag headline up/left in the live editor)",
+   "ok": true,
+   "ms": 2761,
+   "detail": {
+    "dx": 44.5,
+    "dy": -61.8,
+    "workaround": null
+   }
+  },
+  {
+   "step": "F1 before: sweep the preview at seven times, detector hits per time, read the panel",
+   "ok": true,
+   "ms": 13854,
+   "detail": {
+    "before": [
+     {
+      "f": 0.15,
+      "n": 9,
+      "outside": [],
+      "hits": [
+       "friendly x https://acme-plumbing.ex 33%",
+       "repairs x https://acme-plumbing.ex 41%"
+      ]
+     },
+     {
+      "f": 0.35,
+      "n": 9,
+      "outside": [],
+      "hits": [
+       "friendly x https://acme-plumbing.ex 33%",
+       "repairs x https://acme-plumbing.ex 40%"
+      ]
+     },
+     {
+      "f": 0.55,
+      "n": 9,
+      "outside": [],
+      "hits": [
+       "friendly x https://acme-plumbing.ex 33%",
+       "repairs x https://acme-plumbing.ex 40%"
+      ]
+     },
+     {
+      "f": 0.65,
+      "n": 9,
+      "outside": [],
+      "hits": [
+       "friendly x https://acme-plumbing.ex 33%",
+       "repairs x https://acme-plumbing.ex 40%"
+      ]
+     },
+     {
+      "f": 0.75,
+      "n": 0,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.85,
+      "n": 0,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.95,
+      "n": 0,
+      "outside": [],
+      "hits": []
+     }
+    ],
+    "boxesBefore": {
+     "Move Logo": [
+      40,
+      24,
+      421,
+      421
+     ],
+     "Move Business name": [
+      40,
+      705,
+      455,
+      66
+     ],
+     "Move Headline": [
+      135,
+      662,
+      651,
+      58
+     ],
+     "Move Design": [
+      98,
+      56,
+      1724,
+      969
+     ]
+    },
+    "designCollisionIssues": [
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “https://acme-plumbing.example” where “friendly” sits (33% of the smaller line). Move your layer away from the design, shorten the text, or choose another de",
+      "fix": true
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “https://acme-plumbing.example” where “repairs” sits (41% of the smaller line). Move your layer away from the design, shorten the text, or choose another des",
+      "fix": true
+     }
+    ]
+   }
+  },
+  {
+   "step": "F2 Apply all safe corrections (real click): preview for hand-placed layers",
+   "ok": true,
+   "ms": 1420,
+   "detail": {
+    "previewShown": true,
+    "items": 1,
+    "text": "Move your text clear of the design? | You placed this layer yourself, so nothing moves until you say so. Grey is what the design draws, red is where your text is now, green is where it would go. Undo puts it back. | Headline would move up 9%, by the smallest amount that clears the design. Size stays the same. The text stays the same. | The design “Animated Bullets” draws “https://acme-plumbing.example” where “friendly” sits (33% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. | MOVE IT | KEEP MY PLACEMENT",
+    "boxesAfterAutoPart": {
+     "Move Logo": [
+      40,
+      24,
+      421,
+      421
+     ],
+     "Move Business name": [
+      40,
+      705,
+      455,
+      66
+     ],
+     "Move Headline": [
+      135,
+      662,
+      651,
+      58
+     ],
+     "Move Design": [
+      98,
+      56,
+      1724,
+      969
+     ]
+    }
+   }
+  },
+  {
+   "step": "F3 confirm \"Move it\" if a preview is open; sweep again: zero design collisions at every time",
+   "ok": true,
+   "ms": 28637,
+   "detail": {
+    "after": [
+     {
+      "f": 0.15,
+      "n": 9,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.35,
+      "n": 9,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.55,
+      "n": 9,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.65,
+      "n": 9,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.75,
+      "n": 0,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.85,
+      "n": 0,
+      "outside": [],
+      "hits": []
+     },
+     {
+      "f": 0.95,
+      "n": 0,
+      "outside": [],
+      "hits": []
+     }
+    ],
+    "boxesAfter": {
+     "Move Logo": [
+      40,
+      24,
+      421,
+      421
+     ],
+     "Move Business name": [
+      40,
+      705,
+      455,
+      66
+     ],
+     "Move Headline": [
+      135,
+      567,
+      651,
+      58
+     ],
+     "Move Design": [
+      98,
+      56,
+      1724,
+      969
+     ]
+    },
+    "remainingAtTimes": [],
+    "panelDesignCollisions": []
+   }
+  },
+  {
+   "step": "F4 Undo restores the headline; Apply all again re-fixes it",
+   "ok": true,
+   "ms": 31952,
+   "detail": {
+    "undoClicks": 1,
+    "headlineRestored": true,
+    "overlapAfterUndo": [
+     "friendly x https://acme-plumbing.ex 33%",
+     "repairs x https://acme-plumbing.ex 40%"
+    ],
+    "afterReapply": [
+     [
+      0.15,
+      0
+     ],
+     [
+      0.35,
+      0
+     ],
+     [
+      0.55,
+      0
+     ],
+     [
+      0.65,
+      0
+     ],
+     [
+      0.75,
+      0
+     ],
+     [
+      0.85,
+      0
+     ],
+     [
+      0.95,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "step": "F5 end card: design text is hidden beneath the opaque card (live preview screenshot at the end card)",
+   "ok": true,
+   "ms": 1993,
+   "detail": {
+    "endCardOpacity": 1
+   }
+  },
+  {
+   "step": "G1 drag the Logo (real mouse) onto the design bullets",
+   "ok": true,
+   "ms": 15846,
+   "detail": {
+    "boxes": {
+     "Move Logo": [
+      430,
+      257,
+      421,
+      421
+     ],
+     "Move Business name": [
+      40,
+      748,
+      455,
+      66
+     ],
+     "Move Headline": [
+      135,
+      693,
+      651,
+      58
+     ],
+     "Move Design": [
+      98,
+      56,
+      1724,
+      969
+     ]
+    },
+    "hitsPerTime": [
+     [
+      0.15,
+      [
+       "20% off this week x picture 42%",
+       "555-0100 x picture 52%"
+      ]
+     ],
+     [
+      0.35,
+      [
+       "20% off this week x picture 42%",
+       "555-0100 x picture 53%"
+      ]
+     ],
+     [
+      0.55,
+      [
+       "20% off this week x picture 42%",
+       "555-0100 x picture 53%"
+      ]
+     ],
+     [
+      0.65,
+      [
+       "20% off this week x picture 42%",
+       "555-0100 x picture 53%"
+      ]
+     ],
+     [
+      0.75,
+      []
+     ],
+     [
+      0.85,
+      []
+     ],
+     [
+      0.95,
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "step": "G2 Apply all: preview (hand-placed) and Move it; picture collision gone at every time",
+   "ok": true,
+   "ms": 29124,
+   "detail": {
+    "previewShown": true,
+    "preview": "Move your text clear of the design? | You placed this layer yourself, so nothing moves until you say so. Grey is what the design draws, red is where your text is now, green is where it would go. Undo puts it back. | logo would move down 5% and right 15%, by the smallest amount that clears the design. Size stays the same. The text stays the same. | The design “Animated Bullets” draws “20% off this week” where a picture sits (42% of the smaller line). Move your layer away from the design, shorten ",
+    "logoBefore": [
+     430,
+     257,
+     421,
+     421
+    ],
+    "logoAfter": [
+     714,
+     308,
+     421,
+     421
+    ],
+    "afterPerTime": [
+     [
+      0.15,
+      0,
+      0
+     ],
+     [
+      0.35,
+      0,
+      0
+     ],
+     [
+      0.55,
+      0,
+      0
+     ],
+     [
+      0.65,
+      0,
+      0
+     ],
+     [
+      0.75,
+      0,
+      0
+     ],
+     [
+      0.85,
+      0,
+      0
+     ],
+     [
+      0.95,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "step": "G3 Undo restores the logo",
+   "ok": true,
+   "ms": 42932,
+   "detail": {
+    "restored": true,
+    "collisionsBackAfterUndo": [
+     [
+      0.15,
+      2
+     ],
+     [
+      0.35,
+      2
+     ],
+     [
+      0.55,
+      2
+     ],
+     [
+      0.65,
+      2
+     ],
+     [
+      0.75,
+      0
+     ],
+     [
+      0.85,
+      0
+     ],
+     [
+      0.95,
+      0
+     ]
+    ],
+    "beforeExport": [
+     [
+      0.15,
+      0
+     ],
+     [
+      0.35,
+      0
+     ],
+     [
+      0.55,
+      0
+     ],
+     [
+      0.65,
+      0
+     ],
+     [
+      0.75,
+      0
+     ],
+     [
+      0.85,
+      0
+     ],
+     [
+      0.95,
+      0
+     ]
+    ],
+    "boxes": {
+     "Move Logo": [
+      714,
+      308,
+      421,
+      421
+     ],
+     "Move Business name": [
+      40,
+      748,
+      455,
+      66
+     ],
+     "Move Headline": [
+      135,
+      693,
+      651,
+      58
+     ],
+     "Move Design": [
+      98,
+      56,
+      1724,
+      969
+     ]
+    }
+   }
+  },
+  {
+   "step": "H export through the real UI (approve, render, download), then decode frames",
+   "ok": true,
+   "ms": 27223,
+   "detail": {
+    "file": "../../evidence/final4/simple/final3-export.mp4",
+    "bytes": 1860546
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

@@ -1,0 +1,185 @@
+[
+ {
+  "name": "waveform decoded in the browser (WebAudio) and drawn: data-wave=ready, drawn pixels in most columns",
+  "pass": true,
+  "detail": {
+   "wave": "ready",
+   "n": 8930,
+   "cols": 427,
+   "w": 427
+  }
+ },
+ {
+  "name": "real click on the strip places the marker at the clicked time (4 s +-0.3)",
+  "pass": true,
+  "detail": {
+   "markerX": 1097.984375,
+   "expected": 1097.1041666666667
+  }
+ },
+ {
+  "name": "Split at marker (whole clip, no pieces yet) saves two pieces 0-4 and 4-12; length follows",
+  "pass": true,
+  "detail": {
+   "segs": [
+    {
+     "start": 0,
+     "end": 4
+    },
+    {
+     "start": 4,
+     "end": 12
+    }
+   ],
+   "dur": 360
+  }
+ },
+ {
+  "name": "dragging piece 1 end handle with the mouse trims it to ~2 s (+-0.3)",
+  "pass": true,
+  "detail": {
+   "before": 4,
+   "after": {
+    "start": 0,
+    "end": 2
+   }
+  }
+ },
+ {
+  "name": "dragging piece 2 end handle trims it to ~9 s",
+  "pass": true,
+  "detail": {
+   "seg2": {
+    "start": 4,
+    "end": 9
+   }
+  }
+ },
+ {
+  "name": "dragging piece 2 body 3 s right slides it (start ~7, length kept 5 s, clamped to the clip)",
+  "pass": true,
+  "detail": {
+   "before": {
+    "start": 4,
+    "end": 9
+   },
+   "after": {
+    "start": 7,
+    "end": 12
+   }
+  }
+ },
+ {
+  "name": "number boxes show the same values the strip edited",
+  "pass": true
+ },
+ {
+  "name": "click inside piece 2 + Split at marker gives three pieces",
+  "pass": true,
+  "detail": {
+   "segs": [
+    {
+     "start": 0,
+     "end": 2
+    },
+    {
+     "start": 7,
+     "end": 8
+    },
+    {
+     "start": 8,
+     "end": 12
+    }
+   ]
+  }
+ },
+ {
+  "name": "a non-video file is refused with a message and nothing saved",
+  "pass": true
+ },
+ {
+  "name": "choosing a file adds a video layer (muted, name = file name, blob: address) and selects it",
+  "pass": true,
+  "detail": {
+   "name": "vl-count.mp4",
+   "src": "blob:http://localhost:5333/816"
+  }
+ },
+ {
+  "name": "the still stage shows a real video element for the layer (poster ready), not a label box",
+  "pass": true,
+  "detail": {
+   "state": "ready"
+  }
+ },
+ {
+  "name": "stage box shows the REAL frame at \"Start its clip at\" 0/4/8 s: mean RGB within 25 of ffmpeg decode, and red climbs",
+  "pass": true,
+  "detail": [
+   {
+    "trimStart": 0,
+    "stageRGB": [
+     0,
+     128,
+     254
+    ],
+    "ffmpegRGB": [
+     0,
+     127,
+     252
+    ]
+   },
+   {
+    "trimStart": 4,
+    "stageRGB": [
+     80,
+     128,
+     254
+    ],
+    "ffmpegRGB": [
+     80,
+     126,
+     251
+    ]
+   },
+   {
+    "trimStart": 8,
+    "stageRGB": [
+     160,
+     129,
+     254
+    ],
+    "ffmpegRGB": [
+     157,
+     125,
+     249
+    ]
+   }
+  ]
+ },
+ {
+  "name": "poster element seeked to the trim point (currentTime 8)",
+  "pass": true,
+  "detail": {
+   "after": 8
+  }
+ },
+ {
+  "name": "adding by link still works (2 layers)",
+  "pass": true
+ },
+ {
+  "name": "no page errors",
+  "pass": true,
+  "detail": {
+   "errors": []
+  }
+ },
+ {
+  "name": "no requests left the local server (0 external)",
+  "pass": true,
+  "detail": {
+   "external": []
+  }
+ }
+]

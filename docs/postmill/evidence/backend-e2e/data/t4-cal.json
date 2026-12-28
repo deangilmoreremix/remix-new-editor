@@ -1,0 +1,29 @@
+{
+  "body": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Posts | Create Post | Start from… | Assistant | Drop your files here to upload | Insert Media | AI | Format | Add comment / post | Post Preview | Start writing your post for a preview | Add New Tag | Color | Repeat Post Every... | 12/17/2026 10:00 AM | UTC | Save as | Select a Channel",
+  "buttons": [
+    "Create new",
+    "Notifications",
+    "Account menu",
+    "Compose Post",
+    "Preview",
+    "Start from…",
+    "Assistant",
+    "Global (all channels)",
+    "Focus editor",
+    "browse files",
+    "Insert Media",
+    "Insert Emoji",
+    "Add comment / post",
+    "Move up",
+    "Move down",
+    "Add New Tag",
+    "Color",
+    "Save as",
+    "Save as draft",
+    "Save as Template",
+    "Select a Channel",
+    "Post now",
+    "More"
+  ],
+  "reqs": []
+}

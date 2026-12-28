@@ -1,0 +1,33 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+    # Behind a tunnel or a reverse proxy: trust its forwarded host and scheme (empty by default).
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+
+    # A cookie name of Décroche's own: cookies on 127.0.0.1 do not tell ports apart, so another local Symfony project
+    # would otherwise overwrite the session (and sign the member out).
+    session:
+        name: DECROCHE_SESSION
+
+# In production (Docker), sessions live in the persistent volume: a redeployment signs nobody out.
+when@prod:
+    framework:
+        session:
+            handler_id: session.handler.native_file
+            save_path: '%env(default:sessions_dir:SESSION_SAVE_PATH)%'
+            # Expired sessions are cleaned up by PHP itself (some images turn this off and rely on a cron job).
+            gc_probability: 1
+            gc_divisor: 100
+            gc_maxlifetime: 1209600
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
+        # Test only: the controlled provider (tests/Support/ProviderServer.php) answers over TLS with a throw-away certificate;
+        # PROVIDER_TEST_CA names it. Unset (every other run, and every other environment) nothing changes.
+        http_client:
+            default_options:
+                cafile: '%env(default::PROVIDER_TEST_CA)%'

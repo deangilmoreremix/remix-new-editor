@@ -1,0 +1,9 @@
+{
+  "defaultBuild_listedHostApp": {
+    "frameUrl": "",
+    "text": "social.smartvid.test refused to connect.",
+    "refused": [
+      "Framing 'https://social.smartvid.test:5601/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+    ]
+  }
+}

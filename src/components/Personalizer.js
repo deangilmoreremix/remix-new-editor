@@ -19,6 +19,7 @@ import { navigate } from '../lib/router.js';
 import { escapeHtml } from '../lib/security.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt, inspectPromptTokens, getSelectedContactId, setSelectedContactId } from './personalize/personalizePopover.js';
 import { mountPersonalizationHub, unmountPersonalizationHub } from './personalize/PersonalizationHubPanel.js';
+import { createFreeAiSection } from './freeAI/FreeAiSection.js';
 import { TOKEN_KEYS, TOKEN_LABELS, buildVariables } from './personalize/tokenSchema.js';
 import { getActiveProfile, listProfiles } from '../lib/contactStore.js';
 import { getSocialProfiles } from '../lib/socialIdentity.js';
@@ -762,6 +763,7 @@ export function Personalizer() {
   hubHost.style.cssText = 'border-top: 1px solid rgba(255,255,255,0.06); margin-top: 4px;';
   sidebar.appendChild(hubHost);
   mountPersonalizationHub(hubHost);
+  const freeAiSection = createFreeAiSection(sidebar);
 
   // Sidebar: Actions
   const actionsTitle = document.createElement('div');
@@ -1764,6 +1766,7 @@ export function Personalizer() {
   container.cleanup = () => {
     document.removeEventListener('keydown', onKeyDown);
     unmountPersonalizationHub();
+    freeAiSection.cleanup();
     if (triggerDestroy) triggerDestroy();
   };
 

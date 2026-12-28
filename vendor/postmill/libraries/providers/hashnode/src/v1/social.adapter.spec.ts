@@ -1,0 +1,104 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { setSocialFetchPorts } from '@postmill-ai/provider-kernel';
+import { HashnodeProvider } from './social.adapter';
+
+const encodeCallback = (payload: Record<string, unknown>) =>
+  Buffer.from(JSON.stringify(payload)).toString('base64');
+
+beforeEach(() => {
+  setSocialFetchPorts({
+    safeFetch: vi.fn(async () => ({
+      ok: true,
+      json: async () => ({}),
+    })) as any,
+    isSafePublicHttpsUrl: async () => true,
+    getVpnDispatcher: () => undefined,
+    ssrfSafeDispatcher: {},
+    undiciFetch: vi.fn(),
+    RefreshTokenError: Error,
+    BadBodyError: Error,
+    timer: (ms: number) => new Promise((r) => setTimeout(r, ms)),
+    sharp: vi.fn(),
+    readOrFetch: vi.fn(),
+  } as any);
+});
+
+describe('HashnodeProvider.authenticate (S-19)', () => {
+  it('accepts a valid apiKey callback', async () => {
+    const provider = new HashnodeProvider();
+    (provider as any).fetch = vi.fn(async () => ({
+      json: async () => ({
+        data: {
+          me: {
+            name: 'Hashnode User',
+            id: 'hid',
+            profilePicture: 'https://hashnode.com/avatar.png',
+            username: 'hashnodeuser',
+          },
+        },
+      }),
+    })) as any;
+
+    const result = await provider.authenticate({
+      code: encodeCallback({ apiKey: 'my-token' }),
+      codeVerifier: 'x',
+    });
+
+    if (typeof result === 'string') {
+      throw new Error(`Expected object, got: ${result}`);
+    }
+    expect(result.username).toBe('hashnodeuser');
+    expect(result.accessToken).toBe('my-token');
+  });
+
+  it('rejects malformed base64/JSON', async () => {
+    const provider = new HashnodeProvider();
+    const result = await provider.authenticate({
+      code: 'not-base64!!!',
+      codeVerifier: 'x',
+    });
+    expect(result).toBe('Invalid credentials');
+  });
+
+  it('rejects missing apiKey', async () => {
+    const provider = new HashnodeProvider();
+    const result = await provider.authenticate({
+      code: encodeCallback({ foo: 'bar' }),
+      codeVerifier: 'x',
+    });
+    expect(result).toBe('Invalid credentials');
+  });
+
+  it('rejects non-string apiKey', async () => {
+    const provider = new HashnodeProvider();
+    const result = await provider.authenticate({
+      code: encodeCallback({ apiKey: 123 }),
+      codeVerifier: 'x',
+    });
+    expect(result).toBe('Invalid credentials');
+  });
+});
+
+describe('HashnodeProvider.fetchComments', () => {
+  it('throws for an HTTP-200 GraphQL error payload', async () => {
+    const provider = new HashnodeProvider();
+    (provider as any).fetch = vi.fn(async () => ({
+      json: async () => ({ errors: [{ message: 'invalid token' }] }),
+    }));
+
+    await expect(
+      provider.fetchComments('id', 'token', 'post-id', undefined, {} as any),
+    ).rejects.toThrow('Hashnode comment fetch failed');
+  });
+
+  it('returns an empty result for a successful response with no comments', async () => {
+    const provider = new HashnodeProvider();
+    (provider as any).fetch = vi.fn(async () => ({
+      json: async () => ({ data: { post: { comments: { edges: [] } } } }),
+    }));
+
+    await expect(
+      provider.fetchComments('id', 'token', 'post-id', undefined, {} as any),
+    ).resolves.toEqual({ comments: [], nextCursor: undefined });
+  });
+});

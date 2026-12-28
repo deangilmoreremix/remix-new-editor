@@ -14,6 +14,9 @@ export interface LogoSignals {
   relevanceScore?: number
   qualityScore?: number
   confidence?: number
+  /** Size the page declared for the file (not measured). */
+  width?: number
+  height?: number
 }
 
 const POSITIVE_NAME = /(^|[\W_])(logo|brandmark|wordmark|logotype)([\W_]|$)/i
@@ -37,6 +40,9 @@ export function scoreLogoCandidate(asset: LogoSignals): number {
   if (NEGATIVE_NAME.test(path)) score -= 35
   if (asset.hasTransparency) score += 20
   // Vector/PNG/WebP logos are the right formats; a JPEG logo has a solid box around it.
+  // A bigger logo stays sharp on a video frame; a tiny one is soft. Only a size the page declared is used, and an SVG scales at any size.
+  const side = Math.max(asset.width ?? 0, asset.height ?? 0)
+  if (side > 0 && !/\.svg($|\?)/.test(path)) score += side >= 1000 ? 12 : side >= 500 ? 8 : side >= 300 ? 3 : side < 150 ? -10 : 0
   if (/\.svg($|\?)/.test(path)) score += 15
   else if (/\.(png|webp)($|\?)/.test(path)) score += 6
   else if (/\.jpe?g($|\?)/.test(path)) score -= 8

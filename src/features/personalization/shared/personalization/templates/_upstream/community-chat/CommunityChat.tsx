@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/community-chat/CommunityChat.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -65,6 +65,8 @@ export type CommunityChatProps = {
   workspaceName: string;
   channelName: string;
   messages: CommunityChatMessage[];
+  /** ADDED (export only): write the tilt as `perspective()` in the window's own transform; the web renderer ignores the `perspective` property of a parent. */
+  exportCompat?: boolean;
 };
 
 const Message: React.FC<{
@@ -394,10 +396,10 @@ export const CommunityChat: React.FC<CommunityChatProps> = (props) => {
   const rotateY = interpolate(frame, [0, durationInFrames], [8, -8]);
 
   return (
-    <AbsoluteFill style={{ background: C.appBg, perspective: 1500 }}>
+    <AbsoluteFill style={{ background: C.appBg, ...(props.exportCompat ? null : { perspective: 1500 }) }}>
       <Sequence
         durationInFrames={durationInFrames}
-        style={{ transform: `rotateX(6deg) rotateY(${rotateY}deg)` }}
+        style={{ transform: `${props.exportCompat ? "perspective(1500px) " : ""}rotateX(6deg) rotateY(${rotateY}deg)` }}
       >
         <ChatWindow {...props} />
       </Sequence>

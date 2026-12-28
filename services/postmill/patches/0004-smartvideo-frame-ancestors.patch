@@ -1,0 +1,191 @@
+diff --git a/apps/frontend/next.config.ts b/apps/frontend/next.config.ts
+index 1111111..2222222 100644
+--- a/apps/frontend/next.config.ts
++++ b/apps/frontend/next.config.ts
+@@ -1,6 +1,7 @@
+ import { withSentryConfig } from '@sentry/nextjs/config';
+ import type { NextConfig } from 'next';
+ import { redirects } from './src/redirects.config';
++import { frameAncestorsDirective } from './src/frame-ancestors';
+ 
+ // @next/bundle-analyzer is a devDependency — it does not exist in the pruned
+ // production image, where `next start` re-loads this (compiled) config. A
+@@ -99,7 +100,8 @@ const nextConfig: NextConfig = {
+           // worker-src the blob falls back to script-src and is blocked.
+           "worker-src 'self' blob:",
+           "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+-          "frame-ancestors 'none'",
++          // SmartVideo patch 0004: 'none' unless SMARTVIDEO_FRAME_ANCESTORS names exact https origins (build time).
++          frameAncestorsDirective(),
+           "media-src 'self' data: blob: https:",
+           "object-src 'none'",
+         ].join('; '),
+diff --git a/apps/frontend/src/frame-ancestors.spec.ts b/apps/frontend/src/frame-ancestors.spec.ts
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/apps/frontend/src/frame-ancestors.spec.ts
+@@ -0,0 +1,72 @@
++import { describe, expect, it, vi } from 'vitest';
++import { frameAncestorsDirective, parseFrameAncestors } from './frame-ancestors';
++
++describe('SMARTVIDEO_FRAME_ANCESTORS', () => {
++  it('keeps the upstream default (deny every ancestor) when unset or empty', () => {
++    for (const raw of [undefined, null, '', '   ', ' , ,']) {
++      expect(frameAncestorsDirective(raw)).toBe("frame-ancestors 'none'");
++    }
++  });
++
++  it("emits 'self' plus exactly the listed https origins", () => {
++    expect(frameAncestorsDirective('https://smartvid.app,https://go.smartvid.app')).toBe(
++      "frame-ancestors 'self' https://smartvid.app https://go.smartvid.app"
++    );
++  });
++
++  it('normalises case, trailing slash and default port, and removes duplicates', () => {
++    expect(
++      frameAncestorsDirective(' HTTPS://SmartVid.App/ , https://smartvid.app:443 ,https://smartvid.app')
++    ).toBe("frame-ancestors 'self' https://smartvid.app");
++    expect(frameAncestorsDirective('https://app.example:8443')).toBe(
++      "frame-ancestors 'self' https://app.example:8443"
++    );
++  });
++
++  it('allows http only for localhost (development)', () => {
++    expect(frameAncestorsDirective('http://localhost:5173')).toBe("frame-ancestors 'self' http://localhost:5173");
++    expect(parseFrameAncestors('http://localhost').origins).toEqual(['http://localhost']);
++    for (const bad of ['http://smartvid.app', 'http://127.0.0.1:3000', 'http://localhost.evil.com', 'http://evil.com/localhost']) {
++      expect(parseFrameAncestors(bad).origins).toEqual([]);
++    }
++  });
++
++  it.each([
++    '*',
++    'https://*.smartvid.app',
++    'https://*',
++    'https:',
++    'http:',
++    'data:',
++    "'self'",
++    "'none'",
++    'https://smartvid.app/app',
++    'https://smartvid.app?x=1',
++    'https://smartvid.app#x',
++    'https://user:pw@smartvid.app',
++    'https://smartvid.app https://evil.example',
++    "https://smartvid.app; script-src 'unsafe-inline'",
++    'ftp://smartvid.app',
++    'javascript:alert(1)',
++    'https://localhost',
++    'https://10.0.0.1',
++    'https://[::1]',
++    'https://.example.com',
++    'smartvid.app',
++  ])('rejects %j and keeps the deny default', (bad) => {
++    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
++    expect(frameAncestorsDirective(bad)).toBe("frame-ancestors 'none'");
++    warn.mockRestore();
++  });
++
++  it('drops an invalid entry but keeps the valid ones, and reports the dropped one', () => {
++    const r = parseFrameAncestors('https://smartvid.app,*,https://go.smartvid.app,http://evil.com');
++    expect(r.origins).toEqual(['https://smartvid.app', 'https://go.smartvid.app']);
++    expect(r.rejected.map((x) => x.entry)).toEqual(['*', 'http://evil.com']);
++  });
++
++  it('caps the list so a typo cannot open it wide', () => {
++    const many = Array.from({ length: 12 }, (_, i) => `https://h${i}.example.com`).join(',');
++    expect(parseFrameAncestors(many).origins).toHaveLength(10);
++  });
++});
+diff --git a/apps/frontend/src/frame-ancestors.ts b/apps/frontend/src/frame-ancestors.ts
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/apps/frontend/src/frame-ancestors.ts
+@@ -0,0 +1,73 @@
++// SmartVideo patch 0004: opt-in framing of Postmill by named SmartVideo hosts.
++//
++// Upstream sends `frame-ancestors 'none'` (Postmill cannot be framed by anything). This keeps that default. Only when
++// SMARTVIDEO_FRAME_ANCESTORS is set does the policy become `frame-ancestors 'self' <exact origins>`.
++//
++// SMARTVIDEO_FRAME_ANCESTORS = comma-separated list of EXACT origins, e.g. "https://smartvid.app,https://go.smartvid.app".
++//   - https only; `http://localhost[:port]` is the one http exception, for local development.
++//   - an origin only: no path (other than a lone "/"), query, fragment or credentials.
++//   - no wildcards of any kind ("*", "https://*.example.com", "https:", "data:", "'self'", "'none'" are all rejected).
++//   - anything invalid is dropped and reported; it can never widen the policy. If nothing valid is left the default (deny) stays.
++// This is read when next.config.ts is loaded, and Next bakes response headers into routes-manifest.json at `next build`,
++// so the value must be present at BUILD time (same as NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS).
++// Upstream's frontend sends no X-Frame-Options header, so there is none to drop; none is added in either mode.
++
++export const FRAME_ANCESTORS_ENV = 'SMARTVIDEO_FRAME_ANCESTORS';
++export const MAX_FRAME_ANCESTORS = 10;
++
++export type FrameAncestorsParse = {
++  origins: string[];
++  rejected: { entry: string; reason: string }[];
++};
++
++function parseOne(entry: string): { origin: string } | { reason: string } {
++  if (/[*\s'"`;,]/.test(entry)) return { reason: 'wildcards, quotes, spaces and ; are not allowed' };
++  let url: URL;
++  try {
++    url = new URL(entry);
++  } catch {
++    return { reason: 'not a URL' };
++  }
++  const localhostDev = url.protocol === 'http:' && url.hostname === 'localhost';
++  if (url.protocol !== 'https:' && !localhostDev) {
++    return { reason: 'must be https (http://localhost is allowed for development)' };
++  }
++  if (url.username || url.password) return { reason: 'credentials are not allowed' };
++  if (url.search || url.hash || (url.pathname !== '/' && url.pathname !== '')) {
++    return { reason: 'must be an origin only (no path, query or fragment)' };
++  }
++  if (!url.hostname || url.hostname.startsWith('.') || url.hostname.endsWith('.')) {
++    return { reason: 'invalid host' };
++  }
++  // Reject a bare TLD or an IP literal: only named hosts are meant to frame the app.
++  if (url.protocol === 'https:' && (!url.hostname.includes('.') || /^[\d.]+$/.test(url.hostname) || url.hostname.includes(':'))) {
++    return { reason: 'must be a named host (no IP literals or single-label hosts)' };
++  }
++  return { origin: url.origin };
++}
++
++export function parseFrameAncestors(raw: string | undefined | null): FrameAncestorsParse {
++  const origins: string[] = [];
++  const rejected: { entry: string; reason: string }[] = [];
++  for (const entry of String(raw ?? '').split(',').map((s) => s.trim()).filter(Boolean)) {
++    const r = parseOne(entry);
++    if ('origin' in r) {
++      if (!origins.includes(r.origin)) origins.push(r.origin);
++    } else {
++      rejected.push({ entry, reason: r.reason });
++    }
++  }
++  if (origins.length > MAX_FRAME_ANCESTORS) {
++    for (const extra of origins.splice(MAX_FRAME_ANCESTORS)) rejected.push({ entry: extra, reason: `more than ${MAX_FRAME_ANCESTORS} origins` });
++  }
++  return { origins, rejected };
++}
++
++/** The `frame-ancestors ...` directive: `'none'` unless at least one valid origin is configured. */
++export function frameAncestorsDirective(raw: string | undefined | null = process.env[FRAME_ANCESTORS_ENV]): string {
++  const { origins, rejected } = parseFrameAncestors(raw);
++  for (const r of rejected) {
++    console.warn(`[smartvideo] ${FRAME_ANCESTORS_ENV}: ignoring "${r.entry}" (${r.reason})`);
++  }
++  return origins.length ? `frame-ancestors 'self' ${origins.join(' ')}` : "frame-ancestors 'none'";
++}
+diff --git a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
+index 1111111..2222222 100644
+--- a/apps/frontend/vitest.config.ts
++++ b/apps/frontend/vitest.config.ts
+@@ -102,6 +102,7 @@ export default defineConfig({
+       'src/components/comments/**/*.spec.{ts,tsx}',
+       'src/redirects.config.spec.ts',
+       'src/proxy.spec.ts',
++      'src/frame-ancestors.spec.ts',
+       'src/app/**/*.spec.{ts,tsx}',
+       'src/components/auth/**/*.spec.{ts,tsx}',
+     ],

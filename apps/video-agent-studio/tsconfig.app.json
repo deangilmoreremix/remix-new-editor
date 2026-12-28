@@ -23,5 +23,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  "exclude": ["src/**/*.check.ts"]
+  // [smartvideo] Upstream test that imports ./external-edit-merge.check, a file upstream never committed (its own .gitignore excludes *.check.ts).
+  "exclude": ["src/agent/external-edit-session.verify.ts"]
 }

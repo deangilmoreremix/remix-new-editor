@@ -40,4 +40,15 @@ describe('logoQualityNotes', () => {
     expect(logoQualityNotes(null)).toEqual([])
     expect(logoQualityNotes({})).toEqual([])
   })
+
+  it('prefers a larger logo file, and ignores size it was not told', () => {
+    const at = (w?: number, h?: number) => scoreLogoCandidate({ sourceUrl: 'https://x.com/logo.png', width: w, height: h })
+    expect(at(1200, 400)).toBeGreaterThan(at(600, 200))
+    expect(at(600, 200)).toBeGreaterThan(at(320, 100))
+    expect(at(320, 100)).toBeGreaterThan(at(120, 40))
+    expect(at(undefined, undefined)).toBe(at(250, 250))
+  })
+  it('does not penalise a small SVG: it scales to any size', () => {
+    expect(scoreLogoCandidate({ sourceUrl: 'https://x.com/logo.svg', width: 80, height: 30 })).toBe(scoreLogoCandidate({ sourceUrl: 'https://x.com/logo.svg' }))
+  })
 })

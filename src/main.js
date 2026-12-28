@@ -20,6 +20,7 @@ const IS_WATCH_PAGE = /^(watch|v|p)\//.test(parseLocation().page);
 import { Header } from './components/Header.js';
 import { Sidebar } from './components/Sidebar.js';
 import { mountStudioFocusToggle } from './components/studio/StudioFocusToggle.js';
+import { mountStudioFocusBell } from './components/studio/StudioFocusBell.js';
 import { initRouter, navigate, getCurrentPage, isCurrentRoute, isKnownPage, isAppPage, appOpensBeforeClerk, preloadAppPages } from './lib/router.js';
 import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
 import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
@@ -34,6 +35,7 @@ import { analytics } from './lib/analytics.js';
 import { showToast } from './lib/loading.js';
 import { escapeHtml } from './lib/security.js';
 import { isDevBypass, apiKeyManager } from './lib/apiKeyManager.js';
+import { initAccountKeySync, syncKeysWithAccount, whenAccountKeysSynced } from './lib/apiKeySync.js';
 import { setupGlobalErrorHandlers } from './lib/errorBoundary.js';
 import { skipsSetupPopup } from './lib/setupPopupRoutes.js';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
@@ -193,12 +195,22 @@ try {
     mountLegalPage(app, legalPath);
     return;
   }
+  if (legalPath === 'smartsocial') {
+    const { mountSmartSocialPage } = await import('./components/guides/mountSmartSocialPage.js');
+    mountSmartSocialPage(app);
+    return;
+  }
   if (legalPath === 'outcomes') {
     const { mountOutcomesPage } = await import('./components/guides/mountOutcomesPage.js');
     mountOutcomesPage(app);
     return;
   }
   const guidePath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
+  if (guidePath === 'demos' || /^demos\/[a-z0-9-]+$/.test(guidePath)) {
+    const { mountDemoPage } = await import('./components/guides/mountDemoPage.js');
+    mountDemoPage(app, guidePath.slice('demos/'.length));
+    return;
+  }
   if (guidePath === 'studios' || /^studios\/[a-z0-9-]+$/.test(guidePath)) {
     const { mountGuidePage } = await import('./components/guides/mountGuidePage.js');
     mountGuidePage(app, guidePath.slice('studios/'.length));
@@ -307,6 +319,7 @@ try {
   body.appendChild(sidebar);
   document.body.appendChild(toggleBtn);
   mountStudioFocusToggle();
+  mountStudioFocusBell(headerEl); // the top bar's bell is hidden in full screen, so studios (the Timeline editor too) get a mirror beside the Menu tab
 
   const contentArea = document.createElement('main');
   contentArea.id = 'content-area';
@@ -393,6 +406,12 @@ try {
   const openAppAtOnce = isAppPage(initialPage);
   // Saved items kept on this browser while signed out go to the first account that signs in, whichever way it does.
   onClerkSignedIn(() => claimSavedItemsIfSignedIn());
+  // API keys follow the account: saved/removed keys are mirrored to it, and signing in restores them (src/lib/apiKeySync.js).
+  // Never in the local-development bypass, whose placeholder key is not a real one.
+  if (!isDevBypass) {
+    initAccountKeySync();
+    onClerkSignedIn((userId) => { syncKeysWithAccount(userId); });
+  }
   if (!isDevBypass && initialPage !== 'landing' && !['signin','signup','forgot-password','reset-password','account','profile'].includes(initialPage)) {
     try {
       const clerkReady = ensureClerkLoaded();
@@ -456,11 +475,14 @@ function preloadAppsWhenIdle() {
  * Uses sessionStorage so reloading the tab won't re-trigger it, but a fresh
  * session will. Users can also reopen it anytime from the Settings action.
  *
- * Skips the popup entirely if the user already has API keys stored.
+ * Skips the popup entirely if the user already has API keys stored, in this browser or on their account. It decides after
+ * the sign-in sync (waiting up to a few seconds for it), not before: the sync restores this account's keys, and removes keys
+ * another account left in a shared browser, which must not count as this person's.
  */
-function showSetupModalOnce() {
+async function showSetupModalOnce() {
   const SESSION_FLAG = 'setup_popup_shown';
   try {
+    await whenAccountKeysSynced();
     // If keys are already configured, never show the setup popup again.
     if (apiKeyManager.hasAnyKey()) {
       console.info('[App] API keys already configured — skipping setup popup.');
@@ -485,6 +507,8 @@ function showSetupModalOnce() {
 window.addEventListener('navigate', (e) => {
   if (e.detail.page === 'settings') {
     import('./components/SettingsModal.js').then(({ SettingsModal }) => {
+      // Two quick clicks both reach this point before the first window exists: never stack a second one.
+      if (document.querySelector('[data-api-keys-modal]')) return;
       document.body.appendChild(SettingsModal());
     });
   } else {

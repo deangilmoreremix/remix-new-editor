@@ -24,6 +24,8 @@ const kokoroClient = { name: 'kokoro', manager: null, modelId: '', isLoaded() { 
 let enginePromise = null; let engineModel = '';
 /** The run mode picks the Kokoro file: Quality loads the full-precision model (326 MB), the others the 8-bit one (93 MB). */
 const modelIdForMode = () => { try { return globalThis.localStorage?.getItem('remix.models.runMode') === 'quality' ? 'kokoro-82m-fp32' : 'kokoro-82m-q8'; } catch { return 'kokoro-82m-q8'; } };
+/** The shared local voice engine (also used by Video Outreach voiceovers). */
+export function getLocalVoiceEngine() { return getEngine(); }
 function getEngine() {
   const want = modelIdForMode();
   if (engineModel !== want) { enginePromise = null; engineModel = want; }

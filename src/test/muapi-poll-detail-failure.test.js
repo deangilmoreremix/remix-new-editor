@@ -18,6 +18,19 @@ describe('MuapiClient.pollForResult on a failed job', () => {
     expect(err.message).toContain('The file format is not supported');
     expect(calls).toBe(1); // not retried
   });
+  it('the proxy wraps MuAPI\'s error as a JSON string in `details`: still fails at once with the real reason', async () => {
+    // exactly what the muapi-proxy returned in production for a failed job
+    const body = JSON.stringify({ error: 'API Request Failed: 400 Bad Request', details: JSON.stringify({ detail: { id: 'x', status: 'failed', error: 'Unexpected status code: 410' } }) });
+    const { err, calls } = await run({ ok: false, status: 400, text: async () => body, json: async () => JSON.parse(body) });
+    expect(err.message).toContain('Unexpected status code: 410');
+    expect(calls).toBe(1); // not retried until the attempt limit
+  });
+  it('`details` may also arrive as an object', async () => {
+    const body = JSON.stringify({ error: 'API Request Failed: 400', details: { detail: { status: 'failed', error: 'bad ref' } } });
+    const { err, calls } = await run({ ok: false, status: 400, text: async () => body, json: async () => JSON.parse(body) });
+    expect(err.message).toContain('bad ref');
+    expect(calls).toBe(1);
+  });
   it('the same failure delivered as a 200 is also terminal', async () => {
     const data = { detail: { status: 'failed', error: 'bad ref' } };
     const { err, calls } = await run({ ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) });

@@ -15,6 +15,8 @@ import {
 import { enhanceSocialPostText, TONALITIES } from '../../lib/socialPostEnhancer';
 // Pure payload builder (muapi field names and limits per platform), shared with the personalization publisher.
 import { toPublicThumbnailUrl } from '../../src/lib/socialThumbnail.js';
+import { prepareScheduledMedia } from '../../src/lib/scheduledMedia.js';
+import { goTo } from '../../src/lib/routeUrl.js';
 import { buildPublishPayload } from '../../src/features/personalization/shared/api/socialPayloads';
 import openaiConfig from '../../lib/config/openaiConfig.js';
 // Same palette as the "Personalize this demo" window (black, lime accent, 22px shell), so every publishing window looks like one app.
@@ -22,6 +24,10 @@ import { C } from '../../src/features/personalization/shared/personalization/gui
 // The thumbnail creator is lazy-loaded on demand (see handleCreateThumbnail) so
 // the publish modal stays lightweight until the user opts into a thumbnail.
 import { seedThumbnailFieldsFromSocialCopy } from '../../lib/socialPublisherThumbnail';
+// Opt-in, flag-gated "Approve and publish" path (default OFF; the existing publishing below stays the default and the rollback).
+import PostmillApprovalDialog from './PostmillApprovalDialog.jsx';
+import { isPostmillApprovalFlowEnabled } from '../../src/lib/postmill/approvalFlag';
+import { hashOf } from '../../services/postmill/muapi/src/hash';
 
 // ---------------------------------------------------------------------------
 // SocialPublishModal  (unified: media -> thumbnail -> copy -> platform -> preview)
@@ -510,7 +516,14 @@ function DevicePreview({ platform, mediaUrl, mediaType, form, thumbnail }) {
 
 // --- main component ----------------------------------------------------------
 
+const SCHEDULER_PAGE = 'smart-video-scheduler';
+
 const SocialPublishModal = ({ options = {}, handleClose }) => {
+  // The scheduling calendar and queue live on the Smart Video Scheduler page; this window links straight to it.
+  const openCalendar = useCallback(() => {
+    if (typeof handleClose === 'function') handleClose();
+    goTo(SCHEDULER_PAGE);
+  }, [handleClose]);
   const opts = options || {};
   const initialType = opts.mediaType || inferMediaType(opts.mediaUrl);
   const initialThumb = seedThumbnailFieldsFromSocialCopy({
@@ -531,6 +544,9 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
 
   const [connectingPlatform, setConnectingPlatform] = useState(null);
   const [status, setStatus] = useState('idle'); // idle | connecting | publishing | success | error
+  // Approval flow (flag-gated): the exact post being confirmed in the "Publish now to X" dialog, or null.
+  const [approvalReq, setApprovalReq] = useState(null);
+  const approvalPostNonce = useRef(`${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
   const [progress, setProgress] = useState('');
   const [selectedModel, setSelectedModel] = useState(() => openaiConfig?.getResponsesModel?.() || 'gpt-4.1-mini');
   const [lastResponseIds, setLastResponseIds] = useState({}); // field -> responseId
@@ -541,6 +557,12 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
   const [scheduleMode, setScheduleMode] = useState(opts.mode === 'schedule' ? '1h' : 'now');
   const [customWhen, setCustomWhen] = useState('');
   const [scheduledFor, setScheduledFor] = useState(null);
+  // Explicit permission to publish with the customer's Muapi key while they are away (required to schedule).
+  const [consentUnattended, setConsentUnattended] = useState(false);
+  // Idempotency id for scheduling: a double click or a retry with the same inputs can never create a second post.
+  const scheduleRequestId = useRef(null);
+  // Files already saved for a scheduling attempt, so a retry does not upload them again.
+  const preparedMedia = useRef(null);
   const [noteMsg, setNoteMsg] = useState(''); // non-fatal follow-up result, e.g. the YouTube thumbnail
 
   const [enhancing, setEnhancing] = useState(null); // field currently being AI-enhanced
@@ -871,6 +893,27 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
     };
   }, [selectedAccountId, mediaUrl, form, platformOfSelected, buildNewPlatform]);
 
+  // The post as the approval layer sees it: whitelisted fields only, https media, one destination. The server rebuilds and hashes it.
+  const buildApprovalContent = useCallback(async (platform) => {
+    const thumbUrl = form.thumbnail?.imageUrl || '';
+    const usesThumb = platform === 'youtube' || (platform === 'instagram' && mediaType !== 'image');
+    const thumbnailUrl = usesThumb && thumbUrl ? await toPublicThumbnailUrl(thumbUrl) : '';
+    const settings = {};
+    if (platform === 'youtube') Object.assign(settings, { tags: form.tags, privacy: form.privacy, category_id: String(form.category_id), made_for_kids: !!form.made_for_kids });
+    else if (platform === 'tiktok') Object.assign(settings, { privacy_level: form.privacy_level, disable_comment: !!form.disable_comment, disable_duet: !!form.disable_duet, disable_stitch: !!form.disable_stitch });
+    else if (platform === 'instagram') Object.assign(settings, { placement: form.placement, share_to_feed: !!form.share_to_feed });
+    else settings.placement = form.alt_placement;
+    // Same inputs -> same post id (a double click or a retry cannot publish twice); the nonce keeps a reopened modal separate.
+    const postId = `post_${hashOf({ n: approvalPostNonce.current, mediaUrl, platform, account: String(selectedAccountId), t: form.title, c: form.caption, d: form.description }).slice(0, 32)}`;
+    return {
+      postId,
+      asset: { type: mediaType === 'image' ? 'image' : 'video', url: mediaUrl },
+      copy: { master: form.caption || form.description || '', title: form.title.trim(), description: form.description, caption: form.caption, tags: form.tags, platforms: {} },
+      thumbnail: thumbnailUrl ? { imageUrl: thumbnailUrl } : undefined,
+      destinations: [{ id: `${platform}:${selectedAccountId}`, platform, accountId: String(selectedAccountId), accountName: selectedAccount?.account_name || selectedAccount?.name || undefined, enabled: true, settings }],
+    };
+  }, [form, mediaType, mediaUrl, selectedAccountId, selectedAccount]);
+
   const handlePublish = useCallback(async () => {
     if (!isValidMediaUrl(mediaUrl)) {
       setErrorMsg('Enter a valid public http(s) media URL.');
@@ -895,6 +938,21 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         setErrorMsg(built.errors.join(' '));
         return;
       }
+    }
+
+    if (isPostmillApprovalFlowEnabled()) {
+      // Opt-in path: show exactly what will be posted, and publish only after the server signs a Publish Now approval for it.
+      setErrorMsg(null);
+      try {
+        const { currentClerkUserId } = await import('../../src/lib/postmill/postmillHost');
+        const userId = currentClerkUserId();
+        if (!userId) { setErrorMsg('Sign in to approve this post.'); return; }
+        const content = await buildApprovalContent(platform);
+        setApprovalReq({ userId, content });
+      } catch (e) {
+        setErrorMsg(e.message || 'Could not prepare this post for approval.');
+      }
+      return;
     }
 
     setStatus('publishing');
@@ -957,7 +1015,44 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg(e.message || 'Publishing failed.');
       setStatus('error');
     }
-  }, [mediaUrl, selectedAccount, form, opts, buildPayload, buildNewPlatform]);
+  }, [mediaUrl, selectedAccount, form, opts, buildPayload, buildNewPlatform, buildApprovalContent]);
+
+  // After the person pressed "Publish now to ..." and the server signed the approval: publish through MuAPI's adapter (once).
+  const runApprovedPublish = useCallback(async ({ approval }) => {
+    const req = approvalReq;
+    setApprovalReq(null);
+    if (!req) return;
+    setStatus('publishing');
+    setErrorMsg(null);
+    setNoteMsg('');
+    setProgress('Publishing…');
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const { createPostmillHost } = await import('../../src/lib/postmill/postmillHost');
+      const { buildPublishContent } = await import('../../services/postmill/host-core/src/content');
+      const built = buildPublishContent(req.content, req.userId);
+      if (!built.ok) throw new Error(built.message);
+      const host = createPostmillHost({ userId: req.userId, externalUserId: externalUserId || req.userId });
+      const result = await host.publishApproved(built.content, approval, controller.signal);
+      const r = result.results[0];
+      if (r?.status === 'published') {
+        const link = r.url || r.externalId || '';
+        setResultUrl(link);
+        setStatus('success');
+        if (typeof opts.onPublished === 'function') opts.onPublished({ platform: r.platform, url: r.url || '', raw: r });
+      } else if (r?.status === 'uncertain') {
+        setErrorMsg('MuAPI accepted the post but could not confirm it. Do not publish it again: check your account first.');
+        setStatus('error');
+      } else {
+        setErrorMsg((r?.errors && r.errors.join(' ')) || r?.error || r?.note || 'Publishing failed.');
+        setStatus('error');
+      }
+    } catch (e) {
+      setErrorMsg(e?.message || 'Publishing failed.');
+      setStatus('error');
+    }
+  }, [approvalReq, externalUserId, opts]);
 
   const handleSchedule = useCallback(async () => {
     if (!isValidMediaUrl(mediaUrl)) {
@@ -983,23 +1078,55 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg(timeError);
       return;
     }
+    if (!consentUnattended) {
+      setErrorMsg('Tick the box to let SmartVideo publish this for you while you are away.');
+      return;
+    }
+
+    if (!isValidMediaUrl(mediaUrl)) {
+      setErrorMsg('Choose a video to publish before scheduling.'); // nothing is uploaded or saved
+      return;
+    }
 
     setStatus('publishing');
     setErrorMsg(null);
-    setProgress('Scheduling…');
+    setProgress('Saving your video for later…');
     try {
       // buildPayload also carries account_id/media_url; the server stores those
       // as their own columns and rebuilds the call from them.
       const { account_id: _a, media_url: _m, ...payload } = buildPayload(platform);
       const thumb = form.thumbnail?.imageUrl;
+      // The video and thumbnail must outlive the wait (upload links last an hour; a generated thumbnail exists only in this tab).
+      const mediaKey = JSON.stringify([mediaUrl, mediaType, thumb || '']);
+      if (preparedMedia.current?.key !== mediaKey) {
+        preparedMedia.current = { key: mediaKey, media: await prepareScheduledMedia({ mediaUrl, mediaType, thumbnailSource: thumb || null }) };
+      }
+      const saved = preparedMedia.current.media;
+      setProgress('Scheduling…');
+      // Same inputs -> same id (a retry after a lost response returns the original post); changed inputs -> a new id.
+      // The choice ('1h', 'tomorrow', or the typed date) is what identifies the intent, not the resolved clock time: a relative preset
+      // resolves to a different instant on every click, which would turn a retry after a lost response into a second post.
+      const fingerprint = JSON.stringify([mediaUrl, selectedAccount.id, platform, scheduleMode, scheduleMode === 'custom' ? customWhen : '', form.title, form.caption, form.description]);
+      if (scheduleRequestId.current?.fingerprint !== fingerprint) {
+        scheduleRequestId.current = { fingerprint, id: `req_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}` };
+      }
       const post = await createScheduledPost({
         platform,
         accountId: selectedAccount.id,
-        mediaUrl,
-        thumbnailUrl: /^https:\/\//.test(thumb || '') ? thumb : null,
+        mediaUrl: saved.mediaUrl,
+        mediaPath: saved.mediaPath,
+        mediaType,
+        thumbnailUrl: saved.thumbnailUrl,
+        thumbnailPath: saved.thumbnailPath,
         runAt: when,
         payload,
+        title: form.title,
+        caption: form.caption || form.description,
+        authorizeUnattended: consentUnattended,
+        clientRequestId: scheduleRequestId.current.id,
       });
+      scheduleRequestId.current = null;
+      preparedMedia.current = null;
       setScheduledFor(when);
       setStatus('scheduled');
       if (typeof opts.onScheduled === 'function') opts.onScheduled({ platform, post });
@@ -1007,7 +1134,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg(e.message || 'Could not schedule the post.');
       setStatus('error');
     }
-  }, [mediaUrl, selectedAccount, form, opts, buildPayload, scheduleMode, customWhen]);
+  }, [mediaUrl, mediaType, selectedAccount, form, opts, buildPayload, scheduleMode, customWhen, consentUnattended]);
 
   const isScheduling = scheduleMode !== 'now';
   const handlePrimary = isScheduling ? handleSchedule : handlePublish;
@@ -1483,18 +1610,20 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         </div>
       )}
 
-      {status === 'success' && thumbWarning && (
-        <div role="status" style={{ color: '#fcd34d', fontSize: 13, margin: '0 0 12px', padding: '10px 12px', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 10 }}>
-          {thumbWarning}
-        </div>
-      )}
-
       {status === 'scheduled' && scheduledFor && (
         <div role="status" style={{ color: C.green, fontSize: 14, margin: '0 0 12px', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.35)', borderRadius: 10 }}>
           🗓️ Scheduled for {scheduledFor.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.
           <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>
-            Your Muapi key is stored encrypted until this post has published, then removed.
+            This will publish even if your browser is closed, using your own Muapi account. Your key is kept encrypted until nothing is waiting to publish, and you can revoke it any time.
           </div>
+          <button
+            type="button"
+            data-action="open-calendar"
+            onClick={openCalendar}
+            style={{ ...ghostBtn, marginTop: 10, minHeight: 34, padding: '0 14px', fontWeight: 700 }}
+          >
+            Open scheduling calendar
+          </button>
         </div>
       )}
 
@@ -1510,7 +1639,17 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       {/* When to publish */}
       {status !== 'success' && status !== 'scheduled' && (
         <div style={{ padding: '10px 28px 0' }}>
-          <div style={{ ...labelStyle, margin: '0 0 8px' }}>When</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '0 0 8px' }}>
+            <div style={{ ...labelStyle, margin: 0 }}>When</div>
+            <button
+              type="button"
+              data-action="open-calendar"
+              onClick={openCalendar}
+              style={{ background: 'none', border: 'none', padding: 0, color: C.accent || '#d4ff3a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            >
+              View scheduled posts &rarr;
+            </button>
+          </div>
           <div role="radiogroup" aria-label="When to publish" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {SCHEDULE_PRESETS.map((preset) => {
               const active = scheduleMode === preset.id;
@@ -1541,6 +1680,30 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
               style={{ ...inputStyle, marginTop: 8, maxWidth: 260 }}
             />
           )}
+          {isScheduling && (
+            <div style={{ marginTop: 10, fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>
+              <div>
+                Time zone: {(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return 'UTC'; } })()}
+                {(() => {
+                  const at = resolveScheduleTime(scheduleMode, customWhen);
+                  return at ? ` · ${at.toLocaleString([], { dateStyle: 'medium', timeStyle: 'long' })}` : '';
+                })()}
+              </div>
+              <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={consentUnattended}
+                  onChange={(e) => setConsentUnattended(e.target.checked)}
+                  aria-label="Let SmartVideo publish this for me while I am away"
+                  style={{ marginTop: 2 }}
+                />
+                <span>
+                  Publish this for me at the scheduled time, even if my browser is closed. This uses my own Muapi key and account
+                  (my Muapi charges apply), stored encrypted on the server. I can revoke this at any time.
+                </span>
+              </label>
+            </div>
+          )}
         </div>
       )}
 
@@ -1553,7 +1716,12 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleSaveDraft}>Save draft (⌘S)</button>
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px', opacity: canPreview ? 1 : 0.5 }} disabled={!canPreview} onClick={() => setActiveStep('preview')}>Preview</button>
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleClose}>Close</button>
-        {status === 'success' || status === 'scheduled' ? (
+        {status === 'scheduled' ? (
+          <>
+            <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleClose}>Done</button>
+            <button type="button" data-action="open-calendar" style={primaryBtn(false)} onClick={openCalendar}>View in calendar</button>
+          </>
+        ) : status === 'success' ? (
           <button type="button" style={primaryBtn(false)} onClick={handleClose}>Done</button>
         ) : (
           <button type="button" style={primaryBtn(publishDisabled)} disabled={publishDisabled} onClick={handlePrimary}>
@@ -1564,9 +1732,27 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         )}
       </div>
 
+      {approvalReq && (
+        <PostmillApprovalDialogHost req={approvalReq} onCancel={() => setApprovalReq(null)} onApproved={runApprovedPublish} />
+      )}
+
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 };
+
+// Creates the approval client on demand (so the default, flag-off path never loads the Postmill host) and shows the dialog.
+function PostmillApprovalDialogHost({ req, onCancel, onApproved }) {
+  const [client, setClient] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    import('../../src/lib/postmill/postmillHost').then((m) => {
+      if (alive) setClient(m.createApprovalClient({ endpoint: m.APPROVALS_ENDPOINT, getToken: m.clerkToken }));
+    });
+    return () => { alive = false; };
+  }, []);
+  if (!client) return null;
+  return <PostmillApprovalDialog open kind="publish" userId={req.userId} content={req.content} client={client} onCancel={onCancel} onApproved={onApproved} />;
+}
 
 export default SocialPublishModal;

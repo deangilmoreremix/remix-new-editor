@@ -46,6 +46,7 @@
 "use client";
 
 import React from "react";
+import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 import { useCurrentFrame, useVideoConfig, interpolate } from "remotion";
 
 export type ZoomThroughScene = {
@@ -199,6 +200,7 @@ export const ZoomThrough: React.FC<ZoomThroughProps> = ({
           transform: `scale(${scaleA})`,
         }}
       >
+        <ExportGroupMarker />
         <SceneContent scene={sceneA} />
       </div>
 
@@ -216,6 +218,7 @@ export const ZoomThrough: React.FC<ZoomThroughProps> = ({
           transform: `scale(${scaleB})`,
         }}
       >
+        <ExportGroupMarker />
         <SceneContent scene={sceneB} />
       </div>
     </div>

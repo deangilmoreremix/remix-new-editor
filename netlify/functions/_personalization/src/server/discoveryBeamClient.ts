@@ -75,6 +75,14 @@ export interface BeamJobStatus {
   progress?: number
   pages_discovered: number
   pages_completed: number
+  /** True once the job holds results for the pages read so far, before it has finished. */
+  partial_results?: boolean
+  /** True when the job's progress is saved so an interrupted run can continue. */
+  checkpoint_available?: boolean
+  /** True when this request is reading another request's crawl of the same site. */
+  shared_crawl?: boolean
+  /** What this crawl has used so far: documents read, bytes, seconds and mode. Counts only; absent on a worker that predates it. */
+  usage?: { pages_fetched: number; bytes_fetched: number; elapsed_seconds: number; mode: string } | null
   result?: BeamDiscoveryResponse
   error?: string
 }

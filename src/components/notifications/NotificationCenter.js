@@ -283,7 +283,8 @@ export function createNotificationCenter({ store, notifications, navigate, getCl
   }
   function close() {
     if (!open) return; open = false; root.classList.add('hidden'); backdrop.classList.add('hidden'); clearTimeout(searchTimer); clearTimeout(refreshTimer);
-    try { anchor?.focus?.(); } catch { /* ignore */ }
+    // The anchor may be a function, so the target is chosen now: a bell that was on screen when the center opened can be hidden by now.
+    try { (typeof anchor === 'function' ? anchor() : anchor)?.focus?.(); } catch { /* ignore */ }
   }
   doc.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') { e.stopPropagation(); close(); } });
 

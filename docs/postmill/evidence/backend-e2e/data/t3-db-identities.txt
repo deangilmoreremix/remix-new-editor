@@ -1,0 +1,17 @@
+-- postmill."User" (providerName|providerId|email)
+GENERIC|go:user_pat_go|user_pat_go@go.sso.smartvid.app
+GENERIC|smartvid:user_pat_remix|user_pat_remix@smartvid.sso.smartvid.app
+GENERIC|go:user_same_id|user_same_id@go.sso.smartvid.app
+GENERIC|smartvid:user_same_id|user_same_id@smartvid.sso.smartvid.app
+
+-- organizations
+Test Co go-pat
+Test Co go-sameid
+Test Co remix-pat
+Test Co remix-sameid
+
+-- UserOrganization count per user
+user_pat_go@go.sso.smartvid.app|1
+user_pat_remix@smartvid.sso.smartvid.app|1
+user_same_id@go.sso.smartvid.app|1
+user_same_id@smartvid.sso.smartvid.app|1

@@ -18,6 +18,7 @@ export interface CodexReasoningEffort {
 
 
 export interface CodexAgentModel {
+  readonly supportsImages?: boolean;
   readonly id: string;
   readonly label: string;
   readonly isDefault: boolean;
@@ -44,10 +45,13 @@ export type CodexLoginStartResponse =
 export interface CodexAgentToolSpec {
   readonly name: string;
   readonly description?: string;
+  /** Eligible for native discovery when the selected Codex runtime supports it. */
+  readonly deferLoading?: boolean;
   readonly inputSchema: Record<string, unknown>;
 }
 
 export interface CodexTurnRequest {
+  readonly reviewInput?: { readonly kind: 'vision' | 'listen'; readonly data: readonly string[]; readonly audio?: readonly string[] };
   readonly requestId: string;
   readonly system: string;
   readonly prompt: string;
@@ -85,6 +89,8 @@ export type CodexTurnStreamEvent =
   | {
       readonly type: 'context-usage';
       readonly inputTokens: number;
+      /** Latest model input, when inputTokens is a cumulative counter. */
+      readonly contextInputTokens?: number;
       readonly contextWindowTokens?: number;
       readonly outputTokens?: number;
       readonly reasoningTokens?: number;

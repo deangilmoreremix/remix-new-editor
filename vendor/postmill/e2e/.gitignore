@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Auth state — contains the test account's session cookie/JWT. NEVER commit.
+.auth/
+
+# Test artifacts / outputs
+playwright-report/
+test-results/
+test-results-designer/
+results-*.json
+endpoints.json
+*.png
+test-output.log
+fixtures/*
+!fixtures/generate-motion-videos.sh
+!fixtures/motion.mp4
+!fixtures/motion-rear-moov.mp4
+!fixtures/replacement.webm
+!fixtures/asymmetric-8x2.png
+!fixtures/transparent-2x2.png
+!fixtures/outline-vector.svg
+
+# Local npm lockfile (this is a standalone Playwright project, deps pinned in package.json)
+package-lock.json
+
+# Stale generated report (superseded by docs/v3.5.10.md as the authority)
+COMPREHENSIVE-TEST-REPORT.md
+

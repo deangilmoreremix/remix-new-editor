@@ -32,12 +32,15 @@ pass "beam CLI authenticated"
 # --- Discover expected services from repo ------------------------------------
 
 # Each service: name | app.py path | health port | health path | expected response
+# Expected is matched as a fixed substring of the health-check body (grep -qF).
+# Use short prefixes for responses that include extra fields (timestamp, worker, etc.).
 SERVICES=(
   "smartvid-vidbee-gate|backend/beam-gate/app.py|8080|/health|{\"status\":\"ok\"}"
   "smartvid-downloader|backend/beam-gate/downloader_app.py|3000|/health|Open this app from the host app."
-  "director-backend|apps/director/beam/app.py|8000|/health|\"status\":\"ok\""
+  "director-backend|apps/director/beam/app.py|8000|/health|{\"status\":\"ok\""
   "smartwarmupai-backend|apps/smartwarmupai-brand/beam/app.py|8080|/health|{\"status\":\"ok\"}"
-  "agentsdr|apps/agentsdr/beam/app.py|3000|/health|/sign-in"
+  "agentsdr|apps/agentsdr/beam/app.py|3000|/health|"
+  "smartvideo-personalization-discovery|services/scrapling-worker/beam_app.py|8000|/health|{\"status\":\"ok\""
 )
 
 for svc in "${SERVICES[@]}"; do

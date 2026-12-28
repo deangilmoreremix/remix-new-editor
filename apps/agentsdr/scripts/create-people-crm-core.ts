@@ -305,6 +305,9 @@ CREATE TABLE IF NOT EXISTS crm_classifications (
 CREATE INDEX IF NOT EXISTS crm_classifications_record_created_idx
   ON crm_classifications (crm_record_id, created_at);
 
+-- Superseded by scripts/add-crm-multi-pipeline.ts, which replaces this body so
+-- an UPDATE checks only the columns that changed (a record may move pipeline).
+-- Re-running this script restores the old body: run add-crm-multi-pipeline.ts after it.
 CREATE OR REPLACE FUNCTION crm_classifications_validate_scope()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -430,7 +433,9 @@ const EXPECTED_CONSTRAINTS = [
   "crm_conversation_messages_conversation_identity_fk",
   "crm_classifications_message_context_uq",
   "crm_events_record_person_fk",
-  "crm_events_record_pipeline_fk",
+  // crm_events_record_pipeline_fk is dropped by scripts/add-crm-multi-pipeline.ts:
+  // a record moves between pipelines, and its events keep the pipeline they
+  // were written under.
 ] as const;
 const EXPECTED_TRIGGERS = [
   "crm_classifications_validate_scope_trg",

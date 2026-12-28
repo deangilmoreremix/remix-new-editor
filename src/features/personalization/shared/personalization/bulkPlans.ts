@@ -11,9 +11,11 @@ import type { BeamBusinessProfile } from './beamProfileContent'
 import { bulkReadiness, type BulkReadiness } from './bulkDiscovery'
 import { STATUS_LABEL, type BusinessPrep } from './bulkPrep'
 import { recommendFonts } from './fontRecommend'
+import { recommendTemplates, templateSignal, type TemplateCandidate } from './guided/templateMatch'
 import { buildPlan, catalogChoices, type PlanItem } from './personalizationPlan'
 import { voiceoverVariables } from './profileSuggestions'
 import type { VideoRole } from './roleSuggestions'
+import type { DiscoveredAsset } from './types'
 
 export interface BusinessPlanSummary {
   name: string
@@ -41,7 +43,12 @@ export interface BusinessPlanSummary {
   brand: BusinessBrandPrep
   /** The spoken variables this business's own profile supports, each with its source. Prepared text only: no speech is generated and no credits are used. */
   speech: SpeechVariable[]
+  /** Up to three videos from the existing library that suit this kind of business. Empty when nothing in the library is made for it, or when no library was given. */
+  videos: VideoSuggestion[]
 }
+
+/** One video the library suggests for this business, with the plain-words reason. Suggested only: nothing is chosen for the customer. */
+export interface VideoSuggestion { id: string; title: string; level: string; reason: string; missing: string[] }
 
 export interface BusinessBrandPrep {
   colors: string[]
@@ -140,6 +147,8 @@ export function summarizeBusinessPlan(
   roles: readonly VideoRole[],
   now: Date = new Date(),
   prep?: BusinessPrep,
+  /** The demo library to suggest videos from, and this business's own pictures (for what each suggested video would still lack). */
+  library?: { candidates: readonly TemplateCandidate[]; assets?: readonly DiscoveredAsset[] },
 ): BusinessPlanSummary {
   const { products, services } = catalogChoices(profile)
   // With a strategy the copy follows the same choice as the photos: a product for "best product" and "offer", the first service for "selected service", neither for "general".
@@ -166,8 +175,19 @@ export function summarizeBusinessPlan(
     product, service, productsWithPhoto: products.filter((p) => p.image_url).length,
     sources: [...new Set(used.map((i) => i.sourceUrl).filter(Boolean) as string[])],
     brand: prepareBrand(profile), speech: prepareSpeech(profile, target.name, now),
+    videos: library ? suggestVideos(target.name, profile, library) : [],
     ...(prep ? { prep } : {}),
   }
+}
+
+/**
+ * The videos the library suggests for this business: the same matcher the Your Video step uses, run on this business's own profile only. Three at
+ * most. A business the library has nothing for gets none, rather than an unrelated clip.
+ */
+export function suggestVideos(name: string, profile: BeamBusinessProfile | null | undefined, library: { candidates: readonly TemplateCandidate[]; assets?: readonly DiscoveredAsset[] }, limit = 3): VideoSuggestion[] {
+  if (!profile) return []
+  const signal = templateSignal({ client: { businessName: name, industry: profile.category ?? undefined }, profile, assets: library.assets ? [...library.assets] : undefined })
+  return recommendTemplates(library.candidates, signal, limit).map((m) => ({ id: m.id, title: m.demo.title, level: m.level, reason: m.reasons[0] ?? '', missing: m.missing }))
 }
 
 /** The chosen logo, product and service photos as the simple pick list the rest of the panel and the CSV use. */
@@ -193,8 +213,8 @@ const cell = (v: unknown): string => {
 }
 
 export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
-  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'brand_colors', 'heading_font', 'body_font', 'tone', 'spoken_variables', 'problems', 'landing_page', 'sources']
+  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'brand_colors', 'heading_font', 'body_font', 'tone', 'spoken_variables', 'suggested_videos', 'problems', 'landing_page', 'sources']
   const photo = (p: BusinessPlanSummary, key: string) => p.prep?.slots.find((s) => s.key === key)?.pick?.url
-  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
+  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.videos.map((v) => v.title).join(' | '), p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
   return [head.join(','), ...rows].join('\r\n') + '\r\n'
 }

@@ -75,6 +75,7 @@
           "patch": {
             "visible": true,
             "startFrame": 78,
+            "animationDelay": 0,
             "endFrame": 258,
             "imageUrl": "https://acme.example/img/whitening.jpg"
           }
@@ -84,6 +85,7 @@
           "patch": {
             "visible": true,
             "startFrame": 147,
+            "animationDelay": 0,
             "endFrame": 258,
             "text": "free first checkup"
           }
@@ -93,6 +95,7 @@
           "patch": {
             "visible": true,
             "startFrame": 180,
+            "animationDelay": 0,
             "endFrame": 258,
             "text": "Book your appointment"
           }
@@ -147,6 +150,7 @@
           "patch": {
             "visible": true,
             "startFrame": 79,
+            "animationDelay": 0,
             "endFrame": 267,
             "imageUrl": "https://acme.example/img/whitening.jpg"
           }

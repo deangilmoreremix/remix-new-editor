@@ -38,6 +38,8 @@ export interface SavedAssetRef {
   relatedName?: string
   relatedKind?: 'product' | 'service' | 'team'
   alt?: string
+  /** How the picture was found (for example a structured data tag, a gallery, an image on the page). Kept so a saved business still says how each photo was read. */
+  method?: string
 }
 
 export interface SavedBusinessProfile {
@@ -152,6 +154,7 @@ export function sanitizeAssetRefs(input: unknown): SavedAssetRef[] {
     const relatedName = short(a.relatedName, 120); if (relatedName) ref.relatedName = relatedName
     if (a.relatedKind === 'product' || a.relatedKind === 'service' || a.relatedKind === 'team') ref.relatedKind = a.relatedKind
     const alt = short(a.alt, 160); if (alt) ref.alt = alt
+    const method = short(a.method, 40); if (method) ref.method = method
     out.push(ref)
     if (out.length >= MAX_ASSET_REFS) break
   }
@@ -161,14 +164,14 @@ export function sanitizeAssetRefs(input: unknown): SavedAssetRef[] {
 const rank = (a: SavedAssetRef): number => (a.relevance ?? 0) + (a.quality ?? 0) + (a.confidence ?? 0)
 
 /** From the assets found in a run: the usable ones (not rejected, not irrelevant), best first, capped. */
-export function refsFromAssets(assets: ReadonlyArray<Pick<DiscoveredAsset, 'id' | 'category' | 'previewUrl' | 'sourceUrl' | 'sourcePage' | 'subtype' | 'width' | 'height' | 'aspectRatio' | 'transparencyHint' | 'qualityScore' | 'relevanceScore' | 'confidence' | 'relatedName' | 'relatedKind' | 'altText' | 'rejected'>> | null | undefined): SavedAssetRef[] {
+export function refsFromAssets(assets: ReadonlyArray<Pick<DiscoveredAsset, 'id' | 'category' | 'previewUrl' | 'sourceUrl' | 'sourcePage' | 'subtype' | 'width' | 'height' | 'aspectRatio' | 'transparencyHint' | 'qualityScore' | 'relevanceScore' | 'confidence' | 'relatedName' | 'relatedKind' | 'altText' | 'extractionMethod' | 'rejected'>> | null | undefined): SavedAssetRef[] {
   const refs = (assets ?? [])
     .filter((a) => !a.rejected && a.category !== 'irrelevant')
     .map((a) => ({
       id: a.id, category: a.category, url: a.previewUrl, sourcePage: a.sourcePage || a.sourceUrl,
       subtype: a.subtype, width: a.width, height: a.height, aspectRatio: a.aspectRatio, transparency: a.transparencyHint,
       quality: a.qualityScore, relevance: a.relevanceScore, confidence: a.confidence,
-      relatedName: a.relatedName, relatedKind: a.relatedKind, alt: a.altText,
+      relatedName: a.relatedName, relatedKind: a.relatedKind, alt: a.altText, method: a.extractionMethod,
     }))
   return sanitizeAssetRefs(refs.sort((x, y) => rank(y as SavedAssetRef) - rank(x as SavedAssetRef)))
 }

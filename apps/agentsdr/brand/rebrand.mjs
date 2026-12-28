@@ -22,6 +22,8 @@ const ALLOW = [
   /^src\/components\/(?!demo\/).*\.tsx?$/, // sidebar, logo, settings, CRM, WhatsApp, calls, analytics
   /^src\/lib\/auth\/(server|email)\.ts$/, // app name, auth email subjects and bodies
   /^src\/lib\/platform\/catalog\.ts$/, // Settings > integrations copy
+  /^src\/lib\/meetings\/types\.ts$/, // Google Calendar connection errors
+  /^src\/lib\/crm\/callRequested\.ts$/, // "call them" alert email
   /^src\/app\/api\/outreach\/mailboxes\/\[id\]\/send-test\/route\.ts$/, // test email subject and body
   /^src\/app\/api\/mcp\/route\.ts$/, // error text shown in the AI assistant
 ];

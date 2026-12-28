@@ -1,0 +1,10 @@
+{% extends 'onboarding/layout.html.twig' %}
+{% block heading %}{{ 'onboarding.offer.title'|trans }}{% endblock %}
+{% block lead %}<p class="lead">{{ 'onboarding.offer.lead'|trans }}</p>{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {class: 'form'}}) }}
+    {{ form_row(form.offer) }}
+    {{ form_row(form.sectors) }}
+    {{ include('onboarding/_foot.html.twig', {label: 'action.continue'|trans}) }}
+{{ form_end(form) }}
+{% endblock %}

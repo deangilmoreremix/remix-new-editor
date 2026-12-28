@@ -1,0 +1,33 @@
+clean                      fs= 118 rect=[219, 933, 1701, 1004] ink=[220, 943, 1699, 1001] dcx=  -0.5 dcy=   3.4 px= 31768 OK
+karaoke                    fs= 134 rect=[96, 843, 1824, 1004] ink=[152, 857, 1766, 988] dcx=  -1.0 dcy=  -1.1 px= 52019 OK
+boxed                      fs= 108 rect=[250, 912, 1670, 1004] ink=[283, 935, 1636, 988] dcx=  -0.5 dcy=   3.4 px= 26323 OK
+brand                      fs= 112 rect=[223, 909, 1697, 1004] ink=[223, 909, 1696, 1003] dcx=  -0.5 dcy=  -0.4 px=139033 OK
+headline                   fs= 184 rect=[96, 448, 1824, 669] ink=[112, 468, 1803, 646] dcx=  -2.5 dcy=  -1.4 px= 98870 OK
+capite-hormozi             fs= 118 rect=[416, 933, 1504, 1004] ink=[418, 944, 1503, 991] dcx=   0.5 dcy=  -1.1 px= 34730 OK
+capite-mrbeast             fs= 136 rect=[629, 922, 1291, 1004] ink=[626, 930, 1294, 988] dcx=   0.0 dcy=  -4.2 px= 35913 OK
+capite-crimson-pop         fs= 118 rect=[384, 926, 1536, 1004] ink=[383, 923, 1537, 1006] dcx=   0.0 dcy=  -0.4 px= 64978 OK
+capite-podcast-hook        fs= 122 rect=[446, 931, 1474, 1004] ink=[450, 942, 1472, 996] dcx=   1.0 dcy=   1.6 px= 26501 OK
+capite-wealth-hustle       fs= 124 rect=[382, 930, 1538, 1004] ink=[383, 938, 1537, 995] dcx=   0.0 dcy=  -0.3 px= 45577 OK
+capite-magnates-mystery    fs= 114 rect=[409, 936, 1511, 1004] ink=[411, 945, 1508, 988] dcx=  -0.5 dcy=  -3.3 px= 18059 OK
+capite-typewriter-vibe     fs= 110 rect=[498, 938, 1422, 1004] ink=[500, 940, 1419, 998] dcx=  -0.5 dcy=  -2.0 px= 25842 OK
+capite-dark-psychology     fs= 108 rect=[418, 939, 1502, 1004] ink=[421, 881, 1498, 1066] dcx=  -0.5 dcy=   1.9 px= 68221 OK
+capite-classic             fs= 118 rect=[455, 933, 1465, 1004] ink=[459, 947, 1462, 992] dcx=   0.5 dcy=   0.9 px= 22788 OK
+capite-ali-abdaal          fs= 112 rect=[471, 937, 1448, 1004] ink=[474, 945, 1445, 993] dcx=  -0.5 dcy=  -1.4 px= 24152 OK
+capite-vox                 fs= 118 rect=[101, 933, 1819, 1004] ink=[103, 945, 1817, 990] dcx=   0.0 dcy=  -1.1 px= 52958 OK
+capite-luxury              fs= 114 rect=[441, 936, 1479, 1004] ink=[438, 944, 1480, 1000] dcx=  -1.0 dcy=   2.2 px= 18793 OK
+capite-cyberpunk           fs= 108 rect=[412, 939, 1508, 1004] ink=[415, 875, 1504, 1072] dcx=  -0.5 dcy=   1.9 px= 73871 OK
+capite-cinema-noir         fs= 110 rect=[422, 938, 1498, 1004] ink=[423, 948, 1495, 989] dcx=  -1.0 dcy=  -2.5 px= 17041 OK
+capite-terminal            fs= 104 rect=[523, 942, 1397, 1004] ink=[526, 948, 1392, 996] dcx=  -1.0 dcy=  -0.8 px= 17077 OK
+capite-creator-pop         fs= 118 rect=[457, 933, 1463, 1004] ink=[457, 938, 1463, 994] dcx=   0.0 dcy=  -2.6 px= 42588 OK
+capite-warm-pastel         fs= 114 rect=[468, 936, 1452, 1004] ink=[470, 944, 1450, 996] dcx=   0.0 dcy=   0.2 px= 30748 OK
+capite-urban-rebel         fs= 108 rect=[474, 939, 1446, 1004] ink=[470, 927, 1449, 996] dcx=  -0.5 dcy= -10.1 px= 33791 OK
+capite-nordic-clean        fs= 118 rect=[453, 933, 1467, 1004] ink=[455, 944, 1465, 990] dcx=   0.0 dcy=  -1.6 px= 31350 OK
+capite-kapwing-viral       fs= 124 rect=[382, 930, 1538, 1004] ink=[383, 937, 1537, 996] dcx=   0.0 dcy=  -0.3 px= 46628 OK
+capite-neon-cyber          fs= 112 rect=[397, 937, 1523, 1004] ink=[400, 873, 1519, 1073] dcx=  -0.5 dcy=   2.6 px= 78033 OK
+capite-retro-glitch        fs= 130 rect=[637, 926, 1283, 1004] ink=[638, 911, 1282, 985] dcx=   0.0 dcy= -17.0 px= 22846 OK
+capite-cinema-gold         fs= 110 rect=[453, 938, 1467, 1004] ink=[451, 946, 1468, 1001] dcx=  -0.5 dcy=   2.5 px= 17258 OK
+capite-tiktok-hype         fs= 118 rect=[426, 926, 1494, 1004] ink=[424, 923, 1496, 1006] dcx=   0.0 dcy=  -0.4 px= 61819 OK
+capite-karaoke             fs= 118 rect=[416, 933, 1504, 1004] ink=[418, 944, 1503, 992] dcx=   0.5 dcy=  -0.6 px= 33354 OK
+capite-minimal             fs= 118 rect=[446, 933, 1474, 1004] ink=[448, 943, 1471, 992] dcx=  -0.5 dcy=  -1.1 px= 26079 OK
+capite-bounce              fs= 124 rect=[631, 930, 1289, 1004] ink=[628, 914, 1299, 998] dcx=   3.5 dcy= -10.8 px= 32779 OK
+flagged 0 of 32

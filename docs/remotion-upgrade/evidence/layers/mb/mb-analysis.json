@@ -1,0 +1,70 @@
+{
+ "shape-blur": {
+  "mean_abs_diff_vs_off": 0.839,
+  "extent_off": [
+   90,
+   1919,
+   1881966
+  ],
+  "extent_on": [
+   90,
+   1919,
+   1881462
+  ]
+ },
+ "shape-trail": {
+  "mean_abs_diff_vs_off": 2.036,
+  "extent_off": [
+   90,
+   1919,
+   1881966
+  ],
+  "extent_on": [
+   90,
+   1919,
+   1881707
+  ]
+ },
+ "shape-off-mp4_vs_preview": 1.27,
+ "shape-off-mp4_vs_still": 1.126,
+ "shape-blur-mp4_vs_preview": 1.298,
+ "shape-blur-mp4_vs_still": 1.147,
+ "shape-trail-mp4_vs_preview": 1.287,
+ "shape-trail-mp4_vs_still": 1.141,
+ "lottie-blur": {
+  "mean_abs_diff_vs_off": 0.497,
+  "extent_off": [
+   90,
+   1919,
+   1881646
+  ],
+  "extent_on": [
+   90,
+   1919,
+   1881332
+  ]
+ },
+ "lottie-off-mp4_vs_preview": 1.323,
+ "lottie-off-mp4_vs_still": 1.135,
+ "lottie-blur-mp4_vs_preview": 1.297,
+ "lottie-blur-mp4_vs_still": 1.144,
+ "lottie-trail-err": "[Errno 2] No such file or directory: './mb-lottie-trail-mp4f15.png'",
+ "text-blur": {
+  "mean_abs_diff_vs_off": 0.572,
+  "extent_off": [
+   90,
+   1919,
+   1882112
+  ],
+  "extent_on": [
+   90,
+   1919,
+   1882287
+  ]
+ },
+ "text-off-mp4_vs_preview": 1.346,
+ "text-off-mp4_vs_still": 1.194,
+ "text-blur-mp4_vs_preview": 1.319,
+ "text-blur-mp4_vs_still": 1.173,
+ "text-trail-err": "[Errno 2] No such file or directory: './mb-text-trail-mp4f15.png'"
+}

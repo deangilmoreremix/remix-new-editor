@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { UnlinkedVideos } from './unlinked-videos';
 import { ExternalVideoCard } from './external-video-card';
 import { createOverviewDeps, OPEN_PROJECT_EVENT } from '@cinegen/lib/leads/overview-deps';
+import { useFollowupChooser } from '@cinegen/components/analytics/use-followup-chooser';
 // @ts-expect-error plain JS
 import { renderProjectsPanel } from '../../../lib/editor/projectLibrary/projectsPanel.js';
 import '../../../../styles/smartvideo-analytics.css';
@@ -25,11 +26,13 @@ export function PublishedOverview({ onOpenProject, onPublish }: { onOpenProject?
   openRef.current = onOpenProject;
   publishRef.current = onPublish;
   const hasPublish = !!onPublish;
+  const { openFollowup, chooserNode } = useFollowupChooser(); // Create follow-up offers the clip chooser first, as in the Analytics tab
+  const followupRef = useRef(openFollowup); followupRef.current = openFollowup;
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
     const open = (id: string) => (openRef.current ? openRef.current(id) : window.dispatchEvent(new CustomEvent(OPEN_PROJECT_EVENT, { detail: { id } })));
-    const panel = renderProjectsPanel(host, createOverviewDeps({ onOpenProject: open, onToast: (m: string) => setToast(m), onPublish: hasPublish ? () => publishRef.current?.() : undefined }));
+    const panel = renderProjectsPanel(host, createOverviewDeps({ onOpenProject: open, onToast: (m: string) => setToast(m), onPublish: hasPublish ? () => publishRef.current?.() : undefined, openFollowup: (args) => followupRef.current(args as Parameters<typeof openFollowup>[0]) }));
     // The header bell lands here (home screen) on the project with the most unread alerts.
     const showAlerts = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } void panel.openMostUnread?.(); };
     try { if (sessionStorage.getItem(OPEN_FLAG)) showAlerts(); } catch { /* storage unavailable */ }
@@ -41,5 +44,5 @@ export function PublishedOverview({ onOpenProject, onPublish }: { onOpenProject?
     window.addEventListener('remix:open-projects', showAlerts);
     return () => { window.removeEventListener('remix:open-projects', showAlerts); panel.destroy?.(); };
   }, [hasPublish, refresh]);
-  return <div className="cg-analytics cg-analytics--embedded" data-testid="published-overview">{toast && <p className="cg-analytics__toast" role="alert" data-testid="overview-toast">{toast}</p>}<ExternalVideoCard onAdded={() => setRefresh((n) => n + 1)} /><UnlinkedVideos onEnabled={() => setRefresh((n) => n + 1)} /><div ref={hostRef} className="prj-root-host" /></div>;
+  return <div className="cg-analytics cg-analytics--embedded" data-testid="published-overview">{toast && <p className="cg-analytics__toast" role="alert" data-testid="overview-toast">{toast}</p>}<ExternalVideoCard onAdded={() => setRefresh((n) => n + 1)} /><UnlinkedVideos onEnabled={() => setRefresh((n) => n + 1)} /><div ref={hostRef} className="prj-root-host" />{chooserNode}</div>;
 }

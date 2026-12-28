@@ -6,6 +6,20 @@ Studio 2 embeds OpenChatCut as an iframe. This document describes
 how that import is maintained and how the SmartVideo side keeps
 out of OpenChatCut's way.
 
+## Current status (SmartChat)
+
+* The studio is in the side menu as **SmartChat** (`#/smartchat`, under Editors). It is a different studio from the
+  Animation Agent (`#/video-agent`, which still frames `apps/motion-agent`); `#/video-agent-studio` remains an alias of
+  the Animation Agent.
+* `src/components/VideoAgentStudioShell.js` frames the address in `VITE_VIDEO_AGENT_STUDIO_URL`. With no address set on a
+  deployed site it shows "SmartChat is not available yet" and loads nothing. Hosting the app (Beam) is a separate step
+  and is not done yet.
+* The rule below that the vendored app is never edited **no longer holds**: SmartChat has SmartVideo's skin, button design
+  and a few completeness fixes. Every edited or added file is listed in
+  `apps/video-agent-studio/SMARTVIDEO-CHANGES.md` and must be re-applied after a `git subtree pull`.
+* `src/openchatcut/` is a separate copy of OpenChatCut's engine code (WebGL, captions, audio) used by the Timeline Editor
+  (`src/cinegen`). It is not the subtree, so "does NOT import any file from `apps/video-agent-studio/src/`" still holds.
+
 ## Subtree workflow
 
 ```bash

@@ -34,6 +34,7 @@ import {
 import { workerPanelHtml, workerPanelAction } from './smartSpeechWorkerPanel.js';
 import { modelManagerHtml, modelManagerAction, modelManagerInput } from './modelManagerPanel.js';
 import { pronunciationPanelHtml, pronunciationPanelAction, pronunciationPanelInput } from './pronunciationPanel.js';
+import { practiceFromStudio } from '../../smartsalesStudioPractice.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 import { createModeController } from './speechModeUi.js';
 import { availableModes } from './speechModes.js';
@@ -358,6 +359,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       </div>
       <footer class="speech-modal__foot">
         ${ui.busy ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
+        <button type="button" class="speech-modal__btn" data-act="practice" title="Rehearse this script in SmartSales AI (nothing is sent to anyone)">Practise this script</button>
         <button type="button" class="speech-modal__btn" data-act="preview"${ui.busy ? ' disabled' : ''}>▶ Preview</button>
         <button type="button" class="speech-modal__btn speech-modal__btn--primary" data-act="add"${ui.busy ? ' disabled' : ''}>＋ Add to timeline</button>
       </footer>`;
@@ -906,6 +908,12 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       saveVoice({ name, provider: d.provider, voice: d.voice, speed: d.speed, pitch: d.pitch, instructions: d.instructions, pronunciation: d.pronunciation }, storage);
       draw();
       services.toast?.(`Saved voice "${name}"`, 'success');
+      return;
+    }
+    if (act === 'practice') {
+      // Script text plus the business the active contact really carries (services.business), if any. Handed over locally.
+      const b = services.business?.() || {};
+      practiceFromStudio({ businessName: b.name, website: b.website, category: b.category, businessId: b.id, script: d.text });
       return;
     }
     if (act === 'back') { ui.view = 'form'; ui.errors = []; draw(); return; }

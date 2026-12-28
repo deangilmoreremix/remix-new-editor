@@ -10,7 +10,8 @@ import ThumbnailDesigner from '../../../features/personalization/components/soci
  * @param {HTMLElement} host
  * @param {{aspectRatio?: string, videoUrl?: string, headline?: string, backgroundImageUrl?: string,
  *   initialProject?: object|null, personalization?: object,
- *   onDone: (result: object) => void, onCancel?: () => void}} o
+ *   onDone: (result: object) => void, onGifDone?: (r: {gif: Blob, still: Blob, width: number, height: number, project: object}) => void,
+ *   onCancel?: () => void}} o
  * @returns {{ unmount: () => void }}
  */
 export function mountFreeThumbnailDesigner(host, o) {
@@ -26,6 +27,7 @@ export function mountFreeThumbnailDesigner(host, o) {
         initialProject={o.initialProject || null}
         personalization={o.personalization}
         onDone={o.onDone}
+        onGifDone={o.onGifDone}
         onCancel={o.onCancel}
       />,
     );

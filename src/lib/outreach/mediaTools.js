@@ -9,6 +9,8 @@
 //   - finishing: FFmpeg.wasm for "make it louder" (EBU R128 loudness) and file size presets
 // The pure parts (sharpen kernel, crop box, FFmpeg arguments) are exported for tests.
 
+import { finishFilters, arrangementGraph, finishWanted, normalizeFinish } from './finishFilters.js';
+
 const abortError = () => Object.assign(new Error('Stopped'), { name: 'AbortError' });
 
 // ---------------------------------------------------------------- audio
@@ -160,32 +162,62 @@ const FFMPEG_CORE_BASE = (typeof import.meta !== 'undefined' && import.meta.env?
 export const QUALITY_CRF = { small: 30, high: 19 };
 
 /** Does the rendered video need an FFmpeg pass? */
-export const needsFinish = ({ louder = false, quality = 'standard' } = {}) => !!louder || quality === 'small' || quality === 'high';
+export const needsFinish = ({ louder = false, quality = 'standard', finish = null } = {}) => !!louder || quality === 'small' || quality === 'high' || finishWanted(finish);
 
 /** FFmpeg arguments: loudness to -16 LUFS (speech for the web) and/or a re-encode at `crf` (null = keep the video as is). */
-export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4' } = {}) {
+export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4', finish = null, duration = 0, hasAudio = true, audioToAac = false } = {}) {
+  const { af, vf } = finishFilters(finish, { duration });
+  if (louder) af.push('loudnorm=I=-16:TP=-1.5:LRA=11'); // loudness last, so it settles what the other filters did
+  // Parts kept in a new order and/or a freeze frame: one filter graph builds the new video, the filters above then run on its result.
+  const arranged = arrangementGraph(finish, { duration, hasAudio });
+  if (arranged) {
+    const chain = [arranged.graph, `[vc]${vf.length ? vf.join(',') : 'null'}[vout]`];
+    if (hasAudio) chain.push(`[ac]${af.length ? af.join(',') : 'anull'}[aout]`);
+    return [
+      '-i', input,
+      '-filter_complex', chain.join(';'),
+      '-map', '[vout]', ...(hasAudio ? ['-map', '[aout]'] : []),
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf || 23), '-pix_fmt', 'yuv420p',
+      ...(hasAudio ? ['-c:a', 'aac', '-b:a', '160k'] : ['-an']),
+      '-movflags', '+faststart',
+      output,
+    ];
+  }
+  // A filtered picture has to be re-encoded; a copy only works when the picture is not touched.
+  const reencode = crf || (vf.length ? 23 : null);
   return [
     '-i', input,
-    ...(crf ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf), '-pix_fmt', 'yuv420p'] : ['-c:v', 'copy']),
-    ...(louder ? ['-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '160k'] : ['-c:a', crf ? 'aac' : 'copy']),
+    ...(vf.length ? ['-vf', vf.join(',')] : []),
+    ...(reencode ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(reencode), '-pix_fmt', 'yuv420p'] : ['-c:v', 'copy']),
+    ...(af.length ? ['-af', af.join(','), '-c:a', 'aac', '-b:a', '160k'] : ['-c:a', reencode || audioToAac ? 'aac' : 'copy', ...(audioToAac ? ['-b:a', '160k'] : [])]),
     '-movflags', '+faststart',
     output,
   ];
 }
 
 /** Run the finishing pass. Returns an MP4 Blob. */
-export async function finishVideo(blob, { louder = false, quality = 'standard', onProgress, signal, deps = {} } = {}) {
-  if (!needsFinish({ louder, quality })) return blob;
+export async function finishVideo(blob, { louder = false, quality = 'standard', finish = null, duration = 0, hasAudio = true, onProgress, onNotice, signal, deps = {} } = {}) {
+  if (!needsFinish({ louder, quality, finish })) return blob;
   const ff = deps.ffmpeg || await loadFfmpeg(signal);
   const onAbort = () => { try { ff.terminate(); } catch { /* gone */ } };
   signal?.addEventListener('abort', onAbort, { once: true });
   try {
     const webm = /webm/.test(blob.type);
-    const input = webm ? 'in.webm' : 'in.mp4';
+    let input = webm ? 'in.webm' : 'in.mp4';
+    let cleaned = false;
     ff.on?.('progress', ({ progress }) => onProgress?.(Math.max(0, Math.min(1, progress))));
     await ff.writeFile(input, new Uint8Array(await blob.arrayBuffer()));
+    // RNNoise first (a trained model, so it runs on the sound itself, not as an FFmpeg filter). It is optional: when this browser
+    // cannot run it, the model is not agreed to or not downloaded, the video is finished exactly as it would have been without it.
+    const rn = normalizeFinish(finish).rnnoise;
+    if (rn > 0 && hasAudio) {
+      try { input = await cleanVideoSound(ff, input, rn, { deps, signal }); cleaned = true; } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+        onNotice?.(`Background noise removal was skipped: ${err?.message || 'it could not run here'}. The rest of your edits were applied.`);
+      }
+    }
     // WebM's VP8/VP9 can't be copied into MP4: re-encode at a standard quality when no preset asks for one.
-    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4' }));
+    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4', finish, duration, hasAudio, audioToAac: cleaned }));
     if (code) throw new Error('The finishing step (FFmpeg) failed.');
     const out = await ff.readFile('out.mp4');
     return new Blob([out], { type: 'video/mp4' });
@@ -193,6 +225,21 @@ export async function finishVideo(blob, { louder = false, quality = 'standard', 
     signal?.removeEventListener('abort', onAbort);
     if (!deps.ffmpeg) { try { ff.terminate(); } catch { /* gone */ } }
   }
+}
+
+/** Replace the video's sound with its RNNoise-cleaned version (inside FFmpeg's file system). Returns the new input file name. */
+export async function cleanVideoSound(ff, input, amount, { deps = {}, signal } = {}) {
+  const clean = deps.cleanSamples || (await import('./rnnoise.js')).cleanSamples;
+  const parse = deps.parseWav16 || (await import('./rnnoise.js')).parseWav16;
+  const wavOf = deps.encodeWavBuffer || (await import('./voiceSample.js')).encodeWavBuffer;
+  if (signal?.aborted) throw abortError();
+  if (await ff.exec(['-i', input, '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', 'sound.wav'])) throw new Error('the sound could not be read');
+  const samples = parse(await ff.readFile('sound.wav'));
+  const cleaned = await clean(samples, { amount });
+  await ff.writeFile('clean.wav', new Uint8Array(wavOf(cleaned, 48000)));
+  // Matroska takes any picture codec with a straight copy, so the picture is not touched here.
+  if (await ff.exec(['-i', input, '-i', 'clean.wav', '-map', '0:v?', '-map', '1:a', '-c:v', 'copy', '-c:a', 'pcm_s16le', '-shortest', 'denoised.mkv'])) throw new Error('the cleaned sound could not be added back');
+  return 'denoised.mkv';
 }
 
 async function loadFfmpeg(signal) {

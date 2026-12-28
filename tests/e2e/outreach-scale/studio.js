@@ -1,4 +1,4 @@
-/* global process, console, window, document, localStorage */
+/* global process, console, window, document, localStorage, URL */
 // Shared by the retry spec: a recording, the studio opened with a seeded draft, and a few readers. (Test only.)
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -6,6 +6,8 @@ import path from 'node:path';
 import { installBackend } from './backend.js';
 
 export const HARNESS = '/tests/e2e/outreach-scale/harness.html';
+/** The address the studio is served from when a test needs an https origin (Video Pages refuses a video that is not https). */
+export const HTTPS_ORIGIN = 'https://smartvid.test';
 
 export function makeRecording(dir) {
   const out = path.join(dir, 'recording.webm');
@@ -20,10 +22,26 @@ export async function startSiteRenderer() {
   return { browser, page };
 }
 
-/** @param {{ contacts:object[], greeting?:string, lipsync?:boolean, recording:string, sitePage:import('@playwright/test').Page }} o */
-export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{firstname}} at {{company}}', lipsync = false, recording, sitePage }) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+/** @param {{ contacts:object[], greeting?:string, lipsync?:boolean, recording:string, sitePage:import('@playwright/test').Page, draftExtra?:object, deviceScaleFactor?:number }} o */
+export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{firstname}} at {{company}}', lipsync = false, recording, sitePage, draftExtra = {}, deviceScaleFactor = 1, https = false }) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor, acceptDownloads: true });
+  const devServer = baseURL;
+  if (https) baseURL = HTTPS_ORIGIN;
   const backend = await installBackend(context, { origin: baseURL, recording, siteBrowserPage: sitePage });
+  if (https) {
+    // The page is served from an https address that exists only in this test: every request for it is answered by the local dev server,
+    // except the ones the stand-in backend answers (registered first, so they are reached with fallback()).
+    await context.routeWebSocket(/smartvid\.test/, () => { /* Vite's live-reload socket: accepted and left silent, so nothing tries to reach the made-up address */ });
+    await context.route(`${HTTPS_ORIGIN}/**`, async (route) => {
+      const u = new URL(route.request().url());
+      if (/^\/__vite_ping/.test(u.pathname)) return route.abort(); // Vite's reload-when-the-server-comes-back check must never fire
+      if (/^\/(__stub\/|api\/outreach\/site-shot|api\/agent-audio|functions\/v1\/)/.test(u.pathname) || /hybrid-supabase\.js$/.test(u.pathname)) return route.fallback();
+      try {
+        const res = await route.fetch({ url: `${devServer}${u.pathname}${u.search}` });
+        return await route.fulfill({ response: res });
+      } catch { /* the tab was closed while this was loading */ }
+    });
+  }
   const draft = {
     name: 'Retry test campaign', kind: 'variables', language: 'English', greeting,
     header: 'Hi {{firstname}}, I made this for {{company}}', message: 'Here is how we can help {{company}}.',
@@ -36,6 +54,7 @@ export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{
     background: { mode: 'website', fallbackSite: 'https://fallback-site.test/', bubble: { mode: 'fixed', corner: 'bottom-left' }, scroll: true, scrollBack: false, onMissing: 'fallback' },
     captions: { lang: 'en', lines: [{ startMs: 0, endMs: 2000, text: 'Hi, I looked at your website.' }, { startMs: 2000, endMs: 5000, text: 'Here are three quick ideas.' }] },
     contacts,
+    ...draftExtra,
   };
   await context.addInitScript((d) => { if (!localStorage.getItem('outreach-draft-v1')) localStorage.setItem('outreach-draft-v1', JSON.stringify(d)); }, draft);
   const page = await context.newPage();

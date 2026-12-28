@@ -1,6 +1,6 @@
 // staleVersion: a tab from before a deploy shows one "SmartVid was updated. Reload" banner instead of dead buttons.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { isStaleChunkError, showReloadBanner, mountStaleVersionGuard } from '../staleVersion.js';
+import { isStaleChunkError, showReloadBanner, mountStaleVersionGuard, loadWithRetry } from '../staleVersion.js';
 
 afterEach(() => { document.body.innerHTML = ''; });
 
@@ -45,5 +45,30 @@ describe('staleVersion', () => {
     fire(new TypeError('Failed to fetch dynamically imported module: /assets/old.js'));
     expect(document.querySelector('[data-stale-version]')).not.toBeNull();
     guard.stop();
+  });
+
+  describe('loadWithRetry', () => {
+    const chunkErr = () => new TypeError('Failed to fetch dynamically imported module: https://smartvid.app/assets/x.js');
+    const wait = vi.fn(() => Promise.resolve());
+
+    it('retries once after a missing code file and returns the second result', async () => {
+      const load = vi.fn().mockRejectedValueOnce(chunkErr()).mockResolvedValueOnce('page');
+      await expect(loadWithRetry(load, { wait })).resolves.toBe('page');
+      expect(load).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives up after one retry and rethrows the same error', async () => {
+      const err = chunkErr();
+      const load = vi.fn().mockRejectedValue(err);
+      await expect(loadWithRetry(load, { wait })).rejects.toBe(err);
+      expect(load).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not retry an ordinary error', async () => {
+      const err = new Error('boom');
+      const load = vi.fn().mockRejectedValue(err);
+      await expect(loadWithRetry(load, { wait })).rejects.toBe(err);
+      expect(load).toHaveBeenCalledTimes(1);
+    });
   });
 });

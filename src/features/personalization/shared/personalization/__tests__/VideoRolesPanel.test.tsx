@@ -84,3 +84,44 @@ describe('VideoRolesPanel: end screen', () => {
     expect(screen.queryByTestId('apply-end-screen')).toBeNull()
   })
 })
+
+describe('VideoRolesPanel: choosing a different photo for one part of the video', () => {
+  const photos = [
+    asset('p1', 'product', { relatedName: 'Faucet', recommended: true }),
+    asset('p2', 'product', { relatedName: 'Sink', qualityScore: 0.5, relevanceScore: 0.5 }),
+    asset('p3', 'product', { relatedName: 'Valve', qualityScore: 0.3, relevanceScore: 0.3 }),
+  ]
+  const productRows = () => suggestForRoles(
+    deriveVideoRoles({ layers: [{ kind: 'productImage' }], showEndCard: false, hasSpokesperson: false }),
+    { assets: photos, profile: null, client: { businessName: 'Acme' } },
+  )
+
+  it('lists the ranked photos for a part, best first, and none for a part with one candidate', () => {
+    const product = productRows().find((r) => r.role === 'product')!
+    expect(product.alternatives?.map((x) => x.assetId)).toEqual(['p1', 'p2', 'p3'])
+    const logoOnly = suggestForRoles(deriveVideoRoles({ layers: [{ kind: 'logo' }], showEndCard: false, hasSpokesperson: false }), { assets: [asset('only', 'logo')], profile: null, client: {} })
+    expect(logoOnly.find((r) => r.role === 'logo')?.alternatives).toBeUndefined()
+  })
+
+  it('uses the photo the person picked, not the suggested one, and only on click', () => {
+    const onUse = vi.fn()
+    render(<VideoRolesPanel rows={productRows()} assets={photos} onUse={onUse} colors={colors} />)
+    const select = screen.getByTestId('alternatives-product') as HTMLSelectElement
+    expect(select.value).toBe('p1')
+    expect(onUse).not.toHaveBeenCalled()
+    fireEvent.change(select, { target: { value: 'p3' } })
+    expect(onUse).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('use-product'))
+    expect(onUse).toHaveBeenCalledTimes(1)
+    const row = onUse.mock.calls[0][0]
+    expect(row.assetId).toBe('p3')
+    expect(row.action).toEqual({ type: 'asset', assetId: 'p3', section: 'products' })
+  })
+
+  it('keeps the suggested photo when nothing else is chosen', () => {
+    const onUse = vi.fn()
+    render(<VideoRolesPanel rows={productRows()} assets={photos} onUse={onUse} colors={colors} />)
+    fireEvent.click(screen.getByTestId('use-product'))
+    expect(onUse.mock.calls[0][0].action).toEqual({ type: 'asset', assetId: 'p1', section: 'products' })
+  })
+})

@@ -6,6 +6,8 @@ export const AUDIO_DEFAULTS = Object.freeze({
   echoCancellation: true,   // stops speaker sound coming back through the mic
   autoGainControl: true,    // evens out loud and quiet speech
   systemAudio: false,       // screen recordings: include the sound of the shared tab or screen
+  rnnoise: false,           // remove background noise with the RNNoise model as you record (a ~149 KB one-time download; the take is recorded as usual if it cannot run)
+  rnnoiseAmount: 0.8,       // how much of the cleaned sound to use, 0..1
   voiceLeveler: false,      // gate, level and limit the voice while recording (an AudioWorklet; the take is recorded as usual if it cannot run)
 });
 
@@ -21,7 +23,9 @@ export function saveAudioSettings(settings, storage = globalThis.localStorage) {
 
 function pick(s) {
   const out = {};
-  for (const k of Object.keys(AUDIO_DEFAULTS)) if (typeof s?.[k] === 'boolean') out[k] = s[k];
+  for (const k of Object.keys(AUDIO_DEFAULTS)) {
+    if (typeof AUDIO_DEFAULTS[k] === 'number') { const n = Number(s?.[k]); if (Number.isFinite(n) && n >= 0 && n <= 1) out[k] = n; } else if (typeof s?.[k] === 'boolean') out[k] = s[k];
+  }
   return out;
 }
 

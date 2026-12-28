@@ -1,0 +1,9 @@
+{# The member's own progress. #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'nav.progress'|trans }}{% endblock %}
+{% block body %}
+<header class="page-head">
+    <div class="page-head-text"><h1>{{ 'progress.title'|trans }}</h1><p class="lead">{{ 'progress.lead'|trans }}</p></div>
+</header>
+{{ include('progress/_stats.html.twig') }}
+{% endblock %}

@@ -247,6 +247,9 @@ export interface LibraryPassOptions {
    *  video. Passing them on keeps that fallback; otherwise the renderer would pick its own audio codec and could reject the export. */
   audioCodec?: string | null
   muted?: boolean
+  /** The customer's export size (0.25..1) and quality preset: the animations are laid out at the full project size, then the finished file is scaled and encoded with these. */
+  scale?: number
+  videoQuality?: 'very-low' | 'low' | 'medium' | 'high' | 'very-high'
   /** Called with 0..1 for this pass only. */
   onProgress?: (progress: number) => void
   signal?: AbortSignal
@@ -298,6 +301,8 @@ export async function addLibraryAnimationsToVideo(
       ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
       ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
       ...(options.muted !== undefined ? { muted: options.muted } : {}),
+      ...(options.scale !== undefined && options.scale < 1 ? { scale: options.scale } : {}),
+      ...(options.videoQuality ? { videoQuality: options.videoQuality } : {}),
       // Every animation here was asked for by the customer: a failure to draw one is an error, never a silent gap.
       strictCode: true,
       quality: size.height > 1200 ? '4k' : '1080p',

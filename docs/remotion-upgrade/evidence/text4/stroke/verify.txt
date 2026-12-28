@@ -1,0 +1,65 @@
+PASS word-slide-up@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS word-slide-up@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.263 text-region MAD=2.97 red IoU=0.833 entranceOpacity=0..1
+PASS word-slide-up@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS word-slide-up@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.580 text-region MAD=2.28 red IoU=0.907 entranceOpacity=1..1
+PASS word-slide-up@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS word-fade@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS word-fade@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.293 text-region MAD=3.65 red IoU=0.847 entranceOpacity=0..1
+PASS word-fade@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS word-fade@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.660 text-region MAD=2.61 red IoU=0.905 entranceOpacity=1..1
+PASS word-fade@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS stagger-char@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS stagger-char@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.103 text-region MAD=3.01 red IoU=0.858 entranceOpacity=0..1
+PASS stagger-char@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS stagger-char@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.290 text-region MAD=3.27 red IoU=0.919 entranceOpacity=1..1
+PASS stagger-char@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS stagger-word@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS stagger-word@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.194 text-region MAD=5.01 red IoU=0.825 entranceOpacity=0..1
+PASS stagger-word@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS stagger-word@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.580 text-region MAD=2.28 red IoU=0.907 entranceOpacity=1..1
+PASS stagger-word@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS stagger-line@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS stagger-line@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.441 text-region MAD=4.23 red IoU=0.828 entranceOpacity=0..1
+PASS stagger-line@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS stagger-line@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.607 text-region MAD=2.39 red IoU=0.898 entranceOpacity=1..1
+PASS stagger-line@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS rtl-ar-static@90: true SVG stroke (not the ring) :: svg-stroke
+PASS rtl-ar-static@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.371 text-region MAD=1.99 red IoU=0.917 entranceOpacity=None..None
+PASS rtl-ar-static@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.40px, pixels beyond r+3: 0, uncovered 0.0001
+PASS rtl-ar-word@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS rtl-ar-word@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.191 text-region MAD=3.06 red IoU=0.844 entranceOpacity=0..1
+PASS rtl-ar-word@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS rtl-ar-word@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.389 text-region MAD=2.09 red IoU=0.910 entranceOpacity=1..1
+PASS rtl-ar-word@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.40px, pixels beyond r+3: 0, uncovered 0.0001
+PASS rtl-ar-char@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS rtl-ar-char@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.191 text-region MAD=3.06 red IoU=0.844 entranceOpacity=0..1
+PASS rtl-ar-char@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS rtl-ar-char@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.389 text-region MAD=2.09 red IoU=0.910 entranceOpacity=1..1
+PASS rtl-ar-char@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.40px, pixels beyond r+3: 0, uncovered 0.0001
+PASS rtl-he-static@90: true SVG stroke (not the ring) :: svg-stroke
+PASS rtl-he-static@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.294 text-region MAD=2.17 red IoU=0.930 entranceOpacity=None..None
+PASS rtl-he-static@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 7.00px, pixels beyond r+3: 0, uncovered 0.0000
+PASS rtl-he-word@5: true SVG stroke (not the ring) :: svg-stroke-units
+PASS rtl-he-word@5: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.172 text-region MAD=3.31 red IoU=0.821 entranceOpacity=0..1
+PASS rtl-he-word@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS rtl-he-word@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.306 text-region MAD=2.27 red IoU=0.926 entranceOpacity=1..1
+PASS rtl-he-word@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 7.00px, pixels beyond r+3: 0, uncovered 0.0000
+PASS static-ref@90: true SVG stroke (not the ring) :: svg-stroke
+PASS static-ref@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.289 text-region MAD=3.28 red IoU=0.916 entranceOpacity=None..None
+PASS static-ref@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 0, uncovered 0.0000
+PASS justify@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS justify@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.435 text-region MAD=2.51 red IoU=0.777 entranceOpacity=None..None
+PASS justify@90: stroke 0.06em x 54px = 3.2px thick, no spikes, no holes (export) :: p95 distance 4.00px, pixels beyond r+3: 0, uncovered 0.0000
+PASS justify-ar@90: true SVG stroke (not the ring) :: svg-stroke-units
+PASS justify-ar@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.367 text-region MAD=2.70 red IoU=0.706 entranceOpacity=None..None
+PASS justify-ar@90: stroke 0.06em x 54px = 3.2px thick, no spikes, no holes (export) :: p95 distance 4.00px, pixels beyond r+3: 0, uncovered 0.0000
+PASS grad-word@90: true SVG stroke (not the ring) :: svg-stroke
+PASS grad-word@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.502 text-region MAD=1.97 red IoU=0.910 entranceOpacity=None..None
+PASS grad-word@90: stroke 0.06em x 108px = 6.5px thick, no spikes, no holes (export) :: p95 distance 6.71px, pixels beyond r+3: 8, uncovered 0.0000
+PASS cta@90: true SVG stroke (not the ring) :: svg-stroke
+PASS cta@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.174 text-region MAD=2.30 red IoU=0.814 entranceOpacity=None..None
+PASS cta-shadow@90: true SVG stroke (not the ring) :: svg-stroke
+PASS cta-shadow@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.196 text-region MAD=2.68 red IoU=0.803 entranceOpacity=None..None
+PASS cta-ar@90: true SVG stroke (not the ring) :: svg-stroke
+PASS cta-ar@90: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6) :: MAD=0.149 text-region MAD=2.37 red IoU=0.776 entranceOpacity=None..None
+64/64 passed

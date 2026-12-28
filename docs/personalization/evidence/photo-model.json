@@ -1,0 +1,852 @@
+{
+  "checkedAt": "2026-12-13T11:41:03.129Z",
+  "runtime": "node v22.23.5 + onnxruntime-node (not a browser)",
+  "model": {
+    "id": "Xenova/clip-vit-base-patch32",
+    "dtype": "q8",
+    "licence": "OpenAI CLIP (MIT licence)",
+    "appStatesDownloadMB": 90,
+    "measuredDownloadMB": 155.9,
+    "correctedInApp": "The app now states 156 MB (was 90 MB) after this measurement."
+  },
+  "timing": {
+    "initAndDownloadMs": 3943,
+    "perPhotoMsMedian": 146,
+    "perPhotoMsMax": 219
+  },
+  "memory": {
+    "rssBeforeMB": 67.9,
+    "rssAfterMB": 555,
+    "note": "Node process memory, not browser memory."
+  },
+  "photos": 46,
+  "agreed": 27,
+  "byExpectedKind": {
+    "irrelevant": {
+      "total": 4,
+      "agree": 0
+    },
+    "office": {
+      "total": 7,
+      "agree": 5
+    },
+    "completed_work": {
+      "total": 5,
+      "agree": 0
+    },
+    "product": {
+      "total": 6,
+      "agree": 4
+    },
+    "person": {
+      "total": 4,
+      "agree": 4
+    },
+    "storefront": {
+      "total": 3,
+      "agree": 0
+    },
+    "team": {
+      "total": 2,
+      "agree": 1
+    },
+    "logo": {
+      "total": 12,
+      "agree": 11
+    },
+    "branded_vehicle": {
+      "total": 3,
+      "agree": 2
+    }
+  },
+  "limitations": [
+    "Expected kinds are one person's reading of each picture by file name; this is a measurement on a small stock-photo set, not an accuracy figure for real website photos.",
+    "The prompt list has no separate kinds for services, facilities, galleries or backgrounds, so those land on the nearest kind (completed work, interior, graphic).",
+    "Photos in the set are already well framed; real website photos include banners, icons and text-heavy images."
+  ],
+  "appWouldSuggestOnProductLabelled": 21,
+  "misses": [
+    {
+      "file": "beach.jpg",
+      "expected": "irrelevant",
+      "got": "product",
+      "score": 0.44,
+      "ms": 197,
+      "ok": false,
+      "second": {
+        "category": "logo",
+        "score": 0.309
+      }
+    },
+    {
+      "file": "bridal-updo.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.593,
+      "ms": 137,
+      "ok": false,
+      "second": {
+        "category": "person",
+        "score": 0.261
+      }
+    },
+    {
+      "file": "burger.jpg",
+      "expected": "product",
+      "got": "logo",
+      "score": 0.417,
+      "ms": 140,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.318
+      }
+    },
+    {
+      "file": "cafe-window.jpg",
+      "expected": "storefront",
+      "got": "office",
+      "score": 0.334,
+      "ms": 150,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.249
+      }
+    },
+    {
+      "file": "florist-bouquet.jpg",
+      "expected": "completed_work",
+      "got": "person",
+      "score": 0.713,
+      "ms": 124,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.208
+      }
+    },
+    {
+      "file": "gym-floor.jpg",
+      "expected": "office",
+      "got": "team",
+      "score": 0.861,
+      "ms": 162,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.036
+      }
+    },
+    {
+      "file": "hair-colour.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.459,
+      "ms": 219,
+      "ok": false,
+      "second": {
+        "category": "completed_work",
+        "score": 0.319
+      }
+    },
+    {
+      "file": "house-for-sale.jpg",
+      "expected": "storefront",
+      "got": "completed_work",
+      "score": 0.561,
+      "ms": 204,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.2
+      }
+    },
+    {
+      "file": "castline-talent.png",
+      "expected": "logo",
+      "got": "irrelevant",
+      "score": 0.593,
+      "ms": 143,
+      "ok": false,
+      "second": {
+        "category": "logo",
+        "score": 0.359
+      }
+    },
+    {
+      "file": "luxury-car.jpg",
+      "expected": "branded_vehicle",
+      "got": "person",
+      "score": 0.324,
+      "ms": 158,
+      "ok": false,
+      "second": {
+        "category": "branded_vehicle",
+        "score": 0.313
+      }
+    },
+    {
+      "file": "mansion.jpg",
+      "expected": "storefront",
+      "got": "completed_work",
+      "score": 0.633,
+      "ms": 208,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.17
+      }
+    },
+    {
+      "file": "meeting.jpg",
+      "expected": "team",
+      "got": "logo",
+      "score": 0.388,
+      "ms": 204,
+      "ok": false,
+      "second": {
+        "category": "office",
+        "score": 0.358
+      }
+    },
+    {
+      "file": "mountains.jpg",
+      "expected": "irrelevant",
+      "got": "product",
+      "score": 0.29,
+      "ms": 189,
+      "ok": false,
+      "second": {
+        "category": "person",
+        "score": 0.205
+      }
+    },
+    {
+      "file": "nature-walk.jpg",
+      "expected": "irrelevant",
+      "got": "person",
+      "score": 0.921,
+      "ms": 204,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.044
+      }
+    },
+    {
+      "file": "pizza.jpg",
+      "expected": "product",
+      "got": "logo",
+      "score": 0.515,
+      "ms": 132,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.313
+      }
+    },
+    {
+      "file": "plated-dessert.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.344,
+      "ms": 115,
+      "ok": false,
+      "second": {
+        "category": "office",
+        "score": 0.304
+      }
+    },
+    {
+      "file": "sea-cliffs.jpg",
+      "expected": "irrelevant",
+      "got": "person",
+      "score": 0.279,
+      "ms": 167,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.239
+      }
+    },
+    {
+      "file": "spa-treatment.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.339,
+      "ms": 159,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.221
+      }
+    },
+    {
+      "file": "yoga-studio.jpg",
+      "expected": "office",
+      "got": "team",
+      "score": 0.339,
+      "ms": 175,
+      "ok": false,
+      "second": {
+        "category": "completed_work",
+        "score": 0.186
+      }
+    }
+  ],
+  "all": [
+    {
+      "file": "beach.jpg",
+      "expected": "irrelevant",
+      "got": "product",
+      "score": 0.44,
+      "ms": 197,
+      "ok": false,
+      "second": {
+        "category": "logo",
+        "score": 0.309
+      }
+    },
+    {
+      "file": "boardroom.jpg",
+      "expected": "office",
+      "got": "office",
+      "score": 0.983,
+      "ms": 146,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.012
+      }
+    },
+    {
+      "file": "bridal-updo.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.593,
+      "ms": 137,
+      "ok": false,
+      "second": {
+        "category": "person",
+        "score": 0.261
+      }
+    },
+    {
+      "file": "burger.jpg",
+      "expected": "product",
+      "got": "logo",
+      "score": 0.417,
+      "ms": 140,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.318
+      }
+    },
+    {
+      "file": "businesswoman.jpg",
+      "expected": "person",
+      "got": "person",
+      "score": 0.757,
+      "ms": 128,
+      "ok": true,
+      "second": {
+        "category": "logo",
+        "score": 0.079
+      }
+    },
+    {
+      "file": "cafe-interior.jpg",
+      "expected": "office",
+      "got": "office",
+      "score": 0.898,
+      "ms": 135,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.051
+      }
+    },
+    {
+      "file": "cafe-window.jpg",
+      "expected": "storefront",
+      "got": "office",
+      "score": 0.334,
+      "ms": 150,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.249
+      }
+    },
+    {
+      "file": "dental-chair.jpg",
+      "expected": "office",
+      "got": "office",
+      "score": 0.555,
+      "ms": 140,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.131
+      }
+    },
+    {
+      "file": "dental-team.jpg",
+      "expected": "team",
+      "got": "team",
+      "score": 0.562,
+      "ms": 125,
+      "ok": true,
+      "second": {
+        "category": "logo",
+        "score": 0.314
+      }
+    },
+    {
+      "file": "florist-bouquet.jpg",
+      "expected": "completed_work",
+      "got": "person",
+      "score": 0.713,
+      "ms": 124,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.208
+      }
+    },
+    {
+      "file": "gym-floor.jpg",
+      "expected": "office",
+      "got": "team",
+      "score": 0.861,
+      "ms": 162,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.036
+      }
+    },
+    {
+      "file": "hair-colour.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.459,
+      "ms": 219,
+      "ok": false,
+      "second": {
+        "category": "completed_work",
+        "score": 0.319
+      }
+    },
+    {
+      "file": "heels.jpg",
+      "expected": "product",
+      "got": "product",
+      "score": 0.396,
+      "ms": 207,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.142
+      }
+    },
+    {
+      "file": "house-for-sale.jpg",
+      "expected": "storefront",
+      "got": "completed_work",
+      "score": 0.561,
+      "ms": 204,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.2
+      }
+    },
+    {
+      "file": "living-room.jpg",
+      "expected": "office",
+      "got": "office",
+      "score": 0.812,
+      "ms": 173,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.108
+      }
+    },
+    {
+      "file": "apex-motors.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.671,
+      "ms": 201,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.302
+      }
+    },
+    {
+      "file": "baseline-tennis.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.766,
+      "ms": 132,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.178
+      }
+    },
+    {
+      "file": "berry-bliss.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.739,
+      "ms": 175,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.24
+      }
+    },
+    {
+      "file": "bloom-room-florist.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.63,
+      "ms": 118,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.348
+      }
+    },
+    {
+      "file": "brightpath-advisors.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.789,
+      "ms": 125,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.19
+      }
+    },
+    {
+      "file": "brightpost-social.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.608,
+      "ms": 141,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.358
+      }
+    },
+    {
+      "file": "brightsmile-dental.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.787,
+      "ms": 137,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.19
+      }
+    },
+    {
+      "file": "castline-talent.png",
+      "expected": "logo",
+      "got": "irrelevant",
+      "score": 0.593,
+      "ms": 143,
+      "ok": false,
+      "second": {
+        "category": "logo",
+        "score": 0.359
+      }
+    },
+    {
+      "file": "clear-skin-clinic.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.798,
+      "ms": 180,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.147
+      }
+    },
+    {
+      "file": "cliffside-estates.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.838,
+      "ms": 129,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.129
+      }
+    },
+    {
+      "file": "dashside-delivery.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.547,
+      "ms": 143,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.415
+      }
+    },
+    {
+      "file": "deepblue-whale-tours.png",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.741,
+      "ms": 79,
+      "ok": true,
+      "second": {
+        "category": "irrelevant",
+        "score": 0.213
+      }
+    },
+    {
+      "file": "luxury-car.jpg",
+      "expected": "branded_vehicle",
+      "got": "person",
+      "score": 0.324,
+      "ms": 158,
+      "ok": false,
+      "second": {
+        "category": "branded_vehicle",
+        "score": 0.313
+      }
+    },
+    {
+      "file": "man-portrait.jpg",
+      "expected": "person",
+      "got": "person",
+      "score": 0.832,
+      "ms": 209,
+      "ok": true,
+      "second": {
+        "category": "logo",
+        "score": 0.066
+      }
+    },
+    {
+      "file": "mansion.jpg",
+      "expected": "storefront",
+      "got": "completed_work",
+      "score": 0.633,
+      "ms": 208,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.17
+      }
+    },
+    {
+      "file": "meeting.jpg",
+      "expected": "team",
+      "got": "logo",
+      "score": 0.388,
+      "ms": 204,
+      "ok": false,
+      "second": {
+        "category": "office",
+        "score": 0.358
+      }
+    },
+    {
+      "file": "mountains.jpg",
+      "expected": "irrelevant",
+      "got": "product",
+      "score": 0.29,
+      "ms": 189,
+      "ok": false,
+      "second": {
+        "category": "person",
+        "score": 0.205
+      }
+    },
+    {
+      "file": "nature-walk.jpg",
+      "expected": "irrelevant",
+      "got": "person",
+      "score": 0.921,
+      "ms": 204,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.044
+      }
+    },
+    {
+      "file": "perfume-gold.jpg",
+      "expected": "product",
+      "got": "product",
+      "score": 0.816,
+      "ms": 91,
+      "ok": true,
+      "second": {
+        "category": "person",
+        "score": 0.054
+      }
+    },
+    {
+      "file": "perfume.jpg",
+      "expected": "product",
+      "got": "product",
+      "score": 0.672,
+      "ms": 78,
+      "ok": true,
+      "second": {
+        "category": "logo",
+        "score": 0.137
+      }
+    },
+    {
+      "file": "pizza.jpg",
+      "expected": "product",
+      "got": "logo",
+      "score": 0.515,
+      "ms": 132,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.313
+      }
+    },
+    {
+      "file": "plated-dessert.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.344,
+      "ms": 115,
+      "ok": false,
+      "second": {
+        "category": "office",
+        "score": 0.304
+      }
+    },
+    {
+      "file": "pro-woman.jpg",
+      "expected": "person",
+      "got": "person",
+      "score": 0.823,
+      "ms": 164,
+      "ok": true,
+      "second": {
+        "category": "logo",
+        "score": 0.061
+      }
+    },
+    {
+      "file": "sea-cliffs.jpg",
+      "expected": "irrelevant",
+      "got": "person",
+      "score": 0.279,
+      "ms": 167,
+      "ok": false,
+      "second": {
+        "category": "product",
+        "score": 0.239
+      }
+    },
+    {
+      "file": "smiling-man.jpg",
+      "expected": "person",
+      "got": "person",
+      "score": 0.823,
+      "ms": 161,
+      "ok": true,
+      "second": {
+        "category": "product",
+        "score": 0.063
+      }
+    },
+    {
+      "file": "spa-treatment.jpg",
+      "expected": "completed_work",
+      "got": "product",
+      "score": 0.339,
+      "ms": 159,
+      "ok": false,
+      "second": {
+        "category": "storefront",
+        "score": 0.221
+      }
+    },
+    {
+      "file": "sports-car.jpg",
+      "expected": "branded_vehicle",
+      "got": "branded_vehicle",
+      "score": 0.277,
+      "ms": 154,
+      "ok": true,
+      "second": {
+        "category": "product",
+        "score": 0.189
+      }
+    },
+    {
+      "file": "stationery.jpg",
+      "expected": "product",
+      "got": "product",
+      "score": 0.462,
+      "ms": 110,
+      "ok": true,
+      "second": {
+        "category": "person",
+        "score": 0.162
+      }
+    },
+    {
+      "file": "treatment-room.jpg",
+      "expected": "office",
+      "got": "office",
+      "score": 0.503,
+      "ms": 133,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.258
+      }
+    },
+    {
+      "file": "yacht.jpg",
+      "expected": "branded_vehicle",
+      "got": "branded_vehicle",
+      "score": 0.573,
+      "ms": 139,
+      "ok": true,
+      "second": {
+        "category": "completed_work",
+        "score": 0.123
+      }
+    },
+    {
+      "file": "yoga-studio.jpg",
+      "expected": "office",
+      "got": "team",
+      "score": 0.339,
+      "ms": 175,
+      "ok": false,
+      "second": {
+        "category": "completed_work",
+        "score": 0.186
+      }
+    }
+  ]
+}

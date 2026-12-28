@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-12-13T11:55:25.675Z",
+  "runtime": "headless Chromium via Playwright; app code: exportPersonalizedVideo (Remotion web renderer). Fixture business and stand-in speech, not a customer export.",
+  "exports": {
+    "oswald": {
+      "bytes": 978490,
+      "ms": 4584,
+      "mime": "video/mp4",
+      "warning": null
+    },
+    "defaultFont": {
+      "bytes": 971832,
+      "ms": 4040
+    }
+  },
+  "video": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "durationSec": 3
+  },
+  "audio": {
+    "codec": "aac",
+    "durationSec": 3.008,
+    "measuredHz": 880,
+    "speechStandInHz": 880,
+    "sourceVideoOwnToneHz": 440
+  },
+  "brandAccentPixels": 920,
+  "headlineWidthPx": {
+    "oswald": 607,
+    "defaultFont": 735
+  },
+  "checks": {
+    "h264_1080p": true,
+    "speechOnTrack": true,
+    "brandAccentVisible": true,
+    "brandFontSurvivedExport": true
+  },
+  "passed": true
+}

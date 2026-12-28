@@ -12,11 +12,11 @@ const { getGuideOverview, getGuideFeatures, guideSlugs } = await import('../guid
 const pub = (p) => join(process.cwd(), 'public', p);
 const onDisk = (p) => existsSync(pub(p)) || existsSync(pub(`${p}.png`));
 
-describe('studio directory (the 41)', () => {
-  it('has exactly 41 unique studios, every one a known route', () => {
-    expect(STUDIO_DIRECTORY).toHaveLength(41);
-    expect(STUDIO_IDS).toHaveLength(41);
-    expect(new Set(STUDIO_DIRECTORY.map((s) => s.id)).size).toBe(41);
+describe('studio directory (the 46)', () => {
+  it('has exactly 46 unique studios, every one a known route', () => {
+    expect(STUDIO_DIRECTORY).toHaveLength(46);
+    expect(STUDIO_IDS).toHaveLength(46);
+    expect(new Set(STUDIO_DIRECTORY.map((s) => s.id)).size).toBe(46);
     for (const s of STUDIO_DIRECTORY) expect(STUDIO_ROUTES[s.id], `${s.id} has a route`).toBeTruthy();
   });
   it('contains every side-menu item except Apps, whatever the menu groups are called, plus the studios that are not in the menu', () => {
@@ -43,7 +43,8 @@ describe('studio directory (the 41)', () => {
     for (const id of noGuide) expect(getStudio(id).image).toBe(getStudio(id).fallback);
   });
   it('matches the screenshots folder: every slug is a folder with an overview, and every feature image exists', () => {
-    const folders = readdirSync(pub('guides')).filter((f) => !f.startsWith('.'));
+    // A folder that holds only videos (a hover-preview clip, or a tour with its poster and captions) is not a screenshot guide.
+    const folders = readdirSync(pub('guides')).filter((f) => !f.startsWith('.') && readdirSync(pub(`guides/${f}`)).some((x) => !x.endsWith('.mp4') && !['poster.webp', 'captions.vtt'].includes(x)));
     expect(folders.sort()).toEqual(guideSlugs().sort());
     for (const slug of guideSlugs()) {
       expect(existsSync(pub(getGuideOverview(slug))), slug).toBe(true);

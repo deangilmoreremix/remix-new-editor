@@ -1,0 +1,70 @@
+# Template store integration
+
+How the **Postmill template store** (templates.postmill.ai) pushes a template directly
+into a user's Postmill org, on top of [Postmill ID](./postmill-id.md) sign-in. This is
+the first **write** capability in federation — identity scopes (`profile email org`)
+read claims; the `templates:install` capability scope authorizes the install endpoint.
+
+## Flow
+
+```text
+1. Sign the user in with Postmill ID (authorization code + PKCE S256), requesting
+   scope:  profile email org templates:install
+   The consent screen lists "Install templates into your Postmill designs" — the user
+   sees the capability by name before approving.
+2. Exchange the code at POST /federation/token as usual. The response's `scope`
+   echoes what was granted; check it contains templates:install.
+3. To install a template, POST /federation/install-template with the posf_ token:
+     Authorization: Bearer posf_…
+     multipart/form-data, field name: file — the .pdesign bundle (or a raw
+     DesignerDoc .json). 1 GB cap; the file is sniffed (zip magic) server-side.
+4. The instance runs the full import pipeline (bundled assets are re-uploaded into
+   the user's org, doc references rewritten, fonts restored) and returns:
+     { "designId": "…", "openUrl": "https://<instance-frontend>/media/designer?designId=…" }
+5. Redirect the user to openUrl — the imported design opens in the Designer.
+```
+
+Build the install URL as `<issuer>/federation/install-template`, using the `issuer` from the
+discovery document. This example shows a same-host instance whose issuer is
+`https://instance.example.com/api`:
+
+```bash
+curl -X POST https://instance.example.com/api/federation/install-template \
+  -H 'Authorization: Bearer posf_…' \
+  -F 'file=@/path/to/template.pdesign'
+```
+
+```json
+{
+  "designId": "cm…",
+  "openUrl": "https://app.example.com/media/designer?designId=cm…"
+}
+```
+
+## Outbound store pairing (Settings → Template Store)
+
+The flow above is inbound installation: the store calls this install. Selling uses the opposite direction—the install is the OAuth client and the store is the authorization server. Settings → Template Store dynamically registers the install, then sends the operator to store consent with PKCE S256, the current organization’s required `org_id` and `org_name`, and only `profile:read templates:publish`. The client registration includes all seven store scopes so a future in-app buying flow does not force a new registration and re-pairing; consent still grants only the scopes shown on that screen.
+
+The app resolves both well-known documents at runtime and learns the paired API base from the protected resource’s `resource` value. Instance registration secrets and per-organization access/refresh tokens are encrypted at rest and never returned to the browser. Redis holds a ten-minute, one-time state bound to the initiating user and organization. Refresh tokens rotate under a per-grant lock; an invalid grant, replay, revocation, or unread refresh outcome requires explicit reconnection rather than an unsafe automatic retry.
+
+`TEMPLATE_STORE_URL` and `FEDERATION_TRUSTED_REDIRECT_URIS` must agree on the exact store Postmill ID callback. The store must also reach this install’s `/.well-known/postmill-identity` endpoint. `/settings/templates/callback` has an explicit frontend proxy rule: signed-out returns go through local login with a `returnUrl`, never through the GitHub/Generic OAuth callback exchange.
+
+## Errors
+
+| Status | Body | Meaning |
+|---|---|---|
+| 401 | `{ "error": "invalid_token" }` | Missing/malformed/expired/revoked `posf_` token (tokens live 1 h) |
+| 403 | `{ "error": "insufficient_scope", … }` | The grant was not consented with `templates:install` — restart the flow with the scope |
+| 400 | `{ "message": … }` | Unreadable/foreign/too-new `.pdesign` file, or a schema-invalid document |
+
+The endpoint is throttled to 20 installs/minute per caller.
+
+## Self-hosters and manual import
+
+The store can also serve a plain `.pdesign` **download**: users import it themselves
+in the Designer (File → Import Design File…, or the start dialog's Import .pdesign
+card). That path needs no federation at all and works for instances unreachable from
+the store backend. Format v2 bundles are self-contained (media + fonts included), so
+a downloaded file imports cleanly into any org.
+
+> Verified against v1.6.0

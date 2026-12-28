@@ -1,0 +1,14 @@
+{
+  "beforeClick": [
+    "Attach files",
+    "Start designing"
+  ],
+  "bodyAfter": "AI Designer | Designer | CONTENT PACK | Icons | Stickers | Stock Audio | Stock Photos | Stock Videos | Vectors | AI Designer | Previous sessions | AI Designer isn't configured for this workspace. | The following model default(s) are missing: vision, high-reasoning, low-reasoning, image generation (text-to-image). | Set them under Settings → AI → Model Defaults (vision, high-reasoning, low-reasoning) and Settings → Content → Media Defaults (image generation (text-to-image)) and try again. | Chat | Prompt | Describe the design in one shot — no questions, straight to concepts. | Output type | Image | Video | A session produces either images or a video — not both. | Channels / Image | Select the output formats you want designs for — pick one or more. | 1 selected | Instagram Post | 1080 × 1080 | Instagram Portrait | 1080 × 1350 | Instagram Story | 1080 × 1920 | Facebook Post | 1200 × 630 | Facebook Square | 1080 × 1080 | Facebook Portrait | 1080 × 1350 | Facebook Story | 1080 × 1920 | X (Twitter) Post | 1200 × 675 | LinkedIn Post | 1200 × 627 | LinkedIn Square | 1080 × 1080 | LinkedIn Portrait | 1080 × 1350 | Threads Portrait | 1080 × 1350 | LinkedIn Banner | 1584 × 396 | YouTube Thumbnail | 1280 × 720 | Pinterest Pin | 1000 × 1500 | Custom sizes | Set your own | Save to folder | Files (",
+  "toasts": [
+    ""
+  ],
+  "llmProviderConfigRows": "0",
+  "aiDesignerSessions": "0",
+  "externalRequestsFromPage": [],
+  "apiErrors": []
+}

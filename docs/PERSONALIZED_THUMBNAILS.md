@@ -53,9 +53,19 @@ The explanations in the designer's "?" tooltips, the demo page and this section 
 - **Demo page** `#/thumbnail-demo` (`src/components/ThumbnailDemoPage.js`, `src/components/thumbnail-demo/ThumbnailDemo.tsx`): how it works in four steps, a live preview with sample contacts and a layout picker, switches that show what is left off when information is missing, one layout for six contacts, every field with its tip, the free designer opened in place, and the deep-dive video. The sample contacts are made up and labelled as samples; the pictures are the app's own demo images (a synthetic stock portrait, a product photo, the app window standing in for a prospect's site).
 - **Deep-dive video** (`public/thumbnail-tour/tour.mp4`, poster and `tour.vtt` captions): recorded from the real demo page and designer with `node tests/e2e/thumbnail-demo/record.mjs --publish` (needs `npm run dev`; nothing is generated, saved or sent). It is silent with burned-in captions and a matching caption file, like the other tour videos; a voiceover is a later step. The page shows the video only when the file is deployed.
 
+## Find pictures (inside the designer)
+
+The Contact details view has a **Find pictures** section, so a business's logo and pictures can be brought in without leaving the designer.
+
+- **Website search.** It starts from the website typed in the fields, runs the same signed-in `personalization-discovery` job the Personalization Hub's "Discover from website" uses (`personalized/websiteDiscovery.ts`), and lists the logos, products, brand and page pictures it finds. It asks for a fresh session token on every request, because a job can outlive a short-lived token; Cancel stops the search in the designer straight away and asks the server to cancel the job, best effort: if no session token is available the request is skipped, and a worker that has already started may run on until it returns (its result is discarded). A cold-start or busy answer (429/5xx) while polling is retried a few times; a job the engine reports as failed after finding some pictures still shows them.
+- **Asset library.** Pictures already saved in the user's asset library (Hub, Asset Finder) are listed next to the results, up to the latest 60. The list is re-read every few seconds and again when a picture is used, so a sign-out or a switch of account hides the previous account's pictures.
+- **Choosing the slot.** Pick a picture, then choose Website screenshot, Presenter photo, Business logo, Business photo or Contact photo. The likely slot is highlighted (a logo for Business logo, a product for Business photo). Nothing is placed until a slot is chosen.
+- **Export-safe.** A picture the browser may read is used as it is. One the site will not share is fetched by the app's own download route (`/api/personalization/download-image`, the one the Personalization Modal uses, which refuses private addresses) and used as a copy. A copy from the public, signed-out route is refused here, because it could end up inside a saved design. If no safe copy can be made the picture is named as not usable and the slot stays unchanged (an existing logo stays, an empty slot stays empty); nothing is faked.
+- **Cost and limits.** Searching uses the person's sign-in and spends no credits. It needs a signed-in session (signed out it says so and sends nothing). The 60 pictures kept from a search are the ones the discovery job found, not a live screenshot: a browser cannot screenshot another site, so for an exact page picture upload one or pick the closest page picture. People must only use pictures they have the right to use; the section says so.
+
 ## What was added (all free, in the browser)
 
-- **Social Publishing Thumbnail Designer**: Personalize tab, which a new design opens on (a reopened saved design opens on Layers). It has two views: **1. Choose a layout** (search, categories, rule-based suggestions and all 30 templates in a box that scrolls on its own, so the page does not grow) and **2. Contact details** (fields, picture uploads, landing-link QR code, brand font upload; what is typed is kept when you switch views), Video frames tab (12-30 sampled frames, best six, rejects dark/blurry/flat/duplicate, face framing when a detector is available, manual scrubber), Layers (play button size and style), Checks (0-100 design-quality score, not a click predictor), Export (8 sizes plus custom, PNG/JPEG/WebP, email-ready animated GIF with size limit, auto-reduce, still JPEG fallback, real video frames moving behind the design).
+- **Social Publishing Thumbnail Designer**: Personalize tab, which a new design opens on (a reopened saved design opens on Layers). It has two views: **1. Choose a layout** (search, categories, rule-based suggestions and all 30 templates in a box that scrolls on its own, so the page does not grow) and **2. Contact details** (fields, **Find pictures** (search a business's website, or pick from your asset library, then choose which slot each picture goes in), picture uploads, landing-link QR code, brand font upload; what is typed is kept when you switch views), Video frames tab (12-30 sampled frames, best six, rejects dark/blurry/flat/duplicate, face framing when a detector is available, manual scrubber), Layers (play button size and style), Checks (0-100 design-quality score, not a click predictor), Export (8 sizes plus custom, PNG/JPEG/WebP, email-ready animated GIF with size limit, auto-reduce, still JPEG fallback, real video frames moving behind the design).
 - **Thumbnail Studio modal** (`TemplateThumbnailModal.jsx`, the panel every studio opens): a free "Design it yourself" card on the first step opens the same designer (compact, stacked layout for the narrow panel) as a three-step Brief, Design, Saved flow. The design is saved through the same `ThumbnailService.saveToStorage` path as an AI thumbnail (Storage plus library, with a "saved on this device only" fallback: if the cloud save fails the picture is kept in memory for this session only and handed to the studio, so it is not persisted anywhere and is gone when the page closes) and "Done" applies it to the studio the same way. It never calls an AI model and is labelled as using no AI credits. The AI path (Start from a design, Explore, Generate) is unchanged. Only the panel layout is covered; the older centred-dialog layout (`layout: 'modal'`) has no free card, but every studio in the app opens the panel layout.
 - **Video Outreach Studio**: the existing thumbnail designer has a Look selector (classic or one of 29 templates; the QR code card is left out here because it needs the contact's landing link, which exists only in the Social Publishing designer) that drives both the live preview and every prospect's rendered still or GIF; Compare two looks (fixed split by contact id, counts and sample size, no predicted rates); bulk actions keep going past a failed prospect, Retry failed, Make the missing, Download all thumbnails (.zip); thumbnail file names are random.
 - **Pictures in the designer**: frame shape (square, rounded, circle), drop shadow, border, and brightness, contrast, saturation and blur sliders, all drawn by the same renderer for preview and export.
@@ -149,3 +159,115 @@ Per-template results (needs, optional assets, static and GIF export sizes, quali
 
 
 **Phone and tablet widths (Chromium emulation, real stylesheet, production build):** the demo page and the designer were opened at 390, 360 and 768 px wide. Content stacks into one column and the designer toolbar wraps; nothing inside the thumbnail pages overflows. At 390 and 360 px the whole app page scrolls sideways by 7 px because two fixed app-shell containers (`#timeline-modal-root`, `#alert-service-root`) are wider than the viewport. That comes from the shell, not these pages (the home page does not show it), and was left alone. Real phones and Safari/Firefox were not tested.
+
+## Bulk tab in the designer (one thumbnail per contact)
+
+The designer has a **Bulk** tab next to Personalize. Pick a layout in Personalize, then paste or upload a `.csv` or `.tsv` list (one contact per row, header row first). Columns are matched by their usual names (name, business, website, logo, screenshot, brand colour, headline, offer, call to action, landing page) and can be changed in **Match columns**.
+
+- **Nothing is made up.** A blank cell stays blank and that spot is left off. A picture link that does not start with `https://` (or is not a data or blob address) is ignored, with a warning on that row. A row with no name and no business is held back ("Needs a name"); a repeated contact is flagged.
+- **Each contact gets only their own pictures.** Only the campaign wording (headline, subtitle, offer, call to action), the presenter and the sender's font carry over from the open design, and only where the row is empty.
+- **Controlled work.** At most two thumbnails are drawn at a time; a picture shared by address is loaded once. Cancel stops the run, Retry redoes the failed rows, and each row has Edit, Download and Make again. The first 50 rows show a preview; all rows are generated.
+- **Output.** PNG, JPEG or WebP at the open design's size (kept under 2 MB each). **Download .zip** holds one file per contact plus `manifest.csv` (row, contact, business, file, status, note, size, landing page link); the manifest escapes cells that would run as spreadsheet formulas.
+- **Wording with fields.** Under **Wording for everyone** write a headline or subtitle once and use **Insert field** (first name, business name, website and so on, from the existing token list). Each contact gets their own; a contact missing a field falls back to the layout's own wording, never a blank or a {{token}}. A headline column in the list wins over it.
+- **Free.** Drawn in the browser with the same renderer as the preview and export. No AI call and no credits.
+- **Not stored.** The list and results are not kept after the page is reloaded, and the zip is built in memory, so for very large lists download in smaller lists.
+
+Code: `designer/BulkPanel.tsx` (screen) and `designer/personalized/bulk.ts` (table reading, column match, per-contact values, manifest; tests in `personalized/__tests__/bulk.test.ts`). Browser-checked in Chromium with 12 rows: all made in about 1 s, 12 different files, each with its own name, logo and colour.
+
+## Favorites and recently used layouts
+
+Every layout card in Personalize has a star. Starred layouts appear under **Your favorites** and the last six used under **Recently used**, above the suggestions (not while searching or filtering). They are kept in this browser only (template ids, nothing about contacts).
+
+## Copy, paste, align, flip and zoom
+
+In the Layers tab each layer has a copy button; "Paste copied layer" (or Ctrl/Cmd+V on the canvas) puts a nudged copy on top, and it also pastes into another design opened in the same tab. The layer's Align buttons snap it to an edge or the middle of the canvas. A picture can be flipped left-right or top-bottom (text and shapes are not mirrored). The Fit / 150% / 200% buttons under the canvas enlarge it inside a scrolling box; dragging still lands where you point. Tick the box on two or more layers to align them to each other, spread three or more out evenly, or delete them together. Grouping so they move as one, drag-selecting on the canvas and pan are not built yet.
+
+## Brand colour from the logo and saved contacts in Bulk
+
+In Personalize > Details, once a business logo is set, "Use the logo's colour" picks the logo's main colour (ignoring white, black and see-through areas) and fills the brand colour. It is read in your browser. If the logo comes from another site that does not allow pixel reading you get a message and can pick the colour by hand. In the Bulk tab, "My Outreach contacts" fills the list from the contacts saved in Video Outreach, including Lead Finder results you added to a campaign.
+
+## Designing a thumbnail from Video Pages, and annotating screenshots
+
+In the Video Pages editor, the picture field of the video slot now has "Design a thumbnail" (or "Edit / redesign thumbnail" when the picture was made here). It opens the same designer in a window, saves the picture to your account with the app's normal upload, and puts its address in the field. If it cannot be saved, the window stays open with a message so nothing is lost.
+
+In the designer, "Annotate a website screenshot" adds highlight boxes and circles, arrows, numbered markers, an underline, a spotlight that dims everything except one region, callout text and the website address. Each is a layer you can move, resize, turn and recolour.
+
+## Compare two saved versions, and resume a bulk batch after a reload
+
+- **Compare**: in Saved designs, tick any two versions and press "Compare ticked versions". They are drawn side by side (older on the left) with a plain-words list of what changed (wording, colours, pictures, moved or resized layers, added or removed layers, background, size, layer order). The list is read from the saved data, not guessed. Each side has "Restore this version": it saves that version again as the newest revision and opens it, so nothing in the history is overwritten. Layers that were renamed-by-reapplying a layout are paired by name so they are not reported as removed and added.
+- **Bulk resume**: the batch you are working on (contact list, column match, wording, per-row edits, finished and failed rows) is kept in this browser. After a reload the Bulk tab offers "Resume"; finished thumbnails stay available and Generate only makes the rest. One batch is kept, up to 120 MB; if it is larger, the oldest finished pictures are dropped and made again on request. Previews on screen are capped at 50; the zip always contains every row.
+
+## Whose brand: theirs, yours or both
+
+Under Contact details, "Whose brand?" has three choices. **Their brand** (default) uses the contact's logo and colour. **My brand** uses only your logo and colour; if you have not added a logo the layout shows none (the contact's logo is never shown as if it were yours). **Both brands** keeps the contact's logo and colour and adds your logo on a small plate in the bottom-left corner. **Apply business branding** takes the colour from the logo when none is set, then redraws the layout you used last with the chosen brand. Layers you locked are kept, and Undo reverses it.
+
+## Approve, hide and give roles to found pictures
+
+In "Find pictures", pick a picture and choose where it goes: business logo, your logo, website screenshot, presenter, contact photo, or a business, product, service, storefront or team photo. The role is remembered and shown on the picture. Product and service photos are handed to the layouts as products and services, so industry layouts pick the right one. "Not this one: hide it" hides a picture from every later search; "Hidden pictures" brings it back. These choices are saved in this browser only.
+
+## Select, group and move around the canvas
+
+- **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
+- **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
+- **Snapping guides**: while you drag a layer or a group, its edges and middle pull onto the canvas edges and middle and onto the edges and middle of other layers, and a pink line shows what it caught. The lines are only on screen and never in the exported picture. Hold Alt while dragging to skip the pull, or switch it off with the Snap button. Snapping applies to dragging, not to resizing, turning or arrow-key nudges.
+- **Touch**: pinch with two fingers to zoom, move two fingers together to move the view, tap to select and drag with one finger to move a layer.
+- **Shortcuts** (click the canvas first so it has focus): Ctrl or Cmd with G groups, with Shift+G ungroups, with D duplicates, with A selects everything, with 0 fits the canvas, with + or − zooms, with Z undoes and with Shift+Z or Y redoes. Group changes undo and redo in one step.
+- **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.
+
+## MP4 preview of an animated thumbnail
+
+Under "Animated GIF and email-ready picture" there is a **Make MP4** button. It draws the same animation frames as the GIF and encodes a real H.264 MP4 in your browser, with no server and no AI credits. It uses the app's existing `mediabunny` dependency, loaded only when you press the button.
+
+- The MP4 plays once; the GIF is the one that loops, and email apps cannot play MP4, so keep using the GIF and JPEG for email.
+- Length and width come from the Seconds and Width boxes. Sides are made even because H.264 needs that.
+- If the browser cannot encode H.264 (it needs WebCodecs on a secure page), the button says "MP4 not supported here". A WebM is never renamed to .mp4.
+
+## Movement choices
+
+The Movement box lists only effects that would change your design: pulsing play button, moving presenter, drifting website, greeting fade, headline pop, text drifting sideways and bouncing badge. A design with nothing to move says so. Every effect starts from your full design, so the first frame (and the JPEG for email) is exactly the still. The animation library's motion graphics are for the personalized video, not the thumbnail.
+
+## From a personalized image to a thumbnail
+
+When the Personalization Modal finishes a personalized image that has a web address, a **Design a thumbnail** button sits beside Download and Edit in Image Studio. It opens the same free thumbnail designer with that picture as the background, and shows a link to the saved thumbnail when you finish. If the picture exists only inside your browser the button is not shown. Nothing is sent to an AI model.
+
+## Fields in your own text, and My templates
+
+In the text editor under Layers, **Insert a field** puts a contact's name, business, website, location, offer or call to action into the text where your cursor is. The design keeps the field (for example `{{firstName}}`); the preview, the checks and every export (PNG, JPEG, WebP, GIF, MP4) show the value of the contact you chose in Personalize. A field with no value is left out, so a placeholder never reaches an export. Words that came with a layout are plain text, not fields.
+
+**My templates** (top of the Personalize tab) holds the designs you saved as reusable templates. Open **Save the open design as a template**, give it a name, a category (type a new one or pick an existing one), a few tags and, if you like, a movement for its GIF, then press **Save as template**. Each template shows a small picture drawn by the same renderer as your exports, its category, size, how many fields it has and whether it has motion. You can search by name, category or tag (capitals and accents are ignored), filter by category, star the ones you use most (Starred filter), make a copy, delete one (with its earlier versions), or open one to keep editing. Saving the same name again keeps the earlier version.
+
+- **Fields and pictures.** Put fields like `{{firstName}}` or `{{businessName}}` in the text with **Insert a field**. A template with a logo or a website picture holds a slot for each: for every contact their own logo and website picture go in, and a slot a contact has nothing for is left empty. One contact never gets another's picture, and a field with no value is left out, so no `{{token}}` or placeholder reaches a thumbnail. Text that names the sender (not a field) stays the same for everyone, so turn those into fields too; the save form warns when a design has no fields at all.
+- **Fitting.** Text that gets longer for a contact (a long business name) is made smaller, down to half its size, until it fits its box. A single very long word, or Chinese and Japanese text with no spaces, is broken between characters instead of running off the picture. Bulk tells you which text was made smaller.
+- **Motion.** The movement you chose becomes the GIF default when you open the template.
+- **Bulk.** Press the people icon on a template, then open **Bulk**: it says "Your template: ..." and uses the template's own size. Each contact's values, logo and website picture are used. A batch made with your own template is not kept across a reload (the built-in layouts are).
+- **Favorites follow your account.** Starred layouts (built-in and your own) are saved in this browser and, when you are signed in, in your account profile, so another device shows the same stars. The newer of the two lists wins; only template ids are stored. Signed out, they stay in this browser.
+- A picture pasted into a Bulk list that is too long for one cell (about 8,000 characters, so most real photos) is now ignored with a message instead of being cut off and drawn blank. Use an https link to it.
+
+Saved designs without template details are still listed under **Saved designs to reuse**.
+
+Not checked: Firefox and Safari. Templates are stored with your saved designs, so they follow the same limits (200 per account, 10 versions of each name).
+
+## Video Pages: the contact's details, an animated cover and the share image
+
+In the Video Pages editor, the video slot's picture field opens the designer with the page's video and title and, when you are previewing a contact ("Preview as"), that contact's name, business, website, offer and logo. Only what the contact has is filled in. Because the picture is shown to everyone who opens the page, a note under the field says whose details it opened with; a contact's own picture (set in Video Outreach) still replaces it on their personal link.
+
+The **Animated cover picture** field has "Make an animated cover". Make a GIF in the designer's "Animated GIF and email-ready picture" box, then press "Use as animated cover". The GIF is saved to your account with its first frame as a JPEG. On the page the GIF moves over the video until the video is played; the play button stays on top. With "reduce motion" the browser shows the GIF's still first frame instead. It needs an https address and is ignored otherwise.
+
+"Earlier thumbnails" under the picture field lists up to six you made for this page and field in this browser; click one to bring it back. They are not kept in your account.
+
+The page poster in the Video Pages media box has "Design a thumbnail" too. The poster is what link previews show (og:image and twitter:image) for the published page, so it opens without any contact's details. A personal link (`?c=`) always gets the page's generic preview.
+
+## The house look and portraits
+
+Fifteen of the 30 layouts (the website, presenter, brand, meeting, follow-up, onboarding, QR and profile families) share one navy background with a lime accent, so a campaign looks like one family. The presenter is a large upright portrait with a ring. Industry and offer layouts keep their own colours. A contact's brand colour still takes over the background (70% on the navy layouts, 42% on the others).
+
+## Choosing a frame from your video
+
+Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.
+
+- **Find the best frames** looks at 12 to 30 moments, throws away frames that are too dark, blurry, flat or almost the same as another, and shows up to six, each with a score and the reasons in plain words. Face checks run on your device and ask before downloading the small face model once. **Cancel** stops the search at any time.
+- **Use as background** or **Add as picture** takes the full-size frame at that moment. **First frame** and **Last frame** jump the slider to the two ends, or drag it to any moment.
+- **The design remembers the moment.** The tab shows "This design's video frame: 0:12 of intro.mp4". The frame itself is on the design either way. If the video had a web address, **Open that video** brings it back at that moment. If you chose a file from your computer, choose the same file again and the slider returns to the saved moment; a browser cannot reopen a file by its path. Choosing a video of a different length warns you.
+- Your video file is only read, never changed.
+
+Not checked: Firefox and Safari. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.

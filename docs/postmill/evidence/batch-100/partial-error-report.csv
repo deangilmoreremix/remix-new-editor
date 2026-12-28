@@ -1,0 +1,2 @@
+row,project_id,business,status,attempts,error
+7,qa-master:21d4b022,Northwind Plumbing,failed,1,INJECTED FAULT (QA harness): this row was told to fail on its first attempt.

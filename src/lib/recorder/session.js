@@ -6,10 +6,10 @@ import { startMediaRecorder } from './startRecorder.js';
 export const FPS = 30; // Recorder's config/fps.ts
 
 /** sources: [{ prefix: 'webcam' | 'display' | 'audio', stream, audioOnly? }] */
-export async function startSession(sources, { Recorder, storage, now = Date.now } = {}) {
+export async function startSession(sources, { Recorder, storage, now = Date.now, journal = null, sliceMs } = {}) {
   const startDate = now();
   const recorders = await Promise.all(sources.map((s) => startMediaRecorder({
-    prefix: s.prefix, stream: s.stream, timestamp: startDate, audioOnly: !!s.audioOnly, Recorder, storage,
+    prefix: s.prefix, stream: s.stream, timestamp: startDate, audioOnly: !!s.audioOnly, Recorder, storage, journal, ...(sliceMs ? { sliceMs } : {}),
   })));
   let finished = null;
   const stop = () => {

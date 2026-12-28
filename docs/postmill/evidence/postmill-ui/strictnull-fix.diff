@@ -1,0 +1,22 @@
+--- dialog.patched.orig	2026-12-16 05:39:01.025724773 +0000
++++ postmill/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx	2026-12-16 05:39:01.028691763 +0000
+@@ -344,7 +344,7 @@
+         caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster,
+         mode: videoMode, sourceRows, nameBase: store.getState().designName || 'Bulk video',
+       }));
+-      if (!result.ok) setError(result.error);
++      if (result.ok === false) setError(result.error);
+     } finally {
+       startingRef.current = false;
+       setStarting(false);
+--- client.patched.orig	2026-12-16 05:39:01.027093414 +0000
++++ postmill/apps/frontend/src/components/media-tools/designer/bulk-video/client.ts	2026-12-16 05:39:01.043731027 +0000
+@@ -169,7 +169,7 @@
+     const appId = hosts.get(hostOrigin)!;
+     const envelope = buildEnvelope(type, appId, batchId, payload as never, { now: now(), token: token.value });
+     const check = parseEnvelope(envelope, { direction: 'to-host', now: now() });
+-    if (!check.ok) {
++    if (check.ok === false) {
+       return { ok: false, error: check.code === 'forbidden-content'
+         ? 'A cell holds something that cannot be sent to SmartVideo. Only plain text and https links are allowed.'
+         : `The request was not valid (${check.code}).` };

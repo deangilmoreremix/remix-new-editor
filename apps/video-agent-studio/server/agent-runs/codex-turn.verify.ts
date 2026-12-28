@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { mock } from 'node:test';
 import type { ModelMessage } from 'ai';
 import {
   claimToolRequest,
@@ -10,6 +11,7 @@ import {
 import { executeServerCodexTurn, type ServerCodexTurnDeps } from './codex-turn';
 import type { ActivationState } from './executor';
 import { ToolActivation } from '../../src/agent/tool-activation';
+import { ASK_MODE_TOOL_SCHEMAS } from '../../src/agent/ask-mode-tools';
 import { TOOL_SCHEMAS } from '../../src/agent/tools';
 import type { AgentToolSchema } from '../../src/agent/tool-schema';
 import type { CodexTurnStreamEvent } from '../../shared/codex-agent';
@@ -86,17 +88,54 @@ function sequence(events: readonly CodexTurnStreamEvent[]): ServerCodexTurnDeps 
   };
 }
 
+// Advance a real turn through the old ten-minute boundary without wall-clock waits.
+{
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const input = makeInput(makeRun());
+    const outcome = await executeServerCodexTurn(input, {
+      runTurn: async (_request, emit, signal) => {
+        mock.timers.tick(601_000);
+        assert.equal(signal.aborted, false);
+        emit({ type: 'text-delta', delta: 'finished' });
+        emit({ type: 'done' });
+      },
+    });
+    assert.equal(outcome.text, 'finished');
+    const timed = { ...makeInput(makeRun()), turnTimeoutMs: 20 * 60_000 };
+    await assert.rejects(executeServerCodexTurn(timed, {
+      runTurn: async (_request, _emit, signal) => {
+        mock.timers.tick(timed.turnTimeoutMs - 1);
+        assert.equal(signal.aborted, false);
+        mock.timers.tick(1);
+        assert.equal(signal.aborted, true);
+      },
+    }), /Codex turn timed out after 1200s/);
+    const controller = new AbortController();
+    await assert.rejects(executeServerCodexTurn({ ...makeInput(makeRun()), signal: controller.signal }, {
+      runTurn: async (_request, _emit, signal) => {
+        controller.abort(new Error('stop editing'));
+        assert.equal(signal.aborted, true);
+      },
+    }), /stop editing/);
+  } finally {
+    mock.timers.reset();
+  }
+}
+
 // ── Text-only turn ────────────────────────────────────────────────────────────
 {
   const run = makeRun();
-  const input = makeInput(run);
-  const deps = sequence([
-    { type: 'text-delta', delta: 'I found ' },
-    { type: 'thinking-delta', delta: 'checking clip boundaries' },
-    { type: 'text-delta', delta: 'the clips.' },
-    { type: 'done' },
-  ]);
-  const outcome = await executeServerCodexTurn(input, deps);
+  const input = { ...makeInput(run), reasoningEffort: 'max' };
+  const outcome = await executeServerCodexTurn(input, {
+    runTurn: async (request, emit) => {
+      assert.equal(request.reasoningEffort, 'max', 'the server run passes the selected effort to the Codex turn');
+      emit({ type: 'text-delta', delta: 'I found ' });
+      emit({ type: 'thinking-delta', delta: 'checking clip boundaries' });
+      emit({ type: 'text-delta', delta: 'the clips.' });
+      emit({ type: 'done' });
+    },
+  });
   assert.equal(outcome.text, 'I found the clips.', 'text is collected across deltas');
   assert.equal(outcome.continued, false, 'no tool calls means no continuation');
   assert.deepEqual(
@@ -120,6 +159,20 @@ function sequence(events: readonly CodexTurnStreamEvent[]): ServerCodexTurnDeps 
     })
     .join('');
   assert.equal(thinking, 'checking clip boundaries', 'codex thinking-delta reaches run events');
+}
+
+// A read-only turn registers only the permitted catalog, including its deferred tools.
+{
+  const input = makeInput(makeRun());
+  input.activation.current = new ToolActivation(ASK_MODE_TOOL_SCHEMAS, []);
+  await executeServerCodexTurn({ ...input, askOnly: true, schemas: input.activation.current.schemas() }, {
+    runTurn: async (request, emit) => {
+      assert.deepEqual(request.tools.map((tool) => tool.name), ASK_MODE_TOOL_SCHEMAS.map((tool) => tool.name));
+      assert.ok(request.tools.some((tool) => tool.name === 'view_timeline_frames' && tool.deferLoading));
+      assert.ok(!request.tools.some((tool) => tool.name === 'edit_captions'));
+      emit({ type: 'done' });
+    },
+  });
 }
 
 // ── Tool turn: tool-start bridges to the browser and settles back ─────────────
@@ -185,7 +238,8 @@ function sequence(events: readonly CodexTurnStreamEvent[]): ServerCodexTurnDeps 
   let settled = false;
   const deps: ServerCodexTurnDeps = {
     runTurn: async (request, emit) => {
-      registered = request.tools.some((tool) => tool.name === analyzeMusicSchema.name);
+      registered = request.tools.some((tool) => tool.name === analyzeMusicSchema.name && tool.deferLoading === true);
+      assert.equal(request.tools.find((tool) => tool.name === searchMediaSchema.name)?.deferLoading, undefined);
       emit({
         type: 'tool-start',
         callId: 'delayed-call',

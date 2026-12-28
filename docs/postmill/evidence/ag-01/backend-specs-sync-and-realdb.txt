@@ -1,0 +1,38 @@
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > hostAppOf > reads the broker namespace
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > creates one Integration row per account for this organisation
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > stores a placeholder token that is encrypted like a real one and is not a credential
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > is idempotent: the same list twice keeps the same ids and changes nothing
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > updates a renamed or newly disconnected account in place (same id)
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > reconciles on `ok`: an account MuAPI no longer reports is soft-deleted, the others stay
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > reconciles on `empty`: every synced row is soft-deleted
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > revives a soft-deleted account with the SAME id when it comes back
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > a `no_key` sync is not "no accounts": it never adds, changes or removes a row
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > a `unauthorized` sync is not "no accounts": it never adds, changes or removes a row
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > a `rate_limited` sync is not "no accounts": it never adds, changes or removes a row
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > a `provider_error` sync is not "no accounts": it never adds, changes or removes a row
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > rejects a failure status that carries accounts, and `ok` without any
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > rejects unknown platforms, duplicate ids and unknown statuses
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > never touches a channel that is not a `muapi-*` one (upstream-created integrations)
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > isolates organisations: org A can neither see, change nor remove org B rows
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > gives each host app its own ids for the same account id
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > records the status in the audit log only when something changed, the status changed, or the last entry is old
+ ✓ src/smartvideo/channels/smartvideo-channels.service.spec.ts > SmartVideoChannelsService.sync (stubbed database) > a failing audit log never fails the sync
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > the tool is the ORIGINAL integrationList, reached through the real LoadToolsService
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > an organisation with nothing synced lists nothing
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > after a sync, lists every connected account with the unchanged output contract (count, id, name, picture, platform, disabled, display, type)
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > the placeholder token is stored encrypted, is not a credential, and the tool never returns a token
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > stable ids: a second sync with the same accounts changes nothing
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > a renamed account keeps its id
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > a `no_key` sync keeps the listed channels
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > a `unauthorized` sync keeps the listed channels
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > a `rate_limited` sync keeps the listed channels
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > a `provider_error` sync keeps the listed channels
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > cross-customer isolation inside one host: another customer never sees these channels, and syncing them does not touch ours
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > both hosts: the same Clerk id under the go host is a different organisation with different ids; neither sees the other
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > upstream-created channels are never touched by a sync and are listed next to the synced ones
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > empty: reconciles to zero and keeps the rows soft-deleted (ids stay reserved); the account coming back revives the same id
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > wrong or missing organisation context cannot list anything
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > the sync status lands in the existing AuditLog table without secrets and not on every call
+ ✓ src/smartvideo/channels/smartvideo-channels.realdb.spec.ts > channel sync -> original integrationList agent tool (real Postgres, real Prisma client) > runs as the restricted postmill_runtime role without needing DDL or another schema
+ Test Files  2 passed (2)
+      Tests  36 passed (36)

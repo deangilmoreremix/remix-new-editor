@@ -113,6 +113,7 @@ SERVICES=(
   "director-backend|apps/director/beam/app.py"
   "smartwarmupai-backend|apps/smartwarmupai-brand/beam/app.py"
   "agentsdr|apps/agentsdr/beam/app.py"
+  "smartvideo-personalization-discovery|services/scrapling-worker/beam_app.py"
 )
 
 for svc in "${SERVICES[@]}"; do

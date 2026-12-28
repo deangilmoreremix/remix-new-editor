@@ -18,4 +18,6 @@ export const ENTRIES: Record<string, HelpEntry> = {
 export const CLIPS: Record<string, string> = {
   'home create project': 'project-and-media',
   'home open project': 'project-and-media',
+  'home all projects': 'home-published-import-export',
+  'home published and analytics': 'home-published-import-export',
 };

@@ -78,9 +78,13 @@ Click Shuffle a few times and generate to find directions you would not have cho
 
 ## What it is
 
-AI Influencer Studio (route #/influencer; the page title is 'AI Influencer Studio' and the app's route list calls it 'AI Influencer' in the Image category) is an image-to-image character builder. You upload a reference photo (or video, or a Pexels stock photo), then build the character with a 'Visual Attributes' panel split into Face, Body and Style tabs, each with picture-card options (character type, gender, ethnicity/origin, eye color and type, mouth, ears, horns, skin conditions, skin material and pattern, body type, arms and legs, hair, accessories and rendering style). Shuffle randomises all attributes and Reset clears them. You also choose one of 20 Style Presets and one of four Output Formats, optionally add instructions, and click Generate Content. Results appear in a 3:4 preview with a Save button and a History strip of your last 50 images. It makes still images only: there is no voice, script or video in this studio.
+AI Influencer Studio is an image-to-image character builder. Its route is #/influencer. The page title is 'AI Influencer Studio', and the app's route list calls it 'AI Influencer' in the Image category.
 
-**Best for:** Creators and brands who want to invent a stylised virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits, and who like building a character from picture options rather than writing long prompts.
+You upload a reference photo (or video, or a Pexels stock photo). Then you build the character with a 'Visual Attributes' panel that is split into Face, Body and Style tabs. Each tab has picture-card options. They cover character type, gender, ethnicity/origin, eye color and type, mouth, ears, horns, skin conditions, skin material and pattern, body type, arms and legs, hair, accessories and rendering style. Shuffle randomises all attributes and Reset clears them.
+
+You also choose one of 20 Style Presets and one of four Output Formats. You can optionally add instructions, and then you click Generate Content. Results appear in a 3:4 preview with a Save button and a History strip of your last 50 images. The studio makes still images only. There is no voice, script or video in it.
+
+**Best for:** Creators and brands who want to invent a stylized virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits. It also suits people who like building a character from picture options rather than writing long prompts.
 
 ## When to use it
 
@@ -112,7 +116,7 @@ AI Influencer Studio (route #/influencer; the page title is 'AI Influencer Studi
 
 ## Modes
 
-- **Image-to-image**: Your photo plus a prompt built from attributes, style preset and instructions goes to the selected model. Use it for: Creating a stylised influencer or character portrait.
+- **Image-to-image**: Your photo plus a prompt built from attributes, style preset and instructions goes to the selected model. Use it for: Creating a stylized influencer or character portrait.
 
 ## Every feature, one by one
 
@@ -128,7 +132,11 @@ An upload button with hint 'Upload reference photo or video' and a Pexels button
 
 ### Visual Attributes (Face / Body / Style tabs)
 
-Picture cards you click to choose one option per sub-category. Face: Character Type (Human, Elf, Alien, Amphibian, Reptile, Mantis, Bee, Octopus, Crocodile, Iguana, Lizard, Beetle, Ant), Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns, Skin Conditions. Body: Face Skin Material, Skin Pattern, Body Type, Left/Right Arm, Left/Right Leg. Style: Hair / Head Growth, Accessories & Markings, Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration). A tag bar below shows the chosen options ('show more' / 'hide').
+Picture cards you click to choose one option per sub-category.
+
+The Face tab has Character Type (Human, Elf, Alien, Amphibian, Reptile, Mantis, Bee, Octopus, Crocodile, Iguana, Lizard, Beetle, Ant). It also has Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns and Skin Conditions. The Body tab has Face Skin Material, Skin Pattern, Body Type, Left/Right Arm and Left/Right Leg. The Style tab has Hair / Head Growth, Accessories & Markings and Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration).
+
+A tag bar below shows the chosen options ('show more' / 'hide').
 
 **Why use it:** Build a detailed character without writing a prompt.
 
@@ -188,7 +196,7 @@ Text box with placeholder 'Additional instructions (optional)'. If empty, 'Fashi
 
 ### History strip
 
-A side strip labelled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again.
+A side strip labeled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again.
 
 **Why use it:** Compare and re-download earlier results.
 
@@ -208,7 +216,9 @@ A 3:4 preview area shows the newest image with a Save button that downloads it. 
 
 ### Model picker
 
-The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens the same split-pane model picker used in the image studios (dialog 'Select model'). It has a provider list on the left ('All Providers' plus each provider), a 'Search models...' box, and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation; the pill then shows its name and the picker closes. Clicking the pill again closes the picker.
+The pill at the top left of the form shows the current model name. The default is 'Influencer Image', and the tooltip says 'Model'. The pill opens the same split-pane model picker that the image studios use (dialog 'Select model').
+
+The picker has a provider list on the left ('All Providers' plus each provider). It also has a 'Search models...' box and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation. The pill then shows its name and the picker closes. Clicking the pill again also closes the picker.
 
 **Why use it:** Try a different image model for a different look or quality.
 
@@ -250,7 +260,7 @@ The '🖼 Thumbnail' button opens the thumbnail maker in the aspect ratio of the
 
 The three-dot 'More tools' menu under the instructions box has 'GTM Boost' (a prompt helper that fills the 'Additional instructions' box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery; choosing one fills the box). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in your instructions are replaced when you generate.
 
-**Why use it:** Write or personalise the extra instructions faster.
+**Why use it:** Write or personalize the extra instructions faster.
 
 **You need:** None.
 
@@ -324,7 +334,7 @@ Create a recognisable character look.
 2. Generate with the same preset repeatedly.
 3. Pick favourites from History.
 
-**Result:** A set of stylised portraits.
+**Result:** A set of stylized portraits.
 
 ### Fantasy or sci-fi character art
 
@@ -360,11 +370,11 @@ Generate faces in YouTube Thumb 16:9.
 
 **Is AI Influencer Studio the same as Character Studio?**
 
-No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylised character from attribute options and style presets.
+No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylized character from attribute options and style presets.
 
 **Where is it in the side menu?**
 
-Under Audio & Avatars, labelled AI Influencer. It opens at #/influencer.
+Under Audio & Avatars, labeled AI Influencer. It opens at #/influencer.
 
 **Can it clone a voice or make videos?**
 

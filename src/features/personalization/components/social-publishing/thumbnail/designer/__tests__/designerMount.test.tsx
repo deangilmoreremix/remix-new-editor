@@ -77,4 +77,16 @@ describe('ThumbnailDesigner saved designs', () => {
     fireEvent.click(await screen.findByTitle('Open this version', {}, { timeout: 5000 }))
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')).toBe('true'))
   })
+  it('in a narrow host, shows the layouts before an empty picture, then moves the picture up once a layout is chosen', async () => {
+    render(<ThumbnailDesigner aspectRatio="16:9" compact onDone={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByTestId('designer-panels').className).toContain('order-1')
+    expect(screen.getByTestId('designer-stage-wrap').className).toContain('order-2')
+    fireEvent.click(screen.getAllByLabelText('Use Website spotlight')[0])
+    await waitFor(() => expect(screen.getByTestId('designer-panels').className).not.toContain('order-1'))
+    expect(screen.getByTestId('designer-stage-wrap').className).not.toContain('order-2')
+  })
+  it('keeps the picture first on a wide screen, where the layouts sit beside it', () => {
+    render(<ThumbnailDesigner aspectRatio="16:9" onDone={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByTestId('designer-panels').className).not.toContain('order-1')
+  })
 })

@@ -3,18 +3,23 @@
 // Email thumbnails: a still of the video (or the contact's website with the camera bubble, when
 // the campaign uses website backgrounds), a play button, and a short personalized line such as
 // "Hi Mike, this is for you". Drawn on a canvas in the browser, saved as JPEG.
+import { googleFontName, loadWebFont } from './webFonts.js';
 import { fillTemplate, contactValues } from './draft.js';
+import { wrapLines, coverPlacement } from '../thumbnailCore/geometry.js';
+import { loadImage as coreLoadImage } from '../thumbnailCore/images.js';
+import { openVideo, drawCover, grabFrames as coreGrabFrames, videoFrame } from '../thumbnailCore/video.js';
+import { encodeGif, _setGifWorker, GIF_W, GIF_H, GIF_MAX_BYTES, GIF_SECONDS, GIF_FPS } from '../thumbnailCore/gif.js';
+import { canvasToBlobOrThrow } from '../thumbnailCore/canvas.js';
+import { drawLayout, LAYOUT_IDS, missingFor, layoutById } from './thumbnailLayouts.js';
+import { qrCanvasFor } from './qrPack.js';
+import { normalizeOverlay, drawOverlay } from './thumbnailOverlay.js';
+export { qrCanvasFor };
+export { wrapLines, coverPlacement };
+// The shared core owns these now; they stay exported from here for every existing import.
+export { openVideo, videoFrame, encodeGif, _setGifWorker, GIF_W, GIF_H, GIF_MAX_BYTES, GIF_SECONDS, GIF_FPS };
 
 export const THUMB_W = 960;
 export const THUMB_H = 540;
-// Animated GIF: 3 seconds at 12 fps, 600×338: shown 480 wide in email, so it stays sharp on high-resolution screens.
-export const GIF_W = 600;
-export const GIF_H = 338;
-// Email apps struggle with big GIFs: above this the GIF is made again with fewer frames, then fewer colours.
-export const GIF_MAX_BYTES = 1.5 * 1024 * 1024;
-export const GIF_SECONDS = 3;
-export const GIF_FPS = 12;
-
 export const PLAY_STYLES = ['solid', 'outline', 'glass'];
 
 const hex = (v, fallback) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : fallback);
@@ -32,6 +37,47 @@ export function durationLabel(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+/** The words a layout can show, as typed. Nothing is made up: a layout that needs one you left empty is not drawn. */
+export function layoutText(x = {}) {
+  const o = x && typeof x === 'object' ? x : {};
+  const services = (Array.isArray(o.services) ? o.services : String(o.services || '').split(/[,\n]/)).map((v) => clip(v, 30)).filter(Boolean).slice(0, 4);
+  const rating = Math.max(0, Math.min(5, Number(o.rating) || 0));
+  return { offer: clip(o.offer, 60), quote: clip(o.quote, 140), event: clip(o.event, 60), cta: clip(o.cta, 28), city: clip(o.city, 40), rating, services };
+}
+
+/** The host of a website, without "www." ('' when it is not a web address). */
+export function domainOf(url) {
+  try { return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+/**
+ * What a layout is given for one prospect: their name, company and website, the words you typed, a picture of their business you chose and the QR of their own link.
+ * `picture` and `qr` are loaded images/canvases (or null). The colours are the brand colour you picked, when you picked one.
+ */
+export function layoutInputs({ contact = {}, settings = thumbSettings(), picture = null, site = null, qr = null } = {}) {
+  const lt = settings.layoutText || layoutText();
+  const brand = settings.bannerColor && settings.bannerColor !== '#000000' ? { primary: settings.bannerColor } : {};
+  return {
+    firstName: String(contact.firstName || '').trim(), company: String(contact.company || '').trim(), domain: domainOf(contact.website || ''),
+    city: lt.city || String(contact.city || '').trim(), offer: lt.offer, quote: lt.quote, rating: lt.rating, event: lt.event, cta: lt.cta, services: lt.services,
+    picture, site, qr, brand,
+  };
+}
+
+/**
+ * The layout one prospect gets: the one chosen for them alone (`email.thumbLayouts[contactId]`, where 'classic' means the classic design) or the campaign's.
+ * Anything that is not one of the 30 layouts falls back to the campaign's choice.
+ */
+export function layoutFor(settings, email, contactId) {
+  const own = email?.thumbLayouts && Object.prototype.hasOwnProperty.call(email.thumbLayouts, contactId) ? email.thumbLayouts[contactId] : undefined;
+  if (own === 'classic') return '';
+  return LAYOUT_IDS.includes(own) ? own : settings.layout || '';
+}
+
+/** What a layout is still missing for a prospect, in plain words, so the picker can say why it would not be used. */
+export function layoutNeeds(id, data) { const l = layoutById(id); return l ? missingFor(l, { ...data, w: 1, h: 1 }) : []; }
+
 /** Thumbnail settings with defaults (stored in draft.email.thumb). */
 export function thumbSettings(t = {}) {
   const play = t.play || {};
@@ -42,6 +88,8 @@ export function thumbSettings(t = {}) {
     // An optional second look to compare against (A/B): prospects are split between the two by a fixed rule.
     abTemplate: /^[a-z0-9-]{1,40}$/.test(t.abTemplate || '') ? t.abTemplate : '',
     start: Math.max(0, Number(t.start) || 0),
+    // Where the face is in the frame (0..1), so the crop to the thumbnail's shape keeps it. null = the middle.
+    focal: t.focal && Number.isFinite(t.focal.x) && Number.isFinite(t.focal.y) ? { x: Math.max(0, Math.min(1, t.focal.x)), y: Math.max(0, Math.min(1, t.focal.y)) } : null,
     // What is behind the camera bubble: 'auto' (as in the video: their website when it uses one), 'video'
     // (just your recording, full frame) or 'image' (your own picture, `image`, behind the bubble).
     background: ['auto', 'video', 'image'].includes(t.background) ? (t.background === 'image' && !/^https:\/\/\S+$/i.test(t.image || '') ? 'auto' : t.background) : 'auto',
@@ -56,6 +104,11 @@ export function thumbSettings(t = {}) {
     // Edit Styles: the words' colour, the banner behind them, and the duration badge (bottom-right).
     textColor: hex(t.textColor, '#ffffff'),
     bannerColor: hex(t.bannerColor, '#000000'),
+    // One of the 30 layouts ('' = the classic design) and the words you typed for it (an offer, a quote you may use, an event, a call to action, a city, a rating, up to 4 services).
+    layout: LAYOUT_IDS.includes(t.layout) ? t.layout : '',
+    // The text, shapes and pictures you placed on top (thumbnailOverlay.js), drawn after the layout or the classic design.
+    overlay: normalizeOverlay(t.overlay),
+    layoutText: layoutText(t.layoutText),
     duration: {
       show: t.duration?.show !== false,
       color: hex(t.duration?.color, '#000000'),
@@ -97,33 +150,7 @@ export function thumbnailKey(text, siteUrl, logoUrl = '') {
 }
 
 /** Break text into at most `maxLines` lines that fit `maxWidth`. */
-export function wrapLines(measure, text, maxWidth, maxLines = 2) {
-  const words = String(text).split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = '';
-  for (const w of words) {
-    const next = line ? `${line} ${w}` : w;
-    if (measure(next) <= maxWidth || !line) line = next;
-    else { lines.push(line); line = w; }
-    if (lines.length === maxLines) break;
-  }
-  if (line && lines.length < maxLines) lines.push(line);
-  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
-    let last = lines[maxLines - 1];
-    while (last && measure(`${last}…`) > maxWidth) last = last.slice(0, -1);
-    lines[maxLines - 1] = `${last}…`;
-  }
-  return lines;
-}
-
-const cover = (ctx, img, x, y, w, h, alignTop = false) => {
-  const iw = img.videoWidth || img.naturalWidth || img.width;
-  const ih = img.videoHeight || img.naturalHeight || img.height;
-  if (!iw || !ih) return;
-  const s = Math.max(w / iw, h / ih);
-  const dw = iw * s; const dh = ih * s;
-  ctx.drawImage(img, x + (w - dw) / 2, alignTop ? y : y + (h - dh) / 2, dw, dh);
-};
+const cover = drawCover;
 
 /**
  * Draw a thumbnail. `frame` is a video frame (video element, image or canvas) of the presenter;
@@ -134,8 +161,26 @@ const cover = (ctx, img, x, y, w, h, alignTop = false) => {
 /** Fonts every computer already has. A prospect's own font is used only when it is one of these; any other would need a font file we do not have the right to load. */
 export const SAFE_FONTS = Object.freeze(['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Tahoma', 'Courier New', 'Palatino', 'Impact']);
 export const safeFontFamily = (name) => { const n = String(name || '').trim().toLowerCase(); return SAFE_FONTS.find((f) => f.toLowerCase() === n) || ''; };
+/** A font the thumbnail may use: one every computer has, or a listed Google Font (loaded by `renderThumbnailSet`). */
+export const thumbFontFamily = (name) => safeFontFamily(name) || googleFontName(name);
 
-export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '' }) {
+/**
+ * Draw one thumbnail: the chosen layout (or the classic design), then the layer you edited on top. `overlay` is the normalised layer,
+ * `overlayImages` ({logo, picture, site}) what its picture items can show, `resolveText(text)` fills {{firstname}} etc. for the prospect.
+ */
+export function drawThumbnail(ctx, opts) {
+  const r = drawBase(ctx, opts);
+  const { overlay, overlayImages = null, resolveText, width = THUMB_W, height = THUMB_H, frame = null, logo = null, site = null, fontFamily = '' } = opts;
+  if (overlay?.length) drawOverlay(ctx, overlay, { width, height, resolveText, fontFamily, images: { logo, site, presenter: frame, ...(overlayImages || {}) } });
+  return r;
+}
+
+function drawBase(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '', focal = null, layout = '', layoutData = null }) {
+  // One of the 30 layouts, when chosen and the prospect has what it needs; otherwise the classic design below.
+  if (layout && layoutData) {
+    const r = drawLayout(ctx, layout, { ...layoutData, w: width, h: height, frame, focal, site: layoutData.site || site, logo, text, fontFamily, progress, textColor: textColor && textColor.toLowerCase() !== '#ffffff' ? textColor : '' });
+    if (r.ok) return r;
+  }
   ctx.fillStyle = '#0b0b0f';
   ctx.fillRect(0, 0, width, height);
   if (site) {
@@ -149,12 +194,12 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
     const cy = height - Math.round(height * 0.05) - d / 2;
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
-    if (frame) cover(ctx, frame, cx - d / 2, cy - d / 2, d, d);
+    if (frame) cover(ctx, frame, cx - d / 2, cy - d / 2, d, d, false, focal);
     ctx.restore();
     ctx.lineWidth = Math.max(2, height / 90); ctx.strokeStyle = '#fff';
     ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.stroke();
   } else if (frame) {
-    cover(ctx, frame, 0, 0, width, height);
+    cover(ctx, frame, 0, 0, width, height, false, focal);
   }
   // Darken the top for the text.
   const g = ctx.createLinearGradient(0, 0, 0, height * 0.55);
@@ -165,7 +210,7 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
   const logoBox = logo ? drawLogo(ctx, logo, width, height) : 0;
   if (text) {
     const size = Math.round(height * 0.085);
-    ctx.font = `800 ${size}px ${safeFontFamily(fontFamily) ? `"${safeFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
+    ctx.font = `800 ${size}px ${thumbFontFamily(fontFamily) ? `"${thumbFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = textColor;
     ctx.textBaseline = 'top';
     const lines = wrapLines((t) => ctx.measureText(t).width, text, width * 0.84 - logoBox, 2);
@@ -241,89 +286,11 @@ function drawPlay(ctx, px, py, r, { style = 'solid', color = '#4f46e5', opacity 
   ctx.restore();
 }
 
-export const loadImage = (src) => new Promise((resolve, reject) => {
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => resolve(img);
-  img.onerror = () => reject(new Error('Could not load a picture for the thumbnail.'));
-  img.src = src;
-});
-
-/** A video element ready for seeking (CORS-enabled source required to export the canvas). */
-export function openVideo(src) {
-  return new Promise((resolve, reject) => {
-    const v = document.createElement('video');
-    v.crossOrigin = 'anonymous';
-    v.muted = true; v.playsInline = true; v.preload = 'auto';
-    v.onloadedmetadata = () => resolve(v);
-    v.onerror = () => reject(new Error('Could not read the video for the thumbnail.'));
-    v.src = src;
-  });
-}
-
-const seek = (v, t) => new Promise((resolve) => {
-  const done = () => { v.removeEventListener('seeked', done); resolve(); };
-  v.addEventListener('seeked', done);
-  v.currentTime = t;
-});
+/** A picture for a thumbnail, loaded by the shared core (safe to export). */
+export const loadImage = (src) => coreLoadImage(src, { message: 'Could not load a picture for the thumbnail.' });
 
 /** Video frames at `times`, each copied to a canvas of `width`×`height` (cover). */
-export async function grabFrames(src, times, { width = GIF_W, height = GIF_H, signal } = {}) {
-  const v = await openVideo(src);
-  const frames = [];
-  for (const t of times) {
-    if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
-    await seek(v, t);
-    const c = document.createElement('canvas');
-    c.width = width; c.height = height;
-    cover(c.getContext('2d'), v, 0, 0, width, height);
-    frames.push(c);
-  }
-  return frames;
-}
-
-/** A still of the video at `at` seconds (kept for callers that want the element). */
-export async function videoFrame(src, at = 1) {
-  const v = await openVideo(src);
-  await seek(v, Math.min(at, Math.max(0, (v.duration || at) - 0.1)));
-  return v;
-}
-
-// GIFs are encoded in a Web Worker (gif.worker.js) so generating a campaign doesn't freeze the page.
-let gifWorker = null;
-async function gifClient() {
-  if (gifWorker !== null) return gifWorker;
-  try {
-    if (typeof Worker !== 'function') throw new Error('no workers');
-    const { createWorkerClient } = await import('../editor/ml/mlClient.js');
-    gifWorker = createWorkerClient(() => new Worker(new URL('./gif.worker.js', import.meta.url), { type: 'module' }));
-  } catch { gifWorker = false; }
-  return gifWorker;
-}
-/** Test hook: use (or stop using) a worker client. */
-export function _setGifWorker(client) { gifWorker = client; }
-
-/**
- * Encode RGBA frames as an animated GIF that loops forever (gifenc, a palette per frame). If it is bigger than
- * `maxBytes` it is made again at 8 frames a second, then with 128 colours, so email apps can show it.
- * Runs in a worker where possible, else here; `signal` stops it.
- */
-export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal, colors = 256 } = {}) {
-  const client = await gifClient();
-  if (client) {
-    try {
-      // Frames are copied (not transferred) so the inline fallback below still has them.
-      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes, colors }, { signal });
-      return new Blob([bytes], { type: 'image/gif' });
-    } catch (err) {
-      if (err?.name === 'AbortError') throw err;
-      gifWorker = false; // the worker failed (e.g. a strict content policy): encode here from now on
-    }
-  }
-  const { encodeGifBytes } = await import('./gifEncode.js');
-  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes, colors });
-  return new Blob([bytes], { type: 'image/gif' });
-}
+export const grabFrames = (src, times, { width = GIF_W, height = GIF_H, signal } = {}) => coreGrabFrames(src, times, { width, height, signal });
 
 /**
  * One contact's thumbnail. `frames` are canvases from grabFrames (one for a still, many for a
@@ -333,10 +300,10 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
  * One contact's thumbnail(s). For a GIF also the first frame as a JPEG (`still`), for Outlook on Windows, which
  * shows only a GIF's first frame. Returns { main, still } (still is null for a still thumbnail).
  */
-export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
-  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
+export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '', fallbacks = {} }) {
+  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, pictureUrl, shotUrl, qrLink, fallbacks });
   if (settings.type === 'static') return { main, still: null };
-  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact });
+  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact, pictureUrl, shotUrl, qrLink, fallbacks });
   return { main, still };
 }
 
@@ -349,22 +316,26 @@ export const loadOnce = (load) => {
 /** The template engine, loaded only when a template look is chosen. A failed load is retried on the next call, so one network blip does not break template looks until a reload. */
 export const templateBridge = loadOnce(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'));
 
-export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
-  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
-  const [site, logo] = await Promise.all([
+export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '', fallbacks = {} }) {
+  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, qrLink });
+  if (googleFontName(settings.fontFamily)) await loadWebFont(settings.fontFamily); // a failed load keeps the normal font
+  const [site, logo, picture, shot] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
+    (settings.layout || settings.overlay?.length) && pictureUrl ? loadImage(pictureUrl).catch(() => null) : null,
+    (settings.layout || settings.overlay?.length) && shotUrl ? loadImage(shotUrl).catch(() => null) : null,
   ]);
+  const layoutData = settings.layout ? layoutInputs({ contact: contact || {}, settings, picture, site: shot, qr: qrLink ? qrCanvasFor(qrLink) : null }) : null;
   const still = settings.type === 'static';
   const width = still ? THUMB_W : GIF_W;
   const height = still ? THUMB_H : GIF_H;
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily });
+  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily, focal: settings.focal , layout: settings.layout, layoutData, overlay: settings.overlay, overlayImages: { logo, picture, site: shot || site }, resolveText: (t) => thumbnailText(t, contact || {}, fallbacks) });
   if (still) {
     draw(frames[0], 0);
-    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
+    return canvasToBlobOrThrow(canvas, 'image/jpeg', 0.86);
   }
   const rgba = frames.map((f, i) => {
     draw(f, frames.length > 1 ? i / (frames.length - 1) : 0);
@@ -374,9 +345,16 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
 }
 
 /** The same output as renderThumbnail (a JPEG still or a GIF) drawn with one of the 30 templates. */
-async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact }) {
+async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, qrLink = '' }) {
   const B = await templateBridge();
   await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
+  // A QR style is drawn with a QR of this prospect's own link. With no link it is NOT drawn with a hole where the code goes: say so.
+  let qr = null;
+  if (B.templateNeedsQr(settings.template)) {
+    const dataUrl = qrLink ? await B.makeQrDataUrl(qrLink) : null;
+    if (!dataUrl) throw new Error('The QR code style needs this prospect’s personal link. Generate the links first, or choose another look.');
+    qr = await loadImage(dataUrl);
+  }
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -387,10 +365,10 @@ async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, setting
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const input = { templateId: settings.template, contact, headline: text || '', site, logo, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
+  const input = { templateId: settings.template, contact, headline: text || '', site, logo, qr, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
   if (still) {
     B.drawOutreachTemplate(ctx, { ...input, frame: frames[0] }, 0);
-    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
+    return canvasToBlobOrThrow(canvas, 'image/jpeg', 0.86);
   }
   const rgba = B.outreachGifFrames(input, frames, (w, h) => ({ ctx, read: () => ctx.getImageData(0, 0, w, h).data }));
   return encodeGif(rgba, width, height, GIF_FPS, { signal });

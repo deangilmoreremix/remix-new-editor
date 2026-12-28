@@ -1,0 +1,172 @@
+{
+ "steps": [
+  {
+   "step": "open + steps 1-3, then Advanced > Create > Overlays",
+   "ok": true,
+   "ms": 17759,
+   "detail": {}
+  },
+  {
+   "step": "1 open \"What to personalize\", pick \"Batch branded videos\"",
+   "ok": true,
+   "ms": 1740,
+   "detail": {
+    "panel": 1
+   }
+  },
+  {
+   "step": "2 expand panel: contacts counted, naming pattern, pre-start warning",
+   "ok": true,
+   "ms": 989,
+   "detail": {
+    "count": "4 saved contacts"
+   }
+  },
+  {
+   "step": "3 start: progress visible, cancel mid-run",
+   "ok": true,
+   "ms": 1779,
+   "detail": {
+    "progressStart": "0",
+    "running": "Running · 0 of 4 done",
+    "afterCancel": "Cancelled · 0 of 4 done · 4 cancelled",
+    "jobs": [
+     {
+      "status": "cancelled",
+      "text": "Acme Plumbing Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "سباكة النور Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "No Phone Bakery Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "Zed Roofing & Gutters Ltd. Cancelled"
+     }
+    ]
+   }
+  },
+  {
+   "step": "4 retry (cancelled/failed jobs re-queued), runs to completion",
+   "ok": true,
+   "ms": 42955,
+   "detail": {
+    "summary": "Finished · 4 of 4 done",
+    "jobs": [
+     {
+      "status": "done",
+      "text": "Acme Plumbing Done Acme-Plumbing-promo.mp4 · 1774 KB · 11.4s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "سباكة النور Done سباكة-النور-promo.mp4 · 1766 KB · 10.9s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "No Phone Bakery Done No-Phone-Bakery-promo.mp4 · 1771 KB · 9.8s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "Zed Roofing & Gutters Ltd. Done Zed-Roofing-Gutters-Ltd-promo.mp4 · 1787 KB · 10.7s SAVE VIDEO"
+     }
+    ]
+   }
+  },
+  {
+   "step": "5 download all (naming pattern applied)",
+   "ok": true,
+   "ms": 4030,
+   "detail": {
+    "downloads": [
+     "Acme-Plumbing-promo.mp4",
+     "download",
+     "No-Phone-Bakery-promo.mp4",
+     "Zed-Roofing-Gutters-Ltd-promo.mp4"
+    ]
+   }
+  }
+ ],
+ "downloads": [
+  {
+   "name": "Acme-Plumbing-promo.mp4",
+   "path": "o-batch/dl-0-Acme-Plumbing-promo.mp4"
+  },
+  {
+   "name": "download",
+   "path": "o-batch/dl-1-download"
+  },
+  {
+   "name": "No-Phone-Bakery-promo.mp4",
+   "path": "o-batch/dl-2-No-Phone-Bakery-promo.mp4"
+  },
+  {
+   "name": "Zed-Roofing-Gutters-Ltd-promo.mp4",
+   "path": "o-batch/dl-3-Zed-Roofing-Gutters-Ltd-promo.mp4"
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5313/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5313/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5313/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

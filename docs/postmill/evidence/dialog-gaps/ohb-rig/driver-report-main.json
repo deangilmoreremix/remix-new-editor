@@ -1,0 +1,508 @@
+{
+  "startedAt": "2026-12-16T08:56:42.621Z",
+  "steps": {
+    "csv": {
+      "sourceSha256": "1ec64c9b67ef331801fb3cd5e1f3c76ffa4df6826b5c034aed36a5572c344db5",
+      "rows": 10
+    },
+    "A-after-cancel-rows": [
+      "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+      "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video",
+      "Row 3 · 16:9 · Summit Roofing Co Download Open video",
+      "Row 4 · 16:9 · Green Leaf Landscaping Cancelled Retry",
+      "Row 5 · 16:9 · Pixel Perfect Print Cancelled Retry",
+      "Row 6 · 16:9 · Maple Street Bakery Cancelled Retry",
+      "Row 7 · 16:9 · Northwind Plumbing Cancelled Retry",
+      "Row 8 · 16:9 · Lotus Yoga Studio Cancelled Retry",
+      "Row 9 · 16:9 · Ironclad Auto Repair Cancelled Retry",
+      "Row 10 · 16:9 · Sunrise Realty Group Cancelled Retry"
+    ],
+    "A-after-cancel-counts": [
+      "3 rendered · 0 failed · 0 waiting"
+    ],
+    "A-store-after-cancel": [
+      "1:done:a1",
+      "2:done:a1",
+      "3:done:a1",
+      "4:cancelled:a1",
+      "5:cancelled:a0",
+      "6:cancelled:a0",
+      "7:cancelled:a0",
+      "8:cancelled:a0",
+      "9:cancelled:a0",
+      "10:cancelled:a0"
+    ],
+    "A-row5-right-after-click": "Row 5 · 16:9 · Pixel Perfect Print 0%",
+    "A-after-single-retry": {
+      "newlyRendered": [
+        "row5"
+      ],
+      "rows": [
+        "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+        "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video",
+        "Row 3 · 16:9 · Summit Roofing Co Download Open video",
+        "Row 4 · 16:9 · Green Leaf Landscaping Cancelled Retry",
+        "Row 5 · 16:9 · Pixel Perfect Print Download Open video",
+        "Row 6 · 16:9 · Maple Street Bakery Cancelled Retry",
+        "Row 7 · 16:9 · Northwind Plumbing Cancelled Retry",
+        "Row 8 · 16:9 · Lotus Yoga Studio Cancelled Retry",
+        "Row 9 · 16:9 · Ironclad Auto Repair Cancelled Retry",
+        "Row 10 · 16:9 · Sunrise Realty Group Cancelled Retry"
+      ]
+    },
+    "A-right-after-retry-all": "6 rows not finished",
+    "A-successful-renders-per-row": {
+      "row1": 1,
+      "row2": 1,
+      "row3": 1,
+      "row5": 1,
+      "row4": 1,
+      "row6": 1,
+      "row7": 1,
+      "row8": 1,
+      "row9": 1,
+      "row10": 1
+    },
+    "A-store-final": [
+      "1:done:a1",
+      "2:done:a1",
+      "3:done:a1",
+      "4:done:a2",
+      "5:done:a1",
+      "6:done:a1",
+      "7:done:a1",
+      "8:done:a1",
+      "9:done:a1",
+      "10:done:a1"
+    ],
+    "B-download-links": [
+      {
+        "href": "https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?download=Bright-Smile-Dental-16x9.mp4",
+        "target": "_blank",
+        "rel": "noreferrer",
+        "download": "Bright-Smile-Dental-16x9.mp4"
+      },
+      {
+        "href": "https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row2-16x9.mp4?download=Harbor-Coffee-Roasters-16x9.mp4",
+        "target": "_blank",
+        "rel": "noreferrer",
+        "download": "Harbor-Coffee-Roasters-16x9.mp4"
+      }
+    ],
+    "B-direct-fetch-from-postmill-origin": {
+      "result": "TypeError: Failed to fetch",
+      "console": [
+        "postmill: Fetch API cannot load https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?download=Bright-Smile-Dental-16x9.mp4. Refused to connect because it violates the document's Content Security Policy."
+      ]
+    },
+    "B-downloaded-file": {
+      "suggestedFilename": "Bright-Smile-Dental-16x9.mp4",
+      "url": "https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?…",
+      "sha256": "7be1809db34d592089bea12ebe2cb698ef48c5acd79e5c5f93b0e5a3f8108970",
+      "sinkSha256": "7be1809db34d592089bea12ebe2cb698ef48c5acd79e5c5f93b0e5a3f8108970",
+      "video": "h264 1920x1080",
+      "audio": "aac 48000Hz",
+      "duration": 5.013333,
+      "bytes": 1881609,
+      "decode": "ok"
+    },
+    "C-start-button": "Create 2 videos",
+    "C-direct-cors-probe-from-postmill-origin (real Postmill CSP)": {
+      "error": "TypeError: Failed to fetch"
+    },
+    "C-csp-console": [
+      "postmill: Fetch API cannot load https://localhost:5601/__sink/bJUiBalAqhzN40pFT-row1-16x9.mp4. Refused to connect because it violates the document's Content Security Policy."
+    ],
+    "D-start-button": "Create 2 videos",
+    "E-start-button": "Create 6 videos",
+    "E-phases-seen": [
+      {
+        "phase": "running",
+        "atSec": 0.8
+      },
+      {
+        "phase": "reconnecting",
+        "atSec": 2.6
+      },
+      {
+        "phase": "lost",
+        "atSec": 26.3
+      }
+    ],
+    "paid-requests": {
+      "pageFetchBoundary": 0,
+      "networkLevel": 0,
+      "muapiNamedModules": [
+        "/src/lib/muapiUpload.ts"
+      ],
+      "totalRequests": 1666
+    }
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "A1 every cancelled row has a Retry button",
+      "pass": true,
+      "detail": {
+        "retryBtns": 7,
+        "cancelledRows": 7
+      }
+    },
+    {
+      "name": "A2 a Retry all button is offered with the right count",
+      "pass": true,
+      "detail": {
+        "cancelledRows": 7
+      }
+    },
+    {
+      "name": "A3 retrying one cancelled row renders exactly that row (not a finished one, not the others)",
+      "pass": true,
+      "detail": {
+        "newOnes": [
+          "row5"
+        ]
+      }
+    },
+    {
+      "name": "A4 the other cancelled rows stay cancelled with their own Retry",
+      "pass": true,
+      "detail": {
+        "count": 6
+      }
+    },
+    {
+      "name": "A5 after retry-all all 10 rows are done, each rendered successfully EXACTLY once (no finished row re-rendered)",
+      "pass": true,
+      "detail": {
+        "row1": 1,
+        "row2": 1,
+        "row3": 1,
+        "row5": 1,
+        "row4": 1,
+        "row6": 1,
+        "row7": 1,
+        "row8": 1,
+        "row9": 1,
+        "row10": 1
+      }
+    },
+    {
+      "name": "A6 the batch store holds 10 done items with outputs; retried items counted attempts",
+      "pass": true,
+      "detail": {
+        "items": 10,
+        "done": 10,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 10
+      }
+    },
+    {
+      "name": "B1 every finished row has a Download link whose href is the storage attachment URL",
+      "pass": true,
+      "detail": {
+        "nLinks": 10,
+        "first": {
+          "href": "https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?download=Bright-Smile-Dental-16x9.mp4",
+          "target": "_blank",
+          "rel": "noreferrer",
+          "download": "Bright-Smile-Dental-16x9.mp4"
+        }
+      }
+    },
+    {
+      "name": "B2 a script on the Postmill origin cannot fetch that URL (blocked here by Postmill's CSP connect-src, and the sink sends no CORS headers either), so the attachment link is what makes it work",
+      "pass": true,
+      "detail": {
+        "cors": "TypeError: Failed to fetch",
+        "csp": [
+          "postmill: Fetch API cannot load https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?download=Bright-Smile-Dental-16x9.mp4. Refused to connect because it violates the document's Content Security Policy."
+        ]
+      }
+    },
+    {
+      "name": "B3 clicking Download starts a browser download",
+      "pass": true,
+      "detail": {
+        "downloads": 1
+      }
+    },
+    {
+      "name": "B4 the downloaded file is the exact file the sink stored (sha256) and is named after the row",
+      "pass": true,
+      "detail": {
+        "name": "Bright-Smile-Dental-16x9.mp4"
+      }
+    },
+    {
+      "name": "B5 ffprobe + full decode: H.264 + AAC, ~5 s, decode clean",
+      "pass": true,
+      "detail": {
+        "video": "h264 1920x1080",
+        "audio": "aac 48000Hz",
+        "duration": 5.013333,
+        "bytes": 1881609,
+        "decode": "ok"
+      }
+    },
+    {
+      "name": "C1 with no attachment URL the row shows a Download BUTTON (CORS fetch path) next to Open video",
+      "pass": true,
+      "detail": [
+        "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+        "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video"
+      ]
+    },
+    {
+      "name": "C2 [real Postmill CSP, sink sends CORS] the fetch is blocked by Postmill CSP connect-src: dialog says so, no download, Open video remains",
+      "pass": true,
+      "detail": {
+        "dialogSays": "1 · 16:9 · Bright Smile Dental\nYour browser blocked this download (the storage server or the page security policy does not allow it from here). Use Open video, then save the file from the new tab.\nDownload\nOpen video\nRow 2 · 16:9 · Harbor Coffee Roasters\nDownload\nOpen video\nStart another batch\nClose",
+        "corsProbe": {
+          "error": "TypeError: Failed to fetch"
+        }
+      }
+    },
+    {
+      "name": "D1 the dialog says plainly that the storage server does not allow downloading, and starts no download",
+      "pass": true,
+      "detail": {
+        "downloads": 0
+      }
+    },
+    {
+      "name": "D2 Open video still opens the file and the browser plays it",
+      "pass": true,
+      "detail": {
+        "readyState": 4,
+        "w": 1920,
+        "h": 1080,
+        "duration": 5.013333
+      }
+    },
+    {
+      "name": "E1 after a host reload the dialog leaves \"running\" (Reconnecting, then a stopped state) instead of hanging on a frozen row",
+      "pass": true,
+      "detail": [
+        {
+          "phase": "running",
+          "atSec": 0.8
+        },
+        {
+          "phase": "reconnecting",
+          "atSec": 2.6
+        },
+        {
+          "phase": "lost",
+          "atSec": 26.3
+        }
+      ]
+    },
+    {
+      "name": "E2 it says \"The SmartVideo window restarted; this batch is no longer running there.\"",
+      "pass": true,
+      "detail": "fer\ncta\nphone\nwebsite\nCreate 6 videos\nThis batch stopped\n\nThe SmartVideo window restarted; this batch is no longer running there.\n\nVideos that finished keep their links below. Start a new batch to render the rest; if SmartVideo picks this batch up again, this list updates by itself.\n\n2 rendered · 0 failed · 4 waiting\nRow 1 · 16:9 · Bright Smile Dental\nDownload\nOpen video\nRow 2 · 16:9 · Harbor Coffee Roasters\nDownload\nOpen video\nRow 3 · 16:9 · Summit Roofing Co\nInterrupted\nStart a new batch\nClose"
+    },
+    {
+      "name": "E3 no Cancel button, no \"No such batch.\" anywhere, finished rows keep their links, the frozen row says Interrupted",
+      "pass": true,
+      "detail": [
+        "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+        "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video",
+        "Row 3 · 16:9 · Summit Roofing Co Interrupted"
+      ]
+    },
+    {
+      "name": "E4 \"Start a new batch\" returns to a usable dialog (Create button enabled)",
+      "pass": true,
+      "detail": "Bulk Create\n\nGenerate editable design variations from CSV or TSV data. Map columns to text, image, and color variables, preview one row, then create the batch.\n\nSource: Untitled Design\n\nSpreadsheet format\nOutput\nStatic PNG (original)\nPersonalized video (SmartVideo)\nChoose CSV or TSV file\n6 data rows loaded\nPersonalized video options\nMaster video\nQA master 16:9 (product showcase)\nQA master 9:16 (product showcase)\nGeneration mode\nFree\nHybrid\nFull\n\nFree renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.\n\nAspect ratios\n16:9\n9:16\n1:1\nMap spreadsheet columns to video fields\nBusiness name * · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nHeadline · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nOffer · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nCall to action · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nPhone · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nWebsite · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nExtra contact line · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nLogo image · image\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nProduct image · image\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nService image · image\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nBackground video or image · video\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nAudio track · audio\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nPrimary color · color\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nAccent color · color\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nText color · color\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nCreate 6 videos\nClose"
+    },
+    {
+      "name": "E5 the new batch renders to completion",
+      "pass": true
+    },
+    {
+      "name": "no paid-provider request of any kind (host-level and page-level)",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "batchA": {
+    "batchId": "pm-934afaa680ab52228e2a87ac1941b53a",
+    "items": [
+      {
+        "row": 1,
+        "label": "Bright Smile Dental",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "7be1809db34d592089bea12ebe2cb698ef48c5acd79e5c5f93b0e5a3f8108970"
+      },
+      {
+        "row": 2,
+        "label": "Harbor Coffee Roasters",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "28daa5e31cde04c4f9df9782159ce6fd0bc7415e26eecd0ea090681ad7353d17"
+      },
+      {
+        "row": 3,
+        "label": "Summit Roofing Co",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "1380beca5b0b2cc90be49eb1b4fc25f6e3ccd02cbf64892676783d8632cac1e1"
+      },
+      {
+        "row": 4,
+        "label": "Green Leaf Landscaping",
+        "status": "done",
+        "attempts": 2,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "be34ee95a7ea312562051582dde89a15506f5cbb0e5f209ad8f2e24b30dadd77"
+      },
+      {
+        "row": 5,
+        "label": "Pixel Perfect Print",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "19d37e66e4e8d2cb32322d696e469cc12ca95e4f6e30d9826ca9a8f31a742191"
+      },
+      {
+        "row": 6,
+        "label": "Maple Street Bakery",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "bf6e5e07cc13efc670fdae4098f1accfee12bcc91bef83fc7a9b0a8b8c6de6c6"
+      },
+      {
+        "row": 7,
+        "label": "Northwind Plumbing",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "bbcbc63b7dde97414a4045ae65b4c68ebd6a8dec2642dea5cea6a1dda00657c8"
+      },
+      {
+        "row": 8,
+        "label": "Lotus Yoga Studio",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "87b14d7bde8b8c1f4dba4e5db49d3377062230061e75ec84a185d5fafdb184ea"
+      },
+      {
+        "row": 9,
+        "label": "Ironclad Auto Repair",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "737749342a4a0e1b73cc63acca53b5369c02cafdc7b895ebe9a564016adb6654"
+      },
+      {
+        "row": 10,
+        "label": "Sunrise Realty Group",
+        "status": "done",
+        "attempts": 1,
+        "interruptions": 0,
+        "hasOutput": true,
+        "sha256": "157fbc69bf8ff13ec398f03a2ac9a3ab6384f3d9b59edbf0bc0107a37ff3a91b"
+      }
+    ]
+  },
+  "sinkPuts": 22,
+  "postmillPngEndpointCalls": 0,
+  "hosts": [
+    "",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "js.stripe.com",
+    "localhost:3600",
+    "localhost:4300",
+    "localhost:4600",
+    "localhost:5601",
+    "www.remotion.pro"
+  ],
+  "consoleErrors": [
+    "postmill requestfailed https://js.stripe.com/clover/stripe.js net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/f268b0a6f0fdf2179411f7a5660bad2d.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/f268b0a6f0fdf2179411f7a5660bad2d.jpg csp",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/91190e6527b866b506aab1df9c0ae7fa.jpg csp",
+    "postmill: Loading the image 'http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg' violates the following Content Security Policy directive: \"img-src 'self' data: blob: https:\". The action has been blocked.",
+    "postmill requestfailed http://localhost:4300/uploads/99999999-2222-4333-8444-555555555555/2026/12/16/3f8aa0cf6be632ae2eeb049c384b788a.jpg csp",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "postmill: Connecting to 'https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?download=Bright-Smile-Dental-16x9.mp4' violates the following Content Security Policy directive: \"connect-src 'self' http://localhost:3600   https://plausible.io https://api.stripe.c",
+    "postmill: Fetch API cannot load https://localhost:5601/storage/v1/object/public/personalization-assets/bWkJjcDooGCUh7EFf-row1-16x9.mp4?download=Bright-Smile-Dental-16x9.mp4. Refused to connect because it violates the document's Content Security Policy.",
+    "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:5601/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:5601/node_modules/.vite/deps/@remotion_web-renderer.js?v=2410140b:1929:25)\n    at asyn"
+  ],
+  "finishedAt": "2026-12-16T09:01:27.665Z",
+  "summary": {
+    "passed": 21,
+    "failed": 0
+  }
+}

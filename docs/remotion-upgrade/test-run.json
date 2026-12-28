@@ -1,0 +1,10 @@
+{
+ "recorded": "2026-12-16",
+ "testFiles": 600,
+ "failedFiles": 0,
+ "tests": 6073,
+ "passed": 6063,
+ "failed": 0,
+ "skipped": 10,
+ "note": "Command: npx vitest run src/features/personalization --exclude '**/.claude/**' --exclude '**/node_modules/**' (JSON reporter, run once in full on the final merged branch claude/remotion-upgrade-phase2-179740952425031, after slices vlayers, exportui, designs2, typo2, export2, ui3 and designs3). 600 files, 6073 tests: 6063 passed, 0 failed, 10 skipped. src/lib/captionStudio is not part of this command (slice ui3 recorded 601 files / 6128 passed for src/features/personalization plus src/lib/captionStudio). The coordinator's lint / npm run build were not re-run by this file."
+}

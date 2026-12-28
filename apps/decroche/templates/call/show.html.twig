@@ -1,0 +1,54 @@
+{# A call once hung up: its debrief (written first if still to do), then the transcript. #}
+{% extends 'base.html.twig' %}
+{% block title %}{{ call.scenario.title }}{% endblock %}
+{% block body %}
+{% set scenario = call.scenario %}
+<header class="page-head">
+    <div class="page-head-text">
+        <p class="eyebrow"><time datetime="{{ call.startedAt.format('c') }}">{{ call.startedAt|moment }}</time>{% if not mine %} · {{ call.member.name }}{% endif %}{% if call.isReplay %} · {{ 'call.replay'|trans }}{% endif %}</p>
+        <h1>{{ scenario.title }}</h1>
+        <p class="lead">{{ scenario.persona.name }} · {{ scenario.persona.role }}, {{ scenario.persona.company }}</p>
+    </div>
+    <div class="page-actions">
+        {% if mine and not call.isLive %}
+            <form method="post" action="{{ path('call_start', {id: scenario.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('call-start-' ~ scenario.id) }}"><button class="btn"><twig:Icon name="refresh" />{{ 'call.again'|trans }}</button></form>
+            <twig:DrawForm><button class="btn primary"><twig:Icon name="phone" />{{ 'play.new_call'|trans }}</button></twig:DrawForm>
+        {% else %}
+            <twig:Status :call="call" />
+        {% endif %}
+    </div>
+</header>
+
+{% if call.status.value == 'debriefing' and mine %}
+    {# The coach is still to write the debrief: it starts at once, behind a waiting screen. #}
+    <form method="post" action="{{ path('call_finish', {id: call.id}) }}" data-controller="follow" data-follow-auto-value="true" data-follow-stay-value="true" data-follow-overlay-value="debrief-wait">
+        <input type="hidden" name="_token" value="{{ csrf_token('call-' ~ call.id) }}">
+        <div class="panel waiting" id="debrief-wait" role="status">
+            <span class="loader" aria-hidden="true"><i></i><i></i><i></i></span>
+            <h2>{{ 'call.analysing'|trans }}</h2>
+            <p>{{ 'call.analysing_text'|trans }}</p>
+            {{ include('_steps.html.twig', {retry: true, fallback: 'call.error.debrief_failed'}) }}
+            <noscript><button class="btn primary">{{ 'call.write_debrief'|trans }}</button></noscript>
+        </div>
+    </form>
+{% else %}
+    {{ include('call/_debrief.html.twig') }}
+{% endif %}
+
+<details class="transcript-toggle" {{ call.status.value == 'abandoned' ? 'open' }}>
+    <summary><h2>{{ 'call.transcript'|trans }}</h2><span class="small faint">{{ 'call.transcript_meta'|trans({'%count%': call.sellerTurns, '%minutes%': call.durationMinutes(now)}) }}{% if call.isSpoken %} · {{ 'call.spoken'|trans }}{% endif %}</span></summary>
+    <div class="transcript">
+        {% for line in call.lines %}
+            <div class="{{ line.speaker.value }}">
+                <span class="who">{{ line.isSeller ? (mine ? 'call.you'|trans : call.member.name) : scenario.persona.name }}</span>
+                <div>{{ line.text }}
+                    {% if mine and line.isSeller and not call.isLive %}
+                        <form method="post" action="{{ path('call_replay', {id: call.id, n: loop.index0}) }}" title="{{ 'call.replay_from_here_title'|trans }}"><input type="hidden" name="_token" value="{{ csrf_token('replay-' ~ call.id) }}"><button class="btn ghost sm"><twig:Icon name="rewind" />{{ 'call.replay_from_here'|trans }}</button></form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</details>
+{% if mine %}{{ include('play/_draw_overlay.html.twig') }}{% endif %}
+{% endblock %}

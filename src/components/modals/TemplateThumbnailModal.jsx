@@ -1,4 +1,6 @@
 import { BaseModal } from './BaseModal.jsx';
+import { createUploadPicker } from '../UploadPicker.js';
+import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { supabase } from '../../lib/supabase.js';
 import { ThumbnailService } from '../../lib/thumbnailService.js';
 import { openaiConfig } from '../../lib/config/openaiConfig.js';
@@ -2252,10 +2254,7 @@ export class TemplateThumbnailModal extends BaseModal {
     // dynamic `key_source` returned by the most recent edge-function call.
     const keyBadge = document.createElement('div');
     keyBadge.className = 'thumb-key-badge';
-    const hasUserKey = ThumbnailService.hasUserOpenAIKey();
-    keyBadge.innerHTML = hasUserKey
-      ? `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Uses <strong>your OpenAI key</strong> (set in Settings)`
-      : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Uses <strong>server OpenAI key</strong> · <a href="#" class="thumb-key-link">set yours in Settings</a>`;
+    keyBadge.innerHTML = this._keyBadgeHtml();
     this._panel.appendChild(keyBadge);
     this._keyBadge = keyBadge;
 
@@ -2357,23 +2356,52 @@ export class TemplateThumbnailModal extends BaseModal {
    * Call this from `goGenerate`, `applyRefine`, and `_saveVideoThumbnail`
    * with the `keySource` value returned by the service.
    */
+  /** Which provider the selected image model is billed to: MuAPI or OpenAI. */
+  _keyProvider() {
+    const id = this.model || openaiConfig.defaultConfig.thumbnailModel;
+    // Animated thumbnails go through the OpenAI video route whatever image model is picked.
+    return this.videoThumbEnabled || ThumbnailService.isOpenAIImageModel(id)
+      ? { name: 'OpenAI', hasUserKey: ThumbnailService.hasUserOpenAIKey() }
+      : { name: 'MuAPI', hasUserKey: ThumbnailService.hasUserMuapiKey() };
+  }
+
+  /** "Uses your … key" line shown above the brief; follows the selected model. */
+  _keyBadgeHtml() {
+    const { name, hasUserKey } = this._keyProvider();
+    return hasUserKey
+      ? `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Uses <strong>your ${name} key</strong> (set in Settings)`
+      : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Uses <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">set yours in Settings</a>`;
+  }
+
+  _bindKeyBadgeLink() {
+    this._keyBadge?.querySelector('.thumb-key-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this._openSettingsModal();
+    });
+  }
+
+  /** Re-draw the badge after the model (and so the provider) changed. */
+  _syncKeyBadge() {
+    if (!this._keyBadge) return;
+    this._keyBadge.className = 'thumb-key-badge';
+    this._keyBadge.innerHTML = this._keyBadgeHtml();
+    this._bindKeyBadgeLink();
+  }
+
   _updateKeyBadge(keySource) {
     if (!this._keyBadge) return;
     if (!keySource) return;
-    const hasUserKey = ThumbnailService.hasUserOpenAIKey();
+    const { name, hasUserKey } = this._keyProvider();
     const baseClass = 'thumb-key-badge';
     if (keySource === 'user') {
       this._keyBadge.className = `${baseClass} thumb-key-badge--user`;
-      this._keyBadge.innerHTML = `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Generated with <strong>your OpenAI key</strong> ✓`;
+      this._keyBadge.innerHTML = `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Generated with <strong>your ${name} key</strong> ✓`;
     } else {
       this._keyBadge.className = `${baseClass} thumb-key-badge--server`;
       this._keyBadge.innerHTML = hasUserKey
-        ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
-        : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server OpenAI key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
-      this._keyBadge.querySelector('.thumb-key-link')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        this._openSettingsModal();
-      });
+        ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
+        : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
+      this._bindKeyBadgeLink();
     }
   }
 
@@ -2692,15 +2720,13 @@ export class TemplateThumbnailModal extends BaseModal {
           </div>
         </div>
         <div class="form-section">
-          <label for="thumb-reference-upload">Reference images (multi — up to ${opts.maxReferenceImages})</label>
-          <input type="file" id="thumb-reference-upload" accept="image/png,image/jpeg,image/webp" multiple style="font-size:12px;" />
-          <div style="display:flex; gap:8px; margin-top:8px; align-items:flex-end;">
-            <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
-              <label for="thumb-reference-url" style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-secondary);">Or paste URL</label>
-              <input type="text" id="thumb-reference-url" placeholder="https://..." style="width:100%; min-height:36px; padding:8px 12px; background:var(--bg-panel); border:1px solid var(--border-color); border-radius:var(--border-radius-md); color:var(--text-primary); font-size:13px; font-family:inherit; outline:none; box-sizing:border-box;" />
-            </div>
-            <button type="button" class="thumb-action-btn thumb-action-secondary" id="thumb-reference-url-add">Add URL</button>
-          </div>
+          <label>Reference images (multi — up to ${opts.maxReferenceImages})</label>
+          <div id="thumb-reference-picker-slot"></div>
+          ${apiKeyManager.getMuapiKey() ? '' : `
+          <div style="margin-top:8px;">
+            <label for="thumb-reference-upload" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">Or upload from this device (no MuAPI key needed)</label>
+            <input type="file" id="thumb-reference-upload" accept="image/png,image/jpeg,image/webp" multiple style="font-size:12px;margin-top:4px;" />
+          </div>`}
           ${this._renderReferenceImageList()}
         </div>
       ` : ''}
@@ -2892,6 +2918,7 @@ export class TemplateThumbnailModal extends BaseModal {
     const videoToggle = container.querySelector('#thumb-video-toggle');
     videoToggle.addEventListener('change', (e) => {
       this.videoThumbEnabled = e.target.checked;
+      this._syncKeyBadge();
       this._refreshPanel();
     });
 
@@ -2947,7 +2974,13 @@ export class TemplateThumbnailModal extends BaseModal {
     bindSelect('#thumb-background', 'background', 'controls');
     bindSelect('#thumb-moderation', 'moderation', 'controls');
     bindSelect('#thumb-format', 'outputFormat', 'controls');
-    bindSelect('#thumb-n-candidates', 'n', 'this');
+    // The count is a number (the button reads "Generate N Thumbnails") and the
+    // button is drawn from it, so redraw after a change or the label goes stale.
+    container.querySelector('#thumb-n-candidates')?.addEventListener('change', (e) => {
+      const n = parseInt(e.target.value, 10);
+      this.n = Number.isFinite(n) && n > 0 ? n : this.n;
+      this._refreshPanel();
+    });
     bindSelect('#thumb-input-fidelity', 'inputFidelity', 'this');
 
     // Model selection — opens split-pane dropdown.
@@ -2964,6 +2997,7 @@ export class TemplateThumbnailModal extends BaseModal {
           selectedModel: this.model,
           onSelect: (model) => {
             this.model = model.id;
+            this._syncKeyBadge();
             this._refreshPanel();
           },
         });
@@ -2999,34 +3033,43 @@ export class TemplateThumbnailModal extends BaseModal {
       storeSelect.addEventListener('change', (e) => { this.storeResponses = e.target.value === 'true'; });
     }
 
-    // Reference image upload
+    // Reference images use the same picker as the other studios (upload,
+    // recent uploads, Asset Library and pasted links). A pick is added to the
+    // list below, which keeps the remove button and purpose tag per image.
+    const pickerSlot = container.querySelector('#thumb-reference-picker-slot');
+    if (pickerSlot) {
+      const refOpts = openaiConfig.getThumbnailOutputSettings();
+      const room = Math.max(1, refOpts.maxReferenceImages - this.referenceImages.length);
+      // The picker positions its popover against this element, so it must not scroll (or clip) with the
+      // drawer body: use the drawer itself when there is one.
+      const pickerHost = this._panel || container.closest('.studio-thumb-panel') || container;
+      this._refPickerPanel?.remove();
+      const picker = createUploadPicker({
+        anchorContainer: pickerHost,
+        maxImages: room,
+        acceptVideo: false,
+        acceptDocuments: false,
+        singleLabel: 'Reference image',
+        multiLabel: 'Reference images',
+        onSelect: ({ assets = [] }) => {
+          for (const a of assets) {
+            if (this.referenceImages.length >= refOpts.maxReferenceImages) break;
+            if (!a.url || this.referenceImages.some((r) => r.source === 'url' && r.value === a.url)) continue;
+            this.referenceImages.push({ source: 'url', value: a.url, name: a.name || a.url, purpose: 'content' });
+          }
+          this.referenceImage = this.referenceImages[0] || null;
+          this._refreshPanel();
+        },
+      });
+      pickerSlot.appendChild(picker.trigger);
+      pickerHost.appendChild(picker.panel);
+      this._refPickerPanel = picker.panel;
+    }
+    // Without a MuAPI key the shared picker cannot store an upload, so keep a device upload that works
+    // with the generator's own credentials (OpenAI file, falling back to base64).
     const refInput = container.querySelector('#thumb-reference-upload');
     if (refInput) {
       refInput.addEventListener('change', (e) => this._handleReferenceUpload(e));
-    }
-    // URL reference input
-    const refUrlInput = container.querySelector('#thumb-reference-url');
-    const refUrlAddBtn = container.querySelector('#thumb-reference-url-add');
-    const addUrlRef = () => {
-      const url = refUrlInput?.value?.trim() || '';
-      if (!url) return;
-      const opts = openaiConfig.getThumbnailOutputSettings();
-      if (this.referenceImages.length >= opts.maxReferenceImages) return;
-      this.referenceImages.push({ source: 'url', value: url, name: url, purpose: 'content' });
-      this.referenceImage = this.referenceImages[0] || null;
-      if (refUrlInput) refUrlInput.value = '';
-      this._refreshPanel();
-    };
-    if (refUrlAddBtn) {
-      refUrlAddBtn.addEventListener('click', addUrlRef);
-    }
-    if (refUrlInput) {
-      refUrlInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addUrlRef();
-        }
-      });
     }
     // Legacy single-clear button (for the old UI rendering path).
     container.querySelectorAll('.thumb-remove-ref').forEach((btn) => {
@@ -3162,29 +3205,23 @@ export class TemplateThumbnailModal extends BaseModal {
   async _handleReferenceUpload(e) {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    const opts = openaiConfig.getThumbnailOutputSettings();
-    const maxImages = opts.maxReferenceImages;
+    const maxImages = openaiConfig.getThumbnailOutputSettings().maxReferenceImages;
     for (const file of files) {
       if (this.referenceImages.length >= maxImages) break;
       try {
         // Upload to OpenAI Files API via the edge function so we get a file_id.
         const { id } = await this.thumbnailService.uploadReferenceFile(file, 'vision');
         this.referenceImages.push({ source: 'fileId', value: id, name: file.name, purpose: 'content' });
-      } catch (err) {
-        // Fallback to base64 if the file upload fails.
+      } catch {
+        // Fall back to base64 if the file upload fails.
         const b64 = await new Promise((resolve) => {
           const reader = new FileReader();
-          reader.onload = () => {
-            const dataUrl = String(reader.result || '');
-            resolve(dataUrl.split(',')[1] || '');
-          };
+          reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
           reader.readAsDataURL(file);
         });
         this.referenceImages.push({ source: 'b64', value: b64, name: file.name, purpose: 'content' });
       }
     }
-    // Keep `referenceImage` as a legacy alias pointing at the first one for
-    // the refine flow, so existing code that expects a single reference still works.
     this.referenceImage = this.referenceImages[0] || null;
     this._refreshPanel();
   }
@@ -3598,6 +3635,9 @@ export class TemplateThumbnailModal extends BaseModal {
       referenceImageB64: this.referenceImages.length > 0
         ? [selected.b64_json, ...this.referenceImages.filter((r) => r.source === 'b64').map((r) => r.value)]
         : [selected.b64_json],
+      referenceImageUrl: this.referenceImages
+        .filter((r) => r.source === 'url')
+        .map((r) => r.value),
       referenceImageFileId: this.referenceImages
         .filter((r) => r.source === 'fileId')
         .map((r) => r.value),

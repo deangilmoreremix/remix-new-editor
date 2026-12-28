@@ -1,0 +1,362 @@
+{
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 9302,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 706,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 990,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32707,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 928,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5911,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 19.5,
+      "right": 97.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 103.1,
+      "right": 230.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast,",
+      "left": 19.5,
+      "right": 73.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "friendly",
+      "left": 78.4,
+      "right": 164.1,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "repairs",
+      "left": 168.7,
+      "right": 245.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 18.8,
+      "right": 229.8,
+      "top": 329.1,
+      "bottom": 363.1,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast, friendly repairs",
+      "left": 18.8,
+      "right": 267.1,
+      "top": 370.8,
+      "bottom": 400.8,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5344/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4a pick a design (recommended, add on top)",
+   "ok": true,
+   "ms": 3353,
+   "detail": {
+    "id": "design-rec-rve-animated-list",
+    "added": "ADDED TO YOUR VIDEO | Animated Bullets | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on th"
+   }
+  },
+  {
+   "step": "4b manual edit (drag headline up/left in the live editor)",
+   "ok": true,
+   "ms": 2987,
+   "detail": {
+    "dx": 44.5,
+    "dy": -61.8,
+    "workaround": null
+   }
+  },
+  {
+   "step": "4c1 before: scrub the preview, measure headline vs design, read the quality panel",
+   "ok": true,
+   "ms": 8650,
+   "detail": {
+    "overlapBefore": [
+     {
+      "f": 0.55,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0.404,
+      "hits": [
+       "friendly x https://acme-plumbing.example 33%",
+       "repairs x https://acme-plumbing.example 40%"
+      ]
+     },
+     {
+      "f": 0.65,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0.404,
+      "hits": [
+       "friendly x https://acme-plumbing.example 33%",
+       "repairs x https://acme-plumbing.example 40%"
+      ]
+     },
+     {
+      "f": 0.75,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0.404,
+      "hits": [
+       "friendly x https://acme-plumbing.example 33%",
+       "repairs x https://acme-plumbing.example 40%"
+      ]
+     },
+     {
+      "f": 0.85,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0.404,
+      "hits": [
+       "friendly x https://acme-plumbing.example 33%",
+       "repairs x https://acme-plumbing.example 40%"
+      ]
+     }
+    ],
+    "designCollisionIssues": [
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “https://acme-plumbing.example” where “friendly” sits (33% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. Text inside a design runs into other text or a layer y",
+      "fix": true
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “https://acme-plumbing.example” where “repairs” sits (40% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. Text inside a design runs into other text or a layer yo",
+      "fix": true
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “20% off this week” where a picture sits (39% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. Text inside a design runs into other text or a layer you placed, as",
+      "fix": false
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “https://acme-plumbing.example” where “acme-plumbing.example” sits (27% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. Text inside a design runs into other text",
+      "fix": false
+     }
+    ],
+    "status": "NEEDS ADJUSTMENT"
+   }
+  },
+  {
+   "step": "4c2 Apply all safe corrections (real click) shows the preview of the move, nothing moves yet",
+   "ok": true,
+   "ms": 1411,
+   "detail": {
+    "text": "Move your text clear of the design? | You placed this layer yourself, so nothing moves until you say so. Grey is what the design draws, red is where your text is now, green is where it would go. Undo puts it back. | Headline would move up 9%, by the smallest amount that clears the design. Size and text stay the same. | The design “Animated Bullets” draws “https://acme-plumbing.example” where “friendly” sits (33% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. | MOVE IT | KEEP MY PLACEMENT",
+    "thumbs": 1,
+    "headlineMovedBeforeConfirm": false
+   }
+  },
+  {
+   "step": "4c3 confirm (\"Move it\"): overlap gone at every sampled time, headline still inside the frame",
+   "ok": true,
+   "ms": 8793,
+   "detail": {
+    "moved": {
+     "dx": 0,
+     "dy": -44.9
+    },
+    "overlapAfter": [
+     {
+      "f": 0.55,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0,
+      "hits": []
+     },
+     {
+      "f": 0.65,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0,
+      "hits": []
+     },
+     {
+      "f": 0.75,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0,
+      "hits": []
+     },
+     {
+      "f": 0.85,
+      "mine": 3,
+      "design": 3,
+      "worstRatio": 0,
+      "hits": []
+     }
+    ],
+    "outOfFrame": [],
+    "done": "Headline moved up 9%.\nUNDO\nOK"
+   }
+  },
+  {
+   "step": "4c4 the quality panel no longer reports the collision",
+   "ok": true,
+   "ms": 8907,
+   "detail": {
+    "issues": [
+     "subject-unknown",
+     "baked-in-unknown",
+     "rights-unverified",
+     "text-contrast-bright",
+     "text-contrast-bright",
+     "design-collision",
+     "design-collision"
+    ],
+    "remainingDesignCollisions_otherLayers": [
+     "ADJUST\nThe design “Animated Bullets” draws “20% off this week” where a picture sits (39% of the smaller line). Move your layer away from the design, shorten the",
+     "ADJUST\nThe design “Animated Bullets” draws “https://acme-plumbing.example” where “acme-plumbing.example” sits (27% of the smaller line). Move your layer away fr"
+    ],
+    "headlineCollisionStillReported": false
+   }
+  },
+  {
+   "step": "4c5 Undo restores the headline exactly (and the overlap), then redo by applying again",
+   "ok": true,
+   "ms": 3813,
+   "detail": {
+    "restored": true,
+    "back": {
+     "x": 63.3,
+     "y": 311
+    },
+    "boxBefore": {
+     "x": 63.3,
+     "y": 311
+    },
+    "overlapAfterUndo": {
+     "mine": 3,
+     "design": 3,
+     "worstRatio": 0.404,
+     "hits": [
+      "friendly x https://acme-plumbing.example 33%",
+      "repairs x https://acme-plumbing.example 40%"
+     ]
+    }
+   }
+  },
+  {
+   "step": "4c6 cancel path: \"Keep my placement\" leaves the headline where the customer put it",
+   "ok": true,
+   "ms": 1715,
+   "detail": {
+    "kept": true
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "workarounds": []
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "hubText": "AI MEDIA | No AI studios connected | Add a provider key and its studio appears here, ready to generate images, video and audio. | Connect a provider",
+  "queue": "ady | Failed | No renders yet | Generate an image, video or audio clip in any studio and it shows up here. | Open a studio",
+  "openai": "tile styles, strong world knowledge, accurate text, and prompt-driven edits. | Configure OpenAI | Visit website | WHAT YOU CAN DO | gpt-image-1 powers image generation in ChatGPT | Natively multimodal: text + image inputs | Generate and edit existing images by prompt | Text-to-speech voices for narration & audio | Strong instruction-following and world knowledge | Credentials are encrypted at rest and never leave your workspace.",
+  "stock-icons": "",
+  "stock-photos": "",
+  "stockIconsAfterSearch": "Couldn't reach Iconify | Check the API key/configuration. (iconify request failed (network or invalid response)) | Try again",
+  "apiCalls": [],
+  "reqFail": [],
+  "errors": []
+}

@@ -8,6 +8,8 @@ const SHAPE_LABELS: Record<string, string> = {
   '9:16': 'Reels / TikTok / Shorts (9:16)',
   '1:1': 'Feed post (1:1)',
   '4:5': 'Feed portrait (4:5)',
+  '4:3': 'Classic / tablet (4:3)',
+  '21:9': 'Ultra-wide / cinematic (21:9)',
 }
 
 /**

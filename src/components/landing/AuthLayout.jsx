@@ -242,6 +242,14 @@ export async function clearClerkSession({ reload = true } = {}) {
       'openai_key_hash',
       'videodb_key',
       'videodb_key_hash',
+      // The stock-media keys were missing here, so signing out dropped them (every key in apiKeyManager's KEY_STORAGE is kept).
+      'pexels_key',
+      'pexels_key_hash',
+      'pixabay_key',
+      'pixabay_key_hash',
+      // What this browser has exchanged with the account (src/lib/apiKeySync.js): losing it would make the next sign-in
+      // treat every key as new.
+      'sv_keys_sync',
       'muapi_history',
     ];
     const preservedSessionKeys = ['setup_popup_shown'];

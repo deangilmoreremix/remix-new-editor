@@ -1,0 +1,152 @@
+[
+ {
+  "id": "ar-cta",
+  "aspect": "16:9",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   421,
+   511
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 76418
+ },
+ {
+  "id": "ar-cta",
+  "aspect": "9:16",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   245,
+   506
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 111762
+ },
+ {
+  "id": "he-cta",
+  "aspect": "16:9",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   410,
+   501
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 82391
+ },
+ {
+  "id": "he-cta",
+  "aspect": "9:16",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   233,
+   462
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 109943
+ },
+ {
+  "id": "ar-cta-spaced",
+  "aspect": "16:9",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   382,
+   429,
+   480,
+   569
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 83812
+ },
+ {
+  "id": "ar-cta-spaced",
+  "aspect": "9:16",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   587,
+   724,
+   245,
+   506
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 121536
+ },
+ {
+  "id": "ar-headline",
+  "aspect": "16:9",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   321,
+   451
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 178822
+ },
+ {
+  "id": "ar-headline",
+  "aspect": "9:16",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   258,
+   656
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 288936
+ },
+ {
+  "id": "ar-headline-paren",
+  "aspect": "16:9",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   339,
+   458,
+   586
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 149638
+ },
+ {
+  "id": "ar-headline-paren",
+  "aspect": "9:16",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   480,
+   258,
+   650
+  ],
+  "exportIdenticalToAsciiInput": true,
+  "exportBytes": 261854
+ },
+ {
+  "id": "en-cta",
+  "aspect": "16:9",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   426,
+   517
+  ],
+  "exportIdenticalToAsciiInput": false,
+  "exportBytes": 77678
+ },
+ {
+  "id": "en-cta",
+  "aspect": "9:16",
+  "groupsLeftToRight": true,
+  "asciiInputGroupsLeftToRight": true,
+  "x": [
+   439,
+   691
+  ],
+  "exportIdenticalToAsciiInput": false,
+  "exportBytes": 111814
+ }
+]

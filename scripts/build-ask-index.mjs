@@ -255,7 +255,9 @@ for (const track of fs.existsSync(acRoot) ? fs.readdirSync(acRoot).sort() : []) 
 // ── write / check ────────────────────────────────────────────────────────────
 const byKind = {};
 chunks.forEach((c) => { byKind[c.kind] = (byKind[c.kind] || 0) + 1; });
-const json = `${JSON.stringify({ meta: { generatedBy: 'scripts/build-ask-index.mjs', chunkCount: chunks.length, byKind }, chunks })}\n`;
+// One chunk per line, and no totals in the file: two branches that add different chunks then merge without conflicts.
+// (A single 3.8 MB line, or a chunkCount that every change edits, made every parallel branch conflict.) Counts are printed below instead.
+const json = `{"meta":{"generatedBy":"scripts/build-ask-index.mjs"},\n"chunks":[\n${chunks.map((c) => JSON.stringify(c)).join(',\n')}\n]}\n`;
 
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';

@@ -63,6 +63,7 @@
 "use client";
 
 import React from "react";
+import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 import { useCurrentFrame, spring, useVideoConfig } from "remotion";
 
 export type GalleryGridCell = {
@@ -163,6 +164,7 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({
                 ...(hasContent ? { position: "relative" as const, overflow: "hidden" as const } : null),
               }}
             >
+              <ExportGroupMarker />
               {hasContent ? cell.content : null}
             </div>
           );

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, or, sql, type SQLWrapper } from "drizzle-orm";
 import type { LastContactFilter } from "./boardViews";
 import { draftInOrg } from "./records";
 import { db } from "@/lib/db";
@@ -17,6 +17,7 @@ import {
   crmMeetings,
   crmPersonContactPolicies,
   crmPipelines,
+  crmRecordTasks,
   crmRecords,
   crmReferrals,
   crmSendAttempts,
@@ -33,14 +34,19 @@ import { emailOutreachRowToMessageInput } from "./outreachHistory";
 import { CrmNotFoundError } from "./repository";
 import { crmDueState } from "./stateMachine";
 import { FOLLOW_UP_EVENT, followUpFromEventData, isFollowUpNoteCurrent, type FollowUpNote } from "./followUpNote";
-import type { CrmActionGroup } from "./actionGroups";
+import { nextStepWhyLabel, type CrmActionGroup } from "./actionGroups";
 import { referralsWithEmailOptions } from "./referrals";
 import type { ReferralSummary } from "./referralTypes";
-import { crmActionableSql, crmActionGroupSql } from "./actionGroups.server";
+import { crmActionableSql, crmActionGroupSql, crmStuckDaysSql } from "./actionGroups.server";
+import { stuckLabel, type CrmActionRowDealFields, type CrmRecordDealFields } from "./dealFields";
+import { listDealFields } from "./dealFields.server";
+import { calendarEvents, callRecordings } from "@/lib/meetings/schema";
+import { listRecordTasks } from "./tasks";
 import { currentOrganizationId, inOrg } from "@/lib/tenancy/scope";
 import { callSessions } from "@/lib/calls/schema";
 import { TERMINAL_CALL_STATUSES } from "@/lib/calls/contract";
 import { isCallFollowUpRecord, lastCallOf, type LastCall } from "./lastCall";
+import { CALL_REQUESTED_STAGE_KEY, callRequestedActionLabel } from "./callRequested";
 
 /**
  * LinkedIn outreach predates the CRM: the invitation note, the acceptance
@@ -155,6 +161,10 @@ export type CrmActionFilters = {
   sequenceId?: string;
   /** One of the queue's action groups; filtered in SQL, so the total stays exact. */
   actionGroup?: CrmActionGroup;
+  /** One pipeline's records; omitted = every pipeline. */
+  pipelineId?: string;
+  /** The owner filter, already resolved ("me" → the viewer; boardViews.ts resolveOwnerFilter). Null/omitted = everyone. */
+  owner?: CrmOwnerCondition | null;
   /** Case-insensitive match on the person's name or email, or their company's name. */
   search?: string;
   error?: boolean;
@@ -164,6 +174,17 @@ export type CrmActionFilters = {
   limit?: number;
   offset?: number;
 };
+
+export type CrmOwnerCondition = { kind: "unassigned" } | { kind: "user"; userId: string };
+
+/** The pipeline and owner filters, shared by the list and the group counts. */
+function pipelineOwnerConditions(input: { pipelineId?: string; owner?: CrmOwnerCondition | null }) {
+  return [
+    input.pipelineId ? eq(crmRecords.pipelineId, input.pipelineId) : undefined,
+    input.owner?.kind === "unassigned" ? isNull(crmRecords.ownerUserId)
+      : input.owner?.kind === "user" ? eq(crmRecords.ownerUserId, input.owner.userId) : undefined,
+  ];
+}
 
 /** `lastContact` on the greatest of last inbound/outbound; a record with neither matches only "any". */
 function lastContactCondition(filter: LastContactFilter | undefined) {
@@ -207,16 +228,21 @@ function personSearchCondition(search: string) {
       where search_company.id = ${people.companyId} and search_company.name ilike ${pattern}))`;
 }
 
-/** How many records the Action required queue holds in each action group. */
-export async function countCrmActionGroups(): Promise<Record<CrmActionGroup, number>> {
+/** How many records the Action required queue holds in each action group, under the pipeline and owner filters. */
+export async function countCrmActionGroups(
+  filters: { pipelineId?: string; owner?: CrmOwnerCondition | null } = {},
+): Promise<Record<CrmActionGroup, number>> {
   // Over an aliased subquery: grouping by the CASE itself fails, because
   // Drizzle prints its columns unqualified in SELECT and qualified in GROUP BY.
-  const r = { id: sql`r.id`, workflowState: sql`r.workflow_state`, nextActionAt: sql`r.next_action_at` };
+  const r = { id: sql`r.id`, workflowState: sql`r.workflow_state`, nextActionAt: sql`r.next_action_at`, pipelineId: sql`r.pipeline_id` };
+  const pipelineCondition = filters.pipelineId ? sql` and r.pipeline_id = ${filters.pipelineId}` : sql``;
+  const ownerCondition = filters.owner?.kind === "unassigned" ? sql` and r.owner_user_id is null`
+    : filters.owner?.kind === "user" ? sql` and r.owner_user_id = ${filters.owner.userId}` : sql``;
   const rows = (await db.execute(sql`select grp, count(*)::int as total from (
       select ${crmActionGroupSql(r)} as grp from crm_records r
-       where r.organization_id = ${currentOrganizationId()} and ${crmActionableSql(r)}
+       where r.organization_id = ${currentOrganizationId()} and ${crmActionableSql(r)}${pipelineCondition}${ownerCondition}
     ) grouped group by grp`)) as unknown as { grp: CrmActionGroup | null; total: number }[];
-  const counts = { reply: 0, follow_up: 0, classification: 0, next_step: 0, meeting_outcome: 0, referral: 0, problem: 0 } satisfies Record<CrmActionGroup, number>;
+  const counts = { reply: 0, follow_up: 0, classification: 0, task: 0, stuck: 0, next_step: 0, meeting_outcome: 0, whatsapp_group: 0, referral: 0, problem: 0 } satisfies Record<CrmActionGroup, number>;
   for (const row of rows) if (row.grp) counts[row.grp] = Number(row.total);
   return counts;
 }
@@ -270,6 +296,40 @@ export async function loadLastCalls(personIds: readonly string[]): Promise<Map<s
   return byPerson;
 }
 
+/**
+ * Each record's newest sequence run — the active one, or the sequence an
+ * exhausted record finished, which the active-run read cannot supply once the
+ * run is completed — with how many follow-ups it has, how many went out (the
+ * card's progress dashes) and when the last one did. What happens when
+ * nothing is left is the record's stage's (crm_subcategories.when_quiet). The
+ * queue's "why it is here" label and the MCP `followUps` read it.
+ */
+export function newestRunSummaries(recordIds: SQLWrapper | readonly string[]) {
+  return db.selectDistinctOn([crmSequenceRuns.crmRecordId], {
+        recordId: crmSequenceRuns.crmRecordId,
+        status: crmSequenceRuns.status,
+        sequenceName: crmSequences.name,
+        followUpsTotal: sql<number>`(select count(*)::int from crm_sequence_steps total_step
+          where total_step.sequence_version_id = ${crmSequenceRuns.sequenceVersionId} and total_step.step_type = 'follow_up')`,
+        followUpsSent: sql<number>`(select count(*)::int from crm_sequence_step_runs sent_run
+          join crm_sequence_steps sent_step on sent_step.id = sent_run.sequence_step_id
+          where sent_run.sequence_run_id = ${crmSequenceRuns.id} and sent_run.status = 'sent' and sent_step.step_type = 'follow_up')`,
+        // Skipped (a before-meeting step with no meeting ahead, a stale draft)
+        // or cancelled: the run can finish without them having gone out.
+        followUpsSkipped: sql<number>`(select count(*)::int from crm_sequence_step_runs skipped_run
+          join crm_sequence_steps skipped_step on skipped_step.id = skipped_run.sequence_step_id
+          where skipped_run.sequence_run_id = ${crmSequenceRuns.id} and skipped_run.status in ('skipped', 'cancelled', 'failed') and skipped_step.step_type = 'follow_up')`,
+        // When the last follow-up of the run went out (the label "last on 12 Dec").
+        followUpsLastSentAt: sql<Date | null>`(select max(sent_at_run.updated_at) from crm_sequence_step_runs sent_at_run
+          join crm_sequence_steps sent_at_step on sent_at_step.id = sent_at_run.sequence_step_id
+          where sent_at_run.sequence_run_id = ${crmSequenceRuns.id} and sent_at_run.status = 'sent' and sent_at_step.step_type = 'follow_up')`,
+      })
+        .from(crmSequenceRuns)
+        .innerJoin(crmSequences, eq(crmSequences.id, crmSequenceRuns.sequenceId))
+        .where(inArray(crmSequenceRuns.crmRecordId, recordIds))
+        .orderBy(crmSequenceRuns.crmRecordId, desc(crmSequenceRuns.createdAt));
+}
+
 export async function listCrmActions(input: CrmActionFilters = {}) {
   const limit = Math.max(1, Math.min(200, Math.floor(input.limit ?? 50)));
   const offset = Math.max(0, Math.floor(input.offset ?? 0));
@@ -295,6 +355,7 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
     input.channels?.length ? inArray(crmRecords.activeChannel, input.channels) : undefined,
     lastContactCondition(input.lastContact),
     input.actionGroup ? sql`${actionGroup} = ${input.actionGroup}` : undefined,
+    ...pipelineOwnerConditions(input),
     input.search?.trim() ? personSearchCondition(input.search) : undefined,
     input.overdue ? sql`${crmRecords.nextActionAt} <= now()` : undefined,
     input.dueAfter ? sql`${crmRecords.nextActionAt} >= ${input.dueAfter}` : undefined,
@@ -347,10 +408,11 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
   const pagePersonIds = db.select({ personId: crmRecords.personId }).from(crmRecords)
     .innerJoin(people, eq(people.id, crmRecords.personId))
     .where(pageWhere).orderBy(...orderBy).limit(limit).offset(offset);
-  // The meeting each row asks "Did they show up?" about: over, unanswered,
-  // not cancelled (the oldest first, which is the one to answer first).
+  // The meeting each row asks "What happened in the meeting?" about: over,
+  // unanswered, not cancelled (the oldest first, which is the one to answer first).
   const dueMeetingsRead = db.selectDistinctOn([crmMeetings.crmRecordId], {
     recordId: crmMeetings.crmRecordId, id: crmMeetings.id, startAt: crmMeetings.startAt, endAt: crmMeetings.endAt,
+    recordingId: crmMeetings.recordingId,
   }).from(crmMeetings)
     .where(and(
       inOrg(crmMeetings),
@@ -360,17 +422,68 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
       sql`${crmMeetings.endAt} <= now()`,
     ))
     .orderBy(crmMeetings.crmRecordId, asc(crmMeetings.startAt));
-  // The newest referral nobody has decided on, per row (src/lib/crm/referrals.ts).
+  // The latest meeting already over, per row (booked, answered or not), with its recording.
+  const lastMeetingsRead = db.selectDistinctOn([crmMeetings.crmRecordId], {
+    recordId: crmMeetings.crmRecordId, startAt: crmMeetings.startAt, outcome: crmMeetings.outcome,
+    recordingUrl: sql<string | null>`coalesce(${callRecordings.shareUrl}, ${callRecordings.url})`,
+  }).from(crmMeetings)
+    .leftJoin(callRecordings, and(eq(callRecordings.id, crmMeetings.recordingId), inOrg(callRecordings)))
+    .where(and(
+      inOrg(crmMeetings),
+      inArray(crmMeetings.crmRecordId, pageRecordIds),
+      eq(crmMeetings.status, "booked"),
+      sql`${crmMeetings.endAt} <= now()`,
+    ))
+    .orderBy(crmMeetings.crmRecordId, desc(crmMeetings.startAt));
+  // The earliest meeting still ahead, per row: shown as a badge.
+  const nextMeetingsRead = db.selectDistinctOn([crmMeetings.crmRecordId], {
+    recordId: crmMeetings.crmRecordId, id: crmMeetings.id, startAt: crmMeetings.startAt, endAt: crmMeetings.endAt,
+    meetingUrl: calendarEvents.meetingUrl,
+  }).from(crmMeetings)
+    .leftJoin(calendarEvents, and(eq(calendarEvents.id, crmMeetings.calendarEventId), inOrg(calendarEvents)))
+    .where(and(
+      inOrg(crmMeetings),
+      inArray(crmMeetings.crmRecordId, pageRecordIds),
+      eq(crmMeetings.status, "booked"),
+      isNull(crmMeetings.outcome),
+      sql`${crmMeetings.endAt} > now()`,
+    ))
+    .orderBy(crmMeetings.crmRecordId, asc(crmMeetings.startAt));
+  // The newest referral nobody has decided on, per row (src/lib/crm/referrals.ts),
+  // and how many are pending in all: a reply that copies in three people has three.
   const pendingReferralsRead = db.selectDistinctOn([crmReferrals.crmRecordId], {
     recordId: crmReferrals.crmRecordId, id: crmReferrals.id, name: crmReferrals.name, email: crmReferrals.email,
-    phone: crmReferrals.phone, linkedinUrl: crmReferrals.linkedinUrl, role: crmReferrals.role, status: crmReferrals.status,
+    phone: crmReferrals.phone, linkedinUrl: crmReferrals.linkedinUrl, role: crmReferrals.role, status: crmReferrals.status, kind: crmReferrals.kind,
+    pendingCount: sql<number>`(count(*) over (partition by ${crmReferrals.crmRecordId}))::int`,
   }).from(crmReferrals)
     .where(and(inOrg(crmReferrals), inArray(crmReferrals.crmRecordId, pageRecordIds), eq(crmReferrals.status, "pending")))
     .orderBy(crmReferrals.crmRecordId, desc(crmReferrals.createdAt));
-  const [rows, totals, messages, classifications, runs, drafts, policies, stageCounts, lastRuns, dueMeetings, groupCounts, pendingReferrals] = await Promise.all([
-    db.select({ record: crmRecords, person: personListColumns, company: companies, subcategory: crmSubcategories, stage: pipelineStage })
+  // Each row's open tasks: how many, and the next one due (src/lib/crm/tasks.ts).
+  const openTaskCountsRead = db.select({ recordId: crmRecordTasks.crmRecordId, total: count() }).from(crmRecordTasks)
+    .where(and(inOrg(crmRecordTasks), inArray(crmRecordTasks.crmRecordId, pageRecordIds), eq(crmRecordTasks.status, "open")))
+    .groupBy(crmRecordTasks.crmRecordId);
+  const nextTasksRead = db.selectDistinctOn([crmRecordTasks.crmRecordId], {
+    recordId: crmRecordTasks.crmRecordId, id: crmRecordTasks.id, title: crmRecordTasks.title, dueAt: crmRecordTasks.dueAt,
+  }).from(crmRecordTasks)
+    .where(and(inOrg(crmRecordTasks), inArray(crmRecordTasks.crmRecordId, pageRecordIds), eq(crmRecordTasks.status, "open")))
+    .orderBy(crmRecordTasks.crmRecordId, asc(crmRecordTasks.dueAt), asc(crmRecordTasks.id));
+  const [rows, totals, messages, classifications, runs, drafts, policies, stageCounts, lastRuns, dueMeetings, groupCounts, pendingReferrals, nextMeetings, openTaskCounts, nextTasks, lastMeetings] = await Promise.all([
+    db.select({
+      record: crmRecords,
+      person: personListColumns,
+      company: companies,
+      subcategory: crmSubcategories,
+      stage: pipelineStage,
+      pipeline: { id: crmPipelines.id, name: crmPipelines.name, aiMovesStages: crmPipelines.aiMovesStages },
+      // Days in the stage when the record is stuck past its stage's limit, else null.
+      stuckDays: crmStuckDaysSql({ id: crmRecords.id, stageEnteredAt: crmRecords.stageEnteredAt }),
+      // The queue group, so the label agrees with it (a record parked with
+      // "Follow up later" keeps an older referral or meeting off its label).
+      group: actionGroup,
+    })
       .from(crmRecords)
       .innerJoin(people, eq(people.id, crmRecords.personId))
+      .innerJoin(crmPipelines, eq(crmPipelines.id, crmRecords.pipelineId))
       .leftJoin(companies, eq(companies.id, people.companyId))
       .leftJoin(crmSubcategories, eq(crmSubcategories.id, crmRecords.subcategoryId))
       .where(pageWhere)
@@ -406,31 +519,7 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
         .innerJoin(people, eq(people.id, crmRecords.personId))
         .where(and(...baseConditions, stagesCondition)).groupBy(pipelineStage)
       : Promise.resolve([]),
-    // The record's newest run — the active one, or the sequence an exhausted
-    // record finished, which the active-run read cannot supply once the run
-    // is completed — with how many follow-ups it has and how many went out
-    // (the card's progress dashes).
-    pipeline
-      ? db.selectDistinctOn([crmSequenceRuns.crmRecordId], {
-        recordId: crmSequenceRuns.crmRecordId,
-        status: crmSequenceRuns.status,
-        sequenceName: crmSequences.name,
-        followUpsTotal: sql<number>`(select count(*)::int from crm_sequence_steps total_step
-          where total_step.sequence_version_id = ${crmSequenceRuns.sequenceVersionId} and total_step.step_type = 'follow_up')`,
-        followUpsSent: sql<number>`(select count(*)::int from crm_sequence_step_runs sent_run
-          join crm_sequence_steps sent_step on sent_step.id = sent_run.sequence_step_id
-          where sent_run.sequence_run_id = ${crmSequenceRuns.id} and sent_run.status = 'sent' and sent_step.step_type = 'follow_up')`,
-        // Skipped (a before-meeting step with no meeting ahead, a stale draft)
-        // or cancelled: the run can finish without them having gone out.
-        followUpsSkipped: sql<number>`(select count(*)::int from crm_sequence_step_runs skipped_run
-          join crm_sequence_steps skipped_step on skipped_step.id = skipped_run.sequence_step_id
-          where skipped_run.sequence_run_id = ${crmSequenceRuns.id} and skipped_run.status in ('skipped', 'cancelled', 'failed') and skipped_step.step_type = 'follow_up')`,
-      })
-        .from(crmSequenceRuns)
-        .innerJoin(crmSequences, eq(crmSequences.id, crmSequenceRuns.sequenceId))
-        .where(inArray(crmSequenceRuns.crmRecordId, pageRecordIds))
-        .orderBy(crmSequenceRuns.crmRecordId, desc(crmSequenceRuns.createdAt))
-      : Promise.resolve([]),
+    newestRunSummaries(pageRecordIds),
     dueMeetingsRead,
     // Under every filter except the Stage filter (`stages`), so each stage
     // shows a count whether or not it is selected.
@@ -440,7 +529,13 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
         .where(and(...baseConditions, stageCondition, statusesCondition)).groupBy(crmRecords.categoryKey, crmRecords.subcategoryId)
       : Promise.resolve([]),
     pendingReferralsRead,
+    nextMeetingsRead,
+    openTaskCountsRead,
+    nextTasksRead,
+    lastMeetingsRead,
   ]);
+  const openTaskCountByRecord = new Map(openTaskCounts.map((row) => [row.recordId, Number(row.total)]));
+  const nextTaskByRecord = new Map(nextTasks.map((row) => [row.recordId, { id: row.id, title: row.title, dueAt: row.dueAt.toISOString() }]));
   // Which step each open draft was written for: a follow-up on someone's desk
   // is not an immediate reply, and the row has to say so.
   const draftStepRunIds = drafts.flatMap((draft) => draft.sequenceStepRunId ? [draft.sequenceStepRunId] : []);
@@ -458,12 +553,29 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
   const policyByPerson = new Map(policies.map((policy) => [policy.personId, policy]));
   const lastRunByRecord = new Map(lastRuns.map((row) => [row.recordId, row]));
   const referralByRecord = new Map<string, ReferralSummary>(pendingReferrals.map(({ recordId, ...summary }) => [recordId, summary as ReferralSummary]));
-  const dueMeetingByRecord = new Map(dueMeetings.map((row) => [row.recordId, { id: row.id, startAt: row.startAt, endAt: row.endAt }]));
+  const nextMeetingByRecord = new Map(nextMeetings.map((row) => [row.recordId, { id: row.id, startAt: row.startAt, endAt: row.endAt, meetingUrl: row.meetingUrl ?? null }]));
+  const dueMeetingByRecord = new Map(dueMeetings.map((row) => [row.recordId, { id: row.id, startAt: row.startAt, endAt: row.endAt, recordingId: row.recordingId }]));
+  const lastMeetingByRecord = new Map(lastMeetings.map((row) => [row.recordId, { startAt: row.startAt, outcome: row.outcome, recordingUrl: row.recordingUrl ?? null }]));
   // Call-only records (calls/crmFollowUp.ts) have no reply to quote; the row shows the call instead.
   const [followUpNotes, lastCalls] = await Promise.all([
     latestFollowUpNotes(rows.map((row) => row.record.id)),
     loadLastCalls(rows.flatMap((row) => isCallFollowUpRecord(row.record) ? [row.record.personId] : [])),
   ]);
+  // Records in Call requested: their open stage task ("Call them"), whose
+  // notes carry the number to call (callRequested.ts).
+  const callRequestedIds = rows.flatMap((row) => row.subcategory?.key === CALL_REQUESTED_STAGE_KEY ? [row.record.id] : []);
+  const callTaskByRecord = new Map((callRequestedIds.length
+    ? await db.selectDistinctOn([crmRecordTasks.crmRecordId], {
+      recordId: crmRecordTasks.crmRecordId, subcategoryId: crmRecordTasks.subcategoryId, notes: crmRecordTasks.notes,
+    }).from(crmRecordTasks)
+      .where(and(
+        inOrg(crmRecordTasks),
+        inArray(crmRecordTasks.crmRecordId, callRequestedIds),
+        eq(crmRecordTasks.status, "open"),
+        sql`${crmRecordTasks.stageTaskId} IS NOT NULL`,
+      ))
+      .orderBy(crmRecordTasks.crmRecordId, asc(crmRecordTasks.dueAt), asc(crmRecordTasks.id))
+    : []).map((task) => [task.recordId, task]));
   // Whether the rep already answered each latest reply from AgentSDR (the
   // rule of `inboundAnsweredFromCrm`); the stage picker defaults on it.
   const latestInboundIds = rows.flatMap((row) => row.record.latestInboundMessageId ? [row.record.latestInboundMessageId] : []);
@@ -490,6 +602,8 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
     }) ? { dueAt: scheduled.dueAt, note: scheduled.note, actorRef: scheduled.actorRef, createdAt: scheduled.createdAt } : null;
     const draftStep = draft?.sequenceStepRunId ? draftStepByRunId.get(draft.sequenceStepRunId) ?? null : null;
     const aiChanged = Boolean(classification && !classification.acknowledgedAt);
+    const nextTask = nextTaskByRecord.get(row.record.id) ?? null;
+    const stuckDays = row.stuckDays === null || row.stuckDays === undefined ? null : Number(row.stuckDays);
     // Same precedence as crmActionGroupSql: an error or a send to reconcile
     // first, then a meeting nobody has said they showed up to.
     const dueMeeting = row.record.workflowState !== "closed" ? dueMeetingByRecord.get(row.record.id) ?? null : null;
@@ -501,7 +615,14 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
     // "All follow-ups sent" only when they were: a run also finishes when its
     // follow-ups were skipped (no meeting ahead for a before-meeting step).
     const finishedRun = lastRunByRecord.get(row.record.id);
-    const actionType = row.stage === "exhausted"
+    // A lead who asked for a call: say so, with the number, ahead of the
+    // reply draft or task that put the record here.
+    const callTask = callTaskByRecord.get(row.record.id);
+    const callRequested = callTask && callTask.subcategoryId === row.record.subcategoryId
+      && row.stage !== "exhausted" && row.record.workflowState !== "error" && row.record.workflowState !== "closed"
+      ? callRequestedActionLabel({ taskNotes: callTask.notes, personPhone: row.person.phone ?? null })
+      : null;
+    const actionType = callRequested ? callRequested : row.stage === "exhausted"
       ? finishedRun && Number(finishedRun.followUpsSkipped) > 0 ? "Sequence finished" : "All follow-ups sent"
       : row.stage === "waiting"
       ? row.record.workflowState === "classifying" || row.record.workflowState === "unclassified"
@@ -513,10 +634,10 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
         : "Awaiting their reply"
       : row.record.workflowState === "error"
       ? "Processing error"
-      : meetingOutcomeDue
-      ? "Did they show up?"
-      : referralPending && referral
-      ? `Referral: ${referral.name || referral.email || referral.phone || referral.linkedinUrl || "new contact"}`
+      : meetingOutcomeDue && row.group === "meeting_outcome"
+      ? dueMeeting?.recordingId ? "What happened in the meeting? (recorded)" : "What happened in the meeting?"
+      : referralPending && referral && row.group === "referral"
+      ? `Referral: ${referral.name || referral.email || referral.phone || referral.linkedinUrl || "new contact"}${(referral.pendingCount ?? 1) > 1 ? ` +${(referral.pendingCount ?? 1) - 1}` : ""}`
       : classification?.status === "proposed"
         ? "Classification review"
         : draft?.status === "delivery_uncertain"
@@ -524,6 +645,12 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
           : draft?.status === "awaiting_review"
             // A draft written from a scheduled follow-up's note has no step.
             ? draftStep?.stepType === "follow_up" || (followUp && !draft.sequenceStepRunId) ? "Follow-up review" : "Reply review"
+            : row.group === "whatsapp_group"
+              ? "Create WhatsApp group"
+            : nextTask && new Date(nextTask.dueAt) <= new Date()
+              ? `Task due: ${nextTask.title}`
+            : stuckDays !== null
+              ? stuckLabel(row.subcategory?.name ?? "this stage", stuckDays)
             : row.record.nextActionAt && row.record.nextActionAt <= new Date()
               // Due from WhatsApp Calling (calls/crmFollowUp.ts) — a call-only
               // record, with no reply on it: the rep calls or messages them;
@@ -532,6 +659,22 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
               ? isCallFollowUpRecord(row.record)
                 ? "Follow-up call due"
                 : "Due follow-up"
+              // Back in the queue because nothing is planned and nothing has
+              // happened for the stage's days (crmNoReplyNeedsNextStepSql): say why.
+              : row.group === "next_step" && !nextTask && !draft && !run
+                && (row.record.workflowState === "idle" || row.record.workflowState === "waiting")
+                ? nextStepWhyLabel({
+                  now: new Date(),
+                  stageName: row.subcategory?.name ?? "this stage",
+                  lastInboundAt: row.record.lastInboundAt,
+                  lastOutboundAt: row.record.lastOutboundAt,
+                  run: finishedRun ? { status: finishedRun.status, followUpsSent: Number(finishedRun.followUpsSent), followUpsLastSentAt: finishedRun.followUpsLastSentAt ? new Date(finishedRun.followUpsLastSentAt) : null } : null,
+                  stageEnteredAt: row.record.stageEnteredAt,
+                  outOfOffice: row.subcategory?.key === "out_of_office",
+                  namedDateAt: classification?.suggestedNextActionAt ?? null,
+                })
+              : !row.pipeline.aiMovesStages && !nextTask && !draft
+                ? "Add a next step"
               : !run
                 ? "No sequence assigned"
                 : "Human review";
@@ -539,6 +682,18 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
       ...row,
       id: row.record.id,
       recordId: row.record.id,
+      // CrmActionRowPipelineFields (pipelineTypes.ts).
+      pipelineId: row.record.pipelineId,
+      ownerUserId: row.record.ownerUserId,
+      openTaskCount: openTaskCountByRecord.get(row.record.id) ?? 0,
+      nextTask,
+      // CrmActionRowDealFields (dealFields.ts).
+      ...({
+        custom: row.record.custom ?? {},
+        stageEnteredAt: row.record.stageEnteredAt?.toISOString() ?? null,
+        staleAfterDays: row.subcategory?.staleAfterDays ?? null,
+        stuck: stuckDays,
+      } satisfies CrmActionRowDealFields),
       // NULL is genuinely "not classified yet", which is not the same thing as
       // the Other category — collapsing them is what hid 61 held records.
       category: row.record.categoryKey,
@@ -554,8 +709,12 @@ export async function listCrmActions(input: CrmActionFilters = {}) {
       channel: row.record.activeChannel,
       dueAt: row.record.nextActionAt,
       actionType,
-      /** The meeting to answer "Did they show up?" for, when that is the row's action. */
+      /** The meeting to answer "What happened in the meeting?" for, when that is the row's action. */
       dueMeeting: meetingOutcomeDue ? dueMeeting : null,
+      /** The earliest upcoming meeting (booked, not over, no outcome), else null. */
+      nextMeeting: nextMeetingByRecord.get(row.record.id) ?? null,
+      /** The latest meeting already over (booked, answered or not), with its Fathom recording link; else null. */
+      lastMeeting: lastMeetingByRecord.get(row.record.id) ?? null,
       /** e.g. "Follow-up 2 · Share Information" for the draft on the row; null for a hand-written or reply draft. */
       draftStepLabel: draftStep && draftStep.stepType === "follow_up" ? followUpStepLabel(draftStep.position, draftStep.name) : null,
       /** The newest referral a person has yet to decide on, else null. */
@@ -607,18 +766,33 @@ export async function getCrmRecordWorkspace(recordId: string) {
   // The record's meetings (src/lib/crm/meetings.ts), newest first.
   const meetingsRead = db.select({
     id: crmMeetings.id, provider: crmMeetings.provider, status: crmMeetings.status, startAt: crmMeetings.startAt, endAt: crmMeetings.endAt,
-    bookedAt: crmMeetings.bookedAt, cancelledAt: crmMeetings.cancelledAt, outcome: crmMeetings.outcome, outcomeAt: crmMeetings.outcomeAt, outcomeBy: crmMeetings.outcomeBy,
+    bookedAt: crmMeetings.bookedAt, cancelledAt: crmMeetings.cancelledAt, outcome: crmMeetings.outcome, outcomeAt: crmMeetings.outcomeAt, outcomeBy: crmMeetings.outcomeBy, answer: crmMeetings.answer, answerNotes: crmMeetings.answerNotes,
+    outcomeSource: crmMeetings.outcomeSource,
+    // From the Google Calendar event and the Fathom recording, when there are ones.
+    title: calendarEvents.title, meetingUrl: calendarEvents.meetingUrl, calendarUrl: calendarEvents.htmlLink,
+    recordingId: crmMeetings.recordingId,
+    recordingUrl: sql<string | null>`coalesce(${callRecordings.shareUrl}, ${callRecordings.url})`,
   }).from(crmMeetings)
+    .leftJoin(calendarEvents, and(eq(calendarEvents.id, crmMeetings.calendarEventId), inOrg(calendarEvents)))
+    .leftJoin(callRecordings, and(eq(callRecordings.id, crmMeetings.recordingId), inOrg(callRecordings)))
     .where(and(inOrg(crmMeetings), eq(crmMeetings.crmRecordId, recordId)))
     .orderBy(desc(crmMeetings.startAt));
   // The record's referrals, every status, newest first (src/lib/crm/referrals.ts).
   const referralsRead = db.select().from(crmReferrals)
     .where(and(inOrg(crmReferrals), eq(crmReferrals.crmRecordId, recordId)))
     .orderBy(desc(crmReferrals.createdAt), asc(crmReferrals.id));
-  const [headers, conversations, messages, classifications, events, runs, drafts, stepRuns, citations, attempts, linkedinHistory, linkedinAccounts, emailOutreach, inboxHistory, meetings, referralRows] = await Promise.all([
-    db.select({ record: crmRecords, person: people, company: companies, subcategory: crmSubcategories, policy: crmPersonContactPolicies })
+  const [headers, conversations, messages, classifications, events, runs, drafts, stepRuns, citations, attempts, linkedinHistory, linkedinAccounts, emailOutreach, inboxHistory, meetings, referralRows, openTasks, dealFields] = await Promise.all([
+    db.select({
+      record: crmRecords,
+      person: people,
+      company: companies,
+      subcategory: crmSubcategories,
+      policy: crmPersonContactPolicies,
+      pipeline: { id: crmPipelines.id, name: crmPipelines.name, aiMovesStages: crmPipelines.aiMovesStages },
+    })
       .from(crmRecords)
       .innerJoin(people, eq(people.id, crmRecords.personId))
+      .innerJoin(crmPipelines, eq(crmPipelines.id, crmRecords.pipelineId))
       .leftJoin(companies, eq(companies.id, people.companyId))
       .leftJoin(crmSubcategories, eq(crmSubcategories.id, crmRecords.subcategoryId))
       .leftJoin(crmPersonContactPolicies, eq(crmPersonContactPolicies.personId, people.id))
@@ -701,6 +875,10 @@ export async function getCrmRecordWorkspace(recordId: string) {
       .orderBy(asc(inboxMessages.sentAt)),
     meetingsRead,
     referralsRead,
+    // The record's open tasks, the next due first (src/lib/crm/tasks.ts).
+    listRecordTasks(recordId, { openOnly: true }),
+    // Deal fields (dealFields.ts); filtered to the record's pipeline below.
+    listDealFields(),
   ]);
   const header = headers[0];
   if (!header) throw new CrmNotFoundError("CRM record", recordId);
@@ -936,6 +1114,21 @@ export async function getCrmRecordWorkspace(recordId: string) {
     referrals: await referralsWithEmailOptions(referralRows),
     /** For a call-only record (no reply on any channel): the call it follows up, else null. */
     lastCall,
+    /** The pipeline the record is in (record.pipelineId); aiMovesStages false = human-run. */
+    pipeline: header.pipeline,
+    /** What the stage does when nothing is left to do (crm_subcategories.when_quiet). */
+    stageQuiet: header.subcategory
+      ? { key: header.subcategory.key, whenQuiet: header.subcategory.whenQuiet, quietAfterDays: header.subcategory.quietAfterDays }
+      : null,
+    /** Open tasks, the next due first (CrmRecordTask, pipelineTypes.ts). */
+    tasks: openTasks,
+    // CrmRecordDealFields (dealFields.ts): values, days in stage and the fields this pipeline shows.
+    ...({
+      custom: header.record.custom ?? {},
+      stageEnteredAt: header.record.stageEnteredAt?.toISOString() ?? null,
+      staleAfterDays: header.subcategory?.staleAfterDays ?? null,
+      fields: dealFields.filter((field) => field.pipelineIds === null || field.pipelineIds.includes(header.record.pipelineId)),
+    } satisfies CrmRecordDealFields),
   };
 }
 
@@ -988,6 +1181,8 @@ export type CrmPeopleProjection = {
   lastInteractionAt: Date | null;
   nextActionAt: Date | null;
   unacknowledgedAiChange: boolean;
+  /** ISO start of the earliest upcoming meeting (booked, not over, no outcome), else null. */
+  nextMeetingAt: string | null;
 };
 
 export async function crmProjectionForPeople(personIds: string[]): Promise<Map<string, CrmPeopleProjection>> {
@@ -996,13 +1191,17 @@ export async function crmProjectionForPeople(personIds: string[]): Promise<Map<s
     .from(crmRecords).leftJoin(crmSubcategories, eq(crmSubcategories.id, crmRecords.subcategoryId))
     .where(and(inOrg(crmRecords), inArray(crmRecords.personId, personIds)));
   const recordIds = records.map((row) => row.record.id);
-  const [runs, classifications] = recordIds.length ? await Promise.all([
+  const [runs, classifications, meetings] = recordIds.length ? await Promise.all([
     db.select({ run: crmSequenceRuns, sequence: crmSequences, step: crmSequenceSteps })
       .from(crmSequenceRuns).innerJoin(crmSequences, eq(crmSequences.id, crmSequenceRuns.sequenceId))
       .leftJoin(crmSequenceSteps, and(eq(crmSequenceSteps.sequenceVersionId, crmSequenceRuns.sequenceVersionId), eq(crmSequenceSteps.position, crmSequenceRuns.currentStepPosition)))
       .where(and(inArray(crmSequenceRuns.crmRecordId, recordIds), inArray(crmSequenceRuns.status, ["active", "paused"]))),
     db.select().from(crmClassifications).where(inArray(crmClassifications.crmRecordId, recordIds)).orderBy(desc(crmClassifications.createdAt)),
-  ]) : [[], []];
+    db.select({ recordId: crmMeetings.crmRecordId, startAt: sql<Date>`min(${crmMeetings.startAt})` }).from(crmMeetings)
+      .where(and(inOrg(crmMeetings), inArray(crmMeetings.crmRecordId, recordIds), eq(crmMeetings.status, "booked"), isNull(crmMeetings.outcome), sql`${crmMeetings.endAt} > now()`))
+      .groupBy(crmMeetings.crmRecordId),
+  ]) : [[], [], []];
+  const nextMeetingByRecord = new Map(meetings.map((row) => [row.recordId, new Date(row.startAt).toISOString()]));
   const runByRecord = new Map(runs.map((row) => [row.run.crmRecordId, row]));
   const classificationByRecord = new Map<string, (typeof classifications)[number]>();
   for (const item of classifications) if (!classificationByRecord.has(item.crmRecordId)) classificationByRecord.set(item.crmRecordId, item);
@@ -1022,6 +1221,7 @@ export async function crmProjectionForPeople(personIds: string[]): Promise<Map<s
       lastInteractionAt: record.lastInteractionAt,
       nextActionAt: record.nextActionAt,
       unacknowledgedAiChange: Boolean(classification && !classification.acknowledgedAt),
+      nextMeetingAt: nextMeetingByRecord.get(record.id) ?? null,
     }];
   }));
 }

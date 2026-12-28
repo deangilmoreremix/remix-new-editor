@@ -1,0 +1,780 @@
+{
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 7779,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 1249,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1082,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32713,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 890,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 6250,
+   "detail": {
+    "frame": {
+     "w": 928,
+     "h": 522
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 20.1,
+      "right": 100.2,
+      "top": 351.8,
+      "bottom": 386,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 106.1,
+      "right": 237.2,
+      "top": 351.8,
+      "bottom": 386,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast,",
+      "left": 20.1,
+      "right": 75.9,
+      "top": 393,
+      "bottom": 421.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "friendly",
+      "left": 80.6,
+      "right": 168.9,
+      "top": 393,
+      "bottom": 421.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "repairs",
+      "left": 173.6,
+      "right": 253,
+      "top": 393,
+      "bottom": 421.4,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 19.3,
+      "right": 236.6,
+      "top": 339,
+      "bottom": 374,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast, friendly repairs",
+      "left": 19.3,
+      "right": 275.2,
+      "top": 381.9,
+      "bottom": 412.9,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5371/__fx/logo.png",
+      "left": 35.3,
+      "right": 208,
+      "top": 84.4,
+      "bottom": 142
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4a pick a design (recommended, add on top)",
+   "ok": true,
+   "ms": 3653,
+   "detail": {
+    "id": "design-rec-rve-animated-list",
+    "added": "ADDED TO YOUR VIDEO | Animated Bullets | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on th"
+   }
+  },
+  {
+   "step": "C1 settled end card: where are its pieces (stage px)?",
+   "ok": true,
+   "ms": 2155,
+   "detail": {
+    "pieces": [
+     {
+      "t": "Acme Plumbing",
+      "r": [
+       735,
+       505,
+       1185,
+       575
+      ]
+     },
+     {
+      "t": "acme-plumbing.example",
+      "r": [
+       743,
+       595,
+       1177,
+       637
+      ]
+     },
+     {
+      "t": "Call 555-0100",
+      "r": [
+       821,
+       673,
+       1099,
+       719
+      ]
+     },
+     {
+      "t": "IMG",
+      "r": [
+       749,
+       345,
+       1171,
+       486
+      ]
+     }
+    ],
+    "target": {
+     "t": "IMG",
+     "r": [
+      749,
+      345,
+      1171,
+      486
+     ]
+    }
+   }
+  },
+  {
+   "step": "C2 drag the headline (real mouse) onto a piece of the end card",
+   "ok": true,
+   "ms": 9331,
+   "detail": {
+    "headBefore": [
+     40,
+     794,
+     692,
+     853
+    ],
+    "headAfter": [
+     634,
+     387,
+     1285,
+     445
+    ],
+    "target": {
+     "t": "IMG",
+     "r": [
+      749,
+      345,
+      1171,
+      486
+     ]
+    }
+   }
+  },
+  {
+   "step": "C3 BEFORE: scrub through the fade window; the detector reports the headline against the card piece",
+   "ok": true,
+   "ms": 19235,
+   "detail": {
+    "rowsBefore": [
+     {
+      "at": 60,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 1.00",
+       "friendly x 20% off this week 79% joint 1.00"
+      ]
+     },
+     {
+      "at": 100,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 1.00",
+       "friendly x 20% off this week 79% joint 1.00"
+      ]
+     },
+     {
+      "at": 104,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 1.00",
+       "friendly x 20% off this week 79% joint 1.00"
+      ]
+     },
+     {
+      "at": 105,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 1.00",
+       "friendly x 20% off this week 79% joint 1.00"
+      ]
+     },
+     {
+      "at": 106,
+      "cardOp": 0.187,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 0.81",
+       "friendly x 20% off this week 79% joint 0.81"
+      ]
+     },
+     {
+      "at": 107,
+      "cardOp": 0.349,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 0.65",
+       "friendly x 20% off this week 79% joint 0.65"
+      ]
+     },
+     {
+      "at": 108,
+      "cardOp": 0.488,
+      "items": 9,
+      "pieces": [],
+      "hits": [
+       "Fast, x 20% off this week 99% joint 0.51",
+       "friendly x 20% off this week 79% joint 0.51"
+      ]
+     },
+     {
+      "at": 109,
+      "cardOp": 0.606,
+      "items": 10,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.47,
+        "r": [
+         [
+          749,
+          362,
+          1171,
+          502
+         ]
+        ]
+       }
+      ],
+      "hits": [
+       "Fast, x picture 74% joint 0.39",
+       "friendly x picture 100% joint 0.39",
+       "repairs x picture 82% joint 0.39"
+      ]
+     },
+     {
+      "at": 110,
+      "cardOp": 0.704,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.69,
+        "r": [
+         [
+          749,
+          358,
+          1171,
+          498
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 111,
+      "cardOp": 0.784,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.78,
+        "r": [
+         [
+          749,
+          354,
+          1171,
+          495
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 112,
+      "cardOp": 0.848,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.85,
+        "r": [
+         [
+          749,
+          352,
+          1171,
+          492
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 113,
+      "cardOp": 0.898,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.9,
+        "r": [
+         [
+          749,
+          350,
+          1171,
+          490
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 114,
+      "cardOp": 0.936,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 116,
+      "cardOp": 0.981,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 120,
+      "cardOp": 1,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 140,
+      "cardOp": 1,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     }
+    ],
+    "issues": [
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “20% off this week” where “Fast,” sits (99% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. Text inside a design runs into other text or a layer you placed, as m"
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST The design “Animated Bullets” draws “20% off this week” where “friendly” sits (79% of the smaller line). Move your layer away from the design, shorten the text, or choose another design. Text inside a design runs into other text or a layer you placed, a"
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST While the end card fades in, “Fast,” still shows through a picture (74% of the smaller line, both at least 30% visible). Move your layer away from the end card text, or shorten it. Text inside a design runs into other text or a layer you placed, as meas"
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST While the end card fades in, “friendly” still shows through a picture (100% of the smaller line, both at least 30% visible). Move your layer away from the end card text, or shorten it. Text inside a design runs into other text or a layer you placed, as "
+     },
+     {
+      "code": "design-collision",
+      "text": "ADJUST While the end card fades in, “repairs” still shows through a picture (82% of the smaller line, both at least 30% visible). Move your layer away from the end card text, or shorten it. Text inside a design runs into other text or a layer you placed, as me"
+     }
+    ]
+   }
+  },
+  {
+   "step": "C4 Apply all: preview, then Move it; headline moves clear of the card piece, nothing else breaks",
+   "ok": true,
+   "ms": 22378,
+   "detail": {
+    "previewShown": true,
+    "preview": "Move your text clear of the design? | You placed this layer yourself, so nothing moves until you say so. Grey is what the design draws, red is where your text is now, green is where it would go. Undo puts it back. | Headline would move up 9%, by the smallest amount that clears the design. Size stays the same. The text stays the same. | The design “Animated Bullets” draws “20% off this week” where “Fast,” sits (99% of the smaller line). Move your layer away from the design, shorten the text, or c",
+    "headBefore": [
+     40,
+     794,
+     692,
+     853
+    ],
+    "headAfter": [
+     634,
+     293,
+     1285,
+     352
+    ],
+    "rowsAfter": [
+     {
+      "at": 60,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 100,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 104,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 105,
+      "cardOp": 0,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 106,
+      "cardOp": 0.187,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 107,
+      "cardOp": 0.349,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 108,
+      "cardOp": 0.488,
+      "items": 9,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 109,
+      "cardOp": 0.606,
+      "items": 10,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.47,
+        "r": [
+         [
+          749,
+          362,
+          1171,
+          502
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 110,
+      "cardOp": 0.704,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.69,
+        "r": [
+         [
+          749,
+          358,
+          1171,
+          498
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 111,
+      "cardOp": 0.784,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.78,
+        "r": [
+         [
+          749,
+          354,
+          1171,
+          495
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 112,
+      "cardOp": 0.848,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.85,
+        "r": [
+         [
+          749,
+          352,
+          1171,
+          492
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 113,
+      "cardOp": 0.898,
+      "items": 1,
+      "pieces": [
+       {
+        "t": "picture",
+        "vis": 0.9,
+        "r": [
+         [
+          749,
+          350,
+          1171,
+          490
+         ]
+        ]
+       }
+      ],
+      "hits": []
+     },
+     {
+      "at": 114,
+      "cardOp": 0.936,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 116,
+      "cardOp": 0.981,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 120,
+      "cardOp": 1,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     },
+     {
+      "at": 140,
+      "cardOp": 1,
+      "items": 0,
+      "pieces": [],
+      "hits": []
+     }
+    ],
+    "hitsAfter": 0
+   }
+  },
+  {
+   "step": "C5 Undo restores the headline; the collision returns; Apply again clears it",
+   "ok": true,
+   "ms": 14617,
+   "detail": {
+    "undoClicks": 1,
+    "restoredExactly": "[634,387,1285,445]",
+    "headBeforeDrag": [
+     40,
+     794,
+     692,
+     853
+    ],
+    "backBox": [
+     634,
+     387,
+     1285,
+     445
+    ],
+    "hitsAfterUndo": [
+     {
+      "at": 106,
+      "hits": [
+       "Fast, x 20% off this week 99% joint 0.81",
+       "friendly x 20% off this week 79% joint 0.81"
+      ]
+     },
+     {
+      "at": 108,
+      "hits": [
+       "Fast, x 20% off this week 99% joint 0.51",
+       "friendly x 20% off this week 79% joint 0.51"
+      ]
+     },
+     {
+      "at": 110,
+      "hits": []
+     },
+     {
+      "at": 112,
+      "hits": []
+     }
+    ],
+    "afterReapply": [
+     {
+      "at": 106,
+      "hits": 0
+     },
+     {
+      "at": 108,
+      "hits": 0
+     },
+     {
+      "at": 110,
+      "hits": 0
+     },
+     {
+      "at": 112,
+      "hits": 0
+     },
+     {
+      "at": 140,
+      "hits": 0
+     }
+    ],
+    "headFinal": [
+     634,
+     296,
+     1285,
+     355
+    ]
+   }
+  },
+  {
+   "step": "H export through the real UI, then decode frames of the fade",
+   "ok": true,
+   "ms": 45995,
+   "detail": {
+    "file": "../../evidence/final6/card-export/final6-export.mp4",
+    "bytes": 1869029
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

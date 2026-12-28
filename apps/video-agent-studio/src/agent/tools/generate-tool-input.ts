@@ -3,6 +3,11 @@ import type { SubmitMusicArgs } from '../../generate/music';
 import type { SubmitSoundArgs } from '../../generate/sound';
 import type { SubmitVideoArgs } from '../../generate/video';
 import type { SubmitVoiceArgs, VoiceProvider } from '../../generate/voice';
+import { FAL_VIDEO_MODELS } from '../../../shared/fal-models';
+import {
+  FAL_VIDEO_EDIT_MODELS,
+  getFalVideoEditModel,
+} from '../../../shared/fal-video-edit-models';
 
 export type GenerateArgs = Record<string, unknown>;
 export const shouldAddImageToTimeline = (args: GenerateArgs): boolean => args.addToTimeline !== false;
@@ -26,13 +31,21 @@ export function buildSubmitImageArgs(args: GenerateArgs): SubmitImageArgs {
   const width = aspectRatio === undefined ? num(args.width) : undefined;
   const height = aspectRatio === undefined ? num(args.height) : undefined;
   const shared: SubmitImageArgs = {
-    model, prompt: String(args.prompt ?? ''), name: String(args.name ?? ''), aspectRatio,
+    model, falModel: str(args.falModel), prompt: String(args.prompt ?? ''), name: String(args.name ?? ''), aspectRatio,
     referenceAssetIds: references, count: num(args.count),
   };
+  if (model === 'fal') {
+    for (const key of ['width', 'height', 'quality', 'maskAssetId', 'background', 'moderation', 'inputFidelity', 'outputFormat', 'outputCompression', 'seed', 'promptOptimizer']) {
+      if (args[key] !== undefined) throw new Error(`${key} is not supported by the Fal image integration`);
+    }
+    return { ...shared, imageSize: args.imageSize as SubmitImageArgs['imageSize'] };
+  }
   if (model === 'image-01') {
     return { ...shared, width, height, seed: num(args.seed), promptOptimizer: bool(args.promptOptimizer) };
   }
-  if (model === 'nano-banana') return { ...shared, imageSize: args.imageSize as SubmitImageArgs['imageSize'] };
+  if (model === 'nano-banana' || model === 'agnes-image') {
+    return { ...shared, imageSize: args.imageSize as SubmitImageArgs['imageSize'] };
+  }
   if (model === 'wavespeed' || model === 'byteplus') return { ...shared, imageSize: args.imageSize as SubmitImageArgs['imageSize'], width, height };
   const outputFormat = args.outputFormat as SubmitImageArgs['outputFormat'];
   return {
@@ -67,9 +80,8 @@ function elevenVoice(args: GenerateArgs): SubmitVoiceArgs {
 }
 
 const doubaoVoice = (args: GenerateArgs): SubmitVoiceArgs => ({
-  ...voiceBase(args, 'doubao'), speedRatio: num(args.speedRatio), emotion: str(args.emotion),
-  emotionScale: num(args.emotionScale), loudnessRatio: num(args.loudnessRatio), pitch: num(args.pitch),
-  performancePrompt: str(args.performancePrompt), explicitDialect: args.explicitDialect as SubmitVoiceArgs['explicitDialect'],
+  ...voiceBase(args, 'doubao'), speedRatio: num(args.speedRatio),
+  loudnessRatio: num(args.loudnessRatio), pitch: num(args.pitch),
 });
 
 function minimaxVoice(args: GenerateArgs): SubmitVoiceArgs {
@@ -196,8 +208,8 @@ const videoBase = (args: GenerateArgs, model: SubmitVideoArgs['model']): SubmitV
   resolution: args.resolution as SubmitVideoArgs['resolution'], firstFrame: str(args.firstFrame), lastFrame: str(args.lastFrame),
 });
 
-// seedance2 (Volcengine) and byteplus (BytePlus ModelArk) are the same Ark Seedance API/fields.
-const seedanceStyleVideo = (model: 'seedance2' | 'byteplus') => (args: GenerateArgs): SubmitVideoArgs => ({
+// OFox shares these input fields; its server validator rejects unsupported Ark options.
+const seedanceStyleVideo = (model: 'seedance2' | 'byteplus' | 'ofox') => (args: GenerateArgs): SubmitVideoArgs => ({
   ...videoBase(args, model), ratio: str(args.ratio), refImages: list(args.refImages), refVideos: list(args.refVideos),
   refAudios: list(args.refAudios), generateAudio: bool(args.generateAudio), seed: num(args.seed),
   cameraFixed: bool(args.cameraFixed), watermark: bool(args.watermark), returnLastFrame: bool(args.returnLastFrame),
@@ -205,6 +217,7 @@ const seedanceStyleVideo = (model: 'seedance2' | 'byteplus') => (args: GenerateA
 });
 const seedanceVideo = seedanceStyleVideo('seedance2');
 const byteplusVideo = seedanceStyleVideo('byteplus');
+const ofoxVideo = seedanceStyleVideo('ofox');
 const klingVideo = (args: GenerateArgs): SubmitVideoArgs => ({
   ...videoBase(args, 'kling'), ratio: str(args.ratio), mode: args.mode as SubmitVideoArgs['mode'],
   refImages: list(args.refImages), refVideos: list(args.refVideos),
@@ -217,10 +230,100 @@ const hailuoVideo = (args: GenerateArgs): SubmitVideoArgs => ({
 });
 // xAI Grok Imagine Video: text-to-video only — the base fields are the whole surface.
 const grokVideo = (args: GenerateArgs): SubmitVideoArgs => videoBase(args, 'grok-imagine-video');
+const agnesVideo = (args: GenerateArgs): SubmitVideoArgs => ({
+  ...videoBase(args, 'agnes-video'), ratio: str(args.ratio),
+  refImages: list(args.refImages), refAudios: list(args.refAudios), seed: num(args.seed),
+});
 
-const VIDEO_STRATEGIES = { seedance2: seedanceVideo, kling: klingVideo, hailuo: hailuoVideo, byteplus: byteplusVideo, 'grok-imagine-video': grokVideo } as const;
+const geminiOmniVideo = (args: GenerateArgs): SubmitVideoArgs => ({
+  ...videoBase(args, 'gemini-omni'), ratio: str(args.ratio), refImages: list(args.refImages),
+});
+
+const falVideo = (args: GenerateArgs): SubmitVideoArgs => {
+  if (args.mode === 'edit') {
+    const falModel = str(args.falModel);
+    const editModel = getFalVideoEditModel(falModel);
+    if (!editModel) {
+      const generationModel = FAL_VIDEO_MODELS.find((model) => model.id === falModel);
+      if (generationModel) {
+        throw new Error(`${generationModel.label} does not support generative video edit; choose an edit model: ${FAL_VIDEO_EDIT_MODELS.map((model) => model.id).join(', ')}`);
+      }
+      throw new Error(`Choose a Fal video edit model for mode=edit: ${FAL_VIDEO_EDIT_MODELS.map((model) => model.id).join(', ')}`);
+    }
+    if (!str(args.prompt)) throw new Error('Fal video edit requires a prompt describing the change');
+    for (const key of ['refVideoMode', 'promptOptimizer', 'fastPretreatment', 'seed', 'cameraFixed', 'watermark', 'returnLastFrame', 'executionExpiresAfter', 'priority', 'multiPrompts', 'shotType'] as const) {
+      if (args[key] !== undefined) throw new Error(`${key} is not supported by the Fal video edit integration`);
+    }
+    if (args.durationSeconds !== undefined) throw new Error('Fal video edit uses sourceStartSeconds/sourceEndSeconds/sourceDurationSeconds instead of durationSeconds');
+    if (str(args.ratio)) throw new Error('Fal video edit preserves the source framing; ratio is not supported');
+    if (args.resolution !== undefined) throw new Error('Fal video edit preserves the source framing; resolution is not supported');
+    if (str(args.firstFrame) || str(args.lastFrame)) throw new Error('Fal video edit does not accept firstFrame/lastFrame; use sourceAssetId or sourceClipId');
+    if (list(args.refVideos)?.length) throw new Error('Fal video edit selects its source through sourceAssetId or sourceClipId');
+    if (list(args.refAudios)?.length) throw new Error('Fal video edit does not accept refAudios');
+    for (const key of ['sourceStartSeconds', 'sourceEndSeconds', 'sourceDurationSeconds'] as const) {
+      if (args[key] !== undefined && (typeof args[key] !== 'number' || !Number.isFinite(args[key]))) {
+        throw new Error(`${key} must be a finite number of seconds`);
+      }
+    }
+    if (!str(args.sourceAssetId) && !str(args.sourceClipId)) {
+      throw new Error('Fal video edit requires sourceAssetId or sourceClipId');
+    }
+    if (str(args.sourceAssetId) && str(args.sourceClipId)) {
+      throw new Error('Use either sourceAssetId or sourceClipId, not both');
+    }
+    if (args.sourceEndSeconds !== undefined && args.sourceDurationSeconds !== undefined) {
+      throw new Error('Use either sourceEndSeconds or sourceDurationSeconds, not both');
+    }
+    const editReferences = list(args.refImages);
+    if (editReferences?.length && !editModel.supportsReferenceImages) {
+      throw new Error(`${editModel.label} does not support reference images`);
+    }
+    if (editReferences && editReferences.length > editModel.maxReferenceImages) {
+      throw new Error(`${editModel.label} supports at most ${editModel.maxReferenceImages} reference image${editModel.maxReferenceImages === 1 ? '' : 's'}`);
+    }
+    return {
+      ...videoBase(args, 'fal'),
+      mode: 'edit',
+      falModel: editModel.id,
+      prompt: str(args.prompt),
+      sourceAssetId: str(args.sourceAssetId),
+      sourceClipId: str(args.sourceClipId),
+      sourceStartSeconds: num(args.sourceStartSeconds),
+      sourceEndSeconds: num(args.sourceEndSeconds),
+      sourceDurationSeconds: num(args.sourceDurationSeconds),
+      keepAudio: bool(args.keepAudio),
+      refImages: editReferences,
+    };
+  }
+  for (const key of ['mode', 'refVideoMode', 'promptOptimizer', 'fastPretreatment', 'seed', 'cameraFixed', 'watermark', 'returnLastFrame', 'executionExpiresAfter', 'priority', 'multiPrompts', 'shotType']) {
+    if (args[key] !== undefined) throw new Error(`${key} is not supported by the Fal video integration`);
+  }
+  if (getFalVideoEditModel(str(args.falModel))) {
+    throw new Error(`${str(args.falModel)} is an edit-only Fal model; set mode:'edit' to use it`);
+  }
+  for (const key of ['sourceAssetId', 'sourceClipId', 'sourceStartSeconds', 'sourceEndSeconds', 'sourceDurationSeconds', 'keepAudio'] as const) {
+    if (args[key] !== undefined) throw new Error(`${key} is supported by the Fal video edit mode only`);
+  }
+  return ({
+  ...videoBase(args, 'fal'), falModel: str(args.falModel), ratio: str(args.ratio),
+  refImages: list(args.refImages), refVideos: list(args.refVideos), refAudios: list(args.refAudios),
+  generateAudio: bool(args.generateAudio),
+  });
+};
+
+const VIDEO_STRATEGIES = {
+  fal: falVideo, seedance2: seedanceVideo, kling: klingVideo, hailuo: hailuoVideo,
+  byteplus: byteplusVideo, 'grok-imagine-video': grokVideo, ofox: ofoxVideo,
+  'agnes-video': agnesVideo, 'gemini-omni': geminiOmniVideo,
+} as const;
 export function buildSubmitVideoArgs(args: GenerateArgs): SubmitVideoArgs {
-  const model = args.model === 'kling' || args.model === 'hailuo' || args.model === 'byteplus' || args.model === 'grok-imagine-video' ? args.model : 'seedance2';
+  const model = args.model === undefined ? 'seedance2' : args.model;
+  if (model !== 'seedance2' && model !== 'kling' && model !== 'hailuo' && model !== 'byteplus' && model !== 'grok-imagine-video' && model !== 'ofox' && model !== 'agnes-video' && model !== 'fal' && model !== 'gemini-omni') {
+    throw new Error('Unsupported video model; select an available provider before submitting or rerunning.');
+  }
+  if (args.mode === 'edit' && model !== 'fal') {
+    throw new Error(`${String(model)} does not support generative video edit mode; use model:'fal' with an edit falModel (${FAL_VIDEO_EDIT_MODELS.map((editModel) => editModel.id).join(', ')})`);
+  }
   return VIDEO_STRATEGIES[model](args);
 }
 

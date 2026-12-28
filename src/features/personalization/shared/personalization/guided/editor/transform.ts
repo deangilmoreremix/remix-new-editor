@@ -127,3 +127,26 @@ export function cursorForHandle(handle: HandleId, rotation: number): string {
   // right/left -> ew, down-right/up-left -> nwse, down/up -> ns, down-left/up-right -> nesw
   return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][idx % 4]
 }
+
+export interface FreeResizeResult {
+  /** New box size in px (edge handles change one side only). */
+  w: number
+  h: number
+  /** Where the box center ends up so that the anchor stays put. */
+  cx: number
+  cy: number
+}
+
+/**
+ * Resizing a box whose width and height are independent (shapes, bars): a corner changes both sides, an edge only its own side, and
+ * the opposite corner (or edge) stays where it is. `minPx` keeps either side from collapsing. Pure, in composition pixels.
+ */
+export function resizeBoxFree(box: TransformBox, handle: HandleId, pointer: Pt, minPx = 8): FreeResizeResult {
+  const d = handleById(handle)
+  const anchor = anchorPoint(box, handle)
+  const v = rotateVec({ x: pointer.x - anchor.x, y: pointer.y - anchor.y }, -box.rotation)
+  const w = d.hx !== 0 ? Math.max(minPx, v.x * d.hx) : box.w
+  const h = d.hy !== 0 ? Math.max(minPx, v.y * d.hy) : box.h
+  const c = rotateVec({ x: (d.hx * w) / 2, y: (d.hy * h) / 2 }, box.rotation)
+  return { w, h, cx: anchor.x + c.x, cy: anchor.y + c.y }
+}

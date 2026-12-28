@@ -66,9 +66,15 @@ describe('CaptionsLayer: the customizer', () => {
     line(styled({ uppercase: false, casing: 'title' })); expect(words()[0].style.textTransform).toBe('capitalize')
   })
   it('moves the caption up for a positive offset and down for a negative one, by a fraction of the frame', () => {
-    const wrapper = (c: CaptionSettings) => line(c).parentElement as HTMLElement
+    // The offset sits on the caption line itself; the placement (which may be translateY(-50%)) stays on its parent, so they never overwrite each other.
+    const wrapper = (c: CaptionSettings) => line(c) as HTMLElement
     expect(wrapper(styled({ offsetY: 0.1 })).style.transform).toBe('translateY(-108px)')
     expect(wrapper(styled({ offsetY: -0.05 })).style.transform).toBe('translateY(54px)')
     expect(wrapper(styled({})).style.transform).toBe('')
+  })
+  it('keeps a dragged height (centered on it) AND a manual offset: they compose instead of one replacing the other', () => {
+    const c = styled({ positionY: 0.4, offsetY: 0.1 })
+    expect((line(c).parentElement as HTMLElement).style.transform).toBe('translateY(-50%)')
+    expect(line(c).style.transform).toBe('translateY(-108px)')
   })
 })

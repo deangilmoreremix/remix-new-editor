@@ -18,6 +18,37 @@ function el(tag, className, text) {
   return node;
 }
 
+/** What a found brand can become in the Video Pages studio. Each line describes something that studio really does. */
+export const VIDEO_PAGE_STEPS = [
+  { title: 'Read and review', text: 'In Video Pages, Create from Website reads the business site and lists what it found: details, products, services, pictures, logos, videos, offers and brand colours. You tick Use on my page only for what is right.' },
+  { title: 'Feature one thing', text: 'Pick one approved product or service and one approved video for the top of the page, and choose which found colours and fonts the page may use. Words you typed yourself are kept.' },
+  { title: 'Share it', text: 'Publish the draft when you are happy, then copy the link or embed code, or download a QR code (SVG) of the link. Booking and purchase link clicks show interest only: a booking or sale is not counted until a calendar or checkout confirms it.' },
+];
+
+/** The "From a found brand to a Video Page" section (exported so it can be tested on its own). */
+export function videoPageSection() {
+  const sec = el('section', 'w-full max-w-4xl mx-auto px-5 pb-16 text-left');
+  sec.dataset.testid = 'free-demo-video-pages';
+  sec.setAttribute('aria-labelledby', 'free-demo-video-pages-title');
+  const h = el('h2', 'text-2xl font-extrabold tracking-tight text-white', 'From a found brand to a Video Page');
+  h.id = 'free-demo-video-pages-title';
+  sec.append(h,
+    el('p', 'mt-3 max-w-prose text-[15px] leading-relaxed text-secondary', 'This free preview only reads a website and shows what it found. It does not build a page, save anything on its own, call paid services or generate anything. The Video Pages studio can turn the same kind of website read into a shareable page with a lead form. It needs you to be signed in, and nothing found here is carried over automatically.'));
+  const ol = el('ol', 'mt-6 grid gap-4 sm:grid-cols-3');
+  VIDEO_PAGE_STEPS.forEach((st, i) => {
+    const li = el('li', 'rounded-2xl border border-white/10 bg-white/[0.03] p-5');
+    li.append(el('span', 'text-xs font-extrabold uppercase tracking-[0.14em] text-primary', `Then ${i + 1}`), el('h3', 'mt-2 text-lg font-bold text-white', st.title), el('p', 'mt-2 text-sm leading-6 text-secondary', st.text));
+    ol.appendChild(li);
+  });
+  sec.appendChild(ol);
+  const p = el('p', 'mt-6 text-sm text-secondary');
+  const a = el('a', 'inline-flex min-h-[44px] items-center font-semibold text-primary underline underline-offset-2', 'Read the Video Pages guide');
+  a.href = '/studios/video-pages';
+  p.append(a, document.createTextNode('. Open Video Pages from the Video Pages button in a studio, or My Video Pages in the Library.'));
+  sec.appendChild(p);
+  return sec;
+}
+
 export function FindMyBrandPage() {
   const page = el('main', 'w-full min-h-full flex flex-col bg-app-bg text-white');
   const bannerRow = el('div', 'px-3 pt-3 shrink-0');
@@ -41,6 +72,8 @@ export function FindMyBrandPage() {
   };
   button.addEventListener('click', open);
   container.appendChild(button);
+
+  page.appendChild(videoPageSection());
 
   // Auto-open once on arrival.
   requestAnimationFrame(() => { open().catch((err) => console.error('[FindMyBrand] could not open', err)); });

@@ -185,8 +185,12 @@ async function scenario(browser, kind, note) {
   await page.waitForTimeout(500);
   const status = await modal.locator('[data-fit-status]').innerText();
   note(`${kind}: fit status`, status);
-  await modal.locator('[data-act="add"]').click();
-  await modal.waitFor({ state: 'detached', timeout: 90000 }).catch(() => {});
+  // The window may ask to confirm (a name that would be cut, the line a little longer than the room, the quality check): answer each, up to 4 presses.
+  for (let i = 0; i < 4; i++) {
+    await modal.locator('[data-act="add"]').click();
+    if (await modal.waitFor({ state: 'detached', timeout: i === 0 ? 90000 : 30000 }).then(() => true).catch(() => false)) break;
+    note(`${kind}: Add asked again`, (await modal.locator('.speech-modal__errors').innerText().catch(() => '')).slice(0, 160));
+  }
   await page.waitForTimeout(4000);
   const qaDlg = page.locator('[role="dialog"]').filter({ hasText: /quality|check/i }).first();
   if (await qaDlg.isVisible().catch(() => false)) await page.keyboard.press('Escape');

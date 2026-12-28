@@ -337,10 +337,10 @@ describe('DemoPersonalizeProvider Restore default layout end-to-end', () => {
     const restoredProduct = after.previewSettings.layers.find((l: any) => l.kind === 'productImage')
     const restoredHeadline = after.previewSettings.layers.find((l: any) => l.kind === 'headline')
 
-    // Geometry restored to the layout default (0.08/0.08, scale 0.22 for logo)
-    expect(restoredLogo.x).toBe(0.08)
-    expect(restoredLogo.y).toBe(0.08)
-    expect(restoredLogo.scale).toBe(0.22)
+    // Geometry restored to the layout default (stacked image layout: 0.1/0.07, scale 0.16 for logo)
+    expect(restoredLogo.x).toBe(0.1)
+    expect(restoredLogo.y).toBe(0.07)
+    expect(restoredLogo.scale).toBe(0.16)
     expect(restoredLogo.visible).toBe(true)
     // Logo imageUrl is re-seeded from previewSeed (which derives from the
     // selected primary logo asset), i.e. the logo asset's persisted durable URL.

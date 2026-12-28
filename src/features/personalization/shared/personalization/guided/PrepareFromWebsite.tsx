@@ -17,6 +17,7 @@ import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
 import { researchedPalette } from '../researchHelpers'
 import { usePlanSelection, usePlanTone } from '../planUiStore'
 import type { DiscoveredAsset } from '../types'
+import { aspectOf } from '../assetFit'
 import type { PreviewLayerKind } from '../preview/types'
 
 export function PrepareFromWebsite({ onEditAsset, colors }: {
@@ -92,12 +93,13 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
     return buildPlan({
       assets: discoveredAssets, profile: discoveredProfile, client: clientForm, roles: planRoles,
       slots: { product: count('productImage'), service: count('serviceImage') },
-      placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame) },
+      placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame), ctaGraphic: Boolean(assets?.ctaGraphic) },
       showEndCard: previewSettings.showEndCard, brandColors: previewSettings.brandColors, discoveredColors, selection: planSelection,
+      videoAspect: aspectOf(previewSettings.aspectRatio),
       tone, reviewPermissions, brandFonts: previewSettings.brandFonts ?? null,
       captions: previewSettings.captions ? { enabled: Boolean(previewSettings.captions.enabled), font: previewSettings.captions.style?.fontFamily } : null,
     })
-  }, [tone, reviewPermissions, previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
+  }, [tone, reviewPermissions, previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection, previewSettings.aspectRatio])
 
   const applyPlan = (items: PlanItem[]): Promise<PlanApplyResult> => {
     const layerOf = (key: LayerKey) => layers.find((l) => l.kind === key)

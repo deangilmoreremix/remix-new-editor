@@ -1,0 +1,5 @@
+[
+{"id":"lib-source-default","seconds":4,"libraryAnimations":[{"id":"a1","blockId":"lt-clean-bar","title":"Clean bar","startFrame":10,"durationInFrames":70,"props":{}}],"prefs":{}},
+{"id":"lib-720-verylow","seconds":4,"libraryAnimations":[{"id":"a1","blockId":"lt-clean-bar","title":"Clean bar","startFrame":10,"durationInFrames":70,"props":{}}],"prefs":{"resolution":"720p","quality":"very-low"}},
+{"id":"lib-720-veryhigh","seconds":4,"libraryAnimations":[{"id":"a1","blockId":"lt-clean-bar","title":"Clean bar","startFrame":10,"durationInFrames":70,"props":{}}],"prefs":{"resolution":"720p","quality":"very-high"}}
+]

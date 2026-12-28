@@ -1,0 +1,11 @@
+# Runtime role vs the real upstream Prisma client 6.5.0 — local throwaway Postgres, 2026-12-16T03:48:12Z
+✓ Prisma forces search_path to postmill only — "postmill"
+✓ model write lands in postmill."Organization"
+✓ model read works
+✓ read public (existing customer data) is refused
+✓ read another app schema is refused
+✓ create a table in postmill (runtime DDL) is refused
+✓ create a table in public is refused
+✓ drop a postmill table is refused
+✓ pgvector unreachable from postmill (expected; upstream falls back to text search)
+exit=0

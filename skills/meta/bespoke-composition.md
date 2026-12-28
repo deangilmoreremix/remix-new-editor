@@ -253,7 +253,7 @@ registry (`src/components`, `src/Explainer`, etc.), and warns if `art_direction`
 
 Two reference pieces — one per runtime — to study **processes**, never visual languages:
 
-- **Remotion atelier** — Phantom Reach explainer (`projects/phantom-reach-explainer/`):
+- **Remotion atelier** — SmartReports explainer (`projects/smart-reports-explainer/`):
   Playwright-captured app footage with a PII-blur layer → per-sentence TTS stitched with
   silence beats → free Pixabay music → hand-authored Remotion scenes (custom intro,
   score-ring, agentic flow, CTA) on a one-off violet theme.

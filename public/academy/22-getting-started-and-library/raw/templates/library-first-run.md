@@ -15,6 +15,7 @@
 - [ ] Search or change the sort order if needed.
 - [ ] Hover an item for Download, Copy prompt, Save, Delete; or click it to preview.
 - [ ] In Uploads choose "Use in studio" to reuse a file.
+- [ ] To add a thumbnail to something you already made, hover its card and press the Thumbnail icon (or open it and press Add thumbnail), make the thumbnail in the drawer and press Apply.
 
 ## What you should see
 

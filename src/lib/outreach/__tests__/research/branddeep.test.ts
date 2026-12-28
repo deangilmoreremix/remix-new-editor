@@ -108,6 +108,18 @@ describe('the Brand Kit modal', () => {
     expect(($('[data-testid="brand-kit-deep"]') as HTMLButtonElement).disabled).toBe(false)
   })
 
+  it('Find again while a deeper read is running does not leave Look deeper stuck on "reading"', async () => {
+    let release: (v: unknown) => void = () => {}
+    await openAndFind({ start: async () => ({ ok: true, jobId: 'j1' }), follow: () => new Promise((res) => { release = res }) })
+    const deep = () => $('[data-testid="brand-kit-deep"]') as HTMLButtonElement
+    deep().click(); await flush()
+    expect(deep().disabled).toBe(true) // reading
+    ;($('[data-testid="brand-kit-modal"] form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true })); await flush() // Find again, same website
+    expect(deep().disabled).toBe(false); expect(deep().textContent).toBe('Look deeper')
+    release({ state: 'cancelled' }); await flush() // the old read returns late and is ignored
+    expect(deep().disabled).toBe(false)
+  })
+
   it('the existing Scan more pages button is still there and unchanged', async () => {
     await openAndFind(okClient())
     expect($('[data-testid="brand-kit-scan"]').textContent).toBe('Scan more pages')

@@ -43,7 +43,7 @@ describe('where a picture’s text lands in the video', () => {
 describe('overlays covering text inside a picture', () => {
   const build = () => {
     const base = applyLayoutPreset(createDefaultPreviewSettings(), 'product-showcase')
-    const layers = base.layers.map((l) => ({ ...l, visible: true, startFrame: 0, endFrame: undefined, ...(l.kind === 'productImage' ? { imageUrl: 'https://x/sign.png', x: 0.5, y: 0.1, scale: 0.4 } : {}) }))
+    const layers = base.layers.map((l) => ({ ...l, visible: true, startFrame: 0, endFrame: undefined, ...(l.kind === 'productImage' ? { imageUrl: 'https://x/sign.png', x: 0.5, y: 0.1, scale: 0.4 } : {}), ...(l.kind === 'headline' ? { scale: 0.045 } : {}) }))
     return { ...base, width: 1920, height: 1080, durationInFrames: 300, layers }
   }
   const entries = (): Map<string, OcrEntry> => new Map([['https://x/sign.png', { size: SIZE, lines: classifyOcrLines(linesOf(REAL), 55, SIZE) }]])

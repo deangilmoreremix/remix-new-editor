@@ -94,14 +94,15 @@ export function useMediaBrowser({ timeline, currentTime, projectId, dispatch }: 
     const at = latestRef.current.currentTime; // where the playhead was when the user clicked
     const assetId = generateId();
     // Pixabay doesn't allow permanent hotlinking: its files must be copied to the user's storage, or not used at all.
-    const mustCopy = item.mustCopy || item.source === 'pixabay';
+    if (item.source === 'openverse' && item.commercialOk === false) throw new Error('This image is licensed for non-commercial use only, so it cannot be used in marketing videos. Pick another result.');
+    const mustCopy = item.mustCopy || item.source === 'pixabay' || item.source === 'openverse';
     const duration = isVideo ? Math.min(30, Math.max(1, item.duration || 5)) : 5;
     let asset: Asset = {
       id: assetId, name: item.name, type: isVideo ? 'video' : 'image', url: item.src, thumbnailUrl: item.thumbnail || undefined,
       duration, width: item.width, height: item.height, createdAt: new Date().toISOString(), status: 'online', sourceUrl: item.src,
-      metadata: { source: `stock-${item.source}`, credit: { user: item.user, pageURL: item.pageURL } },
+      metadata: { source: `stock-${item.source}`, credit: { user: item.user, pageURL: item.pageURL, ...(item.source === 'openverse' ? { attribution: item.attribution, license: item.license, licenseUrl: item.licenseUrl, creditLine: item.creditLine ?? null, provider: 'openverse' } : {}) }, ...(item.provenance ? { provenance: { ...item.provenance, importedAt: new Date().toISOString() } } : {}) },
     };
-    const copyError = "Pixabay doesn't allow linking to its files, and a copy couldn't be saved. The link may have expired: search again, or try a smaller file.";
+    const copyError = item.source === 'openverse' ? "This image's host doesn't allow a copy to be saved. Pick another result." : "Pixabay doesn't allow linking to its files, and a copy couldn't be saved. The link may have expired: search again, or try a smaller file.";
     try {
       asset = await ingestRemote(asset, item.src, { required: mustCopy ? copyError : undefined });
     } catch (err) {

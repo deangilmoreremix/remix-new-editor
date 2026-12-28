@@ -1,5 +1,6 @@
 import { msToFrame, type TranscriptWord, type TranscriptVariant } from './types';
 import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../editor/sourceLimit';
+import { wordSegmentLookup } from './wordSegments';
 
 // Transcript-based editing: deleting a word removes its audible source range.
 // The kept audio = maximal runs of NON-deleted words, each run playing the
@@ -105,9 +106,12 @@ export function keptSegments(
   const segs: KeptSegment[] = [];
   let pos = offsetFrames;
   let si = 0;
+  // Keep a lead-in when ASR places the next word's start slightly late.
+  let leadIn = 0;
   while (si < seq.length) {
     const wi = seq[si]!;
-    let srcStart = msToFrame(words[wi]!.start, fps);
+    let srcStart = msToFrame(words[wi]!.start, fps) - leadIn;
+    leadIn = 0;
     let srcEnd = msToFrame(words[wi]!.end, fps);
     let sj = si;
     let curWi = wi; // last source word merged into this run
@@ -124,7 +128,8 @@ export function keptSegments(
       if (gap < 0) break; // overlap / reverse → new segment
       const cap = gapCapFrames(opts, nextWi, fps);
       if (cap != null && gap > cap) {
-        srcEnd += cap; // keep only the allowed trailing silence
+        leadIn = Math.ceil(cap / 2);
+        srcEnd += cap - leadIn;
         capped = true;
         break;
       }
@@ -144,8 +149,16 @@ export function keptSegments(
         srcEnd += Math.max(0, Math.min(silence, half));
       }
     }
-    const durFrames = Math.max(1, srcEnd - srcStart);
-    segs.push({ srcStartFrame: srcStart, srcEndFrame: srcEnd, fromFrame: pos, durFrames });
+    // A word shorter than one frame (ASR sometimes emits start === end, or two
+    // timestamps that round to the same frame) collapses the source range to
+    // zero. durFrames already floors at 1; srcEndFrame must match, because it
+    // becomes `trimAfter` on the media element and Remotion throws
+    // "trimAfter prop must be greater than trimBefore prop" for an empty range —
+    // which unmounts the whole preview composition (black frame, no audio, the
+    // transport still reporting "playing") the moment that segment premounts.
+    const srcEndFrame = Math.max(srcEnd, srcStart + 1);
+    const durFrames = Math.max(1, srcEndFrame - srcStart);
+    segs.push({ srcStartFrame: srcStart, srcEndFrame, fromFrame: pos, durFrames });
     pos += durFrames;
     si = sj + 1;
   }
@@ -211,13 +224,13 @@ function retimedWordEntries(
   opts: EditOpts = {},
 ): RetimedWordEntry[] {
   const segs = keptSegments(words, deleted, fps, offsetFrames, opts);
+  const findSegment = wordSegmentLookup(segs);
   const out: RetimedWordEntry[] = [];
   for (let i = 0; i < words.length; i++) {
     if (deleted.has(i)) continue;
     const wS = msToFrame(words[i].start, fps);
     const wE = msToFrame(words[i].end, fps);
-    const seg = segs.find((s) => wS >= s.srcStartFrame && wS < s.srcEndFrame)
-      ?? segs.find((s) => wS <= s.srcEndFrame && wE >= s.srcStartFrame);
+    const seg = findSegment(wS, wE);
     if (!seg) continue;
     const fromF = seg.fromFrame + (Math.max(wS, seg.srcStartFrame) - seg.srcStartFrame);
     const toF = seg.fromFrame + (Math.min(wE, seg.srcEndFrame) - seg.srcStartFrame);
@@ -236,6 +249,12 @@ function retimedWordEntries(
     if (word !== out[n]!.word) out[n] = { index: out[n]!.index, word };
   }
   return out;
+}
+
+/** One projection for consumers that need both display words and source identities. */
+export function projectRetimedWords(words: TranscriptWord[], deleted: Set<number>, fps: number, offsetFrames: number, opts: EditOpts = {}) {
+  const entries = retimedWordEntries(words, deleted, fps, offsetFrames, opts);
+  return { words: entries.map((entry) => entry.word), indices: entries.map((entry) => entry.index) };
 }
 
 /** Source indices of words that SURVIVE the edit state (deletions + window),
@@ -277,10 +296,26 @@ export interface ClipTranscriptState {
   silenceFrames?: number;
 }
 
-/** Source-word boundary index k for an edited-timeline cut (frames into the clip): words
- *  [0,k) → left half, [k,n) → right. Uses chronological kept segments so the cut maps to
- *  the correct source frame even when words were deleted or pauses compressed. */
-function sourceSplitIndex(words: TranscriptWord[], deleted: Set<number>, fps: number, cutFrames: number, opts: EditOpts): number {
+/** Which coordinate space `cutFrames` is expressed in: `edited` = frames of the EDITED
+ *  (kept-segment) word stream, i.e. a word-driven audio clip; `source` = absolute MEDIA
+ *  frames, i.e. a video clip, which renders continuously (trimBefore = sourceFrameAt). */
+export type SplitCutSpace = 'edited' | 'source';
+
+/** Source-word boundary index k for a cut (frames into the clip): words [0,k) → left half,
+ *  [k,n) → right. `edited` cuts map through chronological kept segments so the cut lands on
+ *  the correct source frame even when words were lost. `source` cuts are already absolute
+ *  media frames — mapping those through the edited stream shifts them by every deletion/gap
+ *  cap and drops the words after the cut. */
+function sourceSplitIndex(
+  words: TranscriptWord[], deleted: Set<number>, fps: number, cutFrames: number,
+  opts: EditOpts, cutSpace: SplitCutSpace,
+): number {
+  if (cutSpace === 'source') {
+    for (let i = 0; i < words.length; i++) {
+      if (msToFrame(words[i]!.start, fps) >= cutFrames) return i;
+    }
+    return words.length;
+  }
   const segs = keptSegments(words, deleted, fps, 0, opts);
   if (!segs.length) return 0;
   const seg = segs.find((s) => cutFrames >= s.fromFrame && cutFrames < s.fromFrame + s.durFrames);
@@ -294,16 +329,26 @@ function sourceSplitIndex(words: TranscriptWord[], deleted: Set<number>, fps: nu
 }
 
 /** Partition a clip's transcript-edit state at a cut into left/right halves so each half's
- *  words match its own source window. Returns null when there's no transcript to split. */
+ *  words match its own source window. Returns null when there's no transcript to split.
+ *  `cutSpace` must match how the clip renders: 'edited' for word-driven audio (the default,
+ *  what every caller did before), 'source' for continuous (video) clips — see SplitCutSpace. */
 export function splitClipTranscript(
   clip: ClipTranscriptState,
   fps: number,
   cutFrames: number,
+  cutSpace: SplitCutSpace = 'edited',
 ): { k: number; left: ClipTranscriptState; right: ClipTranscriptState } | null {
   const words = clip.transcript;
   if (!words?.length) return null;
   const deleted = new Set(clip.deletedWordIdx ?? []);
-  const k = sourceSplitIndex(words, deleted, fps, cutFrames, { maxGapFrames: clip.silenceFrames, gapCapsMs: clip.gapCapsMs });
+  const k = sourceSplitIndex(
+    words,
+    deleted,
+    fps,
+    cutFrames,
+    { maxGapFrames: clip.silenceFrames, gapCapsMs: clip.gapCapsMs },
+    cutSpace,
+  );
 
   const del = clip.deletedWordIdx ?? [];
   const leftCaps: Record<string, number> = {};
@@ -372,13 +417,14 @@ interface MediaWindowItem {
 }
 
 /** video file: all words in the window (timeline ms) - displayed when heard, transcript deletion will not be involved. */
-export function mediaWindowWords(
+export function projectMediaWindowWords(
   words: TranscriptWord[],
   fps: number,
   item: MediaWindowItem,
-): TranscriptWord[] {
+) {
   const window = sourceWindowForTimelineRange(item, 0, item.durationInFrames);
   const out: TranscriptWord[] = [];
+  const indices: number[] = [];
   for (let i = 0; i < words.length; i++) {
     const wS = msToFrame(words[i].start, fps);
     const wE = msToFrame(words[i].end, fps);
@@ -387,8 +433,13 @@ export function mediaWindowWords(
     const toF = item.startFrame + sourceFramesToTimelineFrames(item, Math.min(wE, window.endFrame) - window.startFrame);
     const start = (fromF / fps) * 1000;
     out.push({ text: words[i].text, start, end: Math.max(start + 1, (toF / fps) * 1000), speaker: words[i].speaker });
+    indices.push(i);
   }
-  return out;
+  return { words: out, indices };
+}
+
+export function mediaWindowWords(words: TranscriptWord[], fps: number, item: MediaWindowItem): TranscriptWord[] {
+  return projectMediaWindowWords(words, fps, item).words;
 }
 
 /** Source word index (wordOverrides key) with the same set of survival rules as mediaWindowWords. */

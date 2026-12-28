@@ -28,6 +28,17 @@ describe('businessOverview', () => {
     expect(ids).toEqual(['identity', 'brand', 'products', 'services', 'locations', 'marketing', 'assets', 'readiness'])
     expect(sec('identity').rows.find((r) => r.label === 'Name')).toMatchObject({ value: 'Riverside Tea', sourceUrl: 'https://tea.example/about' })
   })
+  it('shows where they work and what they specialise in as their own lines, apart from the selling points', () => {
+    const withPoints: BeamBusinessProfile = { ...profile, selling_points: [
+      { text: 'Serves Tampa, St. Petersburg', kind: 'service_area', source_url: S, method: 'json-ld', confidence: 0.8 },
+      { text: 'Drain cleaning, Water heaters', kind: 'specialty', source_url: S, method: 'json-ld', confidence: 0.8 },
+      { text: 'Licensed and insured.', kind: 'credential', source_url: S, method: 'page-text', confidence: 0.5 },
+    ] }
+    const rows = businessOverview({ profile: withPoints, assets }).find((x) => x.id === 'identity')!.rows
+    expect(rows.find((r) => r.label === 'Where they work')).toMatchObject({ value: 'Tampa, St. Petersburg', sourceUrl: S })
+    expect(rows.find((r) => r.label === 'Specialties')).toMatchObject({ value: 'Drain cleaning, Water heaters' })
+    expect(rows.filter((r) => r.label === 'Selling point').map((r) => r.value)).toEqual(['Licensed and insured.'])
+  })
   it('separates their own words from our reading of the tone', () => {
     const labels = sec('brand').rows.map((r) => r.label)
     expect(labels).toEqual(expect.arrayContaining(['Slogan (their words)', 'Tone (our reading, a guess)', 'Fonts on their site']))

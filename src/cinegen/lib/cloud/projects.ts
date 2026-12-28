@@ -525,6 +525,17 @@ export async function loadAvailableProject<T = unknown>(projectId: string, useSq
   return local;
 }
 
+/** [remix] A read-only look at a saved project: unlike loadAvailableProject it never moves this device's cloud revision or state baseline, and never promotes a local project to the cloud, so it is safe to call for a project that is already open. */
+export async function peekAvailableProject<T = unknown>(projectId: string, useSqlite: boolean, signal?: AbortSignal): Promise<T> {
+  if (await hasAccessibleCloudProject(projectId)) {
+    const user = await waitForCloudAuth();
+    if (!user) throw new Error(CLOUD_SIGN_IN_REQUIRED);
+    const { state } = await readCloudProject(user, projectId, signal);
+    return state as T;
+  }
+  return await (useSqlite ? window.electronAPI.db.loadProject(projectId) : window.electronAPI.project.load(projectId)) as T;
+}
+
 export async function saveAvailableProject(
   projectId: string,
   state: unknown,

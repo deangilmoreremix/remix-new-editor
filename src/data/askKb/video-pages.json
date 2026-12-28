@@ -24,8 +24,45 @@
     "Call to action and lead form on the page.",
     "Customer panel: personalize the page for one customer with tokens such as first name and company.",
     "Public link at /p/<slug> and an embed code.",
-    "Page statistics and a contacts list (CSV import).",
-    "AI copy rewrite for page sections with accept or reject."
+    "Page statistics and a contacts list (CSV import). Each contact's personal link can be turned off (the link then shows the generic page) and back on from the contacts table.",
+    "AI copy rewrite for page sections with accept or reject.",
+    "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, a choice of which approved product, service and video to feature, and checks before publishing.",
+    "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
+    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
+    "Interactive video on the published page: timed buttons with a start and end second, clickable product hotspots over the picture, timed lead forms, chapters, a clickable transcript with captions, 'choose what you want to see' jumps, an end screen and a playlist. Add and edit them in the page editor's Interactive video panel, using Use playhead to copy the time from the preview.",
+    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalised thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules.",
+    "Version history that follows you: each Save, Publish and autosave is also kept online (the newest 50 per page, visible only to you), and the History panel lists those 'saved online' versions together with the ones kept on 'this device'. Restoring a version loads it into the editor and is only stored when you press Save. Offline, History shows this device's versions only.",
+    "Video response request: a section that asks visitors for a short video reply (they record in the browser or choose a file, tick a consent box and send it). You review the replies in the Leads tab.",
+    "Streaming (HLS) video: a Video player block plays .m3u8 links on the published page, with a visible message if the stream cannot be played.",
+    "Savings calculator and Proposal acceptance sections (Business info group): the calculator has up to six sliders, a formula you type as JSON (numbers, inputs and add, sub, mul, div, min, max only, never run as code) and at least one assumption line; without a valid formula it shows nothing on the published page. Proposal acceptance shows your text, asks for a name and a tick box, and stores who accepted, when, which version and a short id of the exact text as a lead. It is an acknowledgment, not a legally binding signature, and says so.",
+    "Save protection: if you save a page from a copy that is out of date (it was saved in another tab or on another device after you opened it), the save is refused with a message and nothing is overwritten; Save then lets you choose to replace the other version with yours. Autosave does not retry a refused save. Views of a live page never count as a change.",
+    "Design a thumbnail for the page picture, which is also the picture link previews show, and add an animated cover that moves over the video until it is played.",
+    "Analytics headline numbers counted from the visit events the server stored: views, unique visitors (one per browser visit, not a person), plays, completed, completion rate, button clicks, leads and lead conversion rate. A dash means there is nothing to count it from. Booking-link and purchase-link clicks are shown apart from button clicks, and appointments and sales are not counted until a connected calendar or checkout confirms them. Do Not Track visitors are not counted at all.",
+    "Prepare a campaign (Personal links tab): add your saved businesses as contacts in chunks of five, choose which businesses (Select all / Select none / one by one), see what each personal page is missing, approve and save the complete pages (colour, subheading, live offer, and optionally the business's own calendar and hosted-checkout links), pick a video from your library for each contact (only https videos are offered; a video is never matched to a company on its own), cancel, resume and retry without duplicates, and export the links. Contacts added by Import CSV appear there at once. Nothing is discovered or sent from there.",
+    "Website to page, with a review step: Read the website, then Review what was found (business details, services, products, offers, pictures, logos, videos, contacts, locations, testimonials, questions, brand colours and fonts). Tick Use on my page only for what is right; unticked items never reach the page. Pictures and videos also need an 'I own it' or 'I have a licence' answer.",
+    "Featured item and Featured video (in the review): choose which approved product or service the top of the page promotes and which approved video plays there. 'Let the page decide' and 'My own video (as it is)' leave things as they were. Nothing is made up and words you typed yourself are kept.",
+    "Brand colours and fonts from the website: tick the colours and fonts the page may use. A logo is used only after you approve it.",
+    "After the form is sent: show the thank-you message, show a button with your link, or go to another page after a short pause (a redirect needs an http or https link; a button can also use mailto: or tel:).",
+    "Share a published page: Copy link, Copy embed and Download QR (an SVG of the page link, made in your browser). The Search and sharing box also makes a branded 1200 x 630 social card and an accent-colour QR to download.",
+    "Help tips: the small i buttons beside the newer controls (featured item and video, brand colours and fonts, personal links, CSV import, the campaign steps, after-the-form-is-sent, schedule, QR, the Analytics numbers and the save-conflict message) open a short explanation on hover, keyboard focus or tap, and close with Escape or a tap elsewhere.",
+    "Search and sharing: set the search title and description, the social card title, description and picture, and whether the page is public or anyone-with-the-link (asked to stay out of search). The link preview of a published page uses these settings once the page-meta function is deployed.",
+    "Check this page: lists what must be fixed before publishing (the same checks the server runs), suggestions found by auditing the page at phone width (overflow, missing picture descriptions, headings, text contrast, keyboard use), pictures and videos that do not load, a picture shrinker that makes a smaller copy for download, and the browser's own speed timings for this device.",
+    "Show or hide a section: every section has a 'Show this section only when' box with phone, tablet and desktop switches, 'only on a personal link' or 'only when it is not', one test on a personal value (first name, company, role, city, custom values) and a go-live and take-down date. In the editor a hidden section is still drawn, with a note saying when it is hidden.",
+    "After-send rules: in a form's Lead form options you can add up to five rules such as 'when the company box is Bigco, show this button or open this page'. The first rule that matches the visitor's own typed answer wins; any other answer gets the form's normal thank-you. The lead is stored either way.",
+    "Picture fit and focal point: every picture block can fill its frame (cover) or show whole (contain), choose a shape (wide, square, tall) and a focal point so the important part stays in view when the frame is cropped. Pictures below the top of the page load lazily.",
+    "Questions over the video: add up to four questions that appear at a time you choose. A question can pause the video, offer answer buttons or a text box, and ask for a consent tick before the answer is sent. The answer is saved as a lead.",
+    "Player controls: turn on a speed menu, a quality menu (your own list of files, one per line as 'name | https link') and a Picture in picture button. Changing quality keeps the place and the speed. Picture in picture only shows in browsers that support it.",
+    "Steps and conditional boxes: each form box can sit on step 1 to 4 and can be shown only when an earlier box matches (equals, is one of, is filled in, and so on). A hidden box is never required and its answer is never sent.",
+    "Progressive profiling: in a form's options, switch on 'Skip boxes a personal link already answers'. A box such as name or company that the visitor's personal link already fills is not asked again, but its value is still sent with the lead.",
+    "Form and scoring panel (Design tab): add the standard budget, start date and interest questions or your own, set steps and show-when rules, write your own scoring rules (points from -100 to 100, up to 20) and try them with sample answers. Visitors only see the questions.",
+    "Lead magnet delivery: after the form is sent the visitor can get a download button for a file you host (https), a booking button for a supported calendar, or be scrolled to a section of the page, instead of only a thank-you message.",
+    "Page type filter: the design list in the Design tab can be narrowed to video sales letters, product demonstrations, service proposals, one-screen pages or local business pages. The design you are using always stays in the list.",
+    "Embed on your website: choose responsive (fills its space up to a width you set) or fixed size, the shape (16:9, 4:3, 1:1, 9:16, 4:5), the width and a frame title, then copy the code.",
+    "Brand kits, saved sections and my templates (Design tab): save this page's colours, fonts and logo as a named kit, save one section to add to another page, or save the whole design as a template. They are kept in this browser for your account only. 'Suggest a look' reads the page's saved business profile and applies colours only when you click.",
+    "Custom link name: your page opens at /p/<name> as well as by its id (names are unique, not case sensitive, some words are reserved).",
+    "Private pages: hidden even from people who hold the link, offered only when the database confirms it can enforce this.",
+    "Brand kits, saved sections and my templates follow you to another computer when you are signed in.",
+    "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients."
   ],
   "featureExplanations": [
     {
@@ -45,6 +82,129 @@
       "explanation": "Visitors can leave their details next to the video; they show up in your contacts.",
       "whyToUse": "Collect leads from a video.",
       "inputRequired": "None."
+    },
+    {
+      "feature": "Create from a website",
+      "explanation": "+ From a website reads the business’s public pages and builds an editable draft. It adds only the sections the website supports, uses a picture only after you tick it, and shows a quote only if you confirm you have permission. It recommends designs with reasons, and lists problems to fix before you publish. In the full-profile review you can pick the featured item and video (approved ones only); an offer that ends after you publish stops showing on its own.",
+      "whyToUse": "Start a page for a business without typing its details in.",
+      "inputRequired": "The business website and a permanent https link to your video."
+    },
+    {
+      "feature": "Score from your rules",
+      "explanation": "In the Leads tab you add rules such as 'Budget is Over 5k +20', 'email is a business domain +15', 'phone provided +5' or 'asked for a quote +25'. Each lead gets the total (kept between 0 and 100) and a plain list of which rules fired.",
+      "whyToUse": "Spot the leads that match what you care about first.",
+      "inputRequired": "Rules you write; leads with form answers."
+    },
+    {
+      "feature": "A/B test and form abandonment",
+      "explanation": "In the Analytics tab, write a version B headline and/or button text and switch the test on. Each visitor keeps one version. A results table shows views and button clicks per version; it warns 'Sample too small' under 100 views per version and names a winner only after 500 views each with a gap chance rarely produces. The form card shows started, completed and abandoned counts.",
+      "whyToUse": "Learn which wording gets more clicks without guessing.",
+      "inputRequired": "A published page with traffic."
+    },
+    {
+      "feature": "Video response request",
+      "explanation": "Add the 'Video response request' section (Visitor replies in the editor). You set the prompt, the longest reply (30 to 120 seconds) and the consent wording. The visitor presses Record, previews, can record again, ticks the consent box and sends. Nothing is recorded or sent before they press the buttons.",
+      "whyToUse": "Collect a customer's own words on video, such as a testimonial, a question or a reply to your outreach video.",
+      "inputRequired": "A published page with the section on it."
+    },
+    {
+      "feature": "HLS streaming video",
+      "explanation": "Paste an https link ending in .m3u8 as the page video. Safari and iOS play it natively; other browsers load the open-source hls.js player only when needed. A failed stream shows 'This video could not be played.'",
+      "whyToUse": "Use a stream you already host instead of re-uploading it as a file.",
+      "inputRequired": "An https .m3u8 playlist link."
+    },
+    {
+      "feature": "Thumbnail designer and animated cover",
+      "explanation": "In the editor, the picture field of the video slot opens the free thumbnail designer with the page's video and title, and with the contact you are previewing. The Animated cover field saves a GIF made in the designer; it moves over the video until the video is played, and 'reduce motion' shows its still first frame. 'Earlier thumbnails' brings a previous one back.",
+      "whyToUse": "Give the page a picture that is made for the visitor, without paid image generation.",
+      "inputRequired": "A picture or GIF made in the designer (saved to your account)."
+    },
+    {
+      "feature": "Website review and approval",
+      "explanation": "After Read the website, the review lists everything found, grouped by business details, services, products, offers, pictures, logos, videos, contacts, locations, testimonials, questions, brand and featured item. Only ticked items are used, a picture or video also needs your rights answer, and Approve all text leaves out pictures, videos and quotes. The picture shows stand-in sample data, not a live business.",
+      "whyToUse": "Check every fact before it goes on a page with your name on it.",
+      "inputRequired": "A business website."
+    },
+    {
+      "feature": "Featured item and video",
+      "explanation": "In the review, Featured item lists your approved products and services and Featured video lists your approved videos. The choice sets the first section's headline, text, price, picture and main button; typed text is kept and nothing is invented. Leave them on the default to keep the page as it is. The picture shows stand-in sample data, not a live business.",
+      "whyToUse": "Make the top of the page promote one thing instead of a general description.",
+      "inputRequired": "At least one approved product, service or video."
+    },
+    {
+      "feature": "Bulk personalized pages",
+      "explanation": "Prepare a campaign (Contacts tab) adds your saved businesses as contacts in groups of 5 (up to 200 a batch), shows what each personal page is missing, and saves only the pages you approve. Cancel, Resume and Retry failed work without duplicates; each item is tried at most 3 times. A video is matched by company or picked per contact. Business booking and checkout links are used only if you tick that option. The picture shows stand-in sample data, not a live business.",
+      "whyToUse": "Send each business a link whose page shows its own name, colour and offer.",
+      "inputRequired": "A published page and saved business profiles."
+    },
+    {
+      "feature": "After the form is sent",
+      "explanation": "The lead form's After the form is sent choice sets what a visitor sees once they submit: the thank-you message, a button with a link, or an automatic move to another page after about 2 seconds. A link that is not allowed falls back to the thank-you message. There are no rules that depend on the answers in this app.",
+      "whyToUse": "Send people to a booking page or a thank-you page of your own.",
+      "inputRequired": "A lead form and, for a button or redirect, an https link."
+    },
+    {
+      "feature": "Analytics headline numbers and click kinds",
+      "explanation": "The Analytics tab counts views, unique visitors, plays, completed, completion rate, button clicks, leads and lead conversion rate from the stored visit events. Calendar-link clicks (booking) and hosted-checkout clicks (purchase) are listed apart from button clicks and show interest only: appointments and sales are not counted until a connected calendar or checkout confirms them, and none is connected here. The picture shows stand-in sample data, not a live business.",
+      "whyToUse": "See what visitors did without mixing clicks with real bookings or sales.",
+      "inputRequired": "A published page that has been visited."
+    },
+    {
+      "feature": "Save protection",
+      "explanation": "If the page was saved in another tab or on another device after you opened it, your save is refused with the message 'Changed elsewhere. Not saved. Press Save to choose.' Nothing is overwritten and your edits stay in the editor and on this device. Press Save to replace the other version with yours, or cancel and reload to see it first. Autosave never replaces a newer version. The picture shows stand-in sample data, not a live business.",
+      "whyToUse": "Stop two tabs or two people from silently overwriting each other.",
+      "inputRequired": "None."
+    },
+    {
+      "feature": "Search and sharing",
+      "explanation": "Search title (up to 70 characters), search description (160), social card title (70), description (200) and picture (https link) are saved on the page. Public pages may appear in search; anyone-with-the-link pages and personal links ask search engines to skip them. A preview shows how the title and description will read, with email addresses and phone numbers removed. The branded sharing pictures download as a 1200 x 630 social card and a QR code in your accent colour.",
+      "whyToUse": "Control how the page reads in search results and link previews, and get pictures to post or print.",
+      "inputRequired": "A saved page; a published page for the sharing pictures."
+    },
+    {
+      "feature": "Check this page",
+      "explanation": "Open Check this page above the tabs. 'Must fix' items stop a publish (empty page, broken {{token}}, unsafe link, and similar); 'Worth fixing' and 'Tips' do not. Each item says how to fix it. The page is also drawn once in a hidden phone-width frame to find overflow, missing alt text, unlabelled boxes, heading order and low-contrast text. Every picture and video link is loaded once to find broken or insecure ones. 'Make a picture smaller' re-encodes a picture from your computer in the browser and offers it as a download; nothing is uploaded or changed on the page. 'Measure' shows the timings this browser reports for the editor page.",
+      "whyToUse": "Find problems before visitors or the publish step do.",
+      "inputRequired": "A saved page."
+    },
+    {
+      "feature": "Show or hide a section",
+      "explanation": "Open a section and use 'Show this section only when'. Device switches are decided by the page's styles, so nothing flashes on the wrong screen. Personal-link, personal-value and date rules are decided when the page is drawn; a section that fails them is not drawn at all. Dates are checked when the page loads and when an offer window changes, not continuously.",
+      "whyToUse": "Show a different offer or message to a personal link, hide a wide section on phones, or time a section.",
+      "inputRequired": "A page made of editor sections."
+    },
+    {
+      "feature": "After-send rules",
+      "explanation": "Rules compare what the visitor typed in one box (is, is not, contains, has any answer; case and extra spaces ignored). A rule sends the visitor to an https link as a thank-you button or a redirect. Incomplete or non-https rules are dropped when the page is saved.",
+      "whyToUse": "Send high-value answers to a booking page and everyone else to the normal thank-you.",
+      "inputRequired": "The form's box key, the test and an https link."
+    },
+    {
+      "feature": "Brand kits, saved sections and my templates",
+      "explanation": "Open 'Brand kits, saved sections and my templates' in the Design tab. Save under a name, then use it on this or another page. Private values such as keys and tracking ids are left out of saved sections and templates; text you typed is kept.",
+      "whyToUse": "Reuse your look and your best sections across pages without rebuilding them."
+    },
+    {
+      "feature": "Form and scoring",
+      "explanation": "The panel stores questions, steps, show-when rules and your scoring rules with the page. The sample preview adds up your points and shows the reason for each rule. The score is the total of points you chose; it is not a prediction.",
+      "whyToUse": "Sort leads by how well their answers match what you are looking for."
+    },
+    {
+      "feature": "Embed on your website",
+      "explanation": "Responsive keeps the shape and shrinks on a narrow screen; fixed uses the exact width and height and scrolls sideways on a narrower screen.",
+      "whyToUse": "Put the page on your own site at the right size."
+    },
+    {
+      "feature": "Link name",
+      "explanation": "In Publish settings, type a short name (letters, numbers and hyphens, 3 to 60 characters). The page then opens at /p/<name>; the old id link keeps working.",
+      "whyToUse": "A link people can read and remember.",
+      "inputRequired": "A published page."
+    },
+    {
+      "feature": "Saved business",
+      "explanation": "In Page from a website, pick a business already saved in your clients to start from it without reading the website again. You still check and approve every fact and picture.",
+      "whyToUse": "Reuse work you already did.",
+      "inputRequired": "A signed-in account with a saved business."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -107,7 +267,25 @@
   ],
   "limitations": [
     "Uploaded video files have a maximum size.",
-    "Statistics depend on visitors loading the public page."
+    "Statistics depend on visitors loading the public page.",
+    "Create from a website uses the quick scan, so a business with little on its website gets a short page; sections the site does not support are left out and listed.",
+    "Form abandonment and A/B counts need the database update that adds their event kinds; until it is applied the Analytics tab says they are not available.",
+    "The A/B test changes the page headline and button text only; on editable pages it changes the Hero headline and the video button label.",
+    "Interactive video cues, hotspots and timed forms work for the page's own video file; the personal-player (outreach) iframe and embeds do not show them. Links in cues must start with https.",
+    "Video replies: WebM or MP4 only, up to 50 MB and 120 seconds; a visitor can send a few per hour per page.",
+    "HLS streams need https links, and the stream host must allow playback from other websites (CORS) for browsers that use hls.js.",
+    "The page picture and the animated cover are shared by everyone who opens the page; a contact's own picture, set in Video Outreach, replaces them on that contact's personal link.",
+    "Earlier thumbnails are kept in the browser you made them in, not in your account.",
+    "Lead conversion rate is stored leads divided by visits in the last 30 days. Leads come from the lead form's saved leads, never from an event a browser sends.",
+    "Prepare a campaign reads only the businesses saved in this browser and the signed-in user's saved leads. Two saved businesses with the same name fill neither page until one is renamed. A business's own booking or checkout link replaces only a calendar or hosted-checkout button that is already on the page, and only when you turn that option on.",
+    "After the form is sent offers only the message, a button with a link or a redirect. There are no rules that depend on the visitor's answers, and no booking-link, download or scroll choices.",
+    "Branded sharing pictures (social card SVG or PNG, QR in your accent colour) are downloads made in your browser from a published page's https link; they are not hosted for you, so the social picture setting still takes an https link. A custom link name and a private page only work once the database update for them has been applied; until then the link name is kept in the page settings and \"Private\" is not offered.",
+    "Check this page uses the browser's own measurements: contrast and layout checks are automatic and do not replace a manual accessibility review, and speed numbers describe the editor page on your device, not what every visitor sees.",
+    "A section hidden by a rule is not drawn for the visitor, but its text is still part of the saved page data, which can be read from the database. Do not put anything private in a section you hide.",
+    "Brand kits, saved sections and my templates are saved to your account when you are signed in and the service is reachable; otherwise they stay in this browser and the panel says so.",
+    "Scoring rule text is saved with the page and is not a secret. A score adds up the points you set; it does not predict who will buy.",
+    "The quality menu switches between files you list; the page does not convert or resize video.",
+    "The picture focal point crops by browser; very small frames can still hide part of a picture."
   ],
   "limitationDetails": [
     {
@@ -128,6 +306,14 @@
         "Try a smaller or compressed file.",
         "Upload again."
       ]
+    },
+    {
+      "issue": "A visitor cannot record a video reply",
+      "steps": [
+        "Camera permission may be blocked: allow it in the browser's address bar and try again.",
+        "In an in-app browser or an older browser recording may be unavailable: the visitor can choose a video file instead (WebM or MP4, up to 50 MB).",
+        "Check that the page is published and inside its go-live and expiry window."
+      ]
     }
   ],
   "commonProblems": [
@@ -145,6 +331,43 @@
         "Choose a design.",
         "Add the CTA and lead form.",
         "Publish and send the link."
+      ]
+    },
+    {
+      "title": "Website to a page you approved",
+      "steps": [
+        "Open the Choose a landing page window and pick Create from Website.",
+        "Enter the address and press Read the website.",
+        "Under Review what was found, tick Use on my page only for what is right, and give pictures and videos their rights answer.",
+        "Pick a Featured item and Featured video, and the brand colours and fonts the page may use.",
+        "Press Create draft page, check the problems list, then publish when you are ready."
+      ]
+    },
+    {
+      "title": "Personal pages for many businesses",
+      "steps": [
+        "Publish the page.",
+        "Open the Contacts tab and use Prepare a campaign to tick the saved businesses (up to 200 a batch).",
+        "Check each personal page, approve the complete ones and press Save approved pages.",
+        "Use Retry failed pages for any that did not save, or Cancel saving and Resume saving later.",
+        "Export the approved links (CSV) and send each person their own link."
+      ]
+    },
+    {
+      "title": "Choose what happens after the lead form",
+      "steps": [
+        "Open the lead form settings of the page.",
+        "Set After the form is sent to the message, a button with a link, or another page.",
+        "Add the https link (and the button text, for a button).",
+        "Publish, send a test answer and read the lead on the Leads tab."
+      ]
+    },
+    {
+      "title": "Share a published page with a QR code",
+      "steps": [
+        "Publish the page.",
+        "Use Copy link or Copy embed, or press Download QR.",
+        "Print or place the QR where people will scan it; it carries the page link and nothing else."
       ]
     }
   ],
@@ -168,6 +391,82 @@
     {
       "question": "Can I personalize a page for one customer?",
       "answer": "Yes, attach a customer and tokens such as first name and company are filled in."
+    },
+    {
+      "question": "Does Create from a website publish the page?",
+      "answer": "No. It creates a draft. Open it, review it, and publish when you are ready."
+    },
+    {
+      "question": "Is the lead score a prediction?",
+      "answer": "No. It is labeled 'Score from your rules': just the points you assigned to answers, with the rules that fired listed beside it."
+    },
+    {
+      "question": "Do you record what people type in the form?",
+      "answer": "Not for analytics. Abandonment only counts that a form was started and that it was completed. Field values are saved only as the lead when the form is submitted."
+    },
+    {
+      "question": "When does the A/B test name a winner?",
+      "answer": "Only when each version has at least 500 views and the click-rate gap is statistically significant (about 95%). Before that the table says no winner, and under 100 views per version it warns that the sample is too small."
+    },
+    {
+      "question": "How do I add a button or hotspot that appears at a moment in the video?",
+      "answer": "Open the page editor, open Page settings, and use the Interactive video panel. Play the preview, pause where you want the cue, press Use playhead, then fill in the text and an https link. Cues only play on the published page."
+    },
+    {
+      "question": "Where do video replies go and who can see them?",
+      "answer": "They are saved privately and appear under Video replies in the page's Leads tab. Only you can play, download, archive or delete them. A play or download link works for about 2 minutes. Deleting a reply also deletes its video file. A reply can add points through the scoring rule 'Sent a video reply'."
+    },
+    {
+      "question": "Can I use an animated GIF as the video's picture?",
+      "answer": "Yes. Use the Animated cover field: Make an animated cover opens the designer, and Use as animated cover saves the GIF to your account. It moves until the video is played. For link previews, set a still thumbnail as the page picture."
+    },
+    {
+      "question": "Are bookings and sales counted in the analytics?",
+      "answer": "No. A click on a booking or checkout link is shown as interest only. Bookings and sales are counted only when a connected calendar or checkout confirms them, and none is connected yet."
+    },
+    {
+      "question": "Does Prepare a campaign look up the businesses again?",
+      "answer": "No. It uses the profiles you already saved. A business with no saved profile is listed as needing attention instead of getting someone else's content."
+    },
+    {
+      "question": "Does the page use what the website says without asking?",
+      "answer": "No. The website is read, then you review what was found and tick Use on my page for each item. Only ticked items reach the page, and pictures and videos also need your rights answer."
+    },
+    {
+      "question": "What does a bulk personalized page change?",
+      "answer": "Only the headline, picture, logo, colour, subheading, offer, products, services and video taken from that business's own saved profile, on that contact's own link. Button destinations stay as you set them unless you tick the option to use each business's booking and checkout links."
+    },
+    {
+      "question": "What do booking clicks and purchase clicks mean?",
+      "answer": "A click on a calendar link is counted as a booking click and a click on a hosted-checkout link as a purchase click. They show interest only; bookings and sales are not counted until a connected calendar or checkout confirms them."
+    },
+    {
+      "question": "What does 'Changed elsewhere. Not saved.' mean?",
+      "answer": "The page was saved in another tab or on another device after you opened it. Your save was refused and nothing was overwritten. Press Save to replace the other version with yours, or cancel and reload to see it."
+    },
+    {
+      "question": "Can I send visitors to different places depending on their answers?",
+      "answer": "Not in this app. After the form is sent you can choose the thank-you message, a button with a link, or a redirect, the same for everyone."
+    },
+    {
+      "question": "Is there a branded share card to download?",
+      "answer": "Yes, for a published page. Open Search and sharing, then Branded sharing pictures: download the 1200 x 630 social card (SVG or PNG) and a QR code in your accent colour. They are made in your browser from the page's title, colours and link; nothing is uploaded or hosted, so to use the card as the link-preview picture, host it yourself and paste its https link into the social card picture box."
+    },
+    {
+      "question": "Where are my brand kits, saved sections and templates stored?",
+      "answer": "In this browser, for your signed-in account only. They are not uploaded, so they do not appear on another computer or browser, and clearing the browser's site data removes them."
+    },
+    {
+      "question": "Can visitors see my scoring rules?",
+      "answer": "The public page only shows the questions, never the scores. The rule text is stored with the page, which anyone who can read the page data could see, so keep anything private out of the rules and their reasons."
+    },
+    {
+      "question": "Why does the Picture in picture button not show?",
+      "answer": "It shows only when the visitor's browser supports it for this video, and when you turned on the extra player controls."
+    },
+    {
+      "question": "Can the download button check that my file exists?",
+      "answer": "No. It is a plain link to the https address you give. Host the file yourself and test the button once on the published page."
     }
   ],
   "glossary": {
@@ -179,7 +478,12 @@
     "Keep the CTA to one clear action.",
     "Preview as a customer before sending.",
     "Your latest creations ride along in the editor's content tray ('From your studio'). In any picture or video field, tap one to use it. It is saved to your account, so the link never expires.",
-    "Every picture field has Create with AI (Images 2.6), and every text field can write copy that fits its box."
+    "Every picture field has Create with AI (Images 2.6), and every text field can write copy that fits its box.",
+    "Approve only what is right: unticked items never reach the page, and words you typed yourself are never replaced without asking.",
+    "Pick a Featured item that has a picture and a price, so the top of the page is complete.",
+    "Booking-link and purchase-link clicks only show interest. A booking or sale is not counted until a calendar or checkout confirms it.",
+    "Download the QR code after you publish, so it carries the final link.",
+    "Hover, focus or tap the small i beside a control for a short explanation; press Escape or tap elsewhere to close it."
   ],
   "bestPractices": [
     "Publish, then test the public link yourself before sharing."
@@ -198,22 +502,85 @@
       "whenToMove": "When the video needs changes.",
       "why": "The page uses the finished video."
     },
-    {"studio": "video-analytics-retarget", "relationship": "Viewer analytics and follow-up for a page's video", "whenToMove": "You want to see who watched the page's video and what to follow up on.", "why": "A Video Page's video also records viewing and can be followed up with Retarget."}
+    {
+      "studio": "video-analytics-retarget",
+      "relationship": "Viewer analytics and follow-up for a page's video",
+      "whenToMove": "You want to see who watched the page's video and what to follow up on.",
+      "why": "A Video Page's video also records viewing and can be followed up with Retarget."
+    }
   ],
   "notConfirmed": [
     "Maximum upload size.",
-    "Which AI model writes the copy rewrite."
+    "Which AI model writes the copy rewrite.",
+    "Turned-off personal links showing the standard page on every path: the stored database function only honours it after the migration 20261223100000 is applied (not applied yet); the server function path already does.",
+    "Which areas of each design an approved logo fills, and the 'business name as text' fallback, for every one of the 77 designs.",
+    "Whether the stored page-version check catches two saves made within the same few milliseconds (it reads the stored page, then writes).",
+    "Link previews using the Search and sharing settings need netlify/edge-functions/page-meta.js to be deployed; until then the previous title, sub-headline and poster are used.",
+    "Picture in picture, quality switching and questions were checked in headless Chromium against stand-ins (a test clip and a stand-in picture-in-picture API), not on the live site.",
+    "Custom link names and private pages depend on two database updates that are written but not applied; they have been checked only on a test database and against stand-in services."
   ],
   "sourceFiles": [
     "src/components/LandingPagesStudio.js",
     "src/lib/landingPages/ingest.js",
     "src/lib/landingPages/client.js",
-    "src/pages/VideoPage.jsx"
+    "src/pages/VideoPage.jsx",
+    "src/lib/landingPages/businessPage.js",
+    "src/lib/landingPages/businessPageModal.js",
+    "src/lib/landingPages/templateMatch.js",
+    "src/lib/landingPages/pageChecks.js",
+    "src/lib/landingPages/leadScoring.js",
+    "src/lib/landingPages/formFunnel.js",
+    "src/lib/landingPages/pageAbTest.js",
+    "src/components/landingPages/leadsPanel.js",
+    "src/components/landingPages/funnelAbPanel.js",
+    "src/lib/landingPages/editor/hlsSource.js",
+    "src/lib/landingPages/editor/ImageField.jsx",
+    "src/lib/landingPages/editor/components.jsx",
+    "src/components/thumbnail-free/designerDialog.js",
+    "src/components/landingPages/performancePanel.js",
+    "src/components/landingPages/campaignPanel.js",
+    "src/lib/landingPages/clickTracking.js",
+    "src/lib/landingPages/visitSession.js",
+    "src/lib/landingPages/enhance/analyticsModel.js",
+    "src/lib/landingPages/enhance/campaign.js",
+    "src/lib/landingPages/server/interactions.js",
+    "src/lib/landingPages/discovery/review.js",
+    "src/lib/landingPages/discovery/websitePageModal.js",
+    "src/lib/landingPages/enhance/featuredItem.js",
+    "src/lib/landingPages/afterSubmit.js",
+    "src/lib/landingPages/pageVersion.js",
+    "src/lib/landingPages/tooltipCopy.js",
+    "src/lib/landingPages/tip.js",
+    "src/components/FindMyBrandPage.js",
+    "src/components/landingPages/publishPanel.js",
+    "src/lib/landingPages/enhance/shareAssets.js",
+    "src/lib/landingPages/enhance/publishing.js",
+    "netlify/edge-functions/page-meta.js",
+    "src/components/landingPages/qualityPanel.js",
+    "src/lib/landingPages/enhance/qualityGate.js",
+    "src/lib/landingPages/enhance/a11yAudit.js",
+    "src/lib/landingPages/enhance/performance.js",
+    "src/lib/landingPages/server/publishGate.js",
+    "src/lib/landingPages/editor/visibility.jsx",
+    "src/lib/landingPages/editor/visibilityRules.js",
+    "src/lib/landingPages/editor/showWhenBounds.js",
+    "src/lib/landingPages/enhance/ruleConstants.js",
+    "src/lib/landingPages/enhance/sales.js",
+    "src/lib/landingPages/editor/formOptions.jsx",
+    "src/lib/landingPages/editor/imageLook.js",
+    "src/lib/landingPages/editor/QuestionView.jsx",
+    "src/lib/landingPages/editor/PlayerControls.jsx",
+    "src/lib/landingPages/editor/playerControls.js",
+    "src/lib/landingPages/embed.js",
+    "src/components/landingPages/qualificationPanel.js",
+    "src/components/landingPages/pageToolsPanel.js",
+    "src/components/landingPages/embedPanel.js",
+    "src/components/landingPages/pageTypeFilter.js"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the header and imports of LandingPagesStudio.js and the landingPages library file names.",
-    "verifiedAt": "2026-11-17",
+    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production). Slice 8 (picture fit, questions, player controls, steps, qualification, lead magnet, page type, embed, kits and library) checked in real Chromium against local stand-ins (e2e/video-pages tp17 to tp20), not production.",
+    "verifiedAt": "2026-12-25",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

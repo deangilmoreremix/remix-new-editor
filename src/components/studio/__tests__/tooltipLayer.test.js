@@ -196,6 +196,10 @@ describe('studio-level tooltips', () => {
     expect(findHelp(a)?.entry.name).toBe('Cinema Studio');
     expect(findHelp(b)?.entry).toEqual({ name: 'Fallback' });
   });
+  it('hovering empty space in a studio page shows no studio card', () => {
+    document.body.innerHTML = '<div data-studio="cinema" data-studio-root=""><div><p>empty</p></div></div>';
+    expect(findHelp(document.querySelector('p'))).toBeNull();
+  });
   it('studioEntry returns null for a studio with no description instead of guessing', () => {
     expect(studioEntry('zackd')?.name).toBe('Zack D Studio');
     expect(studioEntry('not-a-studio')).toBeNull();

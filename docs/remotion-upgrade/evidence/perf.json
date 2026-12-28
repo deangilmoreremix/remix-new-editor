@@ -1,0 +1,8 @@
+{
+  "texts": 200,
+  "coldTotalMs": 103.9,
+  "coldPerLayoutMs": 0.52,
+  "warmTotalMs": 0.7,
+  "warmPerLayoutMs": 0.0035,
+  "cachedToBox300CallsMs": 1.5
+}

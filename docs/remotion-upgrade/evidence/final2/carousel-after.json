@@ -1,0 +1,93 @@
+[
+ {
+  "id": "rve-rotating-carousel",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 6,
+    "diffPx": 4415,
+    "diffPct": 0.21,
+    "previewBright": 183039,
+    "exportBright": 182761
+   },
+   {
+    "frame": 19,
+    "diffPx": 4499,
+    "diffPct": 0.22,
+    "previewBright": 195382,
+    "exportBright": 190390
+   },
+   {
+    "frame": 31,
+    "diffPx": 4375,
+    "diffPct": 0.21,
+    "previewBright": 210395,
+    "exportBright": 210283
+   },
+   {
+    "frame": 43,
+    "diffPx": 3922,
+    "diffPct": 0.19,
+    "previewBright": 204515,
+    "exportBright": 199612
+   },
+   {
+    "frame": 56,
+    "diffPx": 3286,
+    "diffPct": 0.16,
+    "previewBright": 214074,
+    "exportBright": 209670
+   },
+   {
+    "frame": 68,
+    "diffPx": 1784,
+    "diffPct": 0.09,
+    "previewBright": 204313,
+    "exportBright": 204516
+   },
+   {
+    "frame": 81,
+    "diffPx": 4179,
+    "diffPct": 0.2,
+    "previewBright": 182568,
+    "exportBright": 182482
+   },
+   {
+    "frame": 93,
+    "diffPx": 5287,
+    "diffPct": 0.25,
+    "previewBright": 174777,
+    "exportBright": 173601
+   },
+   {
+    "frame": 106,
+    "diffPx": 3537,
+    "diffPct": 0.17,
+    "previewBright": 179710,
+    "exportBright": 180488
+   },
+   {
+    "frame": 118,
+    "diffPx": 4592,
+    "diffPct": 0.22,
+    "previewBright": 182278,
+    "exportBright": 182423
+   },
+   {
+    "frame": 130,
+    "diffPx": 6074,
+    "diffPct": 0.29,
+    "previewBright": 195124,
+    "exportBright": 194514
+   },
+   {
+    "frame": 143,
+    "diffPx": 2850,
+    "diffPct": 0.14,
+    "previewBright": 204250,
+    "exportBright": 204240
+   }
+  ]
+ }
+]

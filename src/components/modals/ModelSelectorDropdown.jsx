@@ -1,5 +1,8 @@
 import { mountModelSelector } from '../../lib/modelSelectorUI.js';
 
+// Above the Thumbnail drawer's backdrop (10040) and panel (10041).
+const POPOVER_Z_INDEX = 10060;
+
 export class ModelSelectorDropdown {
   constructor(anchorBtn, { models = [], selectedModel = null, onSelect = () => {} } = {}) {
     this.anchorBtn = anchorBtn;
@@ -73,6 +76,10 @@ export class ModelSelectorDropdown {
       box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
       overflow: hidden;
     `;
+    // The Thumbnail drawer is layered at 10040/10041 (thumbnail-studio.css).
+    // Without this the popover was appended to <body> underneath it, so the
+    // "Image model" button looked dead: the list opened behind the drawer.
+    popover.style.zIndex = String(POPOVER_Z_INDEX);
 
     mountModelSelector(popover, {
       models: this.models,

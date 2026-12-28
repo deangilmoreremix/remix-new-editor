@@ -4,14 +4,14 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 
-const ws = vi.hoisted(() => ({ none: false, tl: { id: 't', duration: 0, tracks: [{ id: 'tv', kind: 'video' }], clips: [] as unknown[] }, assets: [] as unknown[], overlays: [] as unknown[] }));
+const ws = vi.hoisted(() => ({ active: 't', other: { id: 'u', duration: 0, tracks: [{ id: 'tv', kind: 'video' }], clips: [] as unknown[] }, none: false, tl: { id: 't', duration: 0, tracks: [{ id: 'tv', kind: 'video' }], clips: [] as unknown[] }, assets: [] as unknown[], overlays: [] as unknown[] }));
 const net = vi.hoisted(() => ({
   publishVideo: vi.fn(async (_c: unknown, p: { id: string }) => ({ id: p.id, title: 'T', published: true, view_count: 0 })),
   uploadLocalMedia: vi.fn(async () => {}),
   getClient: vi.fn(async () => ({ who: 'guest' })),
 }));
 vi.mock('@cinegen/components/workspace/workspace-shell', () => ({
-  useWorkspace: () => ({ state: { timelines: ws.none ? [] : [ws.tl], activeTimelineId: 't', assets: ws.assets, overlays: ws.overlays }, projectId: 'p1' }),
+  useWorkspace: () => ({ state: { timelines: ws.none ? [] : [ws.tl, ws.other], activeTimelineId: ws.active, assets: ws.assets, overlays: ws.overlays }, projectId: 'p1' }),
 }));
 vi.mock('../../lib/guestIdentity.js', () => ({ getGuestOwnerClient: net.getClient, hasGuestIdentity: vi.fn(() => false), claimGuestContent: vi.fn() }));
 vi.mock('../../lib/hybrid-supabase.js', () => ({ supabase: {}, uploadFileToStorage: vi.fn() }));
@@ -33,7 +33,7 @@ import { buildPublishState, publishHasContent } from '@cinegen/lib/leads/publish
 const clip = { id: 'c1', trackId: 'tv', assetId: 'a1', startTime: 0, trimStart: 0, speed: 1, volume: 1, duration: 3, trimEnd: 0 };
 const asset = { id: 'a1', type: 'video', url: 'https://cdn.test/a.mp4' };
 
-beforeEach(() => { ws.none = false; localStorage.clear(); ws.tl.clips = []; ws.assets = []; ws.overlays = []; net.publishVideo.mockClear(); net.uploadLocalMedia.mockClear(); net.getClient.mockReset(); net.getClient.mockImplementation(async () => ({ who: 'guest' })); });
+beforeEach(() => { ws.active = 't'; ws.none = false; localStorage.clear(); ws.tl.clips = []; ws.assets = []; ws.overlays = []; net.publishVideo.mockClear(); net.uploadLocalMedia.mockClear(); net.getClient.mockReset(); net.getClient.mockImplementation(async () => ({ who: 'guest' })); });
 afterEach(() => cleanup());
 
 describe('publishHasContent', () => {
@@ -85,5 +85,22 @@ describe('Publish video on an empty timeline', () => {
     expect(result.current.error).toBe('');
     expect(net.publishVideo).toHaveBeenCalledTimes(1);
     expect(result.current.info).toMatchObject({ published: true });
+  });
+});
+
+describe('Publish finishing after you switched timelines', () => {
+  it('does not show the first timeline\'s link on the second', async () => {
+    ws.tl.clips = [clip]; ws.assets = [asset];
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    net.publishVideo.mockImplementationOnce(async (_c: unknown, p: { id: string }) => { await gate; return { id: p.id, title: 'T', published: true, view_count: 0 }; });
+    const { result, rerender } = renderHook(() => usePublished());
+    let done: Promise<boolean> = Promise.resolve(false);
+    await act(async () => { done = result.current.publish('First'); });     // held open at the upload
+    ws.active = 'u'; rerender();                                            // the user moves to the other timeline
+    await act(async () => { release(); await done; });
+    expect(result.current.info).toBeNull();                                 // the other timeline shows nothing published
+    ws.active = 't'; rerender();
+    expect(JSON.parse(localStorage.getItem('remix.cinegen.published.v1') || '{}')['p1:t']).toBeTruthy();   // the first one is still recorded as published
   });
 });

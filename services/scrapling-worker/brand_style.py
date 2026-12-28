@@ -107,7 +107,7 @@ def _is_neutral(h: str) -> bool:
 
 
 def colors(css: str, limit: int = 5) -> dict:
-    """{'primary', 'accent', 'palette'}. Named brand variables (--primary, --brand, --accent) win; otherwise the
+    """{'primary', 'secondary', 'accent', 'palette'}. Named brand variables (--primary, --brand, --accent) win; otherwise the
     most-used non-grey colours. Never invents a colour the CSS does not contain."""
     named: dict[str, str] = {}
     for m in _VAR.finditer(css or ""):
@@ -126,7 +126,29 @@ def colors(css: str, limit: int = 5) -> dict:
             palette.append(h)
     primary = named.get("primary") or named.get("brand") or (palette[0] if palette else None)
     accent = named.get("accent") or named.get("secondary") or next((h for h in palette if h != primary), None)
-    return {"primary": primary, "accent": accent, "palette": palette[:limit]}
+    # A secondary colour is one the CSS names secondary, else the next-most-used colour that is neither the primary nor the accent.
+    secondary = named.get("secondary") if named.get("secondary") not in (primary, accent) else None
+    secondary = secondary or next((h for h in palette if h not in (primary, accent)), None)
+    return {"primary": primary, "secondary": secondary, "accent": accent, "palette": palette[:limit]}
+
+
+_BG_DECL = re.compile(r"(?<![\w-])background(?:-color)?\s*:\s*([^;}{!]+)", re.I)
+_PAGE_SEL = re.compile(r"^(?:html|body|:root)$", re.I)
+
+
+def background(css: str) -> str | None:
+    """The colour the CSS gives the page itself (html / body / :root background), most-used first. Greys and white are kept: a white or
+    dark page is the brand's background. None when no such rule states a hex colour."""
+    counts: dict[str, int] = {}
+    for sel, block in _RULE.findall(css or ""):
+        if not any(_PAGE_SEL.match(part.strip()) for part in sel.split(",")):
+            continue
+        for m in _BG_DECL.finditer(block):
+            hit = _HEX.search(m.group(1))
+            if hit:
+                h = _norm_hex(hit.group(0))
+                counts[h] = counts.get(h, 0) + 1
+    return max(counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if counts else None
 
 
 def from_computed(heading: dict | None, body: dict | None) -> dict:

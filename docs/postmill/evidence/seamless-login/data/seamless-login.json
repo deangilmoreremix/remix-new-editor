@@ -1,0 +1,260 @@
+{
+  "rig": {
+    "smartvideoSso": "1",
+    "disableRegistration": "true",
+    "canRegister": {
+      "register": false
+    },
+    "providers": [
+      "LOCAL",
+      "GENERIC"
+    ]
+  },
+  "firstBefore": "",
+  "firstTime": {
+    "sub": "user_sl_ada",
+    "host": "https://app.smartvid.test:5602",
+    "functionStatus": 200,
+    "functionError": null,
+    "clicks": 0,
+    "popups": [],
+    "frameUrls": [
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/dashboard",
+      "https://social.smartvid.test:5601/dashboard"
+    ],
+    "seen": {
+      "signInWithButton": false,
+      "companyField": false,
+      "emailOrPasswordInput": false,
+      "setupWizard": false,
+      "anyInput": false
+    },
+    "samples": [
+      {
+        "t": 143,
+        "url": "about:blank",
+        "text": "",
+        "inputs": 0
+      },
+      {
+        "t": 909,
+        "url": "https://social.smartvid.test:5601/auth",
+        "text": "Signing you in… / Create. Post. Track. Engage. / 45+ social & chat channels, one com",
+        "inputs": 0
+      },
+      {
+        "t": 1256,
+        "url": "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+        "text": "Create. Post. Track. Engage. / 45+ social & chat channels, one composer / AI writer ",
+        "inputs": 0
+      },
+      {
+        "t": 2162,
+        "url": "https://social.smartvid.test:5601/dashboard",
+        "text": "",
+        "inputs": 0
+      }
+    ],
+    "handoffUrlRedacted": "https://social.smartvid.test:5601/sso/handoff?token=<handoff>",
+    "finalFrameUrl": "https://social.smartvid.test:5601/dashboard",
+    "finalFrameText": "Home / Agent / Analytics / Brand Studio / Campaigns / Files / Media / Posts / Replies / Settings / Good morning, Ada / Thursday, December 17 / + New Post / + New Campaign / + New Design / WELCOME TO POSTMILL / Let's get you set up / Dismiss / Setup progress / 0/6 / 1 / Connect an AI (LLM) Provider / OpenAI, Anthropic, DeepSeek / 2 / Connect a",
+    "elapsedMs": 4666,
+    "noLoginOrWizardOrCompanyOrPopup": true,
+    "cookies": [
+      {
+        "name": "auth",
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "None"
+      },
+      {
+        "name": "refresh_token",
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "None"
+      },
+      {
+        "name": "csrf_token",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "None"
+      }
+    ]
+  },
+  "firstAfter": "GENERIC|smartvid:user_sl_ada|user_sl_ada@smartvid.sso.smartvid.app|t|SmartVideo AI workspace|t",
+  "aiDesigner": {
+    "gateText": "Designer | Previous sessions | AI Designer isn't configured for this workspace. | The following model default(s) are missing: vision, high-reasoning, low-reasoning, image generation (text-to-image). | Set them under Settings → AI → Model Defaults (vision, high-reasoning, low-reasoning) and Settings → Content → Media Defaults (image generation (text-to-image)) and try again",
+    "gateShown": true,
+    "wizardRedirect": false,
+    "aiProviderConfigRows": "0",
+    "aiDesignerSessions": "0",
+    "externalRequests": []
+  },
+  "agents": {
+    "url": "https://social.smartvid.test:5601/agents/new",
+    "notConfiguredShown": true,
+    "excerpt": "Home | Agent | Analytics | Brand Studio | Campaigns | Files | Media | Posts | Replies | Settings | Agent | Start a new chat | AI is not configured | Configure an AI provider to use the assistant and build agents. | Configure AI provider"
+  },
+  "returning": {
+    "sub": "user_sl_ada",
+    "host": "https://app.smartvid.test:5602",
+    "functionStatus": 200,
+    "functionError": null,
+    "clicks": 0,
+    "popups": [],
+    "frameUrls": [
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/dashboard",
+      "https://social.smartvid.test:5601/dashboard"
+    ],
+    "seen": {
+      "signInWithButton": false,
+      "companyField": false,
+      "emailOrPasswordInput": false,
+      "setupWizard": false,
+      "anyInput": false
+    },
+    "samples": [
+      {
+        "t": 246,
+        "url": "https://social.smartvid.test:5601/auth",
+        "text": "Signing you in… / Create. Post. Track. Engage. / 45+ social & chat channels, one com",
+        "inputs": 0
+      },
+      {
+        "t": 491,
+        "url": "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+        "text": "Create. Post. Track. Engage. / 45+ social & chat channels, one composer / AI writer ",
+        "inputs": 0
+      },
+      {
+        "t": 675,
+        "url": "https://social.smartvid.test:5601/dashboard",
+        "text": "",
+        "inputs": 0
+      }
+    ],
+    "handoffUrlRedacted": "https://social.smartvid.test:5601/sso/handoff?token=<handoff>",
+    "finalFrameUrl": "https://social.smartvid.test:5601/dashboard",
+    "finalFrameText": "Home / Agent / Analytics / Brand Studio / Campaigns / Files / Media / Posts / Replies / Settings / Good morning, Ada / Thursday, December 17 / + New Post / + New Campaign / + New Design / WELCOME TO POSTMILL / Let's get you set up / Dismiss / Setup progress / 0/6 / 1 / Connect an AI (LLM) Provider / OpenAI, Anthropic, DeepSeek / 2 / Connect a",
+    "elapsedMs": 3183,
+    "noLoginOrWizardOrCompanyOrPopup": true,
+    "usersOrgsBefore": "1/12",
+    "usersOrgsAfter": "1/12"
+  },
+  "goFirstTime": {
+    "sub": "user_sl_gia",
+    "host": "https://go.smartvid.test:5603",
+    "functionStatus": 200,
+    "functionError": null,
+    "clicks": 0,
+    "popups": [],
+    "frameUrls": [
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+      "https://social.smartvid.test:5601/dashboard",
+      "https://social.smartvid.test:5601/dashboard"
+    ],
+    "seen": {
+      "signInWithButton": false,
+      "companyField": false,
+      "emailOrPasswordInput": false,
+      "setupWizard": false,
+      "anyInput": false
+    },
+    "samples": [
+      {
+        "t": 243,
+        "url": "https://social.smartvid.test:5601/auth",
+        "text": "Signing you in… / Create. Post. Track. Engage. / 45+ social & chat channels, one com",
+        "inputs": 0
+      },
+      {
+        "t": 485,
+        "url": "https://social.smartvid.test:5601/auth?code=<code>&provider=GENERIC",
+        "text": "Create. Post. Track. Engage. / 45+ social & chat channels, one composer / AI writer ",
+        "inputs": 0
+      },
+      {
+        "t": 648,
+        "url": "https://social.smartvid.test:5601/dashboard",
+        "text": "",
+        "inputs": 0
+      }
+    ],
+    "handoffUrlRedacted": "https://social.smartvid.test:5601/sso/handoff?token=<handoff>",
+    "finalFrameUrl": "https://social.smartvid.test:5601/dashboard",
+    "finalFrameText": "Home / Agent / Analytics / Brand Studio / Campaigns / Files / Media / Posts / Replies / Settings / Good morning, Gia / Thursday, December 17 / + New Post / + New Campaign / + New Design / WELCOME TO POSTMILL / Let's get you set up / Dismiss / Setup progress / 0/6 / 1 / Connect an AI (LLM) Provider / OpenAI, Anthropic, DeepSeek / 2 / Connect a",
+    "elapsedMs": 3154,
+    "noLoginOrWizardOrCompanyOrPopup": true,
+    "db": "GENERIC|go:user_sl_gia|user_sl_gia@go.sso.smartvid.app|t|SmartVideo GO AI workspace|t"
+  },
+  "separateUsers": {
+    "remix": {
+      "final": "https://social.smartvid.test:5601/dashboard",
+      "noWall": true
+    },
+    "go": {
+      "final": "https://social.smartvid.test:5601/dashboard",
+      "noWall": true
+    },
+    "db": "GENERIC|smartvid:user_sl_bo|user_sl_bo@smartvid.sso.smartvid.app|t|SmartVideo AI workspace|t\nGENERIC|go:user_sl_bo|user_sl_bo@go.sso.smartvid.app|t|SmartVideo GO AI workspace|t",
+    "distinctUserIds": "2",
+    "distinctOrgs": "2"
+  },
+  "registrationClosed": {
+    "disableRegistration": true,
+    "canRegister": {
+      "register": false
+    },
+    "emailPasswordSignUp": {
+      "status": 400,
+      "body": "{\"message\":\"Registration failed\"}"
+    },
+    "ssoFirstTime": {
+      "final": "https://social.smartvid.test:5601/dashboard",
+      "noWall": true,
+      "db": "GENERIC|smartvid:user_sl_reg|user_sl_reg@smartvid.sso.smartvid.app|t|SmartVideo AI workspace|t"
+    }
+  },
+  "directVisit": {
+    "finalUrl": "https://social.smartvid.test:5601/sso/authorize?client_id=pm-e2e-client&scope=openid+profile+email&response_type=code&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A5601%2Fsettings",
+    "documentResponses": [
+      "307 https://social.smartvid.test:5601/",
+      "200 https://social.smartvid.test:5601/auth",
+      "401 https://social.smartvid.test:5601/sso/authorize?client_id=pm-e2e-client&scope=openid+profile+email&response_ty"
+    ],
+    "text": "Open Social from SmartVideo | Social has no separate sign-in. It opens from inside your SmartVideo account, so your existing sign-in is used. | Open it from the app you use: | SmartVideo AI | SmartVideo GO AI",
+    "formsOrInputs": 0,
+    "links": [
+      "https://app.smartvid.test:5602/",
+      "https://go.smartvid.test:5603/"
+    ],
+    "rawAuthorize": {
+      "status": 401,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-store"
+    }
+  },
+  "replay": {
+    "firstStatusAfterRedirects": 200,
+    "firstFinal": "https://social.smartvid.test:5601/dashboard",
+    "secondStatus": 401,
+    "secondBody": "{\"error\":\"invalid_handoff\",\"reason\":\"replayed\"}",
+    "secondFinal": "https://social.smartvid.test:5601/sso/handoff?token=<handoff>"
+  },
+  "notEntitled": {
+    "functionStatus": 403,
+    "error": "not_entitled"
+  },
+  "dbSeamlessUsers": "GENERIC|smartvid:user_sl_ada|user_sl_ada@smartvid.sso.smartvid.app|t|SmartVideo AI workspace|t\nGENERIC|go:user_sl_gia|user_sl_gia@go.sso.smartvid.app|t|SmartVideo GO AI workspace|t\nGENERIC|smartvid:user_sl_bo|user_sl_bo@smartvid.sso.smartvid.app|t|SmartVideo AI workspace|t\nGENERIC|go:user_sl_bo|user_sl_bo@go.sso.smartvid.app|t|SmartVideo GO AI workspace|t\nGENERIC|smartvid:user_sl_reg|user_sl_reg@smartvid.sso.smartvid.app|t|SmartVideo AI workspace|t"
+}

@@ -1,0 +1,34 @@
+{
+  "listed-remix": {
+    "host": "https://app.smartvid.test:5602",
+    "frameUrl": "https://social.smartvid.test:5601/auth/login",
+    "title": "Postmill Login",
+    "text": "Sign In\nContinue With\nSign in with SmartVideo\nOR\nEmail\n \nPassword\n \nSign in\n\nDon't Have An Account? Sign Up\n\nForgot pass",
+    "refused": []
+  },
+  "listed-go": {
+    "host": "https://go.smartvid.test:5603",
+    "frameUrl": "https://social.smartvid.test:5601/auth/login",
+    "title": "Postmill Login",
+    "text": "Sign In\nContinue With\nSign in with SmartVideo\nOR\nEmail\n \nPassword\n \nSign in\n\nDon't Have An Account? Sign Up\n\nForgot pass",
+    "refused": []
+  },
+  "unlisted-evil": {
+    "host": "https://evil.test:5604",
+    "frameUrl": "",
+    "title": "social.smartvid.test",
+    "text": "social.smartvid.test refused to connect.",
+    "refused": [
+      "Framing 'https://social.smartvid.test:5601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:5602 https://go.smartvid.test:5603\". The request has been blocked.\n"
+    ]
+  },
+  "unlisted-other-port-of-listed-host": {
+    "host": "https://app.smartvid.test:5604",
+    "frameUrl": "",
+    "title": "social.smartvid.test",
+    "text": "social.smartvid.test refused to connect.",
+    "refused": [
+      "Framing 'https://social.smartvid.test:5601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:5602 https://go.smartvid.test:5603\". The request has been blocked.\n"
+    ]
+  }
+}

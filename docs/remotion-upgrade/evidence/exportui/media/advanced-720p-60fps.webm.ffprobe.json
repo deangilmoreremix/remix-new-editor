@@ -1,0 +1,21 @@
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "vp9",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "60/1"
+        },
+        {
+            "codec_name": "opus",
+            "r_frame_rate": "0/0"
+        }
+    ],
+    "format": {
+        "duration": "2.520000",
+        "size": "313450"
+    }
+}

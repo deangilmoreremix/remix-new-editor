@@ -83,7 +83,13 @@ On the lesson page click "Copy link" and paste it into a new tab to test it. Who
 
 ## What it is
 
-The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading "AI Creator Academy", a summary line ("24 tracks, 134 lessons and 138 templates from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios."), an overall Progress bar, a "Reset progress" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a "Read full lesson" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the "Copy link" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.
+The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading "AI Creator Academy" and a summary line. The summary line reads "24 tracks, 134 lessons and 138 templates from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios." The hub also has an overall Progress bar and a "Reset progress" button. A Bookmarks list appears once you bookmark something. A grid of Tracks completes the page.
+
+Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs. Learn has the concept, plus a "Read full lesson" button. See has example media and, for some lessons, a link to an app or studio. Create has linked templates. Click a template to open an editor with tabs Create, See and Learn.
+
+Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the "Copy link" button. It copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>.
+
+Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors. The other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio. It points you to the studios that do.
 
 **Best for:** Beginners and creators who want a structured path (ads and UGC, filmmaking, faceless channels, avatars, audio, product photos, fashion, real estate, headshots, merch, stock, tool choice, freelancing, agents) and ready-to-fill templates before using a studio.
 
@@ -136,7 +142,11 @@ Shows "Track N", the track title and summary, a progress bar with "completed/tot
 
 ### Lesson page: Learn tab
 
-Lessons show cards titled "The problem", "The concept", "Do it", "Launch it (get paid)" and "Exercises". In the studio lessons (tracks 17 to 23) "Do it" is a list of numbered steps. Each step has a title, a short explanation, an example you can copy, what you should see, a round box to tick it done and, where the studio has a matching part of its tour, a poster you can play to watch that step in the studio. A bar shows how many steps are done, and once every step is ticked a "Mark lesson complete" button appears. Ticked steps are saved in this browser only (localStorage key academy_steps). Every lesson has a "Read full lesson" button (toggles to "Hide full lesson") that loads the full Markdown text; in the studio lessons it lists the same steps and ends with the studio reference. The header shows "Lesson N" plus an estimated time (for example "~45 minutes") when the lesson has one.
+Lessons show cards titled "The problem", "The concept", "Do it", "Launch it (get paid)" and "Exercises". In the studio lessons (tracks 17 to 23), "Do it" is a list of numbered steps. Each step has a title, a short explanation, an example you can copy and what you should see. It also has a round box to tick it done. Where the studio has a matching part of its tour, a poster lets you play it to watch that step in the studio.
+
+A bar shows how many steps are done. Once every step is ticked, a "Mark lesson complete" button appears. Ticked steps are saved in this browser only (localStorage key academy_steps).
+
+Every lesson has a "Read full lesson" button, which toggles to "Hide full lesson". It loads the full Markdown text. In the studio lessons, it lists the same steps and ends with the studio reference. The header shows "Lesson N" plus an estimated time (for example "~45 minutes") when the lesson has one.
 
 **Why use it:** Read the concept and the steps before you create.
 
@@ -146,7 +156,11 @@ Lessons show cards titled "The problem", "The concept", "Do it", "Launch it (get
 
 ### Lesson page: See tab
 
-Studio lessons (tracks 17 to 23) show the studio tour video first (press play), then "Made with this studio" when the lesson has finished examples (six cards at first, a "Show more" button for the rest, up to twelve, and a "More examples in Explore" button), then a collapsed "Interface screenshots" list. Click an example to open it larger with a "Try this in <Studio>" button. The other lessons say "Example media referenced in this lesson." and show a gallery of example images/videos (or "No example media for this item."); click one to open a larger view with a "Try this in <Studio>" button. Below the gallery, some lessons show "Open <app name>" (tracks 07 and 08 open an in-app studio page, and studio lessons open their studio), "View App Source" (an external GitHub link for lessons marked existing) or the note "App for this lesson is under development." (lessons marked needed).
+Studio lessons (tracks 17 to 23) show the studio tour video first (press play). Next comes "Made with this studio" when the lesson has finished examples. It shows six cards at first and a "Show more" button for the rest, up to twelve. A "More examples in Explore" button follows. After that comes a collapsed "Interface screenshots" list. Click an example to open it larger with a "Try this in <Studio>" button.
+
+The other lessons say "Example media referenced in this lesson." and show a gallery of example images/videos (or "No example media for this item."). Click one to open a larger view with a "Try this in <Studio>" button.
+
+Below the gallery, some lessons show one of three items. "Open <app name>" appears on tracks 07 and 08, which open an in-app studio page, and on studio lessons, which open their studio. "View App Source" is an external GitHub link for lessons marked existing. The note "App for this lesson is under development." appears for lessons marked needed.
 
 **Why use it:** See real examples and jump to the right tool.
 
@@ -156,7 +170,7 @@ Studio lessons (tracks 17 to 23) show the studio tour video first (press play), 
 
 ### Lesson page: Create tab
 
-Says "Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe." Each linked template is listed with an "Open template" button, and some also have a "Create With Smart Video" button that launches a linked recipe. Studio lessons also have a "Try it in the studio" row with an "Open studio" button. Shows "No linked templates." if none.
+It says "Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe." Each linked template is listed with an "Open template" button. Some also have a "Create With Smart Video" button that launches a linked recipe. Studio lessons also have a "Try it in the studio" row with an "Open studio" button. It shows "No linked templates." if none.
 
 **Why use it:** Turn a lesson into a real deliverable.
 
@@ -196,7 +210,11 @@ On a lesson page, "Copy link" copies the current site address plus #/academy/tra
 
 ### Template editor
 
-Opening a template shows its kind, title and description with tabs Create, See and Learn. Track 01 has seven interactive editors: UGC Script Template (ugc-script), Ad Brief Checklist (ad-brief), Batch Matrix Template (batch-matrix), Character Consistency Checklist, Outreach Template, Retainer Proposal Template and Ad Teardown Worksheet. Each has a "Show example" toggle (becomes "Clear example") that fills in a sample, and a button: "Create With Smart Video" (UGC script, ad brief, batch matrix), "Create Consistent Character" (Character Consistency Checklist) or "Plan With Smart Video" (Ad Teardown Worksheet) opens a brief dialog with "Copy brief" and "Open in Studio"; "Use Template" copies the filled text to your clipboard (button shows "Copied!"). Templates in tracks 02-15 are shown as a document with "Use Template" (copies the raw Markdown), "Open linked lesson" and, where a recipe exists, "Create With Smart Video". The Learn tab has an "Open linked lesson" button.
+Opening a template shows its kind, title and description with tabs Create, See and Learn. Track 01 has seven interactive editors. They are UGC Script Template (ugc-script), Ad Brief Checklist (ad-brief), Batch Matrix Template (batch-matrix), Character Consistency Checklist, Outreach Template, Retainer Proposal Template and Ad Teardown Worksheet.
+
+Each has a "Show example" toggle, which becomes "Clear example" and fills in a sample. Each also has an AI button. "Create With Smart Video" is used for the UGC script, ad brief and batch matrix. "Create Consistent Character" is used for the Character Consistency Checklist. "Plan With Smart Video" is used for the Ad Teardown Worksheet. The button opens a brief dialog with "Copy brief" and "Open in Studio". "Use Template" copies the filled text to your clipboard, and the button shows "Copied!".
+
+Templates in tracks 02-15 are shown as a document. They have "Use Template", which copies the raw Markdown, and "Open linked lesson". Where a recipe exists, they also have "Create With Smart Video". The Learn tab has an "Open linked lesson" button.
 
 **Why use it:** Get a working checklist, script or proposal quickly.
 
@@ -376,7 +394,11 @@ Watch and learn the Personalization modal, step by step, from a business website
 
 ### "Try this in <Studio>" on example media
 
-In the See tab, open an example and click "Try this in <Studio>". It sends the example's title and description as a prompt to a studio chosen by the example's track: 01 Video Studio (with model MiniMax Hailuo 3 (H3) preselected), 02 Cinema Studio, 03 Video Studio, 04 Template Studio (templates), 05 Avatar Studio, 06 Audio Studio, 07-11 Image Studio, 12 Video Studio, 13 Video Studio, 14 Template Studio, 15 Video Studio. If an example has no mapping the button reads "Try this in Studio" and opens the image route.
+In the See tab, open an example and click "Try this in <Studio>". It sends the example's title and description as a prompt to a studio chosen by the example's track. The mapping is as follows.
+
+Track 01 goes to Video Studio, with model MiniMax Hailuo 3 (H3) preselected. Track 02 goes to Cinema Studio. Track 03 goes to Video Studio. Track 04 goes to Template Studio (templates). Track 05 goes to Avatar Studio. Track 06 goes to Audio Studio. Tracks 07-11 go to Image Studio. Tracks 12 and 13 go to Video Studio. Track 14 goes to Template Studio. Track 15 goes to Video Studio.
+
+If an example has no mapping, the button reads "Try this in Studio" and opens the image route.
 
 **Why use it:** Recreate an example yourself.
 
@@ -386,7 +408,15 @@ In the See tab, open an example and click "Try this in <Studio>". It sends the e
 
 ### Template editor fields by template
 
-Each Track 01 editor has its own fields. UGC Script Template: Product, Target length, four beat boxes (Hook, Problem / Pitch, Proof / Demo, Call To Action, each with a timing and a hint, "Write the line…") and a "Pre-ship checklist" of tick boxes. Ad Brief Checklist: Product / service, Target platform(s) / aspect ratio, Number of variants needed, Tone, Brand / legal constraints, Existing brand assets and Deadline / revision rounds. Character Consistency Checklist: "Anchor character description" and a "Drift check — per shot" list (Shot 1, Shot 2 ...) with pass/fail rows; its AI button is "Create Consistent Character". Batch Matrix Template: Product, "Constants (held across every ad)" and numbered "Ad" cards with Hook angle, Selling angle and Notes; "Add ad row" adds one and "Remove" deletes a card (at least one must stay). Ad Teardown Worksheet: Ad category / product type, How long running, a "What was done" and "Why it might work" pair per layer, and a "Structural takeaway"; its AI button is "Plan With Smart Video". Outreach Template (Brand, Contact name, Product, Sample ad link, Turnaround (days), Your name) and Retainer Proposal Template (Client, Scope, Price, Includes, Turnaround, Term, Why this works) show a live Preview and only have "Use Template".
+Each Track 01 editor has its own fields.
+
+UGC Script Template has Product and Target length. It has four beat boxes: Hook, Problem / Pitch, Proof / Demo and Call To Action. Each beat has a timing and a hint, "Write the line…". It also has a "Pre-ship checklist" of tick boxes. Ad Brief Checklist has Product / service, Target platform(s) / aspect ratio, Number of variants needed, Tone, Brand / legal constraints, Existing brand assets and Deadline / revision rounds.
+
+Character Consistency Checklist has an "Anchor character description". It also has a "Drift check — per shot" list (Shot 1, Shot 2 and so on) with pass/fail rows. Its AI button is "Create Consistent Character". Batch Matrix Template has Product, "Constants (held across every ad)" and numbered "Ad" cards. Each card has Hook angle, Selling angle and Notes. "Add ad row" adds one, and "Remove" deletes a card. At least one card must stay.
+
+Ad Teardown Worksheet has Ad category / product type and How long running. It has a "What was done" and "Why it might work" pair per layer, and a "Structural takeaway". Its AI button is "Plan With Smart Video".
+
+Outreach Template has Brand, Contact name, Product, Sample ad link, Turnaround (days) and Your name. Retainer Proposal Template has Client, Scope, Price, Includes, Turnaround, Term and Why this works. Both show a live Preview and only have "Use Template".
 
 **Why use it:** Know what each worksheet asks for and which button copies or launches it.
 
@@ -410,7 +440,7 @@ Each Track 01 editor has its own fields. UGC Script Template: Product, Target le
 
 - **Lesson status button** (optional): Round button on each lesson row/page: empty circle (not started), blue dot (in-progress), green check (completed).
 - **Bookmark star** (optional): Star icon to save a lesson; shows as a filled star when bookmarked.
-- **Template fields** (optional): Text boxes in track 01 templates, for example Product / service, Target platform(s) / aspect ratio, Number of variants needed, Tone, Brand / legal constraints, Existing brand assets, Deadline / revision rounds (Ad Brief); Brand, Contact name, Product, Sample ad link, Turnaround (days), Your name (Outreach); Client, Scope, Price, Includes, Turnaround, Term, Why this works (Retainer).
+- **Template fields** (optional): Text boxes in track 01 templates. In the Ad Brief these are Product / service, Target platform(s) / aspect ratio, Number of variants needed, Tone, Brand / legal constraints, Existing brand assets and Deadline / revision rounds. In Outreach they are Brand, Contact name, Product, Sample ad link, Turnaround (days) and Your name. In Retainer they are Client, Scope, Price, Includes, Turnaround, Term and Why this works.
 
 ## What you get
 

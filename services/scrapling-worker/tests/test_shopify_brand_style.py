@@ -48,7 +48,7 @@ def test_colors_prefer_named_brand_variables_and_ignore_greys():
 
 def test_colors_fall_back_to_most_used_and_never_invent():
     assert brand_style.colors("a{color:#ff0000} b{color:#ff0000} c{color:#00ff00}")["primary"] == "#ff0000"
-    assert brand_style.colors("a{color:#fff;background:#000}") == {"primary": None, "accent": None, "palette": []}
+    assert brand_style.colors("a{color:#fff;background:#000}") == {"primary": None, "secondary": None, "accent": None, "palette": []}
 
 
 def test_image_filter_drops_trackers_and_tiny_but_keeps_unknown_size():

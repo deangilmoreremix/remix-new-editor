@@ -42,7 +42,7 @@ export function LocalAiPanel() {
           <div key={m.id} data-testid={`ai-model-${m.id}`} style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 4, padding: 6, marginTop: 8, opacity: ok ? 1 : 0.7 }}>
             <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>
               <b style={{ fontSize: 12 }}>{m.name}</b>
-              <span style={S.small}>{m.kind === 'asr' ? 'speech to text' : m.kind === 'embedding' ? 'scene search' : 'scene captions'}{size ? ` · about ${size}` : ''}</span>
+              <span style={S.small}>{m.kind === 'asr' ? 'speech to text' : m.kind === 'embedding' ? 'scene search' : m.kind === 'text' ? 'writing helper' : 'scene captions'}{size ? ` · about ${size}` : ''}</span>
               <span style={{ flex: 1 }} />
               <span data-testid={`ai-status-${m.id}`} style={S.small}>{st?.status === 'installed' ? `installed (${fmtBytes(st.installedBytes ?? 0)})` : st?.status === 'downloading' ? `downloading ${Math.round((st.progress ?? 0) * 100)}%` : st?.status === 'queued' ? 'queued' : st?.status === 'unavailable' ? 'not offered' : 'not installed'}</span>
             </div>

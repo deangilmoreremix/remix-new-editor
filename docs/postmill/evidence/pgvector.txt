@@ -1,0 +1,113 @@
+# pgvector under ?schema=postmill — local throwaway Postgres 16 (NOT the Supabase project), 2026-12-16T04:48:49Z
+# local pgvector: 0.6.0 (production: 0.8.0, schema extensions). Prisma client/CLI: 6.5.0
+
+## carried patches apply cleanly to a copy of vendor/postmill
+applying 0001-smartvideo-publish-gate.patch
+applying 0002-postmill-pgvector-qualified.patch
+patching file libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
+patching file libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
+
+## patched specs (vitest, ai-rag.repository.spec.ts)
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+
+## guard over the reviewed SQL
+✓ db/migrations/0001_postmill_baseline.sql
+✓ db/migrations/0002_postmill_pgvector.sql
+✓ db/admin/00_prepare_postmill.sql
+
+## guard unit tests
+# tests 19
+# pass 19
+# fail 0
+
+## rehearsal DB: admin step + migrations 0001, 0002 as postmill_migrator
+postmill tables=100 enums=8 stray_in_other_schemas=0
+other-schema table list unchanged: yes
+existing rows unchanged: 2/1 -> 2/1
+                    Table "postmill.AIContentEmbedding"
+     Column     |          Type           | Collation | Nullable | Default 
+----------------+-------------------------+-----------+----------+---------
+ contentIndexId | text                    |           | not null | 
+ organizationId | text                    |           | not null | 
+ embedding      | extensions.vector(1536) |           | not null | 
+Indexes:
+    "AIContentEmbedding_pkey" PRIMARY KEY, btree ("contentIndexId")
+    "idx_ai_content_embedding_hnsw" hnsw (embedding extensions.vector_cosine_ops) WITH (m='16', ef_construction='200')
+    "idx_ai_content_embedding_org" btree ("organizationId")
+Foreign-key constraints:
+    "AIContentEmbedding_contentIndexId_fkey" FOREIGN KEY ("contentIndexId") REFERENCES postmill."AIContentIndex"(id) ON DELETE CASCADE
+
+
+## real Prisma 6.5.0 client, ?schema=postmill, restricted runtime role, PATCHED repository code
+# local pgvector 0.6.0 in schema extensions (production reports 0.8.0)
+✓ Prisma forces search_path to postmill only
+✓ runtime role: USAGE on extensions, no CREATE there
+
+## why the upstream SQL cannot work (unpatched statements, same connection)
+✓ upstream "$1::vector" cast (unqualified type) fails —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42704`. Message: `ERROR: type "vector" does not exist`
+✓ upstream CREATE TABLE ... vector(1536) from the migrator via Prisma search_path fails —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42704`. Message: `ERROR: type "vector" does not exist`
+✓ qualified cast extensions.vector resolves
+✓ upstream CREATE EXTENSION IF NOT EXISTS vector is a harmless no-op here (extension untouched) — [{"extversion":"0.6.0","nspname":"extensions"}]
+
+## patched repository code against the real client
+✓ ensurePgvectorTable(1536): table exists with vector(1536), no DDL issued
+✓ ensurePgvectorTable(1024) refuses a mismatched dimension — AIContentEmbedding has vector(1536) but the configured embedding dimension is 1024: a new reviewed migration is needed
+✓ missing table is reported (caller falls back to text search) — AIContentEmbedding table is missing: apply the reviewed migration 0002_postmill_pgvector.sql (the runtime role cannot create it)
+✓ replaceSourceChunks inserts chunks and embeddings ($3::extensions.vector, parameterized)
+✓ vectorSearch (OPERATOR(extensions.<=>)) returns nearest first with score 1.0 — beta:1.0000 gamma:0.0002 alpha:0.0001
+✓ vectorSearch stays org-scoped
+✓ re-index replaces rows; ON DELETE CASCADE removes the old embeddings
+
+## index usage (planner forced off seqscan so a 1-row table must show the index)
+    Limit  (cost=4.48..4.70 rows=3 width=40)
+      ->  Index Scan using idx_ai_content_embedding_hnsw on "AIContentEmbedding"  (cost=4.48..52.61 rows=650 width=40)
+            Order By: (embedding OPERATOR(extensions.<=>) '[<1536 floats>]'::extensions.vector)
+✓ HNSW index with extensions.vector_cosine_ops is used by the qualified operator
+    CREATE INDEX idx_ai_content_embedding_hnsw ON postmill."AIContentEmbedding" USING hnsw (embedding extensions.vector_cosine_ops) WITH (m='16', ef_construction='200')
+    CREATE INDEX idx_ai_content_embedding_org ON postmill."AIContentEmbedding" USING btree ("organizationId")
+
+## ivfflat with a qualified opclass (scratch table created by the migrator role, dropped afterwards)
+✓ unqualified opclass fails under Prisma search_path —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42704`. Message: `ERROR: operator class "vector_cosine_ops" does not exist for access method "ivfflat"`
+✓ ivfflat table similarity query via parameterized raw SQL — nearest id 1
+
+## runtime role has no DDL / extension powers
+✓ CREATE EXTENSION (a new one) refused —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42501`. Message: `ERROR: permission denied to create extension "pg_trgm" HINT: Must have CREATE privilege on current database to create this exte
+✓ CREATE TABLE in postmill refused —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42501`. Message: `ERROR: permission denied for schema postmill`
+✓ CREATE TABLE in extensions refused —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42501`. Message: `ERROR: permission denied for schema extensions`
+✓ CREATE INDEX on the side table refused —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42501`. Message: `ERROR: must be owner of table AIContentEmbedding`
+✓ DROP the side table refused —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42501`. Message: `ERROR: must be owner of table AIContentEmbedding`
+✓ read public refused —  Invalid `prisma.$executeRawUnsafe()` invocation: Raw query failed. Code: `42501`. Message: `ERROR: permission denied for table customer_canary`
+✓ org delete cascades to AIContentIndex and embeddings
+exit=0
+
+## runtime-targeting regression (unchanged script)
+✓ Prisma forces search_path to postmill only — "postmill"
+✓ model write lands in postmill."Organization"
+✓ model read works
+✓ read public (existing customer data) is refused
+✓ read another app schema is refused
+✓ create a table in postmill (runtime DDL) is refused
+✓ create a table in public is refused
+✓ drop a postmill table is refused
+✓ pgvector unreachable from postmill (expected; upstream falls back to text search)
+exit=0
+
+## dry-run.sh regression (apply-baseline.sh)
+baseline sha256: f22f92f4865b8bde (99 tables, 8 enums)
+DRY RUN: nothing applied. To apply after approval: POSTMILL_APPROVED_MIGRATION=f22f92f4865b8bde /home/user/remix-new-editor/services/postmill/db/apply-baseline.sh
+wrong hash -> still dry run: ok
+first approved apply: 1
+postmill tables after apply: 99
+Refusing: the postmill schema already has 99 tables. Baseline is first-run only.
+second apply refused: ok
+owner role refused: ok
+schema=public refused: ok
+exit=0
+
+## apply-pgvector.sh (dry run, wrong hash, approved apply, second apply)
+0002 sha256: c6f23455d083ba34
+DRY RUN: nothing applied. To apply after approval: POSTMILL_APPROVED_MIGRATION=c6f23455d083ba34 ./apply-pgvector.sh
+DRY RUN: nothing applied. To apply after approval: POSTMILL_APPROVED_MIGRATION=c6f23455d083ba34 ./apply-pgvector.sh
+applied 0002.
+Refusing: postmill.AIContentEmbedding already exists. 0002 is first-run only.

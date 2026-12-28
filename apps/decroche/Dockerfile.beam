@@ -1,0 +1,88 @@
+# SmartSales AI (vendored Décroche) on Beam — one container, one public port, one durable disk.
+#
+# What this is: the upstream FrankenPHP image plus the SmartVideo host layer (apps/decroche/host, applied to the build
+# copy by `node host/apply.mjs --apply` in the `host` stage), rewired for Beam:
+#   - it listens on $PORT (Beam gives the port at deploy time; default 8080),
+#   - everything that must survive a restart lives on the Beam disk under /data/decroche
+#     (SQLite database, sessions, generated voices, Pocket TTS models, instance secrets),
+#   - it answers GET /health, which scripts/beam-deploy-registered.mjs waits for.
+#
+# Deploy (from the repository root):
+#   node scripts/beam-deploy-registered.mjs --name smartvideo-smartsales-ai --port 8080 \
+#     --cwd apps/decroche --env-file ~/.smartsales-ai.env \
+#     -- --dockerfile Dockerfile.beam --cpu 2 --memory 4Gi \
+#        --disk smartvideo-smartsales-ai-data:/data:10Gi \
+#        --scale-to-zero --min-replicas 0 --max-replicas 1 --keep-warm-seconds 900
+#
+# Why max-replicas 1: the database is SQLite on the disk and the voice server is in-process, so two copies would corrupt
+# each other. A practice call is a long request (streaming replies, up to ~20 minutes): keep-warm-seconds must exceed the
+# gap between turns, not the length of the call, because the open request itself keeps the pod awake.
+# If concurrency ever needs more than one replica, move to the Postgres configuration in
+# docs/SMARTSALES_AI_DEPLOYMENT.md instead of raising --max-replicas.
+
+# ---- Host layer: apply the SmartVideo patches to a build copy (upstream files stay pristine in git) ----------------
+FROM node:22-bookworm-slim AS host
+WORKDIR /src
+COPY . .
+# Fails the build when an anchor no longer matches upstream; `--check` proves the patched copy is what we expect.
+RUN node host/apply.mjs --apply && node host/apply.mjs --check
+
+# ---- Runtime -----------------------------------------------------------------------------------------------------
+FROM dunglas/frankenphp:1.13.5-php8.5-trixie
+
+# PHP extensions (zip for Composer), Python for edge-tts (the fallback voice), and curl for the health probe.
+RUN install-php-extensions pdo_sqlite intl opcache zip \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-venv curl \
+    && python3 -m venv /opt/edge-tts \
+    && /opt/edge-tts/bin/pip install --no-cache-dir edge-tts==7.3.1 \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Kyutai's Pocket TTS standalone binary, checked against its release checksums (same pin as upstream's Dockerfile).
+ARG TARGETARCH
+RUN case "$TARGETARCH" in \
+        arm64) arch=aarch64; sum=2b9a727bffd86ea6d73370d675cbd91a7db118f11b7f5a60343c2d5da12b187a ;; \
+        *) arch=x86_64; sum=9abff0aa138a804e44052952d8c3bdaae247fb267ca8f4b83fe178897d1a0559 ;; \
+    esac \
+    && file="pocket-tts-3.3.0-$arch-unknown-linux-gnu.tar.gz" \
+    && curl -fsSL -o "/tmp/$file" "https://github.com/kyutai-labs/pocket-tts/releases/download/v4.0.1/$file" \
+    && echo "$sum  /tmp/$file" | sha256sum -c - \
+    && mkdir -p /opt/pocket-tts && tar xzf "/tmp/$file" -C /opt/pocket-tts --strip-components=1 \
+    && rm -f "/tmp/$file"
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-decroche.ini
+
+WORKDIR /app
+ENV APP_ENV=prod \
+    APP_DEBUG=0 \
+    COMPOSER_ALLOW_SUPERUSER=1 \
+    EDGE_TTS=/opt/edge-tts/bin/edge-tts \
+    POCKET_TTS=/opt/pocket-tts/pocket-tts \
+    POCKET_TTS_URL=http://127.0.0.1:8100 \
+    POCKET_VOICES_URL=http://127.0.0.1/voices \
+    DECROCHE_DATA=/data/decroche \
+    HF_HOME=/data/decroche/hf \
+    DATABASE_URL=sqlite:////data/decroche/data.db \
+    SESSION_SAVE_PATH=/data/decroche/sessions \
+    VOICES_DIR=/data/decroche/voices \
+    SERVER_NAME=:8080 \
+    TRUSTED_PROXIES=private_ranges
+
+# Dependencies first (cached while composer.lock does not change), then the patched code.
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-progress --no-interaction
+COPY --from=host /src/ /app/
+RUN composer dump-autoload --classmap-authoritative --no-dev \
+    && rm -rf var/* \
+    && php bin/console importmap:install \
+    && php bin/console asset-map:compile \
+    && php bin/console cache:warmup \
+    && chmod +x docker/entrypoint.sh docker/beam-entrypoint.sh docker/pocket-tts.sh
+
+# The Beam disk is mounted at /data; /data/decroche holds everything that must survive a restart.
+VOLUME /data
+EXPOSE 8080
+
+ENTRYPOINT ["/app/docker/beam-entrypoint.sh"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]

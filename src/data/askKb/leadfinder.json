@@ -37,7 +37,12 @@
     "Save Lead, Saved Leads panel with star, stage, notes, Open in Personalization and Delete",
     "Looks wrong flags with hidden bar and Undo flags",
     "Saved searches (Save this search, Run, delete)",
-    "Website check, outreach message draft, similar businesses and nearest competitors"
+    "Website check, outreach message draft, similar businesses and nearest competitors",
+    "Show competitor map and market stats (Lead Finder results): Leaflet map, competitors in radius, density, mean nearest-neighbour distance, coverage at a service radius and a 0 to 100 saturation score, each tagged Found or Estimate",
+    "Service-area reports: prospect list, competitor comparison, saturation assessment and opportunity report as Markdown or CSV, plus the map as SVG or PNG",
+    "Business intelligence profile (.md): website content (products, prices, offers, testimonials, FAQs, calls to action, blog) plus registry records (Wikidata, GLEIF, SEC EDGAR) for covered companies",
+    "Article and feed reader for a business's public pages and feeds",
+    "Audit a prospect's site: SEO checklist, links, speed plan, keywords and topics, accessibility, conversion ideas and annotated desktop and mobile screenshots, exported as Markdown, CSV or Print / PDF"
   ],
   "featureExplanations": [
     {
@@ -165,6 +170,34 @@
       "whyToUse": "Add a prospect or customer you already know without searching.",
       "inputRequired": "Business details.",
       "restrictions": "The search choice is only shown for the Client audience."
+    },
+    {
+      "feature": "Competitor map and market stats",
+      "explanation": "Under the search results, 'Show competitor map and market stats' opens a Leaflet map of the radius with the competitors found and a service-radius circle (choose 1, 3, 5 or 10 km). Beside it are Competitors in radius (Found), Density per km2, Mean nearest-neighbour distance, Coverage at the chosen radius and a Saturation score out of 100 (all marked Estimate), with the formula shown. The Found and Estimate tags keep what was read from OpenStreetMap listings apart from what is worked out from them.",
+      "whyToUse": "See at a glance whether an area is crowded or has gaps before you pitch a business there.",
+      "inputRequired": "A search with results that have map positions.",
+      "restrictions": "Estimates rest on OpenStreetMap, which is incomplete in places, so a thin area may only mean thin data. The map centre is the middle of the results when the search centre is not known. The saturation score is not a measure of demand or revenue."
+    },
+    {
+      "feature": "Service-area and competitor reports",
+      "explanation": "Buttons under the map download Prospect list (.md and .csv), Competitor comparison (.md and .csv), Saturation assessment (.md), Opportunity report (.md), Map (.svg) and Map (.png). Files are made in your browser.",
+      "whyToUse": "Hand a client or teammate a written summary of the local market.",
+      "inputRequired": "The map panel open.",
+      "restrictions": "Reports repeat the same Found and Estimate labels. Nothing is sent anywhere."
+    },
+    {
+      "feature": "Business intelligence profile and registry lookup",
+      "explanation": "Pick a business from 'Business intelligence profile for' and press 'Build profile (.md)'. It reads the business's public website (robots.txt respected) for products, prices, offers, testimonials, FAQs, calls to action and blog posts, and looks the name up in Wikidata, GLEIF and SEC EDGAR. A Markdown profile downloads.",
+      "whyToUse": "Learn what a prospect sells and says about itself before you write to it.",
+      "inputRequired": "A business in the results, ideally with a website.",
+      "restrictions": "Registries cover only some companies, mostly larger or listed ones; a small local shop usually has no record. The site must allow reading and not be behind a login. The EDGAR check is skipped when the server has no BIZINTEL_CONTACT_EMAIL set. Registry lookup may ask you to sign in. Source and match notes are listed in the file."
+    },
+    {
+      "feature": "Audit a prospect's site",
+      "explanation": "Enter a website, choose Pages (3, 6, 8 or 12), optionally tick 'Include screenshots' and press 'Run audit'. The report has tabs: Checklist (high, medium and low items with a suggested fix), Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots (desktop and mobile with marked areas). Export with Markdown, CSV or 'Print / PDF'.",
+      "whyToUse": "Give a prospect a concrete, evidence-based reason to talk to you.",
+      "inputRequired": "A website address and a signed-in account.",
+      "restrictions": "You must be signed in, and runs are rate limited ('Too many audits just now'). robots.txt is respected and pages behind a login are refused. The Speed plan is a heuristic from the page's HTML, labelled not measured. Keywords and topics are suggestions from the site's own words, not Google search volumes or rankings. Accessibility findings come from automated checks (axe-core) and cover only part of the real problems. Conversion ideas are recommendations, not proven causes of lost revenue. Large sites give a partial result with a note."
     }
   ],
   "howToUse": "1. Open Lead Finder at #/leadfinder. 2. Click Find businesses. 3. Under Find Local Business, pick a Business Type / Niche. 4. Type a Location, for example Tampa, Florida. 5. Pick a Search Radius (5 mi, 10 mi, 15 mi, 25 mi or 50 mi). 6. Click Find Businesses and review the Search Results.\n\n7. Select a business to see its summary. Use Find My Brand to pull its logo and photos from its website. 8. Save the lead (sign in if asked) and set the Lead stage. 9. Close the modal and click Refresh in Saved leads to see it listed.\n\n10. In Simple Mode you can work differently. Pick Search by name and location, enter a website with Find business assets, or choose a saved business profile. Then press Continue through Your video, Personalize and Preview and approve. Use Advanced Editing for Save Lead, Export CSV and the other search tools.",
@@ -174,7 +207,10 @@
     "Click Find Businesses and review results.",
     "Select a business and run Find My Brand on its website.",
     "Save the lead and set its stage.",
-    "Click Refresh on the Saved leads list."
+    "Click Refresh on the Saved leads list.",
+    "Optional: after a search, click 'Show competitor map and market stats' to see density, nearest-neighbour distance and the saturation estimate, then download the reports you want.",
+    "Optional: choose a business under 'Business intelligence profile for' and click 'Build profile (.md)'.",
+    "Optional: in 'Audit a prospect's site', enter the website, pick the number of pages and click 'Run audit'; export from the report."
   ],
   "gettingStarted": [
     "Sign in first so you can save leads.",
@@ -238,13 +274,20 @@
     "Discovered logos, photos and branding",
     "Personalized prompts, images or videos via the modal",
     "Exported CSV of found businesses",
-    "A drafted outreach message to copy"
+    "A drafted outreach message to copy",
+    "Competitor map and market statistics (Found and Estimate)",
+    "Prospect list, competitor comparison, saturation and opportunity reports (Markdown or CSV), map as SVG or PNG",
+    "Business intelligence profile (Markdown)",
+    "Site audit report exported as Markdown, CSV or print to PDF"
   ],
   "limitations": [
     "Business data comes from OpenStreetMap and can be incomplete.",
     "Saving and viewing leads requires sign in.",
     "Only 18 niches and 5 radius choices.",
-    "The full result tools (Save Lead, Open now first, Export CSV, Looks wrong, saved searches, outreach draft) are in Advanced Editing, not Simple Mode."
+    "The full result tools (Save Lead, Open now first, Export CSV, Looks wrong, saved searches, outreach draft) are in Advanced Editing, not Simple Mode.",
+    "Market statistics are estimates from OpenStreetMap listings, which can be incomplete.",
+    "Registry lookups cover only some companies, and EDGAR is skipped without BIZINTEL_CONTACT_EMAIL.",
+    "The site audit needs sign in, is rate limited, respects robots.txt and refuses login walls; its speed plan is not measured and its keyword ideas are not search volumes."
   ],
   "limitationDetails": [
     {
@@ -337,6 +380,30 @@
     {
       "question": "Is Lead Finder in the side menu?",
       "answer": "No, open it from #/leadfinder or a link."
+    },
+    {
+      "question": "Are the saturation and density numbers real counts?",
+      "answer": "The competitors are listings found in OpenStreetMap and are tagged Found. Density, spacing, coverage and the saturation score are estimates worked out from them and are tagged Estimate."
+    },
+    {
+      "question": "Which companies does the registry lookup cover?",
+      "answer": "Wikidata, GLEIF and SEC EDGAR only, so mainly larger or listed companies. Most small local businesses will have no record, and the profile says so."
+    },
+    {
+      "question": "Why is the SEC EDGAR part missing?",
+      "answer": "EDGAR needs a contact email on the server (BIZINTEL_CONTACT_EMAIL). Without it that lookup is skipped."
+    },
+    {
+      "question": "Does the site audit measure speed or search volume?",
+      "answer": "No. The speed plan is a heuristic from the HTML and says it is not measured, and the keyword list is built from the site's own words, not Google search volumes."
+    },
+    {
+      "question": "Can I audit any website?",
+      "answer": "You need to be signed in. The audit respects robots.txt and refuses pages behind a login. It reads a few public pages (up to 12) and is rate limited."
+    },
+    {
+      "question": "Will fixing the audit items raise the prospect's sales?",
+      "answer": "Not promised. The conversion ideas are recommendations, not proven reasons for lost revenue."
     }
   ],
   "glossary": {
@@ -394,12 +461,16 @@
     "src/features/personalization/shared/personalization/LeadInsightsPanel.tsx",
     "src/features/personalization/shared/personalization/LeadInsightChips.tsx",
     "src/features/personalization/shared/personalization/outreachDraft.ts",
-    "src/features/personalization/shared/personalization/useFinderContinuity.ts"
+    "src/features/personalization/shared/personalization/useFinderContinuity.ts",
+    "src/components/bizintel/discovery/DiscoveryIntelPanel.tsx",
+    "src/components/bizintel/discovery/ServiceAreaMap.tsx",
+    "src/components/bizintel/audit/SiteAuditPanel.tsx",
+    "src/components/bizintel/audit/AuditReportView.tsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read LeadFinderStudio.js fully, plus niche and stage lists and search UI strings in the modal.",
-    "verifiedAt": "2026-11-12",
+    "evidence": "Read LeadFinderStudio.js fully, plus niche and stage lists and search UI strings in the modal. Added the competitor map, registry profile and site audit panels (read their source).",
+    "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

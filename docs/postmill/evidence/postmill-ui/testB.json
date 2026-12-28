@@ -1,0 +1,367 @@
+{
+  "steps": [
+    {
+      "k": "host-ready",
+      "v": {
+        "t": 1797400968629,
+        "kind": "ready",
+        "allowedPostmillOrigin": "http://localhost:4200",
+        "myOrigin": "http://127.0.0.1:5600"
+      }
+    },
+    {
+      "k": "popup-url",
+      "v": "http://localhost:4200/media/designer"
+    },
+    {
+      "k": "video-options-ui",
+      "v": "Personalized video options\nMaster video\nCurrent project (test master)\nGeneration mode\nFree\nHybrid\nFull\n\nFree renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.\n\nAspect ratios\n16:9\n9:16\n1:1\nMap spreadsheet columns to video fields\nBusiness name * · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nHeadline · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nOffer · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nCall to action · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image_url\nprimary_color\naccent_color\nheadline\noffer\ncta\nphone\nwebsite\nPhone · text\nDo not assign\nbusiness_name\nlogo_url\nproduct_image"
+    },
+    {
+      "k": "mode-radios",
+      "v": [
+        {
+          "v": "free",
+          "disabled": false,
+          "checked": true
+        },
+        {
+          "v": "hybrid",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "v": "full",
+          "disabled": true,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "k": "aspect-boxes",
+      "v": [
+        {
+          "label": "16:9",
+          "checked": true
+        },
+        {
+          "label": "9:16",
+          "checked": false
+        },
+        {
+          "label": "1:1",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "k": "master-options",
+      "v": [
+        "Current project (test master)"
+      ]
+    },
+    {
+      "k": "auto-mapping",
+      "v": [
+        [
+          "Column for Business name",
+          "business_name"
+        ],
+        [
+          "Column for Headline",
+          "headline"
+        ],
+        [
+          "Column for Offer",
+          "offer"
+        ],
+        [
+          "Column for Call to action",
+          "cta"
+        ],
+        [
+          "Column for Phone",
+          "phone"
+        ],
+        [
+          "Column for Website",
+          "website"
+        ],
+        [
+          "Column for Extra contact line",
+          ""
+        ],
+        [
+          "Column for Logo image",
+          "logo_url"
+        ],
+        [
+          "Column for Product image",
+          "product_image_url"
+        ],
+        [
+          "Column for Service image",
+          ""
+        ],
+        [
+          "Column for Background video or image",
+          ""
+        ],
+        [
+          "Column for Audio track",
+          ""
+        ],
+        [
+          "Column for Primary color",
+          "primary_color"
+        ],
+        [
+          "Column for Accent color",
+          "accent_color"
+        ],
+        [
+          "Column for Text color",
+          ""
+        ]
+      ]
+    },
+    {
+      "k": "host-log-after-hello",
+      "v": [
+        "recv:hello:http://localhost:4200",
+        "token-issued::http://localhost:4200",
+        "send:capabilities:http://localhost:4200"
+      ]
+    },
+    {
+      "k": "start-button",
+      "v": "Create 20 videos"
+    },
+    {
+      "k": "midrun-dialog",
+      "v": [
+        "Business name * · text",
+        "Headline · text",
+        "Offer · text",
+        "Call to action · text",
+        "Phone · text",
+        "Website · text",
+        "Extra contact line · text",
+        "Logo image · image",
+        "Product image · image",
+        "Service image · image"
+      ]
+    },
+    {
+      "k": "host-received-start-batch",
+      "v": [
+        {
+          "origin": "http://localhost:4200",
+          "hasToken": true,
+          "mode": "free",
+          "masterId": "default",
+          "aspects": [
+            "16:9",
+            "9:16"
+          ],
+          "rows": 10,
+          "fieldMap": {
+            "businessName": "businessName",
+            "headline": "headline",
+            "offer": "offer",
+            "cta": "cta",
+            "phone": "phone",
+            "website": "website",
+            "logoUrl": "logoUrl",
+            "productUrl": "productUrl",
+            "primaryColor": "primaryColor",
+            "accentColor": "accentColor"
+          },
+          "row0": {
+            "businessName": "Bright Smile Dental",
+            "headline": "Bright Smile Dental: New patients",
+            "offer": "New patients: free whitening",
+            "cta": "Book your first visit",
+            "phone": "(555) 010-0101",
+            "website": "brightsmile.example",
+            "logoUrl": "https://assets.example.test/biz01-logo.png",
+            "productUrl": "https://assets.example.test/biz01-product.jpg",
+            "primaryColor": "#0ea5e9",
+            "accentColor": "#f97316"
+          }
+        }
+      ]
+    },
+    {
+      "k": "host-max-concurrent-renders",
+      "v": 1
+    },
+    {
+      "k": "host-render-order",
+      "v": [
+        "Bright Smile Dental|16:9",
+        "Bright Smile Dental|9:16",
+        "Harbor Coffee Roasters|16:9",
+        "Harbor Coffee Roasters|9:16",
+        "Summit Roofing Co|16:9",
+        "Summit Roofing Co|9:16",
+        "Green Leaf Landscaping|16:9",
+        "Green Leaf Landscaping|9:16",
+        "Pixel Perfect Print|16:9",
+        "Pixel Perfect Print|9:16",
+        "Maple Street Bakery|16:9",
+        "Maple Street Bakery|9:16",
+        "Northwind Plumbing|16:9",
+        "Northwind Plumbing|9:16",
+        "Lotus Yoga Studio|16:9",
+        "Lotus Yoga Studio|9:16",
+        "Ironclad Auto Repair|16:9",
+        "Ironclad Auto Repair|9:16",
+        "Sunrise Realty Group|16:9",
+        "Sunrise Realty Group|9:16"
+      ]
+    },
+    {
+      "k": "finished-dialog-rows",
+      "v": [
+        "Business name * · text",
+        "Headline · text",
+        "Offer · text",
+        "Call to action · text",
+        "Phone · text",
+        "Website · text",
+        "Extra contact line · text",
+        "Logo image · image",
+        "Product image · image",
+        "Service image · image",
+        "Background video or image · video",
+        "Audio track · audio",
+        "Primary color · color",
+        "Accent color · color",
+        "Text color · color",
+        "Videos rendered",
+        "19 rendered · 1 failed · 0 waiting",
+        "Row 1 · 16:9 · Bright Smile Dental",
+        "Open video",
+        "Row 1 · 9:16 · Bright Smile Dental",
+        "Open video",
+        "Row 2 · 16:9 · Harbor Coffee Roasters",
+        "fake encoder crashed",
+        "Retry",
+        "Row 2 · 9:16 · Harbor Coffee Roasters",
+        "Open video",
+        "Row 3 · 16:9 · Summit Roofing Co",
+        "Open video",
+        "Row 3 · 9:16 · Summit Roofing Co",
+        "Open video",
+        "Row 4 · 16:9 · Green Leaf Landscaping",
+        "Open video",
+        "Row 4 · 9:16 · Green Leaf Landscaping",
+        "Open video",
+        "Row 5 · 16:9 · Pixel Perfect Print",
+        "Open video",
+        "Row 5 · 9:16 · Pixel Perfect Print",
+        "Open video",
+        "Row 6 · 16:9 · Maple Street Bakery",
+        "Open video"
+      ]
+    },
+    {
+      "k": "retry-buttons",
+      "v": 1
+    },
+    {
+      "k": "after-retry-host-renders",
+      "v": [
+        "Harbor Coffee Roasters|16:9"
+      ]
+    },
+    {
+      "k": "after-retry-retry-buttons",
+      "v": 0
+    },
+    {
+      "k": "after-retry-counts",
+      "v": [
+        "20 rendered · 0 failed · 0 waiting"
+      ]
+    },
+    {
+      "k": "host-recv-types",
+      "v": [
+        "hello",
+        "start-batch",
+        "retry-row"
+      ]
+    },
+    {
+      "k": "host-sent-log-tail",
+      "v": [
+        "progress:running",
+        "progress:running",
+        "progress:running",
+        "progress:running",
+        "row-done:done#9",
+        "progress:finished",
+        "progress:running",
+        "progress:running",
+        "progress:running",
+        "progress:running",
+        "progress:running",
+        "progress:running",
+        "row-done:done#1",
+        "progress:finished"
+      ]
+    },
+    {
+      "k": "post-reset-dialog",
+      "v": [
+        "Personalized video (SmartVideo)",
+        "10 data rows loaded",
+        "Free renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.",
+        "Create 20 videos"
+      ]
+    },
+    {
+      "k": "after-cancel-dialog",
+      "v": [
+        "Rendering cancelled",
+        "1 rendered · 0 failed · 0 waiting",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled",
+        "Cancelled"
+      ]
+    },
+    {
+      "k": "host-recv-after-cancel",
+      "v": [
+        "start-batch:true",
+        "cancel:true"
+      ]
+    },
+    {
+      "k": "host-renders-after-cancel",
+      "v": 2
+    },
+    {
+      "k": "host-events",
+      "v": []
+    }
+  ]
+}

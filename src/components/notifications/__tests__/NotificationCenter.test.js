@@ -128,6 +128,21 @@ describe('keyboard and accessibility', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(s.center.isOpen()).toBe(false); expect(document.activeElement).toBe(s.anchor);
   });
+  it('a function anchor is resolved when the center closes, not when it opens', async () => {
+    const s = setup(); const later = document.createElement('button'); document.body.appendChild(later);
+    let target = s.anchor; const pick = vi.fn(() => target);
+    s.center.toggle(pick); await flush();
+    expect(pick).not.toHaveBeenCalled(); // nothing resolved yet
+    target = later; // e.g. the top bar came back and the mirror bell is hidden
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(pick).toHaveBeenCalledTimes(1); expect(document.activeElement).toBe(later);
+  });
+  it('a function anchor that throws or returns nothing never breaks closing', async () => {
+    const s = setup(); s.center.toggle(() => { throw new Error('gone'); }); await flush();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); expect(s.center.isOpen()).toBe(false);
+    s.center.toggle(() => null); await flush();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); expect(s.center.isOpen()).toBe(false);
+  });
   it('is a labelled dialog; expand makes it modal; every control has a name', async () => {
     const s = setup(); s.center.toggle(s.anchor); await flush();
     const dlg = q('[role=dialog]'); expect(dlg.getAttribute('aria-label')).toBe('Notifications'); expect(dlg.getAttribute('aria-modal')).toBe('false');

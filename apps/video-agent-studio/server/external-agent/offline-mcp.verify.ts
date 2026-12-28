@@ -3,9 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { isolateVerifyHome } from '../../shared/verify-home.ts';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { ToolListChangedNotificationSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import type { ProjectDoc } from '../../src/editor/types.ts';
 
@@ -54,12 +55,13 @@ function sessionId(result: CallToolResult): string {
 }
 
 const root = await mkdtemp(join(tmpdir(), 'occ-offline-mcp-'));
-const previousHome = process.env.HOME;
-process.env.HOME = root;
+const restoreHome = isolateVerifyHome(root);
 
-// The store captures HOME at module evaluation; delay these known modules so this
-// verification can never touch the user's real project data.
+// The store captures the profile home at module evaluation; delay these known
+// modules so this verification can never touch the user's real project data.
 const { getStoredEntry, setStoredEntry } = await import('../plugins/project-store.ts');
+const { resetSqliteStoreForTests } = await import('../storage/sqlite-store.ts');
+const { resetSearchForTests } = await import('../storage/fulltext-search.ts');
 const {
   registerEditor,
   resetExternalAgentBrokerForTest,
@@ -95,16 +97,38 @@ async function connect(name: string): Promise<Client> {
 }
 
 try {
+  // Calling target_project before tools/list must also suppress spurious list_changed.
+  const eagerTransport = new StreamableHTTPClientTransport(mcpUrl);
+  const eagerTargetClient = new Client({ name: 'offline-target-before-list', version: '1.0.0' });
+  await eagerTargetClient.connect(eagerTransport);
+  let eagerChanges = 0;
+  eagerTargetClient.setNotificationHandler(ToolListChangedNotificationSchema, () => { eagerChanges++; });
+  const eagerTarget = await eagerTargetClient.callTool({ name: 'target_project', arguments: { projectId } });
+  assert.notEqual(eagerTarget.isError, true);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(eagerChanges, 0, 'target_project before listTools must not emit list_changed when unchanged');
+  await eagerTransport.terminateSession();
+  await eagerTargetClient.close();
+
   const client = await connect('offline-flow');
-  const initialTools = new Set((await client.listTools()).tools.map((tool) => tool.name));
+  let catalogChanges = 0;
+  client.setNotificationHandler(ToolListChangedNotificationSchema, () => { catalogChanges++; });
+  const initialList = (await client.listTools()).tools;
+  const initialTools = new Set(initialList.map((tool) => tool.name));
   assert.equal(initialTools.has('target_project'), true);
   assert.equal(initialTools.has('set_aspect_ratio'), true);
   assert.equal(initialTools.has('submit_render_job'), false);
+  const localTextTool = initialList.find((tool) => tool.name === 'read_local_text_file');
+  assert(localTextTool, 'read_local_text_file is exposed in offline tools');
+  assert.equal('anyOf' in localTextTool.inputSchema, false, 'read_local_text_file omits top-level anyOf in MCP');
 
   const target = await client.callTool({ name: 'target_project', arguments: { projectId } });
   assert.notEqual(target.isError, true);
   assert.equal(resultField(target, 'bindingMode'), 'offline');
   assert.equal(mcpSessionsForTest()[0].bindingMode, 'offline');
+  const afterTarget = new Set((await client.listTools()).tools.map((tool) => tool.name));
+  assert.deepEqual(afterTarget, initialTools, 'binding an offline project retains the available tools');
+  assert.equal(catalogChanges, 0, 'an unchanged tool list must not trigger a client refresh');
 
   const manual = await client.callTool({ name: 'begin_edit_session', arguments: { approvalMode: 'manual' } });
   assert.equal(manual.isError, true);
@@ -117,6 +141,13 @@ try {
     arguments: { editSessionId, ratio: '9:16', fit: 'contain' },
   });
   assert.notEqual(edit.isError, true);
+  // Catalog-driven tools must work over the real MCP transport too: the offline
+  // session's context carries the bundled template registry.
+  const templates = await client.callTool({ name: 'list_templates', arguments: { editSessionId } });
+  assert.notEqual(templates.isError, true);
+  const total = resultField(templates, 'total');
+  assert.equal(typeof total, 'number');
+  assert.ok(total > 100, `expected the bundled template catalog, got ${String(total)}`);
   const review = await client.callTool({
     name: 'review_edit_session',
     arguments: { editSessionId, summary: 'Vertical edit' },
@@ -173,8 +204,11 @@ try {
   resetExternalAgentBrokerForTest();
   await new Promise<void>((resolve) => server.close(() => resolve()));
   await getStoredEntry('projects');
-  if (previousHome === undefined) delete process.env.HOME;
-  else process.env.HOME = previousHome;
+  // The store and its search index each keep the SQLite fixture files open;
+  // Windows cannot remove the directory until both close.
+  resetSqliteStoreForTests();
+  resetSearchForTests();
+  restoreHome();
   await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 10 });
 }
 

@@ -1,0 +1,109 @@
+{
+ "videoEncoder": {
+  "h264High": true,
+  "vp8": true,
+  "av1": true,
+  "h264": true,
+  "vp9": true
+ },
+ "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+ "mediaRecorder": {
+  "video/mp4;codecs=avc1": true,
+  "video/webm;codecs=av1": false,
+  "video/webm;codecs=vp9": false,
+  "video/webm;codecs=vp8": false
+ },
+ "fonts": {
+  "loadedInter": 0,
+  "status": "loaded",
+  "sansSerif": 399.72,
+  "dataUrlFontFace": "constructed",
+  "monospace": 432,
+  "dejavu": 447.77,
+  "inter": 399.72
+ },
+ "videoDecoder": {
+  "h264": true,
+  "vp9": true
+ },
+ "api": {
+  "requestVideoFrameCallback": true,
+  "crossOriginIsolated": false,
+  "FontFace": true,
+  "VideoEncoder": true,
+  "OffscreenCanvas": true,
+  "CompressionStream": true,
+  "MediaRecorder": true,
+  "AudioEncoder": true,
+  "Worker": true,
+  "VideoDecoder": true,
+  "ImageDecoder": false,
+  "Intl.Segmenter": true,
+  "webkitAudioContext": false,
+  "VideoFrame": true,
+  "AudioDecoder": true,
+  "AudioContext": true,
+  "SharedArrayBuffer": false,
+  "AudioData": true
+ },
+ "probeWebExportSupport": {
+  "webm": {
+   "ok": true,
+   "codec": "vp9",
+   "reason": null
+  },
+  "mp4": {
+   "ok": true,
+   "codec": "h264",
+   "reason": null
+  }
+ },
+ "encodable": {
+  "video-webm": [
+   "vp8",
+   "vp9",
+   "av1"
+  ],
+  "audio-webm": [
+   "opus",
+   "vorbis"
+  ],
+  "video-mp4": [
+   "h264",
+   "h265",
+   "vp8",
+   "vp9",
+   "av1"
+  ],
+  "audio-mp4": [
+   "aac",
+   "opus",
+   "mp3",
+   "vorbis",
+   "pcm-s16",
+   "flac"
+  ]
+ },
+ "audioEncoder": {
+  "aac": true,
+  "opus": true
+ },
+ "remotionCanRender": {
+  "webm-vp8-opus": {
+   "canRender": true,
+   "issues": []
+  },
+  "mp4-h264-aac": {
+   "canRender": true,
+   "issues": []
+  },
+  "mp4-h264-muted": {
+   "canRender": true,
+   "issues": []
+  },
+  "webm-vp9-opus": {
+   "canRender": true,
+   "issues": []
+  }
+ }
+}

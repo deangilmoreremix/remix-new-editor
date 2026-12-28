@@ -1,0 +1,74 @@
+# Admin-approval package rehearsal — local throwaway Postgres 16 (NOT the Supabase project), 2026-12-16 (services/postmill/db/test/review-package.sh)
+== BEFORE (fingerprint)
+server_version|16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+pgvector|0.6.0 in extensions
+extensions_installed|plpgsql@1.0/pg_catalog,vector@0.6.0/extensions
+schemas|agentos,extensions,public,smartcrm
+extensions_acl_other_grantees|postgres=CREATE,postgres=USAGE
+extensions_acl_postmill_grantees|(none)
+foreign_schema_acls_md5|b189951feaf409c8eccf3a48ab2ea46b
+foreign_relations_count|4
+foreign_relations_md5|5b5fdabf71bdd18679969e386214407a
+foreign_functions_md5|41218396fe4a57cb5bbaa7844c7502ce
+foreign_types_md5|d41d8cd98f00b204e9800998ecf8427e
+foreign_triggers_count|0
+foreign_policies_count|0
+default_acl_foreign_md5|d41d8cd98f00b204e9800998ecf8427e
+grants_to_PUBLIC_on_foreign_tables|0
+role_count|16
+roles|(none)
+postmill_schema|absent
+
+== install: admin step, then 0001 and 0002 as postmill_migrator
+applied 0001_postmill_baseline.sql
+applied 0002_postmill_pgvector.sql
+
+== AFTER vs BEFORE (diff of fingerprints; only schemas, roles, postmill_schema and the two postmill USAGE grants on extensions may differ)
+4c4
+< schemas|agentos,extensions,public,smartcrm
+---
+> schemas|agentos,extensions,postmill,public,smartcrm
+6c6
+< extensions_acl_postmill_grantees|(none)
+---
+> extensions_acl_postmill_grantees|postmill_migrator=USAGE,postmill_runtime=USAGE
+16,18c16,18
+< role_count|16
+< roles|(none)
+< postmill_schema|absent
+---
+> role_count|18
+> roles|postmill_migrator,postmill_runtime
+> postmill_schema|exists
+
+== inventory of what Postmill added
+roles|postmill_migrator login=true super=false createdb=false createrole=false bypassrls=false replication=false; postmill_runtime login=true super=false createdb=false createrole=false bypassrls=false replication=false
+schema_owner|postmill_migrator acl={postmill_migrator=UC/postmill_migrator,postmill_runtime=U/postmill_migrator}
+tables|100
+enums|8
+indexes|404
+foreign_keys|136
+functions_triggers_sequences_views|0/0/0/0
+tables_not_owned_by_migrator|0
+objects_owned_by_postmill_roles_outside_postmill|0
+side_table|postmill."AIContentEmbedding".embedding extensions.vector(1536)
+side_table_indexes|CREATE UNIQUE INDEX "AIContentEmbedding_pkey" ON postmill."AIContentEmbedding" USING btree ("contentIndexId") ## CREATE INDEX idx_ai_content_embedding_hnsw ON postmill."AIContentEmbedding" USING hnsw (embedding extensions.vector_cosine_ops) WITH (m='16', ef_construction='200') ## CREATE INDEX idx_ai_content_embedding_org ON postmill."AIContentEmbedding" USING btree ("organizationId")
+extension_unchanged|0.6.0 in extensions
+runtime_table_privs_dml_all_tables|100 of 100
+runtime_table_privs_forbidden_any|0
+runtime_schema|postmill usage=true create=false; extensions usage=true create=false; public create=false
+migrator_schema|postmill usage=true create=true; extensions usage=true create=false; public create=false
+database_privs|runtime create=false temp=true; migrator create=false
+runtime_access_to_foreign_tables|0
+migrator_access_to_foreign_tables|0
+role_search_path|postmill_migrator=search_path=postmill, extensions postmill_runtime=search_path=postmill, extensions
+
+== rollback (docs/postmill/DATABASE_MIGRATIONS.md, run as admin)
+BEGIN
+DROP OWNED
+DROP OWNED
+COMMIT
+roles dropped
+
+== AFTER ROLLBACK vs BEFORE
+IDENTICAL: the database is back to its pre-install fingerprint

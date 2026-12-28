@@ -1,0 +1,9 @@
+-- Post rows (after composer 'Save as draft')
+DRAFT|2026-12-17 10:00:00|fixture-int-1|<p>E2E planning draft - not for publishing</p>
+-- InngestFunctionRun rows
+0
+-- redis keys that are not throttler hits
+integration:cc1b6801-9c52-4f9c-bb0f-e6071bcb8a1f:fixture-int-1:30
+video-render:payload:cmxptewkd000l7d1866x407bn
+-- campaign / brand / design counts
+Campaign|1

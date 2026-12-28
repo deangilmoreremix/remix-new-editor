@@ -1,0 +1,19 @@
+.git
+.github
+.idea
+.vscode
+.DS_Store
+# Every local env file stays out of the image (.env copy.local included); only the committed defaults go in.
+.env*
+!.env
+var/
+vendor/
+tests/
+docs/
+phpunit.xml
+phpunit.dist.xml
+phpstan.dist.neon
+.phpunit.cache
+.php-cs-fixer.cache
+compose.yaml
+Dockerfile

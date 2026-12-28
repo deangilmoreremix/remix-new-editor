@@ -1,0 +1,19 @@
+# Defaults for the environment variables the BYOK layer reads (src/Ai/OpenAiKey*). Without them a missing variable would stop
+# the container from booting; every one of them is optional and an empty value is a valid, safe state:
+#  - no encryption key: keys cannot be saved, none can be read, nothing is sent;
+#  - AI_PROVIDER_MODE unset: byok (a customer's own key, never AI_API_KEY).
+parameters:
+    env(AI_PROVIDER_MODE): 'byok'
+    env(AI_API_KEY): ''
+    env(SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY): ''
+    env(OPENAI_ENCRYPTION_KEY): ''
+    env(OPENAI_ENCRYPTION_KEY_PREVIOUS): ''
+    # Extra hosts (comma-separated) besides AI_BASE_URL's that may receive the model credential. Empty by default.
+    env(AI_ALLOWED_CREDENTIAL_HOSTS): ''
+
+when@test:
+    services:
+        # The decorated model client, reachable from the tests (the platform itself is replaced by a scripted one there).
+        test.ai.http_client:
+            alias: ai.http_client
+            public: true

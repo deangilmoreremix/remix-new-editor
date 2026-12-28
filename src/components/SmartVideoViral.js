@@ -5,6 +5,7 @@ import { navigate } from '../lib/router.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
+import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { createStudioPromoButton } from './studio/studioPromoButton.js';
 import { YOUMIND_VIRAL_OVERFLOW } from '../data/youmindViralOverflow.js';
 
@@ -487,7 +488,7 @@ export function SmartVideoViral() {
   const modelSelect = controlsBar.querySelector('#viral-model');
   const sortSelect = controlsBar.querySelector('#viral-sort');
   const langToggle = controlsBar.querySelector('#viral-lang-toggle');
-  langToggle.after(createStudioVideoPagesButton({ studioId: 'viral' }));
+  langToggle.after(createStudioVideoPagesButton({ studioId: 'viral' }), createStudioThumbnailButton({ studioId: 'viral', studioName: 'Viral Studio' }));
   const promoBtn = createStudioPromoButton({ studioId: 'smart-video-viral' });
   if (promoBtn) langToggle.after(promoBtn);
   let catOptions = '';

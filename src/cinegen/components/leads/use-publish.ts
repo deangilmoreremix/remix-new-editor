@@ -80,6 +80,8 @@ export function usePublished() {
   // Whether the last publish tied the video to its project row (what Analytics / Retarget / Alerts read): on, guest (no account), or failed.
   const [retarget, setRetarget] = useState<'on' | 'guest' | 'failed' | null>(null);
   const latest = useRef({ tl, state }); latest.current = { tl, state };
+  // Which timeline is on screen now: a publish that finishes after you switched timelines must not show its link on the other one.
+  const shownKey = useRef(key); shownKey.current = key;
   const id = readIds()[key] || null;
 
   const reload = useCallback(async () => {
@@ -124,8 +126,10 @@ export function usePublished() {
     const vid = readIds()[key] || pub.makeSlug();
     const row = await pub.publishVideo(c, { id: vid, project, projectId: linked });
     localStorage.setItem(KEY, JSON.stringify({ ...readIds(), [key]: vid }));
-    setInfo({ ...row, published: true });
-    setRetarget(linked ? 'on' : signedIn() ? 'failed' : 'guest');
+    if (shownKey.current === key) {
+      setInfo({ ...row, published: true });
+      setRetarget(linked ? 'on' : signedIn() ? 'failed' : 'guest');
+    }
     // A fresh frame for the video's card; best-effort and not awaited, so publishing never waits on or fails because of it.
     if (linked) void captureRowThumbnail(c, linked, built, { aspect: t?.aspect ?? null, force: true });
   });

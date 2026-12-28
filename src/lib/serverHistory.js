@@ -5,31 +5,50 @@
 const VIDEO_RE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
 const AUDIO_RE = /\.(mp3|wav|m4a|aac|ogg|flac)(\?|$)/i;
 
+const DONE_STATUSES = new Set(['completed', 'complete', 'succeeded', 'success', 'done', 'finished']);
+
+/** First https/http link in a MuAPI history row. The real row keeps links in output.outputs; older guesses stay as fallbacks. */
+function urlOfRow(row) {
+  const outs = row?.output?.outputs;
+  const fromOutputs = Array.isArray(outs) ? outs.find((u) => typeof u === 'string' && /^https?:\/\//.test(u)) : undefined;
+  return fromOutputs
+    || row?.url
+    || (Array.isArray(row?.outputs) ? row.outputs[0] : undefined)
+    || (typeof row?.output === 'string' ? row.output : undefined)
+    || row?.result?.url
+    || row?.result?.outputs?.[0];
+}
+
 export function normalizeServerHistory(payload) {
   const rows = Array.isArray(payload)
     ? payload
-    : payload?.data || payload?.items || payload?.history || payload?.results || [];
+    : payload?.items || payload?.data || payload?.history || payload?.results || [];
   if (!Array.isArray(rows)) return [];
   const out = [];
   for (const row of rows) {
-    const url = row?.url
-      || (Array.isArray(row?.outputs) ? row.outputs[0] : undefined)
-      || row?.output
-      || row?.result?.url
-      || row?.result?.outputs?.[0];
+    // Failed or still-running jobs have nothing to show; a row with no status field is trusted.
+    if (row?.status && !DONE_STATUSES.has(String(row.status).toLowerCase())) continue;
+    const url = urlOfRow(row);
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) continue;
+    const path = url.split('?')[0];
     out.push({
       id: row.request_id || row.id || url,
       requestId: row.request_id || row.id,
       url,
-      type: VIDEO_RE.test(url) ? 'video' : AUDIO_RE.test(url) ? 'audio' : 'image',
-      prompt: row.prompt || row.input?.prompt || row.payload?.prompt || '',
+      type: VIDEO_RE.test(path) ? 'video' : AUDIO_RE.test(path) ? 'audio' : 'image',
+      prompt: row.output?.inputs?.prompt || row.prompt || row.input?.prompt || row.payload?.prompt || '',
       model: row.model || row.endpoint || row.task_name || '',
       timestamp: row.created_at || row.createdAt || row.timestamp || null,
       source: 'server',
     });
   }
   return out;
+}
+
+/** Cursor for the next page of a history response, or null at the end. */
+export function nextHistoryCursor(payload) {
+  const c = payload?.next_cursor ?? payload?.nextCursor ?? payload?.cursor ?? null;
+  return typeof c === 'string' && c ? c : null;
 }
 
 const DELETED_KEY = 'library_deleted_urls';
@@ -63,14 +82,35 @@ export function mergeServerHistory(localItems, serverItems, deleted = loadDelete
   return [...localItems, ...extras].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
 }
 
-export async function fetchServerHistory(client, { limit = 50, timeoutMs = 6000 } = {}) {
+/** One page: { items, next }. Failure is reported as an empty page so callers keep what they already have. */
+export async function fetchServerHistoryPage(client, cursor, { limit = 50, timeoutMs = 8000 } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return normalizeServerHistory(await client.getHistory({ limit }, controller.signal));
+    const payload = await client.getHistory({ cursor, limit }, controller.signal);
+    return { items: normalizeServerHistory(payload), next: nextHistoryCursor(payload) };
   } catch {
-    return [];
+    return { items: [], next: null, failed: true };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** First page only (kept for existing callers). */
+export async function fetchServerHistory(client, { limit = 50, timeoutMs = 8000 } = {}) {
+  return (await fetchServerHistoryPage(client, undefined, { limit, timeoutMs })).items;
+}
+
+/** Every page up to maxItems (a very large account must not freeze the page). Stops on the first failed page. */
+export async function fetchAllServerHistory(client, { pageSize = 50, maxItems = 500, maxPages = 20 } = {}) {
+  const all = [];
+  let cursor;
+  for (let page = 0; page < maxPages && all.length < maxItems; page++) {
+    const { items, next } = await fetchServerHistoryPage(client, cursor, { limit: pageSize });
+    all.push(...items);
+    if (!next || next === cursor) break;
+    cursor = next;
+  }
+  const seen = new Set();
+  return all.filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true))).slice(0, maxItems);
 }

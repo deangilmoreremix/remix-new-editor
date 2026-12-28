@@ -1,0 +1,137 @@
+// netlify/functions/postmill-bridge-token.js
+//
+// Mints the short-lived, scoped token the SmartVideo <-> Postmill rendering bridge needs (services/postmill/bridge, Bulk Create
+// "Personalized video" output). The browser page calls this from `issueToken` when the Postmill dialog says `hello`.
+//
+//   1. withClerkAuth verifies the caller's Clerk session JWT server side. The user is whoever that token says; a user id,
+//      app id or scope sent by the browser is never believed (the body is read for exactly three fields, see below).
+//   2. The customer must hold the same entitlement as the Postmill sign-in (postmill-session.js: Clerk Billing feature
+//      `smartvideo_full_access`, or `legacy_access` in public metadata). Nothing new is sold or granted here.
+//   3. The body is `{ appId, origin, batchId }`, as the bridge's `issueToken` sends it:
+//        appId    must be this app ('smartvid'); the other app's endpoint refuses it and its tokens fail verification here.
+//        origin   must be one of the configured Postmill origins (exact match, https; loopback http outside production).
+//                 The token is bound to it, so a page on any other origin that somehow obtained it cannot use it.
+//        batchId  the id Postmill chose for this dialog session (it is in every bridge message, so the token has to carry the
+//                 same one). Format-checked only; one token is good for one batch.
+//   4. It returns `{ token, expiresAt }`: an Ed25519 compact JWT (services/postmill/bridge/src/token.ts), valid for 10 minutes
+//      (the bridge refuses anything over 15), with scope ['render'] ONLY. The `generate` scope and a `spend` claim need a
+//      server-side spend record, which does not exist yet, so this endpoint never issues them whatever the request says.
+//
+// Environment (Netlify):
+//   CLERK_SECRET_KEY (+ the Clerk settings used by _shared/clerkAuth.js)
+//   POSTMILL_BRIDGE_PRIVATE_KEY  Ed25519 private key, PKCS8 PEM (newlines may be written as \n). A DIFFERENT key from
+//                                POSTMILL_SSO_PRIVATE_KEY: its public half is shipped to browsers. Unset = 503 (fails closed).
+//   POSTMILL_BRIDGE_ORIGINS      comma-separated exact Postmill origins allowed to receive a token. Default: the origin of
+//                                POSTMILL_URL. None configured = 503 (fails closed).
+// The matching public key goes to the page as VITE_POSTMILL_BRIDGE_PUBLIC_KEY (SPKI PEM) with VITE_POSTMILL_BRIDGE_ORIGINS.
+
+import { randomBytes } from 'node:crypto';
+import { withClerkAuth } from './_shared/clerkAuth.js';
+import { hasPostmillAccess, postmillOrigin } from './postmill-session.js';
+import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken } from '../../services/postmill/bridge/src/token.ts';
+import { BRIDGE_AUDIENCE, normalizeOrigin } from '../../services/postmill/bridge/src/protocol.ts';
+
+/** This host's id in the bridge. The other app ('go') has its own copy of this file with its own value. */
+export const BRIDGE_APP_ID = 'smartvid';
+export const BRIDGE_TOKEN_TTL_SEC = 600;
+/** The only scope ever issued. See the header: `generate` needs a spend record that does not exist yet. */
+export const ISSUED_SCOPES = Object.freeze(['render']);
+const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/;
+const MAX_BODY_BYTES = 2048;
+const CLERK_API = 'https://api.clerk.com/v1';
+
+if (BRIDGE_TOKEN_TTL_SEC > MAX_BRIDGE_TOKEN_TTL_SEC) throw new Error('bridge token TTL above the bridge maximum');
+
+const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
+
+/** Origins allowed to receive a token: POSTMILL_BRIDGE_ORIGINS, else the Postmill service origin. Invalid entries are dropped, never widened. */
+export function bridgeOrigins(env = process.env) {
+  const listed = String(env.POSTMILL_BRIDGE_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const raw = listed.length ? listed : [postmillOrigin(env)].filter(Boolean);
+  const out = new Set();
+  for (const o of raw) {
+    const n = normalizeOrigin(o);
+    if (!n) continue;
+    const loopbackHttp = n.startsWith('http:');
+    if (loopbackHttp && env.CONTEXT === 'production') continue;
+    out.add(n);
+  }
+  return [...out];
+}
+
+function parseBody(event) {
+  let raw = event.body;
+  if (typeof raw !== 'string' || !raw) return null;
+  if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+  if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchClerkUser(userId, fetchImpl) {
+  const res = await fetchImpl(`${CLERK_API}/users/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } });
+  if (!res.ok) throw new Error(`Clerk user lookup failed (${res.status})`);
+  return res.json();
+}
+
+const keyCache = new Map();
+function signingKey(pem) {
+  const normalized = String(pem).replace(/\\n/g, '\n');
+  let cfg = keyCache.get(normalized);
+  if (!cfg) { cfg = { alg: 'EdDSA', privateKey: normalized }; keyCache.set(normalized, cfg); }
+  return cfg;
+}
+
+export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}) {
+  return async function postmillBridgeToken(event) {
+    if (event.httpMethod && event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+
+    const { userId, claims } = event.auth || {};
+    if (!userId) return json(401, { error: 'not_signed_in' });
+
+    const key = process.env.POSTMILL_BRIDGE_PRIVATE_KEY;
+    const origins = bridgeOrigins();
+    if (!process.env.CLERK_SECRET_KEY || !key || origins.length === 0) {
+      console.error('[postmill-bridge-token] not configured (CLERK_SECRET_KEY, POSTMILL_BRIDGE_PRIVATE_KEY, POSTMILL_BRIDGE_ORIGINS or POSTMILL_URL https)');
+      return json(503, { error: 'not_configured' });
+    }
+
+    // Same entitlement as the Postmill sign-in. The Clerk user is fetched only when the session token alone does not settle it.
+    let entitled = hasPostmillAccess(claims, null);
+    if (!entitled) {
+      try {
+        entitled = hasPostmillAccess(claims, await fetchClerkUser(userId, fetchImpl));
+      } catch (err) {
+        console.error('[postmill-bridge-token]', err.message);
+        return json(502, { error: 'clerk_unavailable' });
+      }
+    }
+    if (!entitled) return json(403, { error: 'not_entitled' });
+
+    const body = parseBody(event);
+    if (!body) return json(400, { error: 'bad_request' });
+    if (body.appId !== BRIDGE_APP_ID) return json(400, { error: 'wrong_app' });
+    if (typeof body.origin !== 'string' || !origins.includes(body.origin)) return json(403, { error: 'origin_not_allowed' });
+    if (typeof body.batchId !== 'string' || !BATCH_ID.test(body.batchId)) return json(400, { error: 'bad_batch_id' });
+
+    const iat = Math.floor(now() / 1000);
+    const exp = iat + BRIDGE_TOKEN_TTL_SEC;
+    let token;
+    try {
+      token = await signBridgeToken(signingKey(key), {
+        iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti: randomBytes(16).toString('hex'),
+        batchId: body.batchId, origin: body.origin, scope: [...ISSUED_SCOPES], sub: userId,
+      });
+    } catch (err) {
+      console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err.message);
+      return json(503, { error: 'not_configured' });
+    }
+    return json(200, { token, expiresAt: exp * 1000 });
+  };
+}
+
+export const handler = withClerkAuth(createHandler());

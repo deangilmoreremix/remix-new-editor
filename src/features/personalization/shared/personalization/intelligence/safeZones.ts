@@ -23,6 +23,12 @@ export const PLATFORM_ZONES: readonly PlatformZone[] = Object.freeze([
   { id: 'square', label: 'Instagram / Facebook square', aspect: '1:1', top: 0.04, bottom: 0.08, left: 0.04, right: 0.04, estimate: true, note: 'Feed crops can trim the edges slightly.' },
   { id: 'portrait', label: 'Instagram / Facebook 4:5', aspect: '4:5', top: 0.04, bottom: 0.1, left: 0.04, right: 0.04, estimate: true, note: 'Feed posts show the caption below the video.' },
   { id: 'linkedin', label: 'LinkedIn', aspect: '1:1', top: 0.04, bottom: 0.1, left: 0.04, right: 0.04, estimate: true, note: 'Square or 16:9 both work in the feed.' },
+  { id: 'stories', label: 'Instagram / Facebook Stories', aspect: '9:16', top: 0.13, bottom: 0.13, left: 0.04, right: 0.04, estimate: true, note: 'The profile bar covers the top and the reply bar the bottom (about 250 px of 1920).' },
+  { id: 'facebook-reels', label: 'Facebook Reels', aspect: '9:16', top: 0.1, bottom: 0.22, left: 0.05, right: 0.13, estimate: true, note: 'Caption, page name and buttons sit at the bottom and right.' },
+  { id: 'snapchat', label: 'Snapchat Spotlight', aspect: '9:16', top: 0.12, bottom: 0.2, left: 0.05, right: 0.12, estimate: true, note: 'Username and caption cover the bottom; buttons sit on the right.' },
+  { id: 'pinterest', label: 'Pinterest Idea Pins', aspect: '9:16', top: 0.1, bottom: 0.2, left: 0.05, right: 0.1, estimate: true, note: 'Title and save button cover the bottom.' },
+  { id: 'linkedin-landscape', label: 'LinkedIn (16:9)', aspect: '16:9', top: 0.05, bottom: 0.1, left: 0.05, right: 0.05, estimate: true, note: 'Player controls cover the bottom edge while hovering.' },
+  { id: 'x-video', label: 'X (Twitter) video', aspect: '16:9', top: 0.04, bottom: 0.1, left: 0.04, right: 0.04, estimate: true, note: 'The timeline and mute button cover the bottom edge.' },
   { id: 'landscape', label: 'YouTube / website', aspect: '16:9', top: 0.05, bottom: 0.1, left: 0.05, right: 0.05, estimate: true, note: 'Player controls cover the bottom edge while hovering.' },
 ])
 

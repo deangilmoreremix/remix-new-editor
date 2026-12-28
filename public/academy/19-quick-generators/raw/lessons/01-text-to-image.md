@@ -79,7 +79,9 @@ Back on the launcher, click GTM Boost, write your idea, pick an angle, audience 
 
 ## What it is
 
-Text to Image (#/text-to-image) is a starting page, not a generator. It has a 'Start Creating Free' banner button, four 'Why Choose Our Text to Image?' highlight cards, an 'Available Models' grid of 27 featured model cards ('27 featured models out of 84 text-to-image models in Image Studio'), five 'Example Prompts' cards with 'Try this →', and a 'Ready to Create?' section with 'Get Started Free' and '🎯 GTM Boost'. There is no prompt box, upload, aspect ratio or Generate button here: every button and card opens Image Studio (#/image). Clicking a model card opens Image Studio with that model selected when Image Studio has a text-to-image model with the same name; clicking an example prompt also puts the prompt text into Image Studio's prompt box. You then set the ratio and click Generate in Image Studio.
+Text to Image (#/text-to-image) is a starting page, not a generator. It has a 'Start Creating Free' banner button and four 'Why Choose Our Text to Image?' highlight cards. It also has an 'Available Models' grid of 27 featured model cards ('27 featured models out of 84 text-to-image models in Image Studio'). Five 'Example Prompts' cards have 'Try this →', and a 'Ready to Create?' section has 'Get Started Free' and '🎯 GTM Boost'.
+
+There is no prompt box, upload, aspect ratio or Generate button here. Every button and card opens Image Studio (#/image). Clicking a model card opens Image Studio with that model selected, when Image Studio has a text-to-image model with the same name. Clicking an example prompt also puts the prompt text into Image Studio's prompt box. You then set the ratio and click Generate in Image Studio.
 
 **Best for:** New users who want to see which image models exist and start from a ready-made example prompt before opening Image Studio.
 
@@ -125,13 +127,13 @@ Four information cards: 'Lightning Fast', '84 Models', 'Multiple Ratios' and 'Hi
 
 ### Available Models
 
-A grid of 27 model cards ('27 featured models out of 84 text-to-image models in Image Studio'), each with a name, a family badge (Flux, Nano, Seedream, Midjourney, OpenAI, Ideogram, Google, SD, Wan, Hunyuan, Kling, Qwen) and a one-line description. Clicking a card opens Image Studio and pre-selects that model if Image Studio has a text-to-image model with the same name.
+A grid of 27 model cards ('27 featured models out of 84 text-to-image models in Image Studio'). Each card has a name, a family badge and a one-line description. The family badges are Flux, Nano, Seedream, Midjourney, OpenAI, Ideogram, Google, SD, Wan, Hunyuan, Kling and Qwen. Clicking a card opens Image Studio and pre-selects that model if Image Studio has a text-to-image model with the same name.
 
 **Why use it:** Start Image Studio on a specific model without searching its picker.
 
 **You need:** A click on a card.
 
-**Watch out:** These names have no exact match in Image Studio, so it opens on your last-used (or default Nano Banana) model instead: Bytedance Seedream v3, GPT-4o, Ideogram v3, SDXL, Wan 2.1, Wan 2.5, Wan 2.6, Kling O1, Sora and Veo 3. Check the model button in Image Studio.
+**Watch out:** These names have no exact match in Image Studio: Bytedance Seedream v3, GPT-4o, Ideogram v3, SDXL, Wan 2.1, Wan 2.5, Wan 2.6, Kling O1, Sora and Veo 3. For them, Image Studio opens on your last-used model, or on the default Nano Banana. Check the model button in Image Studio.
 
 ### Example Prompts
 
@@ -159,7 +161,7 @@ The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Text 
 
 **Why use it:** Turn a rough marketing idea into a ready-to-use prompt before you start.
 
-**You need:** An idea in step 1 (otherwise the window says 'Add your ... idea first.').
+**You need:** An idea in step 1. Otherwise the window says 'Add your ... idea first.'
 
 **Watch out:** Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.'
 
@@ -204,7 +206,7 @@ The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Text 
 See model names and families in one grid, then start Image Studio on one.
 
 1. Click a model card
-2. Write a prompt in Image Studio
+2. Write a prompt in Image Studio.
 3. Generate
 
 **Result:** Image Studio opened on the chosen model (when the name matches).

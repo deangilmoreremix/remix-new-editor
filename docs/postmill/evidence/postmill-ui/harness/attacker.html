@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>WRONG-origin page</title><body>
+<p>Served from a different origin than the allow-listed Postmill origin. Opens the host and posts bridge messages.</p>
+<script>window.__sent=[];window.__host=null;
+window.openHost=function(){window.__host=window.open('http://127.0.0.1:5600/','host');};
+window.send=function(msg){window.__host.postMessage(msg,'http://127.0.0.1:5600');window.__sent.push(msg.type);};
+</script></body>

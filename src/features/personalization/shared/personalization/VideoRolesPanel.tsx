@@ -23,6 +23,8 @@ const STATUS_LABEL: Record<RoleSuggestion['status'], string> = { suggested: 'Rea
 export function VideoRolesPanel({ rows, assets, onUse, endScreen = null, onApplyEndScreen, colors }: Props) {
   const [used, setUsed] = useState<Set<string>>(new Set())
   const [endApplied, setEndApplied] = useState(false)
+  // A photo the person picked instead of the suggested one, per part of the video.
+  const [chosen, setChosen] = useState<Record<string, string>>({})
   if (rows.length === 0) return null
   const byId = new Map(assets.map((a) => [a.id, a]))
   const ready = rows.filter((r) => r.status === 'suggested' && r.action.type !== 'none').length
@@ -36,7 +38,8 @@ export function VideoRolesPanel({ rows, assets, onUse, endScreen = null, onApply
       </p>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {rows.map((r) => {
-          const a = r.assetId ? byId.get(r.assetId) : undefined
+          const pickedId = chosen[r.role] && r.alternatives?.some((x) => x.assetId === chosen[r.role]) ? chosen[r.role] : r.assetId
+          const a = pickedId ? byId.get(pickedId) : undefined
           const can = r.action.type !== 'none'
           const done = used.has(r.role)
           return (
@@ -58,12 +61,21 @@ export function VideoRolesPanel({ rows, assets, onUse, endScreen = null, onApply
                   </div>
                 )}
                 {r.note && <div style={{ fontSize: 10, color: colors.muted }}>{r.note}</div>}
+                {r.alternatives && r.alternatives.length > 1 && (
+                  <select
+                    data-testid={`alternatives-${r.role}`} aria-label={`Choose the photo for ${r.label}`} value={pickedId}
+                    onChange={(e) => { setChosen((p) => ({ ...p, [r.role]: e.target.value })); setUsed((p) => { const n = new Set(p); n.delete(r.role); return n }) }}
+                    style={{ marginTop: 4, maxWidth: '100%', fontSize: 11, background: 'transparent', color: 'inherit', border: `1px solid ${colors.border}`, borderRadius: 6, padding: '2px 4px' }}
+                  >
+                    {r.alternatives.map((x, i) => <option key={x.assetId} value={x.assetId}>{i === 0 ? `Suggested: ${x.label}` : x.label}</option>)}
+                  </select>
+                )}
                 {!r.suggestion && !r.note && r.why && <div style={{ fontSize: 10, color: colors.muted }}>{r.why}</div>}
               </div>
               {can && (
                 <button
                   type="button" data-testid={`use-${r.role}`} aria-label={`${r.status === 'set' ? 'Replace' : 'Use'} ${r.label}`}
-                  onClick={() => { onUse(r); setUsed((p) => new Set(p).add(r.role)) }}
+                  onClick={() => { onUse(pickedId && pickedId !== r.assetId && r.action.type === 'asset' ? { ...r, assetId: pickedId, action: { ...r.action, assetId: pickedId } } : r); setUsed((p) => new Set(p).add(r.role)) }}
                   style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 11, background: 'transparent', color: done ? colors.muted : colors.cyan, flexShrink: 0 }}
                 >
                   {done ? 'Used' : r.status === 'set' ? 'Replace' : 'Use'}

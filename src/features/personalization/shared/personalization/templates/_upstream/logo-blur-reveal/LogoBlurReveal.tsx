@@ -42,6 +42,8 @@ export type LogoBlurRevealProps = {
   fontSize: number;
   /** Overall duration in seconds */
   duration: number;
+  /** ADDED (export only): the renderer blurs an element that also has an opacity about sqrt(2) times wider than a browser (probe: factor 0.7 gives 0.00 %, 1.0 gives 1.71 %), so the blur is divided by sqrt(2) and scaled like the element. */
+  exportCompat?: boolean;
 };
 
 export const defaultLogoBlurRevealProps: LogoBlurRevealProps = {
@@ -62,6 +64,7 @@ export const LogoBlurReveal: React.FC<LogoBlurRevealProps> = ({
   backgroundColor,
   fontSize,
   duration,
+  exportCompat = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -104,7 +107,7 @@ export const LogoBlurReveal: React.FC<LogoBlurRevealProps> = ({
       <div
         style={{
           opacity,
-          filter: `blur(${blur}px)`,
+          filter: `blur(${exportCompat ? blur * scale * Math.SQRT1_2 : blur}px)`,
           transform: `scale(${scale})`,
           fontFamily: FONT_FAMILY,
           fontSize,

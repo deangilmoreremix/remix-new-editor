@@ -10,6 +10,7 @@ import { LipSyncPanel } from '../LipSyncPanel'
 
 const MODELS = [{ id: 'vid-a', name: 'Video A', category: 'video', inputs: { resolution: { enum: ['480p', '720p'], default: '480p' } } }]
 const audio = new Blob(['wav'], { type: 'audio/wav' })
+const readText = (b: Blob) => new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => bad(r.error); r.readAsText(b) })
 const mount = (over: Partial<React.ComponentProps<typeof LipSyncPanel>> = {}) => {
   const deps = { uploadFile: vi.fn(async () => 'https://cdn.test/a.wav'), processLipSync: vi.fn(async () => ({ url: 'https://cdn.test/out.mp4' })) }
   render(<LipSyncPanel audio={audio} sampleAudio={false} stale={false} deps={deps} models={MODELS} {...over} />)
@@ -84,6 +85,19 @@ describe('LipSyncPanel', () => {
     unmount()
     finish({ url: 'https://cdn.test/out.mp4' })
     await new Promise((r) => setTimeout(r, 20))
+    expect(h.setPreviewVideo).not.toHaveBeenCalled()
+  })
+  it('uploads exactly the speech the person approved, shows each stage while it runs, and Stop waiting leaves the preview untouched', async () => {
+    let finish!: (v: { url: string }) => void
+    const deps = mount({ deps: { uploadFile: vi.fn(async (_k: string, f: File) => { expect(await readText(f)).toBe('wav'); expect(f.type).toBe('audio/wav'); return 'https://cdn.test/a.wav' }), processLipSync: vi.fn(() => new Promise<{ url: string }>((r) => { finish = r })) } as never })
+    void deps
+    fireEvent.click(screen.getByTestId('lipsync-agree')); fireEvent.click(screen.getByTestId('lipsync-start'))
+    await waitFor(() => expect(screen.getByTestId('lipsync-start').textContent).toMatch(/Matching lips/))
+    fireEvent.click(screen.getByTestId('lipsync-cancel'))
+    await waitFor(() => expect(screen.getByTestId('lipsync-error').textContent).toMatch(/Stopped waiting/))
+    expect(h.setPreviewVideo).not.toHaveBeenCalled()
+    finish({ url: 'https://cdn.test/late.mp4' }) // a late reply from a stopped job must not change the preview
+    await Promise.resolve()
     expect(h.setPreviewVideo).not.toHaveBeenCalled()
   })
 })

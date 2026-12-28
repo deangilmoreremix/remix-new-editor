@@ -1,0 +1,230 @@
+{
+  "intro": "scene-logo-intro",
+  "outro": "scene-kinetic-text",
+  "introLen": 90,
+  "outroLen": 150,
+  "D": 24,
+  "MAIN": 90,
+  "totalPixels": 2073600,
+  "report": [
+    {
+      "id": "fade",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 228040,
+          "previewVsHardCutPx": 2073558,
+          "exportVsHardCutPx": 2049413,
+          "previewVsIntroOnlyPx": 2073561,
+          "previewVsMainOnlyPx": 2073558
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 31792,
+          "previewVsHardCutPx": 1789065,
+          "exportVsHardCutPx": 2073262
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "before-start-spring": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid-spring": {
+          "previewVsExportDiffPx": 14916,
+          "previewVsHardCutPx": 1524263,
+          "exportVsHardCutPx": 798782,
+          "previewVsIntroOnlyPx": 2073600,
+          "previewVsMainOnlyPx": 1524263
+        },
+        "after-settled-spring": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid-spring": {
+          "previewVsExportDiffPx": 41025,
+          "previewVsHardCutPx": 2051081,
+          "exportVsHardCutPx": 2073600
+        },
+        "outro-settled-spring": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    },
+    {
+      "id": "slide",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 5956,
+          "previewVsHardCutPx": 5530,
+          "exportVsHardCutPx": 598
+        },
+        "mid": {
+          "previewVsExportDiffPx": 3125,
+          "previewVsHardCutPx": 1068276,
+          "exportVsHardCutPx": 1068384,
+          "previewVsIntroOnlyPx": 1921150,
+          "previewVsMainOnlyPx": 1068276
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3395,
+          "previewVsHardCutPx": 6282,
+          "exportVsHardCutPx": 5879
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 4369,
+          "previewVsHardCutPx": 1068305,
+          "exportVsHardCutPx": 1068424
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3395,
+          "previewVsHardCutPx": 6282,
+          "exportVsHardCutPx": 5879
+        }
+      }
+    },
+    {
+      "id": "wipe",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 3434,
+          "previewVsHardCutPx": 1036800,
+          "exportVsHardCutPx": 1036800,
+          "previewVsIntroOnlyPx": 1036860,
+          "previewVsMainOnlyPx": 1036800
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 1518,
+          "previewVsHardCutPx": 1036800,
+          "exportVsHardCutPx": 1036800
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    },
+    {
+      "id": "flip",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 0,
+          "previewVsHardCutPx": 31991,
+          "exportVsHardCutPx": 32099,
+          "previewVsIntroOnlyPx": 2073600,
+          "previewVsMainOnlyPx": 31991
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3431,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 0,
+          "previewVsHardCutPx": 31991,
+          "exportVsHardCutPx": 32099
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3431,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    },
+    {
+      "id": "clock-wipe",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 495,
+          "previewVsHardCutPx": 1036800,
+          "exportVsHardCutPx": 1036800,
+          "previewVsIntroOnlyPx": 1036800,
+          "previewVsMainOnlyPx": 1036800
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 4284,
+          "previewVsHardCutPx": 1036800,
+          "exportVsHardCutPx": 1036800
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    },
+    {
+      "id": "iris",
+      "frames": {
+        "before-start": {
+          "previewVsExportDiffPx": 436,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "mid": {
+          "previewVsExportDiffPx": 3298,
+          "previewVsHardCutPx": 1124733,
+          "exportVsHardCutPx": 1124199,
+          "previewVsIntroOnlyPx": 950705,
+          "previewVsMainOnlyPx": 1124733
+        },
+        "after-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        },
+        "outro-mid": {
+          "previewVsExportDiffPx": 4890,
+          "previewVsHardCutPx": 949817,
+          "exportVsHardCutPx": 949401
+        },
+        "outro-settled": {
+          "previewVsExportDiffPx": 3441,
+          "previewVsHardCutPx": 0,
+          "exportVsHardCutPx": 0
+        }
+      }
+    }
+  ]
+}

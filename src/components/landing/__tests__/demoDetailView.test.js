@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createViewPromptButton } from '../sections/minimax/ui.js';
 import { pickRelatedDemos } from '../sections/minimax/relatedDemos.js';
+import { personalizeTourFor, clampToChapter, allPromos } from '../common/demoPlayer.js';
 
 afterEach(() => {
   // Close a view a test left open, so its page lock is released before the next test starts.
@@ -135,5 +136,136 @@ describe('clicking a demo video opens the detail view', () => {
     card.querySelector('.poster').click();
     await new Promise((r) => setTimeout(r, 30));
     expect(detail()).toBeNull();
+  });
+});
+
+describe('personalizing walkthrough in the detail view', () => {
+  it('points at the Personalization chapter of the platform tour, with its captions', () => {
+    const tour = personalizeTourFor();
+    expect(tour.mp4).toBe('/promo-videos/smartvideo-platform-tour.mp4#t=30,211');
+    expect(tour.captions).toBe('/promo-videos/smartvideo-platform-tour.vtt');
+    expect(tour.seconds).toBe(181);
+  });
+
+  it('shows a click-to-play player that downloads nothing until it is played', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-howto-card]');
+    expect(card.textContent).toContain('How personalizing works');
+    expect(card.textContent).toContain('3:01');
+    expect(card.querySelector('[data-demo-player] video')).toBeNull();
+    card.querySelector('[data-demo-player] button').click();
+    const video = card.querySelector('video');
+    expect(video.getAttribute('src')).toContain('#t=30,211');
+    expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
+  });
+
+  it('hands out the chapter range, and ends the player at the chapter end', async () => {
+    const tour = personalizeTourFor();
+    expect([tour.start, tour.end]).toEqual([30, 211]);
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-howto-card]');
+    card.querySelector('[data-demo-player] button').click();
+    const video = card.querySelector('video');
+    video.pause = vi.fn();
+    video.currentTime = 212;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).toHaveBeenCalled();
+    expect(video.currentTime).toBe(30);
+  });
+
+  it('keeps the walkthrough out of the Related demos landmark and inside the focus trap', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-howto-card]');
+    expect(card.closest('aside')).toBeNull();
+    expect(card.getAttribute('aria-labelledby')).toBe('mmx-detail-howto-title');
+    card.querySelector('[data-demo-player] button').click();
+    const tabbable = [...detail().querySelectorAll('video[controls]')];
+    expect(tabbable.length).toBe(1);
+  });
+});
+
+describe('personalizeTourFor with bad data', () => {
+  const good = { platform: { src: '/t.mp4', poster: '/p.webp', captions: '/c.vtt', chapters: { personalization: { start: 30, end: 211 } } } };
+  it('returns null instead of a broken player when the chapter or source is malformed', () => {
+    expect(personalizeTourFor(good).seconds).toBe(181);
+    expect(personalizeTourFor({ platform: { ...good.platform, src: '' } })).toBeNull();
+    expect(personalizeTourFor({ platform: { ...good.platform, chapters: { personalization: { start: 30 } } } })).toBeNull();
+    expect(personalizeTourFor({ platform: { ...good.platform, chapters: { personalization: { start: 211, end: 30 } } } })).toBeNull();
+    expect(personalizeTourFor({ platform: { ...good.platform, chapters: { personalization: { start: 'a', end: 'b' } } } })).toBeNull();
+    expect(personalizeTourFor({})).toBeNull();
+  });
+});
+
+describe('clampToChapter', () => {
+  it('pauses and resets only once playback reaches the end', () => {
+    const video = document.createElement('video');
+    video.pause = vi.fn();
+    const stop = clampToChapter(video, 10, 20);
+    video.currentTime = 15;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).not.toHaveBeenCalled();
+    video.currentTime = 20;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    expect(video.currentTime).toBe(10);
+    stop();
+    video.currentTime = 25;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('product overviews in the detail view', () => {
+  it('lists the three promos with their guide links, and downloads nothing until one is played', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-promos-card]');
+    expect(card.textContent).toContain('Product overviews');
+    expect(card.closest('aside')).toBeNull();
+    expect(card.getAttribute('aria-labelledby')).toBe('mmx-detail-promos-title');
+    const slugs = [...card.querySelectorAll('[data-mmx-promo]')].map((el) => el.getAttribute('data-mmx-promo'));
+    expect(slugs).toEqual(['smartwarmupai', 'video-outreach', 'smart-video-viral']);
+    expect([...card.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(slugs.map((s) => `/studios/${s}/`));
+    expect(card.textContent).toContain('SmartWarmupAI');
+    expect(card.querySelector('video')).toBeNull();
+  });
+
+  it('plays one promo with captions, and carries no price or offer wording', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-promos-card]');
+    expect(card.textContent).not.toMatch(/\$|offer|upgrade|lifetime|free|included/i);
+    card.querySelector('[data-mmx-promo="video-outreach"] [data-demo-player] button').click();
+    const video = card.querySelector('video');
+    expect(video.getAttribute('src')).toBe('/promo-videos/video-outreach-promo.mp4');
+    expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
+  });
+
+  it('releases the promo players when the view closes, and when a related demo replaces it', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-promos-card]');
+    card.querySelector('[data-mmx-promo="smartwarmupai"] [data-demo-player] button').click();
+    const video = card.querySelector('video');
+    video.pause = vi.fn();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(detail()).toBeNull();
+    expect(video.pause).toHaveBeenCalled();
+  });
+});
+
+describe('allPromos', () => {
+  it('returns the three real promos in order', () => {
+    expect(allPromos().map((p) => p.slug)).toEqual(['smartwarmupai', 'video-outreach', 'smart-video-viral']);
+  });
+  it('skips an entry with no video or poster instead of rendering a dead player', () => {
+    const good = { name: 'A', src: '/a.mp4', poster: '/a.webp', captions: '/a.vtt', seconds: 10 };
+    const list = allPromos({ studios: { a: good, noSrc: { ...good, src: '' }, noPoster: { ...good, poster: '' }, junk: null } });
+    expect(list.map((p) => p.slug)).toEqual(['a']);
+    expect(allPromos({})).toEqual([]);
+    expect(allPromos(null)).toEqual([]);
   });
 });

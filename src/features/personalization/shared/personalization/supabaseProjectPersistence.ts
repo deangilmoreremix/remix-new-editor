@@ -16,6 +16,14 @@
  * restore path falls back to source defaults instead of embedding a dead link.
  */
 export function stripSessionScopedUrls(state: PersonalizationProjectState): PersonalizationProjectState {
+  const stripped = stripSessionScopedUrlsCore(state)
+  // A removed or session-only asset must not leave a stale credit in the saved project.
+  return stripped.previewSettings?.assetProvenance
+    ? { ...stripped, previewSettings: pruneSettingsProvenance(stripped.previewSettings, Object.values(stripped.assetUrls ?? {})) }
+    : stripped
+}
+
+function stripSessionScopedUrlsCore(state: PersonalizationProjectState): PersonalizationProjectState {
   const isBlobUrl = (url: string | null | undefined): boolean =>
     typeof url === 'string' && url.startsWith('blob:')
 
@@ -91,6 +99,7 @@ export function resolveRestoredAssetUrl(
 import { cutoutForSave } from './preview/cutout/cutoutSettings'
 import type { ClientProfile, AssetLibrary, PersonalizationSource, GenerationOptions, GenerationState, PromptState, OutputType, VideoPersonalizationMode, ImagePersonalizationMode, PersonalizationViewMode } from './types'
 import type { PersonalizationPreviewSettings, PreviewVideoRef } from './preview/types'
+import { pruneSettingsProvenance } from './provenanceWiring'
 
 export interface PersonalizationProjectState {
   id?: string

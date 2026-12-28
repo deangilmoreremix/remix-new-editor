@@ -1,0 +1,5328 @@
+{
+  "startedAt": "2026-12-16T09:15:07.186Z",
+  "steps": {
+    "inputs": {
+      "csvUploadedSha256": "c8ec90134ba591f64f09e87e0cad2a2eda8a66fce24c68c9c05a8099061058b5",
+      "csvRows": 100,
+      "host": "https://localhost:6001/tools/postmill-render-harness/pm18.html",
+      "postmill": "http://localhost:4800",
+      "cpus": "4",
+      "loadAvgAtStart": [
+        2.26,
+        3.13,
+        2.68
+      ]
+    },
+    "dialog-options": {
+      "rowsLoaded": "100 data rows loaded",
+      "masters": [
+        "QA master 16:9 (product showcase)",
+        "QA master 9:16 (product showcase)"
+      ],
+      "modes": [
+        {
+          "mode": "free",
+          "disabled": false,
+          "checked": true
+        },
+        {
+          "mode": "hybrid",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "mode": "full",
+          "disabled": true,
+          "checked": false
+        }
+      ],
+      "aspects": [
+        {
+          "label": "16:9",
+          "checked": true
+        },
+        {
+          "label": "9:16",
+          "checked": false
+        },
+        {
+          "label": "1:1",
+          "checked": false
+        }
+      ],
+      "mapping": [
+        [
+          "Business name",
+          "business_name"
+        ],
+        [
+          "Headline",
+          "headline"
+        ],
+        [
+          "Offer",
+          "offer"
+        ],
+        [
+          "Call to action",
+          "cta"
+        ],
+        [
+          "Phone",
+          "phone"
+        ],
+        [
+          "Website",
+          "website"
+        ],
+        [
+          "Extra contact line",
+          ""
+        ],
+        [
+          "Logo image",
+          "logo_url"
+        ],
+        [
+          "Product image",
+          "product_image_url"
+        ],
+        [
+          "Service image",
+          ""
+        ],
+        [
+          "Background video or image",
+          ""
+        ],
+        [
+          "Audio track",
+          ""
+        ],
+        [
+          "Primary color",
+          "primary_color"
+        ],
+        [
+          "Accent color",
+          "accent_color"
+        ],
+        [
+          "Text color",
+          ""
+        ]
+      ],
+      "startButton": "Create 100 videos"
+    },
+    "a-cancel": {
+      "clickedAt": {
+        "rendered": 20,
+        "inFlight": [
+          "Row 21 · 16:9 · Prairie Fitness 0%"
+        ]
+      },
+      "afterCancel": {
+        "rendered": 20,
+        "failed": 0,
+        "waiting": 0
+      },
+      "cancelledRows": 80,
+      "retryButtons": 80,
+      "retryAllLabel": "Retry all failed or cancelled (80)",
+      "doneRows": 20
+    },
+    "a-store-at-cancel": {
+      "counts": {
+        "items": 100,
+        "done": 20,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 80,
+        "withSavedOutput": 20
+      },
+      "doneAttempts": [
+        1
+      ],
+      "statuses": {
+        "done": 20,
+        "cancelled": 80,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0
+      }
+    },
+    "a-retry-all-clicked": {
+      "counts": {
+        "rendered": 21,
+        "failed": 0,
+        "waiting": 79
+      },
+      "rendering": [
+        "Row 22 · 16:9 · Lantern Tailoring 0%"
+      ]
+    },
+    "b-before-reload": {
+      "counts": {
+        "rendered": 50,
+        "failed": 0,
+        "waiting": 50
+      },
+      "inFlight": [
+        "Row 51 · 16:9 · Prairie Coffee 0%"
+      ],
+      "storeCounts": {
+        "items": 100,
+        "done": 50,
+        "queued": 49,
+        "rendering": 1,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 50
+      },
+      "doneInStore": 50
+    },
+    "b-after-reload-dialog": {
+      "hostReadyAfterMs": 1035,
+      "phasesSeen": [
+        {
+          "phase": "running",
+          "atSec": 1,
+          "counts": {
+            "rendered": 50,
+            "failed": 0,
+            "waiting": 50
+          }
+        },
+        {
+          "phase": "reconnecting",
+          "atSec": 3.9,
+          "counts": {
+            "rendered": 50,
+            "failed": 0,
+            "waiting": 50
+          }
+        },
+        {
+          "phase": "lost",
+          "atSec": 27.8,
+          "counts": {
+            "rendered": 50,
+            "failed": 0,
+            "waiting": 50
+          }
+        }
+      ],
+      "final": {
+        "phase": "lost",
+        "counts": {
+          "rendered": 50,
+          "failed": 0,
+          "waiting": 50
+        },
+        "alerts": [
+          "The SmartVideo window restarted; this batch is no longer running there.\n\nVideos that finished keep their links below. Start a new batch to render the rest; if SmartVideo picks this batch up again, this list updates by itself."
+        ],
+        "text": "Bright Auto Repair\nCancelled\nRow 92 · 16:9 · Harbor Fitness\nCancelled\nRow 93 · 16:9 · Summit Tailoring\nCancelled\nRow 94 · 16:9 · Green Print\nCancelled\nRow 95 · 16:9 · Pixel Florist\nCancelled\nRow 96 · 16:9 · Maple Pizza\nCancelled\nRow 97 · 16:9 · Northwind Dental\nCancelled\nRow 98 · 16:9 · Lotus Yoga\nCancelled\nRow 99 · 16:9 · Ironclad Cleaning\nCancelled\nRow 100 · 16:9 · Sunrise Pharmacy\nCancelled\nStart a new batch\nClose",
+        "cancelPresent": 0,
+        "interruptedRows": 1,
+        "openLinks": 50
+      }
+    },
+    "b-store-after-reload": {
+      "counts": {
+        "items": 100,
+        "done": 50,
+        "queued": 49,
+        "rendering": 1,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 50
+      },
+      "statuses": {
+        "done": 50,
+        "cancelled": 0,
+        "queued": 49,
+        "rendering": 1,
+        "failed": 0
+      }
+    },
+    "c-injected-failure-armed": {
+      "row": 85,
+      "business": "Saffron Fitness",
+      "label": "INJECTED (QA fault injector in the host page, first render attempt only)"
+    },
+    "b-new-batch-first-view": {
+      "counts": {
+        "rendered": 0,
+        "failed": 0,
+        "waiting": 100
+      },
+      "phase": "running"
+    },
+    "b-new-batch-events": {
+      "cacheHits": 50,
+      "renderStarts": 50,
+      "injectedFailures": 1
+    },
+    "c-failed-row-in-dialog": {
+      "counts": {
+        "rendered": 99,
+        "failed": 1,
+        "waiting": 0
+      },
+      "failedRows": [
+        "Row 85 · 16:9 · Saffron Fitness INJECTED FAULT (QA): this row was told to fail its first render attempt. Retry"
+      ],
+      "alerts": []
+    },
+    "c-selective-retry": {
+      "row": 85,
+      "renderStartsAfterRetryClick": [
+        "Saffron Fitness"
+      ],
+      "cacheHits": 0,
+      "finalCounts": {
+        "rendered": 100,
+        "failed": 0,
+        "waiting": 0
+      }
+    },
+    "d-download-row": {
+      "row": 7,
+      "clicked": true,
+      "started": true,
+      "href": "/storage/v1/object/public/personalization-assets/bGZu49m6n6NiMGVb2-row7-16x9.mp4?download=Northwind-Plumbing-16x9.mp4",
+      "target": "_blank",
+      "suggestedFilename": "Northwind-Plumbing-16x9.mp4",
+      "bytes": 1301643,
+      "sha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+      "sinkSha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+      "equalToDelivered": true,
+      "video": "h264 1920x1080",
+      "audio": "aac",
+      "durationSec": 5.013333,
+      "decode": "ok",
+      "file": "/tmp/pm18-ohb/out/downloads/Northwind-Plumbing-16x9.mp4"
+    },
+    "final-dialog": {
+      "counts": {
+        "rendered": 100,
+        "failed": 0,
+        "waiting": 0
+      },
+      "phase": "finished",
+      "rowsListed": 100,
+      "rowsDoneWithOpenLink": 100,
+      "rowsWithDownloadLink": 100
+    },
+    "wall-clock": {
+      "batchStartToFinalMs": 1094191
+    },
+    "store-batches": [
+      {
+        "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+        "aspect": "16:9",
+        "mode": "free",
+        "rows": 100,
+        "counts": {
+          "items": 100,
+          "done": 100,
+          "queued": 0,
+          "rendering": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "withSavedOutput": 100
+        }
+      }
+    ],
+    "store-verify-readback": {
+      "total": 100,
+      "ok": 100,
+      "bad": []
+    },
+    "zip-export": {
+      "archives": [
+        {
+          "name": "pm18-ohb-100-part01-of-02.zip",
+          "bytes": 104711734,
+          "sha256": "9f2efce360fbde90005278bd7cc27d0f7cd09d535073254b46205d349b20fbf5",
+          "hostSha256": "9f2efce360fbde90005278bd7cc27d0f7cd09d535073254b46205d349b20fbf5",
+          "hostBytes": 104711734,
+          "shaMatchesHost": true,
+          "files": 81
+        },
+        {
+          "name": "pm18-ohb-100-part02-of-02.zip",
+          "bytes": 24597221,
+          "sha256": "3961aa9db4f173f3b1b562b069073b4150bcb9c7dafabb783804dac829218526",
+          "hostSha256": "3961aa9db4f173f3b1b562b069073b4150bcb9c7dafabb783804dac829218526",
+          "hostBytes": 24597221,
+          "shaMatchesHost": true,
+          "files": 19
+        }
+      ],
+      "unreadable": [],
+      "oversize": [],
+      "manifestCounts": {
+        "rows": 100,
+        "projects": 100,
+        "videosInManifest": 100,
+        "problems": 0
+      },
+      "usage": {
+        "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+        "mode": "free",
+        "generatedAt": "2026-12-16T09:33:47.630Z",
+        "rows": 100,
+        "invalidRows": 0,
+        "duplicateRowsSkipped": 0,
+        "rendersAttempted": 102,
+        "rendersCompleted": 100,
+        "rendersFailed": 0,
+        "cancelled": 0,
+        "stillQueued": 0,
+        "interruptedAndRequeued": 1,
+        "totalRenderMs": 1057023,
+        "paidGenerationRequests": 0,
+        "paidGenerationCostUsd": 0,
+        "freeModeViolation": false,
+        "note": "Free Personalization mode: no paid generation was requested."
+      }
+    },
+    "editability": {
+      "batchId": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+      "keyRecomputedFromPersistedRows": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+      "keyMatchesRenderedBatch": true,
+      "projects": 100,
+      "distinctIds": 100,
+      "distinctBusinessNames": 100,
+      "jsonRoundTrips": 100,
+      "problems": [],
+      "reRender": {
+        "row": 42,
+        "originalName": "Willow Electric",
+        "originalHeadline": "Willow Electric: 15% off this month",
+        "newName": "Ember Pizza Kitchen (edited)",
+        "newHeadline": "EDITED: free garlic knots with every large pizza",
+        "sinkName": "reedit-row42-1797413650175.mp4",
+        "sinkOk": true,
+        "bytes": 1321595,
+        "ms": 10798,
+        "sha256": "614e031e7627e1e4e4009f57be649ef0f552b18896fc41bccc30048d1adb5a81"
+      }
+    },
+    "paid-requests": {
+      "hostPageFetchBoundary": 0,
+      "serverLoggedPaidRequests": 0,
+      "networkRequestsInWholeBrowserContext": 2782,
+      "networkRequestsToPaidProviders": 0,
+      "paidUrls": [],
+      "muapiNamedModuleFileLoads": [
+        "/src/lib/muapiUpload.ts"
+      ],
+      "externalHostsContacted": [
+        "js.stripe.com",
+        "www.gravatar.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "www.remotion.pro"
+      ]
+    },
+    "host-console-errors": [
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "postmill: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Autosave create failed: 403 Invalid or missing CSRF token",
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Autosave create failed: 403 Invalid or missing CSRF token",
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Autosave create failed: 403 Invalid or missing CSRF token",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Autosave create failed: 403 Invalid or missing CSRF token",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:6001/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:6001/node_modules/.vite/deps/@remotion_web-renderer.js?v=2d673da9:1929:25)\n    at asyn",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "postmill: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "postmill: Autosave create failed: 403 Invalid or missing CSRF token",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:6001/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:6001/node_modules/.vite/deps/@remotion_web-renderer.js?v=2d673da9:1929:25)\n    at asyn",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:6001/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:6001/node_modules/.vite/deps/@remotion_web-renderer.js?v=2d673da9:1929:25)\n    at asyn",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:6001/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:6001/node_modules/.vite/deps/@remotion_web-renderer.js?v=2d673da9:1929:25)\n    at asyn",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "host: Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (https://localhost:6001/tools/postmill-render-harness/pm17-instrument.ts:30:10)\n    at Object.internalRegisterUsageEvent (https://localhost:6001/node_modules/.vite/deps/@remotion_web-renderer.js?v=2d673da9:1929:25)\n    at asyn",
+      "host: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    ],
+    "persistence-events": [
+      {
+        "t": 1797412528865,
+        "kind": "batch-open",
+        "batchKey": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+        "resumed": false,
+        "items": 100,
+        "preserved": 0,
+        "requeuedFromRendering": 0,
+        "requeuedMissingOutput": 0,
+        "added": 100,
+        "skippedDuplicates": 0
+      },
+      {
+        "t": 1797413094921,
+        "kind": "batch-open",
+        "batchKey": "pm-e6d9192437219d13adc3c3bc9e9d9ad4",
+        "resumed": true,
+        "items": 100,
+        "preserved": 50,
+        "requeuedFromRendering": 1,
+        "requeuedMissingOutput": 0,
+        "added": 0,
+        "skippedDuplicates": 100
+      }
+    ],
+    "store-after-browser-restart": {
+      "outputsReadableAndHashEqual": 100,
+      "outputsTotal": 100
+    }
+  },
+  "notes": [],
+  "samples": [
+    {
+      "tSec": 21,
+      "tag": "before-start",
+      "rendered": 0,
+      "failed": 0,
+      "waiting": 0,
+      "load1": 2.68,
+      "rss": {
+        "totalMB": 845,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 103,
+          "zygote": 84,
+          "gpu-process": 142,
+          "utility": 137,
+          "renderer": 379
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 379
+          },
+          {
+            "type": "gpu-process",
+            "mb": 142
+          },
+          {
+            "type": "browser",
+            "mb": 103
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 79003733,
+        "heapTotal": 106609049,
+        "storageUsage": 0,
+        "storageQuota": 10737418240,
+        "idbUsage": null
+      }
+    },
+    {
+      "tSec": 64,
+      "tag": "",
+      "rendered": 3,
+      "failed": 0,
+      "waiting": 97,
+      "load1": 2.98,
+      "rss": {
+        "totalMB": 1717,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 109,
+          "zygote": 84,
+          "gpu-process": 144,
+          "utility": 137,
+          "renderer": 1243
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1243
+          },
+          {
+            "type": "gpu-process",
+            "mb": 144
+          },
+          {
+            "type": "browser",
+            "mb": 109
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 92104741,
+        "heapTotal": 145446937,
+        "storageUsage": 9770361,
+        "storageQuota": 10747188601,
+        "idbUsage": 4498166
+      }
+    },
+    {
+      "tSec": 124,
+      "tag": "",
+      "rendered": 10,
+      "failed": 0,
+      "waiting": 90,
+      "load1": 3.58,
+      "rss": {
+        "totalMB": 1611,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 115,
+          "zygote": 84,
+          "gpu-process": 179,
+          "utility": 137,
+          "renderer": 1095
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1095
+          },
+          {
+            "type": "gpu-process",
+            "mb": 179
+          },
+          {
+            "type": "browser",
+            "mb": 115
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 90433006,
+        "heapTotal": 148991134,
+        "storageUsage": 27584754,
+        "storageQuota": 10765002994,
+        "idbUsage": 14476640
+      }
+    },
+    {
+      "tSec": 184,
+      "tag": "",
+      "rendered": 16,
+      "failed": 0,
+      "waiting": 84,
+      "load1": 4.99,
+      "rss": {
+        "totalMB": 1754,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 121,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1267
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1267
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 121
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 90015072,
+        "heapTotal": 150556116,
+        "storageUsage": 44818910,
+        "storageQuota": 10782237150,
+        "idbUsage": 23121144
+      }
+    },
+    {
+      "tSec": 215,
+      "tag": "at-cancel-point",
+      "rendered": 20,
+      "failed": 0,
+      "waiting": 80,
+      "load1": 5,
+      "rss": {
+        "totalMB": 1506,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 125,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1013
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1013
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 125
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 93206951,
+        "heapTotal": 155044475,
+        "storageUsage": 54732932,
+        "storageQuota": 10792151172,
+        "idbUsage": 28705329
+      }
+    },
+    {
+      "tSec": 244,
+      "tag": "",
+      "rendered": 22,
+      "failed": 0,
+      "waiting": 78,
+      "load1": 5.26,
+      "rss": {
+        "totalMB": 1678,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 131,
+          "zygote": 84,
+          "gpu-process": 148,
+          "utility": 137,
+          "renderer": 1178
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1178
+          },
+          {
+            "type": "gpu-process",
+            "mb": 148
+          },
+          {
+            "type": "browser",
+            "mb": 131
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 105691157,
+        "heapTotal": 157824001,
+        "storageUsage": 65962901,
+        "storageQuota": 10803381141,
+        "idbUsage": 36809714
+      }
+    },
+    {
+      "tSec": 304,
+      "tag": "",
+      "rendered": 28,
+      "failed": 0,
+      "waiting": 72,
+      "load1": 4.67,
+      "rss": {
+        "totalMB": 1724,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 133,
+          "zygote": 84,
+          "gpu-process": 148,
+          "utility": 137,
+          "renderer": 1222
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1222
+          },
+          {
+            "type": "gpu-process",
+            "mb": 148
+          },
+          {
+            "type": "browser",
+            "mb": 133
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 117845245,
+        "heapTotal": 160566261,
+        "storageUsage": 82011772,
+        "storageQuota": 10819430012,
+        "idbUsage": 45607566
+      }
+    },
+    {
+      "tSec": 364,
+      "tag": "",
+      "rendered": 33,
+      "failed": 0,
+      "waiting": 67,
+      "load1": 5.06,
+      "rss": {
+        "totalMB": 1764,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 137,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1258
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1258
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 137
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 86349002,
+        "heapTotal": 156405466,
+        "storageUsage": 96564248,
+        "storageQuota": 10833982488,
+        "idbUsage": 52920061
+      }
+    },
+    {
+      "tSec": 424,
+      "tag": "",
+      "rendered": 39,
+      "failed": 0,
+      "waiting": 61,
+      "load1": 4.43,
+      "rss": {
+        "totalMB": 1815,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 144,
+          "zygote": 84,
+          "gpu-process": 148,
+          "utility": 137,
+          "renderer": 1302
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1302
+          },
+          {
+            "type": "gpu-process",
+            "mb": 148
+          },
+          {
+            "type": "browser",
+            "mb": 144
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 103476345,
+        "heapTotal": 160390145,
+        "storageUsage": 112320311,
+        "storageQuota": 10849738551,
+        "idbUsage": 61728100
+      }
+    },
+    {
+      "tSec": 484,
+      "tag": "",
+      "rendered": 44,
+      "failed": 0,
+      "waiting": 56,
+      "load1": 4.51,
+      "rss": {
+        "totalMB": 1831,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 149,
+          "zygote": 84,
+          "gpu-process": 148,
+          "utility": 137,
+          "renderer": 1313
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1313
+          },
+          {
+            "type": "browser",
+            "mb": 149
+          },
+          {
+            "type": "gpu-process",
+            "mb": 148
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 103969533,
+        "heapTotal": 160528469,
+        "storageUsage": 117900337,
+        "storageQuota": 10855318577,
+        "idbUsage": 60856068
+      }
+    },
+    {
+      "tSec": 544,
+      "tag": "",
+      "rendered": 49,
+      "failed": 0,
+      "waiting": 51,
+      "load1": 5.5,
+      "rss": {
+        "totalMB": 1680,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 150,
+          "zygote": 84,
+          "gpu-process": 148,
+          "utility": 137,
+          "renderer": 1160
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1160
+          },
+          {
+            "type": "browser",
+            "mb": 150
+          },
+          {
+            "type": "gpu-process",
+            "mb": 148
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 84171061,
+        "heapTotal": 157274337,
+        "storageUsage": 131841950,
+        "storageQuota": 10869260190,
+        "idbUsage": 68287372
+      }
+    },
+    {
+      "tSec": 555,
+      "tag": "at-reload-point",
+      "rendered": 50,
+      "failed": 0,
+      "waiting": 50,
+      "load1": 5.37,
+      "rss": {
+        "totalMB": 1826,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 151,
+          "zygote": 84,
+          "gpu-process": 148,
+          "utility": 137,
+          "renderer": 1306
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1306
+          },
+          {
+            "type": "browser",
+            "mb": 151
+          },
+          {
+            "type": "gpu-process",
+            "mb": 148
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 99064909,
+        "heapTotal": 161232889,
+        "storageUsage": 134534650,
+        "storageQuota": 10871952890,
+        "idbUsage": 69755133
+      }
+    },
+    {
+      "tSec": 588,
+      "tag": "new-batch-started",
+      "rendered": 0,
+      "failed": 0,
+      "waiting": 100,
+      "load1": 4.83,
+      "rss": {
+        "totalMB": 1347,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 118,
+          "zygote": 84,
+          "gpu-process": 151,
+          "utility": 137,
+          "renderer": 856
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 856
+          },
+          {
+            "type": "gpu-process",
+            "mb": 151
+          },
+          {
+            "type": "browser",
+            "mb": 118
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 87334563,
+        "heapTotal": 92119887,
+        "storageUsage": 134534631,
+        "storageQuota": 10871952871,
+        "idbUsage": 69755484
+      }
+    },
+    {
+      "tSec": 604,
+      "tag": "",
+      "rendered": 50,
+      "failed": 0,
+      "waiting": 50,
+      "load1": 4.73,
+      "rss": {
+        "totalMB": 1624,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 119,
+          "zygote": 84,
+          "gpu-process": 147,
+          "utility": 138,
+          "renderer": 1135
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1135
+          },
+          {
+            "type": "gpu-process",
+            "mb": 147
+          },
+          {
+            "type": "browser",
+            "mb": 119
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 112623303,
+        "heapTotal": 151888283,
+        "storageUsage": 72669570,
+        "storageQuota": 10810087810,
+        "idbUsage": 71391670
+      }
+    },
+    {
+      "tSec": 664,
+      "tag": "",
+      "rendered": 55,
+      "failed": 0,
+      "waiting": 45,
+      "load1": 5.78,
+      "rss": {
+        "totalMB": 1663,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 124,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1171
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1171
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 124
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 113147724,
+        "heapTotal": 160271688,
+        "storageUsage": 82412822,
+        "storageQuota": 10819831062,
+        "idbUsage": 74714201
+      }
+    },
+    {
+      "tSec": 724,
+      "tag": "",
+      "rendered": 62,
+      "failed": 0,
+      "waiting": 38,
+      "load1": 6.12,
+      "rss": {
+        "totalMB": 1685,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 130,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1187
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1187
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 130
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 108794113,
+        "heapTotal": 160664809,
+        "storageUsage": 98798557,
+        "storageQuota": 10836216797,
+        "idbUsage": 83471396
+      }
+    },
+    {
+      "tSec": 784,
+      "tag": "",
+      "rendered": 67,
+      "failed": 0,
+      "waiting": 33,
+      "load1": 4.18,
+      "rss": {
+        "totalMB": 1773,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 132,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1273
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1273
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 132
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 105358522,
+        "heapTotal": 169678462,
+        "storageUsage": 115439312,
+        "storageQuota": 10852857552,
+        "idbUsage": 92345481
+      }
+    },
+    {
+      "tSec": 844,
+      "tag": "",
+      "rendered": 73,
+      "failed": 0,
+      "waiting": 27,
+      "load1": 3.87,
+      "rss": {
+        "totalMB": 1672,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 137,
+          "zygote": 84,
+          "gpu-process": 180,
+          "utility": 137,
+          "renderer": 1133
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1133
+          },
+          {
+            "type": "gpu-process",
+            "mb": 180
+          },
+          {
+            "type": "browser",
+            "mb": 137
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 99989675,
+        "heapTotal": 168667723,
+        "storageUsage": 132036582,
+        "storageQuota": 10869454822,
+        "idbUsage": 101197359
+      }
+    },
+    {
+      "tSec": 904,
+      "tag": "",
+      "rendered": 80,
+      "failed": 0,
+      "waiting": 20,
+      "load1": 3.65,
+      "rss": {
+        "totalMB": 1823,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 144,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1311
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1311
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "browser",
+            "mb": 144
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 107360809,
+        "heapTotal": 169826061,
+        "storageUsage": 148733519,
+        "storageQuota": 10886151759,
+        "idbUsage": 110114635
+      }
+    },
+    {
+      "tSec": 964,
+      "tag": "",
+      "rendered": 86,
+      "failed": 1,
+      "waiting": 13,
+      "load1": 4.17,
+      "rss": {
+        "totalMB": 1918,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 150,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1401
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1401
+          },
+          {
+            "type": "browser",
+            "mb": 150
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 127700136,
+        "heapTotal": 171376516,
+        "storageUsage": 161420603,
+        "storageQuota": 10898838843,
+        "idbUsage": 115043925
+      }
+    },
+    {
+      "tSec": 1024,
+      "tag": "",
+      "rendered": 91,
+      "failed": 1,
+      "waiting": 8,
+      "load1": 4.61,
+      "rss": {
+        "totalMB": 1732,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 150,
+          "zygote": 84,
+          "gpu-process": 145,
+          "utility": 137,
+          "renderer": 1215
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1215
+          },
+          {
+            "type": "browser",
+            "mb": 150
+          },
+          {
+            "type": "gpu-process",
+            "mb": 145
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 103075126,
+        "heapTotal": 166348338,
+        "storageUsage": 176609830,
+        "storageQuota": 10914028070,
+        "idbUsage": 122568877
+      }
+    },
+    {
+      "tSec": 1084,
+      "tag": "",
+      "rendered": 97,
+      "failed": 1,
+      "waiting": 2,
+      "load1": 4.07,
+      "rss": {
+        "totalMB": 1802,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 157,
+          "zygote": 84,
+          "gpu-process": 146,
+          "utility": 137,
+          "renderer": 1279
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1279
+          },
+          {
+            "type": "browser",
+            "mb": 157
+          },
+          {
+            "type": "gpu-process",
+            "mb": 146
+          },
+          {
+            "type": "utility",
+            "mb": 80
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 118249680,
+        "heapTotal": 170539996,
+        "storageUsage": 192428335,
+        "storageQuota": 10929846575,
+        "idbUsage": 131662498
+      }
+    },
+    {
+      "tSec": 1103,
+      "tag": "after-new-batch-end",
+      "rendered": 99,
+      "failed": 1,
+      "waiting": 0,
+      "load1": 3.2,
+      "rss": {
+        "totalMB": 1781,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 157,
+          "zygote": 83,
+          "gpu-process": 155,
+          "utility": 136,
+          "renderer": 1250
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1250
+          },
+          {
+            "type": "browser",
+            "mb": 157
+          },
+          {
+            "type": "gpu-process",
+            "mb": 155
+          },
+          {
+            "type": "utility",
+            "mb": 79
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 113195695,
+        "heapTotal": 171678395,
+        "storageUsage": 197658764,
+        "storageQuota": 10935077004,
+        "idbUsage": 134572717
+      }
+    },
+    {
+      "tSec": 1116,
+      "tag": "final-100-of-100",
+      "rendered": 100,
+      "failed": 0,
+      "waiting": 0,
+      "load1": 2.86,
+      "rss": {
+        "totalMB": 1730,
+        "procs": 7,
+        "byKindMB": {
+          "browser": 158,
+          "zygote": 83,
+          "gpu-process": 156,
+          "utility": 136,
+          "renderer": 1196
+        },
+        "top": [
+          {
+            "type": "renderer",
+            "mb": 1196
+          },
+          {
+            "type": "browser",
+            "mb": 158
+          },
+          {
+            "type": "gpu-process",
+            "mb": 156
+          },
+          {
+            "type": "utility",
+            "mb": 79
+          }
+        ]
+      },
+      "host": {
+        "heapUsed": 101574983,
+        "heapTotal": 170974243,
+        "storageUsage": 200472480,
+        "storageQuota": 10937890720,
+        "idbUsage": 136104280
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "dialog loaded all 100 rows and offers \"Create 100 videos\" (Free, 16:9)",
+      "pass": true,
+      "detail": {
+        "rowsLoaded": "100 data rows loaded",
+        "masters": [
+          "QA master 16:9 (product showcase)",
+          "QA master 9:16 (product showcase)"
+        ],
+        "modes": [
+          {
+            "mode": "free",
+            "disabled": false,
+            "checked": true
+          },
+          {
+            "mode": "hybrid",
+            "disabled": true,
+            "checked": false
+          },
+          {
+            "mode": "full",
+            "disabled": true,
+            "checked": false
+          }
+        ],
+        "aspects": [
+          {
+            "label": "16:9",
+            "checked": true
+          },
+          {
+            "label": "9:16",
+            "checked": false
+          },
+          {
+            "label": "1:1",
+            "checked": false
+          }
+        ],
+        "mapping": [
+          [
+            "Business name",
+            "business_name"
+          ],
+          [
+            "Headline",
+            "headline"
+          ],
+          [
+            "Offer",
+            "offer"
+          ],
+          [
+            "Call to action",
+            "cta"
+          ],
+          [
+            "Phone",
+            "phone"
+          ],
+          [
+            "Website",
+            "website"
+          ],
+          [
+            "Extra contact line",
+            ""
+          ],
+          [
+            "Logo image",
+            "logo_url"
+          ],
+          [
+            "Product image",
+            "product_image_url"
+          ],
+          [
+            "Service image",
+            ""
+          ],
+          [
+            "Background video or image",
+            ""
+          ],
+          [
+            "Audio track",
+            ""
+          ],
+          [
+            "Primary color",
+            "primary_color"
+          ],
+          [
+            "Accent color",
+            "accent_color"
+          ],
+          [
+            "Text color",
+            ""
+          ]
+        ],
+        "startButton": "Create 100 videos"
+      }
+    },
+    {
+      "name": "(a) cancel: every cancelled row has Retry and \"Retry all failed or cancelled (N)\" shows N",
+      "pass": true,
+      "detail": {
+        "retryBtns": 80,
+        "cancelledRows": 80,
+        "retryAll": "Retry all failed or cancelled (80)"
+      }
+    },
+    {
+      "name": "(b) host reload: dialog behaviour recorded (reattach OR \"SmartVideo window restarted\" state)",
+      "pass": true,
+      "detail": {
+        "reattached": false,
+        "phase": "lost",
+        "seen": [
+          {
+            "phase": "running",
+            "atSec": 1,
+            "counts": {
+              "rendered": 50,
+              "failed": 0,
+              "waiting": 50
+            }
+          },
+          {
+            "phase": "reconnecting",
+            "atSec": 3.9,
+            "counts": {
+              "rendered": 50,
+              "failed": 0,
+              "waiting": 50
+            }
+          },
+          {
+            "phase": "lost",
+            "atSec": 27.8,
+            "counts": {
+              "rendered": 50,
+              "failed": 0,
+              "waiting": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "(c) selective retry re-renders exactly the failed row",
+      "pass": true,
+      "detail": {
+        "failedRows": [
+          "Row 85 · 16:9 · Saffron Fitness INJECTED FAULT (QA): this row was told to fail its first render attempt. Retry"
+        ],
+        "starts": 1
+      }
+    },
+    {
+      "name": "(d) Download of one finished row: browser download, equals delivered file, ffprobe H.264+AAC, decode clean",
+      "pass": true,
+      "detail": {
+        "row": 7,
+        "clicked": true,
+        "started": true,
+        "href": "/storage/v1/object/public/personalization-assets/bGZu49m6n6NiMGVb2-row7-16x9.mp4?download=Northwind-Plumbing-16x9.mp4",
+        "target": "_blank",
+        "suggestedFilename": "Northwind-Plumbing-16x9.mp4",
+        "bytes": 1301643,
+        "sha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+        "sinkSha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+        "equalToDelivered": true,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "durationSec": 5.013333,
+        "decode": "ok",
+        "file": "/tmp/pm18-ohb/out/downloads/Northwind-Plumbing-16x9.mp4"
+      }
+    }
+  ],
+  "alerts": [],
+  "dialogRows": [
+    "Row 1 · 16:9 · Bright Smile Dental Download Open video",
+    "Row 2 · 16:9 · Harbor Coffee Roasters Download Open video",
+    "Row 3 · 16:9 · Summit Roofing Co Download Open video",
+    "Row 4 · 16:9 · Green Leaf Landscaping Download Open video",
+    "Row 5 · 16:9 · Pixel Perfect Print Download Open video",
+    "Row 6 · 16:9 · Maple Street Bakery Download Open video",
+    "Row 7 · 16:9 · Northwind Plumbing Download Open video",
+    "Row 8 · 16:9 · Lotus Yoga Studio Download Open video",
+    "Row 9 · 16:9 · Ironclad Auto Repair Download Open video",
+    "Row 10 · 16:9 · Sunrise Realty Group Download Open video",
+    "Row 11 · 16:9 · Cedar Accounting Download Open video",
+    "Row 12 · 16:9 · Willow Roofing Download Open video",
+    "Row 13 · 16:9 · Granite Realty Download Open video",
+    "Row 14 · 16:9 · Coral Photography Download Open video",
+    "Row 15 · 16:9 · Falcon Hardware Download Open video",
+    "Row 16 · 16:9 · Meadow Bakery Download Open video",
+    "Row 17 · 16:9 · Copper Pet Care Download Open video",
+    "Row 18 · 16:9 · Alder Legal Download Open video",
+    "Row 19 · 16:9 · Juniper Coffee Download Open video",
+    "Row 20 · 16:9 · Onyx Auto Repair Download Open video",
+    "Row 21 · 16:9 · Prairie Fitness Download Open video",
+    "Row 22 · 16:9 · Lantern Tailoring Download Open video",
+    "Row 23 · 16:9 · Quartz Print Download Open video",
+    "Row 24 · 16:9 · Birch Florist Download Open video",
+    "Row 25 · 16:9 · Saffron Pizza Download Open video",
+    "Row 26 · 16:9 · Tidewater Dental Download Open video",
+    "Row 27 · 16:9 · Aspen Yoga Download Open video",
+    "Row 28 · 16:9 · Cobalt Cleaning Download Open video",
+    "Row 29 · 16:9 · Ember Pharmacy Download Open video",
+    "Row 30 · 16:9 · Fjord Landscaping Download Open video",
+    "Row 31 · 16:9 · Bright Florist Download Open video",
+    "Row 32 · 16:9 · Harbor Pizza Download Open video",
+    "Row 33 · 16:9 · Summit Dental Download Open video",
+    "Row 34 · 16:9 · Green Yoga Download Open video",
+    "Row 35 · 16:9 · Pixel Cleaning Download Open video",
+    "Row 36 · 16:9 · Maple Pharmacy Download Open video",
+    "Row 37 · 16:9 · Northwind Landscaping Download Open video",
+    "Row 38 · 16:9 · Lotus Bikes Download Open video",
+    "Row 39 · 16:9 · Ironclad Tutoring Download Open video",
+    "Row 40 · 16:9 · Sunrise Books Download Open video",
+    "Row 41 · 16:9 · Cedar Plumbing Download Open video",
+    "Row 42 · 16:9 · Willow Electric Download Open video",
+    "Row 43 · 16:9 · Granite Accounting Download Open video",
+    "Row 44 · 16:9 · Coral Roofing Download Open video",
+    "Row 45 · 16:9 · Falcon Realty Download Open video",
+    "Row 46 · 16:9 · Meadow Photography Download Open video",
+    "Row 47 · 16:9 · Copper Hardware Download Open video",
+    "Row 48 · 16:9 · Alder Bakery Download Open video",
+    "Row 49 · 16:9 · Juniper Pet Care Download Open video",
+    "Row 50 · 16:9 · Onyx Legal Download Open video",
+    "Row 51 · 16:9 · Prairie Coffee Download Open video",
+    "Row 52 · 16:9 · Lantern Auto Repair Download Open video",
+    "Row 53 · 16:9 · Quartz Fitness Download Open video",
+    "Row 54 · 16:9 · Birch Tailoring Download Open video",
+    "Row 55 · 16:9 · Saffron Print Download Open video",
+    "Row 56 · 16:9 · Tidewater Florist Download Open video",
+    "Row 57 · 16:9 · Aspen Pizza Download Open video",
+    "Row 58 · 16:9 · Cobalt Dental Download Open video",
+    "Row 59 · 16:9 · Ember Yoga Download Open video",
+    "Row 60 · 16:9 · Fjord Cleaning Download Open video",
+    "Row 61 · 16:9 · Bright Tailoring Download Open video",
+    "Row 62 · 16:9 · Harbor Print Download Open video",
+    "Row 63 · 16:9 · Summit Florist Download Open video",
+    "Row 64 · 16:9 · Green Pizza Download Open video",
+    "Row 65 · 16:9 · Pixel Dental Download Open video",
+    "Row 66 · 16:9 · Maple Yoga Download Open video",
+    "Row 67 · 16:9 · Northwind Cleaning Download Open video",
+    "Row 68 · 16:9 · Lotus Pharmacy Download Open video",
+    "Row 69 · 16:9 · Ironclad Landscaping Download Open video",
+    "Row 70 · 16:9 · Sunrise Bikes Download Open video",
+    "Row 71 · 16:9 · Cedar Tutoring Download Open video",
+    "Row 72 · 16:9 · Willow Books Download Open video",
+    "Row 73 · 16:9 · Granite Plumbing Download Open video",
+    "Row 74 · 16:9 · Coral Electric Download Open video",
+    "Row 75 · 16:9 · Falcon Accounting Download Open video",
+    "Row 76 · 16:9 · Meadow Roofing Download Open video",
+    "Row 77 · 16:9 · Copper Realty Download Open video",
+    "Row 78 · 16:9 · Alder Photography Download Open video",
+    "Row 79 · 16:9 · Juniper Hardware Download Open video",
+    "Row 80 · 16:9 · Onyx Bakery Download Open video",
+    "Row 81 · 16:9 · Prairie Pet Care Download Open video",
+    "Row 82 · 16:9 · Lantern Legal Download Open video",
+    "Row 83 · 16:9 · Quartz Coffee Download Open video",
+    "Row 84 · 16:9 · Birch Auto Repair Download Open video",
+    "Row 85 · 16:9 · Saffron Fitness Download Open video",
+    "Row 86 · 16:9 · Tidewater Tailoring Download Open video",
+    "Row 87 · 16:9 · Aspen Print Download Open video",
+    "Row 88 · 16:9 · Cobalt Florist Download Open video",
+    "Row 89 · 16:9 · Ember Pizza Download Open video",
+    "Row 90 · 16:9 · Fjord Dental Download Open video",
+    "Row 91 · 16:9 · Bright Auto Repair Download Open video",
+    "Row 92 · 16:9 · Harbor Fitness Download Open video",
+    "Row 93 · 16:9 · Summit Tailoring Download Open video",
+    "Row 94 · 16:9 · Green Print Download Open video",
+    "Row 95 · 16:9 · Pixel Florist Download Open video",
+    "Row 96 · 16:9 · Maple Pizza Download Open video",
+    "Row 97 · 16:9 · Northwind Dental Download Open video",
+    "Row 98 · 16:9 · Lotus Yoga Download Open video",
+    "Row 99 · 16:9 · Ironclad Cleaning Download Open video",
+    "Row 100 · 16:9 · Sunrise Pharmacy Download Open video"
+  ],
+  "rowTrack": {
+    "1": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 100,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11374
+    },
+    "2": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11520
+    },
+    "3": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9221
+    },
+    "4": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10291
+    },
+    "5": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 100,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11300
+    },
+    "6": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 95,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10364
+    },
+    "7": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9312
+    },
+    "8": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 90,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10272
+    },
+    "9": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9241
+    },
+    "10": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8228
+    },
+    "11": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9275
+    },
+    "12": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10327
+    },
+    "13": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8211
+    },
+    "14": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8313
+    },
+    "15": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10285
+    },
+    "16": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9315
+    },
+    "17": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8297
+    },
+    "18": {
+      "states": [
+        "rendering",
+        "done",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 100,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 9220
+    },
+    "19": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9366
+    },
+    "20": {
+      "states": [
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8291
+    },
+    "21": {
+      "states": [
+        "rendering",
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 96,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 15950
+    },
+    "22": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 95,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 10431
+    },
+    "23": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 99,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10300
+    },
+    "24": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10311
+    },
+    "25": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 96,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10390
+    },
+    "26": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 89,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10334
+    },
+    "27": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10344
+    },
+    "28": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10373
+    },
+    "29": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11486
+    },
+    "30": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10463
+    },
+    "31": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10323
+    },
+    "32": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 99,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10413
+    },
+    "33": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 89,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10364
+    },
+    "34": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 100,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12486
+    },
+    "35": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10324
+    },
+    "36": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10354
+    },
+    "37": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11405
+    },
+    "38": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11494
+    },
+    "39": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 100,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 11387
+    },
+    "40": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12420
+    },
+    "41": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 99,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11501
+    },
+    "42": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11479
+    },
+    "43": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11561
+    },
+    "44": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12518
+    },
+    "45": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12413
+    },
+    "46": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12394
+    },
+    "47": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10369
+    },
+    "48": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12515
+    },
+    "49": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12448
+    },
+    "50": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 95,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11301
+    },
+    "51": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 99,
+      "progressSamples": 14,
+      "firstRenderingToDoneMs": 49576
+    },
+    "52": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 97,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12480
+    },
+    "53": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12344
+    },
+    "54": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10419
+    },
+    "55": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 90,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12428
+    },
+    "56": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12407
+    },
+    "57": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 89,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10374
+    },
+    "58": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11427
+    },
+    "59": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10380
+    },
+    "60": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9321
+    },
+    "61": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 89,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8214
+    },
+    "62": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9281
+    },
+    "63": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10339
+    },
+    "64": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9252
+    },
+    "65": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11324
+    },
+    "66": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10252
+    },
+    "67": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10374
+    },
+    "68": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9335
+    },
+    "69": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 87,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9319
+    },
+    "70": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10296
+    },
+    "71": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9337
+    },
+    "72": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9292
+    },
+    "73": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 86,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10331
+    },
+    "74": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11384
+    },
+    "75": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 90,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10394
+    },
+    "76": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 89,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11332
+    },
+    "77": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 89,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9346
+    },
+    "78": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 95,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10310
+    },
+    "79": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9284
+    },
+    "80": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 88,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8282
+    },
+    "81": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10326
+    },
+    "82": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9312
+    },
+    "83": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 96,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10341
+    },
+    "84": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10358
+    },
+    "85": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "other",
+        "failed",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 90,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 172241
+    },
+    "86": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 98,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10328
+    },
+    "87": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 86,
+      "progressSamples": 8,
+      "firstRenderingToDoneMs": 8313
+    },
+    "88": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11327
+    },
+    "89": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 94,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10352
+    },
+    "90": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 92,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10317
+    },
+    "91": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 96,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10329
+    },
+    "92": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 97,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10294
+    },
+    "93": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 91,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9334
+    },
+    "94": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 95,
+      "progressSamples": 12,
+      "firstRenderingToDoneMs": 12608
+    },
+    "95": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 90,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10459
+    },
+    "96": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 13,
+      "firstRenderingToDoneMs": 13563
+    },
+    "97": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10406
+    },
+    "98": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 90,
+      "progressSamples": 10,
+      "firstRenderingToDoneMs": 10385
+    },
+    "99": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 96,
+      "progressSamples": 11,
+      "firstRenderingToDoneMs": 11421
+    },
+    "100": {
+      "states": [
+        "cancelled",
+        "rendering",
+        "done"
+      ],
+      "maxProgress": 93,
+      "progressSamples": 9,
+      "firstRenderingToDoneMs": 9419
+    }
+  },
+  "dialogPhases": [
+    {
+      "tSec": 22,
+      "phase": "running",
+      "counts": {
+        "rendered": 0,
+        "failed": 0,
+        "waiting": 100
+      }
+    },
+    {
+      "tSec": 34,
+      "phase": "running",
+      "counts": {
+        "rendered": 1,
+        "failed": 0,
+        "waiting": 99
+      }
+    },
+    {
+      "tSec": 46,
+      "phase": "running",
+      "counts": {
+        "rendered": 2,
+        "failed": 0,
+        "waiting": 98
+      }
+    },
+    {
+      "tSec": 55,
+      "phase": "running",
+      "counts": {
+        "rendered": 3,
+        "failed": 0,
+        "waiting": 97
+      }
+    },
+    {
+      "tSec": 65,
+      "phase": "running",
+      "counts": {
+        "rendered": 4,
+        "failed": 0,
+        "waiting": 96
+      }
+    },
+    {
+      "tSec": 76,
+      "phase": "running",
+      "counts": {
+        "rendered": 5,
+        "failed": 0,
+        "waiting": 95
+      }
+    },
+    {
+      "tSec": 87,
+      "phase": "running",
+      "counts": {
+        "rendered": 6,
+        "failed": 0,
+        "waiting": 94
+      }
+    },
+    {
+      "tSec": 96,
+      "phase": "running",
+      "counts": {
+        "rendered": 7,
+        "failed": 0,
+        "waiting": 93
+      }
+    },
+    {
+      "tSec": 106,
+      "phase": "running",
+      "counts": {
+        "rendered": 8,
+        "failed": 0,
+        "waiting": 92
+      }
+    },
+    {
+      "tSec": 116,
+      "phase": "running",
+      "counts": {
+        "rendered": 9,
+        "failed": 0,
+        "waiting": 91
+      }
+    },
+    {
+      "tSec": 124,
+      "phase": "running",
+      "counts": {
+        "rendered": 10,
+        "failed": 0,
+        "waiting": 90
+      }
+    },
+    {
+      "tSec": 133,
+      "phase": "running",
+      "counts": {
+        "rendered": 11,
+        "failed": 0,
+        "waiting": 89
+      }
+    },
+    {
+      "tSec": 143,
+      "phase": "running",
+      "counts": {
+        "rendered": 12,
+        "failed": 0,
+        "waiting": 88
+      }
+    },
+    {
+      "tSec": 152,
+      "phase": "running",
+      "counts": {
+        "rendered": 13,
+        "failed": 0,
+        "waiting": 87
+      }
+    },
+    {
+      "tSec": 160,
+      "phase": "running",
+      "counts": {
+        "rendered": 14,
+        "failed": 0,
+        "waiting": 86
+      }
+    },
+    {
+      "tSec": 170,
+      "phase": "running",
+      "counts": {
+        "rendered": 15,
+        "failed": 0,
+        "waiting": 85
+      }
+    },
+    {
+      "tSec": 180,
+      "phase": "running",
+      "counts": {
+        "rendered": 16,
+        "failed": 0,
+        "waiting": 84
+      }
+    },
+    {
+      "tSec": 188,
+      "phase": "running",
+      "counts": {
+        "rendered": 17,
+        "failed": 0,
+        "waiting": 83
+      }
+    },
+    {
+      "tSec": 197,
+      "phase": "running",
+      "counts": {
+        "rendered": 18,
+        "failed": 0,
+        "waiting": 82
+      }
+    },
+    {
+      "tSec": 206,
+      "phase": "running",
+      "counts": {
+        "rendered": 19,
+        "failed": 0,
+        "waiting": 81
+      }
+    },
+    {
+      "tSec": 215,
+      "phase": "running",
+      "counts": {
+        "rendered": 20,
+        "failed": 0,
+        "waiting": 80
+      }
+    },
+    {
+      "tSec": 217,
+      "phase": "cancelled",
+      "counts": {
+        "rendered": 20,
+        "failed": 0,
+        "waiting": 0
+      }
+    },
+    {
+      "tSec": 221,
+      "phase": "running",
+      "counts": {
+        "rendered": 20,
+        "failed": 0,
+        "waiting": 80
+      }
+    },
+    {
+      "tSec": 231,
+      "phase": "running",
+      "counts": {
+        "rendered": 21,
+        "failed": 0,
+        "waiting": 79
+      }
+    },
+    {
+      "tSec": 241,
+      "phase": "running",
+      "counts": {
+        "rendered": 22,
+        "failed": 0,
+        "waiting": 78
+      }
+    },
+    {
+      "tSec": 251,
+      "phase": "running",
+      "counts": {
+        "rendered": 23,
+        "failed": 0,
+        "waiting": 77
+      }
+    },
+    {
+      "tSec": 262,
+      "phase": "running",
+      "counts": {
+        "rendered": 24,
+        "failed": 0,
+        "waiting": 76
+      }
+    },
+    {
+      "tSec": 272,
+      "phase": "running",
+      "counts": {
+        "rendered": 25,
+        "failed": 0,
+        "waiting": 75
+      }
+    },
+    {
+      "tSec": 282,
+      "phase": "running",
+      "counts": {
+        "rendered": 26,
+        "failed": 0,
+        "waiting": 74
+      }
+    },
+    {
+      "tSec": 293,
+      "phase": "running",
+      "counts": {
+        "rendered": 27,
+        "failed": 0,
+        "waiting": 73
+      }
+    },
+    {
+      "tSec": 303,
+      "phase": "running",
+      "counts": {
+        "rendered": 28,
+        "failed": 0,
+        "waiting": 72
+      }
+    },
+    {
+      "tSec": 315,
+      "phase": "running",
+      "counts": {
+        "rendered": 29,
+        "failed": 0,
+        "waiting": 71
+      }
+    },
+    {
+      "tSec": 325,
+      "phase": "running",
+      "counts": {
+        "rendered": 30,
+        "failed": 0,
+        "waiting": 70
+      }
+    },
+    {
+      "tSec": 335,
+      "phase": "running",
+      "counts": {
+        "rendered": 31,
+        "failed": 0,
+        "waiting": 69
+      }
+    },
+    {
+      "tSec": 346,
+      "phase": "running",
+      "counts": {
+        "rendered": 32,
+        "failed": 0,
+        "waiting": 68
+      }
+    },
+    {
+      "tSec": 356,
+      "phase": "running",
+      "counts": {
+        "rendered": 33,
+        "failed": 0,
+        "waiting": 67
+      }
+    },
+    {
+      "tSec": 369,
+      "phase": "running",
+      "counts": {
+        "rendered": 34,
+        "failed": 0,
+        "waiting": 66
+      }
+    },
+    {
+      "tSec": 379,
+      "phase": "running",
+      "counts": {
+        "rendered": 35,
+        "failed": 0,
+        "waiting": 65
+      }
+    },
+    {
+      "tSec": 389,
+      "phase": "running",
+      "counts": {
+        "rendered": 36,
+        "failed": 0,
+        "waiting": 64
+      }
+    },
+    {
+      "tSec": 401,
+      "phase": "running",
+      "counts": {
+        "rendered": 37,
+        "failed": 0,
+        "waiting": 63
+      }
+    },
+    {
+      "tSec": 412,
+      "phase": "running",
+      "counts": {
+        "rendered": 38,
+        "failed": 0,
+        "waiting": 62
+      }
+    },
+    {
+      "tSec": 424,
+      "phase": "running",
+      "counts": {
+        "rendered": 39,
+        "failed": 0,
+        "waiting": 61
+      }
+    },
+    {
+      "tSec": 436,
+      "phase": "running",
+      "counts": {
+        "rendered": 40,
+        "failed": 0,
+        "waiting": 60
+      }
+    },
+    {
+      "tSec": 448,
+      "phase": "running",
+      "counts": {
+        "rendered": 41,
+        "failed": 0,
+        "waiting": 59
+      }
+    },
+    {
+      "tSec": 459,
+      "phase": "running",
+      "counts": {
+        "rendered": 42,
+        "failed": 0,
+        "waiting": 58
+      }
+    },
+    {
+      "tSec": 471,
+      "phase": "running",
+      "counts": {
+        "rendered": 43,
+        "failed": 0,
+        "waiting": 57
+      }
+    },
+    {
+      "tSec": 483,
+      "phase": "running",
+      "counts": {
+        "rendered": 44,
+        "failed": 0,
+        "waiting": 56
+      }
+    },
+    {
+      "tSec": 496,
+      "phase": "running",
+      "counts": {
+        "rendered": 45,
+        "failed": 0,
+        "waiting": 55
+      }
+    },
+    {
+      "tSec": 508,
+      "phase": "running",
+      "counts": {
+        "rendered": 46,
+        "failed": 0,
+        "waiting": 54
+      }
+    },
+    {
+      "tSec": 518,
+      "phase": "running",
+      "counts": {
+        "rendered": 47,
+        "failed": 0,
+        "waiting": 53
+      }
+    },
+    {
+      "tSec": 531,
+      "phase": "running",
+      "counts": {
+        "rendered": 48,
+        "failed": 0,
+        "waiting": 52
+      }
+    },
+    {
+      "tSec": 543,
+      "phase": "running",
+      "counts": {
+        "rendered": 49,
+        "failed": 0,
+        "waiting": 51
+      }
+    },
+    {
+      "tSec": 555,
+      "phase": "running",
+      "counts": {
+        "rendered": 50,
+        "failed": 0,
+        "waiting": 50
+      }
+    },
+    {
+      "tSec": 588,
+      "phase": "running",
+      "counts": {
+        "rendered": 0,
+        "failed": 0,
+        "waiting": 100
+      }
+    },
+    {
+      "tSec": 589,
+      "phase": "running",
+      "counts": {
+        "rendered": 17,
+        "failed": 0,
+        "waiting": 83
+      }
+    },
+    {
+      "tSec": 590,
+      "phase": "running",
+      "counts": {
+        "rendered": 38,
+        "failed": 0,
+        "waiting": 62
+      }
+    },
+    {
+      "tSec": 591,
+      "phase": "running",
+      "counts": {
+        "rendered": 50,
+        "failed": 0,
+        "waiting": 50
+      }
+    },
+    {
+      "tSec": 604,
+      "phase": "running",
+      "counts": {
+        "rendered": 51,
+        "failed": 0,
+        "waiting": 49
+      }
+    },
+    {
+      "tSec": 617,
+      "phase": "running",
+      "counts": {
+        "rendered": 52,
+        "failed": 0,
+        "waiting": 48
+      }
+    },
+    {
+      "tSec": 629,
+      "phase": "running",
+      "counts": {
+        "rendered": 53,
+        "failed": 0,
+        "waiting": 47
+      }
+    },
+    {
+      "tSec": 639,
+      "phase": "running",
+      "counts": {
+        "rendered": 54,
+        "failed": 0,
+        "waiting": 46
+      }
+    },
+    {
+      "tSec": 652,
+      "phase": "running",
+      "counts": {
+        "rendered": 55,
+        "failed": 0,
+        "waiting": 45
+      }
+    },
+    {
+      "tSec": 664,
+      "phase": "running",
+      "counts": {
+        "rendered": 56,
+        "failed": 0,
+        "waiting": 44
+      }
+    },
+    {
+      "tSec": 675,
+      "phase": "running",
+      "counts": {
+        "rendered": 57,
+        "failed": 0,
+        "waiting": 43
+      }
+    },
+    {
+      "tSec": 686,
+      "phase": "running",
+      "counts": {
+        "rendered": 58,
+        "failed": 0,
+        "waiting": 42
+      }
+    },
+    {
+      "tSec": 696,
+      "phase": "running",
+      "counts": {
+        "rendered": 59,
+        "failed": 0,
+        "waiting": 41
+      }
+    },
+    {
+      "tSec": 706,
+      "phase": "running",
+      "counts": {
+        "rendered": 60,
+        "failed": 0,
+        "waiting": 40
+      }
+    },
+    {
+      "tSec": 714,
+      "phase": "running",
+      "counts": {
+        "rendered": 61,
+        "failed": 0,
+        "waiting": 39
+      }
+    },
+    {
+      "tSec": 723,
+      "phase": "running",
+      "counts": {
+        "rendered": 62,
+        "failed": 0,
+        "waiting": 38
+      }
+    },
+    {
+      "tSec": 734,
+      "phase": "running",
+      "counts": {
+        "rendered": 63,
+        "failed": 0,
+        "waiting": 37
+      }
+    },
+    {
+      "tSec": 743,
+      "phase": "running",
+      "counts": {
+        "rendered": 64,
+        "failed": 0,
+        "waiting": 36
+      }
+    },
+    {
+      "tSec": 754,
+      "phase": "running",
+      "counts": {
+        "rendered": 65,
+        "failed": 0,
+        "waiting": 35
+      }
+    },
+    {
+      "tSec": 764,
+      "phase": "running",
+      "counts": {
+        "rendered": 66,
+        "failed": 0,
+        "waiting": 34
+      }
+    },
+    {
+      "tSec": 775,
+      "phase": "running",
+      "counts": {
+        "rendered": 67,
+        "failed": 0,
+        "waiting": 33
+      }
+    },
+    {
+      "tSec": 784,
+      "phase": "running",
+      "counts": {
+        "rendered": 68,
+        "failed": 0,
+        "waiting": 32
+      }
+    },
+    {
+      "tSec": 793,
+      "phase": "running",
+      "counts": {
+        "rendered": 69,
+        "failed": 0,
+        "waiting": 31
+      }
+    },
+    {
+      "tSec": 804,
+      "phase": "running",
+      "counts": {
+        "rendered": 70,
+        "failed": 0,
+        "waiting": 30
+      }
+    },
+    {
+      "tSec": 813,
+      "phase": "running",
+      "counts": {
+        "rendered": 71,
+        "failed": 0,
+        "waiting": 29
+      }
+    },
+    {
+      "tSec": 822,
+      "phase": "running",
+      "counts": {
+        "rendered": 72,
+        "failed": 0,
+        "waiting": 28
+      }
+    },
+    {
+      "tSec": 833,
+      "phase": "running",
+      "counts": {
+        "rendered": 73,
+        "failed": 0,
+        "waiting": 27
+      }
+    },
+    {
+      "tSec": 844,
+      "phase": "running",
+      "counts": {
+        "rendered": 74,
+        "failed": 0,
+        "waiting": 26
+      }
+    },
+    {
+      "tSec": 854,
+      "phase": "running",
+      "counts": {
+        "rendered": 75,
+        "failed": 0,
+        "waiting": 25
+      }
+    },
+    {
+      "tSec": 866,
+      "phase": "running",
+      "counts": {
+        "rendered": 76,
+        "failed": 0,
+        "waiting": 24
+      }
+    },
+    {
+      "tSec": 875,
+      "phase": "running",
+      "counts": {
+        "rendered": 77,
+        "failed": 0,
+        "waiting": 23
+      }
+    },
+    {
+      "tSec": 885,
+      "phase": "running",
+      "counts": {
+        "rendered": 78,
+        "failed": 0,
+        "waiting": 22
+      }
+    },
+    {
+      "tSec": 895,
+      "phase": "running",
+      "counts": {
+        "rendered": 79,
+        "failed": 0,
+        "waiting": 21
+      }
+    },
+    {
+      "tSec": 903,
+      "phase": "running",
+      "counts": {
+        "rendered": 80,
+        "failed": 0,
+        "waiting": 20
+      }
+    },
+    {
+      "tSec": 913,
+      "phase": "running",
+      "counts": {
+        "rendered": 81,
+        "failed": 0,
+        "waiting": 19
+      }
+    },
+    {
+      "tSec": 923,
+      "phase": "running",
+      "counts": {
+        "rendered": 82,
+        "failed": 0,
+        "waiting": 18
+      }
+    },
+    {
+      "tSec": 933,
+      "phase": "running",
+      "counts": {
+        "rendered": 83,
+        "failed": 0,
+        "waiting": 17
+      }
+    },
+    {
+      "tSec": 943,
+      "phase": "running",
+      "counts": {
+        "rendered": 84,
+        "failed": 0,
+        "waiting": 16
+      }
+    },
+    {
+      "tSec": 944,
+      "phase": "running",
+      "counts": {
+        "rendered": 84,
+        "failed": 1,
+        "waiting": 15
+      }
+    },
+    {
+      "tSec": 955,
+      "phase": "running",
+      "counts": {
+        "rendered": 85,
+        "failed": 1,
+        "waiting": 14
+      }
+    },
+    {
+      "tSec": 963,
+      "phase": "running",
+      "counts": {
+        "rendered": 86,
+        "failed": 1,
+        "waiting": 13
+      }
+    },
+    {
+      "tSec": 974,
+      "phase": "running",
+      "counts": {
+        "rendered": 87,
+        "failed": 1,
+        "waiting": 12
+      }
+    },
+    {
+      "tSec": 985,
+      "phase": "running",
+      "counts": {
+        "rendered": 88,
+        "failed": 1,
+        "waiting": 11
+      }
+    },
+    {
+      "tSec": 995,
+      "phase": "running",
+      "counts": {
+        "rendered": 89,
+        "failed": 1,
+        "waiting": 10
+      }
+    },
+    {
+      "tSec": 1005,
+      "phase": "running",
+      "counts": {
+        "rendered": 90,
+        "failed": 1,
+        "waiting": 9
+      }
+    },
+    {
+      "tSec": 1016,
+      "phase": "running",
+      "counts": {
+        "rendered": 91,
+        "failed": 1,
+        "waiting": 8
+      }
+    },
+    {
+      "tSec": 1025,
+      "phase": "running",
+      "counts": {
+        "rendered": 92,
+        "failed": 1,
+        "waiting": 7
+      }
+    },
+    {
+      "tSec": 1038,
+      "phase": "running",
+      "counts": {
+        "rendered": 93,
+        "failed": 1,
+        "waiting": 6
+      }
+    },
+    {
+      "tSec": 1048,
+      "phase": "running",
+      "counts": {
+        "rendered": 94,
+        "failed": 1,
+        "waiting": 5
+      }
+    },
+    {
+      "tSec": 1062,
+      "phase": "running",
+      "counts": {
+        "rendered": 95,
+        "failed": 1,
+        "waiting": 4
+      }
+    },
+    {
+      "tSec": 1072,
+      "phase": "running",
+      "counts": {
+        "rendered": 96,
+        "failed": 1,
+        "waiting": 3
+      }
+    },
+    {
+      "tSec": 1082,
+      "phase": "running",
+      "counts": {
+        "rendered": 97,
+        "failed": 1,
+        "waiting": 2
+      }
+    },
+    {
+      "tSec": 1094,
+      "phase": "running",
+      "counts": {
+        "rendered": 98,
+        "failed": 1,
+        "waiting": 1
+      }
+    },
+    {
+      "tSec": 1103,
+      "phase": "finished",
+      "counts": {
+        "rendered": 99,
+        "failed": 1,
+        "waiting": 0
+      }
+    },
+    {
+      "tSec": 1104,
+      "phase": "running",
+      "counts": {
+        "rendered": 99,
+        "failed": 0,
+        "waiting": 1
+      }
+    },
+    {
+      "tSec": 1116,
+      "phase": "finished",
+      "counts": {
+        "rendered": 100,
+        "failed": 0,
+        "waiting": 0
+      }
+    }
+  ],
+  "batchWallMs": 1094191,
+  "storeItems": [
+    {
+      "row": 1,
+      "id": "qa-master-16x9:bf4f4ce9@16:9",
+      "label": "Bright Smile Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11562,
+      "bytes": 1338917,
+      "sha256": "dea8dcf876ad5545ee882fb23220240a49f76456d59b0f7e2e35e159d089f7f4",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 2,
+      "id": "qa-master-16x9:821596db@16:9",
+      "label": "Harbor Coffee Roasters",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11571,
+      "bytes": 1299552,
+      "sha256": "a2d32dcc135a20335f2cddb67d993b247aa6de35d26ae08edaa8f341bf018263",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 3,
+      "id": "qa-master-16x9:1c0d67fa@16:9",
+      "label": "Summit Roofing Co",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9977,
+      "bytes": 1357197,
+      "sha256": "32b6cc2441f549cb3c127e1559e55fb95ef783c3b423344174c5abbca46e0165",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 4,
+      "id": "qa-master-16x9:7cd07e90@16:9",
+      "label": "Green Leaf Landscaping",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10346,
+      "bytes": 1323923,
+      "sha256": "4ee94c11b86fd2e0f178f4cc797a37c8327a16ef4e5a3fb5a4ba4403b68943e0",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 5,
+      "id": "qa-master-16x9:98f7f450@16:9",
+      "label": "Pixel Perfect Print",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10659,
+      "bytes": 1284650,
+      "sha256": "5f560379ecd8352a756a33f28eb7db9f74c781a76c109c408307e1af9955818e",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 6,
+      "id": "qa-master-16x9:bb5bb9fe@16:9",
+      "label": "Maple Street Bakery",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10721,
+      "bytes": 1352107,
+      "sha256": "453c408a8253cb33fd898bc15596b630f889ff761217b800b95874c555ec92d9",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 7,
+      "id": "qa-master-16x9:afed098b@16:9",
+      "label": "Northwind Plumbing",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9685,
+      "bytes": 1301643,
+      "sha256": "50a3b905f2c71251e8bab15b1995b2dee8161129bb40295745fe8dbf748097d1",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 8,
+      "id": "qa-master-16x9:b7d26bbe@16:9",
+      "label": "Lotus Yoga Studio",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10168,
+      "bytes": 1259385,
+      "sha256": "6fec3a63763440ca2ab915f27e82e485dd373ae5f057fb02051cc33ee79d7972",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 9,
+      "id": "qa-master-16x9:b1a5965e@16:9",
+      "label": "Ironclad Auto Repair",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9271,
+      "bytes": 1257369,
+      "sha256": "5a3c71dedd5cb031e54a358f57c8626893c928603dad54351c093645cfaae395",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 10,
+      "id": "qa-master-16x9:6e24321c@16:9",
+      "label": "Sunrise Realty Group",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8747,
+      "bytes": 1329189,
+      "sha256": "d1b91252617e4de8928a378b22a06788987b6e7e7c26d3fe599077a824229fa4",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 11,
+      "id": "qa-master-16x9:bf97e494@16:9",
+      "label": "Cedar Accounting",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8995,
+      "bytes": 1276602,
+      "sha256": "dce142382a955990fac9fbed2a13fb9c5600dbfaf1ae75ed165640cd1a70687e",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 12,
+      "id": "qa-master-16x9:dc0c459a@16:9",
+      "label": "Willow Roofing",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9817,
+      "bytes": 1306676,
+      "sha256": "a4f25e68b218a206df42b356058bb170262bfceba9074d1f8b50b30168e5d873",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 13,
+      "id": "qa-master-16x9:2eaef32d@16:9",
+      "label": "Granite Realty",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8716,
+      "bytes": 1336334,
+      "sha256": "766b86603c04fb564048439b82af0d57c7ed469163dc565f1e0035294553701d",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 14,
+      "id": "qa-master-16x9:d112e62f@16:9",
+      "label": "Coral Photography",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8507,
+      "bytes": 1296092,
+      "sha256": "3a4395a41d871218037a0c9fec6870de8e51034499f13e34f08d6060d1f8356d",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 15,
+      "id": "qa-master-16x9:80b70e2f@16:9",
+      "label": "Falcon Hardware",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9705,
+      "bytes": 1269220,
+      "sha256": "cf0f38391eecdeeaefdd66f13567df61a43408d97dd72ff6457059ac17067851",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 16,
+      "id": "qa-master-16x9:8817f51e@16:9",
+      "label": "Meadow Bakery",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9468,
+      "bytes": 1339150,
+      "sha256": "7b1251b7ecd13f2680fb99b09dd74d59e77e85eb781de3053b9a5dafe4c23acc",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 17,
+      "id": "qa-master-16x9:643302f4@16:9",
+      "label": "Copper Pet Care",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8937,
+      "bytes": 1283911,
+      "sha256": "392f3da312fb4555c6d6192059e03a74a11dc2120baa707315e43e1f6715592b",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 18,
+      "id": "qa-master-16x9:d896b171@16:9",
+      "label": "Alder Legal",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8892,
+      "bytes": 1261173,
+      "sha256": "a2dc28bfc210753704af145fd8562beb2afb5b1774c49d2a140bada94b1d0d6e",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 19,
+      "id": "qa-master-16x9:7acfa8b1@16:9",
+      "label": "Juniper Coffee",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9144,
+      "bytes": 1271164,
+      "sha256": "fc52a13065cc1f5f024271ee29e75f1a1a790d39021dac05255187c06e62fa71",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 20,
+      "id": "qa-master-16x9:9dcdb1ae@16:9",
+      "label": "Onyx Auto Repair",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9154,
+      "bytes": 1275887,
+      "sha256": "c32e476017793551bc554d759eaebe52316bcc410b82fcb99be3c19f8a8cdad8",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 21,
+      "id": "qa-master-16x9:2b3c8de8@16:9",
+      "label": "Prairie Fitness",
+      "status": "done",
+      "attempts": 2,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10190,
+      "bytes": 1283018,
+      "sha256": "8ff3f2d63a0096fbe9bf2096bee16ed597b845cd6d7643e94ec1f5ef018e3635",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 22,
+      "id": "qa-master-16x9:9ad482a1@16:9",
+      "label": "Lantern Tailoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10446,
+      "bytes": 1281533,
+      "sha256": "bdf282f3a91401f951bc9d5523a1fc7ab9b8d9017e8946302973d4c56454a1e0",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 23,
+      "id": "qa-master-16x9:5ff69651@16:9",
+      "label": "Quartz Print",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10412,
+      "bytes": 1337324,
+      "sha256": "f780fa6686254cc0c60aa84efe092c12cd105fbe9acc44a9d66cb22397e60ec5",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 24,
+      "id": "qa-master-16x9:1fea051d@16:9",
+      "label": "Birch Florist",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10743,
+      "bytes": 1279237,
+      "sha256": "e4c119a929627517c601d74c0fac29d0b35af1271348fe0039133c3c810a89ef",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 25,
+      "id": "qa-master-16x9:1bbfc75a@16:9",
+      "label": "Saffron Pizza",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10300,
+      "bytes": 1325668,
+      "sha256": "29997b323950922900700f5a93a49357bd02d12e1601693f529b5ef6cc40ea78",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 26,
+      "id": "qa-master-16x9:b3acca9d@16:9",
+      "label": "Tidewater Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10542,
+      "bytes": 1332328,
+      "sha256": "c3b1e339baab2f91fc0be57de8809af54b1d37c7fd6d170c05c43679fd8c9ad9",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 27,
+      "id": "qa-master-16x9:604eaa76@16:9",
+      "label": "Aspen Yoga",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10515,
+      "bytes": 1261724,
+      "sha256": "b44cc82bb5b5a27400c6ab553bc58863c615f4db75c64e56f2e764c5820985e9",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 28,
+      "id": "qa-master-16x9:599cd84f@16:9",
+      "label": "Cobalt Cleaning",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10447,
+      "bytes": 1272819,
+      "sha256": "6738528454224d0338f13955d09f8edc83fcd35dcf11c495ae539c5a24efbaa0",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 29,
+      "id": "qa-master-16x9:7146d844@16:9",
+      "label": "Ember Pharmacy",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10995,
+      "bytes": 1334685,
+      "sha256": "e9a5cdfa35999a16f9a08d58a142beb7b386516989f8a1f66bcfdf5b3678d7db",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 30,
+      "id": "qa-master-16x9:f6868851@16:9",
+      "label": "Fjord Landscaping",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10997,
+      "bytes": 1257044,
+      "sha256": "fe29f041e18e7a52c0d53db4836eeefce0fbcde809f387890a1bf757adf6f2a9",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 31,
+      "id": "qa-master-16x9:56fe660d@16:9",
+      "label": "Bright Florist",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10478,
+      "bytes": 1263282,
+      "sha256": "37c9436437647effedde72d586deec8a1d3231b766f4e244adac2553950ebe91",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 32,
+      "id": "qa-master-16x9:d5f5a970@16:9",
+      "label": "Harbor Pizza",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9967,
+      "bytes": 1258670,
+      "sha256": "07302a6a6a5ac2a197b4bf4dffafc37343ab5dfa8d2f5239e9096b1091a55b3c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 33,
+      "id": "qa-master-16x9:9a2d0f5b@16:9",
+      "label": "Summit Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11313,
+      "bytes": 1341831,
+      "sha256": "af5d72fd7ba4401ca7cc340ff911c535830110ae69b0104a6621d9e9cfaebc6b",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 34,
+      "id": "qa-master-16x9:7c5035a3@16:9",
+      "label": "Green Yoga",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11673,
+      "bytes": 1286847,
+      "sha256": "272012315cd12a14834f2b26fda5e6df25f5457f3663dc4b592caf85bc12c75c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 35,
+      "id": "qa-master-16x9:7239c400@16:9",
+      "label": "Pixel Cleaning",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11190,
+      "bytes": 1279240,
+      "sha256": "23cdedca64049be1ae8ba685053bb3107c7968b0e7701046ce52e907cbf17416",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 36,
+      "id": "qa-master-16x9:00d74dd7@16:9",
+      "label": "Maple Pharmacy",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10645,
+      "bytes": 1347897,
+      "sha256": "b2f8c6f05da0b18d8df14f833de6f4d28df54593c5574392eb62c1f4148fa89f",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 37,
+      "id": "qa-master-16x9:fca1875e@16:9",
+      "label": "Northwind Landscaping",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11403,
+      "bytes": 1267359,
+      "sha256": "459964de834d2c9b0dcc88bb83b15262361538da23f60db760ca06167a32b691",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 38,
+      "id": "qa-master-16x9:02aa749c@16:9",
+      "label": "Lotus Bikes",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10914,
+      "bytes": 1265540,
+      "sha256": "1837f7970eb071b2017a1833e1a16c350b66e56011435dd120684bd22bd142a9",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 39,
+      "id": "qa-master-16x9:ac8d5af8@16:9",
+      "label": "Ironclad Tutoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11898,
+      "bytes": 1282002,
+      "sha256": "97051e16e84ac5b512acece4349c248134eb9d0caa044ac7687df3faccfd5c54",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 40,
+      "id": "qa-master-16x9:e01b7aab@16:9",
+      "label": "Sunrise Books",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12065,
+      "bytes": 1266520,
+      "sha256": "d4ef2e2d9f473a2c58a6b99877f6e6c8d341b375ed50d8c608d62460b21faa45",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 41,
+      "id": "qa-master-16x9:3985a328@16:9",
+      "label": "Cedar Plumbing",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11245,
+      "bytes": 1274771,
+      "sha256": "4d98529dfaa870d41425f3a0e161f526896a68a0974488e566ca9032115e639c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 42,
+      "id": "qa-master-16x9:022c96b4@16:9",
+      "label": "Willow Electric",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12495,
+      "bytes": 1276680,
+      "sha256": "9658a9c1809d05cb41492b42d98b22e32fcaba56785ded0dd87687ab929ecb88",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 43,
+      "id": "qa-master-16x9:e4cc3d5f@16:9",
+      "label": "Granite Accounting",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11450,
+      "bytes": 1346610,
+      "sha256": "51e0462b614c95680bba75607e3267551f14033f51cf177b09af447f04fbe0d0",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 44,
+      "id": "qa-master-16x9:b1cd619c@16:9",
+      "label": "Coral Roofing",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12113,
+      "bytes": 1285837,
+      "sha256": "bb25c8348f0c5a27592e4640b858cf28a02184b2c7ef22462f24d11a3c91babc",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 45,
+      "id": "qa-master-16x9:db4b05e8@16:9",
+      "label": "Falcon Realty",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 13079,
+      "bytes": 1254045,
+      "sha256": "8522a5e080686f1e314519e32be4aadc434075c0f68afef8eba84a44cf829f96",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 46,
+      "id": "qa-master-16x9:4418882d@16:9",
+      "label": "Meadow Photography",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12041,
+      "bytes": 1345806,
+      "sha256": "73d7c83a042ff9c5fd7c473d473ac675d9be0d402e2fdc847c485ad3a7d73cec",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 47,
+      "id": "qa-master-16x9:b51e4274@16:9",
+      "label": "Copper Hardware",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10989,
+      "bytes": 1266208,
+      "sha256": "4d18df62af9f23174ea16af2d1d7089fa82c0d00e3ebbf3737474193e6dc0d68",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 48,
+      "id": "qa-master-16x9:630bb8bf@16:9",
+      "label": "Alder Bakery",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12138,
+      "bytes": 1257501,
+      "sha256": "c054fc30e4c496a4664a169a403f5847088341ecd2aad82ee15495eddf299706",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 49,
+      "id": "qa-master-16x9:d9503f32@16:9",
+      "label": "Juniper Pet Care",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12226,
+      "bytes": 1341609,
+      "sha256": "163c0d69bc462412ff5ed0827e93047901335d355d58f2915bca54eb61268f1c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 50,
+      "id": "qa-master-16x9:8d1483c2@16:9",
+      "label": "Onyx Legal",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11851,
+      "bytes": 1268111,
+      "sha256": "f84dc44d2b5f9aa2aaf60c590844f979266bd423a1d154e403a3f2dec07099ea",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 51,
+      "id": "qa-master-16x9:c28ccdb7@16:9",
+      "label": "Prairie Coffee",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 1,
+      "error": null,
+      "renderMs": 12895,
+      "bytes": 1276670,
+      "sha256": "cfef94547f06800482e961a2e3d202b666d380bf4b23f4a01737d7704549a70d",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 52,
+      "id": "qa-master-16x9:9cb6693e@16:9",
+      "label": "Lantern Auto Repair",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12660,
+      "bytes": 1273945,
+      "sha256": "b92b7da488d2358548367b0101f19e87b8210cd25de67f515506dbfb7b60c16d",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 53,
+      "id": "qa-master-16x9:24ce370e@16:9",
+      "label": "Quartz Fitness",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12364,
+      "bytes": 1275287,
+      "sha256": "9f3bde0e3a1d1af87448379526dc5e9edf33db07e1afc6fb39e84a94adcd15ac",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 54,
+      "id": "qa-master-16x9:3a968fb0@16:9",
+      "label": "Birch Tailoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11267,
+      "bytes": 1296163,
+      "sha256": "30f53e62330823544c3a75926148df971b3bfff95890a5f5cab60aec7434b0fc",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 55,
+      "id": "qa-master-16x9:8e048821@16:9",
+      "label": "Saffron Print",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12496,
+      "bytes": 1286875,
+      "sha256": "0b1af77b6bf64d66a1d5e476b78054a39d3b30f2b1098f82166f9d3742f78385",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 56,
+      "id": "qa-master-16x9:4a873618@16:9",
+      "label": "Tidewater Florist",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11742,
+      "bytes": 1286811,
+      "sha256": "efe54a933cc36dd8e2236b7ef4f81f0a643740c44199621e6191f86407ebca49",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 57,
+      "id": "qa-master-16x9:4433a94e@16:9",
+      "label": "Aspen Pizza",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10793,
+      "bytes": 1272566,
+      "sha256": "260e1789152c77df4a70d13aaedf0e2df85f6f3bf7ba6a3cf7e06d4e01bfa16f",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 58,
+      "id": "qa-master-16x9:277e5340@16:9",
+      "label": "Cobalt Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11371,
+      "bytes": 1245347,
+      "sha256": "6900def8460ca2fedcaee6c68af50318013c46598af65f7167c41ddfe0d174c8",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 59,
+      "id": "qa-master-16x9:682d0485@16:9",
+      "label": "Ember Yoga",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10496,
+      "bytes": 1310373,
+      "sha256": "b417c3fe91c7f4811b31ee5cc4952428e2661798b92dff04936b34cea0077043",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 60,
+      "id": "qa-master-16x9:1deaa1b3@16:9",
+      "label": "Fjord Cleaning",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9609,
+      "bytes": 1258246,
+      "sha256": "428241fcd42d895edcb1cb3164698eaf276d489694429f11b37ed49216ec7fbe",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 61,
+      "id": "qa-master-16x9:f8522e6b@16:9",
+      "label": "Bright Tailoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8530,
+      "bytes": 1267908,
+      "sha256": "b5b5a72b2274cd41fbc4b439cdbbd055faeaf4d4b51823df07364b9c505b0ff8",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 62,
+      "id": "qa-master-16x9:d9edac04@16:9",
+      "label": "Harbor Print",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9421,
+      "bytes": 1272132,
+      "sha256": "3fd79af55f58339cc2b4037f27e99c9405c45178324b756091ff1ec4be88a0ed",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 63,
+      "id": "qa-master-16x9:65fe6900@16:9",
+      "label": "Summit Florist",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9795,
+      "bytes": 1328254,
+      "sha256": "53348e352330ed1d79a76dea51eae9246a464fdf033b2767eb63da3aa5b5fb46",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 64,
+      "id": "qa-master-16x9:e1084acc@16:9",
+      "label": "Green Pizza",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10025,
+      "bytes": 1294219,
+      "sha256": "c0f74b721d1f2e9e2ec0788d4e070ec2238cbfc41b1242eb184aae66789a3974",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 65,
+      "id": "qa-master-16x9:04ba9de3@16:9",
+      "label": "Pixel Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11025,
+      "bytes": 1290555,
+      "sha256": "d3420a70c8aa4c9f8a5f8ec35fba5d1568fc816f5e3dbbdd826be33d9fc4ee50",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 66,
+      "id": "qa-master-16x9:1671349e@16:9",
+      "label": "Maple Yoga",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10508,
+      "bytes": 1311977,
+      "sha256": "c173aa886ad4268394c326f7e4b00007cebbbb5f74d557e211ead9bdf82e22d5",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 67,
+      "id": "qa-master-16x9:01670229@16:9",
+      "label": "Northwind Cleaning",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9964,
+      "bytes": 1289568,
+      "sha256": "94675533680797f8c70079610000f498fc362f8a7974ec95a2937c6f7ccd7474",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 68,
+      "id": "qa-master-16x9:1d5bbac0@16:9",
+      "label": "Lotus Pharmacy",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9456,
+      "bytes": 1250129,
+      "sha256": "6ff303a6c45b180e4ee74e157ba89167593f1154df1d377239e6e3635e8f211d",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 69,
+      "id": "qa-master-16x9:49d36b8a@16:9",
+      "label": "Ironclad Landscaping",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9956,
+      "bytes": 1321514,
+      "sha256": "93fe4817f357f604c73440f49478fe2220207ba96d66a3742a0249e61d4bef20",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 70,
+      "id": "qa-master-16x9:e1b164cd@16:9",
+      "label": "Sunrise Bikes",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9585,
+      "bytes": 1269098,
+      "sha256": "32ff1964f922413e4c06d6290177c3efa7520b312922b867bc59d00ff30b5c70",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 71,
+      "id": "qa-master-16x9:2fdad366@16:9",
+      "label": "Cedar Tutoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9873,
+      "bytes": 1254992,
+      "sha256": "cd829eb4df72c85f2540172e61ea3f02dd628822677b638061f8a715bab60f16",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 72,
+      "id": "qa-master-16x9:67f78fc5@16:9",
+      "label": "Willow Books",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9481,
+      "bytes": 1292864,
+      "sha256": "3619917266ce5221b0b0f9ba2b67465d4ccb560c762ad080eb3215aa0e7300eb",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 73,
+      "id": "qa-master-16x9:0fe9d4d1@16:9",
+      "label": "Granite Plumbing",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10362,
+      "bytes": 1329828,
+      "sha256": "a6b58f5aa45e97add38a8ff2a61a76c0e4062c05b935c0d4a9fddd14cd45412c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 74,
+      "id": "qa-master-16x9:b2ba64e2@16:9",
+      "label": "Coral Electric",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11394,
+      "bytes": 1275128,
+      "sha256": "06274461bc00249f8387d3173dba305765630b0c99db0bff05ea905b947a6adb",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 75,
+      "id": "qa-master-16x9:ea5906bc@16:9",
+      "label": "Falcon Accounting",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10353,
+      "bytes": 1281768,
+      "sha256": "7e536df98ca23d1d3a08a926f49f47161a4e47df65038c7c00752036299b6282",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 76,
+      "id": "qa-master-16x9:645079b1@16:9",
+      "label": "Meadow Roofing",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11599,
+      "bytes": 1345982,
+      "sha256": "358a22768d5f543078a2ee8911673825e72db964ff8103b232b126304276757f",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 77,
+      "id": "qa-master-16x9:6c5cf65b@16:9",
+      "label": "Copper Realty",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9345,
+      "bytes": 1280502,
+      "sha256": "138a2b899992eb671504388ac6ef4d29c91e533ed7ca3b2d4bd7d6ee675dbf77",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 78,
+      "id": "qa-master-16x9:12e43777@16:9",
+      "label": "Alder Photography",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10121,
+      "bytes": 1267282,
+      "sha256": "5cebcd20253511c9471d479401b67802996b76cdd4078fa09347675ded6a977c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 79,
+      "id": "qa-master-16x9:5de1c510@16:9",
+      "label": "Juniper Hardware",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9560,
+      "bytes": 1284642,
+      "sha256": "eba9d9052c93d7a9bb026fadf9bf91457b02e6cab83c3753b36ce7f0f547ed0c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 80,
+      "id": "qa-master-16x9:38de7b3c@16:9",
+      "label": "Onyx Bakery",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 8403,
+      "bytes": 1274017,
+      "sha256": "db27a46e91207f78945a54ae7f85198c480009e1dfe5f16d7e6bd23bd96375e9",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 81,
+      "id": "qa-master-16x9:ef3e7290@16:9",
+      "label": "Prairie Pet Care",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9707,
+      "bytes": 1283433,
+      "sha256": "0f4b5938e85e8b2754d1fc9cb1e1b7abd6964522ac59059bfd9b7090aa386dee",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 82,
+      "id": "qa-master-16x9:c19f9fbc@16:9",
+      "label": "Lantern Legal",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10075,
+      "bytes": 1269729,
+      "sha256": "923c50c8c28f3f424d1fb28e6759d97f8f27bf3037345277b5fcb15da21ff412",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 83,
+      "id": "qa-master-16x9:f7b7be81@16:9",
+      "label": "Quartz Coffee",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10048,
+      "bytes": 1358827,
+      "sha256": "6da457e2a07d5b2aad677b0c84f321f5e2cf9287887f2076a45be2dea214116e",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 84,
+      "id": "qa-master-16x9:3dc2eb57@16:9",
+      "label": "Birch Auto Repair",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10786,
+      "bytes": 1289571,
+      "sha256": "a74438e4bdb01bbb1595ee4a8999aef86c8ddbd6ec5a17f4586c16863b227b5c",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 85,
+      "id": "qa-master-16x9:08ef2fab@16:9",
+      "label": "Saffron Fitness",
+      "status": "done",
+      "attempts": 2,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10984,
+      "bytes": 1281825,
+      "sha256": "93fe778fe5b598ac01641738052ab7ae9c9128288f67fbe237296e8b487921bf",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 86,
+      "id": "qa-master-16x9:be0ca089@16:9",
+      "label": "Tidewater Tailoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10228,
+      "bytes": 1340017,
+      "sha256": "d9d08ef4d51de34fb3187a7cd8a330a1bcdcee2778f912f205fa4d035194f9ee",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 87,
+      "id": "qa-master-16x9:e5108556@16:9",
+      "label": "Aspen Print",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9331,
+      "bytes": 1257749,
+      "sha256": "cd110a64d3a3efbaa7ea0432aeebf4d74fb4eabc7efa29760f37b458e6e63c63",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 88,
+      "id": "qa-master-16x9:a2a0b54f@16:9",
+      "label": "Cobalt Florist",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10447,
+      "bytes": 1253714,
+      "sha256": "6ca5bd7d760959c98ac7e7e506a1ccc005ef79d96e75ca46e257dc28d638aa97",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 89,
+      "id": "qa-master-16x9:a08d3eaa@16:9",
+      "label": "Ember Pizza",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10827,
+      "bytes": 1320064,
+      "sha256": "bff0574f49308fe12babc4d8def5faa553fc4e6982c2e88d920696d974c6b2e1",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 90,
+      "id": "qa-master-16x9:ce0d50e7@16:9",
+      "label": "Fjord Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10312,
+      "bytes": 1258524,
+      "sha256": "9068810284a1dec6916802f3338661c8e6c10610b6a9d24a23c7b3ab5e99f9ff",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 91,
+      "id": "qa-master-16x9:6dda6fe5@16:9",
+      "label": "Bright Auto Repair",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10165,
+      "bytes": 1285574,
+      "sha256": "e245e82c295f9a7d18daf7c58a81ba544a6b4707ee2d8e8a97d4aaa5dbbb36f2",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 92,
+      "id": "qa-master-16x9:d35b397a@16:9",
+      "label": "Harbor Fitness",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10412,
+      "bytes": 1263898,
+      "sha256": "9be48e273cbd7b6662153032631b6bc13dca301e5cbccefe361ae6e0db36bb71",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 93,
+      "id": "qa-master-16x9:4162d25f@16:9",
+      "label": "Summit Tailoring",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10017,
+      "bytes": 1342697,
+      "sha256": "c196e6fb92fef0557ff7d9b35d25b3d6c8794cc44148708e602616b674a8590a",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 94,
+      "id": "qa-master-16x9:5b1eb79c@16:9",
+      "label": "Green Print",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 12130,
+      "bytes": 1281099,
+      "sha256": "84da18ef2d82c7f4721dd9971f72cf0077faf27c773a47d8ece8c18ecea84c3e",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 95,
+      "id": "qa-master-16x9:7dfbe088@16:9",
+      "label": "Pixel Florist",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11290,
+      "bytes": 1264323,
+      "sha256": "a454bd9cb986e4f982fbfc3186609b2f75855805e7126fe129756427c0388cde",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 96,
+      "id": "qa-master-16x9:50f7b98c@16:9",
+      "label": "Maple Pizza",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 13290,
+      "bytes": 1346951,
+      "sha256": "4ef14b1758c60cd182e30eacf83d213baf3557bf5b216f55b4fb07dc9be5195a",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 97,
+      "id": "qa-master-16x9:ac2b01b2@16:9",
+      "label": "Northwind Dental",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9993,
+      "bytes": 1274242,
+      "sha256": "a6e9b2cefc3383b3e412f7e0b85418380eb84a9a3ea14eccc525292b253f256d",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 98,
+      "id": "qa-master-16x9:85c4567e@16:9",
+      "label": "Lotus Yoga",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 10719,
+      "bytes": 1254519,
+      "sha256": "1057a56b0fd731b54396459a49aa21d34ba9b89ab718d68e25d4f403b984ecc1",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 99,
+      "id": "qa-master-16x9:beb5f5b8@16:9",
+      "label": "Ironclad Cleaning",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 11263,
+      "bytes": 1301048,
+      "sha256": "56ea8efe3a3d08acefab1b2f6fb214ea5a8b9b4c6716b70239b96a93d20fbe85",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "row": 100,
+      "id": "qa-master-16x9:5f1cf44c@16:9",
+      "label": "Sunrise Pharmacy",
+      "status": "done",
+      "attempts": 1,
+      "interruptions": 0,
+      "error": null,
+      "renderMs": 9748,
+      "bytes": 1259150,
+      "sha256": "361d2702d104664519a79a72537bfe421cf49bdc583179973f28666461f8ee74",
+      "durationSec": 5.013,
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "finishedAt": "2026-12-16T09:34:11.636Z"
+}

@@ -4897,6 +4897,12 @@ export function TimelineEditorPage() {
         },
         // Personalization Studio contacts (Personalize window + Find a Business details).
         listContacts: () => listContactProfiles(contactStore),
+        // The business the active contact carries (Find a Business details), for "Practise this script". Nothing is looked up.
+        business: () => {
+          const p = getActivePersonalizationProfile();
+          const b = p?.personalization?.business;
+          return b?.businessName || b?.name ? { name: b.businessName || b.name, website: b.website, category: b.industry, id: p?.id } : null;
+        },
         tokens: TOKEN_DEFS.map((d) => [d.key, d.label]),
         resolveTokens: (text) => resolveOverlayText(text, getActivePersonalizationProfile()),
         toast: showToast,

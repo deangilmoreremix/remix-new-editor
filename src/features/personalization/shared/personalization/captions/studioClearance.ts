@@ -22,11 +22,11 @@ function longestPage(studio: StudioCaptions) {
 }
 
 /** The area the captions cover (their longest page), at the dragged height they have, or at `positionY` when given. */
-export function studioBandRect(studio: StudioCaptions, width: number, height: number, positionY?: number): Rect {
+export function studioBandRect(studio: StudioCaptions, width: number, height: number, positionY?: number, measureText?: (t: string) => number): Rect {
   const page = longestPage(studio)
   const style = positionY === undefined ? studio.style : { ...studio.style, positionY }
   const fontPx = (Math.max(1, studio.style.fontSize) / 100) * height
-  const frame = page ? layoutCaptionFrame({ page, style, ms: page.tokens[0]?.fromMs ?? page.startMs, width, height, measure: (t) => t.length * CHAR_EM * fontPx }) : null
+  const frame = page ? layoutCaptionFrame({ page, style, ms: page.tokens[0]?.fromMs ?? page.startMs, width, height, measure: measureText ?? ((t) => t.length * CHAR_EM * fontPx) }) : null
   if (!frame || !frame.words.length) return { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5 }
   const left = Math.min(...frame.words.map((w) => w.cx - w.width / 2))
   const right = Math.max(...frame.words.map((w) => w.cx + w.width / 2))
@@ -36,8 +36,8 @@ export function studioBandRect(studio: StudioCaptions, width: number, height: nu
 }
 
 /** The blockers the captions cover where they are now. */
-export const coveredStudio = (studio: StudioCaptions, blockers: readonly Rect[], width: number, height: number): Rect[] => {
-  const r = studioBandRect(studio, width, height)
+export const coveredStudio = (studio: StudioCaptions, blockers: readonly Rect[], width: number, height: number, measureText?: (t: string) => number): Rect[] => {
+  const r = studioBandRect(studio, width, height, undefined, measureText)
   return blockers.filter((b) => rectsOverlap(r, b))
 }
 
@@ -52,8 +52,8 @@ export interface StudioClearance {
  * The height nearest to the current one that leaves the captions clear of every blocker and on the frame: tried just above and just below
  * each blocker. When none exists the height is left as it is and `cleared` is false.
  */
-export function clearStudioPosition(studio: StudioCaptions, blockers: readonly Rect[], width: number, height: number): StudioClearance {
-  const now = studioBandRect(studio, width, height)
+export function clearStudioPosition(studio: StudioCaptions, blockers: readonly Rect[], width: number, height: number, measureText?: (t: string) => number): StudioClearance {
+  const now = studioBandRect(studio, width, height, undefined, measureText)
   const current = studio.style.positionY
   if (!blockers.some((b) => rectsOverlap(now, b))) return { positionY: current, overlapped: false, cleared: true }
   const h = now.bottom - now.top
@@ -66,7 +66,7 @@ export function clearStudioPosition(studio: StudioCaptions, blockers: readonly R
   const ok = [...candidates]
     .map(round3)
     .filter((y) => {
-      const r = studioBandRect(studio, width, height, y)
+      const r = studioBandRect(studio, width, height, y, measureText)
       return r.top >= SAFE_TOP - 1e-6 && r.bottom <= SAFE_BOTTOM + 1e-6 && Math.abs((r.top + r.bottom) / 2 - y) < 0.01 && !blockers.some((b) => rectsOverlap(r, b))
     })
     .sort((a, b) => Math.abs(a - centreNow) - Math.abs(b - centreNow))

@@ -1,7 +1,7 @@
 ---
 name: video-gen
 description: |
-  AI video generation via Seedance 2.0, Kling, MiniMax Hailuo, and xAI Grok Imagine. Use when the user wants to generate a video clip — text-to-video, image-to-video, first/last-frame transitions, reference-guided generation, multi-shot, or generatively editing / extending an existing clip.
+  AI video generation via Fal.ai, Seedance 2.0, Kling, MiniMax Hailuo, xAI Grok Imagine, Google Gemini Omni, OFox, and Agnes Video. Use when the user wants to generate a video clip — text-to-video, image-to-video, first/last-frame transitions, reference-guided generation, multi-shot, or generatively editing / extending an existing clip.
 user-invocable: true
 ---
 
@@ -17,24 +17,32 @@ Any time the user wants to generate a video clip — text-to-video, image-to-vid
 
 | Model | Reference | Strengths |
 | --- | --- | --- |
+| `fal` + `falModel` | [references/fal.md](references/fal.md) | Explicit Fal catalog; see tool schema for per-model limits |
 | `seedance2` | [references/seedance2.md](references/seedance2.md) | Default when configured. Multimodal refs, first/last, edit/extend/bridge, 2–15s, 480p/720p/1080p/4k, audio/seed/camera/watermark/last-frame/task controls. |
 | `kling` | [references/kling.md](references/kling.md) | Technical camera/performance; Omni multi-shot; images ≤7 (≤4 with one feature `refVideos`); std/pro; 3–15s. |
 | `hailuo` | [references/hailuo.md](references/hailuo.md) | MiniMax 海螺. T2V / I2V / first+last; **6s or 10s**; 512P (Hailuo-02), 720p→768P, 1080P (6s); no multi-ref / multi-shot. |
 | `grok-imagine-video` | [references/grok-imagine-video.md](references/grok-imagine-video.md) | xAI Grok Imagine. Text-to-video only; 1–15s; 480p/720p/1080p; audio track included. |
+| `gemini-omni` | [references/gemini-omni.md](references/gemini-omni.md) | Google Gemini Omni Flash (`GEMINI_API_KEY`). T2V / I2V / first+last / ≤6 refImages; 16:9\|9:16; 360p–4k; 3–15 s (first+last 3–10). |
+| `ofox` | [references/ofox.md](references/ofox.md) | OFox multi-model gateway (Seedance/Wan and more behind one key). Text/image-to-video, first+last frame, up to 9 image refs; 2–30s with per-model API limits; 480p/720p/1080p per model. |
+| `agnes-video` | [references/agnes-video.md](references/agnes-video.md) | Agnes Video 2.5 Flash. Text, first and/or last frame, or up to 5 images plus 3 audios. 4–12s, 720p only. Frames and references cannot be combined. |
 
 **IMPORTANT:** Before generating, READ the chosen model's reference for capabilities, input channels, modes, prompt structure, and model-specific behavior. Never invent params the reference forbids.
+
+For a generative local edit (video-to-video), read [references/video-edit.md](references/video-edit.md). It uses Fal edit-only models, not the saved generation model.
 
 ## Model Selection
 
 Respect **configured vendors** from the capabilities prompt (only call a model whose key is on).
 
 1. **User named a vendor** ("用海螺", "MiniMax", "Kling", "Seedance") → that `model`, if configured.
-2. Else **default `seedance2`** when Seedance is configured.
-3. Else if only Kling is on → `kling`. Else if only MiniMax is on → `hailuo`. Else if only xAI is on → `grok-imagine-video`.
-4. Switch away from default when:
+2. If Fal.ai is selected or requested, use `model: "fal"` and the requested `falModel` or saved Fal default from capabilities. For a generative edit, use `mode: "edit"` and an explicit edit-only `falModel` (see [references/video-edit.md](references/video-edit.md)); the saved generation default does not apply. Ask if no Fal model is selected. Read the Fal catalog constraints in the tool schema; the native-provider limits below do not apply.
+3. Else **default `seedance2`** when Seedance is configured.
+4. Else if only Kling is on → `kling`. Else if only MiniMax is on → `hailuo`. Else if only xAI is on → `grok-imagine-video`. Else if only Gemini Omni is on → `gemini-omni`. Else if only OFox is on → `ofox`. Else if only Agnes is on → `agnes-video`.
+5. Switch away from default when:
    - Need **multi-shot customize / intelligence** → `kling` (confirm if not user-named).
    - Need **rich multi-modal refs** (video/audio refs, edit/extend) → `seedance2`.
    - Need a **short single beat** and only MiniMax is available, or user wants Hailuo → `hailuo` with duration 6 or 10.
+   - User wants Google / Omni / AI Studio video → `gemini-omni` when configured.
 
 If the required model is **not configured**, say so and offer: another configured video vendor, upload, or Motion Graphic — do not pretend the API exists.
 
@@ -44,10 +52,10 @@ Briefly tell the user what you will generate before submitting.
 
 | Param | Values | Default |
 | --- | --- | --- |
-| `model` | `seedance2`, `kling`, `hailuo`, `grok-imagine-video` | seedance2 when available |
-| `durationSeconds` | model-specific | seedance/kling ~5; **hailuo 6 or 10** (1080p → 6 only); **grok 1–15** |
-| `ratio` | see model docs | 16:9 (seedance/kling/grok); **ignored on hailuo** |
-| `resolution` | `480p`, `512p`, `720p`, `1080p`, `4k` | provider-specific; hailuo adds 512p for Hailuo-02; grok: 480p/720p/1080p |
+| `model` | `seedance2`, `kling`, `hailuo`, `grok-imagine-video`, `gemini-omni`, `ofox`, `agnes-video`, `fal` | the model named in capabilities |
+| `durationSeconds` | model-specific | seedance/kling ~5; **hailuo 6 or 10** (1080p → 6 only); **grok 1–15**; **gemini-omni 3–15 (first+last 3–10; omit for 10)**; **ofox 2–30 (per-model API limits)**; **agnes 4–12 (default 5)** |
+| `ratio` | see model docs | 16:9 (seedance/kling/grok/ofox); **gemini-omni 16:9\|9:16 only**; **ignored on hailuo** |
+| `resolution` | `360p`, `480p`, `512p`, `720p`, `1080p`, `4k` | provider-specific; hailuo adds 512p for Hailuo-02; grok: 480p/720p/1080p; gemini-omni: 360p/720p/1080p/4k |
 | `refVideoMode` | `feature`, `base` | kling only, with `refVideos` |
 | `promptOptimizer` / `fastPretreatment` | boolean | hailuo only |
 | `generateAudio`, `seed`, `cameraFixed`, `watermark` | controls | seedance only |
@@ -56,9 +64,29 @@ Briefly tell the user what you will generate before submitting.
 | `firstFrame` | project image asset ref | optional |
 | `lastFrame` | project image asset ref | seedance / kling / hailuo (requires firstFrame; not with multi-ref on seedance) |
 | `refImages` / `refVideos` / `refAudios` | asset refs | seedance full; kling: images + **1** feature video (no audio); hailuo: none (frames / S2V subject) |
-| `mode` / `shotType` / `multiPrompts` | Kling multi-shot | kling only |
+| `mode` / `shotType` / `multiPrompts` | `std` / `pro` / `edit` | kling std/pro; **Fal edit uses `mode:"edit"`** |
+| `sourceAssetId` / `sourceClipId` | project video asset or timeline clip | Fal edit mode only; mutually exclusive |
+| `sourceStartSeconds` / `sourceEndSeconds` / `sourceDurationSeconds` | source-clock seconds | Fal edit mode only; default to the clip window or whole asset |
+| `keepAudio` | boolean | Fal edit mode only; `true` preserves source audio |
 
 Model-specific params — see the model's reference.
+
+## Generative Local Edit (改片)
+
+For a targeted content change to an existing video, use `submit_video` with `model: "fal"`, `mode: "edit"`, and an explicit edit model:
+
+- `kling-o3-edit-standard` / `kling-o3-edit-pro`: 3–15.05s source, up to 4 reference images, prompt ≤2500.
+- `wan-2.7-edit`: 2–10s source, one reference image, 720p/1080p output.
+
+Provide `sourceAssetId` OR `sourceClipId`, a prompt describing the change, and optional source-clock range fields. Ranges longer than the model maximum are automatically shortened (the response reports `edit.clamped: true`); out-of-bounds or too-short ranges fail before submission. Edit mode rejects `durationSeconds`, `ratio`, `resolution`, `firstFrame`, `lastFrame`, `refVideos`, and `refAudios`. See [references/video-edit.md](references/video-edit.md) for exact fields and limits.
+
+The response is a **candidate take**: the result becomes a new media-pool asset, and the source asset/clip stays unchanged. Wait with `track_progress`, review the new asset, then replace the clip only if the user wants it:
+
+```ts
+edit_item({
+  updates: [{ type: "video", itemId: "<sourceClipId>", assetId: "<outputAssetId>" }],
+});
+```
 
 ## Input Resolution
 
@@ -139,6 +167,7 @@ When the user wants a next clip, a revision, or a continuation:
 - **If it's the next shot in a multi-shot sequence** — reuse the established anchor (see §Visual consistency across shots below for principles, model ref for flag-level details).
 - **If the user's feedback is ambiguous** ("it doesn't feel right") — ask what specifically to change before regenerating.
 - **If the same text-prompt adjustment has failed twice** — stop adjusting text. Switch to reference images, or switch to edit mode where the model supports it (see model ref).
+- **If the user wants a local change to an existing clip** — use `model: "fal"`, `mode: "edit"`, and an edit-only `falModel` per [references/video-edit.md](references/video-edit.md); do not auto-replace the timeline.
 - Each new generation restarts the loop at Step 1 — realign if scope shifted.
 
 ## Visual consistency across shots
@@ -231,6 +260,18 @@ submit_video({
   durationSeconds: 6,
   resolution: "720p",
   name: "Coffee steam morning",
+});
+
+// Generative local edit of one timeline clip — result is a new candidate take
+submit_video({
+  model: "fal",
+  mode: "edit",
+  falModel: "kling-o3-edit-standard",
+  prompt: "Change the jacket in @Video1 to red leather; keep the camera and motion.",
+  sourceClipId: "clip-123",
+  sourceDurationSeconds: 4,
+  keepAudio: true,
+  name: "Red jacket take",
 });
 ```
 

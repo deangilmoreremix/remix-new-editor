@@ -2790,6 +2790,84 @@ export const LESSONS_STUDIO = [
   ]
  },
  {
+  "id": "18-video-studios::13-microdrama-studio",
+  "slug": "18-video-studios::13-microdrama-studio",
+  "order": 13,
+  "title": "Turn One Story Idea into a Short Drama",
+  "summary": "Type an idea or paste a scene script, choose the look and shape, follow the progress and download the finished drama.",
+  "time": "~30 minutes",
+  "prerequisites": [],
+  "problem": "You want a short story video, but you do not want to write a storyboard and generate and join every shot by hand.",
+  "concept": [
+   "Idea to Video writes the story and scenes for you. Script to Video starts from your own scene script.",
+   "The visual style (Cinematic, Realistic, Anime, Fantasy or Documentary) sets the look of the characters, frames and clips.",
+   "The video shape is 16:9, 9:16 or 1:1. Under Advanced, clips are 5 or 10 seconds and the video model is Seedance 2 (falls back to Kling 2.1 Master if it fails) or Kling 2.1 Master only.",
+   "Generation runs on your own MuAPI key and uses its paid credits. No cost estimate is shown.",
+   "You can run one drama at a time. There is no voiceover, captions or editing of the script or shots.",
+   "Videos are removed soon after you leave, so download yours as soon as it is ready."
+  ],
+  "doIt": [
+   "Choose the mode and write your story",
+   "Pick the style and shape",
+   "Set the advanced options",
+   "Generate and follow the progress",
+   "Download straight away"
+  ],
+  "launchIt": [
+   "Keep your own copy of every drama you want to use.",
+   "Try 9:16 for a phone-first short story."
+  ],
+  "exercises": [
+   "Easy: run one of the example ideas with 5s clips and download the result.",
+   "Medium: write a two-character idea, choose a style and add one extra requirement.",
+   "Hard: write your own scene script, use Script to Video and compare the result with your idea run."
+  ],
+  "relatedTemplateIds": [
+   "18-video-studios::microdrama-studio-first-run"
+  ],
+  "relatedAssetIds": [],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Choose the mode and write your story",
+    "body": "Add your MuAPI key in Settings first. Then pick Idea to Video and type one clear story idea, or pick Script to Video and paste your scene script (a brief title is optional).",
+    "example": "A night-shift nurse finds a letter dated ten years from now",
+    "expect": "The Generate button becomes active.",
+    "media": {
+     "type": "image",
+     "src": "/guides/microdrama-studio/overview.webp",
+     "label": "MicroDrama Studio screen"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Pick the style and shape",
+    "body": "Choose a visual style, then 16:9 for widescreen, 9:16 for phones or 1:1 for square.",
+    "example": "Cinematic, 9:16",
+    "expect": "The buttons show your choices."
+   },
+   {
+    "n": 3,
+    "title": "Set the advanced options",
+    "body": "Open Advanced to choose 5s or 10s clips and the video model, and to add extra requirements such as mood, pacing or colours. Longer clips are likely to cost more credits.",
+    "example": "5s clips, Seedance 2",
+    "expect": "Your clip length and model are shown in the panel."
+   },
+   {
+    "n": 4,
+    "title": "Generate and follow the progress",
+    "body": "Click Generate. This spends credits on your MuAPI key and can take many minutes. The card shows the stages from Story to Done, a percentage and a pipeline log.",
+    "expect": "A new card with a progress bar; then the finished video."
+   },
+   {
+    "n": 5,
+    "title": "Download straight away",
+    "body": "Play the video, then click Download to save it. Open shows it in a new tab. Videos are removed soon after you leave, so do not rely on the card as your copy.",
+    "expect": "The video file is saved on your device."
+   }
+  ]
+ },
+ {
   "id": "19-quick-generators::01-text-to-image",
   "slug": "19-quick-generators::01-text-to-image",
   "order": 1,
@@ -6456,6 +6534,350 @@ export const LESSONS_STUDIO = [
      "end": 70.9,
      "label": "Burn captions"
     }
+   }
+  ]
+ },
+ {
+  "id": "21-agents-and-automation::17-smartsales",
+  "slug": "21-agents-and-automation::17-smartsales",
+  "order": 17,
+  "title": "Practice a Sales Call and Read Your Scorecard",
+  "summary": "Pick a situation, talk to a simulated customer, end the call and use your scorecard and the Academy to get better before a real prospect.",
+  "time": "~20 minutes",
+  "prerequisites": [],
+  "problem": "You have a call with a real prospect coming up and you are not sure how you will handle a price objection or a customer who says they already have a supplier. Practising on a real prospect costs you the deal. You need a safe place to say it out loud, see how it landed and try again.",
+  "concept": [
+   "SmartSales AI (#/smartsales) is a sales practice studio. Free practice is a scripted customer that reacts to what you actually say; it runs on your device, uses no AI credits and sends nothing anywhere.",
+   "Local AI runs a small language model inside your browser. It asks before it downloads anything, saves the model for next time and can be removed; on a device that cannot run it you are offered Free practice instead.",
+   "The Advanced AI call is the full hosted app. It starts only when you open it and uses your own AI provider key, never a shared one.",
+   "The Academy has 22 lessons with exercises and knowledge checks, and the Practice library holds 25 industries and 12 objection types to practise against.",
+   "Every call is practice. Nothing you say is sent to a real person, and your history is kept on this device for your account."
+  ],
+  "doIt": [
+   "Choose the situation",
+   "Have the call",
+   "Read the scorecard",
+   "Learn the skill you scored lowest on",
+   "Rehearse a specific customer",
+   "Try it with a model on your device",
+   "Set your voice and microphone",
+   "Check or clear what is saved"
+  ],
+  "launchIt": [
+   "Before a real call, run one Free practice call on the objection you fear most and repeat it until the score stops improving.",
+   "Open the Advanced AI call only when you want the hosted version; it needs your own AI provider key saved in your SmartVideo settings.",
+   "Never treat practice scores as a performance review; they are training evaluations."
+  ],
+  "exercises": [
+   "Easy: Run one Free practice call and end it. Success: you can read your overall score and name your weakest skill.",
+   "Medium: Repeat the same industry and objection three times. Success: you can say what you changed between calls and whether the score moved.",
+   "Hard: Finish two Academy lessons for your weakest skill, then practise the same scenario again. Success: you can show a higher score and explain which lesson helped."
+  ],
+  "relatedTemplateIds": [
+   "21-agents-and-automation::smartsales-first-run"
+  ],
+  "relatedAssetIds": [
+   "21-agents-and-automation::smartsales-shot-1",
+   "21-agents-and-automation::smartsales-shot-2",
+   "21-agents-and-automation::smartsales-shot-3",
+   "21-agents-and-automation::smartsales-shot-4"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Choose the situation",
+    "body": "Open #/smartsales and stay on Free practice. Pick an industry, an objection and a difficulty, and add a business name if you want one; leave it blank and a made-up one is used.",
+    "example": "Dentists, It's too expensive for us, Medium.",
+    "expect": "The Start call button is ready under the three choices.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsales/free-practice.webp",
+     "label": "Free Practice"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Have the call",
+    "body": "Press Start call and reply to the customer by typing or speaking. The customer reacts to what you actually say, so ask a question before you present anything.",
+    "example": "What does a missed appointment cost you in a typical month?",
+    "expect": "The customer answers and the conversation continues turn by turn.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsales/free-practice.webp",
+     "label": "Free Practice"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Read the scorecard",
+    "body": "End the call to see your score, the skills behind it and what to work on next. The call is saved in Progress on this device.",
+    "expect": "A scorecard with an overall score and a weakest skill.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsales/progress.webp",
+     "label": "Progress"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Learn the skill you scored lowest on",
+    "body": "Open the Academy, find the lesson that matches your weakest skill, read it and answer the knowledge check. Your progress is saved on this device.",
+    "expect": "The lesson shows as complete in the Academy list."
+   },
+   {
+    "n": 5,
+    "title": "Rehearse a specific customer",
+    "body": "Open the Practice library, read what may come up for an industry and start a call from it. Use the same objection again to see whether your score improves.",
+    "expect": "A new call starts with the scenario you chose."
+   },
+   {
+    "n": 6,
+    "title": "Try it with a model on your device",
+    "body": "Open Local AI and read the device check. If your browser can run a model, confirm the download and practise against it; if not, keep using Free practice.",
+    "expect": "Either a ready model with a progress bar, or a clear message that this device is not supported.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsales/local-ai.webp",
+     "label": "Local AI"
+    }
+   },
+   {
+    "n": 7,
+    "title": "Set your voice and microphone",
+    "body": "Open Preferences to choose the customer voice, your microphone and your default difficulty. Allow the microphone when the browser asks.",
+    "expect": "The input level moves when you speak."
+   },
+   {
+    "n": 8,
+    "title": "Check or clear what is saved",
+    "body": "Open This device to see the calls, recordings and downloaded models kept in this browser. Export them or delete them from there.",
+    "expect": "A list of what is saved with export and delete controls."
+   }
+  ]
+ },
+ {
+  "id": "21-agents-and-automation::18-smartsocial",
+  "slug": "21-agents-and-automation::18-smartsocial",
+  "order": 18,
+  "title": "Plan a Post and Approve It Before It Is Published",
+  "summary": "Open SmartSocial, plan a post on the calendar and approve it yourself before anything is published.",
+  "time": "~10 minutes",
+  "prerequisites": [],
+  "problem": "You want a week of social posts planned in one place, but you do not want anything to go out by accident. A date on a calendar should never publish a post, and every post should be checked by you first.",
+  "concept": [
+   "SmartSocial (#/social, under Utilities) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.",
+   "If SmartSocial is not part of your plan you see a locked preview with an upgrade prompt, and nothing is created for you.",
+   "The calendar is for planning. Placing a post on a date never publishes it.",
+   "A post is published only after you approve its exact content.",
+   "The first open can take a moment because the shared service starts when someone uses it."
+  ],
+  "doIt": [
+   "Open SmartSocial",
+   "Write a post",
+   "Plan it on the calendar",
+   "Review and approve"
+  ],
+  "launchIt": [
+   "Plan a small batch first and approve each post one by one.",
+   "Check the channel preview before approving, because approval publishes exactly what you see.",
+   "If the workspace says it is not set up yet, try again later; the service is switched on separately."
+  ],
+  "exercises": [
+   "Easy: Open SmartSocial and describe what you see. Success: you can say whether you have the workspace or the preview.",
+   "Medium: Plan two posts on different days. Success: both show on the calendar and neither is published.",
+   "Hard: Approve one of them after editing the text. Success: you can explain why approval is needed even though a date was set."
+  ],
+  "relatedTemplateIds": [
+   "21-agents-and-automation::smartsocial-first-run"
+  ],
+  "relatedAssetIds": [
+   "21-agents-and-automation::smartsocial-shot-1",
+   "21-agents-and-automation::smartsocial-shot-2",
+   "21-agents-and-automation::smartsocial-shot-3"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open SmartSocial",
+    "body": "Open SmartSocial from Utilities in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.",
+    "expect": "The workspace opens signed in, or a preview with an upgrade prompt."
+   },
+   {
+    "n": 2,
+    "title": "Write a post",
+    "body": "Open the composer and write the post for one channel. Check the preview for that channel and its length limit.",
+    "example": "A short announcement for next week's offer.",
+    "expect": "A preview of the post for the channel you picked.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsocial/post-composer.webp",
+     "label": "Post composer"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Plan it on the calendar",
+    "body": "Add the post to the calendar on the day you want it to go out. The date is a plan only.",
+    "expect": "The post appears on that day and is not published.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartsocial/calendar.webp",
+     "label": "Calendar"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Review and approve",
+    "body": "Open the post, read the exact content and approve it when it is right. Nothing is published before this step.",
+    "expect": "The post shows as approved by you."
+   }
+  ]
+ },
+ {
+  "id": "21-agents-and-automation::19-smartchat",
+  "slug": "21-agents-and-automation::19-smartchat",
+  "order": 19,
+  "title": "Edit a Video by Chatting with an AI Agent",
+  "summary": "Open a project in SmartChat, describe the edit you want, refine it on the timeline and export an MP4.",
+  "time": "~30 minutes",
+  "prerequisites": [],
+  "problem": "You want a first cut done from a plain description, with a real timeline to fix the details yourself.",
+  "concept": [
+   "The agent chat and the timeline work on the same project.",
+   "The built-in agent and generation features need a provider set up in SmartChat's own Settings. Manual timeline editing does not.",
+   "SmartChat is a separate app: it does not use your SmartVideo credits or saved keys, and its projects are not stored in your SmartVideo Library.",
+   "It only opens on sites where a SmartChat address is set up."
+  ],
+  "doIt": [
+   "Open a project",
+   "Add your media",
+   "Describe the edit",
+   "Refine on the timeline",
+   "Export"
+  ],
+  "launchIt": [
+   "Start with a starter workflow, then refine by hand.",
+   "Use version history to compare earlier versions."
+  ],
+  "exercises": [
+   "Easy: open the Sample Project and trim one clip.",
+   "Medium: upload a clip of your own and add captions.",
+   "Hard: ask the agent for a first cut, refine it on the timeline and export it."
+  ],
+  "relatedTemplateIds": [
+   "21-agents-and-automation::smartchat-first-run"
+  ],
+  "relatedAssetIds": [
+   "21-agents-and-automation::smartchat-shot-1",
+   "21-agents-and-automation::smartchat-shot-2"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open a project",
+    "body": "Open SmartChat from Editors in the side menu. Click New Project, or open the Sample Project.",
+    "expect": "The editor opens with the chat on the left and the timeline on the right."
+   },
+   {
+    "n": 2,
+    "title": "Add your media",
+    "body": "Upload your video, audio or image files in the My Media tab.",
+    "expect": "Your files appear in the media pool."
+   },
+   {
+    "n": 3,
+    "title": "Describe the edit",
+    "body": "Type the change you want in the chat, or pick a starter workflow. This needs a provider set up in Settings.",
+    "example": "Clean talking-head edit",
+    "expect": "The agent applies the change to the open project.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartchat/agent-chat.webp",
+     "label": "Agent chat"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Refine on the timeline",
+    "body": "Review the result and adjust it with the selection, trim, slip and blade tools. Add captions, effects or transitions.",
+    "expect": "The preview shows your changes.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartchat/timeline.webp",
+     "label": "Timeline"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Export",
+    "body": "Press Export MP4 and keep the file.",
+    "expect": "A rendered MP4."
+   }
+  ]
+ },
+ {
+  "id": "21-agents-and-automation::20-smartreports",
+  "slug": "21-agents-and-automation::20-smartreports",
+  "order": 20,
+  "title": "Audit a Local Business and Export the Report",
+  "summary": "Run a SmartReports audit for a business, check what it covered and download the report.",
+  "time": "~25 minutes",
+  "prerequisites": [],
+  "problem": "You want to show a local business where it stands online without gathering the data by hand.",
+  "concept": [
+   "The New audit collects public data from a business name; the Free site audit starts from a website address and needs no API keys.",
+   "A module whose key is missing is marked unavailable. It is never filled with made-up data.",
+   "Reports and saved keys are shared by everyone who can open SmartReports, so do not save anything there you want to keep private.",
+   "Opening the service needs SmartVideo full access."
+  ],
+  "doIt": [
+   "Open SmartReports",
+   "Run an audit",
+   "Check the coverage",
+   "Download the report"
+  ],
+  "launchIt": [
+   "Add the city and state to avoid auditing a business with the same name elsewhere.",
+   "Review every section before you send a report to a client."
+  ],
+  "exercises": [
+   "Easy: run a Free site audit on a website you manage.",
+   "Medium: run a New audit and list the unavailable sources.",
+   "Hard: export a report and write three fixes you would propose."
+  ],
+  "relatedTemplateIds": [
+   "21-agents-and-automation::smartreports-first-run"
+  ],
+  "relatedAssetIds": [],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open SmartReports",
+    "body": "Open SmartReports from the side menu, under Marketing & Outreach.",
+    "expect": "The Audits page opens.",
+    "media": {
+     "type": "image",
+     "src": "/thumbnails/pages/placeholder.webp",
+     "label": "SmartReports screen"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Run an audit",
+    "body": "Choose New audit and enter the business name, plus the city and state if you know them. For a check with no keys, choose Free site audit and enter the website.",
+    "expect": "The finished report appears."
+   },
+   {
+    "n": 3,
+    "title": "Check the coverage",
+    "body": "Read the Audit Coverage section before you trust a score: it is still calculated when most sources are unavailable.",
+    "expect": "You know which sources were used."
+   },
+   {
+    "n": 4,
+    "title": "Download the report",
+    "body": "Download it as PDF, DOCX, PPTX or XLSX.",
+    "expect": "The report file is saved on your device."
    }
   ]
  },

@@ -1,0 +1,588 @@
+{
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 5539,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 691,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1058,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32630,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 753,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5395,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 19.5,
+      "right": 97.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 103.1,
+      "right": 230.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast,",
+      "left": 19.5,
+      "right": 73.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "friendly",
+      "left": 78.4,
+      "right": 164.1,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "repairs",
+      "left": 168.7,
+      "right": 245.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 18.8,
+      "right": 229.8,
+      "top": 329.1,
+      "bottom": 363.1,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast, friendly repairs",
+      "left": 18.8,
+      "right": 267.1,
+      "top": 370.8,
+      "bottom": 400.8,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5361/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "4a pick a design (recommended, add on top)",
+   "ok": true,
+   "ms": 3125,
+   "detail": {
+    "id": "design-rec-rve-animated-list",
+    "added": "ADDED TO YOUR VIDEO | Animated Bullets | 0.0s – end | REMOVE | RESTORE DEFAULTS | YOUR CUTOUT PICTURES | No cutouts yet. Remove a picture's background in the Asset finder (Step 1) and it appears here, ready to place anywhere on th"
+   }
+  },
+  {
+   "step": "4b manual edit (drag headline up/left in the live editor)",
+   "ok": true,
+   "ms": 2414,
+   "detail": {
+    "dx": 44.5,
+    "dy": -61.8,
+    "workaround": null
+   }
+  },
+  {
+   "step": "K fade window: scrub frame by frame through the end-card fade-in, old vs new detector, joint visibility of beneath vs card pieces",
+   "ok": true,
+   "ms": 26220,
+   "detail": {
+    "rows": [
+     {
+      "f": 90,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 91,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 92,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 93,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 94,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 95,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 96,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 97,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 98,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 99,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 100,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 101,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 102,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 103,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 104,
+      "cardOp": 0,
+      "nBeneath": 9,
+      "nPieces": 0,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 105,
+      "cardOp": 0.187,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0.018,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 106,
+      "cardOp": 0.187,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0.018,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 107,
+      "cardOp": 0.187,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 9,
+      "hitsNew": 2,
+      "hitsOld": 2,
+      "jointVisible": 0.018,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 108,
+      "cardOp": 0.606,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 2,
+      "jointVisible": 0.394,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 109,
+      "cardOp": 0.606,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 2,
+      "jointVisible": 0.394,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 110,
+      "cardOp": 0.606,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 2,
+      "jointVisible": 0.394,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 111,
+      "cardOp": 0.848,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 2,
+      "jointVisible": 0.152,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 112,
+      "cardOp": 0.848,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 2,
+      "jointVisible": 0.152,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 113,
+      "cardOp": 0.848,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 2,
+      "jointVisible": 0.152,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 114,
+      "cardOp": 0.963,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0.037,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 115,
+      "cardOp": 0.963,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0.037,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 116,
+      "cardOp": 0.963,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0.037,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 117,
+      "cardOp": 0.998,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0.002,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 118,
+      "cardOp": 0.998,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0.002,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 119,
+      "cardOp": 0.998,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0.002,
+      "jointPair": "20% off this week x "
+     },
+     {
+      "f": 120,
+      "cardOp": 1,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 121,
+      "cardOp": 1,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 122,
+      "cardOp": 1,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 123,
+      "cardOp": 1,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 124,
+      "cardOp": 1,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0,
+      "jointPair": ""
+     },
+     {
+      "f": 125,
+      "cardOp": 1,
+      "nBeneath": 9,
+      "nPieces": 4,
+      "itemsNew": 0,
+      "hitsNew": 0,
+      "hitsOld": 0,
+      "jointVisible": 0,
+      "jointPair": ""
+     }
+    ],
+    "nInFade": 15,
+    "maxJointVisible": 0.394,
+    "framesOldHits": 24,
+    "framesNewHits": 18
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "workarounds": []
+ }
+}

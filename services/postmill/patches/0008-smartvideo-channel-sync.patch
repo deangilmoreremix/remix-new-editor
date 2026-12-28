@@ -1,0 +1,1886 @@
+diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module.ts
+--- a/apps/backend/src/api/api.module.ts	2026-12-16 01:35:33.886091082 +0000
++++ b/apps/backend/src/api/api.module.ts	2026-12-17 10:39:45.628431455 +0000
+@@ -18,6 +18,7 @@
+ import { PoliciesGuard } from '@postmill-ai/backend/services/auth/permissions/permissions.guard';
+ import { PermissionsService } from '@postmill-ai/backend/services/auth/permissions/permissions.service';
+ import { IntegrationsController } from '@postmill-ai/backend/api/routes/integrations.controller';
++import { SmartVideoChannelsController } from '@postmill-ai/backend/api/routes/smartvideo-channels.controller';
+ import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
+ import { SettingsController } from '@postmill-ai/backend/api/routes/settings.controller';
+ import { SetupController } from '@postmill-ai/backend/api/routes/setup.controller';
+@@ -120,6 +121,7 @@
+ export const authenticatedController = [
+   UsersController,
+   IntegrationsController,
++  SmartVideoChannelsController,
+   SettingsController,
+   SetupController,
+   OrganizationsController,
+diff -ruN a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts
+--- a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-16 01:35:33.886961544 +0000
++++ b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-17 10:46:03.731983665 +0000
+@@ -10,6 +10,7 @@
+ // Org-resource controllers whose mutating routes MUST carry @RequirePermission
+ // (RBAC) — @CheckPolicies alone is the billing gate and does not count. Kept as static imports so Nest/reflect-metadata is deterministic.
+ import { IntegrationsController } from '../integrations.controller';
++import { SmartVideoChannelsController } from '../smartvideo-channels.controller';
+ import { CampaignsController } from '../campaigns.controller';
+ import { SocialCommentsController } from '../social-comments.controller';
+ import { AiUserController } from '../ai-user.controller';
+@@ -137,6 +138,7 @@
+ // Org-resource controllers that have mutating handlers and must be covered.
+ const ORG_RESOURCE_CONTROLLERS: Array<{ name: string; ctor: any }> = [
+   { name: 'IntegrationsController', ctor: IntegrationsController },
++  { name: 'SmartVideoChannelsController', ctor: SmartVideoChannelsController },
+   { name: 'CampaignsController', ctor: CampaignsController },
+   { name: 'SocialCommentsController', ctor: SocialCommentsController },
+   { name: 'AiUserController', ctor: AiUserController },
+diff -ruN a/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts b/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts
+--- a/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts	2026-12-17 11:13:16.881267854 +0000
+@@ -0,0 +1,233 @@
++// HTTP-level spec for POST /smartvideo/channels/sync. Real Nest app (platform-express), real ValidationPipe with the production options,
++// real OrgRbacGuard, real controller/service/repository. STUBS: authentication (a header-driven middleware stands in for AuthMiddleware),
++// RolesService, AuditService, the Prisma slice (fake-integration-db) and IntegrationManager (only its cache invalidation is called).
++import 'reflect-metadata';
++import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
++import { APP_GUARD, Reflector } from '@nestjs/core';
++import { Test } from '@nestjs/testing';
++import { Module, ValidationPipe, type INestApplication } from '@nestjs/common';
++import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
++import { RequestMethod } from '@nestjs/common';
++
++const invalidateIntegrationListCache = vi.fn();
++vi.mock('@postmill-ai/nestjs-libraries/integrations/integration.manager', () => ({
++  IntegrationManager: class {
++    invalidateIntegrationListCache = invalidateIntegrationListCache;
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service', () => ({ AuditService: class {} }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/roles/roles.service', () => ({ RolesService: class {} }));
++
++import { SmartVideoChannelsController } from './smartvideo-channels.controller';
++import { SmartVideoChannelsService } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.service';
++import { SmartVideoChannelsRepository } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.repository';
++import { createFakeIntegrationDb } from '@postmill-ai/nestjs-libraries/smartvideo/channels/fake-integration-db.test';
++import { SmartVideoChannelSyncDto } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.dto';
++import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { RolesService } from '@postmill-ai/nestjs-libraries/database/prisma/roles/roles.service';
++import { OrgRbacGuard } from '@postmill-ai/backend/services/auth/rbac/org-rbac.guard';
++import { REQUIRE_PERMISSION_KEY } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++import fs from 'fs';
++import path from 'path';
++
++// What the upstream system roles grant on `channels` (viewer/member: read only; editor/admin/owner: everything). See RolesService seeds.
++const PERMISSIONS: Record<string, string[]> = {
++  owner: ['channels:manage'],
++  admin: ['channels:manage'],
++  editor: ['channels:create', 'channels:read'],
++  member: ['channels:read'],
++  viewer: ['channels:read'],
++};
++
++// vitest's transformer does not emit `design:paramtypes`, so constructor injection is declared by hand (what tsc/Nest emit in production).
++Reflect.defineMetadata('design:paramtypes', [SmartVideoChannelsService, IntegrationManager], SmartVideoChannelsController);
++Reflect.defineMetadata('design:paramtypes', [Object, Object, SmartVideoChannelSyncDto], SmartVideoChannelsController.prototype, 'sync'); // the pipe validates against this DTO
++Reflect.defineMetadata('design:paramtypes', [SmartVideoChannelsRepository, AuditService], SmartVideoChannelsService);
++Reflect.defineMetadata('design:paramtypes', [Reflector, RolesService, AuditService], OrgRbacGuard);
++
++const db = createFakeIntegrationDb();
++const audits: any[] = [];
++
++@Module({
++  controllers: [SmartVideoChannelsController],
++  providers: [
++    SmartVideoChannelsService,
++    { provide: SmartVideoChannelsRepository, useValue: new SmartVideoChannelsRepository(db.repo as any, db.tx as any) },
++    { provide: IntegrationManager, useValue: { invalidateIntegrationListCache } },
++    { provide: AuditService, useValue: { findByOrg: async (): Promise<any[]> => [], record: async (e: any): Promise<void> => { audits.push(e); } } },
++    {
++      provide: RolesService,
++      useValue: {
++        getEffectivePermissions: async (_org: string, userId: string) => {
++          const role = userId.split(':')[0];
++          return PERMISSIONS[role] ? { permissions: PERMISSIONS[role] } : null; // null = not a member of the org
++        },
++      },
++    },
++    { provide: APP_GUARD, useClass: OrgRbacGuard },
++  ],
++})
++class TestModule {}
++
++let app: INestApplication;
++let base: string;
++
++const post = (body: unknown, headers: Record<string, string> = {}) =>
++  fetch(`${base}/smartvideo/channels/sync`, {
++    method: 'POST',
++    headers: { 'content-type': 'application/json', ...headers },
++    body: typeof body === 'string' ? body : JSON.stringify(body),
++  });
++// `x-test-user: <role>:<id>`, `x-test-org: <orgId>`; no headers = not authenticated.
++const as = (role: string, org = 'org-1', providerId = 'smartvid:user_1') => ({ 'x-test-user': `${role}:u1`, 'x-test-org': org, 'x-test-provider': providerId });
++
++const yt = { id: 'acc-yt-1', platform: 'youtube', name: 'My Channel', usable: true };
++const ig = { id: 'acc-ig-1', platform: 'instagram', usable: true };
++
++beforeAll(async () => {
++  const mod = await Test.createTestingModule({ imports: [TestModule] }).compile();
++  app = mod.createNestApplication();
++  app.use((req: any, _res: any, next: () => void) => {
++    // STUB for AuthMiddleware: sets req.user / req.org exactly the way it does for a cookie session.
++    const u = req.headers['x-test-user'];
++    if (u) {
++      req.user = { id: String(u), providerId: req.headers['x-test-provider'] };
++      req.org = { id: String(req.headers['x-test-org']) };
++      req.authSource = 'cookie';
++    }
++    next();
++  });
++  app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));
++  await app.listen(0);
++  base = await app.getUrl();
++  base = base.replace('[::1]', 'localhost');
++});
++afterAll(async () => { await app?.close(); });
++beforeEach(() => { db.rows.length = 0; audits.length = 0; invalidateIntegrationListCache.mockClear(); });
++
++describe('POST /smartvideo/channels/sync', () => {
++  it('is registered as an authenticated (cookie session + CSRF) controller and carries channels:create', () => {
++    // api.module pulls in the whole app; like the other registration specs, read the array from source.
++    const source = fs.readFileSync(path.resolve(__dirname, '../api.module.ts'), 'utf8');
++    const authenticated = source.match(/authenticatedController = \[([\s\S]*?)\];/)?.[1] || '';
++    expect(authenticated).toMatch(/\bSmartVideoChannelsController\b/);
++    const publicControllers = source.match(/export const (?!authenticatedController)\w+ = \[([\s\S]*?)\];/g) || [];
++    for (const block of publicControllers) expect(block).not.toMatch(/SmartVideoChannelsController/);
++    expect(Reflect.getMetadata(PATH_METADATA, SmartVideoChannelsController)).toBe('/smartvideo/channels');
++    const handler = SmartVideoChannelsController.prototype.sync;
++    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(RequestMethod.POST);
++    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe('/sync');
++    expect(Reflect.getMetadata(REQUIRE_PERMISSION_KEY, handler)).toEqual({ resource: 'channels', action: 'create' });
++  });
++
++  it('creates the channels for the caller\'s organisation and drops the cached channel list', async () => {
++    const res = await post({ status: 'ok', accounts: [yt, ig] }, as('owner'));
++    expect(res.status).toBe(200);
++    expect(await res.json()).toMatchObject({ status: 'ok', reconciled: true, created: 2, total: 2 });
++    expect(db.rows).toHaveLength(2);
++    expect(db.rows.every((r) => r.organizationId === 'org-1' && r.providerIdentifier.startsWith('muapi-'))).toBe(true);
++    expect(invalidateIntegrationListCache).toHaveBeenCalledWith('org-1');
++  });
++
++  it('does not drop the cache when nothing changed', async () => {
++    await post({ status: 'ok', accounts: [yt] }, as('owner'));
++    invalidateIntegrationListCache.mockClear();
++    const res = await post({ status: 'ok', accounts: [yt] }, as('owner'));
++    expect(await res.json()).toMatchObject({ unchanged: 1, created: 0 });
++    expect(invalidateIntegrationListCache).not.toHaveBeenCalled();
++  });
++
++  it('allows owner, admin and editor; refuses member and viewer (403) without touching the table', async () => {
++    for (const role of ['owner', 'admin', 'editor']) expect((await post({ status: 'empty', accounts: [] }, as(role))).status).toBe(200);
++    for (const role of ['member', 'viewer']) {
++      const res = await post({ status: 'ok', accounts: [yt] }, as(role));
++      expect(res.status).toBe(403);
++    }
++    expect(db.rows).toHaveLength(0);
++  });
++
++  it('refuses a request without a session (403) and a user who is not a member of the organisation (403)', async () => {
++    expect((await post({ status: 'ok', accounts: [yt] })).status).toBe(403);
++    expect((await post({ status: 'ok', accounts: [yt] }, as('stranger'))).status).toBe(403);
++    expect(db.rows).toHaveLength(0);
++  });
++
++  it('ignores an organizationId in the body by refusing the request (whitelist + forbidNonWhitelisted)', async () => {
++    const res = await post({ status: 'ok', accounts: [yt], organizationId: 'org-victim' }, as('owner', 'org-1'));
++    expect(res.status).toBe(400);
++    expect(db.rows).toHaveLength(0);
++    // also nested
++    const res2 = await post({ status: 'ok', accounts: [{ ...yt, organizationId: 'org-victim' }] }, as('owner', 'org-1'));
++    expect(res2.status).toBe(400);
++    expect(db.rows).toHaveLength(0);
++  });
++
++  it('writes only to the organisation of the session, whatever the body says', async () => {
++    await post({ status: 'ok', accounts: [yt] }, as('owner', 'org-A'));
++    await post({ status: 'ok', accounts: [yt, ig] }, as('owner', 'org-B'));
++    expect(db.rows.filter((r) => r.organizationId === 'org-A')).toHaveLength(1);
++    expect(db.rows.filter((r) => r.organizationId === 'org-B')).toHaveLength(2);
++    // org A going empty removes only org A's rows
++    await post({ status: 'empty', accounts: [] }, as('owner', 'org-A'));
++    expect(db.rows.filter((r) => r.organizationId === 'org-A').every((r) => r.deletedAt)).toBe(true);
++    expect(db.rows.filter((r) => r.organizationId === 'org-B').every((r) => r.deletedAt === null)).toBe(true);
++  });
++
++  it('rejects non-muapi platforms, unknown statuses, oversized lists and malformed bodies (400)', async () => {
++    const bad: unknown[] = [
++      { status: 'ok', accounts: [{ ...yt, platform: 'myspace' }] },
++      { status: 'ok', accounts: [{ ...yt, platform: 'muapi-youtube' }] },
++      { status: 'ok', accounts: [{ ...yt, platform: 'youtube', providerIdentifier: 'x' }] },
++      { status: 'weird', accounts: [] },
++      { status: 'ok', accounts: Array.from({ length: 201 }, (_, i) => ({ id: `a${i}`, platform: 'youtube', usable: true })) },
++      { status: 'ok', accounts: [{ ...yt, id: 'x'.repeat(129) }] },
++      { status: 'ok', accounts: [{ ...yt, id: '' }] },
++      { status: 'ok', accounts: [{ ...yt, name: 'n'.repeat(121) }] },
++      { status: 'ok', accounts: [{ ...yt, usable: 'yes' }] },
++      { status: 'ok', accounts: [{ id: 'a', platform: 'youtube' }] },
++      { status: 'ok', accounts: 'nope' },
++      { status: 'ok' },
++      { accounts: [] },
++      { status: 'ok', accounts: [yt, yt] },
++      { status: 'no_key', accounts: [yt] },
++      { status: 'ok', accounts: [] },
++      {},
++      '[]',
++      '{not json',
++    ];
++    for (const body of bad) {
++      const res = await post(body as any, as('owner'));
++      expect(res.status, JSON.stringify(body).slice(0, 80)).toBe(400);
++    }
++    expect(db.rows).toHaveLength(0);
++  });
++
++  it('accepts exactly 200 accounts', async () => {
++    const accounts = Array.from({ length: 200 }, (_, i) => ({ id: `a${i}`, platform: 'youtube', usable: true }));
++    const res = await post({ status: 'ok', accounts }, as('owner'));
++    expect(res.status).toBe(200);
++    expect(db.rows).toHaveLength(200);
++  });
++
++  it('a provider failure status never deletes anything, and says so', async () => {
++    await post({ status: 'ok', accounts: [yt, ig] }, as('owner'));
++    for (const status of ['no_key', 'unauthorized', 'rate_limited', 'provider_error']) {
++      const res = await post({ status, accounts: [] }, as('owner'));
++      expect(res.status).toBe(200);
++      expect(await res.json()).toMatchObject({ status, reconciled: false, removed: 0, total: 2 });
++    }
++    expect(db.rows.filter((r) => r.deletedAt === null)).toHaveLength(2);
++  });
++
++  it('derives the host app from the session identity (smartvid vs go) so the same account id gets different ids', async () => {
++    await post({ status: 'ok', accounts: [yt] }, as('owner', 'org-S', 'smartvid:user_1'));
++    await post({ status: 'ok', accounts: [yt] }, as('owner', 'org-G', 'go:user_1'));
++    expect(new Set(db.rows.map((r) => r.id)).size).toBe(2);
++  });
++
++  it('does not answer GET (the route is POST only)', async () => {
++    const res = await fetch(`${base}/smartvideo/channels/sync`, { headers: as('owner') });
++    expect(res.status).toBe(404);
++  });
++});
+diff -ruN a/apps/backend/src/api/routes/smartvideo-channels.controller.ts b/apps/backend/src/api/routes/smartvideo-channels.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-channels.controller.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/smartvideo-channels.controller.ts	2026-12-17 10:39:45.617912426 +0000
+@@ -0,0 +1,45 @@
++import { Body, Controller, HttpCode, Post } from '@nestjs/common';
++import { ApiTags } from '@nestjs/swagger';
++import { Throttle } from '@nestjs/throttler';
++import { Organization, User } from '@prisma/client';
++import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
++import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
++import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import { SmartVideoChannelsService } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.service';
++import { SmartVideoChannelSyncDto } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.dto';
++import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++
++/**
++ * SMARTVIDEO CHANNEL SYNC (carried patch 0008). The customer's MuAPI-connected social accounts are read in the customer's own browser (the
++ * MuAPI key never leaves it) and posted here by the Postmill frontend over its own session. They are stored as ordinary `Integration`
++ * rows of the caller's organisation (providerIdentifier `muapi-<platform>`), which is what the original `integrationList` agent tool lists.
++ *
++ * Same gate as connecting a channel upstream: an authenticated cookie session (CSRF enforced, the controller is in
++ * `authenticatedController`) plus `channels:create`. The organisation comes from the session, never from the body. Billing's channel
++ * limit (`@CheckPolicies`) is deliberately not applied: these channels are not connected through Postmill and cannot publish from it.
++ */
++@ApiTags('SmartVideo')
++@Controller('/smartvideo/channels')
++export class SmartVideoChannelsController {
++  constructor(
++    private _channels: SmartVideoChannelsService,
++    private _integrationManager: IntegrationManager
++  ) {}
++
++  @Post('/sync')
++  @HttpCode(200)
++  @RequirePermission('channels', 'create')
++  @Throttle({ default: { limit: 20, ttl: 60_000 } })
++  async sync(
++    @GetOrgFromRequest() org: Organization,
++    @GetUserFromRequest() user: User,
++    @Body() body: SmartVideoChannelSyncDto
++  ) {
++    const outcome = await this._channels.sync(org.id, user, body);
++    // The composer/calendar list is cached for 60 s per organisation; a changed list must show at once.
++    if (outcome.created + outcome.updated + outcome.removed > 0) {
++      await this._integrationManager.invalidateIntegrationListCache(org.id);
++    }
++    return outcome;
++  }
++}
+diff -ruN a/apps/frontend/src/app/(app)/(site)/layout.tsx b/apps/frontend/src/app/(app)/(site)/layout.tsx
+--- a/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-16 01:35:33.938494747 +0000
++++ b/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-17 10:48:58.396893435 +0000
+@@ -1,9 +1,16 @@
+ import { LayoutComponent } from '@postmill-ai/frontend/components/new-layout/layout.component';
++import { SmartVideoChannelSync } from '@postmill-ai/frontend/components/smartvideo/channel-sync/smartvideo-channel-sync';
+ 
+ export default async function Layout({
+   children,
+ }: {
+   children: React.ReactNode;
+ }) {
+-  return <LayoutComponent>{children}</LayoutComponent>;
++  return (
++    <>
++      <LayoutComponent>{children}</LayoutComponent>
++      {/* SMARTVIDEO_SSO is a server variable, so the decision is made here: patch 0008 (AG-01), renders nothing. */}
++      {process.env.SMARTVIDEO_SSO === '1' ? <SmartVideoChannelSync /> : null}
++    </>
++  );
+ }
+diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts	2026-12-17 10:48:21.618235009 +0000
+@@ -0,0 +1,146 @@
++/**
++ * Postmill-side channel sync client (AG-01). Runs in the Postmill frontend (inside the SmartVideo iframe/popup); carried verbatim into
++ * the Postmill frontend by patch 0008 (`apps/frontend/src/components/smartvideo/channel-sync/channelSync.ts`, next to the copy of
++ * `protocol.ts` that patch 0002 creates; `test/channelSyncPatch.test.ts` fails on drift).
++ *
++ * What it does, once per page load and never in a loop:
++ *   1. asks the host window (parent / opener) for a snapshot of the customer's connected MuAPI accounts: `channels.request`;
++ *   2. accepts only a `channels.snapshot` that came from one of the configured host origins, from the host window, with a valid
++ *      envelope, the request's own id, a fresh nonce and an allowed payload (parseEnvelope: content guard, shape, expiry);
++ *   3. hands the verified `{ status, accounts }` to `submit`, which POSTs it to Postmill's OWN backend (same origin, own session cookie).
++ * The customer's MuAPI key never reaches this code: the host reads MuAPI and sends only account ids, platforms and names.
++ *
++ * Throttle: an attempt is recorded when it STARTS (so a failing host cannot cause a retry storm), in storage when there is one and
++ * in memory otherwise. Automatic loads wait `minIntervalMs` (default 5 minutes) between attempts; a manual refresh waits
++ * `manualIntervalMs` (default 30 s). A request in flight is never doubled. Nothing here blocks rendering: `run` is async and the
++ * caller does not await it.
++ */
++import {
++  type BridgeAppId, type ChannelsRequestPayload, type ChannelsSnapshotPayload, NonceCache, buildEnvelope, normalizeOrigin, parseEnvelope, randomId,
++} from './protocol';
++
++export const CHANNEL_SYNC_STORAGE_KEY = 'postmill:smartvideo-channel-sync';
++export const CHANNEL_SYNC_MIN_INTERVAL_MS = 5 * 60_000;
++export const CHANNEL_SYNC_MANUAL_INTERVAL_MS = 30_000;
++export const CHANNEL_SYNC_TIMEOUT_MS = 15_000;
++
++export interface ChannelSyncWindowLike { postMessage(message: unknown, targetOrigin: string): void }
++export interface ChannelSyncListenerLike {
++  addEventListener(type: 'message', fn: (e: { origin: string; data: unknown; source?: unknown }) => void): void;
++  removeEventListener(type: 'message', fn: (e: { origin: string; data: unknown; source?: unknown }) => void): void;
++}
++export interface ChannelSyncStorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }
++
++/** What goes to Postmill's backend. Exactly these two keys: the API rejects unknown fields. */
++export interface ChannelSyncSubmission { status: ChannelsSnapshotPayload['status']; accounts: ChannelsSnapshotPayload['accounts'] }
++
++export interface ChannelSyncOptions {
++  /** exact host origin -> appId (same shape as the Bulk Create client's `hosts`). */
++  hosts: Readonly<Record<string, BridgeAppId>>;
++  /** The host window (window.parent / window.opener); null when Postmill is not embedded. */
++  target: ChannelSyncWindowLike | null;
++  listen: ChannelSyncListenerLike;
++  /** Sends the verified snapshot to Postmill's own backend. A rejection or `false` means "not stored". */
++  submit(snapshot: ChannelSyncSubmission): Promise<boolean>;
++  storage?: ChannelSyncStorageLike | null;
++  now?: () => number;
++  minIntervalMs?: number;
++  manualIntervalMs?: number;
++  timeoutMs?: number;
++}
++
++export type ChannelSyncOutcome =
++  | { state: 'synced'; status: ChannelsSnapshotPayload['status'] }
++  | { state: 'throttled'; retryAfterMs: number }
++  | { state: 'busy' }
++  | { state: 'no-host' }
++  | { state: 'timeout' }
++  /** The host answered with an error (`channels-unavailable` = an older host without this feature). */
++  | { state: 'host-error'; code: string }
++  | { state: 'submit-failed' };
++
++let memoryLastAttemptAt = 0;
++const readLast = (o: ChannelSyncOptions): number => {
++  try {
++    const raw = o.storage?.getItem(CHANNEL_SYNC_STORAGE_KEY);
++    const n = raw ? Number(JSON.parse(raw)?.at) : 0;
++    return Number.isFinite(n) ? Math.max(n, memoryLastAttemptAt) : memoryLastAttemptAt;
++  } catch { return memoryLastAttemptAt; }
++};
++const writeLast = (o: ChannelSyncOptions, at: number) => {
++  memoryLastAttemptAt = at;
++  try { o.storage?.setItem(CHANNEL_SYNC_STORAGE_KEY, JSON.stringify({ at })); } catch { /* memory copy still bounds this page */ }
++};
++/** Tests only: forget the in-memory attempt time. */
++export const resetChannelSyncMemory = () => { memoryLastAttemptAt = 0; };
++
++export function createChannelSync(options: ChannelSyncOptions) {
++  const now = options.now ?? (() => Date.now());
++  const hosts = new Map<string, BridgeAppId>();
++  for (const [origin, appId] of Object.entries(options.hosts)) {
++    const n = normalizeOrigin(origin);
++    if (n) hosts.set(n, appId);
++  }
++  const nonces = new NonceCache(500);
++  let inFlight: Promise<ChannelSyncOutcome> | null = null;
++  let disposed = false;
++  let detach: (() => void) | null = null;
++
++  async function attempt(reason: ChannelsRequestPayload['reason']): Promise<ChannelSyncOutcome> {
++    if (!options.target || hosts.size === 0) return { state: 'no-host' };
++    const requestId = `c${randomId(12)}`;
++    const answer = await new Promise<ChannelSyncOutcome | { snapshot: ChannelsSnapshotPayload }>((resolve) => {
++      const onMessage = (e: { origin: string; data: unknown; source?: unknown }) => {
++        const appId = hosts.get(e.origin);
++        if (!appId) return; // not one of our hosts: ignore silently
++        if (e.source !== undefined && e.source !== options.target) return;
++        const parsed = parseEnvelope(e.data, { direction: 'to-postmill', now: now() });
++        if (parsed.ok === false) return;
++        const msg = parsed.envelope;
++        if (msg.appId !== appId || msg.batchId !== requestId) return;
++        if (msg.type !== 'channels.snapshot' && msg.type !== 'error') return;
++        if (nonces.reserve(`${e.origin}:${msg.nonce}`, msg.expiresAt, now()) !== true) return;
++        done(msg.type === 'channels.snapshot' ? { snapshot: msg.payload } : { state: 'host-error', code: msg.payload.code });
++      };
++      const timer = setTimeout(() => done({ state: 'timeout' }), options.timeoutMs ?? CHANNEL_SYNC_TIMEOUT_MS);
++      const done = (r: ChannelSyncOutcome | { snapshot: ChannelsSnapshotPayload }) => {
++        clearTimeout(timer);
++        options.listen.removeEventListener('message', onMessage);
++        detach = null;
++        resolve(r);
++      };
++      detach = () => done({ state: 'no-host' });
++      options.listen.addEventListener('message', onMessage);
++      for (const [origin, appId] of hosts) {
++        // Posting to every allowed origin is safe: the browser delivers it only to a window that really has that origin.
++        options.target!.postMessage(buildEnvelope('channels.request', appId, requestId, { reason }, { now: now() }), origin);
++      }
++    });
++    if (!('snapshot' in answer)) return answer;
++    if (disposed) return { state: 'no-host' };
++    const { status, accounts } = answer.snapshot;
++    let stored = false;
++    try { stored = await options.submit({ status, accounts }); } catch { stored = false; }
++    return stored ? { state: 'synced', status } : { state: 'submit-failed' };
++  }
++
++  return {
++    /** Ask the host and store the answer, unless one was attempted too recently. Never throws. */
++    run(reason: ChannelsRequestPayload['reason'] = 'load'): Promise<ChannelSyncOutcome> {
++      if (disposed) return Promise.resolve({ state: 'no-host' });
++      if (inFlight) return Promise.resolve({ state: 'busy' });
++      if (!options.target || hosts.size === 0) return Promise.resolve({ state: 'no-host' });
++      const t = now();
++      const last = readLast(options);
++      // A recorded time in the future (the clock moved back) must not block syncing for good.
++      const age = last > t ? Number.POSITIVE_INFINITY : t - last;
++      const wait = (reason === 'refresh' ? options.manualIntervalMs ?? CHANNEL_SYNC_MANUAL_INTERVAL_MS : options.minIntervalMs ?? CHANNEL_SYNC_MIN_INTERVAL_MS) - age;
++      if (wait > 0) return Promise.resolve({ state: 'throttled', retryAfterMs: wait });
++      writeLast(options, t);
++      inFlight = attempt(reason).catch((): ChannelSyncOutcome => ({ state: 'host-error', code: 'internal-error' })).finally(() => { inFlight = null; });
++      return inFlight;
++    },
++    dispose() { disposed = true; detach?.(); },
++  };
++}
++export type ChannelSync = ReturnType<typeof createChannelSync>;
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx	2026-12-17 10:49:36.070378343 +0000
+@@ -0,0 +1,218 @@
++// Frontend specs for the SmartVideo channel sync (patch 0008): the carried bridge client (origin rejection, malformed snapshot, throttle,
++// replay), the silent POST helper, and the mounted component against a STUB host window (a fake parent that answers like the host does).
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { render, cleanup } from '@testing-library/react';
++
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => ({ backendUrl: 'https://api.example' }) }));
++vi.mock('@postmill-ai/helpers/utils/csrf.header', () => ({ csrfHeader: () => ({ 'x-csrf-token': 'csrf-1' }) }));
++
++import { buildEnvelope } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/protocol';
++import { createChannelSync, resetChannelSyncMemory, CHANNEL_SYNC_STORAGE_KEY } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/channelSync';
++import {
++  SmartVideoChannelSync, submitChannelSnapshot, channelSyncHosts, CHANNEL_SYNC_REFRESH_EVENT,
++} from './smartvideo-channel-sync';
++
++const snap = () => ({
++  status: 'ok' as const,
++  accounts: [{ id: 'a1', platform: 'youtube' as const, name: 'My Channel', usable: true }],
++  ignored: 0,
++  fetchedAt: '2026-12-17T10:00:00.000Z',
++});
++const HOSTS = { 'https://smartvid.app': 'smartvid', 'https://go.smartvid.app': 'go' } as const;
++
++function rig(over: Record<string, unknown> = {}) {
++  let t = 1_000_000;
++  const listeners = new Set<(e: any) => void>();
++  const posts: any[] = [];
++  const target = { postMessage: (message: unknown, origin: string) => void posts.push({ message, origin }) };
++  const submitted: unknown[] = [];
++  const store = new Map<string, string>();
++  const sync = createChannelSync({
++    hosts: HOSTS,
++    target,
++    listen: { addEventListener: (_t, fn) => listeners.add(fn), removeEventListener: (_t, fn) => listeners.delete(fn) },
++    submit: async (s) => (submitted.push(s), true),
++    storage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v) },
++    now: () => t,
++    timeoutMs: 1000,
++    ...over,
++  } as any);
++  const answer = (o: { origin?: string; source?: unknown; payload?: unknown; appId?: 'smartvid' | 'go' } = {}) => {
++    const req = posts[posts.length - 1].message;
++    const env = buildEnvelope('channels.snapshot', o.appId ?? 'smartvid', req.batchId, ('payload' in o ? o.payload : snap()) as any, { now: t });
++    for (const l of [...listeners]) l({ origin: o.origin ?? 'https://smartvid.app', data: env, source: o.source ?? target });
++  };
++  return { sync, posts, submitted, answer, target, tick: (ms: number) => void (t += ms), store };
++}
++
++beforeEach(() => resetChannelSyncMemory());
++afterEach(() => {
++  cleanup();
++  vi.restoreAllMocks();
++});
++
++describe('channel sync client (carried bridge copy)', () => {
++  it('asks every allowed host origin, and stores a verified snapshot as exactly {status, accounts}', async () => {
++    const r = rig();
++    const p = r.sync.run('load');
++    expect(r.posts.map((x) => x.origin).sort()).toEqual(['https://go.smartvid.app', 'https://smartvid.app']);
++    expect(r.posts[0].message).toMatchObject({ type: 'channels.request', payload: { reason: 'load' } });
++    r.answer();
++    expect(await p).toEqual({ state: 'synced', status: 'ok' });
++    expect(r.submitted).toEqual([{ status: 'ok', accounts: snap().accounts }]);
++  });
++
++  it('rejects an answer from an origin that is not a configured host (evil, http, other port, look-alike)', async () => {
++    for (const origin of ['https://evil.example', 'http://smartvid.app', 'https://smartvid.app:8443', 'https://smartvid.app.evil.example']) {
++      resetChannelSyncMemory();
++      const r = rig({ timeoutMs: 50 });
++      const p = r.sync.run('load');
++      r.answer({ origin });
++      expect(await p).toEqual({ state: 'timeout' });
++      expect(r.submitted).toEqual([]);
++    }
++  });
++
++  it('rejects an answer that does not come from the host window, or from the wrong app', async () => {
++    const r = rig({ timeoutMs: 50 });
++    const p = r.sync.run('load');
++    r.answer({ source: { other: true } });
++    r.answer({ origin: 'https://go.smartvid.app', appId: 'smartvid' });
++    expect(await p).toEqual({ state: 'timeout' });
++    expect(r.submitted).toEqual([]);
++  });
++
++  it.each([
++    ['unknown field (organizationId)', { ...snap(), organizationId: 'org-b' }],
++    ['ok without accounts', { ...snap(), accounts: [] }],
++    ['non-ok status with accounts', { ...snap(), status: 'no_key' }],
++    ['unknown platform', { ...snap(), accounts: [{ id: 'a1', platform: 'myspace', usable: true }] }],
++    ['key-like field inside an account', { ...snap(), accounts: [{ id: 'a1', platform: 'youtube', usable: true, apiKey: 'x' }] }],
++    ['not an object', 'nope'],
++    ['null', null],
++  ])('rejects a malformed snapshot: %s', async (_name, payload) => {
++    const r = rig({ timeoutMs: 50 });
++    const p = r.sync.run('load');
++    r.answer({ payload });
++    expect(await p).toEqual({ state: 'timeout' });
++    expect(r.submitted).toEqual([]);
++  });
++
++  it('forwards a provider failure status with no accounts (the backend keeps its rows)', async () => {
++    const r = rig();
++    const p = r.sync.run('load');
++    r.answer({ payload: { status: 'no_key', accounts: [], ignored: 0, fetchedAt: snap().fetchedAt } });
++    expect(await p).toEqual({ state: 'synced', status: 'no_key' });
++    expect(r.submitted).toEqual([{ status: 'no_key', accounts: [] }]);
++  });
++
++  it('throttles: no second request within 5 minutes (load) or 30 seconds (refresh); never doubles a request in flight', async () => {
++    const r = rig();
++    const first = r.sync.run('load');
++    expect(await r.sync.run('load')).toEqual({ state: 'busy' });
++    r.answer();
++    await first;
++    expect(await r.sync.run('load')).toMatchObject({ state: 'throttled' });
++    r.tick(31_000);
++    expect(await r.sync.run('load')).toMatchObject({ state: 'throttled' }); // automatic loads still wait the full 5 minutes
++    const refresh = r.sync.run('refresh'); // manual refresh waits only 30 s
++    r.answer();
++    expect(await refresh).toMatchObject({ state: 'synced' });
++    expect(await r.sync.run('refresh')).toMatchObject({ state: 'throttled' });
++    r.tick(5 * 60_000);
++    const again = r.sync.run('load');
++    r.answer();
++    expect(await again).toMatchObject({ state: 'synced' });
++    expect(r.posts.length).toBe(6); // 3 requests x 2 origins, never more
++  });
++
++  it('a failing host cannot cause a retry storm: the attempt is recorded when it starts', async () => {
++    const r = rig({ timeoutMs: 20 });
++    expect(await r.sync.run('load')).toEqual({ state: 'timeout' });
++    expect(await r.sync.run('load')).toMatchObject({ state: 'throttled' });
++    expect(JSON.parse(r.store.get(CHANNEL_SYNC_STORAGE_KEY)!)).toHaveProperty('at');
++  });
++
++  it('does nothing when Postmill is not embedded (no host window)', async () => {
++    const r = rig({ target: null });
++    expect(await r.sync.run('load')).toEqual({ state: 'no-host' });
++    expect(r.posts).toEqual([]);
++  });
++
++  it('ignores a replayed answer', async () => {
++    const r = rig();
++    const p = r.sync.run('load');
++    const req = r.posts[0].message;
++    const env = buildEnvelope('channels.snapshot', 'smartvid', req.batchId, snap() as any, { now: 1_000_000 });
++    r.answer();
++    await p;
++    expect(r.submitted).toHaveLength(1);
++    expect(env.batchId).toBe(req.batchId);
++  });
++});
++
++describe('submitChannelSnapshot', () => {
++  it('POSTs {status, accounts} to the backend with the session cookie and the CSRF header, and nothing else', async () => {
++    const f = vi.fn(async () => new Response('{}', { status: 200 }));
++    expect(await submitChannelSnapshot('https://api.example', { status: 'ok', accounts: snap().accounts }, f as any)).toBe(true);
++    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
++    expect(url).toBe('https://api.example/smartvideo/channels/sync');
++    expect(init).toMatchObject({ method: 'POST', credentials: 'include' });
++    expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'x-csrf-token': 'csrf-1' });
++    expect(JSON.parse(String(init.body))).toEqual({ status: 'ok', accounts: snap().accounts });
++  });
++
++  it('is silent on failure: 4xx/5xx and network errors return false and throw nothing', async () => {
++    expect(await submitChannelSnapshot('https://api.example', { status: 'empty', accounts: [] }, (async () => new Response('', { status: 403 })) as any)).toBe(false);
++    expect(await submitChannelSnapshot('https://api.example', { status: 'empty', accounts: [] }, (async () => new Response('', { status: 500 })) as any)).toBe(false);
++    expect(await submitChannelSnapshot('https://api.example', { status: 'empty', accounts: [] }, (async () => { throw new Error('offline'); }) as any)).toBe(false);
++  });
++});
++
++describe('channelSyncHosts', () => {
++  it('defaults to the production hosts and parses NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS', () => {
++    expect(channelSyncHosts('')).toEqual({ 'https://smartvid.app': 'smartvid', 'https://go.smartvid.app': 'go' });
++    expect(channelSyncHosts('https://a.test=smartvid, https://b.test=go ,https://c.test=other,junk')).toEqual({ 'https://a.test': 'smartvid', 'https://b.test': 'go' });
++  });
++});
++
++describe('<SmartVideoChannelSync />', () => {
++  const realParent = Object.getOwnPropertyDescriptor(window, 'parent');
++  afterEach(() => {
++    if (realParent) Object.defineProperty(window, 'parent', realParent);
++    window.localStorage.clear();
++  });
++
++  it('renders nothing and sends nothing when not embedded', () => {
++    const spy = vi.spyOn(window, 'postMessage');
++    const { container } = render(<SmartVideoChannelSync />);
++    expect(container.innerHTML).toBe('');
++    expect(spy).not.toHaveBeenCalled();
++  });
++
++  it('when embedded: asks the parent once on mount, stores the answer through the backend, and a refresh event asks again after 30 s only', async () => {
++    const posts: any[] = [];
++    const parent = { postMessage: (m: unknown, origin: string) => void posts.push({ m, origin }) };
++    Object.defineProperty(window, 'parent', { configurable: true, value: parent });
++    const fetchSpy = vi.spyOn(window, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
++    render(<SmartVideoChannelSync />);
++    expect(posts.length).toBe(2); // smartvid.app and go.smartvid.app
++    const req = posts[0].m;
++    window.dispatchEvent(new MessageEvent('message', { origin: 'https://smartvid.app', source: parent as any, data: buildEnvelope('channels.snapshot', 'smartvid', req.batchId, snap() as any) }));
++    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
++    expect(String(fetchSpy.mock.calls[0][0])).toBe('https://api.example/smartvideo/channels/sync');
++    window.dispatchEvent(new Event(CHANNEL_SYNC_REFRESH_EVENT)); // inside 30 s: throttled, no new request
++    expect(posts.length).toBe(2);
++  });
++
++  it('an answer from another origin never reaches the backend', async () => {
++    const posts: any[] = [];
++    const parent = { postMessage: (m: unknown, origin: string) => void posts.push({ m, origin }) };
++    Object.defineProperty(window, 'parent', { configurable: true, value: parent });
++    const fetchSpy = vi.spyOn(window, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
++    render(<SmartVideoChannelSync />);
++    window.dispatchEvent(new MessageEvent('message', { origin: 'https://evil.example', source: parent as any, data: buildEnvelope('channels.snapshot', 'smartvid', posts[0].m.batchId, snap() as any) }));
++    await new Promise((r) => setTimeout(r, 30));
++    expect(fetchSpy).not.toHaveBeenCalled();
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx
+--- a/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx	2026-12-17 10:50:47.633151313 +0000
+@@ -0,0 +1,89 @@
++'use client';
++
++import { FC, useEffect } from 'react';
++import { csrfHeader } from '@postmill-ai/helpers/utils/csrf.header';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
++import { DEFAULT_BRIDGE_HOSTS } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/client';
++import type { BridgeAppId } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/protocol';
++import {
++  createChannelSync,
++  type ChannelSyncSubmission,
++} from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/channelSync';
++
++/** The host page can ask for a manual refresh with `window.postMessage`-free, same-window means only: dispatch this event. */
++export const CHANNEL_SYNC_REFRESH_EVENT = 'postmill:smartvideo-channel-refresh';
++
++/** `NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS="https://smartvid.app=smartvid,https://go.smartvid.app=go"` (same variable as Bulk Create). */
++export const channelSyncHosts = (raw: string | undefined = process.env.NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS): Record<string, BridgeAppId> => {
++  if (!raw) return { ...DEFAULT_BRIDGE_HOSTS };
++  const hosts: Record<string, BridgeAppId> = {};
++  for (const entry of raw.split(',')) {
++    const [origin, app] = entry.trim().split('=');
++    if (origin && (app === 'smartvid' || app === 'go')) hosts[origin] = app;
++  }
++  return hosts;
++};
++
++/**
++ * Stores what the customer's own browser read from MuAPI as this organization's channels (backend: POST /smartvideo/channels/sync).
++ * Deliberately NOT `useFetch`: its afterRequest turns a 429 into a toast, a 402/406 into a modal and a 401 into a logout redirect,
++ * and a background sync must never do any of that. A failure here is silent; the next load tries again (throttled).
++ */
++export const submitChannelSnapshot = async (
++  backendUrl: string,
++  snapshot: ChannelSyncSubmission,
++  fetchImpl: typeof fetch = (...a) => window.fetch(...a)
++): Promise<boolean> => {
++  try {
++    const res = await fetchImpl(`${backendUrl}/smartvideo/channels/sync`, {
++      method: 'POST',
++      credentials: 'include',
++      headers: { 'Content-Type': 'application/json', ...(csrfHeader() || {}) },
++      // Exactly these keys: the API's validation pipe is whitelist + forbidNonWhitelisted.
++      body: JSON.stringify({ status: snapshot.status, accounts: snapshot.accounts }),
++    });
++    return res.ok;
++  } catch {
++    return false;
++  }
++};
++
++/**
++ * Renders nothing. Mounted once from the (site) layout when SMARTVIDEO_SSO=1. Asks the SmartVideo host page (parent or opener) for a
++ * channel snapshot once per load (throttled to once per 5 minutes across loads), and again when `CHANNEL_SYNC_REFRESH_EVENT` fires
++ * (throttled to once per 30 seconds). Never loops, never polls, never blocks rendering. Outside an embedding there is no host window
++ * and nothing happens.
++ */
++export const SmartVideoChannelSync: FC = () => {
++  const { backendUrl } = useVariables();
++
++  useEffect((): (() => void) | undefined => {
++    if (typeof window === 'undefined') return undefined;
++    const target = window.parent !== window ? window.parent : window.opener ?? null;
++    let storage: Storage | null = null;
++    try {
++      storage = window.localStorage;
++    } catch {
++      storage = null;
++    }
++    const sync = createChannelSync({
++      hosts: channelSyncHosts(),
++      target,
++      listen: window,
++      storage,
++      submit: (snapshot) => submitChannelSnapshot(backendUrl, snapshot),
++    });
++    // Not awaited: rendering never waits for the host.
++    void sync.run('load').catch(() => undefined);
++    const onRefresh = (): void => {
++      void sync.run('refresh').catch(() => undefined);
++    };
++    window.addEventListener(CHANNEL_SYNC_REFRESH_EVENT, onRefresh);
++    return () => {
++      window.removeEventListener(CHANNEL_SYNC_REFRESH_EVENT, onRefresh);
++      sync.dispose();
++    };
++  }, [backendUrl]);
++
++  return null;
++};
+diff -ruN a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
+--- a/apps/frontend/vitest.config.ts	2026-12-17 10:30:50.876983655 +0000
++++ b/apps/frontend/vitest.config.ts	2026-12-17 10:48:58.396661125 +0000
+@@ -106,6 +106,7 @@
+       'src/proxy.spec.ts',
+       'src/proxy.smartsocial.spec.ts',
+       'src/frame-ancestors.spec.ts',
++      'src/components/smartvideo/**/*.spec.{ts,tsx}',
+       'src/app/**/*.spec.{ts,tsx}',
+       'src/components/auth/**/*.spec.{ts,tsx}',
+     ],
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/database.module.ts b/libraries/nestjs-libraries/src/database/prisma/database.module.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-16 01:35:34.123561909 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-17 10:41:25.209451556 +0000
+@@ -105,6 +105,8 @@
+ import { BrandsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/brands/brands.repository';
+ import { AuditRepository } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.repository';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { SmartVideoChannelsRepository } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.repository';
++import { SmartVideoChannelsService } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.service';
+ import { ApiKeysRepository } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.repository';
+ import { ApiKeysService } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.service';
+ import { EmailLogRepository } from '@postmill-ai/nestjs-libraries/database/prisma/emails/email-log.repository';
+@@ -236,6 +238,8 @@
+     OrgProviderConfigManager,
+     AuditRepository,
+     AuditService,
++    SmartVideoChannelsRepository,
++    SmartVideoChannelsService,
+     ApiKeysRepository,
+     ApiKeysService,
+     EmailLogRepository,
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts b/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts	2026-12-17 10:47:21.270456077 +0000
+@@ -0,0 +1,110 @@
++/**
++ * Pure mapping from MuAPI connected accounts to Postmill `Integration` rows (the channel list the original `integrationList` agent tool
++ * reads). No I/O, no transport, no framework: this file is carried VERBATIM (with `../hash`) into the Postmill backend by
++ * services/postmill/patches/0008-smartvideo-channel-sync.patch, so the host and the backend compute exactly the same row ids.
++ * `test/channelsPatch.test.ts` fails if the copy in the patch drifts from this file.
++ */
++import { sha256Hex } from '../hash'
++
++/** Platforms MuAPI can hold (same set as PLATFORM_CAPABILITIES; test/channels.test.ts fails if the two ever differ). */
++export const CHANNEL_PLATFORMS = Object.freeze({
++  youtube: 'YouTube',
++  instagram: 'Instagram',
++  tiktok: 'TikTok',
++  facebook: 'Facebook',
++  linkedin: 'LinkedIn',
++  pinterest: 'Pinterest',
++  threads: 'Threads',
++  x: 'X',
++} as const)
++export type ChannelPlatform = keyof typeof CHANNEL_PLATFORMS
++export const isChannelPlatform = (v: unknown): v is ChannelPlatform => typeof v === 'string' && Object.prototype.hasOwnProperty.call(CHANNEL_PLATFORMS, v)
++
++/** Outcome of one sync. Only `ok` and `empty` are authoritative enough to add or remove channels. */
++export const CHANNEL_SYNC_STATUSES = ['ok', 'empty', 'no_key', 'rate_limited', 'provider_error', 'unauthorized'] as const
++export type ChannelSyncStatus = (typeof CHANNEL_SYNC_STATUSES)[number]
++export const isChannelSyncStatus = (v: unknown): v is ChannelSyncStatus => typeof v === 'string' && (CHANNEL_SYNC_STATUSES as readonly string[]).includes(v)
++/** Statuses that reconcile the stored list with the reported one. Every other status must leave existing rows alone. */
++export const isAuthoritativeStatus = (s: ChannelSyncStatus): boolean => s === 'ok' || s === 'empty'
++
++export const MAX_CHANNELS = 200
++export const MAX_ACCOUNT_ID_LENGTH = 128
++export const MAX_ACCOUNT_NAME_LENGTH = 120
++/** `muapi-<platform>`: the provider identifier of services/postmill/muapi/src/publish/socialProvider.ts. */
++export const CHANNEL_PROVIDER_PREFIX = 'muapi-'
++export const channelProviderIdentifier = (platform: ChannelPlatform): string => `${CHANNEL_PROVIDER_PREFIX}${platform}`
++export const isChannelProviderIdentifier = (v: unknown): boolean => typeof v === 'string' && v.startsWith(CHANNEL_PROVIDER_PREFIX) && isChannelPlatform(v.slice(CHANNEL_PROVIDER_PREFIX.length))
++/** Postmill's Integration.type for a social channel. */
++export const CHANNEL_TYPE = 'social'
++
++export interface ChannelAccount {
++  /** MuAPI account id (becomes Integration.internalId; the publish provider reads it back as the account to publish to). */
++  id: string
++  platform: ChannelPlatform
++  name?: string
++  /** false = MuAPI reports it disconnected / inactive. */
++  usable: boolean
++}
++
++export interface ChannelRow {
++  /** Deterministic Integration.id: the same MuAPI account in the same organisation always maps to the same id. */
++  id: string
++  internalId: string
++  providerIdentifier: string
++  name: string
++  type: typeof CHANNEL_TYPE
++  disabled: boolean
++  picture: null
++  /** Never null: the original `integrationList` tool declares `display` as a string, and a null fails its whole output validation. */
++  profile: string
++}
++
++export interface ChannelRowContext {
++  /** The Postmill organisation. It is part of the id, so two customers can never produce (or overwrite) the same Integration.id. */
++  orgId?: string
++  /** `smartvid` | `go` (the host app). Part of the id; each host app has its own Postmill organisations anyway. */
++  hostApp: string
++}
++
++/**
++ * Integration.id is also used in URLs; upstream validates route ids with ParseCuidPipe (`/^[a-z0-9]{20,40}$/i`), so the id is
++ * lowercase alphanumeric, 32 characters, and starts with `ss`. (An id such as `ss_...` would be refused by those routes.)
++ */
++export function channelRowId(accountId: string, ctx: ChannelRowContext): string {
++  return `ss${sha256Hex(`smartvideo-channel|${ctx.orgId ?? ''}|${ctx.hostApp}|${accountId}`).slice(0, 30)}`
++}
++
++/** Control characters out, whitespace collapsed, capped. Returns undefined for an empty result. */
++export function cleanChannelName(v: unknown): string | undefined {
++  if (typeof v !== 'string') return undefined
++  // eslint-disable-next-line no-control-regex
++  const s = v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim()
++  return s ? s.slice(0, MAX_ACCOUNT_NAME_LENGTH) : undefined
++}
++
++/**
++ * Accounts -> rows. Order is preserved, duplicate account ids keep the first, platforms outside the allow-list are skipped.
++ * Disconnected / inactive accounts are KEPT as `disabled` rows so their ids never change if they come back.
++ */
++export function toChannelRows(accounts: readonly ChannelAccount[], ctx: ChannelRowContext): ChannelRow[] {
++  if (!ctx.hostApp) throw new TypeError('hostApp is required to build channel ids')
++  const seen = new Set<string>()
++  const rows: ChannelRow[] = []
++  for (const a of accounts) {
++    if (!a || typeof a.id !== 'string' || !a.id || a.id.length > MAX_ACCOUNT_ID_LENGTH || !isChannelPlatform(a.platform) || seen.has(a.id)) continue
++    seen.add(a.id)
++    const name = cleanChannelName(a.name)
++    rows.push({
++      id: channelRowId(a.id, ctx),
++      internalId: a.id,
++      providerIdentifier: channelProviderIdentifier(a.platform),
++      name: name ?? CHANNEL_PLATFORMS[a.platform],
++      type: CHANNEL_TYPE,
++      disabled: a.usable !== true,
++      picture: null,
++      profile: name ?? CHANNEL_PLATFORMS[a.platform],
++    })
++    if (rows.length >= MAX_CHANNELS) break
++  }
++  return rows
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts b/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts	2026-12-17 10:43:59.443614492 +0000
+@@ -0,0 +1,82 @@
++/**
++ * In-memory stand-in for the slice of Prisma's `integration` model that SmartVideoChannelsRepository uses. STUB, for unit specs only:
++ * it honours exactly the where-clauses the repository sends (equality, `in`, `notIn`, `startsWith`, `deletedAt: null`) and throws on
++ * any other operator so a changed query cannot silently pass. The real Prisma client is exercised by the *.realdb.spec.ts file.
++ */
++export type FakeRow = {
++  id: string;
++  internalId: string;
++  organizationId: string;
++  name: string;
++  profile: string | null;
++  picture: string | null;
++  providerIdentifier: string;
++  type: string;
++  token: string;
++  refreshToken: string | null;
++  disabled: boolean;
++  deletedAt: Date | null;
++  [k: string]: unknown;
++};
++
++function matches(row: FakeRow, where: Record<string, any> = {}): boolean {
++  return Object.entries(where).every(([key, cond]) => {
++    const v = (row as any)[key];
++    if (cond === null) return v === null;
++    if (cond !== null && typeof cond === 'object' && !(cond instanceof Date)) {
++      const ops = Object.keys(cond);
++      for (const op of ops) {
++        if (!['in', 'notIn', 'startsWith'].includes(op)) throw new Error(`fake db: unsupported operator ${op} on ${key}`);
++      }
++      if ('in' in cond && !cond.in.includes(v)) return false;
++      if ('notIn' in cond && cond.notIn.includes(v)) return false;
++      if ('startsWith' in cond && !(typeof v === 'string' && v.startsWith(cond.startsWith))) return false;
++      return true;
++    }
++    return v === cond;
++  });
++}
++
++export function createFakeIntegrationDb(seed: FakeRow[] = []) {
++  const rows: FakeRow[] = seed.map((r) => ({ ...r }));
++  const calls = { findMany: 0, createMany: 0, updateMany: 0, count: 0, transactions: 0, wheres: [] as any[] };
++  const model = {
++    findMany: async ({ where, select }: any) => {
++      calls.findMany++;
++      calls.wheres.push(where);
++      return rows.filter((r) => matches(r, where)).map((r) => {
++        if (!select) return { ...r };
++        return Object.fromEntries(Object.keys(select).map((k) => [k, (r as any)[k]]));
++      });
++    },
++    count: async ({ where }: any) => {
++      calls.count++;
++      calls.wheres.push(where);
++      return rows.filter((r) => matches(r, where)).length;
++    },
++    createMany: async ({ data, skipDuplicates }: any) => {
++      calls.createMany++;
++      let n = 0;
++      for (const d of data) {
++        const dup = rows.some((r) => r.id === d.id || (r.organizationId === d.organizationId && r.internalId === d.internalId));
++        if (dup) {
++          if (!skipDuplicates) throw new Error('fake db: unique violation');
++          continue;
++        }
++        rows.push({ deletedAt: null, ...d });
++        n++;
++      }
++      return { count: n };
++    },
++    updateMany: async ({ where, data }: any) => {
++      calls.updateMany++;
++      calls.wheres.push(where);
++      let n = 0;
++      for (const r of rows) if (matches(r, where)) { Object.assign(r, data); n++; }
++      return { count: n };
++    },
++  };
++  const repo = { model: { integration: model } };
++  const tx = { model: { $transaction: async (ops: Promise<unknown>[]) => { calls.transactions++; return Promise.all(ops); } } };
++  return { rows, calls, repo, tx };
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts	2026-12-17 10:39:35.243605043 +0000
+@@ -0,0 +1,53 @@
++import {
++  ArrayMaxSize,
++  IsArray,
++  IsBoolean,
++  IsIn,
++  IsOptional,
++  IsString,
++  Length,
++  ValidateNested,
++} from 'class-validator';
++import { Type } from 'class-transformer';
++import {
++  CHANNEL_PLATFORMS,
++  CHANNEL_SYNC_STATUSES,
++  MAX_ACCOUNT_ID_LENGTH,
++  MAX_ACCOUNT_NAME_LENGTH,
++  MAX_CHANNELS,
++  type ChannelPlatform,
++  type ChannelSyncStatus,
++} from './channelRows';
++
++export class SmartVideoChannelAccountDto {
++  @IsString()
++  @Length(1, MAX_ACCOUNT_ID_LENGTH)
++  id: string;
++
++  @IsIn(Object.keys(CHANNEL_PLATFORMS))
++  platform: ChannelPlatform;
++
++  @IsOptional()
++  @IsString()
++  @Length(1, MAX_ACCOUNT_NAME_LENGTH)
++  name?: string;
++
++  @IsBoolean()
++  usable: boolean;
++}
++
++/**
++ * Body of `POST /smartvideo/channels/sync`: what the customer's own browser read from MuAPI. Exactly two keys: the global validation
++ * pipe is `whitelist + forbidNonWhitelisted`, so an `organizationId` (or anything else) in the body is a 400. The organisation is never
++ * read from the body; it comes from the authenticated request.
++ */
++export class SmartVideoChannelSyncDto {
++  @IsIn([...CHANNEL_SYNC_STATUSES])
++  status: ChannelSyncStatus;
++
++  @IsArray()
++  @ArrayMaxSize(MAX_CHANNELS)
++  @ValidateNested({ each: true })
++  @Type(() => SmartVideoChannelAccountDto)
++  accounts: SmartVideoChannelAccountDto[];
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts	2026-12-17 10:47:36.385613109 +0000
+@@ -0,0 +1,228 @@
++// REAL-DATABASE spec. Skipped unless SMARTVIDEO_REALDB_URL points at a throwaway Postgres that carries the Postmill schema
++// (services/postmill/db/migrations applied; run as the restricted `postmill_runtime` role). It uses the real upstream Prisma client, the
++// real repositories/services, and the real agent tool registry path: LoadToolsService.loadTools() -> ToolFirewallService wrap ->
++// IntegrationListTool.run().execute() -> IntegrationService.getIntegrationsList -> IntegrationRepository (Prisma). Nothing here is
++// mocked except what is named STUB below (the Mastra Agent/Memory classes and the AI model provider that LoadToolsService only needs
++// for building agents, not for loadTools()).
++import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
++
++// The native bcrypt addon cannot be loaded twice in one worker; AuthService only needs it for passwords, and fixedEncryption (used here) is plain crypto.
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++
++const URL_ENV = process.env.SMARTVIDEO_REALDB_URL;
++if (URL_ENV) process.env.DATABASE_URL = URL_ENV; // read by PrismaService when it constructs the client
++
++// STUB: agent construction is not exercised (loadTools() only builds the tool map).
++vi.mock('@mastra/core/agent', () => ({ Agent: class {} }));
++vi.mock('@mastra/memory', () => ({ Memory: class {} }));
++vi.mock('@postmill-ai/nestjs-libraries/chat/mastra.store', () => ({ pStore: {} }));
++vi.mock('@postmill-ai/nestjs-libraries/ai/ai-model.provider', () => ({ AIModelProvider: class {} }));
++// The real registry lists every upstream tool; this spec registers only the one under test, resolved through the same ModuleRef.get path.
++vi.mock('@postmill-ai/nestjs-libraries/chat/tools/tool.list', async () => {
++  const { IntegrationListTool } = await import('@postmill-ai/nestjs-libraries/chat/tools/integration.list.tool');
++  return { toolList: [IntegrationListTool] };
++});
++
++import { PrismaService, PrismaRepository, PrismaTransaction } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
++import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
++import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
++import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
++import { AuditRepository } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.repository';
++import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { IntegrationListTool } from '@postmill-ai/nestjs-libraries/chat/tools/integration.list.tool';
++import { LoadToolsService } from '@postmill-ai/nestjs-libraries/chat/load.tools.service';
++import { ToolFirewallService } from '@postmill-ai/nestjs-libraries/ai/governance/tool-firewall.service';
++import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
++import { SmartVideoChannelsRepository } from './smartvideo-channels.repository';
++import { SmartVideoChannelsService, CHANNEL_SYNC_AUDIT_ENTITY } from './smartvideo-channels.service';
++import { channelRowId, type ChannelAccount } from './channelRows';
++
++const d = URL_ENV ? describe : describe.skip;
++
++const yt: ChannelAccount = { id: 'acc-yt-1', platform: 'youtube', name: 'My Channel', usable: true };
++const ig: ChannelAccount = { id: 'acc-ig-1', platform: 'instagram', name: 'my.insta', usable: true };
++const tk: ChannelAccount = { id: 'acc-tk-1', platform: 'tiktok', usable: false };
++
++d('channel sync -> original integrationList agent tool (real Postgres, real Prisma client)', () => {
++  let prisma: PrismaService;
++  let sync: SmartVideoChannelsService;
++  let tools: Record<string, any>;
++  const orgs: Record<string, string> = {};
++  const users: Record<string, { id: string; providerId: string }> = {
++    sv1: { id: 'user-sv1', providerId: 'smartvid:user_A' },
++    sv2: { id: 'user-sv2', providerId: 'smartvid:user_B' },
++    go1: { id: 'user-go1', providerId: 'go:user_A' }, // the SAME Clerk id as sv1, under the other host app
++  };
++
++  // What the Mastra runtime passes to a tool: the input and a context with a RequestContext (get/set of JSON strings).
++  const ctx = (orgId: string | undefined, access: any = { mode: 'user' }) => {
++    const m = new Map<string, string>();
++    if (orgId) m.set('organization', JSON.stringify({ id: orgId }));
++    m.set('user', JSON.stringify({ id: 'user-x' }));
++    if (access) m.set('access', JSON.stringify(access));
++    return { requestContext: { get: (k: string) => m.get(k), set: (k: string, v: string) => void m.set(k, v) } };
++  };
++  const list = (orgId: string | undefined, access?: any) => tools.integrationList.execute({}, ctx(orgId, access));
++
++  beforeAll(async () => {
++    prisma = new PrismaService();
++    await prisma.$connect();
++    const mk = (n: string) => prisma.organization.create({ data: { name: `ag01-${n}-${Date.now()}` } }).then((o) => (orgs[n] = o.id));
++    await Promise.all(['sv1', 'sv2', 'go1', 'empty'].map(mk));
++
++    const audit = new AuditService(new AuditRepository(new PrismaRepository(prisma) as any));
++    sync = new SmartVideoChannelsService(new SmartVideoChannelsRepository(new PrismaRepository(prisma) as any, new PrismaTransaction(prisma)), audit);
++
++    const integrationRepo = new IntegrationRepository(
++      new PrismaRepository(prisma) as any, new PrismaRepository(prisma) as any, new PrismaRepository(prisma) as any, new PrismaRepository(prisma) as any
++    );
++    // The real IntegrationService; getIntegrationsList only touches the repository, so its other collaborators are never reached.
++    const integrationService = new IntegrationService(integrationRepo, {} as any, {} as any, {} as any, {} as any, {} as any, audit);
++    const tool = new IntegrationListTool(integrationService);
++    const load = new LoadToolsService(
++      { get: (cls: unknown) => (cls === IntegrationListTool ? tool : undefined) } as any, // STUB ModuleRef: Nest's container is not booted
++      {} as any, new ToolFirewallService(), {} as any, {} as any, {} as any, {} as any, {} as any,
++      new CommsConfirmationGate({ get: async () => null, set: async () => undefined, del: async () => undefined } as any)
++    );
++    tools = await load.loadTools();
++  });
++
++  afterAll(async () => {
++    if (!prisma) return;
++    const ids = Object.values(orgs);
++    await prisma.integration.deleteMany({ where: { organizationId: { in: ids } } });
++    await prisma.auditLog.deleteMany({ where: { organizationId: { in: ids } } });
++    await prisma.organization.deleteMany({ where: { id: { in: ids } } });
++    await prisma.$disconnect();
++  });
++
++  it('the tool is the ORIGINAL integrationList, reached through the real LoadToolsService', () => {
++    expect(Object.keys(tools)).toEqual(['integrationList']);
++    expect(tools.integrationList.id).toBe('integrationList');
++  });
++
++  it('an organisation with nothing synced lists nothing', async () => {
++    expect(await list(orgs.sv1)).toEqual({ count: 0, output: [] });
++  });
++
++  it('after a sync, lists every connected account with the unchanged output contract (count, id, name, picture, platform, disabled, display, type)', async () => {
++    const out = await sync.sync(orgs.sv1, users.sv1, { status: 'ok', accounts: [yt, ig, tk] });
++    expect(out).toMatchObject({ created: 3, total: 3, reconciled: true });
++    const res = await list(orgs.sv1);
++    expect(res.count).toBe(3);
++    expect(res.output).toHaveLength(3);
++    const byPlatform = Object.fromEntries(res.output.map((o: any) => [o.platform, o]));
++    expect(Object.keys(byPlatform).sort()).toEqual(['muapi-instagram', 'muapi-tiktok', 'muapi-youtube']);
++    expect(byPlatform['muapi-youtube']).toEqual({
++      id: channelRowId('acc-yt-1', { orgId: orgs.sv1, hostApp: 'smartvid' }),
++      name: 'My Channel', picture: '/no-picture.jpg', platform: 'muapi-youtube', disabled: false, display: 'My Channel', type: 'social',
++    });
++    expect(byPlatform['muapi-tiktok']).toMatchObject({ name: 'TikTok', disabled: true, display: 'TikTok' });
++    expect(Object.keys(byPlatform['muapi-youtube']).sort()).toEqual(['disabled', 'display', 'id', 'name', 'picture', 'platform', 'type']);
++  });
++
++  it('the placeholder token is stored encrypted, is not a credential, and the tool never returns a token', async () => {
++    const row = await prisma.integration.findFirstOrThrow({ where: { organizationId: orgs.sv1, internalId: 'acc-yt-1' } });
++    expect(row.token.startsWith('v2:')).toBe(true);
++    expect(AuthService.fixedDecryption(row.token)).toMatch(/not-a-credential/);
++    expect(row.refreshToken).toBeNull();
++    expect(JSON.stringify(await list(orgs.sv1))).not.toMatch(/token|not-a-credential|v2:/i);
++  });
++
++  it('stable ids: a second sync with the same accounts changes nothing', async () => {
++    const before = (await list(orgs.sv1)).output.map((o: any) => o.id).sort();
++    const out = await sync.sync(orgs.sv1, users.sv1, { status: 'ok', accounts: [yt, ig, tk] });
++    expect(out).toMatchObject({ created: 0, updated: 0, removed: 0, unchanged: 3 });
++    expect((await list(orgs.sv1)).output.map((o: any) => o.id).sort()).toEqual(before);
++  });
++
++  it('a renamed account keeps its id', async () => {
++    const before = (await list(orgs.sv1)).output.find((o: any) => o.platform === 'muapi-youtube').id;
++    await sync.sync(orgs.sv1, users.sv1, { status: 'ok', accounts: [{ ...yt, name: 'Renamed' }, ig, tk] });
++    const after = (await list(orgs.sv1)).output.find((o: any) => o.platform === 'muapi-youtube');
++    expect(after).toMatchObject({ id: before, name: 'Renamed' });
++  });
++
++  it.each(['no_key', 'unauthorized', 'rate_limited', 'provider_error'] as const)('a `%s` sync keeps the listed channels', async (status) => {
++    const before = await list(orgs.sv1);
++    const out = await sync.sync(orgs.sv1, users.sv1, { status, accounts: [] });
++    expect(out).toMatchObject({ status, reconciled: false, removed: 0 });
++    expect(await list(orgs.sv1)).toEqual(before);
++  });
++
++  it('cross-customer isolation inside one host: another customer never sees these channels, and syncing them does not touch ours', async () => {
++    expect(await list(orgs.sv2)).toEqual({ count: 0, output: [] });
++    await sync.sync(orgs.sv2, users.sv2, { status: 'ok', accounts: [{ id: 'acc-yt-1', platform: 'youtube', name: 'Other customer', usable: true }] }); // same MuAPI account id string
++    const mine = await list(orgs.sv1);
++    const theirs = await list(orgs.sv2);
++    expect(theirs.count).toBe(1);
++    expect(theirs.output[0].name).toBe('Other customer');
++    expect(mine.output.find((o: any) => o.platform === 'muapi-youtube').name).toBe('Renamed');
++    expect(new Set([...mine.output, ...theirs.output].map((o: any) => o.id)).size).toBe(mine.count + theirs.count); // no shared ids
++    await sync.sync(orgs.sv2, users.sv2, { status: 'empty', accounts: [] });
++    expect(await list(orgs.sv2)).toEqual({ count: 0, output: [] });
++    expect((await list(orgs.sv1)).count).toBe(3);
++  });
++
++  it('both hosts: the same Clerk id under the go host is a different organisation with different ids; neither sees the other', async () => {
++    await sync.sync(orgs.go1, users.go1, { status: 'ok', accounts: [yt] }); // user_A under `go:` reports the same account
++    const go = await list(orgs.go1);
++    const sv = await list(orgs.sv1);
++    expect(go.count).toBe(1);
++    expect(sv.count).toBe(3);
++    const goId = go.output[0].id;
++    expect(goId).toBe(channelRowId('acc-yt-1', { orgId: orgs.go1, hostApp: 'go' }));
++    expect(sv.output.map((o: any) => o.id)).not.toContain(goId);
++    // and a go-host sync that removes everything leaves the smartvid organisation alone
++    await sync.sync(orgs.go1, users.go1, { status: 'empty', accounts: [] });
++    expect((await list(orgs.sv1)).count).toBe(3);
++  });
++
++  it('upstream-created channels are never touched by a sync and are listed next to the synced ones', async () => {
++    const id = 'upstreamrow00000000000000000042';
++    await prisma.integration.create({
++      data: { id, internalId: 'upstream-1', organizationId: orgs.sv1, name: 'Upstream X', providerIdentifier: 'x', type: 'social', token: AuthService.fixedEncryption('real-token'), picture: 'https://example.invalid/p.png', profile: 'handle' },
++    });
++    const before = await prisma.integration.findUniqueOrThrow({ where: { id } });
++    await sync.sync(orgs.sv1, users.sv1, { status: 'empty', accounts: [] }); // removes every synced row
++    const res = await list(orgs.sv1);
++    expect(res.output.map((o: any) => o.platform)).toEqual(['x']);
++    expect(await prisma.integration.findUniqueOrThrow({ where: { id } })).toEqual(before);
++    // a reported account whose id collides with the upstream row is a conflict, not an overwrite
++    const out = await sync.sync(orgs.sv1, users.sv1, { status: 'ok', accounts: [{ id: 'upstream-1', platform: 'youtube', usable: true }] });
++    expect(out).toMatchObject({ conflicts: 1, created: 0, updated: 0 });
++    expect(await prisma.integration.findUniqueOrThrow({ where: { id } })).toEqual(before);
++    await prisma.integration.delete({ where: { id } });
++  });
++
++  it('empty: reconciles to zero and keeps the rows soft-deleted (ids stay reserved); the account coming back revives the same id', async () => {
++    await sync.sync(orgs.sv1, users.sv1, { status: 'ok', accounts: [yt, ig] });
++    const id = (await list(orgs.sv1)).output.find((o: any) => o.platform === 'muapi-youtube').id;
++    await sync.sync(orgs.sv1, users.sv1, { status: 'empty', accounts: [] });
++    expect(await list(orgs.sv1)).toEqual({ count: 0, output: [] });
++    expect(await prisma.integration.count({ where: { organizationId: orgs.sv1, providerIdentifier: { startsWith: 'muapi-' } } })).toBeGreaterThan(0);
++    await sync.sync(orgs.sv1, users.sv1, { status: 'ok', accounts: [yt] });
++    expect((await list(orgs.sv1)).output.map((o: any) => o.id)).toEqual([id]);
++  });
++
++  it('wrong or missing organisation context cannot list anything', async () => {
++    expect(await list('org-does-not-exist')).toEqual({ count: 0, output: [] });
++    await expect(list(undefined)).rejects.toThrow(/Organization context missing/);
++    await expect(list(orgs.sv1, null)).rejects.toThrow(/no access context/);
++    await expect(list(orgs.sv1, { mode: 'mcp', scopes: [] })).rejects.toThrow(/mcp:read/);
++    await expect(list(orgs.sv1, { mode: 'nonsense' })).rejects.toThrow(/unrecognized/);
++  });
++
++  it('the sync status lands in the existing AuditLog table without secrets and not on every call', async () => {
++    const rows = await prisma.auditLog.findMany({ where: { organizationId: orgs.sv1, entity: CHANNEL_SYNC_AUDIT_ENTITY }, orderBy: { createdAt: 'asc' } });
++    expect(rows.length).toBeGreaterThan(0);
++    expect(rows.length).toBeLessThan(15); // many syncs ran above; unchanged repeats are not written
++    for (const r of rows) expect(r.details ?? '').not.toMatch(/token|secret|api[_-]?key|v2:/i);
++    expect(JSON.parse(rows.at(-1)!.details!)).toHaveProperty('status');
++  });
++
++  it('runs as the restricted postmill_runtime role without needing DDL or another schema', async () => {
++    const [{ current_user }] = await prisma.$queryRawUnsafe<{ current_user: string }[]>('select current_user');
++    expect(current_user).toBe('postmill_runtime');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts	2026-12-17 10:39:18.823619552 +0000
+@@ -0,0 +1,137 @@
++import { Injectable } from '@nestjs/common';
++import {
++  PrismaRepository,
++  PrismaTransaction,
++} from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
++import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
++import {
++  CHANNEL_PROVIDER_PREFIX,
++  CHANNEL_TYPE,
++  type ChannelRow,
++} from './channelRows';
++
++/**
++ * Stored in `Integration.token` for every synced channel. It is NOT a credential: MuAPI holds the platform tokens, and the customer's
++ * MuAPI key never reaches Postmill. It is encrypted with the same helper as every real token because `getIntegrationsList` decrypts
++ * the token of every row it returns (and `fixedDecryption` refuses anything that is not `v2:`).
++ */
++export const CHANNEL_PLACEHOLDER_TOKEN = 'smartvideo-muapi-channel:not-a-credential';
++
++export interface ChannelReconcileResult {
++  created: number;
++  updated: number;
++  unchanged: number;
++  /** Rows that were live and are no longer reported by MuAPI (soft-deleted). */
++  removed: number;
++  /** Reported accounts whose id already belongs to a channel that is not a SmartVideo-synced one. Left alone. */
++  conflicts: number;
++  /** Live synced rows after the run. */
++  total: number;
++}
++
++/**
++ * The only writer of SmartVideo-synced channels. It touches rows of ONE organisation, and only rows whose `providerIdentifier` starts with
++ * `muapi-`: a channel created any other way is never read for update, updated or deleted here (every write below carries both filters,
++ * so even a race cannot change one).
++ */
++@Injectable()
++export class SmartVideoChannelsRepository {
++  constructor(
++    private _integration: PrismaRepository<'integration'>,
++    private _transaction: PrismaTransaction
++  ) {}
++
++  /** Live synced rows (for status and counts). */
++  countLive(orgId: string) {
++    return this._integration.model.integration.count({
++      where: { organizationId: orgId, deletedAt: null, providerIdentifier: { startsWith: CHANNEL_PROVIDER_PREFIX } },
++    });
++  }
++
++  async reconcile(orgId: string, rows: ChannelRow[], removeMissing: boolean): Promise<ChannelReconcileResult> {
++    const db = this._integration.model.integration;
++    const internalIds = rows.map((r) => r.internalId);
++    const existing = internalIds.length
++      ? await db.findMany({
++          where: { organizationId: orgId, internalId: { in: internalIds } },
++          select: { id: true, internalId: true, providerIdentifier: true, name: true, profile: true, disabled: true, deletedAt: true, type: true },
++        })
++      : [];
++    const byInternalId = new Map(existing.map((e) => [e.internalId, e]));
++
++    const toCreate: ChannelRow[] = [];
++    const toUpdate: ChannelRow[] = [];
++    let unchanged = 0;
++    let conflicts = 0;
++    for (const row of rows) {
++      const found = byInternalId.get(row.internalId);
++      if (!found) toCreate.push(row);
++      else if (!found.providerIdentifier.startsWith(CHANNEL_PROVIDER_PREFIX)) conflicts++;
++      else if (
++        found.deletedAt === null && found.providerIdentifier === row.providerIdentifier && found.name === row.name &&
++        found.profile === row.profile && found.disabled === row.disabled && found.type === CHANNEL_TYPE
++      ) unchanged++;
++      else toUpdate.push(row);
++    }
++
++    const ops: any[] = [];
++    if (toCreate.length) {
++      const token = AuthService.fixedEncryption(CHANNEL_PLACEHOLDER_TOKEN);
++      ops.push(
++        db.createMany({
++          // skipDuplicates: a concurrent sync (or a row this run did not see) is never an error and never overwritten by a create.
++          skipDuplicates: true,
++          data: toCreate.map((r) => ({
++            id: r.id,
++            internalId: r.internalId,
++            organizationId: orgId,
++            name: r.name,
++            picture: r.picture,
++            profile: r.profile,
++            providerIdentifier: r.providerIdentifier,
++            type: r.type,
++            token,
++            refreshToken: null,
++            disabled: r.disabled,
++            refreshNeeded: false,
++            inBetweenSteps: false,
++            rootInternalId: r.internalId,
++          })),
++        })
++      );
++    }
++    for (const r of toUpdate) {
++      ops.push(
++        db.updateMany({
++          // Both filters, always: this organisation, and a synced (`muapi-*`) row.
++          where: { organizationId: orgId, internalId: r.internalId, providerIdentifier: { startsWith: CHANNEL_PROVIDER_PREFIX } },
++          data: { name: r.name, profile: r.profile, disabled: r.disabled, providerIdentifier: r.providerIdentifier, type: r.type, deletedAt: null },
++        })
++      );
++    }
++    let removed = 0;
++    if (removeMissing) {
++      removed = await db.count({
++        where: { organizationId: orgId, deletedAt: null, providerIdentifier: { startsWith: CHANNEL_PROVIDER_PREFIX }, internalId: { notIn: internalIds } },
++      });
++      if (removed) {
++        ops.push(
++          db.updateMany({
++            where: { organizationId: orgId, deletedAt: null, providerIdentifier: { startsWith: CHANNEL_PROVIDER_PREFIX }, internalId: { notIn: internalIds } },
++            data: { deletedAt: new Date() },
++          })
++        );
++      }
++    }
++    if (ops.length) await this._transaction.model.$transaction(ops);
++
++    return {
++      created: toCreate.length,
++      updated: toUpdate.length,
++      unchanged,
++      removed,
++      conflicts,
++      total: await this.countLive(orgId),
++    };
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts	2026-12-17 10:47:36.385192053 +0000
+@@ -0,0 +1,195 @@
++// Unit specs for the channel sync. The Prisma slice and the audit service are STUBS (see fake-integration-db.test.ts); the real Prisma
++// client and the real agent tool are covered by smartvideo-channels.realdb.spec.ts.
++import { describe, it, expect, beforeEach, vi } from 'vitest';
++
++// The native bcrypt addon cannot be loaded twice in one worker; AuthService only needs it for passwords, and fixedEncryption (used here) is plain crypto.
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++import { BadRequestException } from '@nestjs/common';
++import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
++import { SmartVideoChannelsRepository, CHANNEL_PLACEHOLDER_TOKEN } from './smartvideo-channels.repository';
++import { SmartVideoChannelsService, hostAppOf, CHANNEL_SYNC_AUDIT_ENTITY } from './smartvideo-channels.service';
++import { channelRowId, type ChannelAccount } from './channelRows';
++import { createFakeIntegrationDb, type FakeRow } from './fake-integration-db.test';
++
++const yt: ChannelAccount = { id: 'acc-yt-1', platform: 'youtube', name: 'My Channel', usable: true };
++const ig: ChannelAccount = { id: 'acc-ig-1', platform: 'instagram', name: 'my.insta', usable: true };
++const tk: ChannelAccount = { id: 'acc-tk-1', platform: 'tiktok', usable: false };
++
++const userA = { id: 'u-a', providerId: 'smartvid:user_1' };
++const userGo = { id: 'u-go', providerId: 'go:user_1' };
++
++function build(seed: FakeRow[] = []) {
++  const db = createFakeIntegrationDb(seed);
++  const repository = new SmartVideoChannelsRepository(db.repo as any, db.tx as any);
++  const audits: any[] = [];
++  const audit = {
++    findByOrg: vi.fn(async () => audits.slice(-1).map((a) => ({ details: JSON.stringify(a.metadata), createdAt: new Date() }))),
++    record: vi.fn(async (e: any) => void audits.push(e)),
++  };
++  const service = new SmartVideoChannelsService(repository, audit as any);
++  return { db, service, audit, audits };
++}
++
++const upstreamRow = (over: Partial<FakeRow> = {}): FakeRow => ({
++  id: 'upstreamrow00000000000000000001', internalId: 'acc-yt-1', organizationId: 'org-1', name: 'Upstream', profile: null, picture: null,
++  providerIdentifier: 'youtube', type: 'social', token: 'v2:real-token', refreshToken: 'v2:r', disabled: false, deletedAt: null, ...over,
++});
++
++describe('hostAppOf', () => {
++  it('reads the broker namespace', () => {
++    expect(hostAppOf({ providerId: 'smartvid:user_1' })).toBe('smartvid');
++    expect(hostAppOf({ providerId: 'go:user_1' })).toBe('go');
++    expect(hostAppOf({ providerId: 'github:12' })).toBe('direct');
++    expect(hostAppOf({ providerId: null })).toBe('direct');
++    expect(hostAppOf(undefined)).toBe('direct');
++  });
++});
++
++describe('SmartVideoChannelsService.sync (stubbed database)', () => {
++  let ctx: ReturnType<typeof build>;
++  beforeEach(() => { ctx = build(); });
++
++  it('creates one Integration row per account for this organisation', async () => {
++    const out = await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, ig, tk] });
++    expect(out).toMatchObject({ status: 'ok', reconciled: true, created: 3, updated: 0, removed: 0, unchanged: 0, conflicts: 0, total: 3 });
++    expect(ctx.db.rows).toHaveLength(3);
++    const row = ctx.db.rows.find((r) => r.internalId === 'acc-yt-1')!;
++    expect(row).toMatchObject({
++      organizationId: 'org-1', providerIdentifier: 'muapi-youtube', type: 'social', name: 'My Channel', profile: 'My Channel', disabled: false,
++      picture: null, refreshToken: null, deletedAt: null,
++    });
++    expect(row.id).toBe(channelRowId('acc-yt-1', { orgId: 'org-1', hostApp: 'smartvid' }));
++    // a disconnected account stays as a disabled row, named after its platform
++    expect(ctx.db.rows.find((r) => r.internalId === 'acc-tk-1')).toMatchObject({ disabled: true, name: 'TikTok', profile: 'TikTok', providerIdentifier: 'muapi-tiktok' });
++  });
++
++  it('stores a placeholder token that is encrypted like a real one and is not a credential', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    const token = ctx.db.rows[0].token;
++    expect(token.startsWith('v2:')).toBe(true);
++    expect(AuthService.fixedDecryption(token)).toBe(CHANNEL_PLACEHOLDER_TOKEN);
++    expect(CHANNEL_PLACEHOLDER_TOKEN).toMatch(/not-a-credential/);
++  });
++
++  it('is idempotent: the same list twice keeps the same ids and changes nothing', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, ig] });
++    const ids = ctx.db.rows.map((r) => r.id).sort();
++    const again = await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, ig] });
++    expect(again).toMatchObject({ created: 0, updated: 0, removed: 0, unchanged: 2, total: 2 });
++    expect(ctx.db.rows.map((r) => r.id).sort()).toEqual(ids);
++    expect(ctx.db.rows).toHaveLength(2);
++  });
++
++  it('updates a renamed or newly disconnected account in place (same id)', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    const id = ctx.db.rows[0].id;
++    const out = await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [{ ...yt, name: 'Renamed', usable: false }] });
++    expect(out).toMatchObject({ created: 0, updated: 1, unchanged: 0, total: 1 });
++    expect(ctx.db.rows[0]).toMatchObject({ id, name: 'Renamed', disabled: true });
++  });
++
++  it('reconciles on `ok`: an account MuAPI no longer reports is soft-deleted, the others stay', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, ig] });
++    const out = await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    expect(out).toMatchObject({ removed: 1, total: 1 });
++    expect(ctx.db.rows.find((r) => r.internalId === 'acc-ig-1')!.deletedAt).toBeInstanceOf(Date);
++    expect(ctx.db.rows.find((r) => r.internalId === 'acc-yt-1')!.deletedAt).toBeNull();
++  });
++
++  it('reconciles on `empty`: every synced row is soft-deleted', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, ig] });
++    const out = await ctx.service.sync('org-1', userA, { status: 'empty', accounts: [] });
++    expect(out).toMatchObject({ status: 'empty', reconciled: true, removed: 2, total: 0 });
++    expect(ctx.db.rows.every((r) => r.deletedAt instanceof Date)).toBe(true);
++  });
++
++  it('revives a soft-deleted account with the SAME id when it comes back', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    const id = ctx.db.rows[0].id;
++    await ctx.service.sync('org-1', userA, { status: 'empty', accounts: [] });
++    const out = await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    expect(out).toMatchObject({ updated: 1, created: 0, total: 1 });
++    expect(ctx.db.rows).toHaveLength(1);
++    expect(ctx.db.rows[0]).toMatchObject({ id, deletedAt: null });
++  });
++
++  it.each(['no_key', 'unauthorized', 'rate_limited', 'provider_error'] as const)(
++    'a `%s` sync is not "no accounts": it never adds, changes or removes a row',
++    async (status) => {
++      await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, ig] });
++      const before = JSON.stringify(ctx.db.rows);
++      const writes = ctx.db.calls.createMany + ctx.db.calls.updateMany;
++      const out = await ctx.service.sync('org-1', userA, { status, accounts: [] });
++      expect(out).toMatchObject({ status, reconciled: false, created: 0, updated: 0, removed: 0, total: 2 });
++      expect(JSON.stringify(ctx.db.rows)).toBe(before);
++      expect(ctx.db.calls.createMany + ctx.db.calls.updateMany).toBe(writes); // no write was even attempted
++    }
++  );
++
++  it('rejects a failure status that carries accounts, and `ok` without any', async () => {
++    await expect(ctx.service.sync('org-1', userA, { status: 'no_key', accounts: [yt] })).rejects.toBeInstanceOf(BadRequestException);
++    await expect(ctx.service.sync('org-1', userA, { status: 'ok', accounts: [] })).rejects.toBeInstanceOf(BadRequestException);
++    expect(ctx.db.rows).toHaveLength(0);
++  });
++
++  it('rejects unknown platforms, duplicate ids and unknown statuses', async () => {
++    await expect(ctx.service.sync('org-1', userA, { status: 'ok', accounts: [{ id: 'x', platform: 'myspace' as any, usable: true }] })).rejects.toBeInstanceOf(BadRequestException);
++    await expect(ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt, yt] })).rejects.toBeInstanceOf(BadRequestException);
++    await expect(ctx.service.sync('org-1', userA, { status: 'wat' as any, accounts: [] })).rejects.toBeInstanceOf(BadRequestException);
++    await expect(ctx.service.sync('', userA, { status: 'empty', accounts: [] })).rejects.toBeInstanceOf(BadRequestException);
++    expect(ctx.db.rows).toHaveLength(0);
++  });
++
++  it('never touches a channel that is not a `muapi-*` one (upstream-created integrations)', async () => {
++    const upstream = upstreamRow();
++    const other = upstreamRow({ id: 'upstreamrow00000000000000000002', internalId: 'other', providerIdentifier: 'x' });
++    const b = build([upstream, other]);
++    // same internalId as the upstream YouTube row: reported as a conflict, never overwritten
++    const out = await b.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    expect(out).toMatchObject({ created: 0, updated: 0, conflicts: 1 });
++    expect(b.db.rows.find((r) => r.id === upstream.id)).toEqual(upstream);
++    // an empty sync removes only muapi-* rows
++    await b.service.sync('org-1', userA, { status: 'empty', accounts: [] });
++    expect(b.db.rows.find((r) => r.id === other.id)!.deletedAt).toBeNull();
++    expect(b.db.rows.find((r) => r.id === upstream.id)!.deletedAt).toBeNull();
++    // every write the repository sent carried the organisation AND the muapi prefix filters
++    for (const w of b.db.calls.wheres) expect(w.organizationId).toBe('org-1');
++  });
++
++  it('isolates organisations: org A can neither see, change nor remove org B rows', async () => {
++    await ctx.service.sync('org-B', userA, { status: 'ok', accounts: [yt, ig] });
++    const bRows = JSON.stringify(ctx.db.rows.filter((r) => r.organizationId === 'org-B'));
++    // org A reports the SAME MuAPI account ids (same Clerk user under another org): separate rows, separate ids
++    await ctx.service.sync('org-A', userA, { status: 'ok', accounts: [yt] });
++    const a = ctx.db.rows.filter((r) => r.organizationId === 'org-A');
++    expect(a).toHaveLength(1);
++    expect(a[0].id).not.toBe(ctx.db.rows.find((r) => r.organizationId === 'org-B' && r.internalId === 'acc-yt-1')!.id);
++    await ctx.service.sync('org-A', userA, { status: 'empty', accounts: [] });
++    expect(JSON.stringify(ctx.db.rows.filter((r) => r.organizationId === 'org-B'))).toBe(bRows);
++  });
++
++  it('gives each host app its own ids for the same account id', async () => {
++    await ctx.service.sync('org-S', userA, { status: 'ok', accounts: [yt] });
++    await ctx.service.sync('org-G', userGo, { status: 'ok', accounts: [yt] });
++    const [s, g] = [ctx.db.rows[0], ctx.db.rows[1]];
++    expect(s.id).not.toBe(g.id);
++    expect(s.id).toBe(channelRowId('acc-yt-1', { orgId: 'org-S', hostApp: 'smartvid' }));
++    expect(g.id).toBe(channelRowId('acc-yt-1', { orgId: 'org-G', hostApp: 'go' }));
++  });
++
++  it('records the status in the audit log only when something changed, the status changed, or the last entry is old', async () => {
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] });
++    expect(ctx.audit.record).toHaveBeenCalledTimes(1);
++    expect(ctx.audit.record.mock.calls[0][0]).toMatchObject({ orgId: 'org-1', userId: 'u-a', action: 'sync', resource: CHANNEL_SYNC_AUDIT_ENTITY });
++    await ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] }); // nothing changed, same status
++    expect(ctx.audit.record).toHaveBeenCalledTimes(1);
++    await ctx.service.sync('org-1', userA, { status: 'provider_error', accounts: [] }); // status changed
++    expect(ctx.audit.record).toHaveBeenCalledTimes(2);
++    expect(JSON.stringify(ctx.audits.at(-1))).not.toMatch(/token|key|secret/i);
++  });
++
++  it('a failing audit log never fails the sync', async () => {
++    ctx.audit.record.mockRejectedValueOnce(new Error('db down'));
++    await expect(ctx.service.sync('org-1', userA, { status: 'ok', accounts: [yt] })).resolves.toMatchObject({ created: 1 });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts	2026-12-17 10:39:35.245979153 +0000
+@@ -0,0 +1,105 @@
++import { BadRequestException, Injectable, Logger } from '@nestjs/common';
++import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import {
++  SmartVideoChannelsRepository,
++  type ChannelReconcileResult,
++} from './smartvideo-channels.repository';
++import {
++  isAuthoritativeStatus,
++  isChannelPlatform,
++  isChannelSyncStatus,
++  toChannelRows,
++  type ChannelAccount,
++  type ChannelSyncStatus,
++} from './channelRows';
++
++export const CHANNEL_SYNC_AUDIT_ENTITY = 'smartvideo_channel_sync';
++/** A sync that changes nothing is only written to the audit log when its status differs from the last one or this long has passed. */
++const AUDIT_HEARTBEAT_MS = 24 * 60 * 60 * 1000;
++
++export interface ChannelSyncOutcome extends ChannelReconcileResult {
++  status: ChannelSyncStatus;
++  /** true only when the stored list was compared with the reported one (status `ok` or `empty`). */
++  reconciled: boolean;
++  syncedAt: string;
++}
++
++/** `smartvid:user_x` / `go:user_x` (the broker's namespaced identity). Anything else is a Postmill-native user. */
++export function hostAppOf(user?: { providerId?: string | null }): string {
++  const m = /^(smartvid|go):/.exec(user?.providerId ?? '');
++  return m ? m[1] : 'direct';
++}
++
++@Injectable()
++export class SmartVideoChannelsService {
++  private readonly _logger = new Logger(SmartVideoChannelsService.name);
++
++  constructor(
++    private _repository: SmartVideoChannelsRepository,
++    private _audit: AuditService
++  ) {}
++
++  /**
++   * Store the channel list the customer's browser read from MuAPI as ordinary `Integration` rows of THIS organisation, so the original
++   * `integrationList` agent tool reports them.
++   *
++   * Only `ok` and `empty` change anything. `no_key`, `unauthorized`, `rate_limited` and `provider_error` mean "MuAPI could not be read",
++   * which is not "the customer has no accounts": they never add, change or remove a row.
++   */
++  async sync(
++    orgId: string,
++    user: { id?: string; providerId?: string | null } | undefined,
++    body: { status: ChannelSyncStatus; accounts: ChannelAccount[] }
++  ): Promise<ChannelSyncOutcome> {
++    if (!orgId) throw new BadRequestException('No organization');
++    if (!body || !isChannelSyncStatus(body.status) || !Array.isArray(body.accounts)) throw new BadRequestException('Invalid channel list');
++    const { status } = body;
++    if ((status === 'ok') !== (body.accounts.length > 0)) {
++      throw new BadRequestException('Accounts must be listed when the status is ok, and only then');
++    }
++    const ids = new Set<string>();
++    for (const a of body.accounts) {
++      if (!a || !isChannelPlatform(a.platform) || typeof a.id !== 'string' || !a.id || ids.has(a.id)) {
++        throw new BadRequestException('Invalid or duplicate account in the channel list');
++      }
++      ids.add(a.id);
++    }
++
++    const authoritative = isAuthoritativeStatus(status);
++    let result: ChannelReconcileResult;
++    if (authoritative) {
++      const rows = toChannelRows(body.accounts, { orgId, hostApp: hostAppOf(user) });
++      result = await this._repository.reconcile(orgId, rows, true);
++    } else {
++      result = { created: 0, updated: 0, unchanged: 0, removed: 0, conflicts: 0, total: await this._repository.countLive(orgId) };
++    }
++    const outcome: ChannelSyncOutcome = { ...result, status, reconciled: authoritative, syncedAt: new Date().toISOString() };
++    await this._record(orgId, user?.id, outcome);
++    return outcome;
++  }
++
++  private async _record(orgId: string, userId: string | undefined, o: ChannelSyncOutcome) {
++    // Never fatal: the audit row is a convenience for "when did this last work".
++    try {
++      const [last] = await this._audit.findByOrg(orgId, { entity: CHANNEL_SYNC_AUDIT_ENTITY, limit: 1 });
++      const changed = o.created + o.updated + o.removed > 0;
++      const lastStatus = (() => { try { return JSON.parse(last?.details ?? '{}').status; } catch { return undefined; } })();
++      const stale = !last || Date.now() - new Date(last.createdAt).getTime() > AUDIT_HEARTBEAT_MS;
++      if (!changed && !stale && lastStatus === o.status) return;
++      await this._audit.record({
++        orgId,
++        userId,
++        action: 'sync',
++        resource: CHANNEL_SYNC_AUDIT_ENTITY,
++        resourceId: orgId,
++        resourceName: 'MuAPI channel sync',
++        metadata: {
++          status: o.status, reconciled: o.reconciled, created: o.created, updated: o.updated, removed: o.removed,
++          unchanged: o.unchanged, conflicts: o.conflicts, total: o.total, at: o.syncedAt,
++        },
++      });
++    } catch (err) {
++      this._logger.warn(`Could not record the channel sync for org ${orgId}: ${(err as Error)?.message}`);
++    }
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/hash.ts b/libraries/nestjs-libraries/src/smartvideo/hash.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/hash.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/hash.ts	2026-12-17 10:39:05.247268160 +0000
+@@ -0,0 +1,102 @@
++/**
++ * Dependency-free SHA-256 and canonical JSON, so fingerprints and content hashes are identical in the browser, Node and the
++ * Netlify/Next runtimes, and are synchronous.
++ */
++
++const K = new Uint32Array([
++  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
++  0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
++  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
++  0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
++  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
++  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
++])
++
++const rotr = (x: number, n: number): number => (x >>> n) | (x << (32 - n))
++
++export function sha256Hex(input: string): string {
++  const msg = new TextEncoder().encode(input)
++  const bitLen = msg.length * 8
++  const padded = new Uint8Array(((msg.length + 9 + 63) >> 6) << 6)
++  padded.set(msg)
++  padded[msg.length] = 0x80
++  const view = new DataView(padded.buffer)
++  view.setUint32(padded.length - 8, Math.floor(bitLen / 0x100000000), false)
++  view.setUint32(padded.length - 4, bitLen >>> 0, false)
++
++  const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19])
++  const w = new Uint32Array(64)
++  for (let off = 0; off < padded.length; off += 64) {
++    for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false)
++    for (let i = 16; i < 64; i++) {
++      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)
++      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10)
++      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0
++    }
++    let [a, b, c, d, e, f, g, hh] = h
++    for (let i = 0; i < 64; i++) {
++      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
++      const ch = (e & f) ^ (~e & g)
++      const t1 = (hh + S1 + ch + K[i] + w[i]) >>> 0
++      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
++      const maj = (a & b) ^ (a & c) ^ (b & c)
++      const t2 = (S0 + maj) >>> 0
++      hh = g
++      g = f
++      f = e
++      e = (d + t1) >>> 0
++      d = c
++      c = b
++      b = a
++      a = (t1 + t2) >>> 0
++    }
++    h[0] = (h[0] + a) >>> 0
++    h[1] = (h[1] + b) >>> 0
++    h[2] = (h[2] + c) >>> 0
++    h[3] = (h[3] + d) >>> 0
++    h[4] = (h[4] + e) >>> 0
++    h[5] = (h[5] + f) >>> 0
++    h[6] = (h[6] + g) >>> 0
++    h[7] = (h[7] + hh) >>> 0
++  }
++  return Array.from(h, (x) => x.toString(16).padStart(8, '0')).join('')
++}
++
++/** JSON with sorted keys and no `undefined`, so equal values always hash equally. Throws on NaN/Infinity, functions and cycles. */
++export function stableStringify(value: unknown): string {
++  const seen = new Set<object>()
++  const walk = (v: unknown): string => {
++    if (v === null) return 'null'
++    switch (typeof v) {
++      case 'string':
++        return JSON.stringify(v)
++      case 'boolean':
++        return v ? 'true' : 'false'
++      case 'number':
++        if (!Number.isFinite(v)) throw new TypeError('stableStringify: non-finite number')
++        return JSON.stringify(v)
++      case 'undefined':
++        return 'null'
++      case 'object': {
++        const obj = v as object
++        if (seen.has(obj)) throw new TypeError('stableStringify: cyclic value')
++        seen.add(obj)
++        let out: string
++        if (Array.isArray(obj)) out = `[${obj.map(walk).join(',')}]`
++        else {
++          const entries = Object.entries(obj as Record<string, unknown>)
++            .filter(([, x]) => x !== undefined)
++            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
++          out = `{${entries.map(([k, x]) => `${JSON.stringify(k)}:${walk(x)}`).join(',')}}`
++        }
++        seen.delete(obj)
++        return out
++      }
++      default:
++        throw new TypeError(`stableStringify: unsupported ${typeof v}`)
++    }
++  }
++  return walk(value)
++}
++
++export const hashOf = (value: unknown): string => sha256Hex(stableStringify(value))

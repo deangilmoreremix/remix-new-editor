@@ -634,7 +634,16 @@ export class MuapiClient {
                         new Promise((resolve) => setTimeout(() => resolve(''), 10_000)),
                     ]).catch(() => '');
                     let detail = null;
-                    try { detail = JSON.parse(errText)?.detail ?? null; } catch { /* not JSON */ }
+                    try {
+                        const body = JSON.parse(errText);
+                        detail = body?.detail ?? null;
+                        // The muapi-proxy wraps MuAPI's reply as { error, details }, where `details` is the original body
+                        // as a JSON string (or already an object). Unwrap it so a failed job is recognised as final.
+                        if (detail == null && body?.details != null) {
+                            const inner = typeof body.details === 'string' ? JSON.parse(body.details) : body.details;
+                            detail = inner?.detail ?? null;
+                        }
+                    } catch { /* not JSON */ }
                     const rawReason = typeof detail === 'string' ? detail : (detail?.error?.message || detail?.error || null);
                     const reason = rawReason && typeof rawReason !== 'string' ? JSON.stringify(rawReason) : rawReason;
                     const failed = new Error(reason ? `Generation failed: ${reason}` : `Poll Failed: ${response.status} - ${errText.slice(0, 100)}`);
@@ -1385,6 +1394,24 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        // Everything else the model declares (lyrics, voice_id, speakers, …).
+        for (const [key, schema] of Object.entries(modelInfo?.inputs || {})) {
+            // `model` in a schema is the provider's own version (Suno V5), not our id.
+            if (key === 'model') {
+                finalPayload.model = schema.default ?? schema.enum?.[0];
+                continue;
+            }
+            let value = params[key];
+            if (value === undefined || value === null || value === '') {
+                value = modelInfo.required?.includes(key) ? schema.default : undefined;
+            }
+            if (value === undefined || value === null) continue;
+            if (schema.type === 'array' && typeof value === 'string') {
+                value = value.split(',').map((item) => item.trim()).filter(Boolean);
+            }
+            finalPayload[key] = value;
+        }
+
         try {
              const response = await fetch(this.proxyUrl, {
                  method: 'POST',
@@ -1819,9 +1846,11 @@ export class MuapiClient {
         if (apiMethod) body.apiMethod = apiMethod;
 
         try {
+            // The proxy has no server-side key: it forwards the user's own Muapi
+            // key, so the key header has to go out with every social call.
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: this._getMuapiHeaders(),
                 body: JSON.stringify(body),
                 signal,
             });

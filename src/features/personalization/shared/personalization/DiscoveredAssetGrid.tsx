@@ -16,6 +16,8 @@ import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { C } from './guided/tokens'
 import { BeforeAfterSlider, CHECKERBOARD } from './BeforeAfterSlider'
 import type { AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
+import { AssetFilterBar } from './guided/AssetFilterBar'
+import { NO_ASSET_FILTER, filterAssets, type AssetFilter } from './assetFilters'
 
 const EDIT_WITH_AI = 'Edit with AI'
 const REMOVE_BG = 'Remove BG'
@@ -679,12 +681,38 @@ export function BackgroundRemovalBar({ assets, cutout }: { assets: DiscoveredAss
  * menu instead of five overlays. Advanced Editing keeps the dense tile above. */
 
 const SIMPLE_GROUPS: ReadonlyArray<{ id: string; label: string; categories: readonly DiscoveredAssetCategory[] }> = [
-  { id: 'logos', label: 'Logos', categories: ['logo', 'brand'] },
+  { id: 'logos', label: 'Logos', categories: ['logo'] },
   { id: 'people', label: 'People', categories: ['person', 'team'] },
   { id: 'products', label: 'Products & services', categories: ['product', 'service', 'completed_work'] },
   { id: 'places', label: 'Places', categories: ['storefront', 'office', 'branded_vehicle'] },
+  // Promotional graphics, lifestyle pictures and background images are brand pictures, not logos: they used to be listed under Logos.
+  { id: 'brand', label: 'Brand & promotions', categories: ['brand'] },
   { id: 'other', label: 'Other', categories: ['irrelevant'] },
 ]
+
+const SECTION_LABEL: Record<string, string> = { person: 'Person', logo: 'Logo', products: 'Products', brand: 'Brand', firstFrame: 'First frame', lastFrame: 'Last frame', ctaGraphic: 'Call-to-action graphic' }
+
+/**
+ * What the dense tile showed as five separate badges, reduced to ONE pill on the calm tile (a failed cutout beats an
+ * edit, which beats a section, which beats "Auto") and a detail line in the tile's menu with the rest: where it was
+ * found, how sure the image check was, and why a cutout changed nothing.
+ */
+export function simpleTileFacts(asset: DiscoveredAsset, hasCutout: boolean): { pill?: { text: string; tone?: 'green' | 'dark'; retry?: boolean }; detail: string; title: string } {
+  const bg = asset.bgRemoval
+  const detail = [
+    assetSourceLine(asset),
+    asset.sourceType ? `from ${asset.sourceType.replace(/_/g, ' ').toLowerCase()}` : '',
+    asset.visionAnalysis ? `image check ${Math.round(asset.visionAnalysis.confidence)}% sure${asset.visionAnalysis.summary ? `: ${asset.visionAnalysis.summary}` : ''}` : '',
+    bg?.status === 'skipped' && bg.message ? `background removal: ${bg.message}` : '',
+  ].filter(Boolean).join(' · ')
+  let pill: { text: string; tone?: 'green' | 'dark'; retry?: boolean } | undefined
+  if (hasCutout && bg?.status === 'error') pill = { text: 'Retry', retry: true }
+  else if (asset.videoReady) pill = { text: 'Video ready', tone: 'green' }
+  else if (asset.edited && !hasBgCutout(asset)) pill = { text: 'Edited', tone: 'green' }
+  else if (asset.assignedSection) pill = { text: `In: ${SECTION_LABEL[asset.assignedSection] ?? asset.assignedSection}`, tone: 'dark' }
+  else if (asset.autoAssigned) pill = { text: 'Auto', tone: 'green' }
+  return { pill, detail, title: detail }
+}
 
 function SimpleAssetTile({
   asset, onToggle, onRemove, onCategoryChange, onEdit, onRevert, onRemoveFromSection, cutout, draggable, onDragStart, onDragEnd, onOpen,
@@ -709,6 +737,7 @@ function SimpleAssetTile({
   const cutDone = hasBgCutout(asset)
   const url = discoveredAssetDisplayUrl(asset)
   const label = assetLabel(asset)
+  const facts = simpleTileFacts(asset, Boolean(cutout))
   const item: CSSProperties = {
     display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 0, color: C.text,
     fontSize: 12, fontWeight: 600, padding: '8px 12px', cursor: 'pointer', borderRadius: 8,
@@ -767,6 +796,28 @@ function SimpleAssetTile({
       >
         {asset.selected && <span style={{ fontSize: 12, color: '#041014', fontWeight: 900, lineHeight: 1 }}>✓</span>}
       </button>
+      {facts.pill && (
+        facts.pill.retry ? (
+          <button
+            type="button"
+            data-testid="tile-pill"
+            onClick={(e) => { e.stopPropagation(); cutout?.retry(asset.id) }}
+            aria-label="Retry background removal"
+            title={asset.bgRemoval?.message || 'Background removal failed. Try again.'}
+            style={{ position: 'absolute', top: 38, left: 8, zIndex: 10, maxWidth: 'calc(100% - 16px)', padding: '2px 8px', borderRadius: 999, border: 0, cursor: 'pointer', background: 'rgba(239,91,103,.92)', color: '#fff', fontSize: 10, fontWeight: 800 }}
+          >
+            {facts.pill.text}
+          </button>
+        ) : (
+          <span
+            data-testid="tile-pill"
+            title={facts.title}
+            style={{ position: 'absolute', top: 38, left: 8, zIndex: 10, maxWidth: 'calc(100% - 16px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '2px 8px', borderRadius: 999, background: facts.pill.tone === 'green' ? 'rgba(16,185,129,.92)' : 'rgba(8,11,15,.72)', color: '#fff', fontSize: 10, fontWeight: 800, pointerEvents: 'none' }}
+          >
+            {facts.pill.text}
+          </span>
+        )
+      )}
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setMenu((v) => !v) }}
@@ -781,6 +832,7 @@ function SimpleAssetTile({
         <>
           <div aria-hidden onClick={() => setMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 30 }} />
           <div role="menu" style={{ position: 'absolute', top: 40, right: 6, zIndex: 40, minWidth: 190, padding: 6, borderRadius: 12, background: C.modal, border: `1px solid ${C.borderStrong}`, boxShadow: '0 14px 40px rgba(0,0,0,.55)' }}>
+            {facts.detail && <div data-testid="tile-detail" style={{ padding: '4px 12px 8px', color: C.muted2, fontSize: 11, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{facts.detail}</div>}
             <button type="button" role="menuitem" style={item} onClick={run(onOpen)}>View full screen</button>
             {canEdit && <button type="button" role="menuitem" style={item} aria-label="Edit discovered image" onClick={run(onEdit)}>{EDIT_WITH_AI}</button>}
             {cutout && !asset.rejected && !bgBusy && (
@@ -886,6 +938,7 @@ export function DiscoveredAssetGrid({
   cropLabel,
   pageSize,
   variant = 'default',
+  filterable = false,
 }: {
   assets: DiscoveredAsset[]
   onToggle: (id: string) => void
@@ -913,6 +966,8 @@ export function DiscoveredAssetGrid({
   pageSize?: number
   /** 'simple' is the guided card's calmer presentation; 'default' (Advanced Editing) is unchanged. */
   variant?: 'default' | 'simple'
+  /** Advanced Mode: show the filter bar (kind, quality, shape, size, recommended, see-through) above the pictures. Off by default, so no other mount changes. */
+  filterable?: boolean
 }) {
   const simple = variant === 'simple'
   const [shownPerCategory, setShownPerCategory] = useState<Record<string, number>>({})
@@ -925,7 +980,10 @@ export function DiscoveredAssetGrid({
   const removedCount = assets.filter((a) => a.rejected).length
   // The viewer steps through the assets in the order the grid shows them.
   const orderedCategories: readonly DiscoveredAssetCategory[] = simple ? SIMPLE_GROUPS.flatMap((g) => g.categories) : DISCOVERED_ASSET_CATEGORIES
-  const visible = orderedCategories.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
+  const [filter, setFilter] = useState<AssetFilter>(NO_ASSET_FILTER)
+  // The filter only hides pictures from the list; the bulk actions and the removed count still see every picture.
+  const listed = filterable && !simple ? filterAssets(assets, filter) : assets
+  const visible = orderedCategories.flatMap((cat) => listed.filter((a) => a.category === cat && !a.rejected))
 
   const startDrag = (asset: DiscoveredAsset, e: DragEvent) => {
     // The grid's own zones read the asset id; a caller's handler adds its payload.
@@ -1024,6 +1082,8 @@ export function DiscoveredAssetGrid({
       )}
       {cutout && assets.length > 0 && (simple ? <SimpleBackgroundTools assets={assets} cutout={cutout} /> : <BackgroundRemovalBar assets={assets} cutout={cutout} />)}
 
+      {filterable && !simple && <AssetFilterBar assets={assets} order={DISCOVERED_ASSET_CATEGORIES} value={filter} onChange={setFilter} shown={visible.length} />}
+
       {simple
         ? SIMPLE_GROUPS.map((group) => {
             const items = group.categories.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
@@ -1041,7 +1101,7 @@ export function DiscoveredAssetGrid({
             )
           })
         : DISCOVERED_ASSET_CATEGORIES.map((cat) => {
-            const items = assets.filter((a) => a.category === cat && !a.rejected)
+            const items = listed.filter((a) => a.category === cat && !a.rejected)
             if (items.length === 0) return null
             const catLabel = cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
             return (

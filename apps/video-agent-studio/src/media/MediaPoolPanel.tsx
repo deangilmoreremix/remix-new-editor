@@ -3,17 +3,18 @@ import { useMusicAnalysisCards } from '../audio/intelligence/useMusicAnalysisCar
 import { useT } from '../i18n/locale';
 import type { MediaAsset, MediaAssetRelinkPatch, MediaFolder } from '../editor/types';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useFocusReturn } from '../hooks/useFocusReturn';
 import { useMediaPoolRelink } from './useMediaPoolRelink';
 import { folderPath } from './mediaPoolFormat';
 import { MediaPoolToolbar, type MediaToolbarMenu } from './MediaPoolToolbar';
 import type { SemanticMatch } from './semantic-search/types';
 import { filterMediaAssets, type MediaSortKey, type MediaTypeFilter } from './mediaPoolFilter';
+import { NetworkImportDialog } from './NetworkImportDialog';
 import { MobileUploadDialog } from './MobileUploadDialog';
 import type { MobileUploadRecord } from './mobileUploadApi';
-import { MissingMediaBanner, RelinkAllDialog } from './MediaPoolOverlays';
+import { MissingMediaBanner, MusicModelsNotice, RelinkAllDialog } from './MediaPoolOverlays';
 import {
   MediaPoolDialogs,
+  useMediaListDialogFocus,
   type MediaAssetDeleteState,
   type MediaFolderDeleteState,
   type MediaPromptState,
@@ -26,7 +27,7 @@ import { PoolTranscriptViewer } from './TranscriptViewerDialog';
 import { useTranscriptViewer } from './useTranscriptViewer';
 import { toggleMediaView } from './mediaView';
 import { resolveMediaPoolShortcut } from './mediaPoolShortcutScope';
-import { useMediaPoolFileImport } from './useMediaPoolFileImport';
+import { useMediaPoolFileImport, type ImportMedia } from './useMediaPoolFileImport';
 import type { UseDirectoryImportState } from './useDirectoryImport';
 interface MediaPoolPanelProps {
   semanticScopeId: string;
@@ -36,15 +37,7 @@ interface MediaPoolPanelProps {
   usedAssetIds: ReadonlySet<string>;
   offlineAssetIds: ReadonlySet<string>;
   onAssetLoadError: (asset: MediaAsset) => void;
-  onImport: (
-    file: File,
-    onProgress?: (ratio: number) => void,
-    lifecycle?: {
-      onPlaceholder?: (asset: MediaAsset) => void;
-      onAssetUpdated?: (asset: MediaAsset) => void;
-      onFailure?: (asset: MediaAsset | null, error: unknown) => void;
-    },
-  ) => Promise<MediaAsset>;
+  onImport: ImportMedia;
   onImportMobile: (record: MobileUploadRecord) => Promise<void>;
   directoryImport: UseDirectoryImportState;
   directoryImportError: string | null;
@@ -81,7 +74,7 @@ export function MediaPoolPanel({
   const [error, setError] = useState<string | null>(null);
   const fileImport = useMediaPoolFileImport({ onImport, onMoveAssets, onCreateFolder, setError, t });
   const {
-    inputRef, busy, setBusy, uploadRatio, canPickDirectory,
+    inputRef, busy, setBusy, uploadRatio, scanProgress, normalizationStatus, cancelImport, canPickDirectory,
     pickFiles, pickDirectory, handleDrop,
   } = fileImport;
   const { available: canWatchDirectory, busy: watchBusy, activeWatch, start: startWatch, stop: stopWatch } = directoryImport;
@@ -111,7 +104,8 @@ export function MediaPoolPanel({
   const [assetDeleteState, setAssetDeleteState] = useState<MediaAssetDeleteState | null>(null);
   const [semanticResults, setSemanticResults] = useState<SemanticMatch[] | null>(null);
   const [semanticOpenRequest, setSemanticOpenRequest] = useState(0);
-  const [mobileUploadOpen, setMobileUploadOpen] = useState(false);
+  const [networkScope, setNetworkScope] = useState<string | null>(null);
+  const [phoneScope, setPhoneScope] = useState<string | null>(null);
   const { transcriptEntries, viewerAsset, openTranscriptViewer, closeTranscriptViewer, stepViewer } = useTranscriptViewer(assets);
   const relink = useMediaPoolRelink({
     assets,
@@ -129,7 +123,8 @@ export function MediaPoolPanel({
     pickRelinkFile, relinkFromFolder,
   } = relink;
   const onSemanticResults = useCallback((matches: SemanticMatch[] | null) => setSemanticResults(matches), []);
-  const modalFocus = useFocusReturn();
+  const { modalFocus, poolRef, rememberMediaDialogFocus, closeAssetDelete, closeRelinkAll } = useMediaListDialogFocus(setAssetDeleteState, setShowRelinkAll);
+  const { restore: restoreModalFocus } = modalFocus;
   useEffect(() => {
     if (!assetMenu) setConfirmDeleteId(null);
   }, [assetMenu]);
@@ -244,20 +239,23 @@ export function MediaPoolPanel({
     setAssetDeleteState(null);
     closeAssetMenu(true);
     setConfirmDeleteId(null);
-  }, [closeAssetMenu, onRemoveAsset, onRemoveAssets]);
+    restoreModalFocus();
+  }, [closeAssetMenu, onRemoveAsset, onRemoveAssets, restoreModalFocus]);
 
   const requestRemoveAssets = useCallback((targets: MediaAsset[]) => {
     if (!targets.length || (!onRemoveAsset && !onRemoveAssets)) return;
+    rememberMediaDialogFocus();
     setAssetDeleteState({
       ids: targets.map((asset) => asset.id),
       names: targets.map((asset) => asset.name),
       usedCount: targets.filter((asset) => usedAssetIds.has(asset.id)).length,
     });
     closeAssetMenu();
-  }, [closeAssetMenu, onRemoveAsset, onRemoveAssets, usedAssetIds]);
+  }, [closeAssetMenu, onRemoveAsset, onRemoveAssets, usedAssetIds, rememberMediaDialogFocus]);
 
   const handleMediaPoolKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
+    if (target.closest('.cc-modal-backdrop')) { event.stopPropagation(); return; }
     if (target.closest('input, textarea, select, [contenteditable="true"], [data-music-analysis-control]')) return;
     const shortcut = resolveMediaPoolShortcut(event);
     if (!shortcut) return;
@@ -316,23 +314,17 @@ export function MediaPoolPanel({
   const menuFolder = folderMenuId ? folders.find((folder) => folder.id === folderMenuId) : undefined;
   const menuAssetIds = menuAsset ? assetMenuSelectionIds(menuAsset.id, selected, assets.map((asset) => asset.id)) : [];
   const menuAssets = assets.filter((asset) => menuAssetIds.includes(asset.id));
-  let assetDeleteTitle = '';
-  if (assetDeleteState?.usedCount) {
-    assetDeleteTitle = assetDeleteState.ids.length === 1
-      ? t('此素材正在剪辑中，确定删除吗？')
-      : t('所选素材中有正在剪辑的内容，确定删除吗？');
-  } else if (assetDeleteState) {
-    assetDeleteTitle = t('确定删除所选素材吗？');
-  }
 
   return (
     <div
+      ref={poolRef}
       className="cc-media-pool"
       data-cc-shortcut-surface="media-pool"
       tabIndex={-1}
       onKeyDown={handleMediaPoolKeyDown}
       onPointerDownCapture={(event) => {
-        if (!(event.target as HTMLElement).closest('button, input, select, textarea, [contenteditable="true"], [data-music-analysis-control]')) {
+        // Portals also traverse this React capture handler; exclude modal targets explicitly.
+        if (!(event.target as HTMLElement).closest('.cc-modal-backdrop, button, input, select, textarea, [contenteditable="true"], [data-music-analysis-control]')) {
           event.currentTarget.focus({ preventScroll: true });
         }
       }}
@@ -340,7 +332,7 @@ export function MediaPoolPanel({
       onDrop={(event) => { event.preventDefault(); void handleDrop(event.dataTransfer, currentFolderId); }}
       onContextMenuCapture={(event) => {
         const target = event.target as HTMLElement;
-        if (target.closest('[data-cc-media-asset-id], .cc-folder-card, button, input, select, textarea, label, [data-music-analysis-control]')) return;
+        if (target.closest('.cc-modal-backdrop, [data-cc-media-asset-id], .cc-folder-card, button, input, select, textarea, label, [data-music-analysis-control]')) return;
         event.preventDefault();
         setSelected(new Set());
         setBlankMenuPos({
@@ -361,7 +353,7 @@ export function MediaPoolPanel({
         view={view}
         menu={menu}
         busy={busy || watchBusy}
-        uploadRatio={uploadRatio}
+        normalizationStatus={normalizationStatus} uploadRatio={uploadRatio} scanProgress={scanProgress} onCancelImport={cancelImport} watchProgress={directoryImport.progress}
         canAddSolid={!!onAddSolid}
         semanticOpenRequest={semanticOpenRequest}
         onQueryChange={setQuery}
@@ -370,7 +362,8 @@ export function MediaPoolPanel({
         onPickFolder={canPickDirectory ? () => void pickDirectory(currentFolderId) : undefined}
         onWatchFolder={canWatchDirectory ? () => void startWatch() : undefined} onStopWatch={() => void stopWatch()}
         watchingFolder={activeWatch?.directoryName ?? null} watchBusy={watchBusy}
-        onMobileUpload={(restoreFocus) => { modalFocus.remember(restoreFocus); setMobileUploadOpen(true); }}
+        onNetworkImport={(restoreFocus) => { modalFocus.remember(restoreFocus); setNetworkScope(semanticScopeId); }}
+        onMobileUpload={(restoreFocus) => { modalFocus.remember(restoreFocus); setPhoneScope(semanticScopeId); }}
         onAddSolid={() => onAddSolid?.()}
         onCreateFolder={createFolder}
         onViewChange={() => setView(toggleMediaView)}
@@ -380,7 +373,8 @@ export function MediaPoolPanel({
         onFavoritesChange={() => setFavoritesOnly((value) => !value)}
       />
 
-      <MissingMediaBanner count={missingList.length} onOpen={() => setShowRelinkAll(true)} />
+      <MissingMediaBanner count={missingList.length} onOpen={() => { rememberMediaDialogFocus(); setShowRelinkAll(true); }} onRemoveAll={onRemoveAsset || onRemoveAssets ? () => requestRemoveAssets(missingList) : undefined} />
+      <MusicModelsNotice cards={musicAnalysis} />
 
       {(currentFolder || favoritesOnly || childFolders.length > 0) && <div className="cc-media-breadcrumb">
         <button aria-label={t('返回上级文件夹')} disabled={!currentFolder && !favoritesOnly} onClick={() => {
@@ -455,7 +449,7 @@ export function MediaPoolPanel({
           currentFolderId, view, sort, type, setPosition: setBlankMenuPos,
           paste: onPasteAssets, setSelected,
           openSemanticSearch: () => setSemanticOpenRequest((value) => value + 1),
-          openMobileUpload: () => setMobileUploadOpen(true),
+          openMobileUpload: () => setPhoneScope(semanticScopeId),
           inputRef, createFolder: () => createFolder(() => undefined),
           setView, setSort, setType,
         }}
@@ -468,7 +462,6 @@ export function MediaPoolPanel({
         promptValue={promptValue}
         folderDelete={deleteState}
         assetDelete={assetDeleteState}
-        assetDeleteTitle={assetDeleteTitle}
         onPromptValue={setPromptValue}
         onSubmitPrompt={submitPrompt}
         onClosePrompt={closePrompt}
@@ -479,7 +472,7 @@ export function MediaPoolPanel({
         }}
         onCloseFolderDelete={() => setDeleteState(null)}
         onDeleteAssets={removeAssets}
-        onCloseAssetDelete={() => setAssetDeleteState(null)}
+        onCloseAssetDelete={closeAssetDelete}
       />
 
       <RelinkAllDialog
@@ -488,11 +481,17 @@ export function MediaPoolPanel({
         message={relinkMessage}
         missingAssets={missingList}
         inputRef={directoryInputRef}
-        onClose={() => setShowRelinkAll(false)}
+        onClose={closeRelinkAll}
         onPickFolder={relinkFromFolder}
         onRelink={startRelink}
       />
-      {mobileUploadOpen && <MobileUploadDialog onClose={() => { setMobileUploadOpen(false); modalFocus.restore(); }} onImport={onImportMobile} />}
+      {networkScope === semanticScopeId && <NetworkImportDialog
+        close={() => { setNetworkScope(null); modalFocus.restore(); }}
+        pick={(files) => void pickFiles(files, currentFolderId, true)}
+        directory={canPickDirectory ? () => void pickDirectory(currentFolderId, true) : undefined}
+        receive={(file) => void pickFiles([file], currentFolderId)}
+      />}
+      {phoneScope === semanticScopeId && <MobileUploadDialog onClose={() => { setPhoneScope(null); modalFocus.restore(); }} onImport={onImportMobile} />}
     </div>
   );
 }

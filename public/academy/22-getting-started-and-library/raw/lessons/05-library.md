@@ -71,7 +71,11 @@ Open the Uploads filter, hover a file and press "Use in studio". Pick a studio f
 
 ## What it is
 
-Library (route #/library) is headed "Library" with the line "Everything you have generated and uploaded, in one place". The empty state says "Everything you create in any studio is saved here automatically". It shows a grid of your images, videos and audio clips with filter buttons (All, Images, Videos, Audio, Uploads) that show counts such as "Images · 4", a sort menu (Newest first, Oldest first) and a search box ("Search by prompt or model..."). History is loaded from cloud storage (Supabase) and from this browser, merged without duplicates; when a MuAPI key is saved, MuAPI's own generation history is also folded in on a best-effort basis. The Uploads view is a separate permanent Asset Library of files you uploaded in studios. The old "pexels-media" page now redirects to Library.
+Library (route #/library) is headed "Library" with the line "Everything you have generated and uploaded, in one place". The empty state says "Everything you create in any studio is saved here automatically".
+
+It shows a grid of your images, videos and audio clips. Filter buttons (All, Images, Videos, Audio, Uploads) show counts such as "Images · 4". There is also a sort menu (Newest first, Oldest first) and a search box ("Search by prompt or model...").
+
+History is loaded from cloud storage (Supabase) and from this browser, merged without duplicates. When a MuAPI key is saved, MuAPI's own generation history is also folded in on a best-effort basis. The Uploads view is a separate permanent Asset Library of files you uploaded in studios. The old "pexels-media" page now redirects to Library.
 
 **Best for:** Finding, previewing, downloading and reusing anything you have made or uploaded.
 
@@ -93,12 +97,13 @@ Library (route #/library) is headed "Library" with the line "Everything you have
 - Audio clips play inline with a player.
 - My Video Pages: open and manage your saved landing pages (edit, publish, share, analytics).
 - Create landing page: from the preview of an image or video, build a landing page with it.
+- Thumbnail: add a thumbnail to a result that is already saved. It opens the same Thumbnail drawer the studios use, and the thumbnail then shows on that result.
 
 ## Every feature, one by one
 
 ### Filters and counts
 
-Buttons labelled All, Images, Videos, Audio and Uploads. The first four show a count after loading, for example "Videos · 3". Uploads shows your permanent uploaded files instead of generations.
+Buttons labeled All, Images, Videos, Audio and Uploads. The first four show a count after loading, for example "Videos · 3". Uploads shows your permanent uploaded files instead of generations.
 
 **Why use it:** Narrow a long history.
 
@@ -118,7 +123,7 @@ Type in "Search by prompt or model..." to match the prompt text, model name or t
 
 ### Quick actions
 
-Hover over an item to see four small buttons at the top left: Download, Copy prompt (only if the item has a prompt; shows "Prompt copied"), Save (copies it to Content; shows "Saved to Content") and Delete (asks "Delete this generation? This cannot be undone.").
+Hover over an item to see four small buttons at the top left. Download downloads the item. Copy prompt appears only if the item has a prompt, and it shows "Prompt copied". Save copies the item to Content and shows "Saved to Content". Delete asks "Delete this generation? This cannot be undone."
 
 **Why use it:** Act without opening the item.
 
@@ -148,13 +153,15 @@ The Uploads filter lists files you uploaded in a studio (stored permanently). Ho
 
 ### My Video Pages
 
-The "My Video Pages" button (next to the filters) opens a full-screen window titled "My Video Pages" that lists your saved landing pages. A "+ New page" button starts a new one; each page can be edited, published or unpublished ("Publish" / "Unpublish"), shared with "Copy link", given contacts and checked on Analytics tabs, or removed with "Delete this page". A draft is only visible to you until you publish it. Close the window with the close button, Escape, or by clicking outside it.
+The "My Video Pages" button (next to the filters) opens a full-screen window titled "My Video Pages". It lists your saved landing pages. A "+ New page" button starts a new one.
+
+Each page can be edited, published or unpublished ("Publish" / "Unpublish"), and shared with "Copy link". You can give a page contacts and check it on Analytics tabs. You can also remove it with "Delete this page". A draft is only visible to you until you publish it. A draft page saves itself a moment after your last edit (the label next to the title shows Saving, Saved, or that it could not save and is retrying). A page that is already live never saves by itself: its edits are kept on this device until you press Save or Publish. If the browser closes before you save, the editor offers to restore your unsaved edits next time you open the page. "History" lists the last 20 saves of the page, kept in this browser only, and Restore brings one back (press Save to keep it). On a live page, "Download QR" saves a QR code of the page link as an SVG, made in your browser. A "Schedule" box sits under the title: "Go live at" and "Expires at" are both optional and use your own time zone. Before the start time and after the expiry time the public link shows a plain "not available" page and never the content; this is enforced on the server, not just in your browser. After expiry you can show a short message or send visitors to an https link instead. A badge shows the state: Live, Goes live Tue 3pm, or Expired. A schedule only applies once the page is published, and on a live page it is saved with Save. Close the window with the close button, Escape, or by clicking outside it.
 
 **Why use it:** Manage the shareable video landing pages you made from your results without leaving Library.
 
-**You need:** None to open; a video or picture link or upload to build a page
+**You need:** None to open; a video or picture link or upload to build a page.
 
-**Watch out:** A page only gets a public link after you publish it. Deleting a page also deletes its analytics and the link stops working.
+**Watch out:** A page only gets a public link after you publish it, and only while it is inside its optional go-live and expiry times (outside them the link shows a "not available" page, to you as well). Deleting a page also deletes its analytics and the link stops working.
 
 ### Create landing page
 
@@ -162,9 +169,19 @@ In the detail view of an image or video (click the item), a "Create landing page
 
 **Why use it:** Turn a generated video into a public page with a call to action and lead form.
 
-**You need:** A generated image or video that has a link
+**You need:** A generated image or video that has a link.
 
 **Watch out:** Not available for audio items, which do not open the detail view.
+
+### Add a thumbnail to a saved result
+
+On an image or video card, hover and press the Thumbnail icon, or open the item and press "Add thumbnail" (it reads "Change thumbnail" once one is set). The Thumbnail drawer opens with the result's prompt and shape. Pressing Apply keeps the thumbnail on that result: a video shows it before it plays, and an image shows it in the grid. Removing the thumbnail in the drawer goes back to the result's own picture.
+
+**Why use it:** Give a video you already made a cover, or reuse a result with a better picture, without generating it again.
+
+**You need:** An image or video already in your Library.
+
+**Watch out:** Not offered on audio. Only a hosted (https) picture can be kept: a picture that exists only on your computer is refused with a message. Signed in, the thumbnail is saved to your account and follows you to other browsers; signed out it is saved in this browser only. Generating a new AI thumbnail in the drawer needs the SmartVideo AI plan, as in the studios.
 
 ## How to use it
 
@@ -173,6 +190,7 @@ In the detail view of an image or video (click the item), a "Create landing page
 3. Search or change the sort order if needed.
 4. Hover an item for Download, Copy prompt, Save, Delete; or click it to preview.
 5. In Uploads choose "Use in studio" to reuse a file.
+6. To add a thumbnail to something you already made, hover its card and press the Thumbnail icon (or open it and press Add thumbnail), make the thumbnail in the drawer and press Apply.
 
 ## Inputs
 

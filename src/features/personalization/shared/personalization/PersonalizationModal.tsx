@@ -95,13 +95,18 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { discoveryJobNote } from './discoveryJobNotes'
 import { rolesOfPreview } from './roleSuggestions'
 import { personalizationRunNotice } from './runNotice'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
+import { VideoPracticeAction } from './guided/VideoPracticeAction'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
+import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
 import { OverlayEditor } from './guided/OverlayEditor'
+import { AdvancedRenderPanel } from './guided/AdvancedRenderPanel'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
 import { chaptersFromSettings } from '../../lib/chaptersFromSettings'
@@ -110,8 +115,13 @@ import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
+import { PracticeCallAction } from './guided/PracticeCallAction'
+import { briefingFromLead } from '../../../../lib/smartsales/briefing'
 import { HelpDrawer } from './HelpDrawer'
 import { StockMediaPicker } from './StockMediaPicker'
+import type { StockItem } from '../../../../cinegen/components/edit/stock-media-popup'
+import type { AssetProvenance } from './assetProvenance'
+import type { AudioImport } from './OpenverseAudioPicker'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
 import { applyFinderFilters } from './finderEnhancement'
 import { matchColor } from './finderPalette'
@@ -318,6 +328,8 @@ function UploadZone({
   collapsed = false,
   addLabel = '+ Add more',
   stock = true,
+  onCredit,
+  onAudio,
 }: {
   primary: string
   secondary?: string
@@ -333,6 +345,10 @@ function UploadZone({
   addLabel?: string
   /** Offer the free Pexels / Pixabay picker (needs onUrl). */
   stock?: boolean
+  /** Openverse image picks: the credit line and typed provenance, saved with the asset (see noteImageProvenance). May throw to refuse. */
+  onCredit?: (line: string | null, item: StockItem, provenance?: AssetProvenance) => void
+  /** Offer the free Openverse audio picker here; the imported track is added to the audio mix. */
+  onAudio?: (r: AudioImport) => void | Promise<void>
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = useState(false)
@@ -376,7 +392,7 @@ function UploadZone({
   }, [handleUrlSubmit])
 
   const stockPicker = stock && onUrl ? (
-    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} />
+    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} onCredit={onCredit} audio={Boolean(onAudio)} onAudio={onAudio} />
   ) : null
 
   if (collapsed && !expanded) {
@@ -828,6 +844,14 @@ export default function PersonalizationModal() {
   // step 2 lets the person pick one.
   const hasGuidedWizard = source?.mediaType !== 'prompt-only' || source?.sourceType === 'studio-project'
   const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && hasGuidedWizard
+
+  // Practice selling this video: the business's own id and the saved project row, when this session has them.
+  // Partial test contexts have no loadedProject; the helper omits anything that is not a real id.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm?.id || selectedClientId || ctx.loadedProject?.clientId || null,
+    videoId: ctx.loadedProject?.id || null,
+    businessName: clientForm?.businessName || clientForm?.name || null,
+  })
 
   // Access mode for this session ('anonymous' on the free landing surface).
   // The server remains the authority; this decides which paid/AI affordances
@@ -1484,13 +1508,21 @@ export default function PersonalizationModal() {
       generation.status === 'error' ||
       (generation.status === 'complete' && result?.metadata?.source === 'branded-render'))
 
+  // A branded render started from Advanced Editing ("Render and download (no AI)") keeps the editor on screen, so its progress,
+  // Cancel and any error stay next to the settings (the full-page progress view has no Cancel). When it finishes the result view opens.
+  const brandedRenderInAdvanced =
+    !simpleModeActive &&
+    generation.source === 'branded-render' &&
+    (generation.status === 'generating' || generation.status === 'processing' || generation.status === 'error')
+
   // Advanced Editing is the body: on wide screens the dialog becomes a fixed
   // frame whose panes scroll on their own (see advanced/AdvancedWorkspace.tsx).
   const advancedFrame =
-    !(generation.status === 'complete' && result) &&
+    brandedRenderInAdvanced ||
+    (!(generation.status === 'complete' && result) &&
     generation.status !== 'error' &&
     !personalizationInProgress &&
-    !simpleModeActive
+    !simpleModeActive)
 
   const generateLabel = outputType === 'prompt'
     ? '✦ Personalize Prompt'
@@ -1716,15 +1748,16 @@ export default function PersonalizationModal() {
               eligibleModes={eligibleModes}
               mode={mode}
               setMode={setMode}
+              practiceProfile={practiceProfile}
             />
-          ) : generation.status === 'error' ? (
+          ) : generation.status === 'error' && !brandedRenderInAdvanced ? (
             <ErrorView
               errorMessage={generation.errorMessage}
               retry={generation.failedStage === 'prompt' ? handlePersonalize : retry}
               returnToEditing={returnToEditing}
               stage={generation.failedStage}
             />
-          ) : personalizationInProgress ? (
+          ) : personalizationInProgress && !brandedRenderInAdvanced ? (
             <ProgressView
               status={generation.status}
               progress={generation.progress}
@@ -1964,6 +1997,7 @@ export function ResultView(props: any) {
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
     canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
+    practiceProfile = null,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
@@ -1971,6 +2005,22 @@ export function ResultView(props: any) {
   // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
   const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
   const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Design a thumbnail": opens the app's one free thumbnail designer on this personalized picture (drawn in the browser, no credits).
+  // Offered only for a web address the designer can load; a picture that exists only inside this browser cannot be handed over.
+  const designable = result?.type === 'image' && typeof result?.url === 'string' && /^https:\/\//i.test(result.url)
+  const [thumb, setThumb] = useState<{ busy: boolean; url: string; error: string }>({ busy: false, url: '', error: '' })
+  const designThumbnail = useCallback(async () => {
+    if (!designable) return
+    setThumb((t) => ({ ...t, busy: true, error: '' }))
+    try {
+      // @ts-expect-error plain JS module
+      const { openThumbnailDesigner } = await import('../../../../components/thumbnail-free/designerDialog.js')
+      const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url })
+      setThumb({ busy: false, url: r?.url || '', error: '' })
+    } catch (e) {
+      setThumb({ busy: false, url: '', error: e instanceof Error ? e.message : 'The thumbnail designer could not open.' })
+    }
+  }, [designable, result?.url])
   // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
   const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
   const getShareLink = useCallback(async () => {
@@ -2085,11 +2135,22 @@ export function ResultView(props: any) {
             <button onClick={editInImageStudio} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               Edit in Image Studio
             </button>
+            {designable && (
+              <button type="button" data-testid="pz-design-thumbnail" onClick={designThumbnail} disabled={thumb.busy} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-50">
+                {thumb.busy ? 'Opening…' : 'Design a thumbnail'}
+              </button>
+            )}
             {/* Only offered where publishing is available on this page. */}
             {canPublish && (
               <button onClick={publish} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold" style={{ background: 'transparent', border: `1px solid ${C.cyan}`, color: C.cyan }}>
                 <Share2 size={14} /> Publish
               </button>
+            )}
+            {thumb.error && <span role="alert" data-testid="pz-design-error" className="self-center text-xs text-red-300">{thumb.error}</span>}
+            {thumb.url && (
+              <span data-testid="pz-design-result" className="self-center text-xs" style={{ color: C.muted }}>
+                Thumbnail saved: <a href={thumb.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>open it</a>
+              </span>
             )}
             {!canPublish && publishNote && (
               <span data-testid="pz-publish-note" className="self-center text-xs" style={{ color: C.muted }}>{publishNote}</span>
@@ -2151,6 +2212,8 @@ export function ResultView(props: any) {
               Back to editing
             </button>
           </div>
+          {/* Practice this finished video for the business it was made for. No email, no project change. */}
+          <VideoPracticeAction profile={practiceProfile} />
         </div>
       )}
 
@@ -2251,6 +2314,8 @@ function ConfigurationView(props: any) {
     cropDiscoveredAsset: ctxCropDiscoveredAsset,
     promptNotice,
     updatePreviewComposition: ctxUpdatePreviewComposition,
+    noteImageProvenance: ctxNoteImageProvenance,
+    addOpenverseAudio: ctxAddOpenverseAudio,
   } = useDemoPersonalize()
   const isAuto = (key: AutoFillKey) => Boolean(autoFilledKeys?.has(key))
   // Contexts without the tab API (partial test doubles) still get a working
@@ -2343,10 +2408,14 @@ function ConfigurationView(props: any) {
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     setDiscoveryDepth,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
     applyProfileFact,
+    editProfileFact,
     savedProfile,
     updateClient,
     refreshClients,
@@ -3633,6 +3702,8 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
+                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
+                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}
@@ -3931,7 +4002,7 @@ function ConfigurationView(props: any) {
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
               {access !== 'anonymous' && (
-                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} maxAssets={discoveryMaxAssets} onMaxAssetsChange={setDiscoveryMaxAssets} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               <button data-help="find business assets"
                 type="button"
@@ -3959,6 +4030,9 @@ function ConfigurationView(props: any) {
                   Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
                 </button>
               )}
+              {discoveryStatus === 'discovering' && discoveryJobNote(discoveryJobFlags) && (
+                <p data-testid="discovery-job-note-advanced" className="mt-2 text-[11px]" style={{ color: C.muted }}>{discoveryJobNote(discoveryJobFlags)}</p>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}
@@ -3969,7 +4043,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} onEdit={editProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel
@@ -4119,7 +4193,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Upload one or more photos of the person who should appear in the content.</p>
               </div>
             </div>
-            <UploadZone primary="Add Photos" secondary="Drag & drop or browse" collapsed={assets.identities.length > 0} addLabel="+ Add more photos" onFiles={handleIdentityUpload} multiple disabled={assets.identities.length >= capabilities.maxImages && capabilities.maxImages > 0} onUrl={handleIdentityUrl} urlLabel="Add Photo URL" urlPlaceholder="Paste image URL and press Enter" />
+            <UploadZone primary="Add Photos" secondary="Drag & drop or browse" collapsed={assets.identities.length > 0} addLabel="+ Add more photos" onFiles={handleIdentityUpload} multiple disabled={assets.identities.length >= capabilities.maxImages && capabilities.maxImages > 0} onUrl={handleIdentityUrl} urlLabel="Add Photo URL" urlPlaceholder="Paste image URL and press Enter"  onCredit={ctxNoteImageProvenance} />
             {capabilities.maxImages > 1 && (
               <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>{assets.identities.length} / {capabilities.maxImages} images uploaded</div>
             )}
@@ -4335,7 +4409,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Add products, finished work, locations or service images.</p>
               </div>
             </div>
-            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.products.length > 0} onFiles={handleProductUpload} multiple onUrl={handleProductUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.products.length > 0} onFiles={handleProductUpload} multiple onUrl={handleProductUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} onAudio={ctxAddOpenverseAudio} />
             <div className="asset-label" style={{ marginTop: 13, marginBottom: 8, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted }}>Uploaded Images</div>
             <div className="flex flex-wrap gap-2">
               {assets.products.length > 0 ? (
@@ -4394,7 +4468,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Show SmartVideo what the client&apos;s business and brand look like.</p>
               </div>
             </div>
-            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.brandReferences.length > 0} onFiles={handleBrandRefUpload} multiple onUrl={handleBrandRefUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.brandReferences.length > 0} onFiles={handleBrandRefUpload} multiple onUrl={handleBrandRefUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
             <div className="asset-label" style={{ marginTop: 13, marginBottom: 8, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted }}>Brand Images</div>
             <div className="flex flex-wrap gap-2">
               {assets.brandReferences.length > 0 ? (
@@ -4454,7 +4528,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Control how the personalized video begins.</p>
               </div>
             </div>
-            <UploadZone primary="Upload Image" collapsed={Boolean(assets.firstFrame)} addLabel="Replace image" onFiles={handleFirstFrameUpload} onUrl={handleFirstFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Upload Image" collapsed={Boolean(assets.firstFrame)} addLabel="Replace image" onFiles={handleFirstFrameUpload} onUrl={handleFirstFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
             <div
               className="frame-preview"
               draggable={!!assets.firstFrame}
@@ -4557,7 +4631,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Control how the personalized video ends.</p>
               </div>
             </div>
-            <UploadZone primary="Upload Image" collapsed={Boolean(assets.lastFrame)} addLabel="Replace image" onFiles={handleLastFrameUpload} onUrl={handleLastFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Upload Image" collapsed={Boolean(assets.lastFrame)} addLabel="Replace image" onFiles={handleLastFrameUpload} onUrl={handleLastFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
             <div
               className="frame-preview"
               draggable={!!assets.lastFrame}
@@ -4935,6 +5009,7 @@ function ConfigurationView(props: any) {
           )}
 
           <DiscoveredAssetGrid
+            filterable
             assets={discoveredAssets}
             onToggle={toggleDiscoveredAssetSelection}
             onRemove={rejectDiscoveredAsset}
@@ -5022,7 +5097,7 @@ function ConfigurationView(props: any) {
           }}
         >
           <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 8 }}>CTA Graphic</div>
-          <UploadZone primary="Upload CTA Graphic" secondary="Drag & drop or browse" collapsed={Boolean(assets.ctaGraphic)} addLabel="Replace graphic" onFiles={handleCtaUpload} onUrl={handleCtaUrl} urlLabel="Add CTA URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*" />
+          <UploadZone primary="Upload CTA Graphic" secondary="Drag & drop or browse" collapsed={Boolean(assets.ctaGraphic)} addLabel="Replace graphic" onFiles={handleCtaUpload} onUrl={handleCtaUrl} urlLabel="Add CTA URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
           {assets.ctaGraphic?.url && (
             <div className="mt-3" style={{ maxWidth: 200 }}>
               <ThumbUploaded
@@ -5073,11 +5148,11 @@ function ConfigurationView(props: any) {
           Free browser-based Remotion preview of the personalized composition
           plus the direct on-video overlay editor. Renders only for video and
           image sources, and only when the provider exposes the guided API. */}
-      {(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+      {(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
         <AdvancedOverlaySection source={source} />
       )}
 
-      {!(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+      {!(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
         <div style={{ margin: '16px 0', color: C.muted, fontSize: 12 }}>On-video overlays are available for video and image demos.</div>
       )}
       </AdvancedSectionPanel>
@@ -5490,7 +5565,7 @@ function ConfigurationView(props: any) {
           <AdvancedPreviewColumn>
             {!isFreeDiscovery && <ReadinessChecklist requirements={requirements} onFix={fixRequirement} />}
             {/* The source demo shows here whenever the live preview cannot. */}
-            {!((source?.mediaType === 'video' || source?.mediaType === 'image') && ctxPreviewSettings) && (
+            {!((source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && ctxPreviewSettings) && (
               <>
         {/* Source Demo */}
         <div className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18 }}>
@@ -5566,7 +5641,7 @@ function ConfigurationView(props: any) {
 
               </>
             )}
-            {(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+            {(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
               <AdvancedLivePreview source={source} />
             )}
        {/* ── WHAT SMARTVIDEO WILL USE ─────────────────────────────── */}
@@ -5683,6 +5758,8 @@ function AdvancedOverlaySection({ source }: { source: PersonalizationSource | nu
       <div style={{ marginTop: 16 }}>
         <OverlayEditor inputProps={inputProps} addDesigns />
       </div>
+      {/* Render and download without AI, from Advanced Mode (the same render as Simple Mode step 4). */}
+      <AdvancedRenderPanel inputProps={inputProps} />
     </section>
   )
 }

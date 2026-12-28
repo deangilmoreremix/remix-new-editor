@@ -9,8 +9,8 @@ const BUDGET: Record<string, number> = {
   'components/edit/time-ruler.tsx': 0,
   // [remix] 17: hover-help labels (data-help) on the track controls, added by the Timeline Editor help audit.
   'components/edit/track-row.tsx': 17,
-  // [remix] 65: the Lock / unlock scene control and the speech-clip word and phrase markers were added by the Timeline Editor workflow.
-  'components/edit/clip-card.tsx': 65,
+  // [remix] 70: the Lock / unlock scene control and the speech-clip word and phrase markers were added by the Timeline Editor workflow, and the merge with develop kept both sets of clip-card changes.
+  'components/edit/clip-card.tsx': 70,
   'components/edit/tool-sidebar.tsx': 30,
   // [remix] 123: hover-help labels (data-help) on the Edit left-panel controls, added by the Timeline Editor help audit.
   'components/edit/left-panel.tsx': 123,
@@ -19,9 +19,10 @@ const BUDGET: Record<string, number> = {
   // [remix] 240: the Landing pages tab, Template videos modal and desktop drop-to-track were added to this file after the 220 budget was set.
   'components/edit/timeline-editor.tsx': 240,
   // [remix] 270: Lead Generator / List Builder designs (onAddOverlay takes a design id and reuses the one List Builder a video has) were added after the 260 budget was set.
-  // [remix] 310: the Simple / Advanced workflow bar, undo / redo wiring and scene markers were added after the 270 budget was set.
-  'components/edit/edit-tab.tsx': 310,
-  'lib/editor/playback-engine.ts': 80,
+  // [remix] 315: the Simple / Advanced workflow bar, undo / redo wiring and scene markers, plus the Retarget follow-up clip chooser (#566, #577), were added after the 270 budget was set.
+  'components/edit/edit-tab.tsx': 315,
+  // [remix] 90: playback stops at the end the viewer shows, and the range loop keeps the padded stop (#577) after the 80 budget was set.
+  'lib/editor/playback-engine.ts': 90,
 };
 
 function changedLines(a: string[], b: string[]): number {

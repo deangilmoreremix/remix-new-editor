@@ -1,0 +1,858 @@
+import { BadRequestException, HttpException, Injectable, Logger } from '@nestjs/common';
+import { FileRepository, mediaCategoryFromMime } from '@postmill-ai/nestjs-libraries/database/prisma/file/file.repository';
+import { Organization } from '@prisma/client';
+import { SaveMediaInformationDto } from '@postmill-ai/nestjs-libraries/dtos/file/save.media.information.dto';
+import { StorageService } from '@postmill-ai/nestjs-libraries/database/prisma/storage/storage.service';
+import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
+import { readResponseCapped } from '@postmill-ai/nestjs-libraries/utils/capped-stream';
+import { IStorageAdapter } from '@postmill-ai/nestjs-libraries/upload/upload.interface';
+import { fromBuffer } from '@postmill-ai/nestjs-libraries/upload/file-type.compat';
+import { parsePostmillFileMetadataStream } from '@postmill-ai/nestjs-libraries/media/designer-doc/postmill-file';
+import { DESIGN_IMPORT_MAX_BYTES } from '@postmill-ai/nestjs-libraries/upload/design-import.validation';
+import { Readable } from 'stream';
+
+export interface ImportFromPathResult {
+  buffer: Buffer;
+  fileSize: number;
+}
+
+// NOTE (6.3): `image/svg+xml` is intentionally NOT allowed. Iconify serves icons
+// as raw SVG, and SVG is an active document (it can carry <script>/onload/xlink
+// payloads) served from our own origin — importing it verbatim would be stored
+// XSS. So icon "Save to Files" is a dead path by design: it must be RASTERIZED
+// client-side (SVG → PNG on a canvas) before hitting /files/import, or ingested
+// through a dedicated server-side SVG sanitizer. Do NOT "fix" the dead save by
+// adding 'image/svg+xml' here without one of those in place.
+// The one server-side exception is `rasterizeSvg` on importFromUrl (licensed
+// content-pack downloads): the SVG is rendered to a PNG and only the PNG is stored.
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif',
+  'image/bmp', 'image/tiff', 'video/mp4',
+  // Keep in lockstep with UPLOAD_ALLOWED_MIME_TYPES (helpers/upload-limits.client).
+  'video/webm', 'video/quicktime',
+  'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/ogg', 'audio/webm',
+  'audio/x-m4a', 'audio/aac', 'audio/x-wav',
+  'application/pdf',
+]);
+
+const MAX_IMPORT_SIZE = 512 * 1024 * 1024; // 512 MB
+
+const SVG_RASTER_MAX_EDGE = 2048;
+
+// Canonical display extension per stored MIME (only types with one obvious extension).
+const MIME_EXTENSIONS: Record<string, string[]> = {
+  'image/jpeg': ['jpg', 'jpeg'],
+  'image/png': ['png'],
+  'image/gif': ['gif'],
+  'image/webp': ['webp'],
+  'image/avif': ['avif'],
+  'video/mp4': ['mp4'],
+  'video/webm': ['webm'],
+  'video/quicktime': ['mov'],
+  'audio/mpeg': ['mp3'],
+  'audio/wav': ['wav'],
+  'audio/x-wav': ['wav'],
+  'audio/ogg': ['ogg'],
+  'application/pdf': ['pdf'],
+};
+const KNOWN_EXTENSIONS = new Set([...Object.values(MIME_EXTENSIONS).flat(), 'svg']);
+
+/**
+ * Keep the display name's extension truthful about what was stored: when the
+ * name ends in a known media extension that disagrees with the stored MIME
+ * (e.g. `x.jpg` for a rasterized SVG stored as PNG), swap it. Unknown or
+ * absent extensions are left alone.
+ */
+export function nameMatchingMime(name: string, mime: string): string {
+  const exts = MIME_EXTENSIONS[mime];
+  const match = /\.([a-z0-9]{2,5})$/i.exec(name);
+  if (!exts || !match) return name;
+  const ext = match[1].toLowerCase();
+  if (!KNOWN_EXTENSIONS.has(ext) || exts.includes(ext)) return name;
+  return `${name.slice(0, -ext.length)}${exts[0]}`;
+}
+
+/**
+ * Render an SVG download to PNG (never store the active SVG document). Returns
+ * null when the bytes are not an SVG. The header can be wrong, so sharp's own
+ * format detection is the authority.
+ */
+async function rasterizeSvgBuffer(buffer: Buffer, contentType: string): Promise<Buffer | null> {
+  if (contentType !== 'image/svg+xml' && !buffer.subarray(0, 4096).toString('utf8').includes('<svg')) {
+    return null;
+  }
+  const sharp = (await import('sharp')).default;
+  const meta = await sharp(buffer).metadata().catch(() => null);
+  if (meta?.format !== 'svg') return null;
+  // Render at a density that puts the longest edge near SVG_RASTER_MAX_EDGE
+  // (sharp rasterizes SVG at 72 dpi by default — tiny for icon-sized viewBoxes).
+  const longest = Math.max(meta.width || 0, meta.height || 0) || SVG_RASTER_MAX_EDGE;
+  const density = Math.min(100000, Math.max(1, (72 * SVG_RASTER_MAX_EDGE) / longest)); // sharp caps density at 1e5
+  try {
+    return await sharp(buffer, { density })
+      .resize({ width: SVG_RASTER_MAX_EDGE, height: SVG_RASTER_MAX_EDGE, fit: 'inside', withoutEnlargement: true })
+      .png()
+      .toBuffer();
+  } catch {
+    throw new HttpException('Could not convert the SVG download to an image', 415);
+  }
+}
+
+@Injectable()
+export class FileService {
+  private readonly _logger = new Logger(FileService.name);
+
+  constructor(
+    private _fileRepository: FileRepository,
+    private _storageService: StorageService
+  ) {}
+
+  /**
+   * Permanently delete a file: remove the underlying storage object, then
+   * hard-delete the DB row. This is the lifecycle endpoint for trash emptying.
+   */
+  async deleteFile(org: string, id: string) {
+    const file = await this._fileRepository.getFileById(org, id);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+
+    const adapter = await this._storageService.resolveAdapterForFolder(
+      file.folderId,
+      org
+    );
+
+    try {
+      await adapter.removeFile(file.path);
+    } catch (err) {
+      // Log but continue: the DB row must still be removable even if the
+      // storage object is already gone. This prevents a missing object from
+      // blocking trash emptying.
+      this._logger?.warn?.(
+        `Could not remove storage object for file ${id}: ${(err as Error).message}`
+      );
+    }
+
+    return this._fileRepository.hardDelete(org, id);
+  }
+
+  getFileById(org: string, id: string) {
+    return this._fileRepository.getFileById(org, id);
+  }
+
+  getByIds(org: string, ids: string[]) {
+    return this._fileRepository.getByIds(org, ids);
+  }
+
+  getSubmissionFileByJob(org: string, jobId: string) {
+    return this._fileRepository.findSubmissionFileByJob(org, jobId);
+  }
+
+  hardDeleteFileRecord(org: string, id: string) {
+    return this._fileRepository.hardDelete(org, id);
+  }
+
+  findVideosWithoutThumbnail(org: string, limit: number) {
+    return this._fileRepository.findVideosWithoutThumbnail(org, limit);
+  }
+
+  reclassifyFile(
+    org: string,
+    id: string,
+    type: 'image' | 'audio',
+    mime: string,
+    metadata: unknown,
+  ) {
+    const existing =
+      metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+        ? metadata as Record<string, unknown>
+        : {};
+    return this._fileRepository.reclassifyFile(org, id, type, {
+      ...existing,
+      mime,
+      mimeType: mime,
+    });
+  }
+
+  getFileByPath(org: string, filePath: string) {
+    return this._fileRepository.getFileByPath(org, filePath);
+  }
+
+  getFilesByPaths(org: string, filePaths: string[]) {
+    return this._fileRepository.getFilesByPaths(org, filePaths);
+  }
+
+  async backfillDesignMetadata(org: string) {
+    const stats = { scanned: 0, updated: 0, skipped: 0, failed: 0 };
+    const batchSize = 25;
+    const maxFiles = 100;
+    let cursor: string | undefined;
+
+    while (stats.scanned < maxFiles) {
+      const rows = await this._fileRepository.findDesignFilesForMetadataBackfill(
+        org,
+        Math.min(batchSize, maxFiles - stats.scanned),
+        cursor
+      );
+      if (!rows.length) break;
+      cursor = rows[rows.length - 1].id;
+
+      for (const file of rows) {
+        stats.scanned++;
+        if (file.fileSize > DESIGN_IMPORT_MAX_BYTES) {
+          stats.skipped++;
+          continue;
+        }
+        try {
+          const adapter = await this._storageService.resolveAdapterForFolder(file.folderId, org);
+          const bytes = await adapter.readFile(file.path);
+          const metadata = await parsePostmillFileMetadataStream(Readable.from([bytes]));
+          if (!metadata) throw new Error('Invalid design document metadata');
+
+          const existing =
+            file.metadata && typeof file.metadata === 'object' && !Array.isArray(file.metadata)
+              ? file.metadata as Record<string, unknown>
+              : {};
+          if (Object.entries(metadata).every(([key, value]) => existing[key] === value)) {
+            stats.skipped++;
+            continue;
+          }
+
+          const result = await this._fileRepository.updateFileMetadata(org, file.id, {
+            ...existing,
+            ...metadata,
+          });
+          if (result.count === 1) stats.updated++;
+          else stats.skipped++;
+        } catch (err) {
+          stats.failed++;
+          this._logger.warn(
+            `Design metadata backfill failed for file ${file.id}: ${(err as Error)?.message}`
+          );
+        }
+      }
+
+      if (rows.length < batchSize) break;
+    }
+
+    return stats;
+  }
+
+  async saveFile(
+    org: string,
+    fileName: string,
+    filePath: string,
+    originalName?: string,
+    folderId?: string,
+    fileSize?: number,
+    options?: {
+      internal?: 'design-preview' | 'design-asset' | 'design-submission';
+      source?: string;
+      attribution?: Record<string, unknown>;
+      aiDesigner?: 'reference';
+    }
+  ) {
+    await this._storageService.assertWithinQuota(org, fileSize ?? 0);
+    const ownedFolderId = await this.resolveOwnedFolderId(org, folderId);
+    return this._fileRepository.saveFile(org, fileName, filePath, originalName, ownedFolderId, fileSize, options);
+  }
+
+  getFiles(
+    org: string,
+    page: number,
+    search?: string,
+    folderId?: string,
+    type?: string,
+    tag?: string,
+    sort?: string,
+    order?: string,
+    limit?: number,
+    includeAiDesigner?: boolean
+  ) {
+    return this._fileRepository.getFiles(org, page, search, folderId, type, tag, sort, order, limit, includeAiDesigner);
+  }
+
+  /**
+   * Soft-delete the AI Designer intermediate files owned by a session, except
+   * those still referenced (delivered design docs embed their asset fileIds —
+   * pass them via `keepFileIds`). Reference imports carry no sessionId at
+   * creation (the session does not exist yet), so callers pass the session
+   * config's `referenceFileIds` explicitly; only rows actually stamped
+   * `aiDesigner: 'reference'` match. Best-effort caller: row deletion failures
+   * surface as throws for the caller to log — never block session teardown.
+   */
+  async purgeAiDesignerSessionFiles(
+    orgId: string,
+    sessionId: string,
+    opts: { referenceFileIds?: string[]; keepFileIds?: ReadonlySet<string> } = {}
+  ): Promise<number> {
+    const keep = opts.keepFileIds ?? new Set<string>();
+    const [assets, references] = await Promise.all([
+      this._fileRepository.findAiDesignerSessionAssetFiles(orgId, sessionId),
+      this._fileRepository.findAiDesignerReferenceFiles(
+        orgId,
+        opts.referenceFileIds ?? []
+      ),
+    ]);
+    const ids = [...assets, ...references]
+      .map((f) => f.id)
+      .filter((id) => !keep.has(id));
+    if (!ids.length) return 0;
+    return this._fileRepository.softDeleteMany(orgId, ids);
+  }
+
+  saveMediaInformation(org: string, data: SaveMediaInformationDto) {
+    return this._fileRepository.saveMediaInformation(org, data);
+  }
+
+  async saveRenderedVideoPoster(
+    org: string,
+    data: {
+      id: string;
+      thumbnail: string;
+      generatedPosterUrl: string;
+      thumbnailTimestamp: number;
+      alt?: string | null;
+    },
+  ) {
+    const file = await this._fileRepository.getFileById(org, data.id);
+    if (!file) throw new HttpException('File not found', 404);
+    const metadata =
+      file.metadata && typeof file.metadata === 'object' && !Array.isArray(file.metadata)
+        ? file.metadata as Record<string, unknown>
+        : {};
+    await this._fileRepository.updateFileMetadata(org, data.id, {
+      ...metadata,
+      generatedPosterUrl: data.generatedPosterUrl,
+    });
+    return this._fileRepository.saveMediaInformation(org, {
+      id: data.id,
+      thumbnail: data.thumbnail,
+      thumbnailTimestamp: data.thumbnailTimestamp,
+      alt: data.alt || '',
+    });
+  }
+
+  findInlineAssetByHash(org: string, hash: string) {
+    return this._fileRepository.findInlineAssetByHash(org, hash);
+  }
+
+  async saveGeneratedMedia(
+    org: string,
+    data: {
+      name: string;
+      path: string;
+      type: string;
+      folderId?: string | null;
+      fileSize?: number;
+      metadata?: Record<string, unknown>;
+    },
+  ) {
+    await this._storageService.assertWithinQuota(org, data.fileSize ?? 0);
+    return this._fileRepository.saveGeneratedMedia(org, data);
+  }
+
+  // ── Folder Operations ────────────────────────────────────────
+
+  async createFolder(org: string, data: {
+    name: string;
+    parentId?: string;
+    description?: string;
+    tags?: string[];
+    color?: string;
+    storageProviderId?: string;
+  }) {
+    if (data.parentId) {
+      const parent = await this._fileRepository.getFolder(org, data.parentId);
+      if (!parent) {
+        throw new HttpException('Parent folder not found', 404);
+      }
+    }
+
+    return this._fileRepository.createFolder(org, data);
+  }
+
+  async getFolder(org: string, id: string) {
+    const folder = await this._fileRepository.getFolder(org, id);
+    if (!folder) {
+      throw new HttpException('Folder not found', 404);
+    }
+    return folder;
+  }
+
+  /**
+   * 1.3 — Validate a client-supplied `folderId` belongs to `org`. Returns the
+   * id when owned, otherwise `undefined` (caller falls back to the org's
+   * standard/default folder). Non-throwing so a foreign/bogus id can't 500 a
+   * generate/import; it simply never attaches to a foreign org's folder.
+   */
+  async resolveOwnedFolderId(
+    org: string,
+    folderId?: string | null,
+  ): Promise<string | undefined> {
+    if (!folderId) {
+      return undefined;
+    }
+    const folder = await this._fileRepository.getFolder(org, folderId);
+    return folder ? folderId : undefined;
+  }
+
+  /**
+   * Resolve a "/a/b/c"-style path to a folder id, creating missing segments
+   * (find-or-create per level, org-scoped). Returns null for an empty path.
+   */
+  async resolveFolderPath(org: string, path: string): Promise<string | null> {
+    const segments = path
+      .split('/')
+      .map((s) => s.trim().slice(0, 200))
+      .filter(Boolean)
+      .slice(0, 10);
+    if (segments.length === 0) {
+      return null;
+    }
+
+    let parentId: string | null = null;
+    for (const name of segments) {
+      const existing = await this._fileRepository.findFolderByName(
+        org,
+        name,
+        parentId
+      );
+      if (existing) {
+        parentId = existing.id;
+        continue;
+      }
+      const created = await this._fileRepository.createFolder(org, {
+        name,
+        parentId: parentId ?? undefined,
+      });
+      parentId = created.id;
+    }
+    return parentId;
+  }
+
+  async updateFolder(org: string, id: string, data: {
+    name?: string;
+    description?: string;
+    tags?: string[];
+    color?: string;
+  }) {
+    const folder = await this._fileRepository.getFolder(org, id);
+    if (!folder) {
+      throw new HttpException('Folder not found', 404);
+    }
+    return this._fileRepository.updateFolder(org, id, data);
+  }
+
+  async deleteFolder(org: string, id: string, force = false) {
+    const folder = await this._fileRepository.getFolder(org, id);
+    if (!folder) {
+      throw new HttpException('Folder not found', 404);
+    }
+    if (!force) {
+      const { files, children } =
+        await this._fileRepository.countFolderActiveContents(org, id);
+      if (files > 0 || children > 0) {
+        // BadRequest (not a bare 500) so the message actually reaches the
+        // user's toast.
+        throw new BadRequestException('Folder is not empty');
+      }
+    }
+    // force: FKs are ON DELETE SET NULL — the row's files unfile and its child
+    // folders re-parent to root; the files themselves are never deleted.
+    return this._fileRepository.deleteFolder(org, id);
+  }
+
+  async getFolderTree(org: string) {
+    return this._fileRepository.getFolderTree(org);
+  }
+
+  findFoldersByParent(org: string, parentId: string) {
+    return this._fileRepository.findFoldersByParent(org, parentId);
+  }
+
+  // ── File Operations ────────────────────────────────────
+
+  async moveFile(org: string, fileId: string, folderId: string | null) {
+    const file = await this._fileRepository.getFileById(org, fileId);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+
+    if (folderId) {
+      const folder = await this._fileRepository.getFolder(org, folderId);
+      if (!folder) {
+        throw new HttpException('Folder not found', 404);
+      }
+    }
+
+    const source = await this._storageService.resolveAdapterForFolderWithConfigId(
+      file.folderId,
+      org
+    );
+    const destination =
+      await this._storageService.resolveAdapterForFolderWithConfigId(folderId, org);
+
+    if (source.configId === destination.configId) {
+      return this._fileRepository.moveFile(org, fileId, folderId);
+    }
+
+    return this.#migrateFileBytes(org, file, folderId, source, destination);
+  }
+
+  /**
+   * Cross-provider move: copy the bytes through the adapters and repoint the
+   * row. A read/write failure throws before any DB change, so the file stays
+   * in place; a failed source cleanup afterwards is warn-only (same trade-off
+   * as deleteFile — the row already points at the destination).
+   */
+  async #migrateFileBytes(
+    org: string,
+    file: { id: string; path: string },
+    folderId: string | null,
+    source: { adapter: IStorageAdapter; configId: string | null },
+    destination: { adapter: IStorageAdapter; configId: string | null }
+  ) {
+    let bytes: Buffer;
+    try {
+      bytes = await source.adapter.readFile(file.path);
+    } catch (err) {
+      throw new HttpException(
+        `Could not read the file from its current storage: ${(err as Error).message}`,
+        502
+      );
+    }
+
+    // Same destination-quota gate as the upload paths — a quota rejection
+    // (402/413) propagates before any write or DB change, so the file stays put.
+    await this._storageService.assertWithinProviderQuota(
+      destination.adapter,
+      org,
+      bytes.length,
+      destination.configId
+    );
+
+    // writeBuffer sniffs the MIME from the magic bytes itself — File.type is a
+    // category ('image'), not a MIME, so it is deliberately not passed along.
+    let newPath: string;
+    try {
+      newPath = await destination.adapter.writeBuffer(bytes);
+    } catch (err) {
+      throw new HttpException(
+        `Could not write the file to the destination storage: ${(err as Error).message}`,
+        502
+      );
+    }
+
+    const moved = await this._fileRepository.moveFileWithPath(org, file.id, folderId, newPath);
+
+    try {
+      await source.adapter.removeFile(file.path);
+    } catch (err) {
+      this._logger?.warn?.(
+        `Could not remove source storage object for file ${file.id}: ${(err as Error).message}`
+      );
+    }
+
+    return moved;
+  }
+
+  async bulkDelete(org: string, ids: string[]) {
+    return this._fileRepository.bulkDelete(org, ids);
+  }
+
+  async bulkMove(org: string, ids: string[], folderId: string | null) {
+    if (folderId) {
+      const folder = await this._fileRepository.getFolder(org, folderId);
+      if (!folder) {
+        throw new HttpException('Folder not found', 404);
+      }
+    }
+    if (!ids.length) {
+      return this._fileRepository.bulkMove(org, ids, folderId);
+    }
+
+    // Every file lands on the same destination provider; resolve it once.
+    const destination =
+      await this._storageService.resolveAdapterForFolderWithConfigId(folderId, org);
+
+    // Files already on the destination provider take the batched cheap path;
+    // the rest get their bytes migrated one by one. Per-file failures are
+    // logged and skipped so one bad object doesn't block the rest — the
+    // response keeps the repository's `{ count }` shape (frontend ignores the
+    // body), counting only files that actually moved.
+    const cheapIds: string[] = [];
+    let migrated = 0;
+    for (const id of ids) {
+      const file = await this._fileRepository.getFileById(org, id);
+      if (!file) {
+        this._logger?.warn?.(`bulkMove: file ${id} not found, skipped`);
+        continue;
+      }
+      const source = await this._storageService.resolveAdapterForFolderWithConfigId(
+        file.folderId,
+        org
+      );
+      if (source.configId === destination.configId) {
+        cheapIds.push(id);
+        continue;
+      }
+      try {
+        await this.#migrateFileBytes(org, file, folderId, source, destination);
+        migrated++;
+      } catch (err) {
+        this._logger?.warn?.(
+          `bulkMove: could not move file ${id}: ${(err as Error).message}`
+        );
+      }
+    }
+
+    let moved = 0;
+    if (cheapIds.length) {
+      moved = (await this._fileRepository.bulkMove(org, cheapIds, folderId)).count;
+    }
+    return { count: moved + migrated };
+  }
+
+  searchFiles(org: string, query: string, folderId?: string) {
+    return this._fileRepository.searchFiles(org, query, folderId);
+  }
+
+  async getFilesByFolder(org: string, folderId: string, page: number) {
+    const folder = await this._fileRepository.getFolder(org, folderId);
+    if (!folder) {
+      throw new HttpException('Folder not found', 404);
+    }
+    return this._fileRepository.getFilesByFolder(org, folderId, page);
+  }
+
+  getFolderContents(org: string, folderId: string) {
+    return this._fileRepository.getFolderContents(org, folderId);
+  }
+
+  async updateFileTags(org: string, fileId: string, tags: string[]) {
+    const file = await this._fileRepository.getFileById(org, fileId);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+    return this._fileRepository.updateFileTags(org, fileId, tags);
+  }
+
+  async updateFileDescription(org: string, fileId: string, description: string) {
+    const file = await this._fileRepository.getFileById(org, fileId);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+    return this._fileRepository.updateFileDescription(org, fileId, description);
+  }
+
+  async renameFile(org: string, fileId: string, name: string) {
+    const file = await this._fileRepository.getFileById(org, fileId);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+    return this._fileRepository.renameFile(org, fileId, name);
+  }
+
+  async bulkSave(
+    org: string,
+    items: Array<{ name: string; path: string; originalName?: string; fileSize?: number; folderId?: string }>
+  ) {
+    return Promise.all(
+      items.map(async (item) => {
+        await this._storageService.assertWithinQuota(org, item.fileSize ?? 0);
+        const ownedFolderId = await this.resolveOwnedFolderId(org, item.folderId);
+        return this._fileRepository.saveFile(
+          org,
+          item.name,
+          item.path,
+          item.originalName,
+          ownedFolderId,
+          item.fileSize
+        );
+      })
+    );
+  }
+
+  async softDelete(fileId: string, org: string) {
+    const file = await this._fileRepository.getFileById(org, fileId);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+    return this._fileRepository.softDeleteFile(org, fileId);
+  }
+
+  async restore(fileId: string, org: string) {
+    const file = await this._fileRepository.getFileById(org, fileId);
+    if (!file) {
+      throw new HttpException('File not found', 404);
+    }
+    return this._fileRepository.restoreFile(org, fileId);
+  }
+
+  async getTrashed(org: string) {
+    return this._fileRepository.getTrashedFiles(org);
+  }
+
+  /**
+   * Validate a client-supplied storage path belongs to the org and read the object.
+   * Throws HttpException(400) when the path does not match an org-owned prefix and
+   * HttpException(404) when the object cannot be read.
+   */
+  async importFromPath(
+    orgId: string,
+    filePath: string,
+    folderId?: string | null,
+  ): Promise<ImportFromPathResult> {
+    const prefixes = await this._storageService.getOrgStoragePublicPrefixes(orgId);
+    const matchesPrefix = prefixes.some((prefix) => filePath.startsWith(prefix));
+    if (!matchesPrefix) {
+      throw new HttpException('Invalid storage path', 400);
+    }
+
+    const adapter = await this._storageService.resolveAdapterForFolder(
+      folderId,
+      orgId,
+    );
+    try {
+      const buffer = await adapter.readFile(filePath);
+      await this._storageService.assertWithinQuota(orgId, buffer.length);
+      return { buffer, fileSize: buffer.length };
+    } catch (err) {
+      this._logger.warn(
+        `save-media path probe failed for org=${orgId}: ${(err as Error).message}`
+      );
+      throw new HttpException('Storage object not found', 404);
+    }
+  }
+
+  // ── Import from URL ──────────────────────────────────────────
+
+  async importFromUrl(
+    orgId: string,
+    data: {
+      url: string;
+      name: string;
+      folderId?: string | null;
+      type?: string;
+      source?: string;
+      attribution?: Record<string, unknown>;
+      /**
+       * AI Designer intermediate stamp. `'reference'` is client-settable via
+       * `/files/import` (ImportFromUrlDto); `'asset'` and
+       * `aiDesignerSessionId` are backend-internal — the asset agent stamps
+       * them server-side. Stamped rows are hidden from the default library
+       * listing and purged when the owning session ends.
+       */
+      aiDesigner?: 'asset' | 'reference';
+      aiDesignerSessionId?: string;
+      /**
+       * Backend-internal (not on ImportFromUrlDto): render an SVG download to PNG
+       * instead of rejecting it. Set only for licensed content-pack downloads,
+       * whose format the provider decides.
+       */
+      rasterizeSvg?: boolean;
+    }
+  ) {
+    // 1.3: never trust a client folderId — attach only to a folder the caller's
+    // org owns, else fall back to the org's default folder (null).
+    const ownedFolderId = await this.resolveOwnedFolderId(orgId, data.folderId);
+
+    const { adapter, configId } =
+      await this._storageService.resolveAdapterForFolderWithConfigId(
+        ownedFolderId,
+        orgId
+      );
+
+    const response = await safeFetch(data.url);
+    if (!response.ok) {
+      throw new HttpException(
+        `Could not download the file (source returned ${response.status})`,
+        422
+      );
+    }
+
+    const contentLength = response.headers.get('content-length');
+    if (contentLength) {
+      const size = parseInt(contentLength, 10);
+      if (size > MAX_IMPORT_SIZE) {
+        throw new HttpException('File too large (max 512 MB)', 413);
+      }
+    }
+
+    // 1.6: stream with a running byte cap — content-length is advisory
+    // (absent on chunked, spoofable), so abort mid-transfer rather than
+    // buffering a multi-GB body into a 2 GB-heap backend.
+    let buffer: Buffer;
+    try {
+      buffer = await readResponseCapped(
+        response,
+        MAX_IMPORT_SIZE,
+        'File too large (max 512 MB)',
+      );
+    } catch (e) {
+      throw new HttpException(
+        (e as Error)?.message || 'File too large (max 512 MB)',
+        413,
+      );
+    }
+
+    // Validate the ACTUAL downloaded MIME, not the caller's category hint
+    // (`data.type` is 'photo'/'audio'/… — not a MIME — and would never match).
+    let contentType =
+      (response.headers.get('content-type') || '').split(';')[0].trim() ||
+      'application/octet-stream';
+    if (!ALLOWED_MIME_TYPES.has(contentType)) {
+      // Some sources mislabel the type (e.g. Jamendo serves an MP3 as text/html).
+      // Sniff the real type from the bytes before rejecting.
+      const sniffed = await fromBuffer(buffer);
+      if (sniffed?.mime) contentType = sniffed.mime;
+    }
+    if (data.rasterizeSvg && !ALLOWED_MIME_TYPES.has(contentType)) {
+      const png = await rasterizeSvgBuffer(buffer, contentType);
+      if (png) {
+        buffer = png;
+        contentType = 'image/png';
+      }
+    }
+    if (!ALLOWED_MIME_TYPES.has(contentType)) {
+      throw new HttpException(`File type not allowed: ${contentType}`, 415);
+    }
+    if (buffer.length > MAX_IMPORT_SIZE) {
+      throw new HttpException('File too large (max 512 MB)', 413);
+    }
+
+    // Quota is checked once, against the bytes actually written — a converted
+    // SVG→PNG can be much larger than the download.
+    await this._storageService.assertWithinProviderQuota(
+      adapter,
+      orgId,
+      buffer.length,
+      configId
+    );
+
+    const path = await adapter.writeBuffer(buffer, contentType);
+
+    const fileSize = buffer.length;
+
+    return this._fileRepository.saveGeneratedMedia(orgId, {
+      name: nameMatchingMime(data.name, contentType),
+      path,
+      type: mediaCategoryFromMime(contentType),
+      folderId: ownedFolderId,
+      fileSize,
+      metadata: {
+        ...(data.source ? { source: data.source } : {}),
+        ...(data.attribution ? { attribution: data.attribution } : {}),
+        ...(data.aiDesigner
+          ? {
+              aiDesigner: data.aiDesigner,
+              ...(data.aiDesignerSessionId
+                ? { sessionId: data.aiDesignerSessionId }
+                : {}),
+            }
+          : {}),
+      },
+    });
+  }
+}

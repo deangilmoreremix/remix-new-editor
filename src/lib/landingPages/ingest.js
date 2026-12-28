@@ -23,16 +23,55 @@ export class IngestError extends Error {
   }
 }
 
-async function toBlob(video, fetchImpl) {
+// A host that stalls (sends headers, then no more bytes) must not hold the picker, which waits for this copy, shut forever.
+// The limit is on silence, not on the whole transfer: a big video on a slow line that keeps sending bytes is left alone.
+export const DOWNLOAD_IDLE_TIMEOUT_MS = 60 * 1000;
+// Backstop for a host that trickles bytes forever. It counts from when the host starts sending the video, so connecting and waiting for headers are covered by the idle limit alone.
+export const DOWNLOAD_TOTAL_TIMEOUT_MS = 20 * 60 * 1000;
+
+const BLOCKED = 'Could not copy this video (its host blocks downloads). Download it and upload the file instead.';
+
+async function toBlob(video, fetchImpl, { idleMs = DOWNLOAD_IDLE_TIMEOUT_MS, totalMs = DOWNLOAD_TOTAL_TIMEOUT_MS } = {}) {
   if (video.file) return video.file;
-  let res;
-  try {
-    res = await fetchImpl(video.url);
-  } catch {
-    throw new IngestError('Could not copy this video (its host blocks downloads). Download it and upload the file instead.', 'fetch_blocked');
-  }
-  if (!res.ok) throw new IngestError(`Could not copy this video (HTTP ${res.status}). Expired links must be regenerated or re-uploaded.`, 'fetch_failed');
-  return res.blob();
+  const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
+  let idleTimer; let totalTimer; let giveUp;
+  const expired = new Promise((_, reject) => { giveUp = reject; });
+  const stop = (message) => () => {
+    try { ctl?.abort(); } catch { /* already settled */ }
+    giveUp(new IngestError(`${message} Try again, or download it and upload the file instead.`, 'fetch_timeout'));
+  };
+  const stalled = stop('Copying this video stalled.');
+  const tooSlow = stop('Copying this video is taking too long.');
+  // Every byte that arrives restarts the idle clock.
+  const arm = () => { clearTimeout(idleTimer); idleTimer = setTimeout(stalled, idleMs); };
+  arm();
+  const download = (async () => {
+    let res;
+    try {
+      res = await fetchImpl(video.url, ctl ? { signal: ctl.signal } : undefined);
+    } catch {
+      throw new IngestError(BLOCKED, 'fetch_blocked');
+    }
+    if (!res.ok) throw new IngestError(`Could not copy this video (HTTP ${res.status}). Expired links must be regenerated or re-uploaded.`, 'fetch_failed');
+    arm();
+    totalTimer = setTimeout(tooSlow, totalMs);
+    try {
+      const reader = res.body?.getReader?.();
+      if (!reader) return await res.blob();   // no stream to watch: the idle clock still covers the wait
+      const chunks = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        arm();
+      }
+      return new Blob(chunks, { type: res.headers?.get?.('content-type') || '' });
+    } catch {
+      throw new IngestError(BLOCKED, 'fetch_blocked');   // the connection dropped part-way through the body
+    }
+  })();
+  download.catch(() => {});   // if the deadline wins, a late failure here is not an unhandled rejection
+  try { return await Promise.race([download, expired]); } finally { clearTimeout(idleTimer); clearTimeout(totalTimer); }
 }
 
 /**
@@ -40,12 +79,12 @@ async function toBlob(video, fetchImpl) {
  * @param {object} deps  { upload(File) -> {url}, fetchImpl }
  * @returns {Promise<string>} permanent https URL
  */
-export async function ensurePermanent(video, { upload, fetchImpl = globalThis.fetch } = {}) {
+export async function ensurePermanent(video, { upload, fetchImpl = globalThis.fetch, idleMs, totalMs } = {}) {
   if (!video?.url) throw new IngestError('No video selected', 'no_video');
   if (isPermanentUrl(video.url)) return video.url;
   if (typeof upload !== 'function') throw new IngestError('Upload is not available', 'no_upload');
 
-  const blob = await toBlob(video, fetchImpl);
+  const blob = await toBlob(video, fetchImpl, { idleMs, totalMs });
   if (!blob.size) throw new IngestError('The video file is empty', 'empty');
   if (blob.size > MAX_VIDEO_BYTES) {
     throw new IngestError(`This video is ${Math.round(blob.size / 1048576)}MB; the limit is ${MAX_VIDEO_BYTES / 1048576}MB. Compress it first.`, 'too_large');

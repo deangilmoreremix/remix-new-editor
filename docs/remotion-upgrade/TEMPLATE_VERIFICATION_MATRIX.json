@@ -1,0 +1,2170 @@
+{
+ "generated": "2026-12-17",
+ "registry": {
+  "total": 146,
+  "scenes": 12,
+  "byCategory": {
+   "animated-headline/overlay": 21,
+   "logo-reveal/overlay": 11,
+   "lower-third/overlay": 13,
+   "promo-cta/overlay": 5,
+   "visual-effect/overlay": 14,
+   "other/overlay": 6,
+   "full-scene/overlay": 29,
+   "transition/overlay": 20,
+   "data-visualization/overlay": 15,
+   "logo-reveal/scene": 4,
+   "animated-headline/scene": 6,
+   "promo-cta/scene": 2
+  },
+  "headlines": 27,
+  "transitions": 20,
+  "captionLooks": 32,
+  "captionBuiltin": 5,
+  "captionCapite": 27,
+  "layouts": 5,
+  "aspects": [
+   "16:9",
+   "9:16",
+   "1:1",
+   "4:5"
+  ]
+ },
+ "run": {
+  "designs": 146,
+  "jobs": 1752,
+  "seconds": 669
+ },
+ "assertions": [
+  "renders non-empty (real export still differs from the empty frame)",
+  "tokens resolved (no {{ }} / undefined / null / NaN text)",
+  "no visible text line outside the frame (DOM Range rects, clipped by overflow ancestors, persistent over frame +-10)",
+  "no text cut off by its own container for >=35% of the line (persistent)",
+  "business name not drawn twice as a whole word (glow stacks at one rectangle, handles and domains excluded)",
+  "export still has the composition size",
+  "token substitution: a supplied value reaches the drawn text (designs with textSlots: [] exempt)",
+  "gallery (per slot overlay / intro / outro, real DesignGallery): the design is listed in the correct selector group (overlay never lists scenes; intro/outro list scenes under Full-screen scenes and the rest under On your brand color)",
+  "gallery: the design thumbnail mounts with content, no unresolved token, non-zero size"
+ ],
+ "tally": {
+  "pass": 1752,
+  "fail": 0,
+  "blocked": 0
+ },
+ "before": {
+  "tally": {
+   "pass": 1652,
+   "fail": 37,
+   "blocked": 63
+  },
+  "designAspect": {
+   "pass": 546,
+   "fail": 17,
+   "blocked": 21
+  },
+  "failing": {
+   "rve-popping-text": 3,
+   "shatter-reveal": 12,
+   "community-chat": 4,
+   "rve-blinds-transition": 6,
+   "scene-shatter-reveal": 12
+  }
+ },
+ "designAspectTally": {
+  "pass": 584,
+  "fail": 0,
+  "blocked": 0
+ },
+ "declared": [
+  {
+   "id": "community-chat",
+   "aspect": "16:9",
+   "data": "short",
+   "reason": "business name appears 4 times: a chat room: the room name and the author of the messages are both the business, by design"
+  },
+  {
+   "id": "community-chat",
+   "aspect": "9:16",
+   "data": "short",
+   "reason": "business name appears 4 times: a chat room: the room name and the author of the messages are both the business, by design"
+  },
+  {
+   "id": "community-chat",
+   "aspect": "1:1",
+   "data": "short",
+   "reason": "business name appears 4 times: a chat room: the room name and the author of the messages are both the business, by design"
+  },
+  {
+   "id": "community-chat",
+   "aspect": "4:5",
+   "data": "short",
+   "reason": "business name appears 4 times: a chat room: the room name and the author of the messages are both the business, by design"
+  }
+ ],
+ "gallery": {
+  "overlay": {
+   "cardsShown": 134,
+   "designsChecked": 146,
+   "selectorFailures": [],
+   "thumbnailFailures": []
+  },
+  "intro": {
+   "cardsShown": 146,
+   "designsChecked": 146,
+   "selectorFailures": [],
+   "thumbnailFailures": []
+  },
+  "outro": {
+   "cardsShown": 146,
+   "designsChecked": 146,
+   "selectorFailures": [],
+   "thumbnailFailures": []
+  }
+ },
+ "designs": [
+  {
+   "id": "animated-headline",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lower-third",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "promo-cta",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "visual-effect",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "starfield-warp",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-bounce-drop",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-mask-wipe",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-split-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brush-stroke-reveal",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "text-mask-reveal",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "glitch-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "logo-blur-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "chapter-title",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "bar-chart-anim",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-circular-progress",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-animated-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-popping-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-slide-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "neon-sign",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "shatter-reveal",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "gradient-text-sweep",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "kinetic-word-stack",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scramble-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "typewriter",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "wave-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "eye-reveal",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "social-reel",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "split-screen",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "community-chat",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "pencil-draw",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "four-tone-mono-titler",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "pixel-typewriter-quote",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "pixel-mosaic-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "pourover-drip-fill-gauge",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "pixel-candlestick-ohlc",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "pixel-waterfall-cycle",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "card-flip-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "transition-circle-wipe",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "ink-spread-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "flip-page-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "slide-wipe",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "whip-pan",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "camera-shake",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "line-chart-anim",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "kpi-counter",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "racing-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "character-jumping",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "thinking-bubble",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "wave-hello",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "fireworks-burst",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "loop-grid-wave",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "parallax-pan",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "particle-snow",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-logo-intro",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-lower-thirds",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-kinetic-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-bar-chart-race",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-line-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-captioned-short",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "brito-promo",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-fade-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-glitch-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-scale-rotate",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-spin-reveal",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-logo-typewriter",
+   "category": "logo-reveal",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-bounce-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-bubble-pop-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-cinematic-title-intro",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-floating-bubble-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-pulsing-text",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-title-split",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-typewriter-subtitle",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-text-highlight",
+   "category": "animated-headline",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-quote-card",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-credits-roll",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-notification-pop",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-subscribe-reminder",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-lower-third",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-animated-list",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-countdown-intro",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-area-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-chart-animation",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-comparison-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-donut-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-line-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-pie-chart",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-progress-bars",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-progress-steps",
+   "category": "data-visualization",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-stat-counter",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-countdown-timer",
+   "category": "promo-cta",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-sound-wave",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-grid-pulse",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-gradient-shift",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-geometric-patterns",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-blinds-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-clock-wipe",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-cross-dissolve",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-fade-through-black",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-film-burn",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-iris-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-letterbox-reveal",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-morph-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-pixel-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-push-transition",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-zoom-through",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-card-flip",
+   "category": "transition",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-noise-grain",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-vignette-pulse",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-spotlight-reveal",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-gallery-grid",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-image-carousel",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-image-comparison-slider",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-image-zoom-reveal",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-ken-burns",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-masonry-gallery",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-photo-stack",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-picture-in-picture",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-polaroid-frame",
+   "category": "other",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-rotating-carousel",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-zoom-pulse",
+   "category": "full-scene",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-liquid-wave",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-matrix-rain",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rve-particle-explosion",
+   "category": "visual-effect",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-logo-intro",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-kinetic-text",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-gradient-text-sweep",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-kinetic-word-stack",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-neon-sign",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-shatter-reveal",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-fireworks-burst",
+   "category": "promo-cta",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-typewriter",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-cinematic-title",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-logo-typewriter",
+   "category": "logo-reveal",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-text-highlight",
+   "category": "animated-headline",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "scene-rve-quote-card",
+   "category": "promo-cta",
+   "role": "scene",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "rvt-slide-in-bar",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-clean-bar",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-accent-underline",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-bold-block",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-color-block",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-dark-card",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-kicker-name",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-side-rule",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-soft-pill",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  },
+  {
+   "id": "lib-lt-stack-bars",
+   "category": "lower-third",
+   "role": "overlay",
+   "aspects": {
+    "16:9": "pass",
+    "9:16": "pass",
+    "1:1": "pass",
+    "4:5": "pass"
+   },
+   "failures": [],
+   "blocked": null,
+   "intentNote": null
+  }
+ ]
+}

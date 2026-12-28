@@ -1,10 +1,43 @@
 // EN dictionary (field fragmentation, key = Chinese original text). Data files are exempt from the upper limit of row count.
 // Source: src/transcript/*(TranscriptPanel / TranscriptViews / useTranscript).
 export default {
+  '请核对刚翻译的字幕，原文与译文可能有出入。': 'Please check the last subtitle translation for a possible change in meaning.',
+  '建议复查刚翻译的第 {lines} 条字幕，原意可能有变化。': 'Check translated subtitle lines {lines} for possible changes in meaning.',
+  '文字稿过长，请拆分后重试。': 'The transcript is too long. Split the clip and try again.',
+  '请检查决策服务凭据。': 'Check your decision provider credentials.',
+  '精剪检查未完成，没有修改时间线。': 'Speech review could not finish. The timeline is unchanged.',
+  '口播精剪': 'Review speech',
+  '无法安全剪掉所选内容，请检查片段、锁定和关联状态。': 'Cannot safely remove the selection. Check the clip, track locks and linked items.',
+  '正在检查重复和重说…': 'Checking for repeats and retakes…',
+  '只剪已勾选的片段，可一步撤销。': 'Only checked passages will be removed. Undo in one step.',
+  '未发现需要精剪的内容。': 'No repeats or retakes found.',
+  '将当前片段文字稿发送给所选决策服务': 'Sends this clip’s transcript to your decision provider',
+  '确认剪掉 {count} 段': 'Confirm cuts ({count})',
   '素材文件不可用，请在“我的素材”中重新链接后再转写': 'The media file is unavailable. Relink it in My Media before transcribing.',
   '无法连接转写服务，请检查网络和 AssemblyAI 配置后重试': 'Cannot reach the transcription service. Check the network and AssemblyAI settings, then try again.',
   '本地转写失败：模型未就绪或音频无法处理，请检查模型下载后重试': 'Local transcription failed: the model is unavailable or the audio cannot be processed. Check the model download and try again.',
   '本地转写失败：{detail}': 'Local transcription failed: {detail}',
+  // local-asr / local-asr-readiness — which local engine can run
+  '桌面引擎的模型文件未下载，本次使用浏览器引擎': "The desktop engine's model file is not downloaded; using the browser engine this time",
+  '桌面原生推理不可用，已回退浏览器引擎': 'Native desktop inference is unavailable; fell back to the browser engine',
+  '桌面原生推理（whisper.cpp）未能完成转写：{reason}。回退到浏览器引擎需要 {model} 的 ONNX 模型文件，但尚未下载完整。请到 设置 → 本地模型 → 本地转写 下载该模型后重试。':
+    'Native desktop inference (whisper.cpp) could not finish the transcription: {reason}. Falling back to the browser engine needs the ONNX model files of {model}, which are not fully downloaded. Download the model in Settings → Local models → Local transcription, then try again.',
+  '本地转写模型 {model} 尚未下载：桌面引擎需要的 whisper.cpp 模型文件（GGML）和浏览器引擎需要的 ONNX 模型文件都未就绪。请到 设置 → 本地模型 → 本地转写 下载该模型后再试。':
+    'The local transcription model {model} is not downloaded: neither the whisper.cpp model file (GGML) the desktop engine needs nor the ONNX model files the browser engine needs are ready. Download the model in Settings → Local models → Local transcription, then try again.',
+  '本地转写模型 {model} 的浏览器引擎文件（ONNX）未下载完整或校验失败。请到 设置 → 本地模型 → 本地转写 下载该模型后再试。':
+    'The browser-engine files (ONNX) of the local transcription model {model} are incomplete or failed verification. Download the model in Settings → Local models → Local transcription, then try again.',
+  '本地转写尚未安装任何模型：请到 设置 → 本地模型 → 本地转写 下载一个模型后再试。':
+    'No local transcription model is installed yet. Download one in Settings → Local models → Local transcription, then try again.',
+  // local-asr — failures while the browser engine runs
+  '{stage}失败：{detail}': '{stage} failed: {detail}',
+  '音轨准备': 'Audio track preparation',
+  '音频解码': 'Audio decoding',
+  '模型加载': 'Model loading',
+  '模型推理': 'Model inference',
+  '本地转写模型 {model} 超出了浏览器引擎（wasm）的内存上限。请到 设置 → 本地模型 → 本地转写 改选更小的模型（Base / Small），或开启「桌面原生推理加速」并下载该模型，改由没有此限制的 whisper.cpp 运行。':
+    'The local transcription model {model} ran out of memory in the browser engine (wasm). In Settings → Local models → Local transcription, pick a smaller model (Base / Small), or turn on "Native desktop inference acceleration" and download this model so whisper.cpp, which has no such limit, runs it.',
+  '本地转写模型 {model} 超出了浏览器引擎（wasm）的内存上限。请到 设置 → 本地模型 → 本地转写 改选更小的模型（Base / Small），或改用桌面版，由没有此限制的 whisper.cpp 原生运行。':
+    'The local transcription model {model} ran out of memory in the browser engine (wasm). In Settings → Local models → Local transcription, pick a smaller model (Base / Small), or use the desktop app, which runs it natively with whisper.cpp and has no such limit.',
   // TranscriptPanel — Toolbar and pause pop-up layer
   '停顿': 'Pauses',
   '段落视图': 'Paragraph view',

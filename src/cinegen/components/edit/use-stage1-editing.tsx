@@ -33,6 +33,8 @@ export interface Stage1Params {
   /** the file loaded in the source monitor, whether opened from the media pool or from a timeline clip (null when nothing is loaded) */
   sourceAsset: Asset | null;
   sourceVisible: boolean;
+  /** [remix] told whenever the range loop is switched on or off, so playback can keep running to the loop's end instead of stopping first */
+  onRangeLoop?: (on: boolean) => void;
 }
 
 const RANGE_HINT = 'Timeline in / out: I and O when the timeline is focused, Alt+X clears. Sets the loop and export range.';
@@ -48,7 +50,7 @@ export function pickTargetTrack(tl: Timeline, asset: Pick<Asset, 'type'>, select
 }
 
 export function useStage1Editing(p: Stage1Params) {
-  const { timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed, sourceAsset, sourceVisible } = p;
+  const { timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed, sourceAsset, sourceVisible, onRangeLoop } = p;
   const [marksById, setMarksById] = useState<Record<string, SourceMarks>>({});
   const [rate, setRate] = useState(0);
   const [notice, setNotice] = useState('');
@@ -107,6 +109,7 @@ export function useStage1Editing(p: Stage1Params) {
   const rangeOut = useCallback((t?: number) => setRange((r, d) => setRangeOut(r, t ?? live.current.currentTime, d)), [setRange]);
   const rangeClear = useCallback(() => { if (live.current.timeline.range) { setRange(() => null); say('Range cleared'); } }, [setRange, say]);
   const activeRange = resolveTimelineRange(timeline.range, timeline.duration);
+  useEffect(() => { onRangeLoop?.(loop); return () => onRangeLoop?.(false); }, [loop, onRangeLoop]);
   useEffect(() => { // loop playback inside the range
     if (!loop || !isPlaying) return;
     const to = loopTarget(resolveTimelineRange(live.current.timeline.range, live.current.timeline.duration), currentTime);

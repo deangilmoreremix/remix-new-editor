@@ -146,3 +146,20 @@ describe('planning a bulk run before it starts', () => {
     expect(statusCounts(r)).toMatchObject({ queued: 1, failed: 1 })
   })
 })
+
+describe('a finished prospect is left alone by a second run (campaign review)', () => {
+  it('planBatch skips a complete prospect whose stored result is still valid, and does not skip it on refresh or when the result is gone', async () => {
+    const { planBatch, begin, applyUpdate } = await import('../../research/state.js')
+    const { siteIdentity } = await import('../../research/identity.js')
+    const c = { id: 'a', firstName: 'A', website: 'https://one.example' }
+    let research: any = begin({}, c, { jobId: 'j1', depth: 'quick' }).research
+    research = applyUpdate(research, { contactId: 'a', jobId: 'j1', currentWebsite: c.website, status: 'complete' }).research
+    const entry = { website: c.website, depth: 'quick', fetchedAt: new Date().toISOString(), profile: {} }
+    const cache = (id: string) => (id === siteIdentity(c.website) ? entry : null)
+    const again = planBatch({ contacts: [c], research, depth: 'quick', cache })
+    expect(again.skipped).toEqual([{ contactId: 'a', reason: 'already researched' }]); expect(again.groups).toEqual([])
+    expect(planBatch({ contacts: [c], research, depth: 'quick', cache, refresh: true }).groups).toHaveLength(1)
+    expect(planBatch({ contacts: [c], research, depth: 'quick', cache: () => null }).groups).toHaveLength(1)
+    expect(planBatch({ contacts: [c], research, depth: 'deep', cache }).groups).toHaveLength(1) // a deeper read is a new job
+  })
+})

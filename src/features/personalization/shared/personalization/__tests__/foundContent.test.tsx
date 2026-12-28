@@ -4,7 +4,7 @@ import { act } from 'react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { FoundContentTabs } from '../guided/FoundContentTabs'
 import { FoundBusinessCard } from '../guided/FoundBusinessCard'
-import { DiscoveredAssetGrid } from '../DiscoveredAssetGrid'
+import { DiscoveredAssetGrid, simpleTileFacts } from '../DiscoveredAssetGrid'
 import { isAutoEligible, SIMPLE_AUTO_CATEGORIES } from '../backgroundRemoval/useAutoCutout'
 import { requestFullscreenOnce, rememberFullscreenDeclined, resetFullscreenAsk, useFullscreenRequest } from '../modalFullscreen'
 import { resetPlanSelection, getPlanSelection } from '../planUiStore'
@@ -65,6 +65,73 @@ describe('FoundContentTabs', () => {
     expect(screen.getByText(/Same day/)).toBeTruthy()
   })
 
+  it('shows a product’s benefits after its features, as the page worded them', () => {
+    const p = { ...profile, products: [{ name: 'Green tea', features: ['Origin: Uji'], benefits: ['Low caffeine', 'Sourced from one farm'], source_url: S }], services: [] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.getByText(/Origin: Uji · Low caffeine · Sourced from one farm/)).toBeTruthy()
+  })
+
+  it('says when an item’s own page publishes a demo video, and names the season an offer’s words state', () => {
+    const p = { ...profile, products: [{ name: 'Green tea', video_urls: ['https://tea.example/demo.mp4'], source_url: S }], services: [{ name: 'Tasting', video_urls: ['https://www.youtube.com/embed/x'], source_url: S }],
+      offers: [{ text: 'Winter warm-up: 10% off', season: 'winter', source_url: S, valid_until: '2099-01-01' }] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.getAllByText(/demo video on its page/).length).toBe(2)
+    expect(screen.getByText(/winter;/)).toBeTruthy()
+  })
+
+  it('shows the page background colour with the other brand colours', () => {
+    const p = { ...profile, brand: { ...profile.brand, background_color: '#faf7f0' } } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="brand" />)
+    expect(screen.getByText(/Their page background is #faf7f0/)).toBeTruthy()
+  })
+
+  it('tells the person when the website may be a different business, and stays quiet when it cannot tell', () => {
+    const { rerender } = render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} identity={{ verdict: 'mismatch', signals: [], summary: 'The website may be a different business: name do not match.' }} />)
+    expect(screen.getByTestId('identity-check').getAttribute('data-verdict')).toBe('mismatch')
+    rerender(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} identity={{ verdict: 'unknown', signals: [], summary: 'x' }} />)
+    expect(screen.queryByTestId('identity-check')).toBeNull()
+  })
+
+  it('lets the customer correct a found fact by hand and saves it against the website\u2019s own wording', () => {
+    const onEdit = vi.fn()
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={onEdit} />)
+    fireEvent.click(screen.getAllByTestId('found-row-edit')[0])
+    const input = screen.getByTestId('found-row-edit-input') as HTMLInputElement
+    expect(input.value).toBe('Green tea')
+    fireEvent.change(input, { target: { value: 'Sencha' } })
+    fireEvent.click(screen.getByTestId('found-row-edit-save'))
+    expect(onEdit).toHaveBeenCalledWith({ kind: 'product', original: 'Green tea', value: 'Sencha' })
+  })
+
+  it('says a row was edited by hand, and offers no Edit when the step does not allow it', () => {
+    const edited = { ...profile, products: [{ name: 'Sencha', edited: true, edited_from: 'Green tea', source_url: S }] } as BeamBusinessProfile
+    const { rerender } = render(<FoundContentTabs profile={edited} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={vi.fn()} />)
+    expect(screen.getByText(/edited by you/)).toBeTruthy()
+    fireEvent.click(screen.getAllByTestId('found-row-edit')[0])
+    fireEvent.change(screen.getByTestId('found-row-edit-input'), { target: { value: 'Gyokuro' } })
+    fireEvent.keyDown(screen.getByTestId('found-row-edit-input'), { key: 'Enter' })
+    rerender(<FoundContentTabs profile={edited} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.queryByTestId('found-row-edit')).toBeNull()
+  })
+
+  it('lists the people and the story the business publishes, with their source, and never offers to place a person', () => {
+    const p = { ...profile, people: [{ name: 'Maria Lopez', role: 'Head Chef', image_url: 'https://tea.example/m.jpg', source_url: 'https://tea.example/team' }],
+      history: [{ text: 'Founded in 1987', year: 1987, source_url: 'https://tea.example/about' }] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="contact" />)
+    expect(screen.getByText('Maria Lopez')).toBeTruthy()
+    expect(screen.getByText(/Head Chef · photo on the page · shown for reference/)).toBeTruthy()
+    expect(screen.getByText('Founded in 1987')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Use: Maria/ })).toBeNull()
+  })
+
+  it('describes their look from colours and fonts, labelled as our reading', () => {
+    const p = { ...profile, brand: { ...profile.brand, background_color: '#101010', primary_color: '#d62828', heading_font: 'Playfair Display' } } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="brand" />)
+    expect(screen.getByText('Their look (our reading)')).toBeTruthy()
+    expect(screen.getByText(/Warm and dark, with classic \(serif\) type/)).toBeTruthy()
+    expect(screen.getByText(/read from their colours and fonts, not stated by the site/)).toBeTruthy()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))
@@ -74,7 +141,7 @@ describe('FoundContentTabs', () => {
 
   it('shows brand colors, fonts and tone (as a guess), reviews and questions on their own tabs', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={2} onApply={vi.fn()} />)
-    expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\s*\d+$/, ''))).toEqual(['Photos', 'Services & offers', 'Brand', 'Contact & hours', 'Reviews & questions'])
+    expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\s*\d+$/, ''))).toEqual(['Photos', 'Overview', 'Services & offers', 'Brand', 'Contact & hours', 'Reviews & questions'])
     fireEvent.click(screen.getByRole('tab', { name: /Brand/ }))
     expect(screen.getByTitle('#8B272D')).toBeTruthy()
     expect(screen.getByText('Headings: Playfair Display 700')).toBeTruthy()
@@ -196,5 +263,82 @@ describe('modal full-screen request', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true })
     rememberFullscreenDeclined()
     expect(requestFullscreenOnce()).toBe(false)
+  })
+})
+
+
+describe('what the redesign had dropped, put back', () => {
+  const people = [asset({ id: 'p1', category: 'person', previewUrl: 'https://x/p.jpg' })]
+
+  it('adds an Overview tab for a signed-in visitor, without taking over the opening tab', () => {
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} assets={people} client={{}} onApplyClient={vi.fn()} />)
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toContain('Overview')
+    // Opens on the content it summarizes, as before.
+    expect(screen.getByRole('tabpanel').getAttribute('id')).toBe('found-panel-offers')
+    fireEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+    const panel = screen.getByTestId('business-overview')
+    expect(within(panel).getByText(/Needs your approval/)).toBeTruthy()
+    expect(within(panel).getByText(/a person’s consent/)).toBeTruthy()
+  })
+
+  it('has no Overview for a visitor who is not signed in', () => {
+    render(<FoundContentTabs profile={null} photos={photos} photoCount={3} />)
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Photos 3'])
+  })
+
+  it('applies every detail that replaces nothing with one press, and leaves a replacement alone', () => {
+    const onApplyClient = vi.fn()
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} assets={people} client={{ businessName: 'Old name' }} onApplyClient={onApplyClient} initialTab="overview" />)
+    fireEvent.click(screen.getByTestId('overview-apply'))
+    expect(onApplyClient).toHaveBeenCalledTimes(1)
+    const patch = onApplyClient.mock.calls[0][0] as Record<string, string>
+    expect(patch.phone).toBe('555 0100')
+    expect(patch.businessName).toBeUndefined()
+  })
+
+  it('lists every category we looked for, with its status', () => {
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} assets={people} client={{}} onApplyClient={vi.fn()} initialTab="overview" />)
+    const list = screen.getByTestId('overview-completeness')
+    expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(3)
+  })
+
+  it('gives a tile one pill, a failed cutout first, then an edit, a section, then Auto', () => {
+    const base = asset({ id: 'z' })
+    expect(simpleTileFacts({ ...base, bgRemoval: { status: 'error', message: 'x' } as never, edited: true, assignedSection: 'logo', autoAssigned: true }, true).pill?.text).toBe('Retry')
+    expect(simpleTileFacts({ ...base, edited: true, assignedSection: 'logo', autoAssigned: true }, true).pill?.text).toBe('Edited')
+    expect(simpleTileFacts({ ...base, assignedSection: 'logo', autoAssigned: true }, true).pill?.text).toBe('In: Logo')
+    expect(simpleTileFacts({ ...base, autoAssigned: true }, true).pill?.text).toBe('Auto')
+    expect(simpleTileFacts(base, true).pill).toBeUndefined()
+  })
+
+  it('shows the pill on the tile and the source and image check in its menu', () => {
+    const a = asset({ id: 'v', assignedSection: 'person', visionAnalysis: { confidence: 91.4, summary: 'a smiling person' } as never })
+    render(<DiscoveredAssetGrid variant="simple" assets={[a]} onToggle={vi.fn()} onRemove={vi.fn()} onCategoryChange={vi.fn()} />)
+    expect(screen.getByTestId('tile-pill').textContent).toBe('In: Person')
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(screen.getByTestId('tile-detail').textContent).toMatch(/91% sure/)
+  })
+
+  it('points to Advanced Editing when no logo was found, and puts Cancel inside the card while a deep crawl runs', () => {
+    const add = vi.fn(); const cancel = vi.fn()
+    render(<FoundBusinessCard name="Tea" found discovering ready={[{ label: 'Logos', count: 0, none: 'No logo found yet', action: { label: 'Add one in Advanced Editing', onClick: add } }]} onSave={vi.fn()} onCancel={cancel} pagesScanned={7} />)
+    fireEvent.click(screen.getByTestId('ready-action'))
+    expect(add).toHaveBeenCalled()
+    expect(screen.getByTestId('card-cancel').textContent).toBe('Cancel (7 pages scanned)')
+    fireEvent.click(screen.getByTestId('card-cancel'))
+    expect(cancel).toHaveBeenCalled()
+  })
+})
+
+describe('product and service rows say what the page published about each', () => {
+  it('shows stock, options, featured, features, buy and booking links and demo videos as plain notes', () => {
+    const rich: BeamBusinessProfile = {
+      name: 'Acme', products: [{ name: 'Copper pipe', price: 'USD 24.50', availability: 'in_stock', variants: ['3 m · USD 24.50', '5 m · USD 39.00'], featured: true, features: ['Material: Copper'], benefits: ['Lasts for decades'], purchase_url: 'https://shop.example/buy', video_urls: ['https://shop.example/v.mp4'], source_url: S }],
+      services: [{ name: 'Drain cleaning', category: 'Plumbing', price: 'USD 99', featured: true, features: ['Response: Same day'], benefits: ['Clear drains'], booking_url: 'https://shop.example/book', source_url: S }],
+    }
+    render(<FoundContentTabs profile={rich} photos={photos} photoCount={1} onApply={vi.fn()} />)
+    fireEvent.click(screen.getByRole('tab', { name: /Services & offers/ }))
+    expect(screen.getByText(/in stock · 2 options · featured on their site · Material: Copper · Lasts for decades · buy link found · demo video on its page/)).toBeTruthy()
+    expect(screen.getByText(/Plumbing · price as published · featured on their site · Response: Same day · Clear drains · booking link found/)).toBeTruthy()
   })
 })

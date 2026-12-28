@@ -71,8 +71,8 @@ async function one(browser, context, net, p, note) {
   await expect(modal.locator('[data-timing-label][data-verified="true"]')).toBeVisible({ timeout: 6 * 60 * 1000 });
   note(`${p.id} timing`, await modal.locator('[data-timing-label]').innerText());
   await modal.locator('[data-fit="cueSec"]').selectOption('5');
-  // a line a little longer than the room asks "Press Add again to add it anyway; nothing is cut off" (and the quality check may ask once): answer it, up to 3 times
-  for (let i = 0; i < 3; i++) {
+  // a line a little longer than the room asks "Press Add again to add it anyway; nothing is cut off" (and the quality check may ask once): answer each (cut-off name, room, quality check), up to 4 presses
+  for (let i = 0; i < 4; i++) {
     await modal.locator('[data-act="add"]').click();
     if (await modal.waitFor({ state: 'detached', timeout: 20000 }).then(() => true).catch(() => false)) break;
     note(`${p.id} Add asked again`, (await modal.locator('.speech-modal__errors').innerText().catch(() => '')).slice(0, 160));

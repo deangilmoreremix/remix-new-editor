@@ -1,0 +1,268 @@
+base           line0 width engine vs DOM                            got    951.8 want    951.8 tol 5.71078125  ok
+base           line1 width engine vs DOM                            got    879.1 want    879.1 tol 5.2746562500000005  ok
+base           export white width vs DOM text width (less trailing tracking) got      945 want    954.3 tol 14.639999999999999  ok
+base           export white left vs DOM left                        got       71 want     64.1 tol 14.639999999999999  ok
+base           preview vs export white left                         got     72.0 want       71 tol     5  ok
+base           preview vs export white right                        got   1014.8 want     1016 tol     5  ok
+ls-short-base  line0 width engine vs DOM                            got    270.9 want    270.9 tol 1.62525  ok
+ls-short-base  export white width vs DOM text width (less trailing tracking) got      268 want    272.2 tol  8.16  ok
+ls-short-base  export white left vs DOM left                        got      408 want    405.1 tol  8.16  ok
+ls-short-base  preview vs export white left                         got    408.4 want      408 tol     5  ok
+ls-short-base  preview vs export white right                        got    675.0 want      676 tol     5  ok
+ls-short-neg   line0 width engine vs DOM                            got    251.8 want    251.8 tol   1.6  ok
+ls-short-neg   export white width vs DOM text width (less trailing tracking) got      251 want    255.9 tol  8.16  ok
+ls-short-neg   export white left vs DOM left                        got      417 want    414.1 tol  8.16  ok
+ls-short-neg   preview vs export white left                         got    417.4 want      417 tol     5  ok
+ls-short-neg   preview vs export white right                        got    668.2 want      668 tol     5  ok
+ls-pos         line0 width engine vs DOM                            got    606.1 want    606.1 tol 3.63665625  ok
+ls-pos         line1 width engine vs DOM                            got    860.6 want    860.6 tol 5.16365625  ok
+ls-pos         line2 width engine vs DOM                            got    870.7 want    870.7 tol 5.2239375  ok
+ls-pos         export white width vs DOM text width (less trailing tracking) got      846 want    854.8 tol 14.639999999999999  ok
+ls-pos         export white left vs DOM left                        got      109 want    104.7 tol 14.639999999999999  ok
+ls-pos         preview vs export white left                         got    109.1 want      109 tol     5  ok
+ls-pos         preview vs export white right                        got    955.1 want      955 tol     5  ok
+ls-neg         line0 width engine vs DOM                            got    873.7 want    873.7 tol 5.2423125  ok
+ls-neg         line1 width engine vs DOM                            got    810.8 want    810.8 tol 4.86478125  ok
+ls-neg         export white width vs DOM text width (less trailing tracking) got      872 want    881.1 tol 14.639999999999999  ok
+ls-neg         export white left vs DOM left                        got      110 want    103.1 tol 14.639999999999999  ok
+ls-neg         preview vs export white left                         got    110.2 want      110 tol     5  ok
+ls-neg         preview vs export white right                        got    981.0 want      982 tol     5  ok
+upper          line0 width engine vs DOM                            got    557.8 want    557.8 tol 3.3470625000000003  ok
+upper          line1 width engine vs DOM                            got    875.5 want    875.5 tol 5.2531875  ok
+upper          line2 width engine vs DOM                            got    788.8 want    788.8 tol 4.73278125  ok
+upper          export white width vs DOM text width (less trailing tracking) got      870 want    878.0 tol 14.639999999999999  ok
+upper          export white left vs DOM left                        got      107 want    102.2 tol 14.639999999999999  ok
+upper          preview vs export white left                         got    108.0 want      107 tol     5  ok
+upper          preview vs export white right                        got    976.5 want      977 tol     5  ok
+line-base      line0 width engine vs DOM                            got    759.1 want    759.0 tol 4.55428125  ok
+line-base      line1 width engine vs DOM                            got    856.3 want    856.2 tol 5.1375  ok
+line-base      line2 width engine vs DOM                            got    732.0 want    731.9 tol 4.39134375  ok
+line-base      line3 width engine vs DOM                            got    790.0 want    789.9 tol 4.739625  ok
+line-base      line4 width engine vs DOM                            got    652.4 want    652.4 tol 3.91453125  ok
+line-base      export white width vs DOM text width (less trailing tracking) got      853 want    857.9 tol 9.719999999999999  ok
+line-base      export white left vs DOM left                        got      115 want    111.8 tol 9.719999999999999  ok
+line-base      preview vs export white left                         got    115.9 want      115 tol     5  ok
+line-base      preview vs export white right                        got    967.5 want      968 tol     5  ok
+line-tight     line0 width engine vs DOM                            got    759.1 want    759.0 tol 4.55428125  ok
+line-tight     line1 width engine vs DOM                            got    856.3 want    856.2 tol 5.1375  ok
+line-tight     line2 width engine vs DOM                            got    732.0 want    731.9 tol 4.39134375  ok
+line-tight     line3 width engine vs DOM                            got    790.0 want    789.9 tol 4.739625  ok
+line-tight     line4 width engine vs DOM                            got    652.4 want    652.4 tol 3.91453125  ok
+line-tight     export white width vs DOM text width (less trailing tracking) got      853 want    857.9 tol 9.719999999999999  ok
+line-tight     export white left vs DOM left                        got      115 want    111.8 tol 9.719999999999999  ok
+line-tight     preview vs export white left                         got    115.9 want      115 tol     5  ok
+line-tight     preview vs export white right                        got    967.5 want      968 tol     5  ok
+line-loose     line0 width engine vs DOM                            got    759.1 want    759.0 tol 4.55428125  ok
+line-loose     line1 width engine vs DOM                            got    856.3 want    856.2 tol 5.1375  ok
+line-loose     line2 width engine vs DOM                            got    732.0 want    731.9 tol 4.39134375  ok
+line-loose     line3 width engine vs DOM                            got    790.0 want    789.9 tol 4.739625  ok
+line-loose     line4 width engine vs DOM                            got    652.4 want    652.4 tol 3.91453125  ok
+line-loose     export white width vs DOM text width (less trailing tracking) got      853 want    857.9 tol 9.719999999999999  ok
+line-loose     export white left vs DOM left                        got      115 want    111.8 tol 9.719999999999999  ok
+line-loose     preview vs export white left                         got    115.9 want      115 tol     5  ok
+line-loose     preview vs export white right                        got    967.5 want      968 tol     5  ok
+anchor-left    line0 width engine vs DOM                            got    951.8 want    951.8 tol 5.71078125  ok
+anchor-left    line1 width engine vs DOM                            got    879.1 want    879.1 tol 5.2746562500000005  ok
+anchor-left    export white width vs DOM text width (less trailing tracking) got      951 want    954.3 tol 14.639999999999999  ok
+anchor-left    export white left vs DOM left                        got       97 want     96.0 tol 14.639999999999999  ok
+anchor-left    preview vs export white left                         got     97.9 want       97 tol     5  ok
+anchor-left    preview vs export white right                        got   1047.4 want     1048 tol     5  ok
+anchor-right   line0 width engine vs DOM                            got    951.8 want    951.8 tol 5.71078125  ok
+anchor-right   line1 width engine vs DOM                            got    879.1 want    879.1 tol 5.2746562500000005  ok
+anchor-right   export white width vs DOM text width (less trailing tracking) got      945 want    954.3 tol 14.639999999999999  ok
+anchor-right   export white left vs DOM left                        got       39 want     32.2 tol 14.639999999999999  ok
+anchor-right   preview vs export white left                         got     39.4 want       39 tol     5  ok
+anchor-right   preview vs export white right                        got    983.2 want      984 tol     5  ok
+shadow         line0 width engine vs DOM                            got    951.8 want    951.8 tol 5.71078125  ok
+shadow         line1 width engine vs DOM                            got    879.1 want    879.1 tol 5.2746562500000005  ok
+outline        line0 width engine vs DOM                            got    951.8 want    951.8 tol 5.71078125  ok
+outline        line1 width engine vs DOM                            got    879.1 want    879.1 tol 5.2746562500000005  ok
+base           export ink inside frame                              got       ok want          tol        ok
+ls-short-base  export ink inside frame                              got       ok want          tol        ok
+ls-short-neg   export ink inside frame                              got       ok want          tol        ok
+ls-pos         export ink inside frame                              got       ok want          tol        ok
+ls-neg         export ink inside frame                              got       ok want          tol        ok
+outline        export ink inside frame                              got       ok want          tol        ok
+shadow         export ink inside frame                              got       ok want          tol        ok
+bg-single      export ink inside frame                              got       ok want          tol        ok
+bg-multi       export ink inside frame                              got       ok want          tol        ok
+bg-multi-left  export ink inside frame                              got       ok want          tol        ok
+gradient       export ink inside frame                              got       ok want          tol        ok
+gradient-fx    export ink inside frame                              got       ok want          tol        ok
+gradient-multi export ink inside frame                              got       ok want          tol        ok
+gradient-outline export ink inside frame                              got       ok want          tol        ok
+upper          export ink inside frame                              got       ok want          tol        ok
+anchor-left    export ink inside frame                              got       ok want          tol        ok
+anchor-right   export ink inside frame                              got       ok want          tol        ok
+line-tight     export ink inside frame                              got       ok want          tol        ok
+line-loose     export ink inside frame                              got       ok want          tol        ok
+line-base      export ink inside frame                              got       ok want          tol        ok
+combo          export ink inside frame                              got       ok want          tol        ok
+cta-outline    export ink inside frame                              got       ok want          tol        ok
+cta-shadow     export ink inside frame                              got       ok want          tol        ok
+ls-short-neg   one line each                                        got        2 want        2 tol     0  ok
+ls-short-neg   engine width change = chars x 0.04em x font          got     19.0 want     19.0 tol   1.5  ok
+ls-short-neg   export white width change (n-1 gaps)                 got       17 want     16.3 tol     5  ok
+ls-pos         engine line count vs DOM line count                  got        3 want        3 tol     0  ok
+ls-pos         more lines than no tracking (or equal where one line cannot grow) got        1 want        1 tol     0  ok
+ls-pos         export text rows (groups) = engine line count        got        3 want        3 tol     0  ok
+line-tight     DOM row pitch = font x line-height                   got     72.9 want     72.9 tol   1.2  ok
+line-tight     engine pitch (box height / lines)                    got     73.0 want     72.9 tol   1.2  ok
+line-loose     DOM row pitch = font x line-height                   got    137.7 want    137.7 tol   1.2  ok
+line-loose     engine pitch (box height / lines)                    got    137.8 want    137.7 tol   1.2  ok
+line-tight     export pitch vs engine                               got       73 want     72.9 tol     4  ok
+line-loose     export pitch vs engine                               got      138 want    137.7 tol     3  ok
+outline        export outline extends left by width                 got        7 want      7.3 tol   2.5  ok
+outline        export outline extends right by width                got        7 want      7.3 tol   2.5  ok
+outline        export outline extends top by width                  got        6 want      7.3 tol   2.5  ok
+outline        preview vs export outline left                       got     64.1 want       64 tol     5  ok
+outline        preview vs export outline right                      got   1022.6 want     1023 tol     5  ok
+outline        preview vs export outline top                        got    419.6 want      420 tol     5  ok
+outline        preview vs export outline bottom                     got    686.2 want      685 tol     5  ok
+shadow         export shadow right edge offset                      got       10 want     10.4 tol   2.5  ok
+shadow         export shadow bottom edge offset                     got       10 want     10.4 tol   2.5  ok
+shadow         preview vs export shadow right                       got   1026.0 want     1026 tol     5  ok
+shadow         preview vs export shadow bottom                      got    351.0 want      351 tol     5  ok
+bg-single      export box width = widest line + 2 padding           got     1048 want   1049.4 tol     3  ok
+bg-single      export box height = lines + 2 vertical padding       got      321 want    322.1 tol     3  ok
+bg-single      preview svg path vs export box left                  got     15.2 want       16 tol   2.5  ok
+bg-single      preview svg path vs export box top                   got    381.7 want      382 tol   2.5  ok
+bg-single      preview svg path vs export box right                 got   1064.6 want     1064 tol   2.5  ok
+bg-single      preview svg path vs export box bottom                got    703.8 want      703 tol   2.5  ok
+bg-single      preview pixels vs export box left                    got     15.8 want       16 tol     5  ok
+bg-single      preview pixels vs export box right                   got   1064.2 want     1064 tol     5  ok
+bg-single      line 0 box width at its centre row                   got     1048 want   1049.4 tol     4  ok
+bg-single      line 1 box width at its centre row                   got      976 want    976.7 tol     4  ok
+bg-single      padding left of text (export)                        got       55 want     48.8 tol 24.400000000000002  ok
+bg-multi       export box width = widest line + 2 padding           got      950 want    950.6 tol     3  ok
+bg-multi       export box height = lines + 2 vertical padding       got      660 want    661.2 tol     3  ok
+bg-multi       preview svg path vs export box left                  got     64.5 want       65 tol   2.5  ok
+bg-multi       preview svg path vs export box top                   got    402.2 want      403 tol   2.5  ok
+bg-multi       preview svg path vs export box right                 got   1015.1 want     1015 tol   2.5  ok
+bg-multi       preview svg path vs export box bottom                got   1063.4 want     1063 tol   2.5  ok
+bg-multi       preview pixels vs export box left                    got     65.2 want       65 tol     5  ok
+bg-multi       preview pixels vs export box right                   got   1014.8 want     1015 tol     5  ok
+bg-multi       line 0 box width at its centre row                   got      817 want    817.2 tol     4  ok
+bg-multi       line 1 box width at its centre row                   got      950 want    950.6 tol     4  ok
+bg-multi       line 2 box width at its centre row                   got      798 want    798.1 tol     4  ok
+bg-multi       line 3 box width at its centre row                   got      875 want    875.6 tol     4  ok
+bg-multi       line 4 box width at its centre row                   got      830 want    830.3 tol     4  ok
+bg-multi       line 5 box width at its centre row                   got      605 want    605.8 tol     4  ok
+bg-multi       padding left of text (export)                        got       39 want     38.0 tol  19.0  ok
+bg-multi-left  export box width = widest line + 2 padding           got      950 want    950.6 tol     3  ok
+bg-multi-left  export box height = lines + 2 vertical padding       got      660 want    661.2 tol     3  ok
+bg-multi-left  preview svg path vs export box left                  got     16.0 want       16 tol   2.5  ok
+bg-multi-left  preview svg path vs export box top                   got    402.2 want      403 tol   2.5  ok
+bg-multi-left  preview svg path vs export box right                 got    966.6 want      966 tol   2.5  ok
+bg-multi-left  preview svg path vs export box bottom                got   1063.4 want     1063 tol   2.5  ok
+bg-multi-left  preview pixels vs export box left                    got     15.8 want       16 tol     5  ok
+bg-multi-left  preview pixels vs export box right                   got    966.4 want      966 tol     5  ok
+bg-multi-left  line 0 box width at its centre row                   got      817 want    817.2 tol     4  ok
+bg-multi-left  line 1 box width at its centre row                   got      950 want    950.6 tol     4  ok
+bg-multi-left  line 2 box width at its centre row                   got      798 want    798.1 tol     4  ok
+bg-multi-left  line 3 box width at its centre row                   got      875 want    875.6 tol     4  ok
+bg-multi-left  line 4 box width at its centre row                   got      830 want    830.3 tol     4  ok
+bg-multi-left  line 5 box width at its centre row                   got      606 want    605.8 tol     4  ok
+bg-multi-left  padding left of text (export)                        got       39 want     38.0 tol  19.0  ok
+combo          export box width = widest line + 2 padding           got     1014 want   1014.8 tol     3  ok
+combo          export box height = lines + 2 vertical padding       got      860 want    860.7 tol     3  ok
+combo          preview svg path vs export box left                  got     32.3 want       33 tol   2.5  ok
+combo          preview svg path vs export box top                   got    405.1 want      405 tol   2.5  ok
+combo          preview svg path vs export box right                 got   1047.0 want     1047 tol   2.5  ok
+combo          preview svg path vs export box bottom                got   1265.8 want     1265 tol   2.5  ok
+combo          preview pixels vs export box left                    got     32.6 want       33 tol     5  ok
+combo          preview pixels vs export box right                   got   1046.2 want     1047 tol     5  ok
+gradient       start is red (r - b)                                 got    226.8 want      150 tol   110  ok
+gradient       end is blue (b - r)                                  got    226.7 want      150 tol   110  ok
+gradient       gradient direction red->blue                         got       ok want          tol        ok
+gradient-fx    start is red (r - b)                                 got    228.0 want      150 tol   110  ok
+gradient-fx    end is blue (b - r)                                  got    228.1 want      150 tol   110  ok
+gradient-fx    gradient direction red->blue                         got       ok want          tol        ok
+gradient-multi start is red (r - b)                                 got    223.7 want      150 tol   110  ok
+gradient-multi end is blue (b - r)                                  got    224.5 want      150 tol   110  ok
+gradient-multi gradient direction red->blue                         got       ok want          tol        ok
+opacity        export peak red channel (0.4 text over dark bg)      got    106.0 want    108.0 tol    12  ok
+opacity        preview peak red channel                             got    106.0 want    108.0 tol    14  ok
+opacity-fx     export peak text value with shadow filter            got    181.0 want    181.5 tol    14  ok
+opacity-fx     preview peak text value with shadow filter           got    181.0 want    181.5 tol    14  ok
+opacity-fx     export shadow right edge = opaque case               got     1025 want     1026 tol     3  ok
+opacity-fx     export shadow bottom edge = opaque case              got      341 want      351 tol  40.5  ok
+opacity-fx     preview vs export shadow right edge                  got   1024.9 want     1025 tol     6  ok
+opacity-fx     preview vs export shadow bottom edge                 got    362.2 want      341 tol  40.5  ok
+gradient-outline export outline drawn                                 got        1 want        1 tol     0  ok
+gradient-outline preview outline drawn                                got        1 want        1 tol     0  ok
+gradient-outline outline extends left of the gradient letters by width got        6 want      6.1 tol   2.5  ok
+gradient-outline outline extends above the gradient letters by width  got        6 want      6.1 tol   2.5  ok
+gradient-outline preview vs export outline left                       got     65.2 want       65 tol     5  ok
+gradient-outline preview vs export outline right                      got   1021.5 want     1022 tol     5  ok
+gradient-outline preview vs export outline top                        got    420.8 want      421 tol     5  ok
+gradient-outline preview vs export outline bottom                     got    684.0 want      684 tol     5  ok
+upper          DOM text is upper case                               got        1 want        1 tol     0  ok
+anchor-left    box left edge = x (clamped to the safe area)         got       96 want       96 tol     1  ok
+anchor-left    DOM text left = box left                             got     96.0 want       96 tol     2  ok
+anchor-right   box right edge = x (clamped to the safe area)        got      984 want      984 tol     1  ok
+anchor-right   DOM text right = box right                           got    984.0 want      984 tol     2  ok
+anchor-right   export white right vs x                              got      984 want      984 tol 14.639999999999999  ok
+opacity-outline preview vs export mean abs channel diff in the text rows (opaque ring case: 2.07) got      1.3 want        0 tol 5.180381025867137  ok
+opacity-outline preview vs export share of pixels differing > 60, percent (opaque ring case: 2.93) got      1.8 want        0 tol 7.337136243386244  ok
+opacity-shadow-ring preview vs export mean abs channel diff in the text rows (opaque ring case: 2.07) got      1.5 want        0 tol 5.180381025867137  ok
+opacity-shadow-ring preview vs export share of pixels differing > 60, percent (opaque ring case: 2.93) got      2.4 want        0 tol 7.337136243386244  ok
+gradient-opacity-outline preview vs export mean abs channel diff in the text rows (opaque ring case: 2.07) got      1.0 want        0 tol 5.180381025867137  ok
+gradient-opacity-outline preview vs export share of pixels differing > 60, percent (opaque ring case: 2.93) got      1.4 want        0 tol 7.337136243386244  ok
+gradient-outline preview vs export mean abs channel diff in the text rows (opaque ring case: 2.07) got      1.7 want        0 tol 5.180381025867137  ok
+gradient-outline preview vs export share of pixels differing > 60, percent (opaque ring case: 2.93) got      2.7 want        0 tol 7.337136243386244  ok
+opacity-fx     preview vs export mean abs channel diff in the text rows (opaque ring case: 2.07) got      1.5 want        0 tol 5.180381025867137  ok
+opacity-fx     preview vs export share of pixels differing > 60, percent (opaque ring case: 2.93) got      2.3 want        0 tol 7.337136243386244  ok
+opacity-outline export letter interior is the 50% grey blend (peak red channel) got    131.0 want    132.5 tol     8  ok
+opacity-outline no ring colour inside the letters (pixels that are both grey and red) got        0 want        0 tol     0  ok
+cta-base       engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider) got      582 want      586 tol 11.64  ok
+cta-base       engine box height = exported pill height             got      158 want      160 tol  3.95  ok
+cta-base       engine box left vs exported pill left (the pill is centred, so half the width difference) got      249 want      247 tol     6  ok
+cta-base       engine box top = exported pill top                   got      365 want      364 tol  3.95  ok
+cta-base       preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently) got    586.3 want      582 tol 11.64  ok
+cta-base       preview DOM pill centre = export pill centre         got    540.0 want    540.0 tol     4  ok
+cta-ls         engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider) got      660 want      666 tol 13.200000000000001  ok
+cta-ls         engine box height = exported pill height             got      158 want      160 tol  3.95  ok
+cta-ls         engine box left vs exported pill left (the pill is centred, so half the width difference) got      210 want      207 tol 6.6000000000000005  ok
+cta-ls         engine box top = exported pill top                   got      365 want      364 tol  3.95  ok
+cta-ls         preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently) got    665.6 want      660 tol 13.200000000000001  ok
+cta-ls         preview DOM pill centre = export pill centre         got    540.0 want    540.0 tol     4  ok
+cta-outline    engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider) got      582 want      586 tol 11.64  ok
+cta-outline    engine box height = exported pill height             got      158 want      160 tol  3.95  ok
+cta-outline    engine box left vs exported pill left (the pill is centred, so half the width difference) got      249 want      247 tol     6  ok
+cta-outline    engine box top = exported pill top                   got      365 want      364 tol  3.95  ok
+cta-outline    preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently) got    586.3 want      582 tol 11.64  ok
+cta-outline    preview DOM pill centre = export pill centre         got    540.0 want    540.0 tol     4  ok
+cta-shadow     engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider) got      582 want      586 tol 11.64  ok
+cta-shadow     engine box height = exported pill height             got      158 want      160 tol  3.95  ok
+cta-shadow     engine box left vs exported pill left (the pill is centred, so half the width difference) got      249 want      247 tol     6  ok
+cta-shadow     engine box top = exported pill top                   got      365 want      364 tol  3.95  ok
+cta-shadow     preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently) got    586.3 want      582 tol 11.64  ok
+cta-shadow     preview DOM pill centre = export pill centre         got    540.0 want    540.0 tol     4  ok
+cta-opacity    engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider) got      582 want      586 tol 11.64  ok
+cta-opacity    engine box height = exported pill height             got      158 want      160 tol  3.95  ok
+cta-opacity    engine box left vs exported pill left (the pill is centred, so half the width difference) got      249 want      247 tol     6  ok
+cta-opacity    engine box top = exported pill top                   got      365 want      364 tol  3.95  ok
+cta-opacity    preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently) got    586.3 want      582 tol 11.64  ok
+cta-opacity    preview DOM pill centre = export pill centre         got    540.0 want    540.0 tol     4  ok
+cta-combo      engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider) got      708 want      714 tol 14.16  ok
+cta-combo      engine box height = exported pill height             got      170 want      172 tol  4.25  ok
+cta-combo      engine box left vs exported pill left (the pill is centred, so half the width difference) got      186 want      183 tol  7.08  ok
+cta-combo      engine box top = exported pill top                   got      365 want      364 tol  4.25  ok
+cta-combo      preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently) got    714.3 want      708 tol 14.16  ok
+cta-combo      preview DOM pill centre = export pill centre         got    540.0 want    540.0 tol     4  ok
+cta-ls         letter spacing +12%: engine width change = chars x 0.12em x font got       78 want     77.8 tol   2.5  ok
+cta-ls         exported pill width change = engine                  got       80 want     77.8 tol     7  ok
+cta-outline    red ring drawn on the label                          got        1 want        1 tol     0  ok
+cta-outline    ring extends left of the label ink by the outline width got        3 want      3.2 tol     3  ok
+cta-outline    ring extends right of the label ink by the outline width got        3 want      3.2 tol     3  ok
+cta-outline    preview vs export ring left                          got    338.6 want      339 tol     6  ok
+cta-shadow     blue shadow drawn on the label                       got        1 want        1 tol     0  ok
+cta-shadow     shadow right edge offset from label ink              got        4 want      5.7 tol     3  ok
+cta-shadow     shadow bottom edge offset from label ink             got        6 want      5.7 tol     3  ok
+cta-opacity    label darkness base (opaque) is dark                 got      0.0 want       20 tol    25  ok
+cta-opacity    translucent label is lighter than the opaque one     got        1 want        1 tol     0  ok
+cta-opacity    translucent label darkness: preview vs export        got     71.0 want     71.0 tol    14  ok
+cta-combo      combo ring drawn on a 70% label                      got        1 want        1 tol     0  ok
+
+266 assertions, 0 failed

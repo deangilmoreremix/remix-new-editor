@@ -1,0 +1,16 @@
+# Upstream migrations added after commit 968a4c4, in the order upstream committed them. Each is safe to re-run.
+# The apply-* scripts are left out: they are one organization's own optional templates, not schema.
+scripts/add-crm-draft-meeting-action.ts
+scripts/add-crm-multi-pipeline.ts
+scripts/create-meeting-integrations.ts
+scripts/add-crm-deal-fields.ts
+scripts/add-meeting-notes.ts
+scripts/create-crm-whatsapp-groups.ts
+scripts/add-station-gologin-managed.ts
+scripts/add-station-link-qr.ts
+scripts/add-meeting-answers.ts
+scripts/add-crm-case-study-link.ts
+scripts/add-crm-fallback-stages-and-lead-dates.ts
+scripts/add-crm-sequence-finish-action.ts
+scripts/add-crm-stage-when-quiet.ts
+scripts/add-crm-referral-kind.ts

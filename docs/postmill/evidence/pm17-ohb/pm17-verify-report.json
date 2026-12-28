@@ -1,0 +1,320 @@
+{
+  "summary": {
+    "files16x9": 10,
+    "files9x16": 2,
+    "filesEdited": 1,
+    "distinctSha256Among16x9": 10,
+    "distinctSha256All": 13,
+    "allH264Aac": true,
+    "allDecodeClean": true,
+    "durations16x9": [
+      5.013333
+    ],
+    "sizes": [
+      "1920x1080",
+      "1080x1920"
+    ],
+    "totalBytes": 24629311
+  },
+  "files": [
+    {
+      "file": "16x9/row01-16x9.mp4",
+      "bytes": 1875247,
+      "sha256": "3fbc94b2dfae4a9d9280e8427060d2b5dabb3ba132ed21329756b23dd0e08f1d",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row02-16x9.mp4",
+      "bytes": 1882481,
+      "sha256": "6acf728a15e0a11a45b25136244e03b1d308108193e672ef0cafe931be007266",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row03-16x9.mp4",
+      "bytes": 1868236,
+      "sha256": "cad9eabeac40fd59cf66cc7772374fed82cd947687bec55390c9d32b5eb4ecdb",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row04-16x9.mp4",
+      "bytes": 1878668,
+      "sha256": "f7f83edccf3612d630c3dfc493314fd934bf89e638182bd564ed624244a9a1ff",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row05-16x9.mp4",
+      "bytes": 1871731,
+      "sha256": "46a73070786121c457d8c36241e93d2a2dee678aeeb59f03065ce77acc229da9",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row06-16x9.mp4",
+      "bytes": 1874570,
+      "sha256": "4d697f3b617daeae09cc6feed6690b787fe1bbc3f9f70b0d985c231fb2817471",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row07-16x9.mp4",
+      "bytes": 1890494,
+      "sha256": "0bf8a94b6e930317a1944af618221b1540031f8e991dae69883f38a6d2d5ae1b",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row08-16x9.mp4",
+      "bytes": 1857298,
+      "sha256": "af3a3b2170f810bec371421dc1c745fa0b705f4dc57ebe0a2dc41e03ad15a6c0",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row09-16x9.mp4",
+      "bytes": 1859576,
+      "sha256": "0a1ba3918cea6fef3544bcdc5462711c844d06c5fafad322482ae7e0896b4e19",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "16x9/row10-16x9.mp4",
+      "bytes": 1873127,
+      "sha256": "fa77d9ca04e586b0e82598c833b241679ea8bfaff269e23087de9c9c2b247331",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "9x16/row01-9x16.mp4",
+      "bytes": 2017373,
+      "sha256": "18f0e5fdfa21b7e763c5b5bda5bb0f63bc6bd631eec11530f5c0655affb91a25",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "9x16/row02-9x16.mp4",
+      "bytes": 2002002,
+      "sha256": "a98153898fe5bb2523766657f6074b4a7b2150bc2131a149ef17c1ee3ed02e02",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1080,
+        "h": 1920,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    },
+    {
+      "file": "edited/row05-edited-16x9.mp4",
+      "bytes": 1878508,
+      "sha256": "73f3927bfbd9ce4dbc845dc708ac5c72be44a0b489cbd7a562f3e6e6916a7e70",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "w": 1920,
+        "h": 1080,
+        "fps": "30/1",
+        "frames": 150
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": "48000",
+        "channels": 2
+      },
+      "durationSec": 5.013333,
+      "decodeErrors": 0,
+      "decodeStatus": 0,
+      "decodedFrames": 150
+    }
+  ]
+}

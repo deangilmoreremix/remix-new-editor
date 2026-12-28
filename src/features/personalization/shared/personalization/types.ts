@@ -341,6 +341,8 @@ export interface GenerationState {
   progressMessage: string
   errorMessage: string | null
   failedStage?: 'prompt' | 'generation'
+  /** Set by the in-browser branded render, so the screen can keep its own Cancel / progress in view (not an AI job). */
+  source?: 'branded-render'
 }
 
 export const EMPTY_GENERATION_STATE: GenerationState = {

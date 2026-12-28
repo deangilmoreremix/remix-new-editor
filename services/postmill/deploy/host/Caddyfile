@@ -1,0 +1,19 @@
+# TLS front door for the always-on host. Caddy gets and renews certificates by itself (needs ports 80 and 443 open and both
+# DNS names pointing at this machine). It only forwards: upstream's nginx inside the Postmill container does the routing by
+# Host header (social host -> frontend, /sso/ -> identity broker, /api/ -> backend; API host -> backend + WebSocket).
+# Caddy keeps the original Host header and upgrades WebSockets without extra settings.
+{
+	# A contact address for the certificate authority (renewal notices). Set it in compose.env as ACME_EMAIL.
+	email {$ACME_EMAIL}
+}
+
+social.smartvid.app, api.social.smartvid.app {
+	encode zstd gzip
+	reverse_proxy postmill:5000 {
+		# Chromium renders and large uploads can take a while; do not cut them off at the proxy.
+		transport http {
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+}

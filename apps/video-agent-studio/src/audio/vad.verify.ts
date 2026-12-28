@@ -48,6 +48,19 @@ assert.deepEqual(removableSilenceFromEvidence(quiet, ready, {
   speechPaddingMs: 50,
 }), [{ startMs: 1_000, endMs: 1_500 }], 'RMS is only a quiet candidate; VAD protects speech-overlapping candidates');
 
+// [smartvideo] A real pause whose edge only touches padded speech is trimmed, not dropped.
+assert.deepEqual(removableSilenceFromEvidence([{ startMs: 4_850, endMs: 7_400 }], {
+  status: 'ready', cached: false,
+  evidence: { ...key, analyzedAt: 1, confidence: 0.95, speechSpans: [
+    { startMs: 96, endMs: 4_800, confidence: 0.95 },
+    { startMs: 7_584, endMs: 9_280, confidence: 0.95 },
+  ] },
+}, { featureEnabled: true }), [{ startMs: 4_920, endMs: 7_400 }], 'a 70 ms edge overlap trims a 2.5 s pause instead of rejecting it');
+assert.deepEqual(removableSilenceFromEvidence([{ startMs: 1_000, endMs: 4_000 }], {
+  status: 'ready', cached: false,
+  evidence: { ...key, analyzedAt: 1, confidence: 0.95, speechSpans: [{ startMs: 2_000, endMs: 2_600, confidence: 0.95 }] },
+}, { featureEnabled: true }), [], 'speech in the middle of a quiet candidate still rejects it whole');
+
 resetSharedKvMemory();
 resetVadEvidenceQueues();
 registerVadRunner(undefined);

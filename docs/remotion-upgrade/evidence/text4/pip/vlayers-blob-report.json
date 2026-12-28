@@ -1,0 +1,160 @@
+{
+ "checks": [
+  {
+   "id": "blob PiP (live URL): exporting makes no extra object URLs and leaves none behind",
+   "ok": true,
+   "liveBefore": 1,
+   "liveAfterLive": 1
+  },
+  {
+   "id": "blob PiP (URL revoked before export): export succeeds from the kept File, and the temporary URL is revoked afterwards (no leak)",
+   "ok": true,
+   "liveRevoked": 0,
+   "liveAfterRevoked": 0,
+   "ms": 6882
+  },
+  {
+   "id": "blob PiP (dead URL, file unknown): refused at once with a message naming the clip (not a 28 s timeout)",
+   "ok": true,
+   "ms": 7,
+   "error": "The extra video \"presenter.mp4\" is no longer available in this browser tab (it was chosen from your computer before a reload). Choose the file again in \"Extra video\", or remove it, then export."
+  },
+  {
+   "id": "blob PiP live: nothing before start / after end",
+   "ok": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "blob PiP live: changed-pixel box at the expected 576x324 window",
+   "ok": true,
+   "measured": {
+    "x0": 1152,
+    "y0": 648,
+    "x1": 1728,
+    "y1": 972,
+    "n": 178740
+   },
+   "expected": {
+    "x0": 1152,
+    "y0": 648,
+    "x1": 1728,
+    "y1": 972
+   }
+  },
+  {
+   "id": "blob PiP live trim: shows the clip from second 4 (not untrimmed)",
+   "ok": true,
+   "rows": [
+    {
+     "t": 1.5,
+     "out": 84,
+     "srcTrim": 88,
+     "srcUntrim": 19
+    },
+    {
+     "t": 2.5,
+     "out": 107,
+     "srcTrim": 109,
+     "srcUntrim": 39
+    }
+   ]
+  },
+  {
+   "id": "blob PiP live audio: unmuted has the 700 Hz PiP tone; muted and main-only do not",
+   "ok": true,
+   "unmuted": {
+    "relative": {
+     "700.0": 1,
+     "800.0": 0,
+     "440.0": 0.25
+    },
+    "peakHz": 700,
+    "rms": 0.3639
+   },
+   "muted": {
+    "relative": {
+     "700.0": 0,
+     "800.0": 0,
+     "440.0": 1
+    },
+    "peakHz": 440,
+    "rms": 0.0881
+   },
+   "mainOnly": {
+    "relative": {
+     "700.0": 0,
+     "800.0": 0,
+     "440.0": 1
+    },
+    "peakHz": 440,
+    "rms": 0.0881
+   }
+  },
+  {
+   "id": "blob PiP revoked: nothing before start / after end",
+   "ok": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "blob PiP revoked: changed-pixel box at the expected 576x324 window",
+   "ok": true,
+   "measured": {
+    "x0": 1152,
+    "y0": 648,
+    "x1": 1728,
+    "y1": 972,
+    "n": 178720
+   },
+   "expected": {
+    "x0": 1152,
+    "y0": 648,
+    "x1": 1728,
+    "y1": 972
+   }
+  },
+  {
+   "id": "blob PiP revoked trim: shows the clip from second 4 (not untrimmed)",
+   "ok": true,
+   "rows": [
+    {
+     "t": 1.5,
+     "out": 84,
+     "srcTrim": 88,
+     "srcUntrim": 19
+    },
+    {
+     "t": 2.5,
+     "out": 107,
+     "srcTrim": 109,
+     "srcUntrim": 39
+    }
+   ]
+  },
+  {
+   "id": "blob PiP revoked audio: unmuted has the 700 Hz PiP tone",
+   "ok": true,
+   "unmuted": {
+    "relative": {
+     "700.0": 1,
+     "800.0": 0,
+     "440.0": 0.25
+    },
+    "peakHz": 700,
+    "rms": 0.3639
+   },
+   "muted": null,
+   "mainOnly": {
+    "relative": {
+     "700.0": 0,
+     "800.0": 0,
+     "440.0": 1
+    },
+    "peakHz": 440,
+    "rms": 0.0881
+   }
+  }
+ ],
+ "liveBlobsAtEnd": 0
+}

@@ -13,13 +13,14 @@
 //   seconds                  length of the edited video
 //   lines                    caption lines (or [])
 //   chapters, setChapters(list)
-//   actions                  { removeSilences(level), applyBackground(), upload(file) → url,
+//   actions                  { removeSilences(level), frameFace(), applyBackground(), upload(file) → url,
 //                              picture(file, opts) → url, waveform() → Promise<bars>, makeCaptions(),
 //                              captionsFile('srt'|'vtt'), makeChapters(), mediaDuration(file) → seconds }
 //   cutPanel                 the Cut tab's element (trim, cuts, before/after), built by the studio
 //   sender                   { name, title } from the Page step, for the name strap
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
+import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -139,10 +140,73 @@ function cut(body, o) {
   });
   sil.appendChild(row);
   body.appendChild(sil);
+  splitTools(body, o);
   const tr = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
   tr.appendChild(heading('Transitions'));
   tr.appendChild(choices('Where pieces meet', TRANSITIONS, o.edit.transition, (k) => o.update((e) => { e.transition = k; }), 'data-transition'));
   body.appendChild(tr);
+}
+
+// What the Freeze hold slider shows before a freeze frame exists.
+let holdPref = 1;
+const r1 = (n) => Math.round(n * 100) / 100;
+
+/** Split at the playhead, put the parts in a new order, and hold a frame. All of it runs in the FFmpeg finishing pass when you apply. */
+function splitTools(body, o) {
+  const f = o.edit.finish;
+  const total = Number(o.seconds) || 0;
+  const parts = f.segments.length ? f.segments : (total > 0 ? [[0, r1(total)]] : []);
+  const wrap = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
+  wrap.setAttribute('data-split-tools', '');
+  wrap.appendChild(heading('Split, reorder and freeze frame'));
+  const msg = el('p', 'text-[11px] text-amber-300 empty:hidden'); msg.setAttribute('role', 'status'); msg.setAttribute('data-split-msg', '');
+  const set = (fn) => o.update((e) => { fn(e.finish); const sg = e.finish.segments; if (sg.length === 1 && sg[0][0] <= 0.05 && sg[0][1] >= total - 0.05) e.finish.segments = []; });
+  const at = () => r1(Number(o.now()) || 0);
+
+  const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const split = btn('Split at playhead', { primary: true, attr: 'data-split-here' });
+  split.disabled = f.segments.length >= MAX_SEGMENTS || (!f.segments.length && !(total > 0));
+  split.addEventListener('click', () => {
+    const t = at();
+    const i = parts.findIndex(([a, b]) => t - a >= MIN_PART && b - t >= MIN_PART);
+    if (i < 0) { msg.textContent = `Move the playhead at least ${MIN_PART} s inside a part first (play, or step with , and .), then split.`; return; }
+    set((fin) => { const next = parts.map((p) => [...p]); next.splice(i, 1, [parts[i][0], t], [t, parts[i][1]]); fin.segments = next; });
+  });
+  const join = btn('Join all parts', { attr: 'data-split-join' });
+  join.disabled = !f.segments.length;
+  join.addEventListener('click', () => set((fin) => { fin.segments = []; }));
+  row.append(split, join, el('span', 'text-white/50', `at ${at().toFixed(2)} s \u00b7 ${parts.length} part${parts.length === 1 ? '' : 's'} (up to ${MAX_SEGMENTS})`));
+  wrap.append(row, msg);
+
+  const list = el('div', 'flex flex-col gap-1 text-xs'); list.setAttribute('data-split-parts', '');
+  parts.forEach(([a, b], i) => {
+    const r = el('div', 'flex flex-wrap items-center gap-2 text-white/75');
+    r.setAttribute('data-split-part', String(i));
+    const mv = (to) => set((fin) => { const next = parts.map((p) => [...p]); const [x] = next.splice(i, 1); next.splice(to, 0, x); fin.segments = next; });
+    const up = btn('Earlier', { attr: 'data-split-earlier' }); up.disabled = i === 0; up.setAttribute('data-split-earlier', String(i)); up.addEventListener('click', () => mv(i - 1));
+    const dn = btn('Later', {}); dn.disabled = i === parts.length - 1; dn.setAttribute('data-split-later', String(i)); dn.addEventListener('click', () => mv(i + 1));
+    const rm = btn('Delete part', {}); rm.disabled = parts.length < 2; rm.setAttribute('data-split-delete', String(i));
+    rm.addEventListener('click', () => set((fin) => { fin.segments = parts.filter((_, k) => k !== i).map((p) => [...p]); }));
+    r.append(el('span', 'w-44 tabular-nums', `Part ${i + 1}: ${a.toFixed(2)} s to ${b.toFixed(2)} s (${(b - a).toFixed(2)} s)`), up, dn, rm);
+    list.appendChild(r);
+  });
+  wrap.appendChild(list);
+
+  const z = f.freeze;
+  const fr = el('div', 'flex flex-col gap-2 pt-1');
+  fr.append(slider('Freeze for', z ? z.hold : holdPref, { min: FREEZE_RANGE[0], max: FREEZE_RANGE[1], step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-freeze-hold' },
+    (v, soft) => { holdPref = v; if (z) o.update((e) => { if (e.finish.freeze) e.finish.freeze.hold = v; }, { soft }); }));
+  const frow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const go = btn(z ? 'Move freeze to playhead' : 'Freeze frame at playhead', { primary: true, attr: 'data-freeze-here' });
+  go.addEventListener('click', () => o.update((e) => { e.finish.freeze = { at: at(), hold: z ? z.hold : holdPref }; }));
+  const off = btn('Remove freeze', { attr: 'data-freeze-remove' }); off.disabled = !z;
+  off.addEventListener('click', () => o.update((e) => { e.finish.freeze = null; }));
+  frow.append(go, off, el('span', 'text-white/50', z ? `Holding the picture at ${z.at.toFixed(2)} s for ${z.hold.toFixed(1)} s (sound is silent meanwhile)` : 'No freeze frame'));
+  fr.appendChild(frow);
+  wrap.appendChild(fr);
+  const out = finishedDuration(f, total);
+  wrap.appendChild(note(`${frameReadout(at(), o.fps)}. Finished length after parts, freeze and speed: ${out > 0 ? `${out.toFixed(2)} s` : 'worked out when you apply'}. Part times are on the video as it plays in this preview (after your trim and cuts); change the trim or cuts later and check the parts again. Everything is done by FFmpeg when you press Apply edits.`));
+  body.appendChild(wrap);
 }
 
 function look(body, o) {
@@ -152,6 +216,35 @@ function look(body, o) {
     choices('Shape', ASPECTS, l.aspect, (k) => o.update((e) => { e.look.aspect = k; }), 'data-look-aspect'),
     note('Same as recording keeps your whole picture with no black bars. Another shape crops the middle (zoom and the preview show what is kept).'),
   );
+  // Face-aware framing: find the face once, in this browser, and keep it in the picture when a shape crops the sides.
+  const face = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  face.setAttribute('data-look-face-row', '');
+  const findFace = btn(l.faceFrame && l.focal ? 'Find my face again' : 'Keep my face in the frame', { selected: !!(l.faceFrame && l.focal) });
+  findFace.setAttribute('data-look-face', '');
+  findFace.disabled = l.aspect === 'auto';
+  findFace.addEventListener('click', () => o.actions.frameFace());
+  face.appendChild(findFace);
+  if (l.faceFrame) {
+    const off = btn('Centre crop instead'); off.setAttribute('data-look-face-off', '');
+    off.addEventListener('click', () => o.update((e) => { e.look.faceFrame = false; e.look.focal = null; }));
+    face.appendChild(off);
+  }
+  body.append(face, note(l.aspect === 'auto'
+    ? 'Choose another shape above first: the recording\'s own shape crops nothing.'
+    : l.faceFrame && l.focal ? 'The crop is centred on your face (one position for the whole video, not a moving track). It is found in this browser; nothing is uploaded.'
+      : 'Finds your face in a few frames of the recording, in this browser, so a tall or square shape does not cut through it. The first time downloads a face model of about 4 MB, which your browser then keeps.'));
+  // A moving crop: it follows the presenter along a track found by the presenter check (Browser check), not one fixed spot.
+  const follow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  follow.setAttribute('data-look-follow-row', '');
+  if (l.follow && l.track) {
+    follow.appendChild(el('span', 'font-bold text-emerald-300', `Following you${l.followHands ? ' and your hands' : ''}${l.autoZoom ? ', zooming when you sit back' : ''}`));
+    const stop = btn('Stop following'); stop.setAttribute('data-look-follow-off', '');
+    stop.addEventListener('click', () => o.update((e) => { e.look.follow = false; e.look.followHands = false; e.look.autoZoom = false; e.look.track = null; }));
+    follow.appendChild(stop);
+    body.append(follow, note('The crop glides along your face. It needs a tall or square shape, and holds still while the picture is rotated.'));
+  } else {
+    body.appendChild(note('Want the crop to move with you? Run "How you look on camera" under "Browser check", then choose "Follow my face".'));
+  }
   const turn = el('div', 'flex flex-wrap items-center gap-2 text-xs');
   turn.appendChild(el('span', 'w-28 text-white/55', 'Rotate and flip'));
   const rot = btn(`Rotate 90° (${l.rotate}°)`); rot.setAttribute('data-look-rotate', '');
@@ -173,6 +266,89 @@ function look(body, o) {
   const reset = btn('Reset look');
   reset.addEventListener('click', () => o.update((e) => { e.look = { ...e.look, rotate: 0, flipH: false, flipV: false, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 }; }));
   body.append(reset, note('Colour runs on your graphics card (Remotion effects) and is burned in when you apply.'));
+  pictureFinish(body, o);
+}
+
+/** Picture finishing: FFmpeg filters run in the browser when you apply (sharpen, grain, exposure, shadows, shake). */
+function pictureFinish(body, o) {
+  const f = o.edit.finish;
+  const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
+  body.append(
+    heading('Finishing touches (FFmpeg, when you apply)'),
+    slider('Playback speed (sound and picture)', f.speed, { min: 0.5, max: 2, step: 0.25, show: (v) => `${v.toFixed(2).replace(/0$/, '')}×`, attr: 'data-finish-speed' }, set('speed')),
+    slider('Sharpen', f.sharpen, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-finish-sharpen' }, set('sharpen')),
+    slider('Shadows', f.shadows, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-shadows' }, set('shadows')),
+    slider('Highlights', f.highlights, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-highlights' }, set('highlights')),
+    check('Even out the exposure (dark and bright shots)', f.autoLight, (on) => o.update((e) => { e.finish.autoLight = on; }), 'data-finish-autolight'),
+    check('Reduce picture grain', f.smooth, (on) => o.update((e) => { e.finish.smooth = on; }), 'data-finish-smooth'),
+    check('Steady a shaky picture (mild: it crops a little)', f.steady, (on) => o.update((e) => { e.finish.steady = on; }), 'data-finish-steady'),
+    note('These are signal filters, not AI, and they change the picture only when you press Apply. Skin smoothing is not offered.'),
+  );
+}
+
+// The last before/after listen (object URLs), kept so the panel can be redrawn without losing it.
+let rnPreview = null;
+/** Background noise removal with the RNNoise model (off by default): strength, a before/after listen and the size note. */
+function rnnoiseControls(f, o) {
+  const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/[0.08] p-3');
+  box.setAttribute('data-finish-rnnoise-box', '');
+  box.append(
+    el('div', 'text-xs font-bold text-white/85', 'Remove background noise (model)'),
+    slider('Strength', f.rnnoise, { min: 0, max: 1, step: 0.05, show: (v) => (v === 0 ? 'Off' : `${Math.round(v * 100)}%`), attr: 'data-finish-rnnoise' }, (v, soft) => o.update((e) => { e.finish.rnnoise = v; }, { soft })),
+    note('Takes out a fan, street, keyboard or room noise as well as hiss, using a small model that runs in your browser (RNNoise). It is off until you raise Strength. The first time it downloads about 149 KB, which your browser keeps; your sound never leaves this device. A voice can sound a little thinner at full strength, so listen first. If your browser cannot run it, Apply skips it and says so.'),
+  );
+  const row = el('div', 'flex flex-wrap items-center gap-2');
+  const listen = btn('Listen: before and after', { attr: 'data-finish-rnnoise-preview' });
+  listen.addEventListener('click', async () => {
+    if (!o.actions?.denoisePreview) return;
+    const r = await o.actions.denoisePreview(f.rnnoise > 0 ? f.rnnoise : 0.8);
+    if (r) { rnPreview = r; o.update(() => {}); }
+  });
+  row.appendChild(listen);
+  box.appendChild(row);
+  if (rnPreview) {
+    const player = (label, url, attr) => { const w = el('label', 'flex items-center gap-2 text-xs text-white/65'); const a = el('audio'); a.controls = true; a.src = url; a.setAttribute(attr, ''); a.className = 'h-8 flex-1'; w.append(el('span', 'w-14', label), a); return w; };
+    box.append(player('Before', rnPreview.before, 'data-rnnoise-before'), player('After', rnPreview.after, 'data-rnnoise-after'), note(`The first ${Math.round(rnPreview.seconds)} seconds of your sound. Apply cleans the whole video.`));
+  }
+  return box;
+}
+
+/** Sound finishing: fades, a mute for chosen sections, and light clean-up, run by FFmpeg in the browser when you apply. */
+function soundFinish(body, o) {
+  const f = o.edit.finish;
+  const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
+  body.append(
+    heading('Finishing touches (FFmpeg, when you apply)'),
+    check('Reduce steady background noise (mild: a hum or fan, not a voice)', f.noise, (on) => o.update((e) => { e.finish.noise = on; }), 'data-finish-noise'),
+    rnnoiseControls(f, o),
+    check('Clearer voice (thins rumble and mud, lifts the presence)', f.voice, (on) => o.update((e) => { e.finish.voice = on; }), 'data-finish-voice'),
+    check('Even out loud and quiet words', f.compress, (on) => o.update((e) => { e.finish.compress = on; }), 'data-finish-compress'),
+    slider('Bass', f.bass, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-bass' }, set('bass')),
+    slider('Treble', f.treble, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-treble' }, set('treble')),
+    slider('Fade in', f.fadeIn, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadein' }, (v, soft) => o.update((e) => { e.finish.fadeIn = v; }, { soft })),
+    slider('Fade out', f.fadeOut, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadeout' }, (v, soft) => o.update((e) => { e.finish.fadeOut = v; }, { soft })),
+  );
+  const list = el('div', 'flex flex-col gap-1 text-xs');
+  list.setAttribute('data-finish-mutes', '');
+  f.mute.forEach(([a, b], i) => {
+    const row = el('div', 'flex items-center gap-2 text-white/75');
+    const rm = btn('Remove');
+    rm.setAttribute('data-finish-mute-remove', String(i));
+    rm.addEventListener('click', () => o.update((e) => { e.finish.mute.splice(i, 1); }));
+    row.append(el('span', '', `Sound off from ${a} s to ${b} s`), rm);
+    list.appendChild(row);
+  });
+  const add = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const num = (label, attr) => { const i = el('input', 'w-20 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-white'); Object.assign(i, { type: 'number', min: '0', step: '0.1', placeholder: label }); i.setAttribute('aria-label', label); i.setAttribute(attr, ''); return i; };
+  const from = num('From (s)', 'data-finish-mute-from'); const to = num('To (s)', 'data-finish-mute-to');
+  const go = btn('Turn the sound off', { attr: 'data-finish-mute-add' });
+  go.addEventListener('click', () => {
+    const a = Number(from.value); const b = Number(to.value);
+    if (!(a >= 0) || !(b - a >= 0.1)) return;
+    o.update((e) => { e.finish.mute.push([a, b]); });
+  });
+  add.append(from, to, go);
+  body.append(list, add, note('Seconds are on the finished video (after your cuts). The picture keeps playing; only the sound goes quiet. Useful for a slip of the tongue or a bleep.'));
 }
 
 function background(body, o) {
@@ -210,8 +386,9 @@ function audio(body, o) {
     wave,
     slider('Volume', a.volume, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-audio-volume' }, (v, soft) => o.update((e) => { e.audio.volume = v; }, { soft })),
     check('Make it louder and even (loudness to -16 LUFS with FFmpeg when you apply)', a.louder, (on) => o.update((e) => { e.audio.louder = on; }), 'data-audio-louder'),
-    heading('Background music'),
   );
+  soundFinish(body, o);
+  body.append(heading('Background music'));
   if (a.music) {
     const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
     const rm = btn('Remove'); rm.addEventListener('click', () => o.update((e) => { e.audio.music = null; }));

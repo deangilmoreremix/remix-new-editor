@@ -859,7 +859,8 @@ export async function handler(event, context) {
         const result = await discoverBusinessAssetsFreeFirst({
           websiteUrl,
           maxPages: body.maxPages,
-          maxImages: body.maxImages,
+          // The shared modal sends `maxAssets`; older callers send `maxImages`. Kept to 6-200.
+          maxImages: Number.isFinite(Number(body.maxImages ?? body.maxAssets)) ? Math.max(6, Math.min(200, Math.floor(Number(body.maxImages ?? body.maxAssets)))) : undefined,
         });
         return { statusCode: 200, headers, body: JSON.stringify(result) };
       } catch (assetError) {

@@ -763,10 +763,11 @@ class HybridSupabaseClient {
   // Edge Functions - try online first, fallback to offline processing
   get functions() {
     return {
-      invoke: async (functionName, { body }) => {
+      // Per-call headers (the owner's Authorization for lead-capture) must reach the SDK: they were dropped here before.
+      invoke: async (functionName, { body, headers } = {}) => {
         try {
           if (this.connectionState === CONNECTION_STATES.ONLINE && this.supabase) {
-            const { data, error } = await this.supabase.functions.invoke(functionName, { body });
+            const { data, error } = await this.supabase.functions.invoke(functionName, headers ? { body, headers } : { body });
             if (!error) {
               return { data, error: null };
             }

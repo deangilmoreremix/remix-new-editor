@@ -1,4 +1,5 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
+import { SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, shapeRadius, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
 import { BaseModal } from './BaseModal.jsx';
 import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
@@ -8,6 +9,9 @@ import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTelepro
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
+import { createPresenterAssist, loadCoach, saveCoach } from '../../lib/recorder/presenterAssist.js';
+import { ACTIONS, GESTURES, GESTURE_LABEL, loadSettings as loadGestureSettings, saveSettings as saveGestureSettings } from '../../lib/outreach/gestureControls.js';
+import { lineStartMs } from '../../lib/recorder/teleprompter.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
 const QUALITY_OPTIONS = [
@@ -15,6 +19,9 @@ const QUALITY_OPTIONS = [
   { id: '720p', name: '720p', resolution: '1280x720', fps: 30 },
   { id: '480p', name: '480p', resolution: '854x480', fps: 30 }
 ];
+
+// Frame rate choices (the camera and the screen share are asked for this; the device may give less).
+export const FPS_OPTIONS = [15, 24, 30, 60];
 
 const MODES = [
   { id: 'screen', label: 'Screen', title: 'Record your screen', tip: 'Record your screen, a window or a tab, with your voice' },
@@ -147,8 +154,14 @@ export class RecorderModal extends BaseModal {
       ...options
     });
 
+    // Video Outreach turns this on: every piece of a take is also kept in IndexedDB, so an interrupted take can be recovered
+    // (src/lib/outreach/recordingRecovery.js). Off for every other studio.
+    this.recovery = !!options.recovery;
+    this.recoveryJournals = [];
+    this.recoveryHandedOff = false;
     this.recordingType = 'screen';
     this.selectedQuality = '1080p';
+    this.selectedFps = 30;
     this.micOptions = DEFAULT_MIC_OPTIONS;
     this.selectedMic = 'default';
     this.cameraList = DEFAULT_CAMERA_OPTIONS;
@@ -163,10 +176,21 @@ export class RecorderModal extends BaseModal {
     // 'circle' is the face bubble used by video-outreach tools; 'rounded' is a
     // plain picture-in-picture rectangle. Only used by the Both (screen + cam) mode.
     this.camShape = 'circle';
+    // Where the presenter window sits and how big it is (presenterLayout.js): drag it, resize it or pick a corner.
+    this.camLayout = presetLayout('bottom-left');
     // Camera effects (src/lib/recorder/effects.js): blur, virtual background, touch-up, mirror.
     this.effects = loadEffects();
     this.showEffects = false;
     this.showSettings = false;
+    // Optional presenter help (src/lib/recorder/presenterAssist.js): short hints while you set up and record, and hand-gesture controls.
+    // Both are off until switched on, run on this device, and never store or send a frame.
+    this.coachOn = loadCoach();
+    this.gesture = loadGestureSettings();
+    this.assist = null;
+    this.hints = [];
+    this.gestureProgress = null;
+    this.assistNote = '';
+    this.marks = []; // { t: seconds into the take, kind: 'good' | 'edit' }
     // Teleprompter (src/lib/recorder/teleprompter.js): the script over the preview, never recorded.
     // A script passed in (Video Outreach's Script card) wins over the last one used.
     this.prompter = teleprompterSettings({ ...loadTeleprompter(), ...(options.script ? { script: options.script, on: true } : {}) });
@@ -262,8 +286,12 @@ export class RecorderModal extends BaseModal {
               ${this.recordingType !== 'audio' ? `<button type="button" class="preview-toggle ${this.prompter.on ? 'active' : ''}" data-action="toggle-prompter" data-tooltip="Show your script over the preview while you record">${icon('script', 14)} Teleprompter</button>` : ''}
               ${this.usesCamera() ? `<button type="button" class="preview-toggle ${effectsActive(this.effects) || this.showEffects ? 'active' : ''}" data-action="toggle-effects" data-tooltip="Background blur, virtual background, touch-up and mirror">${icon('sparkle', 14)} Effects</button>` : ''}
               ${this.recordingType === 'both' ? `
-                <button type="button" class="preview-toggle ${this.camShape === 'circle' ? 'active' : ''}" data-shape="circle" data-tooltip="Round face bubble">Circle</button>
-                <button type="button" class="preview-toggle ${this.camShape === 'rounded' ? 'active' : ''}" data-shape="rounded" data-tooltip="Rounded rectangle camera">Rectangle</button>
+                ${SHAPES.map((sh) => `<button type="button" class="preview-toggle ${this.camShape === sh.id ? 'active' : ''}" data-shape="${sh.id}" data-tooltip="${sh.tip}">${sh.label}</button>`).join('')}
+                <select class="preview-toggle" data-cam-pos aria-label="Presenter position" data-tooltip="Where your camera sits. You can also drag it in the preview.">
+                  ${layoutPreset(this.camLayout) ? '' : '<option value="" selected>Custom position</option>'}
+                  ${POSITIONS.map((p) => `<option value="${p.id}" ${layoutPreset(this.camLayout) === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}
+                </select>
+                <input type="range" data-cam-size min="${MIN_SIZE}" max="${MAX_SIZE}" step="0.01" value="${this.camLayout.size}" aria-label="Presenter size" data-tooltip="Size of your camera window" style="width:80px;">
               ` : ''}
               <button type="button" class="preview-toggle ${this.showSettings ? 'active' : ''}" data-action="toggle-settings" data-tooltip="Audio settings, video quality and countdown">${icon('gear', 14)} Settings</button>
             </div>
@@ -285,6 +313,20 @@ export class RecorderModal extends BaseModal {
     `;
   }
 
+  // Inline style of the presenter window in the Both preview: from the layout, shape and (while setting up) a drag cursor.
+  camWindowStyle() {
+    const l = this.camLayout;
+    const radius = shapeRadius(this.camShape, 100);
+    const css = typeof radius === 'string' ? radius : `${radius}%`; // 100 px reference: radius is the percentage
+    return `position:absolute;left:${(l.left * 100).toFixed(2)}%;bottom:${(l.bottom * 100).toFixed(2)}%;width:${(l.size * 100).toFixed(2)}%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${css};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
+  }
+
+  // The corner handle that resizes the presenter window. A circle or rounded frame clips its corner, so the handle sits inside.
+  camHandleHtml() {
+    const inset = { circle: '15%', rounded: '4%' }[this.camShape] || '0';
+    return `<div data-cam-resize aria-label="Resize camera window" style="position:absolute;right:${inset};bottom:${inset};width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#fff 50%);opacity:.85;"></div>`;
+  }
+
   renderViewport() {
     const phase = this.phase;
     const live = phase === 'countdown' || phase === 'recording';
@@ -294,6 +336,7 @@ export class RecorderModal extends BaseModal {
       : `<div class="preview-placeholder">${icon('screen', 40)}<span>${live ? 'Recording your screen' : 'Pick a screen, window or tab to see it here. You can also pick it when you press record.'}</span>${live ? '' : choose}</div>`;
     return `
       <div class="preview-viewport ${this.isPaused ? 'is-paused' : ''}">
+        ${this.renderLiveStrip()}
         ${this.recordingType === 'screen' ? `
           <div class="screen-preview">${screenArea}</div>
         ` : this.recordingType === 'camera' ? `
@@ -303,8 +346,9 @@ export class RecorderModal extends BaseModal {
         ` : this.recordingType === 'both' ? `
           <div class="combined-preview">
             <div class="screen-area">${screenArea}</div>
-            <div class="webcam-overlay" style="position:absolute;left:4%;bottom:6%;width:22%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${this.camShape === 'circle' ? '50%' : '10px'};z-index:4;">
-              <video class="webcam-feed" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+            <div class="webcam-overlay" data-cam-window style="${this.camWindowStyle()}">
+              <video class="webcam-feed" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>
+              ${phase === 'setup' ? this.camHandleHtml() : ''}
             </div>
           </div>
         ` : `
@@ -396,6 +440,8 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
+        ${sw('rnnoise', 'Remove background noise (model)', 'Uses a small noise-removal model that runs on this device, so it can also take out a keyboard, a fan or a street, not just steady hiss. The first time it downloads about 149 KB, which your browser keeps. Voices and music can be a little thinner. If your browser cannot run it, the take is recorded as usual.')}
+        ${a.rnnoise ? `<label class="rec-switch" style="flex-direction:column;align-items:stretch;gap:2px;"><span>Noise removal strength: ${Math.round((a.rnnoiseAmount ?? 0.8) * 100)}%</span><input type="range" min="0" max="100" step="5" value="${Math.round((a.rnnoiseAmount ?? 0.8) * 100)}" data-audio-amount="rnnoiseAmount" aria-label="Noise removal strength"></label>` : ''}
         ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -407,11 +453,147 @@ export class RecorderModal extends BaseModal {
           <div class="quality-options">
             ${QUALITY_OPTIONS.map(q => `<button type="button" class="quality-btn ${this.selectedQuality === q.id ? 'active' : ''}" data-quality="${q.id}"><span class="quality-name">${q.name}</span><span class="quality-res">${q.resolution}</span></button>`).join('')}
           </div>` : ''}
+        ${this.usesCamera() || this.usesScreen() ? `
+          <h4>Frame rate</h4>
+          <div class="fps-options" style="display:flex;gap:6px;">
+            ${FPS_OPTIONS.map((n) => `<button type="button" class="preview-toggle ${this.selectedFps === n ? 'active' : ''}" data-fps="${n}">${n} fps</button>`).join('')}
+          </div>` : ''}
+        ${this.usesCamera() ? this.renderAssistSettings() : ''}
         <h4>Countdown</h4>
         <div style="display:flex;gap:6px;">
           ${[0, 3, 5].map((n) => `<button type="button" class="preview-toggle ${this.countdownSeconds === n ? 'active' : ''}" data-countdown-set="${n}">${n ? `${n} seconds` : 'Off'}</button>`).join('')}
         </div>
       </div>`;
+  }
+
+  // ---- Presenter help: hints and hand gestures ----
+
+  renderLiveStrip() {
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) return '';
+    const hints = this.hints.map((h) => `<div class="rec-hint-chip" style="background:rgba(20,20,24,.82);color:#fde68a;border:1px solid rgba(253,230,138,.35);border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(h.text)}</div>`).join('');
+    const p = this.gestureProgress;
+    const prog = p && p.gesture ? `<div data-gesture-bar style="background:rgba(20,20,24,.82);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(GESTURE_LABEL[p.gesture] || p.gesture)}: ${escAttr(ACTIONS[p.action] || '')} <span style="display:inline-block;vertical-align:middle;width:60px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:6px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.round(p.fraction * 100)}%;background:#34d399;"></span></span></div>` : '';
+    return `<div data-live-strip role="status" aria-live="polite" style="position:absolute;top:8px;left:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;">${hints}${prog}</div>`;
+  }
+
+  paintLiveStrip() {
+    const strip = this.overlay?.querySelector('[data-live-strip]');
+    if (strip) strip.outerHTML = this.renderLiveStrip();
+    else if (this.overlay?.querySelector('.preview-viewport') && (this.hints.length || this.gestureProgress?.gesture)) this.overlay.querySelector('.preview-viewport').insertAdjacentHTML('afterbegin', this.renderLiveStrip());
+  }
+
+  renderAssistSettings() {
+    const g = this.gesture;
+    const mapRow = GESTURES.map((name) => `
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <span style="width:130px;">${escAttr(GESTURE_LABEL[name])}</span>
+        <select class="rec-select" data-gesture-map="${name}" aria-label="${escAttr(GESTURE_LABEL[name])}" style="max-width:none;flex:1;">
+          ${Object.entries(ACTIONS).map(([k, label]) => `<option value="${k}" ${g.map[name] === k ? 'selected' : ''}>${escAttr(label)}</option>`).join('')}
+        </select>
+      </label>`).join('');
+    return `
+      <h4>Presenter help (optional)</h4>
+      <label class="rec-switch"><input type="checkbox" data-assist="coach" ${this.coachOn ? 'checked' : ''}><span>Tell me when I drift out of the picture</span><small>Short hints on the preview: your face leaving the picture, your head tilted, the camera too low or high. Runs on this computer; nothing is stored or sent. The first time downloads a face model of about 4 MB.</small></label>
+      <label class="rec-switch"><input type="checkbox" data-assist="gestures" ${g.on ? 'checked' : ''}><span>Control the recording with hand gestures</span><small>Hold a gesture to the camera for about ${(g.holdMs / 1000).toFixed(1)} seconds to act; stopping needs ${(g.stopHoldMs / 1000).toFixed(1)}. These are this studio's own choices, set below. The first time downloads a hand model of about 8 MB, whose licence could not be verified here.</small></label>
+      ${g.on ? `<div style="display:flex;flex-direction:column;gap:6px;" data-gesture-map-box>${mapRow}</div>` : ''}
+      ${this.assistNote ? `<span class="rec-hint" data-assist-note role="status">${escAttr(this.assistNote)}</span>` : ''}`;
+  }
+
+  async setAssist(which, on) {
+    this.assistNote = '';
+    if (on) {
+      try {
+        const [{ ensureVisionConsent }, { askConfirm }] = await Promise.all([import('../../lib/outreach/vision/consent.js'), import('../outreach/AskDialog.js')]);
+        const keys = which === 'gestures' ? ['gesture'] : ['face'];
+        await ensureVisionConsent(keys, { ask: (q) => askConfirm({ title: q.title, message: q.message, details: q.details, confirmLabel: 'Download', cancelLabel: 'Not now' }) });
+      } catch (err) {
+        this.assistNote = err?.name === 'AbortError' ? 'Not switched on: the model was not downloaded.' : `Could not switch this on: ${err?.message || err}`;
+        this.rerender(); return;
+      }
+    }
+    if (which === 'coach') { this.coachOn = !!on; saveCoach(this.coachOn); this.hints = []; } else { this.gesture = { ...this.gesture, on: !!on }; saveGestureSettings(this.gesture); this.gestureProgress = null; }
+    this.syncAssist();
+    this.rerender();
+  }
+
+  setGestureMap(name, action) {
+    if (!GESTURES.includes(name) || !Object.hasOwn(ACTIONS, action)) return; // an unknown gesture or action changes nothing
+    this.gesture = { ...this.gesture, map: { ...this.gesture.map, [name]: action } };
+    saveGestureSettings(this.gesture);
+    this.gesture = loadGestureSettings();
+    this.syncAssist();
+  }
+
+  setRecordingType(type) {
+    this.recordingType = type;
+    if (!this.usesScreen()) this.releaseChosenDisplay();
+    this.notice = '';
+    this.rerender();
+    this.syncAssist(); // a remembered coaching or gesture choice starts (or stops) with the camera
+  }
+
+  assistPhase() {
+    if (this.counting) return 'countdown';
+    if (this.isRecording) return this.isPaused ? 'paused' : 'recording';
+    if (this.recordedBlob || this.stopping || this.combining) return 'review';
+    return 'setup';
+  }
+
+  /** (Re)start or stop the live hints and gesture reading to match what is switched on and whether the camera is in use. */
+  async syncAssist() {
+    if (this.destroyed) return;
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) { this.assist?.stop(); this.hints = []; this.gestureProgress = null; return; }
+    let vision;
+    try { ({ vision } = await import('../../lib/outreach/vision/loader.js')); } catch (err) { this.assistNote = `Could not load the model: ${err?.message || err}`; return; }
+    if (this.destroyed) return;
+    if (!this.assist) {
+      this.assist = createPresenterAssist({
+        getVideo: () => this.overlay?.querySelector('.webcam-feed') || null,
+        getPhase: () => this.assistPhase(),
+        prompterOn: () => !!(this.prompter.on && this.prompter.script.trim()),
+        takeSeconds: () => this.recordingTime || 0,
+        coachOn: () => this.coachOn,
+        gestureSettings: () => this.gesture,
+        vision,
+        actions: {
+          pause: () => this.pauseRecording(), resume: () => this.resumeRecording(), stop: () => this.stopRecording(),
+          countdown: () => this.startRecording(), nextLine: () => this.advanceTeleprompter(),
+          mark: (kind, t) => this.addMark(kind, t),
+        },
+        onHints: (hints) => { const same = hints.length === this.hints.length && hints.every((h, i) => h.id === this.hints[i].id && h.text === this.hints[i].text); this.hints = hints; if (!same) this.paintLiveStrip(); },
+        onProgress: (p) => { this.gestureProgress = p; this.paintLiveStrip(); },
+        onAction: ({ action }) => { if (action === 'markGood' || action === 'markEdit') this.paintMarkNote(action); },
+        onError: (err) => { this.assistNote = `Presenter help stopped: ${err?.message || err}`; this.hints = []; this.gestureProgress = null; this.rerender(); },
+      });
+    }
+    this.assist.sync();
+  }
+
+  addMark(kind, seconds) {
+    this.marks.push({ t: Math.max(0, Math.round(seconds)), kind: kind === 'edit' ? 'edit' : 'good' });
+  }
+
+  paintMarkNote(action) {
+    const n = this.marks.filter((m) => m.kind === (action === 'markEdit' ? 'edit' : 'good')).length;
+    this.notice = `${action === 'markEdit' ? 'Marked a part to edit' : 'Marked a good part'} at ${this.formatTime(this.recordingTime)} (${n} so far).`;
+    this.rerender();
+  }
+
+  // Gesture "move the teleprompter on": jump to the start of the next line.
+  advanceTeleprompter() {
+    const lines = scriptLines(this.prompter.script);
+    if (!lines.length) return;
+    if (this.prompter.follow) {
+      import('../../lib/recorder/voiceFollow.js').then((m) => {
+        const words = this.followWords || m.scriptWords(lines);
+        const now = m.lineForWord(words, this.followAt || 0);
+        const next = words.findIndex((w) => w.line > now);
+        if (next >= 0) { this.followAt = next; this.paintPrompter(this.prompterClock.elapsed()); }
+      });
+      return;
+    }
+    const { index } = readingPosition(lines, this.prompterClock.elapsed(), this.prompter.wpm);
+    this.prompterClock.seek(lineStartMs(lines, Math.min(index + 1, lines.length), this.prompter.wpm));
   }
 
   renderBar(phase) {
@@ -482,7 +664,9 @@ export class RecorderModal extends BaseModal {
     const fx = this.effects;
     const chip = (id, label, on) => `<button class="preview-toggle ${on ? 'active' : ''}" data-fx-bg="${id}">${label}</button>`;
     const bgOn = (id) => fx.mode === 'background' && fx.background === id;
-    const custom = fx.mode === 'background' && !BUILTIN_BACKGROUNDS.some((b) => b.id === fx.background);
+    const video = fx.mode === 'background' && fx.bgKind === 'video';
+    const custom = fx.mode === 'background' && !video && !BUILTIN_BACKGROUNDS.some((b) => b.id === fx.background);
+    const slider = (label, key, min, max, step, attr) => `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${fx[key]}" ${attr} style="flex:1;"></label>`;
     return `
       <div class="recorder-effects" data-recorder-effects style="display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -491,12 +675,26 @@ export class RecorderModal extends BaseModal {
           ${chip('blur', 'Blur', fx.mode === 'blur')}
           ${BUILTIN_BACKGROUNDS.map((b) => chip(b.id, b.label, bgOn(b.id))).join('')}
           ${chip('upload', custom ? 'Your image ✓' : 'Upload image…', custom)}
+          ${chip('upload-video', video ? 'Your video ✓' : 'Upload video…', video)}
           <input type="file" accept="image/*" data-fx-upload hidden>
+          <input type="file" accept="video/*" data-fx-upload-video hidden>
         </div>
+        ${fx.mode === 'background' ? [
+    slider('Brightness', 'bgBrightness', 0.2, 1.8, 0.05, 'data-fx-bgbright'),
+    slider('Zoom', 'bgScale', 1, 3, 0.05, 'data-fx-bgscale'),
+    slider('Slide left/right', 'bgX', -1, 1, 0.05, 'data-fx-bgx'),
+    slider('Slide up/down', 'bgY', -1, 1, 0.05, 'data-fx-bgy'),
+  ].join('') : ''}
+        ${fx.mode !== 'none' ? [
+    slider('Shadow', 'shadow', 0, 1, 0.05, 'data-fx-shadow'),
+    slider('Edge softness', 'edge', 0, 1, 0.05, 'data-fx-edge'),
+    slider('Steady edges', 'smooth', 0, 0.9, 0.05, 'data-fx-smooth'),
+  ].join('') : ''}
         ${fx.mode === 'blur' ? `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Blur amount</span><input type="range" min="0" max="1" step="0.05" value="${fx.blur}" data-fx-blur style="flex:1;"></label>` : ''}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Touch-up</span><input type="range" min="0" max="1" step="0.05" value="${fx.touchUp}" data-fx-touchup style="flex:1;"></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Mirror</span><input type="checkbox" ${fx.mirror ? 'checked' : ''} data-fx-mirror></label>
-        <span style="font-size:11px;opacity:.5;">Effects run on your device and are recorded into the video.</span>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Compare</span><input type="checkbox" ${fx.compare ? 'checked' : ''} data-fx-compare><span style="opacity:.55;">Original on the left, result on the right (preview and recording).</span></label>
+        <span style="font-size:11px;opacity:.5;">Effects run on your device, use no credits, and are recorded into the video.</span>
       </div>`;
   }
 
@@ -551,6 +749,34 @@ export class RecorderModal extends BaseModal {
     layer.onpointermove = (e) => { const pt = at(e); if (pt) a.move(pt); };
     layer.onpointerup = () => a.end();
     layer.onpointercancel = () => a.end();
+  }
+
+  // Drag the presenter window (or its corner handle to resize) in the Both preview.
+  attachCamWindowDrag() {
+    const win = this.overlay?.querySelector('[data-cam-window]');
+    const area = win?.parentElement;
+    if (!win || !area || this.phase !== 'setup') return;
+    let drag = null;
+    win.onpointerdown = (e) => {
+      const rect = area.getBoundingClientRect();
+      if (!rect.width) return;
+      drag = { x: e.clientX, y: e.clientY, rect, start: { ...this.camLayout }, resize: !!e.target.closest?.('[data-cam-resize]') };
+      win.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    };
+    win.onpointermove = (e) => {
+      if (!drag) return;
+      const dx = (e.clientX - drag.x) / drag.rect.width;
+      const dy = (e.clientY - drag.y) / drag.rect.height;
+      const aspect = drag.rect.width / drag.rect.height;
+      this.camLayout = drag.resize ? resizeLayout(drag.start, dx, aspect) : dragLayout(drag.start, dx, dy, aspect);
+      win.style.cssText = this.camWindowStyle();
+      const range = this.overlay.querySelector('[data-cam-size]');
+      if (range) range.value = String(this.camLayout.size);
+    };
+    const end = () => { if (drag) { drag = null; this.rerender(); } };
+    win.onpointerup = end;
+    win.onpointercancel = end;
   }
 
   // Delete: stop and throw the take away. Restart: the same, then record again.
@@ -827,16 +1053,28 @@ export class RecorderModal extends BaseModal {
     onAll('[data-fx-bg]', 'click', (btn) => {
       const id = btn.dataset.fxBg;
       if (id === 'upload') { this.overlay.querySelector('[data-fx-upload]')?.click(); return; }
+      if (id === 'upload-video') { this.overlay.querySelector('[data-fx-upload-video]')?.click(); return; }
       if (id === 'none' || id === 'blur') this.setEffects({ mode: id });
-      else this.setEffects({ mode: 'background', background: id });
+      else this.setEffects({ mode: 'background', bgKind: 'image', background: id });
     });
     on('[data-fx-upload]', 'change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => this.setEffects({ mode: 'background', background: String(reader.result) });
+      reader.onload = () => this.setEffects({ mode: 'background', bgKind: 'image', background: String(reader.result) });
       reader.readAsDataURL(file);
     });
+    on('[data-fx-upload-video]', 'change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      // A looping video background: kept in memory as an object URL (not saved between sessions).
+      if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } }
+      this.fxVideoUrl = URL.createObjectURL(file);
+      this.setEffects({ mode: 'background', bgKind: 'video', background: this.fxVideoUrl });
+    });
+    [['bgbright', 'bgBrightness'], ['bgscale', 'bgScale'], ['bgx', 'bgX'], ['bgy', 'bgY'], ['shadow', 'shadow'], ['edge', 'edge'], ['smooth', 'smooth']]
+      .forEach(([attr, key]) => on(`[data-fx-${attr}]`, 'input', (e) => this.setEffects({ [key]: Number(e.target.value) }, { rerender: false })));
+    on('[data-fx-compare]', 'change', (e) => this.setEffects({ compare: e.target.checked }));
     on('[data-fx-blur]', 'input', (e) => this.setEffects({ blur: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-touchup]', 'input', (e) => this.setEffects({ touchUp: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-mirror]', 'change', (e) => this.setEffects({ mirror: e.target.checked }));
@@ -846,7 +1084,21 @@ export class RecorderModal extends BaseModal {
       if (this.showSettings) { this.showEffects = false; this.showPrompterPanel = false; }
       this.rerender();
     });
-    onAll('[data-audio-setting]', 'change', (el) => this.setAudio({ [el.dataset.audioSetting]: el.checked }));
+    onAll('[data-audio-setting]', 'change', async (el) => {
+      const key = el.dataset.audioSetting;
+      if (key === 'rnnoise' && el.checked) {
+        // Ask before the one-time download (the size is stated), and keep the answer so a take never starts with a surprise download.
+        const rn = await import('../../lib/outreach/rnnoise.js');
+        if (!rn.agreedToDownload() && !(await rn.isCached())) {
+          if (!globalThis.confirm?.(`${rn.sizeNote()} Download it and turn this on?`)) { el.checked = false; return; }
+          rn.rememberAgreement();
+        }
+      }
+      this.setAudio({ [key]: el.checked });
+    });
+    onAll('[data-audio-amount]', 'change', (el) => this.setAudio({ [el.dataset.audioAmount]: Math.min(1, Math.max(0, Number(el.value) / 100)) }));
+    onAll('[data-assist]', 'change', (el) => this.setAssist(el.dataset.assist, el.checked));
+    onAll('[data-gesture-map]', 'change', (el) => this.setGestureMap(el.dataset.gestureMap, el.value));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
     onAll('[data-countdown-set]', 'click', (b) => {
       this.countdownSeconds = Number(b.dataset.countdownSet);
@@ -856,12 +1108,17 @@ export class RecorderModal extends BaseModal {
 
     onAll('.type-btn', 'click', (btn) => {
       if (this.phase !== 'setup' || btn.dataset.type === this.recordingType) return;
-      this.recordingType = btn.dataset.type;
-      if (!this.usesScreen()) this.releaseChosenDisplay();
-      this.notice = '';
-      this.rerender();
+      this.setRecordingType(btn.dataset.type);
     });
-    onAll('[data-shape]', 'click', (btn) => { this.camShape = btn.dataset.shape; this.rerender(); });
+    onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.rerender(); });
+    on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.rerender(); } });
+    on('[data-cam-size]', 'input', (e) => {
+      this.camLayout = clampLayout({ ...this.camLayout, size: Number(e.target.value) });
+      const w = this.overlay.querySelector('[data-cam-window]');
+      if (w) w.style.cssText = this.camWindowStyle();
+    });
+    this.attachCamWindowDrag();
+    onAll('[data-fps]', 'click', (btn) => { this.selectedFps = Number(btn.dataset.fps); this.rerender(); });
     onAll('.quality-btn', 'click', (btn) => { this.selectedQuality = btn.dataset.quality; this.rerender(); });
 
     onAll('.mic-select', 'change', (el) => { this.selectedMic = el.value; this.restartMeter(); this.rerender(); });
@@ -1106,7 +1363,7 @@ export class RecorderModal extends BaseModal {
   async chooseScreen() {
     try {
       const { getDisplayStream } = await import('../../lib/recorder/streams.js');
-      const display = await getDisplayStream({ withAudio: !!this.audio.systemAudio });
+      const display = await getDisplayStream({ withAudio: !!this.audio.systemAudio, fps: this.selectedFps });
       this.releaseChosenDisplay();
       this.chosenDisplay = display;
       display.getVideoTracks()[0]?.addEventListener('ended', () => { if (this.chosenDisplay === display) { this.chosenDisplay = null; if (this.phase === 'setup') this.rerender(); } }, { once: true });
@@ -1141,6 +1398,7 @@ export class RecorderModal extends BaseModal {
     if (mode) this.setTitle(mode.title);
     this.syncCameraPreview();
     this.syncMeter();
+    this.syncAssist();
     if (navigator.mediaDevices?.addEventListener) {
       this.onDeviceChange = () => this.loadMicDevices();
       navigator.mediaDevices.addEventListener('devicechange', this.onDeviceChange);
@@ -1156,7 +1414,7 @@ export class RecorderModal extends BaseModal {
   cameraOptions() {
     const quality = QUALITY_OPTIONS.find(q => q.id === this.selectedQuality);
     const [maxWidth, maxHeight] = quality?.resolution ? quality.resolution.split('x').map(Number) : [];
-    return { deviceId: this.selectedCamera || 'default', maxWidth, maxHeight };
+    return { deviceId: this.selectedCamera || 'default', maxWidth, maxHeight, fps: this.selectedFps };
   }
 
   async buildSources() {
@@ -1179,7 +1437,7 @@ export class RecorderModal extends BaseModal {
       }
     };
     if (type === 'screen') {
-      const display = await streams.getDisplayStreamWithMic({ ...audio, display: this.takeChosenDisplay(), mix: mixAudioTracks });
+      const display = await streams.getDisplayStreamWithMic({ ...audio, fps: this.selectedFps, display: this.takeChosenDisplay(), mix: mixAudioTracks });
       this.extraStreams = [display];
       const drawn = await withDrawing(display);
       // The drawing layer only carries the picture: keep the sound.
@@ -1200,7 +1458,7 @@ export class RecorderModal extends BaseModal {
       return [{ prefix: 'webcam', stream: await withEffects(await streams.getCameraStream({ camera: this.cameraOptions(), ...audio })) }];
     }
     // Both: ask for the screen first (it is the dialog the user may cancel), then the camera.
-    const display = this.takeChosenDisplay() || await streams.getDisplayStream({ withAudio: !!this.audio.systemAudio });
+    const display = this.takeChosenDisplay() || await streams.getDisplayStream({ withAudio: !!this.audio.systemAudio, fps: this.selectedFps });
     try {
       let webcam = await withEffects(await streams.getCameraStream({ camera: this.cameraOptions(), ...audio }));
       // The computer's sound rides with the voice on the camera file.
@@ -1250,6 +1508,15 @@ export class RecorderModal extends BaseModal {
     if (this.isRecording || this.starting) return;
     this.starting = true;
     this.notice = '';
+    let lowStorageWarning = '';
+    if (this.recovery) {
+      // Check the room first: stop here, in plain words, instead of failing half way through a take.
+      try {
+        const room = await (await import('../../lib/outreach/storageGuard.js')).checkBeforeRecording();
+        if (!room.allow) { this.notice = room.text; this.starting = false; this.rerender(); return; }
+        lowStorageWarning = room.warn;
+      } catch { /* no estimate: record anyway */ }
+    }
     this.stopPreviewCamera();
     this.releaseMeter();
     if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
@@ -1258,6 +1525,22 @@ export class RecorderModal extends BaseModal {
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      this.rnnoiseStops?.forEach((f) => f()); this.rnnoiseStops = [];
+      if (this.audio.rnnoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        // Noise removal first, so the leveler below works on cleaned sound (it would otherwise lift the noise with the voice).
+        try {
+          const { rnnoiseSources } = await import('../../lib/recorder/rnnoiseStream.js');
+          const { agreedToDownload, isCached } = await import('../../lib/outreach/rnnoise.js');
+          const agreed = agreedToDownload() || await isCached();
+          const cleaned = await rnnoiseSources(sources, { amount: this.audio.rnnoiseAmount ?? 0.8, agreed });
+          if (this.destroyed) { cleaned.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = cleaned.sources; this.rnnoiseStops = cleaned.stops;
+          this.liveStreams = sources.map(s => s.stream);
+          if (cleaned.failed) this.notice = `Background noise removal is not available (${cleaned.reason || 'this browser cannot run it'}), so this take uses your normal sound.`;
+        } catch {
+          this.notice = 'Background noise removal is not available right now, so this take uses your normal sound.';
+        }
+      }
       if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
           const { levelSources } = await import('../../lib/recorder/levelStream.js');
@@ -1294,7 +1577,8 @@ export class RecorderModal extends BaseModal {
 
       const { startSession } = await import('../../lib/recorder/session.js');
       if (this.destroyed) { this.stopAllStreams(); return; }
-      this.session = await startSession(sources);
+      this.session = await startSession(sources, this.recovery ? { journal: this.recoveryJournal(), sliceMs: (await import('../../lib/outreach/recordingRecovery.js')).JOURNAL_SLICE_MS } : undefined);
+      if (lowStorageWarning) this.notice = lowStorageWarning;
       // Like Recorder: when any track ends (e.g. the browser's "Stop sharing" button), stop everything.
       // A leveled stream has a processed track, so also watch the original microphone: if it is unplugged, the take stops instead of recording silence.
       for (const s of this.liveStreams) for (const t of [...s.getTracks(), ...(s.sourceTracks || [])]) t.addEventListener('ended', () => { if (this.isRecording) this.stopRecording(); }, { once: true });
@@ -1312,6 +1596,7 @@ export class RecorderModal extends BaseModal {
       this.stopFollowing();
       this.startFollowing();
       this.recordingTime = 0;
+      this.marks = [];
       this.recordingInterval = setInterval(() => {
         if (!this.isPaused) {
           this.recordingTime++;
@@ -1450,6 +1735,7 @@ export class RecorderModal extends BaseModal {
         screen,
         camera,
         shape: this.camShape,
+        layout: this.camLayout,
         spotlights: this.spotlights,
         seconds,
         onProgress: (p) => {
@@ -1473,6 +1759,8 @@ export class RecorderModal extends BaseModal {
     this.liveCam = null;
     this.levelerStops?.forEach((f) => f());
     this.levelerStops = [];
+    this.rnnoiseStops?.forEach((f) => f());
+    this.rnnoiseStops = [];
     this.annotator?.stop();
     this.annotator = null;
     [...(this.liveStreams || []), ...(this.extraStreams || []), this.webcamStream].forEach((s) => {
@@ -1489,7 +1777,9 @@ export class RecorderModal extends BaseModal {
   // Closing the modal mid-take (or after a preview) must release camera, mic and
   // screen capture, otherwise the browser's recording indicators stay on.
   destroy() {
+    if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } this.fxVideoUrl = null; }
     this.destroyed = true;
+    this.assist?.stop(); this.assist = null;
     this.cancelTranscribe();
     this.reviewTranscript = null;
     this.unmountReviewViewer();
@@ -1515,6 +1805,7 @@ export class RecorderModal extends BaseModal {
         .catch(() => {});
     }
     this.stopAllStreams();
+    if (this.recovery && !this.recoveryHandedOff) this.dropRecovery(); // closed on purpose; a crash never gets here, which is what recovery is for
     this.previewFx?.stop();
     this.previewFx = null;
     if (this.previewUrl) {
@@ -1525,8 +1816,39 @@ export class RecorderModal extends BaseModal {
     super.destroy();
   }
 
+  // The keeper of each recorded file's pieces (see recovery above).
+  recoveryJournal() {
+    this.recoveryJournals = [];
+    return {
+      open: async (info) => {
+        const m = await import('../../lib/outreach/recordingRecovery.js');
+        const j = await m.openJournal({ ...info, onProblem: (p) => this.onRecoveryProblem(p) });
+        this.recoveryJournals.push(j);
+        return j;
+      },
+    };
+  }
+
+  // Out of room: keep what is recorded and say so, instead of failing silently. Other problems only lose the recovery copy.
+  onRecoveryProblem(p) {
+    if (this.destroyed) return;
+    if (p.kind === 'low-storage' && this.isRecording) {
+      this.stopRecording().then(() => { this.notice = p.text; this.rerender(); });
+      return;
+    }
+    this.notice = p.kind === 'low-storage' ? p.text : `${p.text} The recording itself goes on.`;
+    this.rerender();
+  }
+
+  /** The take was used elsewhere or thrown away: the recovery copy is no longer needed. */
+  async dropRecovery() {
+    const js = this.recoveryJournals; this.recoveryJournals = [];
+    await Promise.all(js.map((j) => j.discard().catch(() => {})));
+  }
+
   // Retake: back to the camera, ready to record again.
   discardRecording() {
+    if (this.recovery) this.dropRecovery();
     this.cancelTranscribe();
     this.reviewTranscript = null;
     this.transcribeStatus = '';
@@ -1560,6 +1882,13 @@ export class RecorderModal extends BaseModal {
     if (kept && len) { kept.style.left = `${(start / len) * 100}%`; kept.style.width = `${((end - start) / len) * 100}%`; }
     const label = this.overlay?.querySelector('[data-trim-label]');
     if (label) label.textContent = `${this.formatTime(Math.round(start))} – ${this.formatTime(Math.round(end))}`;
+  }
+
+  /** The marks made while recording, moved to match a trimmed take and dropped when they fall outside it. */
+  takeMarks() {
+    const from = this.isTrimmed() ? this.trim.start : 0;
+    const to = this.isTrimmed() ? this.trimmedSeconds() + from : Infinity;
+    return (this.marks || []).filter((m) => m.t >= from && m.t <= to).map((m) => ({ kind: m.kind, t: Math.max(0, Math.round((m.t - from) * 10) / 10) }));
   }
 
   isTrimmed() { return this.trim.start > 0.05 || this.trim.end != null; }
@@ -1624,9 +1953,14 @@ export class RecorderModal extends BaseModal {
       type: this.recordingType,
       quality: this.selectedQuality,
       hasAudio: this.hasAudio,
+      // Parts marked by gesture while recording (seconds into the finished video), if any.
+      marks: this.takeMarks(),
       // Present only for Both: the untouched screen and camera files.
-      tracks: { ...this.trackBlobs }
+      tracks: { ...this.trackBlobs },
+      // The studio deletes the recovery copy once it has saved the take; until then a failed save can still be recovered.
+      recoveryIds: this.recovery ? this.recoveryJournals.map((j) => j.id) : [],
     });
+    this.recoveryHandedOff = this.recovery;
     this.close();
   }
 }

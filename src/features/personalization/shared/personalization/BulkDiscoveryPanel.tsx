@@ -8,7 +8,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { BULK_MAX_BATCH, RateLimitedError, bulkReadiness, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
 import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
-import { hostOf, refsFromAssets, restoreAssetRefs, snapshotProfile, type SavedAssetRef } from './savedProfile'
+import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, snapshotProfile, type SavedAssetRef } from './savedProfile'
+import { libraryTemplateCandidates } from './guided/libraryCandidates'
 import { approvePrep, chooseForSlot, matchesFilter, prepareBusiness, STATUS_LABEL, STRATEGIES, type BusinessPrep, type BusinessReview, type CampaignStrategy, type PhotoView, type PrepareInput, type PrepFilter, type SlotKey } from './bulkPrep'
 import { reviewKey } from './bulkReviewStore'
 import { planSnapshot, sourceVideoRef, type ApprovalsApi } from './bulkApprovalsSync'
@@ -157,7 +158,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
       it ? it.status : sv === 'queued' ? 'queued' : sv === 'running' ? 'running' : sv === 'failed' ? 'failed' : sv === 'cancelled' ? 'cancelled' : sp ? 'done' : undefined
     const refs = sp ? restoreAssetRefs(sp, client?.website) : (it?.assets ?? [])
     const prep = prepareBusiness({ host, website: r.website || '', profile: sp?.profile ?? null, refs, roles: planRoles, strategy, review: reviews[host], runStatus, sourceVideoId: sourceVideo?.id ?? null })
-    const plan = sp ? summarizeBusinessPlan({ name: r.name, website: r.website }, sp.profile, planRoles, new Date(), prep) : null
+    const plan = sp ? summarizeBusinessPlan({ name: r.name, website: r.website ?? '' }, sp.profile, planRoles, new Date(), prep, { candidates: libraryTemplateCandidates(), assets: assetsFromRefs(refs, host) }) : null
     return [{ r, host, client, prep, plan }]
   })
   const plans = rows.flatMap((x) => (x.plan ? [x.plan] : []))
@@ -371,6 +372,13 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
                   <div data-testid={`presenters-${host}`} style={{ fontSize: 10, color: colors.muted }}>
                     People found on the site (never chosen for you; a presenter always needs your permission):{' '}
                     {prep.presenterCandidates.map((c) => c.label).join(', ')}
+                  </div>
+                )}
+                {plan && (
+                  <div data-testid={`bulk-videos-${host}`} style={{ fontSize: 10, color: colors.muted }}>
+                    {plan.videos.length > 0
+                      ? <>Videos in the library that suit this business (suggested, none chosen for you): {plan.videos.map((v) => `${v.title} (${v.level === 'general' ? 'general purpose' : v.level})`).join(' · ')}</>
+                      : 'No video in the library is made for this kind of business; the source video above is used.'}
                   </div>
                 )}
                 {plan && plan.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {plan.problems.join(' · ')}</div>}

@@ -17,6 +17,8 @@ import { FilmBurn } from '../../_upstream/rve-film-burn/FilmBurn'
 import type { RemotionDesignComponentProps } from '../../types'
 import { RveDesignStage } from '../rveSharedDesign'
 import { BrandCardContent, brandPalette, fadeOut, rgbTriplet } from './batch3gShared'
+import { FilmBurnExport } from '../webExportCompat/FilmBurnExport'
+import { useWebExportCompat } from '../webExportCompat/compat'
 
 /** The card is cut behind the burn's peak (the peak is frame 45 at 30 fps). */
 const CUT_START = 38
@@ -24,10 +26,12 @@ const CUT_END = 52
 
 export const RveFilmBurnDesign: React.FC<RemotionDesignComponentProps> = (props) => {
   const palette = brandPalette(props)
+  // Export only: the web renderer does not draw off-centre radial gradients, so the burns are drawn as moved centred ones.
+  const Burn = useWebExportCompat() ? FilmBurnExport : FilmBurn
   const cardOpacity = fadeOut(props.frame, CUT_START, CUT_END)
   return (
     <RveDesignStage designId="rve-film-burn" props={props}>
-      <FilmBurn
+      <Burn
         backgroundColor="transparent"
         burnColor1={rgbTriplet(palette.primary, '249, 115, 22')}
         burnColor2={rgbTriplet(palette.accent, '251, 191, 36')}

@@ -1,0 +1,165 @@
+[
+ {
+  "id": "gs-char@90",
+  "base": "gs-char",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ },
+ {
+  "id": "gs-char-early@5",
+  "base": "gs-char-early",
+  "frame": 5,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ },
+ {
+  "id": "gs-char-early@30",
+  "base": "gs-char-early",
+  "frame": 30,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ },
+ {
+  "id": "gs-char-outline@90",
+  "base": "gs-char-outline",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": "svg-stroke-units",
+  "svgTexts": 64,
+  "opMin": 0,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": {
+   "color": "#ff0000",
+   "width": 0.06
+  },
+  "gradient": true
+ },
+ {
+  "id": "gs-word@90",
+  "base": "gs-word",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ },
+ {
+  "id": "gs-line@90",
+  "base": "gs-line",
+  "frame": 90,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ },
+ {
+  "id": "gs-settled-char@140",
+  "base": "gs-settled-char",
+  "frame": 140,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ },
+ {
+  "id": "gs-settled-word@140",
+  "base": "gs-settled-word",
+  "frame": 140,
+  "x": 0,
+  "y": 0,
+  "w": 960,
+  "h": 540,
+  "fontPx": 108,
+  "underlay": null,
+  "svgTexts": 0,
+  "opMin": 1,
+  "opMax": 1,
+  "exportSize": [
+   1920,
+   1080
+  ],
+  "outline": null,
+  "gradient": true
+ }
+]

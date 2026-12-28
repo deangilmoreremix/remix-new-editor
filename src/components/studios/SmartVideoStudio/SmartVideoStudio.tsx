@@ -61,6 +61,39 @@ export default function SmartVideoStudio() {
     return () => { cancelled = true; };
   }, []);
 
+  // Everything this account has already made with its key (the same list the Library shows), under this session's jobs.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { apiKeyManager } = await import('../../../lib/apiKeyManager.js');
+        if (!apiKeyManager.getKey()) return;
+        const [{ muapi }, { fetchAllServerHistory }] = await Promise.all([
+          import('../../../lib/muapi.js'),
+          import('../../../lib/serverHistory.js'),
+        ]);
+        const entries = await fetchAllServerHistory(muapi);
+        if (cancelled || !entries.length) return;
+        const past: GenerationJob[] = entries.map((e) => ({
+          id: `past:${e.requestId || e.url}`,
+          modelId: e.model || 'unknown',
+          modelName: e.model || 'Earlier result',
+          status: 'completed',
+          input: { prompt: e.prompt },
+          output: e.url,
+          outputType: e.type,
+          createdAt: e.timestamp || new Date(0).toISOString(),
+          updatedAt: e.timestamp || new Date(0).toISOString(),
+        }));
+        setJobs((prev) => {
+          const known = new Set(prev.map((j) => String(j.output || '')));
+          return [...prev, ...past.filter((j) => !known.has(String(j.output)))];
+        });
+      } catch { /* earlier results are optional: the studio works without them */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
   const tabModels = modelsByTab[activeTab] || [];
   // Only a model that belongs to the active tab can be generated with.
   const activeModel = selectedModel && tabModels.some(m => m.id === selectedModel.id) ? selectedModel : null;
