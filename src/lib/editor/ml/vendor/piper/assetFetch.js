@@ -47,6 +47,13 @@ export async function fetchBytesWithRetry(url, { fetchFn = globalThis.fetch, sle
   throw assetError(url, attempts, last);
 }
 
+/** A file that is really the runtime: a .wasm starts with the wasm magic, and no runtime file is an HTML page (a host with a catch-all route answers a missing file with 200 and its index page). */
+export function looksLikeRuntime(url, bytes) {
+  const b = new Uint8Array(bytes instanceof ArrayBuffer ? bytes : bytes.buffer ?? bytes, 0, 4);
+  if (/\.wasm$/.test(String(url))) return b[0] === 0 && b[1] === 0x61 && b[2] === 0x73 && b[3] === 0x6d;
+  return b[0] !== 0x3c; // '<'
+}
+
 const memory = new Map();
 
 /** The bytes of `url`, fetched once per worker (a failed fetch is not remembered, so the next call tries again). `store` is an optional {get,put}. */
@@ -55,13 +62,28 @@ export async function phonemizerAsset(url, opts = {}) {
   if (mem.has(url)) return mem.get(url);
   const p = (async () => {
     const cached = store ? await store.get(url).catch(() => undefined) : undefined;
-    if (cached && cached.byteLength) return cached;
+    if (cached && cached.byteLength && looksLikeRuntime(url, cached)) return cached;
     const bytes = await fetchBytesWithRetry(url, opts);
+    if (!looksLikeRuntime(url, bytes)) { const e = new Error(`${nameOf(url)} from ${hostOf(url)} is not the Piper runtime file (a web page came back instead)`); e.code = 'PIPER_ASSET_UNREACHABLE'; throw e; }
     if (store) await store.put(url, bytes).catch(() => undefined);
     return bytes;
   })();
   mem.set(url, p);
   try { return await p; } catch (e) { mem.delete(url); throw e; }
+}
+
+/**
+ * The runtime file from the first of `urls` that has it: the app's own copy first, the CDN copy only when the own copy is missing or unusable.
+ * Each url keeps the bounded retry of phonemizerAsset. The error of the LAST url is thrown, naming it (so the person sees which host to check).
+ */
+export async function phonemizerAssetFrom(urls, opts = {}) {
+  let last;
+  for (const url of urls) {
+    try {
+      return await phonemizerAsset(url, opts);
+    } catch (e) { last = e; opts.onFallback?.({ url, error: e }); }
+  }
+  throw last;
 }
 
 /** OPFS-backed store (best effort: any failure just means "not cached"). */

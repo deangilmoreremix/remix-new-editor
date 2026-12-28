@@ -25,6 +25,8 @@ import { apiKeyManager } from '../../../../../lib/apiKeyManager.js'
 import { TOKEN_DEFS, canonicalTokenKey, resolveTokensInText } from '../../../../../components/personalize/tokenSchema.js'
 // @ts-ignore -- untyped JS module
 import { resolveSpeechTarget } from '../../../../../lib/editor/agent/speechTarget.js'
+// @ts-ignore -- untyped JS module
+import { planVideoEndOverrun } from '../../../../../lib/editor/agent/speechFit.js'
 import '../../../../../../styles/timeline-addons.css'
 
 /** The business currently being personalized acts as the one "contact" Smart Speech voices the line for. */
@@ -154,7 +156,7 @@ export function useSpokenLine() {
         const url: string = await generateAudio('tts', request, { signal: opts?.signal, onProgress: opts?.onProgress })
         return { url, duration: (await probeDuration(url)) || 3 }
       },
-      async add({ url, tts, name, volume: levelWanted, fit, target: roomTarget, startSec: at, cueSec, fitSummary, review, timingWarnings }: { volume?: number; startSec?: number; target?: { startSec: number; source: string }; cueSec?: number; fitSummary?: string; review?: boolean; timingWarnings?: string[]; url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
+      async add({ url, tts, name, volume: levelWanted, fit, target: roomTarget, startSec: at, cueSec, fitSummary, review, timingWarnings, duration: measuredSec, fixedByChoice }: { volume?: number; duration?: number; fixedByChoice?: boolean; startSec?: number; target?: { startSec: number; source: string; locked?: boolean; stoppedByVoiceover?: boolean }; cueSec?: number; fitSummary?: string; review?: boolean; timingWarnings?: string[]; url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
         // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
         const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
         const existing = live.current.previewSettings.audioTracks ?? []
@@ -199,9 +201,27 @@ export function useSpokenLine() {
             })
             notes.push(hold === 'freeze' ? `The last frame was held for ${fit.extendSec.toFixed(1)} s.` : hold === 'loop' ? `The video plays again from the start for ${fit.extendSec.toFixed(1)} s.` : `The video was extended by ${fit.extendSec.toFixed(1)} s.`)
           }
-          if (fitSummary) notes.push(fitSummary)
+          // The export stops the audio where the video ends. The generated file's MEASURED length decides how long the video must be: when the line
+          // ends after the end of the video (after any extension above) the video grows by exactly that, unless the person fixed the length, in which
+          // case they are told, plainly, what would be cut off and how to avoid it (never a silent truncation of the last words, the offer or the call to action).
+          let grown = false
+          {
+            const videoSec = (target.durationInFrames + (fit?.extendSec ? Math.ceil(fit.extendSec * fps) : 0)) / fps
+            const lineSec = Number.isFinite(measuredSec) && (measuredSec as number) > 0 ? (measuredSec as number) : await probeDuration(chosen).catch(() => 0)
+            const over = planVideoEndOverrun({ startSec, audioSec: lineSec, videoSec, fps, locked: !!roomTarget?.locked || !!fixedByChoice })
+            if (over.extendFrames > 0) {
+              live.current.updatePreviewComposition({ durationInFrames: Math.round(videoSec * fps) + over.extendFrames })
+              notes.push(`The video was made ${over.extendSec.toFixed(2)} s longer so the whole line is heard (the generated speech is ${lineSec.toFixed(2)} s long).`)
+              // the room that was too short was the end of the video, and it is not any more: the fit's "needs review" about that room is settled
+              grown = !roomTarget?.stoppedByVoiceover && roomTarget?.source !== 'selection'
+            } else if (over.cutOff) {
+              notes.push(`Warning: this line ends ${over.overSec.toFixed(2)} s after the end of the video, so its last words would be cut off in the export. Make the video longer (Duration), set Video length to Flexible in the Smart Speech window, or shorten the line.`)
+            }
+          }
+          if (grown) { if (fit?.steps.length) notes.push(fit.steps.join(' ')) }
+          else if (fitSummary) notes.push(fitSummary)
           else if (fit?.steps.length) notes.push(fit.steps.join(' '))
-          if (review) notes.push('This line needs your review (see above).')
+          if (review && !grown) notes.push('This line needs your review (see above).')
           for (const w of timingWarnings ?? []) notes.push(`Warning: ${w}`)
           if (speech && !speech.verified) {
             notes.push('The word timing is estimated, so captions and on-screen text were not moved. Add the voiceover again and allow the timing download to sync them.')

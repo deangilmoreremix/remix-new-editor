@@ -248,6 +248,25 @@ export function normalizeVolumeKeys(raw: unknown): VolumeKey[] | undefined {
   return keys.length ? keys : undefined
 }
 
+/**
+ * One ducking control, two saved forms. Projects saved by the simple control keep `audioDuck` (music `level` that remains under the voice, `attack`, `release`);
+ * the measured control writes `ducking` (`depth` removed, `attackSec`, `releaseSec`). Both lower the music with the same linear ramps around the same voiceover
+ * windows, so the old fields are read as the same setting: level 0.3 is depth 0.7. The saved `audioDuck` is never rewritten until the person edits the control.
+ */
+export function duckingFromLegacy(d: AudioDuck | undefined): DuckingSettings | undefined {
+  if (!d?.enabled) return undefined
+  return {
+    enabled: true,
+    depth: clamp(1 - clamp(d.level ?? DEFAULT_DUCK.level, 0, 1), 0, 0.95),
+    attackSec: clamp(d.attack ?? DEFAULT_DUCK.attack, 0, 5),
+    releaseSec: clamp(d.release ?? DEFAULT_DUCK.release, 0, 10),
+  }
+}
+/** The ducking the control shows: the measured setting when it is on, else the old simple one read as the same thing, else off. */
+export function effectiveDucking(s: { ducking?: DuckingSettings; audioDuck?: AudioDuck }): DuckingSettings | undefined {
+  return s.ducking?.enabled ? s.ducking : duckingFromLegacy(s.audioDuck) ?? s.ducking
+}
+
 /** Reads the saved ducking setting; only a deliberately enabled one is kept. */
 export function normalizeAudioDuck(raw: unknown): AudioDuck | undefined {
   if (!isRecord(raw) || raw.enabled !== true) return undefined
@@ -399,7 +418,7 @@ export function trackGainAt(track: AudioTrack, frame: number, fps: number, durat
   return clamp(track.volume, 0, 1) * dbToLinear(clamp(track.gainDb ?? 0, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB)) * g * keyed * ducked * (mix ? masterGainAt(mix, frame) : 1)
 }
 
-/** Spoken ranges (seconds) that duck the music: the plan's windows, else the audible voiceover tracks that have a known length. */
+/** Spoken ranges (seconds) that duck the music: the plan's windows, else the audible voiceover tracks that have a known length (set length, measured speech, or the file's own length). */
 export function duckWindows(settings: AudioMixSettings & { fps: number; durationInFrames: number }): Array<{ startSec: number; endSec: number }> {
   const d = settings.ducking
   if (d?.windows?.length) return d.windows.filter((w) => finite(w.startSec) && finite(w.endSec) && w.endSec > w.startSec)
@@ -416,6 +435,11 @@ export function duckWindows(settings: AudioMixSettings & { fps: number; duration
         if (e0 > startSec && s0 < endSec) out.push({ startSec: Math.max(startSec, s0), endSec: Math.min(endSec, e0) })
       }
     } else if (w.endFrame !== undefined) out.push({ startSec, endSec })
+    else if (t.fileDuration !== undefined) {
+      // no set length and no measured speech: the file's own length says where it ends (what the older simple control used), never past the video
+      const fileEndSec = Math.min(settings.durationInFrames / settings.fps, startSec + Math.max(1 / settings.fps, t.fileDuration - t.trimStart))
+      out.push({ startSec, endSec: fileEndSec })
+    }
   }
   return out
 }

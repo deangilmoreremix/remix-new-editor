@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { splitSentences, sentencesToIds, textToIds } from "./phonemeIds.js";
-import { phonemizerAsset, opfsStore } from "./assetFetch.js";
+import { phonemizerAssetFrom, opfsStore } from "./assetFetch.js";
 /* Vendored from @diffusionstudio/vits-web 1.0.3 (MIT). Changes: uses the app's own onnxruntime-web files (globalThis.__ortPaths) instead of a CDN copy of another version, single-threaded unless cross-origin isolated, a speed option (length_scale / speed), and ids from each voice's own phoneme_id_map (phonemeIds.js) instead of the phonemiser's one built-in table. */
 const u = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main", B = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/", x = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize", c = {
   "ar_JO-kareem-low": "ar/ar_JO/kareem/low/ar_JO-kareem-low.onnx",
@@ -214,14 +214,16 @@ async function N(e, m) {
       try {
         const store = typeof navigator !== "undefined" && navigator.storage?.getDirectory ? opfsStore : undefined;
         const onRetry = (r) => console.warn(`[piper] retrying ${r.url.split("/").at(-1)} (try ${r.attempt} failed: ${r.error && r.error.message})`);
-        wasmBytes = await phonemizerAsset(`${x}.wasm`, { store, onRetry });
-        dataUrl = (globalThis.__piperDataUrl ??= URL.createObjectURL(new Blob([await phonemizerAsset(`${x}.data`, { store, onRetry })])));
+        // The app's own copy first (same origin); the CDN copy is only a last resort when this host does not serve it (assetFetch.js phonemizerAssetFrom).
+        const own = globalThis.__piperRuntime;
+        wasmBytes = await phonemizerAssetFrom(own ? [own.wasm, `${x}.wasm`] : [`${x}.wasm`], { store, onRetry });
+        dataUrl = (globalThis.__piperDataUrl ??= URL.createObjectURL(new Blob([await phonemizerAssetFrom(own ? [own.data, `${x}.data`] : [`${x}.data`], { store, onRetry })])));
       } catch (err) { rej(err); return; }
       const mod = await h.createPiperPhonemize({
         print: (l) => { out.push(JSON.parse(l)); },
         printErr: (l) => { rej(new Error(l)); },
         wasmBinary: wasmBytes,
-        locateFile: (l) => l.endsWith(".wasm") ? `${x}.wasm` : l.endsWith(".data") ? dataUrl : l
+        locateFile: (l) => l.endsWith(".wasm") ? (globalThis.__piperRuntime?.wasm ?? `${x}.wasm`) : l.endsWith(".data") ? dataUrl : l
       });
       mod.callMain(["-l", i.espeak.voice, "--input", JSON.stringify(sentences.map((text) => ({ text }))), "--espeak_data", "/espeak-ng-data"]);
       v(out);

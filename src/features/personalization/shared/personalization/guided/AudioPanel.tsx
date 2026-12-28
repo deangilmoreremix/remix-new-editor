@@ -14,7 +14,7 @@ import { decodeForMix } from '../localAI/audio/mixPlan'
 import { encodeSoundtrack, renderSoundtrack, SOUNDTRACK_RATES, type SoundtrackFormat } from '../localAI/audio/soundtrack'
 import { encodeWav16Multi } from '../../../../../lib/audio/wav.js'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { DEFAULT_DUCK, MAX_AUDIO_TRACKS, SOLO_VIDEO, normalizeVolumeKeys, type AudioTrack, type AudioTrackKind, type DuckingSettings } from '../preview/audioMix'
+import { MAX_AUDIO_TRACKS, SOLO_VIDEO, effectiveDucking, normalizeVolumeKeys, type AudioTrack, type AudioTrackKind, type DuckingSettings } from '../preview/audioMix'
 
 /**
  * Audio mix (Step 4): the video's own sound and any number of tracks (music, voiceover) with volume, fades, start, trim, mute and
@@ -187,22 +187,6 @@ export function AudioPanel({ inputProps }: { inputProps?: PreviewInputProps } = 
             </div>
           ))}
 
-          {tracks.some((t) => t.kind === 'voiceover') && tracks.some((t) => t.kind === 'music') && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: C.text }}>
-                <input data-testid="audio-duck" type="checkbox" checked={previewSettings.audioDuck?.enabled === true} onChange={(e) => updatePreviewComposition({ audioDuck: e.target.checked ? { enabled: true, ...previewSettings.audioDuck } : undefined })} />
-                Lower music under the voiceover
-              </label>
-              {previewSettings.audioDuck?.enabled && (
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: C.muted2 }}>
-                  Music level under voice
-                  <input data-testid="audio-duck-level" type="range" aria-label="Music level while the voiceover plays" min={0} max={1} step={0.05} value={previewSettings.audioDuck.level ?? DEFAULT_DUCK.level}
-                    onChange={(e) => updatePreviewComposition({ audioDuck: { ...previewSettings.audioDuck!, enabled: true, level: Number(e.target.value) } })} style={{ accentColor: C.cyan }} />
-                </label>
-              )}
-            </div>
-          )}
-
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {(['music', 'voiceover'] as const).map((kind) => (
               <Tip key={kind} id="audioAdd" side="top">
@@ -223,9 +207,13 @@ export function AudioPanel({ inputProps }: { inputProps?: PreviewInputProps } = 
           <Soundtrack inputProps={inputProps} />
           <SpeechQaPanel />
           {tracks.some((t) => t.kind === 'voiceover') && tracks.some((t) => t.kind === 'music') && (() => {
-            const duck = previewSettings.ducking
+            // ONE control. A project saved with the older simple setting (`audioDuck`) shows it here as the same values; the first edit moves it to `ducking` and drops the old field.
+            const duck = effectiveDucking(previewSettings)
             const on = !!duck?.enabled
-            const set = (patch: Partial<DuckingSettings>) => updatePreviewComposition({ ducking: { ...(duck ?? { enabled: true }), ...patch, enabled: patch.enabled ?? on } })
+            const set = (patch: Partial<DuckingSettings>) => updatePreviewComposition({
+              ducking: { ...(duck ?? { enabled: true }), ...patch, enabled: patch.enabled ?? on },
+              ...(previewSettings.audioDuck ? { audioDuck: undefined } : {}),
+            })
             return (
               <div data-testid="audio-ducking" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <label style={{ ...labelStyle, display: 'flex', gap: 6, alignItems: 'center' }}>

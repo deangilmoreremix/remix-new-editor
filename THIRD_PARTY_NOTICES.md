@@ -114,6 +114,12 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   model must receive the same restrictions. Only the 10 preset voices are used; no voice is cloned or fine-tuned. Full text: https://huggingface.co/Supertone/supertonic-3.
   The owner has still to confirm these restrictions are acceptable for the product (see `SMART_SPEECH_BLOCKERS.md`).
 
+## Piper phonemiser runtime (Smart Speech, `src/lib/editor/ml/vendor/piper/runtime/`)
+
+- **@diffusionstudio/piper-wasm** 1.0.0 `build/piper_phonemize.wasm` and `.data` (npm, unmodified; declared MIT; Piper phonemiser built on **eSpeak NG, GPL-3.0-or-later**). Served from the app's own assets
+  instead of `cdn.jsdelivr.net`, only when a Piper voice is generated. Hashes, source and licence notes are in `src/lib/editor/ml/vendor/piper/runtime/NOTICE.md`. The same eSpeak NG phonemiser is already
+  shipped for the Kokoro and Sherpa voices above.
+
 ## Sherpa-ONNX free voices (Smart Speech)
 
 The "Sherpa-ONNX" voices in Smart Speech run on the person's device through a WebAssembly build of sherpa-onnx text-to-speech:

@@ -80,3 +80,20 @@ export function scaleTiming(timing, rate) {
     ...(timing.phonemes ? { phonemes: timing.phonemes.map((p) => ({ ...p, startSec: sc(p.startSec) })) } : {}),
   };
 }
+
+/**
+ * The line is placed from `startSec` and lasts the MEASURED `audioSec` (the length of the file that was generated, after any trim, speed-up or stretch).
+ * A video whose length is fixed ends at `videoSec`, and the export stops the audio there: whatever of the line is later than that is cut off, usually the
+ * last word, the call to action or the offer. This says how much later, and what to do about it:
+ *  - not locked: the video grows by exactly that much (whole frames), so the whole line is heard;
+ *  - locked (the person fixed the length): nothing grows; `cutOff` is true and the caller must say so, with the existing ways out.
+ * The estimate of the length is never used: the caller passes the measured length, so the line is not spoken twice to learn it.
+ */
+export function planVideoEndOverrun({ startSec = 0, audioSec, videoSec, fps = 30, locked = false, tolerance = 0.02 }) {
+  const end = Math.max(0, startSec) + Math.max(0, audioSec || 0);
+  const overSec = Number.isFinite(videoSec) && videoSec > 0 ? end - videoSec : 0;
+  if (!(overSec > tolerance)) return { overSec: 0, extendSec: 0, extendFrames: 0, cutOff: false, lineEndSec: end };
+  if (locked) return { overSec, extendSec: 0, extendFrames: 0, cutOff: true, lineEndSec: end };
+  const frames = Math.ceil(overSec * fps - 1e-6);
+  return { overSec, extendSec: frames / fps, extendFrames: frames, cutOff: false, lineEndSec: end };
+}

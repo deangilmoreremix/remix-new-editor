@@ -774,7 +774,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     const fitKey = e.target.dataset?.fit;
     if (fitKey) {
-      if (fitKey === 'lengthMode') { ui.lengthMode = e.target.value === 'flexible' ? 'flexible' : 'fixed'; if (ui.lengthMode === 'fixed') ui.allowExtend = 0; else if (!ui.allowExtend) ui.allowExtend = 2; }
+      if (fitKey === 'lengthMode') { ui.fixedByChoice = e.target.value !== 'flexible'; ui.lengthMode = e.target.value === 'flexible' ? 'flexible' : 'fixed'; if (ui.lengthMode === 'fixed') ui.allowExtend = 0; else if (!ui.allowExtend) ui.allowExtend = 2; }
       if (fitKey === 'hold') ui.hold = e.target.value === 'freeze' || e.target.value === 'loop' ? e.target.value : '';
       if (fitKey === 'maxSpeedUp') ui.maxSpeedUp = Number(e.target.value) || 1.25;
       if (fitKey === 'sceneLock') { ui.sceneLock = !!e.target.checked; if (ui.sceneLock) ui.allowExtend = 0; }
@@ -1093,7 +1093,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (fit) tts.fit = { rate: fit.rate, ...(fit.stretchRate > 1.001 ? { stretchRate: fit.stretchRate } : {}), extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
         const timingWarnings = [...issues, ...(timing && !timing.verified ? ['The word timing is an estimate, so it is not shown as verified.'] : [])];
         noteUsed(voiceKey(d.provider, d.voice), d.language, storage);
-        services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, volume: d.volume, tts, fit, target, cueSec: ui.cueSec || undefined, review: shown?.status === 'needs-review', fitSummary: shown?.headline, timingWarnings, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
+        services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, fixedByChoice: !!ui.fixedByChoice, volume: d.volume, tts, fit, target, cueSec: ui.cueSec || undefined, review: shown?.status === 'needs-review', fitSummary: shown?.headline, timingWarnings, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
         mc.afterTextAdd();
         close();
       }

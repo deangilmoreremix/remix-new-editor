@@ -145,13 +145,27 @@ describe('AudioPanel: loop, volume points and ducking', () => {
     fireEvent.blur(keys)
     expect((updatePreviewComposition.mock.calls.at(-1)![0].audioTracks as AudioTrack[])[0].volumeKeys).toEqual([{ t: 0, v: 1 }, { t: 2, v: 0.2 }, { t: 4, v: 1 }])
   })
-  it('ducking is offered only with both a voiceover and music, and writes the setting', () => {
+  it('there is ONE ducking control (the old simple one is gone), offered only with both a voiceover and music', () => {
     open({ audioTracks: [track()] })
-    expect(screen.queryByTestId('audio-duck')).toBeNull()
+    expect(screen.queryByTestId('audio-ducking')).toBeNull()
     cleanup(); vi.clearAllMocks()
     open({ audioTracks: [track(), track({ id: 't2', kind: 'voiceover', name: 'voice.wav' })] })
-    fireEvent.click(screen.getByTestId('audio-duck'))
-    expect(updatePreviewComposition).toHaveBeenLastCalledWith({ audioDuck: { enabled: true } })
+    expect(screen.getAllByTestId('audio-ducking')).toHaveLength(1)
+    expect(screen.queryByTestId('audio-duck')).toBeNull()
+    expect(screen.queryByTestId('audio-duck-level')).toBeNull()
+    expect(screen.getAllByText(/Lower (the )?music/i)).toHaveLength(1)
+  })
+  it('a project saved with the old simple setting shows it as the same values and the first edit moves it to the one setting', () => {
+    open({ audioTracks: [track(), track({ id: 't2', kind: 'voiceover', name: 'voice.wav' })], audioDuck: { enabled: true, level: 0.4, attack: 0.5, release: 1 } })
+    expect((screen.getByTestId('audio-ducking-on') as HTMLInputElement).checked).toBe(true)
+    expect(Number((screen.getByTestId('audio-duck-depth') as HTMLInputElement).value)).toBe(60) // 1 - 0.4 level
+    expect(Number((screen.getByTestId('audio-duck-attack') as HTMLInputElement).value)).toBe(0.5)
+    expect(Number((screen.getByTestId('audio-duck-release') as HTMLInputElement).value)).toBe(1)
+    expect(updatePreviewComposition).not.toHaveBeenCalled() // reading it does not rewrite the saved project
+    fireEvent.change(screen.getByTestId('audio-duck-depth'), { target: { value: '80' } })
+    const patch = updatePreviewComposition.mock.calls.at(-1)![0]
+    expect(patch.ducking).toEqual({ enabled: true, depth: 0.8, attackSec: 0.5, releaseSec: 1 })
+    expect('audioDuck' in patch && patch.audioDuck === undefined).toBe(true)
   })
   it('records the file length once the waveform is read, so ducking can end with the voiceover', async () => {
     open({ audioTracks: [track()] })
