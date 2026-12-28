@@ -32,12 +32,16 @@ export function readConfig(env) {
 }
 
 /** Starts the gate and resolves `{gate, stop()}` once it listens. `stop` resolves when no editor is left. */
-export async function start({ secret, publicOrigin, siteOrigins, dataRoot }, { port = PORT, spawn = spawnEditor } = {}) {
+export async function start(
+  { secret, publicOrigin, siteOrigins, dataRoot },
+  { port = PORT, spawn = spawnEditor, clearTmps = (users) => users.clearTmps() } = {},
+) {
   // Before anything that could start an editor: no user may see what the shared editor left.
   const moved = migrateShared(dataRoot);
   if (moved.length) console.log(`[gate] moved ${moved.length} entries of the shared editor to unassigned/`);
   const users = openUsers(dataRoot);
-  await users.clearTmps();
+  // Only to free disk space, and each editor start empties its own user's tmp, so a failure here does not keep the server down.
+  await clearTmps(users).catch((error) => console.error('[gate] could not empty the tmp folders:', error.message));
   const pool = createPool({
     users, max: MAX_EDITORS, idleMs: EDITOR_IDLE_MS,
     spawnEditor: (user, options) => spawn(user, { publicOrigin, ...options }),

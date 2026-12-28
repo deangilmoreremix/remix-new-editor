@@ -97,7 +97,7 @@ export async function emptyTmp({ dir, uid }, chown = lchownSync) {
   chown(tmp, uid, uid);
 }
 
-const remove = (paths) => promisify(execFile)('/bin/rm', ['-rf', '--', ...paths], { timeout: 60_000 });
+const remove = (paths, timeout = 60_000) => promisify(execFile)('/bin/rm', ['-rf', '--', ...paths], { timeout });
 
 export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
   const usersDir = join(root, 'users');
@@ -132,9 +132,12 @@ export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
 
     has: (sub) => users.has(userKey(sub)),
 
-    /** Removes every user's tmp folder: what is left if the server is cut off. Only call this before any editor starts. */
+    /**
+     * Removes every user's tmp folder: what is left if the server is cut off. Only call this before any editor starts. The server
+     * is not listening yet, so it gets little time.
+     */
     async clearTmps() {
-      if (users.size) await remove([...users.keys()].map((key) => join(usersDir, key, 'tmp')));
+      if (users.size) await remove([...users.keys()].map((key) => join(usersDir, key, 'tmp')), 10_000);
     },
 
     freeBytes() {

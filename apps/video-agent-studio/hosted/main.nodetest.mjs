@@ -86,6 +86,15 @@ describe('start and stop', asRoot, () => {
     assert.ok(existsSync(join(dir, 'data', 'project')));
   });
 
+  it('starts all the same when the tmp folders cannot be emptied', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    const running = await start({ ...readConfig(ENV), dataRoot: rootDir(t) },
+      { port: 0, clearTmps: async () => { throw new Error('rm timed out'); } });
+    t.after(() => running.stop());
+    assert.equal(await get(running.gate.address().port, '/health'), 200);
+    assert.match(logged.mock.calls[0].arguments.join(' '), /rm timed out/);
+  });
+
   for (const signal of ['SIGTERM', 'SIGINT']) {
     it(`stops every editor and exits on ${signal}`, { timeout: 20_000 }, async (t) => {
       const script = `

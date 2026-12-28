@@ -38,6 +38,10 @@ beam whoami
 
 ## Before the first start of the gate
 
+Only the SmartVideo site can sign users in. Its sign-in changes and its
+`SMARTCUT_SSO_SECRET` (step 2) must be live on Netlify before the gate is deployed, or go
+live at the same time. Otherwise nobody can open SmartChat.
+
 The first start moves everything the old single shared editor saved (projects, media,
 settings and keys) into `unassigned/`, which no user can read. Nothing is deleted, but
 take a copy first.
@@ -118,15 +122,15 @@ VITE_VIDEO_AGENT_STUDIO_URL=https://smartchat-remix-9a261f4-latest-5199.app.beam
 
 ## Rolling back
 
-The previous version has no sign-in: anyone with the address gets one shared editor. So
-redeploy it to replace the gate, then stop it at once, without opening it.
+The previous version has no sign-in: anyone with the address gets one shared editor, and it
+takes ownership of every file on any disk it is given. So redeploy it **without the disk**,
+to replace the gate, then stop it at once.
 
 ```bash
 # In a checkout of the last commit before "run behind the gate on Beam":
 beam deploy --dockerfile Dockerfile.beam --name smartchat-remix --port 5199 \
   --cpu 2 --memory 4Gi --cpu-tier shared \
   --min-replicas 0 --max-replicas 1 --keep-warm-seconds 300 \
-  --disk smartchat-remix-data:/home/node/.openchatcut:10Gi \
   --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
   --env OPENCHATCUT_EDITOR_URL=https://smartchat-remix-9a261f4-latest-5199.app.beam.cloud \
   --rollout replace
@@ -134,7 +138,10 @@ beam deployment list
 beam deployment stop <deployment id>
 ```
 
-If the previous version does start, it takes ownership of every file on the disk, the
-users' folders included, and can read them. Before the gate is deployed again, either
-restore the disk snapshot or give each folder back to its user ID, which `registry.json`
-lists: `chown -Rh <uid>:<uid> users/<id>`, run as root on the disk.
+The disk and everything on it stay as the gate left them. Do not add `--disk` to this
+command: a single open tab would start the old version before you stop it.
+
+If the old version has nonetheless run with the disk, the users' folders no longer belong
+to their user IDs. Restoring the disk snapshot is the supported way back; the Beam CLI
+(0.2.246) has no command for that, so ask Beam. Repairing the ownership by hand is
+unverified: it needs a root shell on the disk, and none has been tried here.
