@@ -141,6 +141,7 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
   sync();
   return {
     reset,
+    apply,
     destroy() { generation += 1; closeEditor?.(); stage.toolRow.removeEventListener('click', onClick); },
   };
 }

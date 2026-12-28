@@ -2,6 +2,8 @@ import { createSafeImage, createSafeVideo } from '../lib/security.js';
 import { canMakeLandingPage, openLandingPageFor } from './studio/landingPageAction.js';
 import { canRetarget, retargetFor } from './studio/retargetAction.js';
 import { EmbeddedMediaViewer } from './modals/EmbeddedMediaViewer.jsx';
+import { createImageStage } from './viewer/imageStage.js';
+import { attachImageEdits } from './viewer/imageEdits.js';
 
 let activeInstance = null;
 
@@ -30,12 +32,18 @@ export class MediaDetailView {
     this.captionsLabel = options.captionsLabel || '💬 Free Captions';
     // Editors offered behind one "Edit video" button: [{ title, editors: [{ id, label }] }].
     this.editGroups = options.editGroups || [];
+    this.editLabel = options.editLabel || 'Edit video';
     this.onEdit = options.onEdit || null;
     this.promptLoading = Boolean(options.promptLoading);
     // Videos play in the shared viewer (picture, captions, zoom, capture...). `sharedViewer: false` keeps the plain video.
     this.sharedViewer = options.sharedViewer !== false;
     this._viewer = null;
     this.PROMPT_COLLAPSE_LENGTH = 280;
+    // Pictures get view and editing tools (the image viewer). Off unless asked for, so other popups are unchanged.
+    this.imageTools = Boolean(options.imageTools);
+    this.onToast = options.onToast || null;
+    this.stage = null;
+    this.edits = null;
 
     this.overlay = null;
     this.container = null;
@@ -63,6 +71,7 @@ export class MediaDetailView {
     if (!this.isOpen && !silent) return;
     this._animateOut(() => {
       this._unmountSharedViewer();
+      this._unmountImageStage();
       if (this.overlay && this.overlay.parentNode) {
         this.overlay.parentNode.removeChild(this.overlay);
       }
@@ -82,6 +91,7 @@ export class MediaDetailView {
     const inst = activeInstance;
     if (!inst) return;
     inst._unmountSharedViewer();
+    inst._unmountImageStage();
     if (inst.overlay && inst.overlay.parentNode) {
       inst.overlay.parentNode.removeChild(inst.overlay);
     }
@@ -185,6 +195,23 @@ export class MediaDetailView {
     this._mountActionsElement();
     this._mountEditMenu();
     this._mountSharedViewer();
+    this._mountImageStage();
+  }
+
+  _mountImageStage() {
+    if (!this.imageTools || this.mediaType !== 'image' || !this.container) return;
+    const inner = this.container.querySelector('.mdv-media-inner');
+    if (!inner) return;
+    this.stage = createImageStage({ url: this.mediaUrl, alt: this.title });
+    this.edits = attachImageEdits(this.stage, { toast: (m) => (this.onToast ? this.onToast(m) : this._showToast(m, true)) });
+    inner.replaceChildren(this.stage.el);
+    inner.parentElement.classList.add('mdv-has-stage');
+  }
+
+  _unmountImageStage() {
+    this.edits?.destroy();
+    this.stage?.destroy();
+    this.edits = this.stage = null;
   }
 
   _mountActionsElement() {
@@ -200,7 +227,7 @@ export class MediaDetailView {
     toggle.type = 'button';
     toggle.className = 'mdv-action-btn mdv-edit-toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = 'Edit video ▾';
+    toggle.textContent = `${this.editLabel} ▾`;
     const menu = document.createElement('div');
     menu.className = 'mdv-edit-menu';
     menu.hidden = true;
@@ -224,7 +251,7 @@ export class MediaDetailView {
     toggle.addEventListener('click', () => {
       menu.hidden = !menu.hidden;
       toggle.setAttribute('aria-expanded', String(!menu.hidden));
-      toggle.textContent = menu.hidden ? 'Edit video ▾' : 'Edit video ▴';
+      toggle.textContent = `${this.editLabel} ${menu.hidden ? '▾' : '▴'}`;
     });
     actions.append(toggle, menu);
   }
@@ -390,7 +417,7 @@ export class MediaDetailView {
         </button>
       `);
     }
-    if (canMakeLandingPage({ url: this.mediaUrl, type: this.mediaType }) && !this.actions.some((a) => a.id === 'landing-page')) {
+    if (!this.imageTools && canMakeLandingPage({ url: this.mediaUrl, type: this.mediaType }) && !this.actions.some((a) => a.id === 'landing-page')) {
       actions.push(`
         <button class="mdv-action-btn mdv-action-ghost" data-action="create-landing-page">
           <span>Create landing page</span>
@@ -528,6 +555,14 @@ export class MediaDetailView {
     // Inside the shared viewer, arrows seek and Space plays: they must not also move through the gallery.
     const inViewer = !!(this._viewer && e.target && typeof e.target.closest === 'function' && e.target.closest('.mdv-shared-viewer'));
     if (inViewer && e.key !== 'Escape') return;
+    if (this.stage) {
+      // A window opened over this one (the image editors) keeps its own keys; sliders keep their arrows.
+      const t = e.target;
+      if (t instanceof Node && t !== document && t !== document.body && !this.overlay.contains(t)) return;
+      if (t?.type === 'range' && e.key !== 'Escape') return;
+      if (e.key === 'Escape' && this.stage.isFullscreen()) { e.preventDefault(); this.stage.exitFullscreen(); return; }
+      if (e.defaultPrevented) return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       this.hide();

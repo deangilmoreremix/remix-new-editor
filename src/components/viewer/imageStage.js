@@ -56,7 +56,11 @@ export function createImageStage({ url, alt = '' } = {}) {
     state.view = { ...v, ...clampPan(v.panX, v.panY, v.zoom, box()) };
     paint();
   };
-  const setUrl = (next) => { state.url = next; img.src = next; };
+  const setUrl = (next) => {
+    state.url = next;
+    img.src = next;
+    root.dispatchEvent(new CustomEvent('ims:change', { detail: next }));
+  };
   const reset = () => { state.view = { ...VIEW_DEFAULTS }; state.picture = normalizePicture(); showPanel(''); paint(); };
 
   function infoRows() {
