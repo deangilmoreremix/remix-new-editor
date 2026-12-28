@@ -61,6 +61,11 @@ describe('Thumbnails step', () => {
     await until(() => drawn.some((d) => d.company === 'Zed'));
     expect(drawn.at(-1).qrLink).toBe('https://x.test/p/PageAAAA01?c=c2');
   });
+  it('the shared QR maker encodes the personal https link and refuses a non-https one', async () => {
+    const { makeQrDataUrl } = await import('../../../features/personalization/components/social-publishing/thumbnail/designer/personalized/qr.ts');
+    expect(await makeQrDataUrl('https://x.test/p/PageAAAA01?c=c1')).toMatch(/^data:image\/png;base64,/);
+    expect(await makeQrDataUrl('http://x.test/p/a')).toBeNull();
+  });
   it('offers all 30 existing styles including the QR one (real style list)', async () => {
     const { loadThumbnailStyles } = await import('../personalThumbnails.js');
     const all = await loadThumbnailStyles();

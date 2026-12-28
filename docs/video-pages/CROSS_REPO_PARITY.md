@@ -428,3 +428,14 @@ Ported only the gaps. Evidence: vitest/jsdom (`task06BrowserPass.test.jsx`, `lea
 | 6 | Server consent | Not enforced in `supabase/functions/lead-capture` | `pageConsentProblem` (`logic.ts`): refused (400, `code: CONSENT`) only for an explicit `consent: false` on a page whose `config.consent.notice` is set; no `consent` at all (old cached clients) stays accepted. Test in `src/test/lead-capture-handler.test.js` |
 
 **Deployment dependency.** `supabase/functions/lead-capture` must be redeployed (not done here) for item 6; until then the page's own tick still blocks the send in the browser.
+
+
+## Task 05/06 gap closure
+
+| # | Gap | Change | Evidence |
+|---|---|---|---|
+| 1 | Owner could not choose which product/service details appear (VP-017/018/050/051) | `ProfileCards` props `showImage`, `showPrice`, `showDescription`, `showLink` (`'yes'`/`'no'`, default on, so existing pages are unchanged): radio fields in `editor/config.jsx`, honoured by `ProfileCards` in `editor/profileBlocks.jsx`, kept by `sanitizeProfileBlockProps` (only switched-off choices are stored), and prospect variants (`applyVariantToPuck`) write no hidden price/description/picture/link into such a section. Nothing is invented: values still come only from approved profile data. | `__tests__/productFieldChoices.test.jsx`; Chromium `TP29d` (price off, save, reopen, public page has no price) |
+| 2 | Thumbnails step offered 29 of 30 styles | `loadThumbnailStyles` uses `outreachTemplates({ qr: true })`; `drawProspectThumbnail` takes `qrLink` and draws the QR style via the shared designer's `makeQrDataUrl` and `drawOutreachTemplate`; the panel passes the prospect's personal link (`?c=` id) (page link when there is no contact). No new template. | `task05ThumbnailsStep.test.js` (30 styles, personal link passed); TP29a selects `qr-card` |
+| 3 | TP29a re-run to completion | See results below | |
+
+Commits: see `git log` on the branch (thumbnail styles, field choices, docs/e2e). No push, migration or deploy.

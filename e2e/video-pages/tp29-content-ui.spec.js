@@ -81,7 +81,13 @@ test('TP29a thumbnails and videos steps, own upload replaces a made one, saved p
 
   // ---- thumbnails: an existing style, a per-prospect preview (the two canvases differ), a frame only from a file video
   const styleSel = cp.locator('[data-thumb-style]');
-  expect(await styleSel.locator('option').count()).toBeGreaterThanOrEqual(25);   // the existing personalised styles, not a new set
+  expect(await styleSel.locator('option').count()).toBe(31);   // all 30 existing personalised styles (the QR one too) plus the empty choice, not a new set
+  // the QR style is drawn with the prospect's own personal link
+  await styleSel.selectOption('qr-card');
+  await expect(cp.locator('[data-thumb-canvas]')).toBeVisible({ timeout: 30_000 });
+  // the local stand-in origin is http, which the shared QR maker refuses (it only encodes https links); on https hosts the QR is drawn
+  await expect(cp.locator('[data-thumb-note]')).toContainText('QR code could not be made from a secure link', { timeout: 30_000 });
+  await expect.poll(async () => (await cp.locator('[data-thumb-canvas]').evaluate((c) => c.toDataURL('image/png'))).length, { timeout: 30_000 }).toBeGreaterThan(5000);
   await styleSel.selectOption({ index: 1 });
   const canvasEl = cp.locator('[data-thumb-canvas]');
   await expect(canvasEl).toBeVisible({ timeout: 30_000 });
@@ -237,4 +243,41 @@ test('TP29c consent tick: required when the page has a consent notice, sent with
   await expect(f2.locator('.pk-status')).toContainText('Too many attempts');
   await expect(f2.locator('button[type=submit]').first()).toBeEnabled();
   await c2.close();
+});
+
+test('TP29d owner switches the price off on a products section, saves, reopens: the editor shows no price and the public page has none', async ({ browser }) => {
+  const row = seedBusinessPage();
+  row.config.editor.content.find((c) => c.type === 'ProfileCards').props.items = [{ title: 'Generic product', text: 'generic text', meta: '$77.00' }];
+  const ctx = await owner(browser);
+  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 200)));
+  const modal = await openMyPages(p);
+  await cardOf(modal, 'Video for').getByRole('button', { name: 'Edit' }).click();
+  await expect.poll(() => !!canvas(p), { timeout: 30_000 }).toBe(true);
+  await expect(canvas(p).locator('body')).toContainText('$77.00');
+  await canvas(p).getByText('Our products').first().click();
+  const hide = p.getByRole('radio', { name: 'Hide' });
+  const priceGroup = p.locator('[class*="Field"], div').filter({ hasText: /^Show the price or short fact/ }).last();
+  await priceGroup.getByText('Hide', { exact: true }).first().click();
+  await expect(canvas(p).locator('body')).not.toContainText('$77.00');
+  await expect(canvas(p).locator('body')).toContainText('generic text');
+  void hide;
+  await modal.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect.poll(() => row.config.editor.content.find((c) => c.type === 'ProfileCards').props.showPrice, { timeout: 30_000 }).toBe('no');
+  const cards = row.config.editor.content.find((c) => c.type === 'ProfileCards').props;
+  expect(cards.showImage).not.toBe('no'); expect(cards.showDescription).not.toBe('no');
+  await ctx.close();
+  // reopen: still off in the editor; the public page has no price but keeps the rest
+  const ctx2 = await owner(browser); const p2 = await ctx2.newPage();
+  const modal2 = await openMyPages(p2);
+  await cardOf(modal2, 'Video for').getByRole('button', { name: 'Edit' }).click();
+  await expect.poll(() => !!canvas(p2), { timeout: 30_000 }).toBe(true);
+  await expect(canvas(p2).locator('body')).toContainText('generic text'); await expect(canvas(p2).locator('body')).not.toContainText('$77.00');
+  await ctx2.close();
+  const vctx = await visitorContext(browser, backend); const v = await vctx.newPage();
+  await v.goto(`${BASE}/p/${PAGE}`);
+  await expect(v.locator('.pk-page h1').first()).toBeVisible({ timeout: 60_000 });
+  await expect(v.locator('.pk-pcards')).toContainText('Generic product');
+  expect(await v.evaluate(() => document.body.innerText)).not.toContain('$77.00');
+  await vctx.close();
+  expect(p.errs).toEqual([]);
 });
