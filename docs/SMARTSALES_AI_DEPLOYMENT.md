@@ -147,6 +147,8 @@ SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY=${{secret.SMARTSALES_OPENAI_KEY_ENCRYPTION_
 AI_PROVIDER_MODE=byok
 ```
 
+Docker build note: upstream's `.dockerignore` keeps `tests/` and `docs/` out of the build context, so the host stage cannot patch the three upstream test files (`tests/Functional/AccessTest.php`, `FunctionalTestCase.php`, `CommandTest.php`) and a strict `host/apply.mjs --check` fails with "missing (upstream moved or renamed it)". `Dockerfile.beam` therefore runs `node host/apply.mjs --apply --without-tests && node host/apply.mjs --check --without-tests`: only paths under `tests/` are skipped (the image ships no tests), every other patch is still applied and checked, and the plain strict check still runs in CI and locally.
+
 Done with the Beam workspace MCP `set_env` (it deploys a new version; v10). Check after any redeploy: no `WARNING` / `is empty` lines at start, and the app config
 lists both secret bindings. `SMARTSALES_SSO_SECRET` in Netlify must hold the same value as the Beam secret. After v10: `/health` 200, `/login` 403,
 `/register` 404, an invalid SSO token 403, and `/api/host/key` without a session 401.
