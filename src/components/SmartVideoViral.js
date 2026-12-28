@@ -5,6 +5,7 @@ import { navigate } from '../lib/router.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { findItem } from '../lib/viral/findItem.js';
+import { openViralViewer } from './viewer/openViralViewer.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { createStudioPromoButton } from './studio/studioPromoButton.js';
@@ -61,6 +62,7 @@ function injectMotionStyles() {
       0% { transform: translateY(100%); }
       100% { transform: translateY(0); }
     }
+    #viral-grid .smart-card { cursor: pointer; }
     .smart-card { opacity: 0; transform: translateY(24px); will-change: transform, opacity; }
     .smart-card.smart-animate { opacity: 1; transform: translateY(0); animation: smart-fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .viral-refresh-spinning .viral-refresh-icon { animation: viral-spin 1s linear infinite; }
@@ -622,12 +624,26 @@ export function SmartVideoViral() {
     `;
   }
 
+  function openViewer(item) {
+    if (!item) return;
+    if (item.mediaType === 'video') { openVideoModal(item); return; }
+    return openViralViewer(filtered.includes(item) ? filtered : [item, ...filtered], item, {
+      onCreateStyle: openItemInStudio,
+      toast: (m) => showToast(m, 'info', 3000),
+      formatDate,
+    });
+  }
+
   container.addEventListener('click', (e) => {
+    // Anywhere on a card except its own buttons and links opens the viewer.
+    const card = e.target.closest('.smart-card');
+    if (card && !e.target.closest('button, a')) openViewer(findItem(prompts, card.getAttribute('data-imglume-id')));
+
     const railItem = e.target.closest('[data-rail-item-id]');
     if (railItem) {
       const id = railItem.getAttribute('data-rail-item-id');
       const item = findItem(prompts, id);
-      if (item && item.mediaType === 'video') openVideoModal(item);
+      openViewer(item);
       const mainCard = document.querySelector(`.smart-card[data-imglume-id="${id}"]`);
       if (mainCard) {
         mainCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -921,43 +937,7 @@ export function SmartVideoViral() {
       });
     });
     gridEl.querySelectorAll('.view-full-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const item = findItem(prompts, btn.getAttribute('data-id'));
-        if (!item) return;
-        const detailView = new MediaDetailView({
-          mediaUrl: '',
-          mediaType: 'image',
-          title: item.title || 'Untitled',
-          prompt: item.prompt || '',
-          model: item.recommendedModel || '',
-          source: item.recommendedModel || '',
-          author: item.source?.author?.name || item.source?.author?.handle || '',
-          category: item.categories?.[0] || '',
-          date: formatDate(item.provenance?.updatedAt || item.source?.publishedAt),
-          tags: item.categories || [],
-          actions: [
-            {
-              id: 'copy-prompt',
-              label: 'Copy Prompt',
-              onClick: () => {
-                if (item.prompt) {
-                  navigator.clipboard.writeText(item.prompt).then(() => {
-                    showToast('Prompt copied!', 'success', 1500);
-                  }).catch(() => {
-                    showToast('Failed to copy', 'error', 1500);
-                  });
-                }
-              },
-            },
-            {
-              id: 'create-style',
-              label: 'Create This Style',
-              onClick: () => openItemInStudio(item),
-            },
-          ],
-        });
-        detailView.show();
-      });
+      btn.addEventListener('click', () => openViewer(findItem(prompts, btn.getAttribute('data-id')))?.revealPrompt());
     });
   }
 
