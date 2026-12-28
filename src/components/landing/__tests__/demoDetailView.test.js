@@ -128,13 +128,17 @@ describe('clicking a demo video opens the detail view', () => {
     expect(detail()).toBeNull();
   });
 
-  it('never opens from a click inside the personalize stage, even though the stage closes mid-click', async () => {
+  it('never opens from a click on the personalize stage buttons, even though the stage closes mid-click', async () => {
     // The stage buttons close the stage while the click is still being handled, which moves the form back into
     // the card. A click-through that looked at where the target ends up would then read it as a click on the video
     // (this is what sent go.smartvid.app visitors to the demo's own page). Use the real rail and stage, no stubs.
     document.body.className = 'landing-page';
+    const realObservers = { IntersectionObserver: globalThis.IntersectionObserver, ResizeObserver: globalThis.ResizeObserver };
     globalThis.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
     globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+    // The click-through loads the detail view with a dynamic import. Load it first, so a buggy click would mount it
+    // within the settle below instead of after the assertion (a cold import could be slower than the wait).
+    await import('../sections/minimax/DemoDetailView.js');
     const { card, frame } = mountCard(demo('serum'));
     frame.querySelector('[data-pz-rail]')?.remove(); // mountCard's stand-in tab: this test mounts the real rail
     frame.style.width = '380px';
@@ -162,15 +166,14 @@ describe('clicking a demo video opens the detail view', () => {
       expect(onPreviewApprove).toHaveBeenCalledTimes(1);
       expect(stage()).toBeNull();
       expect(detail()).toBeNull();
-
-      tab().click();
-      stage().dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); // the dimmed backdrop closes it
-      stage()?.click();
-      await settle();
-      expect(detail()).toBeNull();
+      // The dimmed backdrop closes the stage on mousedown and removes it, so a click can never land on it; that
+      // case is covered in the browser, not here.
     } finally {
       stopPersonalizeRails();
       document.body.className = '';
+      for (const [name, original] of Object.entries(realObservers)) {
+        if (original === undefined) delete globalThis[name]; else globalThis[name] = original;
+      }
     }
   });
 
