@@ -166,9 +166,11 @@ describe('Write with a model on this device', () => {
   });
   it('the size shown the moment a download finishes is the real size (it once flashed "1 MB")', async () => {
     const t = setup(); await open(t);
-    manager.download.mockImplementationOnce(async () => { Object.assign(state, { status: 'downloading', progress: 0.5, loadedBytes: 195e6, totalBytes: 390e6 }); listeners.forEach((f) => f()); Object.assign(state, { status: 'installed', progress: 1, installedBytes: 390e6 }); listeners.forEach((f) => f()); await new Promise(() => {}); });
+    manager.download.mockImplementationOnce(async () => { Object.assign(state, { status: 'downloading', progress: 0.5, loadedBytes: 195e6, totalBytes: 390e6 }); listeners.forEach((f) => f()); Object.assign(state, { status: 'installed', progress: 1, installedBytes: 390e6 }); listeners.forEach((f) => f()); });
     t.q('[data-local-writer-download]').click(); await flush();
+    expect(manager.download).toHaveBeenCalledTimes(1);
     expect(t.q('[data-local-writer-model]').textContent).toMatch(/is on this device \(372 MB\)/);
+    expect(t.q('[data-local-writer-model]').textContent).not.toMatch(/Downloading/);
   });
   it('a processor-only device with no model yet still asks first', async () => {
     device = { hasWasm: true, hasIndexedDb: true, hasWebGpu: false };
@@ -224,5 +226,50 @@ describe('Write with a model on this device', () => {
     manager.download.mockImplementationOnce(async () => { throw new Error('Not enough browser storage: 372 MB needed, about 100 MB free.'); });
     const t = setup(); await open(t); t.q('[data-local-writer-download]').click(); await flush();
     expect(t.host.textContent).toMatch(/Not enough browser storage/);
+  });
+
+  // --- PR 632 review fixes: the voice preview
+  const readyScript = async (speak) => {
+    Object.assign(state, { status: 'installed', installedBytes: 277e6 }); reply = 'Hi {{firstname}}, pick a time.';
+    URL.createObjectURL = vi.fn(() => 'blob:fake'); URL.revokeObjectURL = vi.fn();
+    const t = setup({}, { speak }); await open(t);
+    t.q('[data-local-writer-contact]').value = '1'; t.q('[data-local-writer-contact]').dispatchEvent(new Event('change'));
+    t.q('[data-local-writer-task=script]').click(); t.q('[data-local-writer-go]').click(); await flush();
+    const box = t.q('[data-local-writer-checked]'); if (box) { box.checked = true; box.dispatchEvent(new Event('change')); }
+    return t;
+  };
+  it('Stop during engine start-up is not lost: a preview whose speech still completes makes no audio', async () => {
+    let finish;
+    const speak = vi.fn(() => new Promise((res) => { finish = () => res(new Blob([new Uint8Array(8)], { type: 'audio/wav' })); })); // ignores the signal, like speakLocal while it awaits the engine
+    const t = await readyScript(speak);
+    t.q('[data-local-writer-hear]').click(); await flush();
+    t.q('[data-local-writer-hear-stop]').click(); await flush();
+    finish(); await flush(); // synthesis finishes anyway
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+    expect(t.q('[data-local-writer-audio]')).toBeNull();
+    expect(t.host.textContent).toMatch(/Stopped/);
+    expect(t.q('[data-local-writer-hear]').disabled).toBe(false); // the Hear button is usable again
+  });
+  it('Discard clears the preview: it stops a running one and revokes a finished one', async () => {
+    let signal; let finish;
+    const speak = vi.fn((_t, o) => new Promise((res) => { signal = o.signal; finish = () => res(new Blob([new Uint8Array(8)])); }));
+    const t = await readyScript(speak);
+    t.q('[data-local-writer-hear]').click(); await flush();
+    t.q('[data-local-writer-discard]').click(); await flush();
+    expect(signal.aborted).toBe(true); // synthesis is cancelled when the draft goes away
+    finish(); await flush();
+    expect(URL.createObjectURL).not.toHaveBeenCalled(); expect(t.q('[data-local-writer-audio]')).toBeNull();
+    // a finished preview keeps an object URL until the draft is discarded
+    const t2 = await readyScript(vi.fn(async () => new Blob([new Uint8Array(8)])));
+    t2.q('[data-local-writer-hear]').click(); await flush();
+    expect(t2.q('[data-local-writer-audio]')).toBeTruthy();
+    t2.q('[data-local-writer-discard]').click(); await flush();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:fake'); expect(t2.q('[data-local-writer-audio]')).toBeNull();
+  });
+  it('changing the prospect or the task drops the preview audio of the draft that is gone', async () => {
+    const t = await readyScript(vi.fn(async () => new Blob([new Uint8Array(8)])));
+    t.q('[data-local-writer-hear]').click(); await flush();
+    t.q('[data-local-writer-task=cta]').click(); await flush();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:fake');
   });
 });
