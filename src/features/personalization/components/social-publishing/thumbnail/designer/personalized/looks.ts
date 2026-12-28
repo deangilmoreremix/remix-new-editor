@@ -634,7 +634,7 @@ LOOKS['qr-card'] = (c) => {
     c.play(card.x + card.w / 2, card.y + card.h * 0.42, Math.round(Math.min(card.w * 0.5, card.h * 0.36)), 'accent')
     c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.16), { fill: c.accent, radius: 0.35, name: 'Watch ribbon' })
     c.rect(R_(card.x, card.y + card.h * 0.84, card.w, card.h * 0.07), { fill: c.accent, name: 'Watch ribbon' })
-    c.label('WATCH YOUR VIDEO', R_(card.x + card.w * 0.05, card.y + card.h * 0.865, card.w * 0.9, card.h * 0.1), { align: 'center', color: '#111827', font: 'sans', size: Math.round(S.h * 0.05), fontWeight: 900, letterSpacing: 2, strokeWidth: 0, shadow: null })
+    c.label('WATCH NOW', R_(card.x + card.w * 0.05, card.y + card.h * 0.865, card.w * 0.9, card.h * 0.1), { align: 'center', color: '#111827', font: 'sans', size: Math.round(S.h * 0.05), fontWeight: 900, letterSpacing: 2, strokeWidth: 0, shadow: null })
   } else {
     c.rect(card, { fill: '#ffffff', radius: 0.06, shadow: shadow(c), name: 'QR card' })
     const q = Math.min(card.w * 0.74, card.h * 0.62)

@@ -261,6 +261,12 @@ The page poster in the Video Pages media box has "Design a thumbnail" too. The p
 
 Fifteen of the 30 layouts (the website, presenter, brand, meeting, follow-up, onboarding, QR and profile families) share one navy background with a lime accent, so a campaign looks like one family. The presenter is a large upright portrait with a ring. Industry and offer layouts keep their own colours. A contact's brand colour still takes over the background (70% on the navy layouts, 42% on the others).
 
+## When a picture is missing
+
+An export never shows an empty white box and never invents a picture or a fact. With no website picture, a browser, laptop or phone mock-up shows a brand page: the brand colours, the contact's real business name and quiet placeholder bars. A before-and-after or case-study card with neither picture becomes a bold headline with a big play button; with one picture that picture fills the frame under its own BEFORE or AFTER label. A QR card with no QR code becomes a video card with different wording (it never says "scan"). With no photo the social-profile circle is a solid brand disc with the contact's real initials; the testimonial drops its empty frame; audit markers and the magnifier only appear on a real page. The designer's template previews still draw labelled stand-ins ("Add a website picture", "Add a QR code") so you can see where pictures go; those are never exported. `templates30.mjs` has a no-pictures sheet and fails if any export carries a big empty white frame.
+
+Removing a person's background ("Remove background" and "Cut out a person") is free and runs on the device with the MediaPipe model served from this site. `cutout.mjs` logs every request the page makes while cutting out, including same-origin ones, and fails on any non-GET or any call to a function, API route or AI provider; the run made none. (The page itself asks for the account balance when it loads, before any cut-out, which is read-only.) The optional AI picture tools are the paid path and are labelled "paid" in the designer.
+
 ## Choosing a frame from your video
 
 Open the **Video frames** tab and choose a video, or use the video the app already has. Everything runs in your browser: nothing is uploaded and no credits are used.
