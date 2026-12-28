@@ -2824,8 +2824,8 @@
   "feature_route": "",
   "tags": "deep dive;walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1147",
@@ -4196,8 +4196,8 @@
   "feature_route": "",
   "tags": "walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1198",
@@ -4252,8 +4252,8 @@
   "feature_route": "agentsdr",
   "tags": "deep dive;walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1200",
@@ -4280,8 +4280,8 @@
   "feature_route": "smartchat",
   "tags": "walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1201",
@@ -4308,8 +4308,8 @@
   "feature_route": "smartreports",
   "tags": "walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1202",
@@ -4336,8 +4336,8 @@
   "feature_route": "social",
   "tags": "walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1203",
@@ -4392,8 +4392,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "deep dive;walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v1205",
@@ -5708,8 +5708,8 @@
   "feature_route": "viral",
   "tags": "short",
   "made_with": "video-shotcraft (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v2017",
@@ -5764,8 +5764,8 @@
   "feature_route": "smartwarmupai",
   "tags": "short",
   "made_with": "video-shotcraft (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v2019",
@@ -5792,8 +5792,8 @@
   "feature_route": "outreach",
   "tags": "short",
   "made_with": "video-shotcraft (assumed)",
-  "has_voice": "possible",
-  "voice_checked_by": "voice detector only; may be music or singing"
+  "has_voice": "yes",
+  "voice_checked_by": "speech-to-text transcript (2026-12-28)"
  },
  {
   "id": "v2021",
