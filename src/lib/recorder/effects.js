@@ -47,11 +47,23 @@ export function effectsSettings(e = {}) {
     edge: clamp(e.edge, 0, 1, 0.5),
     smooth: clamp(e.smooth, 0, 0.9, 0.5),
     compare: !!e.compare,
+    // The presenter themselves: zoom in on the camera picture (1 = as it is, centred) and lift or dim it. Both are recorded.
+    zoom: clamp(e.zoom, 1, 2.5, 1),
+    brightness: clamp(e.brightness, 0.5, 1.5, 1),
   };
 }
 
+/** The part of the camera picture a zoom shows: `base` shrunk about its centre. */
+export function zoomRect(base, zoom = 1) {
+  const z = Math.max(1, Number(zoom) || 1);
+  if (z === 1) return base;
+  const w = base.w / z;
+  const h = base.h / z;
+  return { x: base.x + (base.w - w) / 2, y: base.y + (base.h - h) / 2, w, h };
+}
+
 /** Does anything need processing? (Off by default: the camera is passed through untouched.) */
-export const effectsActive = (s) => s.mode !== 'none' || s.touchUp > 0 || s.mirror;
+export const effectsActive = (s) => s.mode !== 'none' || s.touchUp > 0 || s.mirror || (s.zoom ?? 1) > 1 || (s.brightness ?? 1) !== 1;
 export const needsSegmentation = (s) => s.mode !== 'none';
 
 /** The image URL for a background setting: a built-in id, or an uploaded image's data URL. */
@@ -116,15 +128,21 @@ export function createMaskSmoother() {
 export function compositeFrame(ctx, { frame, person = null, settings, backgroundImage = null, width, height }) {
   ctx.save();
   if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
+  const zoom = settings.zoom ?? 1;
+  const view = zoom > 1 ? zoomRect({ x: 0, y: 0, w: width, h: height }, zoom) : null; // the person mask shares the camera's geometry
+  const put = (img) => (view ? ctx.drawImage(img, view.x, view.y, view.w, view.h, 0, 0, width, height) : ctx.drawImage(img, 0, 0, width, height));
   const bright = settings.bgBrightness ?? 1;
+  const me = settings.brightness ?? 1; // the presenter's own brightness
   const drawPerson = () => {
+    if (me !== 1) ctx.filter = `brightness(${me})`;
     if ((settings.shadow ?? 0) > 0) {
       ctx.shadowColor = `rgba(0,0,0,${(0.25 + settings.shadow * 0.5).toFixed(2)})`;
       ctx.shadowBlur = Math.round(8 + settings.shadow * 40);
       ctx.shadowOffsetY = Math.round(settings.shadow * 12);
     }
-    ctx.drawImage(person, 0, 0, width, height);
+    put(person);
     ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    if (me !== 1) ctx.filter = 'none';
   };
   if (settings.mode === 'background' && person) {
     if (settings.mirror) ctx.setTransform(1, 0, 0, 1, 0, 0); // backgrounds (text, logos) stay readable
@@ -136,17 +154,19 @@ export function compositeFrame(ctx, { frame, person = null, settings, background
     drawPerson();
   } else if (settings.mode === 'blur' && person) {
     ctx.filter = `blur(${Math.round(4 + settings.blur * 20)}px)${bright !== 1 ? ` brightness(${bright})` : ''}`;
-    ctx.drawImage(frame, 0, 0, width, height);
+    put(frame);
     ctx.filter = 'none';
     drawPerson();
   } else {
-    ctx.drawImage(frame, 0, 0, width, height);
+    if (me !== 1) ctx.filter = `brightness(${me})`;
+    put(frame);
+    if (me !== 1) ctx.filter = 'none';
   }
   if (settings.touchUp > 0) {
     // Touch-up: a softened copy of the person (or the whole frame) blended over, a little brighter.
     ctx.globalAlpha = 0.25 + settings.touchUp * 0.45;
     ctx.filter = `blur(${(1 + settings.touchUp * 2.5).toFixed(1)}px) brightness(${(1 + settings.touchUp * 0.06).toFixed(3)})`;
-    ctx.drawImage(person || frame, 0, 0, width, height);
+    put(person || frame);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
   }

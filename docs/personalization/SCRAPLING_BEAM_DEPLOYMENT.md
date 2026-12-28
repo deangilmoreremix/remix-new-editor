@@ -15,7 +15,7 @@
 | Pod | 2 shared CPUs, 4 GiB, no GPU, port 8000, **exactly one container**, `keep_warm_seconds=10`, `authorized=False` (the worker checks the `x-internal-service-token` header itself) | `beam_app.py` |
 | Entry point | `python -m uvicorn app:app --host 0.0.0.0 --port 8000` | `beam_app.py` |
 | Image | `services/scrapling-worker/Dockerfile`, context `services/scrapling-worker` | `beam_app.py` |
-| Expected `/health` version | `2026.12.21` (`WORKER_VERSION` in `app.py`); `build_sha` must equal the deployed commit | `app.py`, `stamp_build.sh` |
+| Expected `/health` version | `2026.12.28` (`WORKER_VERSION` in `app.py`); `build_sha` must equal the deployed commit | `app.py`, `stamp_build.sh` |
 | Expected features in `/health` | the list `WORKER_FEATURES` in `app.py`; `scripts/verify-beam-worker.mjs` checks them and the response fields by name | `app.py`, `scripts/verify-beam-worker.mjs` |
 | Secrets (names only) | `BEAM_DISCOVERY_SECRET` (always); `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (only with `BEAM_WITH_CHECKPOINTS=1`) | `beam_app.py` |
 | Database | migrations `20261210000000_scrapling_crawl_checkpoints` and `20261210000300_scrapling_adaptive_elements` are already applied on the project; no further migration is needed for the worker | Supabase migration list |

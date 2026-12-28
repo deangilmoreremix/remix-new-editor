@@ -114,7 +114,7 @@ export async function createScheduledPost({
   const destinations = Array.isArray(targets) && targets.length
     ? targets
     : [{ platform, account_id: Number(accountId), payload: payload || {} }];
-  const { post, targets: saved } = await callScheduleFunction({
+  const { post, targets: saved, duplicate } = await callScheduleFunction({
     action: 'create',
     client_request_id: clientRequestId || newClientRequestId(),
     media_url: mediaUrl || undefined,
@@ -133,7 +133,8 @@ export async function createScheduledPost({
     muapi_api_key: muapiKey,
     authorize_unattended: true,
   });
-  return { ...post, targets: saved || [] };
+  // `duplicate` is only present when this request id already had a post: the server returned that post instead of making a second one
+  return { ...post, targets: saved || [], ...(duplicate ? { duplicate: true } : {}) };
 }
 
 /** Cancel one destination (`{ targetId }`) or every unsent destination of a post (`{ postId }`). A bare string is a target id. */
@@ -189,6 +190,8 @@ export function mapTargetRow(r) {
     has_stored_media: !!(parent.media_path || parent.thumbnail_path),
     media_type: parent.media_type || 'video',
     time_zone: parent.time_zone || null,
+    client_request_id: parent.client_request_id || null,
+    studio: parent.studio || null,
     payload: { title: parent.title || undefined, caption: parent.caption || undefined, ...(r.payload || {}) },
     result,
     published_at: r.published_at,
@@ -196,15 +199,17 @@ export function mapTargetRow(r) {
   };
 }
 
-export async function listScheduledPosts({ limit = 200 } = {}) {
+// The newest `limit` destinations, oldest first. Newest-first on the server so a customer with many posts (a bulk batch of 100 videos
+// to 2 accounts is already 200 rows) never loses the upcoming ones; the page wants them in time order, so they are turned around here.
+export async function listScheduledPosts({ limit = 1000 } = {}) {
   await primeSupabaseIdentity(supabase);
   const { data, error } = await supabase
     .from('scheduled_post_targets')
     .select(TARGET_COLUMNS)
-    .order('run_at', { ascending: true })
+    .order('run_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message || 'Could not load scheduled posts.');
-  return (data || []).map(mapTargetRow);
+  return (data || []).map(mapTargetRow).reverse();
 }
 
 // ------------------------------------------------------------------ queue actions (calendar + queue)

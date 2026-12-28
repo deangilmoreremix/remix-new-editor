@@ -119,7 +119,8 @@ export class AudioModelManager {
       const cached = this.getState(id).cached;
       this.patch(id, { status: 'downloading', progress: 0, error: undefined, device, message: cached ? 'Loading from cache…' : `Downloading ${m.name} (${m.sizeMB} MB)…` });
       try {
-        const io = { signal: ctl.signal, onProgress: (message: string, fraction: number) => this.patch(id, { message, progress: Math.max(0, Math.min(1, fraction)) }) };
+        // the runtime reports file reads as "Downloading ..." even when they come from the browser's saved copy: say what is really happening
+        const io = { signal: ctl.signal, onProgress: (message: string, fraction: number) => this.patch(id, { message: cached ? message.replace(/^Downloading/, 'Loading saved copy of') : message, progress: Math.max(0, Math.min(1, fraction)) }) };
         let used: Device = device;
         let rt: ModelRuntime;
         try { rt = await this.deps.load(m, device, io); } catch (e) {
@@ -153,6 +154,20 @@ export class AudioModelManager {
   /** Cancel a running download / load. */
   cancelInstall(id: string): boolean { const i = this.installs.get(id); if (!i) return false; i.ctl.abort(); return true; }
 
+  /**
+   * Free the memory of a loaded model without deleting its downloaded files: the next use loads it again from the browser's saved copy (no download).
+   * Does nothing while a generation or a load is running. Returns whether anything was released.
+   */
+  async unload(id: string): Promise<boolean> {
+    this.model(id);
+    if (this.running || this.queue.length || this.installs.has(id)) return false;
+    const rt = this.runtimes.get(id); if (!rt) return false;
+    this.runtimes.delete(id);
+    await rt.dispose().catch(() => undefined);
+    this.patch(id, { status: 'absent', progress: 0, message: 'Unloaded', error: undefined });
+    return true;
+  }
+
   /** Unload and delete the cached files of `id`; generations using it are cancelled. */
   async remove(id: string): Promise<void> {
     const m = this.model(id);
@@ -184,7 +199,13 @@ export class AudioModelManager {
             if (!this.runtimes.has(id)) { onProgress('Preparing model…'); await this.install(id); }
             const rt = this.runtimes.get(id); if (!rt) throw new ManagerError('failed', 'Model is not loaded.');
             if (ctl.signal.aborted) throw cancelled();
-            const out = await rt.generate(req, { signal: ctl.signal, onProgress });
+            // A stop must be felt at once: the sentence being spoken cannot be interrupted inside the runtime, so its result is dropped
+            // instead of waited for (it finishes in the background; it cannot start another sentence, see kokoroRuntime).
+            const out = await new Promise<RawAudio>((res, rej) => {
+              const onAbort = () => rej(cancelled());
+              ctl.signal.addEventListener('abort', onAbort, { once: true });
+              rt.generate(req, { signal: ctl.signal, onProgress }).then(res, rej).finally(() => ctl.signal.removeEventListener('abort', onAbort));
+            });
             if (ctl.signal.aborted) throw cancelled();
             resolve(out);
           } catch (e) { reject(ctl.signal.aborted ? cancelled() : e); }

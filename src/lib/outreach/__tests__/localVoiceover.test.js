@@ -5,7 +5,7 @@ import {
   cleanProspectRespellings, voiceLocalContacts, retryProfiles, splitSegments, renderSegments, replaceSegment, joinSegments, placementReport,
   clearLocalGreetings, speakLocal, clampSpeed, localVoiceId, sizeNote, LOCAL_MODEL,
 } from '../localVoiceover.js';
-import { defaultDraft, loadDraft, saveDraft, speakRequest, voiceSettings, voiceFromCache, cachedVoice, stepErrors, buildCampaignProject } from '../draft.js';
+import { defaultDraft, loadDraft, saveDraft, voiceSummary, speakRequest, voiceSettings, voiceFromCache, cachedVoice, stepErrors, buildCampaignProject } from '../draft.js';
 import { resolveLineFor } from '../../editor/personalize/perContact.js';
 
 const profile = (id, firstName, extra = {}) => ({ id, name: firstName, contact: { firstName }, variables: { firstName, ...extra } });
@@ -197,5 +197,16 @@ describe('speaking through the shared engine', () => {
     expect(eng.synthesize).toHaveBeenCalledWith(expect.objectContaining({ voice: 'af_heart', speed: 1.5, script: 'Hi' }));
     const pre = new AbortController(); pre.abort();
     await expect(speakLocal({ text: 'Hi' }, { engine: eng, signal: pre.signal })).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('voiceSummary: the Generate step names the voice that was actually used', () => {
+  it('names the free local voice and its chosen speaker, not the unused stock voice', () => {
+    expect(voiceSummary({ mode: 'local', localVoice: 'bm_george', stockVoice: 'Wise_Woman' })).toMatch(/^Free local voice \(.*George.*\)$/);
+    expect(voiceSummary({ mode: 'local', localVoice: 'nope', stockVoice: 'Wise_Woman' })).toMatch(/^Free local voice \(/);
+  });
+  it('keeps the clone and stock wording', () => {
+    expect(voiceSummary({ mode: 'clone' })).toBe('Your cloned voice');
+    expect(voiceSummary({ mode: 'stock', stockVoice: 'Wise_Woman' })).toBe('Wise Woman');
   });
 });

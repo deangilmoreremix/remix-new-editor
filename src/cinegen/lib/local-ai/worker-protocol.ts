@@ -10,7 +10,7 @@ export type WorkerRequest =
   | { type: 'embed-images'; id: number; model: WorkerModelRef; blobs: Blob[] }
   | { type: 'embed-text'; id: number; model: WorkerModelRef; texts: string[] }
   | { type: 'caption'; id: number; model: WorkerModelRef; blob: Blob; prompt: string }
-  | { type: 'generate'; id: number; model: WorkerModelRef; messages: { role: string; content: string }[]; maxNewTokens: number };
+  | { type: 'generate'; id: number; model: WorkerModelRef; messages: { role: string; content: string }[]; maxNewTokens: number; /** 0 / absent: greedy (same answer every time). Above 0: sampled, so "write again" gives different wording. */ variant?: number };
 
 export type WorkerResponse =
   | { type: 'progress'; id: number; loaded: number; total: number }

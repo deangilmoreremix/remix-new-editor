@@ -14,6 +14,8 @@ const levelSources = vi.fn(async (sources) => ({ sources, stops: [], leveled: 0,
 vi.mock('../../lib/recorder/levelStream.js', () => ({ levelSources: (...a) => levelSources(...a) }));
 const rnnoiseSources = vi.fn(async (sources) => ({ sources, stops: [], cleaned: 0, failed: false, reason: '' }));
 vi.mock('../../lib/recorder/rnnoiseStream.js', () => ({ rnnoiseSources: (...a) => rnnoiseSources(...a) }));
+// The modal builds gain + noise removal + leveler through liveChain.js (one audio context, which needs a real AudioWorklet): the faked single stages stand in for it.
+vi.mock('../../lib/recorder/liveChain.js', async () => { const { chainFromStages } = await import('../../lib/recorder/__tests__/stageAdapter.js'); return { buildLiveChains: (...a) => chainFromStages({ rnnoiseSources, levelSources })(...a) }; });
 const { RecorderModal } = await import('./RecorderModal.jsx');
 
 let requests;

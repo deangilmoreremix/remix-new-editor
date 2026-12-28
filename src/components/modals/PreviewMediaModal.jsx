@@ -1527,6 +1527,8 @@ export class PreviewMediaModal extends BaseModal {
     if (this.remember && this.media && this.duration > 0) saveResume(this.userId, this.mediaKey, this.media.currentTime, this.duration);
     try { this._wavesurfer?.destroy(); } catch { /* already gone */ }
     this._wavesurfer = null;
+    this._waveGen = (this._waveGen || 0) + 1; // drops a load still waiting on its import
+    this._waveLoading = false; // destroy() mid-load emits neither ready nor error, so the wait never ends
     try { this.media?.pause(); } catch { /* ignore */ }
     document.removeEventListener('fullscreenchange', this._onFsChange);
     document.removeEventListener('webkitfullscreenchange', this._onFsChange);
@@ -1888,19 +1890,23 @@ export class PreviewMediaModal extends BaseModal {
     if (!this.showWaveform || this._wavesurfer || this._waveLoading) return;
 
     this._waveLoading = true;
+    const gen = this._waveGen;
     host.dataset.state = 'loading';
     host.textContent = 'Reading audio…';
     try {
       const { default: WaveSurfer } = await import('wavesurfer.js');
+      if (gen !== this._waveGen) return;
       host.textContent = '';
+      // create() starts the load itself; a second ws.load() would abort it and fail the waveform.
       const ws = WaveSurfer.create({
-        container: host, media: this.media, height: 56, normalize: true,
+        container: host, media: this.media, url: this.media.currentSrc || this.media.src, height: 56, normalize: true,
         waveColor: 'rgba(255,255,255,0.35)', progressColor: '#d9ff00', cursorColor: '#d9ff00', barWidth: 2, barGap: 1, barRadius: 2,
       });
       this._wavesurfer = ws;
-      await ws.load(this.media.currentSrc || this.media.src);
+      await new Promise((resolve, reject) => { ws.once('ready', resolve); ws.once('error', reject); });
       host.dataset.state = 'ready';
     } catch (err) {
+      if (gen !== this._waveGen) return;
       try { this._wavesurfer?.destroy(); } catch { /* ignore */ }
       this._wavesurfer = null;
       host.dataset.state = 'error';
@@ -1914,7 +1920,7 @@ export class PreviewMediaModal extends BaseModal {
           : "The waveform couldn't be loaded. The video host may not allow it.",
         'warn');
     } finally {
-      this._waveLoading = false;
+      if (gen === this._waveGen) this._waveLoading = false;
     }
   }
 

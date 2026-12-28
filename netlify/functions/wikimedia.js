@@ -1,5 +1,5 @@
 /**
- * Netlify function: Wikimedia Commons proxy at /api/wikimedia/* (see netlify.toml). Openly licensed images.
+ * Netlify function: Wikimedia Commons proxy at /api/wikimedia/* (see netlify.toml). Openly licensed images and audio.
  * Commons asks automated clients to send a descriptive User-Agent and to keep request rates modest; both are done here
  * and results are cached for an hour. Only files whose licence allows commercial use and changes are returned, each with
  * its credit line and source page. Files Commons marks as non-free are never returned.
@@ -10,6 +10,8 @@ import { licenseTerms, usableCommercially, attributionText, stripHtml, httpsOnly
 export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 const HEADERS = { 'User-Agent': 'SmartVideoGO/1.0 (https://go.smartvid.app; stock media search)' };
 const IMAGE_MIME = /^image\/(jpeg|png|webp|gif|svg\+xml)$/;
+// Audio formats a browser can decode through Web Audio. MIDI and tracker formats are left out: they cannot be mixed or exported as they are.
+const AUDIO_MIME = /^(audio\/(ogg|opus|wav|x-wav|wave|flac|x-flac|mpeg|mp3|webm)|application\/ogg)$/;
 
 export function commonsUrl(params) {
   return `${COMMONS_API}?${new URLSearchParams(cleanParams({ format: 'json', formatversion: '2', origin: '*', ...params })).toString()}`;
@@ -48,7 +50,32 @@ export function normalizeCommons(page) {
   };
 }
 
+/**
+ * One Commons FILE page of an audio file → the audio stock shape, or null when it may not be used commercially / edited or is not
+ * a format the editor can mix. `duration` is in seconds when Commons reports it for the file (0 when it does not; the studio then reads it
+ * from the decoded file). Same licence rule and credit line as the images.
+ */
+export function normalizeCommonsAudio(page) {
+  const info = page?.imageinfo?.[0];
+  if (!info || !AUDIO_MIME.test(String(info.mime || ''))) return null;
+  const base = normalizeCommons({ ...page, imageinfo: [{ ...info, mime: 'image/png' }] });
+  if (!base) return null;
+  return { ...base, kind: 'audio', width: 0, height: 0, thumbnail: '', duration: Math.round((Number(info.duration) || 0) * 10) / 10, filetype: /ogg|opus/.test(info.mime) ? 'ogg' : String(info.mime).split('/')[1].replace(/^x-/, '') };
+}
+
 export const routes = [
+  [/^audio\/search$/, async (q, _m, ctx) => {
+    const limit = Math.max(1, perPage(q.per_page, 30, 20));
+    const page = Math.max(1, Number(q.page) || 1);
+    const data = await upstreamGet(commonsUrl({
+      action: 'query', generator: 'search', gsrnamespace: '6', gsrsearch: `${requireQuery(q.query, 'audio')} filetype:audio`,
+      gsrlimit: limit, gsroffset: (page - 1) * limit,
+      prop: 'imageinfo', iiprop: 'url|size|mime|mediatype|extmetadata', iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist|Credit|NonFree|License',
+    }), { headers: HEADERS, fetchImpl: ctx.fetchImpl, label: 'Wikimedia Commons' });
+    const pages = (data.query?.pages || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+    const results = pages.map(normalizeCommonsAudio).filter(Boolean);
+    return { ok: true, provider: 'wikimedia', results, page, hasMore: !!data.continue, hiddenByLicense: pages.length - results.length };
+  }],
   [/^images\/search$/, async (q, _m, ctx) => {
     const limit = Math.max(1, perPage(q.per_page, 30, 20));
     const page = Math.max(1, Number(q.page) || 1);
