@@ -8,7 +8,7 @@ import { sanitizeVariantVideo } from '../../lib/landingPages/enhance/variants.js
 import { loadThumbnailStyles, drawProspectThumbnail, canvasPng, uploadPicture, frameNote } from '../../lib/landingPages/personalThumbnails.js';
 import { toContactFields } from '../../lib/landingPages/customerProfile.js';
 import { loadCustomers as defaultLoadCustomers } from '../../lib/landingPages/customerSources.js';
-import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl } from '../../lib/landingPages/client.js';
+import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl, pageUrl } from '../../lib/landingPages/client.js';
 import {
   MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
   markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
@@ -419,7 +419,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   let thumbSeq = 0;
   const drawOne = (canvas, it) => {
     const c = contacts().find((x) => x.id === it.contactId);
-    return (deps.drawThumbnail || drawProspectThumbnail)(canvas, { styleId: S.style, fields: c?.fields || {}, company: it.company, logo: it.variant?.logo || '', accent: it.variant?.accent || '', video: pickedVideo(it.contactId), source: S.source, picture: S.picture });
+    return (deps.drawThumbnail || drawProspectThumbnail)(canvas, { styleId: S.style, fields: c?.fields || {}, company: it.company, logo: it.variant?.logo || '', accent: it.variant?.accent || '', video: pickedVideo(it.contactId), source: S.source, picture: S.picture, qrLink: it.contactId ? personalUrl(pageId, it.contactId, origin) : pageUrl(pageId, origin) });
   };
   async function redrawThumb() {
     const items = itemsNow();

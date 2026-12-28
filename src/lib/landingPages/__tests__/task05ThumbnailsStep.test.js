@@ -52,6 +52,21 @@ describe('Videos step: a video address per prospect', () => {
 });
 
 describe('Thumbnails step', () => {
+  it('passes each prospect their own personal link (?c=) as the QR link', async () => {
+    const root = mount(); await root.ready;
+    setVal(root.querySelector('[data-thumb-style]'), 's1');
+    await until(() => drawn.length >= 1);
+    expect(drawn.at(-1).qrLink).toBe('https://x.test/p/PageAAAA01?c=c1');
+    setVal(root.querySelector('[data-thumb-preview-as]'), 'c2');
+    await until(() => drawn.some((d) => d.company === 'Zed'));
+    expect(drawn.at(-1).qrLink).toBe('https://x.test/p/PageAAAA01?c=c2');
+  });
+  it('offers all 30 existing styles including the QR one (real style list)', async () => {
+    const { loadThumbnailStyles } = await import('../personalThumbnails.js');
+    const all = await loadThumbnailStyles();
+    expect(all.length).toBe(30);
+    expect(all.filter((x) => x.needsQr).map((x) => x.id)).toEqual(['qr-card']);
+  });
   it('lists the styles, previews per prospect with the prospect\'s name, logo and video, and says when only the provider picture shows', async () => {
     const root = mount(); await root.ready;
     setVal(root.querySelector('[data-video-link="c1"]'), 'https://cdn.test/acme.mp4');

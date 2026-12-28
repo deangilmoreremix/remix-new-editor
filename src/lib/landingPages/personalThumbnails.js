@@ -18,17 +18,17 @@ const loadImage = (src, cors = true) => new Promise((resolve, reject) => {
   img.src = src;
 });
 
-/** The existing styles (those that need no per-prospect QR link), as { id, name, category }. */
+/** All 30 existing styles, as { id, name, category, needsQr }. The QR style is drawn with the prospect's personal link (or the page's public link). */
 export async function loadThumbnailStyles() {
   const b = await import(/* @vite-ignore */ `${BRIDGE}/outreachBridge.ts`);
-  return b.outreachTemplates().map((t) => ({ id: t.id, name: `${t.number}. ${t.name}`, category: t.category }));
+  return b.outreachTemplates({ qr: true }).map((t) => ({ id: t.id, name: `${t.number}. ${t.name}`, category: t.category, needsQr: b.templateNeedsQr(t.id) }));
 }
 
 /**
  * Draw one prospect's thumbnail onto `canvas`. `source` is 'frame' (a frame of their video file) or 'picture' (the owner's uploaded picture).
  * @returns {Promise<string[]>} what could not be used (said to the owner, never faked)
  */
-export async function drawProspectThumbnail(canvas, { styleId, fields = {}, company = '', logo = '', accent = '', video = '', source = 'frame', picture = '' }) {
+export async function drawProspectThumbnail(canvas, { styleId, fields = {}, company = '', logo = '', accent = '', video = '', source = 'frame', picture = '', qrLink = '' }) {
   const b = await import(/* @vite-ignore */ `${BRIDGE}/outreachBridge.ts`);
   const { ensureTemplateFonts } = await import(/* @vite-ignore */ `${BRIDGE}/templateFonts.ts`);
   await ensureTemplateFonts();
@@ -45,10 +45,15 @@ export async function drawProspectThumbnail(canvas, { styleId, fields = {}, comp
       try { frame = await loadImage(await src.capture(Math.min(1, src.duration / 2), THUMB_W), false); } finally { src.dispose(); }
     } catch (e) { issues.push(e instanceof Error ? e.message : 'a frame of their video could not be read'); }
   } else issues.push(frameNote(video));
+  let qr = null;
+  if (b.templateNeedsQr(styleId)) {
+    try { const { makeQrDataUrl } = await import(/* @vite-ignore */ `${BRIDGE}/qr.ts`); const data = await makeQrDataUrl(qrLink); qr = data ? await loadImage(data, false) : null; } catch { qr = null; }
+    if (!qr) issues.push('the QR code could not be made from a secure link');
+  }
   canvas.width = THUMB_W; canvas.height = THUMB_H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Drawing is not supported in this browser.');
-  b.drawOutreachTemplate(ctx, { templateId: styleId, contact: { firstName: fields.firstname || '', lastName: fields.lastname || '', company: fields.company || company || '', website: '' }, frame, logo: logoImg, width: THUMB_W, height: THUMB_H, showPlay: true, brandColor: accent || '' });
+  b.drawOutreachTemplate(ctx, { templateId: styleId, contact: { firstName: fields.firstname || '', lastName: fields.lastname || '', company: fields.company || company || '', website: '' }, frame, logo: logoImg, qr, width: THUMB_W, height: THUMB_H, showPlay: true, brandColor: accent || '' });
   return issues;
 }
 
