@@ -122,6 +122,15 @@ describe('Wikimedia Commons audio (response shape from the MediaWiki imageinfo d
     expect(url.searchParams.get('gsrlimit')).toBe('10');
     vi.unstubAllGlobals();
   });
+  it('accepts AAC / M4A audio, and a format it cannot mix is not counted as hidden by licence', async () => {
+    for (const mime of ['audio/mp4', 'audio/aac', 'audio/x-m4a']) expect(normalizeCommonsAudio(audio({}, { mime })), mime).not.toBeNull();
+    const f = vi.fn().mockResolvedValue(ok({ query: { pages: [audio(), audio({ pageid: 23, index: 2 }, { mime: 'audio/midi' }), audio({ pageid: 24, index: 3 }, {}, { LicenseShortName: { value: 'CC BY-NC 4.0' } })] } }));
+    vi.stubGlobal('fetch', f);
+    const body = JSON.parse((await wikimedia(ev('/api/wikimedia/audio/search', { query: 'piano' }))).body);
+    expect(body.hiddenByLicense).toBe(1);
+    expect(body.unsupported).toBe(1);
+    vi.unstubAllGlobals();
+  });
   it('needs a query', async () => {
     const res = await wikimedia(ev('/api/wikimedia/audio/search', {}));
     expect(res.statusCode).toBe(400);
