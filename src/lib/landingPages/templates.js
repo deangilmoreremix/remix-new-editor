@@ -715,6 +715,8 @@ const HUBSPOT_MEETINGS = /^meetings(-[a-z0-9]+)?\.hubspot\.com$/;
 
 export function isCalendarUrl(value) {
   let u;
+  // A control character or space anywhere is refused before parsing: new URL() would silently drop a newline and accept the link.
+  if (/[\u0000-\u0020\u007f]/.test(String(value || '').trim())) return false;
   try { u = new URL(String(value || '').trim()); } catch { return false; }
   if (u.protocol !== 'https:' || u.username || u.password) return false;
   const host = u.hostname.toLowerCase();
