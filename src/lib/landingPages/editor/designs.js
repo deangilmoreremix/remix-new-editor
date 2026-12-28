@@ -54,7 +54,11 @@ const STARTER = [
 ];
 
 // One file per converted design (editor/designs/NN-name.js, default export = a template object), registered automatically.
-const EXTRA = Object.entries(import.meta.glob('./designs/*.js', { eager: true }))
+// import.meta.glob exists only in Vite; the Netlify video-pages function reaches this module through its esbuild bundle, so a bare call
+// would throw at load time. Outside Vite the built-in designs are all there is.
+let designFiles = {};
+try { designFiles = import.meta.glob('./designs/*.js', { eager: true }); } catch { /* not built by Vite: built-in designs only */ }
+const EXTRA = Object.entries(designFiles)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([, m]) => m.default)
   .filter(Boolean);
