@@ -38,7 +38,7 @@ describe('studio directory (the 46)', () => {
   });
   it('uses the guide screenshot for the studios that have one, and the thumbnail for the other two', () => {
     const noGuide = STUDIO_DIRECTORY.filter((s) => !s.slug).map((s) => s.id).sort();
-    expect(noGuide).toEqual(['smartreports', 'website-builder']);
+    expect(noGuide).toEqual(['website-builder']);
     for (const s of STUDIO_DIRECTORY.filter((x) => x.slug)) expect(s.image, s.id).toBe(`/guides/${s.slug}/overview.webp`);
     for (const id of noGuide) expect(getStudio(id).image).toBe(getStudio(id).fallback);
   });

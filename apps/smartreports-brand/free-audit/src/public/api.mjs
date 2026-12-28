@@ -2,6 +2,7 @@
 // Everything goes through safeFetch (so even a Mastodon server taken from an audited site's links cannot point us at the private network), with a
 // generic client name (never a person's contact details), a per-host pause so the public servers are not hammered, and a short memory of answers.
 import { safeFetch } from '../safeFetch.mjs';
+import { osmGaps } from './osm.mjs';
 
 export const USER_AGENT = 'SmartReportsSiteAudit/1.0 (website audit tool)';
 // Minimum gap between calls to one host, in ms. OpenStreetMap's servers ask for at most one request a second; GDELT for one every five.
@@ -24,7 +25,9 @@ export function createPublicApi({ fetchImpl = safeFetch, now = Date.now, wait = 
     const hit = cache.get(key);
     if (hit && now() - hit.t < ttl) return hit.v;
     const host = new URL(url).hostname;
-    const gap = gaps[host] || 0;
+    const osmG = osmGaps();
+    // OSM_GAP_MS, when set, decides the pause for the map hosts (default or configured); otherwise the built-in gap, or a configured server's own pause.
+    const gap = process.env.OSM_GAP_MS !== undefined && host in osmG ? osmG[host] : host in gaps ? gaps[host] || 0 : osmG[host] || 0;
     // One call at a time per host, spaced by the host's gap.
     const prev = chains.get(host) || Promise.resolve();
     const run = prev.then(async () => {
