@@ -87,11 +87,22 @@ Not measured: exporting or rendering a video, large media, a real project, start
 
 - **Owner's decision: keep the current server** (2 CPUs, 4 GB, 10 GB disk). `MAX_EDITORS` is 2, and only one export or render
   runs at a time. Export memory is unmeasured; if two editors plus an export do not fit, `MAX_EDITORS` drops to 1.
-- An editor stops after 15 minutes without requests, but not while an export, render or generation job is running.
+- An editor stops after 5 minutes without requests, unless it holds the running export.
 - When full, a new user sees "The editor is busy, try again in a few minutes".
 - Disk: 1 GB per user (builder's proposal), about 8 users on the 10 GB disk after the existing data. The gate refuses uploads
   over the quota and new users when the disk is nearly full. Nothing is deleted automatically, including for lapsed customers.
 - The gate's `/health` does not start an editor.
+
+### 4a. Runs only while someone is using it (owner's requirement)
+
+Same Beam cost settings as the other apps: `min-replicas 0`, `max-replicas 1`, scale to zero, shared CPU tier, 2 CPU, 4 GB,
+`keep-warm-seconds 300` (as agentsdr; SmartCut is 600 today). No always-on process anywhere.
+
+- Editors start only on a signed-in request. Health checks and strangers never start one.
+- The site loads the frame only when the user opens SmartCut; nothing else (menus, badges, prefetch) calls the editor.
+- An open tab can keep the server awake by polling. So the site unloads the frame after 5 minutes hidden or 15 minutes without
+  input, unless an export is running, and shows "SmartCut is paused" with a Resume button.
+- The server may stop 5 minutes after the last request, so closing the tab during an export can cut it off.
 
 ### 5. In the browser
 
