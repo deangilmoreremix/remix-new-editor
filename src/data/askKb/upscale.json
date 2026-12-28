@@ -384,7 +384,7 @@
   "notConfirmed": [
     "Exact output pixel size for each method and factor.",
     "Maximum input resolution accepted by each method.",
-    "Whether the AI Upscaler actually receives and honours the 2x/4x factor (the studio sends it; the model schema in the app lists no inputs for it).",
+    "Whether the AI Upscaler actually receives and honors the 2x/4x factor (the studio sends it; the model schema in the app lists no inputs for it).",
     "What factor or resolution Topaz Upscale and Seed Upscale use by default when this page sends none (Edit Studio's schema shows Topaz default 2 and SeedVR2 default 4k).",
     "Price/credits, speed and quality ranking of the three methods.",
     "Whether the optional attachment toolbar (reference images or videos) has any effect on an upscale.",

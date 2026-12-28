@@ -107,7 +107,7 @@
     {
       "feature": "Template card tools: favorite and custom thumbnail",
       "explanation": "Every template card has a heart button (tooltip 'Toggle favorite') that adds or removes it from Favorites. A small 🖼 button (tooltip 'Set custom thumbnail') opens the thumbnail creator for that template. Applying a picture replaces the card image and is remembered for that template. Clear removes it.\n\nThe header buttons Favorites, Recent and My Templates show counts. With nothing in a filter you see 'No favorites yet', 'No recent templates' or 'No custom templates yet'. A 'Browse All Templates' button is shown as well.",
-      "whyToUse": "Keep your most used templates close and give them a cover you recognise.",
+      "whyToUse": "Keep your most used templates close and give them a cover you recognize.",
       "inputRequired": "None.",
       "restrictions": "The custom thumbnail is stored in this browser."
     },
@@ -134,7 +134,7 @@
     },
     {
       "feature": "Cost estimate and generation messages",
-      "explanation": "A line under the Generate button shows an estimated cost of one generation with the current model and settings (tooltip 'Estimated cost of one generation with these settings'). After a run, a toast can show the actual spend.\n\nWhile running, the button shows 'Generating...' with a 'Cancel' button. Cancelling shows 'Generation cancelled.' A failed run shows the reason with a 'Retry' link, offered up to 2 times.\n\nSome problems are caught before the run. A prompt over the limit warns 'Prompt is N characters — this may exceed model limits. Consider shortening.' Missing media shows 'Please upload an image before generating.' or 'Please upload a video before generating.' Missing required fields show a message that starts 'Please fill in required fields:', and the fields are marked.",
+      "explanation": "A line under the Generate button shows an estimated cost of one generation with the current model and settings (tooltip 'Estimated cost of one generation with these settings'). After a run, a toast can show the actual spend.\n\nWhile running, the button shows 'Generating...' with a 'Cancel' button. Canceling shows 'Generation cancelled.' A failed run shows the reason with a 'Retry' link, offered up to 2 times.\n\nSome problems are caught before the run. A prompt over the limit warns 'Prompt is N characters — this may exceed model limits. Consider shortening.' Missing media shows 'Please upload an image before generating.' or 'Please upload a video before generating.' Missing required fields show a message that starts 'Please fill in required fields:', and the fields are marked.",
       "whyToUse": "Know the cost before you spend and understand why a run did not start.",
       "inputRequired": "None.",
       "restrictions": "The estimate is best-effort and may be missing for some models. If you attach an end frame to a model with no end-frame input, a warning says it will not be used."
@@ -318,7 +318,7 @@
     "'AI enhancement failed, using raw prompt': the enhancer could not run; generation continues with the basic prompt, which you can edit.",
     "'Prompt is N characters - this may exceed model limits. Consider shortening.': trim the prompt in the Output panel.",
     "A red error box appears under Generate with a Retry link: click Retry (up to 2 retries) or change the model; the box disappears after about 5 seconds.",
-    "'Generation cancelled.': you or the app cancelled the run; click Generate again.",
+    "'Generation cancelled.': you or the app canceled the run; click Generate again.",
     "Warning about the end frame not used: choose a model that has start and end frames, for example Seedance 2.5.",
     "'Only Seedance 2.0 videos can be extended.': use a Seedance 2.0 model, or use Video Studio's 'Extend uploaded video'.",
     "Header shows 'No API key': sign in and add credits; Generate also opens a sign-in box."
