@@ -59,6 +59,7 @@ import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from '.
 import { StepChooseVideo } from './guided/StepChooseVideo'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
+import type { PreviewAspectRatio } from './preview/types'
 import {
   AdvancedPreviewColumn,
   AdvancedSectionPanel,
@@ -5424,8 +5425,8 @@ function ConfigurationView(props: any) {
                   }
                   onChange={(e) => {
                     updateGenOptions({ ...genOptions, aspectRatio: e.target.value })
-                    if (['16:9', '9:16', '1:1', '4:5'].includes(e.target.value)) {
-                      ctxUpdatePreviewComposition?.({ aspectRatio: e.target.value as '16:9' | '9:16' | '1:1' | '4:5' })
+                    if (['16:9', '9:16', '1:1', '4:5', '4:3', '21:9'].includes(e.target.value)) {
+                      ctxUpdatePreviewComposition?.({ aspectRatio: e.target.value as PreviewAspectRatio })
                     }
                   }}
                   className="w-full rounded-lg border px-3 py-2 text-sm outline-none"

@@ -1,0 +1,137 @@
+{
+ "OPTS": {
+  "tag": "a916",
+  "res": "720p",
+  "aspect": "9:16",
+  "format": "mp4"
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6697,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 748,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\nLogos 1\nPhotos 3\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1107,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32652,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 862,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 6117,
+   "detail": {}
+  },
+  {
+   "step": "S1 choose export options in the real UI",
+   "ok": true,
+   "ms": 2707,
+   "detail": {
+    "aspect": "9:16",
+    "res": "720p",
+    "formatDisabled": false,
+    "format": "mp4",
+    "sizeNote": "File size in pixels: 720 × 1280.",
+    "formatMsg": [],
+    "formats": [
+     "auto",
+     "mp4",
+     "webm",
+     "gif",
+     "webp"
+    ],
+    "aspectOptions": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:5",
+     "4:3",
+     "21:9"
+    ]
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 422,
+   "detail": {}
+  },
+  {
+   "step": "S2 render + download",
+   "ok": true,
+   "ms": 25606,
+   "detail": {
+    "renderS": 20.997,
+    "video": 1,
+    "manual": "personalized-my7p1sgi.mp4",
+    "autoDownloads": [
+     "personalized-my7p1sgi.mp4",
+     "personalized-my7p1sgi.mp4"
+    ],
+    "imgs": 0,
+    "readyText": [
+     "ready to place anywhere on the video.",
+     "saved with your project.",
+     "Saved only in this browser (up to 20). A template keeps position, size, timing, colours and styles — neve",
+     "ready",
+     "ready",
+     "FINISHED FRAME)"
+    ]
+   }
+  }
+ ],
+ "downloads": [
+  "personalized-my7p1sgi.mp4",
+  "personalized-my7p1sgi.mp4"
+ ],
+ "dlFiles": [
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/a916-0-personalized-my7p1sgi.mp4",
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/a916-1-personalized-my7p1sgi.mp4"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "api": 12
+ }
+}

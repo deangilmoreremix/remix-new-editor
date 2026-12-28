@@ -400,6 +400,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   brand,
   lumaSamples,
   viewerOverride,
+  transparent = false,
 }) => {
   const compFrame = useCurrentFrame()
   // A brand font on any text layer is loaded before a frame is drawn or captured (preview and export alike).
@@ -748,15 +749,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         })
   return (
     <MaybeSequenceManager>
-    <AbsoluteFill style={{ background: '#05070a' }}>
+    <AbsoluteFill style={{ background: transparent ? 'transparent' : '#05070a' }}>
       {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
       {renderScenes('intro')}
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       <MainTransitionWrap transition={settings.sceneTransition} intro={introLen} outro={outroLen} mainLen={mainLen} compFrame={compFrame} fps={settings.fps} width={compW} height={compH}>
-      {renderBackground()}
+      {!transparent && renderBackground()}
       {(() => {
         // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
-        const cover = coverRect(viewerOverride?.cover)
+        const cover = transparent ? null : coverRect(viewerOverride?.cover)
         if (!cover) return null
         return (
           <div
@@ -789,13 +790,13 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           </React.Fragment>
         )
       })}
-      <AbsoluteFill
+      {!transparent && <AbsoluteFill
           style={{
             background: '#000',
             opacity: settings.brandColors.backgroundDim,
             pointerEvents: 'none',
           }}
-        />
+        />}
         {visibleLayers.map((layer) => withKeyframes(layer, (() => {
           const isImage = isImageLayerKind(layer.kind)
           const isText = TEXT_LAYER_KINDS.includes(layer.kind)

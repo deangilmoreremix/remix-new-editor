@@ -1,0 +1,116 @@
+{
+ "OPTS": {
+  "tag": "still-jpeg",
+  "mode": "still",
+  "still": "jpeg"
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6868,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 856,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\nLogos 1\nPhotos 3\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1090,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32684,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 804,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 6113,
+   "detail": {}
+  },
+  {
+   "step": "S1 choose export options in the real UI",
+   "ok": true,
+   "ms": 627,
+   "detail": {
+    "sizeNote": "File size in pixels: 1920 × 1080.",
+    "formatMsg": [],
+    "formats": [
+     "auto",
+     "mp4",
+     "webm",
+     "gif",
+     "webp"
+    ],
+    "aspectOptions": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:5",
+     "4:3",
+     "21:9"
+    ]
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 460,
+   "detail": {}
+  },
+  {
+   "step": "S2 still picture",
+   "ok": true,
+   "ms": 1940,
+   "detail": {
+    "info": "1920 × 1080 JPEG, 133 KB, frame 61. Same renderer as the video.",
+    "name": "personalized-frame-61.jpg"
+   }
+  }
+ ],
+ "downloads": [
+  "personalized-frame-61.jpg"
+ ],
+ "dlFiles": [
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/still-jpeg-0-personalized-frame-61.jpg"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "api": 9
+ }
+}

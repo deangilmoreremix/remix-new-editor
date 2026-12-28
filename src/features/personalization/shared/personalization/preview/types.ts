@@ -335,6 +335,11 @@ export interface PreviewInputProps {
    * exported: see viewerOverride.ts. Absent = the composition renders exactly as it always has.
    */
   viewerOverride?: import('./viewerOverride').ViewerOverride
+  /**
+   * Export only (WebM with alpha): leave the picture transparent behind your layers: no footage, no backdrop colour, no dim. Absent = false,
+   * the composition renders exactly as it always has.
+   */
+  transparent?: boolean
 }
 
 export const DEFAULT_PREVIEW_FPS = 30

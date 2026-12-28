@@ -76,3 +76,20 @@ describe('animated WebP format', () => {
     expect(m.normalizeExportPrefs({ format: 'bogus' } as never).format).toBe('auto')
   })
 })
+
+describe('transparent output', () => {
+  it('is off by default and only kept when true', () => {
+    expect(normalizeExportPrefs({}).transparent).toBeUndefined()
+    expect(normalizeExportPrefs({ transparent: 'yes' }).transparent).toBeUndefined()
+    expect(normalizeExportPrefs({ transparent: true }).transparent).toBe(true)
+  })
+  it('asks for VP9 + alpha with Automatic and WebM, and is ignored for MP4, GIF and WebP', () => {
+    const base = { resolution: 'source' as const, quality: 'default' as const, transparent: true }
+    const s = { width: 1920, height: 1080 }
+    expect(resolveExportOptions({ ...base, format: 'auto' }, s)).toEqual({ transparent: true, videoCodec: 'vp9' })
+    expect(resolveExportOptions({ ...base, format: 'webm' }, s)).toEqual({ transparent: true, videoCodec: 'vp9' })
+    expect(resolveExportOptions({ ...base, format: 'mp4' }, s)).toEqual({ videoCodec: 'h264' })
+    expect(resolveExportOptions({ ...base, format: 'gif' }, s)).toEqual({ gif: true })
+    expect(resolveExportOptions({ ...base, format: 'webp' }, s)).toEqual({ webp: true })
+  })
+})
