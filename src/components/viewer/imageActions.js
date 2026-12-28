@@ -1,6 +1,8 @@
 // The buttons beside a viral picture. After an edit the picture only exists on this device, so anything that needs a
 // web address uploads it first, and only when that button is pressed.
 import { createResultBar } from '../studio/resultBar.js';
+import { copyToStorage } from '../../lib/resultActions/copyToStorage.js';
+import { pictureFetch } from './pictureFetch.js';
 
 const isWeb = (u) => /^https?:\/\//i.test(String(u || ''));
 
@@ -16,8 +18,8 @@ const defaults = {
     const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
     return (await saveAsset(new File([blob], `edited-picture.${ext}`, { type: blob.type }), {}, { source: 'viral-viewer' })).url;
   },
-  saveFile: async (url) => {
-    const res = await fetch(url);
+  saveFile: async (url, fetchImpl) => {
+    const res = await fetchImpl(url);
     if (!res.ok) throw new Error('This picture could not be read.');
     const blob = await res.blob();
     const { saveAsset } = await import('../../lib/assetLibrary.js');
@@ -30,7 +32,9 @@ const defaults = {
 export function buildImageActions({ item, getUrl, sourceUrl, onCreateStyle, toast = () => {}, deps = {} }) {
   const d = { ...defaults, ...deps };
   const title = item.title || 'Picture';
-  const bar = createResultBar({ url: getUrl(), kind: 'image', title, filename: 'viral-picture', showSocial: false });
+  const fetchImpl = (url, init) => pictureFetch(url, init, d.loadBlob && { load: d.loadBlob });
+  const copy = (url, options) => copyToStorage(url, { ...options, fetchImpl });
+  const bar = createResultBar({ url: getUrl(), kind: 'image', title, filename: 'viral-picture', showSocial: false, fetchImpl, deps: { copy } });
 
   const uploads = new Map();
   async function webUrl() {
@@ -63,7 +67,7 @@ export function buildImageActions({ item, getUrl, sourceUrl, onCreateStyle, toas
       } catch (err) { toast(err?.message || 'Could not open the image studio.'); }
     } }] : []),
     { id: 'save-asset', label: 'Save to Assets', onClick: async () => {
-      try { await d.saveFile(getUrl()); toast('Saved to your Assets.'); } catch (err) { toast(err?.message || 'Could not save this picture.'); }
+      try { await d.saveFile(getUrl(), fetchImpl); toast('Saved to your Assets.'); } catch (err) { toast(err?.message || 'Could not save this picture.'); }
     } },
     ...(isWeb(sourceUrl) ? [{ id: 'source', label: 'Source', onClick: () => d.openWindow(sourceUrl) }] : []),
   ];
