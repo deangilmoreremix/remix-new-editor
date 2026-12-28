@@ -1,0 +1,51 @@
+{
+  "row": "Icelandic",
+  "language": "is",
+  "provider": "piper",
+  "voice": "is_IS-salka-medium",
+  "text": "Halló Alex, þetta myndband var gert bara fyrir þig.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "is_IS-salka-medium",
+    "language": "is",
+    "mode": "wasm",
+    "at": 1797503980805
+  },
+  "generatedSec": 6.175,
+  "previewDurationSec": 3.633923,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Halló Alex þetta myndband var gert bara",
+    "fyrir þig"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -29.3,
+    "maxDb": -10.3
+  },
+  "whisper": {
+    "heard": "Halló að leks þetta myndbant var gérst bara fyrir þig.",
+    "similarity": 0.89,
+    "matrixSimilarity": 0.95
+  },
+  "ocr": {
+    "lang": "isl",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HALLÓ ALEX ÞETTA MYNDBAND VAR GERT BARA",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding A 1:4100"
+    },
+    "letterRecall": 0.94
+  }
+}

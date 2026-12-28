@@ -1,0 +1,13 @@
+{
+  "hosts": [
+    "",
+    "127.0.0.1:3201",
+    "cdn.jsdelivr.net",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

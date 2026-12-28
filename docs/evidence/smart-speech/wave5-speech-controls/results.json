@@ -1,0 +1,122 @@
+{
+  "heardSentenceSec": 1.37,
+  "noPause": {
+    "ffprobeSec": 4.411791,
+    "report": "3 sentences · 2 voiced now · 1 reused · 0.0 s pause"
+  },
+  "onePausePerGap": {
+    "ffprobeSec": 6.411791,
+    "report": "3 sentences · 0 voiced now · 3 reused · 1.0 s pause"
+  },
+  "pauseAddedSec": 2,
+  "afterEdit": {
+    "ffprobeSec": 6.330522,
+    "report": "3 sentences · 1 voiced now · 2 reused · 1.0 s pause"
+  },
+  "voicedAgain": {
+    "ffprobeSec": 6.330522,
+    "report": "3 sentences · 0 voiced now · 3 reused · 1.0 s pause"
+  },
+  "trackVolume": 0.4,
+  "paid": [],
+  "log": [
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/business-profiles"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3223/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "k": "modal open"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/project"
+    },
+    {
+      "k": "dialog",
+      "v": "The Piper voice en_US-ryan-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3223/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "heard sentence 2 alone",
+      "v": {
+        "seconds": 1.37
+      }
+    },
+    {
+      "k": "pause 0",
+      "v": {
+        "ffprobeSec": 4.411791,
+        "report": "3 sentences · 2 voiced now · 1 reused · 0.0 s pause"
+      }
+    },
+    {
+      "k": "pause 1.0",
+      "v": {
+        "ffprobeSec": 6.411791,
+        "report": "3 sentences · 0 voiced now · 3 reused · 1.0 s pause",
+        "addedSec": 2
+      }
+    },
+    {
+      "k": "after editing one sentence",
+      "v": {
+        "ffprobeSec": 6.330522,
+        "report": "3 sentences · 1 voiced now · 2 reused · 1.0 s pause"
+      }
+    },
+    {
+      "k": "voiced one sentence again",
+      "v": {
+        "ffprobeSec": 6.330522,
+        "report": "3 sentences · 0 voiced now · 3 reused · 1.0 s pause"
+      }
+    },
+    {
+      "k": "dialog",
+      "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3223/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "k": "track volume in the audio mix",
+      "v": 0.4
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "languages": [
+    {
+      "language": "tr",
+      "voice": "F2",
+      "exportedMp4": {
+        "video": "h264",
+        "audio": "aac",
+        "duration": 10.517333,
+        "meanDb": -29.1,
+        "maxDb": -8.2
+      },
+      "previewSeconds": 4.553,
+      "previewDurationSec": 4.640771,
+      "libraryRowsForLanguage": 14,
+      "libraryPreviewDispatch": [
+        {
+          "provider": "multi",
+          "voice": "F2",
+          "language": "tr",
+          "mode": "wasm",
+          "at": 1797443917916
+        }
+      ],
+      "addDispatch": [],
+      "expected": "Merhaba Anna, toplantı 3 dakika sonra başlıyor. Hazır mısın?",
+      "heard": "Merhaba Anna, toplantı 3-3 dakika sonra başlıyor. Hazır mısın?",
+      "similarity": 0.98
+    }
+  ]
+}

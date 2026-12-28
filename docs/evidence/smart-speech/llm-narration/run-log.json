@@ -1,0 +1,389 @@
+[
+  {
+    "t": "2026-12-16T05:30:41.357Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T05:30:42.630Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T05:30:43.629Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T05:30:45.630Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T05:30:47.361Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T05:30:47.463Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T05:30:47.498Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T05:30:47.798Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T05:30:48.793Z",
+    "k": "video uploaded",
+    "v": 45153
+  },
+  {
+    "t": "2026-12-16T05:30:48.931Z",
+    "k": "analyzer download consent",
+    "v": [
+      "Text reader (Tesseract engine and English data): about 7 MB"
+    ]
+  },
+  {
+    "t": "2026-12-16T05:30:48.998Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalization/localAI/analysis/structure"
+  },
+  {
+    "t": "2026-12-16T05:30:49.007Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-16T05:30:49.631Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T05:30:50.211Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/c5d4461b-4e1f-4675-a775-f2087ffef39b"
+  },
+  {
+    "t": "2026-12-16T05:30:50.296Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T05:30:51.363Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/c5d4461b-4e1f-4675-a775-f2087ffef39b"
+  },
+  {
+    "t": "2026-12-16T05:30:51.788Z",
+    "k": "analysis done",
+    "v": {
+      "seconds": 2.906,
+      "summary": "ANALYZE VIDEO Finds the scenes, their lengths and pictures, and (if you choose) the text on screen and what is said, on this device. The video is not uploaded. It is analysed once and remembered in this browser, so every other recipient or language reuses it. Scenes, lengths and pictures (free, no download) Read the text on screen (downloads about 7 MB once) Transcribe what is said and find speech and silence (downloads about 40 MB once) Describe each scene No (default) Simple labels with CLIP ("
+    }
+  },
+  {
+    "t": "2026-12-16T05:30:51.873Z",
+    "k": "scenes read",
+    "v": "Scenes, lengths and pictures (free, no download) Read the text on screen (downloads about 7 MB once) Transcribe what is said and find speech and silence (downloads about 40 MB once) Describe each scene No (default) Simple labels with CLIP (about 90 MB once) Short captions with Florence-2 (about 240 MB once) ANALYSIS IS UP TO DATE ANALYZE AGAIN FORGET THIS ANALYSIS DOWNLOAD ANALYSIS (JSON) 1280×720, 12.0s · 3 scenes · no sound · 24 frames read on the main thread (this browser has no WebCodecs) Made from: shot-detection, ocr. Speech was not transcribed. Scene 1 · 0:00.0–0:03.8 · 3.8s · title · s"
+  },
+  {
+    "t": "2026-12-16T05:30:52.139Z",
+    "k": "template lines",
+    "v": [
+      "Family Dental Care.",
+      "Gentle cleanings and whitening.",
+      "Book your visit today."
+    ]
+  },
+  {
+    "t": "2026-12-16T05:30:52.407Z",
+    "k": "dialog",
+    "v": "To write the narration lines in natural wording, a small language model (SmolLM2 360M Instruct, about 391 MB) is downloaded once to this bro"
+  },
+  {
+    "t": "2026-12-16T05:30:52.428Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalization/localAI/analysis/narration"
+  },
+  {
+    "t": "2026-12-16T05:31:18.634Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:20.643Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:22.654Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:24.665Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:26.679Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:28.686Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:30.696Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:32.706Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:34.716Z",
+    "k": "llm",
+    "v": "Writing the lines: 1 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:36.726Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:38.737Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:40.748Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:42.757Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:44.766Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:46.776Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:48.785Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:50.796Z",
+    "k": "llm",
+    "v": "Writing the lines: 2 of 3"
+  },
+  {
+    "t": "2026-12-16T05:31:50.914Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-16T05:31:52.806Z",
+    "k": "llm finished",
+    "v": "2 of 3 lines written by HuggingFaceTB/SmolLM2-360M-Instruct (391 MB, 16.5 s per line); the others keep the template line. Check each one, then approve."
+  },
+  {
+    "t": "2026-12-16T05:31:52.806Z",
+    "k": "confirmation shown before download",
+    "v": [
+      "To write the narration lines in natural wording, a small language model (SmolLM2 360M Instruct, about 391 MB) is downloaded once to this browser and runs on this device. Nothing about your video is sent anywhere. It only rewrites the facts read from each scene; every line is checked against those facts and is a suggestion you approve. If you cancel, the standard template lines stay. Download it?",
+      "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?",
+      "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+      "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    ]
+  },
+  {
+    "t": "2026-12-16T05:31:52.818Z",
+    "k": "line notes",
+    "v": [
+      "19/500 Read from the text on screen automatically. Check it against the video. The model’s line was not used (The word \"friendly\" is not in the facts.); the template line stays.",
+      "37/500 Written by the small model on your device from the facts read in this scene. Check that it is true before approving. Template line: “Gentle cleanings and whitening.”",
+      "22/500 Written by the small model on your device from the facts read in this scene. Check that it is true before approving. Template line: “Book your visit today.”"
+    ]
+  },
+  {
+    "t": "2026-12-16T05:31:52.823Z",
+    "k": "final lines",
+    "v": {
+      "lines": [
+        "Family Dental Care.",
+        "Cleaning, whitening, gentle cleaning.",
+        "Book your visit today."
+      ],
+      "writtenByModel": 2,
+      "rejected": [
+        "The model’s line was not used (The word \"friendly\" is not in the facts.); the template line stays."
+      ],
+      "llmSeconds": 60.499
+    }
+  },
+  {
+    "t": "2026-12-16T05:31:53.306Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-16T05:31:53.322Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T05:31:57.037Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T05:31:57.070Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T05:32:04.135Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T05:32:05.686Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T05:32:11.440Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T05:32:15.284Z",
+    "k": "speech added",
+    "v": {
+      "seconds": 22.059
+    }
+  },
+  {
+    "t": "2026-12-16T05:32:16.868Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T05:32:19.788Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T05:32:19.791Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T05:32:20.465Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No overlapping narration. Voiceover 1 and 2 overlap by 0.42 s. Play them one after the other. PLAY THEM ONE AFTER THE OTHER ! Voiceover 2: Captions match the spoken line. 0% of the spoken words appear in the captions. Regenerate the captions from the current line. MAKE CAPTIONS FROM THE SPEECH ! Voiceover 2: captions follow the speech. Captions start -1.38 s and end -1.58 s from t"
+  },
+  {
+    "t": "2026-12-16T05:32:20.834Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T05:32:21.095Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/c8748775-2234-47cf-919d-54996e8ce688"
+  },
+  {
+    "t": "2026-12-16T05:32:21.382Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/8ed849b6-1cd3-4885-bb86-f467a0cfcff1"
+  },
+  {
+    "t": "2026-12-16T05:32:22.898Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T05:32:33.267Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/8ed849b6-1cd3-4885-bb86-f467a0cfcff1"
+  },
+  {
+    "t": "2026-12-16T05:32:33.278Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/c8748775-2234-47cf-919d-54996e8ce688"
+  },
+  {
+    "t": "2026-12-16T05:32:33.373Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 433104,
+      "renderSeconds": 12.539
+    }
+  },
+  {
+    "t": "2026-12-16T05:32:33.373Z",
+    "k": "render",
+    "v": {
+      "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No overlapping narration. Voiceover 1 and 2 overlap by 0.42 s. Play them one after the other. PLAY THEM ONE AFTER THE OTHER ! Voiceover 2: Captions match the spoken line. 0% of the spoken words appear in the captions. Regenerate the captions from the current line. MAKE CAPTIONS FROM THE SPEECH ! Voiceover 2: captions follow the speech. Captions start -1.38 s and end -1.58 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH ! Voiceover 3: Captions match the spoken line. 0% of the spoken words appear in the captions. Regenerate the captions from the current line. MAKE CAPTIONS FROM THE SPEECH ! Voiceover 3: captions follow the speech. The speech is heard from 4.07 s to 5.71 s but no caption is shown then. Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+      "renderSeconds": 12.539
+    }
+  },
+  {
+    "t": "2026-12-16T05:32:33.431Z",
+    "k": "probe",
+    "v": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 12.010667
+    }
+  },
+  {
+    "t": "2026-12-16T05:32:33.516Z",
+    "k": "audio level",
+    "v": {
+      "mean": -24,
+      "max": -2.8
+    }
+  },
+  {
+    "t": "2026-12-16T05:32:37.287Z",
+    "k": "whisper",
+    "v": [
+      {
+        "lang": "llm__en",
+        "similarity": 1,
+        "expected": "Family Dental Care. Cleaning, whitening, gentle cleaning. Book your visit today.",
+        "heard": "Family dental care, cleaning, whitening, gentle cleaning. Book your visit today.",
+        "id": "llm"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T05:32:37.288Z",
+    "k": "words heard",
+    "v": {
+      "of": 7,
+      "heard": 7
+    }
+  }
+]

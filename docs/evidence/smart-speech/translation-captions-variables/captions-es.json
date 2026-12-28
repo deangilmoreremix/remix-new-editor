@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "language": "es",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.76
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.04,
+      "end": 2.04,
+      "text": "Hola Sarah bienvenido a Acme Dental",
+      "words": [
+        {
+          "text": "Hola",
+          "start": 0.04,
+          "end": 0.318
+        },
+        {
+          "text": "Sarah",
+          "start": 0.318,
+          "end": 0.651
+        },
+        {
+          "text": "bienvenido",
+          "start": 0.651,
+          "end": 1.262
+        },
+        {
+          "text": "a",
+          "start": 1.262,
+          "end": 1.373
+        },
+        {
+          "text": "Acme",
+          "start": 1.373,
+          "end": 1.651
+        },
+        {
+          "text": "Dental",
+          "start": 1.651,
+          "end": 2.04
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.088,
+      "end": 5.16,
+      "text": "Consigue un presupuesto gratuito por 49,99 US",
+      "words": [
+        {
+          "text": "Consigue",
+          "start": 2.088,
+          "end": 2.328
+        },
+        {
+          "text": "un",
+          "start": 2.328,
+          "end": 2.456
+        },
+        {
+          "text": "presupuesto",
+          "start": 2.456,
+          "end": 2.824
+        },
+        {
+          "text": "gratuito",
+          "start": 2.824,
+          "end": 3.208
+        },
+        {
+          "text": "por",
+          "start": 3.208,
+          "end": 3.512
+        },
+        {
+          "text": "49,99",
+          "start": 3.512,
+          "end": 4.61
+        },
+        {
+          "text": "US",
+          "start": 4.61,
+          "end": 5.16
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 5.16,
+      "end": 6.84,
+      "text": "hasta 14 de marzo de 2026 en",
+      "words": [
+        {
+          "text": "hasta",
+          "start": 5.16,
+          "end": 5.384
+        },
+        {
+          "text": "14",
+          "start": 5.384,
+          "end": 5.608
+        },
+        {
+          "text": "de",
+          "start": 5.608,
+          "end": 5.72
+        },
+        {
+          "text": "marzo",
+          "start": 5.72,
+          "end": 5.912
+        },
+        {
+          "text": "de",
+          "start": 5.912,
+          "end": 6.088
+        },
+        {
+          "text": "2026",
+          "start": 6.088,
+          "end": 6.776
+        },
+        {
+          "text": "en",
+          "start": 6.776,
+          "end": 6.84
+        }
+      ]
+    },
+    {
+      "id": "speech-4",
+      "start": 6.84,
+      "end": 7.336,
+      "text": "AcmeDental",
+      "words": [
+        {
+          "text": "AcmeDental",
+          "start": 6.84,
+          "end": 7.336
+        }
+      ]
+    },
+    {
+      "id": "speech-5",
+      "start": 7.336,
+      "end": 7.64,
+      "text": "com",
+      "words": [
+        {
+          "text": "com",
+          "start": 7.336,
+          "end": 7.64
+        }
+      ]
+    }
+  ]
+}

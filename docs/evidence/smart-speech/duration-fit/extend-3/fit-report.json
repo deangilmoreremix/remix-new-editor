@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "EXTEND": "3",
+    "MAXSPEED": "1.25",
+    "SHORTEN": true
+  },
+  "fitReport": {
+    "ja": {
+      "windowEndSec": 6.13,
+      "dubLastSoundSec": 6.21,
+      "whisperLastSegmentEndSec": 8,
+      "videoSec": 10.0078125,
+      "overBySec": 0.08,
+      "statuses": [
+        "sped-up 1.08x"
+      ],
+      "flaggedWithWarning": false,
+      "shortenedFrom": [
+        "Shortened to fit (was: こんにちは Sarahようこそ、 AcmeDental清掃を予約して50ドル AcmeDental.com 今日。). Shorter wording (removed: 今日); names, prices, numbers and web addresses kept."
+      ],
+      "warning": null
+    },
+    "zh": {
+      "windowEndSec": 6.13,
+      "dubLastSoundSec": 5.86,
+      "whisperLastSegmentEndSec": 6,
+      "videoSec": 10.0078125,
+      "overBySec": -0.27,
+      "statuses": [
+        "fits"
+      ],
+      "flaggedWithWarning": false,
+      "shortenedFrom": [],
+      "warning": null
+    },
+    "ar": {
+      "windowEndSec": 6.13,
+      "dubLastSoundSec": 7.62,
+      "whisperLastSegmentEndSec": 8,
+      "videoSec": 10.0078125,
+      "overBySec": 1.49,
+      "statuses": [
+        "extended 1.25x"
+      ],
+      "flaggedWithWarning": false,
+      "shortenedFrom": [
+        "Shortened to fit (was: مرحبا Sarah، مرحبا بكم في AcmeDental، احجز تنظيفك مقابل 50 دولارًا في AcmeDental.com اليوم.). Shorter wording (removed: مرحبا, اليوم); names, prices, numbers and web addresses kept."
+      ],
+      "warning": null
+    }
+  }
+}

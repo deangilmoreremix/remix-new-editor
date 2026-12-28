@@ -1,0 +1,159 @@
+[
+  {
+    "t": "2026-12-17T15:57:22.292Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:57:24.552Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:57:25.551Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:57:27.551Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:57:30.810Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:57:30.958Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:57:31.026Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:57:31.205Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:57:31.603Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:57:32.993Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:57:35.176Z",
+    "k": "dialog",
+    "v": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, ab"
+  },
+  {
+    "t": "2026-12-17T15:57:35.271Z",
+    "k": "dialog",
+    "v": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Downlo"
+  },
+  {
+    "t": "2026-12-17T15:57:36.722Z",
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "t": "2026-12-17T15:57:43.471Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T15:58:11.708Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "pass"
+    }
+  },
+  {
+    "t": "2026-12-17T15:59:42.229Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-17T15:59:42.279Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T16:00:20.881Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T16:00:20.949Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/9e96dd9fe4cec7607531548ff3e7f061d559811a/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-17T16:00:22.910Z",
+    "k": "caption lines",
+    "v": [
+      "你好 王 明",
+      "今天 下午 3 点 我们 在 北京",
+      "火车 站 见面"
+    ]
+  },
+  {
+    "t": "2026-12-17T16:00:24.973Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T16:00:26.510Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/22d90802-f2a1-40f3-bc66-e60dab423fee"
+  },
+  {
+    "t": "2026-12-17T16:00:26.858Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/905ef2e2-950d-4c6c-b26c-b6881c329100"
+  },
+  {
+    "t": "2026-12-17T16:00:28.445Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T16:00:45.009Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/905ef2e2-950d-4c6c-b26c-b6881c329100"
+  },
+  {
+    "t": "2026-12-17T16:00:45.031Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/22d90802-f2a1-40f3-bc66-e60dab423fee"
+  },
+  {
+    "t": "2026-12-17T16:00:56.651Z",
+    "k": "result",
+    "v": {
+      "whisper": 0.8,
+      "ocrRecall": 1,
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 8,
+        "meanDb": -22.1,
+        "maxDb": -4.9
+      }
+    }
+  }
+]

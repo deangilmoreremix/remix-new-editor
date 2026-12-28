@@ -1,0 +1,309 @@
+[
+  {
+    "ms": 6473,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "ms": 7543,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 8541,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 10542,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 12366,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/business-profiles"
+  },
+  {
+    "ms": 12460,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "ms": 12500,
+    "k": "worker",
+    "v": "http://127.0.0.1:3208/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "ms": 12643,
+    "k": "modal open"
+  },
+  {
+    "ms": 14542,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 16885,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 18228,
+    "k": "language dropdown (Local)",
+    "v": [
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "pt"
+    ]
+  },
+  {
+    "ms": 18256,
+    "k": "voices for the language",
+    "v": [
+      "ff_siwis"
+    ]
+  },
+  {
+    "ms": 18449,
+    "k": "library rows",
+    "v": [
+      {
+        "key": "local:ff_siwis",
+        "text": "Siwis LOCAL French · French (France) · female Runs in your browser · Needs download (117 MB) ▶ Preview ☆ A B Use"
+      }
+    ]
+  },
+  {
+    "ms": 19430,
+    "k": "use button",
+    "v": {
+      "disabled": false,
+      "box": {
+        "x": 1123.59375,
+        "y": 678,
+        "width": 58.40625,
+        "height": 39.5,
+        "top": 678,
+        "right": 1182,
+        "bottom": 717.5,
+        "left": 1123.59375
+      },
+      "rows": 1
+    }
+  },
+  {
+    "ms": 19694,
+    "k": "dialog (accepted)",
+    "v": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "ms": 19750,
+    "k": "dialog (accepted)",
+    "v": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "ms": 20163,
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "ms": 25297,
+    "k": "worker",
+    "v": "http://127.0.0.1:3208/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module"
+  },
+  {
+    "ms": 39526,
+    "k": "dispatch log",
+    "v": [
+      {
+        "provider": "local",
+        "voice": "ff_siwis",
+        "language": "fr",
+        "mode": "wasm",
+        "at": 1797445481490
+      }
+    ]
+  },
+  {
+    "ms": 39952,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "ms": 51131,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "ms": 51334,
+    "k": "dialog (accepted)",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "ms": 51374,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/305a4f6e44360ecbe75ab4d4381c9a4d8305a316/Speech.wav' violates the following Content Security"
+  },
+  {
+    "ms": 53446,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 53447,
+    "k": "approved"
+  },
+  {
+    "ms": 53999,
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "ms": 54311,
+    "k": "render started"
+  },
+  {
+    "ms": 54569,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3208/7336a591-a1da-4bc5-8761-eeb90e2a3c8f"
+  },
+  {
+    "ms": 54832,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3208/7a89c904-ec1b-4cf5-af70-d9f09a2138b6"
+  },
+  {
+    "ms": 56358,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 59182,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3208/7a89c904-ec1b-4cf5-af70-d9f09a2138b6"
+  },
+  {
+    "ms": 59203,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3208/7336a591-a1da-4bc5-8761-eeb90e2a3c8f"
+  },
+  {
+    "ms": 59259,
+    "k": "downloaded",
+    "v": {
+      "bytes": 285184,
+      "renderSeconds": 4.948
+    }
+  },
+  {
+    "ms": 63233,
+    "k": "whisper on the MP4",
+    "v": {
+      "lang": "ff_siwis__fr",
+      "similarity": 1,
+      "expected": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+      "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+      "id": "ff_siwis"
+    }
+  },
+  {
+    "ms": 63238,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3208/src/features/personalizati"
+  },
+  {
+    "ms": 63238,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3208/src/features/personalizati"
+  },
+  {
+    "ms": 63238,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 63238,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3208/src/features/personalizati"
+  },
+  {
+    "ms": 63240,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3208/src/features/personalization/shared/personalizat"
+  },
+  {
+    "ms": 63252,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3208/src/lib/editor/ml/kokoroPhonemizer.worker.js?wor"
+  },
+  {
+    "ms": 63259,
+    "k": "events",
+    "v": [
+      {
+        "ms": 12710,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json"
+      },
+      {
+        "ms": 13021,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config."
+      },
+      {
+        "ms": 13045,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json"
+      },
+      {
+        "ms": 13096,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json?%2Fstudi"
+      },
+      {
+        "ms": 13125,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/onnx/model.onnx"
+      },
+      {
+        "ms": 19694,
+        "kind": "dialog",
+        "message": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+      },
+      {
+        "ms": 19750,
+        "kind": "dialog",
+        "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+      },
+      {
+        "ms": 20088,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json"
+      },
+      {
+        "ms": 20088,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json"
+      },
+      {
+        "ms": 20140,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/config.json?%2F"
+      },
+      {
+        "ms": 20141,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer_confi"
+      },
+      {
+        "ms": 20165,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx"
+      }
+    ]
+  }
+]

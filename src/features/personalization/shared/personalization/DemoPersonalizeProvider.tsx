@@ -6,10 +6,13 @@
 
 'use client'
 
+import { resolveModalExportOptions } from './exportResolution'
+import { exportChecks, type QaCheck } from './localAI/qa/speechQa'
+import { listenTargetFor } from './localAI/qa/listenCheck'
 import { releaseLocalVideos } from './preview/localVideoFiles'
 import { retargetFocusTrack } from './preview/focusTrack'
 import { assignImportedAssets } from './assignImported'
-import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
+import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
   createContext,
@@ -149,6 +152,7 @@ import {
   reflowLayersForAspect,
   addImageLayer as addImageLayerToSettings,
   removeImageLayer as removeImageLayerFromSettings,
+  totalDurationInFrames,
 } from './preview/presets'
 import { addDesignWithRules, moveDesignLayer, removeDesignKeepingLayout } from './preview/designAddons'
 import {
@@ -1164,7 +1168,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'ducking' | 'audioDuck' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1217,7 +1221,11 @@ export type DemoPersonalizeContextValue = {
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
    /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
-   addAudioTrack: (file: File, kind: AudioTrackKind, provenance?: AssetProvenance) => Promise<boolean>
+   /** Checks of the last exported video, or null before one is exported. */
+  exportQa: QaCheck[] | null
+  /** The finished file and the line(s) it should say, so the export check can listen to it ("Listen and check" on the finished video). */
+  exportListen: { url: string; script: string; language: string } | null
+  addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume' | 'name'>>, provenance?: AssetProvenance) => Promise<boolean>
    removeAudioTrack: (id: string) => void
    /** Openverse audio import: checks the licence, adds the file as a music track and saves its provenance with the project. Throws the reason when refused. */
    addOpenverseAudio: (r: AudioImport) => Promise<void>
@@ -1651,6 +1659,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // Modal
   const [isOpen, setIsOpen] = useState(false)
   const [source, setSource] = useState<PersonalizationSource | null>(null)
+  /** What the last finished video really contains, read back after rendering (streams, codecs, length). */
+  const [exportQa, setExportQa] = useState<QaCheck[] | null>(null)
+  const [exportListen, setExportListen] = useState<{ url: string; script: string; language: string } | null>(null)
   const [sourceTypeLabel, setSourceTypeLabel] = useState<string | undefined>(undefined)
   // Which discovery backend this session may call. Seeded from the mount prop
   // (or the ?demo=1 landing flag) and re-set by the caller of openPersonalize;
@@ -6076,6 +6087,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           soundExpected = Boolean(inputProps.audioUrl) || (mode === 'full_body' && Boolean(options.preserveAudio))
           const exported = await exportPersonalizedVideo({
             inputProps,
+            ...resolveModalExportOptions(previewSettings),
             onProgress: (progress) => {
               const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100)
               setGeneration((prev) => ({ ...prev, progress: Math.max(88, Math.min(99, 88 + Math.round(percent / 9))), progressMessage: `Adding your layers to the video… ${percent}%` }))
@@ -6087,6 +6099,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           if (exported.ok) {
             // e.g. no audio codec this browser can encode: the video is silent.
             exportWarning = exported.warning || null
+            // Read the finished file back: a video that renders but has no audio or video stream, or the wrong length, is reported here.
+            const planSec = totalDurationInFrames(built.settings) / Math.max(1, built.settings?.fps ?? 30)
+            const audioWanted = Boolean(soundExpected || (built.settings?.audioTracks ?? []).length)
+            const fileChecks = exportChecks({ probe: exported.probe ?? null, planSec, previewSec: totalDurationInFrames(previewSettings) / Math.max(1, previewSettings.fps || 30), audioExpected: audioWanted })
+            const problems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
+            if (problems.length) exportWarning = [exportWarning, `Checked the finished video: ${problems.join(' ')}`].filter(Boolean).join(' ')
+            setExportQa(fileChecks)
+            setExportListen((prev) => { if (prev) URL.revokeObjectURL(prev.url); return listenTargetFor(exported.blob, built.settings?.audioTracks) })
             const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
             downloadWebExportBlob(exported.blob, fileName)
             // The previous layered video (if any) is no longer shown.
@@ -6627,7 +6647,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'ducking' | 'audioDuck' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         // A new frame rate keeps every duration: the frame counts scale with it (see preview/fpsRetime.ts).
@@ -6863,6 +6883,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       progressMessage: 'Preparing your branded video…',
     })
     setResult(null)
+    setExportQa(null)
+    setExportListen(null)
     setResultTab('prompt')
     const notice = personalizationRunNotice({ flow: 'final', viewMode: viewModeRef.current, runId: `${frozenSource?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
@@ -6881,8 +6903,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const exported = await exportPersonalizedVideo({
         inputProps: included.props,
         applyViewerAdjustments: included.apply,
-        // The customer's export settings (size, format, quality); none chosen = exactly the project's own size and the best format.
-        ...resolveExportOptions(getExportPrefs(), frozenSettings),
+        // The customer's export settings (size, format, quality) win; otherwise the video size picked in the Export files panel (720p, 1080p, 4K).
+        ...resolveModalExportOptions(frozenSettings),
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the
@@ -6922,6 +6944,19 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         }))
       }
 
+      // Read the finished file back (container, streams, length, black frames, silent or clipped audio) and show it after the render.
+      const exportedSettings = included.props.settings
+      const fileChecks = exportChecks({
+        probe: exported.probe ?? null,
+        planSec: totalDurationInFrames(exportedSettings) / Math.max(1, exportedSettings?.fps ?? 30),
+        previewSec: totalDurationInFrames(previewSettings) / Math.max(1, previewSettings.fps || 30),
+        audioExpected: Boolean(included.props.audioUrl) || (exportedSettings?.audioTracks ?? []).length > 0,
+      })
+      setExportQa(fileChecks)
+      setExportListen((prev) => { if (prev) URL.revokeObjectURL(prev.url); return listenTargetFor(exported.blob, exportedSettings?.audioTracks) })
+      const fileProblems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
+      const fileWarning = fileProblems.length ? `Checked the finished video: ${fileProblems.join(' ')}` : ''
+
       const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
       const objectUrl = URL.createObjectURL(exported.blob)
 
@@ -6939,7 +6974,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           container: exported.mimeType,
           extension: exported.extension,
           fileName,
-          ...(exported.warning ? { warning: exported.warning } : {}),
+          ...(exported.warning || fileWarning ? { warning: [exported.warning, fileWarning].filter(Boolean).join(' ') } : {}),
         },
       }
       lastResultRef.current = brandedResult
@@ -7039,7 +7074,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
   }, [previewSettings.audioTracks])
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, provenance?: AssetProvenance): Promise<boolean> => {
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume' | 'name'>>, provenance?: AssetProvenance): Promise<boolean> => {
     if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
       setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
       return false
@@ -7048,7 +7083,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
-    const track = newAudioTrack({ url: blobUrl, name: file.name, kind })
+    // the track may be shown under its own name (opts.name) while the file, which becomes a storage object name, stays neutral
+    const track = newAudioTrack({ url: blobUrl, name: file.name, kind, ...(opts ?? {}) })
     const audioAsset: PersonalizationAsset = {
       id: `asset_${track.id}`,
       role: 'audio_reference',
@@ -7142,7 +7178,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const addOpenverseAudio = useCallback(async (r: AudioImport): Promise<void> => {
     // The video is edited (trimmed, faded, mixed), so a no-derivatives or non-commercial track is refused here as well as in the picker.
     assertUsable(r.provenance, { willEdit: true, automated: false })
-    const added = await addAudioTrack(r.file, 'music', r.provenance)
+    const added = await addAudioTrack(r.file, 'music', undefined, r.provenance)
     if (!added) throw new Error(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
   }, [addAudioTrack])
 
@@ -7571,6 +7607,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      apiKey,
      setPreviewAudio,
      addAudioTrack,
+     exportQa,
+     exportListen,
      removeAudioTrack,
      addOpenverseAudio,
      noteImageProvenance,

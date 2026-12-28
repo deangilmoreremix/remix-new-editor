@@ -1,0 +1,47 @@
+{
+  "voice": "fr_FR-siwis-low",
+  "lang": "fr",
+  "line": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+  "genSeconds": 6.151,
+  "preview": {
+    "duration": 4.64,
+    "mean": -20,
+    "max": -4.7
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "fr_FR-siwis-low",
+        "language": "fr",
+        "mode": "wasm",
+        "at": 1797449123272
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -22.3,
+    "max": -4.3
+  },
+  "whisper": {
+    "lang": "v__fr",
+    "similarity": 0.89,
+    "expected": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+    "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à Bécérophilie.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

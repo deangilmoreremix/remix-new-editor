@@ -1,0 +1,4 @@
+recipient_id,label,email,status,file,duration_s,spoken_text,error,qa,qa_first_problem
+row-2,Maple Dental,sarah0@example.test,done,row-2__Maple_Dental.mp4,5.01,"Hi Sarah, this video is for Maple Dental.",,ok,
+row-3,"Blue Lake, Veterinary",marcus1@example.test,done,row-3__Blue_Lake_Veterinary.mp4,5.01,"Hi Marcus, this video is for Blue Lake, Veterinary.",,ok,
+row-4,Iron Anchor Roofing,priya2@example.test,done,row-4__Iron_Anchor_Roofing.mp4,5.01,"Hi Priya, this video is for Iron Anchor Roofing.",,ok,

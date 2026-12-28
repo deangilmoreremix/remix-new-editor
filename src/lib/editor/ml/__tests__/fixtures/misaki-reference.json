@@ -1,0 +1,167 @@
+{
+ "note": "Phoneme strings produced by the Python original (misaki 0.7.4 ja.JAG2P / zh.ZHG2P with fugashi+unidic-lite, jieba, pypinyin, cn2an) for these sentences.",
+ "ja": {
+  "j01": {
+   "text": "こんにちは、アレックスさん。この動画はあなたとABCルーフィングのために作られました。",
+   "phonemes": "koɲɲiʨiβa, aɾeʔkɯsɨ saɴ. kono doːɡa βa anata to ABC ɾɯːɸʲiŋɡɯ no tame ɲi ʦɨkɯɾa ɾe maɕita."
+  },
+  "j02": {
+   "text": "今日はとてもいい天気ですね。一緒に公園へ散歩に行きましょう。",
+   "phonemes": "kʲoː βa totemo iː teŋkʲi desɨ ne. iʔɕoɲi koːeɴ e sampo ɲi ikʲi maɕoː."
+  },
+  "j03": {
+   "text": "私の名前は山田太郎です。東京の会社で働いています。",
+   "phonemes": "βatakɯɕi no namae βa jamada taɾoː desɨ. toːkʲoː no kaiɕa de hataɾaite imasɨ."
+  },
+  "j04": {
+   "text": "この店の料理は美味しくて、値段も安いです。一人あたり約千五百円です。",
+   "phonemes": "kono mʲise no ɾʲoːɾʲi βa oiɕikɯ te, nedaɴ mo jasɨi desɨ. çitoɾʲi ataɾʲi jakɯ seɴ ɡoçakɯ eɴ desɨ."
+  },
+  "j05": {
+   "text": "すみません、駅へはどうやって行けばいいですか？",
+   "phonemes": "sɨmʲimaseɴ, ekʲi e βa doː jaʔte ikeba iː desɨ ka?"
+  },
+  "j06": {
+   "text": "明日は会議に出られません。大阪へ出張に行かなければならないからです。",
+   "phonemes": "asɨ βa kaiɡʲi ɲi de ɾaɾe maseɴ. oːsaka e ɕɨʔʨoː ɲi ika nakeɾe ba naɾanai kaɾa desɨ."
+  },
+  "j07": {
+   "text": "日本の首都は東京で、一番大きな都市も東京です。",
+   "phonemes": "ɲiʔpoɴ no ɕɨto βa toːkʲoː de, iʨibaɴ oːkʲina toɕi mo toːkʲoː desɨ."
+  },
+  "j08": {
+   "text": "私は本を読むのが好きです。特に歴史や科学の本が好きです。",
+   "phonemes": "βatakɯɕi βa hoɴ o jomɯ noɡa sɨkʲi desɨ. tokɯɲi ɾekʲiɕi ja kaɡakɯ no hoɴ ɡa sɨkʲi desɨ."
+  },
+  "j09": {
+   "text": "ちょっと待ってください。すぐに戻ります。",
+   "phonemes": "ʨoʔto maʔte kɯdasai. sɨɡɯɲi modoɾʲimasɨ."
+  },
+  "j10": {
+   "text": "ありがとうございました。またお会いしましょう！",
+   "phonemes": "aɾʲiɡatoː ɡoʣaimaɕita. mata o ai ɕi maɕoː!"
+  },
+  "j11": {
+   "text": "この商品の価格は3999円です。今なら2割引きです。",
+   "phonemes": "kono ɕoːçiɴ no kakakɯ βa saɴʣeɴ kʲɨː çakɯ kʲɨːʥɨː kʲɨː eɴ desɨ. ima naɾa ɲi βaɾʲibʲikʲi desɨ."
+  },
+  "j12": {
+   "text": "営業時間は毎日午前9時から午後6時までです。",
+   "phonemes": "eːɡʲoː ʥikaɴ βa maiɲiʨi ɡoʣeɴ kʲɨː ʥi kaɾa ɡoɡo ɾokɯ ʥi made desɨ."
+  },
+  "j13": {
+   "text": "子供たちは校庭で楽しそうに遊んでいて、笑い声が学校中に響いていました。",
+   "phonemes": "kodomo taʨi βa koːteː de tanoɕi soː ɲi asonde ite, βaɾaiɡoe ɡa ɡaʔkoː ʨɨː ɲi çibʲiːte i maɕita."
+  },
+  "j14": {
+   "text": "人工知能は私たちの生活や仕事の仕方を変えつつあります。",
+   "phonemes": "ʥiŋkoː ʨinoː βa βatakɯɕitaʨi no seːkaʦɨ ja ɕiɡoto no ɕikata o kae ʦɨʦɨ aɾʲimasɨ."
+  },
+  "j15": {
+   "text": "昨日の夜は大雨でしたが、今朝の空気はとても爽やかでした。",
+   "phonemes": "kʲinoː no joɾɯ βa oːame deɕi ta ɡa, kesa no kɯːkʲi βa totemo saβajaka deɕi ta."
+  },
+  "j16": {
+   "text": "彼は英語だけでなく、フランス語や中国語も話せます。",
+   "phonemes": "kaɾe βa eːɡo dake de nakɯ, ɸɯɾaɴsɨɡo ja ʨɨːɡokɯɡo mo hanase masɨ."
+  },
+  "j17": {
+   "text": "このファイルを送ってください。午後3時までに読み終えたいです。",
+   "phonemes": "kono ɸaiɾɯ o okɯʔte kɯdasai. ɡoɡo saɴ ʥi made ɲi jomʲi oe tai desɨ."
+  },
+  "j18": {
+   "text": "春が来て、花が咲き、小鳥が木の上で歌っています。",
+   "phonemes": "haɾɯ ɡa kʲite, hana ɡa sakʲi, kotoɾʲi ɡa kʲi no ɯe de ɯtaʔte imasɨ."
+  },
+  "j19": {
+   "text": "お元気ですか？私は元気です。",
+   "phonemes": "o ɡeŋkʲi desɨ ka? βatakɯɕi βa ɡeŋkʲi desɨ."
+  },
+  "j20": {
+   "text": "2024年3月15日に、100人の友達と京都へ行きました。",
+   "phonemes": "ɲi seɴ ɲiʥɨːjoɴ neɴ saɴ ɡaʦɨ ʥɨː ɡo ɲiʨi ɲi, çakɯ ɲiɴ no tomodaʨi to kʲoːto e ikʲi maɕita."
+  }
+ },
+ "zh": {
+  "z01": {
+   "text": "你好，亚历克斯，这个视频是专门为你和ABC Roofing制作的。",
+   "phonemes": "ni↓xau↓，ja↘li↘kʰɤ↘sɨ→，ꭧɤ↘kɤ ʂɨ↘pʰi↗n ʂɨ↘ ꭧwa→nmə↗n wei↘ ni↓ xɤ↗ABC Roofingꭧɨ↘ʦwo↘ tɤ。"
+  },
+  "z02": {
+   "text": "今天的天气非常好，我们一起去公园散步吧。",
+   "phonemes": "ʨi→ntʰjɛ→n tɤ tʰjɛ→nʨʰi↘ fei→ꭧʰa↗ŋ xau↓，wo↓mən i↘ʨʰi↓ ʨʰy↘ kʊ→ŋɥɛ↗n sa↘npu↘ pa。"
+  },
+  "z03": {
+   "text": "我叫王小明，今年二十五岁，在上海的一家公司工作。",
+   "phonemes": "wo↓ ʨjau↘ wa↗ŋɕjau↓mi↗ŋ，ʨi→nnjɛ↗n ɚ↘ʂɨ↗u↓swei↘，ʦai↘ ʂa↘ŋxai↓ tɤ i→ʨja→ kʊ→ŋsɨ→ kʊ→ŋʦwo↘。"
+  },
+  "z04": {
+   "text": "这家餐厅的菜很好吃，价格也不贵，每人大约一百五十元。",
+   "phonemes": "ꭧɤ↘ʨja→ ʦʰa→ntʰi→ŋ tɤ ʦʰai↘ xə↓n xau↓ꭧʰɨ→，ʨja↘kɤ↗ je↓ pu↘kwei↘，mei↓ɻə↗n ta↘ɥe→ i↘pai↓u↓ʂɨ↗ɥɛ↗n。"
+  },
+  "z05": {
+   "text": "请问去火车站怎么走？",
+   "phonemes": "ʨʰi↓ŋwə↘n ʨʰy↘ xwo↓ꭧʰɤ→ꭧa↘n ʦə↓nmɤ ʦou↓？"
+  },
+  "z06": {
+   "text": "他说他明天不能来参加会议，因为要去北京出差。",
+   "phonemes": "tʰa→ ʂwo→ tʰa→ mi↗ŋtʰjɛ→n pu↘nə↗ŋ lai↗ ʦʰa→nʨja→ xwei↘i↘，i→nwei↘ jau↘ ʨʰy↘ pei↓ʨi→ŋ ꭧʰu→ꭧʰai→。"
+  },
+  "z07": {
+   "text": "中国的首都是北京，最大的城市是上海。",
+   "phonemes": "ꭧʊ→ŋkwo↗ tɤ ʂou↓tu→ ʂɨ↘ pei↓ʨi→ŋ，ʦwei↘ta↘ tɤ ꭧʰə↗ŋʂɨ↘ ʂɨ↘ ʂa↘ŋxai↓。"
+  },
+  "z08": {
+   "text": "我喜欢读书，尤其是历史和科学方面的书籍。",
+   "phonemes": "wo↓ ɕi↓xwa→n tu↗ʂu→，jou↗ʨʰi↗ ʂɨ↘ li↘ʂɨ↓ xɤ↗ kʰɤ→ɕɥe↗ fa→ŋmjɛ↘n tɤ ʂu→ʨi↗。"
+  },
+  "z09": {
+   "text": "银行的行长正在办公室里开会。",
+   "phonemes": "i↗nxa↗ŋ tɤ xa↗ŋꭧa↓ŋ ꭧə↘ŋʦai↘ pa↘nkʊ→ŋʂɨ↘ li↓ kʰai→xwei↘。"
+  },
+  "z10": {
+   "text": "你一定要好好照顾自己，不要太累了。",
+   "phonemes": "ni↓ i↗ti↘ŋ jau↘ xau↓xau↓ ꭧau↘ku↘ ʦɨ↘ʨi↓，pu↗jau↘ tʰai↘lei↘ lɤ。"
+  },
+  "z11": {
+   "text": "这个产品的价格是3999元，现在打八折。",
+   "phonemes": "ꭧɤ↘kɤ ꭧʰa↓npʰi↓n tɤ ʨja↘kɤ↗ ʂɨ↘ sa→nʨʰjɛ→n ʨjou↓pai↓ʨjou↓ʂɨ↗ʨjou↓ ɥɛ↗n，ɕjɛ↘nʦai↘ ta↓ pa→ꭧɤ↗。"
+  },
+  "z12": {
+   "text": "我们的服务时间是每天早上九点到晚上六点。",
+   "phonemes": "wo↓mən tɤ fu↗u↘ ʂɨ↗ʨjɛ→n ʂɨ↘ mei↓tʰjɛ→n ʦau↓ʂa↘ŋ ʨjou↓tjɛ↓n tau↘ wa↓nʂa↘ŋ ljou↘tjɛ↓n。"
+  },
+  "z13": {
+   "text": "孩子们在操场上快乐地玩耍，笑声传遍了整个校园。",
+   "phonemes": "xai↗ʦɨ mən ʦai↘ ʦʰau→ꭧʰa↓ŋʂa↘ŋ kʰwai↘lɤ↘ ti↘ wa↗nʂwa↓，ɕjau↘ʂə→ŋ ꭧʰwa↗npjɛ↘n lɤ ꭧə↓ŋkɤ↘ ɕjau↘ɥɛ↗n。"
+  },
+  "z14": {
+   "text": "谢谢你的帮助，我会永远记住你的好意。",
+   "phonemes": "ɕje↘ɕje↘ ni↓ tɤ pa→ŋꭧu↘，wo↓xwei↘ jʊ↓ŋɥɛ↓n ʨi↘ꭧu↘ ni↓ tɤ xau↓i↘。"
+  },
+  "z15": {
+   "text": "欢迎来到我们的频道，请记得点赞和订阅。",
+   "phonemes": "xwa→ni↗ŋ lai↗tau↘ wo↓mən tɤ pʰi↗ntau↘，ʨʰi↓ŋ ʨi↘tɤ tjɛ↓nʦa↘n xɤ↗ ti↘ŋɥe↘。"
+  },
+  "z16": {
+   "text": "人工智能正在改变我们的生活和工作方式。",
+   "phonemes": "ɻə↗nkʊ→ŋꭧɨ↘nə↗ŋ ꭧə↘ŋʦai↘ kai↓pjɛ↘n wo↓mən tɤ ʂə→ŋxwo↗ xɤ↗ kʊ→ŋʦwo↘ fa→ŋʂɨ↘。"
+  },
+  "z17": {
+   "text": "昨天晚上下了一场大雨，早上的空气特别清新。",
+   "phonemes": "ʦwo↗tʰjɛ→nwa↓nʂa↘ŋ ɕja↘ lɤ i→ꭧʰa↗ŋ ta↘y↓，ʦau↓ʂa↘ŋ tɤ kʰʊ→ŋʨʰi↘ tʰɤ↘pje↗ ʨʰi→ŋɕi→n。"
+  },
+  "z18": {
+   "text": "他不但会说英语，而且还会说法语和日语。",
+   "phonemes": "tʰa→ pu↘ta↘n xwei↘ ʂwo→ i→ŋy↓，ɚ↗ʨʰje↓ xai↗xwei↘ ʂwo→ fa↓y↓ xɤ↗ ɻɨ↘y↓。"
+  },
+  "z19": {
+   "text": "请把这份文件发给我，我需要在下午三点前看完。",
+   "phonemes": "ʨʰi↓ŋ pa↓ ꭧɤ↘fə↘n wə↗nʨjɛ↘n fa→kei↓ wo↓，wo↓ ɕy→jau↘ ʦai↘ ɕja↘u↓ sa→ntjɛ↓n ʨʰjɛ↗n kʰa↘n wa↗n。"
+  },
+  "z20": {
+   "text": "春天来了，花儿都开了，小鸟在树上唱着歌。",
+   "phonemes": "ꭧʰwə→ntʰjɛ→n lai↗ lɤ，xwa→ɚ↗ tou→ kʰai→ lɤ，ɕjau↓njau↓ ʦai↘ ʂu↘ʂa↘ŋ ꭧʰa↘ŋꭧɤkɤ→。"
+  }
+ }
+}

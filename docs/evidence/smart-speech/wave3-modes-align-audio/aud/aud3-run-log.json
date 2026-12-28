@@ -1,0 +1,382 @@
+[
+  {
+    "t": "2026-12-17T17:19:03.587Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T17:19:06.353Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T17:19:07.356Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T17:19:09.354Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T17:19:12.940Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T17:19:13.079Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T17:19:13.143Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T17:19:13.300Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T17:19:13.465Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T17:19:15.171Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T17:19:20.877Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T17:19:25.157Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/f3823d491355fcc4ad3482f2b41b106df6f328a1/clipped.wav' violates the following Content Securit"
+  },
+  {
+    "t": "2026-12-17T17:19:25.969Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T17:19:27.065Z",
+    "k": "meters on the clipped file",
+    "v": {
+      "peak": "Peak 0.0 dBTP",
+      "clip": "154800 clipped samples in the file",
+      "silence": "Silence 0%"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:28.837Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/522d4a838d645cfed878cc925e336cf1a0ee034b/speech-gap-speech.wav' violates the following Conte"
+  },
+  {
+    "t": "2026-12-17T17:19:30.921Z",
+    "k": "meters on the speech with a pause",
+    "v": {
+      "silence": "Silence 45%",
+      "peak": "Peak 0.0 dBTP"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:32.646Z",
+    "k": "shaped remove silences",
+    "v": {
+      "status": "Done. Removed 2.87 s of silence.",
+      "notes": "Applied: removed silences longer than 0.4 s (below -45 dB), keeping 0.12 s around speech"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:32.667Z",
+    "k": "length after silence removal",
+    "v": "5.13"
+  },
+  {
+    "t": "2026-12-17T17:19:33.945Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/669653d879654f0f2d03355a43debb6feff34895/tone-440.wav' violates the following Content Securi"
+  },
+  {
+    "t": "2026-12-17T17:19:37.684Z",
+    "k": "pieces",
+    "v": {
+      "first": "2",
+      "secondStart": "8",
+      "secondSkip": "2"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:38.706Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/b781647603c5ce1aa1a64a9f01b251488c96e1e8/tone-880.wav' violates the following Content Securi"
+  },
+  {
+    "t": "2026-12-17T17:19:41.947Z",
+    "k": "crossfade",
+    "v": {
+      "xfNote": "\"tone-440.wav (2)\" fades out while \"tone-880.wav\" fades in over 1.0 s (9.00 s to 10.00 s).",
+      "m2Start": "9"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:43.552Z",
+    "k": "hear the soundtrack",
+    "v": "Final soundtrack: 14.0 s, 5 sources, the same levels, fades, ducking and limiter as the exported video."
+  },
+  {
+    "t": "2026-12-17T17:19:43.971Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T17:19:44.492Z",
+    "k": "soundtrack wav",
+    "v": {
+      "name": "soundtrack.wav",
+      "codec": "pcm_s16le",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 14,
+      "bytes": 1234844,
+      "file": "aud3-soundtrack-44100-1.wav"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:44.864Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/755dc2b3-d178-4765-854c-dedea56df70d"
+  },
+  {
+    "t": "2026-12-17T17:19:45.071Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/755dc2b3-d178-4765-854c-dedea56df70d"
+  },
+  {
+    "t": "2026-12-17T17:19:45.159Z",
+    "k": "soundtrack mp3",
+    "v": {
+      "name": "soundtrack.mp3",
+      "codec": "mp3",
+      "sampleRate": 22050,
+      "channels": 2,
+      "duration": 14.08,
+      "bytes": 281260,
+      "file": "aud3-soundtrack-22050-2.mp3"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:45.564Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/324d056a-5996-4541-9ebb-5026674a6020"
+  },
+  {
+    "t": "2026-12-17T17:19:46.019Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/324d056a-5996-4541-9ebb-5026674a6020"
+  },
+  {
+    "t": "2026-12-17T17:19:46.105Z",
+    "k": "soundtrack m4a",
+    "v": {
+      "name": "soundtrack.m4a",
+      "codec": "aac",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 14.016,
+      "bytes": 96915,
+      "file": "aud3-soundtrack-16000-1.m4a"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:46.457Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/c17bf1db-4d86-4edd-ac71-0e20fa80134e"
+  },
+  {
+    "t": "2026-12-17T17:19:46.623Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/c17bf1db-4d86-4edd-ac71-0e20fa80134e"
+  },
+  {
+    "t": "2026-12-17T17:19:46.722Z",
+    "k": "soundtrack flac",
+    "v": {
+      "name": "soundtrack.flac",
+      "codec": "flac",
+      "sampleRate": 32000,
+      "channels": 2,
+      "duration": 14,
+      "bytes": 524650,
+      "file": "aud3-soundtrack-32000-2.flac"
+    }
+  },
+  {
+    "t": "2026-12-17T17:19:47.080Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T17:19:47.083Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-17T17:19:47.909Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-17T17:19:48.476Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-17T17:19:48.831Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/f6644be5-e816-4bbe-95f2-ba27bc69680a"
+  },
+  {
+    "t": "2026-12-17T17:19:49.081Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/50c0bd68-71ed-426f-9c41-7c2c1b0b2136"
+  },
+  {
+    "t": "2026-12-17T17:19:50.817Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T17:20:24.854Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/50c0bd68-71ed-426f-9c41-7c2c1b0b2136"
+  },
+  {
+    "t": "2026-12-17T17:20:24.891Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/f6644be5-e816-4bbe-95f2-ba27bc69680a"
+  },
+  {
+    "t": "2026-12-17T17:20:25.102Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3224/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-17T17:20:25.190Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 506542,
+      "renderSeconds": 36.714
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:25.191Z",
+    "k": "exported",
+    "v": {
+      "file": "aud3-silence-split-crossfade.mp4",
+      "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+      "renderSeconds": 36.714
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:25.268Z",
+    "k": "probe",
+    "v": {
+      "v": "h264",
+      "a": "aac",
+      "dur": 14.016
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:25.596Z",
+    "k": "silences in the export 0-8 s",
+    "v": "size=       0kB time=00:00:00.00 bitrate=N/A speed=N/A    \r[silencedetect @ 0x55d4b43f3340] silence_start: 5.1281\n[silencedetect @ 0x55d4b43f3340] silence_end: 6.00031 | silence_duration: 0.872208\n"
+  },
+  {
+    "t": "2026-12-17T17:20:26.666Z",
+    "k": "split",
+    "v": {
+      "s1": -40.7,
+      "s2": -46.7,
+      "s3": -42.8
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:26.666Z",
+    "k": "crossfade",
+    "v": {
+      "x880a": -68.9,
+      "x880b": -47.1,
+      "x880c": -40.6,
+      "x440a": -46.8,
+      "x440b": -52.4,
+      "x440c": -62.7
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:26.667Z",
+    "k": "duplicate",
+    "v": {
+      "dupWin": -42.1,
+      "afterDup": -91
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:27.466Z",
+    "k": "soundtrack file vs exported MP4 (dB)",
+    "v": {
+      "440 at 7.6-7.95": {
+        "mp4": -40.7,
+        "soundtrackPreview": -40.7
+      },
+      "440 at 8.05-8.4": {
+        "mp4": -46.7,
+        "soundtrackPreview": -46.7
+      },
+      "880 at 9.4-9.6": {
+        "mp4": -47.1,
+        "soundtrackPreview": -47
+      },
+      "880 at 11.3-12.7": {
+        "mp4": -42.1,
+        "soundtrackPreview": -42
+      },
+      "speech 0.5-2.5 s": {
+        "mp4": -32.6,
+        "soundtrackPreview": -32.6
+      }
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:27.997Z",
+    "k": "ebur128",
+    "v": {
+      "mp4": "    I:         -14.1 LUFS\n    Peak:       -1.0 dBFS\n",
+      "soundtrack": "    I:         -14.1 LUFS\n    Peak:       -1.5 dBFS\n"
+    }
+  },
+  {
+    "t": "2026-12-17T17:20:40.569Z",
+    "k": "whisper",
+    "v": [
+      {
+        "lang": "narration-a__en",
+        "similarity": 0.9,
+        "expected": "Hi Sarah, welcome to Acme Dental.",
+        "heard": "Hi Sarah, welcome to Acme Dental, Gej-",
+        "id": "narration-a"
+      },
+      {
+        "lang": "narration-b__en",
+        "similarity": 1,
+        "expected": "Hi Sarah, welcome to Acme Dental.",
+        "heard": "Hi Sarah, welcome to Acme Dental.",
+        "id": "narration-b"
+      }
+    ]
+  }
+]

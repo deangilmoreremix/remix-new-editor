@@ -1,0 +1,7 @@
+1
+00:00:00,240 --> 00:00:02,203
+Hi Sarah welcome to Acme Dental
+
+2
+00:00:02,203 --> 00:00:04,165
+Schedule your appointment today

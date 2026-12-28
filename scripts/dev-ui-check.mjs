@@ -1,4 +1,4 @@
-// Starts the dev server on port 3100 with the minimum config needed to render the app shell without real credentials, so UI checks
+// Starts the dev server on port 3100 (DEV_UI_PORT=<n> picks another, e.g. when a second checkout shares the machine) with the minimum config needed to render the app shell without real credentials, so UI checks
 // (Playwright, tooltip coverage audit, screenshots) can run on a clean machine:  npm run dev:ui-check
 //
 // Without these the shell stays blank: Supabase's client throws when its URL/key are unset, and the sign-in gate blocks the router.
@@ -19,6 +19,6 @@ const env = {
   ...process.env,
 };
 
-const child = spawn(process.execPath, [viteBin, '--port', '3100', '--host', '127.0.0.1', ...process.argv.slice(2)], { stdio: 'inherit', env });
+const child = spawn(process.execPath, [viteBin, '--port', process.env.DEV_UI_PORT || '3100', '--host', '127.0.0.1', ...process.argv.slice(2)], { stdio: 'inherit', env });
 child.on('exit', (code) => process.exit(code ?? 0));
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));

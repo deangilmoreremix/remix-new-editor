@@ -1,0 +1,109 @@
+[
+  {
+    "t": "2026-12-16T01:34:13.280Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T01:34:21.821Z",
+    "k": "editor open"
+  },
+  {
+    "t": "2026-12-16T01:34:21.874Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797384861872_eswzeuj1.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T01:34:26.050Z",
+    "k": "video uploaded"
+  },
+  {
+    "t": "2026-12-16T01:34:29.285Z",
+    "k": "timeline after drag",
+    "v": "2 clips"
+  },
+  {
+    "t": "2026-12-16T01:34:29.372Z",
+    "k": "smart speech open"
+  },
+  {
+    "t": "2026-12-16T01:34:29.660Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-16T01:34:35.673Z",
+    "k": "generated",
+    "v": {
+      "provider": "piper",
+      "seconds": 6.158
+    }
+  },
+  {
+    "t": "2026-12-16T01:34:38.386Z",
+    "k": "added to the timeline"
+  },
+  {
+    "t": "2026-12-16T01:36:08.716Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T01:36:08.727Z",
+    "k": "rendering",
+    "v": "Rendering... 0%"
+  },
+  {
+    "t": "2026-12-16T01:36:08.739Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T01:36:18.770Z",
+    "k": "render complete",
+    "v": {
+      "seconds": 10.054
+    }
+  },
+  {
+    "t": "2026-12-16T01:36:18.821Z",
+    "k": "export url",
+    "v": "blob:http://127.0.0.1:3100/02a32809-f4d4-4d5f-bbbd-c830333f9"
+  },
+  {
+    "t": "2026-12-16T01:36:18.908Z",
+    "k": "downloaded",
+    "v": 2074913
+  },
+  {
+    "t": "2026-12-16T01:36:18.966Z",
+    "k": "probe",
+    "v": {
+      "video": "h264 1280x720",
+      "audio": "aac",
+      "duration": "12.501333"
+    }
+  },
+  {
+    "t": "2026-12-16T01:36:19.127Z",
+    "k": "audio level",
+    "v": {
+      "mean": -25.6,
+      "max": -4.5
+    }
+  },
+  {
+    "t": "2026-12-16T01:36:23.312Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+          "heard": "Hi Sarah, welcome to Acme Dental, schedule your appointment today."
+        }
+      ]
+    }
+  }
+]

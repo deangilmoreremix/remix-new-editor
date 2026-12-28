@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 0.88,
+      "expected": "Hello and welcome to our clinic. Thanks Anna, we are happy to help.",
+      "heard": "Hello and welcome to Arqvinnik. Thanks Anna, we are happy to help."
+    }
+  ]
+}
