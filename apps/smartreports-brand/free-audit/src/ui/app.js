@@ -73,7 +73,7 @@
 
   // The recommendations: what to do, why (the findings each one rests on, with where and when they were seen), how much it matters, how hard it is, and who would do it.
   // Impact, effort and priority are estimates; the evidence lines are what was actually observed.
-  function recommendationsCard(r) {
+  function recommendationsCard(r, id) {
     var rec = r.recommendations;
     if (!rec) return null;
     var why = (rec.ai && rec.ai.why) || {};
@@ -84,7 +84,8 @@
       return h('li', { class: 'rec' },
         h('div', null, h('span', { class: 'chip ' + (x.priority === 'high' ? 'high' : x.priority === 'medium' ? 'medium' : 'low') }, x.priority + ' priority'), ' ',
           h('span', { class: 'chip' }, 'impact ' + x.impact), ' ', h('span', { class: 'chip' }, 'effort ' + x.effort)),
-        h('p', { class: 'rec-t' }, x.action),
+        h('p', { class: 'rec-t' }, x.action, x.edited ? [' ', h('span', { class: 'chip edited' }, 'edited by you')] : null),
+        x.edited && x.original ? h('p', { class: 'muted small' }, 'Original: ' + (x.original.action || x.original.title || '') + (x.original.priority ? ' (priority was ' + x.original.priority + ')' : '')) : null,
         h('p', { class: 'muted small' }, 'Service: ' + x.service + ' · ' + x.area),
         why[x.id] ? h('p', { class: 'ai-why' }, h('strong', null, 'In plain words: '), why[x.id], h('span', { class: 'muted' }, ' (' + ((rec.ai && rec.ai.source) || 'written by a model') + ')')) : null,
         h('details', { class: 'ev-d' }, h('summary', null, 'Evidence (' + x.evidence.length + ')'), evidence(x.evidence)));
@@ -111,7 +112,70 @@
       h('ul', { class: 'plain' }, rec.services.map(function (s) { return h('li', null, h('strong', null, s.service), ' ', h('span', { class: 'chip ' + (s.priority === 'high' ? 'high' : s.priority === 'medium' ? 'medium' : 'low') }, s.priority), s.pitch ? h('div', { class: 'muted small' }, s.pitch) : null); })),
       sections.map(function (s) { return h('div', null, h('h4', null, s.label), h('ul', { class: 'recs' }, s.items.map(item))); }),
       h('h4', null, 'A 90-day plan'),
-      h('div', { class: 'plan' }, plan('Days 1 to 30', rec.plan90.days1to30), plan('Days 31 to 60', rec.plan90.days31to60), plan('Days 61 to 90', rec.plan90.days61to90)));
+      h('div', { class: 'plan' }, plan('Days 1 to 30', rec.plan90.days1to30), plan('Days 31 to 60', rec.plan90.days31to60), plan('Days 61 to 90', rec.plan90.days61to90)),
+      id ? recEditor(id) : null);
+  }
+
+  // Your own wording: reword, re-rank or hide a recommendation (this audit only), and rename the services or change what each one says it does (every audit of yours).
+  // What was seen is never editable; the evidence under each recommendation stays as it was. The reports, proposal and exports pick the edits up and mark them.
+  function recEditor(id) {
+    var URL = API + '/' + id + '/recommendations/edit';
+    var body = h('div', { class: 'rec-edit-body' });
+    var box = h('details', { class: 'rec-edit noprint' }, h('summary', null, 'Edit recommendations and service names'), body);
+    var loaded = false;
+    function fetchView() { body.textContent = 'Loading…'; call('GET', URL).then(draw).catch(function (e) { body.textContent = e.message; loaded = false; }); }
+    box.addEventListener('toggle', function () { if (box.open && !loaded) { loaded = true; fetchView(); } });
+    function draw(v) {
+      body.textContent = '';
+      var note = h('p', { class: 'muted small', role: 'status' });
+      var svcRows = v.services.map(function (s) {
+        var name = h('input', { type: 'text', maxlength: 80, value: s.name || s.original, 'aria-label': 'Name you sell this as: ' + s.original });
+        var pitch = h('textarea', { rows: 2, maxlength: 400, 'aria-label': 'What it does: ' + s.original }, s.ownPitch || s.pitch);
+        return { s: s, name: name, pitch: pitch, el: h('div', { class: 'rec-edit-row' }, h('strong', null, s.original, s.inThisAudit ? '' : ' (not in this audit)'), h('label', null, h('span', { class: 'muted small' }, 'Sold as'), name), h('label', null, h('span', { class: 'muted small' }, 'What it does'), pitch)) };
+      });
+      var rows = v.items.map(function (x) {
+        var title = h('input', { type: 'text', maxlength: 120, value: x.edit.title || x.title, 'aria-label': 'Title: ' + x.title });
+        var action = h('textarea', { rows: 2, maxlength: 400, 'aria-label': 'What to do: ' + x.title }, x.edit.action || x.action);
+        var prio = h('select', { 'aria-label': 'Priority: ' + x.title }, ['high', 'medium', 'low'].map(function (p) { return h('option', { value: p, selected: (x.edit.priority || x.priority) === p ? 'selected' : null }, p); }));
+        var hide = h('input', { type: 'checkbox', checked: x.edit.hidden ? 'checked' : null, 'aria-label': 'Hide: ' + x.title });
+        return { x: x, title: title, action: action, prio: prio, hide: hide, el: h('div', { class: 'rec-edit-row' },
+          h('div', null, h('span', { class: 'chip' }, x.area), ' ', h('span', { class: 'muted small' }, x.evidence + ' piece' + (x.evidence === 1 ? '' : 's') + ' of evidence, not editable')),
+          h('label', null, h('span', { class: 'muted small' }, 'Title'), title), h('label', null, h('span', { class: 'muted small' }, 'What to do'), action),
+          h('div', { class: 'rec-edit-line' }, h('label', null, h('span', { class: 'muted small' }, 'Priority '), prio), h('label', null, hide, ' Hide this recommendation'))) };
+      });
+      function collect() {
+        var edits = {}; var services = {};
+        rows.forEach(function (r) {
+          var e = {};
+          if (r.title.value.trim() && r.title.value.trim() !== r.x.title) e.title = r.title.value.trim();
+          if (r.action.value.trim() && r.action.value.trim() !== r.x.action) e.action = r.action.value.trim();
+          if (r.prio.value !== r.x.priority) e.priority = r.prio.value;
+          if (r.hide.checked) e.hidden = true;
+          if (Object.keys(e).length) edits[r.x.id] = e;
+        });
+        svcRows.forEach(function (r) {
+          var e = {};
+          if (r.name.value.trim() && r.name.value.trim() !== r.s.original) e.name = r.name.value.trim();
+          if (r.pitch.value.trim() && r.pitch.value.trim() !== (r.s.pitch || '')) e.pitch = r.pitch.value.trim();
+          if (Object.keys(e).length) services[r.s.original] = e;
+        });
+        return { edits: edits, services: services };
+      }
+      function send(payload, done) {
+        note.textContent = 'Saving…';
+        call('POST', URL, payload).then(function () { note.textContent = done; open(id); }).catch(function (e) { note.textContent = e.message; });
+      }
+      var save = h('button', { type: 'button', class: 'btn primary', onclick: function () { send(collect(), 'Saved. Your edits now appear in the reports and exports, marked as edited by you.'); } }, 'Save my edits');
+      var reset = h('button', { type: 'button', class: 'btn ghost', onclick: function () { send({ edits: {}, services: {} }, 'Back to the recommendations the rules wrote.'); } }, 'Reset to the originals');
+      body.appendChild(h('p', { class: 'muted small' }, 'Reword, re-rank or hide a recommendation, or rename a service. Changes to recommendations belong to this audit; service names and what each service says it does apply to every audit of yours. The evidence stays as it was seen.'));
+      body.appendChild(h('h4', null, 'Services'));
+      svcRows.forEach(function (r) { body.appendChild(r.el); });
+      body.appendChild(h('h4', null, 'Recommendations in this audit'));
+      rows.forEach(function (r) { body.appendChild(r.el); });
+      body.appendChild(h('div', { class: 'actions' }, save, reset));
+      body.appendChild(note);
+    }
+    return box;
   }
 
   // The ten video types: what the site already has, and what could be built from material it already has. The evidence is what was seen; the suggestion is only a suggestion.
@@ -535,21 +599,24 @@
       if (view) q.push('view=1');
       return q.length ? '?' + q.join('&') : '';
     }
+    var pdfLinks = [];
     function link(which, fmt, label, view) {
-      var a = h('a', { class: view ? 'btn primary' : 'btn ghost', href: '#', target: view ? '_blank' : null, rel: view ? 'noopener' : null, download: view ? null : '' }, label);
+      var a = h('a', { class: view || fmt === 'pdf' ? 'btn primary' : 'btn ghost', href: '#', target: view ? '_blank' : null, rel: view ? 'noopener' : null, download: view ? null : '' }, label);
+      // A real PDF is printed by the service's own browser. The button appears only when the service says it has one; otherwise the web page's Print button is the way.
+      if (fmt === 'pdf') { a.setAttribute('hidden', 'hidden'); pdfLinks.push(a); }
       links.push(function () { a.setAttribute('href', API + '/' + id + '/reports/' + which + '.' + fmt + qs(view)); });
       return a;
     }
     function row(which, title, about) {
       return h('div', { class: 'rep-row' }, h('div', null, h('strong', null, title), h('div', { class: 'muted small' }, about)),
-        h('div', { class: 'actions' }, link(which, 'html', 'View / PDF', true), link(which, 'docx', 'Word'), link(which, 'pptx', 'PowerPoint'), link(which, 'xlsx', 'Excel')));
+        h('div', { class: 'actions' }, link(which, 'html', 'View', true), link(which, 'pdf', 'PDF'), link(which, 'docx', 'Word'), link(which, 'pptx', 'PowerPoint'), link(which, 'xlsx', 'Excel')));
     }
     function refresh() {
       try { window.localStorage.setItem(KEY, JSON.stringify({ agency: fields.agency.value, contact: fields.contact.value, tagline: fields.tagline.value, accent: fields.accent.value })); } catch (e) { /* private mode: it is just not remembered */ }
       links.forEach(function (f) { f(); });
     }
     var card = h('div', { class: 'card noprint', id: 'reports' }, h('h3', null, 'Reports and downloads'),
-      h('p', { class: 'muted' }, 'Six reports from this one audit, each as a web page, Word, PowerPoint and Excel file, or all together as one package. Open the web page and press Print / save as PDF for a PDF. Every statement is marked Verified (seen on the site, with its source and date), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed).'),
+      h('p', { class: 'muted' }, 'Six reports from this one audit, each as a web page, PDF, Word, PowerPoint and Excel file, or all together as one package. If there is no PDF button, open the web page and press Print / save as PDF. Every statement is marked Verified (seen on the site, with its source and date), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed).'),
       h('div', { class: 'brand-grid' },
         h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Agency name on the cover'), fields.agency), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Contact line'), fields.contact),
         h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Tagline'), fields.tagline), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Accent colour'), fields.accent)),
@@ -557,12 +624,14 @@
       logoNote,
       h('p', { class: 'muted small' }, 'Your name, contact line, tagline and colour stay in this browser and go into the files you download. Your logo (PNG, JPEG or WebP, 300 KB at most) is kept on this service for your account only, as a re-encoded copy, until you remove it. The business’s own colours are used on the reports when you leave the accent as it is.'),
       h('div', { class: 'rep-row all' }, h('div', null, h('strong', null, 'Complete package'), h('div', { class: 'muted small' }, 'All six reports in one file')),
-        h('div', { class: 'actions' }, link('all', 'html', 'View / PDF', true), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
+        h('div', { class: 'actions' }, link('all', 'html', 'View', true), link('all', 'pdf', 'PDF'), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
       REPORTS.map(function (x) { return row(x[0], x[1], x[2]); }),
       h('div', { class: 'rep-row' }, h('div', null, h('strong', null, 'Brand kit (detected from the site)'), h('div', { class: 'muted small' }, 'The business’s logo, colours, fonts, description and pictures as the website shows them. Not a brand guideline the business published.')),
         h('div', { class: 'actions' }, h('a', { class: 'btn ghost', href: API + '/' + id + '/brand-kit.html', download: '' }, 'Web page'), h('a', { class: 'btn ghost', href: API + '/' + id + '/brand-kit.json', download: '' }, 'JSON'))));
     Object.keys(fields).forEach(function (k) { fields[k].addEventListener('input', refresh); });
     refresh();
+    fetch(API + '/' + id + '/reports', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (b) { if (b && b.pdf) pdfLinks.forEach(function (a) { a.removeAttribute('hidden'); }); }).catch(function () { /* no PDF button: the web page still prints */ });
     return card;
   }
   // The sales proposal: services, packages, timeline and the return illustration, all editable and saved with the audit, and the sales words made from the findings.
@@ -851,7 +920,7 @@
         h('tbody', null, r.pages.map(function (p) { return h('tr', null, h('td', null, p.title ? p.title + ' — ' : '', h('span', { class: 'muted' }, p.url)), h('td', null, String(p.status || p.error || '–')), h('td', null, Math.round(p.bytes / 1024) + ' KB'), h('td', null, p.ms + ' ms')); }))))
       ]),
       section('s-opps', 'Marketing opportunities', 'Recommended actions with their evidence, and the video and email opportunities found.', [
-      recommendationsCard(r),
+      recommendationsCard(r, id),
       opportunityCard(r)
       ]),
       section('s-reports', 'Reports and downloads', 'Use this audit in another studio, download the six reports, or take the whole package.', [

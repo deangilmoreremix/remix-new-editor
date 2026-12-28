@@ -209,3 +209,23 @@ export async function probeBoth(browser, url, { timeoutMs = 12_000 } = {}) {
   }
   return out;
 }
+
+/**
+ * Prints one finished report page (HTML text this service built itself) to PDF. The page is shown with its script off and every request except data:
+ * pictures refused, so it can only draw what it already contains; nothing is fetched, and the guarded proxy is never asked. A4, the page's own print
+ * styles, background colours kept, and "page n of m" in the foot. Returns a Buffer.
+ */
+export async function printPdf(browser, html, { timeoutMs = 25_000 } = {}) {
+  const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block', acceptDownloads: false });
+  try {
+    await context.route('**/*', (route) => (/^(data|about):/i.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    await page.setContent(String(html), { waitUntil: 'load', timeout: timeoutMs });
+    await page.emulateMedia({ media: 'print' });
+    return await page.pdf({
+      format: 'A4', printBackground: true, margin: { top: '16mm', bottom: '18mm', left: '14mm', right: '14mm' },
+      displayHeaderFooter: true, headerTemplate: '<span></span>',
+      footerTemplate: '<div style="font:8px Arial,sans-serif;color:#71717a;width:100%;text-align:center"><span class="pageNumber"></span> of <span class="totalPages"></span></div>',
+    });
+  } finally { await context.close().catch(() => {}); }
+}

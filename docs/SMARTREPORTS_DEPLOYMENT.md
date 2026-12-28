@@ -86,8 +86,8 @@ A second build-time patch (`apps/smartreports-brand/patches/smartreports-brandin
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Plain settings | An operator-run local model for the written summary. Must be reachable at a public address. | Only a person's own OpenAI key can write summaries. |
 | `OPENAI_MODEL`, `OPENAI_TTS_MODEL` | Plain settings | Model names for the summary (default `gpt-4o-mini`) and the voiceover (default `gpt-4o-mini-tts`). The key is always the signed-in person's own; there is no platform key. | Defaults. |
 | `NOMINATIM_URL`, `OVERPASS_URL`, `OSM_GAP_MS` | Plain settings | Your own or a permitted OpenStreetMap server and request spacing (see "Market scan and public data"). | Public OpenStreetMap servers, light use only. |
-| `FREE_AUDIT_DIR` | Plain setting | Where audits and agency logos are kept (default `/data/free-audits`). | Default. |
-| `BROWSER_WORKER=0` | Plain setting | Turns off Chromium (no screenshots, Lighthouse or competitor speed and phone comparison); 2 GiB then suffices. | Chromium on. |
+| `FREE_AUDIT_DIR` | Plain setting | Where audits, agency logos and each person’s service names are kept (default `/data/free-audits`). | Default. |
+| `BROWSER_WORKER=0` | Plain setting | Turns off Chromium (no screenshots, Lighthouse, competitor speed and phone comparison or PDF downloads; the web page’s Print button still works); 2 GiB then suffices. | Chromium on. |
 
 ## Market scan and public data
 **Map servers.** Address lookups and nearby competitors use OpenStreetMap's public Nominatim and Overpass servers by default, which allow light use only. For more, set `NOMINATIM_URL`, `OVERPASS_URL` and `OSM_GAP_MS` on the pod to a server you run (or one whose terms allow it). The server must be reachable at a public address (the pod refuses private network addresses for every outside call).

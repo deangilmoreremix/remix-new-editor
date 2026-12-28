@@ -92,7 +92,15 @@ function checkBlocks(R, report, id, note) {
   const head = c.score === null || c.score === undefined ? `${c.title}: not scored` : `${c.title}: ${c.score}/100 (grade ${c.grade || '–'})`;
   return [p(head), list(findingItems(R, c))];
 }
-const recItems = (R, items, kind = 'recommendation') => items.map((r) => ({ text: `${r.action} (impact ${r.impact}, effort ${r.effort}, ${r.priority} priority)`, kind, refs: r.evidence.map((e) => R.add(e.source, e.collectedAt, e.check)) }));
+/** A recommendation the person reworded or re-ranked says so, and keeps what the rules first wrote; the evidence under it is unchanged. */
+const editedNote = (r) => {
+  if (!r || !r.edited || !r.original) return '';
+  const o = r.original; const bits = [];
+  if (o.action) bits.push(`original wording: “${cut(o.action, 160)}”`); else if (o.title) bits.push(`original title: “${cut(o.title, 120)}”`);
+  if (o.priority) bits.push(`priority changed from ${o.priority}`);
+  return ` [Edited by you${bits.length ? `; ${bits.join('; ')}` : ''}]`;
+};
+const recItems = (R, items, kind = 'recommendation') => items.map((r) => ({ text: `${r.action} (impact ${r.impact}, effort ${r.effort}, ${r.priority} priority)${editedNote(r)}`, kind, refs: r.evidence.map((e) => R.add(e.source, e.collectedAt, e.check)) }));
 const priorityRank = (r) => ({ high: 3, medium: 2, low: 1 }[r.priority] * 100 + IMPACT_RANK[r.impact] * 10 - IMPACT_RANK[r.effort]);
 const allRecs = (report) => Object.values((report.recommendations && report.recommendations.sections) || {}).flatMap((s) => s.items || []).sort((a, b) => priorityRank(b) - priorityRank(a));
 const recsIn = (report, ...sections) => sections.flatMap((s) => (report.recommendations && report.recommendations.sections[s] ? report.recommendations.sections[s].items : []));
@@ -323,7 +331,7 @@ function websiteReport(report, ctx) {
   S.push({ id: 'screens', title: 'Desktop and mobile screenshots', blocks: imgs.length ? imgs : [p('No screenshots were taken in this audit (they need a browser run).', 'note')] });
   const recs = [...recsIn(report, 'website', 'seo')].sort((a, b) => priorityRank(b) - priorityRank(a));
   S.push({ id: 'conversion-recs', title: 'Conversion improvement recommendations', blocks: [list(recItems(R, recs.filter((r) => /conversion|lead|call to action|form|booking|contact|trust|navigation/i.test(`${r.area} ${r.title} ${r.action}`)).slice(0, 8))), p('These are suggestions. Whether they lift enquiries depends on the business and cannot be promised.', 'note')] });
-  S.push({ id: 'priorities', title: 'Prioritised website improvements', blocks: [recs.length ? table(['#', 'What to do', 'Area', 'Impact', 'Effort', 'Priority', 'Source'], recs.slice(0, 20).map((r, i) => [String(i + 1), r.action, r.area, r.impact, r.effort, r.priority, `[${R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)}]`]), 'Impact, effort and priority are estimates from fixed rules.') : p('Nothing needs fixing.', 'verified')] });
+  S.push({ id: 'priorities', title: 'Prioritised website improvements', blocks: [recs.length ? table(['#', 'What to do', 'Area', 'Impact', 'Effort', 'Priority', 'Source'], recs.slice(0, 20).map((r, i) => [String(i + 1), `${r.action}${editedNote(r)}`, r.area, r.impact, r.effort, r.priority, `[${R.add(r.evidence[0].source, r.evidence[0].collectedAt, r.evidence[0].check)}]`]), 'Impact, effort and priority are estimates from fixed rules.') : p('Nothing needs fixing.', 'verified')] });
   return { S, R };
 }
 

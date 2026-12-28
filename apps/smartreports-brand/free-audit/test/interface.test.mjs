@@ -20,10 +20,10 @@ describe('the eight sections', () => {
     for (const t of ['Business overview', 'Competitors', 'Website and marketing findings', 'Marketing opportunities', 'Reports and downloads', 'Sales proposal']) assert.ok(report.includes(`'${t}'`), t);
   });
   it('puts each existing card in exactly one section, in the brief’s order', () => {
-    const order = ['summaryCard(r)', 'profileCard(r)', 'comparisonCard(r)', 'footprintCards(r)', 'bars(r)', 'gscCard(r)', 'recommendationsCard(r)', 'opportunityCard(r)', 'nextStepsCard(id)', 'reportsCard(id)', 'packageCard(id)', 'proposalCard(id)', 'roiCard()'];
+    const order = ['summaryCard(r)', 'profileCard(r)', 'comparisonCard(r)', 'footprintCards(r)', 'bars(r)', 'gscCard(r)', 'recommendationsCard(r, id)', 'opportunityCard(r)', 'nextStepsCard(id)', 'reportsCard(id)', 'packageCard(id)', 'proposalCard(id)', 'roiCard()'];
     let at = -1;
     for (const c of order) { assert.equal(report.split(c).length - 1, 1, `${c} appears once`); const i = report.indexOf(c); assert.ok(i > at, `${c} is after the previous card`); at = i; }
-    assert.ok(report.indexOf("section('s-opps'") < report.indexOf('recommendationsCard(r)') && report.indexOf('recommendationsCard(r)') < report.indexOf("section('s-reports'"), 'recommendations sit under Marketing opportunities');
+    assert.ok(report.indexOf("section('s-opps'") < report.indexOf('recommendationsCard(r, id)') && report.indexOf('recommendationsCard(r, id)') < report.indexOf("section('s-reports'"), 'recommendations sit under Marketing opportunities');
     assert.ok(report.indexOf("section('s-reports'") < report.indexOf('nextStepsCard(id)') && report.indexOf('nextStepsCard(id)') < report.indexOf('reportsCard(id)'), 'the direct actions come first in Reports');
   });
   it('corrects a jump that landed off its target because the page above it grew while it moved', () => {
