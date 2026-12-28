@@ -4,6 +4,15 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../../lib/clerkEntitlements.js', () => ({ requireEntitlement: vi.fn(async () => true) }));
+const h = vi.hoisted(() => ({}));
+vi.mock('../upstream-picker/mountUpstreamModelPicker.jsx', () => ({
+  mountUpstreamModelPicker: (opts) => { h[opts.kind] = opts; return { open() {}, close() {} }; },
+}));
+// The real picker, with its callbacks captured so a test can report a finished selection.
+vi.mock('../UploadPicker.js', async (orig) => {
+  const real = await orig();
+  return { ...real, createUploadPicker: (opts) => { h.upload = opts; return real.createUploadPicker(opts); } };
+});
 vi.mock('../../lib/editor/upload.js', () => ({
   uploadMediaFile: vi.fn(async (file) => `https://cdn.muapi.ai/${file.name}`),
 }));
@@ -77,5 +86,28 @@ describe('studio settings', () => {
     expect(process.mock.calls[0][0]).toMatchObject({
       audio_url: 'https://cdn.muapi.ai/a.mp3', mode: 'basic', video_url: 'https://cdn.muapi.ai/v.mp4',
     });
+  });
+
+  test('Video Studio drops extra references when the new model takes fewer', async () => {
+    const generate = vi.spyOn(muapi, 'generateI2V').mockResolvedValue({ url: 'https://cdn.muapi.ai/o.mp4', id: '1' });
+    const el = VideoStudio();
+    document.body.appendChild(el);
+    const pick = (id) => {
+      el.querySelector('#v-model-btn').click();
+      const variant = { model: { id }, mode: 'i2v' };
+      h.video.onSelect({ variantsByMode: { i2v: variant }, defaultVariant: variant }, 'i2v');
+    };
+    pick('seedance-2-omni-reference');
+    const urls = [1, 2, 3, 4, 5, 6].map((n) => `https://cdn.muapi.ai/r${n}.png`);
+    h.upload.onSelect({ url: urls[0], urls });
+    pick('wan2.7-reference-to-video');
+    el.querySelector('textarea').value = 'a boat';
+    await vi.waitFor(() => {
+      el.querySelector('[aria-label="Generate video"]').click();
+      expect(generate).toHaveBeenCalled();
+    });
+    const params = generate.mock.calls[0][0];
+    expect(params.model).toBe('wan2.7-reference-to-video');
+    expect(params.images_list).toHaveLength(4);
   });
 });

@@ -1191,7 +1191,10 @@ generateBtn.type = 'button';
         return option;
       }));
 
-      picker.setMaxImages?.(model?.inputs?.images_list?.maxItems || 1);
+      const maxImages = model?.inputs?.images_list?.maxItems || 1;
+      picker.setMaxImages?.(maxImages);
+      // The picker trims its selection without calling onSelect, so trim the stored list too.
+      uploadedImageUrls = uploadedImageUrls.slice(0, maxImages);
 
       // Rebuild the advanced panel for the new model.
       if (dynamicControls && model?.id !== controlsModelId) {
