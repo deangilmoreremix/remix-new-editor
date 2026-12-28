@@ -11,7 +11,7 @@ const P3 = 'Same day repairs\nTrusted by your neighbours\nCall us today'
 const HE = 'שלום עולם\nשירות מהיר ואמין\nהתקשרו היום'
 const AR = 'خدمات سريعة\nموثوقة لكل منزل\nاتصل بنا اليوم'
 const LONG = 'Reliable comfort for every home and every season of the year, installed by certified local technicians\nBook a visit this week and save'
-const c = (id, text, patch = {}, extra = {}) => ({ id, aspect: ASPECT, frame: 90, brand: { businessName: '', headline: text, offer: '', cta: '' }, layerPatch: { ...HIDE, headline: { visible: true, color: '#ffffff', x: 0.5, y: 0.3, scale: 0.06, ...patch } }, ...extra })
+const c = (id, text, patch = {}, extra = {}) => ({ id, ...(process.env.PLAYERW ? { playerWidth: Number(process.env.PLAYERW) } : {}), aspect: ASPECT, frame: 90, brand: { businessName: '', headline: text, offer: '', cta: '' }, layerPatch: { ...HIDE, headline: { visible: true, color: '#ffffff', x: 0.5, y: 0.3, scale: 0.06, ...patch } }, ...extra })
 const T = (t) => ({ typography: t })
 const cases = [
   c('base', P3),
@@ -68,7 +68,7 @@ cases.push(
 )
 const todo = filter ? cases.filter((x) => filter.split(',').includes(x.id)) : cases
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
-const page = await browser.newPage({ viewport: { width: 1000, height: 1800 }, deviceScaleFactor: 1 })
+const page = await browser.newPage({ viewport: { width: Number(process.env.VPW ?? 1000), height: Number(process.env.VPH ?? 1800) }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 await page.goto(`http://localhost:${process.env.PORT ?? 5503}/`, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)

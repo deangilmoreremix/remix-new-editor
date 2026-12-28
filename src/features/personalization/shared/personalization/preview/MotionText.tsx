@@ -21,6 +21,8 @@ export interface MotionTextProps {
   /** Paragraph spacing: line indexes that start a paragraph after the first and the gap before each (px). Rows only. */
   paragraphStarts?: readonly number[]
   paragraphGapPx?: number
+  /** Justified text: each line of `lines` is a PARAGRAPH, drawn as its own block (natural wrapping and justification inside it) with the paragraph gap above all but the first. */
+  blocks?: boolean
   mode: Exclude<MotionStagger, 'none'>
   frame: number
   startFrame: number
@@ -65,7 +67,7 @@ function ltrOnly(ltr: boolean[] | undefined, at: number, text: string): boolean 
   return true
 }
 
-export function MotionText({ lines, rows, paragraphStarts, paragraphGapPx, mode, frame, startFrame, fps, motion, animation, fontSizePx, revealBlurPx = 0, decorative, stroke, unitGradient, plain, splitParts, host }: MotionTextProps): React.JSX.Element {
+export function MotionText({ lines, rows, paragraphStarts, paragraphGapPx, blocks, mode, frame, startFrame, fps, motion, animation, fontSizePx, revealBlurPx = 0, decorative, stroke, unitGradient, plain, splitParts, host }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
   // Mixed text: each unit's stroke text carries the bidi context of its neighbours (see `bidiContext`).
   const flat = plain && splitParts ? plan.lines.flatMap((l) => l.units.filter((x) => !x.space).flatMap((x) => breakParts(x.text))) : []
@@ -126,6 +128,17 @@ export function MotionText({ lines, rows, paragraphStarts, paragraphGapPx, mode,
         {plan.lines.map((l, li) => (
           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(paragraphStarts, paragraphGapPx, li) ? { marginTop: paragraphGapBefore(paragraphStarts, paragraphGapPx, li) } : {}) }}>
             {l.units.length ? renderLine(l.units) : ' '}
+          </div>
+        ))}
+      </>
+    )
+  }
+  if (blocks) {
+    return (
+      <>
+        {plan.lines.map((l, li) => (
+          <div key={li} data-testid={decorative ? undefined : 'text-paragraph'} style={li > 0 && paragraphGapPx ? { marginTop: paragraphGapPx } : undefined}>
+            {l.units.length ? renderLine(l.units) : '\u00A0'}
           </div>
         ))}
       </>

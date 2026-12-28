@@ -988,12 +988,12 @@ export const OutlineStrokeUnderlay: React.FC<{
  * The CTA pill's label with a true stroke: the label rows sit above an underlay that strokes them (centred, like the pill's own label).
  * `rows(decorative)` draws the rows (the underlay's copy is invisible and only sizes the host).
  */
-export const StrokedCtaLabel: React.FC<{ typography: LayerTypography; fontSizePx: number; pillStyle: React.CSSProperties; lines: readonly string[]; defaultShadow: string; rows: (decorative: boolean) => React.ReactNode }> = ({ typography, fontSizePx, pillStyle, lines, defaultShadow, rows }) => {
+export const StrokedCtaLabel: React.FC<{ typography: LayerTypography; fontSizePx: number; pillStyle: React.CSSProperties; lines: readonly string[]; paragraphStarts?: readonly number[]; paragraphGapPx?: number; defaultShadow: string; rows: (decorative: boolean) => React.ReactNode }> = ({ typography, fontSizePx, pillStyle, lines, paragraphStarts, paragraphGapPx, defaultShadow, rows }) => {
   const host: React.CSSProperties = { fontFamily: pillStyle.fontFamily, fontWeight: pillStyle.fontWeight, fontStyle: pillStyle.fontStyle, lineHeight: pillStyle.lineHeight, letterSpacing: pillStyle.letterSpacing, fontSize: fontSizePx, textAlign: 'center' }
   const widest = Math.ceil(Math.max(0, ...lines.map((l) => unitWidth(l, host, fontSizePx))))
   return (
     <div style={{ position: 'relative' }}>
-      <OutlineStrokeUnderlay typography={typography} fontSizePx={fontSizePx} widthPx={widest} hostStyle={host} lines={lines} defaultShadow={defaultShadow}>{rows(true)}</OutlineStrokeUnderlay>
+      <OutlineStrokeUnderlay typography={typography} fontSizePx={fontSizePx} widthPx={widest} hostStyle={host} lines={lines} paragraphStarts={paragraphStarts} paragraphGapPx={paragraphGapPx} defaultShadow={defaultShadow}>{rows(true)}</OutlineStrokeUnderlay>
       <div style={{ position: 'relative', zIndex: 1 }}>{rows(false)}</div>
     </div>
   )
