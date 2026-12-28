@@ -23,7 +23,8 @@ async function listen(server) {
 }
 
 /** A gate in front of a fake editor. `editor(req, res)` answers; by default it echoes what it was sent. */
-async function setup(t, { editor, acquire, upstreamPort, now, unreadBodyMs } = {}) {
+async function setup(t, { editor, acquire, upstreamPort, now, unreadBodyMs, quota, used = () => 0, free = 2 * 1024 ** 3,
+  known = () => true, limitOptions } = {}) {
   const seen = [];
   const upstream = createServer((req, res) => {
     const record = { method: req.method, url: req.url, headers: req.headers, body: '', aborted: false };
@@ -36,7 +37,9 @@ async function setup(t, { editor, acquire, upstreamPort, now, unreadBodyMs } = {
   });
   const port = upstreamPort ?? await listen(upstream);
   const pool = {
-    acquired: [], held: 0, released: 0,
+    acquired: [], held: 0, released: 0, stopped: [], exits: new Map(),
+    down(key) { return new Promise((resolve) => this.exits.set(key, resolve)); },
+    release(key) { this.stopped.push(key); },
     async acquire(sub) {
       this.acquired.push(sub);
       if (acquire) await acquire(sub);
@@ -47,7 +50,9 @@ async function setup(t, { editor, acquire, upstreamPort, now, unreadBodyMs } = {
       return () => { this.released += 1; };
     },
   };
-  const gate = createGate({ secret: SECRET, publicOrigin: ORIGIN, siteOrigins: SITES, pool, now, unreadBodyMs });
+  const users = { has: known, usedBytes: used, freeBytes: () => free };
+  const gate = createGate({ secret: SECRET, publicOrigin: ORIGIN, siteOrigins: SITES, pool, users, quota, limitOptions, now,
+    unreadBodyMs });
   const gatePort = await listen(gate);
   t.after(() => {
     for (const server of [gate, upstream]) { server.close(); server.closeAllConnections(); }
@@ -533,4 +538,148 @@ test('a body still unsent after the answer is not waited for without limit', asy
     assert.match(text, new RegExp(`^HTTP/1\\.1 ${status}`), path);
   }
   assert.equal(pool.released, 1);
+});
+
+const FULL = /storage is full/;
+const BUSY_EXPORT = 'Another export is running, try again in a few minutes';
+const errorOf = (reply) => JSON.parse(reply.body).error;
+
+test('an upload that would cross the quota is 413 before an editor is asked', async (t) => {
+  const { port, pool, seen } = await setup(t, { quota: 10, used: () => 7 });
+  const reply = await send(port, '/upload', write('alice'));
+  assert.equal(reply.status, 413);
+  assert.match(errorOf(reply), FULL);
+  assert.equal(pool.acquired.length, 0);
+  assert.equal(seen.length, 0);
+});
+
+test('an upload without a length is cut off where it crosses the quota', async (t) => {
+  let received = 0;
+  const { port, pool, seen } = await setup(t, { quota: 10, editor: (req, res) => {
+    req.on('data', (chunk) => { received += chunk.length; });
+    req.on('end', () => res.writeHead(200).end('saved'));
+  } });
+  const reply = await new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, path: '/upload', method: 'POST', agent: false, headers: { host: HOST,
+      origin: ORIGIN, 'x-sc-user': userKey('alice'), cookie: `sc_session=${signSession('alice', SECRET)}`,
+      'transfer-encoding': 'chunked' } }, (res) => {
+      let body = '';
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => { req.destroy(); resolve({ status: res.statusCode, body }); });
+    });
+    req.on('error', reject);
+    req.write('123456');
+    setTimeout(() => req.write('789012'), 30);
+  });
+  assert.equal(reply.status, 413);
+  assert.match(errorOf(reply), FULL);
+  await until(() => seen[0].aborted && pool.released === 1);
+  assert.ok(received <= 10, `the editor got ${received} bytes`);
+});
+
+test('over quota a user can still read, delete and save a project', async (t) => {
+  const { port } = await setup(t, { quota: 10, used: () => 50 });
+  assert.equal((await send(port, '/media/uploads/a.mp4', { user: 'alice' })).status, 200);
+  assert.equal((await send(port, '/upload/multipart?uploadId=1', { ...write('alice'), method: 'DELETE', body: undefined })).status, 200);
+  assert.equal((await send(port, '/api/project-store/project-document/write', write('alice'))).status, 200);
+  assert.equal((await send(port, '/api/project-store/entry', { ...write('alice'), method: 'PUT' })).status, 200);
+  for (const path of ['/upload?x=1', '/api/import-url', '/generate/video', '/export', '/export/job', '/export/stage?name=a.mp4']) {
+    assert.equal((await send(port, path, write('alice'))).status, 413, path);
+  }
+});
+
+test('a new user is refused when the disk is nearly full; an existing one gets in', async (t) => {
+  const { port, pool } = await setup(t, { free: 1024 ** 3 - 1, known: (sub) => sub === 'alice' });
+  assert.equal((await send(port, '/', { user: 'bob' })).status, 503);
+  assert.equal(pool.acquired.length, 0);
+  assert.equal((await send(port, '/', { user: 'alice' })).status, 200);
+});
+
+/** An editor whose sync exports wait, and whose jobs report `jobs.status`. */
+function exporter() {
+  const jobs = { status: 'running', code: 200, waiting: [], polls: [] };
+  jobs.editor = (req, res) => {
+    req.resume();
+    if (req.method === 'GET' && req.url.startsWith('/export/job/')) {
+      jobs.polls.push({ url: req.url, headers: req.headers });
+      res.writeHead(jobs.code, { 'Content-Type': 'application/json' }).end(JSON.stringify({ status: jobs.status }));
+    } else if (req.url === '/export/job') {
+      res.writeHead(jobs.code, { 'Content-Type': 'application/json' }).end(JSON.stringify({ renderId: 'r 1' }));
+    } else jobs.waiting.push(res);
+  };
+  return jobs;
+}
+
+test('while one user\'s export runs, another\'s is 409', async (t) => {
+  const jobs = exporter();
+  const { port } = await setup(t, { editor: jobs.editor });
+  const first = send(port, '/export', write('alice'));
+  await until(() => jobs.waiting.length === 1);
+  for (const [user, path] of [['bob', '/export'], ['bob', '/export/job'], ['bob', '/render-clip'], ['alice', '/export']]) {
+    const reply = await send(port, path, write(user));
+    assert.equal(reply.status, 409, `${user} ${path}`);
+    assert.equal(errorOf(reply), BUSY_EXPORT);
+    assert.equal(reply.headers['x-sc-gate'], undefined);
+  }
+  jobs.waiting.shift().end('video');
+  assert.equal((await first).body, 'video');
+  const second = send(port, '/export', write('bob'));
+  await until(() => jobs.waiting.length === 1);
+  jobs.waiting.shift().end('video');
+  assert.equal((await second).status, 200);
+});
+
+test('a job keeps the slot until the editor reports it done', async (t) => {
+  const jobs = exporter();
+  const { port, pool } = await setup(t, { editor: jobs.editor, limitOptions: { pollMs: 10 } });
+  const started = await send(port, '/export/job', write('alice'));
+  assert.deepEqual(JSON.parse(started.body), { renderId: 'r 1' });
+  await until(() => jobs.polls.length > 1);
+  assert.equal(jobs.polls[0].url, '/export/job/r%201');
+  assert.equal(jobs.polls[0].headers['x-sc-editor'], 'editor-secret');
+  assert.equal(jobs.polls[0].headers.host, HOST);
+  assert.equal((await send(port, '/export/job', write('bob'))).status, 409);
+  assert.equal(pool.held - pool.released, 1, 'the editor is held for the job');
+  jobs.status = 'succeeded';
+  await until(() => pool.held === pool.released);
+  assert.equal((await send(port, '/export/job', write('bob'))).status, 200);
+});
+
+test('a refused or failed job frees the slot', async (t) => {
+  const jobs = exporter();
+  jobs.code = 422;
+  const { port } = await setup(t, { editor: jobs.editor });
+  assert.equal((await send(port, '/export/job', write('alice'))).status, 422);
+  jobs.code = 200;
+  assert.equal((await send(port, '/export/job', write('bob'))).status, 200);
+});
+
+test('the slot frees when its editor exits', async (t) => {
+  const jobs = exporter();
+  const { port, pool } = await setup(t, { editor: jobs.editor });
+  await send(port, '/export/job', write('alice'));
+  assert.equal((await send(port, '/export/job', write('bob'))).status, 409);
+  pool.exits.get(userKey('alice'))();
+  await until(() => pool.held === pool.released);
+  assert.equal((await send(port, '/export/job', write('bob'))).status, 200);
+});
+
+test('the slot frees when the client gives up, or the editor cannot start', async (t) => {
+  const jobs = exporter();
+  let broken = true;
+  const { port } = await setup(t, { editor: jobs.editor, acquire: async () => { if (broken) throw new BusyError(); } });
+  assert.equal((await send(port, '/export', write('alice'))).status, 503);
+  broken = false;
+  const req = request({ host: '127.0.0.1', port, path: '/export', method: 'POST', agent: false, headers: { host: HOST,
+    origin: ORIGIN, 'x-sc-user': userKey('alice'), cookie: `sc_session=${signSession('alice', SECRET)}` } });
+  req.on('error', () => {});
+  req.end('data');
+  await until(() => jobs.waiting.length === 1);
+  req.destroy();
+  jobs.waiting.shift();
+  await sleep(30);
+  const next = send(port, '/export', write('bob'));
+  await until(() => jobs.waiting.length === 1);
+  jobs.waiting.shift().end('video');
+  assert.equal((await next).status, 200);
 });

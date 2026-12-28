@@ -190,6 +190,24 @@ describe('user folders', () => {
     writeFileSync(Buffer.concat([Buffer.from(join(a.dir, 'data') + '/'), Buffer.from([0xff])]), 'x'.repeat(7));
     assert.equal(users.usedBytes(a.key), 7);
   });
+
+  it('gives up on a tree too large to walk, and counts it as endless', () => {
+    const users = open();
+    const a = users.ensure('a');
+    for (let i = 0; i < 10; i += 1) writeFileSync(join(a.dir, 'data', `f${i}`), 'x');
+    assert.equal(users.usedBytes(a.key), 10);
+    assert.equal(users.usedBytes(a.key, { maxEntries: 5 }), Infinity);
+    assert.equal(users.usedBytes(a.key, { maxMs: -1 }), Infinity);
+  });
+
+  it('knows who is new, and how much disk is free', () => {
+    const users = open();
+    assert.equal(users.has('a'), false);
+    users.ensure('a');
+    assert.equal(users.has('a'), true);
+    assert.equal(open().has('a'), true);
+    assert.ok(users.freeBytes() > 0);
+  });
 });
 
 describe('moving the shared data aside', () => {

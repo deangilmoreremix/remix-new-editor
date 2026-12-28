@@ -2,6 +2,8 @@
 // that user's own editor (pool.mjs). An editor runs its user's code, so nothing it sends back may change the gate's cookies or headers.
 import { readFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
+import { Transform } from 'node:stream';
+import { createLimits, isRender, needsRoom } from './limits.mjs';
 import { BusyError } from './pool.mjs';
 import { signSession, userKey, verifySession, verifyToken } from './token.mjs';
 
@@ -12,6 +14,12 @@ const MAX_HTML = 1024 * 1024;
 const UNREAD_BODY_MS = 10_000;
 const BUILT_FILE_SECONDS = 24 * 60 * 60;
 const REOPEN = 'Reopen SmartCut to keep editing';
+const STORAGE_FULL = 'Your SmartCut storage is full. Delete some media and try again';
+const DISK_FULL = 'SmartCut is full, try again later';
+const EXPORT_BUSY = 'Another export is running, try again in a few minutes';
+// An answer about a job is small. More than this is not one.
+const MAX_JOB_ANSWER = 1024 * 1024;
+const POLL_MS = 5000;
 const SHIM = readFileSync(new URL('shim.js', import.meta.url), 'utf8');
 const HOP_BY_HOP = ['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'proxy-connection', 'te', 'trailer',
   'transfer-encoding', 'upgrade'];
@@ -61,12 +69,57 @@ function requestHeaders(req, editorSecret) {
   return headers;
 }
 
-/** `pool` is createPool(). */
-export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date.now, unreadBodyMs = UNREAD_BODY_MS }) {
+/** Calls `done` with the answer's JSON, or null if it is none or too large. Listens beside whatever else reads `from`. */
+function readJson(from, done) {
+  const chunks = [];
+  let size = 0;
+  from.on('data', (chunk) => {
+    size += chunk.length;
+    if (size <= MAX_JOB_ANSWER) chunks.push(chunk);
+  });
+  from.on('end', () => {
+    let value = null;
+    try { if (size <= MAX_JOB_ANSWER) value = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { /* not one */ }
+    done(value);
+  });
+}
+
+/** `pool` is createPool(), `users` is openUsers(). `limitOptions` are createLimits()'s timings. */
+export function createGate({
+  secret, publicOrigin, siteOrigins, pool, users, quota, limitOptions, now = Date.now, unreadBodyMs = UNREAD_BODY_MS,
+}) {
   const { origin, host } = new URL(publicOrigin);
   const sites = siteOrigins.map((site) => new URL(site).origin);
   const framing = `frame-ancestors ${sites.join(' ') || "'none'"}`;
   const used = new Map(); // token jti -> its exp, for as long as the token would still verify
+
+  /** The status of a job, asked of the editor that runs it: never through the pool, which would start a new one. */
+  function pollJob(_key, renderId, { port, secret: editorSecret }) {
+    return new Promise((resolve, reject) => {
+      const poll = httpRequest({
+        host: '127.0.0.1', port, path: `/export/job/${encodeURIComponent(renderId)}`, agent: false,
+        headers: { host, 'x-sc-editor': editorSecret }, signal: AbortSignal.timeout(POLL_MS),
+      }, (from) => {
+        from.on('error', reject);
+        if (from.statusCode === 404) { from.resume(); resolve('missing'); return; }
+        readJson(from, (job) => {
+          if (from.statusCode === 200 && typeof job?.status === 'string') resolve(job.status);
+          else reject(new Error(`The editor answered ${from.statusCode} about a job`));
+        });
+      });
+      poll.on('error', reject);
+      poll.end();
+    });
+  }
+
+  const limits = createLimits({
+    ...limitOptions, quota, pollJob,
+    usedBytes: (key) => users.usedBytes(key),
+    known: (sub) => users.has(sub),
+    freeBytes: () => users.freeBytes(),
+    hold: (key) => pool.hold(key),
+    stopEditor: (key) => pool.release(key),
+  });
 
   /** Throws away what is left of a request's body, but does not wait for it without limit. */
   function discard(req) {
@@ -157,13 +210,35 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
     });
   }
 
+  /** An answer the editor's own pages can show: they read `error` from JSON. */
+  const refusal = (req, res, status, error) => reply(req, res, status, JSON.stringify({ error }), { 'Content-Type': 'application/json' });
+
   async function proxy(req, res, path, sub) {
-    const { port, secret: editorSecret, key } = await pool.acquire(sub);
-    if (req.socket.destroyed) return;
+    const userId = userKey(sub);
+    const grant = needsRoom(req.method, path) ? limits.allowUpload(userId, req) : undefined;
+    if (grant === null) { refusal(req, res, 413, STORAGE_FULL); return; }
+    const render = isRender(req.method, path);
+    let slot;
+    let editor;
+    try {
+      if (render) {
+        slot = await limits.exportStarted(userId);
+        if (!slot) { grant?.done(false); refusal(req, res, 409, EXPORT_BUSY); return; }
+      }
+      if (!req.socket.destroyed) editor = await pool.acquire(sub);
+    } catch (error) {
+      slot?.finish();
+      grant?.done(false);
+      throw error;
+    }
+    if (!editor || req.socket.destroyed) { slot?.finish(); grant?.done(false); return; }
+    const { port, secret: editorSecret, key } = editor;
+    if (slot) pool.down(key).then(slot.finish);
     // Held until this exchange is over, however it ends: an upload or a stream can outlast the editor's idle time.
     const release = pool.hold(key);
     let upstream;
     let over = false;
+    let kept = false; // whether what was sent may now be in the user's folder
     // Both of these can fire for one close: Node closes the response from within the socket's own close.
     const end = () => {
       if (over) return;
@@ -171,6 +246,8 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
       res.off('close', end);
       req.socket.off('close', end);
       release();
+      if (!slot?.isJob()) slot?.finish();
+      grant?.done(kept);
       upstream?.destroy();
       discard(req);
     };
@@ -189,10 +266,26 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
       answered = true;
       // A 101 without an Upgrade header arrives here, and must not be said to the browser.
       if (from.statusCode < 200) { from.destroy(); failed(); return; }
+      kept = from.statusCode < 300;
+      // Before respond(), so that the job has the slot before the browser has its answer.
+      if (render === 'job' && kept) {
+        readJson(from, (job) => {
+          if (typeof job?.renderId === 'string' && job.renderId) slot.job(job.renderId, { port, secret: editorSecret });
+        });
+      }
       try { respond(req, res, from, path, key); } catch { from.destroy(); failed(); }
     });
-    if (hasBody(req)) req.pipe(upstream);
-    else upstream.end();
+    if (!hasBody(req)) { upstream.end(); return; }
+    if (!grant) { req.pipe(upstream); return; }
+    const meter = new Transform({
+      transform(chunk, _encoding, done) {
+        if (grant.take(chunk.length)) { done(null, chunk); return; }
+        answered = true; // the editor's side of this is now of no interest
+        refusal(req, res, 413, STORAGE_FULL);
+        upstream.destroy();
+      },
+    });
+    req.pipe(meter).pipe(upstream);
   }
 
   async function handle(req, res) {
@@ -220,6 +313,7 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
         return;
       }
     }
+    if (!limits.admits(session.sub)) { refusal(req, res, 503, DISK_FULL); return; }
     await proxy(req, res, path, session.sub);
   }
 
@@ -239,5 +333,6 @@ export function createGate({ secret, publicOrigin, siteOrigins, pool, now = Date
   });
   // Uploads may take longer than Node's five minutes. The limit on receiving headers stays.
   gate.requestTimeout = 0;
+  gate.once('close', () => limits.close());
   return gate;
 }

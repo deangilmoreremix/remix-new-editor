@@ -1,7 +1,7 @@
 // Each SmartCut user gets a permanent Linux user ID and a folder only that ID can read. The gate runs as root and owns everything here
 // except the inside of <root>/users/<key>, which belongs to its user and must be treated as hostile (links, odd names).
-import { chmodSync, closeSync, fsyncSync, lchownSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync,
-  writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, fsyncSync, lchownSync, lstatSync, mkdirSync, opendirSync, openSync, readdirSync, readFileSync, renameSync,
+  rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { userKey } from './token.mjs';
 
@@ -54,17 +54,32 @@ function writeRegistry(file, users) {
 // The user can change the tree while it is walked: what has gone, or is no longer a folder, counts as nothing.
 const GONE = new Set(['ENOENT', 'ENOTDIR']);
 
-function bytesIn(path) {
+// The walk blocks the gate, and its user decides how much there is to walk, so it is bounded. A tree past a bound counts as endless.
+const WALK_ENTRIES = 50_000;
+const WALK_MS = 2000;
+
+function bytesIn(path, budget) {
+  let dir;
   try {
     const stat = lstatSync(path);
     if (!stat.isDirectory()) return stat.size;
-    // Names as bytes: a name that is not UTF-8 would otherwise not be found again, and so not counted.
-    return readdirSync(path, { encoding: 'buffer' })
-      .reduce((sum, name) => sum + bytesIn(Buffer.concat([Buffer.from(path), Buffer.from('/'), name])), 0);
+    // Names as bytes: a name that is not UTF-8 would otherwise not be found again, and so not counted. Read one at a time: a
+    // single folder may hold more names than there is time to list.
+    dir = opendirSync(path, { encoding: 'buffer' });
+    let sum = 0;
+    for (let entry = dir.readSync(); entry; entry = dir.readSync()) {
+      budget.entries -= 1;
+      if (budget.entries < 0 || Date.now() > budget.until) return Infinity;
+      sum += bytesIn(Buffer.concat([Buffer.from(path), Buffer.from('/'), entry.name]), budget);
+      if (sum === Infinity) break;
+    }
+    return sum;
   } catch (error) {
     if (GONE.has(error.code)) return 0;
     if (error.code === 'ENAMETOOLONG') return Infinity; // too deep to count, so over any quota
     throw error;
+  } finally {
+    dir?.closeSync();
   }
 }
 
@@ -94,9 +109,16 @@ export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
       return { key, uid, dir };
     },
 
-    usedBytes(key) {
+    usedBytes(key, { maxEntries = WALK_ENTRIES, maxMs = WALK_MS } = {}) {
       if (!KEY.test(key)) throw new Error('Not a user key');
-      return bytesIn(join(usersDir, key));
+      return bytesIn(join(usersDir, key), { entries: maxEntries, until: Date.now() + maxMs });
+    },
+
+    has: (sub) => users.has(userKey(sub)),
+
+    freeBytes() {
+      const { bavail, bsize } = statfsSync(root);
+      return bavail * bsize;
     },
   };
 }

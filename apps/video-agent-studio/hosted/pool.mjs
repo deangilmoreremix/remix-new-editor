@@ -273,6 +273,10 @@ export function createPool({ users, spawnEditor, max = 2, idleMs = 300_000, now 
       const entry = entries.get(key);
       if (entry) stop(entry);
     },
+    /** Resolves when this user's editor process has ended; at once if there is none. */
+    down(key) {
+      return entries.get(key)?.editor?.down ?? Promise.resolve();
+    },
     /** Keeps this user's editor from going idle until the returned function is called. It only ever releases its own hold. */
     hold(key) {
       const entry = entries.get(key);

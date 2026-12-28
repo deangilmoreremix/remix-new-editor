@@ -120,6 +120,18 @@ describe('the pool', () => {
     pool.hold(userKey('nobody'))();
   });
 
+  it('says when a user\'s editor has ended', async () => {
+    const { key } = await pool.acquire('a');
+    let ended = false;
+    pool.down(key).then(() => { ended = true; });
+    await sleep(0);
+    assert.equal(ended, false);
+    spawned[0].die();
+    await sleep(0);
+    assert.equal(ended, true);
+    await pool.down(userKey('nobody'));
+  });
+
   it('a late release of an old hold leaves a newer editor\'s hold alone', async () => {
     const { key } = await pool.acquire('a');
     const stale = pool.hold(key);
