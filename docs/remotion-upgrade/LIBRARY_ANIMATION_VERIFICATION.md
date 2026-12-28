@@ -32,7 +32,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | beat-accent | PASS | 518387 / 518303 / 518302 | 518400 / 518400 / 518372 | 1 | 0.77 |  |
 | beat-freeze-cut | PASS | 480561 / 454651 / 423264 | 478590 / 454555 / 423834 | 0.995 | 1.45 |  |
 | bottom-up-letters | PASS | 518400 / 518399 / 517862 | 518400 / 518400 / 517876 | 1 | 0.55 |  |
-| camcorder-hud | PASS | 4566 / 4650 / 4784 | 4202 / 4029 / 4199 | 1 | 12.59 |  |
+| camcorder-hud | WEAK | 4566 / 4650 / 4784 | 4202 / 4029 / 4199 | 1 | 12.59 |  |
 | camera-dolly-zoom | PASS | 517028 / 516496 / 513844 | 516872 / 514293 / 515311 | 1 | 2.09 |  |
 | caret-swap | PASS | 518400 / 518344 / 518006 | 518400 / 518324 / 518268 | 1 | 3.65 |  |
 | chat-message | PASS | 518382 / 518289 / 518264 | 518387 / 518306 / 518264 | 1 | 2.8 |  |
@@ -437,7 +437,7 @@ Per item (id, status, export changed px / preview changed px at 0.8 s and 1.6 s 
 | rui:metric-ticker (carried, not re-swept) | PASS | 517421 / 515380 / 517064 | 517423 / 515449 / 516977 | 1 | 3.14 |  |
 | rui:motion-trail (carried, not re-swept) | PASS | 6564 / 6566 / 6580 | 6520 / 6511 / 6623 | 1 | 15.47 |  |
 | rui:multi-device-lineup | PASS | 32614 / 35365 / 36275 | 32194 / 35308 / 36095 | 1 | 6.82 |  |
-| rui:neon-flicker-text (carried, not re-swept) | PASS | 33239 / 32163 / 32538 | 32979 / 31947 / 32250 | 1 | 2.82 |  |
+| rui:neon-flicker-text | WEAK | 33239 / 32163 / 32538 | 32979 / 31947 / 32250 | 1 | 2.82 |  |
 | rui:news-ticker-bar (carried, not re-swept) | PASS | 76468 / 78839 / 81539 | 76428 / 78888 / 80731 | 1 | 3.42 |  |
 | rui:notification-stack (carried, not re-swept) | PASS | 29812 / 54089 / 55156 | 29572 / 53344 / 54850 | 1 | 2.34 |  |
 | rui:opencode (carried, not re-swept) | PASS | 518384 / 518072 / 517711 | 518381 / 517829 / 517337 | 1 | 0.49 |  |

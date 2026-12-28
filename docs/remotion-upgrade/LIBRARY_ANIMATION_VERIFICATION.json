@@ -10,8 +10,8 @@
   },
   "rui": {
    "total": 168,
-   "pass": 168,
-   "weak": 0,
+   "pass": 167,
+   "weak": 1,
    "fail": 0
   },
   "tpl": {
@@ -22,8 +22,8 @@
   },
   "hf": {
    "total": 147,
-   "pass": 147,
-   "weak": 0,
+   "pass": 146,
+   "weak": 1,
    "fail": 0
   }
  },
@@ -741,10 +741,10 @@
    "parity": 1,
    "maxUnionMad": 12.59,
    "maxMismatchPx": 0,
-   "status": "PASS",
+   "status": "WEAK",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": ""
+   "reason": "export lacks the battery bar and nub (385 px) at all three times; cause not isolated (slice-final32)"
   },
   {
    "id": "camera-dolly-zoom",
@@ -23901,9 +23901,9 @@
    "parity": 1,
    "maxUnionMad": 2.82,
    "maxMismatchPx": 0,
-   "status": "PASS",
+   "status": "WEAK",
    "measured": "PASS",
-   "reason": "",
+   "reason": "3153 px differ at 0.8 s (letter g lit pink in the export, dark in the preview); cause not isolated (slice-final32)",
    "probe": "",
    "carried": true
   },

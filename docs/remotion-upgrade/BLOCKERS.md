@@ -149,3 +149,9 @@ Still open:
 - Library: see ANI-006 (665 pass / 0 weak, 663 strict).
 - Bidi: see TXT-007.
 - Chromium only; frames sampled.
+
+## Round 14 (final31 to final33)
+- Library: 663 pass / 2 weak / 0 fail. camcorder-hud (export lacks the battery bar and nub, 385 px) and rui:neon-flicker-text (3153 px at 0.8 s) re-measured weak by the stratified re-verify of 161 ids (slice-final32.md); causes not isolated. code-scroll was a real editor-preview bug (font-ready callback ran after the Player scale was restored; fixed in BlockClip.jsx); rui:variable-font-morph was an artefact of a stale Inter registration in the persistent runner (libverify now uses fresh pages). mg:17a91a44 regression from final21 fixed (renderCompatFinal23). About 504 ids were not re-swept after final23.
+- Designs: faded headlines drew the text shadow 3 times (export-only group marker added), generic stage rounding added, lib-lt lower thirds were undrawn on narrow frames (fixed). 146 designs at 16:9 and 9:16, 8 frames each: none above 1.0 (worst rve-matrix-rain 0.96). Masonry card borders, shadows, url backgrounds and filters now canvas-drawn (worst 0.97); inset shadows, dashed borders, clip-path, blend modes and layered backgrounds still on the DOM path.
+- Batch downloads: Chromium saves non-ASCII a.download names as "download"; downloadFileName.ts gives ASCII, accent-folded or hashed names (not transliterated).
+- Chromium only; frames sampled.

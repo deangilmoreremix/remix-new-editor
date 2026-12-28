@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-23",
+  "generated": "2026-12-28",
   "verified": [
     "ai-answer-rank",
     "ai-chat-reveal",
@@ -12,7 +12,6 @@
     "beat-accent",
     "beat-freeze-cut",
     "bottom-up-letters",
-    "camcorder-hud",
     "camera-dolly-zoom",
     "caret-swap",
     "chat-message",
@@ -417,7 +416,6 @@
     "rui:metric-ticker",
     "rui:motion-trail",
     "rui:multi-device-lineup",
-    "rui:neon-flicker-text",
     "rui:news-ticker-bar",
     "rui:notification-stack",
     "rui:opencode",
@@ -668,6 +666,9 @@
     "yt-prism-title",
     "zoom-through-transition"
   ],
-  "weak": {},
+  "weak": {
+    "camcorder-hud": "export lacks the battery bar and nub (385 px) at all three sample times; cause not isolated (slice-final32)",
+    "rui:neon-flicker-text": "export differs from the preview in 3153 px at 0.8 s (letter g lit pink in the export); cause not isolated (slice-final32)"
+  },
   "fail": {}
 }
