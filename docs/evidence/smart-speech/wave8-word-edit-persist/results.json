@@ -1,0 +1,137 @@
+{
+  "word": "Sarah",
+  "was": [
+    0.58,
+    0.9
+  ],
+  "now": [
+    0.98,
+    1.3
+  ],
+  "savedBefore": {
+    "word": "Sarah",
+    "startSec": 0.98,
+    "endSec": 1.3,
+    "edited": true
+  },
+  "savedAfter": {
+    "word": "Sarah",
+    "startSec": 0.98,
+    "endSec": 1.3,
+    "edited": true
+  },
+  "cues": [
+    {
+      "t": "Hi Sarah welcome to Acme Dental",
+      "s": 760,
+      "e": 2840
+    }
+  ],
+  "clipStartMs": 500,
+  "log": [
+    {
+      "t": "2026-12-27T20:05:32.839Z",
+      "k": "fit status",
+      "v": "Fits as is (2.5 s line) in 12.0 s of room selected 2 clips (0.5–12.5 s)."
+    },
+    {
+      "t": "2026-12-27T20:05:35.408Z",
+      "k": "verify clicked"
+    },
+    {
+      "t": "2026-12-27T20:05:44.297Z",
+      "k": "timing",
+      "v": "Timing verified (transcribed, confidence 0.73).\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+    },
+    {
+      "t": "2026-12-27T20:05:44.891Z",
+      "k": "word row",
+      "v": {
+        "word": "Sarah",
+        "s0v": "0.58"
+      }
+    },
+    {
+      "t": "2026-12-27T20:05:46.403Z",
+      "k": "word edited in the table",
+      "v": {
+        "word": "Sarah",
+        "was": [
+          0.58,
+          0.9
+        ],
+        "now": [
+          0.98,
+          1.3
+        ],
+        "editedFlag": "true",
+        "label": "Timing verified (transcribed, confidence 0.73). 1 word adjusted by hand.\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+      }
+    },
+    {
+      "t": "2026-12-27T20:05:52.510Z",
+      "k": "saved before reload",
+      "v": {
+        "word": {
+          "word": "Sarah",
+          "startSec": 0.98,
+          "endSec": 1.3,
+          "edited": true
+        }
+      }
+    },
+    {
+      "t": "2026-12-27T20:05:52.511Z",
+      "k": "saved word record",
+      "v": {
+        "word": "Sarah",
+        "startSec": 0.98,
+        "endSec": 1.3,
+        "edited": true
+      }
+    },
+    {
+      "t": "2026-12-27T20:06:08.348Z",
+      "k": "saved after reload",
+      "v": {
+        "word": {
+          "word": "Sarah",
+          "startSec": 0.98,
+          "endSec": 1.3,
+          "edited": true
+        }
+      }
+    },
+    {
+      "t": "2026-12-27T20:06:10.024Z",
+      "k": "caption cues made from the reloaded timing",
+      "v": {
+        "cues": [
+          {
+            "t": "Hi Sarah welcome to Acme Dental",
+            "s": 760,
+            "e": 2840
+          }
+        ],
+        "clipStartMs": 500
+      }
+    },
+    {
+      "t": "2026-12-27T20:06:10.143Z",
+      "k": "cue holding the edited word",
+      "v": {
+        "t": "Hi Sarah welcome to Acme Dental",
+        "s": 760,
+        "e": 2840
+      }
+    },
+    {
+      "t": "2026-12-27T20:06:10.160Z",
+      "k": "paid-request check",
+      "v": {
+        "captured": 3951,
+        "paid": []
+      }
+    }
+  ]
+}

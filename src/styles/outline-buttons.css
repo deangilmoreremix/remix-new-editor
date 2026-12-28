@@ -115,3 +115,10 @@ button > [class*="bg-white/"][class*="text-gray-9"] {
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.7);
 }
+
+/* 8. A <label> that wraps a file input is a button in disguise (Upload logo, Choose a video, Upload .csv ...): never filled.
+ *    Only the fill goes. Its own border (solid or dashed) stays, and so does a label that shows a picture. */
+label:has(> input[type="file"]):not([data-keep-fill]):not([style*="background-image"]):not(:has(> video, > canvas, > img)) {
+  background-color: transparent !important;
+  background-image: none !important;
+}

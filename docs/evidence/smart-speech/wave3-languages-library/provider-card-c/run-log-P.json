@@ -1,0 +1,189 @@
+[
+  {
+    "t": "2026-12-17T18:23:34.965Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T18:23:36.755Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:37.756Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:39.754Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:42.583Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T18:23:42.740Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T18:23:42.836Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T18:23:43.002Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T18:23:43.756Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:44.784Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T18:23:47.185Z",
+    "k": "dialog",
+    "v": "The multilingual voice needs a one-time 398 MB download (Supertonic 3, OpenRAIL-M licence) to this browser. The text you type stays on your "
+  },
+  {
+    "t": "2026-12-17T18:23:47.221Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T18:24:05.852Z",
+    "k": "multi native timing",
+    "v": null
+  },
+  {
+    "t": "2026-12-17T18:24:05.860Z",
+    "k": "multi run",
+    "v": {
+      "native": null,
+      "shown": {
+        "engine": "Multilingual · F1 · English · WASM",
+        "duration": "2.45 s measured",
+        "sampleRate": "44100 Hz",
+        "format": "WAV PCM 16-bit mono",
+        "took": "made in 18.1 s",
+        "progress": "progress shown: download %"
+      },
+      "ffprobe": {
+        "sampleRate": 44100,
+        "duration": 2.447029,
+        "codec": "pcm_s16le",
+        "channels": 1
+      },
+      "seconds": 18.274,
+      "downloadProgressPercentsSeen": [
+        0,
+        1,
+        3,
+        7,
+        10,
+        12,
+        20,
+        26,
+        33,
+        39,
+        45,
+        52,
+        59,
+        66,
+        73,
+        75,
+        80,
+        85,
+        90,
+        94,
+        98,
+        100
+      ],
+      "busyTexts": [
+        "Generating voice…",
+        "Downloading the voice model N%"
+      ],
+      "dispatched": [
+        {
+          "provider": "multi",
+          "voice": "F1",
+          "language": "en",
+          "mode": "wasm",
+          "at": 1797531827166
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-17T18:27:10.791Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-17T18:27:10.791Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/supertonic.worker.js?worker_fi"
+  },
+  {
+    "t": "2026-12-17T18:27:11.680Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T18:27:13.272Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:27:14.273Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:27:16.275Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:27:18.685Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T18:27:18.795Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T18:27:18.853Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T18:27:18.874Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T18:27:20.283Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:27:20.695Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T18:27:22.896Z",
+    "k": "low memory pick",
+    "v": "Chose Multilingual (Multilingual speaks Korean; already downloaded; runs on WASM; this device reports 2 GB of memory, so models over 200 MB are ranked last (still the only one that can do this))."
+  }
+]

@@ -305,14 +305,6 @@
         "thumbnail": "/guides/lead-finder/overview.webp"
       },
       {
-        "slug": "microdrama-studio",
-        "name": "MicroDrama Studio",
-        "route": "microdrama",
-        "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-        "features": 6,
-        "thumbnail": "/guides/microdrama-studio/overview.webp"
-      },
-      {
         "slug": "motion-director",
         "name": "Motion Director",
         "route": "motion-director",
@@ -325,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 22,
+        "features": 28,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -369,6 +361,14 @@
         "thumbnail": "/guides/smartchat/overview.webp"
       },
       {
+        "slug": "smartdrama",
+        "name": "SmartDrama",
+        "route": "microdrama",
+        "shortDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
+        "features": 10,
+        "thumbnail": "/thumbnails/studios/storyboard.webp"
+      },
+      {
         "slug": "smartreports",
         "name": "SmartReports",
         "route": "smartreports",
@@ -405,7 +405,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 48,
+        "features": 60,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {

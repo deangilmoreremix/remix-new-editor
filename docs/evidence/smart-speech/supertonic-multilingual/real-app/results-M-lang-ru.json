@@ -1,0 +1,31 @@
+{
+  "languages": [
+    {
+      "language": "ru",
+      "voice": "M5",
+      "exportedMp4": {
+        "video": "h264",
+        "audio": "aac",
+        "duration": 10.517333,
+        "meanDb": -27.7,
+        "maxDb": -9.3
+      },
+      "previewSeconds": 6.102,
+      "previewDurationSec": 5.814422,
+      "libraryRowsForLanguage": 24,
+      "libraryPreviewDispatch": [
+        {
+          "provider": "multi",
+          "voice": "M5",
+          "language": "ru",
+          "mode": "wasm",
+          "at": 1797442175318
+        }
+      ],
+      "addDispatch": [],
+      "expected": "Здравствуйте, Анна, встреча начнётся через 3 минуты. Вы готовы?",
+      "heard": "Здравствуйте, Анна! Встреча начнется через три минуты. Вы готовы?",
+      "similarity": 1
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Real Smart Speech window (openSmartSpeechModal), driven by Playwright clicks in Chromium, real Supertonic audio.
+Clicked: Multilingual -> typed line -> Preview -> Add to timeline -> export through exportPersonalizedVideo.
+Quality check after Preview: 3 passed, 1 "not checked" (word timing: Whisper not downloaded; the window asked "timing 80" MB and the harness declined).
+Added clip timing: source=estimated, verified=false, confidence 0.4 (correctly NOT presented as verified).
+Export probe: avc + aac, 8 s video / 8 s audio. ffprobe: h264 1920x1080, aac 48 kHz. Audio mean -28.2 dB, max -7.7 dB, speech 1.05-4.73 s, silent elsewhere.
+Network hosts: huggingface.co, us.aws.cdn.hf.co, www.remotion.pro (blocked ping). No paid inference host.
+Not yet done in this run: Whisper transcript of the exported audio (done for an earlier harness MP4, see mp4 evidence), download via the app's own Download button.

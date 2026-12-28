@@ -1,4 +1,5 @@
 import { buildUrl } from './routeUrl.js';
+import { smartDramaUrl } from './smartDramaUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
 import { claimSavedItemsIfSignedIn } from './savedClaim.js';
 import { isStaleChunkError, loadWithRetry } from './staleVersion.js';
@@ -34,7 +35,7 @@ const ROUTE_MAP = {
   'Video Agent Studio': 'video-agent-studio',
   'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
-  'MicroDrama Studio': 'microdrama',
+  'SmartDrama': 'microdrama',
   'SmartWarmupAI': 'smartwarmupai',
   'SmartReports': 'smartreports',
   'SmartAgentSDR': 'agentsdr',
@@ -273,6 +274,13 @@ export async function navigate(page, params = {}, opts = {}) {
 
   if (RETIRED_ROUTES[page]) page = RETIRED_ROUTES[page];
   claimSavedItemsIfSignedIn();
+
+  // A full page load, not an in-app page. Direct visits and Back/Forward replace, so Back still leaves.
+  const external = smartDramaUrl(page);
+  if (external) {
+    window.location[(opts.history || 'push') === 'push' ? 'assign' : 'replace'](external);
+    return;
+  }
 
   isNavigating = true;
   currentPage = page;

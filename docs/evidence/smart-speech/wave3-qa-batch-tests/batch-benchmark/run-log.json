@@ -1,0 +1,4164 @@
+[
+  {
+    "t": "2026-12-23T17:43:02.634Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-23T17:43:04.476Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:43:05.475Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:43:07.478Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:43:10.198Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-23T17:43:10.342Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-23T17:43:10.345Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-23T17:43:10.414Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-23T17:43:11.479Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:43:12.266Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:43:15.355Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-23T17:43:23.144Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/438518d4-ecf9-40f2-9923-85ccc02c4d82"
+  },
+  {
+    "t": "2026-12-23T17:43:23.229Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d8a6a7a6-2bd9-495b-abb5-17a71aa628d4"
+  },
+  {
+    "t": "2026-12-23T17:43:27.183Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d8a6a7a6-2bd9-495b-abb5-17a71aa628d4"
+  },
+  {
+    "t": "2026-12-23T17:43:27.197Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/438518d4-ecf9-40f2-9923-85ccc02c4d82"
+  },
+  {
+    "t": "2026-12-23T17:43:27.204Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:28.214Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:30.477Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:31.605Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/cdab006c-ab2f-433f-b747-6c03989c3561"
+  },
+  {
+    "t": "2026-12-23T17:43:31.679Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/3272ed40-d491-4525-8748-783686454689"
+  },
+  {
+    "t": "2026-12-23T17:43:34.799Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:43:35.277Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/3272ed40-d491-4525-8748-783686454689"
+  },
+  {
+    "t": "2026-12-23T17:43:35.303Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/cdab006c-ab2f-433f-b747-6c03989c3561"
+  },
+  {
+    "t": "2026-12-23T17:43:35.559Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:36.819Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:38.571Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/3972a12b-f957-47e7-a6e0-bc7f4adc56d8"
+  },
+  {
+    "t": "2026-12-23T17:43:38.626Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/646b6d21-52dd-40fd-8d63-5783d0aa9097"
+  },
+  {
+    "t": "2026-12-23T17:43:39.125Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:41.898Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/646b6d21-52dd-40fd-8d63-5783d0aa9097"
+  },
+  {
+    "t": "2026-12-23T17:43:41.916Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/3972a12b-f957-47e7-a6e0-bc7f4adc56d8"
+  },
+  {
+    "t": "2026-12-23T17:43:42.175Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:43.384Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:43:43.400Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:45.139Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0c93c951-044a-487b-964f-f8b70a67414c"
+  },
+  {
+    "t": "2026-12-23T17:43:45.178Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b4f5c509-cb8e-45e4-b66d-94c17068834c"
+  },
+  {
+    "t": "2026-12-23T17:43:45.482Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:48.957Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b4f5c509-cb8e-45e4-b66d-94c17068834c"
+  },
+  {
+    "t": "2026-12-23T17:43:48.970Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0c93c951-044a-487b-964f-f8b70a67414c"
+  },
+  {
+    "t": "2026-12-23T17:43:48.975Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:49.742Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:43:50.235Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:52.497Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:52.730Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c5be4706-7721-4085-a82c-57c6453c3261"
+  },
+  {
+    "t": "2026-12-23T17:43:52.777Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/901127fa-2de2-4f46-84f4-c2bf6a1ca3fe"
+  },
+  {
+    "t": "2026-12-23T17:43:56.076Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/901127fa-2de2-4f46-84f4-c2bf6a1ca3fe"
+  },
+  {
+    "t": "2026-12-23T17:43:56.106Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c5be4706-7721-4085-a82c-57c6453c3261"
+  },
+  {
+    "t": "2026-12-23T17:43:56.363Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:56.756Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:43:57.623Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:43:59.429Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/8b044b66-8335-4e37-be96-4e5252f83359"
+  },
+  {
+    "t": "2026-12-23T17:43:59.482Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/670c2a0b-ae7a-475d-87af-017c538816c2"
+  },
+  {
+    "t": "2026-12-23T17:43:59.921Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:02.716Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/670c2a0b-ae7a-475d-87af-017c538816c2"
+  },
+  {
+    "t": "2026-12-23T17:44:02.749Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/8b044b66-8335-4e37-be96-4e5252f83359"
+  },
+  {
+    "t": "2026-12-23T17:44:03.006Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:04.182Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:04.367Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:05.543Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/f5a84ede-ce96-4b7a-9592-ad3c19234703"
+  },
+  {
+    "t": "2026-12-23T17:44:05.597Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7377aad2-3708-4224-8105-0536dd449128"
+  },
+  {
+    "t": "2026-12-23T17:44:06.663Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:09.080Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7377aad2-3708-4224-8105-0536dd449128"
+  },
+  {
+    "t": "2026-12-23T17:44:09.109Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/f5a84ede-ce96-4b7a-9592-ad3c19234703"
+  },
+  {
+    "t": "2026-12-23T17:44:09.438Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:10.698Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:10.927Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:12.021Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ac832bf4-07ed-4f73-ac83-dbc11beead30"
+  },
+  {
+    "t": "2026-12-23T17:44:12.074Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/aa45aab6-b839-4d73-aeee-7a74a93d87fb"
+  },
+  {
+    "t": "2026-12-23T17:44:12.962Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:15.243Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/aa45aab6-b839-4d73-aeee-7a74a93d87fb"
+  },
+  {
+    "t": "2026-12-23T17:44:15.261Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ac832bf4-07ed-4f73-ac83-dbc11beead30"
+  },
+  {
+    "t": "2026-12-23T17:44:15.615Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:16.876Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:17.222Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:19.000Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/576d2d7f-fd15-4f4d-9bf6-869d278405e5"
+  },
+  {
+    "t": "2026-12-23T17:44:19.058Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/6f1aa6a1-2421-4475-8704-f704fd5d2254"
+  },
+  {
+    "t": "2026-12-23T17:44:19.171Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:21.807Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/6f1aa6a1-2421-4475-8704-f704fd5d2254"
+  },
+  {
+    "t": "2026-12-23T17:44:21.818Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/576d2d7f-fd15-4f4d-9bf6-869d278405e5"
+  },
+  {
+    "t": "2026-12-23T17:44:22.075Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:23.336Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:23.385Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:24.413Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/aa6b2d79-eb33-4252-a66a-b2ad6644ec62"
+  },
+  {
+    "t": "2026-12-23T17:44:24.464Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/831d6303-3b31-4ccc-b2db-a6c75ad143d2"
+  },
+  {
+    "t": "2026-12-23T17:44:25.365Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:27.478Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/831d6303-3b31-4ccc-b2db-a6c75ad143d2"
+  },
+  {
+    "t": "2026-12-23T17:44:27.508Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/aa6b2d79-eb33-4252-a66a-b2ad6644ec62"
+  },
+  {
+    "t": "2026-12-23T17:44:27.519Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:28.784Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:29.626Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:31.045Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:31.256Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/800837b3-8dc3-4e85-a45e-9a4fdb11e30f"
+  },
+  {
+    "t": "2026-12-23T17:44:31.308Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1be37761-1c3e-42c3-8275-e8d677a98d49"
+  },
+  {
+    "t": "2026-12-23T17:44:34.490Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1be37761-1c3e-42c3-8275-e8d677a98d49"
+  },
+  {
+    "t": "2026-12-23T17:44:34.504Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/800837b3-8dc3-4e85-a45e-9a4fdb11e30f"
+  },
+  {
+    "t": "2026-12-23T17:44:34.831Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:35.307Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:36.095Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:37.847Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/100cf1e1-69de-44a1-9bfc-e28d8dd7147f"
+  },
+  {
+    "t": "2026-12-23T17:44:37.904Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/4058ef9f-6352-4e39-9c6c-9778048b744b"
+  },
+  {
+    "t": "2026-12-23T17:44:38.409Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:41.273Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/4058ef9f-6352-4e39-9c6c-9778048b744b"
+  },
+  {
+    "t": "2026-12-23T17:44:41.286Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/100cf1e1-69de-44a1-9bfc-e28d8dd7147f"
+  },
+  {
+    "t": "2026-12-23T17:44:41.549Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:42.674Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:42.809Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:44.696Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7a048f19-b9dc-41cf-b40c-bb953efb012f"
+  },
+  {
+    "t": "2026-12-23T17:44:44.748Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/856d95e8-d656-4f34-b0af-620960b592b7"
+  },
+  {
+    "t": "2026-12-23T17:44:44.863Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:48.219Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/856d95e8-d656-4f34-b0af-620960b592b7"
+  },
+  {
+    "t": "2026-12-23T17:44:48.237Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7a048f19-b9dc-41cf-b40c-bb953efb012f"
+  },
+  {
+    "t": "2026-12-23T17:44:48.495Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:49.129Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:49.757Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:51.177Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/4a0e9924-9a67-49d1-b764-6d6b2b9694a4"
+  },
+  {
+    "t": "2026-12-23T17:44:51.226Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d8db072b-d3f1-4800-8344-da1414a6ef06"
+  },
+  {
+    "t": "2026-12-23T17:44:52.030Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:54.302Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d8db072b-d3f1-4800-8344-da1414a6ef06"
+  },
+  {
+    "t": "2026-12-23T17:44:54.331Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/4a0e9924-9a67-49d1-b764-6d6b2b9694a4"
+  },
+  {
+    "t": "2026-12-23T17:44:54.708Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:55.970Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:44:56.291Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:44:58.043Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/fa28f138-7174-4964-bd02-80046a024d50"
+  },
+  {
+    "t": "2026-12-23T17:44:58.091Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/2d4b97b1-82db-4537-96f8-883810747fd3"
+  },
+  {
+    "t": "2026-12-23T17:44:58.287Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:01.256Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/2d4b97b1-82db-4537-96f8-883810747fd3"
+  },
+  {
+    "t": "2026-12-23T17:45:01.289Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/fa28f138-7174-4964-bd02-80046a024d50"
+  },
+  {
+    "t": "2026-12-23T17:45:01.547Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:02.545Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:45:02.809Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:04.099Z",
+    "k": "closing the browser abruptly",
+    "v": {
+      "done": 15
+    }
+  },
+  {
+    "t": "2026-12-23T17:45:04.213Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3225/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-23T17:45:04.214Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3225/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-23T17:45:04.352Z",
+    "k": "reopening the same profile",
+    "v": {
+      "why": "abrupt-close",
+      "crashes": 0
+    }
+  },
+  {
+    "t": "2026-12-23T17:45:11.140Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-23T17:45:12.558Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:45:13.559Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:45:15.562Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:45:17.553Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-23T17:45:17.660Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-23T17:45:17.720Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-23T17:45:17.805Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-23T17:45:19.541Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3225/api/personalization/project"
+  },
+  {
+    "t": "2026-12-23T17:45:19.562Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-23T17:45:21.560Z",
+    "k": "recovery banner",
+    "v": "An earlier batch was found: 15 of 100 videos are finished and kept in this browser. Press Resume to make only the rest."
+  },
+  {
+    "t": "2026-12-23T17:45:21.755Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-23T17:45:26.013Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/6c8fc7f3-bb7d-4128-910c-13203fa0c202"
+  },
+  {
+    "t": "2026-12-23T17:45:26.098Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0bd7e3bd-eee3-42cb-bf80-4a1f79d781fd"
+  },
+  {
+    "t": "2026-12-23T17:45:29.547Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0bd7e3bd-eee3-42cb-bf80-4a1f79d781fd"
+  },
+  {
+    "t": "2026-12-23T17:45:29.597Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/6c8fc7f3-bb7d-4128-910c-13203fa0c202"
+  },
+  {
+    "t": "2026-12-23T17:45:29.756Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:30.952Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:32.419Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7f77b7df-2c08-4b1b-8563-692a4c431ab7"
+  },
+  {
+    "t": "2026-12-23T17:45:32.474Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0a64f02e-d37e-4404-b773-f91df13cb616"
+  },
+  {
+    "t": "2026-12-23T17:45:33.025Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:35.727Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0a64f02e-d37e-4404-b773-f91df13cb616"
+  },
+  {
+    "t": "2026-12-23T17:45:35.759Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7f77b7df-2c08-4b1b-8563-692a4c431ab7"
+  },
+  {
+    "t": "2026-12-23T17:45:35.766Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:37.029Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:37.291Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:45:38.464Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/316b8b68-a422-4fe2-a1e3-0b89e9410be9"
+  },
+  {
+    "t": "2026-12-23T17:45:38.510Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/80949b7d-57fd-4a6c-a093-9f117ebe8de9"
+  },
+  {
+    "t": "2026-12-23T17:45:39.369Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:41.771Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/80949b7d-57fd-4a6c-a093-9f117ebe8de9"
+  },
+  {
+    "t": "2026-12-23T17:45:41.798Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/316b8b68-a422-4fe2-a1e3-0b89e9410be9"
+  },
+  {
+    "t": "2026-12-23T17:45:42.055Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:43.318Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:43.631Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:45:44.803Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b12da9a7-2c5f-4c50-8f1c-b47eadfe4e1a"
+  },
+  {
+    "t": "2026-12-23T17:45:44.858Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/9ec2668d-532e-4e02-93a9-1c22d2f1859b"
+  },
+  {
+    "t": "2026-12-23T17:45:45.634Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:48.443Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/9ec2668d-532e-4e02-93a9-1c22d2f1859b"
+  },
+  {
+    "t": "2026-12-23T17:45:48.454Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b12da9a7-2c5f-4c50-8f1c-b47eadfe4e1a"
+  },
+  {
+    "t": "2026-12-23T17:45:48.712Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:49.895Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:45:49.973Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:51.822Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/86d6e823-b3be-46d4-9f5d-3f2b11eef6ae"
+  },
+  {
+    "t": "2026-12-23T17:45:51.880Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e6ae1c85-8880-4d33-b0f1-4d17338f39d7"
+  },
+  {
+    "t": "2026-12-23T17:45:52.044Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:55.472Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e6ae1c85-8880-4d33-b0f1-4d17338f39d7"
+  },
+  {
+    "t": "2026-12-23T17:45:55.508Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/86d6e823-b3be-46d4-9f5d-3f2b11eef6ae"
+  },
+  {
+    "t": "2026-12-23T17:45:55.512Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:56.303Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:45:56.777Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:45:58.956Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/64414fe8-3908-4f96-a4aa-dc799c5bfc27"
+  },
+  {
+    "t": "2026-12-23T17:45:59.010Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7d63051b-b9e9-459f-acab-9169f28b3db1"
+  },
+  {
+    "t": "2026-12-23T17:45:59.041Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:02.142Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7d63051b-b9e9-459f-acab-9169f28b3db1"
+  },
+  {
+    "t": "2026-12-23T17:46:02.154Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/64414fe8-3908-4f96-a4aa-dc799c5bfc27"
+  },
+  {
+    "t": "2026-12-23T17:46:02.410Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:03.305Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:03.671Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:05.934Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:06.074Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/deca8efc-ede2-4c01-b521-656bdccdeb26"
+  },
+  {
+    "t": "2026-12-23T17:46:06.124Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/94b8e7f3-29c2-4eb4-852d-dab4168768a0"
+  },
+  {
+    "t": "2026-12-23T17:46:09.661Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/94b8e7f3-29c2-4eb4-852d-dab4168768a0"
+  },
+  {
+    "t": "2026-12-23T17:46:09.676Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/deca8efc-ede2-4c01-b521-656bdccdeb26"
+  },
+  {
+    "t": "2026-12-23T17:46:09.932Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:10.196Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:11.196Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:12.723Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/01e6d427-9947-4a83-86d3-87a79e346e75"
+  },
+  {
+    "t": "2026-12-23T17:46:12.788Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/f2d57607-0b62-4869-9db4-3385b0259e8b"
+  },
+  {
+    "t": "2026-12-23T17:46:13.498Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:16.082Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/f2d57607-0b62-4869-9db4-3385b0259e8b"
+  },
+  {
+    "t": "2026-12-23T17:46:16.116Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/01e6d427-9947-4a83-86d3-87a79e346e75"
+  },
+  {
+    "t": "2026-12-23T17:46:16.468Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:17.712Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:17.732Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:19.974Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:20.130Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/22d38d75-8d42-4ff9-97b5-6e354f4e3fb8"
+  },
+  {
+    "t": "2026-12-23T17:46:20.180Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b3e2792e-cce8-480a-a990-6f70f34250e7"
+  },
+  {
+    "t": "2026-12-23T17:46:23.439Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b3e2792e-cce8-480a-a990-6f70f34250e7"
+  },
+  {
+    "t": "2026-12-23T17:46:23.475Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/22d38d75-8d42-4ff9-97b5-6e354f4e3fb8"
+  },
+  {
+    "t": "2026-12-23T17:46:23.842Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:24.236Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:25.103Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:26.805Z",
+    "k": "progress",
+    "v": {
+      "s": "Running · 24 of 100 done",
+      "rssMB": 5408
+    }
+  },
+  {
+    "t": "2026-12-23T17:46:26.942Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/834e3bf7-54fb-49ed-9dfe-75c44956f341"
+  },
+  {
+    "t": "2026-12-23T17:46:27.000Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/14033ea2-5e53-4d70-b7bf-d593ef125492"
+  },
+  {
+    "t": "2026-12-23T17:46:27.376Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:30.622Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/14033ea2-5e53-4d70-b7bf-d593ef125492"
+  },
+  {
+    "t": "2026-12-23T17:46:30.635Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/834e3bf7-54fb-49ed-9dfe-75c44956f341"
+  },
+  {
+    "t": "2026-12-23T17:46:30.895Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:31.638Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:32.158Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:33.773Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c1db17c3-e568-427d-aab0-d47aeb188c53"
+  },
+  {
+    "t": "2026-12-23T17:46:33.822Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/dd45098b-291e-4e8b-9738-c3f382918625"
+  },
+  {
+    "t": "2026-12-23T17:46:34.437Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:37.208Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/dd45098b-291e-4e8b-9738-c3f382918625"
+  },
+  {
+    "t": "2026-12-23T17:46:37.223Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c1db17c3-e568-427d-aab0-d47aeb188c53"
+  },
+  {
+    "t": "2026-12-23T17:46:37.476Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:38.489Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:38.700Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:39.959Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/f04acfec-3fa8-429b-b74e-07d87f52d611"
+  },
+  {
+    "t": "2026-12-23T17:46:40.028Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/350422b9-9137-4a94-9094-eb4dabba9b2d"
+  },
+  {
+    "t": "2026-12-23T17:46:41.003Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:43.419Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/350422b9-9137-4a94-9094-eb4dabba9b2d"
+  },
+  {
+    "t": "2026-12-23T17:46:43.445Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/f04acfec-3fa8-429b-b74e-07d87f52d611"
+  },
+  {
+    "t": "2026-12-23T17:46:43.757Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:45.016Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:45.020Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:46.415Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e4b536fa-bdab-485e-9923-9a986071c25e"
+  },
+  {
+    "t": "2026-12-23T17:46:46.463Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/68434978-5087-4921-a091-4ba5da15de15"
+  },
+  {
+    "t": "2026-12-23T17:46:47.318Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:49.558Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/68434978-5087-4921-a091-4ba5da15de15"
+  },
+  {
+    "t": "2026-12-23T17:46:49.580Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e4b536fa-bdab-485e-9923-9a986071c25e"
+  },
+  {
+    "t": "2026-12-23T17:46:49.842Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:50.885Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:51.686Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:53.149Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:53.703Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b32afa73-b036-4020-bfb2-c86280b80bf1"
+  },
+  {
+    "t": "2026-12-23T17:46:53.777Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/2c620210-a1b8-4275-a83c-9ae59b04af83"
+  },
+  {
+    "t": "2026-12-23T17:46:57.446Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:46:57.503Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/2c620210-a1b8-4275-a83c-9ae59b04af83"
+  },
+  {
+    "t": "2026-12-23T17:46:57.516Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b32afa73-b036-4020-bfb2-c86280b80bf1"
+  },
+  {
+    "t": "2026-12-23T17:46:57.781Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:46:59.040Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:01.303Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:01.469Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d53176af-1153-4067-919d-bf33a82068a9"
+  },
+  {
+    "t": "2026-12-23T17:47:01.531Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/55f7eae2-d880-4335-9a3b-295c570a8ba6"
+  },
+  {
+    "t": "2026-12-23T17:47:05.229Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/55f7eae2-d880-4335-9a3b-295c570a8ba6"
+  },
+  {
+    "t": "2026-12-23T17:47:05.237Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d53176af-1153-4067-919d-bf33a82068a9"
+  },
+  {
+    "t": "2026-12-23T17:47:05.529Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:05.572Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:06.791Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:08.359Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/06a61897-cfae-4003-9b2a-4db0965271ca"
+  },
+  {
+    "t": "2026-12-23T17:47:08.433Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e6dd412a-ffa5-4cc9-8467-52e351b5c145"
+  },
+  {
+    "t": "2026-12-23T17:47:09.065Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:11.606Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e6dd412a-ffa5-4cc9-8467-52e351b5c145"
+  },
+  {
+    "t": "2026-12-23T17:47:11.633Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/06a61897-cfae-4003-9b2a-4db0965271ca"
+  },
+  {
+    "t": "2026-12-23T17:47:11.892Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:13.077Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:13.154Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:14.704Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c463cc73-42b8-428f-93b7-2a1c28def65f"
+  },
+  {
+    "t": "2026-12-23T17:47:14.772Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/5cfd8210-29a8-4a45-8d7f-ba51a8eff882"
+  },
+  {
+    "t": "2026-12-23T17:47:15.371Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:18.140Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/5cfd8210-29a8-4a45-8d7f-ba51a8eff882"
+  },
+  {
+    "t": "2026-12-23T17:47:18.173Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c463cc73-42b8-428f-93b7-2a1c28def65f"
+  },
+  {
+    "t": "2026-12-23T17:47:18.208Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:19.224Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:19.635Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:21.486Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:21.616Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d9902425-4552-40ea-b05f-d7ef40c581d2"
+  },
+  {
+    "t": "2026-12-23T17:47:21.672Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0324188e-fcd7-48a7-98cb-34b1ba94e5e6"
+  },
+  {
+    "t": "2026-12-23T17:47:24.984Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0324188e-fcd7-48a7-98cb-34b1ba94e5e6"
+  },
+  {
+    "t": "2026-12-23T17:47:25.020Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d9902425-4552-40ea-b05f-d7ef40c581d2"
+  },
+  {
+    "t": "2026-12-23T17:47:25.313Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:25.749Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:26.574Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:28.838Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:29.066Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/da61160f-ca5f-49ab-af21-b4a2211d3e59"
+  },
+  {
+    "t": "2026-12-23T17:47:29.142Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ba996d01-82ee-4cf3-bdfc-9c4e0548a6e5"
+  },
+  {
+    "t": "2026-12-23T17:47:32.361Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ba996d01-82ee-4cf3-bdfc-9c4e0548a6e5"
+  },
+  {
+    "t": "2026-12-23T17:47:32.385Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/da61160f-ca5f-49ab-af21-b4a2211d3e59"
+  },
+  {
+    "t": "2026-12-23T17:47:32.646Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:33.101Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:33.908Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:35.401Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/67ed1d76-17e9-4f02-8ce9-d8f7e01cf3c2"
+  },
+  {
+    "t": "2026-12-23T17:47:35.460Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/555c9f7f-de21-46a7-9e27-8bbfe58b8255"
+  },
+  {
+    "t": "2026-12-23T17:47:36.336Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:38.917Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/555c9f7f-de21-46a7-9e27-8bbfe58b8255"
+  },
+  {
+    "t": "2026-12-23T17:47:38.946Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/67ed1d76-17e9-4f02-8ce9-d8f7e01cf3c2"
+  },
+  {
+    "t": "2026-12-23T17:47:39.203Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:40.464Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:40.544Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:42.478Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:42.652Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1997f48d-6027-4d80-ab29-8d9b3028185a"
+  },
+  {
+    "t": "2026-12-23T17:47:42.714Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d4a9b68f-5899-4c44-afeb-69a09296e5d4"
+  },
+  {
+    "t": "2026-12-23T17:47:46.018Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d4a9b68f-5899-4c44-afeb-69a09296e5d4"
+  },
+  {
+    "t": "2026-12-23T17:47:46.029Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1997f48d-6027-4d80-ab29-8d9b3028185a"
+  },
+  {
+    "t": "2026-12-23T17:47:46.036Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:46.740Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:47.297Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:49.559Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:49.841Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e62a5ccf-1275-4298-90e8-d2cde7c82310"
+  },
+  {
+    "t": "2026-12-23T17:47:49.912Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/496764e6-e073-452b-962d-8cb9bacaf72b"
+  },
+  {
+    "t": "2026-12-23T17:47:53.090Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/496764e6-e073-452b-962d-8cb9bacaf72b"
+  },
+  {
+    "t": "2026-12-23T17:47:53.103Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e62a5ccf-1275-4298-90e8-d2cde7c82310"
+  },
+  {
+    "t": "2026-12-23T17:47:53.360Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:53.820Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:47:54.621Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:47:56.623Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c6378b6e-aea3-464f-b1dc-5398cbb0e446"
+  },
+  {
+    "t": "2026-12-23T17:47:56.688Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e0648d9c-26aa-4f60-b2c2-0f22a48239a3"
+  },
+  {
+    "t": "2026-12-23T17:47:56.911Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:00.204Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e0648d9c-26aa-4f60-b2c2-0f22a48239a3"
+  },
+  {
+    "t": "2026-12-23T17:48:00.231Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c6378b6e-aea3-464f-b1dc-5398cbb0e446"
+  },
+  {
+    "t": "2026-12-23T17:48:00.503Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:01.172Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:01.758Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:03.429Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/39e4dcaa-836f-47fb-9bc7-c6b7d10fe909"
+  },
+  {
+    "t": "2026-12-23T17:48:03.536Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/05099aac-b5cb-4f36-ade3-841550364a77"
+  },
+  {
+    "t": "2026-12-23T17:48:04.043Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:06.576Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/05099aac-b5cb-4f36-ade3-841550364a77"
+  },
+  {
+    "t": "2026-12-23T17:48:06.607Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/39e4dcaa-836f-47fb-9bc7-c6b7d10fe909"
+  },
+  {
+    "t": "2026-12-23T17:48:06.862Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:08.124Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:08.277Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:10.136Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:10.829Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/594baad4-321c-4f5c-b37e-42e3a7e9e3f1"
+  },
+  {
+    "t": "2026-12-23T17:48:10.898Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e8375b0b-9cfe-4aa9-8b6a-5e357e2c2b62"
+  },
+  {
+    "t": "2026-12-23T17:48:14.162Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:14.425Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e8375b0b-9cfe-4aa9-8b6a-5e357e2c2b62"
+  },
+  {
+    "t": "2026-12-23T17:48:14.437Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/594baad4-321c-4f5c-b37e-42e3a7e9e3f1"
+  },
+  {
+    "t": "2026-12-23T17:48:14.698Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:15.961Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:17.227Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/54f9da80-2091-4ced-84a2-8246c34f7bdc"
+  },
+  {
+    "t": "2026-12-23T17:48:17.306Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/9bdd0669-32eb-49ba-890b-babaea767a53"
+  },
+  {
+    "t": "2026-12-23T17:48:18.257Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:20.533Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/9bdd0669-32eb-49ba-890b-babaea767a53"
+  },
+  {
+    "t": "2026-12-23T17:48:20.562Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/54f9da80-2091-4ced-84a2-8246c34f7bdc"
+  },
+  {
+    "t": "2026-12-23T17:48:20.821Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:22.082Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:22.524Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:23.922Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/3cdd54a2-c955-4d5d-91d3-ab76a639ca84"
+  },
+  {
+    "t": "2026-12-23T17:48:23.978Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0c777cf1-40f0-4d9a-8a52-7765f6189cd6"
+  },
+  {
+    "t": "2026-12-23T17:48:24.405Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:27.331Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0c777cf1-40f0-4d9a-8a52-7765f6189cd6"
+  },
+  {
+    "t": "2026-12-23T17:48:27.361Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/3cdd54a2-c955-4d5d-91d3-ab76a639ca84"
+  },
+  {
+    "t": "2026-12-23T17:48:27.620Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:28.668Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:28.973Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:31.235Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:31.462Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/5e8719ad-c785-4c7d-aa4e-06da65d025a7"
+  },
+  {
+    "t": "2026-12-23T17:48:31.543Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d602cbb5-7c18-4059-a1a5-62c010c95dbf"
+  },
+  {
+    "t": "2026-12-23T17:48:35.130Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d602cbb5-7c18-4059-a1a5-62c010c95dbf"
+  },
+  {
+    "t": "2026-12-23T17:48:35.156Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/5e8719ad-c785-4c7d-aa4e-06da65d025a7"
+  },
+  {
+    "t": "2026-12-23T17:48:35.412Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:35.503Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:36.676Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:38.244Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d64f05ad-bb61-407f-9987-afb4de9c9f02"
+  },
+  {
+    "t": "2026-12-23T17:48:38.305Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0e864b0c-99ce-488f-9c06-6c418ec0c56e"
+  },
+  {
+    "t": "2026-12-23T17:48:39.071Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:41.441Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0e864b0c-99ce-488f-9c06-6c418ec0c56e"
+  },
+  {
+    "t": "2026-12-23T17:48:41.453Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d64f05ad-bb61-407f-9987-afb4de9c9f02"
+  },
+  {
+    "t": "2026-12-23T17:48:41.746Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:43.008Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:43.332Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:44.357Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c6f1ab9a-aff2-45e0-a09d-2a4a7794eca3"
+  },
+  {
+    "t": "2026-12-23T17:48:44.416Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/9223b496-4c9c-4568-b12a-faa10b89451a"
+  },
+  {
+    "t": "2026-12-23T17:48:45.278Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:47.073Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/9223b496-4c9c-4568-b12a-faa10b89451a"
+  },
+  {
+    "t": "2026-12-23T17:48:47.084Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c6f1ab9a-aff2-45e0-a09d-2a4a7794eca3"
+  },
+  {
+    "t": "2026-12-23T17:48:47.344Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:48.606Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:49.541Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:49.904Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/f0b5b47d-4d17-44d8-9915-0d80a33faae1"
+  },
+  {
+    "t": "2026-12-23T17:48:49.953Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/f0ba3613-8c38-4bbf-942e-bd744eb08e83"
+  },
+  {
+    "t": "2026-12-23T17:48:50.904Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:52.410Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/f0ba3613-8c38-4bbf-942e-bd744eb08e83"
+  },
+  {
+    "t": "2026-12-23T17:48:52.423Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/f0b5b47d-4d17-44d8-9915-0d80a33faae1"
+  },
+  {
+    "t": "2026-12-23T17:48:52.684Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:53.946Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:55.165Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/19592bbf-09f1-49f2-b13c-06153ebf4ea1"
+  },
+  {
+    "t": "2026-12-23T17:48:55.166Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:48:55.222Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/93d002a4-f460-48a9-9aa0-cb9643b97180"
+  },
+  {
+    "t": "2026-12-23T17:48:56.246Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:57.914Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/93d002a4-f460-48a9-9aa0-cb9643b97180"
+  },
+  {
+    "t": "2026-12-23T17:48:57.939Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/19592bbf-09f1-49f2-b13c-06153ebf4ea1"
+  },
+  {
+    "t": "2026-12-23T17:48:58.198Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:48:59.462Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:00.509Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:01.724Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:01.912Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b816ed1b-8eb2-4906-a1a4-d807ffa4b736"
+  },
+  {
+    "t": "2026-12-23T17:49:01.952Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/3fe6fc25-2fdc-4e56-bc2a-f68c4acbe47d"
+  },
+  {
+    "t": "2026-12-23T17:49:04.790Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/3fe6fc25-2fdc-4e56-bc2a-f68c4acbe47d"
+  },
+  {
+    "t": "2026-12-23T17:49:04.817Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b816ed1b-8eb2-4906-a1a4-d807ffa4b736"
+  },
+  {
+    "t": "2026-12-23T17:49:05.075Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:05.991Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:06.338Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:07.407Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/23a45492-3eb6-4c1c-9d12-23592635a168"
+  },
+  {
+    "t": "2026-12-23T17:49:07.453Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c3a31625-e69b-4ada-baf0-6b24209fe62e"
+  },
+  {
+    "t": "2026-12-23T17:49:08.385Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:10.370Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c3a31625-e69b-4ada-baf0-6b24209fe62e"
+  },
+  {
+    "t": "2026-12-23T17:49:10.438Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/23a45492-3eb6-4c1c-9d12-23592635a168"
+  },
+  {
+    "t": "2026-12-23T17:49:10.682Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:11.691Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:12.396Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:13.584Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/5692237c-da6e-4f81-8525-4c48732e7926"
+  },
+  {
+    "t": "2026-12-23T17:49:13.623Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/50ec8196-1e3a-4511-b772-185f543720c0"
+  },
+  {
+    "t": "2026-12-23T17:49:13.960Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:16.369Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/50ec8196-1e3a-4511-b772-185f543720c0"
+  },
+  {
+    "t": "2026-12-23T17:49:16.391Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/5692237c-da6e-4f81-8525-4c48732e7926"
+  },
+  {
+    "t": "2026-12-23T17:49:16.665Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:17.925Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:18.222Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:19.182Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/f2be99a3-c8bc-4dde-9525-33e214b782be"
+  },
+  {
+    "t": "2026-12-23T17:49:19.234Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b4f40b2a-a00c-4847-a96d-ae584d30b177"
+  },
+  {
+    "t": "2026-12-23T17:49:20.211Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:21.705Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b4f40b2a-a00c-4847-a96d-ae584d30b177"
+  },
+  {
+    "t": "2026-12-23T17:49:21.715Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/f2be99a3-c8bc-4dde-9525-33e214b782be"
+  },
+  {
+    "t": "2026-12-23T17:49:21.974Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:23.240Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:24.473Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:24.916Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/61b4f7ed-2a7a-4842-a726-13d185ccd254"
+  },
+  {
+    "t": "2026-12-23T17:49:24.967Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/229e3d57-fca7-4c59-a0db-de28f50df7ce"
+  },
+  {
+    "t": "2026-12-23T17:49:25.549Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:28.004Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/229e3d57-fca7-4c59-a0db-de28f50df7ce"
+  },
+  {
+    "t": "2026-12-23T17:49:28.032Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/61b4f7ed-2a7a-4842-a726-13d185ccd254"
+  },
+  {
+    "t": "2026-12-23T17:49:28.059Z",
+    "k": "progress",
+    "v": {
+      "s": "Running · 51 of 100 done",
+      "rssMB": 7296
+    }
+  },
+  {
+    "t": "2026-12-23T17:49:28.287Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:29.548Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:29.810Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:30.770Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/a3ac3ed7-a436-42d3-b1a0-977c6f1125a3"
+  },
+  {
+    "t": "2026-12-23T17:49:30.811Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/8e6f8967-d1d0-42d5-9a7a-8ba257eb3846"
+  },
+  {
+    "t": "2026-12-23T17:49:31.854Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:33.718Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/8e6f8967-d1d0-42d5-9a7a-8ba257eb3846"
+  },
+  {
+    "t": "2026-12-23T17:49:33.734Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/a3ac3ed7-a436-42d3-b1a0-977c6f1125a3"
+  },
+  {
+    "t": "2026-12-23T17:49:33.992Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:35.259Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:36.116Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:37.441Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/940d72d6-a68b-4724-877f-8bd2ad8a986b"
+  },
+  {
+    "t": "2026-12-23T17:49:37.499Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/a9b6f6d9-eeb9-4111-9659-80f75d66ef83"
+  },
+  {
+    "t": "2026-12-23T17:49:37.520Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:40.401Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/a9b6f6d9-eeb9-4111-9659-80f75d66ef83"
+  },
+  {
+    "t": "2026-12-23T17:49:40.423Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/940d72d6-a68b-4724-877f-8bd2ad8a986b"
+  },
+  {
+    "t": "2026-12-23T17:49:40.681Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:41.880Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:41.884Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:44.147Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:44.840Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0cb44f2f-6a51-4b5c-96ff-074190524a06"
+  },
+  {
+    "t": "2026-12-23T17:49:44.902Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7b0966b8-ddbe-4cc3-8339-86be0bc7637b"
+  },
+  {
+    "t": "2026-12-23T17:49:47.788Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7b0966b8-ddbe-4cc3-8339-86be0bc7637b"
+  },
+  {
+    "t": "2026-12-23T17:49:47.819Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0cb44f2f-6a51-4b5c-96ff-074190524a06"
+  },
+  {
+    "t": "2026-12-23T17:49:48.090Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:48.409Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:49.355Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:50.640Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/12c21155-4111-4592-855f-2fa91709a59a"
+  },
+  {
+    "t": "2026-12-23T17:49:50.695Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/911c6bc1-c77b-4053-9732-8beae851fd14"
+  },
+  {
+    "t": "2026-12-23T17:49:51.644Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:53.855Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/911c6bc1-c77b-4053-9732-8beae851fd14"
+  },
+  {
+    "t": "2026-12-23T17:49:53.874Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/12c21155-4111-4592-855f-2fa91709a59a"
+  },
+  {
+    "t": "2026-12-23T17:49:54.131Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:55.393Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:55.909Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:49:56.758Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ea326fea-0e50-49b7-a086-c5f474e24177"
+  },
+  {
+    "t": "2026-12-23T17:49:56.820Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/38d28fd7-1bc9-444f-aff8-d88ad0707bf1"
+  },
+  {
+    "t": "2026-12-23T17:49:57.675Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:49:59.792Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/38d28fd7-1bc9-444f-aff8-d88ad0707bf1"
+  },
+  {
+    "t": "2026-12-23T17:49:59.818Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ea326fea-0e50-49b7-a086-c5f474e24177"
+  },
+  {
+    "t": "2026-12-23T17:50:00.082Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:01.350Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:01.935Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:03.162Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/317c3505-74fc-4dae-92b9-9b986d69e057"
+  },
+  {
+    "t": "2026-12-23T17:50:03.214Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ae3a2839-8548-4eac-b842-04ec3ce85181"
+  },
+  {
+    "t": "2026-12-23T17:50:03.652Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:06.931Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ae3a2839-8548-4eac-b842-04ec3ce85181"
+  },
+  {
+    "t": "2026-12-23T17:50:06.943Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/317c3505-74fc-4dae-92b9-9b986d69e057"
+  },
+  {
+    "t": "2026-12-23T17:50:07.207Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:07.912Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:08.469Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:10.730Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:10.917Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/881e317f-ae8d-4add-a196-44f0cd8f8764"
+  },
+  {
+    "t": "2026-12-23T17:50:10.974Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/09af7123-b566-44ee-ae0c-2ec882aa4b24"
+  },
+  {
+    "t": "2026-12-23T17:50:14.493Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/09af7123-b566-44ee-ae0c-2ec882aa4b24"
+  },
+  {
+    "t": "2026-12-23T17:50:14.516Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/881e317f-ae8d-4add-a196-44f0cd8f8764"
+  },
+  {
+    "t": "2026-12-23T17:50:14.653Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:14.954Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:15.664Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:17.490Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/5fedd48a-32e9-42ac-a8bb-dac8cdac1de7"
+  },
+  {
+    "t": "2026-12-23T17:50:17.550Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d49fa57c-7ee7-432f-974b-744c1cdd4774"
+  },
+  {
+    "t": "2026-12-23T17:50:17.717Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:20.315Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d49fa57c-7ee7-432f-974b-744c1cdd4774"
+  },
+  {
+    "t": "2026-12-23T17:50:20.337Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/5fedd48a-32e9-42ac-a8bb-dac8cdac1de7"
+  },
+  {
+    "t": "2026-12-23T17:50:20.596Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:21.858Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:21.934Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:23.297Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1d5d2240-7ef3-4101-9e48-5be0111a3dbc"
+  },
+  {
+    "t": "2026-12-23T17:50:23.342Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/6c5b906d-3682-4a59-adf5-a40cb3c6335d"
+  },
+  {
+    "t": "2026-12-23T17:50:23.908Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:26.492Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/6c5b906d-3682-4a59-adf5-a40cb3c6335d"
+  },
+  {
+    "t": "2026-12-23T17:50:26.514Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1d5d2240-7ef3-4101-9e48-5be0111a3dbc"
+  },
+  {
+    "t": "2026-12-23T17:50:26.525Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:27.787Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:28.168Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:30.049Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:30.347Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/abe8c72d-96ba-4ab7-ba21-b1d2e7b2a395"
+  },
+  {
+    "t": "2026-12-23T17:50:30.401Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/40a1e215-bdba-449c-9962-99f692563438"
+  },
+  {
+    "t": "2026-12-23T17:50:33.969Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/40a1e215-bdba-449c-9962-99f692563438"
+  },
+  {
+    "t": "2026-12-23T17:50:33.979Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/abe8c72d-96ba-4ab7-ba21-b1d2e7b2a395"
+  },
+  {
+    "t": "2026-12-23T17:50:34.236Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:34.311Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:35.498Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:37.192Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/dc529e89-0448-4c68-9d6d-a532a2ee6555"
+  },
+  {
+    "t": "2026-12-23T17:50:37.282Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1256b487-b7bc-4f1f-afa0-1774465b910e"
+  },
+  {
+    "t": "2026-12-23T17:50:37.812Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:40.766Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1256b487-b7bc-4f1f-afa0-1774465b910e"
+  },
+  {
+    "t": "2026-12-23T17:50:40.785Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/dc529e89-0448-4c68-9d6d-a532a2ee6555"
+  },
+  {
+    "t": "2026-12-23T17:50:41.043Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:42.072Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:42.303Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:44.503Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/08d5f727-5ae7-445d-9dae-68c0350ccfb2"
+  },
+  {
+    "t": "2026-12-23T17:50:44.558Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/2d937cb5-467e-411a-a1aa-d1077e90c4e6"
+  },
+  {
+    "t": "2026-12-23T17:50:44.565Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:48.097Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/2d937cb5-467e-411a-a1aa-d1077e90c4e6"
+  },
+  {
+    "t": "2026-12-23T17:50:48.103Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/08d5f727-5ae7-445d-9dae-68c0350ccfb2"
+  },
+  {
+    "t": "2026-12-23T17:50:48.363Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:48.825Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:49.623Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:51.313Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/2468cc87-1ef3-469f-ad54-4ad9fec440db"
+  },
+  {
+    "t": "2026-12-23T17:50:51.368Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1fb521cc-c4e3-4506-8a63-fd6e6e4cbb5a"
+  },
+  {
+    "t": "2026-12-23T17:50:51.914Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:54.547Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1fb521cc-c4e3-4506-8a63-fd6e6e4cbb5a"
+  },
+  {
+    "t": "2026-12-23T17:50:54.562Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/2468cc87-1ef3-469f-ad54-4ad9fec440db"
+  },
+  {
+    "t": "2026-12-23T17:50:54.920Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:56.178Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:50:56.276Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:50:58.093Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0def160e-011e-4311-841f-1c4c05c6d9ae"
+  },
+  {
+    "t": "2026-12-23T17:50:58.141Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/357a3fdb-dd0b-40e6-b106-786f6a86fb5b"
+  },
+  {
+    "t": "2026-12-23T17:50:58.575Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:01.492Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/357a3fdb-dd0b-40e6-b106-786f6a86fb5b"
+  },
+  {
+    "t": "2026-12-23T17:51:01.514Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0def160e-011e-4311-841f-1c4c05c6d9ae"
+  },
+  {
+    "t": "2026-12-23T17:51:01.775Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:02.839Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:03.037Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:05.301Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:05.620Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/3add2520-c149-43bd-a8ce-5fc83f4cf339"
+  },
+  {
+    "t": "2026-12-23T17:51:05.677Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/90f67359-a9da-4d42-a24e-1d1f16cd7f4c"
+  },
+  {
+    "t": "2026-12-23T17:51:09.600Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:09.622Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/90f67359-a9da-4d42-a24e-1d1f16cd7f4c"
+  },
+  {
+    "t": "2026-12-23T17:51:09.665Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/3add2520-c149-43bd-a8ce-5fc83f4cf339"
+  },
+  {
+    "t": "2026-12-23T17:51:09.987Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:11.250Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:13.511Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:13.748Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d5a326b2-ac3b-4b42-a961-d983ce7aff6a"
+  },
+  {
+    "t": "2026-12-23T17:51:13.820Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/401da2ec-2603-400f-b88f-0c711b4bdf1f"
+  },
+  {
+    "t": "2026-12-23T17:51:17.637Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/401da2ec-2603-400f-b88f-0c711b4bdf1f"
+  },
+  {
+    "t": "2026-12-23T17:51:17.654Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d5a326b2-ac3b-4b42-a961-d983ce7aff6a"
+  },
+  {
+    "t": "2026-12-23T17:51:17.786Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:17.887Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:18.899Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:20.913Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:21.424Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/bd4e1740-f283-4a40-ad0e-5c7769115f1c"
+  },
+  {
+    "t": "2026-12-23T17:51:21.488Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/13976dd6-5895-43b5-8799-f159ad93ee96"
+  },
+  {
+    "t": "2026-12-23T17:51:25.064Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/13976dd6-5895-43b5-8799-f159ad93ee96"
+  },
+  {
+    "t": "2026-12-23T17:51:25.090Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/bd4e1740-f283-4a40-ad0e-5c7769115f1c"
+  },
+  {
+    "t": "2026-12-23T17:51:25.189Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:25.238Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:26.509Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:28.090Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ad118f81-2b29-4037-b687-f90d1fd4c6d8"
+  },
+  {
+    "t": "2026-12-23T17:51:28.151Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/333947b2-ec7e-4ce1-9175-13a3578194a4"
+  },
+  {
+    "t": "2026-12-23T17:51:28.787Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:31.444Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/333947b2-ec7e-4ce1-9175-13a3578194a4"
+  },
+  {
+    "t": "2026-12-23T17:51:31.461Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ad118f81-2b29-4037-b687-f90d1fd4c6d8"
+  },
+  {
+    "t": "2026-12-23T17:51:31.715Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:32.977Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:32.989Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:34.623Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/042b09ac-cbba-458f-9b9b-41b92efd60c6"
+  },
+  {
+    "t": "2026-12-23T17:51:34.686Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b89cdb93-df44-4a37-86dd-9781829b8fb9"
+  },
+  {
+    "t": "2026-12-23T17:51:34.990Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:37.646Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b89cdb93-df44-4a37-86dd-9781829b8fb9"
+  },
+  {
+    "t": "2026-12-23T17:51:37.672Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/042b09ac-cbba-458f-9b9b-41b92efd60c6"
+  },
+  {
+    "t": "2026-12-23T17:51:37.679Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:38.941Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:39.251Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:41.037Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/c5b5be4a-c41b-47eb-ab98-799f8987ff1d"
+  },
+  {
+    "t": "2026-12-23T17:51:41.101Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/6048ba94-180a-4518-b70b-e2995ee6d07c"
+  },
+  {
+    "t": "2026-12-23T17:51:41.216Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:44.684Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/6048ba94-180a-4518-b70b-e2995ee6d07c"
+  },
+  {
+    "t": "2026-12-23T17:51:44.701Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/c5b5be4a-c41b-47eb-ab98-799f8987ff1d"
+  },
+  {
+    "t": "2026-12-23T17:51:44.956Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:45.474Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:46.218Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:48.484Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:48.582Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/8853232f-5d3a-40bd-8c29-6f557e8b44e2"
+  },
+  {
+    "t": "2026-12-23T17:51:48.654Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/dedd4e66-ad74-476a-b124-6f45ec6bed95"
+  },
+  {
+    "t": "2026-12-23T17:51:51.973Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/dedd4e66-ad74-476a-b124-6f45ec6bed95"
+  },
+  {
+    "t": "2026-12-23T17:51:51.995Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/8853232f-5d3a-40bd-8c29-6f557e8b44e2"
+  },
+  {
+    "t": "2026-12-23T17:51:52.254Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:52.744Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:51:53.516Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:54.941Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/947f1d96-9939-4039-a873-bd59a1db8974"
+  },
+  {
+    "t": "2026-12-23T17:51:54.997Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e21843cf-de65-4ed8-827a-b8dd77323e04"
+  },
+  {
+    "t": "2026-12-23T17:51:55.819Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:58.213Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e21843cf-de65-4ed8-827a-b8dd77323e04"
+  },
+  {
+    "t": "2026-12-23T17:51:58.227Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/947f1d96-9939-4039-a873-bd59a1db8974"
+  },
+  {
+    "t": "2026-12-23T17:51:58.483Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:59.684Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:51:59.829Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:00.388Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3225/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-23T17:52:00.553Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3225/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-23T17:52:01.694Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:04.898Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/946b45ee-d69e-4abf-9e10-bfe3aa657591"
+  },
+  {
+    "t": "2026-12-23T17:52:04.960Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/72e31518-2535-4ccf-8c47-254379209e27"
+  },
+  {
+    "t": "2026-12-23T17:52:06.002Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:08.310Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/72e31518-2535-4ccf-8c47-254379209e27"
+  },
+  {
+    "t": "2026-12-23T17:52:08.345Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/946b45ee-d69e-4abf-9e10-bfe3aa657591"
+  },
+  {
+    "t": "2026-12-23T17:52:08.602Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:09.863Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:12.036Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b4426402-d813-4a54-8dca-2e816d597aa1"
+  },
+  {
+    "t": "2026-12-23T17:52:12.105Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/65dc8916-52a8-4c55-9c1d-b95c481439ad"
+  },
+  {
+    "t": "2026-12-23T17:52:12.126Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:15.339Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/65dc8916-52a8-4c55-9c1d-b95c481439ad"
+  },
+  {
+    "t": "2026-12-23T17:52:15.353Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b4426402-d813-4a54-8dca-2e816d597aa1"
+  },
+  {
+    "t": "2026-12-23T17:52:15.611Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:16.389Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:16.875Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:18.776Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/69e7b9ad-8e5f-42bf-8c6c-c32bc8bbe662"
+  },
+  {
+    "t": "2026-12-23T17:52:18.852Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/8e9a79b6-5211-49b3-a6c1-2389cdc221dd"
+  },
+  {
+    "t": "2026-12-23T17:52:19.154Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:21.965Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/8e9a79b6-5211-49b3-a6c1-2389cdc221dd"
+  },
+  {
+    "t": "2026-12-23T17:52:21.977Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/69e7b9ad-8e5f-42bf-8c6c-c32bc8bbe662"
+  },
+  {
+    "t": "2026-12-23T17:52:22.235Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:23.413Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:23.438Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:25.418Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/07861965-35b8-4280-8fbc-288b0164af06"
+  },
+  {
+    "t": "2026-12-23T17:52:25.466Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/21d721d8-2bd2-4f49-9276-017596dc433b"
+  },
+  {
+    "t": "2026-12-23T17:52:25.472Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:28.513Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/21d721d8-2bd2-4f49-9276-017596dc433b"
+  },
+  {
+    "t": "2026-12-23T17:52:28.526Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/07861965-35b8-4280-8fbc-288b0164af06"
+  },
+  {
+    "t": "2026-12-23T17:52:28.529Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:29.368Z",
+    "k": "progress",
+    "v": {
+      "s": "Running · 77 of 100 done",
+      "rssMB": 8840
+    }
+  },
+  {
+    "t": "2026-12-23T17:52:29.731Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:29.791Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:31.746Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/bf3f1149-df98-4e3e-a7b8-7d9e7a57c36c"
+  },
+  {
+    "t": "2026-12-23T17:52:31.797Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/77daf63a-89f7-4645-8cb1-99d34b02b1c6"
+  },
+  {
+    "t": "2026-12-23T17:52:32.198Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:34.999Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/77daf63a-89f7-4645-8cb1-99d34b02b1c6"
+  },
+  {
+    "t": "2026-12-23T17:52:35.013Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/bf3f1149-df98-4e3e-a7b8-7d9e7a57c36c"
+  },
+  {
+    "t": "2026-12-23T17:52:35.271Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:36.459Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:36.531Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:38.056Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/36c43a44-09ec-4b50-b00c-63282650eb55"
+  },
+  {
+    "t": "2026-12-23T17:52:38.111Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/677e195d-11b0-41ad-a5b1-541cbc5822e2"
+  },
+  {
+    "t": "2026-12-23T17:52:38.813Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:41.469Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/677e195d-11b0-41ad-a5b1-541cbc5822e2"
+  },
+  {
+    "t": "2026-12-23T17:52:41.480Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/36c43a44-09ec-4b50-b00c-63282650eb55"
+  },
+  {
+    "t": "2026-12-23T17:52:41.735Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:42.994Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:43.074Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:45.219Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/20dcd6a5-ed3a-4255-a59b-be823a6be00d"
+  },
+  {
+    "t": "2026-12-23T17:52:45.285Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:45.298Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/5fb37d51-e994-4a50-a21b-6ede6c4bb0b0"
+  },
+  {
+    "t": "2026-12-23T17:52:49.318Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/5fb37d51-e994-4a50-a21b-6ede6c4bb0b0"
+  },
+  {
+    "t": "2026-12-23T17:52:49.331Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/20dcd6a5-ed3a-4255-a59b-be823a6be00d"
+  },
+  {
+    "t": "2026-12-23T17:52:49.573Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:49.586Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:50.847Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:52.705Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ee71d1e2-89f2-410a-a494-164e7b0f3bcb"
+  },
+  {
+    "t": "2026-12-23T17:52:52.757Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/543ce091-cd81-49f9-afe5-fb733d8d1a9b"
+  },
+  {
+    "t": "2026-12-23T17:52:53.120Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:56.064Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/543ce091-cd81-49f9-afe5-fb733d8d1a9b"
+  },
+  {
+    "t": "2026-12-23T17:52:56.073Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ee71d1e2-89f2-410a-a494-164e7b0f3bcb"
+  },
+  {
+    "t": "2026-12-23T17:52:56.438Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:57.382Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:52:57.698Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:52:59.092Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/cda551be-2144-45b5-8926-5aa7df3f9b32"
+  },
+  {
+    "t": "2026-12-23T17:52:59.142Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e5e0d94c-09df-4fb5-8eb5-deb15a84dcb1"
+  },
+  {
+    "t": "2026-12-23T17:52:59.992Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:02.384Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e5e0d94c-09df-4fb5-8eb5-deb15a84dcb1"
+  },
+  {
+    "t": "2026-12-23T17:53:02.397Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/cda551be-2144-45b5-8926-5aa7df3f9b32"
+  },
+  {
+    "t": "2026-12-23T17:53:02.653Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:03.912Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:04.258Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:05.792Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7a190861-843f-4ad8-9c86-9c6a18f976fc"
+  },
+  {
+    "t": "2026-12-23T17:53:05.840Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/a0f11729-cf23-418b-bb61-746f50378e67"
+  },
+  {
+    "t": "2026-12-23T17:53:06.231Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:08.770Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/a0f11729-cf23-418b-bb61-746f50378e67"
+  },
+  {
+    "t": "2026-12-23T17:53:08.808Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7a190861-843f-4ad8-9c86-9c6a18f976fc"
+  },
+  {
+    "t": "2026-12-23T17:53:09.108Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:10.368Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:10.446Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:11.792Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ad4f7661-080b-454e-9777-137cbc512dbf"
+  },
+  {
+    "t": "2026-12-23T17:53:11.870Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1dda5946-fe8c-4863-96a0-91fcc56a5f86"
+  },
+  {
+    "t": "2026-12-23T17:53:12.394Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:14.975Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1dda5946-fe8c-4863-96a0-91fcc56a5f86"
+  },
+  {
+    "t": "2026-12-23T17:53:15.002Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ad4f7661-080b-454e-9777-137cbc512dbf"
+  },
+  {
+    "t": "2026-12-23T17:53:15.007Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:16.269Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:16.656Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:17.835Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/62c34c39-339d-4172-9716-1f79731ec4a3"
+  },
+  {
+    "t": "2026-12-23T17:53:17.881Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/d2eeeca8-10bc-4365-82d5-2aafed14969f"
+  },
+  {
+    "t": "2026-12-23T17:53:18.546Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:20.584Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/d2eeeca8-10bc-4365-82d5-2aafed14969f"
+  },
+  {
+    "t": "2026-12-23T17:53:20.615Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/62c34c39-339d-4172-9716-1f79731ec4a3"
+  },
+  {
+    "t": "2026-12-23T17:53:20.872Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:22.133Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:22.823Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:23.371Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/8551d79f-e457-48f3-93ca-0ef68ab26bc9"
+  },
+  {
+    "t": "2026-12-23T17:53:23.420Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/53c35e86-6c9b-472b-bc7f-95bec162b740"
+  },
+  {
+    "t": "2026-12-23T17:53:24.440Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:26.234Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/53c35e86-6c9b-472b-bc7f-95bec162b740"
+  },
+  {
+    "t": "2026-12-23T17:53:26.259Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/8551d79f-e457-48f3-93ca-0ef68ab26bc9"
+  },
+  {
+    "t": "2026-12-23T17:53:26.598Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:27.875Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:28.747Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:29.164Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/2f47a6f7-8d12-423c-9700-8e074162fbfd"
+  },
+  {
+    "t": "2026-12-23T17:53:29.221Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/41d17ba4-f215-4693-aa6a-bca831c0f3cc"
+  },
+  {
+    "t": "2026-12-23T17:53:30.161Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:32.389Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/41d17ba4-f215-4693-aa6a-bca831c0f3cc"
+  },
+  {
+    "t": "2026-12-23T17:53:32.401Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/2f47a6f7-8d12-423c-9700-8e074162fbfd"
+  },
+  {
+    "t": "2026-12-23T17:53:32.659Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:33.921Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:34.422Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:35.062Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/73bae98c-a272-4076-ae7a-61318f45fa1b"
+  },
+  {
+    "t": "2026-12-23T17:53:35.123Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/00ae3336-06f8-4e52-8fc5-a3146873ceab"
+  },
+  {
+    "t": "2026-12-23T17:53:36.218Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:38.209Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/00ae3336-06f8-4e52-8fc5-a3146873ceab"
+  },
+  {
+    "t": "2026-12-23T17:53:38.227Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/73bae98c-a272-4076-ae7a-61318f45fa1b"
+  },
+  {
+    "t": "2026-12-23T17:53:38.486Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:39.750Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:40.494Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:41.754Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/0da95317-7bef-4c60-8889-f7299a68c202"
+  },
+  {
+    "t": "2026-12-23T17:53:41.831Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/40cbe3fe-1d8f-4db8-bd43-282dcc79249b"
+  },
+  {
+    "t": "2026-12-23T17:53:42.124Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:45.281Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/40cbe3fe-1d8f-4db8-bd43-282dcc79249b"
+  },
+  {
+    "t": "2026-12-23T17:53:45.293Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/0da95317-7bef-4c60-8889-f7299a68c202"
+  },
+  {
+    "t": "2026-12-23T17:53:45.560Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:46.385Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:46.822Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:49.085Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:49.295Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/bd42aa69-48ee-4ada-9bf5-84ccbef5d03f"
+  },
+  {
+    "t": "2026-12-23T17:53:49.382Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/76ed1d98-4a9d-4527-b595-dac514647591"
+  },
+  {
+    "t": "2026-12-23T17:53:52.941Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/76ed1d98-4a9d-4527-b595-dac514647591"
+  },
+  {
+    "t": "2026-12-23T17:53:52.951Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/bd42aa69-48ee-4ada-9bf5-84ccbef5d03f"
+  },
+  {
+    "t": "2026-12-23T17:53:53.208Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:53.296Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:53:54.218Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:56.228Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:53:56.631Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/984a0296-32fc-43a0-b97f-b66d94785fe6"
+  },
+  {
+    "t": "2026-12-23T17:53:56.680Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/028b5776-8723-4d62-89ff-60ff608d4d63"
+  },
+  {
+    "t": "2026-12-23T17:53:59.420Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/028b5776-8723-4d62-89ff-60ff608d4d63"
+  },
+  {
+    "t": "2026-12-23T17:53:59.428Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/984a0296-32fc-43a0-b97f-b66d94785fe6"
+  },
+  {
+    "t": "2026-12-23T17:53:59.688Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:00.489Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:00.950Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:03.210Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:03.293Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e6e6f550-eebf-4d0b-b2b7-25d657778ea4"
+  },
+  {
+    "t": "2026-12-23T17:54:03.354Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/65f901f0-e79a-4d78-8294-48c3ff0525d1"
+  },
+  {
+    "t": "2026-12-23T17:54:05.907Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/65f901f0-e79a-4d78-8294-48c3ff0525d1"
+  },
+  {
+    "t": "2026-12-23T17:54:05.930Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e6e6f550-eebf-4d0b-b2b7-25d657778ea4"
+  },
+  {
+    "t": "2026-12-23T17:54:06.186Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:07.447Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:07.481Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:09.711Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:09.960Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/b0ce53b6-e177-4869-973d-aa21187687c0"
+  },
+  {
+    "t": "2026-12-23T17:54:10.015Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/1caaf200-dc96-4340-8dd8-d656f649b395"
+  },
+  {
+    "t": "2026-12-23T17:54:13.940Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:13.962Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/1caaf200-dc96-4340-8dd8-d656f649b395"
+  },
+  {
+    "t": "2026-12-23T17:54:13.997Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/b0ce53b6-e177-4869-973d-aa21187687c0"
+  },
+  {
+    "t": "2026-12-23T17:54:14.301Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:15.563Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:17.823Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:18.297Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/63adf6ae-1864-4896-8688-13bbe22b0c75"
+  },
+  {
+    "t": "2026-12-23T17:54:18.367Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/4c4bd5ad-b219-4615-ba06-2c226144ac8f"
+  },
+  {
+    "t": "2026-12-23T17:54:21.632Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/4c4bd5ad-b219-4615-ba06-2c226144ac8f"
+  },
+  {
+    "t": "2026-12-23T17:54:21.644Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/63adf6ae-1864-4896-8688-13bbe22b0c75"
+  },
+  {
+    "t": "2026-12-23T17:54:21.901Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:22.073Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:22.913Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:24.415Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/60d5833a-593f-4804-92fe-a7632786744d"
+  },
+  {
+    "t": "2026-12-23T17:54:24.458Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/4bf21e50-896c-4418-91ce-7b72d519b5c3"
+  },
+  {
+    "t": "2026-12-23T17:54:24.993Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:27.292Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/4bf21e50-896c-4418-91ce-7b72d519b5c3"
+  },
+  {
+    "t": "2026-12-23T17:54:27.326Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/60d5833a-593f-4804-92fe-a7632786744d"
+  },
+  {
+    "t": "2026-12-23T17:54:27.582Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:28.842Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:29.254Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:30.200Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/4f9d3e03-2e7f-49e1-aad7-d9d579dea05c"
+  },
+  {
+    "t": "2026-12-23T17:54:30.252Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/4af8f01e-175d-4d86-9ae3-a86304080d99"
+  },
+  {
+    "t": "2026-12-23T17:54:31.122Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:33.158Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/4af8f01e-175d-4d86-9ae3-a86304080d99"
+  },
+  {
+    "t": "2026-12-23T17:54:33.173Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/4f9d3e03-2e7f-49e1-aad7-d9d579dea05c"
+  },
+  {
+    "t": "2026-12-23T17:54:33.429Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:34.691Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:35.383Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:36.755Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/7805e0ff-87ec-4f3b-9f4a-ed35fff7f419"
+  },
+  {
+    "t": "2026-12-23T17:54:36.803Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/cb7035a4-0eaf-4b46-b05b-b48f347b0e15"
+  },
+  {
+    "t": "2026-12-23T17:54:37.007Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:39.819Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/cb7035a4-0eaf-4b46-b05b-b48f347b0e15"
+  },
+  {
+    "t": "2026-12-23T17:54:39.834Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/7805e0ff-87ec-4f3b-9f4a-ed35fff7f419"
+  },
+  {
+    "t": "2026-12-23T17:54:40.091Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:41.268Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:41.454Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:43.205Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/e92c61bb-096f-4f6f-ac04-37297107ceac"
+  },
+  {
+    "t": "2026-12-23T17:54:43.256Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/5924188a-8031-439e-8ba3-3fd6d2fb420d"
+  },
+  {
+    "t": "2026-12-23T17:54:43.806Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:46.331Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/5924188a-8031-439e-8ba3-3fd6d2fb420d"
+  },
+  {
+    "t": "2026-12-23T17:54:46.354Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/e92c61bb-096f-4f6f-ac04-37297107ceac"
+  },
+  {
+    "t": "2026-12-23T17:54:46.611Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:47.871Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:48.068Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-23T17:54:49.414Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/84645db0-aab9-40db-bad1-bf24d99380be"
+  },
+  {
+    "t": "2026-12-23T17:54:49.464Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3225/ef9f95d4-617f-494a-b16d-2b1345368d8d"
+  },
+  {
+    "t": "2026-12-23T17:54:50.166Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:52.413Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/ef9f95d4-617f-494a-b16d-2b1345368d8d"
+  },
+  {
+    "t": "2026-12-23T17:54:52.426Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3225/84645db0-aab9-40db-bad1-bf24d99380be"
+  },
+  {
+    "t": "2026-12-23T17:54:52.784Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3225/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-23T17:54:53.036Z",
+    "k": "finished",
+    "v": "Finished · 100 of 100 done"
+  },
+  {
+    "t": "2026-12-23T17:54:53.148Z",
+    "k": "stats",
+    "v": "85 made now · 6.7 s per video · render 3.5 s · speech 3.1 s · speech cache 0/86 hits · peak page memory 256 MB · elapsed 9.5 min"
+  },
+  {
+    "t": "2026-12-23T17:54:54.082Z",
+    "k": "zip",
+    "v": {
+      "entries": 102,
+      "mp4s": 100,
+      "unzipOk": true,
+      "bytes": 15426465
+    }
+  }
+]

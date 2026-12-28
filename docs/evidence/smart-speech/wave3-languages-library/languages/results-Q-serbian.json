@@ -1,0 +1,51 @@
+{
+  "row": "Serbian",
+  "language": "sr",
+  "provider": "piper",
+  "voice": "sr_RS-serbski_institut-medium",
+  "text": "Здраво Алекс, овај видео је направљен само за тебе.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "sr_RS-serbski_institut-medium",
+    "language": "sr",
+    "mode": "wasm",
+    "at": 1797511145938
+  },
+  "generatedSec": 12.571,
+  "previewDurationSec": 5.08517,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Здраво Алекс овај видео је направљен само",
+    "за тебе"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.6,
+    "maxDb": -7.3
+  },
+  "whisper": {
+    "heard": "zdravo Alex uaj video je napravjen samo za tebe.",
+    "similarity": 0.88,
+    "matrixSimilarity": 0.9
+  },
+  "ocr": {
+    "lang": "srp",
+    "frames": {
+      "frame-0.png": "Уоиг регзопан7еа м1аео ргемтеми 5ејест а м1део ог таде То ргемјеу/ уоиг бгапатта ЗДРАВО АЛЕКС ОВАЈ ВИДЕО ЈЕ НАПРАВЉЕН САМО",
+      "frame-1.png": "Уоиг регвопа!7еа м1део ргемтјеми 5ејест а м1део ог таде То ргемјеу/ уоиг бгапатта ЗА ТЕБЕ"
+    },
+    "letterRecall": 1
+  }
+}

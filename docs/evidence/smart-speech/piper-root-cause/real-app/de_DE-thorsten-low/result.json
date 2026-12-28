@@ -1,0 +1,47 @@
+{
+  "voice": "de_DE-thorsten-low",
+  "lang": "de",
+  "line": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
+  "genSeconds": 6.123,
+  "preview": {
+    "duration": 4.208,
+    "mean": -24.1,
+    "max": -9.3
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "de_DE-thorsten-low",
+        "language": "de",
+        "mode": "wasm",
+        "at": 1797448479430
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -26.9,
+    "max": -9.3
+  },
+  "whisper": {
+    "lang": "v__de",
+    "similarity": 0.88,
+    "expected": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
+    "heard": "Hallo Alex, dieses Video wurde nur für die und ab zero fingen gemacht.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

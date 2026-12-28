@@ -20,7 +20,11 @@ const changed = new Set(git('diff', '--name-only', mergeBase, 'HEAD').split('\n'
 const addedFiles = new Set(git('diff', '--name-only', '--diff-filter=A', mergeBase, 'HEAD').split('\n').filter(Boolean))
 const gating = tracked.map((f) => ({ file: f, changedVsBase: changed.has(f) && !addedFiles.has(f), addedVsBase: addedFiles.has(f) }))
 // Files that import a gating module and are changed
-const importers = [...changed].filter((f) => /\.(tsx?|jsx?|mjs)$/.test(f) && fs.existsSync(f)).filter((f) => !/check-compat-scans\.mjs$/.test(f)).filter((f) => /(access\/entitlements|clerkEntitlements|SmartVideoAccess|apiRequireEntitlement)/.test(fs.readFileSync(f, 'utf8')))
+const GATING_USE = /(access\/entitlements|clerkEntitlements|SmartVideoAccess|apiRequireEntitlement|requireEntitlement)/
+// A changed file only counts when its own diff adds or removes a line that touches gating code. A file that merely
+// contains an unchanged entitlement import or call (for example TimelineEditorPage.jsx) is still flagged if that line changes.
+const touchesGating = (f) => git('diff', '-U0', mergeBase, 'HEAD', '--', f).split('\n').some((l) => (l.startsWith('+') || l.startsWith('-')) && !l.startsWith('+++') && !l.startsWith('---') && GATING_USE.test(l))
+const importers = [...changed].filter((f) => /\.(tsx?|jsx?|mjs)$/.test(f) && fs.existsSync(f)).filter((f) => !/check-compat-scans\.mjs$/.test(f)).filter((f) => GATING_USE.test(fs.readFileSync(f, 'utf8'))).filter(touchesGating)
 // Added lines
 const diff = git('diff', '-U0', mergeBase, 'HEAD', '--', '*.ts', '*.tsx', '*.js', '*.jsx', '*.mjs', ':!docs', ':!**/__tests__/**', ':!**/*.test.*')
 const NET = /\bfetch\s*\(|XMLHttpRequest|\baxios\b|\bWebSocket\b|sendBeacon|muapi|api\.openai|openai|anthropic|replicate\.|fal\.ai|elevenlabs|\/api\/|\/\.netlify\/functions/i

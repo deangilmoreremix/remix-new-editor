@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "loss__en",
+      "similarity": 1,
+      "expected": "The graphics card stopped, this line still plays.",
+      "heard": "The graphics card stopped. This line still plays."
+    }
+  ]
+}

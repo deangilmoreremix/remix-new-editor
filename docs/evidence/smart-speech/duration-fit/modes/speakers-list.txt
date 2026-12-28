@@ -1,0 +1,2 @@
+file '/home/user/remix-new-editor/.claude/worktrees/agent-aaf6610c589ef85a7/docs/evidence/smart-speech/duration-fit/modes/speakers-0-16k.wav'
+file '/home/user/remix-new-editor/.claude/worktrees/agent-aaf6610c589ef85a7/docs/evidence/smart-speech/duration-fit/modes/speakers-1-16k.wav'

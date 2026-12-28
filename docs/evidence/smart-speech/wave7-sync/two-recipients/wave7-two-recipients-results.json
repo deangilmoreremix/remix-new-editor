@@ -1,0 +1,529 @@
+{
+  "people": {
+    "A": {
+      "id": "A",
+      "first": "Sarah",
+      "business": "Brightside Dental",
+      "headline": "Smile brighter today",
+      "offer": "Free whitening kit",
+      "cta": "Book online today"
+    },
+    "B": {
+      "id": "B",
+      "first": "Marcus",
+      "business": "Redwood Roofing",
+      "headline": "Stronger roofs always",
+      "offer": "Free roof inspection",
+      "cta": "Call us tomorrow"
+    }
+  },
+  "results": {
+    "A": {
+      "video": "recipient-A.mp4",
+      "durations": {
+        "videoSec": 12,
+        "audioSec": 12.010667,
+        "formatSec": 12.010667,
+        "fps": "24/1"
+      },
+      "transcript": " Hi Sarah, welcome to Brightside Dental, Smile Brighter Today. Enjoy a free whitening kit book online today.",
+      "heard": [
+        {
+          "word": "Hi",
+          "startSec": 0.18,
+          "endSec": 0.46
+        },
+        {
+          "word": "Sarah,",
+          "startSec": 0.46,
+          "endSec": 0.68
+        },
+        {
+          "word": "welcome",
+          "startSec": 0.84,
+          "endSec": 1.06
+        },
+        {
+          "word": "to",
+          "startSec": 1.06,
+          "endSec": 1.22
+        },
+        {
+          "word": "Brightside",
+          "startSec": 1.22,
+          "endSec": 1.62
+        },
+        {
+          "word": "Dental,",
+          "startSec": 1.62,
+          "endSec": 1.96
+        },
+        {
+          "word": "Smile",
+          "startSec": 2.16,
+          "endSec": 2.42
+        },
+        {
+          "word": "Brighter",
+          "startSec": 2.42,
+          "endSec": 2.74
+        },
+        {
+          "word": "Today.",
+          "startSec": 2.74,
+          "endSec": 2.88
+        },
+        {
+          "word": "Enjoy",
+          "startSec": 3.16,
+          "endSec": 3.34
+        },
+        {
+          "word": "a",
+          "startSec": 3.34,
+          "endSec": 3.5
+        },
+        {
+          "word": "free",
+          "startSec": 3.5,
+          "endSec": 3.74
+        },
+        {
+          "word": "whitening",
+          "startSec": 3.74,
+          "endSec": 4.12
+        },
+        {
+          "word": "kit",
+          "startSec": 4.12,
+          "endSec": 4.4
+        },
+        {
+          "word": "book",
+          "startSec": 4.4,
+          "endSec": 4.68
+        },
+        {
+          "word": "online",
+          "startSec": 4.68,
+          "endSec": 5.06
+        },
+        {
+          "word": "today.",
+          "startSec": 5.06,
+          "endSec": 5.2
+        }
+      ],
+      "items": [
+        {
+          "label": "headline",
+          "word": "Smile",
+          "expectedText": "Smile brighter today",
+          "plannedSec": 2.07,
+          "heardSec": 2.16,
+          "firstVisibleSec": 2.16,
+          "ocrAfter": "Smile Brightside Dental Select a video or image to preview your branding SMILE BRIGHTER TODAY",
+          "ocrBefore": "Brightside Dental Select a video or image to preview your branding",
+          "notThereBefore": true,
+          "offsetSec": 0,
+          "shownAfter": true,
+          "plannedVsFirstVisibleSec": 0.09
+        },
+        {
+          "label": "offer",
+          "word": "Free",
+          "expectedText": "Free whitening kit",
+          "plannedSec": 3.43,
+          "heardSec": 3.5,
+          "firstVisibleSec": 3.17,
+          "ocrAfter": "Smile brighter today Brightside Dental Select a video or image to preview your branding ENJOY A FREE WHITENING KIT",
+          "ocrBefore": "Smile brighter today Brightside Dental Select a video or image to preview your branding",
+          "notThereBefore": true,
+          "offsetSec": -0.33,
+          "shownAfter": true,
+          "plannedVsFirstVisibleSec": -0.26
+        },
+        {
+          "label": "cta",
+          "word": "Book",
+          "expectedText": "Book online today",
+          "plannedSec": 4.3,
+          "heardSec": 4.4,
+          "firstVisibleSec": 4.4,
+          "ocrAfter": "Smile brighter today Brightside Dental Free whitening kit BOOK ONLINE TODAY",
+          "ocrBefore": "Smile brighter today Brightside Dental Free whitening kit ENJOY A FREE WHITENING KIT",
+          "notThereBefore": true,
+          "offsetSec": 0,
+          "shownAfter": true,
+          "plannedVsFirstVisibleSec": 0.1
+        }
+      ],
+      "sweepOcr": [
+        {
+          "t": 0.5,
+          "text": "Brightside Dental HI SARAH WELCOME TO BRIGHTSIDE DENTAL"
+        },
+        {
+          "t": 1.5,
+          "text": "Brightside Dental HI SARAH WELCOME TO BRIGHTSIDE DENTAL"
+        },
+        {
+          "t": 2.5,
+          "text": "Smile brighter today Brightside Dental Select a video or image to preview your branding SMILE BRIGHTER TODAY"
+        },
+        {
+          "t": 3.5,
+          "text": "Smile brighter today Brightside Dental Free whitening kit ENJOY A FREE WHITENING KIT"
+        },
+        {
+          "t": 4.5,
+          "text": "Smile brighter today Brightside Dental Free whitening kit BOOK ONLINE TODAY"
+        },
+        {
+          "t": 5.5,
+          "text": "Brightside Dental Select a video or image to preview your branding"
+        },
+        {
+          "t": 6.5,
+          "text": "Brightside Dental Select a video or image to preview your branding"
+        },
+        {
+          "t": 7.5,
+          "text": "Brightside Dental Select a video or image to preview your branding"
+        },
+        {
+          "t": 8.5,
+          "text": "Brightside Dental Select a video or image to preview your branding"
+        },
+        {
+          "t": 9.5,
+          "text": "Brightside Dental Select a video or image to preview your branding"
+        },
+        {
+          "t": 10.5,
+          "text": "Brightside Dental"
+        },
+        {
+          "t": 11.5,
+          "text": "Brightside Dental"
+        }
+      ],
+      "leaks": [],
+      "missingSpoken": [],
+      "avDriftSec": 0.011,
+      "planned": {
+        "headline": 2.07,
+        "offer": 3.43,
+        "cta": 4.3
+      },
+      "statusAfterAdd": "Added to the audio mix as a voiceover. Needs review: Narration is 0.24s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.35x (it is 1.25x now; faster than 1.4x starts to sound hurried). Or unlock the scene so it may run about 0.3s longer (the length is fixed now). Or shorten the line by about 5% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 3 on-screen items now appear when spoken: headline at 2.07 s, offer at 3.43 s, cta at 4.30 s."
+    },
+    "B": {
+      "video": "recipient-B.mp4",
+      "durations": {
+        "videoSec": 12,
+        "audioSec": 12.010667,
+        "formatSec": 12.010667,
+        "fps": "24/1"
+      },
+      "transcript": " Hi Marcus, welcome to Redwood Roofing. Stronger roofs always enjoy a free roof inspection. Call us tomorrow.",
+      "heard": [
+        {
+          "word": "Hi",
+          "startSec": 0.14,
+          "endSec": 0.42
+        },
+        {
+          "word": "Marcus,",
+          "startSec": 0.42,
+          "endSec": 0.68
+        },
+        {
+          "word": "welcome",
+          "startSec": 0.88,
+          "endSec": 1.08
+        },
+        {
+          "word": "to",
+          "startSec": 1.08,
+          "endSec": 1.22
+        },
+        {
+          "word": "Redwood",
+          "startSec": 1.22,
+          "endSec": 1.54
+        },
+        {
+          "word": "Roofing.",
+          "startSec": 1.54,
+          "endSec": 1.86
+        },
+        {
+          "word": "Stronger",
+          "startSec": 2.04,
+          "endSec": 2.34
+        },
+        {
+          "word": "roofs",
+          "startSec": 2.34,
+          "endSec": 2.74
+        },
+        {
+          "word": "always",
+          "startSec": 2.74,
+          "endSec": 3.24
+        },
+        {
+          "word": "enjoy",
+          "startSec": 3.24,
+          "endSec": 3.44
+        },
+        {
+          "word": "a",
+          "startSec": 3.44,
+          "endSec": 3.6
+        },
+        {
+          "word": "free",
+          "startSec": 3.6,
+          "endSec": 3.88
+        },
+        {
+          "word": "roof",
+          "startSec": 3.88,
+          "endSec": 4.44
+        },
+        {
+          "word": "inspection.",
+          "startSec": 4.44,
+          "endSec": 4.48
+        },
+        {
+          "word": "Call",
+          "startSec": 4.74,
+          "endSec": 4.94
+        },
+        {
+          "word": "us",
+          "startSec": 4.94,
+          "endSec": 5.24
+        },
+        {
+          "word": "tomorrow.",
+          "startSec": 5.24,
+          "endSec": 5.44
+        }
+      ],
+      "items": [
+        {
+          "label": "headline",
+          "word": "Stronger",
+          "expectedText": "Stronger roofs always",
+          "plannedSec": 2,
+          "heardSec": 2.04,
+          "firstVisibleSec": 2.12,
+          "ocrAfter": "Stronger Redwood Roofing Select a video or image to preview your branding STRONGER ROOFS ALWAYS",
+          "ocrBefore": "Stronger Redwood Roofing Select a video or image to preview your branding",
+          "notThereBefore": true,
+          "offsetSec": 0.08,
+          "shownAfter": true,
+          "plannedVsFirstVisibleSec": 0.12
+        },
+        {
+          "label": "offer",
+          "word": "Free",
+          "expectedText": "Free roof inspection",
+          "plannedSec": 3.53,
+          "heardSec": 3.6,
+          "firstVisibleSec": 3.35,
+          "ocrAfter": "Stronger roofs always Redwood Roofing ENJOY A FREE ROOF INSPECTION",
+          "ocrBefore": "Stronger roofs always Redwood Roofing Select a video or image to preview your branding",
+          "notThereBefore": true,
+          "offsetSec": -0.25,
+          "shownAfter": true,
+          "plannedVsFirstVisibleSec": -0.18
+        },
+        {
+          "label": "cta",
+          "word": "Call",
+          "expectedText": "Call us tomorrow",
+          "plannedSec": 4.63,
+          "heardSec": 4.74,
+          "firstVisibleSec": 4.74,
+          "ocrAfter": "Stronger roofs always Redwood Roofing Free roof inspection CALL US TOMORROW",
+          "ocrBefore": "Stronger roofs always Redwood Roofing Free roof inspection",
+          "notThereBefore": true,
+          "offsetSec": 0,
+          "shownAfter": true,
+          "plannedVsFirstVisibleSec": 0.11
+        }
+      ],
+      "sweepOcr": [
+        {
+          "t": 0.5,
+          "text": "Redwood Roofing HI MARCUS WELCOME TO REDWOOD ROOFING"
+        },
+        {
+          "t": 1.5,
+          "text": "Redwood Roofing HI MARCUS WELCOME TO REDWOOD ROOFING"
+        },
+        {
+          "t": 2.5,
+          "text": "Stronger roofs always Redwood Roofing Select a video or image to preview your branding STRONGER ROOFS ALWAYS"
+        },
+        {
+          "t": 3.5,
+          "text": "Stronger roofs always Redwood Roofing ENJOY A FREE ROOF INSPECTION"
+        },
+        {
+          "t": 4.5,
+          "text": "Stronger roofs always Redwood Roofing Free roof inspection ENJOY A FREE ROOF INSPECTION"
+        },
+        {
+          "t": 5.5,
+          "text": "Redwood Roofing Select a video or image to preview your branding"
+        },
+        {
+          "t": 6.5,
+          "text": "Redwood Roofing Select a video or image to preview your branding"
+        },
+        {
+          "t": 7.5,
+          "text": "Redwood Roofing Select a video or image to preview your branding"
+        },
+        {
+          "t": 8.5,
+          "text": "Redwood Roofing Select a video or image to preview your branding"
+        },
+        {
+          "t": 9.5,
+          "text": "Redwood Roofing Select a video or image to preview your branding"
+        },
+        {
+          "t": 10.5,
+          "text": "Redwood Roofing"
+        },
+        {
+          "t": 11.5,
+          "text": "Redwood Roofing"
+        }
+      ],
+      "leaks": [],
+      "missingSpoken": [],
+      "avDriftSec": 0.011,
+      "planned": {
+        "headline": 2,
+        "offer": 3.53,
+        "cta": 4.63
+      },
+      "statusAfterAdd": "Added to the audio mix as a voiceover. Needs review: Narration is 0.45s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.40x (it is 1.25x now; faster than 1.4x starts to sound hurried). Or unlock the scene so it may run about 0.5s longer (the length is fixed now). Or shorten the line by about 8% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 3 on-screen items now appear when spoken: headline at 2.00 s, offer at 3.53 s, cta at 4.63 s."
+    }
+  },
+  "paid": {
+    "total": 3964,
+    "hosts": [
+      "127.0.0.1:3281",
+      "cdn.jsdelivr.net",
+      "cdn.muapi.ai",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "us.aws.cdn.hf.co",
+      "www.remotion.pro"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "cdn.muapi.ai",
+      "www.remotion.pro"
+    ],
+    "ok": false
+  },
+  "log": [
+    {
+      "t": "2026-12-27T13:56:40.401Z",
+      "k": "A timing",
+      "v": "Timing verified (transcribed, confidence 0.84).\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+    },
+    {
+      "t": "2026-12-27T13:57:00.580Z",
+      "k": "A Add asked again",
+      "v": "Narration is 0.24s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.35x (it is 1."
+    },
+    {
+      "t": "2026-12-27T13:57:20.669Z",
+      "k": "A Add asked again",
+      "v": "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+    },
+    {
+      "t": "2026-12-27T13:57:30.701Z",
+      "k": "A status after Add",
+      "v": "Added to the audio mix as a voiceover. Needs review: Narration is 0.24s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.35x (it is 1.25x now; faster than 1.4x starts to sound hurried). Or unlock the scene so it may run about 0.3s longer (the length is fixed now). Or shorten the line by about 5% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 3 on-screen items now appear when spoken: headline at 2.07 s, offer at 3.43 s, cta at 4.30 s."
+    },
+    {
+      "t": "2026-12-27T13:57:30.703Z",
+      "k": "A planned cue times",
+      "v": {
+        "headline": 2.07,
+        "offer": 3.43,
+        "cta": 4.3
+      }
+    },
+    {
+      "t": "2026-12-27T13:58:31.406Z",
+      "k": "A measured",
+      "v": "{ \"durations\": { \"videoSec\": 12, \"audioSec\": 12.010667, \"formatSec\": 12.010667, \"fps\": \"24/1\" }, \"items\": [ { \"label\": \"headline\", \"heardSec\": 2.16, \"firstVisibleSec\": 2.16, \"offsetSec\": 0, \"shownAfter\": true, \"notThereBefore\": true, \"plannedVsFirstVisibleSec\": 0.09 }, { \"label\": \"offer\", \"heardSec\": 3.5, \"firstVisibleSec\": 3.17, \"offsetSec\": -0.33, \"shownAfter\": true, \"notThereBefore\": true, \"plannedVsFirstVisibleSec\": -0.26 }, { \"label\": \"cta\", \"heardSec\": 4.4, \"firstVisibleSec\": 4.4, \"offsetSec\": 0, \"shownAfter\": true, \"notThereBefore\": true, \"plannedVsFirstVisibleSec\": 0.1 } ], \"leaks\": [], \"missingSpoken\": [], \"transcript\": \" Hi Sarah, welcome to Brightside Dental, Smile Brighter Today. Enjoy a free whitening kit book online today.\" } "
+    },
+    {
+      "t": "2026-12-27T13:59:00.780Z",
+      "k": "B timing",
+      "v": "Timing verified (transcribed, confidence 0.90).\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+    },
+    {
+      "t": "2026-12-27T13:59:21.053Z",
+      "k": "B Add asked again",
+      "v": "Narration is 0.45s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.40x (it is 1."
+    },
+    {
+      "t": "2026-12-27T13:59:41.120Z",
+      "k": "B Add asked again",
+      "v": "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+    },
+    {
+      "t": "2026-12-27T13:59:52.650Z",
+      "k": "B status after Add",
+      "v": "Added to the audio mix as a voiceover. Needs review: Narration is 0.45s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.40x (it is 1.25x now; faster than 1.4x starts to sound hurried). Or unlock the scene so it may run about 0.5s longer (the length is fixed now). Or shorten the line by about 8% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 3 on-screen items now appear when spoken: headline at 2.00 s, offer at 3.53 s, cta at 4.63 s."
+    },
+    {
+      "t": "2026-12-27T13:59:52.652Z",
+      "k": "B planned cue times",
+      "v": {
+        "headline": 2,
+        "offer": 3.53,
+        "cta": 4.63
+      }
+    },
+    {
+      "t": "2026-12-27T14:01:11.781Z",
+      "k": "B measured",
+      "v": "{ \"durations\": { \"videoSec\": 12, \"audioSec\": 12.010667, \"formatSec\": 12.010667, \"fps\": \"24/1\" }, \"items\": [ { \"label\": \"headline\", \"heardSec\": 2.04, \"firstVisibleSec\": 2.12, \"offsetSec\": 0.08, \"shownAfter\": true, \"notThereBefore\": true, \"plannedVsFirstVisibleSec\": 0.12 }, { \"label\": \"offer\", \"heardSec\": 3.6, \"firstVisibleSec\": 3.35, \"offsetSec\": -0.25, \"shownAfter\": true, \"notThereBefore\": true, \"plannedVsFirstVisibleSec\": -0.18 }, { \"label\": \"cta\", \"heardSec\": 4.74, \"firstVisibleSec\": 4.74, \"offsetSec\": 0, \"shownAfter\": true, \"notThereBefore\": true, \"plannedVsFirstVisibleSec\": 0.11 } ], \"leaks\": [], \"missingSpoken\": [], \"transcript\": \" Hi Marcus, welcome to Redwood Roofing. Stronger roofs always enjoy a free roof inspection. Call us tomorrow.\" } "
+    },
+    {
+      "t": "2026-12-27T14:01:11.805Z",
+      "k": "paid-request check",
+      "v": {
+        "captured": 3964,
+        "hosts": [
+          "127.0.0.1:3281",
+          "cdn.jsdelivr.net",
+          "cdn.muapi.ai",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co",
+          "us.aws.cdn.hf.co",
+          "www.remotion.pro"
+        ],
+        "paid": []
+      }
+    }
+  ]
+}

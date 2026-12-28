@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "da__da",
+      "similarity": 0.92,
+      "expected": "Hej Anna, mødet begynder om 3 minutter. Er du klar?",
+      "heard": "Hej Anna, mødebegynd om 3 minutter. Er du klar?"
+    }
+  ]
+}

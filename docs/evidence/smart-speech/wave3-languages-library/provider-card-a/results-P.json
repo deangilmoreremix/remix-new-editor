@@ -1,0 +1,184 @@
+{
+  "cards": {
+    "piper": {
+      "before": {
+        "providerId": "piper",
+        "modelId": "Piper voice (one download per voice)",
+        "modelVersion": "Piper voices (diffusionstudio/piper-voices), one model per voice",
+        "languages": "34: Arabic, Catalan, Chinese, Czech, Danish, Dutch, English, Farsi, ...",
+        "locales": "ar_JO, ca_ES, cs_CZ, cy_GB, da_DK, de_DE, en_GB, en_US, es_ES, es_MX, fa_IR, fi_FI, fr_FR, hu_HU, is_IS, it_IT, ka_GE, kk_KZ, lb_LU, ne_NP, nl_BE, nl_NL, no_NO, pl_PL, pt_BR, pt_PT, ro_RO, ru_RU, sk_SK, sl_SI, sr_RS, sv_SE, sw_CD, tr_TR, uk_UA, vi_VN, zh_CN",
+        "voices": "119 in total, 35 for English",
+        "characteristics": "male, female; 236 speakers, 8 speakers, emotional, 12 speakers, 4 speakers, 109 speakers",
+        "accents": "Jordan, Spain, Czechia, United Kingdom, Denmark, German (Germany), British, American, European Spanish, Mexican, Iran, Finland, French (France), Hungary, Iceland, Italy, Georgia, Kazakhstan, Luxembourg, Nepal, Belgian (Flemish), Dutch (Netherlands), Norway, Poland, Brazilian, European Portuguese, Romania, Russia, Slovakia, Slovenia, Serbia, Sweden, Congo - Kinshasa, Türkiye, Ukraine, Vietnam, China",
+        "environments": "WASM (CPU)",
+        "hardware": "WebAssembly required (no WebGPU path); browser storage for the 63 MB model; a device reporting 4 GB of memory or less is steered away from models over 200 MB",
+        "downloadSize": "63 MB, one time",
+        "downloadState": "Not downloaded yet",
+        "synthesis": "Text to speech (no voice cloning)",
+        "duration": "Measured from the finished audio after each line (shown under \"Last line\")",
+        "sampleRate": "Read from the finished audio after each line (shown under \"Last line\")",
+        "format": "Read from the finished audio after each line (shown under \"Last line\")",
+        "wordTimestamps": "Yes, by aligning the words to the finished audio",
+        "phonemeTimestamps": "No",
+        "visemeTimestamps": "No",
+        "timestampSource": "aligned after speech (forced alignment; never shown as native)",
+        "speed": "0.6x to 1.6x",
+        "pitch": "No: this engine has no pitch control",
+        "expression": "No: this engine has no expression control",
+        "pronunciation": "Yes: the pronunciation dictionary",
+        "streaming": "No: a line is made whole, then played",
+        "batch": "Yes: one line per recipient (Batch panel and \"Voice all\")",
+        "progress": "Yes, while a line is made",
+        "cancel": "Yes: the Cancel button stops the engine",
+        "errors": "never used by fallback: a free engine that fails reports the failure, it does not call a paid one; never replaced: an unavailable voice is an error the person fixes"
+      },
+      "after": {
+        "providerId": "piper",
+        "modelId": "Piper voice (one download per voice)",
+        "modelVersion": "Piper voices (diffusionstudio/piper-voices), one model per voice",
+        "languages": "34: Arabic, Catalan, Chinese, Czech, Danish, Dutch, English, Farsi, ...",
+        "locales": "ar_JO, ca_ES, cs_CZ, cy_GB, da_DK, de_DE, en_GB, en_US, es_ES, es_MX, fa_IR, fi_FI, fr_FR, hu_HU, is_IS, it_IT, ka_GE, kk_KZ, lb_LU, ne_NP, nl_BE, nl_NL, no_NO, pl_PL, pt_BR, pt_PT, ro_RO, ru_RU, sk_SK, sl_SI, sr_RS, sv_SE, sw_CD, tr_TR, uk_UA, vi_VN, zh_CN",
+        "voices": "119 in total, 35 for English",
+        "characteristics": "male, female; 236 speakers, 8 speakers, emotional, 12 speakers, 4 speakers, 109 speakers",
+        "accents": "Jordan, Spain, Czechia, United Kingdom, Denmark, German (Germany), British, American, European Spanish, Mexican, Iran, Finland, French (France), Hungary, Iceland, Italy, Georgia, Kazakhstan, Luxembourg, Nepal, Belgian (Flemish), Dutch (Netherlands), Norway, Poland, Brazilian, European Portuguese, Romania, Russia, Slovakia, Slovenia, Serbia, Sweden, Congo - Kinshasa, Türkiye, Ukraine, Vietnam, China",
+        "environments": "WASM (CPU)",
+        "hardware": "WebAssembly required (no WebGPU path); browser storage for the 63 MB model; a device reporting 4 GB of memory or less is steered away from models over 200 MB",
+        "downloadSize": "63 MB, one time",
+        "downloadState": "Downloaded in this browser",
+        "synthesis": "Text to speech (no voice cloning)",
+        "duration": "Measured from the finished audio after each line (shown under \"Last line\")",
+        "sampleRate": "Read from the finished audio after each line (shown under \"Last line\")",
+        "format": "Read from the finished audio after each line (shown under \"Last line\")",
+        "wordTimestamps": "Yes, by aligning the words to the finished audio",
+        "phonemeTimestamps": "No",
+        "visemeTimestamps": "No",
+        "timestampSource": "aligned after speech (forced alignment; never shown as native)",
+        "speed": "0.6x to 1.6x",
+        "pitch": "No: this engine has no pitch control",
+        "expression": "No: this engine has no expression control",
+        "pronunciation": "Yes: the pronunciation dictionary",
+        "streaming": "No: a line is made whole, then played",
+        "batch": "Yes: one line per recipient (Batch panel and \"Voice all\")",
+        "progress": "Yes, while a line is made",
+        "cancel": "Yes: the Cancel button stops the engine",
+        "errors": "never used by fallback: a free engine that fails reports the failure, it does not call a paid one; never replaced: an unavailable voice is an error the person fixes"
+      }
+    }
+  },
+  "runs": {
+    "piper": {
+      "native": null,
+      "shown": {
+        "engine": "Piper · en_GB-alan-low · English · WASM",
+        "duration": "2.48 s measured",
+        "sampleRate": "16000 Hz",
+        "format": "WAV PCM 16-bit mono",
+        "took": "made in 6.7 s",
+        "progress": "progress shown: download %"
+      },
+      "ffprobe": {
+        "sampleRate": 16000,
+        "duration": 2.48,
+        "codec": "pcm_s16le",
+        "channels": 1
+      },
+      "seconds": 6.846,
+      "downloadProgressPercentsSeen": [
+        18,
+        53,
+        90,
+        100
+      ],
+      "busyTexts": [
+        "Generating voice…",
+        "Downloading the voice model N%"
+      ],
+      "dispatched": [
+        {
+          "provider": "piper",
+          "voice": "en_GB-alan-low",
+          "language": "en",
+          "mode": "wasm",
+          "at": 1797530904448
+        }
+      ]
+    }
+  },
+  "cancel": {
+    "busy": 0,
+    "errors": [
+      "Cancelled"
+    ],
+    "audio": false,
+    "status": "not-downloaded",
+    "provider": "true",
+    "voice": "en_GB-aru-medium"
+  },
+  "error": {
+    "errors": [
+      "Failed to fetch"
+    ],
+    "provider": "true",
+    "voice": "en_GB-aru-medium",
+    "audio": false,
+    "status": "not-downloaded"
+  },
+  "auto": {
+    "byLanguageKo": {
+      "msg": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "multi",
+      "language": "ko",
+      "voice": "F1"
+    },
+    "byLanguageIs": {
+      "msg": "Chose Piper (Piper speaks Icelandic; needs a one-time 76 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "piper",
+      "language": "is",
+      "voice": "is_IS-bui-medium"
+    },
+    "byVoice": {
+      "msg": "Chose Local (Local speaks English; needs a one-time 93 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "local",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byVisemes": {
+      "msg": "Chose Timed (Timed speaks English; it measures word timing itself; needs a one-time 92 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byTimestamps": {
+      "msg": "Chose Timed (Timed speaks English; it measures word timing itself; needs a one-time 92 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byDownloaded": {
+      "msg": "Chose Piper (Piper speaks English; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "piper",
+      "language": "en",
+      "voice": "en_GB-alan-low"
+    },
+    "unmet": {
+      "msg": "No free in-browser voice can do this (Local: no Korean; Timed: no Korean; Piper: no Korean; Multilingual: no visemes). Nothing was changed, and no paid engine is tried for you.",
+      "chosen": "multi",
+      "language": "ko",
+      "voice": "F1"
+    },
+    "caps": {
+      "webgpu": false,
+      "wasm": true,
+      "wasmSimd": true,
+      "worker": true,
+      "storageFreeMB": 10240,
+      "deviceMemoryGB": 16
+    },
+    "lowMemory": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 2 GB of memory, so models over 200 MB are ranked last (still the only one that can do this)).",
+    "lowMemoryEnginePick": "multi"
+  },
+  "retry": {
+    "audio": true,
+    "status": "downloaded"
+  }
+}

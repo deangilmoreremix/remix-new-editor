@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "es__es",
+      "similarity": 0.91,
+      "expected": "Hola Anna, la reunión empieza en 3 minutos. ¿Estás lista?",
+      "heard": "Hola Anna, la reunión empieza en tres minutos. Estás lista."
+    }
+  ]
+}

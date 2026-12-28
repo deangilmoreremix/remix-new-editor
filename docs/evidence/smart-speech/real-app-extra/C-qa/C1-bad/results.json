@@ -1,0 +1,61 @@
+{
+  "bad": {
+    "summary": "3 PASSED · 3 TO FIX",
+    "open": [
+      {
+        "id": "qa-tokens",
+        "status": "fail",
+        "hard": true,
+        "text": "✕ Personalization filled in. Unresolved {{firstName}} in \"businessName\", \"headline\", \"form.businessName\". Fill in these values for the recipient, or replace them with a fallback line. The video cannot be rendered with a "
+      },
+      {
+        "id": "qa-images",
+        "status": "fail",
+        "hard": false,
+        "text": "✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS"
+      },
+      {
+        "id": "qa-silent-audio_mxp8li0e_ooits",
+        "status": "fail",
+        "hard": false,
+        "text": "✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK"
+      }
+    ]
+  },
+  "fixed": {
+    "summary": "4 PASSED · 2 TO FIX",
+    "open": [
+      {
+        "id": "qa-images",
+        "status": "fail",
+        "hard": false,
+        "text": "✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS"
+      },
+      {
+        "id": "qa-silent-audio_mxp8li0e_ooits",
+        "status": "fail",
+        "hard": false,
+        "text": "✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK"
+      }
+    ]
+  },
+  "exportQa": [
+    {
+      "id": "export-qa-exportSilent",
+      "status": "fail",
+      "hard": false,
+      "text": "✕ Audio is not silent. The exported audio is silent (level 0.0000). Check the volumes and mute buttons in the audio mix, then render again. OPEN AUDIO MIX"
+    },
+    {
+      "id": "export-qa-blackFrames",
+      "status": "not-checked",
+      "hard": false,
+      "text": "– No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+    }
+  ],
+  "ffmpeg": {
+    "mean": -91,
+    "max": -91
+  },
+  "preRenderDialog": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+}

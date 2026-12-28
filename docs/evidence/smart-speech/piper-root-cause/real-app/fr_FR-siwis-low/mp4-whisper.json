@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__fr",
+      "similarity": 0.89,
+      "expected": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+      "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à Bécérophilie."
+    }
+  ]
+}

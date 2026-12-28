@@ -1,0 +1,39 @@
+[
+  {
+    "t": "2026-12-16T08:15:34.792Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T08:15:42.503Z",
+    "k": "after the failed paid attempt",
+    "v": {
+      "r": {
+        "ok": false,
+        "errors": [
+          "Could not reach the worker. Check its URL, that it is deployed, and that it allows this site (ALLOWED_ORIGINS)."
+        ],
+        "seconds": 1.572
+      },
+      "selected": "chatterbox",
+      "hasAudio": false,
+      "dialogs": [
+        "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?"
+      ],
+      "hostsDuring": [
+        "api.beam.cloud"
+      ],
+      "workersStarted": []
+    }
+  },
+  {
+    "t": "2026-12-16T08:15:47.315Z",
+    "k": "free flow hosts",
+    "v": [
+      "",
+      "127.0.0.1:3204",
+      "cdn.jsdelivr.net",
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
+    ]
+  }
+]

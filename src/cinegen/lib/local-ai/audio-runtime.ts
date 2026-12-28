@@ -4,6 +4,8 @@
 import { AudioModelManager, ManagerError, type GenerateRequest, type ModelRuntime, type RawAudio } from './audio-manager';
 import { AUDIO_MODELS, type AudioModel } from './models-audio';
 import { chunkText, concatSamples } from './wav';
+// @ts-ignore -- untyped JS module (plain data)
+import { kokoroLanguageOf } from '../../../lib/editor/agent/localVoices.js';
 
 const CACHE_NAME = 'transformers-cache'; // transformers.js default env.cacheKey
 
@@ -149,7 +151,9 @@ export async function configureOnnxRuntime(t: { env: { backends?: { onnx?: { was
     const abs = (u: string) => new URL(u, globalThis.location?.href ?? 'http://localhost/').href;
     wasm.wasmPaths = { mjs: abs((mjs as { default: string }).default), wasm: abs((bin as { default: string }).default) };
   } catch { /* bundled files not available (tests, other hosts): the library's default CDN location is used */ }
-  if (typeof Worker !== 'undefined') wasm.proxy = true;
+  // the model manager key remix.models.ortProxy = 0 turns the worker off
+  let proxyOn = true; try { proxyOn = localStorage.getItem('remix.models.ortProxy') !== '0'; } catch { /* storage blocked */ }
+  if (typeof Worker !== 'undefined') wasm.proxy = proxyOn;
 }
 async function transformers() {
   const t = await import('@huggingface/transformers');
@@ -164,7 +168,12 @@ const withAbort = <T,>(p: Promise<T>, signal: AbortSignal): Promise<T> => {
   return new Promise<T>((res, rej) => { if (signal.aborted) { rej(aborted()); return; } const on = () => rej(aborted()); signal.addEventListener('abort', on, { once: true }); p.then(res, rej).finally(() => signal.removeEventListener('abort', on)); });
 };
 
-type KokoroLike = { generate(text: string, o: { voice: string; speed: number }): Promise<{ audio: Float32Array; sampling_rate: number }> };
+type KokoroAudio = { audio: Float32Array; sampling_rate: number };
+type KokoroLike = {
+  generate(text: string, o: { voice: string; speed: number }): Promise<KokoroAudio>;
+  tokenizer?: (text: string, o: { truncation: boolean }) => { input_ids: unknown };
+  generate_from_ids?(ids: unknown, o: { voice: string; speed: number }): Promise<KokoroAudio>;
+};
 export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Promise<void> } }): ModelRuntime {
   return {
     async generate(req: GenerateRequest, io): Promise<RawAudio> {
@@ -174,7 +183,26 @@ export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Prom
       for (const [i, part] of parts.entries()) {
         if (io.signal.aborted) throw aborted();
         io.onProgress(`Speaking part ${i + 1} of ${parts.length}…`, i / parts.length);
-        const a = await tts.generate(part, { voice: req.voice, speed: req.speed });
+        let a: KokoroAudio;
+        if (kokoroLanguageOf(req.voice) === 'en') a = await tts.generate(part, { voice: req.voice, speed: req.speed });
+        else if (!/^[jz][fm]_/.test(req.voice)) {
+          // es / fr / hi / it / pt voice: kokoro-js only knows English text, so the eSpeak NG phonemizer (lazy chunk, asked before its download) makes the phonemes and the model runs from them
+          if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
+          const { phonemize } = await import('../../../lib/editor/agent/kokoroPhonemizer.js');
+          const ph = await phonemize(part, req.voice, { signal: io.signal });
+          a = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+        } else {
+          // Japanese / Mandarin voice: the JavaScript front end (lazy worker + dictionary, asked before its download) makes the phonemes
+          if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
+          const { phonemizeJaZh } = await import('../../../lib/editor/agent/kokoroJaZh.js');
+          const pieces: Float32Array[] = []; let rate = 24000;
+          for (const ph of await phonemizeJaZh(part, req.voice, { signal: io.signal })) {
+            if (io.signal.aborted) throw aborted();
+            const r = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+            rate = r.sampling_rate; pieces.push(r.audio, new Float32Array(Math.round(rate * 0.12)));
+          }
+          a = { audio: concatSamples(pieces), sampling_rate: rate };
+        }
         if (!a.audio?.length) throw new ManagerError('failed', 'The voice returned no audio for part ' + (i + 1) + '.');
         sr = a.sampling_rate; out.push(a.audio);
         out.push(new Float32Array(Math.round(sr * 0.12))); // short gap between sentences
@@ -230,6 +258,9 @@ export function getAudioModelManager(): AudioModelManager {
   if (!shared) shared = new AudioModelManager({
     capability: detectCapability, isCached: isModelCached, deleteCache: deleteModelCache, quota: storageQuota, load: loadAudioModel,
     storage: typeof localStorage !== 'undefined' ? localStorage : undefined,
+    runMode: () => { try { return localStorage.getItem('remix.models.runMode'); } catch { return null; } },
+    onDeviceLost: markWebgpuFailed,
   });
+  (globalThis as unknown as { __audioModelManager?: AudioModelManager }).__audioModelManager = shared; // read by the real-browser checks
   return shared;
 }

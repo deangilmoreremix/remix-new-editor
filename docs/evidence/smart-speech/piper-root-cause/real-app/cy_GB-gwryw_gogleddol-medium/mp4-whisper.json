@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__cy",
+      "similarity": 0.7,
+      "expected": "Helo Alex, mae'r fideo hwn wedi'i wneud i chi yn unig.",
+      "heard": "Helo Alex, barfyddi a hon, wedi wneud di chi yn inni."
+    }
+  ]
+}

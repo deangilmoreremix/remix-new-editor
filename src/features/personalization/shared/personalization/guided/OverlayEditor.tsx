@@ -1,5 +1,6 @@
 'use client'
 
+import { publishSpeechSelection } from './speechSelection'
 import { SafeZoneOverlay } from './SafeZoneOverlay'
 import { FixCenterAuto } from './FixCenter'
 import { SubjectTrackingPanel } from './SmartTools'
@@ -411,6 +412,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   // Opening/closing scenes fill the whole frame and have no handles to drag; they are managed from the layer list.
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
+  // Smart Speech reads these to put a line where the person is pointing: a layer they picked by hand, and the playhead.
+  const defaultLayerRef = useRef(selectedId)
+  useEffect(() => { publishSpeechSelection({ layerId: selectedId && selectedId !== defaultLayerRef.current ? selectedId : null }) }, [selectedId])
+  useEffect(() => { publishSpeechSelection({ playheadFrame: videoPlayFrame }) }, [videoPlayFrame])
   // Shapes and Lottie clips live in their own stores but are edited like layers: this is the selection and the writes for them.
   const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, videoLayers: settings.videoLayers, width: compW, height: compH }), [settings.shapes, settings.lotties, settings.videoLayers, compW, compH])
   const items = useMemo(() => listOverlayItems(itemSettings), [itemSettings])
@@ -758,7 +763,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 14, marginTop: 12 }} className="guided-overlay-grid">
         {/* ── Stage column: stage + anything pinned directly under it ───── */}
-        <div style={{ minWidth: 0, position: 'sticky', top: 8, alignSelf: 'start', display: 'flex', flexDirection: 'column', gap: 10 }} data-testid="overlay-stage-column">
+        <div style={{ minWidth: 0, position: 'sticky', top: 8, alignSelf: 'start', display: 'flex', flexDirection: 'column', gap: 10 }} data-testid="overlay-stage-column" data-qa-target="overlay">
         <div
           ref={stageRef}
           role="group"
@@ -1286,7 +1291,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           {showOptionPanels && <VideoLayersPanel selectedId={selectedItem?.source === 'video' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <LottiePanel selectedId={selectedItem?.source === 'lottie' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
-          <AudioPanel />
+          <AudioPanel inputProps={inputProps} />
           {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
           {showReviewPanels && <FixCenterAuto inputProps={inputProps} />}

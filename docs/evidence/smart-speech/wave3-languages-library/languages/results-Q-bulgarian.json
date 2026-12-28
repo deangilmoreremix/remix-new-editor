@@ -1,0 +1,51 @@
+{
+  "row": "Bulgarian",
+  "language": "bg",
+  "provider": "multi",
+  "voice": "F3",
+  "text": "Здравей, Анна, срещата започва след 3 минути. Готова ли си?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F3",
+    "language": "bg",
+    "mode": "wasm",
+    "at": 1797511986329
+  },
+  "generatedSec": 10.676,
+  "previewDurationSec": 6.295238,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Здравей Анна срещата започва след 3 минути",
+    "Готова ли си"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.1,
+    "maxDb": -8.9
+  },
+  "whisper": {
+    "heard": "Здравей, Анна! Срещата започва след три минути. Готовали?",
+    "similarity": 0.96,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "bul",
+    "frames": {
+      "frame-0.png": "Уоиг регзопаН геа маео ргемему/ Зе|есг а мадео ог тааде То ргемем/ уоиг огапата ЗДРАВЕЙ АННА СРЕЩАТА ЗАПОЧВА СЛЕД 3 МИНУТИ",
+      "frame-1.png": "Уоиг регзопа геа маео ргемем/ Зе|есг а мадео ог тааде То ргемем/ уоиг огапата ГОТОВА ЛИ СИ"
+    },
+    "letterRecall": 1
+  }
+}

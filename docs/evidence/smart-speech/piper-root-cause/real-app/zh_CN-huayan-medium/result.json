@@ -1,0 +1,47 @@
+{
+  "voice": "zh_CN-huayan-medium",
+  "lang": "zh",
+  "line": "你好，这个视频是专门为你制作的。",
+  "genSeconds": 6.092,
+  "preview": {
+    "duration": 2.763175,
+    "mean": -20.3,
+    "max": -4.7
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "zh_CN-huayan-medium",
+        "language": "zh",
+        "mode": "wasm",
+        "at": 1797449725144
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -25,
+    "max": -5.2
+  },
+  "whisper": {
+    "lang": "v__zh",
+    "similarity": 0.79,
+    "expected": "你好，这个视频是专门为你制作的。",
+    "heard": "你好,这个是平视专门为你制作的。",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

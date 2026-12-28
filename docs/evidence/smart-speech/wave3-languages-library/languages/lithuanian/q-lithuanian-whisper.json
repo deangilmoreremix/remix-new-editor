@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "lt__lt",
+      "similarity": 0.91,
+      "expected": "Sveika, Anna, susitikimas prasideda po 3 minučių. Ar esi pasiruošusi?",
+      "heard": "Sveika Anna susitikimas prasideda po 30 minučių. Ariesipas yrašusi."
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+[
+  {
+    "t": "2026-12-16T11:54:50.008Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T11:54:51.012Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:54:52.012Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:54:54.012Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:54:55.547Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T11:54:55.636Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T11:54:55.672Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3205/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T11:54:55.985Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T11:54:58.015Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:55:00.204Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T11:55:01.496Z",
+    "k": "capabilities seen by the registry",
+    "v": {
+      "webgpu": false,
+      "wasm": true,
+      "wasmSimd": true,
+      "worker": true,
+      "storageFreeMB": 10240,
+      "deviceMemoryGB": 16
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:01.568Z",
+    "k": "Run on choices for Local",
+    "v": [
+      {
+        "value": "auto",
+        "disabled": false,
+        "text": "Automatic"
+      },
+      {
+        "value": "webgpu",
+        "disabled": true,
+        "text": "WebGPU (GPU) (not available in this browser)"
+      },
+      {
+        "value": "wasm",
+        "disabled": false,
+        "text": "WASM (CPU)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:55:01.988Z",
+    "k": "model status per provider (from the registry)",
+    "v": {
+      "local": {
+        "text": "Kokoro 82M (Apache-2.0): one-time 93 MB download to this browser, then offline · not downloaded yet",
+        "state": "not-downloaded",
+        "exec": "wasm"
+      },
+      "head": {
+        "text": "HeadTTS (Kokoro with timing): one-time 92 MB download to this browser, then offline · not downloaded yet",
+        "state": "not-downloaded",
+        "exec": "wasm"
+      },
+      "piper": {
+        "text": "Piper voice (one download per voice): one-time 63 MB download to this browser, then offline · not downloaded yet",
+        "state": "not-downloaded",
+        "exec": "wasm"
+      },
+      "multi": {
+        "text": "Supertonic 3 (OpenRAIL-M): one-time 398 MB download to this browser, then offline · not downloaded yet",
+        "state": "not-downloaded",
+        "exec": "wasm"
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:02.526Z",
+    "k": "dialog",
+    "v": "The timed voice needs a one-time 92 MB download (Kokoro with timing, Apache-2.0 and MIT) to this browser. The text you type stays on your de"
+  },
+  {
+    "t": "2026-12-16T11:55:02.660Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3205/a8134a28-131c-4e8d-b19e-702d1857323d"
+  },
+  {
+    "t": "2026-12-16T11:55:16.146Z",
+    "k": "engine invoked after switching",
+    "v": {
+      "prov": "head",
+      "voice": "af_heart",
+      "calls": [
+        {
+          "provider": "head",
+          "voice": "af_heart",
+          "mode": "wasm",
+          "at": 1797422102478
+        }
+      ],
+      "workers": [
+        "worker blob:http://127.0.0.1:3205/a8134a28-131c-4e8d-b19e-702d1857323d",
+        "request https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/config.json",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer_config.json",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/con",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tok",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer.json",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6?user_id=pub",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/478bbd0d587a03135a4899153eac4a80a046d65a32d924b25ea059319b055df8?response-co"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:16.927Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-16T11:55:16.939Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3205/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T11:55:21.535Z",
+    "k": "engine invoked after switching",
+    "v": {
+      "prov": "piper",
+      "voice": "en_GB-alan-low",
+      "calls": [
+        {
+          "provider": "piper",
+          "voice": "en_GB-alan-low",
+          "language": "en",
+          "mode": "wasm",
+          "at": 1797422116925
+        }
+      ],
+      "workers": [
+        "request http://127.0.0.1:3205/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+        "worker http://127.0.0.1:3205/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+        "request http://127.0.0.1:3205/src/lib/editor/ml/vendor/piper/vits-web.js",
+        "request http://127.0.0.1:3205/src/lib/editor/ml/vendor/piper/piper-DeOu3H9E.js",
+        "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_GB/alan/low/en_GB-alan-low.onnx.json",
+        "request https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_GB%2Falan%2Flo",
+        "request https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data",
+        "request https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm",
+        "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_GB/alan/low/en_GB-alan-low.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/fb1ec545db994817c6ef03e1435039966d88fce4fff25f2d5440c97b92a52c2c?user_id=pub"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:29.749Z",
+    "k": "A/B compare dispatched",
+    "v": [
+      {
+        "provider": "head",
+        "voice": "af_heart",
+        "mode": "wasm",
+        "at": 1797422122216
+      },
+      {
+        "provider": "head",
+        "voice": "af_alloy",
+        "mode": "wasm",
+        "at": 1797422128538
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:55:30.119Z",
+    "k": "localStorage library",
+    "v": {
+      "favorites": [
+        "head:af_heart"
+      ],
+      "recent": [
+        {
+          "key": "head:af_alloy",
+          "language": "en",
+          "at": 1797422130090
+        }
+      ],
+      "defaults": {
+        "language": {},
+        "project": {}
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:42.467Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T11:55:42.477Z",
+    "k": "preview and add dispatched",
+    "v": {
+      "prevCalls": [
+        {
+          "provider": "head",
+          "voice": "af_alloy",
+          "mode": "wasm",
+          "at": 1797422130327
+        }
+      ],
+      "addCalls": []
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:42.508Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/aef46a6154b23cbda64654ac262ae58807306e08/Speech--Hi-Sarah--welcome-to-Acme-Dental..wav' viol"
+  },
+  {
+    "t": "2026-12-16T11:55:44.214Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T11:55:44.230Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T11:55:44.788Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T11:55:45.082Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T11:55:45.305Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3205/8a9e6b2a-d00a-4ae7-9194-218794e2cd47"
+  },
+  {
+    "t": "2026-12-16T11:55:45.466Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3205/af219355-ed43-445a-a9fb-73305e7ac591"
+  },
+  {
+    "t": "2026-12-16T11:55:47.012Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T11:55:53.166Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3205/af219355-ed43-445a-a9fb-73305e7ac591"
+  },
+  {
+    "t": "2026-12-16T11:55:53.189Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3205/8a9e6b2a-d00a-4ae7-9194-218794e2cd47"
+  },
+  {
+    "t": "2026-12-16T11:55:53.330Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 411927,
+      "renderSeconds": 8.248
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:53.385Z",
+    "k": "probe",
+    "v": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": "8.000000"
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:53.516Z",
+    "k": "audio level",
+    "v": {
+      "mean": -25.7,
+      "max": -2.7
+    }
+  },
+  {
+    "t": "2026-12-16T11:55:56.865Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi Sarah, welcome to Acme Dental.",
+          "heard": "Hi Sarah, welcome to Acme Dental."
+        }
+      ]
+    }
+  }
+]

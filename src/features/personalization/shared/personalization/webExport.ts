@@ -18,6 +18,7 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { probeExport } from './localAI/qa/probeExport'
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import type {
@@ -87,7 +88,7 @@ export interface WebExportOptions {
    */
   description?: string
   /**
-   * OPTIONAL output size factor, 0.25..1 (default 1 = the project's own size). A 720p file from a 1080p project is
+   * OPTIONAL output size factor, 0.25..4 (default 1 = the project's own size; 720p = 2/3, 4K = 2). A 720p file from a 1080p project is
    * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
    */
   scale?: number
@@ -112,7 +113,7 @@ export function exportScaleForResolution(settings: { width: number, height: numb
 }
 
 function clampExportScale(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.max(0.25, Math.min(1, value)) : 1
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 4 ? Math.max(0.25, value) : 1
 }
 
 export interface WebExportSuccess {
@@ -122,6 +123,10 @@ export interface WebExportSuccess {
   extension: string
   /** Non-fatal notes, e.g. audio dropped because no audio codec is encodable. */
   warning: string | null
+  /** What the finished file really contains (streams, codecs, lengths), read back after rendering; null when it could not be read. */
+  probe?: import('./localAI/qa/speechQa').ProbeResult | null
+  /** What the final-mix limiter did (null when no audio could be read): how far the unlimited mix would have peaked and the largest reduction. */
+  mixLimiter?: { peakBeforeDb: number; peakAfterDb: number; maxReductionDb: number; limitedFrames: number; notes: string[] } | null
 }
 
 export interface WebExportFailure {
@@ -481,7 +486,12 @@ async function exportPersonalizedVideoPrepared(
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
   // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
-  const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
+  const rasterized = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
+  // Final-mix safety limiter: the summed narration + music + video sound is measured from the real decoded audio and, where it
+  // would pass the ceiling, every channel is lowered by the same per-frame gain (the preview applies the same plan).
+  const { withMixLimiter } = await import('./localAI/audio/mixPlan')
+  const mixed = await withMixLimiter(rasterized.settings, rasterized.isImageSource ? null : rasterized.videoUrl, rasterized.audioUrl)
+  const inputProps = mixed.settings === rasterized.settings ? rasterized : { ...rasterized, settings: mixed.settings }
   const settings = inputProps.settings
   // Library animations are drawn by a second pass: the first pass stays full size (the animations are laid out on it), and the
   // customer's size and quality are applied to the FINAL file by that second pass. Without animations they apply to the only pass.
@@ -494,6 +504,9 @@ async function exportPersonalizedVideoPrepared(
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
+  if (finalScale > 1 && withLibrary) {
+    return { ok: false, reason: 'render-failed', error: 'Animations from the library are drawn at the project size (1080p). Choose 1080p or smaller for this video, or remove the library animations.' }
+  }
   // The export includes the opening and closing scenes around the video.
   const durationInFrames = Math.max(1, settings ? totalDurationInFrames(settings) : 1)
 
@@ -558,7 +571,7 @@ async function exportPersonalizedVideoPrepared(
       audioCodec: plan.audioCodec,
       width: evenDimension(settings?.width ?? 0),
       height: evenDimension(settings?.height ?? 0),
-      ...(scale < 1 ? { scale } : {}),
+      ...(scale !== 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
       muted: plan.muted,
     })
@@ -624,7 +637,7 @@ async function exportPersonalizedVideoPrepared(
         durationInFrames,
         defaultProps: inputProps,
       },
-      ...(scale < 1 ? { scale } : {}),
+      ...(scale !== 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
       inputProps,
       container: plan.profile.container,
@@ -658,7 +671,7 @@ async function exportPersonalizedVideoPrepared(
       if (!second.ok) {
         return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
       }
-      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning, probe: await probeExport(second.blob), mixLimiter: mixed.result && { peakBeforeDb: mixed.result.peakBeforeDb, peakAfterDb: mixed.result.peakAfterDb, maxReductionDb: mixed.result.maxReductionDb, limitedFrames: mixed.result.limitedFrames, notes: mixed.result.notes } }
     }
     return {
       ok: true,
@@ -666,6 +679,8 @@ async function exportPersonalizedVideoPrepared(
       mimeType: WEB_RENDER_MIME_TYPE[plan.profile.container],
       extension: WEB_RENDER_EXTENSION[plan.profile.container],
       warning: plan.warning,
+      probe: await probeExport(blob),
+      mixLimiter: mixed.result && { peakBeforeDb: mixed.result.peakBeforeDb, peakAfterDb: mixed.result.peakAfterDb, maxReductionDb: mixed.result.maxReductionDb, limitedFrames: mixed.result.limitedFrames, notes: mixed.result.notes },
     }
   } catch (error) {
     if (controller.signal.aborted) {

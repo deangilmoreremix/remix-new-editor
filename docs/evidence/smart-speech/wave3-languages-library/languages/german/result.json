@@ -1,0 +1,53 @@
+{
+  "row": "German",
+  "language": "de",
+  "provider": "multi",
+  "voice": "M1",
+  "text": "Hallo Anna, das Treffen beginnt in 3 Minuten. Bist du bereit?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M1",
+    "language": "de",
+    "mode": "wasm",
+    "at": 1797505271764
+  },
+  "generatedSec": 9.159,
+  "previewDurationSec": 4.868753,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hallo Anna das Treffen beginnt in 3",
+    "Minuten",
+    "Bist du bereit"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.5,
+    "maxDb": -4.3
+  },
+  "whisper": {
+    "heard": "Hallo Anna, das Treffen beginnt in drei Minuten. Bist du bereit?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "deu",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HALLO ANNA DAS TREFFEN BEGINNT IN 3",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding BIST DU BEREIT"
+    },
+    "letterRecall": 1
+  }
+}

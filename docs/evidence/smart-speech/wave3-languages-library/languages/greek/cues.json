@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "language": "el",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.67
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.05,
+      "end": 2.35,
+      "text": "Γεια σου Άννα η συνάντηση ξεκινά σε",
+      "words": [
+        {
+          "text": "Γεια",
+          "start": 0.05,
+          "end": 0.429
+        },
+        {
+          "text": "σου",
+          "start": 0.429,
+          "end": 0.731
+        },
+        {
+          "text": "Άννα",
+          "start": 0.731,
+          "end": 1.11
+        },
+        {
+          "text": "η",
+          "start": 1.11,
+          "end": 1.29
+        },
+        {
+          "text": "συνάντηση",
+          "start": 1.29,
+          "end": 1.81
+        },
+        {
+          "text": "ξεκινά",
+          "start": 1.81,
+          "end": 2.13
+        },
+        {
+          "text": "σε",
+          "start": 2.13,
+          "end": 2.35
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.35,
+      "end": 3.35,
+      "text": "3 λεπτά",
+      "words": [
+        {
+          "text": "3",
+          "start": 2.35,
+          "end": 2.45
+        },
+        {
+          "text": "λεπτά",
+          "start": 2.45,
+          "end": 3.35
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.35,
+      "end": 4.05,
+      "text": "Είσαι έτοιμη",
+      "words": [
+        {
+          "text": "Είσαι",
+          "start": 3.35,
+          "end": 3.57
+        },
+        {
+          "text": "έτοιμη",
+          "start": 3.57,
+          "end": 4.05
+        }
+      ]
+    }
+  ]
+}

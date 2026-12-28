@@ -4,16 +4,9 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DEFAULT_CAPTION_STYLE, type CaptionSettings } from '../../preview/captions'
 
-const engine = vi.hoisted(() => ({
-  isModelCached: vi.fn(async () => true),
-  modelInfo: vi.fn(async () => ({ key: 'translate', label: 'Translator', feature: '', sizeMB: 480, license: 'MIT' })),
-  cancelLocalAI: vi.fn(),
-  translateTexts: vi.fn(async (t: string[]) => t.map((x) => `ES:${x}`)),
-}))
-vi.mock('../../localAI/engine', () => engine)
 vi.mock('../../DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({}) }))
-const nat = vi.hoisted(() => ({ translateOnDevice: vi.fn(async (): Promise<string | null> => null) }))
-vi.mock('../../intelligence/localAvailability', async () => ({ ...(await vi.importActual<object>('../../intelligence/localAvailability')), ...nat }))
+const tl = vi.hoisted(() => ({ translateLine: vi.fn(async (i: { text: string; confirmDownload?: (d: object) => Promise<boolean>; onStatus?: (s: object) => void }) => ({ text: `ES:${i.text}`, engine: 'fake' })) }))
+vi.mock('../../../../../../lib/editor/agent/speechTranslate.js', () => tl)
 import { CaptionTranslateControls } from '../CaptionsPanel'
 
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
@@ -24,30 +17,28 @@ const click = (el: Element | null) => act(() => { (el as HTMLElement).click() })
 const caps = (): CaptionSettings => ({ enabled: true, style: DEFAULT_CAPTION_STYLE, cues: [{ id: 'a', start: 0.5, end: 2, text: 'call us today' }, { id: 'b', start: 3, end: 5, text: 'we are open' }] })
 
 describe('CaptionTranslateControls', () => {
-  it('uses the on-device model after consent, keeps timing, and keeps the original', async () => {
-    engine.isModelCached.mockResolvedValue(false)
+  it('translates line by line, keeps timing and the original, and shows the result', async () => {
     const set = vi.fn()
     const el = mount(<CaptionTranslateControls caps={caps()} set={set} />)
     click(el.querySelector('[data-testid="caption-translate-go"]')); await flush()
-    expect(engine.translateTexts).not.toHaveBeenCalled()
-    expect(el.querySelector('[data-testid="local-ai-notice"]')!.getAttribute('data-phase')).toBe('confirm')
-    engine.isModelCached.mockResolvedValue(true)
-    click(el.querySelector('[data-testid="local-ai-confirm"]')); await flush()
-    expect(engine.translateTexts).toHaveBeenCalledWith(['call us today', 'we are open'], 'en', 'es', expect.anything())
+    expect(tl.translateLine).toHaveBeenCalledTimes(2)
     const out = set.mock.calls[0]![0] as CaptionSettings
     expect(out.cues.map((c) => [c.start, c.end, c.text])).toEqual([[0.5, 2, 'ES:call us today'], [3, 5, 'ES:we are open']])
     expect(out.variants!.original!.cues[0]!.text).toBe('call us today')
     expect(el.querySelector('[data-testid="caption-translate-note"]')!.textContent).toMatch(/original timing, and the original is kept/)
   })
 
-  it('prefers the browser translator and never calls the model when it works', async () => {
-    nat.translateOnDevice.mockImplementation(async (...a: unknown[]) => `NAT:${a[0] as string}`)
+  it('asks before a model download, and shows a failure instead of waiting for ever', async () => {
+    tl.translateLine.mockImplementationOnce(async (i) => { if (!(await i.confirmDownload!({ sizeMB: 120, provider: 'opus-mt', label: 'OPUS-MT' }))) throw Object.assign(new Error('declined'), { name: 'AbortError' }); return { text: 'ES:x', engine: 'fake' } })
     const set = vi.fn()
     const el = mount(<CaptionTranslateControls caps={caps()} set={set} />)
     click(el.querySelector('[data-testid="caption-translate-go"]')); await flush()
-    expect(engine.translateTexts).not.toHaveBeenCalled()
-    expect((set.mock.calls[0]![0] as CaptionSettings).cues[1]!.text).toBe('NAT:we are open')
-    nat.translateOnDevice.mockResolvedValue(null)
+    expect(el.querySelector('[data-testid="caption-translate-status"]')!.getAttribute('data-phase')).toBe('confirm')
+    click(el.querySelector('[data-testid="caption-translate-decline"]')); await flush()
+    expect(set).not.toHaveBeenCalled()
+    tl.translateLine.mockRejectedValueOnce(new Error('Translation failed: boom'))
+    click(el.querySelector('[data-testid="caption-translate-go"]')); await flush()
+    expect(el.querySelector('[data-testid="caption-translate-error"]')!.textContent).toMatch(/boom/)
   })
 
   it('offers the stored versions and switches back to the original', () => {

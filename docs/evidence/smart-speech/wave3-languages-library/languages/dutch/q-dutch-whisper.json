@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "nl__nl",
+      "similarity": 0.91,
+      "expected": "Hallo Anna, de vergadering begint over 3 minuten. Ben je klaar?",
+      "heard": "Hallo Anna, de verkadering begint over drie minuten. Ben je klaar?"
+    }
+  ]
+}

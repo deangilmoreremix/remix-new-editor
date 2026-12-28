@@ -1,0 +1,251 @@
+{
+  "speed": [
+    {
+      "speed": 1,
+      "windowSec": 3.3,
+      "ffprobeSec": 3.297234
+    },
+    {
+      "speed": 0.6,
+      "windowSec": 4.56,
+      "ffprobeSec": 4.562721
+    },
+    {
+      "speed": 1.6,
+      "windowSec": 2.39,
+      "ffprobeSec": 2.391655
+    }
+  ],
+  "styles": {
+    "minimax": {
+      "Professional": 0,
+      "Friendly": 1,
+      "Promotional": 0,
+      "Conversational": 1,
+      "Storytelling": 1,
+      "Energetic": 3,
+      "Calm": 2,
+      "Corporate": 1,
+      "Educational": 0,
+      "Documentary": 1,
+      "Customer service": 0,
+      "Sales presentation": 1,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "openai": {
+      "Professional": 13,
+      "Friendly": 13,
+      "Promotional": 13,
+      "Conversational": 13,
+      "Storytelling": 13,
+      "Energetic": 13,
+      "Calm": 13,
+      "Corporate": 13,
+      "Educational": 13,
+      "Documentary": 13,
+      "Customer service": 13,
+      "Sales presentation": 13,
+      "Video outreach": 13,
+      "Podcast narration": 13
+    },
+    "local": {
+      "Professional": 0,
+      "Friendly": 0,
+      "Promotional": 0,
+      "Conversational": 0,
+      "Storytelling": 0,
+      "Energetic": 0,
+      "Calm": 0,
+      "Corporate": 0,
+      "Educational": 0,
+      "Documentary": 0,
+      "Customer service": 0,
+      "Sales presentation": 0,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "head": {
+      "Professional": 0,
+      "Friendly": 0,
+      "Promotional": 0,
+      "Conversational": 0,
+      "Storytelling": 0,
+      "Energetic": 0,
+      "Calm": 0,
+      "Corporate": 0,
+      "Educational": 0,
+      "Documentary": 0,
+      "Customer service": 0,
+      "Sales presentation": 0,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "piper": {
+      "Professional": 0,
+      "Friendly": 0,
+      "Promotional": 0,
+      "Conversational": 0,
+      "Storytelling": 0,
+      "Energetic": 0,
+      "Calm": 0,
+      "Corporate": 0,
+      "Educational": 0,
+      "Documentary": 0,
+      "Customer service": 0,
+      "Sales presentation": 0,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "multi": {
+      "Professional": 0,
+      "Friendly": 0,
+      "Promotional": 0,
+      "Conversational": 0,
+      "Storytelling": 0,
+      "Energetic": 0,
+      "Calm": 0,
+      "Corporate": 0,
+      "Educational": 0,
+      "Documentary": 0,
+      "Customer service": 0,
+      "Sales presentation": 0,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "sherpa": {
+      "Professional": 0,
+      "Friendly": 0,
+      "Promotional": 0,
+      "Conversational": 0,
+      "Storytelling": 0,
+      "Energetic": 0,
+      "Calm": 0,
+      "Corporate": 0,
+      "Educational": 0,
+      "Documentary": 0,
+      "Customer service": 0,
+      "Sales presentation": 0,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "chatterbox": {
+      "Professional": 0,
+      "Friendly": 0,
+      "Promotional": 0,
+      "Conversational": 0,
+      "Storytelling": 0,
+      "Energetic": 1,
+      "Calm": 1,
+      "Corporate": 0,
+      "Educational": 0,
+      "Documentary": 0,
+      "Customer service": 0,
+      "Sales presentation": 0,
+      "Video outreach": 0,
+      "Podcast narration": 0
+    },
+    "qwen3": {
+      "Professional": 9,
+      "Friendly": 9,
+      "Promotional": 9,
+      "Conversational": 9,
+      "Storytelling": 9,
+      "Energetic": 9,
+      "Calm": 9,
+      "Corporate": 9,
+      "Educational": 9,
+      "Documentary": 9,
+      "Customer service": 9,
+      "Sales presentation": 9,
+      "Video outreach": 9,
+      "Podcast narration": 9
+    }
+  },
+  "recommended": {
+    "Professional": [
+      "qwen3",
+      "openai"
+    ],
+    "Friendly": [
+      "qwen3",
+      "openai",
+      "minimax"
+    ],
+    "Promotional": [
+      "qwen3",
+      "openai"
+    ],
+    "Conversational": [
+      "qwen3",
+      "openai",
+      "minimax"
+    ],
+    "Storytelling": [
+      "qwen3",
+      "openai",
+      "minimax"
+    ],
+    "Energetic": [
+      "qwen3",
+      "openai",
+      "chatterbox",
+      "minimax"
+    ],
+    "Calm": [
+      "qwen3",
+      "openai",
+      "minimax",
+      "chatterbox"
+    ],
+    "Corporate": [
+      "qwen3",
+      "openai",
+      "minimax"
+    ],
+    "Educational": [
+      "qwen3",
+      "openai"
+    ],
+    "Documentary": [
+      "qwen3",
+      "openai",
+      "minimax"
+    ],
+    "Customer service": [
+      "qwen3",
+      "openai"
+    ],
+    "Sales presentation": [
+      "qwen3",
+      "openai",
+      "minimax"
+    ],
+    "Video outreach": [
+      "qwen3",
+      "openai"
+    ],
+    "Podcast narration": [
+      "qwen3",
+      "openai"
+    ]
+  },
+  "progress": {
+    "percentsSeen": [
+      1,
+      23,
+      48,
+      69,
+      94,
+      100
+    ],
+    "first": 1,
+    "last": 100
+  },
+  "pitch": {
+    "piper": "no slider",
+    "minimax": "slider shown",
+    "head": "no slider",
+    "multi": "no slider"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "control": {
+    "noiseOnlyLeadRmsDb": -30.789915,
+    "noiseOnlyTailRmsDb": -30.660816,
+    "noiseFloorMeanDb": -30.73,
+    "speechRmsDb": -21.626704,
+    "wholeFile": {
+      "rmsDb": -24.932277,
+      "peakDb": -5.205881,
+      "noiseFloorDb": -120
+    },
+    "exportDurationSec": 12.501333,
+    "whisper": [
+      {
+        "similarity": 1,
+        "heard": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation."
+      }
+    ]
+  },
+  "denoised": {
+    "noiseOnlyLeadRmsDb": -91.196924,
+    "noiseOnlyTailRmsDb": -120,
+    "noiseFloorMeanDb": -105.6,
+    "speechRmsDb": -22.387761,
+    "wholeFile": {
+      "rmsDb": -25.939345,
+      "peakDb": -5.98177,
+      "noiseFloorDb": -120
+    },
+    "exportDurationSec": 12.501333,
+    "whisper": [
+      {
+        "similarity": 0.99,
+        "heard": "Hi Sarah, welcome to Acne Dental, schedule your appointment today and get a free whitening consultation."
+      }
+    ]
+  },
+  "noiseFloorDropDb": 74.87,
+  "speechLevelChangeDb": -0.76
+}

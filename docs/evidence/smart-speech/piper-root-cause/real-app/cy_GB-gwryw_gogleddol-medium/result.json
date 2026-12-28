@@ -1,0 +1,47 @@
+{
+  "voice": "cy_GB-gwryw_gogleddol-medium",
+  "lang": "cy",
+  "line": "Helo Alex, mae'r fideo hwn wedi'i wneud i chi yn unig.",
+  "genSeconds": 6.108,
+  "preview": {
+    "duration": 4.318912,
+    "mean": -24,
+    "max": -5.9
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "cy_GB-gwryw_gogleddol-medium",
+        "language": "cy",
+        "mode": "wasm",
+        "at": 1797449955254
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -26.8,
+    "max": -5.8
+  },
+  "whisper": {
+    "lang": "v__cy",
+    "similarity": 0.7,
+    "expected": "Helo Alex, mae'r fideo hwn wedi'i wneud i chi yn unig.",
+    "heard": "Helo Alex, barfyddi a hon, wedi wneud di chi yn inni.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

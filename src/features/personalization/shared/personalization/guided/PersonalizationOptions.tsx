@@ -9,7 +9,7 @@ import { SpeechCompare } from './SpeechCompare'
 import { C, badgeStyle, hintStyle, panelStyle, secondaryButtonStyle } from './tokens'
 
 /** These make their own file (a text list, a spreadsheet of audio, a practice video); they are not part of the video that gets approved. */
-const STANDALONE = new Set(['translate', 'batch-queue', 'talking-photo', 'batch-video'])
+const STANDALONE = new Set(['translate', 'batch-queue', 'talking-photo', 'batch-video', 'batch-video-mp4'])
 
 type Row = { feature: PersonalizationFeature; kind: 'audio' | 'standalone' | 'other' }
 

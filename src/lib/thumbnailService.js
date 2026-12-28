@@ -13,7 +13,7 @@
  *      function — used as a fallback when the caller has no key.
  */
 
-import { supabase, getSupabaseUrl, getSupabaseAnonKey } from './supabase.js';
+import { supabase, getSupabaseUrl, getSupabaseAnonKey, getClerkUserId } from './supabase.js';
 import { thumbnailAuthHeaders, thumbnailAuthErrorMessage } from './thumbnailAuth.js';
 import { apiKeyManager } from './apiKeyManager.js';
 import { openaiConfig } from './config/openaiConfig.js';
@@ -619,6 +619,12 @@ export class ThumbnailService {
   }
 
   async currentUserId() {
+    // SmartVideo signs people in with Clerk, which leaves no Supabase Auth session: asking only Supabase made every signed-in
+    // customer's save fail with "User not authenticated" and fall back to "saved on this device only". Use the Clerk user first.
+    try {
+      const clerkId = getClerkUserId();
+      if (clerkId) return clerkId;
+    } catch { /* no Clerk in this context */ }
     try {
       const { data } = await supabase.auth.getSession();
       return data?.session?.user?.id || null;

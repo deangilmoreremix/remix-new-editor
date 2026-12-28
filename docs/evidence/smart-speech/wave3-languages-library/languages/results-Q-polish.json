@@ -1,0 +1,53 @@
+{
+  "row": "Polish",
+  "language": "pl",
+  "provider": "multi",
+  "voice": "M4",
+  "text": "Cześć Anna, spotkanie zaczyna się za 3 minuty. Jesteś gotowa?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M4",
+    "language": "pl",
+    "mode": "wasm",
+    "at": 1797506130847
+  },
+  "generatedSec": 9.141,
+  "previewDurationSec": 5.112472,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Cześć Anna spotkanie zaczyna się za 3",
+    "minuty",
+    "Jesteś gotowa"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.5,
+    "maxDb": -9.2
+  },
+  "whisper": {
+    "heard": "Cześć Anna, spotkanie zaczyna się za 3 minuty. Jesteś gotowa?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "pol",
+    "frames": {
+      "frame-0.png": "Your personalized video preview CZEŚĆ ANNA SPOTKANIE ZACZYNA SIĘ ZAS",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding JESTES GOTOWA"
+    },
+    "letterRecall": 0.94
+  }
+}
