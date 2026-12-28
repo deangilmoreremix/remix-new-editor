@@ -1,0 +1,8 @@
+/* What aid-studio's page layout provided around the copied views. */
+.aid-studio { width: 100%; color: var(--v10-text, #f1f2f4); --aid-font-sans: inherit; }
+.aid-studio .storyboard-step { height: auto; overflow: visible; }
+/* `create-page` is their whole page; here it only wraps the step strip. */
+.aid-studio.app-shell-create .create-page { display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; background: none; overflow: visible; }
+/* This app draws every button unfilled (styles/outline-buttons.css), so their primary buttons' dark-on-light text would vanish. */
+.aid-studio .ant-btn-primary, .aid-studio .ant-btn-primary span { color: var(--v10-text, #f1f2f4) !important; -webkit-text-fill-color: currentColor !important; }
+.aid-studio .ant-btn-primary { border: 1px solid rgba(255, 255, 255, 0.5) !important; }
