@@ -19,7 +19,7 @@ import { clickEvent } from '../lib/landingPages/clickTracking.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig, fillTokens } from '../lib/landingPages/templates.js';
 import { publicQualification } from '../lib/landingPages/enhance/formRules.js';
-import { applyVariantToPuck } from '../lib/landingPages/enhance/variants.js';
+import { applyVariantToPuck, posterForVariant } from '../lib/landingPages/enhance/variants.js';
 import { claimedSlug } from '../lib/landingPages/enhance/publishing.js';
 import { filterHiddenSections } from '../lib/landingPages/editor/visibilityRules.js';
 import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '../lib/landingPages/enhance/offerWindow.js';
@@ -144,7 +144,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     onFormStart: () => track('form_start'),
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
-      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind });
+      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind, ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
       if (!res?.error) { track('lead'); track('form_submit'); }
       return res;
     },
@@ -168,14 +168,16 @@ export async function mountVideoPage(container, id, deps = {}) {
     const personalLink = !!contactId && (Object.keys(fromContact || {}).length > 0 || !!contactVariant);
     // Sections the visitor must not see (personal-link, personal-value and date rules) are taken out before drawing; device rules are CSS.
     const dataAt = (now) => filterHiddenSections(applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now), { tokens, personalLink, now });
-    let current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers, personalLink });
+    // A prospect's own video never wears the page's picture for the page's own video.
+    const shownPage = contactVariant ? { ...page, poster_url: posterForVariant(page.poster_url, contactVariant) } : page;
+    let current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink });
     let timer = null;
     // A page left open across the start or end of an offer is mounted again once at that moment.
     const arm = () => {
       if (!hasOfferWindows(withVariant)) return;
       const wait = nextOfferBoundary(withVariant, Date.now()) - Date.now();
       if (!Number.isFinite(wait) || wait > 2 ** 31 - 1) return;
-      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page, data: dataAt(Date.now()), tokens, handlers, personalLink }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
+      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
     };
     arm();
     const view = { destroy: () => { clearTimeout(timer); current.destroy(); } };
@@ -184,7 +186,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
 
   container.replaceChildren(view.root);
   track('view');

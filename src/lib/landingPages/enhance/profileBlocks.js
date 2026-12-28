@@ -50,6 +50,7 @@ export function contactLink(v) {
 
 const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v : []);
+const isInstant = (v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(String(v ?? '')) && Number.isFinite(Date.parse(String(v)));
 const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) && Number.isFinite(Date.parse(`${v}T00:00:00Z`));
 const idOf = (v) => String(v ?? '').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
 const hex = (v, n) => String(v ?? '').replace(/[^a-f0-9]/g, '').slice(0, n);
@@ -81,7 +82,7 @@ function card(raw) {
     meta: plainText(c.meta, 80), url: contactLink(c.url), linkLabel: plainText(c.linkLabel, 40),
     ...(ICON_KEYS.includes(c.icon) ? { icon: c.icon } : {}),   // a card without a picture may carry an icon of the fixed set
     // An offer's own published window (see enhance/offerWindow.js): dates only, and an offer badge for a product or service card.
-    ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
+    ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) || isInstant(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
   };
 }
 const dim = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 16 && n <= 12000 ? n : 0; };

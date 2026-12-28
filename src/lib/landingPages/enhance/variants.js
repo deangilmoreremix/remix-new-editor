@@ -44,18 +44,27 @@ export const VARIANT_LIMITS = Object.freeze({ products: 8, services: 8, bytes: 6
 const card = (c) => {
   const r = c && typeof c === 'object' ? c : {};
   const name = clip(r.name || r.title, 80);
-  return name ? { name, description: clip(r.description || r.text, 200), image: safeImageUrl(r.image), approved: r.approved !== false } : null;
+  // price and link are carried only when the approved profile published them; nothing here makes one up
+  return name ? { name, description: clip(r.description || r.text, 200), image: safeImageUrl(r.image), ...(clip(r.price, 40) ? { price: clip(r.price, 40) } : {}), ...(https(r.url) ? { url: https(r.url) } : {}), approved: r.approved !== false } : null;
+};
+
+/** An offer's end as an ISO instant. A date alone (the business published "valid until 31 Dec") ends at the END of that day, never at its start. '' when unreadable. */
+export const endInstant = (v) => {
+  const x = String(v ?? '').trim();
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(x) ? Date.parse(`${x}T23:59:59.999Z`) : Date.parse(x);
+  return Number.isFinite(t) ? new Date(t).toISOString() : '';
 };
 
 /** The only fields a variant may hold. Returns {} for anything unusable; the page then falls back to its generic content. */
 export function sanitizeVariant(raw) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const offer = r.offer && typeof r.offer === 'object' ? { name: clip(r.offer.name, 100), terms: clip(r.offer.terms, 160), endsAt: Number.isFinite(Date.parse(r.offer.endsAt)) ? new Date(Date.parse(r.offer.endsAt)).toISOString() : '', revision: Math.max(0, Math.floor(Number(r.offer.revision)) || 0) } : null;
+  // A prospect business's own published offer. Optional fields are only what the business published (never invented); `by` is the business's name.
+  const offer = r.offer && typeof r.offer === 'object' ? { name: clip(r.offer.name, 100), description: clip(r.offer.description, 200), terms: clip(r.offer.terms, 160), price: clip(r.offer.price, 40), discount: clip(r.offer.discount, 60), by: clip(r.offer.by, 80), url: https(r.offer.url), endsAt: endInstant(r.offer.endsAt), revision: Math.max(0, Math.floor(Number(r.offer.revision)) || 0) } : null;
   const out = {
     headline: clip(r.headline, 160), subhead: clip(r.subhead, 300), ctaLabel: clip(r.ctaLabel, 60),
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
-    heroImage: safeImageUrl(r.heroImage), video: sanitizeVariantVideo(r.video),
+    heroImage: safeImageUrl(r.heroImage), poster: safeImageUrl(r.poster), video: sanitizeVariantVideo(r.video),
     offer: offer && offer.name ? offer : null,
     products: (Array.isArray(r.products) ? r.products : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.products),
     services: (Array.isArray(r.services) ? r.services : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.services),
@@ -138,7 +147,8 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
     const bg = HEX6.test(data.root.props.background || '') ? data.root.props.background : '#ffffff';
     if (contrastRatio(v.accent, bg) >= 3) { data.root.props.accent = v.accent; applied.push('accent'); } else fallbacks.push('accent (too hard to read)');
   }
-  if (v.heroImage) { if (hero) { hero.props.slotImage = v.heroImage; applied.push('hero image'); } else fallbacks.push('hero image'); }
+  // The picture shown before play: the prospect's thumbnail, else their approved picture. A variant never keeps the page's own picture over a video of its own (see posterForVariant).
+  if (v.poster || v.heroImage) { if (hero) { hero.props.slotImage = v.poster || v.heroImage; applied.push(v.poster ? 'thumbnail' : 'hero image'); } else fallbacks.push(v.poster ? 'thumbnail' : 'hero image'); }
   if (v.video) { if (hero) { hero.props.slotVideo = v.video; applied.push('video'); } else fallbacks.push('video'); }
   // The label changes; the destination (url) never does.
   // Where the button text goes: the page's CtaBar, else the Hero's first button, else the Hero form button, else the menu bar button
@@ -153,7 +163,14 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   }
   if (v.offer) {
     if (expired(v.offer.endsAt, now)) fallbacks.push('offer (ended)');
-    else if (bar) { bar.props.text = v.offer.terms ? `${v.offer.name} — ${v.offer.terms}` : v.offer.name; applied.push('offer'); } else fallbacks.push('offer');
+    else if (Array.isArray(data.content)) {
+      // The prospect business's offer is its own section, labelled with the business, and never replaces the sender's own offer or button bar.
+      const at = hero ? data.content.findIndex((c) => c?.props?.id === hero.props.id) : -1;
+      const meta = [v.offer.price, v.offer.discount].filter(Boolean).join(' · ');
+      const text = [v.offer.description, v.offer.terms].filter(Boolean).join(' - ');
+      data.content.splice(at >= 0 ? at + 1 : Math.min(1, data.content.length), 0, { type: 'ProfileCards', props: { id: 'variant-offer', role: 'offers', title: v.offer.by ? `Offer from ${v.offer.by}` : 'Offer', text: '', items: [{ title: v.offer.name, text, ...(meta ? { meta } : {}), ...(v.offer.endsAt ? { validUntil: v.offer.endsAt } : {}), ...(v.offer.url ? { url: v.offer.url, linkLabel: 'See the offer' } : {}), icon: 'sparkles' }] } });
+      applied.push('offer');
+    } else fallbacks.push('offer');
   }
   // The business's own booking / checkout link replaces ONLY a link on the page that already is a calendar / hosted-checkout link
   // (never a plain button, a form or an anchor), so a stored variant cannot send a visitor anywhere new.
@@ -177,10 +194,18 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   let ci = 0;
   const fill = (list, label) => {
     if (!list?.length) return;
+    // The design's own picture-card section for this kind first (it shows the picture, the published price and the approved link), else a feature list.
+    const own = comps.find((c) => c.type === 'ProfileCards' && c.props.role === label);
+    if (own) {
+      own.props.items = list.map((it) => ({ title: it.name, text: it.description, ...(it.price ? { meta: it.price } : {}), ...(it.image ? { image: it.image, imageAlt: it.name } : {}), ...(it.url ? { url: it.url, linkLabel: 'Learn more' } : {}) }));
+      delete own.props.autoFilled;
+      applied.push(label);
+      return;
+    }
     const target = cards[ci];
     if (!target) { fallbacks.push(label); return; }
     ci += 1;
-    target.props.items = list.map((it, i) => ({ icon: target.props.items?.[i]?.icon || target.props.items?.[0]?.icon || 'check', title: it.name, text: it.description }));
+    target.props.items = list.map((it, i) => ({ icon: target.props.items?.[i]?.icon || target.props.items?.[0]?.icon || 'check', title: it.name, text: [it.description, it.price].filter(Boolean).join(' · ') }));
     applied.push(label);
   };
   fill(v.services, 'services'); fill(v.products, 'products');
@@ -270,10 +295,18 @@ export function unapprovedAssetUrls(config) {
   const profile = config?.businessProfile || config?.imports?.profile;
   const assets = Array.isArray(profile?.assets) ? profile.assets : [];
   const bad = new Set();
+  // An embed is blocked by what it IS (provider and id), whichever way its address was written.
+  const add = (u) => { if (typeof u !== 'string' || !u) return; bad.add(u); const e = parseEmbed(u); if (e) bad.add(canonicalEmbedUrl(e)); };
   for (const a of assets) {
     if (!a || typeof a !== 'object') continue;
     const ok = a.approved === true && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
-    if (!ok) for (const u of [a.url, a.previewUrl, a.key]) if (typeof u === 'string' && u) bad.add(u);
+    if (!ok) for (const u of [a.url, a.previewUrl, a.key]) add(u);
+  }
+  // The profile's videos too: one that is not approved with a rights decision never plays on a personal page.
+  for (const v of Array.isArray(profile?.videos) ? profile.videos : []) {
+    if (!v || typeof v !== 'object') continue;
+    const ok = v.approved === true && !v.rejected && !v.broken && ['owned', 'licensed'].includes(v.rights);
+    if (!ok) for (const u of [v.url, v.useUrl, v.previewUrl, v.key]) add(u);
   }
   return bad;
 }
@@ -283,7 +316,7 @@ export function stripUnapprovedAssets(variantRaw, blocked) {
   const v = sanitizeVariant(variantRaw);
   if (!blocked || !blocked.size) return v;
   const out = { ...v };
-  for (const k of ['logo', 'heroImage', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
+  for (const k of ['logo', 'heroImage', 'poster', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
   // A video the profile lists as not approved is matched by what it is, not how it was typed (youtu.be and watch?v= are the same video).
   if (out.video) {
     const mine = parseEmbed(out.video);
@@ -291,6 +324,25 @@ export function stripUnapprovedAssets(variantRaw, blocked) {
   }
   for (const k of ['products', 'services']) if (out[k]) { out[k] = out[k].map((c) => (c.image && blocked.has(c.image) ? { ...c, image: '' } : c)).map((c) => Object.fromEntries(Object.entries(c).filter(([, x]) => x))); }
   return out;
+}
+
+/** The page's own picture for ITS video is not shown over a prospect's own video (their thumbnail, picture or the provider's picture shows instead). */
+export const posterForVariant = (poster, variant) => (variant && variant.video && !variant.poster && !variant.heroImage ? null : poster ?? null);
+
+/**
+ * What the owner's "Show this prospect's own page" shows for one saved contact: exactly what that contact's public link renders (same checks as the
+ * server: stored variant only, stale or revoked links and unapproved pictures/videos dropped, ended offer dropped). null = the generic page.
+ */
+export function previewVariantFor(fields, config) {
+  if (!fields || typeof fields !== 'object' || fields.linkRevoked === true) return null;
+  const raw = fields.variant;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const v = sanitizeVariant(raw);
+  if (!Object.keys(v).length) return null;
+  if (variantStale(v, Math.max(Number(fields.profileRevision) || 0, Number(config?.profileRevision) || 0))) return null;
+  const safe = stripUnapprovedAssets(v, unapprovedAssetUrls(config));
+  if (safe.offer && Date.parse(safe.offer.endsAt || '') <= Date.now()) delete safe.offer;
+  return Object.keys(safe).length ? safe : null;
 }
 
 export { getAt };

@@ -23,7 +23,7 @@ export const businessKey = (c) => clip(c?.fields?.company || c?.company || '', 8
  * @param {{id:string, fields:Record<string,string>}[]} contacts
  * @param {Record<string, object>} profilesByKey   approved/public profiles from the profile cache (no discovery here)
  */
-export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVideo = false, useBusinessLinks = false, sender = '', buttonText = false } = {}) {
+export function prepareVariants(contacts, profilesByKey, { videos = {}, posters = {}, needsVideo = false, useBusinessLinks = false, sender = '', buttonText = false } = {}) {
   return (contacts || []).slice(0, MAX_BATCH).map((c) => {
     const key = businessKey(c); const found = profilesByKey?.[key] || null; const f = c.fields || {};
     // Two saved businesses with the same name cannot be told apart by name, so neither fills the page (never one business's content on another's page).
@@ -36,10 +36,10 @@ export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVid
     const copy = name ? personalCopy({ firstname: f.firstname, company: name, industry: f.industry || profile?.industry || '', service: approved?.name || '', sender, cta: buttonText }) : { headline: '', subhead: '', ctaLabel: '' };
     const raw = {
       headline: copy.headline, ctaLabel: copy.ctaLabel,
-      logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '',
-      services: (profile?.services || []).filter((s) => s.approved).map((s) => ({ name: s.name, description: s.description })),
-      products: (profile?.products || []).filter((p) => p.approved).map((p) => ({ name: p.name, description: p.description, image: p.image })),
-      accent: profile?.accent || '', subhead: profile ? (profile.subhead || copy.subhead) : '', offer: profile?.offer || null,
+      logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '', poster: posters[c.id] || '',
+      services: (profile?.services || []).filter((s) => s.approved).map((s) => ({ name: s.name, description: s.description, price: s.price, url: s.linkApproved ? s.url : '' })),
+      products: (profile?.products || []).filter((p) => p.approved).map((p) => ({ name: p.name, description: p.description, image: p.image, price: p.price, url: p.linkApproved ? p.url : '' })),
+      accent: profile?.accent || '', subhead: profile ? (profile.subhead || copy.subhead) : '', offer: profile?.offer ? { ...profile.offer, by: profile.offer.by || name } : null,
       // the business's own booking / checkout link: only when the owner turned it on, and only if it is a calendar / hosted-checkout link (the variant keeps nothing else)
       ...(useBusinessLinks ? { bookingUrl: profile?.bookingUrl || '', purchaseUrl: profile?.purchaseUrl || '' } : {}),
       approvedProfileRevision: profile?.revision || 0,
@@ -66,7 +66,7 @@ export function profileFromCustomer(c) {
   if (c?.image) assets.push({ id: 'picture', url: c.image, approved: true, rights: 'owned', type: 'image' });
   const offerText = c?.business?.offer;
   const sv = (Array.isArray(saved.services) ? saved.services : []).map((x) => ({ name: x.name, description: '', approved: true }));
-  const pr = (Array.isArray(saved.products) ? saved.products : []).map((x) => ({ name: x.name, description: x.price || '', image: x.image || '', approved: true }));
+  const pr = (Array.isArray(saved.products) ? saved.products : []).map((x) => ({ name: x.name, description: '', price: x.price || '', image: x.image || '', approved: true }));
   const live = (Array.isArray(saved.offers) ? saved.offers : []).find((o) => o?.text && notEnded(o.validUntil));
   const links = (Array.isArray(saved.ctas) ? saved.ctas : []).map((x) => x?.url).filter(Boolean);
   return {
