@@ -296,7 +296,7 @@ export class TemplateGeneratorModal extends BaseModal {
     const hosts = [...this.overlay.querySelectorAll('[data-lt-preview]')];
     if (!hosts.length) return;
     const { name, title } = splitLowerThird(this.s.elements.lowerThird);
-    import('lottie-web').then(({ default: lottie }) => {
+    import('../../lib/editor/addons/lottiePlayer.js').then(({ default: lottie }) => {
       for (const host of hosts) {
         if (!host.isConnected || host.dataset.loaded) continue;
         host.dataset.loaded = '1';

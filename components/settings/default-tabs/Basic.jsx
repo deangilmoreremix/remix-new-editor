@@ -1,4 +1,4 @@
-import lottie from 'lottie-web';
+import lottie from '../../../src/lib/editor/addons/lottiePlayer.js';
 import classnames from 'classnames';
 
 import { POPCORN_ELEMENT_TYPES } from '../../../lib/constants/popcorn';

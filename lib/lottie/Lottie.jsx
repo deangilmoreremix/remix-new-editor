@@ -1,5 +1,5 @@
 import * as React from 'react';
-import lottie from 'lottie-web';
+import lottie from '../../src/lib/editor/addons/lottiePlayer.js';
 
 import PropTypes from '../PropTypes';
 

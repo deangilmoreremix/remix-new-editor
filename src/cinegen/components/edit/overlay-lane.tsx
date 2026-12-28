@@ -233,7 +233,7 @@ function LowerThirdThumb({ clip, profile = null, version = 0 }: { clip: OverlayC
       ensureFormFont(opts.fontFamily);
       // name and title are filled in for the previewed contact, like the video does
       const data = buildLowerThirdLottie({ ...opts, name: resolveOverlayText(opts.name, profile), title: resolveOverlayText(opts.title, profile) });
-      void import('lottie-web').then(({ default: lottie }) => {
+      void import('../../../lib/editor/addons/lottiePlayer.js').then(({ default: lottie }) => {
         if (!live || !el.isConnected) return;
         anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, animationData: data });
         anim.goToAndStop(LT_HOLD_FRAME, true);

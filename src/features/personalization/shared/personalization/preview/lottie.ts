@@ -106,7 +106,7 @@ export function validateLottieJson(input: unknown): LottieValidation {
     }
   }
 
-  // Whole-tree scan: expressions (lottie-web runs a string "x" as JavaScript), prototype keys, runaway size.
+  // Whole-tree scan: expressions (lottie-web runs a string "x", or an array holding one, as JavaScript), prototype keys, runaway size.
   let nodes = 0
   const stack: Array<{ v: unknown; depth: number }> = [{ v: d, depth: 0 }]
   while (stack.length) {
@@ -121,7 +121,7 @@ export function validateLottieJson(input: unknown): LottieValidation {
     for (const key of Object.keys(v)) {
       if (FORBIDDEN_KEYS.has(key)) return { ok: false, error: 'This animation contains reserved names and was refused.' }
       const value = v[key]
-      if (key === 'x' && typeof value === 'string') return { ok: false, error: 'This animation uses expressions (scripts). Bake or remove the expressions in your animation tool and export again.' }
+      if (key === 'x' && (typeof value === 'string' || (Array.isArray(value) && value.flat(Infinity).some((n) => typeof n !== 'number')))) return { ok: false, error: 'This animation uses expressions (scripts). Bake or remove the expressions in your animation tool and export again.' }
       if (typeof value === 'string' && /^\s*(javascript|vbscript):/i.test(value)) return { ok: false, error: 'This animation contains a script link and was refused.' }
       if (typeof value === 'object' && value !== null) stack.push({ v: value, depth: depth + 1 })
     }
