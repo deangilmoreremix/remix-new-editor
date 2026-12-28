@@ -103,3 +103,5 @@
 .pk-neon-book { transform: none; width: 98px; right: 12px; top: 10px; }
 @media (min-width: 1280px) { .pk-d-neon .pk-headline { font-size: 34px; } }
 .pk-d-neon .pk-form .pk-btn--primary { font-size: 13.5px; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+/* the gift title may wrap to more lines in a narrow column: let it grow past the card instead of being cut */
+.pk-neon-gift { overflow-x: clip; overflow-y: visible; height: auto; }

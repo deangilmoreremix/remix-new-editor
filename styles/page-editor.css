@@ -238,3 +238,9 @@
 .pk-vr-consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
 .pk-vr-error { margin: 0; color: #b42318; font-weight: 600; }
 .pk-vr-file { position: relative; cursor: pointer; overflow: hidden; }
+
+/* phones: the story hero stacks (video above the form) instead of two ~165px columns */
+@media (max-width: 479px) {
+  .pk-hero--story { grid-template-columns: minmax(0, 1fr); }
+  .pk-hero--story .pk-video video { aspect-ratio: 16 / 9; }
+}

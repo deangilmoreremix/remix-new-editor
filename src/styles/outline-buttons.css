@@ -14,6 +14,7 @@
  * src/styles/__tests__/noFilledButtons.test.ts and scripts/audit-button-fills.cjs.
  *
  * Deliberate exceptions (not buttons, or needing their own colour):
+ *   - buttons inside a published/previewed Video Page (.pk-page): the page designs are filled, branded pages, not the app
  *   - role="switch" tracks, and empty buttons with an inline background (colour swatches), or an inline background image (tiles)
  *   - picture/video tiles (buttons whose direct child is a cover image, video or canvas)
  *   - opt out with data-keep-fill only for something that is not a button in disguise
@@ -27,12 +28,12 @@
 }
 
 /* 1. No fill, at rest or on hover/focus/active, whatever utility or stylesheet asked for one. */
-button:not([role="switch"]):not([data-keep-fill]):not([style*="background"]:empty):not([style*="background-image"]):not(:has(> video, > canvas, > img[class*="object-cover"], > div > img[class*="object-cover"], > picture)),
-[role="button"]:not([data-keep-fill]):not([style*="background"]:empty):not([style*="background-image"]):not(:has(> video, > canvas, > img[class*="object-cover"], > div > img[class*="object-cover"], > picture)),
+button:not([role="switch"]):not([data-keep-fill]):not(.pk-page *):not([style*="background"]:empty):not([style*="background-image"]):not(:has(> video, > canvas, > img[class*="object-cover"], > div > img[class*="object-cover"], > picture)),
+[role="button"]:not([data-keep-fill]):not(.pk-page *):not([style*="background"]:empty):not([style*="background-image"]):not(:has(> video, > canvas, > img[class*="object-cover"], > div > img[class*="object-cover"], > picture)),
 input[type="button"]:not([data-keep-fill]),
 input[type="submit"]:not([data-keep-fill]),
 a.btn:not([data-keep-fill]),
-a[class*="btn-"]:not([data-keep-fill]):not([style*="background"]:empty):not([style*="background-image"]),
+a[class*="btn-"]:not([data-keep-fill]):not(.pk-page *):not([style*="background"]:empty):not([style*="background-image"]),
 summary[class*="btn"] {
   background-color: transparent !important;
   background-image: none !important;

@@ -1,0 +1,1843 @@
+{
+ "note": "Stand-in services (not production). Per design and viewport: lists of problems found (overflow, clipped, covered, tap<36 at 390 only, video).",
+ "designsAudited": 76,
+ "failingDesignViewports": 0,
+ "results": {
+  "editable-leadiq": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "23 interactive, 78 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "23 interactive, 83 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-lead": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 83 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 87 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-reach": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "22 interactive, 91 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "22 interactive, 97 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-persona": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 81 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 86 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-spark": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 68 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 73 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-mono": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 73 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 83 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-poster": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 92 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 97 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-local": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "20 interactive, 95 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "21 interactive, 102 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-enterprise": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "25 interactive, 101 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "25 interactive, 107 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-neon": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 67 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 72 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-agent": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-eats": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-auto": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-health": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-creator": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-pro": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 78 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 78 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-agency": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-shop": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-enterprise": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pb-analytics": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 75 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-estate": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-bistro": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-motors": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-business": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-travel": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-fitness": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-learn": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-local": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 72 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 72 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-spa": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pa-creative": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "16 interactive, 70 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-results": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 78 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 82 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-realtor": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "12 interactive, 64 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "12 interactive, 68 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-dreamhome": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "14 interactive, 56 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 64 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-plumbing": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 57 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-pest": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 57 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 62 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-landscape": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 63 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-cleaning": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 54 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 58 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-vet": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 56 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-vision": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 56 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-insurance": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 62 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-preschool": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 57 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-moving": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 63 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-solar": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 63 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-dental": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 75 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 80 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-chiro": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 73 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 78 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-medspa": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 77 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 82 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-salon": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 69 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-restaurant": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 73 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "19 interactive, 78 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-roofing": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 63 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-hvac": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 57 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-detailing": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 57 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-realestate": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 60 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 65 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-gym": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 64 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-septic-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 73 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 79 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-septic-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 57 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 61 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-radon-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 68 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-radon-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 63 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-crawl-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 80 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-crawl-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 60 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 65 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-tub-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 72 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 77 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-tub-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 63 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-pool-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 72 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 78 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-pool-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 58 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 62 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-drone-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 54 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 58 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-grooming-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 54 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 58 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-drone-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-grooming-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-bees-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-grease-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-backflow-long": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-septic-pumping": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-crawl-worker": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pd-crawl-neon": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 70 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "18 interactive, 74 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-crawl-beforeafter": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 54 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 58 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-septic-elite": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 54 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 57 content elements, 1 players"
+    ]
+   }
+  },
+  "editable-pc-bees-short": {
+   "390": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 54 content elements, 1 players"
+    ]
+   },
+   "1280": {
+    "overflow": [],
+    "clipped": [],
+    "covered": [],
+    "tap": [],
+    "video": [],
+    "contrast": [],
+    "checked": [
+     "17 interactive, 58 content elements, 1 players"
+    ]
+   }
+  }
+ },
+ "before": {
+  "note": "First runs before the fixes (the first batch run was recorded separately, the rest in one pass): 22 design-viewport failures plus 106 unreadable (transparent) button reports once the contrast check was added.",
+  "failing": {
+   "390 video only ~165px wide beside the form": 20,
+   "1280 local: sideways scroll + clipped sign-up band text": 1,
+   "1280 neon: gift title cut": 1,
+   "390+1280 buttons with no fill, same colour as the page (contrast < 2:1)": "53 designs, 106 design-viewports"
+  }
+ },
+ "after": {
+  "failingDesignViewports": 0
+ }
+}

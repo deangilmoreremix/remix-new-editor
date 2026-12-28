@@ -21,6 +21,13 @@
 .pk-hero--duo .pk-form-title { font-size: clamp(15px, 3.6vw, 22px); }
 .pk-hero--duo .pk-field input { min-height: 38px; padding: 6px 10px; font-size: 14px; background: #fff; color: #111827; }
 .pk-hero--duo .pk-btn--primary { width: 100%; background: var(--pk-accent); color: var(--pk-on-accent, #fff); }
+/* phones: the video gets the full width above the form instead of a 165px sliver beside it */
+@media (max-width: 559px) {
+  .pk-hero--duo { grid-template-columns: minmax(0, 1fr); }
+  .pk-hero--duo .pk-hero-video { grid-column: 1; grid-row: 2; min-height: 0; }
+  .pk-hero--duo .pk-hero-form { grid-column: 1; grid-row: 3; }
+  .pk-hero--duo .pk-video video { min-height: 0; aspect-ratio: 16 / 9; height: auto; }
+}
 @media (min-width: 760px) {
   .pk-hero--duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 36px; padding-top: 28px; padding-bottom: 48px; }
   .pk-hero--duo .pk-hero-copy { grid-column: 1; grid-row: 1; align-self: end; }

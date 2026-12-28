@@ -439,3 +439,17 @@ Ported only the gaps. Evidence: vitest/jsdom (`task06BrowserPass.test.jsx`, `lea
 | 3 | TP29a re-run to completion | Passed alone in real Chromium (stand-ins) after the changes; the first runs failed only on a cold Vite compile and a wrong port. On the http stand-in origin the QR style shows the note that a QR needs a secure link (the shared maker encodes https only); on https hosts it is drawn. | `tp29-content-ui.spec.js` TP29a, TP29d pass; vitest set 340 files / 5551 tests pass |
 
 Commits: see `git log` on the branch (thumbnail styles, field choices, docs/e2e). No push, migration or deploy.
+
+## Design layout audit
+
+Task 06 item 7. Every one of the 76 editable Video Page designs was opened at 390px and 1280px in real Chromium against STAND-INS (`e2e/video-pages/tp31-designs-layout.spec.js`, results in `docs/video-pages/browser-results/designs-layout.json`; not production). Each page was seeded with a video, two hero buttons, the lead form, product and service cards and a booking bar. Checks: sideways scroll, clipped content, an element covering a button or field (`elementFromPoint` at the centre of each), tap targets under 36px (390px), the video fitting its column, and button text that is the same colour as what is behind it.
+
+| | Before | After |
+|---|---|---|
+| Video only about 165px wide beside the form at 390px (family B "duo" 10 designs, family A "story" 10 designs) | 20 | 0 |
+| Sideways scroll and cut-off sign-up band text at 1280px (local) | 1 | 0 |
+| Gift title cut off at 1280px (neon) | 1 | 0 |
+| Buttons with no fill, so white text on a white card or dark text on a dark page (form Send, hero and card buttons, booking bar), 53 designs | 106 design-viewports | 0 |
+| Covered buttons, tap targets under 36px | 0 | 0 |
+
+Cause of the invisible buttons: the app-wide "outline-only buttons" rule (`src/styles/outline-buttons.css`) also applied to public Video Pages (`/p/<slug>`), which blanked every page button fill. Buttons inside `.pk-page` are now exempt (the app's own buttons are unchanged). Phone layout: the "duo" and "story" heroes stack (video above the form) under 560px / 480px (`styles/page-editor/00-families.css`, `styles/page-editor.css`); local and neon have small rule changes. Not verified: real hosted players, real fonts and images, and other browsers.
