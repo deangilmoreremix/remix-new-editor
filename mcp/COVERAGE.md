@@ -5,7 +5,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 No live run recorded yet.
 
-42 supported, 26 not exposed.
+42 supported, 8 controlled through tools, 26 not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|

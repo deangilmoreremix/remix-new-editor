@@ -32,7 +32,7 @@ const AGENT_NAME = /^[a-z0-9_]{1,40}$/;
 const MAX_TEXT = 4000;
 const MAX_STEPS = 20;
 const MAX_BODY_BYTES = 64 * 1024;
-const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?|\[?f[cd][0-9a-f]{2}:)/i;
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.|127\.|10\.|192\.168\.|169\.254\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1?\]?$|\[?::ffff:|\[?f[cd][0-9a-f]{2}:|\[?fe[89ab][0-9a-f]:)/i;
 
 export const ownerTag = (userId) => `sv-${createHash('sha256').update(`director|${userId}`).digest('hex').slice(0, 16)}`;
 

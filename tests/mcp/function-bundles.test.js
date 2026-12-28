@@ -41,4 +41,16 @@ describe('MCP Netlify functions bundle and load', () => {
       expect(m[1]).toMatch(/node_bundler\s*=\s*"esbuild"/);
     }
   });
+
+  it('mcp-http carries the Director agent list inside the bundle (no runtime file read)', async () => {
+    const out = join(mkdtempSync(join(tmpdir(), 'mcp-bundle-')), 'mcp-http.cjs');
+    await build({
+      entryPoints: [join(root, 'netlify/functions', 'mcp-http.js')],
+      bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'silent',
+      external: ['@sparticuz/chromium', 'playwright-core', 'playwright'],
+    });
+    const text = readFileSync(out, 'utf8');
+    expect(text).toContain('Video Summarizer');
+    expect(text).not.toMatch(/readFileSync\([^)]*director-agents/);
+  }, 120_000);
 });

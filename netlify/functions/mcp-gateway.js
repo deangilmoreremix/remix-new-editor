@@ -16,6 +16,7 @@ import { createGovernor, createSupabaseGovernorStore } from '../../packages/stud
 import { createRateLimiter, createMemoryRateStore, createSupabaseRateStore, DEFAULT_PER_MINUTE } from '../../packages/studio-mcp-core/src/limiter.js';
 import { createBridge, createSupabaseBridgeStore, BridgeError } from '../../packages/studio-mcp-core/src/bridge.js';
 import { createClient } from '@supabase/supabase-js';
+import { lookup as dnsLookup } from 'node:dns/promises';
 import { handle as zackdHandle } from './zackd.js';
 import { handle as agentAudioHandle } from './agent-audio.js';
 import { handle as cinegenHandle } from './cinegen.js';
@@ -102,7 +103,7 @@ async function authenticate(event, { store, env }) {
   const token = bearerToken(event.headers);
   if (!token) return null;
   if (isMcpKey(token)) return resolveMcpKey(store(), token);
-  if (env.MCP_ALLOW_BYOK === '1' && /^[A-Za-z0-9._-]{16,200}$/.test(token)) return { id: null, userId: 'byok', workspaceId: 'personal', keys: { muapi: token, openai: null } };
+  if (env.MCP_ALLOW_BYOK === '1' && env.CONTEXT !== 'production' && /^[A-Za-z0-9._-]{16,200}$/.test(token)) return { id: null, userId: 'byok', workspaceId: 'personal', keys: { muapi: token, openai: null } };
   return null;
 }
 
@@ -110,11 +111,21 @@ async function authenticate(event, { store, env }) {
 const SAFE_ENDPOINT = /^\/?[A-Za-z0-9][A-Za-z0-9._\-/]{0,120}$/;
 const validEndpoint = (e) => typeof e === 'string' && SAFE_ENDPOINT.test(e) && !e.includes('..') && !e.includes('//');
 
-const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?|\[?f[cd][0-9a-f]{2}:)/i;
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.|127\.|10\.|192\.168\.|169\.254\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1?\]?$|\[?::ffff:|\[?f[cd][0-9a-f]{2}:|\[?fe[89ab][0-9a-f]:)/i;
 function validSourceUrl(raw) {
   try {
     const u = new URL(raw);
     return u.protocol === 'https:' && !u.username && !u.password && !PRIVATE_HOST.test(u.hostname) && u.hostname.includes('.');
+  } catch { return false; }
+}
+// A public-looking name can still resolve to a private address, so resolve it and check every answer.
+export async function publicHost(raw, lookup = dnsLookup) {
+  if (!validSourceUrl(raw)) return false;
+  const host = new URL(raw).hostname;
+  if (/^[\d.]+$/.test(host) || host.startsWith('[')) return true; // literal address, already screened by the regex
+  try {
+    const answers = await lookup(host, { all: true });
+    return answers.length > 0 && answers.every((a) => !PRIVATE_HOST.test(a.family === 6 ? `[${a.address}]` : a.address));
   } catch { return false; }
 }
 
@@ -220,6 +231,11 @@ export function createHandler({ store = () => createSupabaseStore(), studios = S
   if (route === '/bridge/call' && bridge) {
     try { cls.risk = (await bridge.toolRisk(who.userId, input?.session, input?.tool)) || 'write'; } catch { cls.risk = 'write'; }
   }
+  // Production never runs without the governor: caps, confirm and the audit log all live in it.
+  if (!governor && env.CONTEXT === 'production') {
+    console.error('[mcp-gateway] governor unavailable in production; refusing the call');
+    return fail(503, `${BRAND} MCP access is temporarily unavailable.`);
+  }
   if (governor) {
     const gate = await governor.check({ keyId: who.id, risk: cls.risk, confirm: input?.confirm === true, label: cls.label });
     if (!gate.ok) return json(gate.status, { error: { message: gate.message, code: gate.code } });
@@ -264,7 +280,7 @@ export function createHandler({ store = () => createSupabaseStore(), studios = S
 
     if (route === '/upload' && method === 'POST') {
       // Multipart bodies exceed function limits; re-hosting a public https URL is the supported path.
-      if (!validSourceUrl(input.source_url)) return fail(400, 'Provide "source_url": a public https URL. (Direct uploads are not supported through this gateway.)');
+      if (!(await publicHost(input.source_url))) return fail(400, 'Provide "source_url": a public https URL. (Direct uploads are not supported through this gateway.)');
       const src = await fetch(input.source_url, { redirect: 'error' });
       if (!src.ok) return fail(400, `Could not fetch source_url (${src.status}).`);
       const len = Number(src.headers.get('content-length') || 0);

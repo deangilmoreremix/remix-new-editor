@@ -35,7 +35,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 ${live ? `Last live run: ${live.generatedAt} against ${live.gateway}, estimated spend ~$${live.spentEstimateUsd}. Status route verb accepted upstream: ${live.pollProbe?.verb ?? 'not determined'}.` : 'No live run recorded yet.'}
 
-${Object.keys(manifest.supported).length} supported, ${Object.keys(manifest.unsupported).length} not exposed.
+${Object.keys(manifest.supported).length} supported, ${Object.keys(manifest.controlled || {}).length} controlled through tools, ${Object.keys(manifest.unsupported).length} not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|

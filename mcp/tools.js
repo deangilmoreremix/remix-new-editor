@@ -1,6 +1,6 @@
 // Timeline AI tools. Request building is the app's own code (src/lib/muapi/frameModels.js, the same builders
 // netlify/functions/timeline-ai.js uses), so these tools cannot drift from what the editor sends.
-import { readFileSync } from 'node:fs';
+import directorAgents from './director-agents.json' with { type: 'json' };
 import { z } from '../packages/studio-mcp-core/src/index.js';
 import {
   FIRST_LAST_FRAME_MODELS, VIDEO_EXTEND_MODELS, MUSIC_MODELS, LAYER_MODELS, WATERMARK_MODELS,
@@ -388,7 +388,6 @@ const dir = (client, body) => client.studio('director', body);
 const COLLECTION = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/).describe('Collection id from director_collections_list');
 const MEDIA_KIND = z.enum(['video', 'audio', 'image']);
 const DIRECTOR_SESSION = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/).describe('Session id returned by director_chat');
-const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
 const DIRECTOR_RENDER_AGENTS = ['subtitle', 'scenes', 'highlight_reel', 'voiceover', 'dubbing', 'social'];
 
 customTools.push(
@@ -398,7 +397,7 @@ customTools.push(
     name: 'director_agents_list',
     description: 'The Director studio\'s agents as the app lists them, plus the ones that can be run directly (render_agents). Listing an agent does not mean it can be run here: only render_agents run through director_run_agent; the rest are reachable by name through director_chat.',
     input: {},
-    run: async () => ({ render_agents: DIRECTOR_RENDER_AGENTS, agents: readJson('./director-agents.json') }),
+    run: async () => ({ render_agents: DIRECTOR_RENDER_AGENTS, agents: directorAgents }),
   },
   {
     name: 'director_run_agent', timeoutMs: 300_000,
