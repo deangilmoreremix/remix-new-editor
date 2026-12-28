@@ -537,7 +537,7 @@ diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.
 +      expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('content_invalid');
 +    });
 +    it('part settings that fail the provider\'s settings DTO are refused', async () => {
-+      class Dto { static __rig = (s: any) => (s.bad ? [{ property: 'bad', constraints: { x: 'bad must not be set' } }] : []) }
++      class Dto { bad?: boolean }; (await import('class-validator')).Equals(undefined)(Dto.prototype, 'bad'); // a real class-validator rule, not a stub
 +      const rows = mkThread(id, 3); rows[1].settings = `{"__type":"${id}","bad":true}`;
 +      await expect(build(id, { rows, dto: Dto }).svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ response: { code: 'settings_invalid', message: expect.stringContaining('Part 2') } });
 +    });

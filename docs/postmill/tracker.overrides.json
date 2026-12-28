@@ -3618,6 +3618,54 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-autopost-on-demand",
+      "title": "Autopost as a clicked 'Generate drafts now' (PORT-FIX-04 part A, patch 0090): saved sources kept, hourly loop and activate toggle removed, bounded SSRF-hardened feed read, drafts only, customer-owned AI key, no picture generation; the upstream autopost-process function stays closed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0090-smartvideo-autopost-on-demand.patch",
+            "symbol": "generateDraftsNow"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/autopostPatch.test.ts"
+        ],
+        "note": "Patch 0090 applied after 0001-0080 (and before 0091) with zero rejects, fuzz or offsets. Specs inside the patched tree (fakes only): service (once per click, no Inngest event, drafts only, dedupe, caps, own AI key, wrong organization, feed and AI failures), feed reader (real safeFetch refuses private, loopback, link-local, http and file addresses), controller and gate, UI buttons and labels. NOT VERIFIED: any live feed, AI provider or database, any browser run, next build, the openapi.yml drift check, a refused redirect hop (relies on safeFetch's own check), a shared lock across several backend instances."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+{
+      "id": "PM-SV-agent-draft-only",
+      "title": "Drafts only for every automated content-creation path (PORT-FIX-04 part B, patch 0091): service-level clamp for MCP, API, CLI and autopost, agent schedule tool, date-only reschedule, no self-approval, public status route",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0091-smartvideo-agent-draft-only.patch",
+            "symbol": "clampAgentCreateBody"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/draftOnlyPatch.test.ts"
+        ],
+        "note": "Patch 0091 applied after 0001-0080 with zero rejects, fuzz or offsets. The pure clamp module and the source-level path pin run with plain vitest (54 tests) and again from the host test. The Nest and Mastra specs (schedule tool, approve, reschedule, PostsService clamp, public status route) were written or updated but NOT run: vendor/postmill has no node_modules in this checkout. NOT VERIFIED: any browser run, database, live provider, /media-mcp, the approval card wording in the UI."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }
