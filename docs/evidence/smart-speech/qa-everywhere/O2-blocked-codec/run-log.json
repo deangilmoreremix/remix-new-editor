@@ -1,0 +1,48 @@
+[
+  {
+    "t": "2026-12-16T08:15:08.105Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T08:15:08.121Z",
+    "k": "browser encoders",
+    "v": {
+      "h264": false,
+      "aac": false,
+      "vp9": true
+    }
+  },
+  {
+    "t": "2026-12-16T08:15:14.987Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T08:15:15.493Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T08:15:16.120Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T08:15:21.687Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 354271,
+      "renderSeconds": 5.567
+    }
+  },
+  {
+    "t": "2026-12-16T08:15:21.923Z",
+    "k": "outcome",
+    "v": {
+      "outcome": {
+        "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+        "renderSeconds": 5.567
+      },
+      "message": "",
+      "dialogs": []
+    }
+  }
+]

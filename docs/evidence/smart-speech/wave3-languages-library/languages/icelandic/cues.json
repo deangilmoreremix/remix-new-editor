@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "is",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.73
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.14,
+      "end": 3,
+      "text": "Halló Alex þetta myndband var gert bara",
+      "words": [
+        {
+          "text": "Halló",
+          "start": 0.14,
+          "end": 0.62
+        },
+        {
+          "text": "Alex",
+          "start": 0.62,
+          "end": 1.22
+        },
+        {
+          "text": "þetta",
+          "start": 1.22,
+          "end": 1.54
+        },
+        {
+          "text": "myndband",
+          "start": 1.54,
+          "end": 2.122
+        },
+        {
+          "text": "var",
+          "start": 2.122,
+          "end": 2.38
+        },
+        {
+          "text": "gert",
+          "start": 2.38,
+          "end": 2.78
+        },
+        {
+          "text": "bara",
+          "start": 2.78,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3,
+      "end": 4,
+      "text": "fyrir þig",
+      "words": [
+        {
+          "text": "fyrir",
+          "start": 3,
+          "end": 3.28
+        },
+        {
+          "text": "þig",
+          "start": 3.28,
+          "end": 4
+        }
+      ]
+    }
+  ]
+}

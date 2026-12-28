@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "zh__zh",
+      "similarity": 0.76,
+      "expected": "你好，亚历克斯，这个视频是专门为你和ABC Roofing制作的。",
+      "heard": "你好,Yali Koss,这个视频是专门为你和 ABC Roofing制作的。"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "language": "de",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.81
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.8,
+      "end": 2.84,
+      "text": "Hallo Anna das Treffen beginnt in 3",
+      "words": [
+        {
+          "text": "Hallo",
+          "start": 0.8,
+          "end": 1.06
+        },
+        {
+          "text": "Anna",
+          "start": 1.06,
+          "end": 1.48
+        },
+        {
+          "text": "das",
+          "start": 1.6,
+          "end": 1.84
+        },
+        {
+          "text": "Treffen",
+          "start": 1.84,
+          "end": 2.16
+        },
+        {
+          "text": "beginnt",
+          "start": 2.16,
+          "end": 2.34
+        },
+        {
+          "text": "in",
+          "start": 2.34,
+          "end": 2.48
+        },
+        {
+          "text": "3",
+          "start": 2.48,
+          "end": 2.84
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.84,
+      "end": 3.46,
+      "text": "Minuten",
+      "words": [
+        {
+          "text": "Minuten",
+          "start": 2.84,
+          "end": 3.46
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.46,
+      "end": 4.86,
+      "text": "Bist du bereit",
+      "words": [
+        {
+          "text": "Bist",
+          "start": 3.46,
+          "end": 3.72
+        },
+        {
+          "text": "du",
+          "start": 3.72,
+          "end": 3.98
+        },
+        {
+          "text": "bereit",
+          "start": 3.98,
+          "end": 4.86
+        }
+      ]
+    }
+  ]
+}

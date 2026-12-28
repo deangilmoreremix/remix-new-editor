@@ -48,6 +48,7 @@ export function TransitionOverlay({
   return (
     <div
       className={`transition-overlay transition-overlay--${transition.type}`}
+      data-testid="transition-overlay" data-transition-type={transition.type} data-clip-a={transition.clipAId} data-clip-b={transition.clipBId} data-duration={transition.duration.toFixed(3)} data-overlap-start={clipB ? clipB.startTime.toFixed(3) : undefined} data-overlap-end={clipB ? clipEndTime(clipA).toFixed(3) : undefined}
       style={{ left, width: Math.max(8, width) }}
     >
       <span className="transition-overlay__icon">

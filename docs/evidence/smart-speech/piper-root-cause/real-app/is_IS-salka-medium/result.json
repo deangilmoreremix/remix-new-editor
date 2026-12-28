@@ -1,0 +1,47 @@
+{
+  "voice": "is_IS-salka-medium",
+  "lang": "is",
+  "line": "Halló Alex, þetta myndband var gert bara fyrir þig.",
+  "genSeconds": 7.72,
+  "preview": {
+    "duration": 3.738413,
+    "mean": -25.8,
+    "max": -9
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "is_IS-salka-medium",
+        "language": "is",
+        "mode": "wasm",
+        "at": 1797449190911
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -29.2,
+    "max": -9.1
+  },
+  "whisper": {
+    "lang": "v__is",
+    "similarity": 0.98,
+    "expected": "Halló Alex, þetta myndband var gert bara fyrir þig.",
+    "heard": "Halló, Alex! Þetta mindband var gert bara fyrir þíg.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "row": "European Spanish",
+  "language": "es",
+  "provider": "piper",
+  "voice": "es_ES-carlfm-x_low",
+  "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "es_ES-carlfm-x_low",
+    "language": "es",
+    "mode": "wasm",
+    "at": 1797503139504
+  },
+  "generatedSec": 6.2,
+  "previewDurationSec": 4.112,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hola Alex este video fue hecho solo",
+    "para ti y para ABC Roofing"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -23.5,
+    "maxDb": -3.6
+  },
+  "whisper": {
+    "heard": "Hola Alex, este video fue hecho solo para ti y para vez cerrado.",
+    "similarity": 0.8,
+    "matrixSimilarity": 0.88
+  },
+  "ocr": {
+    "lang": "spa",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HOLA ALEX ESTE VIDEO FUE HECHO SOLO",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding PARA TI Y PARA ABC ROOFING"
+    },
+    "letterRecall": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "ja__ja",
+      "similarity": 0.9,
+      "expected": "こんにちは、アンナさん。会議は3分後に始まります。準備はいいですか？",
+      "heard": "こんにちは、あんなさん。会議は3分後に始まります。準備はいいですか?"
+    }
+  ]
+}

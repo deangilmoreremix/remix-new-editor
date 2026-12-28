@@ -127,8 +127,11 @@ export function frameForAspect(quality, aspect) {
   return a >= 1 ? { width: even(short * a), height: short } : { width: short, height: even(short / a) };
 }
 
-export function timelineToComposition(state, { fps = 30, quality = '1080p', aspect = '16:9', profile = null, proxies = null } = {}) {
-  const { width, height } = frameForAspect(quality, aspect);
+export function timelineToComposition(state, { fps = 30, quality = '1080p', aspect = '16:9', profile = null, proxies = null, size = null } = {}) {
+  // [remix] REN-025: an exact custom frame (even sides, 16..7680) replaces the preset-and-ratio frame
+  const custom = size && Number.isFinite(size.width) && Number.isFinite(size.height) && size.width >= 16 && size.height >= 16 && size.width <= 7680 && size.height <= 7680
+    ? { width: Math.max(2, Math.round(size.width / 2) * 2), height: Math.max(2, Math.round(size.height / 2) * 2) } : null;
+  const { width, height } = custom || frameForAspect(quality, aspect);
   const T = Number(state?.timelineSeconds) || 60;
   const tracks = Array.isArray(state?.tracks) ? state.tracks : [];
   const audible = audibleTracks(tracks);

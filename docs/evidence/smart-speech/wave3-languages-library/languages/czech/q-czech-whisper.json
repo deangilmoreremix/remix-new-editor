@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "cs__cs",
+      "similarity": 0.98,
+      "expected": "Ahoj Anno, schůzka začíná za 3 minuty. Jsi připravená?",
+      "heard": "Ahoj, ano. Schůzka začíná za 3 minuty. Jsi připravená?"
+    }
+  ]
+}

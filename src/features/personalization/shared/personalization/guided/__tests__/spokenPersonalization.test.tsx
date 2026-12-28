@@ -85,9 +85,11 @@ describe('SpokenPersonalizationPanel', () => {
     fireEvent.click(screen.getByTestId('spoken-toggle')); fireEvent.click(screen.getByTestId('spoken-open'))
     await h.services!.add({ url: 'blob:fallback', name: 'Speech: Hi there', tts: { variants: { [CURRENT_BUSINESS_ID]: { url: 'blob:for-ada' } } } })
     expect(globalThis.fetch).toHaveBeenCalledWith('blob:for-ada')
-    const [file, kind] = h.addAudioTrack.mock.calls[0] as unknown as [File, string]
+    const [file, kind, opts] = h.addAudioTrack.mock.calls[0] as unknown as [File, string, { name?: string }]
     expect(kind).toBe('voiceover')
-    expect(file.name).toMatch(/^Speech: Hi there\.wav$/)
+    // the stored file's name never carries the script; the track keeps its readable name
+    expect(file.name).toBe('Speech.wav')
+    expect(opts.name).toBe('Speech: Hi there')
     await waitFor(() => expect(screen.getByTestId('spoken-status').textContent).toMatch(/Added/))
   })
 

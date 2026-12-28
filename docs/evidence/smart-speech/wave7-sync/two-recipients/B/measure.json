@@ -1,0 +1,194 @@
+{
+  "video": "recipient-B.mp4",
+  "durations": {
+    "videoSec": 12,
+    "audioSec": 12.010667,
+    "formatSec": 12.010667,
+    "fps": "24/1"
+  },
+  "transcript": " Hi Marcus, welcome to Redwood Roofing. Stronger roofs always enjoy a free roof inspection. Call us tomorrow.",
+  "heard": [
+    {
+      "word": "Hi",
+      "startSec": 0.14,
+      "endSec": 0.42
+    },
+    {
+      "word": "Marcus,",
+      "startSec": 0.42,
+      "endSec": 0.68
+    },
+    {
+      "word": "welcome",
+      "startSec": 0.88,
+      "endSec": 1.08
+    },
+    {
+      "word": "to",
+      "startSec": 1.08,
+      "endSec": 1.22
+    },
+    {
+      "word": "Redwood",
+      "startSec": 1.22,
+      "endSec": 1.54
+    },
+    {
+      "word": "Roofing.",
+      "startSec": 1.54,
+      "endSec": 1.86
+    },
+    {
+      "word": "Stronger",
+      "startSec": 2.04,
+      "endSec": 2.34
+    },
+    {
+      "word": "roofs",
+      "startSec": 2.34,
+      "endSec": 2.74
+    },
+    {
+      "word": "always",
+      "startSec": 2.74,
+      "endSec": 3.24
+    },
+    {
+      "word": "enjoy",
+      "startSec": 3.24,
+      "endSec": 3.44
+    },
+    {
+      "word": "a",
+      "startSec": 3.44,
+      "endSec": 3.6
+    },
+    {
+      "word": "free",
+      "startSec": 3.6,
+      "endSec": 3.88
+    },
+    {
+      "word": "roof",
+      "startSec": 3.88,
+      "endSec": 4.44
+    },
+    {
+      "word": "inspection.",
+      "startSec": 4.44,
+      "endSec": 4.48
+    },
+    {
+      "word": "Call",
+      "startSec": 4.74,
+      "endSec": 4.94
+    },
+    {
+      "word": "us",
+      "startSec": 4.94,
+      "endSec": 5.24
+    },
+    {
+      "word": "tomorrow.",
+      "startSec": 5.24,
+      "endSec": 5.44
+    }
+  ],
+  "items": [
+    {
+      "label": "headline",
+      "word": "Stronger",
+      "expectedText": "Stronger roofs always",
+      "plannedSec": 2,
+      "heardSec": 2.04,
+      "firstVisibleSec": 2.12,
+      "ocrAfter": "Stronger Redwood Roofing Select a video or image to preview your branding STRONGER ROOFS ALWAYS",
+      "ocrBefore": "Stronger Redwood Roofing Select a video or image to preview your branding",
+      "notThereBefore": true,
+      "offsetSec": 0.08,
+      "shownAfter": true,
+      "plannedVsFirstVisibleSec": 0.12
+    },
+    {
+      "label": "offer",
+      "word": "Free",
+      "expectedText": "Free roof inspection",
+      "plannedSec": 3.53,
+      "heardSec": 3.6,
+      "firstVisibleSec": 3.35,
+      "ocrAfter": "Stronger roofs always Redwood Roofing ENJOY A FREE ROOF INSPECTION",
+      "ocrBefore": "Stronger roofs always Redwood Roofing Select a video or image to preview your branding",
+      "notThereBefore": true,
+      "offsetSec": -0.25,
+      "shownAfter": true,
+      "plannedVsFirstVisibleSec": -0.18
+    },
+    {
+      "label": "cta",
+      "word": "Call",
+      "expectedText": "Call us tomorrow",
+      "plannedSec": 4.63,
+      "heardSec": 4.74,
+      "firstVisibleSec": 4.74,
+      "ocrAfter": "Stronger roofs always Redwood Roofing Free roof inspection CALL US TOMORROW",
+      "ocrBefore": "Stronger roofs always Redwood Roofing Free roof inspection",
+      "notThereBefore": true,
+      "offsetSec": 0,
+      "shownAfter": true,
+      "plannedVsFirstVisibleSec": 0.11
+    }
+  ],
+  "sweepOcr": [
+    {
+      "t": 0.5,
+      "text": "Redwood Roofing HI MARCUS WELCOME TO REDWOOD ROOFING"
+    },
+    {
+      "t": 1.5,
+      "text": "Redwood Roofing HI MARCUS WELCOME TO REDWOOD ROOFING"
+    },
+    {
+      "t": 2.5,
+      "text": "Stronger roofs always Redwood Roofing Select a video or image to preview your branding STRONGER ROOFS ALWAYS"
+    },
+    {
+      "t": 3.5,
+      "text": "Stronger roofs always Redwood Roofing ENJOY A FREE ROOF INSPECTION"
+    },
+    {
+      "t": 4.5,
+      "text": "Stronger roofs always Redwood Roofing Free roof inspection ENJOY A FREE ROOF INSPECTION"
+    },
+    {
+      "t": 5.5,
+      "text": "Redwood Roofing Select a video or image to preview your branding"
+    },
+    {
+      "t": 6.5,
+      "text": "Redwood Roofing Select a video or image to preview your branding"
+    },
+    {
+      "t": 7.5,
+      "text": "Redwood Roofing Select a video or image to preview your branding"
+    },
+    {
+      "t": 8.5,
+      "text": "Redwood Roofing Select a video or image to preview your branding"
+    },
+    {
+      "t": 9.5,
+      "text": "Redwood Roofing Select a video or image to preview your branding"
+    },
+    {
+      "t": 10.5,
+      "text": "Redwood Roofing"
+    },
+    {
+      "t": 11.5,
+      "text": "Redwood Roofing"
+    }
+  ],
+  "leaks": [],
+  "missingSpoken": [],
+  "avDriftSec": 0.011
+}

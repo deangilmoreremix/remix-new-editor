@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "hu__hu",
+      "similarity": 0.9,
+      "expected": "Szia Anna, a megbeszélés 3 perc múlva kezdődik. Készen állsz?",
+      "heard": "Sziá, Anna! A megbeszélés hárpc múlva kezdődik. Kézen állsz!"
+    }
+  ]
+}

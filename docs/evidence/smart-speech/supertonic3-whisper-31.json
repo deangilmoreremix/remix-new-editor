@@ -1,0 +1,191 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Hello Alex, this video was made just for you and ABC Roofing.",
+      "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+    },
+    {
+      "lang": "es",
+      "similarity": 1,
+      "expected": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+      "heard": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing."
+    },
+    {
+      "lang": "fr",
+      "similarity": 1,
+      "expected": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+      "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing."
+    },
+    {
+      "lang": "de",
+      "similarity": 0.96,
+      "expected": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
+      "heard": "Hallo Alex, dieses Video wurde nur für dich und ABC Rufing gemacht."
+    },
+    {
+      "lang": "it",
+      "similarity": 1,
+      "expected": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+      "heard": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing."
+    },
+    {
+      "lang": "pt",
+      "similarity": 0.98,
+      "expected": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+      "heard": "Olá, Alex. Este vídeo foi feito só para você e para ABC Roofing."
+    },
+    {
+      "lang": "nl",
+      "similarity": 1,
+      "expected": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
+      "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt."
+    },
+    {
+      "lang": "sv",
+      "similarity": 0.94,
+      "expected": "Hej Alex, den här videon gjordes bara för dig och ABC Roofing.",
+      "heard": "Hej Alex, den här videon gjordes bara för dig, ABC Roofing."
+    },
+    {
+      "lang": "da",
+      "similarity": 0.77,
+      "expected": "Hej Alex, denne video er lavet kun til dig og ABC Roofing.",
+      "heard": "Her er Alex denne video, at lave kunden til dig og ABC Rufing."
+    },
+    {
+      "lang": "fi",
+      "similarity": 1,
+      "expected": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Roofingille.",
+      "heard": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Roofingille."
+    },
+    {
+      "lang": "pl",
+      "similarity": 1,
+      "expected": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing.",
+      "heard": "Cześć, Alex! Ten film został stworzony tylko dla ciebie i ABC Roofing."
+    },
+    {
+      "lang": "uk",
+      "similarity": 1,
+      "expected": "Привіт, Алекс, це відео створено лише для тебе та ABC Roofing.",
+      "heard": "Привіт, Алекс. Це відео створено лише для тебе та ABC Roofing."
+    },
+    {
+      "lang": "ru",
+      "similarity": 0.94,
+      "expected": "Привет, Алекс, это видео сделано только для тебя и ABC Roofing.",
+      "heard": "Привет, Олегс! Это видео сделаны только для тебя и ABC Roofing."
+    },
+    {
+      "lang": "ro",
+      "similarity": 0.97,
+      "expected": "Salut Alex, acest videoclip a fost făcut doar pentru tine și ABC Roofing.",
+      "heard": "Salut Alex, acest videoclip a fost făcut doar pentru tine și abc Rufing."
+    },
+    {
+      "lang": "hu",
+      "similarity": 0.96,
+      "expected": "Szia Alex, ez a videó csak neked és az ABC Roofingnak készült.",
+      "heard": "Sziá, Alex! Ez a videó csak neked és az ABC Rufingnak készült."
+    },
+    {
+      "lang": "bg",
+      "similarity": 0.96,
+      "expected": "Здравей, Алекс, това видео е направено само за теб и ABC Roofing.",
+      "heard": "Здравей, Алекс. Това видео е направено само за тъп и ABC Roofing."
+    },
+    {
+      "lang": "cs",
+      "similarity": 1,
+      "expected": "Ahoj Alexi, toto video bylo vytvořeno jen pro tebe a ABC Roofing.",
+      "heard": "Ahoj, Alexi. Toto video bylo vytvořeno jen pro tebe a ABC Roofing."
+    },
+    {
+      "lang": "sk",
+      "similarity": 0.98,
+      "expected": "Ahoj Alex, toto video bolo vytvorené len pre teba a ABC Roofing.",
+      "heard": "Ahoj, Alex. Toto video bolo vytvorené len pre tebá ABC Roofing."
+    },
+    {
+      "lang": "hr",
+      "similarity": 1,
+      "expected": "Bok Alex, ovaj video napravljen je samo za tebe i ABC Roofing.",
+      "heard": "Bok Alex ovaj video napravljenje samo za tebe i ABC Roofing."
+    },
+    {
+      "lang": "sl",
+      "similarity": 0.92,
+      "expected": "Živjo Alex, ta video je narejen samo za tebe in ABC Roofing.",
+      "heard": "Živjo Alex, ta video je narejen samo za tebe in abici Rufing."
+    },
+    {
+      "lang": "et",
+      "similarity": 0.92,
+      "expected": "Tere Alex, see video tehti ainult sinule ja ABC Roofingule.",
+      "heard": "Tere Alex, see video tehti ainult sinule ja ABSI Rufingule."
+    },
+    {
+      "lang": "lv",
+      "similarity": 0.92,
+      "expected": "Sveiks, Aleks, šis video tika izveidots tikai tev un ABC Roofing.",
+      "heard": "Sveiks Alex, šis videotika izveidotstikai tev un ABC Rufing."
+    },
+    {
+      "lang": "lt",
+      "similarity": 0.93,
+      "expected": "Sveikas, Aleksai, šis vaizdo įrašas sukurtas tik tau ir ABC Roofing.",
+      "heard": "Sveikas, Alexei, šis veizdo ir ašas sukurtas, tik tau ir ABC Roofing."
+    },
+    {
+      "lang": "el",
+      "similarity": 1,
+      "expected": "Γεια σου Άλεξ, αυτό το βίντεο φτιάχτηκε μόνο για εσένα και την ABC Roofing.",
+      "heard": "Γεια σου, Αλεξ. Αυτό το βίντεο φτιάχτηκε μόνο για εσένα και την ABC Roofing."
+    },
+    {
+      "lang": "ja",
+      "similarity": 1,
+      "expected": "こんにちは、アレックスさん。この動画はあなたとABCルーフィングのために作られました。",
+      "heard": "こんにちは、アレックスさん。この動画は、あなたとABCルーフィングのために作られました。"
+    },
+    {
+      "lang": "ko",
+      "similarity": 1,
+      "expected": "안녕하세요 알렉스 님, 이 영상은 당신과 ABC 루핑을 위해 만들었습니다.",
+      "heard": "안녕하세요, 알렉스님. 이 영상은 당신과 ABC 루핑을 위해 만들었습니다."
+    },
+    {
+      "lang": "hi",
+      "similarity": 0.81,
+      "expected": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+      "heard": "नमस्ते एल्एक्स ये वीटियो सर्फ आपके और आबी सी रूफिंके लिए बनाया गया है"
+    },
+    {
+      "lang": "id",
+      "similarity": 1,
+      "expected": "Halo Alex, video ini dibuat khusus untuk Anda dan ABC Roofing.",
+      "heard": "Halo Alex, video ini dibuat khusus untuk Anda dan ABC Roofing."
+    },
+    {
+      "lang": "vi",
+      "similarity": 0.98,
+      "expected": "Xin chào Alex, video này được làm riêng cho bạn và ABC Roofing.",
+      "heard": "Xin chào Alex, video này được làm riêng cho bạn và à ABC Roofing."
+    },
+    {
+      "lang": "ar",
+      "similarity": 0.96,
+      "expected": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك ولشركة ABC Roofing.",
+      "heard": "مرحباً أليكس تم إنشاء هذا الفيديو خصيصاً لك وليشاركة ABC Roofing"
+    },
+    {
+      "lang": "tr",
+      "similarity": 1,
+      "expected": "Merhaba Alex, bu video sadece senin ve ABC Roofing için hazırlandı.",
+      "heard": "Merhaba Alex. Bu video sadece senin ve abc roofing için hazırlandı."
+    }
+  ]
+}

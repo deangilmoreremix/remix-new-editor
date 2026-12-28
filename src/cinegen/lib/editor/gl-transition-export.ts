@@ -3,10 +3,10 @@
 import { customTransitionDefSync } from '@cinegen/lib/occ/plugins';
 import type { ExportTransitionInfo } from './export-mapping';
 
-export interface GlExportClip { id?: string; inputPath: string; startTime: number; duration: number; trimStart: number; speed: number }
+export interface GlExportClip { id?: string; /** 'image' for a still (a frozen last frame, a photo): it is drawn as a picture, not decoded as video */ type?: string; inputPath: string; startTime: number; duration: number; trimStart: number; speed: number }
 export interface GlTransitionLayerSpec {
   id: string; outClipId?: string; innClipId?: string; glType: string; customDef: unknown; glParams?: Record<string, number | boolean | number[]>; from: number; durationInFrames: number;
-  out: { src: string; trimBefore: number; playbackRate: number }; inn: { src: string; trimBefore: number; playbackRate: number };
+  out: { src: string; trimBefore: number; playbackRate: number; kind?: 'image' }; inn: { src: string; trimBefore: number; playbackRate: number; kind?: 'image' };
   /** [remix] Fix A: the composition layer (transform, keys, effects, fit, opacity, flip) of each clip, so the shader blends the clips as composited */
   outLook?: Record<string, unknown>; innLook?: Record<string, unknown>;
   /** [remix] Fix E: composition layer ids of the two clips; the composition draws the window at the incoming clip's z position and hides both raw layers inside it */
@@ -40,8 +40,8 @@ export function buildGlTransitionLayers(transitions: ExportTransitionInfo[] | un
     const rate = (c: GlExportClip) => c.speed || 1;
     return [{
       id: `gl-${t.clipAId}-${t.clipBId}`, outClipId: t.clipAId, innClipId: t.clipBId, glType: t.glType, customDef: t.glDef ?? customTransitionDefSync(t.glType), ...(t.glParams ? { glParams: t.glParams } : {}), from, durationInFrames: dur,
-      out: { src: A.inputPath, trimBefore: Math.round((A.trimStart + (start - A.startTime) * rate(A)) * fps), playbackRate: rate(A) },
-      inn: { src: B.inputPath, trimBefore: Math.round(B.trimStart * fps), playbackRate: rate(B) },
+      out: { src: A.inputPath, trimBefore: Math.round((A.trimStart + (start - A.startTime) * rate(A)) * fps), playbackRate: rate(A), ...(A.type === 'image' ? { kind: 'image' as const } : {}) },
+      inn: { src: B.inputPath, trimBefore: Math.round(B.trimStart * fps), playbackRate: rate(B), ...(B.type === 'image' ? { kind: 'image' as const } : {}) },
     }];
   });
 }

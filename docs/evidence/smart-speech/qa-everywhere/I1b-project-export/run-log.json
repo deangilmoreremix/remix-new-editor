@@ -1,0 +1,245 @@
+[
+  {
+    "t": "2026-12-16T12:55:42.528Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T12:55:48.449Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "t": "2026-12-16T12:56:00.655Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi"
+  },
+  {
+    "t": "2026-12-16T12:56:17.777Z",
+    "k": "timing guard",
+    "v": "pressed Add a second time, as the message says"
+  },
+  {
+    "t": "2026-12-16T12:56:25.482Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T12:56:25.666Z",
+    "k": "added to the mix"
+  },
+  {
+    "t": "2026-12-16T12:56:27.353Z",
+    "k": "project list: listen button",
+    "v": "LISTEN AND CHECK"
+  },
+  {
+    "t": "2026-12-16T12:56:32.558Z",
+    "k": "project list after listen",
+    "v": [
+      {
+        "id": "qa-heard-extra-audio_mxq4wk9e_jt993",
+        "cls": "warn",
+        "text": "!Voiceover: No unexpected words. Words that are not in the script were heard: \"both are\".Listen to the line; speak it again if the voice added or changed words.Open Smart Speech"
+      },
+      {
+        "id": "qa-heard-missing-audio_mxq4wk9e_jt993",
+        "cls": "review",
+        "text": "?Voiceover: No words missing. 2 words in the script were not heard: \"book your\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+      },
+      {
+        "id": "qa-pass-heard-agree-audio_mxq4wk9e_jt993",
+        "cls": null,
+        "text": "Voiceover: Heard by an independent listener. The recogniser matched 88% of the words in the script (14 of 16)."
+      },
+      {
+        "id": "qa-pass-heard-repeat-audio_mxq4wk9e_jt993",
+        "cls": null,
+        "text": "Voiceover: No repeated words. No word was heard twice in a row."
+      },
+      {
+        "id": "qa-pass-say-price-audio_mxq4wk9e_jt993",
+        "cls": null,
+        "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+      },
+      {
+        "id": "qa-pass-say-url-audio_mxq4wk9e_jt993",
+        "cls": null,
+        "text": "Voiceover: Says the web address. \"acmedental.com\" was heard in the audio."
+      },
+      {
+        "id": "qa-pass-heard-language-audio_mxq4wk9e_jt993",
+        "cls": null,
+        "text": "Voiceover: Spoken in the right language. The words heard look like en."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T12:56:32.806Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T12:56:33.209Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! Voiceover: No unexpected words. Words that are not in the script were heard: \"both are\". Listen to the line; speak it again if the voice added or changed words. OPEN SMART SPEECH I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T12:56:33.686Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T12:56:42.422Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 627218,
+      "renderSeconds": 8.736
+    }
+  },
+  {
+    "t": "2026-12-16T12:56:42.422Z",
+    "k": "rendered",
+    "v": {
+      "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! Voiceover: No unexpected words. Words that are not in the script were heard: \"both are\". Listen to the line; speak it again if the voice added or changed words. OPEN SMART SPEECH I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+      "renderSeconds": 8.736
+    }
+  },
+  {
+    "t": "2026-12-16T12:56:47.507Z",
+    "k": "export panel after listen",
+    "v": [
+      {
+        "id": "export-qa-heard-extra-export",
+        "cls": "warn",
+        "text": "!Finished video: No unexpected words. Words that are not in the script were heard: \"both are\".Listen to the line; speak it again if the voice added or changed words.Open Smart Speech"
+      },
+      {
+        "id": "export-qa-heard-missing-export",
+        "cls": "review",
+        "text": "?Finished video: No words missing. 2 words in the script were not heard: \"book your\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+      },
+      {
+        "id": "export-qa-blackFrames",
+        "cls": "not-checked",
+        "text": "–No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+      },
+      {
+        "id": "export-qa-pass-container",
+        "cls": null,
+        "text": "File can be opened. MP4 read back, 8.00 s."
+      },
+      {
+        "id": "export-qa-pass-videoStream",
+        "cls": null,
+        "text": "Video stream present. avc, 8.00 s."
+      },
+      {
+        "id": "export-qa-pass-audioStream",
+        "cls": null,
+        "text": "Audio stream present. aac, 8.00 s."
+      },
+      {
+        "id": "export-qa-pass-duration",
+        "cls": null,
+        "text": "Length matches the plan. 8.00 s vs 8.00 s."
+      },
+      {
+        "id": "export-qa-pass-previewDuration",
+        "cls": null,
+        "text": "Same length as the preview. Preview 8.00 s, file 8.00 s."
+      },
+      {
+        "id": "export-qa-pass-drift",
+        "cls": null,
+        "text": "Audio and video stay in step. 0.000 s apart."
+      },
+      {
+        "id": "export-qa-pass-exportSilent",
+        "cls": null,
+        "text": "Audio is not silent. Level 0.061 (RMS), 44% silent windows."
+      },
+      {
+        "id": "export-qa-pass-exportClip",
+        "cls": null,
+        "text": "Audio is not clipped. Peak 0.63."
+      },
+      {
+        "id": "export-qa-pass-heard-agree-export",
+        "cls": null,
+        "text": "Finished video: Heard by an independent listener. The recogniser matched 88% of the words in the script (14 of 16)."
+      },
+      {
+        "id": "export-qa-pass-heard-repeat-export",
+        "cls": null,
+        "text": "Finished video: No repeated words. No word was heard twice in a row."
+      },
+      {
+        "id": "export-qa-pass-say-price-export",
+        "cls": null,
+        "text": "Finished video: Says the price. \"$50\" was heard in the audio."
+      },
+      {
+        "id": "export-qa-pass-say-url-export",
+        "cls": null,
+        "text": "Finished video: Says the web address. \"acmedental.com\" was heard in the audio."
+      },
+      {
+        "id": "export-qa-pass-heard-language-export",
+        "cls": null,
+        "text": "Finished video: Spoken in the right language. The words heard look like en."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T12:56:47.713Z",
+    "k": "probe",
+    "v": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": "8.000000"
+    }
+  },
+  {
+    "t": "2026-12-16T12:56:47.847Z",
+    "k": "audio level",
+    "v": {
+      "mean": -24.3,
+      "max": -4.1
+    }
+  },
+  {
+    "t": "2026-12-16T12:56:51.619Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi Sarah, welcome to Acme Dental. Book your cleaning for $50 at acmedental.com today.",
+          "heard": "Hi Sarah, welcome to Acme Dental. Book your cleaning for $50 at acmedental.com today."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T12:56:51.620Z",
+    "k": "independent check of the MP4",
+    "v": {
+      "whisper": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 1,
+            "expected": "Hi Sarah, welcome to Acme Dental. Book your cleaning for $50 at acmedental.com today.",
+            "heard": "Hi Sarah, welcome to Acme Dental. Book your cleaning for $50 at acmedental.com today."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T12:56:51.622Z",
+    "k": "console lines",
+    "v": 79
+  }
+]

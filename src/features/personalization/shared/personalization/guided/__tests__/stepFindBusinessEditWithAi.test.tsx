@@ -46,6 +46,7 @@ async function openAllMenus(view: HTMLElement) {
 
 async function render(onEditAsset?: (asset: DiscoveredAsset) => void, overrides: Record<string, unknown> = {}) {
   Object.assign(ctx, {
+    previewSettings: { aspectRatio: '16:9', layers: [], showEndCard: false, audioTracks: [] },
     clientForm: { businessName: "Joe's Pizza", website: 'https://joes-pizza.example' },
     access: onEditAsset ? 'authenticated' : 'anonymous',
     discoveredAssets: ASSETS,

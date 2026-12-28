@@ -1,0 +1,211 @@
+[
+  {
+    "t": "2026-12-17T12:32:34.628Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T12:32:36.084Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:32:37.089Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:32:39.089Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:32:41.412Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T12:32:41.529Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T12:32:41.587Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T12:32:41.818Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T12:32:43.090Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T12:32:43.499Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T12:32:45.335Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-ryan-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you"
+  },
+  {
+    "t": "2026-12-17T12:32:45.373Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T12:32:52.317Z",
+    "k": "download progress",
+    "v": {
+      "percentsSeen": [
+        1,
+        23,
+        48,
+        69,
+        94,
+        100
+      ],
+      "first": 1,
+      "last": 100
+    }
+  },
+  {
+    "t": "2026-12-17T12:32:52.611Z",
+    "k": "speed",
+    "v": {
+      "speed": 1,
+      "windowSec": 3.3,
+      "ffprobeSec": 3.297234
+    }
+  },
+  {
+    "t": "2026-12-17T12:32:56.589Z",
+    "k": "speed",
+    "v": {
+      "speed": 0.6,
+      "windowSec": 4.56,
+      "ffprobeSec": 4.562721
+    }
+  },
+  {
+    "t": "2026-12-17T12:32:59.616Z",
+    "k": "speed",
+    "v": {
+      "speed": 1.6,
+      "windowSec": 2.39,
+      "ffprobeSec": 2.391655
+    }
+  },
+  {
+    "t": "2026-12-17T12:33:00.110Z",
+    "k": "providers in the library",
+    "v": [
+      "minimax",
+      "openai",
+      "local",
+      "head",
+      "piper",
+      "multi",
+      "sherpa",
+      "chatterbox",
+      "qwen3"
+    ]
+  },
+  {
+    "t": "2026-12-17T12:33:00.116Z",
+    "k": "style filter options (all engines)",
+    "v": [
+      "Professional",
+      "Friendly",
+      "Promotional",
+      "Conversational",
+      "Storytelling",
+      "Energetic",
+      "Calm",
+      "Corporate",
+      "Educational",
+      "Documentary",
+      "Customer service",
+      "Sales presentation",
+      "Video outreach",
+      "Podcast narration"
+    ]
+  },
+  {
+    "t": "2026-12-17T12:33:04.881Z",
+    "k": "recommended providers per style",
+    "v": {
+      "Professional": [
+        "qwen3",
+        "openai"
+      ],
+      "Friendly": [
+        "qwen3",
+        "openai",
+        "minimax"
+      ],
+      "Promotional": [
+        "qwen3",
+        "openai"
+      ],
+      "Conversational": [
+        "qwen3",
+        "openai",
+        "minimax"
+      ],
+      "Storytelling": [
+        "qwen3",
+        "openai",
+        "minimax"
+      ],
+      "Energetic": [
+        "qwen3",
+        "openai",
+        "chatterbox",
+        "minimax"
+      ],
+      "Calm": [
+        "qwen3",
+        "openai",
+        "minimax",
+        "chatterbox"
+      ],
+      "Corporate": [
+        "qwen3",
+        "openai",
+        "minimax"
+      ],
+      "Educational": [
+        "qwen3",
+        "openai"
+      ],
+      "Documentary": [
+        "qwen3",
+        "openai",
+        "minimax"
+      ],
+      "Customer service": [
+        "qwen3",
+        "openai"
+      ],
+      "Sales presentation": [
+        "qwen3",
+        "openai",
+        "minimax"
+      ],
+      "Video outreach": [
+        "qwen3",
+        "openai"
+      ],
+      "Podcast narration": [
+        "qwen3",
+        "openai"
+      ]
+    }
+  }
+]

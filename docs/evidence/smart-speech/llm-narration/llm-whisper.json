@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "llm__en",
+      "similarity": 1,
+      "expected": "Family Dental Care. Cleaning, whitening, gentle cleaning. Book your visit today.",
+      "heard": "Family dental care, cleaning, whitening, gentle cleaning. Book your visit today."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "source": "timeline-editor",
+  "durationSec": 8,
+  "cues": [
+    {
+      "start": 0.24,
+      "end": 2.203,
+      "text": "Hi Sarah welcome to Acme Dental",
+      "words": [
+        {
+          "text": "Hi",
+          "start": 0.24,
+          "end": 0.424
+        },
+        {
+          "text": "Sarah",
+          "start": 0.424,
+          "end": 0.792
+        },
+        {
+          "text": "welcome",
+          "start": 0.792,
+          "end": 1.283
+        },
+        {
+          "text": "to",
+          "start": 1.283,
+          "end": 1.467
+        },
+        {
+          "text": "Acme",
+          "start": 1.467,
+          "end": 1.773
+        },
+        {
+          "text": "Dental",
+          "start": 1.773,
+          "end": 2.203
+        }
+      ]
+    },
+    {
+      "start": 2.203,
+      "end": 4.165,
+      "text": "Schedule your appointment today",
+      "words": [
+        {
+          "text": "Schedule",
+          "start": 2.203,
+          "end": 2.755
+        },
+        {
+          "text": "your",
+          "start": 2.755,
+          "end": 3.061
+        },
+        {
+          "text": "appointment",
+          "start": 3.061,
+          "end": 3.797
+        },
+        {
+          "text": "today",
+          "start": 3.797,
+          "end": 4.165
+        }
+      ]
+    }
+  ]
+}

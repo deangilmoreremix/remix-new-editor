@@ -1,0 +1,15 @@
+{
+  "srcUrl": "",
+  "refused": 4,
+  "jobs": [
+    {
+      "status": "failed",
+      "text": "Maple Dental Failed: Failed to fetch"
+    },
+    {
+      "status": "failed",
+      "text": "Blue Lake, Veterinary Failed: Failed to fetch"
+    }
+  ],
+  "failedSummary": "Finished · 0 of 2 done · 2 failed"
+}

@@ -1,0 +1,647 @@
+{
+  "manifestVersion": 1,
+  "batchId": "batch-mxq1jnhz",
+  "createdAt": "2026-12-16T11:22:24.311Z",
+  "exportedAt": "2026-12-16T11:22:41.239Z",
+  "note": "One MP4 per recipient, made in the browser with a free local voice. Spoken text and recipient fields are the data you supplied.",
+  "config": {
+    "provider": "piper",
+    "voice": "en_US-lessac-medium",
+    "language": "en",
+    "speed": 1,
+    "script": "Hi {{firstName}}, this video is for {{businessName}}.",
+    "visual": {
+      "businessName": "{{businessName}}",
+      "offer": "{{offer}}",
+      "cta": "{{callToAction}}"
+    },
+    "startSec": 0.3
+  },
+  "summary": {
+    "state": "finished",
+    "total": 3,
+    "done": 3,
+    "failed": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "duplicate": 0,
+    "madeThisSession": 3,
+    "wallMs": 16251,
+    "avgVideoMs": 5415,
+    "avgRenderMs": 2455,
+    "avgSpeechMs": 2930,
+    "speechCacheHits": 0,
+    "speechCacheMisses": 3,
+    "speechCacheHitRate": 0,
+    "peakHeapMB": 199
+  },
+  "items": [
+    {
+      "recipientId": "row-2",
+      "label": "Maple Dental",
+      "email": "sarah0@example.test",
+      "status": "done",
+      "file": "row-2__Maple_Dental.mp4",
+      "bytes": 111026,
+      "sha256": "296099b0945bc5a553522b1b654cdcdb9048ace05c95474c05c4ac8b698229a4",
+      "spokenText": "Hi Sarah, this video is for Maple Dental.",
+      "onScreen": {
+        "businessName": "Maple Dental",
+        "offer": "=1+1",
+        "cta": "Call today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "2774094ca895433ac4ec17fba2a3915b10dd2081337050131194da47e7404feb",
+      "speechCacheHit": false,
+      "speechSec": 2.59,
+      "qa": {
+        "ok": true,
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "review": 1,
+          "pass": 12,
+          "notChecked": 2,
+          "ok": true
+        },
+        "checks": [
+          {
+            "id": "tokens",
+            "label": "Personalization filled in",
+            "status": "pass",
+            "detail": "No {{tokens}} in 4 texts."
+          },
+          {
+            "id": "recipientBusiness",
+            "label": "Business name appears",
+            "status": "pass",
+            "detail": "The business name is in the video text."
+          },
+          {
+            "id": "recipientName",
+            "label": "Recipient name appears",
+            "status": "pass",
+            "detail": "The name is in the video text."
+          },
+          {
+            "id": "language",
+            "label": "Written in English",
+            "status": "pass",
+            "detail": "The script uses the writing system of the chosen language."
+          },
+          {
+            "id": "silent",
+            "label": "Audio is not silent / clipped",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "timing",
+            "label": "Word timing is measured",
+            "status": "review",
+            "detail": "The timing is estimated, not measured, so captions and visuals are not synchronised.",
+            "fix": "Verify the timing (downloads a speech recogniser)."
+          },
+          {
+            "id": "overflow",
+            "label": "Speech fits its scene",
+            "status": "pass",
+            "detail": "Ends at 2.75 s of 5.00 s."
+          },
+          {
+            "id": "container",
+            "label": "File can be opened",
+            "status": "pass",
+            "detail": "MP4 read back, 5.01 s."
+          },
+          {
+            "id": "videoStream",
+            "label": "Video stream present",
+            "status": "pass",
+            "detail": "avc, 5.00 s."
+          },
+          {
+            "id": "audioStream",
+            "label": "Audio stream present",
+            "status": "pass",
+            "detail": "aac, 5.01 s."
+          },
+          {
+            "id": "duration",
+            "label": "Length matches the plan",
+            "status": "pass",
+            "detail": "5.01 s vs 5.00 s."
+          },
+          {
+            "id": "drift",
+            "label": "Audio and video stay in step",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "blackFrames",
+            "label": "No black frames",
+            "status": "not-checked",
+            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+          },
+          {
+            "id": "exportSilent",
+            "label": "Audio is not silent",
+            "status": "pass",
+            "detail": "Level 0.072 (RMS), 51% silent windows."
+          },
+          {
+            "id": "exportClip",
+            "label": "Audio is not clipped",
+            "status": "pass",
+            "detail": "Peak 0.67."
+          }
+        ]
+      },
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 5.01,
+        "plannedSec": 5,
+        "outputRms": 0.0715,
+        "outputPeak": 0.674,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "container",
+            "status": "pass",
+            "detail": "MP4 read back, 5.01 s."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 5.00 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 5.01 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "5.01 s vs 5.00 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "blackFrames",
+            "status": "not-checked",
+            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+          },
+          {
+            "id": "exportSilent",
+            "status": "pass",
+            "detail": "Level 0.072 (RMS), 51% silent windows."
+          },
+          {
+            "id": "exportClip",
+            "status": "pass",
+            "detail": "Peak 0.67."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.072, peak 0.67."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 4253,
+        "render": 2963,
+        "verify": 30,
+        "total": 7248
+      },
+      "warnings": [
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "row-3",
+      "label": "Blue Lake, Veterinary",
+      "email": "marcus1@example.test",
+      "status": "done",
+      "file": "row-3__Blue_Lake_Veterinary.mp4",
+      "bytes": 118855,
+      "sha256": "3785291455c72f42d7fca52bdc4ee5f062ba33329738a5cff19cf7107ab022ec",
+      "spokenText": "Hi Marcus, this video is for Blue Lake, Veterinary.",
+      "onScreen": {
+        "businessName": "Blue Lake, Veterinary",
+        "offer": "@SUM(A1:A9)",
+        "cta": "Call today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "1d5a9eb3611b9f2156d940bc55603eae2fe4f1d379231433857ea78073e7ae18",
+      "speechCacheHit": false,
+      "speechSec": 3.17,
+      "qa": {
+        "ok": true,
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "review": 1,
+          "pass": 12,
+          "notChecked": 2,
+          "ok": true
+        },
+        "checks": [
+          {
+            "id": "tokens",
+            "label": "Personalization filled in",
+            "status": "pass",
+            "detail": "No {{tokens}} in 4 texts."
+          },
+          {
+            "id": "recipientBusiness",
+            "label": "Business name appears",
+            "status": "pass",
+            "detail": "The business name is in the video text."
+          },
+          {
+            "id": "recipientName",
+            "label": "Recipient name appears",
+            "status": "pass",
+            "detail": "The name is in the video text."
+          },
+          {
+            "id": "language",
+            "label": "Written in English",
+            "status": "pass",
+            "detail": "The script uses the writing system of the chosen language."
+          },
+          {
+            "id": "silent",
+            "label": "Audio is not silent / clipped",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "timing",
+            "label": "Word timing is measured",
+            "status": "review",
+            "detail": "The timing is estimated, not measured, so captions and visuals are not synchronised.",
+            "fix": "Verify the timing (downloads a speech recogniser)."
+          },
+          {
+            "id": "overflow",
+            "label": "Speech fits its scene",
+            "status": "pass",
+            "detail": "Ends at 3.41 s of 5.00 s."
+          },
+          {
+            "id": "container",
+            "label": "File can be opened",
+            "status": "pass",
+            "detail": "MP4 read back, 5.01 s."
+          },
+          {
+            "id": "videoStream",
+            "label": "Video stream present",
+            "status": "pass",
+            "detail": "avc, 5.00 s."
+          },
+          {
+            "id": "audioStream",
+            "label": "Audio stream present",
+            "status": "pass",
+            "detail": "aac, 5.01 s."
+          },
+          {
+            "id": "duration",
+            "label": "Length matches the plan",
+            "status": "pass",
+            "detail": "5.01 s vs 5.00 s."
+          },
+          {
+            "id": "drift",
+            "label": "Audio and video stay in step",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "blackFrames",
+            "label": "No black frames",
+            "status": "not-checked",
+            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+          },
+          {
+            "id": "exportSilent",
+            "label": "Audio is not silent",
+            "status": "pass",
+            "detail": "Level 0.073 (RMS), 45% silent windows."
+          },
+          {
+            "id": "exportClip",
+            "label": "Audio is not clipped",
+            "status": "pass",
+            "detail": "Peak 0.65."
+          }
+        ]
+      },
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 5.01,
+        "plannedSec": 5,
+        "outputRms": 0.0729,
+        "outputPeak": 0.649,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "container",
+            "status": "pass",
+            "detail": "MP4 read back, 5.01 s."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 5.00 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 5.01 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "5.01 s vs 5.00 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "blackFrames",
+            "status": "not-checked",
+            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+          },
+          {
+            "id": "exportSilent",
+            "status": "pass",
+            "detail": "Level 0.073 (RMS), 45% silent windows."
+          },
+          {
+            "id": "exportClip",
+            "status": "pass",
+            "detail": "Peak 0.65."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.073, peak 0.65."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 2276,
+        "render": 2309,
+        "verify": 27,
+        "total": 4616
+      },
+      "warnings": [
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "row-4",
+      "label": "Iron Anchor Roofing",
+      "email": "priya2@example.test",
+      "status": "done",
+      "file": "row-4__Iron_Anchor_Roofing.mp4",
+      "bytes": 116803,
+      "sha256": "6d06e7736623957565a839de09c1a0468ede77f7aec95d489b9cbd19eb395cd9",
+      "spokenText": "Hi Priya, this video is for Iron Anchor Roofing.",
+      "onScreen": {
+        "businessName": "Iron Anchor Roofing",
+        "offer": "+cmd|calc",
+        "cta": "Call today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "4012c2270df7be0931d6d9794a402470419cd6d7cafed32b4af44a4a3415e632",
+      "speechCacheHit": false,
+      "speechSec": 3.03,
+      "qa": {
+        "ok": true,
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "review": 1,
+          "pass": 12,
+          "notChecked": 2,
+          "ok": true
+        },
+        "checks": [
+          {
+            "id": "tokens",
+            "label": "Personalization filled in",
+            "status": "pass",
+            "detail": "No {{tokens}} in 4 texts."
+          },
+          {
+            "id": "recipientBusiness",
+            "label": "Business name appears",
+            "status": "pass",
+            "detail": "The business name is in the video text."
+          },
+          {
+            "id": "recipientName",
+            "label": "Recipient name appears",
+            "status": "pass",
+            "detail": "The name is in the video text."
+          },
+          {
+            "id": "language",
+            "label": "Written in English",
+            "status": "pass",
+            "detail": "The script uses the writing system of the chosen language."
+          },
+          {
+            "id": "silent",
+            "label": "Audio is not silent / clipped",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "timing",
+            "label": "Word timing is measured",
+            "status": "review",
+            "detail": "The timing is estimated, not measured, so captions and visuals are not synchronised.",
+            "fix": "Verify the timing (downloads a speech recogniser)."
+          },
+          {
+            "id": "overflow",
+            "label": "Speech fits its scene",
+            "status": "pass",
+            "detail": "Ends at 3.13 s of 5.00 s."
+          },
+          {
+            "id": "container",
+            "label": "File can be opened",
+            "status": "pass",
+            "detail": "MP4 read back, 5.01 s."
+          },
+          {
+            "id": "videoStream",
+            "label": "Video stream present",
+            "status": "pass",
+            "detail": "avc, 5.00 s."
+          },
+          {
+            "id": "audioStream",
+            "label": "Audio stream present",
+            "status": "pass",
+            "detail": "aac, 5.01 s."
+          },
+          {
+            "id": "duration",
+            "label": "Length matches the plan",
+            "status": "pass",
+            "detail": "5.01 s vs 5.00 s."
+          },
+          {
+            "id": "drift",
+            "label": "Audio and video stay in step",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "blackFrames",
+            "label": "No black frames",
+            "status": "not-checked",
+            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+          },
+          {
+            "id": "exportSilent",
+            "label": "Audio is not silent",
+            "status": "pass",
+            "detail": "Level 0.084 (RMS), 46% silent windows."
+          },
+          {
+            "id": "exportClip",
+            "label": "Audio is not clipped",
+            "status": "pass",
+            "detail": "Peak 0.70."
+          }
+        ]
+      },
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 5.01,
+        "plannedSec": 5,
+        "outputRms": 0.0837,
+        "outputPeak": 0.7,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "container",
+            "status": "pass",
+            "detail": "MP4 read back, 5.01 s."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 5.00 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 5.01 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "5.01 s vs 5.00 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "blackFrames",
+            "status": "not-checked",
+            "detail": "The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+          },
+          {
+            "id": "exportSilent",
+            "status": "pass",
+            "detail": "Level 0.084 (RMS), 46% silent windows."
+          },
+          {
+            "id": "exportClip",
+            "status": "pass",
+            "detail": "Peak 0.70."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.084, peak 0.70."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 2260,
+        "render": 2092,
+        "verify": 26,
+        "total": 4380
+      },
+      "warnings": [
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    }
+  ]
+}

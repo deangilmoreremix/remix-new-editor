@@ -50,7 +50,7 @@ export function exportOverlaysOf(overlays: OverlayClip[] = []) {
 }
 
 /** Everything `export.start` takes for a whole timeline. */
-export function buildExportArgs(timeline: Timeline, assets: Asset[], overlays: OverlayClip[], opts: { preset?: ExportPreset; fps?: 24 | 30 | 60; videoBitrate?: number; qa?: boolean; aspect?: string } = {}) {
+export function buildExportArgs(timeline: Timeline, assets: Asset[], overlays: OverlayClip[], opts: { preset?: ExportPreset; fps?: number; videoBitrate?: number; qa?: boolean; aspect?: string } = {}) {
   return {
     preset: opts.preset ?? 'standard',
     fps: opts.fps ?? 30,

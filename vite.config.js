@@ -1289,6 +1289,14 @@ export default defineConfig({
             // Pulled in lazily by the HyperFrames / Remotion animations in the timeline's Add to timeline window: without these the first
             // animation a session adds discovers one, Vite re-optimizes and reloads the whole page (a flaky mid-test reload in the e2e spec).
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
+            // Smart Speech audio tools (src/lib/audio): loaded on first use, so pre-bundle them or the first use reloads the page.
+            'soundtouchjs', '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js',
+            // Japanese / Mandarin Kokoro voices: the text front end loads on first use (kokoroJaZh.worker.js), so pre-bundle its CommonJS / ESM packages.
+            '@sglkc/kuromoji', 'pinyin-pro',
+            // The free Timed voice (HeadTTS) loads on first use; without this the first use discovers it, Vite re-optimizes and reloads the page mid-line (a flaky hang in the provider-card e2e spec).
+            '@met4citizen/headtts',
+            // "Verify timing" (Whisper) loads src/lib/captionStudio/model.js on first use, which imports this; without it the first use discovers it, Vite re-optimizes and reloads the page, closing the Smart Speech window and the recogniser worker (the verify then never finishes).
+            '@remotion/captions',
             // Loaded only when "Edit on the picture" is turned on in the Outreach thumbnail designer (components/outreach/ThumbnailOverlayEditor.js).
             'konva',
         ],
@@ -1303,7 +1311,8 @@ export default defineConfig({
         // kokoro-js / phonemizer (free on-device voiceover) ship emscripten
         // asm.js; the jsx loader above misparses it ("(0 | n) is not a
         // function"). Serve them untouched.
-        exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'kokoro-js', 'phonemizer'],
+        // @echogarden/espeak-ng-emscripten (the non-English Kokoro voices' phonemizer) is the same kind of emscripten module: served as source, not pre-bundled.
+        exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'kokoro-js', 'phonemizer', '@echogarden/espeak-ng-emscripten'],
     },
     // Many legacy modules under components/ are authored as .js files that
     // nevertheless contain JSX. @vitejs/plugin-react only reliably transforms
@@ -1316,7 +1325,7 @@ export default defineConfig({
         include: /\.jsx?$/,
         // Never re-parse kokoro-js / phonemizer as TSX (their asm.js has
         // `a < b > (c)` sequences that TSX reads as generics).
-        exclude: [/\.tsx?$/, /node_modules[\\/](kokoro-js|phonemizer)[\\/]/],
+        exclude: [/\.tsx?$/, /node_modules[\\/](kokoro-js|phonemizer)[\\/]/, /node_modules[\\/]@echogarden[\\/]/],
         jsx: 'automatic',
         tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
         // Replaces terser's `drop_debugger` now that the build minifies with esbuild.
@@ -1327,6 +1336,8 @@ export default defineConfig({
     // src/openchatcut/audio/intelligence/clap.worker.ts reaches the worker parser untransformed and the production build fails.
     worker: {
         format: 'es',
+        // the phonemizer worker (src/lib/editor/ml/kokoroPhonemizer.worker.js) imports eSpeak NG lazily; keep it as one named, replaceable file
+        rollupOptions: { output: { manualChunks(id) { return id.includes('/@echogarden/espeak-ng-emscripten/') ? 'vendor-espeak' : undefined; } } },
         plugins: () => [{
             name: 'worker-typescript',
             enforce: 'pre',
@@ -1350,8 +1361,10 @@ export default defineConfig({
         // Ignore tool/test scratch dirs so their writes don't trigger dev-server
         // reloads/restarts mid module-graph load (which corrupts the browser
         // module registry during verification).
+        // A git worktree may link node_modules to the main checkout; let the dev server read those real paths (the Timed voice loads a language module from there).
+        fs: { allow: [path.resolve('.'), ...(() => { try { return [path.dirname(fs.realpathSync(path.resolve('node_modules')))]; } catch { return []; } })()] },
         watch: {
-            ignored: ['**/.playwright-mcp/**', '**/.kilo/**'],
+            ignored: ['**/docs/evidence/**', '**/test-results/**', '**/tests/e2e/**', '**/.playwright-mcp/**', '**/.kilo/**'],
         },
         proxy: {
             // Media Hub: vendored VidBee, gated by the Express backend (see backend/services/vidbeeProxy.js).
@@ -1578,6 +1591,11 @@ export default defineConfig({
                     if (id.includes('node_modules')) {
                         if (id.includes('@supabase')) return 'vendor';
                         if (id.includes('mp4box')) return 'vendor-mp4box';
+                        // LGPL-2.1 SoundTouch stays in its own file so it can be swapped (public/licenses/third-party-audio.txt); RNNoise's 2 MB wasm too.
+                        if (id.includes('/soundtouchjs/')) return 'vendor-soundtouch';
+                        if (id.includes('/@jitsi/rnnoise-wasm/')) return 'vendor-rnnoise';
+                        // GPL-3.0 eSpeak NG (non-English Kokoro voices): its own lazily loaded file so it can be replaced (public/licenses/third-party-audio.txt).
+                        if (id.includes('/@echogarden/espeak-ng-emscripten/')) return 'vendor-espeak';
                     }
                     return undefined; // everything else: let Rollup decide
                 },

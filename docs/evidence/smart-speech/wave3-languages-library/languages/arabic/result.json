@@ -1,0 +1,51 @@
+{
+  "row": "Arabic",
+  "language": "ar",
+  "provider": "multi",
+  "voice": "M3",
+  "text": "مرحبا آنا، يبدأ الاجتماع بعد 3 دقائق. هل أنت مستعدة؟",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M3",
+    "language": "ar",
+    "mode": "wasm",
+    "at": 1797525987932
+  },
+  "generatedSec": 10.66,
+  "previewDurationSec": 5.289728,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "مرحبا آنا يبدأ الاجتماع بعد 3 دقائق",
+    "هل أنت مستعدة"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.9,
+    "maxDb": -8.6
+  },
+  "whisper": {
+    "heard": "مرحبا أنا يبدأ الاجتماع بعد ترى دقائق هل أنتم استعدة؟",
+    "similarity": 0.91,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ara",
+    "frames": {
+      "frame-0.png": "ال0٠‎ 06١50171311260 171060 ١6١/126 5616261 3 111060 ‏نفلا لمع ااام 10 118906 اه‎ 039 ‏مرحبا آنا يبدأ الاجتماع بعد 3 دقائق‎",
+      "frame-1.png": "سسلأ/١6 ‎026١5011211260 171060 ١‏ ١٠نا0لا‏ 039 نفلا لمع ااام 10 118906 اه 111060 3 5616261 هل أ نت مستعدة"
+    },
+    "letterRecall": 1
+  }
+}

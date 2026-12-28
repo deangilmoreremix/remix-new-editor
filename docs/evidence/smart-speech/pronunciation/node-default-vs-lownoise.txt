@@ -1,0 +1,16 @@
+whisper-base  rep-d-0                | schedule your appointment today.
+whisper-base  rep-d-1                | Casual Your Appointment Today
+whisper-base  rep-d-2                | Catchable your appointment today.
+whisper-base  rep-d-3                | casual your appointment today.
+whisper-base  rep-d-4                | Schedule your appointment today.
+whisper-base  rep-d-5                | Catchable your appointment today.
+whisper-base  rep-d-6                | Kageable your appointment today.
+whisper-base  rep-d-7                | Schedule your appointment today.
+whisper-base  rep-c-0                | Catchable your appointment today.
+whisper-base  rep-c-1                | Catch will your appointment today.
+whisper-base  rep-c-2                | casual your appointment today.
+whisper-base  rep-c-3                | Catchable your appointment today.
+whisper-base  rep-c-4                | Schedule your appointment today.
+whisper-base  rep-c-5                | casual your appointment today.
+whisper-base  rep-c-6                | casual your appointment today.
+whisper-base  rep-c-7                | Catchable your appointment today.

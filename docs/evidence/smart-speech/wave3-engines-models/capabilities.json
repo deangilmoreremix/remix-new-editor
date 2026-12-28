@@ -1,0 +1,32 @@
+{
+  "shownInPanel": {
+    "webgpu": "no",
+    "wasm": "yes",
+    "simd": "yes",
+    "threads": "no",
+    "cores": "4",
+    "memory": "16",
+    "encoder-h264": "yes",
+    "encoder-aac": "no",
+    "encoder-recorder": "yes",
+    "storage-quota": "10240",
+    "storage-used": "0",
+    "opfs": "yes"
+  },
+  "measuredDirectly": {
+    "wasm": true,
+    "gpu": false,
+    "cores": 4,
+    "h264": true,
+    "recorder": true,
+    "opfs": true,
+    "est": {
+      "quota": 10737419697,
+      "usage": 1457,
+      "usageDetails": {
+        "caches": 1457
+      }
+    }
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+}

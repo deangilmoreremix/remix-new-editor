@@ -1,0 +1,51 @@
+{
+  "row": "Finnish",
+  "language": "fi",
+  "provider": "multi",
+  "voice": "F5",
+  "text": "Hei Anna, kokous alkaa 3 minuutin kuluttua. Oletko valmis?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F5",
+    "language": "fi",
+    "mode": "wasm",
+    "at": 1797505985517
+  },
+  "generatedSec": 10.695,
+  "previewDurationSec": 5.589773,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hei Anna kokous alkaa 3 minuutin kuluttua",
+    "Oletko valmis"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.5,
+    "maxDb": -11.2
+  },
+  "whisper": {
+    "heard": "Hei Anna, kokous alkaa kolmen minuutin kuluttua. Oletko valmis?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "fin",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HEI ANNA KOKOUS ALKAA 3 MINUUTIN KULUTTUA",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding OLETKO VALMIS"
+    },
+    "letterRecall": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sourceKey": "sv1-1442817-9c2c37fc612c18ad14d3902783c5e1ef",
+  "durationSec": 26.540408163265305,
+  "width": 720,
+  "height": 720,
+  "hasAudio": true,
+  "scenes": [
+    {
+      "index": 0,
+      "startSec": 0,
+      "endSec": 26.540408163265305,
+      "keyFrameSec": 13.5,
+      "confidence": 1,
+      "description": "A woman in a suit smiling for the camera.",
+      "descriptionSource": "florence-2",
+      "labels": [],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": false,
+        "text": ""
+      },
+      "silent": false,
+      "kind": "b-roll",
+      "summary": "Looks like: A woman in a suit smiling for the camera.",
+      "narrationHint": "Describe the scene: A woman in a suit smiling for the camera.."
+    }
+  ],
+  "sources": [
+    "shot-detection",
+    "florence-2"
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "result": {
+    "unlocked": {
+      "audioSec": 12.256,
+      "status": "Added to the audio mix as a voiceover. The video was made 3.63 s longer so the whole line is heard (the generated speech is 8.63 s long). Removed 1.43s of silence. Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Narration is 3.63s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.7s longer (the length is fixed now). Or shorten the line by about 42% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. Captions were created from the spoken words. 1 on-screen item now appear when spoken: logo at 1.17 s.",
+      "asked": [
+        "Narration is 3.63s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.7s longer (the length is fixed now). Or shorten the line by about 42% (names",
+        "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+      ],
+      "verified": true,
+      "room": "Fit to the scene 5.0 s of room the whole video"
+    },
+    "unlockedExport": {
+      "videoSec": 8.625,
+      "audioSec": 8.64,
+      "generatedAudioSec": 12.256,
+      "addedSpeechSec": 8.63,
+      "heard": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 1,
+            "expected": "Hi Marcus, welcome to Redwood Roofing. We build stronger roofs for every home in your street, and every job is finished on time. Enjoy a free roof inspection this month. Call us tomorrow.",
+            "heard": "Hi Marcus, welcome to Redwood Roofing. We build stronger roofs for every home in your street and every job is finished on time. Enjoy a free roof inspection this month. Call us tomorrow."
+          }
+        ]
+      }
+    },
+    "locked": {
+      "audioSec": 12.624,
+      "status": "Added to the audio mix as a voiceover. Warning: this line ends 3.84 s after the end of the video, so its last words would be cut off in the export. Make the video longer (Duration), set Video length to Flexible in the Smart Speech window, or shorten the line. Needs review: Narration is 3.84s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.9s longer (the length is fixed now). Or shorten the line by about 43% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 1 on-screen item now appear when spoken: logo at 1.10 s.",
+      "asked": [
+        "Narration is 3.84s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.9s longer (the length is fixed now). Or shorten the line by about 43% (names",
+        "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+      ],
+      "verified": true,
+      "room": "Fit to the scene 5.0 s of room the whole video"
+    },
+    "paid": {
+      "total": 4389,
+      "hosts": [
+        "127.0.0.1:3281",
+        "cdn.jsdelivr.net",
+        "cdn.muapi.ai",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "huggingface.co",
+        "us.aws.cdn.hf.co",
+        "www.remotion.pro"
+      ],
+      "paid": [],
+      "unknownHosts": [
+        "cdn.muapi.ai",
+        "www.remotion.pro"
+      ],
+      "ok": false
+    }
+  },
+  "log": [
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/business-profiles"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "k": "modal open"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "dialog",
+      "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "room",
+      "v": "Fit to the scene 5.0 s of room the whole video"
+    },
+    {
+      "k": "generated audio sec",
+      "v": 12.256
+    },
+    {
+      "k": "dialog",
+      "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/90563f878fb6fda38fe8677d5ded8fd1021ec49f/Speech.wav' violates the following Content Security"
+    },
+    {
+      "k": "status after Add (locked=false)",
+      "v": "Added to the audio mix as a voiceover. The video was made 3.63 s longer so the whole line is heard (the generated speech is 8.63 s long). Removed 1.43s of silence. Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Narration is 3.63s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.7s longer (the length is fixed now). Or shorten the line by about 42% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. Captions were created from the spoken words. 1 on-screen item now appear when spoken: logo at 1.17 s."
+    },
+    {
+      "k": "Add asked again",
+      "v": [
+        "Narration is 3.63s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.7s longer (the length is fixed now). Or shorten the line by about 42% (names",
+        "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+      ]
+    },
+    {
+      "k": "speech added (s) / video made longer by (s)",
+      "v": {
+        "lineSec": 8.63,
+        "need": 3.63
+      }
+    },
+    {
+      "k": "Duration field after the extension (s)",
+      "v": 9
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "pre-render check",
+      "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ✕ Captions inside the video. 1 caption run past the end of the video. Cut the captions to the video, or let the video run longer. CUT CAPTIONS TO THE VIDEO ✕ Voiceover: Speech fits its scene. The speech ends at 8.64 s but the scene ends at 8.63 s. Shorten the line, speed it up a littl"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3281/3fa7b945-e440-417c-8066-a5fc7aa4fce7"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3281/ff8ebcb2-13b7-4a7a-8f3b-8b485d5ec32c"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3281/ff8ebcb2-13b7-4a7a-8f3b-8b485d5ec32c"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3281/3fa7b945-e440-417c-8066-a5fc7aa4fce7"
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "probe",
+      "v": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": "8.640000"
+      }
+    },
+    {
+      "k": "audio level",
+      "v": {
+        "mean": -18.3,
+        "max": -2.7
+      }
+    },
+    {
+      "k": "whisper",
+      "v": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 1,
+            "expected": "Hi Marcus, welcome to Redwood Roofing. We build stronger roofs for every home in your street, and every job is finished on time. Enjoy a free roof inspection this month. Call us tomorrow.",
+            "heard": "Hi Marcus, welcome to Redwood Roofing. We build stronger roofs for every home in your street and every job is finished on time. Enjoy a free roof inspection this month. Call us tomorrow."
+          }
+        ]
+      }
+    },
+    {
+      "k": "exported video / audio seconds",
+      "v": {
+        "video": 8.625,
+        "audio": 8.64,
+        "generatedAudio": 12.256
+      }
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalizat"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worke"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/business-profiles"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "k": "modal open"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "room",
+      "v": "Fit to the scene 5.0 s of room the whole video"
+    },
+    {
+      "k": "generated audio sec",
+      "v": 12.624
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/b1729e58a12245a189a691603052b388ce218ed7/Speech.wav' violates the following Content Security"
+    },
+    {
+      "k": "status after Add (locked=true)",
+      "v": "Added to the audio mix as a voiceover. Warning: this line ends 3.84 s after the end of the video, so its last words would be cut off in the export. Make the video longer (Duration), set Video length to Flexible in the Smart Speech window, or shorten the line. Needs review: Narration is 3.84s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.9s longer (the length is fixed now). Or shorten the line by about 43% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 1 on-screen item now appear when spoken: logo at 1.10 s."
+    },
+    {
+      "k": "Add asked again",
+      "v": [
+        "Narration is 3.84s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 3.9s longer (the length is fixed now). Or shorten the line by about 43% (names",
+        "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+      ]
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worke"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalizat"
+    }
+  ]
+}
