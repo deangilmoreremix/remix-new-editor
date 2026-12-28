@@ -14,6 +14,7 @@
  * The page config is PUBLIC. Webhooks, notification e-mails and the e-mail list are owner-only (the Leads tab, "Where
  * leads go") and are stripped from this config here, so they can never be published with the page.
  */
+import { leadErrorText } from '../leadErrors.js';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { defaultListBuilder, normalizeListBuilder, listBuilderFields } from '../optin/listBuilder.js';
 import { buildOptinForm, buildArrowHint, startPointer, showOptinOverlay, showThanks, ensureFormFont } from '../optin/addonOverlay.js';
@@ -94,7 +95,7 @@ function wireSubmit(form, { cfg, page, handlers, layer, onDone, preview }) {
     const data = Object.fromEntries(new FormData(form).entries());
     const btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
     const res = await (handlers?.onLead?.(rawAnswers(data), { kind: leadKindFor(cfg.kind) }) ?? { error: 'Form is not available' });
-    if (res?.error) { if (btn) btn.disabled = false; if (status) status.textContent = 'Could not send. Please try again.'; return; }
+    if (res?.error) { if (btn) btn.disabled = false; if (status) status.textContent = leadErrorText(res); return; }
     if (status) status.textContent = '';
     if (cfg.kind === 'personalizer') {
       try {
@@ -178,7 +179,7 @@ export function OptinGate({ config }) {
       prefill: {}, allowRedirect: true, name: 'list-builder',
       onSubmit: async (data) => {
         const res = await (handlers?.onLead?.(rawAnswers(data), { kind: leadKindFor(cfg.kind) }) ?? { error: 'Form is not available' });
-        if (res?.error) throw new Error('Could not send. Please try again.');
+        if (res?.error) throw new Error(leadErrorText(res));
         finish();
         if (cfg.kind === 'personalizer') {
           const u = new URL(globalThis.location.href);

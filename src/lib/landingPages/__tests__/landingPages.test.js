@@ -320,7 +320,7 @@ describe('client', () => {
     expect(await submitPageLead({ pageId: 'abc12345', data: { email: 'a@b.c' } }, { ...cfg, fetchImpl: ok })).toEqual({ stored: true, error: null });
     expect(JSON.parse(ok.mock.calls[0][1].body)).toMatchObject({ pageId: 'abc12345', kind: 'lead-form' });
     const bad = async () => ({ ok: false, status: 429, json: async () => ({ error: 'slow down' }) });
-    expect(await submitPageLead({ pageId: 'abc12345', data: {} }, { ...cfg, fetchImpl: bad })).toEqual({ stored: false, error: 'slow down' });
+    expect(await submitPageLead({ pageId: 'abc12345', data: {} }, { ...cfg, fetchImpl: bad })).toEqual({ stored: false, error: 'slow down', status: 429 });
   });
 
   it('inserts contacts in chunks with generated ids', async () => {

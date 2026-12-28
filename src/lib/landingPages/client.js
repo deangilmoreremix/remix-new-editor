@@ -505,7 +505,7 @@ export function submissionIdFor(pageId, kind, data, now = Date.now()) {
 const honeypotValue = () => { try { return String(globalThis.document?.querySelector?.('[data-pk-hp]')?.value || '').slice(0, 200); } catch { return ''; } };
 
 /** Send a lead-form submission to the page owner (lead-capture edge function). */
-export async function submitPageLead({ pageId, contactId = null, data, kind = 'lead-form' }, { url, key, fetchImpl = fetch } = env()) {
+export async function submitPageLead({ pageId, contactId = null, data, kind = 'lead-form', consent }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };
   try {
     const res = await fetchImpl(`${url}/functions/v1/lead-capture`, {
@@ -513,14 +513,15 @@ export async function submitPageLead({ pageId, contactId = null, data, kind = 'l
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         pageId, contactId, kind: safeLeadKind(kind), data,
+        ...(typeof consent === 'boolean' ? { consent } : {}),
         signals: { hp: honeypotValue() },
         source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null, submissionId: submissionIdFor(pageId, safeLeadKind(kind), data) },
       }),
     });
     const body = await res.json().catch(() => ({}));
-    return res.ok && body.ok ? { stored: !!body.stored, error: null } : { stored: false, error: body.error || `HTTP ${res.status}` };
+    return res.ok && body.ok ? { stored: !!body.stored, error: null } : { stored: false, error: body.error || `HTTP ${res.status}`, status: res.status, ...(typeof body.code === 'string' ? { code: body.code.slice(0, 40) } : {}) };
   } catch (err) {
-    return { stored: false, error: err?.message || String(err) };
+    return { stored: false, error: err?.message || String(err), code: 'NETWORK' };
   }
 }
 

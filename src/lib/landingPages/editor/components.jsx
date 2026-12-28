@@ -17,6 +17,7 @@ import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../t
 import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from './context.js';
 import { InteractiveLayer } from './InteractiveLayer.jsx';
 import { MultiStepFormView } from './MultiStepForm.jsx';
+import { leadErrorText } from '../leadErrors.js';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget, EDITOR_AFTER_ACTIONS } from '../afterSubmit.js';
 import { matchAfterRule } from '../enhance/sales.js';
 import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
@@ -362,8 +363,8 @@ function useAfterSubmitFlow(done, own, answers = null) {
 }
 const AfterButton = ({ after }) => (after.action === 'button' ? <a className="pk-btn pk-btn--primary pk-after" href={after.url} {...linkTarget(after.url)} {...(after.download ? { download: '', 'data-lead-magnet': 'download' } : after.calendar ? { 'data-lead-magnet': 'calendar' } : {})}>{after.buttonText}</a> : null);
 
-/** The lead service says plainly when the email address is the problem; that is the visitor's to fix, so it is shown instead of the generic failure line. */
-const failMessage = (error, fallback) => (/valid email/i.test(String(error)) ? 'Please enter a valid email address.' : fallback);
+export { leadErrorText };
+const failMessage = (res, fallback) => leadErrorText(typeof res === 'string' ? { error: res } : res, fallback);
 
 /** One page-wide claim so only one gate opens when several forms have it switched on. */
 let gateOwner = null;
@@ -390,6 +391,10 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   // Questions chosen in the form-questions panel (config.qualification) are asked after the form's own boxes, unless the form already asks that key. Pages with none render as before.
   const fields = useMemo(() => (o.kind === 'personalizer' ? ownFields : withQualification(ownFields, page?.qualification ?? page?.config?.qualification)), [ownFields, o.kind, page?.qualification, page?.config?.qualification]);
   const [state, setState] = useState({ status: 'idle', error: '' });
+  const sendingRef = useRef(false);
+  // When the page has a consent notice the visitor must tick it before anything is sent; the tick is sent with the answers.
+  const consentNotice = String(page?.consent?.notice ?? page?.config?.consent?.notice ?? '').trim();
+  const [consent, setConsent] = useState(false);
   const formError = useAfterSubmit().formError;
   const failText = formError ? t(formError) : 'Could not send. Please try again.';
   const after = useAfterSubmitFlow(state.status === 'done', o, state.answers);
@@ -408,10 +413,15 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const at = Math.min(step, Math.max(0, steps.length - 1));
   if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p><AfterButton after={after} /></div>;
   const finish = async (data, sendFields) => {
+    if (sendingRef.current) return;   // a double tap while the first send is pending
+    sendingRef.current = true;
     setState({ status: 'sending', error: '' });
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
-    const res = await (handlers.onLead?.(tokenAnswers(sendFields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
-    if (res?.error) { setState({ status: 'idle', error: failMessage(res.error, failText) }); return; }
+    // A retry of the same answers carries the same submission id (client.js), so the server stores it once.
+    let res;
+    try { res = await (handlers.onLead?.(tokenAnswers(sendFields, data), { kind: leadKindFor(o.kind), ...(consentNotice ? { consent: true } : {}) }) ?? { error: 'Form is not available' }); } catch { res = { error: 'network', code: 'NETWORK' }; }
+    sendingRef.current = false;
+    if (res?.error) { setState({ status: 'idle', error: failMessage(res, failText) }); return; }
     setState({ status: 'done', error: '', answers: data });
     if (o.kind === 'personalizer' && personalizePage(tokenAnswers(sendFields, data))) return;
     onDone?.(data);
@@ -426,6 +436,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
+    if (consentNotice && !consent && (!advanced || at >= steps.length - 1)) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
     if (advanced) {
       if (at < steps.length - 1) { next(); return; }
       const all = validateAnswers(defs, answers);   // only boxes that are shown can be required; answers to hidden boxes are dropped
@@ -441,7 +452,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
       return;
     }
     const data = {};
-    new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
+    new FormData(e.currentTarget).forEach((v, k) => { if (k !== 'pk-consent') data[k] = String(v); });
     known.forEach((k) => { data[k] = prefillFor(k, tokens); });   // boxes the personal link answered are not shown but are still sent
     await finish(data, fields);
   };
@@ -497,6 +508,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
           </label>
         );
       })}
+      {consentNotice && last ? <label className="pk-field pk-field--check pk-consent" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}><input type="checkbox" name="pk-consent" data-pk-consent checked={consent} onChange={(e) => { setConsent(e.target.checked); if (e.target.checked) setState((st) => (st.status === 'idle' && /consent/i.test(st.error) ? { status: 'idle', error: '' } : st)); }} aria-required="true" /><span>{t(consentNotice)}</span></label> : null}
       {!advanced
         ? <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={sendStyle}>{t(submitLabel)}</button>
         : (
@@ -578,10 +590,13 @@ const split = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Bool
 
 /** An email box that records a lead through the page's normal lead handler. */
 export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscribe', source = '', className = '' }) {
-  const { handlers, preview } = usePage();
+  const { handlers, preview, page } = usePage();
   const t = useTokens();
   const thanks = useThanks();
   const [state, setState] = useState({ status: 'idle', error: '' });
+  const sendingRef = useRef(false);
+  const consentNotice = String(page?.consent?.notice ?? page?.config?.consent?.notice ?? '').trim();
+  const [consent, setConsent] = useState(false);
   const formError = useAfterSubmit().formError;
   const failText = formError ? t(formError) : 'Could not send. Please try again.';
   const after = useAfterSubmitFlow(state.status === 'done');
@@ -589,14 +604,20 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
   const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
+    if (sendingRef.current) return;
+    if (consentNotice && !consent) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
     const email = new FormData(e.currentTarget).get('email');
+    sendingRef.current = true;
     setState({ status: 'sending', error: '' });
-    const res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }) ?? { error: 'Form is not available' });
-    setState(res?.error ? { status: 'idle', error: failMessage(res.error, failText) } : { status: 'done', error: '' });
+    let res;
+    try { res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }, { kind: 'lead-form', ...(consentNotice ? { consent: true } : {}) }) ?? { error: 'Form is not available' }); } catch { res = { error: 'network', code: 'NETWORK' }; }
+    sendingRef.current = false;
+    setState(res?.error ? { status: 'idle', error: failMessage(res, failText) } : { status: 'done', error: '' });
   };
   return (
     <form className={`pk-mini ${className}`} onSubmit={onSubmit}>
       <label className="pk-mini-field"><span className="pk-sr">Email</span><input name="email" type="email" required maxLength={200} placeholder={t(placeholder)} /></label>
+      {consentNotice ? <label className="pk-mini-consent" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: '0.85em' }}><input type="checkbox" name="pk-consent" data-pk-consent checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-required="true" /><span>{t(consentNotice)}</span></label> : null}
       <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'}>{t(label)}</button>
       <span className="pk-status" role="status">{state.error}</span>
     </form>
