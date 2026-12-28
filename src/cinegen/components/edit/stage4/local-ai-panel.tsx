@@ -3,7 +3,7 @@
 // Also shows what this browser can run (WebGPU / WASM / SIMD / threads / storage).
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { MODEL_CATALOG, LICENCE_STATUS_LABEL, isDownloadable, estimateBytes, type ModelEntry } from '@cinegen/lib/local-ai/catalog';
-import { detectCapabilities, fmtBytes, type Capabilities } from '@cinegen/lib/local-ai/capabilities';
+import { detectCapabilities, fmtBytes, resolveBackend, type Capabilities } from '@cinegen/lib/local-ai/capabilities';
 import { localAi } from '@cinegen/lib/local-ai/runtime';
 import { S } from './ui';
 
@@ -37,7 +37,7 @@ export function LocalAiPanel() {
       {MODEL_CATALOG.map((m) => {
         const st = states.find((s) => s.id === m.id);
         const ok = isDownloadable(m);
-        const size = ok ? fmtBytes(estimateBytes(m, backend)) : '';
+        const size = ok ? fmtBytes(estimateBytes(m, resolveBackend(m, caps ?? { backends: ['wasm'], hasShaderF16: false }) ?? 'wasm')) : '';
         return (
           <div key={m.id} data-testid={`ai-model-${m.id}`} style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 4, padding: 6, marginTop: 8, opacity: ok ? 1 : 0.7 }}>
             <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>
