@@ -25,7 +25,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0001",
@@ -53,7 +53,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0002",
@@ -81,7 +81,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0003",
@@ -108,8 +108,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0004",
@@ -137,7 +137,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0005",
@@ -165,7 +165,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0006",
@@ -192,8 +192,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0007",
@@ -220,8 +220,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0008",
@@ -249,7 +249,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0009",
@@ -277,7 +277,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0010",
@@ -305,7 +305,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0011",
@@ -332,8 +332,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0012",
@@ -361,7 +361,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0013",
@@ -388,8 +388,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0014",
@@ -416,8 +416,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0015",
@@ -444,8 +444,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0016",
@@ -473,7 +473,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0017",
@@ -501,7 +501,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0018",
@@ -528,8 +528,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0019",
@@ -556,8 +556,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0020",
@@ -585,7 +585,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0021",
@@ -613,7 +613,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0022",
@@ -641,7 +641,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0023",
@@ -669,7 +669,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0024",
@@ -697,7 +697,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0025",
@@ -724,8 +724,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0026",
@@ -753,7 +753,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0027",
@@ -780,8 +780,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0028",
@@ -809,7 +809,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0029",
@@ -837,7 +837,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0030",
@@ -1033,7 +1033,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0037",
@@ -1089,7 +1089,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0039",
@@ -2545,7 +2545,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0091",
@@ -2628,8 +2628,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0094",
@@ -3160,8 +3160,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0113",
@@ -3636,8 +3636,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0130",
@@ -3748,8 +3748,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0134",
@@ -3777,7 +3777,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0135",
@@ -4393,7 +4393,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0157",
@@ -4589,7 +4589,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0164",
@@ -4868,8 +4868,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0174",
@@ -5008,8 +5008,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0179",
@@ -5036,8 +5036,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0180",
@@ -5485,7 +5485,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0196",
@@ -5568,8 +5568,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0199",
@@ -5737,7 +5737,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0205",
@@ -5765,7 +5765,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0206",
@@ -5989,7 +5989,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0214",
@@ -6661,7 +6661,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0238",
@@ -7108,8 +7108,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0254",
@@ -7137,7 +7137,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0255",
@@ -7164,8 +7164,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0256",
@@ -7193,7 +7193,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0257",
@@ -7220,8 +7220,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0258",
@@ -7249,7 +7249,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0259",
@@ -7277,7 +7277,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0260",
@@ -7305,7 +7305,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0261",
@@ -7332,8 +7332,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0262",
@@ -7360,8 +7360,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0263",
@@ -7389,7 +7389,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0264",
@@ -7417,7 +7417,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0265",
@@ -7444,8 +7444,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0266",
@@ -7472,8 +7472,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0267",
@@ -7501,7 +7501,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0268",
@@ -7529,7 +7529,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0269",
@@ -7557,7 +7557,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0270",
@@ -7584,8 +7584,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0271",
@@ -7613,7 +7613,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0272",
@@ -7640,8 +7640,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0273",
@@ -7668,8 +7668,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0274",
@@ -7696,8 +7696,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0275",
@@ -7725,7 +7725,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0276",
@@ -7753,7 +7753,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0277",
@@ -7781,7 +7781,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0278",
@@ -7809,7 +7809,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0279",
@@ -7837,7 +7837,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0280",
@@ -7864,8 +7864,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0281",
@@ -8817,7 +8817,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0315",
@@ -9124,8 +9124,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0326",
@@ -9153,7 +9153,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0327",
@@ -9236,8 +9236,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0330",
@@ -9265,7 +9265,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0331",
@@ -9909,7 +9909,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0354",
@@ -9936,8 +9936,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0355",
@@ -10020,8 +10020,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0358",
@@ -10300,8 +10300,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0368",
@@ -10944,8 +10944,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0391",
@@ -11057,7 +11057,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0395",
@@ -11169,7 +11169,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0399",
@@ -11337,7 +11337,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0405",
@@ -12288,8 +12288,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0439",
@@ -12484,8 +12484,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0446",
@@ -12569,7 +12569,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0449",
@@ -12596,8 +12596,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0450",
@@ -12680,8 +12680,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0453",
@@ -12737,7 +12737,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0455",
@@ -12793,7 +12793,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0457",
@@ -12848,8 +12848,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0459",
@@ -12877,7 +12877,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0460",
@@ -12905,7 +12905,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0461",
@@ -12989,7 +12989,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0464",
@@ -13885,7 +13885,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0496",
@@ -13996,8 +13996,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0500",
@@ -14109,7 +14109,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0504",
@@ -14472,8 +14472,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0517",
@@ -14585,7 +14585,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0521",
@@ -14641,7 +14641,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0523",
@@ -14668,8 +14668,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0524",
@@ -14697,7 +14697,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0525",
@@ -14724,8 +14724,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0526",
@@ -14753,7 +14753,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0527",
@@ -14780,8 +14780,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0528",
@@ -14808,8 +14808,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0529",
@@ -14836,8 +14836,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0530",
@@ -14865,7 +14865,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0531",
@@ -14893,7 +14893,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0532",
@@ -14921,7 +14921,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0533",
@@ -14948,8 +14948,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0534",
@@ -14976,8 +14976,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0535",
@@ -15004,8 +15004,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0536",
@@ -15032,8 +15032,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0537",
@@ -15060,8 +15060,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0538",
@@ -15089,7 +15089,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v0541",
@@ -18029,7 +18029,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0847",
@@ -18169,7 +18169,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v0852",
@@ -24776,8 +24776,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1088",
@@ -24861,7 +24861,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1091",
@@ -24889,7 +24889,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1092",
@@ -24917,7 +24917,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1093",
@@ -24945,7 +24945,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1094",
@@ -24973,7 +24973,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1095",
@@ -25001,7 +25001,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1096",
@@ -25029,7 +25029,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1097",
@@ -25057,7 +25057,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1098",
@@ -25085,7 +25085,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1099",
@@ -25113,7 +25113,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1100",
@@ -25141,7 +25141,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1101",
@@ -25169,7 +25169,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1102",
@@ -25197,7 +25197,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1103",
@@ -25225,7 +25225,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1104",
@@ -25253,7 +25253,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1105",
@@ -25281,7 +25281,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1106",
@@ -25309,7 +25309,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1107",
@@ -25337,7 +25337,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1108",
@@ -25365,7 +25365,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1109",
@@ -25393,7 +25393,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1110",
@@ -25421,7 +25421,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1111",
@@ -25448,8 +25448,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1112",
@@ -25477,7 +25477,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1113",
@@ -25504,8 +25504,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1114",
@@ -25533,7 +25533,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1115",
@@ -25561,7 +25561,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1116",
@@ -25589,7 +25589,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1117",
@@ -25616,8 +25616,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1118",
@@ -25644,8 +25644,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1119",
@@ -25673,7 +25673,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1120",
@@ -25701,7 +25701,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1121",
@@ -25729,7 +25729,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1122",
@@ -25757,7 +25757,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1123",
@@ -25785,7 +25785,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1124",
@@ -25813,7 +25813,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1125",
@@ -25841,7 +25841,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1126",
@@ -25869,7 +25869,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1127",
@@ -25897,7 +25897,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1128",
@@ -25925,7 +25925,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1129",
@@ -25953,7 +25953,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1130",
@@ -25981,7 +25981,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1131",
@@ -26009,7 +26009,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1132",
@@ -26037,7 +26037,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1133",
@@ -26065,7 +26065,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1134",
@@ -26093,7 +26093,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1135",
@@ -26121,7 +26121,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1136",
@@ -26149,7 +26149,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1137",
@@ -26177,7 +26177,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1138",
@@ -26204,8 +26204,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1139",
@@ -26233,7 +26233,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1140",
@@ -26261,7 +26261,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1141",
@@ -26289,7 +26289,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1142",
@@ -26317,7 +26317,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1143",
@@ -26344,8 +26344,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1144",
@@ -26373,7 +26373,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1145",
@@ -28052,8 +28052,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "deep dive;walkthrough",
   "made_with": "screen recording (assumed)",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1205",
@@ -28220,8 +28220,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1211",
@@ -28248,8 +28248,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1212",
@@ -29452,8 +29452,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1255",
@@ -29480,8 +29480,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1256",
@@ -29508,8 +29508,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1257",
@@ -29536,8 +29536,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1258",
@@ -29564,8 +29564,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1259",
@@ -29592,8 +29592,8 @@
   "feature_route": "video-analytics-retarget",
   "tags": "deep dive;walkthrough",
   "made_with": "Playwright screen recording",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "yes",
+  "voice_checked_by": "voice detector, and project scripts add narration"
  },
  {
   "id": "v1260",
@@ -45721,7 +45721,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1836",
@@ -45748,8 +45748,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1837",
@@ -45777,7 +45777,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1838",
@@ -45804,8 +45804,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1839",
@@ -45833,7 +45833,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1840",
@@ -45860,8 +45860,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1841",
@@ -45888,8 +45888,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1842",
@@ -45916,8 +45916,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1843",
@@ -45945,7 +45945,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1844",
@@ -45973,7 +45973,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1845",
@@ -46001,7 +46001,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1846",
@@ -46028,8 +46028,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1847",
@@ -46056,8 +46056,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1848",
@@ -46084,8 +46084,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1849",
@@ -46112,8 +46112,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1850",
@@ -46140,8 +46140,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1851",
@@ -46169,7 +46169,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1852",
@@ -46197,7 +46197,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1853",
@@ -46225,7 +46225,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1854",
@@ -46253,7 +46253,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1855",
@@ -46280,8 +46280,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1856",
@@ -46309,7 +46309,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1857",
@@ -46337,7 +46337,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1858",
@@ -46364,8 +46364,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1859",
@@ -46392,8 +46392,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1860",
@@ -46421,7 +46421,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1861",
@@ -46449,7 +46449,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1862",
@@ -46477,7 +46477,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1863",
@@ -46504,8 +46504,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1864",
@@ -46533,7 +46533,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1865",
@@ -46560,8 +46560,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1866",
@@ -46588,8 +46588,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1867",
@@ -46616,8 +46616,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1868",
@@ -46645,7 +46645,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1869",
@@ -46673,7 +46673,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1870",
@@ -46700,8 +46700,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1871",
@@ -46728,8 +46728,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1872",
@@ -46757,7 +46757,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1873",
@@ -46785,7 +46785,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1874",
@@ -46813,7 +46813,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1875",
@@ -46841,7 +46841,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1876",
@@ -46869,7 +46869,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1877",
@@ -46896,8 +46896,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1878",
@@ -46924,8 +46924,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1879",
@@ -46953,7 +46953,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1880",
@@ -46981,7 +46981,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1881",
@@ -47008,8 +47008,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1882",
@@ -47036,8 +47036,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1883",
@@ -47065,7 +47065,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1884",
@@ -47093,7 +47093,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1885",
@@ -47121,7 +47121,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1886",
@@ -47148,8 +47148,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1887",
@@ -47177,7 +47177,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1888",
@@ -47205,7 +47205,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1889",
@@ -47233,7 +47233,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1890",
@@ -47260,8 +47260,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1891",
@@ -47288,8 +47288,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1892",
@@ -47317,7 +47317,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1893",
@@ -47345,7 +47345,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1894",
@@ -47372,8 +47372,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1895",
@@ -47400,8 +47400,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1896",
@@ -47429,7 +47429,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1897",
@@ -47457,7 +47457,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1898",
@@ -47485,7 +47485,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1899",
@@ -47512,8 +47512,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1900",
@@ -47541,7 +47541,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1901",
@@ -47568,8 +47568,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1902",
@@ -47596,8 +47596,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1903",
@@ -47624,8 +47624,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1904",
@@ -47653,7 +47653,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1905",
@@ -47681,7 +47681,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1906",
@@ -47709,7 +47709,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1907",
@@ -47737,7 +47737,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1908",
@@ -47765,7 +47765,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1909",
@@ -47792,8 +47792,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1910",
@@ -47821,7 +47821,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1911",
@@ -47848,8 +47848,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1912",
@@ -47876,8 +47876,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1913",
@@ -47905,7 +47905,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1914",
@@ -47932,8 +47932,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1915",
@@ -47960,8 +47960,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1916",
@@ -47988,8 +47988,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1917",
@@ -48017,7 +48017,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1918",
@@ -48044,8 +48044,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1919",
@@ -48073,7 +48073,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1920",
@@ -48100,8 +48100,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1921",
@@ -48128,8 +48128,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1922",
@@ -48156,8 +48156,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1923",
@@ -48185,7 +48185,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1924",
@@ -48212,8 +48212,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1925",
@@ -48240,8 +48240,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1926",
@@ -48268,8 +48268,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1927",
@@ -48297,7 +48297,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1928",
@@ -48325,7 +48325,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1929",
@@ -48352,8 +48352,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1930",
@@ -48380,8 +48380,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1931",
@@ -48409,7 +48409,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1932",
@@ -48437,7 +48437,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1933",
@@ -48465,7 +48465,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1934",
@@ -48493,7 +48493,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1935",
@@ -48521,7 +48521,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1936",
@@ -48549,7 +48549,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1937",
@@ -48576,8 +48576,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1938",
@@ -48604,8 +48604,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1939",
@@ -48632,8 +48632,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1940",
@@ -48661,7 +48661,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1941",
@@ -48745,7 +48745,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1944",
@@ -48772,8 +48772,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1945",
@@ -48800,8 +48800,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1946",
@@ -48829,7 +48829,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1947",
@@ -48856,8 +48856,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1948",
@@ -48884,8 +48884,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1949",
@@ -48912,8 +48912,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1950",
@@ -48941,7 +48941,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1951",
@@ -48968,8 +48968,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1952",
@@ -48996,8 +48996,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1953",
@@ -49024,8 +49024,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1954",
@@ -49052,8 +49052,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1955",
@@ -49080,8 +49080,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1956",
@@ -49109,7 +49109,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1957",
@@ -49137,7 +49137,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1958",
@@ -49164,8 +49164,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1959",
@@ -49193,7 +49193,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1960",
@@ -49220,8 +49220,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1961",
@@ -49249,7 +49249,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1962",
@@ -49389,7 +49389,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1967",
@@ -49416,8 +49416,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1968",
@@ -49472,8 +49472,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1970",
@@ -49528,8 +49528,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1972",
@@ -49556,8 +49556,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1973",
@@ -49585,7 +49585,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1974",
@@ -49613,7 +49613,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1975",
@@ -49641,7 +49641,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1976",
@@ -49808,8 +49808,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1982",
@@ -49864,8 +49864,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1984",
@@ -49921,7 +49921,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1986",
@@ -49948,8 +49948,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1987",
@@ -49976,8 +49976,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1988",
@@ -50005,7 +50005,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1989",
@@ -50033,7 +50033,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1990",
@@ -50060,8 +50060,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1991",
@@ -50089,7 +50089,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "possible",
-  "voice_checked_by": "earlier audit, a few words heard"
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1992",
@@ -50117,7 +50117,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1993",
@@ -50145,7 +50145,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1994",
@@ -50229,7 +50229,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1997",
@@ -50256,8 +50256,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v1998",
@@ -50285,7 +50285,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v1999",
@@ -50312,8 +50312,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v2000",
@@ -50369,7 +50369,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v2002",
@@ -52944,8 +52944,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v2094",
@@ -52972,8 +52972,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v2095",
@@ -53001,7 +53001,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v2096",
@@ -53029,7 +53029,7 @@
   "tags": "",
   "made_with": "",
   "has_voice": "no",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "voice_checked_by": "voice detector"
  },
  {
   "id": "v2097",
@@ -53056,8 +53056,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v2098",
@@ -53084,8 +53084,8 @@
   "feature_route": "",
   "tags": "",
   "made_with": "",
-  "has_voice": "yes",
-  "voice_checked_by": "earlier audit, speech-to-text (2026-12-01)"
+  "has_voice": "possible",
+  "voice_checked_by": "voice detector only; may be music or singing"
  },
  {
   "id": "v2099",
