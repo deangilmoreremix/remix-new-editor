@@ -1198,6 +1198,7 @@ generateBtn.type = 'button';
     const updateControlsForModel = (modelId) => {
         const model = getCurrentModels().find(m => m.id === modelId);
         refreshVideoCost(model);
+        dynamicControls?.update(getAdvancedModel());
 
         // Native audio toggle — only show for models that support it
         const vNativeAudioRow = advancedPanel.querySelector('#v-native-audio-row');
@@ -1276,10 +1277,6 @@ generateBtn.type = 'button';
             extendBanner.classList.remove('flex');
         }
 
-        if (dynamicControls) {
-          const advModel = getAdvancedModel();
-          if (advModel) dynamicControls.update(advModel);
-        }
     };
 
     // Opened straight into a v2v tool (prefill): the "Initial visibility" block
