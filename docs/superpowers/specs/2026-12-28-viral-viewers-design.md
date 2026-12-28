@@ -7,8 +7,14 @@ Clicking any picture or video in either Viral feed opens a viewer that matches t
 
 ## Design
 - **Videos:** the existing viewer (shared player on the left, details and actions on the right). No new video player.
-- **Images:** the same two-column frame. Left: previous/next, position counter, Improve Picture, Info, Zoom & View
-  (fit, zoom, rotate, flip), fullscreen. Items with several images show them as a strip. No video transport.
+- **Images:** the same two-column frame with every button of the video viewer. Meaning on a still image:
+  - Play, skip back/forward, loop, speed, scrubber: a slideshow through the current list (speed = seconds per image).
+  - Captions / CC: show the prompt as a caption over the image.
+  - Improve Picture, Info, Zoom & View, Auto (shape), Advanced (capture, share, bookmarks): act on the image.
+  - Mini player and picture in picture: float the image. Picture in picture must be tested; images hosted elsewhere may block it.
+  - Mute, volume, sound, waveform: shown greyed out, since an image has no sound.
+  - Items with several images also show them as a strip.
+- **Full screen:** the viewer (image and video) fills the screen with its controls; Esc or the same button returns.
 - **Right panel (both):** title, author, model, date, prompt, Copy prompt, Create This Style,
   Personalize This Demo, Source, More like this.
 - **Opening:** the whole card and the trending row open the viewer. Card buttons keep their current behaviour.
