@@ -4125,13 +4125,21 @@
           {
             "file": "services/postmill/patches/0136-smartvideo-muapi-labels-everywhere.patch",
             "symbol": "getPostPlatformName"
+          },
+          {
+            "file": "services/postmill/patches/0138-smartvideo-calendar-toolbar-fits.patch",
+            "symbol": "flex-wrap"
+          },
+          {
+            "file": "services/postmill/patches/0137-smartvideo-translations-new-strings.patch",
+            "symbol": "new-strings-translations"
           }
         ],
         "tests": [
           "services/postmill/hook/test/hook-patch.test.mjs",
           "services/postmill/agent-tools/test/agentRegistry.test.ts"
         ],
-        "note": "Specs inside each patch (run on a scratch copy of the patched tree, single React): 0132 channel-menu and linked-post (33 tests), 0133 about 1,850 tests across the touched areas, 0134 outcomes and share-access (28 new tests plus extended frontend specs). The full stack 0001-0134 applies with zero offset, fuzz and rejects; hook-patch test 7 passes. BROWSER PASS (patches 0001-0134 built with next build and driven in real Chromium, 35 screens, local stand-ins): the Welcome checklist, Add Channel note, billing notices, OpenAI-only AI Media, in-app-only Broadcast, truthful autopost refusal, 'sharing is turned off' message and the published-post header menu work. FIVE DEFECTS FOUND; patch 0135 now fixes them with specs that fail before and pass after, and a second browser pass confirmed four of the five (menu clicks, strip placement, analytics share, MuAPI delete menu, dashboard text) while the MuAPI label was only half fixed; patch 0136 finishes the labels (specs only, not re-checked in a browser): (1) channel Menu items ignore a real mouse click because useClickOutside is attached to the trigger button only (keyboard works); (2) the Posts-page Channels strip menu opens off-screen; (3) the analytics share dialog still says no access to the owner because GET /public/v1/analytics/share returns an empty body when no link exists and the hook's res.json() throws; (4) a MuAPI published post still offers 'Delete from platforms too' and its header reads 'Muapi Youtube'; (5) dashboard Next 7 days cards show raw HTML. Not exercised: the import listing, approval dialog, reply, like and delete. Agent tool titles and messages renamed to SmartSocial in services/postmill/agent-tools; the agentRegistry test helper no longer races on a shared scratch folder."
+        "note": "Specs inside each patch (run on a scratch copy of the patched tree, single React): 0132 channel-menu and linked-post (33 tests), 0133 about 1,850 tests across the touched areas, 0134 outcomes and share-access (28 new tests plus extended frontend specs). The full stack 0001-0134 applies with zero offset, fuzz and rejects; hook-patch test 7 passes. BROWSER PASS (patches 0001-0134 built with next build and driven in real Chromium, 35 screens, local stand-ins): the Welcome checklist, Add Channel note, billing notices, OpenAI-only AI Media, in-app-only Broadcast, truthful autopost refusal, 'sharing is turned off' message and the published-post header menu work. FIVE DEFECTS FOUND; patch 0135 now fixes them with specs that fail before and pass after, and a second browser pass confirmed four of the five (menu clicks, strip placement, analytics share, MuAPI delete menu, dashboard text) while the MuAPI label was only half fixed; patch 0136 finishes the labels (confirmed in a third browser pass); 0137 adds machine translations (native review needed); 0138 lets the calendar toolbar wrap (specs only, no browser pass yet); 0139 fixes an unregistered i18n key: (1) channel Menu items ignore a real mouse click because useClickOutside is attached to the trigger button only (keyboard works); (2) the Posts-page Channels strip menu opens off-screen; (3) the analytics share dialog still says no access to the owner because GET /public/v1/analytics/share returns an empty body when no link exists and the hook's res.json() throws; (4) a MuAPI published post still offers 'Delete from platforms too' and its header reads 'Muapi Youtube'; (5) dashboard Next 7 days cards show raw HTML. Not exercised: the import listing, approval dialog, reply, like and delete. Agent tool titles and messages renamed to SmartSocial in services/postmill/agent-tools; the agentRegistry test helper no longer races on a shared scratch folder."
       },
       "remix": {
         "status": "not-started"

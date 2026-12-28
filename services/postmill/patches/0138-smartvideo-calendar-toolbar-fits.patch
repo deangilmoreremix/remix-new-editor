@@ -1,0 +1,146 @@
+--- a/apps/frontend/src/components/launches/filters.tsx
++++ b/apps/frontend/src/components/launches/filters.tsx
+@@ -694,7 +694,7 @@
+   return (
+     <>
+       {/* Header — navigation stays visible on desktop; mobile retains the compact controls. */}
+-      <div className="text-textColor flex flex-row gap-[8px] items-center select-none">
++      <div className="text-textColor flex flex-row flex-wrap gap-[8px] items-center select-none min-w-0">
+         <div className="flex items-center gap-[4px] mobile:hidden">
+           <button
+             type="button"
+--- a/apps/frontend/src/components/launches/launches.component.tsx
++++ b/apps/frontend/src/components/launches/launches.component.tsx
+@@ -251,7 +251,7 @@
+       <CalendarWeekProvider integrations={sortedIntegrations}>
+         <LaunchesAgentContext />
+         <PostDeepLink />
+-        <div className="bg-newBgColorInner flex-1 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">
++        <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">
+           <UndatedDraftsTray />
+           {error ? (
+             <div className="flex-1 flex items-center justify-center">
+@@ -292,7 +292,7 @@
+               <PauseBanner />
+               <Filters />
+               <ChannelMenuStrip />
+-              <div className="flex-1 flex" data-tour="posts-calendar">
++              <div className="flex-1 flex min-w-0" data-tour="posts-calendar">
+                 <Calendar />
+               </div>
+             </>
+--- a/apps/frontend/src/components/launches/calendar/index.tsx
++++ b/apps/frontend/src/components/launches/calendar/index.tsx
+@@ -132,8 +132,8 @@
+   }
+ 
+   return (
+-    <div className="flex flex-col flex-1 min-h-0">
+-      <div className="flex flex-1 min-h-0">{content}</div>
++    <div className="flex flex-col flex-1 min-h-0 min-w-0">
++      <div className="flex flex-1 min-h-0 min-w-0">{content}</div>
+       <CalendarLegend />
+     </div>
+   );
+--- a/apps/frontend/src/components/launches/launches.component.spec.tsx
++++ b/apps/frontend/src/components/launches/launches.component.spec.tsx
+@@ -10,6 +10,7 @@
+ // Loading by default so the heavy calendar tree stays unmounted; the deep-link
+ // tests flip it to render the page body.
+ let integrationsLoading = true;
++let integrationList: any[] = [];
+ let brandsLoading = false;
+ const mockFetch = vi.fn();
+ const brands = [
+@@ -80,6 +81,7 @@
+ // still runs because it is declared above that early return.
+ vi.mock('@postmill-ai/frontend/components/launches/calendar.context', () => ({
+   CalendarWeekProvider: ({ children }: any) => <>{children}</>,
++  CalendarContext: { Provider: ({ children }: any) => <>{children}</> },
+   useCalendar: () => mockCalendar,
+   DEFAULT_METRIC_FILTERS: {
+     views: { op: 'gte', value: null },
+@@ -88,6 +90,7 @@
+   },
+ }));
+ vi.mock('@postmill-ai/frontend/components/launches/calendar', () => ({
++  Calendar: () => null,
+   UndatedDraftsTray: () => null,
+   useCalendar: () => ({ startDate: '', endDate: '', posts: [] }),
+ }));
+@@ -143,7 +146,7 @@
+ vi.mock('@postmill-ai/frontend/components/launches/helpers/use.integration.list', () => ({
+   useIntegrationList: () => ({
+     isLoading: integrationsLoading,
+-    data: integrationsLoading ? undefined : [],
++    data: integrationsLoading ? undefined : integrationList,
+     mutate: vi.fn(),
+     error: undefined,
+   }),
+@@ -475,3 +478,45 @@
+     expect(icon!.getAttribute('class')).not.toMatch(/\bleft-\[/);
+   });
+ });
++
++describe('Filters — patch 0138: the toolbar wraps instead of clipping at 1280 px', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    mockCalendar = createMockCalendar();
++  });
++
++  it('the header row wraps and may shrink below its content width', () => {
++    const { container } = render(<Filters />);
++    const row = container.querySelector('.select-none') as HTMLElement;
++    expect(row).toBeTruthy();
++    const cls = row.className.split(/\s+/);
++    expect(cls).toContain('flex-wrap');
++    expect(cls).toContain('min-w-0');
++    expect(cls).toContain('items-center');
++    expect(cls).toContain('gap-[8px]');
++  });
++});
++
++describe('LaunchesComponent — patch 0138: page wrappers can shrink', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    searchParams = {};
++    integrationsLoading = false;
++    brandsLoading = false;
++    integrationList = [
++      { id: 'channel-1', name: 'Channel', identifier: 'instagram', disabled: false, inBetweenSteps: false, display: 'channel', picture: '' },
++    ];
++  });
++
++  afterEach(() => {
++    integrationList = [];
++  });
++
++  it('the page root and the posts-calendar wrapper carry min-w-0', () => {
++    const { container } = render(<LaunchesComponent />);
++    const wrapper = container.querySelector('[data-tour="posts-calendar"]') as HTMLElement;
++    expect(wrapper).toBeTruthy();
++    expect(wrapper.className.split(/\s+/)).toContain('min-w-0');
++    expect((wrapper.parentElement as HTMLElement).className.split(/\s+/)).toContain('min-w-0');
++  });
++});
+--- a/apps/frontend/src/components/launches/calendar/index.error.spec.tsx
++++ b/apps/frontend/src/components/launches/calendar/index.error.spec.tsx
+@@ -116,3 +116,18 @@
+     }
+   });
+ });
++
++describe('Calendar wrapper — patch 0138', () => {
++  it('both flex wrappers can shrink below the grid content width (min-w-0) and keep min-h-0', () => {
++    useCalendarMock.mockReturnValue(ctx({ error: null }));
++    const { container } = render(<Calendar />);
++    const outer = container.firstElementChild as HTMLElement;
++    const inner = outer.firstElementChild as HTMLElement;
++    for (const el of [outer, inner]) {
++      const cls = el.className.split(/\s+/);
++      expect(cls).toContain('min-w-0');
++      expect(cls).toContain('min-h-0');
++      expect(cls).toContain('flex-1');
++    }
++  });
++});

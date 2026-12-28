@@ -148,7 +148,7 @@ test('apply-patches.sh on a fresh copy of the snapshot: every patch applies, the
     assert.match(en.repeat, /planning only/)
     assert.doesNotMatch(en.autopost_description, /will publish|Automatically create/)
     const de = JSON.parse(readFileSync(join(d, 'postmill/libraries/react-shared-libraries/src/translation/locales/de/translation.json'), 'utf8'))
-    assert.equal(de.schedule_post, 'Add to calendar')
+    assert.equal(de.schedule_post, 'Zum Kalender hinzufügen') // patch 0137: translated, no longer the English fallback
     assert.match(de.agent_welcome_message, /Nothing is published until you approve it/)
     // the code patch: the logo and wordmark are SmartSocial's, and the brand cookie is read by name
     assert.match(readFileSync(join(fe, 'src/components/new-layout/wordmark.tsx'), 'utf8'), /Social/)
