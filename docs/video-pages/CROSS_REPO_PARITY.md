@@ -520,3 +520,7 @@ Equivalent of the OpenHiggsBolt Task 07 bulk work, done natively on remix's own 
 | Unpublished page resolves to nothing; no contact data in the URL | Working | Reused (`?c=` is an opaque 12 character id) |
 
 Stand-ins, tests and files: `src/lib/landingPages/enhance/campaign.js`, `server/contactVariantAdmin.js`, `client.js`, `netlify/functions/landing-pages-server.js` (new `regenerate` owner action), `e2e/video-pages/support/backend.js` (stand-in accepts `regenerate`), `__tests__/helpers/fakeLandingDb.js` (`delete` added). No migration. Deploy dependency: the `landing-pages-server` Netlify function must be redeployed for New link.
+
+## Task 08 Scrapling contract port
+
+`src/lib/landingPages/enhance/businessProfile.js` `httpsUrl` and `src/features/personalization/shared/personalization/beamProfileContent.ts` now match OpenHiggsBolt: https only, no embedded credentials, no loopback/private/internal hosts, no throw on non-array `products`/`services`, string `social_profiles` ignored. 30 contract tests ported (old, new, partial, garbage and hostile worker shapes). The full field table is in `docs/video-pages/SCRAPLING_CONTRACT.md` (copied from OpenHiggsBolt). Known gap (R4 in that file): `discoveryBeamPoll.ts` still drops the worker's `usage` and `blocked_reason`; nothing crashes, the "site blocks automated access" reason is just not shown.
