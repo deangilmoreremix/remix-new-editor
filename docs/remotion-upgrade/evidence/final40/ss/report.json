@@ -1,0 +1,107 @@
+{
+ "rows": [
+  {
+   "id": "mg:ss-step-list",
+   "kind": "mg",
+   "exportMs": 8206,
+   "times": [
+    {
+     "t": 0.6,
+     "exportPx": 50516,
+     "previewPx": 50638,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.226,
+     "unionMad": 3.02,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.7,
+     "exportPx": 50876,
+     "previewPx": 50828,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.441,
+     "unionMad": 3.58,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.8,
+     "exportPx": 7899,
+     "previewPx": 50873,
+     "previewCoveredByExport": 0.2883061741984943,
+     "exportCoveredByPreview": 0.9951892644638561,
+     "mad": 1.565,
+     "unionMad": 3.74,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.9,
+     "exportPx": 73069,
+     "previewPx": 73516,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.109,
+     "unionMad": 2.57,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1,
+     "exportPx": 73642,
+     "previewPx": 73552,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.137,
+     "unionMad": 3.63,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.288,
+   "maxUnionMad": 3.74,
+   "maxMismatchPx": 0,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.288)",
+   "effectiveStatus": "WEAK",
+   "strictStatus": "WEAK"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

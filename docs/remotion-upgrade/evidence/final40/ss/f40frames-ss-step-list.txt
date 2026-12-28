@@ -1,0 +1,8 @@
+frame 24 card/bg samples, export (anim) vs base video; (x,y) = (600,205),(600,270),(100,100),(700,340)
+anim f20 (11,29,44) (13,29,44) (11,55,60) (11,41,51)
+anim f23 (11,29,44) (13,29,44) (10,55,55) (12,32,46)
+anim f24 (11,29,44) (13,29,44) (10,55,55) (12,30,45)
+anim f26 (11,29,44) (13,29,44) (13,57,57) (13,29,44)
+base f20 (11,55,60)   base f23..f25 (11,54,57)   base f26..f28 (15,55,59)
+preview card colour at f24 (screenshot, no codec): (14,28,44); expected rgba(15,23,42,.82) over (11,54,57) = (14.3,27.6,44.3)
+flat (14,28,44) through libx264 yuvj420p bt709 full range, decoded by ffmpeg: (13,25,43)
