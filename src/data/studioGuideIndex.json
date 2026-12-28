@@ -325,7 +325,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 23,
+        "features": 22,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
