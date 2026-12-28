@@ -106,7 +106,28 @@ describe('the real text of a right-to-left paragraph, as the exporter draws it',
     const arabicNumber = html(realRuns('1,200', 3, a))
     expect(arabicNumber).toContain('data-testid="unspaced-run"')
     expect(arabicNumber).toContain('letter-spacing:0')
-    expect(realRuns('24-7', 3 + 5 + 5, a)).toBe('24-7')
+    // Letter-spacing untouched after Latin text; the number sits in a left-to-right run of a right-to-left paragraph, so each character is a `direction: ltr` span (see RunAnalysis.ltr).
+    const after = html(realRuns('24-7', 3 + 5 + 5, a))
+    expect(after).not.toContain('unspaced-run')
+    expect(after).not.toContain('letter-spacing')
+    expect(after).toBe(['2', '4', '-', '7'].map((c) => `<span data-testid="ltr-char" style="direction:ltr">${c}</span>`).join(''))
+  })
+  const ltrChars = (node: React.ReactNode) => [...html(node).matchAll(/data-testid="ltr-char" style="direction:ltr">([^<]*)</g)].map((m) => m[1]).join('')
+  it('writes the characters drawn inside a left-to-right run of a right-to-left paragraph as direction: ltr spans, and nothing else', () => {
+    const text = 'שלום עולם 1,234.5 abc, (d) abc'
+    const a = analyzeRuns(text)
+    // The number, the comma after "abc" (between two Latin letters it is Latin) and the pair around "d".
+    expect(ltrChars(realRuns(text, 0, a))).toBe('1,234.5,()')
+    expect(html(realRuns(text, 0, a)).replace(/<span[^>]*>[^<]*<\/span>/g, '')).toBe('שלום עולם  abc d abc')
+    const b = 'שלום עולם abc (d)'
+    expect(ltrChars(realRuns(b, 0, analyzeRuns(b)))).toBe('()')
+    // Hebrew only: punctuation is right to left (odd level), a number is not.
+    expect(ltrChars(realRuns('שלום, עולם (x) 12', 0, analyzeRuns('שלום, עולם (x) 12')))).toBe('12')
+  })
+  it('does nothing in a left-to-right paragraph, and does not touch Arabic-run numbers (letter-spacing 0 runs)', () => {
+    expect(analyzeRuns('Save 1,234.5 today').ltr).toBeUndefined()
+    expect(realRuns('Save 1,234.5 today', 0, analyzeRuns('Save 1,234.5 today'))).toBe('Save 1,234.5 today')
+    expect(ltrChars(realRuns('1,200', 3, analyzeRuns('رقم 1,200')))).toBe('')
   })
   it('a bracket inside an isolate (a phone number the normaliser keeps in reading order) resolves in the isolate, left to right, and is not mirrored', () => {
     const text = 'اتصل أو \u2066(555) 010-0100\u2069 Smart'

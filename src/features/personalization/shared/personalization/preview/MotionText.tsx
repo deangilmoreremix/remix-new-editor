@@ -52,6 +52,15 @@ export function plainOffsets(m: { translateX: number; translateY: number }): { t
   return { ...(Math.abs(m.translateY) >= 0.01 ? { top: r(m.translateY) } : {}), ...(Math.abs(m.translateX) >= 0.01 ? { left: r(m.translateX) } : {}) }
 }
 
+/** Is every character of this unit drawn inside a left-to-right run (`RunAnalysis.ltr`)? */
+function ltrOnly(ltr: boolean[] | undefined, at: number, text: string): boolean {
+  if (!ltr) return false
+  const n = [...text].filter((c) => !/[\s\u200e\u200f\u061c\u2066-\u2069]/.test(c)).length
+  if (n === 0) return false
+  for (let k = 0; k < n; k++) if (!ltr[at + k]) return false
+  return true
+}
+
 export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, revealBlurPx = 0, decorative, stroke, unitGradient, plain, splitParts, host }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
   // Mixed text: each unit's stroke text carries the bidi context of its neighbours (see `bidiContext`).
@@ -60,7 +69,9 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
   // What the exporter draws differently in the real text of a right-to-left paragraph (see `realRuns`), decided once for the whole text.
   const unitTexts = plan.lines.flatMap((l) => l.units.filter((x) => !x.space).map((x) => x.text))
   // The whole paragraph, white space included (the rows are lines of one text): neutrals and numbers are decided from the words around them.
-  const analysis = analyzeRuns(plan.lines.map((l) => l.units.map((x) => x.text).join('')).join(' '))
+  const fullAnalysis = analyzeRuns(plan.lines.map((l) => l.units.map((x) => x.text).join('')).join(' '))
+  // Every unit is a box of its own, so the per-character `direction: ltr` spans of `realRuns` are not written here (they would nest inside the unit and its stroke copy); a unit made only of such characters gets the direction itself.
+  const analysis = fullAnalysis.ltr ? { ...fullAnalysis, ltr: undefined } : fullAnalysis
   const unitStarts = pieceStarts(unitTexts)
   let unitAt = 0
   const renderLine = (units: (typeof plan.lines)[number]['units'], rowIndex = 0) => {
@@ -87,7 +98,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       // a transform, which an inline box cannot take); blur and sideways travel are not drawn on it.
       if (plain) {
         const off = plainOffsets(m)
-        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(host?.direction === 'rtl' && readsLeftToRight(u.text, analysis.forced?.[at]) ? { direction: 'ltr' as const } : {}), ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}><BlurGroupMark blurPx={m.blurPx} />{m.opacity < 1 ? <ExportGroupMarker /> : null}{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : <>{stroke ? stroke(u.text) : null}{realRuns(u.text, at, analysis)}</>}</span>
+        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(host?.direction === 'rtl' && (readsLeftToRight(u.text, analysis.forced?.[at]) || ltrOnly(fullAnalysis.ltr, at, u.text)) ? { direction: 'ltr' as const } : {}), ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}><BlurGroupMark blurPx={m.blurPx} />{m.opacity < 1 ? <ExportGroupMarker /> : null}{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : <>{stroke ? stroke(u.text) : null}{realRuns(u.text, at, analysis)}</>}</span>
       }
       const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (

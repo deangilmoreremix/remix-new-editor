@@ -540,8 +540,17 @@ const NO_CONTEXTUAL = { fontFeatureSettings: '"calt" 0', fontVariantLigatures: '
  */
 export interface RunAnalysis { unspaced: boolean[]; swap: boolean[]; /** Per character: the direction an override (LRO / RLO) forces on it, or null. */ forced?: Array<'L' | 'R' | null>
   /** Per character (white space left out, like `forced`): the explicit controls still open before it, only for text with an override. A wrapped line starts with them so an override opened on an earlier line holds on this one. */
-  open?: string[] }
+  open?: string[]
+  /**
+   * Right-to-left paragraphs only: per character (white space left out), is it a digit, a separator or a bracket the browser draws at an EVEN bidi level, i.e. inside a left-to-right run
+   * (a number, "(d)" after a Latin word)? The exporter draws each word as ONE token with `fillText`, aligned to the side of its element's `direction` (the right edge in a
+   * right-to-left element), and the canvas advance of such a token differs from the browser's box (kerning pairs, "1,234.5" about 0.5 px per character at 97 px type), so its glyphs sat 2 to
+   * 4 px off whichever edge it is anchored to. `realRuns` writes each such character in a `direction: ltr` span of its own (no `unicode-bidi`: ordering, shaping and kerning stay the
+   * browser's), which makes it a token placed from the browser's own box. Letters are left alone (a Latin word in a Hebrew paragraph measured 0 hot pixels).
+   */
+  ltr?: boolean[] }
 const unspacedStyle = { letterSpacing: 0 } as const
+const LTR_CHAR_STYLE = { direction: 'ltr' } as const
 const SPACE_OR_MARK = /[\s\u200e\u200f\u061c\u2066-\u2069]/
 const MATH_MIRROR = '∈∋∉∌∊∍∋∈∌∉∍∊∼∽∽∼≃⋍≅≌≌≅≒≓≓≒≔≕≕≔≤≥≥≤≦≧≧≦≨≩≩≨≪≫≫≪≲≳≳≲≴≵≵≴≶≷≷≶≸≹≹≸≺≻≻≺≼≽≽≼≾≿≿≾⊀⊁⊁⊀⊂⊃⊃⊂⊄⊅⊅⊄⊆⊇⊇⊆⊈⊉⊉⊈⊊⊋⊋⊊⊏⊐⊐⊏⊑⊒⊒⊑⊢⊣⊣⊢⊰⊱⊱⊰⊲⊳⊳⊲⊴⊵⊵⊴⊶⊷⊷⊶⋉⋊⋊⋉⋋⋌⋌⋋⋍≃⋐⋑⋑⋐⋖⋗⋗⋖⋘⋙⋙⋘⋚⋛⋛⋚⋜⋝⋝⋜⋞⋟⋟⋞⋠⋡⋡⋠⋢⋣⋣⋢⋤⋥⋥⋤⋦⋧⋧⋦⋨⋩⋩⋨⋪⋫⋫⋪⋬⋭⋭⋬⋰⋱⋱⋰⋲⋺⋳⋻⋴⋼⋶⋽⋷⋾⋺⋲⋻⋳⋼⋴⋽⋶⋾⋷⟜⊸⦛∡⦠∢⦣∠⧏⧐⧐⧏⧑⧒⧒⧑⧔⧕⧕⧔⧵∕⩽⩾⩾⩽⩿⪀⪀⩿⪁⪂⪂⪁⪃⪄⪄⪃⪅⪆⪆⪅⪇⪈⪈⪇⪉⪊⪊⪉⪋⪌⪌⪋⪍⪎⪎⪍⪏⪐⪐⪏⪑⪒⪒⪑⪓⪔⪔⪓⪕⪖⪖⪕⪗⪘⪘⪗⪙⪚⪚⪙⪛⪜⪜⪛⪝⪞⪞⪝⪟⪠⪠⪟⪯⪰⪰⪯⪱⪲⪲⪱⪳⪴⪴⪳⪵⪶⪶⪵⪷⪸⪸⪷⪹⪺⪺⪹⫞⊦⫣⊩⫤⊨⫥⊫⫮∤⫹⫺⫺⫹⯾∟⸢⸣⸣⸢⸤⸥⸥⸤﹙﹚﹚﹙﹛﹜﹜﹛﹝﹞﹞﹝﹤﹥﹥﹤＜＞＞＜'
 const MIRROR: Readonly<Record<string, string>> = (() => {
@@ -562,6 +571,7 @@ export function pieceStarts(pieces: readonly string[]): number[] {
   return out
 }
 export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
+  const rtl = paragraphRtl ?? isRtlText(text)
   const all = [...text]
   const compact: number[] = all.map(() => -1)
   let n = 0
@@ -571,19 +581,36 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
   // Overrides (LRO / RLO): the exporter draws each word as a token of its own, so a forced character carries its own override control in `realRuns`.
   let forced: Array<'L' | 'R' | null> | undefined
   let open: string[] | undefined
-  if (/[\u202D\u202E]/.test(text)) {
+  if (/[\u202A-\u202E\u2066-\u2068]/.test(text)) {
     const raw: Array<'L' | 'R' | null> = all.map(() => null)
     const rawOpen: string[] = all.map(() => '')
     resolveLevels(text, paragraphRtl, raw, rawOpen)
-    forced = Array.from({ length: n }, () => null)
-    all.forEach((_, i) => { if (compact[i] >= 0) (forced as Array<'L' | 'R' | null>)[compact[i]] = raw[i] })
-    // A left-to-right override in a left-to-right paragraph with no right-to-left letter anywhere changes nothing the exporter could get wrong: the text is left as it is.
-    if (!(paragraphRtl ?? isRtlText(text)) && !all.some((c) => strongClass(c) === 'R' || strongClass(c) === 'AL')) forced = forced.map((d) => (d === 'L' ? null : d))
-    if (forced.some(Boolean)) { open = Array.from({ length: n }, () => ''); all.forEach((_, i) => { if (compact[i] >= 0) (open as string[])[compact[i]] = rawOpen[i] }) }
+    const compactOf = <T,>(src: T[]): T[] => { const o = Array.from({ length: n }, () => src[0]); all.forEach((_, i) => { if (compact[i] >= 0) o[compact[i]] = src[i] }); return o }
+    if (/[\u202D\u202E]/.test(text)) {
+      forced = compactOf(raw)
+      // A left-to-right override in a left-to-right paragraph with no right-to-left letter anywhere changes nothing the exporter could get wrong: the text is left as it is.
+      if (!(paragraphRtl ?? isRtlText(text)) && !all.some((c) => strongClass(c) === 'R' || strongClass(c) === 'AL')) forced = forced.map((d) => (d === 'L' ? null : d))
+    }
+    // The controls still open before each character: for an override only where it forces something, for an embedding or isolate wherever one is open (final36: LRE / RLE / LRI / RLI / FSI
+    // are lost at a unit's or a wrapped line's edge just like an override is, and "(20%)" inside an RLE came out in the wrong place in word and unit entrance).
+    if (forced?.some(Boolean) || (!forced && rawOpen.some(Boolean))) {
+      // A zero-width isolate control or mark right before a character is part of the text that character's piece is written with, so the carry is what was open before THAT control
+      // (otherwise a line that starts with an isolate got it twice, once as the carry and once as its own text, and the second PDI left the first one open to the end of the line).
+      open = Array.from({ length: n }, () => '')
+      all.forEach((_, i) => { if (compact[i] < 0) return; let j = i; while (j > 0 && /[\u2066-\u2069\u200e\u200f\u061c]/.test(all[j - 1])) j--; (open as string[])[compact[i]] = rawOpen[j] })
+    }
+  }
+  // Characters drawn inside a left-to-right run of a right-to-left paragraph (see `RunAnalysis.ltr`).
+  let ltr: boolean[] | undefined
+  if (rtl && all.some((c) => /[\p{N}\p{P}\p{S}]/u.test(c))) {
+    const levels = resolveLevels(text, rtl)
+    const mark = Array.from({ length: n }, () => false)
+    all.forEach((ch, i) => { if (compact[i] >= 0 && levels[i] % 2 === 0 && !strongClass(ch) && /[\p{N}\p{P}\p{S}]/u.test(ch)) mark[compact[i]] = true })
+    if (mark.some(Boolean)) ltr = mark
   }
   if (!all.some((ch) => MIRROR[ch])) {
     // Nothing to mirror: only the letter-spacing runs after Arabic text are left to find.
-    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap, forced, open }
+    if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap, forced, open, ltr }
   }
   // The browser itemizes SCRIPTS over the text in logical order: a letter sets the script, any other character takes the one before it, and a closing bracket takes the script
   // its opening bracket had (so "(b)" after Arabic text stays in the Arabic run, and so does the " (d)" after it). Arabic runs take no letter spacing (measured, Chromium).
@@ -603,7 +630,7 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
     const levels = resolveLevels(text, paragraphRtl)
     all.forEach((ch, i) => { if (MIRROR[ch] && compact[i] >= 0) swap[compact[i]] = levels[i] % 2 === 1 })
   }
-  return { unspaced, swap, forced, open }
+  return { unspaced, swap, forced, open, ltr }
 }
 /**
  * Arabic joining type of a character (D dual-joining, R right-joining, T transparent mark, U none): what a letter needs from its neighbours to keep the shape the browser
@@ -693,7 +720,7 @@ export function overrideRun(run: string, dir: 'L' | 'R', key: number): React.Rea
 }
 /** For each wrapped line of a paragraph, the explicit controls still open where it starts ('' when none): an override opened on an earlier line holds on this one. */
 export function openAtLines(lines: readonly string[]): string[] {
-  if (!lines.some((l) => /[\u202D\u202E]/.test(l))) return lines.map(() => '')
+  if (!lines.some((l) => /[\u202A-\u202E\u2066-\u2068]/.test(l))) return lines.map(() => '')
   const a = analyzeRuns(lines.join(' '))
   const starts = pieceStarts(lines)
   return lines.map((_, i) => a.open?.[starts[i]] ?? '')
@@ -759,6 +786,7 @@ export function realRuns(piece: string, start: number, a: RunAnalysis | undefine
     flushForced()
     if (a.swap[i]) { flushRun(); plain += '\u200f'; flush(); out.push(<span key={out.length} data-testid="mirrored-char" style={{ unicodeBidi: 'isolate', direction: 'ltr' }}>{MIRROR[ch]}</span>); plain += '\u200f'; continue }
     if (a.unspaced[i]) { run += ch; continue }
+    if (a.ltr?.[i]) { flushRun(); flush(); out.push(<span key={out.length} data-testid="ltr-char" style={LTR_CHAR_STYLE}>{ch}</span>); continue }
     flushRun(); plain += ch
   }
   flushForced(); flushRun(); flush()
