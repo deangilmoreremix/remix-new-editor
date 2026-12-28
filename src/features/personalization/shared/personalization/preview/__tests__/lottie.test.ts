@@ -71,6 +71,10 @@ describe('validateLottieJson', () => {
     const deep = clone()
     deep.layers[0].shapes[0].it[0].s = { a: 0, k: [1, 1], x: '$bm_rt = [1,1]' }
     expect(refused(deep)).toMatch(/expressions/)
+    // lottie-web joins an array into the same eval().
+    const list = clone()
+    list.layers[0].ks.p = { a: 0, k: [0, 0, 0], x: [['$bm_rt = time * 100;']] }
+    expect(refused(list)).toMatch(/expressions/)
     // A numeric "x" (the easing handle's x) is not an expression.
     expect(validateLottieJson(clone()).ok).toBe(true)
   })

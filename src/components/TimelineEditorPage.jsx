@@ -1964,7 +1964,7 @@ export function TimelineEditorPage() {
           wrap.style.aspectRatio = String(CTA_ASPECT);
           const host = a.firstElementChild;
           (async () => {
-            const lottie = (await import('lottie-web')).default;
+            const lottie = (await import('../lib/editor/addons/lottiePlayer.js')).default;
             let data = ctaAnim === 'custom' ? null : buildCtaLottie({ ...selected, buttonColor: ctcStyle.buttonColor });
             if (ctaAnim === 'custom' && selected.lottieSrc) {
               try { data = await (await fetch(selected.lottieSrc)).json(); } catch { data = null; }
@@ -4333,7 +4333,7 @@ export function TimelineEditorPage() {
       // Live previews of each animation style, in the clip's own text and colours.
       let ctaPreviewAnims = [];
       async function drawCtaPreviews() {
-        const lottie = (await import('lottie-web')).default;
+        const lottie = (await import('../lib/editor/addons/lottiePlayer.js')).default;
         ctaPreviewAnims.forEach((a) => a.destroy());
         ctaPreviewAnims = [];
         els.clipEditorContainer.querySelectorAll('[data-cta-preview]').forEach((host) => {

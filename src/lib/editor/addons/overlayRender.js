@@ -480,7 +480,7 @@ export async function finishOverlayElement(el, { playing = false } = {}) {
   if (el._lottieData && !el._lottie) {
     // Lower thirds are driven frame-by-frame from the timeline (syncOverlayTime).
     try {
-      const { default: lottie } = await import('lottie-web');
+      const { default: lottie } = await import('./lottiePlayer.js');
       if (!el.isConnected || el._lottie) return;
       el._lottie = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, animationData: el._lottieData });
       if (el._pendingFrame != null) el._lottie.goToAndStop(el._pendingFrame, true);
@@ -493,7 +493,7 @@ export async function finishOverlayElement(el, { playing = false } = {}) {
   if (el.dataset.lottie && !el._lottie) {
     try {
       const [{ default: lottie }, data] = await Promise.all([
-        import('lottie-web'),
+        import('./lottiePlayer.js'),
         fetch(el.dataset.lottie).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))),
       ]);
       if (!el.isConnected) return;
