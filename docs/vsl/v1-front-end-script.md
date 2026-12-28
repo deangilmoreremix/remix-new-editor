@@ -190,6 +190,21 @@ That's Create and Personalize. Forty-seven dollars, one time. Click the button b
 Screen: the five hook clips again, then `P/morning-ritual-cafe` full screen.
 Cards: "Create & Personalize · $47 one time" · "Get it below" · "Results vary and are not guaranteed"
 
+## Footage by catalog ID
+| Section | Catalog videos | Also used, not in the pasted list |
+|---------|----------------|-----------------------------------|
+| 0 Hook, 11 Close | - | `public/landing/personalized/` |
+| 1 Problem | v0569, v0559 | `public/landing/design-looks/` |
+| 2 New way | v1209 | `personalized/morning-ritual-cafe` |
+| 3 Find | v0605, v1169, v0601, v1165 | - |
+| 4 Personalize | - | `public/guides/personalizer/tour.mp4`, `guide-reels/personalizer.mp4` |
+| 5 Captions | - | `public/landing/caption-looks/`, Personalizer tour |
+| 6 Design | v1182, v0621 | `public/landing/design-looks/` |
+| 7 Academy | v0614, v1177 (muted) | `public/academy/` lesson videos |
+| 8 More | v1170, v0606, v0618 | - |
+| 9 Price | v0569, v0556, v0559 and other preview clips (1080p) | `guide-reels/` |
+| 10 Questions | v1182, v0606 | `public/landing/personalized/` |
+
 ## Checks before audio
 - **Runtime:** about 13 minutes of speech at 150 words a minute, plus pauses on the
   footage, for about 14 minutes. One hook is used per cut.

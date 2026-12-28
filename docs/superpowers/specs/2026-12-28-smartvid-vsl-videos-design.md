@@ -101,8 +101,18 @@ shot. No new recording, stock footage or generated clips.
 - V2-V5 open with "you already have X, here is the gap" and end with yes/no choices.
 
 ## Footage: completed content first
+The owner's video catalog (IDs v0541-v2092) is the list to choose from. Rules:
+- Use entries marked `ready`. Never `do not use` (v1244).
+- `needs review` (v0582 demo reel, v0637-v0642 topic walkthroughs, about 3.5 hours): use
+  only after the chosen part has been watched and is free of key and credit screens.
+- Skip v0643 (burned-in credit subtitles) and v2083 (API keys page).
+- Studio preview clips (v0541-v0581) are 1920x1080: prefer them for hooks and montages.
+- Many Timeline Editor clips (v2021-v2092) and v2017 are narrated; mute or reuse per shot.
+- Files in the repo but not in the pasted list (personalized clips, caption and design
+  looks, academy lesson videos, Personalizer tour and reel) are used as well.
+
 - `public/guide-reels`: 49 narrated studio reels, about 50 s each. The backbone.
-- `public/timeline-demo`: 72 silent clips, 55 min (timeline, director stage, publishing).
+- `public/timeline-demo`: 72 clips, 55 min, many narrated (timeline, director stage, publishing).
 - `public/guides`, `public/promo-videos`, `public/landing-videos`: tours, promos, loops.
 - `public/academy`: 47 lesson example videos, plus the Academy tour and reel. The Academy
   gets its own section in V1 and in the bundle replay.
