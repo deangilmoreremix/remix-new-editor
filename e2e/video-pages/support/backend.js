@@ -69,7 +69,7 @@ function matcher(key, spec) {
 }
 
 export async function createBackend({ now = () => Date.now() } = {}) {
-  const { handle, resetCapabilityCache, sanitizeData, pageEmailProblem, emailKeyOf, pageTakesLeads, templates } = await loadServerModules();
+  const { handle, resetCapabilityCache, sanitizeData, sanitizeSource, looksAutomated, pageRequiredProblem, pageEmailProblem, emailKeyOf, pageTakesLeads, templates } = await loadServerModules();
   const features = { slugs: false, privateOn: false, library: false };
   const t = { landing_page_library_items: [], landing_pages: [], landing_page_contacts: [], video_leads: [], published_videos: [], landing_page_form_settings: [], landing_page_interactions: [], page_events: [] };
   const log = []; // every request, for assertions
@@ -257,6 +257,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     }
     const pageId = String(body.pageId ?? '');
     if (!/^[A-Za-z0-9_-]{8,32}$/.test(pageId)) return j(404, { ok: false, error: 'Unknown page' });
+    if (looksAutomated(body.signals)) return j(200, { ok: true, stored: true });
     const data = sanitizeData(body.data);
     if (!Object.keys(data).length) return j(400, { ok: false, error: 'Empty submission' });
     const issue = pageEmailProblem(data, body.kind);
@@ -264,12 +265,16 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const p = t.landing_pages.find((x) => x.id === pageId && x.published === true);
     if (!p || !live(p)) return j(404, { ok: false, error: 'Unknown page' });
     if (!pageTakesLeads(p.config)) return j(400, { ok: false, error: 'This page has no form' });
+    const requiredIssue = pageRequiredProblem(data, p.config, body.kind);
+    if (requiredIssue) return j(400, { ok: false, error: requiredIssue });
     const contactId = typeof body.contactId === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(body.contactId) ? body.contactId : null;
     const key = emailKeyOf(data);
+    const submissionId = sanitizeSource(body.source).submissionId || null;
+    if (submissionId && t.video_leads.some((r) => r.source?.submissionId === submissionId)) return j(200, { ok: true, stored: true, duplicate: true });
     if (key && t.video_leads.some((r) => r.project_id === pageId && r.email_key === key)) return j(200, { ok: true, stored: true, duplicate: true });
     const src = body.source && typeof body.source === 'object' ? body.source : {};
     t.video_leads.push({ id: `lead${++counter}`, clerk_user_id: p.clerk_user_id, project_id: pageId, clip_id: 'landing-page', kind: body.kind || 'lead-form', data, email_key: key || null,
-      source: { page: typeof src.page === 'string' ? src.page.slice(0, 512) : null, published: true, landingPage: true, contactId }, created_at: new Date(now()).toISOString() });
+      source: { page: typeof src.page === 'string' ? src.page.slice(0, 512) : null, published: true, landingPage: true, contactId, ...(submissionId ? { submissionId } : {}) }, created_at: new Date(now()).toISOString() });
     return j(200, { ok: true, stored: true });
   }
 

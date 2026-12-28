@@ -204,11 +204,18 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     let editorHandle = null; // the visual editor, when this page uses it
     let shareBox = null; // the Search and sharing box (built below)
 
+    // Closing the tab or window with edits not saved asks first (one guard at a time: opening another page replaces it).
+    if (window.__vpLeaveGuard) window.removeEventListener('beforeunload', window.__vpLeaveGuard);
+    const leaveGuard = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+    window.__vpLeaveGuard = leaveGuard;
+    window.addEventListener('beforeunload', leaveGuard);
+
     const top = el('div', 'flex flex-wrap items-center gap-3');
     const back = el('button', BTN, '← All pages');
     back.type = 'button';
     back.addEventListener('click', () => {
       if (dirty && !window.confirm('Discard unsaved changes?')) return;
+      window.removeEventListener('beforeunload', leaveGuard);
       if (dirty) pageDrafts.clearDraft(current.id); // an explicit discard also drops the copy kept on this device
       autosave.stop();
       clearTimeout(draftTimer);
