@@ -9,11 +9,12 @@
 import { fillTemplate, contactValues, tokensIn } from '../draft.js';
 import { TTL_MS } from './profile.js';
 import { itemValues, ITEM_TOKEN_LABELS } from './selectedItem.js';
+import { varValues, VAR_TOKEN_LABELS } from './approvedVars.js';
 
 /** Facts a script can use, and the {{token}} that carries each one. */
 /** The longest customer quote a script will carry. Longer quotes are not used (never cut short). */
 export const TESTIMONIAL_MAX = 200;
-export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use', ...ITEM_TOKEN_LABELS });
+export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use', ...ITEM_TOKEN_LABELS, ...VAR_TOKEN_LABELS });
 const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last name', company: 'company', website: 'website', jobtitle: 'job title', email: 'email' });
 
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -54,6 +55,10 @@ export function researchValues(rec, { now = Date.now() } = {}) {
   else left.push({ token: 'offer', reason: ended ? 'the offer has ended' : offerUsable(rec, now).reason || 'no offer' });
   // The chosen product / service (VO-05): its description, price and links, only after the user chose the item.
   const it = itemValues(rec, { now }); Object.assign(values, it.values); left.push(...it.left);
+  // Approved business variables (VO-10): price, headline, call-to-action text, booking and purchase links, phone, email, address, brand colour. An explicitly approved
+  // link beats the chosen item's own link of the same token (it was approved for exactly this); nothing unapproved is ever added.
+  const av = varValues(rec, { now }); Object.assign(values, av.values);
+  for (const l of av.left) { if (!(l.token in values) && !left.some((x) => x.token === l.token)) left.push(l); }
   return { values, left };
 }
 

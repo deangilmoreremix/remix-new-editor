@@ -81,11 +81,11 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     },
     galleryItems: pictures,
     galleryIndex: index,
-    onNavigate: (dir) => {
+    onNavigate: pictures.length > 1 ? (dir) => {
       const full = view.stage?.isFullscreen();
       const next = open(pictures[(index + (dir === 'next' ? 1 : -1) + pictures.length) % pictures.length]);
       if (full) next?.stage?.enterFullscreen();
-    },
+    } : null,
     relatedTitle: 'More like this',
     relatedItems: related.map((i) => ({ url: pictureUrl(i), type: 'image', thumbnail: pictureUrl(i), title: i.title })),
     onRelatedClick: (i) => open(related[i]),
@@ -93,6 +93,13 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
   view.show();
 
   const { img, el } = view.stage;
+  if (pictures.length > 1) view.stage.addSteps((by) => view.onNavigate(by > 0 ? 'next' : 'prev'));
+  // A related picture whose preview is gone shows its other address, like the main picture does.
+  view.overlay.querySelectorAll('.mdv-related-item').forEach((button) => {
+    const thumb = button.querySelector('img');
+    const other = fallbackPictureUrl(related[Number(button.dataset.index)]);
+    thumb?.addEventListener('error', () => { if (other && thumb.getAttribute('src') !== other) thumb.setAttribute('src', other); });
+  });
   const fallback = fallbackPictureUrl(item);
   img.addEventListener('error', () => { if (fallback && img.getAttribute('src') === url && fallback !== url) view.stage.setUrl(fallback); });
   el.addEventListener('ims:change', (e) => actions.setUrl(e.detail));
