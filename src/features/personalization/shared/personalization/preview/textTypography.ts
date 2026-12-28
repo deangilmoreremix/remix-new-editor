@@ -72,6 +72,12 @@ export interface LayerTypography {
   /** false = the text keeps its size even when it does not fit (no automatic shrinking). Absent/true = shrink to fit, as before. */
   fitText?: boolean
   anchor?: TextAnchor
+  /** Own font weight (100..900 in steps of 100) for this layer; replaces the role's (and the brand's) weight. Absent = as before. */
+  fontWeight?: number
+  /** true = italic face. Absent = the role's / brand's own style. */
+  italic?: boolean
+  /** Extra space before every paragraph after the first (a paragraph = text between line breaks), em of the font size. Absent = none. */
+  paragraphSpacing?: number
 }
 
 export const REFERENCE_FRAME_HEIGHT = 1080
@@ -133,6 +139,11 @@ export function normalizeTypography(raw: unknown): LayerTypography | undefined {
   const fs = num(raw.fontSizePx, 8, 600)
   if (fs !== undefined) out.fontSizePx = Math.round(fs * 10) / 10
   if (raw.fitText === false) out.fitText = false
+  const fw = num(raw.fontWeight, 100, 900)
+  if (fw !== undefined) out.fontWeight = Math.min(900, Math.max(100, Math.round(fw / 100) * 100))
+  if (raw.italic === true) out.italic = true
+  const ps = num(raw.paragraphSpacing, 0, 2)
+  if (ps !== undefined && ps > 0) out.paragraphSpacing = Math.round(ps * 1000) / 1000
   if (typeof raw.anchor === 'string' && (TEXT_ANCHORS as readonly string[]).includes(raw.anchor)) out.anchor = raw.anchor as TextAnchor
   return Object.keys(out).length ? out : undefined
 }
@@ -175,6 +186,8 @@ export function layerFontPx(layer: { scale: number; typography?: LayerTypography
 }
 
 export const effectiveLetterSpacingEm = (roleEm: number, t: LayerTypography | undefined): number => roleEm + (t?.letterSpacing ?? 0)
+/** Space between paragraphs in px for this layer at a font size (0 when none is set). */
+export const paragraphGapPx = (t: LayerTypography | undefined, fontSizePx: number): number => (t?.paragraphSpacing ? t.paragraphSpacing * fontSizePx : 0)
 export const effectiveLineHeight = (roleLineHeight: number, t: LayerTypography | undefined): number => t?.lineHeight ?? roleLineHeight
 
 /** Horizontal part of an anchor: where the layer's x sits on the text block. */
@@ -369,14 +382,17 @@ export function textBackgroundShape(input: {
   inkLeftPx: number
   inkWidthPx: number
   align: 'left' | 'center' | 'right' | 'justify'
+  /** Gap in px added before each line (paragraph spacing); the gap is covered by the box of the line above it. */
+  gapBeforePx?: number[]
 }): TextBackgroundShape | null {
   const { background: bg, lineHeightPx, fontSizePx } = input
   const pad = backgroundPaddingPx(bg, fontSizePx)
   const widths = input.align === 'justify' ? [input.inkWidthPx] : input.lineWidthsPx.map((w) => Math.max(0, w))
   if (!widths.length || lineHeightPx <= 0) return null
+  const gaps = input.align === 'justify' ? [] : input.gapBeforePx ?? []
   const measurements = widths.map((w, i) => ({
     width: w,
-    height: lineHeightPx + (i === 0 ? pad.y : 0) + (i === widths.length - 1 ? pad.y : 0),
+    height: lineHeightPx + (i === 0 ? pad.y : 0) + (i === widths.length - 1 ? pad.y : 0) + (gaps[i + 1] ?? 0),
   }))
   const align = input.align === 'justify' ? 'left' : input.align
   const box = createRoundedTextBox({ textMeasurements: measurements, textAlign: align, horizontalPadding: pad.x, borderRadius: bg.radius * fontSizePx })

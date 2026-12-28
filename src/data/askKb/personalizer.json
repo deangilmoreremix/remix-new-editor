@@ -51,7 +51,8 @@
     "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
     "Brand and visual tools in the thumbnail designer: brand colour roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates",
     "Export as an animated WebP (480 pixels wide, no sound, made in your browser) next to MP4, WebM and GIF (a batch of videos is saved in the same format, as .webp or .gif files), and choose Flip or Cube turn (2D look) as the opening or closing scene transition",
-    "Draw plain caption lines in the Studio caption look with one button (Captions panel, \"Draw these lines in the Studio look\")"
+    "Draw plain caption lines in the Studio caption look with one button (Captions panel, \"Draw these lines in the Studio look\")",
+    "Typography and alignment (Advanced Editing, Overlays): per-layer font weight, italic, paragraph spacing, rotation, letter and line spacing, outline, shadow, background and gradient text, with Arrange tools to align, distribute, match text sizes or widths, fit text and improve the layout, and a review of every automatic layout change with Undo"
   ],
   "featureExplanations": [
     {

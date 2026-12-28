@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { useLayoutQuality } from '../useLayoutQuality'
 import { C, hintStyle, labelStyle, secondaryButtonStyle } from '../tokens'
 import {
-  alignToComposition, alignToEachOther, distribute, fitSelectedText, matchTextSizes, resetAlignment,
+  alignToComposition, alignToEachOther, distribute, fitSelectedText, matchLayerWidths, matchTextSizes, resetAlignment,
   type AlignEdge, type ArrangeContext, type ArrangeItem, type LayerPatch,
 } from './arrange'
 import type { BrandFonts } from '../../templates/brandFont'
@@ -69,6 +69,7 @@ export function ArrangePanel({
         {btn('Distribute horizontally', n < 3, () => onApply(distribute(selection, 'horizontal', ctx, items)), 'distribute-h')}
         {btn('Distribute vertically', n < 3, () => onApply(distribute(selection, 'vertical', ctx, items)), 'distribute-v')}
         {btn('Match text sizes', selection.length < 2 || !primary, () => primary && onApply(matchTextSizes(selection, primary)), 'match-sizes')}
+        {btn('Match widths', selection.length < 2 || !primary, () => primary && onApply(matchLayerWidths(selection, primary, ctx)), 'match-widths')}
         {btn('Fit text', n < 1, () => onApply(fitSelectedText(selection, ctx)), 'fit-text')}
         {btn('Reset alignment', n < 1, () => onApply(resetAlignment(selection)), 'reset-alignment')}
         {inputProps ? <ImproveLayoutButton inputProps={inputProps} /> : null}

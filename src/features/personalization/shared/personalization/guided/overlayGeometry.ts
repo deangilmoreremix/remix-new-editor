@@ -106,6 +106,9 @@ export interface LayerBoxMetrics {
   /** Text layers, measured: width of each drawn line and the line pitch, for the text background box. */
   lineWidthsPx?: number[]
   lineHeightPx?: number
+  /** Line indexes that start a paragraph after the first, and the gap added before each (px). */
+  paragraphStarts?: number[]
+  paragraphGapPx?: number
   /** How far the text's background box extends beyond `inkLeftPx/inkWidthPx/topPx/heightPx` (0 when there is none). Collision checks add it. */
   bleedXPx?: number
   bleedYPx?: number
@@ -123,6 +126,9 @@ export interface StageBoxPx {
   fontSize: number
   /** Measured line breaks to draw as-is (see LayerBoxMetrics.lines). */
   lines?: string[]
+  /** Paragraph spacing in stage px: line indexes that start a paragraph and the gap before each. */
+  paragraphStarts?: number[]
+  paragraphGap?: number
 }
 
 export interface ImageAssetOption {
@@ -241,6 +247,7 @@ export function layerBoxMetrics(
       lines: box.lines,
       lineWidthsPx: box.lineWidthsPx,
       lineHeightPx: box.lineHeightPx,
+      ...(box.paragraphStarts ? { paragraphStarts: box.paragraphStarts, paragraphGapPx: box.paragraphGapPx } : {}),
       ...inkExtent(layer, box, width, drawn),
       ...(pad.x > 0 ? { bleedXPx: pad.x, bleedYPx: pad.y } : {}),
       isImage: false,
@@ -457,6 +464,7 @@ export function toStageBox(
         : undefined,
     fontSize: box.fontSizePx * factor,
     ...(box.lines ? { lines: box.lines } : {}),
+    ...(box.paragraphStarts ? { paragraphStarts: box.paragraphStarts, paragraphGap: (box.paragraphGapPx ?? 0) * factor } : {}),
   }
 }
 

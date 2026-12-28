@@ -181,6 +181,8 @@ export interface TextLayoutInput {
   autoFit?: boolean
   /** Fallback width multiplier for wide brand fonts when there is no real measurement. Default 1. */
   widthFactor?: number
+  /** Extra space before each paragraph after the first, as a multiple of the font size (a paragraph = text between explicit line breaks). Default 0. */
+  paragraphGapEm?: number
 }
 
 export interface TextLayoutResult {
@@ -195,6 +197,10 @@ export interface TextLayoutResult {
   /** lines x fontSize x lineHeight. */
   heightPx: number
   lineHeightPx: number
+  /** Index of the first line of every paragraph after the first (empty when the text is one paragraph or no gap is set). */
+  paragraphStarts: number[]
+  /** Space added before each such paragraph, px (0 when none). */
+  paragraphGapPx: number
   /** True when, after fitting, a line is still wider than the box (an unbreakable run at the minimum size) or the height/lines limit is missed. */
   overflow: boolean
   /** True when the font was reduced to fit. */
@@ -297,8 +303,11 @@ function lineWidthFn(font: TextFont, fontSizePx: number, widthFactor: number): {
 function wrapAt(text: string, maxWidthPx: number, font: TextFont, fontSizePx: number, widthFactor: number, safeUrlBreaks = false) {
   const meter = lineWidthFn(font, fontSizePx, widthFactor)
   const lines: string[] = []
+  const starts: number[] = []
   let longestToken = 0
+  let pIndex = 0
   for (const paragraph of text.replace(/\r\n?/g, '\n').split('\n')) {
+    if (pIndex++ > 0) starts.push(lines.length)
     if (!paragraph.trim()) {
       lines.push('')
       continue
@@ -338,11 +347,11 @@ function wrapAt(text: string, maxWidthPx: number, font: TextFont, fontSizePx: nu
   }
   const lineWidths = lines.map((l) => meter.width(l))
   const widest = Math.max(0, ...lineWidths)
-  return { lines, lineWidths, widest, longestToken, measured: meter.measured }
+  return { lines, lineWidths, widest, longestToken, measured: meter.measured, starts }
 }
 
 const key = (i: TextLayoutInput) =>
-  [cacheEpoch, i.text, Math.round(i.maxWidthPx * 100), Math.round(i.fontSizePx * 100), i.font.family, i.font.weight, i.font.style ?? 'normal', i.font.letterSpacingEm, i.lineHeight, i.minFontSizePx ?? '', i.maxLines ?? '', Math.round((i.maxHeightPx ?? -1) * 100), i.autoFit === false ? 0 : 1, i.widthFactor ?? 1].join('\u241F')
+  [cacheEpoch, i.text, Math.round(i.maxWidthPx * 100), Math.round(i.fontSizePx * 100), i.font.family, i.font.weight, i.font.style ?? 'normal', i.font.letterSpacingEm, i.lineHeight, i.minFontSizePx ?? '', i.maxLines ?? '', Math.round((i.maxHeightPx ?? -1) * 100), i.autoFit === false ? 0 : 1, i.widthFactor ?? 1, i.paragraphGapEm ?? 0].join('\u241F')
 
 /**
  * Lays out resolved text: measures it with the real font, wraps it, and (unless `autoFit` is false) reduces the font size until no word
@@ -360,6 +369,7 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
   const minSize = Math.min(requested, Math.max(1, input.minFontSizePx ?? requested * 0.55))
   const autoFit = input.autoFit !== false
   const lh = input.lineHeight
+  const gapEm = Math.max(0, input.paragraphGapEm ?? 0)
   const warnings: string[] = []
 
   let safeUrl = false
@@ -367,7 +377,7 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
   const fits = (size: number, w: ReturnType<typeof wrapAt>) =>
     w.longestToken <= maxWidth + 0.01 &&
     (input.maxLines === undefined || w.lines.length <= input.maxLines) &&
-    (input.maxHeightPx === undefined || w.lines.length * size * lh <= input.maxHeightPx + 0.01)
+    (input.maxHeightPx === undefined || w.lines.length * size * lh + w.starts.length * gapEm * size <= input.maxHeightPx + 0.01)
 
   let size = requested
   let wrapped = run(size)
@@ -435,8 +445,10 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
     lineCount: Math.max(1, wrapped.lines.length),
     widthPx: Math.min(wrapped.widest, Number.MAX_SAFE_INTEGER),
     lineWidthsPx: wrapped.lineWidths,
-    heightPx: Math.max(1, wrapped.lines.length) * size * lh,
+    heightPx: Math.max(1, wrapped.lines.length) * size * lh + wrapped.starts.length * gapEm * size,
     lineHeightPx: size * lh,
+    paragraphStarts: gapEm > 0 ? wrapped.starts : [],
+    paragraphGapPx: gapEm * size,
     overflow,
     shrunk,
     source: wrapped.measured ? 'measured' : 'estimated',
@@ -456,4 +468,16 @@ export function blockTop(yPx: number, blockHeightPx: number, firstLineHalfPx: nu
   if (vertical === 'middle') return Math.max(0, Math.round(yPx - blockHeightPx / 2))
   if (vertical === 'bottom') return Math.max(0, Math.round(yPx - blockHeightPx))
   return Math.max(0, Math.round(yPx - firstLineHalfPx))
+}
+
+/** Extra space above a row because of the paragraph gaps before it (px): the gap times the number of paragraph starts at or before the row. */
+export function paragraphOffsetPx(starts: readonly number[] | undefined, gapPx: number | undefined, row: number): number {
+  if (!starts || !starts.length || !gapPx) return 0
+  let n = 0
+  for (const s of starts) if (s <= row) n += 1
+  return n * gapPx
+}
+/** The space added before row `row` alone (the gap when it starts a paragraph). */
+export function paragraphGapBefore(starts: readonly number[] | undefined, gapPx: number | undefined, row: number): number {
+  return starts && gapPx && starts.includes(row) ? gapPx : 0
 }
