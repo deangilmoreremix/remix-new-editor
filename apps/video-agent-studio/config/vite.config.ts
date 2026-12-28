@@ -134,7 +134,7 @@ export default defineConfig(({ mode }) => {
       // Windows: Node/undici (Claude Code's MCP client) cannot connect to IPv6
       // loopback ::1 (EACCES). Vite's default host 'localhost' resolves to ::1
       // here, so bind explicitly to IPv4 to keep the MCP client working.
-      host: '127.0.0.1',
+      host: '0.0.0.0',
       port: 5199,
       strictPort: true,
       // [smartvideo] Hosting behind a reverse proxy (Beam): Vite rejects Host

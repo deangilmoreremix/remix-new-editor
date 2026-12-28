@@ -65,6 +65,7 @@ export function missingRequired(model, values) {
     const length = values.lyrics.trim().length;
     if (length < 10 || length > 3000) invalid.push('Lyrics need at least 10 and at most 3,000 characters.');
   }
+  if (!isBlank(values.persona_id) && isBlank(values.prompt)) invalid.push('Add lyrics for your cloned voice to sing.');
   if (missing.length) return `Please fill in: ${missing.join(', ')}.`;
   return invalid[0] || '';
 }

@@ -116,6 +116,25 @@ describe('Suno create / extend / remix', () => {
       expect(await blocked(el)).toMatch(/Style/);
     });
   }
+  it('a cloned voice ID is sent, and needs lyrics to sing', async () => {
+    const el = await mount('suno-create-music');
+    style(el, 'jazz');
+    const voice = el.querySelector('[data-audio-field="persona_id"]');
+    voice.value = 'voice-1';
+    voice.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(await blocked(el)).toMatch(/lyrics/i);
+    prompt(el, 'la la');
+    const dbg = await generate(el);
+    expect(dbg.params).toMatchObject({ persona_id: 'voice-1', persona_model: 'voice_persona', instrumental: false });
+  });
+  it('one click fills in the last cloned voice', async () => {
+    localStorage.setItem('suno_last_voice_id', 'voice-9');
+    const el = await mount('suno-create-music');
+    style(el, 'jazz');
+    prompt(el, 'la la');
+    el.querySelector('[data-use-cloned-voice]').click();
+    expect((await generate(el)).params.persona_id).toBe('voice-9');
+  });
   it('extend has an audio upload and blocks without a track', async () => {
     const el = await mount('suno-extend-music');
     style(el, 'jazz');

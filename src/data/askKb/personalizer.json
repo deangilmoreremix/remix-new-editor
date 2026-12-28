@@ -48,7 +48,6 @@
     "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
     "Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select",
     "Customer reputation panel: paste reviews or import a CSV, see an indicative sentiment summary with evidence quotes and nine written outputs",
-    "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
     "Brand and visual tools in the thumbnail designer: brand color roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates"
   ],
   "featureExplanations": [
@@ -149,7 +148,7 @@
     },
     {
       "feature": "Prepare from the website",
-      "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
+      "explanation": "After a business is found, the Personalize step can propose what to place on the video. It proposes the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
     },
     {
       "feature": "Website discovery depth",
@@ -167,7 +166,7 @@
     },
     {
       "feature": "Lip sync for a spoken line",
-      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
+      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account. The result comes back into the preview with an undo.",
       "whyToUse": "Makes the speaker's lips follow the personalized audio.",
       "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
       "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language')."
@@ -194,15 +193,8 @@
       "restrictions": "Sentiment is scored with a simple word-based method (VADER), so it is indicative only and can miss sarcasm or context. Pasted and imported reviews stay on your device. Reviews are only quoted in the video script and graphic text when you tick 'permission to quote' for that review. Review-response templates are drafts to edit."
     },
     {
-      "feature": "Free AI (on this device)",
-      "explanation": "A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the model ('Download and use'), shows progress and can be canceled; 'Release memory' frees it.",
-      "whyToUse": "Draft text and captions without a paid AI account or sending your content to a hosted service.",
-      "inputRequired": "A browser and device able to run the model; for captions, an audio or video file.",
-      "restrictions": "Drafts come from a small model: always review them. If your device cannot run it, or you decline the download, the tasks fall back to built-in rules and still work. The download is kept on your device for next time."
-    },
-    {
       "feature": "Brand and visual tools",
-      "explanation": "In the thumbnail designer, an asset-tools section adds: Brand palette (color roles from a logo and hero images with contrast-checked text colors), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG, and nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
+      "explanation": "In the thumbnail designer, an asset-tools section adds three things. Brand palette gives color roles from a logo and hero images with contrast-checked text colors. Image optimizer gives an EXIF metadata report, resize and compress advice, and before and after export. The section also has nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG. Finally, it has nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
       "whyToUse": "Make consistent branded graphics and short videos for a prospect or client.",
       "inputRequired": "A logo or photos for the palette; text and images for templates.",
       "restrictions": "Statistics must be marked as fact (with a source) or estimate. The testimonial template needs you to confirm permission to quote. Video export is made in your browser and can be slow on a weak device."
@@ -217,7 +209,6 @@
     "Step 4: choose the video shape, apply the safe fixes and approve.",
     "Download the video or copy the email merge links.",
     "Optional: open the customer reputation panel, paste or import reviews and read the nine outputs.",
-    "Optional: use Free AI (on this device) for drafts, agreeing to the small model download first if you want it.",
     "Optional: in the thumbnail designer, open the brand and visual tools for palette, image, graphic and video templates."
   ],
   "gettingStarted": [
@@ -281,7 +272,6 @@
     "Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others",
     "Captions, translations and audio mixes applied to the video",
     "Nine reputation outputs (reports, plans, response templates, testimonial script and graphic text)",
-    "On-device AI drafts, voiceover (.wav) and captions (.srt)",
     "Brand color roles, optimized images, marketing graphics (PNG) and business videos (MP4 or GIF)"
   ],
   "limitations": [
@@ -291,8 +281,7 @@
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables. They are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
-    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote.",
-    "Free AI (on this device) uses a small model; output needs review, and it falls back to built-in rules if your device cannot run it."
+    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote."
   ],
   "limitationDetails": [
     {
@@ -380,10 +369,6 @@
     {
       "question": "How accurate is the sentiment?",
       "answer": "It is indicative only. It uses a word-based method (VADER) and can misread sarcasm, mixed reviews or slang, so check the evidence quotes."
-    },
-    {
-      "question": "Why does Free AI ask to download something?",
-      "answer": "It runs a small model in your browser. It asks first, can be canceled, and without it the tasks use built-in rules."
     },
     {
       "question": "Can I quote a customer in a testimonial video?",

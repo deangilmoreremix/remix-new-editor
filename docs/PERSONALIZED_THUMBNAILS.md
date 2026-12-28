@@ -280,3 +280,18 @@ Open the **Video frames** tab and choose a video, or use the video the app alrea
 - Your video file is only read, never changed.
 
 Not checked: Firefox and Safari. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.
+
+## Bulk from your own template, across a reload
+
+A bulk batch made with "Use <template> for bulk" is now kept like a built-in one. The batch stores its own copy of the template it started with (the layout, its text fields, logo and website-picture slots, and any uploaded brand fonts), so **Resume** draws the rest of the contacts with exactly the design the finished pictures were drawn with. If the saved template was edited or deleted after the batch started, Resume says so (the batch keeps its own copy and can still be finished); a damaged stored copy shows a plain message with only **Discard**. `manifest.csv` has a `template` column (`Your template: <name>`, or the built-in layout's name). Checked in real Chromium with `tests/e2e/thumbnail-demo/bulkcustom.mjs` (edited, deleted and damaged cases) and in `bulkJobs.test.ts`. Not verified signed in.
+
+**Size limit:** a template copy larger than the storage cap (`MAX_CUSTOM_BYTES`, 24 MiB once encoded; a 19 MiB picture inside the template is already over it) is not saved, so such a batch cannot be resumed after you leave the page. Download its results (or the zip) before leaving an oversized batch.
+
+## Personalization Modal: the business travels with the picture
+
+"Design a thumbnail" on a personalized image now opens the designer with the business being personalized: name, website, offer, call to action, headline, brand colours, and only that business's approved logo and product photos (`personalization/thumbnailHandoff.ts`; when a saved client is selected, only assets saved under that client are passed, never a logo the job kept from the previous client; a picture that is not a public https address is left out). Checked in real Chromium through the real `ResultView` (`personalizedimage.mjs`); the modal's generation step itself was not run.
+
+## The customer workflow in the running app
+
+`tests/e2e/thumbnail-demo/appworkflow.mjs` drives the routed app (`#/library`): a saved video's **Thumbnail** button, the Thumbnail Studio drawer, **Design with free templates**, contact, one of the 30 layouts, Deep website discovery with approved pictures, **Apply business branding**, an edit, a 600x338 GIF, bulk for five contacts, a reload and **Resume**, then **Use this thumbnail** (PNG) and **Done**: the picture is saved on that Library video and not on the other one. No request went to MuAPI, OpenAI, Anthropic, Replicate, fal, Stability, Beam or ElevenLabs; the only edge-function call was the thumbnail's own `save`. Stand-ins: a fake Supabase session and storage, a served test video, and the website research worker's reply. Clerk and the entitlement gate were not exercised, and nothing was run against production.
+
