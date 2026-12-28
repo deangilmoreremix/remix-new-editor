@@ -1,0 +1,10 @@
+import { chromium } from 'playwright'
+const [id, aspect, frame] = process.argv.slice(2)
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const page = await browser.newPage({ viewport: { width: 2800, height: 1300 } })
+await page.goto(`http://localhost:${process.env.PORT}/`, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.__ready === true)
+const info = await page.evaluate((c) => window.__cmpInfo(c), { id, aspect })
+await page.evaluate((c) => window.__cmpMount(c), { id, aspect, frame: +frame })
+console.log(JSON.stringify(info))
+console.log(JSON.stringify(await page.evaluate(() => { const st = document.getElementById('stage'); const w = document.createTreeWalker(st, NodeFilter.SHOW_TEXT); const out = []; for (let n = w.nextNode(); n; n = w.nextNode()) { if (!(n.textContent || '').includes('Same-day')) continue; for (let e = n.parentElement; e && e !== st.parentElement; e = e.parentElement) { const cs = getComputedStyle(e); const b = e.getBoundingClientRect(); out.push([e.tagName, cs.transform.slice(0, 80), cs.position, b.top.toFixed(3), b.height.toFixed(3), cs.top, cs.display]) } break } return out }), null, 0).replace(/\],\[/g, '],\n['))
+await browser.close()

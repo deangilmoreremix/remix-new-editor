@@ -164,3 +164,4 @@ Still open:
 - Browsers: Firefox 162 exports at 16:9 and 9:16 (text within 1.5 px, audio 0 ms, colour a few levels off). WebKitGTK export crashes in this VM; Safari untested.
 - Bidi: number split and export offset fixed; three per-character cases, one embedding spanning a wrapped line in per-word mode, and one parenthesis case still above the gate.
 - Chromium only except as noted; frames sampled.
+- Round 16 (final43): tiled gradients now exact (Blink picture-shader rule: tile bitmap at ceil device size, bilinear; variant 0.45 to 0.97 at six ratios). Card border + shadow 1.09 to 1.29 at 1:1 / 4:5 / 4:3 (edge pixel under a gradient background not reproduced). Card blend through the DOM fallback is 0.29 to 0.66 (no canvas needed). Dotted (N and start phase), url() 1:1 checker and camera-shake 21:9 remain. See slice-final43.md.
