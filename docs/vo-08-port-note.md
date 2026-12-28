@@ -2,7 +2,7 @@
 
 For the OpenHiggsBolt port (recorder in `apps/video-outreach/src/lib/recorder` and `src/features/recorder/app`, TypeScript and React). This repository (remix-new-editor, branch `claude/vo-08-eye-contact`) is plain JavaScript with DOM-string UI. The logic is framework-free, so the port is a copy plus type annotations; only the UI touchpoints need rewriting for React.
 
-The feature **measures and coaches**. It does not correct eye contact (pixel correction is a separate prototype). Every figure is labelled "estimated".
+The coaching and reports in sections 1 to 6 **measure and coach**; they do not change the video. Every figure is labelled "estimated". The experimental pixel adjustment (ported from OpenHiggsBolt in phase 2) is a separate switch, described in section 7.
 
 ## 1. Files to mirror
 
@@ -75,3 +75,22 @@ State: `good` at 70% or more toward the camera, `ok` at 40% or more, otherwise `
 - If OpenHiggsBolt's recorder has no presenter-assist hints, add only the `gaze` path: one live loop reading the face task in VIDEO mode, `vision.run('face', videoEl, { mode:'VIDEO', ts })`, passing `mainFace(reading)` to `coach.feed`.
 - The pixel-correction prototype built there must not depend on this module, but it can reuse `gazeVector`, `createGazeTracker` and `buildGazeReport` to verify before and after.
 - Do not add a second tracking engine or model; both apps use the one Face Landmarker `face_landmarker.task` (Apache-2.0 per its model card) from the shared loader and cache.
+
+## 7. Phase 2: the experimental small gaze adjustment (parity notes)
+
+Ported from OpenHiggsBolt branch `feat/vo-08-eye-contact` (its own port note describes the algorithm). Here it is the same pure modules (`eyeCorrect.js`, `eyeCorrectRender.js`), the same pipeline wiring in `effects.js`, the same UI (Effects panel in `RecorderModal.jsx`; `CameraEffects.tsx` and `Stream.tsx` in the Recorder app) and the same behaviour: off by default, never saved as on, opt-in dialog with the exact wording on every enable, "Eye contact correction (experimental, small adjustments only)", strength 0.3, hold-to-compare, status line, page-only badge, effect baked into the captured track. Defaults (clamp 15% of half the eye width with a 25% ceiling, dead band 4%, look-away ramp 16% to 30%, head turn 0.10 to 0.18) are unchanged; change them in both apps together.
+
+Differences from OpenHiggsBolt:
+
+| | OpenHiggsBolt | remix-new-editor |
+| --- | --- | --- |
+| Gaze functions | `gaze.js` copy of `faceFrame.js` | `faceFrame.js` itself (not copied); the adjustment does not use gaze functions, the coach does |
+| Face task | its own `eyeLandmarker.js` creates a one-face VIDEO task with a CPU delegate | `eyeLandmarker.js` takes part in the shared `vision/loader.js` task (`face:VIDEO`, up to 4 faces, thresholds 0.4), so the live coach and the adjustment run one task; edits the biggest face |
+| Model and wasm | `FACE_MODEL.url`, `mediapipeAssets.js` | the loader's cached, size-checked `face_landmarker.task` and `mediapipeRuntime.js`; both unchanged |
+| Loader | not needed | `hold(kind, mode)`, `stamp(kind, mode, ts, track)` (monotonic VIDEO timestamps across users), `idleFor(kind, mode)`; `close()` waits for a held task |
+| Preview refresh | n/a | `refreshPreviewEffects` is serialised (see `docs/vo-06-rne-parity.md`, VO-08 phase 2) |
+| Tests | `tests/video-outreach/recorder/*.vitest.test.js`, `@vo/` alias | `src/lib/recorder/__tests__/eyeCorrect*.test.js`, `eyeFixtures.js`, `src/lib/outreach/__tests__/visionShared.test.js` |
+
+Effect of the shared task on results: a task made for several faces re-detects every frame instead of tracking, so on a still it read a smaller look-away than OpenHiggsBolt's one-face task (0.042 against 0.064 on the 10% still). If real-face testing shows the adjustment is too weak, make the loader's VIDEO face task one-face only (the live coach would then lose its "more than one person" hint in live mode) rather than adding a second landmarker.
+
+Not verified anywhere: real faces. Keep the control experimental and off by default in both apps.

@@ -75,7 +75,7 @@
       "explanation": "On the Webcam view, click ✨ and pick None, Blur, Office, Studio, Gradient or Upload, and set Touch-up. The camera restarts with the effect, and it is recorded into the take. The Mirror button stays a preview-only mirror, as in Remotion Recorder.",
       "whyToUse": "Hide your room or look more polished.",
       "inputRequired": "A camera source on the Webcam view.",
-      "restrictions": "Runs on your device."
+      "restrictions": "Runs on your device. The panel also has an experimental Eye contact correction switch (small adjustments only, off every time you open the recorder, asks first, recorded into the take); it is not an automatic fix for looking far away."
     },
     {
       "feature": "Teleprompter",

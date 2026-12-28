@@ -1,0 +1,168 @@
+{
+ "A1 off by default": {
+  "checkbox": false,
+  "effects": false,
+  "strengthDefault": 0.3,
+  "badge": false,
+  "modelLoaded": false,
+  "label": "Eye contact\nEye contact correction (experimental, small adjustments only)\nExperimental, small adjustments only. It never"
+ },
+ "A2 no model request while off": {
+  "modelReqs": 0,
+  "FL": 0,
+  "holds": 0
+ },
+ "A3 dialog": {
+  "shown": true,
+  "exactWording": true,
+  "role": "alertdialog",
+  "text": "Eye contact correction (experimental)\nThis alters how your eyes look in the recording. Experimental. Not available as automatic correction for large look-aways. Viewers may not be told unless you tell them.\nSmall adjustments only. It runs on your device with a face model (about 4 MB, downloaded once when you turn it on) and the change is recorded into the video. Glasses and glare are not detected, so check the result before you send.\nI understand, turn it on\nCancel"
+ },
+ "A4 no model request while the dialog is open": {
+  "modelReqs": 0
+ },
+ "A5 after Cancel": {
+  "checkbox": false,
+  "effects": false,
+  "modelReqs": 0
+ },
+ "A6 after opt-in": {
+  "status": "Small adjustment active (tracking 100%)",
+  "badge": "Eye adjustment: experimental",
+  "badgeInPreview": true,
+  "strength": 0.3,
+  "stored": false,
+  "FL": 1,
+  "fxStats": {
+   "frames": 68,
+   "avgStepMs": 10.222058823565021,
+   "inferenceMs": 31.09999999962747,
+   "interval": 300
+  },
+  "fxStatus": {
+   "state": "correcting",
+   "reason": null,
+   "confidence": 1,
+   "fade": 1,
+   "maxShift": 0.33852686551571726,
+   "text": "Small adjustment active (tracking 100%)"
+  }
+ },
+ "A6b model requests": {
+  "modelReqs": 1
+ },
+ "A7 hold to compare": {
+  "showsEffectsBefore": true,
+  "showsRawWhileHeld": true,
+  "badgeWhileHeld": "Showing the original (not recorded)",
+  "backAfterRelease": true
+ },
+ "A8 coach + correction together": {
+  "landmarkerInstances": 1,
+  "holds": 1,
+  "chip": "looking",
+  "eye": "Small adjustment active (tracking 100%)",
+  "note": ""
+ },
+ "A8b model requests still": {
+  "modelReqs": 1
+ },
+ "A9 coach off, correction on": {
+  "taskLoaded": true,
+  "status": "correcting"
+ },
+ "A10 correction off frees the task": {
+  "holds": 0,
+  "taskLoaded": false,
+  "effects": false,
+  "fx": null
+ },
+ "A11 takes": {
+  "off": {
+   "size": 502964,
+   "type": "video/webm;codecs=vp8,opus",
+   "mid": {
+    "phase": "recording",
+    "status": ""
+   }
+  },
+  "s0": {
+   "size": 478711,
+   "type": "video/webm;codecs=vp8,opus",
+   "mid": {
+    "phase": "recording",
+    "status": "Already looking at the camera: no adjustment (tracking 100%)"
+   }
+  },
+  "s1": {
+   "size": 464855,
+   "type": "video/webm;codecs=vp8,opus",
+   "mid": {
+    "phase": "recording",
+    "status": "Small adjustment active (tracking 100%)"
+   }
+  }
+ },
+ "A12 after destroy": {
+  "holds": 0,
+  "FL": 5,
+  "taskLoaded": false
+ },
+ "A13 take comparison (synthetic still, NOT a real face)": {
+  "size": "640x480",
+  "boxes": [
+   {
+    "x0": 204,
+    "x1": 277,
+    "y0": 172,
+    "y1": 255
+   },
+   {
+    "x0": 317,
+    "x1": 397,
+    "y0": 167,
+    "y1": 252
+   }
+  ],
+  "s1_vs_s0": {
+   "eyeBoxMean": 0.834,
+   "outsideMean": 0.01,
+   "topMean": 0.004,
+   "bottomMean": 0.004,
+   "badgeCornerMean": 0.006
+  },
+  "s0_vs_off": {
+   "eyeBoxMean": 1.312,
+   "outsideMean": 1.139,
+   "topMean": 1.172,
+   "bottomMean": 1.234,
+   "badgeCornerMean": 1.095
+  },
+  "s1_vs_off": {
+   "eyeBoxMean": 1.868,
+   "outsideMean": 1.14,
+   "topMean": 1.173,
+   "bottomMean": 1.234,
+   "badgeCornerMean": 1.097
+  }
+ },
+ "A14 external hosts (A)": [
+  "storage.googleapis.com",
+  "odml.pa.googleapis.com",
+  ""
+ ],
+ "A14 page errors (A)": [],
+ "B1 no face (test pattern)": {
+  "status": "Bypassed: No face found (tracking 0%)",
+  "badge": "Eye adjustment: experimental (bypassed)",
+  "fx": {
+   "state": "bypassed",
+   "reason": "no_face",
+   "confidence": 0,
+   "fade": 0,
+   "maxShift": 0,
+   "text": "Bypassed: No face found (tracking 0%)"
+  }
+ },
+ "B2 page errors": []
+}
