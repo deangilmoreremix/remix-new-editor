@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Every picture in Smart Video Viral opens a viewer with the approved buttons. Videos are out of scope (decided 2026-12-28).
+**Goal:** Every picture in Smart Video Viral opens a viewer with the approved buttons. Videos get no new viewer or buttons, but their dead clicks and card buttons are fixed (decided 2026-12-28).
 
 **Architecture:** `MediaDetailView` stays the two-column shell. Images get a new "image stage" in its left column (view tools, editing tools, full screen); the right column takes the existing result bar plus viral actions. `SmartVideoViral` opens it from one `openViewer(item)` function.
 
@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-28-viral-viewers-design.md`
 
-**Scope:** Images only, in remix-new-editor (smartvid.app). No video behaviour changes. GO-Viral (OpenHiggsBolt) gets its own plan once this one works.
+**Scope:** Images only, in remix-new-editor (smartvid.app). Video changes are limited to those fixes. GO-Viral (OpenHiggsBolt) gets its own plan once this one works.
 
 ## Global Constraints
 - No video controls on images.
@@ -47,7 +47,7 @@ it('matches string and numeric ids', () => {
 });
 ```
 - [ ] `npx vitest run src/lib/viral` → FAIL (module missing)
-- [ ] Implement; replace every `parseInt(...)` id lookup (play, copy, create style, view full, trending rail) with `findItem`; leave the play button as it is (video, out of scope)
+- [ ] Implement; replace every `parseInt(...)` id lookup (play, copy, create style, view full, trending rail) with `findItem`; remove `pointer-events: none` from `.smart-card-media.is-playing .smart-play-toggle`
 - [ ] Run → PASS; commit `fix(viral): card buttons work for text ids`
 
 ### Task 2: Image stage - view tools and full screen
@@ -119,7 +119,7 @@ Order: Download image, Get link, Publish to Social, Personalize, Video Pages, Cr
 
 **Files:** Create `src/components/viewer/openViralViewer.js`; Modify `src/components/SmartVideoViral.js`; Test `src/components/viewer/__tests__/openViralViewer.test.js`
 
-**Interfaces:** Produces `openViralViewer(items, index, { onCreateStyle, toast }) -> MediaDetailView`. Image items only; videos keep the current `openVideoModal` behaviour. Passes `imageTools: true` and `galleryItems`, `onNavigate`, `relatedItems` (up to 4 sharing a category).
+**Interfaces:** Produces `openViralViewer(items, index, { onCreateStyle, toast }) -> MediaDetailView`. The delegated click covers video cards too and calls the current `openVideoModal`; `openViralViewer` handles image items only. Passes `imageTools: true` and `galleryItems`, `onNavigate`, `relatedItems` (up to 4 sharing a category).
 
 - [ ] Write the failing tests
   - image item opens with `imageTools` and counter `1 / 2`; next shows the second item's title and prompt

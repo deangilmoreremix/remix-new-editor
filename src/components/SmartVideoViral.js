@@ -92,7 +92,7 @@ function injectMotionStyles() {
     .smart-card-hover-actions { opacity: 0; transform: translateY(4px); transition: all 0.2s ease; }
     .smart-card:hover .smart-card-hover-actions { opacity: 1; transform: translateY(0); }
     .smart-card-media video { background: black; }
-    .smart-card-media.is-playing .smart-play-toggle { opacity: 0; pointer-events: none; }
+    .smart-card-media.is-playing .smart-play-toggle { opacity: 0; }
     @media (max-width: 1023px) { .viral-scrollspy { display: none; } }
   `;
   document.head.appendChild(style);
