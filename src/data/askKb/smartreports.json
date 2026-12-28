@@ -139,6 +139,10 @@
     {
       "feature": "Brand kit",
       "explanation": "In Reports and downloads, Brand kit (detected from the site) gives a web page and a JSON file for the audited business: its logo address, the colours its own CSS uses most (with hex, RGB and contrast against white and black), fonts, description, main headline and share picture. Anything not found is listed as not found; a tagline is never guessed. It is what the audit read from the website, not a brand guideline the business published, so check it with them. The page loads the logo and pictures from the business's own site."
+    },
+    {
+      "feature": "Browser AI (optional)",
+      "explanation": "On a finished audit, Browser AI (optional) appears only if the person running the app has turned it on. It runs a small model inside your own browser tab: one reads the tone of the customer quotes, headlines and description the audit collected, and a text model can reword the audit's own facts into a short summary. Nothing downloads until you press a filled button and confirm the size and where it comes from. Every result is labelled as a model estimate or as written by a model in your browser; it is not a verified finding and never changes a score. A written answer that uses a number, price, address or promise that is not in the audit is thrown away. Nothing goes into your reports unless you press Add to reports, and then it appears in Report 1 under Model estimates (not verified); Remove from reports takes it out. Sentiment needs WebAssembly (most browsers); the text model needs WebGPU and about 4 GB of memory, and the page says if your device cannot run it."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",
@@ -232,6 +236,11 @@
       "limitation": "Video needs a modern browser",
       "impact": "Browsers without WebCodecs cannot render the video and show a message instead.",
       "workaround": "Open the report in recent Chrome or Edge and choose Video report again."
+    },
+    {
+      "limitation": "Browser AI needs the operator to turn it on, and a capable device",
+      "impact": "Without the operator's model host setting the page says it is not turned on. Text writing needs WebGPU and about 4 GB of memory; sentiment needs WebAssembly.",
+      "workaround": "Ask the person running the app to turn it on, or use the built-in summary and recommendations, which need no model."
     }
   ],
   "troubleshooting": [
@@ -317,6 +326,14 @@
     {
       "question": "Can the free browser voice be in the downloaded video?",
       "answer": "No. Browsers play it through the speakers only and give a web page no audio to record. It plays alongside the video in the page, and you can download the script and captions for an editor."
+    },
+    {
+      "question": "Does Browser AI send my audit anywhere?",
+      "answer": "No. The model runs in your browser tab. The only download is the model itself, from the one host the person running the app named, and only after you confirm. The words it reads come from your audit; they are not sent to a model service."
+    },
+    {
+      "question": "Why is the tone of a headline sometimes odd?",
+      "answer": "The sentiment model learned from movie reviews, so it is good at customer quotes and only a rough guide for headlines and descriptions, which are marketing copy and not opinions. The page and the report say so."
     }
   ],
   "glossary": {

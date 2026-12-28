@@ -601,7 +601,7 @@ All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both r
 | Task 01 audit | **Done** | Sections 1 to 8 (historic snapshot, with a *Now* column in section 4) |
 | Task 02 discovery and profile | **Done** (fixtures) | Section 9 |
 | Task 03 website and marketing analysis | **Done** (fixtures) | Section 10 |
-| Task 04 recommendations | **Done** for rules, a local model and a person's own key. **Transformers.js and WebLLM are not built.** | Section 11 |
+| Task 04 recommendations | **Done** for rules, a local model, a person's own key and (optional, off by default) a model in the person's browser (section 22). Real run: sentiment. Text writing built but not run for real. | Sections 11 and 22 |
 | Task 05 six reports | **Done**, now with a real PDF (21.2) | Section 12 |
 | Task 06 proposal, ROI, sales content | **Done**, and the service names are configurable (21.4) | Section 13 |
 | Task 07 SmartVideo handoffs | **Partly**: Lead Finder, SmartSales, thumbnail designer, Personalization modal (text only), Video Outreach prospect, Video Pages in OpenHiggsBolt. Remix Video Pages and passing the audit video on are not built. | Sections 14 and 17 |
@@ -613,7 +613,7 @@ All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both r
 | Real PDF download | **Done** | 21.2 |
 | Per-finding source page and fetch time | **Done** | 21.3 |
 | Editable recommendations and service names | **Done** | 21.4 |
-| Browser AI (Transformers.js, WebLLM) | **Not built** | Next wave |
+| Browser AI (Transformers.js, WebLLM) | **Built** (sentiment run for real; text writing run with a stand-in) | Section 22 |
 | Remaining studio handoffs, interactive audit page | **Not built** | Next wave |
 | Demo page refresh and deep-dive video | **Not built** | Next wave |
 
@@ -625,7 +625,7 @@ All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both r
 - **No browser:** the PDF buttons stay hidden, the reports list says `pdf: false`, a PDF request answers 503 `PDF_UNAVAILABLE` ("no browser is configured… use Print / save as PDF"), and Word, PowerPoint, Excel and the web page are unaffected. A failing browser answers 503 `PDF_FAILED` with a plain message and no internal detail.
 - **Files:** `test/pdf.test.mjs` (9 tests: package is 12+ pages A4 with the words, agency and a picture; each single report; no network and no script; refused bodies; queueing and cancellation; routes; no-browser and failing-browser behaviour).
 - **Checked in Chromium through the real gateway:** the package PDF came back 39 pages, A4, 557 KB, with the business, agency and report titles in its text and "1 of 39" in the foot; the Proposal report as a separate PDF; seven filled PDF buttons beside View, Word, PowerPoint and Excel.
-- **Limits:** the cover is its own page, so page 1 is mostly empty; the Remotion video page and the market scan page still use the browser's Print button.
+- **Limits:** the Remotion video page and the market scan page still use the browser's Print button. (The cover page was mostly empty here; it is fixed in 22.1.)
 
 ### 21.3 Each finding cites its own page and the moment that page was fetched
 
@@ -655,3 +655,37 @@ Sections are in numeric order; sections 3, 4 and 6 are labelled as the Task 01 s
 - **Free-audit suite:** 579/579 in both repos (18 new in `recommend-edit`, 9 in `pdf`, 7 in `provenance`; the eight-sections test follows the new card signature). **Gateway:** 43/43 and the theme check clean (remix). **OpenHiggsBolt:** `tests/smartreports` 63/63; `tsc --noEmit` shows 4 errors, all in `src/apps/motion-director` and `src/shared/personalization` test files that are identical on `main`.
 - **Remix:** lint and `npm run build` results are in the final report of this wave.
 - **Not verified:** the Docker image, Beam deploy and idle stop, the Netlify proxy, a real Clerk sign-in, live OpenAI, keyed and public APIs (including live OpenStreetMap and real competitor sites), Safari and Firefox video, Word and PowerPoint in real Office or Keynote, OpenHiggsBolt's full `next build`, and `npm run verify:smartreports` (it needs a clone of upstream; the vendored folder was not touched).
+
+## 22. Gaps wave 3: the PDF cover and Browser AI
+
+All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both repos (no pull request opened). The same brand folder is in both repos.
+
+### 22.1 The PDF cover page
+
+- **Before:** the cover was a short block at the top of page 1 with the rest of the page empty, and in the combined package the contents list sat alone on page 2 with the rest of that page empty.
+- **Now:** the cover fills its page (content centred, score ring first), and in the combined package the contents list sits on the cover page, so the first report starts on page 2. A single report's cover stands alone before page 2 starts the report. Print CSS only (`reports/html.mjs`); the on-screen page is unchanged.
+- **Checked:** pages rendered to images before and after (the combined package is 32 pages in the check, with the cover and contents on page 1), and `test/pdf.test.mjs` now reads page 1 and page 2 of real PDFs (cover and contents together on page 1; the first report on page 2; likewise for one report).
+- **Also changed:** table cells use `overflow-wrap: break-word`, so a short word such as "Negative" no longer breaks mid-word in a narrow column.
+
+### 22.2 Browser AI (optional, off by default)
+
+- **What it is:** a page (`/_gate/free-audit/ai?id=<audit>`, linked from a finished audit only when the operator has turned it on) that runs a small model in the person's own browser tab. **Transformers.js** (Apache-2.0, with ONNX Runtime Web, MIT) reads the tone of the real wording the audit collected: customer quotes, the website description and headlines. **WebLLM** (Apache-2.0, WebGPU) rewords the audit's own facts into a short summary and one-line reasons. Ollama and the person's own OpenAI key are unchanged and separate.
+- **Off by default:** with no `BROWSER_AI_MODEL_HOST` the page says "not turned on", its files are not served, the audit page shows no link, and the page's content-security policy has no outside host. The operator names one `https` host to load models from; the page may connect to that host, `self` and nothing else (`connect-src`), runs only its own scripts (`script-src 'self' 'wasm-unsafe-eval'`, no `unsafe-inline`), and a `blob:` worker.
+- **Nothing downloads until asked:** a filled button asks, then the card names the size and the host and needs a second press (*Confirm and download*). *Not now* downloads nothing. A download shows progress and can be cancelled; *Free the memory* drops the model.
+- **Model licences:** `src/ai-models.mjs` lists three models. Each licence was read on 2026-12-28 from the Hugging Face card of its **base** model (the converted browser copies have no licence field of their own, and the page says so): DistilBERT SST-2 (Apache-2.0), Qwen2.5-0.5B-Instruct (Apache-2.0), SmolLM2-360M-Instruct (Apache-2.0). Each entry pins a 40-character revision and links its licence source. A model whose licence is not Apache-2.0, MIT or BSD is never loaded, and one an operator adds must carry a permissive licence and a pinned revision (the licence is then the operator's own statement).
+- **One thing the real run caught:** the library's `revision` option was not applied to every file (a second `config.json` request went to `main`), so the revision is written into the download path itself, and the page refuses a model with no 40-character revision.
+- **Hardware:** the page tests WebAssembly (sentiment) and a WebGPU adapter plus about 4 GB where the browser reports memory (writing), says which is missing and why, and does not offer the download button when it cannot run.
+- **What a model may say:** its answer goes through the same checks as the server's own summary, now one shared file (`src/ai-check.mjs`, used by `narrate.mjs` and the browser page): a number, price, web or email address, or promise that is not in the audit refuses the whole written part, and nothing is kept. A recommendation id it made up is dropped. A sentiment label is only POSITIVE or NEGATIVE with the model's own score; under 60% it is shown as UNCLEAR.
+- **Never a finding:** every result is labelled *Model estimate* or *Written by a model in your browser, check before sending*. Nothing reaches the reports unless the person presses *Add to reports*; then Report 1 gets a section "Model estimates (not verified)" with that label, the model names and licences, and a note that no score or finding changes. The server re-checks what the page sends: the texts come from the stored audit and never from the request; labels, scores, model ids and the written part are validated again. *Remove from reports* takes the section out again. No other report changes.
+- **Page copy caveat:** the sentiment model learned from movie reviews, so its tone for a headline or description is a rough guide. A neutral description was read as "negative 82%" in the real run. The page and the report both say so beside the table.
+- **Files:** `browser-ai/{core.mjs,main.js,engine-transformers.mjs,engine-webllm.mjs,build-ai.mjs}`, `src/{ai-models.mjs,ai-check.mjs,browser-ai.mjs}`, `src/ui/{ai.html,ai.css}`, changes in `routes.mjs`, `reports/model.mjs`, `reports/html.mjs`, `narrate.mjs`, `gateway/gateway.mjs`, `ui/app.js` and the Dockerfile (the files are built in the existing `video` stage; the page script is 20 KB, the Transformers.js file 0.55 MB, the WebLLM file 6 MB, the WebAssembly runtime 14 MB, all loaded only on demand). Settings: `BROWSER_AI_MODEL_HOST`, `BROWSER_AI_MODELS` (see the deployment guide).
+- **APIs, libraries and credentials:** `@huggingface/transformers` 4.3.2 (Apache-2.0), `onnxruntime-web` (MIT), `@mlc-ai/web-llm` 0.2.89 (Apache-2.0), dev dependencies only (they are not in the running image except as built files). No key and no account.
+- **Tests:** `test/browser-ai.test.mjs` (21 tests: the allow-list, host parsing, hardware states, reading a classifier's answer, the runner with stand-in engines for loading, cancelling before, during and after a download, refusals of invented numbers, prices, addresses and promises, the save checks, Report 1 and the other reports, off-by-default and the content-security policy), plus the cover test in `test/pdf.test.mjs`.
+
+### 22.3 Checked in Chromium through the real gateway
+
+- **The real sentiment model ran.** DistilBERT SST-2 (the pinned files, 68 MB) was served from a local HTTPS stand-in for the model host and run on the CPU by the real Transformers.js and ONNX Runtime in headless Chromium, through the real page and CSP. It read "Great service…" as Positive 100% and "Terrible experience…" as Negative 100%.
+- **Also checked, with that real run:** nothing is requested before *Confirm and download* (0 requests after the first press and after *Not now*); cancelling during a held-back download shows "Stopped. Nothing was kept from that run." and no table; a text model (a stand-in, see below) that says "You will gain 4000 new customers" is refused with "it used the number 4000, which is not in the audit" and nothing is shown; a good answer is labelled; *Add to reports* puts the labelled section in Report 1 and no other report; *Remove from reports* takes it out; the link on the audit page opens the page and *Back to the audit* returns to the finished audit (the real run found and fixed a wrong back-link address); a device with no WebGPU is told writing cannot run and why and is not offered the button; phone width has no sideways overflow.
+- **Real WebLLM was not run.** This sandbox has no WebGPU adapter, and the model library address for text writing is the operator's to supply. The built WebLLM file does import in Chromium and exposes its loader; text generation was exercised with a stand-in engine that follows the same interface. Download progress and cancel for text models were also stand-in only.
+- **Other limits:** a library cannot always abort a download in flight, so *Cancel* stops waiting, throws the result away and frees the model; a download may finish in the background and is then disposed. Hugging Face redirects downloads to a CDN under another name, so `BROWSER_AI_MODEL_HOST` needs `https://*.hf.co` as well, or (better) your own mirror; the local stand-in host used here does not redirect, so the redirect case was not run for real. Memory use and speed on real customer devices were not measured. The first real download of each model is large (69 MB, 290 MB, 207 MB).
+- **Not verified:** the usual list (Docker build of the new stage, Beam, the Netlify proxy, a real Clerk sign-in, live public and keyed APIs, Safari and Firefox video, Word and PowerPoint in real Office, OpenHiggsBolt's full `next build`).

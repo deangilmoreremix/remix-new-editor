@@ -56,6 +56,19 @@ describe('PDF reports', { skip: !chromium && 'no Chromium here' }, () => {
       assert.match(t, /\b1 of \d+\b/, 'page n of m in the foot'); assert.ok(!/Print \/ save as PDF/.test(t), 'the on-screen print bar is not printed');
     }
   });
+  it('fills the cover page: the package cover carries its contents list, and a single report’s cover stands alone before page 2 starts the report', async () => {
+    if (!hasPdftotext) return;
+    const pageText = (buf, n) => { const d = mkdtempSync(join(tmpdir(), 'pdf-')); try { const f = join(d, 'a.pdf'); writeFileSync(f, buf); return execFileSync('pdftotext', ['-f', String(n), '-l', String(n), '-layout', f, '-'], { encoding: 'utf8' }); } finally { rmSync(d, { recursive: true, force: true }); } };
+    const all = await renderReports(model(), 'all', 'pdf', images, { print: client.pdf });
+    const a1 = pageText(all.buf, 1); const a2 = pageText(all.buf, 2);
+    assert.ok(/prepared by/i.test(a1) && /in this package/i.test(a1) && a1.includes('Personalized Sales Proposal'), 'cover and contents share page 1');
+    assert.ok(!a1.includes('Executive summary'), 'the first report does not start on the cover');
+    assert.ok(a2.includes('Executive summary'), 'page 2 is the first report, not a blank or a contents-only page');
+    const one = await renderReports(model(), 'audit', 'pdf', images, { print: client.pdf });
+    const o1 = pageText(one.buf, 1); const o2 = pageText(one.buf, 2);
+    assert.ok(/prepared by/i.test(o1) && !o1.includes('Executive summary'), 'a single report’s cover is its own page');
+    assert.ok(o2.includes('Executive summary'), 'the report starts on page 2');
+  });
   it('prints each single report, and every one is a smaller document of its own', async () => {
     const sizes = [];
     for (const id of REPORT_IDS) {

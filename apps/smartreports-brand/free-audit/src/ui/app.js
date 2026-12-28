@@ -29,6 +29,9 @@
       body: body ? JSON.stringify(body) : undefined,
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); });
   }
+  // Browser AI is optional and off unless the operator named a model host: its link is only shown when the server says it is on.
+  var aiOn = false;
+  fetch('/_gate/free-audit/ai-config', { credentials: 'same-origin', headers: { 'X-Requested-With': 'smartreports', Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { aiOn = Boolean(c && c.assets && c.models && c.models.length); }).catch(function () { /* stays off */ });
   var tone = function (n) { return n === null || n === undefined ? 'none' : n >= 80 ? 'good' : n >= 55 ? 'ok' : 'bad'; };
   var ICON = { pass: '✓', warn: '!', fail: '✕', info: 'i' };
   var date = function (s) { try { return new Date(s).toLocaleString(); } catch (e) { return s; } };
@@ -891,7 +894,7 @@
             h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
             h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON'),
             [['docx', 'Word'], ['pptx', 'PowerPoint'], ['xlsx', 'Excel']].map(function (x) { return h('a', { class: 'btn ghost', href: API + '/' + id + '/export.' + x[0], download: '' }, x[1]); }),
-            h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report'), listenButton(r)))),
+            h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report'), aiOn ? h('a', { class: 'btn ghost', href: '/_gate/free-audit/ai?id=' + id }, 'Browser AI (optional)') : null, listenButton(r)))),
       jumpBar(r),
       section('s-overview', 'Business overview', 'Who the business is, what the audit found overall, and the details read from the website.', [
       summaryCard(r),

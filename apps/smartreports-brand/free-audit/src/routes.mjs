@@ -31,6 +31,8 @@ import { profileCoverage } from './profile/build.mjs';
 import { cleanAgency } from './reports/model.mjs';
 import { buildHandoff, hostOriginsFrom } from './handoff.mjs';
 import { LOGO_MAX_BYTES, LogoRefusal, cleanLogo, processLogo } from './logo.mjs';
+import { resolveModels } from './ai-models.mjs';
+import { aiInputOf, cleanBrowserAi } from './browser-ai.mjs';
 import { suggestedServices } from './proposal/catalog.mjs';
 import { cleanProposal, defaultProposal, packageTotals, resolveProposal } from './proposal/proposal.mjs';
 import { CURRENCIES, ROI_FIELDS, calcRoi, roiRows } from './proposal/roi.mjs';
@@ -399,7 +401,7 @@ export function createJobStore({
       try {
         const images = {};
         for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
-        const model = buildReports(this.effective(sub, j), { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null, market: this.marketOf(sub, j) });
+        const model = buildReports(this.effective(sub, j), { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null, browserAi: j.browserAi || null, market: this.marketOf(sub, j) });
         if (!model) return null;
         // A PDF is printed by the pod's own browser. No browser, or a browser that fails, is said plainly and leaves the other formats alone.
         const browser = auditOptions.browser;
@@ -428,6 +430,22 @@ export function createJobStore({
       j.proposal = cleanProposal(body);
       persist(j);
       return this.proposalView(sub, id, agency);
+    },
+    /** The optional Browser AI page's inputs (the audit's own wording and facts) and what the person already added to the reports. Only the owner can ask. */
+    aiView(sub, id) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      return { input: aiInputOf(this.effective(sub, j)), saved: j.browserAi || null };
+    },
+    /** Saves, or removes, the model's results after checking them again here. Returns { view } | { error } | null (no such audit). */
+    aiSave(sub, id, body, catalogue) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const r = cleanBrowserAi(this.effective(sub, j), body, catalogue, now);
+      if (r.error) return { error: r.error };
+      if (r.remove) delete j.browserAi; else j.browserAi = r.value;
+      persist(j);
+      return { view: this.aiView(sub, id) };
     },
     /** The small text-only record another SmartVideo studio may start from, built from the saved audit (and the proposal if the person saved one). Only the owner can ask. */
     handoffView(sub, id) {
@@ -495,13 +513,24 @@ function readBody(req, limit = 4096) {
 }
 
 /** Builds the handler the gateway calls for everything under /_gate/free-audit. Returns { handle(req, res, session) -> boolean, store }. */
-export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
+export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', browserAi = {}, now = Date.now, ...storeOptions } = {}) {
   // Finished audits of the same address are reused for a day unless the person asks for a fresh one (cacheMs: 0 turns that off).
   const markets = marketStore || createMarketStore({ dir: dir ? join(dir, 'market') : undefined, scanOptions: marketOptions, now, ...(marketRun ? { run: marketRun } : {}) });
   const jobs = store || createJobStore({ dir, now, cacheMs: DAY, market: (sub, hint) => markets.matchFor(sub, hint), ...storeOptions });
   const files = {};
   for (const [path, [name, type]] of Object.entries(ASSETS)) files[path] = { body: readFileSync(new URL(name, ASSET_DIR)), type };
   // The video maker's script and styles ship with the code; its bundle (video/video.js) is built from video/ by build-video.mjs when the image is built.
+  // The optional Browser AI page. Its script, engines and WebAssembly files are built by browser-ai/build-ai.mjs when the image is built; they are only loaded here when the
+  // operator has turned it on (a usable model exists), and without them the page says so. Nothing is downloaded from anywhere until a person presses a button on that page.
+  const ai = resolveModels(browserAi);
+  const aiPage = readFileSync(new URL('ai.html', ASSET_DIR));
+  files['/ai.css'] = { body: readFileSync(new URL('ai.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
+  if (ai.models.length) {
+    for (const [path, rel, type] of [['/ai.js', 'ai.js', 'text/javascript; charset=utf-8'], ['/ai/engine-transformers.js', 'ai/engine-transformers.js', 'text/javascript; charset=utf-8'], ['/ai/engine-webllm.js', 'ai/engine-webllm.js', 'text/javascript; charset=utf-8'],
+      ['/ai/ort/ort-wasm-simd-threaded.mjs', 'ai/ort/ort-wasm-simd-threaded.mjs', 'text/javascript; charset=utf-8'], ['/ai/ort/ort-wasm-simd-threaded.wasm', 'ai/ort/ort-wasm-simd-threaded.wasm', 'application/wasm']]) {
+      try { files[path] = { body: readFileSync(new URL(rel, ASSET_DIR)), type }; } catch { /* not built: the page explains */ }
+    }
+  }
   const videoPage = readFileSync(new URL('video.html', ASSET_DIR));
   files['/video.css'] = { body: readFileSync(new URL('video.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
   try { files['/video.js'] = { body: readFileSync(new URL('video/video.js', ASSET_DIR)), type: 'text/javascript; charset=utf-8' }; } catch { /* not built: the page explains */ }
@@ -521,6 +550,8 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
   // the MP3 decoder (WebAssembly) in Remotion's media package start for a voiceover; it allows WebAssembly only, not eval() of text. It also reports each
   // render to Remotion (licence key, this site's host name and whether it worked; no audit data) so the licence can be metered, hence www.remotion.pro.
   const videoCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: https://www.remotion.pro; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
+  // The Browser AI page: its own script, WebAssembly for the models, blob: for their workers, and connections only to this server and to the hosts the operator named for models.
+  const aiCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' blob:${ai.hosts.length ? ` ${ai.hosts.join(' ')}` : ''}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
 
   const json = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, { ...common, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(s), ...(status === 413 ? { Connection: 'close' } : {}) }); res.end(s); };
 
@@ -617,6 +648,19 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
           try { body = JSON.parse(await readBody(req, 65536)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.'); }
           if (!body || typeof body !== 'object' || Array.isArray(body) || (body.proposal !== undefined && (!body.proposal || typeof body.proposal !== 'object' || Array.isArray(body.proposal)))) throw new Refusal(400, 'BAD_REQUEST', 'Send the proposal as JSON.');
           out = jobs.proposalSave(session.sub, pp[1], body.proposal, body.agency);
+        }
+        return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const ba = /^\/api\/jobs\/([a-f0-9]{32})\/browser-ai$/.exec(rest);
+      if (ba && (req.method === 'GET' || req.method === 'POST')) {
+        let out;
+        if (req.method === 'GET') out = jobs.aiView(session.sub, ba[1]);
+        else {
+          let body;
+          try { body = JSON.parse(await readBody(req, 65536)); } catch (e) { if (e instanceof Refusal) throw e; throw new Refusal(400, 'BAD_REQUEST', 'Send the result as JSON.'); }
+          const r = jobs.aiSave(session.sub, ba[1], body, ai.models);
+          if (r && r.error) throw new Refusal(400, 'BAD_REQUEST', r.error);
+          out = r && r.view;
         }
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
@@ -718,6 +762,11 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
     } else if (rest === '/video' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': videoCsp, 'Content-Length': videoPage.length });
       res.end(req.method === 'HEAD' ? undefined : videoPage);
+    } else if (rest === '/ai' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(200, { ...common, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': aiCsp, 'Content-Length': aiPage.length });
+      res.end(req.method === 'HEAD' ? undefined : aiPage);
+    } else if (rest === '/ai-config' && req.method === 'GET') {
+      json(res, 200, { hosts: ai.hosts, base: ai.base, models: ai.models, refused: ai.refused, problems: ai.problems, wasmBase: '/_gate/free-audit/ai/ort/', assets: Boolean(files['/ai.js']) });
     } else if (files[rest] && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { ...common, 'Content-Type': files[rest].type, 'Cache-Control': 'private, max-age=300', 'Content-Length': files[rest].body.length });
       res.end(req.method === 'HEAD' ? undefined : files[rest].body);

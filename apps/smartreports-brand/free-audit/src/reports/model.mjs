@@ -21,7 +21,7 @@ export const REPORTS = [
 ];
 export const REPORT_IDS = REPORTS.map((r) => r.id);
 
-export const KIND_LABEL = { verified: 'Verified', recommendation: 'Recommendation', hypothetical: 'Hypothetical', note: 'Note' };
+export const KIND_LABEL = { verified: 'Verified', recommendation: 'Recommendation', hypothetical: 'Hypothetical', note: 'Note', model: 'Model estimate' };
 export const cut = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
 const HEX = /^#?([0-9a-f]{6})$/i;
 export const hexOf = (s) => { const m = HEX.exec(String(s || '').trim()); return m ? `#${m[1].toLowerCase()}` : null; };
@@ -115,6 +115,25 @@ const sourceSection = (R) => ({ id: 'sources', title: 'Sources', blocks: R.list.
 
 // ---------- the six reports ----------
 
+// ---------- model estimates (written by a model in the person's own browser, added to this report only when they pressed "Add to reports") ----------
+const AI_NOTE = 'Written by a model in the browser of the person who made this report, from the wording this audit collected. It is not verified, it can be wrong, and it does not change any score or finding above. Check it before sending it to a client.';
+function browserAiSection(R, ai) {
+  const B = [callout(AI_NOTE, 'note')];
+  const models = (ai.models || []).map((m) => `${cut(m.label, 80)} (${cut(m.licence, 20)})`).join('; ');
+  if (ai.sentiment && ai.sentiment.length) {
+    B.push(p('Tone of the wording on the site'));
+    B.push(table(['Kind', 'Wording', 'Tone', 'Confidence'], ai.sentiment.map((s) => [s.kind, `“${cut(s.text, 160)}”`, s.label === 'POSITIVE' ? 'Positive' : s.label === 'NEGATIVE' ? 'Negative' : 'Unclear', `${Math.round(s.score * 100)}%`]), `Model estimate. “Unclear” means the model was less than 60% sure.${ai.sentiment.some((s) => s.kind !== 'Customer quote') ? ' Headlines and descriptions are marketing copy, not opinions; the model learned from movie reviews, so its tone for them is a rough guide only.' : ''}`));
+  }
+  if (ai.summary) {
+    B.push(p('Summary written by the model'));
+    for (const para of String(ai.summary).split(/\n{2,}/).slice(0, 4)) B.push(p(para, 'model'));
+    const why = Object.entries(ai.why || {});
+    if (why.length) B.push(list(why.map(([id, text]) => ({ text: `${cut(ai.titles && ai.titles[id] ? ai.titles[id] : id, 90)}: ${text}`, kind: 'model' }))));
+  }
+  B.push(p(`Models used: ${models || 'none'}. Added on ${when(ai.at) || 'an earlier date'}.`, 'note'));
+  return { id: 'browser-ai', title: 'Model estimates (not verified)', blocks: B };
+}
+
 // ---------- local market context (a market scan of the same town and industry, when the person has run one) ----------
 const money = (n) => (isNum(n) ? `$${Math.round(Number(n)).toLocaleString('en-US')}` : null);
 const MARKET_NONE = 'No market scan was matched to this audit. To add local market figures (nearby competitors, saturation, demographics, local economy), enter a town and an industry when you run the audit, run a Market scan for the same town and industry, then download the reports again.';
@@ -165,7 +184,7 @@ function marketSection(R, m, which) {
   return { id: `market-${which}`, title, blocks: B };
 }
 
-function businessAudit(report, ctx) {
+function businessAudit(report, ctx, opts = {}) {
   const R = sourceList();
   const pr = report.profile || {};
   const rec = report.recommendations || { strengths: [], weaknesses: [], services: [], sections: {} };
@@ -220,6 +239,8 @@ function businessAudit(report, ctx) {
     ...(rep ? [p(rd.rating ? `A rating of ${ratingText(rd.rating)} is published on the site.` : 'No published star rating was found.', 'verified')] : []),
     p('Reviews on Google, Facebook and other sites are not read here, so this is only what the business publishes on its own site.', 'note'),
   ] });
+
+  if (opts.browserAi) S.push(browserAiSection(R, opts.browserAi));
 
   S.push({ id: 'technology', title: 'Technology stack', blocks: [kv([row(R, 'Detected on the site', dg.technology, (v) => (Array.isArray(v) ? join(v.map(nameOf)) : typeof v === 'object' ? join(Object.entries(v).map(([k, x]) => `${k}: ${Array.isArray(x) ? x.join(', ') : x}`)) : String(v)))]),
     ...checkBlocks(R, report, 'technology', 'Technology and hosting').slice(1, 2)] });
