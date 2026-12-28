@@ -1264,7 +1264,7 @@ export function layerTextLayout(layer: PreviewLayer, compW: number, compH: numbe
     fontSizePx: fontPx,
     font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: effectiveLetterSpacingEm(metrics.letterSpacingEm, tg) },
     lineHeight: effectiveLineHeight(metrics.lineHeight, tg),
-    paragraphGapEm: layer.textAlign === 'justify' || isCta ? undefined : tg?.paragraphSpacing,
+    paragraphGapEm: tg?.paragraphSpacing,
     autoFit: tg?.fitText === false ? false : undefined,
     minFontSizePx: options?.minFontSizePx,
     maxLines: layer.maxLines ?? (isCta ? 2 : undefined),

@@ -387,9 +387,10 @@ export function textBackgroundShape(input: {
 }): TextBackgroundShape | null {
   const { background: bg, lineHeightPx, fontSizePx } = input
   const pad = backgroundPaddingPx(bg, fontSizePx)
-  const widths = input.align === 'justify' ? [input.inkWidthPx] : input.lineWidthsPx.map((w) => Math.max(0, w))
+  // Justified rows all span the block: one full-width measurement per row (the box used to be one row high).
+  const widths = input.align === 'justify' ? (input.lineWidthsPx.length ? input.lineWidthsPx : [0]).map(() => input.inkWidthPx) : input.lineWidthsPx.map((w) => Math.max(0, w))
   if (!widths.length || lineHeightPx <= 0) return null
-  const gaps = input.align === 'justify' ? [] : input.gapBeforePx ?? []
+  const gaps = input.gapBeforePx ?? []
   const measurements = widths.map((w, i) => ({
     width: w,
     height: lineHeightPx + (i === 0 ? pad.y : 0) + (i === widths.length - 1 ? pad.y : 0) + (gaps[i + 1] ?? 0),

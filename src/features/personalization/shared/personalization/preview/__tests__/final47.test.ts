@@ -90,7 +90,7 @@ describe('final47 paragraph spacing in the shared layout', () => {
     expect(paragraphOffsetPx([2, 4], 10, 4)).toBe(20)
     expect(paragraphOffsetPx(undefined, 10, 4)).toBe(0)
   })
-  it('toBox, layerBoxMetrics and the layout agree on the block height; justified text ignores the gap', () => {
+  it('toBox, layerBoxMetrics and the layout agree on the block height; justified text takes the gap too (final49)', () => {
     const l = head({ typography: { paragraphSpacing: 0.5 } })
     const text = 'Same day repairs\nTrusted by neighbours'
     const lay = layerTextLayout(l, W, H, text)
@@ -103,7 +103,8 @@ describe('final47 paragraph spacing in the shared layout', () => {
     const plain = toBox(head(), W, H, text)
     expect(box.heightPx!).toBeGreaterThan(plain.heightPx!)
     const j = toBox({ ...l, textAlign: 'justify' }, W, H, text)
-    expect(j.paragraphStarts).toBeUndefined()
+    expect(j.paragraphStarts).toEqual(box.paragraphStarts)
+    expect(j.heightPx!).toBeGreaterThan(toBox({ ...head(), textAlign: 'justify' }, W, H, text).heightPx!)
   })
   it('the background box covers the gap between paragraphs', () => {
     const input = { background: { color: '#000', opacity: 1, padding: 0.3, radius: 0.2 }, lineWidthsPx: [200, 150], lineHeightPx: 44, fontSizePx: 40, blockTopPx: 100, inkLeftPx: 300, inkWidthPx: 200, align: 'left' as const }

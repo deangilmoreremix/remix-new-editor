@@ -976,9 +976,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       >
                         <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                           {layer.typography?.outline && box.lines && box.lines.length > 0 ? (
-                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGap} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) } : {}) }}>{line}</div>)} />
                           ) : box.lines && box.lines.length > 0
-                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) } : {}) }}>{line}</div>)
                             : text}
                         </TextOpacityGroup>
                       </span>
@@ -1014,6 +1014,17 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       const rows = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
                         box.lines && !repeatsName && stageAlign !== 'justify'
                           ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) } : {}) }}>{line || '\u00A0'}</div>)
+                          : stageAlign === 'justify' && !repeatsName && /[\r\n]/.test(text)
+                            // Justified text: each paragraph is a block of its own (natural wrapping and justification inside it), with the gap above all but the first, as the composition draws it.
+                            ? text.replace(/\r\n?/g, '\n').split('\n').map((para, pi) => (
+                                <div key={pi} style={pi > 0 && box.paragraphGap ? { marginTop: box.paragraphGap } : undefined}>
+                                  {!para.trim() ? '\u00A0' : strokeUnits
+                                    ? para.trim().split(/\s+/).filter(Boolean).map((word, i) => (
+                                        <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>
+                                      ))
+                                    : para}
+                                </div>
+                              ))
                           : strokeUnits
                             ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
                                 <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>

@@ -1029,9 +1029,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                       {ctaStroke && layer.typography && box.lines ? (
                         // Outlined label: a true SVG stroke under the label rows (the pill's text-shadow ring is not used).
-                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)} />
+                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGapPx} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) } : {}) }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)} />
                       ) : box.lines && box.lines.length > 0
-                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) } : {}) }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)
                         : text}
                     </TextOpacityGroup>
                   </span>
@@ -1079,6 +1079,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
           const drawLines = box.lines && align !== 'justify' ? box.lines : null
           const lineStarts = drawLines ? pieceStarts(drawLines) : []
+          // Justified text keeps natural wrapping inside each PARAGRAPH (a line break in the text is a block boundary, as in the layout engine), so the gap between paragraphs can be drawn.
+          const jParas = align === 'justify' && !drawLines && /[\r\n]/.test(text) ? text.replace(/\r\n?/g, '\n').split('\n') : null
           const wordsOf = (segment: string) => segment.split(/\s+/).filter(Boolean)
           // A text with both directions keeps its words as plain inline spans (fade only, no lift) so the browser's bidi ordering still sees
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
@@ -1174,35 +1176,52 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     : undefined
                   // The block itself then carries no gradient: the exporter ignores the opacity of every unit inside a block clipped to a gradient.
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
+                  // One run of justified text (a paragraph, or all of it): its words, their stroke copies and bidi pieces start at the given offsets into the whole text.
+                  const justifiedBody = (seg: string, wordBase: number, pieceBase: number, decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
+                    wordMode
+                      ? renderWords(seg, wordBase, decorative, stroke, strokeUnits)
+                      : strokeUnits
+                        // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
+                        ? (() => {
+                            // Text with both directions: a word is split where the browser may break it (after a hyphen or slash), and each part is stroked with the bidi context of its neighbours.
+                            const flat = mixedText ? allParts : []
+                            let at = mixedText ? partStart(wordBase) : 0
+                            return wordsOf(seg).map((word, i) => {
+                              const start = at
+                              if (mixedText) at += breakParts(word).length
+                              return (
+                                <React.Fragment key={i}>
+                                  {i > 0 ? ' ' : null}
+                                  {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[wordBase + i] ?? 0, runAnalysis)}</span>}
+                                </React.Fragment>
+                              )
+                            })
+                          })()
+                        : realRuns(seg, pieceBase, runAnalysis)
                   const body = (decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} paragraphStarts={drawLines ? box.paragraphStarts : undefined} paragraphGapPx={box.paragraphGapPx} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} revealBlurPx={textReveal.blurPx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} host={textStyle} />
+                      ? <MotionText lines={drawLines ?? jParas ?? [text]} rows={Boolean(drawLines)} blocks={Boolean(jParas)} paragraphStarts={drawLines ? box.paragraphStarts : undefined} paragraphGapPx={box.paragraphGapPx} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} revealBlurPx={textReveal.blurPx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} host={textStyle} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) } : {}) }}>
                             {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis, true) : '\u00A0'}
                           </div>
                         ))
-                      : wordMode
-                        ? renderWords(text, 0, decorative, stroke, strokeUnits)
-                        : strokeUnits
-                          // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
-                          ? (() => {
-                              // Text with both directions: a word is split where the browser may break it (after a hyphen or slash), and each part is stroked with the bidi context of its neighbours.
-                              const flat = mixedText ? allParts : []
-                              let at = 0
-                              return wordsOf(text).map((word, i) => {
-                                const start = at
-                                if (mixedText) at += breakParts(word).length
-                                return (
-                                  <React.Fragment key={i}>
-                                    {i > 0 ? ' ' : null}
-                                    {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[i] ?? 0, runAnalysis)}</span>}
-                                  </React.Fragment>
-                                )
-                              })
-                            })()
-                          : realRuns(text, 0, runAnalysis)
+                      : jParas
+                        ? (() => {
+                            const pieceAt = pieceStarts(jParas)
+                            let wordBase = 0
+                            return jParas.map((para, pi) => {
+                              const base = wordBase
+                              wordBase += wordsOf(para).length
+                              return (
+                                <div key={pi} data-testid={decorative ? undefined : 'text-paragraph'} style={pi > 0 && box.paragraphGapPx ? { marginTop: box.paragraphGapPx } : undefined}>
+                                  {para.trim() ? justifiedBody(para, base, pieceAt[pi] ?? 0, decorative, stroke) : '\u00A0'}
+                                </div>
+                              )
+                            })
+                          })()
+                        : justifiedBody(text, 0, 0, decorative, stroke)
                   return (
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
@@ -1216,7 +1235,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                         </div>
                       ) : null}
                       {/* Above its outline underlay (an absolutely positioned sibling paints over an unpositioned one, which hid multi-line text in the live view). */}
-                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(false)}</div>
+                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) || layer.typography?.background ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(false)}</div>
                     </TextOpacityGroup>
                   )
                 })()}
