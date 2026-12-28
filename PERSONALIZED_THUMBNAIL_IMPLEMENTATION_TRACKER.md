@@ -6,6 +6,20 @@ Repository: `deangilmoreremix/remix-new-editor` (SmartVideo AI, `develop`). Writ
 
 The designer lives in `src/features/personalization/components/social-publishing/thumbnail/designer`. Studios open it from the Thumbnail button (`TemplateThumbnailModal`) and the Library; `#/thumbnail-demo` is the demonstration page.
 
+## Verification levels (PT-05 integration pass)
+
+Five separate levels, so "works" is never claimed beyond what was run. **Implemented** = code exists and unit-tested. **Browser verified** = used through the real interface in Chromium, real generated media. **Signed-in verified** = used with a real Clerk/Supabase session: **not done anywhere in this pass** (no QA account here; where a suite needed a session it used a stand-in, said below). **Production verified** = run against smartvid.app: **not done**. **Externally blocked** = needs something outside this repo.
+
+| Area | Implemented | Browser verified | Signed-in | Production | Externally blocked / stand-in |
+|---|---|---|---|---|---|
+| Custom-template bulk batch survives a reload (`bulkcustom.mjs`, 18 checks) | yes: the batch stores its own copy of the template (`bulkJobs.ts` `custom`), Resume re-draws with it, manifest.csv has a `template` column | yes: edited-after-start and deleted-after-start both finish with the original design (red pixels before and after the reload); damaged copy gives a clear message and no Resume button | no | no | The template is written with the app's `saveDesign()` (the Save-as-template form is covered elsewhere) |
+| Real running app, Library -> Thumbnail Studio -> designer (`appworkflow.mjs`, 18 checks): open video, contact, 30 layouts, Deep-discovery assets, business branding, edit, 1280x720 PNG, 600x338 GIF, 5-contact bulk, reload and recover, Save & Apply to the right Library video, zero paid requests | yes | yes (routed `#/library`, not the demo page) | no | no | Stand-ins: a fake Supabase session in localStorage; `stub.supabase.test` answers only the thumbnail function's `save`; `cdn.test` serves a real ffmpeg video; the website research worker (`/api/personalization/discover-assets`) is answered in its own response shape. Entitlement gate NOT exercised |
+| Personalization Modal "Design a thumbnail" (`ResultView`) | yes: now also hands over the business profile and the approved logo/photos (`thumbnailHandoff.ts`; before, only the picture) | yes (`personalizedimage.mjs`, 15/15: designer opens with business name, website, offer, CTA, brand colour; logo requested) | no | no | The generation step of the modal was not run (needs credits and a plan); the finished picture is a stand-in. The `ResultView` unit test cannot load here (package `compromise` not installed) |
+| Video Pages with Puck (`puck.mjs`, 45/45) | yes | yes: real Puck editor and real published-page renderer, contact picture per link, animated cover, share image | no | no | Mounted through harness, not the routed Video Pages screen: pages and tokens are handed in; storage is a stand-in |
+| Video Outreach Studio | yes: its own designer draws with the 30 layouts (two engines, not merged) | yes: `outreach-layouts-studio` spec, test 2 (own text, per-prospect layout, 3 different pictures) passes in the real studio with a stand-in backend; `email.mjs` (3 contacts, each link opens its own page) passes | no | no | Test 1 of that spec fails on `develop` too (classic-design canvas signature differs after a refused layout): found, not caused by this pass, not fixed |
+| Thumbnail Studio drawer, Library cards | yes | yes (above) | no | no | See stand-ins above |
+| Reuse of the existing Asset Library picker and Deep discovery in OpenHiggsBolt | n/a here (that repository) | n/a | n/a | n/a | Not part of this repository |
+
 | ID | Requirement (brief section) | Status | What exists | What is missing / blocker |
 |---|---|---|---|---|
 | 4a | Entry point: Thumbnail button in studios | VERIFIED | Opens the modal and the designer (Chromium) | |

@@ -6,6 +6,8 @@ export const MAX_FONT_BYTES = 3 * 1048576
 
 /** Font files loaded this session, as data URLs, so a saved design can carry the font it uses and register it again when reopened. */
 const loaded = new Map<string, string>()
+/** The face registered by restoreBrandFonts for a family, so a different font saved under the same name can replace it. */
+const restored = new Map<string, FontFace>()
 const readAsDataUrl = (file: Blob): Promise<string> => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(file) })
 
 /** Registers a brand font from a file the user owns, using the browser's FontFace API. Returns the CSS family name. */
@@ -37,16 +39,19 @@ const dataUrlToBytes = (u: string): ArrayBuffer => {
   return bytes.buffer
 }
 
-/** Registers fonts saved with a design again (after a reload). Already-registered families are skipped; a font that cannot load is left to the fallback. */
+/** Registers fonts saved with a design again (after a reload). A family already registered with the same bytes is skipped; one registered with DIFFERENT bytes is replaced, so a design (or a bulk batch) always draws with its own saved font. A font that cannot load is left to the fallback. */
 export async function restoreBrandFonts(fonts: Record<string, string> | undefined, doc: Document = document): Promise<void> {
   if (!fonts) return
   for (const [family, dataUrl] of Object.entries(fonts)) {
-    if (loaded.has(family) || !/^data:/i.test(dataUrl)) continue
+    if (loaded.get(family) === dataUrl || !/^data:/i.test(dataUrl)) continue
     try {
       const buf = dataUrlToBytes(dataUrl)
       const face = new FontFace(family, buf)
       await face.load()
+      const old = restored.get(family)
+      if (old) { try { doc.fonts.delete(old) } catch { /* already gone */ } }
       doc.fonts.add(face)
+      restored.set(family, face)
       loaded.set(family, dataUrl)
     } catch { /* the fallback font is used */ }
   }

@@ -64,7 +64,7 @@ VOLUME ["/home/node/.openchatcut"]
 EXPOSE 5199
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:' + process.env.OPENCHATCUT_INTERNAL_PORT + '/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:' + process.env.OPENCHATCUT_PORT + '/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
 
 USER root
 ENTRYPOINT ["/usr/bin/tini", "--", "/bin/sh", "/app/docker/beam-entrypoint.sh"]
