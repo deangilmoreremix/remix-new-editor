@@ -275,7 +275,7 @@ Evidence levels used below: **unit** (vitest, synthetic landmarks), **build** (f
 
 ### Consistency score
 
-`100 - 40*min(1, notLooking/0.5) - 35*min(1, longestRun/8 s) - 25*min(1, runsPerMinute/6)`, rounded and clamped to 0 to 100, over runs of away, down or reading that last at least 1 second. `notLooking` is the share of rated time (eyes clear) spent away, down or reading. All the constants are starting points, not fitted to real faces.
+`100 - 40*min(1, notLooking/0.5) - 35*min(1, longestRun/8 s) - 25*min(1, runsPerMinute/6)`, rounded and clamped to 0 to 100, over runs of away, down or reading that last at least 1 second. `notLooking` is the share of rated time (eyes clear) spent inside those runs (glances under 1 second are not counted; the percentages still include them). A run ends at looking, no face or closed eyes, so closed-eye time is never part of a run's length. All the constants are starting points, not fitted to real faces.
 
 ### Not verified (stated plainly)
 
@@ -287,6 +287,14 @@ Evidence levels used below: **unit** (vitest, synthetic landmarks), **build** (f
 - Only `RecorderModal.jsx` (the Video Outreach recorder) has the live coach; the full Remotion Recorder (`features/recorder/app`) has its own teleprompter and was not changed.
 - Chromium may contact `odml.pa.googleapis.com` on its own (seen in the headless run); the app's own requests went to `storage.googleapis.com` (face model) and itself (wasm, bundled).
 - Production: nothing has been run on smartvid.app.
+
+### Review fixes (three defects found in review)
+
+1. **Consent.** The eye adjustment's session flag (`eyeSession` in `lib/recorder/effects.js`) is module state, so closing the recorder and reopening it without a page reload used to bring the correction back with no new opt-in. `mountRecorderStudio` (`features/recorder/mount.tsx`) now clears it when the studio opens and again when it closes, and the camera stream (`Stream.tsx`) stops a camera that finished starting after the studio closed, so the face model and pipeline are released. The quick recorder panel keeps its setting only on its own instance and `saveEffects` stores it as off, so a new panel starts off. Test: `src/features/recorder/__tests__/recorderEyeConsent.test.tsx`.
+2. **Run length.** A look-away run no longer stays open across a closed-eye (or no-face) interval, so closed time is never counted as looking away. Test: `gazeCoach` "review fixes".
+3. **Share penalty.** `notLookingShare` is the time inside runs of at least 1 second over rated time, so glances under 1 second no longer lower the score; the percentages still count every second. Test: `gazeCoach` "review fixes".
+
+`gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
 
 ### VO-08 phase 2: experimental small gaze adjustment (ported from OpenHiggsBolt)
 

@@ -63,9 +63,11 @@ Percentages are shares of **rated** time (looking + away + down + reading); eyes
 
 Consistency score = 100 minus three capped penalties, from the runs of away, down and reading that last at least 1 second:
 
-- share: `40 * min(1, notLookingShare / 0.5)`
+- share: `40 * min(1, notLookingShare / 0.5)`, where `notLookingShare` is the time inside those runs over rated time (a glance under 1 second adds nothing; the percentages still count it)
 - longest run: `35 * min(1, longestRun / 8 s)`
 - frequency: `25 * min(1, runsPerMinute / 6)`
+
+A run ends at looking, no face or closed eyes, so closed-eye time is never part of a run's length (0.5 s away, 5 s closed, 0.5 s away is two glances under 1 second, not one 6 second run).
 
 State: `good` at 70% or more toward the camera, `ok` at 40% or more, otherwise `low`. All the constants are starting points, not values fitted to real faces.
 
@@ -79,6 +81,8 @@ State: `good` at 70% or more toward the camera, `ok` at 40% or more, otherwise `
 ## 7. Phase 2: the experimental small gaze adjustment (parity notes)
 
 Ported from OpenHiggsBolt branch `feat/vo-08-eye-contact` (its own port note describes the algorithm). Here it is the same pure modules (`eyeCorrect.js`, `eyeCorrectRender.js`), the same pipeline wiring in `effects.js`, the same UI (Effects panel in `RecorderModal.jsx`; `CameraEffects.tsx` and `Stream.tsx` in the Recorder app) and the same behaviour: off by default, never saved as on, opt-in dialog with the exact wording on every enable, "Eye contact correction (experimental, small adjustments only)", strength 0.3, hold-to-compare, status line, page-only badge, effect baked into the captured track. Defaults (clamp 15% of half the eye width with a 25% ceiling, dead band 4%, look-away ramp 16% to 30%, head turn 0.10 to 0.18) are unchanged; change them in both apps together.
+
+Review fix (both apps): `mountRecorderStudio` in `features/recorder/mount.tsx` calls `setEyeSession(false)` before it renders and when it unmounts, and `Stream.tsx` stops a camera that arrives after its effect was cleaned up, so the correction is off every time the recorder is reopened without a page reload.
 
 Differences from OpenHiggsBolt:
 
