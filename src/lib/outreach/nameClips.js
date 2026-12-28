@@ -273,7 +273,7 @@ export function slotSeconds(clips, videoSeconds) {
 
 /** A warning when the recording's opening pause is shorter than the slot: words said inside the slot are replaced by the clip. null when it fits. */
 export function slotWarning(slot, speechStart) {
-  if (!(slot > 0) || !(speechStart >= 0) || slot <= speechStart + 0.15) return null;
+  if (!(slot > 0) || !Number.isFinite(speechStart) || !(speechStart >= 0) || slot <= speechStart + 0.15) return null;
   return `Your recording starts speaking at ${speechStart.toFixed(1)} s, but the longest name clip is ${slot.toFixed(1)} s: for prospects with a clip, the first ${(slot - speechStart).toFixed(1)} s of what you say is replaced by the clip. Leave a longer pause at the start of your recording, or record shorter clips.`;
 }
 

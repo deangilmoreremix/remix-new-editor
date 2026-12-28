@@ -50,6 +50,7 @@ import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
 import { createNameClipPanel } from './outreach/NameClipPanel.js'; // VO-09 B
 import { createGreetingCoverPanel } from './outreach/GreetingCoverPanel.js'; // VO-09 A
+import { greetingsStamp, publishedVideo } from '../lib/outreach/mouthGreetings.js';
 import { hasUsableClip, usableClips, ineligibleClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
@@ -1879,8 +1880,11 @@ export function OutreachStudio() {
       // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
       getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
       hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
-      stamp: () => `${draft.campaign?.id || ''}|${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(usableClips(draft)).join(',')}`,
-      getVideoSeconds: () => source()?.duration,
+      stamp: () => greetingsStamp(draft),
+      // The check reads the video the campaign PUBLISHES (the finished edit in draft.video when one was applied, else the original), with that video's length,
+      // so a trim, a reordered opening or a prepended clip is what gets checked. The effective url + length are in the stamp, so an edit drops an older result.
+      getUrl: () => publishedVideo(draft, source())?.url,
+      getVideoSeconds: () => publishedVideo(draft, source())?.duration,
       scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
       loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
       // ADVICE BUTTONS (contract: ADVICE CONTRACT in lib/outreach/mouthCheck.js). They live on the "AI intro" step, so each one moves there first.
@@ -2498,13 +2502,14 @@ export function OutreachStudio() {
       sel.addEventListener('change', () => { draft.voice = { ...draft.voice, stockVoice: sel.value, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
       voice.appendChild(sel);
     }
+    // The recording's opening pause is measured once for EVERY voice source (the name-clip slot replaces the recording's first seconds whatever voice speaks the greeting).
+    if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
+      openingPause = null;
+      Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
+        .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
+        .catch(() => { openingPause = null; }); // unknown (no audio, or not readable): no warning, and not scanned again on every render
+    }
     if (draft.voice.mode === 'local') {
-      if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
-        openingPause = null;
-        Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
-          .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
-          .catch(() => { openingPause = undefined; });
-      }
       voice.appendChild(localVoicePanel.render());
     }
     const lipRow = el('div', 'flex items-center gap-3 text-[15px]');

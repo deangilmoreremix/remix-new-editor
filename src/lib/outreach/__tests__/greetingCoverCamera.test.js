@@ -137,3 +137,41 @@ describe('camera-only (no background) and screen+camera recordings', () => {
     expect(c.layers[c.layers.length - 1].camera).toBe('second');
   });
 });
+
+describe('cutaway ordering with pictures added after the cover (prospect pictures, closing scene)', () => {
+  const scenes = { opening: { on: true, seconds: 1 }, closing: { on: true, seconds: 2 }, product: { on: true, start: 8, seconds: 3, mode: 'full' } };
+  const withScenes = () => { const d = campaign({ website: true, nameCard: true }); d.scenes = scenes; return d; };
+
+  it('website + cutaway + scenes: camera below the cover, the scenes (added after the cover) stay above it, name card above everything', () => {
+    const p = build(withScenes());
+    const c = comp(p, ann, { ...LOGO, firstFrameUrl: 'https://store/f.png', lastFrameUrl: 'https://store/l.png', productImageUrl: 'https://store/p.png' });
+    const cam = idx(c, camId(p)); const plate = idx(c, 'greeting-cutaway-plate'); const pic = idx(c, 'greeting-cutaway');
+    expect(plate).toBeGreaterThan(cam); expect(pic).toBeGreaterThan(plate);
+    for (const sid of ['scene-opening', 'scene-closing', 'scene-product']) {
+      expect(idx(c, sid)).toBeGreaterThan(pic);
+    }
+    expect(idx(c, 'scene-closing')).toBeGreaterThan(-1);
+    expect(idx(c, 'greeting-name-card')).toBeGreaterThan(pic);
+  });
+
+  it('applyMultiCam: media before the cover stays under the camera, media after the cover stays above it, in any number', () => {
+    const tracks = ['bg', 'cam', 'pre1', 'pre2', 'cover', 'post1', 'post2'].map((id) => ({ id, type: 'video' }));
+    const L = (id, extra = {}) => ({ id, kind: 'image', trackId: id, ...extra });
+    const layers = [L('bg'), L('cam', { kind: 'video' }), L('pre1'), L('pre2'), L('plate', { trackId: 'cover', aboveCamera: true }), L('pic', { trackId: 'cover', aboveCamera: true }), L('post1'), L('post2')];
+    const mc = { mode: 'pip', mainTrackId: 'bg', secondTrackId: 'cam' };
+    expect(applyMultiCam(layers, tracks, mc).map((l) => l.id)).toEqual(['bg', 'pre1', 'pre2', 'cam', 'plate', 'pic', 'post1', 'post2']);
+  });
+
+  it('no cover: the order is exactly the old one (camera above every media layer)', () => {
+    const tracks = ['bg', 'cam', 's1'].map((id) => ({ id, type: 'video' }));
+    const layers = [{ id: 'bg', kind: 'image', trackId: 'bg' }, { id: 'cam', kind: 'video', trackId: 'cam' }, { id: 's1', kind: 'image', trackId: 's1' }];
+    expect(applyMultiCam(layers, tracks, { mode: 'pip', mainTrackId: 'bg', secondTrackId: 'cam' }).map((l) => l.id)).toEqual(['bg', 's1', 'cam']);
+  });
+
+  it('a cover with scenes and the name card OFF and the caption ON keeps the caption above the cutaway', () => {
+    const d = withScenes(); d.greetingCover = { ...d.greetingCover, nameCard: { on: false }, disclosure: { on: true } };
+    const p = build(d); const c = comp(p, ann, LOGO);
+    expect(idx(c, 'greeting-disclosure')).toBeGreaterThan(idx(c, 'greeting-cutaway'));
+    expect(idx(c, 'greeting-cutaway-plate')).toBeGreaterThan(idx(c, camId(p)));
+  });
+});
