@@ -5,7 +5,7 @@ import { entranceFor, exitFor } from './motion'
 import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
 import { isMotionBlurActive } from './motionBlur'
 import { keyframeStateFor, keyframeTransformParts } from './keyframes'
-import { lottieBoxPx, validateLottieJson, type LottieAnimationJson, type LottieClip } from './lottie'
+import { lottieBoxPx, recolorLottie, validateLottieJson, type LottieAnimationJson, type LottieClip } from './lottie'
 import type { PreviewLayer } from './types'
 
 const Z_BEHIND_TEXT = 4600
@@ -13,11 +13,20 @@ const Z_FRONT = 9100
 
 // A validated copy per clip object, so the check runs once and lottie-web never sees data that was not checked.
 const checked = new WeakMap<object, LottieAnimationJson | null>()
+const recolored = new WeakMap<object, Map<string, LottieAnimationJson>>()
 function safeData(clip: LottieClip): LottieAnimationJson | null {
-  if (checked.has(clip.data)) return checked.get(clip.data) ?? null
-  const v = validateLottieJson(clip.data)
-  checked.set(clip.data, v.ok ? v.data : null)
-  return v.ok ? v.data : null
+  if (!checked.has(clip.data)) {
+    const v = validateLottieJson(clip.data)
+    checked.set(clip.data, v.ok ? v.data : null)
+  }
+  const base = checked.get(clip.data) ?? null
+  if (!base || !clip.colors || !Object.keys(clip.colors).length) return base
+  const key = JSON.stringify(clip.colors)
+  let byKey = recolored.get(base)
+  if (!byKey) { byKey = new Map(); recolored.set(base, byKey) }
+  let out = byKey.get(key)
+  if (!out) { out = recolorLottie(base, clip.colors); byKey.set(key, out) }
+  return out
 }
 
 /**

@@ -219,6 +219,66 @@ export interface LottieClip {
   keyframes?: LayerKeyframe[]
   /** Motion blur or a trail while the clip moves (keyframes). Optional; absent = none. */
   motionBlur?: MotionBlurSettings
+  /** Brand colours: original fill/stroke colour (#rrggbb) -> replacement. Optional; absent = the animation's own colours. */
+  colors?: Record<string, string>
+}
+
+// ── brand colour customisation ───────────────────────────────────────────────────────────────────────────────
+export const MAX_LOTTIE_COLORS = 12
+const HEX6 = /^#[0-9a-f]{6}$/i
+const toHex = (c: number) => Math.round(clamp(c, 0, 1) * 255).toString(16).padStart(2, '0')
+const rgbHex = (k: unknown): string | null => (Array.isArray(k) && k.length >= 3 && k.slice(0, 3).every(fin) ? `#${toHex(k[0] as number)}${toHex(k[1] as number)}${toHex(k[2] as number)}` : null)
+const hexRgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]
+
+/** Visits every solid fill/stroke colour property (`ty` "fl" / "st", value `c`) in layers and pre-composition assets. */
+function eachSolidColor(data: LottieAnimationJson, visit: (arr: number[]) => void): void {
+  const walkProp = (c: unknown) => {
+    if (!isRecord(c)) return
+    if (c.a === 1 && Array.isArray(c.k)) {
+      for (const kf of c.k) if (isRecord(kf)) { if (Array.isArray(kf.s)) visit(kf.s as number[]); if (Array.isArray(kf.e)) visit(kf.e as number[]) }
+    } else if (Array.isArray(c.k)) visit(c.k as number[])
+  }
+  const walkShapes = (items: unknown) => {
+    if (!Array.isArray(items)) return
+    for (const it of items) {
+      if (!isRecord(it)) continue
+      if (it.ty === 'fl' || it.ty === 'st') walkProp(it.c)
+      if (Array.isArray(it.it)) walkShapes(it.it)
+    }
+  }
+  const walkLayers = (layers: unknown) => { if (Array.isArray(layers)) for (const l of layers) if (isRecord(l)) walkShapes(l.shapes) }
+  walkLayers(data.layers)
+  if (Array.isArray((data as { assets?: unknown }).assets)) for (const a of (data as { assets: unknown[] }).assets) if (isRecord(a)) walkLayers(a.layers)
+}
+
+/** The distinct solid fill/stroke colours of an animation, as #rrggbb, in order of first use (gradients are not listed). */
+export function lottieColors(data: LottieAnimationJson): string[] {
+  const seen: string[] = []
+  eachSolidColor(data, (arr) => { const h = rgbHex(arr); if (h && !seen.includes(h) && seen.length < MAX_LOTTIE_COLORS) seen.push(h) })
+  return seen
+}
+
+/** A copy of the animation with the mapped solid colours replaced (alpha kept). Unmapped colours and everything else stay as they were. */
+export function recolorLottie(data: LottieAnimationJson, map: Record<string, string> | undefined): LottieAnimationJson {
+  const entries = Object.entries(map ?? {}).filter(([a, b]) => HEX6.test(a) && HEX6.test(b) && a.toLowerCase() !== b.toLowerCase())
+  if (!entries.length) return data
+  const lookup = new Map(entries.map(([a, b]) => [a.toLowerCase(), b.toLowerCase()]))
+  const copy = JSON.parse(JSON.stringify(data)) as LottieAnimationJson
+  eachSolidColor(copy, (arr) => {
+    const h = rgbHex(arr)
+    const to = h ? lookup.get(h) : undefined
+    if (to) { const [r, g, b] = hexRgb(to); arr[0] = r; arr[1] = g; arr[2] = b }
+  })
+  return copy
+}
+
+function normalizeColorMap(raw: unknown): Record<string, string> | undefined {
+  if (!isRecord(raw)) return undefined
+  const out: Record<string, string> = {}
+  for (const [from, to] of Object.entries(raw).slice(0, MAX_LOTTIE_COLORS)) {
+    if (typeof to === 'string' && HEX6.test(from) && HEX6.test(to) && from.toLowerCase() !== to.toLowerCase()) out[from.toLowerCase()] = to.toLowerCase()
+  }
+  return Object.keys(out).length ? out : undefined
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -261,6 +321,8 @@ export function normalizeLottieClips(raw: unknown): LottieClip[] | undefined {
     if (kfs) clip.keyframes = kfs
     const mb = normalizeMotionBlur(r.motionBlur)
     if (mb) clip.motionBlur = mb
+    const colors = normalizeColorMap(r.colors)
+    if (colors) clip.colors = colors
     out.push(clip)
   }
   return out.length ? out : undefined
