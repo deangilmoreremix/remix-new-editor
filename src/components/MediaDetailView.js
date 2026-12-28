@@ -72,6 +72,7 @@ export class MediaDetailView {
     activeInstance = this;
     this._build();
     this.isOpen = true;
+    this.isClosing = false;
     document.body.appendChild(this.overlay);
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', this._boundKeyDown);
@@ -81,6 +82,7 @@ export class MediaDetailView {
 
   hide(silent = false) {
     if (!this.isOpen && !silent) return;
+    this.isClosing = true;
     this._animateOut(() => {
       this._unmountSharedViewer();
       this._unmountImageStage();

@@ -62,11 +62,13 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     editGroups: PHOTO_EDITOR,
     onEdit: async () => {
       const { openPhotoEditor } = await import('../photo-editor/index.js');
-      const address = view.stage.getUrl();
+      // Closed while the editor was loading.
+      const address = view.isClosing ? null : view.stage?.getUrl();
+      if (!address) return;
       // The picture itself, read through the app when its host refuses the browser; the address if that fails too.
       const imageBlob = /^https?:/i.test(address) ? await pictureFetch(address).then((r) => (r.ok ? r.blob() : null)).catch(() => null) : null;
       // Closed or stepped on while loading.
-      if (view.stage?.getUrl() !== address) return;
+      if (view.isClosing || view.stage?.getUrl() !== address) return;
       openPhotoEditor({
         ...(imageBlob ? { imageBlob } : { imageUrl: address }),
         title: item.title,
