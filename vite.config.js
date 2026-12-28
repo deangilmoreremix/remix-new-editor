@@ -1293,6 +1293,8 @@ export default defineConfig({
             'soundtouchjs', '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js',
             // Japanese / Mandarin Kokoro voices: the text front end loads on first use (kokoroJaZh.worker.js), so pre-bundle its CommonJS / ESM packages.
             '@sglkc/kuromoji', 'pinyin-pro',
+            // The free Timed voice (HeadTTS) loads on first use; without this the first use discovers it, Vite re-optimizes and reloads the page mid-line (a flaky hang in the provider-card e2e spec).
+            '@met4citizen/headtts',
             // Loaded only when "Edit on the picture" is turned on in the Outreach thumbnail designer (components/outreach/ThumbnailOverlayEditor.js).
             'konva',
         ],

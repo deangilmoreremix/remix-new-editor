@@ -3,6 +3,8 @@
 // A run that captured nothing is a failure: an empty list proves nothing.
 export const PAID_HOST = /(^|\.)(elevenlabs\.io|api\.openai\.com|api\.minimax\.io|api\.minimaxi\.com|minimax\.io|minimaxi\.com|texttospeech\.googleapis\.com|speech\.platform\.bing\.com|[a-z0-9-]+\.tts\.speech\.microsoft\.com|polly\.[a-z0-9-]+\.amazonaws\.com|api\.muapi\.ai|api\.beam\.cloud|beam\.cloud)$/i;
 export const PAID_PATH = /\/api\/(agent-audio|api\/v1\/|personalization\/(image-edit|image-smart-edit|image-analyze|recast))|\/v1\/(audio\/speech|text-to-speech)|\/api\/[^?]*(tts|text-to-speech|elevenlabs|minimax)/i;
+// model hosts: they serve model files only, so a file name there that contains "tts" (Supertonic's onnx/tts.json, now reached through huggingface.co/api/resolve-cache/...) is not a speech API
+export const MODEL_HOST = /(^|\.)(huggingface\.co|hf\.co)$/i;
 // hosts a free, in-browser speech run may talk to: the app itself, the model host and its CDN, script/font CDNs
 export const FREE_HOST = /^(127\.0\.0\.1|localhost)(:\d+)?$|(^|\.)huggingface\.co$|(^|\.)hf\.co$|^cdn\.jsdelivr\.net$|^fonts\.(googleapis|gstatic)\.com$|^clerk\.example\.com$/i;
 
@@ -10,7 +12,7 @@ export const FREE_HOST = /^(127\.0\.0\.1|localhost)(:\d+)?$|(^|\.)huggingface\.c
 export function checkRequests(urls, { freeHost = FREE_HOST, extraAllowedHost = null } = {}) {
   const seen = [];
   for (const u of urls) { if (/^(data|blob):/i.test(u)) continue; try { seen.push(new URL(u)); } catch { /* not a URL */ } }
-  const paid = seen.filter((u) => PAID_HOST.test(u.hostname) || (PAID_PATH.test(u.pathname) && !/^\/(src|node_modules)\//.test(u.pathname))).map((u) => u.host + u.pathname);
+  const paid = seen.filter((u) => PAID_HOST.test(u.hostname) || (PAID_PATH.test(u.pathname) && !/^\/(src|node_modules)\//.test(u.pathname) && !MODEL_HOST.test(u.hostname))).map((u) => u.host + u.pathname);
   const unknownHosts = [...new Set(seen.filter((u) => !freeHost.test(u.host) && !(extraAllowedHost && extraAllowedHost.test(u.host))).map((u) => u.host))];
   return { total: seen.length, hosts: [...new Set(seen.map((u) => u.host))].sort(), paid, unknownHosts, ok: seen.length > 0 && paid.length === 0 && unknownHosts.length === 0 };
 }

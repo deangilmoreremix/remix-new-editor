@@ -114,6 +114,21 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   model must receive the same restrictions. Only the 10 preset voices are used; no voice is cloned or fine-tuned. Full text: https://huggingface.co/Supertone/supertonic-3.
   The owner has still to confirm these restrictions are acceptable for the product (see `SMART_SPEECH_BLOCKERS.md`).
 
+## Piper phonemiser runtime (Smart Speech, `src/lib/editor/ml/vendor/piper/runtime/`)
+
+- **@diffusionstudio/piper-wasm** 1.0.0 `build/piper_phonemize.wasm` and `.data` (npm, unmodified; declared MIT; piper-phonemize, MIT, Copyright (c) 2023 Michael Hansen, built with **eSpeak NG, GPL-3.0-or-later**).
+  Served from the app's own assets instead of `cdn.jsdelivr.net`, only when a Piper voice is generated. Hashes, source and the corresponding-source pointers are in `src/lib/editor/ml/vendor/piper/runtime/NOTICE.md`;
+  the licence texts (GPL-3.0, MIT) are in `public/licenses/third-party-audio.txt`. The loader code in `vendor/piper/` is from **@diffusionstudio/vits-web** 1.0.3 (MIT) and Piper (MIT, Copyright (c) 2022 Michael Hansen).
+  The same eSpeak NG phonemiser is already shipped for the Kokoro and Sherpa voices above.
+
+## HeadTTS "Timed" voice (Smart Speech)
+
+- **@met4citizen/headtts** 1.4.0 — MIT, Copyright (c) 2025 Mika Suominen (`public/vendor/headtts/LICENSE`). Its English dictionary `public/vendor/headtts/en-us.txt` is derived from the CMU Pronouncing Dictionary 0.07
+  (Copyright (C) 1993-2015 Carnegie Mellon University, BSD-style; the notice is the header of that file and must stay with it). HeadTTS needs no eSpeak or other GPL component.
+- Runtime served from the app's own assets (no CDN request): **@huggingface/transformers** 4.3.1 (Apache-2.0, `transformers.min.js` unmodified) and **onnxruntime-web** 1.31.0-dev.20260914-8d85527a0 (MIT, the plain
+  `ort-wasm-simd-threaded` pair also used by the aligner). `public/vendor/headtts/head-transformers.mjs` is the only app-written file; it points Transformers.js at those ONNX Runtime files.
+- Model: `onnx-community/Kokoro-82M-v1.0-ONNX-timestamped` (Apache-2.0), downloaded from huggingface.co after the person agrees, then cached. Licence texts: `public/licenses/third-party-audio.txt`.
+
 ## Sherpa-ONNX free voices (Smart Speech)
 
 The "Sherpa-ONNX" voices in Smart Speech run on the person's device through a WebAssembly build of sherpa-onnx text-to-speech:

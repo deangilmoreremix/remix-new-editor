@@ -23,4 +23,11 @@ describe('paid-request check', () => {
   it('a host outside the allow-list is reported even when it is not a known paid host', () => {
     expect(() => assertNoPaidRequests([...free, 'https://tracker.example.net/x'])).toThrow(/outside the free allow-list/);
   });
+  it('a model file called tts.json on the model host is not a speech API, while the same path on the app is', () => {
+    const hf = 'https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee/onnx%2Ftts.json';
+    expect(checkRequests([...free, hf]).paid).toEqual([]);
+    expect(assertNoPaidRequests([...free, hf]).ok).toBe(true);
+    expect(checkRequests([...free, 'http://127.0.0.1:3281/api/models/onnx/tts.json']).paid.length).toBe(1);
+    expect(checkRequests([...free, 'https://api.elevenlabs.io/api/tts']).paid.length).toBe(1);
+  });
 });

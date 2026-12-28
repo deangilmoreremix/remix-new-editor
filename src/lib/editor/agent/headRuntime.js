@@ -5,32 +5,59 @@
  */
 import { HeadTTS } from '@met4citizen/headtts';
 import workerUrl from '@met4citizen/headtts/modules/worker-tts.mjs?worker&url';
+import { verifyHeadRuntime, explainStartFailure } from './headAssets.js';
+// The runtime is the app's own pinned copy (no cdn.jsdelivr.net request): Transformers.js 4.3.1 (the version in package.json) and the ONNX Runtime
+// WebAssembly pair that package pairs with, the same plain build the aligner (ctcAlign.worker.js) already ships, so no extra large file is added.
+// head-transformers.mjs (public/vendor/headtts) imports them and points the runtime at them.
+import transformersUrl from '../../../../node_modules/@huggingface/transformers/dist/transformers.min.js?url';
+import ortMjsUrl from '../../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
+import ortWasmUrl from '../../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 
-const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js'; // pinned
+const MODEL_PROBE = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/config.json'; // small file next to the model, used only to explain a failure
 let instance = null;
 let connecting = null;
+let verified = false;
+let starting = null; // the engine being connected, so Cancel can stop a download that has not finished
 
 const abort = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
 
-function connect(onProgress) {
+const abs = (u, origin) => new URL(u, origin || globalThis.location?.href).href;
+
+/** The app's own runtime files, as addresses. */
+export function headRuntimeUrls(origin = globalThis.location?.origin || '') {
+  const t = abs(transformersUrl, origin); const mjs = abs(ortMjsUrl, origin); const wasm = abs(ortWasmUrl, origin);
+  const wrapper = `${origin}/vendor/headtts/head-transformers.mjs?${new URLSearchParams({ t, mjs, wasm })}`;
+  return { t, mjs, wasm, wrapper, dictionary: `${origin}/vendor/headtts/en-us.txt` };
+}
+
+function connect(onProgress, signal) {
   if (instance) return Promise.resolve(instance);
   if (connecting) return connecting;
   const origin = globalThis.location?.origin || '';
+  const u = headRuntimeUrls(origin);
   const h = new HeadTTS({
     endpoints: ['wasm'], dtypeWasm: 'q8', // 92 MB; the default q4 is 305 MB
     workerModule: new URL(workerUrl, origin || undefined).href,
-    transformersModule: TRANSFORMERS,
+    transformersModule: u.wrapper,
     dictionaryURL: `${origin}/vendor/headtts/`,
   });
-  connecting = h.connect(null, (e) => { if (e?.total) onProgress?.({ loaded: e.loaded, total: e.total }); })
-    .then(() => { instance = h; return h; })
-    .catch((err) => { try { h.clear?.(); } catch { /* ignore */ } throw err; })
-    .finally(() => { connecting = null; });
+  starting = h;
+  connecting = (async () => {
+    // Once per page: the runtime files answer, are not web pages, and are not cut short (bounded retry, then a message that names the file).
+    if (!verified) {
+      await verifyHeadRuntime([{ url: u.wrapper, minBytes: 200 }, { url: u.t, minBytes: 100_000 }, { url: u.mjs, minBytes: 10_000 }, { url: u.wasm, bytes: 'head' }, { url: u.dictionary, minBytes: 100_000 }], { signal });
+      verified = true;
+    }
+    await h.connect(null, (e) => { if (e?.total) onProgress?.({ loaded: e.loaded, total: e.total, progress: Math.min(1, e.loaded / e.total), stage: 'download' }); });
+    instance = h; return h;
+  })()
+    .catch(async (err) => { try { h.clear?.(); } catch { /* ignore */ } throw await explainStartFailure(err, { modelProbeUrl: MODEL_PROBE, signal }); })
+    .finally(() => { connecting = null; if (starting === h) starting = null; });
   return connecting;
 }
 
 /** Stop a running synthesis. HeadTTS has no per-job cancel, so the engine is dropped and reconnects (from cache) next time. */
-export function disposeHead() { try { instance?.clear?.(); } catch { /* ignore */ } instance = null; }
+export function disposeHead() { for (const e of [instance, starting]) { try { e?.clear?.(); } catch { /* ignore */ } } instance = null; starting = null; }
 
 function pcmToWav(mix, sr) {
   const n = mix.length;
@@ -48,7 +75,12 @@ export async function synthesizeHead({ text, voice, speed }, { signal, onProgres
   const onAbort = () => disposeHead();
   signal?.addEventListener?.('abort', onAbort, { once: true });
   try {
-    const h = await connect(onProgress);
+    const pending = connect(onProgress, signal);
+    // Cancel answers at once, even while the model is still downloading (HeadTTS itself only gives up after its own timeout).
+    const h = await new Promise((res, rej) => {
+      if (signal) { const on = () => rej(abort()); if (signal.aborted) on(); else signal.addEventListener('abort', on, { once: true }); }
+      pending.then(res, rej);
+    });
     if (signal?.aborted) throw abort();
     await h.setup({ voice, language: 'en-us', speed: Number(speed) || 1, audioEncoding: 'wav' });
     const msgs = await h.synthesize({ input: String(text) });
