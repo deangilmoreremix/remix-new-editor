@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HistoryKV } from '../exportHistory'
-import { createProject } from '../../model'
+import { createProject, makeTextLayer } from '../../model'
 import { manifestCsv } from '../bulk'
 import { capRows, clearJob, customJobId, customTemplateState, jobProgress, loadJob, saveJob, sanitizeJob, type BulkJob } from '../bulkJobs'
 
@@ -85,5 +85,18 @@ describe('bulk batch from your own template', () => {
     const csv = manifestCsv([{ line: 2, name: 'Priya', business: 'Nair', file: '001-nair.png', status: 'done', note: '', template: 'Your template: Promo' }])
     expect(csv.split('\r\n')[0].endsWith(',template')).toBe(true)
     expect(csv.split('\r\n')[1].endsWith(',Your template: Promo')).toBe(true)
+  })
+
+  it('rejects a stored template copy that lost a layer when sanitised, instead of resuming without it', () => {
+    const base = createProject(1280, 720)
+    const withText = { ...base, layers: [makeTextLayer(base, 'headline', 'Hello')], template: { category: 'My templates', tags: [] } }
+    const good = JSON.parse(JSON.stringify({ ...customJob({ custom: { name: 'Promo', project: withText as never } }), rows: {} }))
+    expect(sanitizeJob(JSON.parse(JSON.stringify(good)))?.custom?.project.layers.length).toBe(1) // intact copy is kept
+    const layers = good.custom.project.layers as Array<Record<string, unknown>>
+    const text = layers.find((l) => l.kind === 'text')
+    expect(text).toBeTruthy()
+    delete text.fontFamily
+    const back = sanitizeJob(good)
+    expect(back?.custom ?? null).toBeNull()
   })
 })

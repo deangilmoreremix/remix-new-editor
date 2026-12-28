@@ -62,6 +62,9 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
   const savedTable = useMemo(() => savedContactsTable((loadDraft().contacts ?? []) as never[]), [text]);
   const savedCount = savedTable ? savedTable.split('\n').length - 1 : 0;
   const [kept, setKept] = useState<BulkJob | null>(null);
+  // Bumped by Discard, a new contact list and unmount: a Resume still waiting for fonts or the saved templates then does nothing when it finishes.
+  const resumeToken = useRef(0);
+  useEffect(() => () => { resumeToken.current += 1; }, []);
   const jobId = useRef(typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`);
   useEffect(() => { let live = true; void loadJob().then((j) => { if (live && j && (j.custom || getTemplate(j.templateId) || j.templateId.startsWith('custom:'))) setKept(j); }); return () => { live = false; }; }, []);
   const [wording, setWording] = useState<{ headline: string; subtitle: string }>({ headline: '', subtitle: '' });
@@ -108,6 +111,7 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
   }, [template, custom, customBytes, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
 
   const resume = useCallback(async (j: BulkJob) => {
+    const token = ++resumeToken.current;
     const isCustom = j.templateId.startsWith('custom:');
     const tpl = isCustom ? null : getTemplate(j.templateId);
     if (isCustom ? !j.custom : !tpl) { setNotice('This unfinished batch cannot be brought back: the layout it was made with is no longer available. Discard it and start a new one.'); return; }
@@ -120,6 +124,7 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
       const st = customTemplateState(j.custom.project, now);
       tplNote = st === 'same' ? ` Using your template "${j.custom.name}".` : st === 'changed' ? ` Using the version of your template "${j.custom.name}" this batch was started with (the saved template has been edited since, so the rest will match the pictures already made).` : ` Your template "${j.custom.name}" has been deleted since; this batch keeps its own copy, so it can still be finished.`;
     }
+    if (token !== resumeToken.current) return; // discarded, replaced or unmounted while it waited
     const t = parseTable(j.text);
     jobId.current = j.id;
     setResumed({ template: tpl ?? null, custom: isCustom ? j.custom ?? null : null, base: (j.base as ThumbData | null) ?? null, width: j.width, height: j.height });
@@ -142,6 +147,7 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
   }, []);
 
   const load = useCallback((fileText: string) => {
+    resumeToken.current += 1;
     const t = parseTable(fileText);
     setText(fileText); setTable(t); setMapping(t[0] ? guessMapping(t[0]) : {}); setResults({}); setRemoved(new Set()); setOverrides({}); setEditing(null);
     setResumed(null); jobId.current = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`;
@@ -212,6 +218,8 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
     const ctl = new AbortController();
     abort.current = ctl;
     setRunning(true); setNotice(null);
+    // The template's own saved fonts are registered before the first contact is fitted, as on Resume, so every picture of the batch uses them.
+    if (custom?.fonts) { try { await restoreBrandFonts(custom.fonts); } catch { /* the default type is used */ } }
     const skip: Record<string, Made> = {};
     if (!only) for (const c of list) { const r = results[c.key]; if (r?.status === 'done' && r.result) skip[c.key] = r.result; }
     // Start the bar at the pictures already made (a resumed batch), not at zero.
@@ -274,7 +282,7 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
           {kept.templateId.startsWith('custom:') && !kept.custom
             ? <span data-testid="bulk-resume-broken" className="w-full text-amber-200">The copy of your template &ldquo;{kept.templateId.slice(7)}&rdquo; stored with this batch is damaged, so it cannot be finished. Discard it and start a new batch.</span>
             : <button type="button" data-testid="bulk-resume-btn" onClick={() => void resume(kept)} className="rounded-lg px-3 py-1 font-medium" style={chip(true)}>Resume it</button>}
-          <button type="button" onClick={() => { void clearJob(); setKept(null); }} className="rounded-lg px-3 py-1 text-white/60 hover:bg-white/10">Discard</button>
+          <button type="button" onClick={() => { resumeToken.current += 1; void clearJob(); setKept(null); }} className="rounded-lg px-3 py-1 text-white/60 hover:bg-white/10">Discard</button>
         </div>
       )}
       {custom && <p className="text-[11px] text-white/70" data-testid="bulk-custom">Your template: <strong>{custom.name}</strong> at {custom.project.width} × {custom.project.height}{resumed ? ' (the copy this batch was started with)' : ''}. Each contact&rsquo;s own values, logo and website picture are used.</p>}

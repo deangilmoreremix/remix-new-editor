@@ -76,7 +76,10 @@ export function sanitizeJob(raw: unknown): BulkJob | null {
     const c = isObj(raw.custom) ? raw.custom : null
     const project = c ? sanitizeProject(c.project) : null
     const fonts = c && isObj(c.fonts) ? Object.fromEntries(Object.entries(c.fonts).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.slice(0, 200), String(v)])) : undefined
-    custom = c && project ? { name: str(c.name, 200) || raw.templateId.slice(CUSTOM_PREFIX.length), project, ...(fonts && Object.keys(fonts).length ? { fonts } : {}) } : null
+    // A copy that lost a layer in sanitising (damaged) is rejected whole: Resume would otherwise draw the batch without that layer.
+    const storedLayers = c && isObj(c.project) && Array.isArray(c.project.layers) ? c.project.layers.length : -1
+    const intact = !!project && storedLayers === project.layers.length
+    custom = c && project && intact ? { name: str(c.name, 200) || raw.templateId.slice(CUSTOM_PREFIX.length), project, ...(fonts && Object.keys(fonts).length ? { fonts } : {}) } : null
   }
   return {
     v: 1, id: raw.id, templateId: raw.templateId,

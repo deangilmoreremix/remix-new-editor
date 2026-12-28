@@ -45,4 +45,16 @@ describe('uploaded brand fonts in saved designs', () => {
     await saveDesign('Plain', createProject(1280, 720), kv, 1)
     expect((await listDesigns(kv))[0].fonts).toBeUndefined()
   })
+
+  it('replaces a registered face when the same family is restored with different bytes (a batch keeps its own font)', async () => {
+    const live = new Set<FakeFace>()
+    const doc = { fonts: { add: (f: FakeFace) => live.add(f), delete: (f: FakeFace) => live.delete(f) } } as unknown as Document
+    const { restoreBrandFonts } = await import('../brandFont')
+    const a = 'data:font/woff2;base64,AAAA', b = 'data:font/woff2;base64,BBBB'
+    await restoreBrandFonts({ 'Brand X': b }, doc)
+    await restoreBrandFonts({ 'Brand X': a }, doc)
+    expect(live.size).toBe(1)
+    await restoreBrandFonts({ 'Brand X': a }, doc) // same bytes: nothing new
+    expect(live.size).toBe(1)
+  })
 })

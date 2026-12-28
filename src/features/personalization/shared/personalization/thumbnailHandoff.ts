@@ -11,11 +11,23 @@ const https = (u: unknown) => { const s = typeof u === 'string' ? u.trim() : '';
 const HEX6 = /^#[0-9a-f]{6}$/i
 
 type Asset = { url?: string; uploadedUrl?: string } | null | undefined
-const assetUrl = (a: Asset) => https(a?.uploadedUrl) || https(a?.url)
+
+/** The addresses of a saved client's own approved assets (see loadClientAssets), used to tell them from assets the job kept from another client. */
+export function savedAssetUrls(lib: Partial<Record<string, unknown>> | null | undefined): Set<string> {
+  const out = new Set<string>()
+  const add = (a: unknown) => { const x = a as Asset; for (const u of [x?.uploadedUrl, x?.url]) if (typeof u === 'string' && u) out.add(u) }
+  for (const v of Object.values(lib ?? {})) { if (Array.isArray(v)) v.forEach(add); else if (v && typeof v === 'object') add(v) }
+  return out
+}
 
 export interface ThumbnailHandoff { personalization: Record<string, unknown>; headline: string; contactId: string }
 
-export function thumbnailHandoff(client: Partial<ClientProfile> | null | undefined, assets?: Partial<AssetLibrary> | null): ThumbnailHandoff {
+/**
+ * `ownedUrls`: when a saved client is selected, the addresses of that client's own saved assets. The job keeps its assets when another client is
+ * picked, so without this the previous client's logo could be handed over with this client's profile: only assets this client owns are passed.
+ * Leave it out (no saved client) to pass the job's assets as they are.
+ */
+export function thumbnailHandoff(client: Partial<ClientProfile> | null | undefined, assets?: Partial<AssetLibrary> | null, ownedUrls?: ReadonlySet<string> | null): ThumbnailHandoff {
   const c = client ?? {}
   const p: Record<string, unknown> = {}
   const put = (k: string, v: string) => { if (v) p[k] = v }
@@ -32,9 +44,11 @@ export function thumbnailHandoff(client: Partial<ClientProfile> | null | undefin
   const accent = clean(c.brandColors?.accent, 7)
   if (HEX6.test(accent)) p.accentColor = accent
   // Only the approved logo and product photos of THIS business's library.
+  // An asset is passed only if it is a public https address and, when a saved client is selected, one of that client's own.
+  const assetUrl = (a: Asset) => { const u = https(a?.uploadedUrl) || https(a?.url); if (!u) return ''; if (!ownedUrls) return u; return ownedUrls.has(String(a?.uploadedUrl ?? '')) || ownedUrls.has(String(a?.url ?? '')) ? u : '' }
   const logo = assetUrl(assets?.primaryLogo)
   if (logo) p.logoUrl = logo
   const products = (assets?.products ?? []).map(assetUrl).filter(Boolean).slice(0, 3)
   if (products.length) p.productUrls = products
-  return { personalization: p, headline, contactId: clean(c.id, 64).replace(/[^\w.:-]/g, '') }
+  return { personalization: p, headline: typeof p.headline === 'string' ? p.headline : '', contactId: clean(c.id, 64).replace(/[^\w.:-]/g, '') }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { thumbnailHandoff } from '../thumbnailHandoff'
+import { thumbnailHandoff, savedAssetUrls } from '../thumbnailHandoff'
 
 const asset = (url: string, uploadedUrl?: string) => ({ url, uploadedUrl }) as never
 
@@ -21,6 +21,15 @@ describe('Personalization Modal to thumbnail designer handoff', () => {
   it('does not repeat the call to action as the headline and ignores a bad colour', () => {
     const h = thumbnailHandoff({ businessName: 'A', callToAction: 'Book now', ctaHeadline: 'Book now', brandColors: { primary: 'red' } } as never)
     expect(h.personalization).toEqual({ businessName: 'A', cta: 'Book now' })
+    expect(h.headline).toBe('')
+  })
+  it('passes only the selected client\'s own assets, not a logo the job kept from another client', () => {
+    const assets = { primaryLogo: asset('https://cdn.example/clientA-logo.png'), products: [asset('https://cdn.example/clientB-p1.jpg'), asset('https://cdn.example/clientA-p2.jpg')] } as never
+    const ownedByB = savedAssetUrls({ logos: [], primaryLogo: null, products: [asset('https://cdn.example/clientB-p1.jpg')] })
+    const h = thumbnailHandoff({ businessName: 'B' } as never, assets, ownedByB)
+    expect(h.personalization).toEqual({ businessName: 'B', productUrls: ['https://cdn.example/clientB-p1.jpg'] })
+    // no saved client selected: the job's own assets are passed as they are
+    expect(thumbnailHandoff({ businessName: 'B' } as never, assets, null).personalization.logoUrl).toBe('https://cdn.example/clientA-logo.png')
   })
   it('handles no profile at all', () => { expect(thumbnailHandoff(null).personalization).toEqual({}) })
 })
