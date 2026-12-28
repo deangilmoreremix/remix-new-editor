@@ -82,7 +82,7 @@ export function creditsFor(edit) {
   const add = (what, a, isMusic) => {
     const l = normalizeLicense(a?.license);
     if (!l || l.kind !== 'cc' || !l.attribution) return;
-    const key = `${l.title}|${l.creator}|${l.label}`;
+    const key = `${l.sourceUrl || ''}|${l.title}|${l.creator}|${l.label}`; // the same asset used twice is one credit; two assets that share a title and creator are two
     if (seen.has(key)) return; seen.add(key);
     const note = modificationNote(a, { ducked: ducked && isMusic });
     out.push({ what, text: `${l.attribution}. ${note}.`, sourceUrl: l.sourceUrl, required: l.attributionRequired });

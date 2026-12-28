@@ -3551,12 +3551,6 @@
       "provider_name": "Suno"
     },
     {
-      "id": "flux-3-audio",
-      "name": "FLUX 3 Audio",
-      "provider": null,
-      "provider_name": null
-    },
-    {
       "id": "suno-generate-sounds",
       "name": "Suno Generate Sounds",
       "provider": null,
@@ -3570,7 +3564,7 @@
     },
     {
       "id": "suno-generate-mashup",
-      "name": "Suno Geneate Mashup",
+      "name": "Suno Generate Mashup",
       "provider": null,
       "provider_name": null
     },

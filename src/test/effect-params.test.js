@@ -74,7 +74,7 @@ describe('EFFECT_PARAM_SCHEMA', () => {
 
   test('aspect_ratio enum is correct', () => {
     expect(EFFECT_PARAM_SCHEMA.aspect_ratio.values).toEqual([
-      '16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3', '21:9', '9:21'
+      '16:9', '9:16', '1:1', '4:3', '3:4', '4:5', '5:4', '3:2', '2:3', '21:9', '9:21'
     ]);
   });
 

@@ -138,6 +138,32 @@ export function finishSegments(segs, finish, duration = 0) {
   return out.map(({ at: _a, len: _l, ...x }) => x);
 }
 
+/**
+ * The reverse of finishSegments for time ranges: ranges on the FINISHED video ([[from, to]] seconds) → the matching ranges on the video
+ * BEFORE finishing (after the parts are re-ordered, a freeze frame is added and the speed is changed). A range that crosses parts comes back in
+ * pieces; a freeze frame has no counterpart before finishing. Used to place ducking under sound that is mixed in after the finishing pass.
+ */
+export function finishedToSource(ranges, finish, duration = 0) {
+  const f = normalizeFinish(finish);
+  const speed = f.speed > 0 ? f.speed : 1;
+  const pieces = arrangement(f, duration);
+  const r3 = (n) => Math.round(n * 1000) / 1000;
+  const whole = pieces.length ? pieces : [{ kind: 'clip', from: 0, to: duration > 0 ? duration : null }];
+  const out = [];
+  for (const [a, b] of ranges || []) {
+    let at = 0;
+    for (const p of whole) {
+      if (p.kind === 'freeze') { at += p.hold / speed; continue; }
+      const to = p.to == null ? (duration > 0 ? duration : Infinity) : p.to;
+      const len = (to - p.from) / speed;
+      const x = Math.max(a, at); const y = Math.min(b, at + len);
+      if (y - x > 0.001) out.push([r3(p.from + (x - at) * speed), r3(p.from + (y - at) * speed)]);
+      at += len;
+    }
+  }
+  return out;
+}
+
 /** Frame stepping: the frame rate to use (the clip's own when known and sensible, else 30). */
 export const cleanFps = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 5 && n <= 120 ? n : DEFAULT_FPS; };
 /** The time one frame before (dir -1) or after (dir +1) `t`, kept inside the video. */

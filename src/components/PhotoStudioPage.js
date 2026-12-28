@@ -12,6 +12,7 @@ import { createUploadPicker } from './UploadPicker.js';
 import { createSafeImage } from '../lib/security.js';
 import { showToast, createLoadingOverlay } from '../lib/loading.js';
 import { muapi } from '../lib/muapi.js';
+import { videoSettings } from '../lib/videoSettings.js';
 import { saveGeneration } from '../lib/generationHistory.js';
 import { i2iModels, v2vModels } from '../lib/models.js';
 
@@ -164,6 +165,10 @@ export function PhotoStudioPage() {
   advancedMuapiRow.id = 'photo-advanced-muapi';
   muapiRow.appendChild(advancedMuapiRow);
 
+  // What the picked model declares: only those advanced settings are offered and sent.
+  const muapiInputs = () => [...i2iModels, ...v2vModels].find((m) => m.id === state.selectedMuapiModel)?.inputs || {};
+  const declaredSetting = (key, value) => (key in muapiInputs() && value !== '' ? value : undefined);
+
   function renderAdvancedMuapiControls() {
     advancedMuapiRow.innerHTML = '';
     if (!state.muapiMode) {
@@ -195,14 +200,14 @@ export function PhotoStudioPage() {
       card.appendChild(row);
     };
 
-    addField('Negative Prompt', 'text', state.negativePrompt, (v) => { state.negativePrompt = v; }, 'Things to avoid...');
-    addField('Seed', 'number', state.seed, (v) => { state.seed = v; }, '-1 for random');
-    addField('Steps', 'number', state.steps, (v) => { state.steps = v; }, '20');
-    addField('Guidance Scale', 'number', state.guidanceScale, (v) => { state.guidanceScale = v; }, '7.5');
-    addField('Denoise Strength', 'number', state.denoiseStrength, (v) => { state.denoiseStrength = v; }, '0.7');
-    addField('CFG Scale', 'number', state.cfgScale, (v) => { state.cfgScale = v; }, '0.5');
-    addField('Style', 'text', state.style, (v) => { state.style = v; }, 'e.g. photorealistic');
-    addField('Strength', 'number', state.strength, (v) => { state.strength = v; }, '0.6');
+    if ('negative_prompt' in muapiInputs()) addField('Negative Prompt', 'text', state.negativePrompt, (v) => { state.negativePrompt = v; }, 'Things to avoid...');
+    if ('seed' in muapiInputs()) addField('Seed', 'number', state.seed, (v) => { state.seed = v; }, '-1 for random');
+    if ('steps' in muapiInputs()) addField('Steps', 'number', state.steps, (v) => { state.steps = v; }, '20');
+    if ('guidance_scale' in muapiInputs()) addField('Guidance Scale', 'number', state.guidanceScale, (v) => { state.guidanceScale = v; }, '7.5');
+    if ('denoise_strength' in muapiInputs()) addField('Denoise Strength', 'number', state.denoiseStrength, (v) => { state.denoiseStrength = v; }, '0.7');
+    if ('cfg_scale' in muapiInputs()) addField('CFG Scale', 'number', state.cfgScale, (v) => { state.cfgScale = v; }, '0.5');
+    if ('style' in muapiInputs()) addField('Style', 'text', state.style, (v) => { state.style = v; }, 'e.g. photorealistic');
+    if ('strength' in muapiInputs()) addField('Strength', 'number', state.strength, (v) => { state.strength = v; }, '0.6');
 
     const extendRow = document.createElement('div');
     extendRow.className = 'flex items-center gap-2';
@@ -216,7 +221,7 @@ export function PhotoStudioPage() {
     extendCheckbox.onchange = (e) => { state.promptExtend = e.target.checked; };
     extendRow.appendChild(extendLabel);
     extendRow.appendChild(extendCheckbox);
-    card.appendChild(extendRow);
+    if ('prompt_extend' in muapiInputs()) card.appendChild(extendRow);
 
     advancedMuapiRow.appendChild(card);
   }
@@ -259,7 +264,7 @@ export function PhotoStudioPage() {
       editModels
         .map(m => `<option value="${m.id}" ${m.id === state.selectedMuapiModel ? 'selected' : ''}>${m.name}</option>`)
         .join('');
-    select.onchange = () => { state.selectedMuapiModel = select.value || null; };
+    select.onchange = () => { state.selectedMuapiModel = select.value || null; renderAdvancedMuapiControls(); };
     muapiModelWrapper.appendChild(select);
   }
 
@@ -364,16 +369,17 @@ export function PhotoStudioPage() {
                 model: state.selectedMuapiModel,
                 image_url: state.productImageUrl,
                 prompt: state.direction || undefined,
-                negative_prompt: state.negativePrompt || undefined,
-                seed: state.seed !== undefined ? state.seed : undefined,
-                steps: state.steps !== undefined ? state.steps : undefined,
-                guidance_scale: state.guidanceScale !== undefined ? state.guidanceScale : undefined,
-                denoise_strength: state.denoiseStrength !== undefined ? state.denoiseStrength : undefined,
-                cfg_scale: state.cfgScale !== undefined ? state.cfgScale : undefined,
-                prompt_extend: state.promptExtend || undefined,
-                style: state.style || undefined,
-                strength: state.strength !== undefined ? state.strength : undefined,
-                resolution: state.resolution,
+                negative_prompt: declaredSetting('negative_prompt', state.negativePrompt),
+                seed: declaredSetting('seed', state.seed),
+                steps: declaredSetting('steps', state.steps),
+                guidance_scale: declaredSetting('guidance_scale', state.guidanceScale),
+                denoise_strength: declaredSetting('denoise_strength', state.denoiseStrength),
+                cfg_scale: declaredSetting('cfg_scale', state.cfgScale),
+                prompt_extend: declaredSetting('prompt_extend', state.promptExtend || undefined),
+                style: declaredSetting('style', state.style),
+                strength: declaredSetting('strength', state.strength),
+                // Spelled the way the model lists it (2K, not 2k); left out if it has none.
+                resolution: videoSettings({ inputs: muapiInputs() }, { resolution: state.resolution }).resolution,
                 thumbnail_url: state.thumbnailUrl || undefined,
                 studioType: 'image',
               });

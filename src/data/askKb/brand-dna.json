@@ -4,8 +4,8 @@
   "route": "#/brand-dna",
   "description": "The Brand DNA Editor lets you review and correct a saved brand: name, tagline, audience, tone, messages, fonts, colors and logo, plus its past campaigns.",
   "shortDescription": "Review and fix your brand's name, voice, messages, fonts and colors.",
-  "fullDescription": "The Brand DNA Editor (#/brand-dna, titled 'Brand DNA') opens after Brand Studio analyses a website. It also opens when you click a brand under Recent Brands or the Brand DNA card in Brand Studio.\n\nIt shows the brand's website screenshot and logo. Below them are editable fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL). There are also chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) and Primary and Secondary color palettes. Nothing is stored until you click Save.\n\nHeader buttons open Campaign Studio ('New campaign'), Photo Studio and Animate for this brand. A Personalize button opens the personalization tool on the website screenshot, and 'Past campaigns' lists the campaigns made for this brand.\n\nThe page itself uses no AI. It only edits the brand record kept in your browser, which Campaign Studio, the Asset Editor and Photo Studio then use.",
-  "bestFor": "Anyone who analysed a website in Brand Studio and wants the brand's voice, messages, colors and logo to be right before generating campaigns or photos.",
+  "fullDescription": "The Brand DNA Editor (#/brand-dna, titled 'Brand DNA') opens after Brand Studio analyzes a website. It also opens when you click a brand under Recent Brands or the Brand DNA card in Brand Studio.\n\nIt shows the brand's website screenshot and logo. Below them are editable fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL). There are also chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) and Primary and Secondary color palettes. Nothing is stored until you click Save.\n\nHeader buttons open Campaign Studio ('New campaign'), Photo Studio and Animate for this brand. A Personalize button opens the personalization tool on the website screenshot, and 'Past campaigns' lists the campaigns made for this brand.\n\nThe page itself uses no AI. It only edits the brand record kept in your browser, which Campaign Studio, the Asset Editor and Photo Studio then use.",
+  "bestFor": "Anyone who analyzed a website in Brand Studio and wants the brand's voice, messages, colors and logo to be right before generating campaigns or photos.",
   "whenToUse": [
     "Brand Studio's analysis got something wrong (name, tone, audience, colors, logo).",
     "You want to add or remove tone words, personality traits or key messages.",
@@ -14,7 +14,7 @@
     "You want to reopen a past campaign."
   ],
   "whenToUseAnother": [
-    "Use Brand Studio (#/brand) to analyse a new website and create a brand.",
+    "Use Brand Studio (#/brand) to analyze a new website and create a brand.",
     "Use Campaign Studio (#/campaign) to generate concepts and platform assets.",
     "Use the Asset Editor (via an asset's Edit button) to change one creative's layout and text.",
     "Use Photo Studio (#/photo-studio) for branded product photos.",
@@ -33,7 +33,7 @@
   "featureExplanations": [
     {
       "feature": "Website screenshot and logo",
-      "explanation": "Below the brand name and industry, the page shows the website screenshot and the logo found when the site was analysed. The header shows the brand name (or 'Untitled Brand') and industry (or 'No industry set').",
+      "explanation": "Below the brand name and industry, the page shows the website screenshot and the logo found when the site was analyzed. The header shows the brand name (or 'Untitled Brand') and industry (or 'No industry set').",
       "whyToUse": "Check at a glance that the right site and logo were picked up.",
       "inputRequired": "A saved brand.",
       "restrictions": "Each image only appears if the analysis found one. The screenshot cannot be replaced here; the logo can be changed with the Logo URL field."
@@ -95,7 +95,7 @@
       "restrictions": "Nothing on the page is saved until you click it. Brand data is kept in this browser only."
     }
   ],
-  "howToUse": "1. Open a brand: analyse a website in Brand Studio, or click a brand under Recent Brands or the Brand DNA card. 2. Check the screenshot and logo. 3. Correct the brand fields. 4. Add or remove chips for Tone of Voice, Brand Personality, Key Messages and Detected Fonts. 5. Adjust the Primary and Secondary colors. 6. Click Save and wait for 'Saved!'. 7. Click New campaign, Photo Studio or Animate, or open a card under Past campaigns.",
+  "howToUse": "1. Open a brand: analyze a website in Brand Studio, or click a brand under Recent Brands or the Brand DNA card. 2. Check the screenshot and logo. 3. Correct the brand fields. 4. Add or remove chips for Tone of Voice, Brand Personality, Key Messages and Detected Fonts. 5. Adjust the Primary and Secondary colors. 6. Click Save and wait for 'Saved!'. 7. Click New campaign, Photo Studio or Animate, or open a card under Past campaigns.",
   "howToSteps": [
     "Open the brand from Brand Studio.",
     "Fix the text fields.",
@@ -105,7 +105,7 @@
     "Open New campaign, Photo Studio, Animate or a past campaign."
   ],
   "gettingStarted": [
-    "Create a brand first by analysing a website in Brand Studio.",
+    "Create a brand first by analyzing a website in Brand Studio.",
     "Click Save after every round of edits."
   ],
   "inputs": [
@@ -180,11 +180,11 @@
     {
       "limitation": "Browser-only storage",
       "impact": "Another browser or cleared site data will not have your brand.",
-      "workaround": "Analyse the website again and redo your edits."
+      "workaround": "Analyze the website again and redo your edits."
     }
   ],
   "troubleshooting": [
-    "If you see 'Brand not found - The brand you are looking for does not exist.', you have no saved brand or the link is for a deleted one. Click 'Back to Brand Studio' and analyse a site or pick a recent brand.",
+    "If you see 'Brand not found - The brand you are looking for does not exist.', you have no saved brand or the link is for a deleted one. Click 'Back to Brand Studio' and analyze a site or pick a recent brand.",
     "My edits disappeared: they were not saved; edit again and click Save.",
     "No Personalize button: the brand has no website screenshot.",
     "Logo not used in campaign assets: set Logo URL to a PNG, JPG or WebP image and Save.",
@@ -293,7 +293,7 @@
     {
       "studio": "brand",
       "relationship": "Creates the brand",
-      "whenToMove": "You want to analyse another website.",
+      "whenToMove": "You want to analyze another website.",
       "why": "Brand Studio builds the Brand DNA."
     },
     {

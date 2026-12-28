@@ -35,7 +35,7 @@
     "Your own MuAPI key: added in Settings, used only for your own requests.",
     "Requests go through the app's own secure proxy with your key, and saved generations are kept per key, so another key never shows yours.",
     "Mode rail: Image, Video, Audio, Avatar, 3D, Tools, Text and More generators.",
-    "Model favourites with a heart, and sort by Popular, A-Z, price, My Most Used or Favourites.",
+    "Model favorites with a heart, and sort by Popular, A-Z, price, My Most Used or Favorites.",
     "Apps give a short form of uploads, sliders, presets and Prompt refinement for each ready-made effect.",
     "My Generations: search, previews on or off, Load more history, and Delete or Hide a result."
   ],
@@ -119,11 +119,11 @@
       "restrictions": "A mode only shows models that are enabled in the live MuAPI catalog. If none are, it says 'No models available in this mode.' The Key button at the bottom of the rail changes your MuAPI key."
     },
     {
-      "feature": "Favourites and sorting models",
-      "explanation": "In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favourites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favourites ('No favourites yet. Tap the heart on a model.'). My Most Used ranks models by how often you have generated with them ('No usage yet. Models you generate with appear here.').\n\nThe picker can also be filtered by provider or 'All providers'. Providers include Google, OpenAI, Kling AI, ByteDance, Runway and many others. You can search with 'Search models...'.",
+      "feature": "Favorites and sorting models",
+      "explanation": "In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favorites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favorites ('No favorites yet. Tap the heart on a model.'). My Most Used ranks models by how often you have generated with them ('No usage yet. Models you generate with appear here.').\n\nThe picker can also be filtered by provider or 'All providers'. Providers include Google, OpenAI, Kling AI, ByteDance, Runway and many others. You can search with 'Search models...'.",
       "whyToUse": "Get back quickly to the few models you actually use, or find the cheapest one.",
       "inputRequired": "None.",
-      "restrictions": "The Favourites sort stays empty until you tap a heart on at least one model, and My Most Used stays empty until you have generated with a model."
+      "restrictions": "The Favorites sort stays empty until you tap a heart on at least one model, and My Most Used stays empty until you have generated with a model."
     },
     {
       "feature": "App controls",

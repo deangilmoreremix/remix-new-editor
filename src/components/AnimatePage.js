@@ -11,8 +11,9 @@ import { showToast, createLoadingOverlay } from '../lib/loading.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { DEFAULT_PROMPTS, SOURCE_PROMPTS } from '../lib/animate.js';
 import { muapi } from '../lib/muapi.js';
+import { videoSettings } from '../lib/videoSettings.js';
 import { saveGeneration } from '../lib/generationHistory.js';
-import { i2vModels } from '../lib/models.js';
+import { i2vModels, getI2VModelById } from '../lib/models.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import ExampleGallery from './studios/ExampleGallery.js';
 
@@ -367,6 +368,10 @@ export function AnimatePage() {
   advancedMuapiRow.id = 'animate-advanced-muapi';
   controls.appendChild(advancedMuapiRow);
 
+  // What the picked model declares: only those advanced settings are offered and sent.
+  const muapiInputs = () => getI2VModelById(state.selectedMuapiModel)?.inputs || {};
+  const declaredSetting = (key, value) => (key in muapiInputs() && value !== '' ? value : undefined);
+
   function renderAdvancedMuapiControls() {
     advancedMuapiRow.innerHTML = '';
     if (!state.muapiMode) {
@@ -397,12 +402,12 @@ export function AnimatePage() {
       card.appendChild(row);
     };
 
-    addField('Negative Prompt', 'text', state.negativePrompt, (v) => { state.negativePrompt = v; }, 'Things to avoid...');
-    addField('Seed', 'number', state.seed, (v) => { state.seed = v; }, '-1 for random');
-    addField('Steps', 'number', state.steps, (v) => { state.steps = v; }, '20');
-    addField('Guidance Scale', 'number', state.guidanceScale, (v) => { state.guidanceScale = v; }, '7.5');
-    addField('Denoise Strength', 'number', state.denoiseStrength, (v) => { state.denoiseStrength = v; }, '0.7');
-    addField('CFG Scale', 'number', state.cfgScale, (v) => { state.cfgScale = v; }, '0.5');
+    if ('negative_prompt' in muapiInputs()) addField('Negative Prompt', 'text', state.negativePrompt, (v) => { state.negativePrompt = v; }, 'Things to avoid...');
+    if ('seed' in muapiInputs()) addField('Seed', 'number', state.seed, (v) => { state.seed = v; }, '-1 for random');
+    if ('steps' in muapiInputs()) addField('Steps', 'number', state.steps, (v) => { state.steps = v; }, '20');
+    if ('guidance_scale' in muapiInputs()) addField('Guidance Scale', 'number', state.guidanceScale, (v) => { state.guidanceScale = v; }, '7.5');
+    if ('denoise_strength' in muapiInputs()) addField('Denoise Strength', 'number', state.denoiseStrength, (v) => { state.denoiseStrength = v; }, '0.7');
+    if ('cfg_scale' in muapiInputs()) addField('CFG Scale', 'number', state.cfgScale, (v) => { state.cfgScale = v; }, '0.5');
     addField('Thumbnail URL', 'text', state.thumbnailUrl, (v) => { state.thumbnailUrl = v || null; }, 'https://...');
 
     const extendRow = document.createElement('div');
@@ -417,7 +422,7 @@ export function AnimatePage() {
     extendCheckbox.onchange = (e) => { state.promptExtend = e.target.checked; };
     extendRow.appendChild(extendLabel);
     extendRow.appendChild(extendCheckbox);
-    card.appendChild(extendRow);
+    if ('prompt_extend' in muapiInputs()) card.appendChild(extendRow);
 
     advancedMuapiRow.appendChild(card);
   }
@@ -442,7 +447,7 @@ export function AnimatePage() {
         .filter(m => !m.family?.startsWith('effect'))
         .map(m => `<option value="${m.id}" ${m.id === state.selectedMuapiModel ? 'selected' : ''}>${m.name}</option>`)
         .join('');
-    select.onchange = () => { state.selectedMuapiModel = select.value || null; };
+    select.onchange = () => { state.selectedMuapiModel = select.value || null; renderAdvancedMuapiControls(); };
     muapiModelWrapper.appendChild(select);
   }
 
@@ -471,15 +476,15 @@ export function AnimatePage() {
           model: state.selectedMuapiModel,
           image_url: state.sourceImageUrl,
           prompt: state.prompt,
-          negative_prompt: state.negativePrompt || undefined,
-          seed: state.seed !== undefined ? state.seed : undefined,
-          steps: state.steps !== undefined ? state.steps : undefined,
-          guidance_scale: state.guidanceScale !== undefined ? state.guidanceScale : undefined,
-          denoise_strength: state.denoiseStrength !== undefined ? state.denoiseStrength : undefined,
-          cfg_scale: state.cfgScale !== undefined ? state.cfgScale : undefined,
-          prompt_extend: state.promptExtend || undefined,
-          duration: state.duration,
-          resolution: state.resolution,
+          negative_prompt: declaredSetting('negative_prompt', state.negativePrompt),
+          seed: declaredSetting('seed', state.seed),
+          steps: declaredSetting('steps', state.steps),
+          guidance_scale: declaredSetting('guidance_scale', state.guidanceScale),
+          denoise_strength: declaredSetting('denoise_strength', state.denoiseStrength),
+          cfg_scale: declaredSetting('cfg_scale', state.cfgScale),
+          prompt_extend: declaredSetting('prompt_extend', state.promptExtend || undefined),
+          // Kept where the model accepts them, otherwise fitted to what it lists.
+          ...videoSettings(getI2VModelById(state.selectedMuapiModel), { duration: state.duration, resolution: state.resolution }),
           thumbnail_url: state.thumbnailUrl || undefined,
           studioType: 'video',
         });

@@ -10,8 +10,8 @@ import { licenseTerms, usableCommercially, attributionText, stripHtml, httpsOnly
 export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 const HEADERS = { 'User-Agent': 'SmartVideoGO/1.0 (https://go.smartvid.app; stock media search)' };
 const IMAGE_MIME = /^image\/(jpeg|png|webp|gif|svg\+xml)$/;
-// Audio formats a browser can decode through Web Audio. MIDI and tracker formats are left out: they cannot be mixed or exported as they are.
-const AUDIO_MIME = /^(audio\/(ogg|opus|wav|x-wav|wave|flac|x-flac|mpeg|mp3|webm)|application\/ogg)$/;
+// Audio formats a browser can decode through Web Audio (AAC / M4A included: browsers and the FFmpeg pass both read them). MIDI and tracker formats are left out: they cannot be mixed or exported as they are.
+const AUDIO_MIME = /^(audio\/(ogg|opus|wav|x-wav|wave|flac|x-flac|mpeg|mp3|webm|mp4|aac|x-m4a)|application\/ogg)$/;
 
 export function commonsUrl(params) {
   return `${COMMONS_API}?${new URLSearchParams(cleanParams({ format: 'json', formatversion: '2', origin: '*', ...params })).toString()}`;
@@ -74,7 +74,9 @@ export const routes = [
     }), { headers: HEADERS, fetchImpl: ctx.fetchImpl, label: 'Wikimedia Commons' });
     const pages = (data.query?.pages || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
     const results = pages.map(normalizeCommonsAudio).filter(Boolean);
-    return { ok: true, provider: 'wikimedia', results, page, hasMore: !!data.continue, hiddenByLicense: pages.length - results.length };
+    // A file in a format the editor cannot mix is not "hidden by licence": it is counted on its own.
+    const unsupported = pages.filter((p) => { const m = String(p?.imageinfo?.[0]?.mime || ''); return m && !AUDIO_MIME.test(m); }).length;
+    return { ok: true, provider: 'wikimedia', results, page, hasMore: !!data.continue, hiddenByLicense: Math.max(0, pages.length - results.length - unsupported), unsupported };
   }],
   [/^images\/search$/, async (q, _m, ctx) => {
     const limit = Math.max(1, perPage(q.per_page, 30, 20));

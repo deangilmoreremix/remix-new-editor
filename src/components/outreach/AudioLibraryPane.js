@@ -13,41 +13,52 @@ import { licenseRecord, uploadedLicense } from '../../lib/outreach/audio/audioLi
 import { newSfx, MAX_SFX } from '../../lib/outreach/audio/audioMix.js';
 
 // Kept across re-draws of the Audio tool (every change redraws it), so the search you were on is still there after you add something.
-const S = { status: '', tab: 'music', provider: 'openverse', query: '', chip: '', length: 'any', allowSA: false, seed: 1 };
+// `S.busyId` is kept here too: an add in progress outlives the pane that started it (the tool redraws), and the new pane must not start a second one.
+const S = { status: '', tab: 'music', provider: 'openverse', query: '', chip: '', length: 'any', allowSA: false, seed: 1, busyId: '' };
 const DEBOUNCE_MS = 350;
 const TAB_LIST = [['music', 'Background music'], ['sfx', 'Sound effects'], ['ambient', 'Ambient'], ['generated', 'Generated (free, original)'], ['uploaded', 'My files']];
 const fmtLen = (s) => (s > 0 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '');
 
-export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
+export function mountAudioLibrary(box, { o, ui, mode = 'music', fresh = true }) {
   const { el, btn, note } = ui;
-  if (mode === 'sfx') S.tab = 'sfx'; else if (mode === 'replace' || mode === 'music') { if (S.tab === 'sfx') S.tab = 'music'; }
+  // The mode picks the tab when the picker is OPENED; later redraws keep the tab the customer chose (Generated, My files, ...).
+  if (fresh) { if (mode === 'sfx') S.tab = 'sfx'; else if (mode === 'replace' || mode === 'music') { if (S.tab === 'sfx') S.tab = 'music'; } }
   let results = { items: [], hasMore: false, hidden: 0, loading: false, error: '', page: 1 };
   let searchCtl = null; let importCtl = null; let timer = null; let destroyed = false;
-  let busyId = ''; let status = S.status; S.status = '';
+  let status = S.status; S.status = '';
+  let previewSeq = 0; // each preview start takes a number; stopping or leaving invalidates it, so a slow start cannot play or leak a URL afterwards
   const audio = new Audio(); audio.preload = 'none';
   let playingId = ''; let objectUrl = '';
-  const stopAudio = () => { audio.pause(); audio.removeAttribute('src'); audio.load?.(); if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; } playingId = ''; };
+  const stopAudio = () => { previewSeq += 1; audio.pause(); audio.removeAttribute('src'); audio.load?.(); if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; } playingId = ''; };
   audio.addEventListener('ended', () => { stopAudio(); paintList(); }); // a finished preview gives its object URL back at once
   audio.addEventListener('error', () => { if (!audio.getAttribute('src')) return; playingId = ''; status = 'That preview could not be played. Try another result.'; paintList(); });
 
   const wrap = el('div', 'flex flex-col gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-3');
   wrap.setAttribute('data-audio-library', '');
-  const tabsRow = el('div', 'flex flex-wrap gap-1'); tabsRow.setAttribute('role', 'tablist');
+  const tabsRow = el('div', 'flex flex-wrap gap-1'); tabsRow.setAttribute('role', 'tablist'); tabsRow.setAttribute('aria-label', 'Audio library');
   const filters = el('div', 'flex flex-col gap-2');
   const statusEl = el('p', 'text-[11px] text-white/60'); statusEl.setAttribute('role', 'status'); statusEl.setAttribute('aria-live', 'polite');
   const list = el('div', 'flex max-h-72 flex-col gap-2 overflow-y-auto');
-  list.setAttribute('data-audio-results', '');
+  list.setAttribute('data-audio-results', ''); list.setAttribute('role', 'tabpanel'); list.id = 'audio-library-panel'; list.tabIndex = -1;
   wrap.append(tabsRow, filters, statusEl, list);
   box.replaceChildren(wrap);
 
   const setStatus = (t) => { status = t; S.status = t; statusEl.textContent = t; };
 
   function paintTabs() {
-    tabsRow.replaceChildren(...TAB_LIST.map(([k, label]) => {
+    const select = (k, focus) => { S.tab = k; S.chip = ''; stopAudio(); paintAll(); if (focus) tabsRow.querySelector(`[data-audio-tab="${k}"]`)?.focus(); if (isSearchTab()) runSearch(); };
+    tabsRow.replaceChildren(...TAB_LIST.map(([k, label], i) => {
       const b = btn(label, { selected: S.tab === k }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(S.tab === k)); b.setAttribute('data-audio-tab', k);
-      b.addEventListener('click', () => { S.tab = k; S.chip = ''; stopAudio(); paintAll(); if (isSearchTab()) runSearch(); });
+      b.id = `audio-library-tab-${k}`; b.setAttribute('aria-controls', 'audio-library-panel'); b.tabIndex = S.tab === k ? 0 : -1; // one tab stop; the arrow keys move between tabs
+      b.addEventListener('click', () => select(k, false));
+      b.addEventListener('keydown', (ev) => {
+        const to = ev.key === 'ArrowRight' ? (i + 1) % TAB_LIST.length : ev.key === 'ArrowLeft' ? (i + TAB_LIST.length - 1) % TAB_LIST.length : ev.key === 'Home' ? 0 : ev.key === 'End' ? TAB_LIST.length - 1 : -1;
+        if (to < 0) return;
+        ev.preventDefault(); select(TAB_LIST[to][0], true);
+      });
       return b;
     }));
+    list.setAttribute('aria-labelledby', `audio-library-tab-${S.tab}`);
   }
   const isSearchTab = () => !!TABS[S.tab];
 
@@ -65,7 +76,8 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
     Object.assign(q, { type: 'search', value: S.query, placeholder: `Search ${TABS[S.tab].label.toLowerCase()}`, ariaLabel: 'Search audio' }); q.setAttribute('aria-label', 'Search audio'); q.setAttribute('data-audio-query', '');
     q.addEventListener('input', () => { S.query = q.value; clearTimeout(timer); timer = setTimeout(runSearch, DEBOUNCE_MS); });
     form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); S.query = q.value; runSearch(); });
-    form.append(q, btn('Search'));
+    const go = btn('Search'); go.type = 'submit'; // the shared button helper makes plain buttons; this one submits the form
+    form.append(q, go);
     const chips = el('div', 'flex flex-wrap items-center gap-1');
     (CATEGORY_CHIPS[S.tab] || []).forEach(([word, label]) => {
       const b = btn(label, { selected: S.chip === word }); b.setAttribute('data-audio-chip', word);
@@ -86,14 +98,15 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
     if (!isSearchTab() || destroyed) return;
     searchCtl?.abort(); searchCtl = new AbortController();
     const ctl = searchCtl;
-    results = { ...(page > 1 ? results : { items: [], hidden: 0 }), loading: true, error: '', page }; paintList();
+    results = { ...(page > 1 ? results : { items: [], hidden: 0, unsupported: 0, tooLong: 0 }), loading: true, error: '', page }; paintList();
     try {
       const r = await searchAudio(S.provider, { tab: S.tab, query: S.query, chip: S.chip, length: S.length, allowShareAlike: S.allowSA, page, signal: ctl.signal });
       if (ctl.signal.aborted) return;
-      results = { items: page > 1 ? [...results.items, ...r.items] : r.items, hasMore: r.hasMore, hidden: r.hidden, loading: false, error: '', page };
+      const more = page > 1; // the counts add up across "Show more" instead of showing the last page's alone
+      results = { items: more ? [...results.items, ...r.items] : r.items, hasMore: r.hasMore, hidden: (more ? results.hidden : 0) + r.hidden, unsupported: (more ? results.unsupported || 0 : 0) + (r.unsupported || 0), tooLong: (more ? results.tooLong || 0 : 0) + (r.tooLong || 0), loading: false, error: '', page };
     } catch (e) {
       if (e?.name === 'AbortError') return;
-      results = { items: page > 1 ? results.items : [], hasMore: false, hidden: 0, loading: false, error: e instanceof AudioSearchError ? e.message : 'The search failed. Try again.', page };
+      results = { items: page > 1 ? results.items : [], hasMore: false, hidden: page > 1 ? results.hidden : 0, unsupported: page > 1 ? results.unsupported : 0, tooLong: page > 1 ? results.tooLong : 0, loading: false, error: e instanceof AudioSearchError ? e.message : 'The search failed. Try again.', page };
     }
     paintList();
   }
@@ -120,13 +133,14 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
     b.addEventListener('click', async () => {
       if (playingId === id) { stopAudio(); paintList(); return; }
       stopAudio(); setStatus('');
-      try { await startFn(); playingId = id; } catch { setStatus('That preview could not be played. Try another result.'); }
+      const mine = previewSeq; // stopAudio() above took a number; a later stop or a newer Play makes this one stale
+      try { await startFn(() => mine === previewSeq && !destroyed); if (mine !== previewSeq || destroyed) { if (mine === previewSeq) stopAudio(); return; } playingId = id; } catch { if (mine !== previewSeq) return; setStatus('That preview could not be played. Try another result.'); }
       paintList();
     });
     return b;
   };
   const addBtn = (label, id, fn) => {
-    const b = btn(busyId === id ? 'Copying…' : label, { primary: true }); b.setAttribute('data-audio-add', id); b.disabled = !!busyId;
+    const b = btn(S.busyId === id ? 'Copying…' : label, { primary: true }); b.setAttribute('data-audio-add', id); b.disabled = !!S.busyId;
     b.addEventListener('click', fn); return b;
   };
 
@@ -134,7 +148,7 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
   function searchRow(item) {
     const target = S.tab === 'sfx' ? 'sfx' : 'music';
     const full = target === 'sfx' && (o.edit.audio.sfx || []).length >= MAX_SFX;
-    const play = playBtn(item.id, async () => { audio.src = item.src; await audio.play(); });
+    const play = playBtn(item.id, async (live) => { audio.src = item.src; await audio.play(); if (!live()) audio.pause(); });
     const add = addBtn(mode === 'replace' && target === 'music' ? 'Use instead' : 'Add', item.id, () => insertFound(item, target)); add.disabled = add.disabled || full;
     return row(item, [play, add]);
   }
@@ -147,11 +161,12 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
     if (S.tab === 'uploaded') return paintUploaded();
     if (results.loading && !results.items.length) { list.appendChild(note('Searching…')); return; }
     if (results.error) { list.appendChild(el('p', 'text-xs text-amber-300', results.error)); }
-    else if (!results.items.length) list.appendChild(note(results.hidden ? `Nothing usable here: ${results.hidden} result${results.hidden === 1 ? '' : 's'} left out because of their licence.` : 'Nothing found. Try another word.'));
+    else if (!results.items.length) list.appendChild(note(results.hidden ? `Nothing usable here: ${results.hidden} result${results.hidden === 1 ? '' : 's'} left out because of their licence.` : results.tooLong ? `Nothing in that length: ${results.tooLong} result${results.tooLong === 1 ? ' is' : 's are'} shorter or longer. Try another length.` : 'Nothing found. Try another word.'));
     results.items.forEach((it) => list.appendChild(searchRow(it)));
     if (results.items.length && results.hidden) list.appendChild(note(`${results.hidden} more result${results.hidden === 1 ? ' was' : 's were'} left out because of their licence.`));
+    if (results.items.length && results.tooLong) list.appendChild(note(`${results.tooLong} more result${results.tooLong === 1 ? ' is' : 's are'} outside the chosen length.`));
     if (results.hasMore) { const m = btn(results.loading ? 'Loading…' : 'Show more'); m.setAttribute('data-audio-more', ''); m.disabled = results.loading; m.addEventListener('click', () => runSearch(results.page + 1)); list.appendChild(m); }
-    if (busyId) { const c = btn('Cancel'); c.setAttribute('data-audio-cancel', ''); c.addEventListener('click', () => importCtl?.abort()); list.prepend(c); }
+    if (S.busyId) { const c = btn('Cancel'); c.setAttribute('data-audio-cancel', ''); c.addEventListener('click', () => importCtl?.abort()); list.prepend(c); }
   }
 
   // ---------------------------------------------------------------- generated sounds (original, made here)
@@ -168,7 +183,11 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
       presets.forEach((p) => {
         const id = `gen-${kind}-${p.id}-${S.seed}`;
         const item = { id, name: p.label, duration: kind === 'music' ? p.seconds : 0, license: null };
-        const play = playBtn(id, async () => { const g = gen.generate(kind, p.id, { seed: S.seed }); const { encodeWav } = await import('../../cinegen/lib/local-ai/wav'); objectUrl = URL.createObjectURL(encodeWav(g.samples, g.sampleRate)); audio.src = objectUrl; await audio.play(); });
+        const play = playBtn(id, async (live) => {
+          const g = gen.generate(kind, p.id, { seed: S.seed }); const { encodeWav } = await import('../../cinegen/lib/local-ai/wav');
+          if (!live()) return; // stopped or replaced while the encoder loaded: no URL is made, so none can leak
+          objectUrl = URL.createObjectURL(encodeWav(g.samples, g.sampleRate)); audio.src = objectUrl; await audio.play();
+        });
         const add = addBtn('Add', id, () => insertGenerated(gen, kind, p));
         add.disabled = add.disabled || (kind === 'sfx' && (o.edit.audio.sfx || []).length >= MAX_SFX);
         const r = row(item, [play, add]); r.appendChild(el('div', 'text-[11px] text-white/50', `${p.category}${p.loop ? ' · loops seamlessly' : ''}`)); list.appendChild(r);
@@ -182,7 +201,7 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
   function paintUploaded() {
     const mk = (label, kind) => {
       const f = el('input'); f.type = 'file'; f.accept = 'audio/*'; f.hidden = true; f.setAttribute(kind === 'music' ? 'data-audio-own-music' : 'data-audio-own-sfx', '');
-      const b = btn(label); b.addEventListener('click', () => f.click());
+      const b = btn(label); b.addEventListener('click', () => f.click()); if (kind === 'sfx' && sfxFull()) { b.disabled = true; b.title = `Up to ${MAX_SFX} sound effects`; } if (S.busyId) b.disabled = true;
       f.addEventListener('change', async () => { const file = f.files?.[0]; f.value = ''; if (file) await insertOwn(file, kind); });
       const w = el('span', 'inline-flex'); w.append(b, f); return w;
     };
@@ -194,45 +213,52 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
   const setMusic = (m) => o.update((e) => { e.audio.music = m; if (!e.audio.duck) e.audio.duck = { on: true, amount: 0.35 }; });
   const addSfx = (fx) => o.update((e) => { e.audio.sfx = [...(e.audio.sfx || []), fx]; });
 
+  const playhead = () => Math.max(0, o.now() || 0); // read when Add is pressed, not when the copy finishes
+  const sfxFull = () => (o.edit.audio.sfx || []).length >= MAX_SFX;
+
   async function insertFound(item, target) {
-    stopAudio(); importCtl = new AbortController(); busyId = item.id; setStatus('Copying the file to your account…'); paintList();
+    const at = playhead();
+    stopAudio(); importCtl = new AbortController(); S.busyId = item.id; setStatus('Copying the file to your account…'); paintList();
     try {
       const got = await importAudio(item, { upload: (f) => o.actions.upload(f), duration: (f) => o.actions.mediaDuration(f), signal: importCtl.signal, onRetry: (n) => setStatus(`The download failed. Trying again (${n})…`) });
       const license = licenseRecord(item);
-      if (target === 'sfx') addSfx(newSfx({ src: got.src, name: item.name.slice(0, 60), at: Math.max(0, o.now() || 0), duration: got.duration, license }));
+      if (target === 'sfx') addSfx(newSfx({ src: got.src, name: item.name.slice(0, 60), at, duration: got.duration, license }));
       else setMusic({ ...musicDefaults({ src: got.src, name: item.name.slice(0, 80), duration: got.duration, loop: got.duration > 0 && got.duration < (o.seconds || 0) - 0.5 }), license });
-      busyId = ''; setStatus(`Added “${item.name}”.`);
+      S.busyId = ''; setStatus(`Added “${item.name}”.`);
     } catch (e) {
-      busyId = '';
+      S.busyId = '';
       setStatus(e?.name === 'AbortError' ? 'Stopped. Nothing was added.' : e instanceof AudioImportError ? `${e.message} Try another result.` : 'That file could not be added. Try another result.');
     }
     paintList();
   }
 
   async function insertGenerated(gen, kind, p) {
-    stopAudio(); busyId = `gen-${kind}-${p.id}-${S.seed}`; setStatus('Making the sound…'); paintList();
+    const at = playhead();
+    stopAudio(); S.busyId = `gen-${kind}-${p.id}-${S.seed}`; setStatus('Making the sound…'); paintList();
     try {
       const made = await gen.generatedFile(kind, p.id, { seed: S.seed });
       const src = await o.actions.upload(made.file);
       if (!src) throw new Error('upload');
       const license = gen.generatedLicense(made);
-      if (kind === 'sfx') addSfx(newSfx({ src, name: made.name, at: Math.max(0, o.now() || 0), duration: made.duration, license }));
+      if (kind === 'sfx') addSfx(newSfx({ src, name: made.name, at, duration: made.duration, license }));
       else setMusic({ ...musicDefaults({ src, name: made.name, duration: made.duration, loop: made.loop, fadeIn: made.loop ? 1 : 0, fadeOut: made.loop ? 1.5 : 0, volume: p.id === 'stinger' ? 0.8 : 0.35 }), license });
-      busyId = ''; setStatus(`Added “${made.name}”.`);
-    } catch { busyId = ''; setStatus('That sound could not be added. Try again.'); }
+      S.busyId = ''; setStatus(`Added “${made.name}”.`);
+    } catch { S.busyId = ''; setStatus('That sound could not be added. Try again.'); }
     paintList();
   }
 
   async function insertOwn(file, kind) {
-    busyId = 'own'; setStatus('Saving your file…'); paintList();
+    const at = playhead();
+    if (kind === 'sfx' && sfxFull()) { setStatus(`You can add up to ${MAX_SFX} sound effects. Remove one first.`); paintList(); return; }
+    S.busyId = 'own'; setStatus('Saving your file…'); paintList();
     try {
       const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
       if (!src) throw new Error('upload');
       const name = file.name.replace(/\.[^.]+$/, '').slice(0, 60); const license = uploadedLicense(name);
-      if (kind === 'sfx') addSfx(newSfx({ src, name, at: Math.max(0, o.now() || 0), duration, license }));
+      if (kind === 'sfx') { if (sfxFull()) throw new Error('full'); addSfx(newSfx({ src, name, at, duration, license })); }
       else setMusic({ ...musicDefaults({ src, name, duration, loop: duration > 0 && duration < (o.seconds || 0) - 0.5 }), license });
-      busyId = ''; setStatus(`Added “${name}”.`);
-    } catch { busyId = ''; setStatus('Your file could not be added. Try again.'); }
+      S.busyId = ''; setStatus(`Added “${name}”.`);
+    } catch { S.busyId = ''; setStatus('Your file could not be added. Try again.'); }
     paintList();
   }
 

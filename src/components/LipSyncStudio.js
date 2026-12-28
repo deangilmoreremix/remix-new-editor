@@ -1204,6 +1204,7 @@ export function LipSyncStudio() {
             }
 
             const lipsyncParams = {
+                model: selectedModel,
                 audio_url: uploadedAudioUrl,
                 thumbnail_url: customThumbnailUrl || undefined,
                 signal: lipsyncAbortController.signal,

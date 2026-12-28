@@ -33,6 +33,8 @@ export const CATEGORY_CHIPS = Object.freeze({
 
 export const LENGTHS = Object.freeze([['any', 'Any length'], ['short', 'Under 30 s'], ['medium', '30 s to 2 min'], ['long', 'Over 2 min']]);
 const OPENVERSE_LENGTH = { short: 'shortest', medium: 'short' }; // Openverse buckets: shortest < 30 s, short < 2 min
+// Formats a browser cannot decode into the mix (MIDI and tracker modules are music scores, not recordings).
+const UNDECODABLE = /^(mid|midi|kar|mod|xm|it|s3m)$/i;
 const lengthOk = (d, length) => !d || length === 'any' || (length === 'short' ? d < 30 : length === 'medium' ? d >= 30 && d < 120 : d >= 120);
 
 export class AudioSearchError extends Error {
@@ -108,12 +110,15 @@ async function request(provider, url, { signal, fetchImpl, now }) {
       cache.set(key, { t: now(), value: body });
       if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
       return body;
-    })().finally(() => inflight.delete(key));
+    })().finally(() => { if (inflight.get(key) === entry) inflight.delete(key); }); // a replacement entry made after this one was aborted stays
     inflight.set(key, entry);
   }
   entry.refs += 1;
   return new Promise((resolve, reject) => {
-    const drop = () => { entry.refs -= 1; if (entry.refs <= 0) entry.controller.abort(); reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })); };
+    const drop = () => {
+      entry.refs -= 1;
+      if (entry.refs <= 0) { if (inflight.get(key) === entry) inflight.delete(key); entry.controller.abort(); } // an aborted request is never joined again
+      reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })); };
     if (signal?.aborted) { drop(); return; }
     signal?.addEventListener('abort', drop, { once: true });
     entry.promise.then((v) => { signal?.removeEventListener('abort', drop); resolve(v); }, (e) => { signal?.removeEventListener('abort', drop); reject(e); });
@@ -122,7 +127,7 @@ async function request(provider, url, { signal, fetchImpl, now }) {
 
 /**
  * Search one provider. params: { tab, query, category (chip word), length, allowShareAlike, page, signal }.
- * Returns { items, hasMore, hidden } where `hidden` = results left out by the licence rule. Throws AudioSearchError (check .rateLimited).
+ * Returns { items, hasMore, hidden, unsupported, tooLong } where `hidden` = results left out by the licence/policy rules only, `unsupported` = formats the editor cannot mix (MIDI, tracker modules), `tooLong` = results outside the length filter. Throws AudioSearchError (check .rateLimited).
  */
 export async function searchAudio(provider, { tab = 'music', query = '', chip = '', length = 'any', allowShareAlike = false, page = 1, perPage = 20, signal } = {}, { fetchImpl = globalThis.fetch.bind(globalThis), now = Date.now } = {}) {
   if (!PROVIDERS[provider]?.enabled) throw new AudioSearchError(`${PROVIDERS[provider]?.label || provider} is not available.`);
@@ -133,6 +138,8 @@ export async function searchAudio(provider, { tab = 'music', query = '', chip = 
     qs.set('q', t.category ? words : (/ambient/i.test(words) ? words : `${words} ambient`));
     if (t.category) qs.set('category', t.category);
     if (OPENVERSE_LENGTH[length]) qs.set('length', OPENVERSE_LENGTH[length]);
+    qs.set('policy', 'library'); // the proxy then enforces the same licence rules and the Freesound exclusion on its side
+    if (allowShareAlike) qs.set('allow_share_alike', '1');
     qs.set('license_type', 'commercial,modification');
     qs.set('license', allowShareAlike ? 'cc0,pdm,by,by-sa' : 'cc0,pdm,by');
     if (!PROVIDERS.freesound.enabled) qs.set('excluded_source', 'freesound');
@@ -144,7 +151,13 @@ export async function searchAudio(provider, { tab = 'music', query = '', chip = 
   const body = await request(provider, url, { signal, fetchImpl, now });
   const raw = body.results || [];
   const make = provider === 'openverse' ? fromOpenverseAudio : fromWikimediaAudio;
-  const items = raw.map((r) => make(r, { tab, allowShareAlike })).filter(Boolean).filter((i) => lengthOk(i.duration, length));
+  // Three separate counts, so the pane says the right thing: left out by the licence/policy rules, formats the editor cannot mix, and too long/short for the filter.
+  const items = []; let hidden = 0; let unsupported = 0; let tooLong = 0;
+  for (const r of raw) {
+    if (UNDECODABLE.test(str(r?.filetype))) { unsupported += 1; continue; }
+    const item = make(r, { tab, allowShareAlike });
+    if (!item) hidden += 1; else if (!lengthOk(item.duration, length)) tooLong += 1; else items.push(item);
+  }
   const pages = Number(body.page_count);
-  return { items, hidden: raw.length - items.length, hasMore: provider === 'openverse' ? (Number.isFinite(pages) ? page < pages : raw.length >= perPage) : !!body.hasMore };
+  return { items, hidden, unsupported, tooLong, hasMore: provider === 'openverse' ? (Number.isFinite(pages) ? page < pages : raw.length >= perPage) : !!body.hasMore };
 }

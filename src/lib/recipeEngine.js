@@ -52,7 +52,7 @@ export const RECIPES = [
     category: 'cinema',
     steps: [
       { label: 'Generate video', type: 't2v', model: 'seedance-2.5-t2v', prompt: '{{prompt}}' },
-      { label: 'Generate soundtrack', type: 'audio', model: 'flux-3-audio', prompt: 'Cinematic soundtrack for: {{prompt}}' }
+      { label: 'Generate soundtrack', type: 'audio', model: 'lyria-3-pro', prompt: 'Cinematic soundtrack for: {{prompt}}' }
     ]
   },
   {
@@ -66,14 +66,14 @@ export const RECIPES = [
     ]
   },
   {
-    // flux-3-audio generates music (style + duration), not speech, so this
+    // lyria-3-pro generates music from a prompt, not speech, so this
     // recipe is a music track rather than a voiceover.
     id: 'music-track',
     name: 'Music Track',
     description: 'Generate a music track that matches your prompt.',
     category: 'audio',
     steps: [
-      { label: 'Generate music', type: 'audio', model: 'flux-3-audio', prompt: '{{prompt}}' }
+      { label: 'Generate music', type: 'audio', model: 'lyria-3-pro', prompt: '{{prompt}}' }
     ]
   },
   {

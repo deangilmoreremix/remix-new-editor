@@ -67,7 +67,6 @@ export const MODEL_COMPARISON = {
 
   // Audio
   'minimax-speech-2.6-turbo': { name: 'MiniMax Speech 2.6 Turbo', price: 1, speed: 2, quality: 4, category: 'audio', family: 'MiniMax' },
-  'flux-3-audio': { name: 'Flux 3 Audio', price: 2, speed: 3, quality: 4, category: 'audio', family: 'Flux' },
   'cosyvoice': { name: 'CosyVoice', price: 1, speed: 2, quality: 4, category: 'audio', family: 'CosyVoice' },
   'fish-speech': { name: 'Fish Speech', price: 1, speed: 2, quality: 3, category: 'audio', family: 'Fish Speech' },
   'suno-create-music': { name: 'Suno Create Music', price: 2, speed: 3, quality: 4, category: 'audio', family: 'Suno' },

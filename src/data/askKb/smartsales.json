@@ -4,7 +4,7 @@
   "route": "#/smartsales",
   "description": "Practice sales calls out loud against an AI buyer and get a scorecard. Free Practice and the Academy run in your browser with no AI credits; the Advanced AI is the hosted version and uses your own AI provider key.",
   "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-  "fullDescription": "SmartSales AI is a sales-call practice studio. Rehearse a call out loud against an AI customer who knows things you do not, then get graded by a coach and follow your progress. It has seven tabs. Free Practice (the default) runs scripted customers with browser voices and local scoring, with no key and no cost. Local AI runs an AI model on your own device. Advanced AI opens the full hosted practice workspace, where the customer is a live AI built from your own company's offer: you get a briefing, a real phone screen, a hidden brief to uncover, and a graded debrief. Academy has 22 lessons, Library drills one objection at a time across 25 industries and 12 objections, Progress keeps your history on this device, and Settings connects your own OpenAI key.",
+  "fullDescription": "SmartSales AI is a sales-call practice studio. Rehearse a call out loud against an AI customer who knows things you do not, then get graded by a coach and follow your progress. It has seven tabs. Free Practice (the default) runs scripted customers with browser voices and local scoring, with no key and no cost. Local AI runs an AI model on your own device.\n\nAdvanced AI opens the full hosted practice workspace, where the customer is a live AI built from your own company's offer: you get a briefing, a real phone screen, a hidden brief to uncover, and a graded debrief. Academy has 22 lessons, Library drills one objection at a time across 25 industries and 12 objections, Progress keeps your history on this device, and Settings connects your own OpenAI key.",
   "bestFor": "Sellers, agencies and resellers who want to rehearse real sales calls out loud and get specific, scored coaching.",
   "whenToUse": [
     "You want to practice a cold call, discovery call or objection before a real one.",
@@ -101,7 +101,7 @@
     {
       "feature": "Practice from other studios",
       "explanation": "Start a practice call from a business you have already found.",
-      "details": "From Lead Finder, Asset Finder or the personalization modal you can practise the sales call, practise selling a video, generate a sales pitch, practise handling objections, or send the script to the teleprompter. Real business details are labelled as discovered, and anything the AI suggests is labelled as an assumption. Nothing is sent to the business.",
+      "details": "From Lead Finder, Asset Finder or the personalization modal you can practise the sales call, practise selling a video, generate a sales pitch, practise handling objections, or send the script to the teleprompter. Real business details are labeled as discovered, and anything the AI suggests is labeled as an assumption. Nothing is sent to the business.",
       "whyToUse": "Rehearse the exact call you are about to make.",
       "inputRequired": "A business or video already in SmartVideo.",
       "restrictions": "Does not contact anyone."
@@ -116,7 +116,7 @@
     },
     {
       "feature": "The 56 sales scenarios",
-      "explanation": "Fifty-six sales situations in nine groups: prospecting (5), discovery (5), sales presentations (5), objection handling (12, one for each of the 12 standard objections), negotiation (5), closing (5), follow-up (3), account growth (2) and the SmartVideo Sales Playbook (14 priced offers, from a single $500 video to $24,000-$48,000 annual contracts, with deliverables, ideal customer, a no-guarantee ROI line and a recommended closing strategy shown in the debrief). Each has its own objective, its own three goals and its own way of judging the call: a gatekeeper call is won by getting through to the decision-maker, a discovery call by the needs you uncover, a closing call by a clear commitment or next step. You play it against any of the 25 industries. The customer answers what you actually say and never agrees just because you ask for the sale.",
+      "explanation": "Fifty-six sales situations in nine groups: prospecting (5), discovery (5), sales presentations (5), objection handling (12, one for each of the 12 standard objections), negotiation (5), closing (5), follow-up (3), account growth (2) and the SmartVideo Sales Playbook (14 priced offers, from a single $500 video to $24,000-$48,000 annual contracts, with deliverables, ideal customer, a no-guarantee ROI line and a recommended closing strategy shown in the debrief).\n\nEach has its own objective, its own three goals and its own way of judging the call. A gatekeeper call is won by getting through to the decision-maker, a discovery call by the needs you uncover, a closing call by a clear commitment or next step. You play it against any of the 25 industries. The customer answers what you actually say and never agrees just because you ask for the sale.",
       "details": "Available in Free Practice, Local AI and the Library. Nothing is sent to the hosted server or to any AI provider.",
       "whyToUse": "To practise the exact call you are about to make, not only price objections.",
       "inputRequired": "Pick a scenario, an industry and a difficulty. Deal size is optional where offered.",
@@ -233,7 +233,7 @@
   "commonProblems": [
     {
       "problem": "Local AI will not load",
-      "whyItHappens": "The browser or device cannot run the model, or the download was cancelled.",
+      "whyItHappens": "The browser or device cannot run the model, or the download was canceled.",
       "howToFix": "Use Free practice, or try again on a computer with a recent browser."
     }
   ],

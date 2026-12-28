@@ -31,21 +31,21 @@
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
     "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
     "Interactive video on the published page: timed buttons with a start and end second, clickable product hotspots over the picture, timed lead forms, chapters, a clickable transcript with captions, 'choose what you want to see' jumps, an end screen and a playlist. Add and edit them in the page editor's Interactive video panel, using Use playhead to copy the time from the preview.",
-    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalised thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules.",
+    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalized thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules.",
     "Version history that follows you: each Save, Publish and autosave is also kept online (the newest 50 per page, visible only to you), and the History panel lists those 'saved online' versions together with the ones kept on 'this device'. Restoring a version loads it into the editor and is only stored when you press Save. Offline, History shows this device's versions only.",
     "Video response request: a section that asks visitors for a short video reply (they record in the browser or choose a file, tick a consent box and send it). You review the replies in the Leads tab.",
     "Streaming (HLS) video: a Video player block plays .m3u8 links on the published page, with a visible message if the stream cannot be played.",
-    "Savings calculator and Proposal acceptance sections (Business info group): the calculator has up to six sliders, a formula you type as JSON (numbers, inputs and add, sub, mul, div, min, max only, never run as code) and at least one assumption line; without a valid formula it shows nothing on the published page. Proposal acceptance shows your text, asks for a name and a tick box, and stores who accepted, when, which version and a short id of the exact text as a lead. It is an acknowledgment, not a legally binding signature, and says so.",
-    "Save protection: if you save a page from a copy that is out of date (it was saved in another tab or on another device after you opened it), the save is refused with a message and nothing is overwritten; Save then lets you choose to replace the other version with yours. Autosave does not retry a refused save. Views of a live page never count as a change.",
+    "Savings calculator and Proposal acceptance sections (Business info group): the calculator has up to six sliders, a formula you type as JSON (numbers, inputs and add, sub, mul, div, min, max only, never run as code) and at least one assumption line. Without a valid formula it shows nothing on the published page. Proposal acceptance shows your text, asks for a name and a tick box, and stores who accepted, when, which version and a short id of the exact text as a lead. It is an acknowledgment, not a legally binding signature, and says so.",
+    "Save protection: if you save a page from a copy that is out of date (it was saved in another tab or on another device after you opened it), the save is refused with a message and nothing is overwritten. Save then lets you choose to replace the other version with yours. Autosave does not retry a refused save. Views of a live page never count as a change.",
     "Design a thumbnail for the page picture, which is also the picture link previews show, and add an animated cover that moves over the video until it is played.",
     "Analytics headline numbers counted from the visit events the server stored: views, unique visitors (one per browser visit, not a person), plays, completed, completion rate, button clicks, leads and lead conversion rate. A dash means there is nothing to count it from. Booking-link and purchase-link clicks are shown apart from button clicks, and appointments and sales are not counted until a connected calendar or checkout confirms them. Do Not Track visitors are not counted at all.",
-    "Prepare a campaign (Personal links tab): add your saved businesses as contacts in chunks of five, choose which businesses (Select all / Select none / one by one), see what each personal page is missing, approve and save the complete pages (colour, subheading, live offer, and optionally the business's own calendar and hosted-checkout links), pick a video from your library for each contact (only https videos are offered; a video is never matched to a company on its own), cancel, resume and retry without duplicates, and export the links. Contacts added by Import CSV appear there at once. Nothing is discovered or sent from there.",
-    "Website to page, with a review step: Read the website, then Review what was found (business details, services, products, offers, pictures, logos, videos, contacts, locations, testimonials, questions, brand colours and fonts). Tick Use on my page only for what is right; unticked items never reach the page. Pictures and videos also need an 'I own it' or 'I have a licence' answer.",
+    "Prepare a campaign (Personal links tab): add your saved businesses as contacts in chunks of five, choose which businesses (Select all / Select none / one by one), see what each personal page is missing, approve and save the complete pages (color, subheading, live offer, and optionally the business's own calendar and hosted-checkout links), pick a video from your library for each contact (only https videos are offered; a video is never matched to a company on its own), cancel, resume and retry without duplicates, and export the links. Contacts added by Import CSV appear there at once. Nothing is discovered or sent from there.",
+    "Website to page, with a review step: Read the website, then Review what was found (business details, services, products, offers, pictures, logos, videos, contacts, locations, testimonials, questions, brand colors and fonts). Tick Use on my page only for what is right; unticked items never reach the page. Pictures and videos also need an 'I own it' or 'I have a licence' answer.",
     "Featured item and Featured video (in the review): choose which approved product or service the top of the page promotes and which approved video plays there. 'Let the page decide' and 'My own video (as it is)' leave things as they were. Nothing is made up and words you typed yourself are kept.",
-    "Brand colours and fonts from the website: tick the colours and fonts the page may use. A logo is used only after you approve it.",
+    "Brand colors and fonts from the website: tick the colors and fonts the page may use. A logo is used only after you approve it.",
     "After the form is sent: show the thank-you message, show a button with your link, or go to another page after a short pause (a redirect needs an http or https link; a button can also use mailto: or tel:).",
-    "Share a published page: Copy link, Copy embed and Download QR (an SVG of the page link, made in your browser). The Search and sharing box also makes a branded 1200 x 630 social card and an accent-colour QR to download.",
-    "Help tips: the small i buttons beside the newer controls (featured item and video, brand colours and fonts, personal links, CSV import, the campaign steps, after-the-form-is-sent, schedule, QR, the Analytics numbers and the save-conflict message) open a short explanation on hover, keyboard focus or tap, and close with Escape or a tap elsewhere.",
+    "Share a published page: Copy link, Copy embed and Download QR (an SVG of the page link, made in your browser). The Search and sharing box also makes a branded 1200 x 630 social card and an accent-color QR to download.",
+    "Help tips: the small i buttons beside the newer controls (featured item and video, brand colors and fonts, personal links, CSV import, the campaign steps, after-the-form-is-sent, schedule, QR, the Analytics numbers and the save-conflict message) open a short explanation on hover, keyboard focus or tap, and close with Escape or a tap elsewhere.",
     "Search and sharing: set the search title and description, the social card title, description and picture, and whether the page is public or anyone-with-the-link (asked to stay out of search). The link preview of a published page uses these settings once the page-meta function is deployed.",
     "Check this page: lists what must be fixed before publishing (the same checks the server runs), suggestions found by auditing the page at phone width (overflow, missing picture descriptions, headings, text contrast, keyboard use), pictures and videos that do not load, a picture shrinker that makes a smaller copy for download, and the browser's own speed timings for this device.",
     "Show or hide a section: every section has a 'Show this section only when' box with phone, tablet and desktop switches, 'only on a personal link' or 'only when it is not', one test on a personal value (first name, company, role, city, custom values) and a go-live and take-down date. In the editor a hidden section is still drawn, with a note saying when it is hidden.",
@@ -59,7 +59,7 @@
     "Lead magnet delivery: after the form is sent the visitor can get a download button for a file you host (https), a booking button for a supported calendar, or be scrolled to a section of the page, instead of only a thank-you message.",
     "Page type filter: the design list in the Design tab can be narrowed to video sales letters, product demonstrations, service proposals, one-screen pages or local business pages. The design you are using always stays in the list.",
     "Embed on your website: choose responsive (fills its space up to a width you set) or fixed size, the shape (16:9, 4:3, 1:1, 9:16, 4:5), the width and a frame title, then copy the code.",
-    "Brand kits, saved sections and my templates (Design tab): save this page's colours, fonts and logo as a named kit, save one section to add to another page, or save the whole design as a template. They are kept in this browser for your account only. 'Suggest a look' reads the page's saved business profile and applies colours only when you click.",
+    "Brand kits, saved sections and my templates (Design tab): save this page's colors, fonts and logo as a named kit, save one section to add to another page, or save the whole design as a template. They are kept in this browser for your account only. 'Suggest a look' reads the page's saved business profile and applies colors only when you click.",
     "Custom link name: your page opens at /p/<name> as well as by its id (names are unique, not case sensitive, some words are reserved).",
     "Private pages: hidden even from people who hold the link, offered only when the database confirms it can enforce this.",
     "Brand kits, saved sections and my templates follow you to another computer when you are signed in.",
@@ -140,7 +140,7 @@
     {
       "feature": "Bulk personalized pages",
       "explanation": "Prepare a campaign (Contacts tab) adds your saved businesses as contacts in groups of 5 (up to 200 a batch), shows what each personal page is missing, and saves only the pages you approve. Cancel, Resume and Retry failed work without duplicates; each item is tried at most 3 times. A video is matched by company or picked per contact. Business booking and checkout links are used only if you tick that option. The picture shows stand-in sample data, not a live business.",
-      "whyToUse": "Send each business a link whose page shows its own name, colour and offer.",
+      "whyToUse": "Send each business a link whose page shows its own name, color and offer.",
       "inputRequired": "A published page and saved business profiles."
     },
     {
@@ -163,13 +163,13 @@
     },
     {
       "feature": "Search and sharing",
-      "explanation": "Search title (up to 70 characters), search description (160), social card title (70), description (200) and picture (https link) are saved on the page. Public pages may appear in search; anyone-with-the-link pages and personal links ask search engines to skip them. A preview shows how the title and description will read, with email addresses and phone numbers removed. The branded sharing pictures download as a 1200 x 630 social card and a QR code in your accent colour.",
+      "explanation": "Search title (up to 70 characters), search description (160), social card title (70), description (200) and picture (https link) are saved on the page. Public pages may appear in search; anyone-with-the-link pages and personal links ask search engines to skip them. A preview shows how the title and description will read, with email addresses and phone numbers removed. The branded sharing pictures download as a 1200 x 630 social card and a QR code in your accent color.",
       "whyToUse": "Control how the page reads in search results and link previews, and get pictures to post or print.",
       "inputRequired": "A saved page; a published page for the sharing pictures."
     },
     {
       "feature": "Check this page",
-      "explanation": "Open Check this page above the tabs. 'Must fix' items stop a publish (empty page, broken {{token}}, unsafe link, and similar); 'Worth fixing' and 'Tips' do not. Each item says how to fix it. The page is also drawn once in a hidden phone-width frame to find overflow, missing alt text, unlabelled boxes, heading order and low-contrast text. Every picture and video link is loaded once to find broken or insecure ones. 'Make a picture smaller' re-encodes a picture from your computer in the browser and offers it as a download; nothing is uploaded or changed on the page. 'Measure' shows the timings this browser reports for the editor page.",
+      "explanation": "Open Check this page above the tabs. 'Must fix' items stop a publish (empty page, broken {{token}}, unsafe link, and similar); 'Worth fixing' and 'Tips' do not. Each item says how to fix it. The page is also drawn once in a hidden phone-width frame to find overflow, missing alt text, unlabeled boxes, heading order and low-contrast text. Every picture and video link is loaded once to find broken or insecure ones. 'Make a picture smaller' re-encodes a picture from your computer in the browser and offers it as a download; nothing is uploaded or changed on the page. 'Measure' shows the timings this browser reports for the editor page.",
       "whyToUse": "Find problems before visitors or the publish step do.",
       "inputRequired": "A saved page."
     },
@@ -291,7 +291,7 @@
     "Lead conversion rate is stored leads divided by visits in the last 30 days. Leads come from the lead form's saved leads, never from an event a browser sends.",
     "Prepare a campaign reads only the businesses saved in this browser and the signed-in user's saved leads. Two saved businesses with the same name fill neither page until one is renamed. A business's own booking or checkout link replaces only a calendar or hosted-checkout button that is already on the page, and only when you turn that option on.",
     "After the form is sent offers only the message, a button with a link or a redirect. There are no rules that depend on the visitor's answers, and no booking-link, download or scroll choices.",
-    "Branded sharing pictures (social card SVG or PNG, QR in your accent colour) are downloads made in your browser from a published page's https link; they are not hosted for you, so the social picture setting still takes an https link. A custom link name and a private page only work once the database update for them has been applied; until then the link name is kept in the page settings and \"Private\" is not offered.",
+    "Branded sharing pictures (social card SVG or PNG, QR in your accent color) are downloads made in your browser from a published page's https link. They are not hosted for you, so the social picture setting still takes an https link. A custom link name and a private page only work once the database update for them has been applied; until then the link name is kept in the page settings and \"Private\" is not offered.",
     "Check this page uses the browser's own measurements: contrast and layout checks are automatic and do not replace a manual accessibility review, and speed numbers describe the editor page on your device, not what every visitor sees.",
     "A section hidden by a rule is not drawn for the visitor, but its text is still part of the saved page data, which can be read from the database. Do not put anything private in a section you hide.",
     "Brand kits, saved sections and my templates are saved to your account when you are signed in and the service is reachable; otherwise they stay in this browser and the panel says so.",
@@ -353,7 +353,7 @@
         "Open the Choose a landing page window and pick Create from Website.",
         "Enter the address and press Read the website.",
         "Under Review what was found, tick Use on my page only for what is right, and give pictures and videos their rights answer.",
-        "Pick a Featured item and Featured video, and the brand colours and fonts the page may use.",
+        "Pick a Featured item and Featured video, and the brand colors and fonts the page may use.",
         "Press Create draft page, check the problems list, then publish when you are ready."
       ]
     },
@@ -448,7 +448,7 @@
     },
     {
       "question": "What does a bulk personalized page change?",
-      "answer": "Only the headline, picture, logo, colour, subheading, offer, products, services and video taken from that business's own saved profile, on that contact's own link. Button destinations stay as you set them unless you tick the option to use each business's booking and checkout links."
+      "answer": "Only the headline, picture, logo, color, subheading, offer, products, services and video taken from that business's own saved profile, on that contact's own link. Button destinations stay as you set them unless you tick the option to use each business's booking and checkout links."
     },
     {
       "question": "What do booking clicks and purchase clicks mean?",
@@ -464,7 +464,7 @@
     },
     {
       "question": "Is there a branded share card to download?",
-      "answer": "Yes, for a published page. Open Search and sharing, then Branded sharing pictures: download the 1200 x 630 social card (SVG or PNG) and a QR code in your accent colour. They are made in your browser from the page's title, colours and link; nothing is uploaded or hosted, so to use the card as the link-preview picture, host it yourself and paste its https link into the social card picture box."
+      "answer": "Yes, for a published page. Open Search and sharing, then Branded sharing pictures: download the 1200 x 630 social card (SVG or PNG) and a QR code in your accent color. They are made in your browser from the page's title, colors and link. Nothing is uploaded or hosted, so to use the card as the link-preview picture, host it yourself and paste its https link into the social card picture box."
     },
     {
       "question": "Where are my brand kits, saved sections and templates stored?",
@@ -550,7 +550,7 @@
   "notConfirmed": [
     "Maximum upload size.",
     "Which AI model writes the copy rewrite.",
-    "Turned-off personal links showing the standard page on every path: the stored database function only honours it after the migration 20261223100000 is applied (not applied yet); the server function path already does.",
+    "Turned-off personal links showing the standard page on every path: the stored database function only honors it after the migration 20261223100000 is applied (not applied yet); the server function path already does.",
     "Which areas of each design an approved logo fills, and the 'business name as text' fallback, for every one of the 77 designs.",
     "Whether the stored page-version check catches two saves made within the same few milliseconds (it reads the stored page, then writes).",
     "Link previews using the Search and sharing settings need netlify/edge-functions/page-meta.js to be deployed; until then the previous title, sub-headline and poster are used.",
