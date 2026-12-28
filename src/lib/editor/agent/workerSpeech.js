@@ -56,10 +56,10 @@ export function costText(est) {
     : 'This worker did not report a price, so no cost estimate is available. Beam bills GPU time to your account.';
 }
 
-async function api(cfg, engine, path, { method = 'GET', body, signal, fetchImpl = fetch, raw = false } = {}) {
+async function api(cfg, engine, path, { method = 'GET', body, signal, fetchImpl = fetch, raw = false, idempotencyKey } = {}) {
   let res;
   try {
-    res = await fetchImpl(`${cfg.urls[engine]}${path}`, { method, signal, headers: { Authorization: `Bearer ${cfg.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    res = await fetchImpl(`${cfg.urls[engine]}${path}`, { method, signal, headers: { Authorization: `Bearer ${cfg.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}), ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch (e) {
     if (e?.name === 'AbortError') throw e;
     throw new Error('Could not reach the worker. Check its URL, that it is deployed, and that it allows this site (ALLOWED_ORIGINS).', { cause: e });
@@ -129,7 +129,9 @@ export async function generateWorkerSpeech(request, { signal, confirmJob = defau
   if (signal?.aborted) throw abort();
 
   await cleanupLeftoverJobs({ storage, fetchImpl }).catch(() => {});
-  const { id } = await call('/v1/jobs', { method: 'POST', body, signal });
+  // One key per request: if the network drops the answer and the call is repeated, the worker returns the same job instead of billing a second one.
+  const idempotencyKey = globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  const { id } = await call('/v1/jobs', { method: 'POST', body, signal, idempotencyKey });
   const jobs = read(storage, WORKER_JOBS_KEY, []);
   write(storage, WORKER_JOBS_KEY, [...jobs, { id, engine, at: Date.now() }]);
   const forget = () => write(storage, WORKER_JOBS_KEY, read(storage, WORKER_JOBS_KEY, []).filter((j) => j.id !== id));

@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 
 import engines
-from jobs import CANCELLED, DONE, FAILED, JobStore, Runner, write_wav
+from jobs import CANCELLED, DONE, FAILED, JobStore, KeyConflict, Runner, write_wav
 
 
 def stub_synth(params, path):
@@ -66,6 +66,31 @@ class Jobs(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.store.get("../etc")
 
+    def test_replayed_idempotency_key_returns_the_same_job_and_runs_once(self):
+        calls = []
+        def counting(params, path):
+            calls.append(params["text"])
+            stub_synth(params, path)
+        runner = Runner(self.store, counting)
+        p = {"text": "hi", "language": "en"}
+        a = runner.submit(p, key="retry-1")
+        b = runner.submit(dict(p), key="retry-1")
+        self.assertEqual(a, b)
+        wait(self.store, a, DONE)
+        self.assertEqual(calls, ["hi"])
+        self.assertNotEqual(runner.submit(p, key="retry-2"), a)  # another key is another job
+        self.assertNotEqual(runner.submit(p), a)                 # no key is never deduplicated
+        with self.assertRaises(KeyConflict):
+            runner.submit({"text": "other", "language": "en"}, key="retry-1")
+
+    def test_racing_retries_with_one_key_create_one_job(self):
+        runner = Runner(self.store, stub_synth)
+        ids = []
+        ts = [threading.Thread(target=lambda: ids.append(runner.submit({"text": "x", "language": "en"}, key="race"))) for _ in range(8)]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        self.assertEqual(len(set(ids)), 1)
+        self.assertEqual(len([n for n in os.listdir(self.dir)]), 1)
+
 
 class Contract(unittest.TestCase):
     def test_no_cloning_or_reference_audio_fields(self):
@@ -105,6 +130,12 @@ class Contract(unittest.TestCase):
             time.sleep(0.03)
         r = c.get(f"/v1/jobs/{jid}/audio", headers=H)
         self.assertEqual((r.status_code, r.headers["content-type"], r.content[:4]), (200, "audio/wav", b"RIFF"))
+        K = {**H, "Idempotency-Key": "k-1"}
+        first = c.post("/v1/jobs", headers=K, json={"text": "again", "language": "en"})
+        again = c.post("/v1/jobs", headers=K, json={"text": "again", "language": "en"})
+        self.assertEqual((first.status_code, again.status_code, first.json()["id"] == again.json()["id"]), (202, 202, True))
+        self.assertEqual(c.post("/v1/jobs", headers=K, json={"text": "different", "language": "en"}).status_code, 409)
+        self.assertEqual(c.post("/v1/jobs", headers={**H, "Idempotency-Key": "bad key!"}, json={"text": "x", "language": "en"}).status_code, 422)
         self.assertEqual(c.delete(f"/v1/jobs/{jid}", headers=H).json()["status"], "done")
         self.assertEqual(c.get(f"/v1/jobs/{jid}", headers=H).status_code, 404)
 
