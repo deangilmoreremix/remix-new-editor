@@ -59,9 +59,24 @@ export function normalise(kind, r) {
 export function createVisionLoader({ runtime = defaultRuntime, fetchBytes = fetchModelBytes, models = VISION_MODELS } = {}) {
   /** @type {Map<string, Promise<any>>} */
   const tasks = new Map();
+  // Several features can share one running task (the live coach and the eye adjustment share the face task). `holds` counts
+  // the ones that keep it open: a close() asked for while it is held waits for the last release. `clocks` keeps VIDEO-mode
+  // timestamps growing across every user of a task; `lastRun` says how recently any of them looked.
+  const holds = new Map();
+  const deferred = new Set();
+  const clocks = new Map();
+  const lastRun = new Map();
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const drop = (key) => {
+    const p = tasks.get(key);
+    if (!p) return;
+    p.then((t) => t.close?.()).catch(() => {});
+    tasks.delete(key); clocks.delete(key); lastRun.delete(key); deferred.delete(key);
+  };
 
   function get(kind, { mode = 'IMAGE', onProgress, signal } = {}) {
     const key = `${kind}:${mode}`;
+    deferred.delete(key); // asked for again: a close that was waiting for the last release no longer applies
     if (tasks.has(key)) return tasks.get(key);
     const model = models[kind];
     if (!model) return Promise.reject(new Error(`Unknown vision task: ${kind}`));
@@ -95,22 +110,51 @@ export function createVisionLoader({ runtime = defaultRuntime, fetchBytes = fetc
     if (signal?.aborted) throw abortError();
     // The gesture task names its calls `recognize…`; the others `detect…`.
     const result = mode === 'VIDEO'
-      ? (kind === 'gesture' ? t.recognizeForVideo(source, ts) : t.detectForVideo(source, ts))
+      ? (kind === 'gesture' ? t.recognizeForVideo(source, stamp(kind, mode, ts)) : t.detectForVideo(source, stamp(kind, mode, ts)))
       : (kind === 'gesture' ? t.recognize(source) : t.detect(source));
     return normalise(kind, result);
   }
 
-  /** Free a task (and with `mode`, only that mode's): the downloaded model file stays cached, only the running task goes. */
+  /** A timestamp for a VIDEO-mode call that is later than every earlier one on this task, whoever made it. `track` records the call as a use for idleFor(). */
+  function stamp(kind, mode, ts, track = true) {
+    const key = `${kind}:${mode}`;
+    const t = Math.max(Math.round(ts), (clocks.get(key) ?? -1) + 1);
+    clocks.set(key, t);
+    if (track) lastRun.set(key, now()); // a user that only holds the task (the eye adjustment) passes track=false so it does not look like the coach
+    return t;
+  }
+
+  /** Keep a running task open for another user. Returns a one-shot release; at the last release a deferred close happens. */
+  function hold(kind, mode = 'IMAGE') {
+    const key = `${kind}:${mode}`;
+    holds.set(key, (holds.get(key) || 0) + 1);
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      const n = (holds.get(key) || 1) - 1;
+      if (n > 0) { holds.set(key, n); return; }
+      holds.delete(key);
+      if (deferred.delete(key)) drop(key);
+    };
+  }
+
+  /** Free a task (and with `mode`, only that mode's): the downloaded model file stays cached, only the running task goes. A held task is freed at its last release. */
   function close(kind, mode) {
-    for (const [key, p] of tasks) {
+    for (const key of [...tasks.keys()]) {
       if (kind && !key.startsWith(`${kind}:`)) continue;
       if (mode && !key.endsWith(`:${mode}`)) continue;
-      p.then((t) => t.close?.()).catch(() => {});
-      tasks.delete(key);
+      if ((holds.get(key) || 0) > 0) { deferred.add(key); continue; }
+      drop(key);
     }
   }
 
-  return { get, prepare, run, close, loaded: (kind, mode = 'IMAGE') => tasks.has(`${kind}:${mode}`) };
+  return {
+    get, prepare, run, close, hold, stamp, drop: (kind, mode) => drop(`${kind}:${mode}`),
+    /** Milliseconds since anyone last ran this task (Infinity when it is not running). */
+    idleFor: (kind, mode = 'IMAGE') => (lastRun.has(`${kind}:${mode}`) ? now() - lastRun.get(`${kind}:${mode}`) : Infinity),
+    loaded: (kind, mode = 'IMAGE') => tasks.has(`${kind}:${mode}`),
+  };
 }
 
 /** The studio's shared loader. */
