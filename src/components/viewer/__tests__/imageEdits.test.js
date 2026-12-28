@@ -89,4 +89,21 @@ describe('image editing tools', () => {
     expect(toast).toHaveBeenCalledWith('This picture is already 16:9.');
     expect(stage.getUrl()).toBe(URL0);
   });
+  it('hides before/after when an edit changes the shape, and keeps Restore', async () => {
+    const size = (w, h) => {
+      Object.defineProperty(stage.img, 'naturalWidth', { configurable: true, value: w });
+      Object.defineProperty(stage.img, 'naturalHeight', { configurable: true, value: h });
+      stage.img.dispatchEvent(new Event('load'));
+    };
+    size(1600, 900);
+    btn('crop').click(); stage.el.querySelector('[data-aspect="1:1"]').click(); await tick(); await tick();
+    btn('compare').click();
+    size(900, 900);
+    expect(btn('compare').hidden).toBe(true);
+    expect(stage.el.querySelector('.ims-compare')).toBeNull();
+    expect(btn('restore').hidden).toBe(false);
+    btn('restore').click(); size(1600, 900);
+    btn('remove-bg').click(); await tick(); await tick(); size(800, 450);
+    expect(btn('compare').hidden).toBe(false);
+  });
 });

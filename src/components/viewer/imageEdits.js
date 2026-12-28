@@ -29,6 +29,8 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
   const d = { ...defaults, ...deps };
   let original = null; // set while the picture shown is an edit
   let cutout = false;
+  let originalShape = 0; // width / height of the picture before editing
+  let reshaped = false; // two different shapes cannot be compared side over side
   let generation = 0; // bumps when the picture changes, so late results are dropped
   let closeEditor = null;
 
@@ -50,12 +52,24 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     follow = null;
     compare.setAttribute('aria-pressed', 'false');
   };
-  const sync = () => { compare.hidden = restore.hidden = original === null; };
+  const sync = () => {
+    restore.hidden = original === null;
+    compare.hidden = original === null || reshaped;
+  };
+  const shape = () => (stage.img.naturalHeight ? stage.img.naturalWidth / stage.img.naturalHeight : 0);
+  const onLoad = () => {
+    // A pixel of rounding is not a new shape.
+    reshaped = original !== null && !!originalShape && !!shape() && Math.abs(shape() / originalShape - 1) > 0.01;
+    if (reshaped) stopCompare();
+    sync();
+  };
+  stage.img.addEventListener('load', onLoad);
   const busy = (on) => [ai, removeBg, crop, ...aspects].forEach((b) => { b.disabled = on; });
 
   function apply(dataUrl, { isCutout = cutout } = {}) {
     if (!dataUrl) return;
     stopCompare();
+    if (original === null) originalShape = shape();
     original ??= stage.getUrl();
     cutout = isCutout;
     stage.setUrl(dataUrl);
@@ -158,6 +172,7 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     stopCompare();
     original = null;
     cutout = false;
+    reshaped = false;
     aspects.forEach((a) => { a.hidden = true; });
     busy(false);
     sync();
