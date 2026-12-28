@@ -221,3 +221,28 @@ provider on hold for the Retry-After time (60 s when absent); music is capped by
 - Ogg decoding and mobile behaviour: VO-11. Production verification and real-device runs: VO-12.
 - Share-alike results add a credit and licence obligation to the finished video.
 - ZzFX and Tone.js were not added; the seeded generator covers effects, stingers and short beds without a dependency.
+
+### Review fixes (follow-up to PR 651, branch `claude/vo-07-review-fixes`)
+
+Review findings on PR 651 (two Codex comments) and on the OpenHiggsBolt twin (PR 505, about 37 comments) were each checked against this code. Evidence level of
+every item below is **unit** (a regression test that failed before the fix) unless stated; the browser and build results are in the PR description.
+
+| Finding | Fix |
+| --- | --- |
+| Speech that runs through a trimmed or cut recording lost its ducking | new `remapSpeech` intersects speech with the kept parts (`remapLines` stays as it was for captions) |
+| A repeated search while loading joined an aborted request and hung on "Searching..." | an aborted shared request leaves `inflight` at once; the old promise cannot remove a newer entry |
+| Ducking under voiceovers mixed in after the finishing pass sat on the wrong time | `finishedToSource` maps their ranges back through re-ordered parts, freeze and speed |
+| A failed silence scan was cached as "no speech" | `createSpeechScan`: failures are not cached, one caller aborting does not poison the next, a notice says ducking is unavailable |
+| `deferredMix` dropped effect trim and fades | it carries `trimIn`, `playFor`, `fadeIn`, `fadeOut`; `voiceoverMixArgs` applies them (voiceovers are mixed as before) |
+| "Left out because of their licence" counted length and format exclusions, and was replaced on "Show more" | `searchAudio` returns `hidden` (licence/policy), `unsupported` and `tooLong`; the pane adds the counts across pages |
+| Openverse picker route trusted client licence and source | `policy=library` (sent by this studio only) enforces the allow-list (CC0, PDM, CC BY; BY-SA only with `allow_share_alike=1`), `license_type=commercial,modification` and `excluded_source` including `freesound`; `source=freesound` and an all-NC licence list get HTTP 400. Callers that send no `policy` (personalization, cinegen pickers) behave as before |
+| Wikimedia `AUDIO_MIME` left out AAC / M4A, and format rejections counted as licence-hidden | `audio/mp4`, `audio/aac`, `audio/x-m4a` accepted; `unsupported` is reported separately; Openverse MIDI / tracker files are counted as unsupported |
+| Effect of unknown length ran to the end of the video; `trimIn` past the end of a file | unknown length plays at most 30 s; `trimIn` is clamped to a known length and an exhausted file yields no clip |
+| Listen kept playing after its controls were removed | one solo sound at a time, stopped when its button leaves the page |
+| Non-streaming download buffered before the size cap | a body without a reader is read only when `Content-Length` is declared and within the cap |
+| Minor items | credits keyed by source as well as title; tab kept across redraws; Search is a submit button; preview start guarded by a token (no leaked object URL); playhead read when Add is pressed; own sound effect disabled at the limit; add-in-progress lock survives redraws; loop join keeps the ducked level; loops fill up to 1000 repeats; the provider's `Retry-After` is passed through the proxy |
+| Tabs accessibility | `role=tabpanel`, `aria-controls` / `aria-labelledby`, roving tab stop, Left / Right / Home / End |
+| Weak soundGen tests | pinned checksums for known seeds, loop seam measured as a sample step against the loop's steepest step, WAV size read from the header |
+
+Declined or left as a limitation: fades spread across every repeat of a looped track (the first and last repeat carry the fades; a very short last repeat
+fades faster than asked), and a finished add that is overtaken by a newer one is prevented by the lock rather than by comparing generations.
