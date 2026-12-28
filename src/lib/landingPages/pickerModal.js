@@ -10,6 +10,7 @@
 // Edit only (Video Outreach, where the page belongs to the video): `onEdit(data)` with `template` and `data` opens
 // straight in the editor; "Save page" hands back the edited page and closes. Nothing is saved in Video Pages.
 import { peekSalesHandoff, clearSalesHandoff, applyPageCopyToEditor } from '../smartsales/handoffs.ts';
+import { applyAuditSeedToPuck } from '../smartreports/auditPage.ts';
 import { supabase, primeSupabaseIdentity, getClerkUserId } from '../supabase.js';
 import { uploadFileToSupabase } from '../uploadService.js';
 import { listBrands } from '../brandStore.js';
@@ -109,7 +110,7 @@ const brandDefaults = () => {
 const MAX_IMAGE_MB = 15;
 
 /** `zIndex`: where the picker stacks (default 2000); a caller that is itself a full-screen window (the Template Generator, 9999) passes a higher one. */
-export function openLandingPagePicker({ video = null, items = [], template = null, data: startData = null, onEdit = null, saveLabel = 'Save page', customers = [], preselect = 'active', onPick, onClose, doneLabel = '', zIndex = 2000, deps = {} } = {}) {
+export function openLandingPagePicker({ video = null, items = [], template = null, data: startData = null, onEdit = null, saveLabel = 'Save page', customers = [], preselect = 'active', onPick, onClose, doneLabel = '', zIndex = 2000, deps = {}, auditSeed = null } = {}) {
   // Everything the studio sent: the requested item fills the viewer; the rest wait in the tray (a video goes to the video
   // viewer, a picture shows as a still; any item can also be placed in any picture or video slot of the page).
   const routed = routeContent(normalizeItems([video, ...(Array.isArray(items) ? items : [])], toPickerVideo), { prefer: toPickerVideo(video)?.url });
@@ -430,6 +431,18 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         }
       } catch { /* the hand-off is optional: the page opens with its normal text */ }
     }
+    // A SmartReports audit's copy (text only; findings are marked as found on the website with where and when, suggestions as recommendations). It goes into the design the person
+    // chose; nothing is saved until they press Save, and Save makes a draft. Not applied again when they come back to the same design (their edits are kept).
+    let auditNote = null;
+    if (!same && auditSeed) {
+      const r = applyAuditSeedToPuck(data, auditSeed);
+      if (r.applied.length) {
+        data = r.data;
+        auditNote = el('div', 'px-4 md:px-6 pt-1 text-xs', `From your SmartReports audit: ${r.applied.join(', ')} filled in. Check every line before you save; recommendations are suggestions, not promises.`);
+        auditNote.dataset.smartreportsAuditNote = '';
+        auditNote.style.cssText = 'color:var(--lp-accent, #d9ff00)';
+      }
+    }
     const previewTokens = sel.length ? customerTokens(sel[0]) : SAMPLE_TOKENS;
     view = 'edit';
     msg.textContent = '';
@@ -471,7 +484,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     // video slot on the page (it is saved to the account first if its link is temporary).
     const trayHost = el('div');
     trayHost.dataset.contentTrayHost = '';
-    body.replaceChildren(...[hint, noteEl, salesNote, onEdit ? null : trayHost, aiPanel, host].filter(Boolean));
+    body.replaceChildren(...[hint, noteEl, salesNote, auditNote, onEdit ? null : trayHost, aiPanel, host].filter(Boolean));
     async function refreshTray() {
       trayHost.replaceChildren();
       if (onEdit || !tray.length || view !== 'edit') return;

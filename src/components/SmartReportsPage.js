@@ -15,14 +15,15 @@ import { saveBriefing } from '../lib/smartsales/briefing.ts';
 import { openBusinessPractice } from '../lib/smartsalesLinks.js';
 import { addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, thumbDataFromHandoff, withAuditParams, HANDOFF_TYPE } from '../lib/smartreports/handoff.ts';
 import { goTo } from '../lib/routeUrl.js';
+import { auditPageSeed } from '../lib/smartreports/auditPage.ts';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/remix-new-editor/tree/develop/apps/smartreports';
 const SESSION_ENDPOINT = '/.netlify/functions/smartreports-session';
 const REAUTH_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
 const HANDOFF_LIMIT = 10; // direct actions per minute from the frame
-// What this site can open from an audit. Only these are announced to the frame, so it only shows buttons that lead somewhere. Video Pages is not here:
-// this site's picker has no "create from a website" start, so there is nothing to hand a business profile to. The Personalized Image Designer is the thumbnail action.
-export const HOST_ACTIONS = ['practice', 'thumbnail', 'personalize', 'outreach'];
+// What this site can open from an audit. Only these are announced to the frame, so it only shows buttons that lead somewhere. Video Pages opens its picker with the audit's text copy
+// ready (this site's picker has no "create from a website" start, so the copy is seeded into the design the person picks). The Personalized Image Designer is the thumbnail action.
+export const HOST_ACTIONS = ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'];
 
 /**
  * Does what a framed audit asked for: open one studio with the business filled in. Nothing is created, published or sent here; the person decides next.
@@ -42,6 +43,15 @@ export async function runHandoff({ action, payload }, deps = {}) {
   }
   if (action === 'thumbnail') {
     await designer({ source: 'smartreports', personalization: thumbDataFromHandoff(payload) });   // awaited: if the designer cannot load, the caller's error notice shows
+    return '';
+  }
+  if (action === 'video-page') {
+    // The Video Pages picker, opened with no video yet and the audit's copy ready (text only). The person picks a design, adds their own video or picture and presses Save, which makes a
+    // draft: nothing is created, published or sent here. The studio keeps its own checks when a page is saved.
+    const seed = auditPageSeed(payload);
+    if (!seed) return 'This audit has no business name for Video Pages to use.';
+    const openPicker = deps.openVideoPages || (async (o) => (await import('../lib/landingPages/pickerModal.js')).openLandingPagePicker(o));
+    await openPicker({ auditSeed: seed, zIndex: 2200 });
     return '';
   }
   if (action === 'personalize') {

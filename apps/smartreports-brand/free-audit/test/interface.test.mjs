@@ -1,6 +1,7 @@
 // The audit page reads as the eight sections of the product brief, each once, in order, with a jump bar; no card is duplicated and no studio is added.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { Script } from 'node:vm';
 import { describe, it } from 'node:test';
 
 const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
@@ -35,5 +36,14 @@ describe('the eight sections', () => {
     for (const label of ['Create personalized video', 'Practice', 'Create outreach message', 'Create video page', 'Create personalized thumbnail']) assert.ok(app.includes(label), label);
     assert.match(css, /\.jump\s*\{[^}]*position:\s*sticky/); assert.match(css, /@media print\s*\{[^}]*\.jump\s*\{\s*display:\s*none/); assert.match(css, /scroll-margin-top/);
     assert.match(report, /run a market scan/, 'the competitors section points to the existing market scan');
+  });
+});
+
+describe('the page scripts', () => {
+  it('every script the pod serves to the browser is valid JavaScript (a stray apostrophe in one string blanks the whole page)', () => {
+    const dir = new URL('../src/ui/', import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
+    assert.ok(files.length >= 5);
+    for (const f of files) assert.doesNotThrow(() => new Script(readFileSync(new URL(f, dir), 'utf8'), { filename: f }), `${f} parses`);
   });
 });

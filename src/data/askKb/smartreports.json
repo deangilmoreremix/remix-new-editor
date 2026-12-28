@@ -2,14 +2,14 @@
   "id": "smartreports",
   "name": "SmartReports",
   "route": "#/smartreports",
-  "description": "Local business audits: type a business name and get a report on its Google Business Profile, reviews, competitors, website speed, tech stack and social presence, with an optional AI-written summary, exported as PDF, Word, PowerPoint or Excel. Also includes a free site audit that needs no API keys, with Word, PowerPoint and Excel exports, annotated screenshots, an ROI calculator and a personalized video report made in your browser.",
-  "shortDescription": "Audit a local business and export the report.",
-  "fullDescription": "SmartReports (#/smartreports, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the SmartReports service, which runs on its own address (a Beam pod shared with the go.smartvid.app site) and opens on the Audits page. Its own menu has Audits and Settings. It is shown in the SmartVideo look (dark, lime accent) rather than upstream's own light purple one. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it, on both sites.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.\n\nThe free site audit (choose Free site audit in the sidebar) also produces Word, PowerPoint and Excel files, annotated screenshots, an ROI estimate and a Video report: a short MP4 of the audit that your own browser renders and downloads, with an optional voiceover made with your own OpenAI key. The main audit's written narrative also uses your own OpenAI key and is skipped without one.",
+  "description": "Business audits and sales material that need no API keys: enter a business website and get a profile of what the site shows, a comparison with nearby competitors, recommendations with their evidence, six reports (web page, PDF, Word, PowerPoint, Excel), an editable sales proposal with a labelled return illustration, annotated screenshots and a personalized video report made in your browser. A Market scan adds the local competitor map and public-data figures. The original name-based audit with Google and other keys is still there as an option.",
+  "shortDescription": "Audit a business website, compare it with competitors and build the report and proposal.",
+  "fullDescription": "SmartReports (#/smartreports, under Marketing & Outreach in the side menu) helps an agency or freelancer research a business, find what its marketing is missing and present what to sell. It runs on its own address (a Beam pod shared with the go.smartvid.app site), is shown in the SmartVideo look, and its sidebar has Audits, Free site audit, Market scan and Settings.\n\nThe Free site audit needs no API key and no account. Enter a business website (and, if you like, its name, industry, town and radius). The audit reads the site's public pages and public records, runs a real browser pass for speed, phone layout, colour contrast and screenshots, and finds nearby competitors on OpenStreetMap. The report page has eight sections you can jump between: New business audit, Business overview, Competitors, Website and marketing findings, Marketing opportunities, Reports and downloads, Sales proposal and History. Every finding shows where it was seen and when. Anything it could not find or could not check is marked that way, never guessed or scored as zero.\n\nFrom one audit you can download six reports (Comprehensive Business Audit, Competitor Intelligence, Website and Conversion Audit, Marketing Opportunity, 90-Day Marketing Action Plan, Personalized Sales Proposal) as a web page, PDF, Word, PowerPoint or Excel, or all six as one package, with your agency name, contact line, tagline and logo on the covers. You set your own prices, build Good, Better and Best packages and add a return illustration that is labelled hypothetical. The Market scan shows the local competitors, empty areas and an opportunity score from public sources, and its figures feed the competitor and opportunity reports. A Video report makes a short MP4 of the audit in your own browser. An optional Browser AI page can add a plain-words summary using a small model that runs in your browser.\n\nOptional extras: your own OpenAI key from the API settings for a written summary and a voiceover (there is no platform key and no fallback to one), a local model if the operator sets one, and free keys for YouTube, Census, GeoNames, FRED and BLS if the operator adds them. The original name-based audit (Google Business Profile, reviews, PageSpeed and so on) is still in the Audits page and only uses the sources that have a key.\n\nUse this audit opens other SmartVideo studios with the business filled in (Personalized video, outreach message, thumbnail, Video Pages, Practice sales pitch, and the Personalization modal where the host offers them). It only fills in text. Nothing is created, published or sent for you. SmartReports is included with SmartVideo full access: people who have not bought it see an Unlock button. It is open source (AGPL-3.0) and the page links to its source code. There is no separate sign-in: your normal SmartVideo sign-in opens it.",
   "bestFor": "Agencies and freelancers who want a quick, data-backed audit of a local business to use in a pitch or a review.",
   "whenToUse": [
-    "You are pitching a local business and want facts about its profile, reviews and website.",
-    "You want to compare a business with its local competitors.",
-    "You need a report to hand to a client as PDF, Word, PowerPoint or Excel."
+    "You are pitching a local business and want facts about its website, search visibility and competitors without setting up any keys.",
+    "You want a hand-over pack for a client: six reports, a proposal with your own prices, and a short video.",
+    "You want to see which nearby businesses have no website, or how crowded an industry is in a town."
   ],
   "whenToUseAnother": [
     "Use Lead Finder (#/leadfinder) to find local businesses and make a personalized video demo for each.",
@@ -145,18 +145,20 @@
       "explanation": "On a finished audit, Browser AI (optional) appears only if the person running the app has turned it on. It runs a small model inside your own browser tab: one reads the tone of the customer quotes, headlines and description the audit collected, and a text model can reword the audit's own facts into a short summary. Nothing downloads until you press a filled button and confirm the size and where it comes from. Every result is labelled as a model estimate or as written by a model in your browser; it is not a verified finding and never changes a score. A written answer that uses a number, price, address or promise that is not in the audit is thrown away. Nothing goes into your reports unless you press Add to reports, and then it appears in Report 1 under Model estimates (not verified); Remove from reports takes it out. Sentiment needs WebAssembly (most browsers); the text model needs WebGPU and about 4 GB of memory, and the page says if your device cannot run it."
     }
   ],
-  "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",
+  "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose Free site audit, enter the business website, and optionally its name, industry, town and radius, then press Run free audit. 3. Read the eight sections and check the business profile. 4. Download the reports you need, add your agency details and logo first. 5. Set your prices and packages in Sales proposal. 6. Optionally run a Market scan for the town, make a Video report, or use Use this audit to open another studio.",
   "howToSteps": [
-    "Open #/smartreports.",
-    "Choose New audit and enter the business.",
-    "Wait for the report to finish.",
-    "Review the report and download it in the format you need.",
-    "For a quick check that needs no keys, choose Free site audit in the sidebar and enter the business website.",
-    "Open a finished free-audit report to download Word, PowerPoint or Excel, use the ROI card, or choose Video report to render an MP4."
+    "Open #/smartreports and choose Free site audit.",
+    "Enter the business website. Add its name, industry, town and radius if you know them.",
+    "Press Run free audit. You can cancel while it runs.",
+    "Check the business profile, competitors and findings.",
+    "Add your agency name, contact line, tagline and logo, then download the six reports or the package.",
+    "Set your prices and packages in Sales proposal and adjust the return illustration.",
+    "Optionally run a Market scan, make a Video report, or open another studio from Use this audit."
   ],
   "gettingStarted": [
-    "Open Settings > Data Sources first and check which sources show as available; an audit only uses sources that have a key.",
-    "Run one audit on a business you know to see what each section shows."
+    "Run one free audit on a business you know to see what each section shows. No keys are needed.",
+    "Check the business profile before you hand anything to a client: it lists what was found and what was not.",
+    "The Settings page only matters for the original name-based audit and its optional keys."
   ],
   "inputs": [
     "Business name",
@@ -164,13 +166,16 @@
     "Data-source keys in Settings"
   ],
   "requiredInputs": [
-    "Business name"
+    "Business website (for the Free site audit)"
   ],
   "optionalInputs": [
-    "City",
-    "State",
-    "AI provider key for the written narrative",
-    "OpenAI key in the API settings (voiceover and written paragraphs)"
+    "Business name",
+    "Industry",
+    "Town and radius",
+    "Agency name, contact line, tagline and logo",
+    "Your own prices and return-illustration numbers",
+    "Your own OpenAI key in the API settings (summary and voiceover)",
+    "City and state for the original name-based audit"
   ],
   "inputDetails": [
     {
@@ -195,7 +200,13 @@
     "Video report (MP4 or WebM, rendered in your browser)",
     "Market scan report with competitor map, opportunity score and prospect list (CSV)",
     "Business identity, social activity and research-link cards in the free audit",
-    "Search performance summary from a Search Console CSV"
+    "Search performance summary from a Search Console CSV",
+    "Six reports as a web page, PDF, Word, PowerPoint and Excel, and as one package",
+    "Recommendations with evidence and a 90-day plan",
+    "Editable sales proposal with Good, Better and Best packages and a labelled return illustration",
+    "Sales content: discovery questions, pitch, presentation script, objection answers, emails and a video script",
+    "Brand kit detected from the site (web page and JSON)",
+    "Free browser voice script with captions (.srt and .vtt)"
   ],
   "limitations": [
     "Sections whose data-source key is missing are marked unavailable.",
@@ -214,7 +225,9 @@
     "Not built: connecting to Google Search Console, Analytics or YouTube Analytics directly (each needs the client's Google sign-in), Gemini, Groq and OpenRouter as writers, and any data feed from Google Trends, Google Ads Transparency Center or Meta Ad Library (the report only links to them).",
     "Next-step actions open a studio with text only (business name, address, colors, a few facts and recommendations). No screenshot or video file is passed on, and the audit video is rendered in the browser and not hosted, so Video Pages starts from the business address rather than the video.",
     "The browser voice cannot be recorded into the video file (a web page has no access to the browser's speech audio). Use the narrated preview, or the script and captions in an editor, or the OpenAI voiceover for a spoken file.",
-    "The market figures in Reports 2 and 4 come from a Market scan you ran earlier for the same town and industry (matched by what you typed on the audit), so type both on the audit; they are as old as that scan."
+    "The market figures in Reports 2 and 4 come from a Market scan you ran earlier for the same town and industry (matched by what you typed on the audit), so type both on the audit; they are as old as that scan.",
+    "The screenshots and the tour on this guide come from a local test run on a made-up business, not from a live audit.",
+    "SmartReports uses Remotion's free licence by default. Whether its check passes from a live page has not been confirmed, because the sandbox cannot reach the licence service."
   ],
   "limitationDetails": [
     {
@@ -241,6 +254,16 @@
       "limitation": "Browser AI needs the operator to turn it on, and a capable device",
       "impact": "Without the operator's model host setting the page says it is not turned on. Text writing needs WebGPU and about 4 GB of memory; sentiment needs WebAssembly.",
       "workaround": "Ask the person running the app to turn it on, or use the built-in summary and recommendations, which need no model."
+    },
+    {
+      "limitation": "These screenshots and the tour come from a test run",
+      "impact": "They show a made-up business called Acme Plumbing, audited on a local test site with stand-in public data. The tour is a slide show of those screenshots with captions and no sound. The buttons under Use this audit were shown with the host's answer simulated in the page. A real audit of a real site will look different.",
+      "workaround": "Run a free audit on a business you know to see real output. Nothing needs a key."
+    },
+    {
+      "limitation": "The free browser voice is not recorded into the video",
+      "impact": "A web page cannot capture the browser's speech audio, so the downloaded video stays silent unless you add the OpenAI voiceover.",
+      "workaround": "Use the narrated preview, or download the script and captions (.srt or .vtt) and use them in an editor."
     }
   ],
   "troubleshooting": [
@@ -369,9 +392,10 @@
     "How long an audit takes on the live deployment.",
     "How the free site audit behaves on real client sites from the live deployment (checked here only against local test sites).",
     "How the exports, the annotated screenshots and the video report behave on real client sites on the live deployment (tested here against local sites and fixtures only).",
-    "Whether the live Remotion license key and its usage metering work on the live deployment.",
     "Which market-context keys (YouTube, Census, GeoNames, FRED, BLS) are set on the live deployment, and what they return for real businesses.",
-    "How the market scan and the new public-data lookups behave on the live deployment and for real towns (tested here only against fixtures, because the sandbox cannot reach the public services)."
+    "How the market scan and the new public-data lookups behave on the live deployment and for real towns (tested here only against fixtures, because the sandbox cannot reach the public services).",
+    "Whether Remotion's free-licence check passes from a live page (the test sandbox cannot reach the licence service).",
+    "Real Clerk sign-in handoff on the live sites, the Beam pod itself and live public APIs (checked here only against local fixtures)."
   ],
   "sourceFiles": [
     "src/components/SmartReportsPage.js",
@@ -414,8 +438,8 @@
   ],
   "verification": {
     "status": "tested-locally",
-    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme.\n\nNot tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in. The free site audit was run in Chromium behind the real gateway against local fixture sites (sidebar entry, refused private addresses, full audit, history, reload, print layout, a hostile site, mobile width) and its 91 tests pass.\n\nIts browser layer (screenshots, Lighthouse, color contrast) was run through the real gateway with Chromium, including with the worker as a separate user with an empty environment. It was not run against real internet sites, and the Chromium that the container image installs could not be built here.\n\nThe later additions were checked the same way: the Word, PowerPoint and Excel exports re-opened with their libraries and LibreOffice, annotated screenshots viewed, the video report rendered to a real H.264 MP4 (with and without a voiceover, AAC audio checked) in headless Chromium through the real gateway, and the per-person OpenAI key run end to end against a stand-in OpenAI server through the real gateway and a patched production build of the vendored app (two people's audits used their own keys, the pod's own key was never used).\n\nNot tested: real OpenAI, YouTube, Census, GeoNames, FRED or BLS calls, Safari and Firefox video rendering, the Remotion license key and its usage metering, the container image build, Beam, and a real SmartVideo sign-in.",
-    "verifiedAt": "2026-12-16",
+    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme.\n\nNot tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in. The free site audit was run in Chromium behind the real gateway against local fixture sites (sidebar entry, refused private addresses, full audit, history, reload, print layout, a hostile site, mobile width) and its 91 tests pass.\n\nIts browser layer (screenshots, Lighthouse, color contrast) was run through the real gateway with Chromium, including with the worker as a separate user with an empty environment. It was not run against real internet sites, and the Chromium that the container image installs could not be built here.\n\nThe later additions were checked the same way: the Word, PowerPoint and Excel exports re-opened with their libraries and LibreOffice, annotated screenshots viewed, the video report rendered to a real H.264 MP4 (with and without a voiceover, AAC audio checked) in headless Chromium through the real gateway, and the per-person OpenAI key run end to end against a stand-in OpenAI server through the real gateway and a patched production build of the vendored app (two people's audits used their own keys, the pod's own key was never used).\n\nNot tested: real OpenAI, YouTube, Census, GeoNames, FRED or BLS calls, Safari and Firefox video rendering, the Remotion license key and its usage metering, the container image build, Beam, and a real SmartVideo sign-in.\n\nAdded in the later build, all run in Chromium behind the real gateway against local fixture sites and fake public services: the new business audit form and business profile, the eight-section page, competitor comparison including speed and phone layout, recommendations and the 90-day plan, the six reports with PDF, the agency logo on the covers, the sales proposal with packages and a return illustration, sales content, Use this audit buttons, the brand kit, the free browser voice script and captions, and the optional Browser AI page (with a stand-in model host).\n\nThe screenshots and the tour video on this guide are from that local run, on a made-up business called Acme Plumbing. Its web addresses were replaced with .example names in the images. The Use this audit buttons were shown with the host's answer simulated in the page, because the test gateway only accepts https host origins. The tour is a slide show of those screenshots with captions, with no sound.",
+    "verifiedAt": "2026-12-28",
     "verifiedBy": "Claude Code"
   }
 }

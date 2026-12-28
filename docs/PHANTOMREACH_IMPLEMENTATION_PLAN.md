@@ -614,8 +614,8 @@ All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both r
 | Per-finding source page and fetch time | **Done** | 21.3 |
 | Editable recommendations and service names | **Done** | 21.4 |
 | Browser AI (Transformers.js, WebLLM) | **Built** (sentiment run for real; text writing run with a stand-in) | Section 22 |
-| Remaining studio handoffs, interactive audit page | **Not built** | Next wave |
-| Demo page refresh and deep-dive video | **Not built** | Next wave |
+| Remaining studio handoffs, interactive audit page | **Interactive audit page built (section 23.2); the other handoffs stay out on purpose (23.3)** | Section 23 |
+| Demo page refresh and deep-dive video | **Built from a local fixture run (section 23.4)** | Section 23 |
 
 ### 21.2 Real PDF downloads
 
@@ -689,3 +689,78 @@ All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both r
 - **Real WebLLM was not run.** This sandbox has no WebGPU adapter, and the model library address for text writing is the operator's to supply. The built WebLLM file does import in Chromium and exposes its loader; text generation was exercised with a stand-in engine that follows the same interface. Download progress and cancel for text models were also stand-in only.
 - **Other limits:** a library cannot always abort a download in flight, so *Cancel* stops waiting, throws the result away and frees the model; a download may finish in the background and is then disposed. Hugging Face redirects downloads to a CDN under another name, so `BROWSER_AI_MODEL_HOST` needs `https://*.hf.co` as well, or (better) your own mirror; the local stand-in host used here does not redirect, so the redirect case was not run for real. Memory use and speed on real customer devices were not measured. The first real download of each model is large (69 MB, 290 MB, 207 MB).
 - **Not verified:** the usual list (Docker build of the new stage, Beam, the Netlify proxy, a real Clerk sign-in, live public and keyed APIs, Safari and Firefox video, Word and PowerPoint in real Office, OpenHiggsBolt's full `next build`).
+
+## 23. Final wave: audit page in Video Pages, handoff decisions, demo page and tour video, final status
+
+All of this is on the gap branch `claude/smartreports-gaps-1798448384` in both repos (no pull request opened). The same brand folder is in both repos.
+
+### 23.1 Final status
+
+| Item | Status |
+|---|---|
+| Task 01 audit | **Done** |
+| Task 02 discovery and profile | **Done** (fixtures). Own crawler, colour, feed and map code instead of Scrapling, Color Thief and RSS Parser. |
+| Task 03 website and marketing analysis | **Done** (fixtures). Own checks instead of Linkinator, Natural and Transformers.js text analysis. |
+| Task 04 recommendations | **Done** for rules, a local model, a person's own key and (optional, off by default) Browser AI. Text writing in the browser was run with a stand-in model only. |
+| Task 05 six reports | **Done**, with a real PDF. SVG charts instead of Chart.js; PDF comes from the pod's Chromium instead of React PDF. |
+| Task 06 proposal, ROI, sales content | **Done** |
+| Task 07 SmartVideo handoffs | **Done as thin links** (23.2 and 23.3). Not built: the media handoffs listed in 23.3. |
+| Gaps A, B, C and the review waves | **Done** (sections 15 to 22) |
+| Demo page and tour video | **Built from a local fixture run** (23.4) |
+
+### 23.2 Gap 1: the audit as an interactive Video Page
+
+**Gap:** OpenHiggsBolt could open Video Pages for the business website, and remix had no Video Pages action because its picker has no "create from a website" start.
+
+**Existing functionality reused:** the Video Pages picker and its Puck blocks (`Hero`, `TextBlock`), `createPage`, `sanitizePuck`, the shared handoff channel and the `video-page` action.
+
+**New functionality:**
+- `auditPageSeed` (same file in both repos, `src/lib/smartreports/auditPage.ts`) turns the handoff record into page copy: an eyebrow, headline, sub-headline, bullets, the site's own call to action as the button, a "Found on your website" section with where and when each fact was seen, recommendations, recommended services and, only when a proposal was saved with prices, package options. Website text is cleaned of template tokens and control characters. No business name means nothing is offered.
+- `applyAuditSeedToPuck` fills the first block that has a headline and inserts text blocks after it. It copies the data and never changes the original.
+- **OpenHiggsBolt:** the picker accepts an `auditSeed` on the open event, shows a notice, and applies it when a design is chosen.
+- **Remix:** `openLandingPagePicker({ auditSeed })` applies it the same way and shows a note. `SmartReportsPage.js` now announces `video-page` to the pod.
+
+**Credentials:** none. Nothing is created, published or sent until the person presses Save, and Save makes a draft. Save needs the person's own https video, exactly as before. Recommendations are labelled suggestions in the page note.
+
+**Tests:** OpenHiggsBolt `audit-page.vitest.test.ts` (7), host-listener and picker-modal additions; remix `auditPage.test.ts`, `SmartReportsHandoff.test.js` and `pickerModal.test.js` additions. A new test parses every script in `free-audit/src/ui` (an apostrophe in a pod card once blanked the whole page).
+
+### 23.3 Gap 2: handoffs that stay out, and why
+
+- **Personalization modal media.** The modal opens with text only. A picture or video would have to be hosted by something, and nothing hosts the pod's files. The person adds their own media there.
+- **Video Outreach contact fields.** The contact has no first name, last name or job title, because the audit does not know them and must not guess. The person fills them in.
+- **The audit's MP4.** It is rendered in the person's browser and never stored, so it cannot be passed to another studio.
+- **Image designer.** Covered by the thumbnail action; no extra code.
+- **Smart Speech.** Reached only through the modal, with the site's call to action and offer as speech lines.
+The pod's page never offers an action the host has not announced, so none of these appear as buttons.
+
+### 23.4 Gaps 3 and 4: demo page and tour video
+
+- **Screenshots:** 21 images (1440x900 webp) in `public/guides/smartreports/`, all from a local run on a made-up business (Acme Plumbing). Addresses in the images were replaced with `.example` names. The guide data (`guideScreenshots.json`, `askKb/smartreports.json`, `demoSteps.json`) now covers the eight sections, profile, competitors with speed and phone layout, recommendations and the 90-day plan, six reports and downloads, agency logo, proposal and return illustration, Use this audit, market scan in the reports, free browser voice, brand kit, Browser AI and the marketing package.
+- **Tour:** `tour.mp4` (H.264, 70 seconds, under 1 MB) is a slide show of those screenshots with captions in `captions.vtt` and no sound, replacing the old captions about the original Google-key audit. Every frame carries a "Demo on a made-up business" label.
+- **Honesty notes in the guide:** the guide's limitations table says the screenshots and tour are from a test run, and that the free browser voice cannot be recorded into the video.
+- **The Use this audit screenshot** shows the host buttons with the host's answer simulated in the page, because the test gateway only accepts https host origins.
+
+### 23.5 Checks run and what is not verified
+
+- Free-audit 602/602 and gateway 43/43 in both repos; OpenHiggsBolt vitest (handoffs, Video Pages, landing pages) 139 files and 3768 tests pass; `tsc` shows only the four existing errors in files this work did not touch.
+- Remix: handoff, picker, directory and guide tests pass; `npm run lint` (with `check:docs`) exits 0; `npm run build` exits 0 and the built guide page lists the new screenshots and the tour.
+- Chromium through the real gateway against local fixture sites, for every screenshot.
+- Not verified: Docker, Beam, the Netlify proxy, a real Clerk handoff, live APIs (including OpenStreetMap and real competitor sites), Safari and Firefox video, Word and PowerPoint in real Office or Keynote, real models and WebGPU, OpenHiggsBolt's full `next build`, the real Video Pages and Personalization studios with real accounts, and Remotion's free-licence check from a live page. `verify:smartreports` needs a clone of upstream and was not run here.
+
+### 23.6 The 13-step test as it stands
+
+| # | Step | Result |
+|---|---|---|
+| 1 to 9 | Website, profile, competitors, analysis, weaknesses, services, six reports, proposal, prices and return assumptions | **Verified on fixtures** |
+| 10 | Personalized audit video | **Partly:** the MP4 renders in the person's browser; it is not passed on to another studio (23.3). |
+| 11 | Interactive Video Page | **Built in both repos** as text only, a draft, needing the person's own video (23.2). |
+| 12 | Outreach message | **Verified in the pod;** the business is added to the Video Outreach draft as a prospect. The message text is not copied. |
+| 13 | SmartSales practice scenario | **Verified up to the handoff.** |
+
+### 23.7 Known limitations, in one list
+
+- Everything ran against local fixtures. Nothing ran against live public services, a deployed pod, or real accounts.
+- Competitor comparison covers only competitors with a website on OpenStreetMap, and coverage varies by area.
+- Impact, effort and priority of recommendations are estimates from fixed tables. Model-written text is labelled as such and cannot be proven true.
+- Reports and saved keys in the original upstream audit are shared by everyone who can open SmartReports on both sites.
+- The free browser voice cannot be recorded into the MP4.

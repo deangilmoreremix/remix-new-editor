@@ -1315,7 +1315,7 @@ Warm up mailboxes, send cold email sequences and handle replies.
 
 Route `#/smartreports` · public guide `/studios/smartreports` · 25 features
 
-Audit a local business and export the report.
+Audit a business website, compare it with competitors and build the report and proposal.
 
 **Best for:** Agencies and freelancers who want a quick, data-backed audit of a local business to use in a pitch or a review.
 
