@@ -15,6 +15,8 @@ import { TEMPLATES, getTemplate, sanitizeConfig, defaultConfig, applyTemplate, s
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { AFTER_SUBMIT_OPTIONS } from '../lib/landingPages/afterSubmit.js';
 import { contactLabel } from '../lib/landingPages/csv.js';
+import { applyVariantToPuck, posterForVariant, previewVariantFor } from '../lib/landingPages/enhance/variants.js';
+import { applyOfferWindows } from '../lib/landingPages/enhance/offerWindow.js';
 import { sampleSections } from '../lib/landingPages/sampleContent.js';
 import { ownPages } from '../lib/outreach/landingPage.js';
 import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
@@ -544,19 +546,47 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       const asOpt = (v, l) => { const o = el('option', '', l); o.value = v; asSel.appendChild(o); };
       asOpt('sample', 'Preview as: Ann at Acme (sample)');
       asOpt('none', 'Preview as: nobody (shows fallbacks)');
+      // "Show this prospect's own page": read-only, built by the same applyVariantToPuck + previewVariantFor the public link uses, so the video,
+      // thumbnail, logo, products and offer equal the published page. The editor stays mounted (hidden), so nothing unsaved is lost.
+      const asFields = new Map();
+      const viewHost = el('div', 'rounded-2xl border border-white/10 overflow-auto bg-white'); viewHost.style.height = '78vh'; viewHost.style.display = 'none'; viewHost.dataset.prospectPreview = '';
+      const viewLabel = el('label', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); viewLabel.dataset.prospectViewToggle = '';
+      const viewBox = el('input'); viewBox.type = 'checkbox'; viewBox.disabled = true; viewBox.setAttribute('aria-label', "Show this prospect's own page");
+      const viewNote = el('span', 'text-white/40', 'Pick a contact in Preview as to see their own page.');
+      viewLabel.append(viewBox, el('span', '', "Show this prospect's own page (their video, thumbnail, logo, products and offer)"), viewNote);
+      let viewHandle = null;
+      const stopView = () => { try { viewHandle?.destroy(); } catch { /* ignore */ } viewHandle = null; viewHost.replaceChildren(); viewHost.style.display = 'none'; host.style.display = ''; };
+      const syncView = async () => {
+        const fields = asFields.get(asSel.value);
+        const variant = fields ? previewVariantFor(fields, current.config) : null;
+        viewBox.disabled = !variant;
+        viewNote.textContent = !fields ? 'Pick a contact in Preview as to see their own page.' : variant ? 'Read-only: exactly what their personal link shows. Switch it off to edit.' : 'This prospect has no approved personal page yet (prepare and save it in Personal links), so the standard page is shown.';
+        if (!variant || !viewBox.checked) { viewBox.checked = viewBox.checked && !!variant; stopView(); return; }
+        try { viewHandle?.destroy(); } catch { /* ignore */ }
+        const { mountEditablePage } = await import('../lib/landingPages/editor/mount.jsx');
+        const { businessProfile: _p, imports: _i, ...publicConfig } = current.config || {};
+        const data = applyOfferWindows(applyVariantToPuck(current.config.editor, variant).data, Date.now());
+        viewHost.replaceChildren(); const inner = el('div'); viewHost.appendChild(inner);
+        viewHandle = mountEditablePage(inner, { page: { ...current, poster_url: posterForVariant(current.poster_url, variant), config: publicConfig }, data, tokens: editorTokens, handlers: {}, preview: true, personalLink: true });
+        host.style.display = 'none'; viewHost.style.display = '';
+      };
+      viewBox.addEventListener('change', () => { void syncView(); });
       asSel.addEventListener('change', () => {
         editorTokens = asSel.value === 'sample' ? SAMPLE_TOKENS : asSel.value === 'none' ? {} : (asTokens.get(asSel.value) || {});
         if (mountPageEditorFn) mountEditor(current.config.editor);
+        void syncView();
       });
       ownerClient().then((c) => listContacts(c, current.id)).then((rows) => {
         rows.slice(0, 200).forEach((r) => {
           const tk = {};
           PUBLIC_TOKEN_KEYS.forEach((k) => { if (r.fields?.[k]) tk[k] = String(r.fields[k]); });
           asTokens.set(r.id, tk);
+          asFields.set(r.id, r.fields || {});
           asOpt(r.id, `Preview as: ${contactLabel(r)}`);
         });
       }).catch(() => { /* no contacts yet, or not signed in: the sample still works */ });
       bar.append(asSel);
+      bar.append(viewLabel);
       // The page's own video or picture and its poster (what the viewer shows before it plays): change them without starting over.
       const media = el('details', 'rounded-xl border border-white/10 bg-white/5 text-xs text-secondary');
       media.dataset.pageMedia = '';
@@ -634,7 +664,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         ownerId: () => getClerkUserId() || null,
         say: (m) => showToast(m, 'info', 2500),
       });
-      box.append(bar, media, profileBox, tools, host);
+      box.append(bar, media, profileBox, tools, host, viewHost);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');
       danger.type = 'button';
       danger.addEventListener('click', async () => {
