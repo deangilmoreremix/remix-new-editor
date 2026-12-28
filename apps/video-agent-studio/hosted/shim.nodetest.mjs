@@ -33,6 +33,7 @@ function browser({ answer = () => json({}), framed = true } = {}) {
     static isConfigSupported() { return 'supported'; }
     state = 'unconfigured';
     configure() { this.state = 'configured'; }
+    encode() {}
     close() { this.state = 'closed'; }
   }
 
@@ -246,6 +247,24 @@ test('an export rendered in the browser is busy while its encoder is open', asyn
   await tick();
   assert.deepEqual(busy(), [true, false, true, false]);
   assert.equal(timers.size, 0);
+});
+
+test('an encoder left open is busy only for a while after its last frame', async () => {
+  const { window, busy, tick, timers, advance } = browser();
+  const encoder = new window.VideoEncoder({});
+  encoder.configure({});
+  for (let minute = 0; minute < 20; minute += 1) {
+    advance(60_000);
+    encoder.encode({}, {});
+    await tick();
+  }
+  assert.deepEqual(busy(), [true]);
+  advance(5 * 60_000 + 1);
+  await tick();
+  assert.deepEqual(busy(), [true, false]);
+  assert.equal(timers.size, 0);
+  encoder.encode({}, {}); // it was only slow
+  assert.deepEqual(busy(), [true, false, true]);
 });
 
 test('an upload is busy while it is in flight, by fetch', async () => {

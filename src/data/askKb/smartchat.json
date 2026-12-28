@@ -10,8 +10,7 @@
     "You want an AI agent to do the first cut and you will refine it by hand.",
     "You need a real multi-track timeline, not only a prompt box.",
     "You want captions or a transcript you can edit.",
-    "You want to add titles, transitions and effects from a library.",
-    "You want to connect your own coding agent to the editor through MCP."
+    "You want to add titles, transitions and effects from a library."
   ],
   "whenToUseAnother": [
     "To turn a prompt into a motion-graphics animation, use Animation Agent.",
@@ -30,7 +29,6 @@
     "Semantic search across your media.",
     "Version history, undo and redo, and review comments.",
     "Export MP4 and an export history.",
-    "External agents (MCP): connect Claude Code, Codex or Cursor to edit the same project.",
     "Skins: SmartChat is the default look; other skins are in the brush menu.",
     "Keyboard shortcuts you can rebind.",
     "Product library: save a product once with reusable selling points and photos, and reuse it in other projects.",
@@ -83,13 +81,6 @@
       "explanation": "Export MP4 in the top right renders the project. The history icon lists earlier exports.",
       "whyToUse": "Get the finished video out of the editor.",
       "inputRequired": "A project with at least one clip."
-    },
-    {
-      "feature": "External agents (MCP)",
-      "explanation": "The plug icon in the top bar shows how to connect an outside coding agent to this editor so it uses the same editing tools as the built-in agent.",
-      "whyToUse": "Use the agent you already work with.",
-      "inputRequired": "A running SmartChat editor and the agent's MCP setup.",
-      "restrictions": "Not available on the hosted site: an outside agent cannot sign in to the editor."
     },
     {
       "feature": "Product library",
@@ -233,8 +224,7 @@
   "optionalInputs": [
     "Model provider for the built-in agent",
     "Transcription provider",
-    "Voice, music and image generation providers",
-    "External agent over MCP"
+    "Voice, music and image generation providers"
   ],
   "inputDetails": [
     {
@@ -254,8 +244,7 @@
   ],
   "generationModes": [
     "Agent-driven edit",
-    "Manual timeline edit",
-    "External agent over MCP"
+    "Manual timeline edit"
   ],
   "modeExplanations": [
     {
@@ -267,11 +256,6 @@
       "mode": "Manual timeline edit",
       "description": "Use the timeline tools (selection, trim, slip, rate stretch, blade, pen) yourself.",
       "useCase": "Precise adjustments after the agent's pass."
-    },
-    {
-      "mode": "External agent over MCP",
-      "description": "Connect your own coding agent through the plug icon; it uses the same editing tools as the built-in agent.",
-      "useCase": "Working with the agent you already use."
     }
   ],
   "modelCapabilities": "SmartChat does not ship its own model. The built-in agent uses the model provider you configure in Settings. Generation of images, voice, video, music and sound effects, and transcription, each need their own provider to be set up; until then the chat shows 'These capabilities are not configured' and lists what is unavailable.",
@@ -287,9 +271,9 @@
     "Projects live in the editor's own storage under your account, not in your SmartVideo Library. Each user has 1 GB.",
     "SmartChat does not use your SmartVideo credits or saved keys.",
     "The editor pauses after 5 minutes in a hidden tab or 15 minutes without input, but not while an export or upload is running.",
-    "Only a few people can use it at once. When it is full the page says 'The editor is busy, try again in a few minutes'.",
+    "One person can use it at a time. While someone else has it open, the page says 'The editor is busy, try again in a few minutes'.",
     "One export or render runs at a time across all users.",
-    "On the hosted site, an outside coding agent on your computer cannot connect to the editor."
+    "An outside coding agent (such as Claude Code, Codex or Cursor) cannot connect to the editor. The plug icon in the top bar describes that, but it does not work here."
   ],
   "limitationDetails": [
     {
@@ -324,8 +308,8 @@
     },
     {
       "limitation": "The editor is busy",
-      "impact": "Other people are using all the places.",
-      "workaround": "Open SmartChat again in a few minutes."
+      "impact": "Someone else is using it: one person can use the editor at a time.",
+      "workaround": "Try again in a few minutes. It is free 5 minutes after the other person has stopped."
     }
   ],
   "troubleshooting": [
@@ -500,7 +484,6 @@
   "glossary": {
     "Agent": "The chat assistant that edits your project.",
     "Starter": "A ready-made agent workflow you can pick.",
-    "MCP": "A way for an outside coding agent to use the editor's tools.",
     "Skin": "A color theme for the editor.",
     "Timeline": "The strip at the bottom where clips, titles and sounds are arranged in time.",
     "My Media": "The pool of files you have added to the project.",

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { readConfig, start } from './main.mjs';
+import { editorCommand } from './pool.mjs';
+import { readConfig, selfTest, start } from './main.mjs';
 import { signSession } from './token.mjs';
 import { openUsers } from './users.mjs';
 
@@ -57,6 +58,7 @@ const get = (port, path, headers) => new Promise((resolve, reject) => {
 describe('start and stop', asRoot, () => {
   const rootDir = (t) => {
     const base = mkdtempSync(join(tmpdir(), 'sc-main-'));
+    chmodSync(base, 0o755); // user IDs pass through it to the data
     t.after(() => rmSync(base, { recursive: true, force: true }));
     return join(base, 'root');
   };
@@ -95,6 +97,51 @@ describe('start and stop', asRoot, () => {
     assert.match(logged.mock.calls[0].arguments.join(' '), /rm timed out/);
   });
 
+  it('checks before it serves that one user ID cannot read another\'s files, and leaves nothing behind', async (t) => {
+    const dataRoot = rootDir(t);
+    const running = await start({ ...readConfig(ENV), dataRoot }, { port: 0 });
+    await running.stop();
+    assert.deepEqual(readdirSync(dataRoot).sort(), ['unassigned', 'users']);
+    // Every way in which the server could fail to keep users apart must stop it.
+    const asRootInstead = (_uid, args) => [args[0], args.slice(1)];
+    const alwaysFirst = (uid, args) => editorCommand(Math.min(uid, 19_998), args);
+    const withGroups = (uid, args) => ['/usr/bin/setpriv', [`--reuid=${uid}`, `--regid=${uid}`, '--groups=0', '--', ...args]];
+    const cannotRun = () => ['/nowhere/setpriv', []];
+    for (const command of [asRootInstead, alwaysFirst, withGroups, cannotRun]) {
+      await assert.rejects(selfTest(dataRoot, { command }), /self-test/, command.name);
+      await assert.rejects(start({ ...readConfig(ENV), dataRoot }, { port: 0, test: (root) => selfTest(root, { command }) }), /self-test/);
+      assert.ok(!existsSync(join(dataRoot, 'self-test')));
+    }
+    // A disk that keeps neither owners nor modes.
+    await assert.rejects(selfTest(dataRoot, { chown: () => {} }), /self-test/);
+    await assert.rejects(selfTest(dataRoot, { modes: { folder: 0o755, file: 0o644 } }), /self-test/);
+  });
+
+  it('stops an editor that fills the disk, and lets its user back in', { timeout: 30_000 }, async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const MIB = 1024 ** 2;
+    let data = 10 * MIB;
+    const started = [];
+    const spawn = async (user) => {
+      let end;
+      const down = new Promise((resolve) => { end = resolve; });
+      started.push({ user, killed: false });
+      const mine = started.at(-1);
+      return { port: 9, secret: 'e', down, exited: down.then(() => true), kill() { mine.killed = true; end(); } };
+    };
+    const running = await start({ ...readConfig(ENV), dataRoot: rootDir(t) },
+      { port: 0, spawn, disk: { usage: async () => ({ data, tmp: 0 }), tickMs: 5, measureMs: 5 } });
+    t.after(() => running.stop());
+    const open = () => get(running.gate.address().port, '/', { cookie: `sc_session=${signSession('alice', SECRET, 'https://cut.test')}` });
+    await open();
+    data = 2048 * MIB;
+    while (!started[0].killed) await new Promise((resolve) => setTimeout(resolve, 5));
+    await open(); // over the quota, and in again
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(started.length, 2);
+    assert.equal(started[1].killed, false);
+  });
+
   for (const signal of ['SIGTERM', 'SIGINT']) {
     it(`stops every editor and exits on ${signal}`, { timeout: 20_000 }, async (t) => {
       const script = `
@@ -103,7 +150,7 @@ describe('start and stop', asRoot, () => {
           let end;
           const down = new Promise((resolve) => { end = resolve; });
           console.log('started', publicOrigin);
-          return { port: 9, secret: 'e', down, exited: down, kill() { console.log('killed'); setTimeout(end, 50); } };
+          return { port: 9, secret: 'e', down, exited: down.then(() => true), kill() { console.log('killed'); setTimeout(end, 50); } };
         };
         const running = await run(process.env, { port: 0, spawn });
         console.log('port', running.gate.address().port);
@@ -117,7 +164,7 @@ describe('start and stop', asRoot, () => {
       while (!/^port \d+$/m.test(out)) await once(child.stdout, 'data');
       const port = Number(/^port (\d+)$/m.exec(out)[1]);
       // Nothing listens on the fake editor's port, so the answer is 502; the editor was started all the same.
-      assert.equal(await get(port, '/', { cookie: `sc_session=${signSession('alice', SECRET)}` }), 502);
+      assert.equal(await get(port, '/', { cookie: `sc_session=${signSession('alice', SECRET, 'https://cut.test')}` }), 502);
       child.kill(signal);
       const [code] = await once(child, 'close');
       assert.equal(code, 0);

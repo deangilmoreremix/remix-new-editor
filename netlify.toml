@@ -73,6 +73,7 @@
     # Next.js app. DENY blocked every embed and produced the browser
     # "This content is blocked" page on every deploy.
     # frame-src: the Beam apps framed by the shell (SmartReports, SmartSales, SmartCut).
+    # The SmartCut one must be the origin of SMARTCUT_URL (Netlify) and SMARTCUT_PUBLIC_ORIGIN (Beam).
     # Use the stable -latest- address where possible: per-version ones change on redeploy.
     Content-Security-Policy = "frame-ancestors 'self' https://smartvid.app https://www.smartvid.app https://ai-vfx.smartvid.app https://teal-puffpuff-ce9767.netlify.app; frame-src 'self' https://b6f1eeea-ce34-4200-a56d-b988b318bb38-3000.app.beam.cloud https://smartvideo-smartsales-ai-4b15d30-latest-80.app.beam.cloud https://smartchat-remix-9a261f4-latest-5199.app.beam.cloud"
     X-Content-Type-Options = "nosniff"

@@ -4,6 +4,8 @@ function smartcutShim(window, { user, siteOrigins }) {
   const { location, document } = window;
   const INPUT_EVERY_MS = 30_000;
   const POLL_MS = 10_000;
+  // An encoder that gets no frame for this long is taken for one that was never closed.
+  const ENCODER_IDLE_MS = 5 * 60_000;
 
   const tell = (message) => {
     if (!window.parent || window.parent === window) return;
@@ -25,12 +27,14 @@ function smartcutShim(window, { user, siteOrigins }) {
   // Exports and uploads: requests still in flight, server render jobs, and encoders of an export rendered here in the browser.
   const pending = new Set();
   const jobs = new Set();
-  const encoders = new Set();
+  const encoders = new Map(); // encoder -> when it was last used
   let busy = false;
   let timer = null;
   const update = () => {
-    for (const encoder of encoders) if (encoder.state === 'closed') encoders.delete(encoder);
-    const now = pending.size > 0 || jobs.size > 0 || [...encoders].some((encoder) => encoder.state === 'configured');
+    for (const [encoder, usedAt] of encoders) {
+      if (encoder.state === 'closed' || window.Date.now() - usedAt > ENCODER_IDLE_MS) encoders.delete(encoder);
+    }
+    const now = pending.size > 0 || jobs.size > 0 || [...encoders.keys()].some((encoder) => encoder.state === 'configured');
     if (now !== busy) {
       busy = now;
       tell({ type: 'smartcut.busy', busy });
@@ -182,13 +186,21 @@ function smartcutShim(window, { user, siteOrigins }) {
   window.VideoEncoder = class VideoEncoder extends Encoder {
     constructor(init) {
       super(init);
-      encoders.add(this);
+      encoders.set(this, window.Date.now());
       update();
     }
 
     configure(config) {
       super.configure(config);
+      encoders.set(this, window.Date.now());
       update();
+    }
+
+    encode(frame, options) {
+      super.encode(frame, options);
+      const known = encoders.has(this);
+      encoders.set(this, window.Date.now());
+      if (!known) update();
     }
 
     close() {

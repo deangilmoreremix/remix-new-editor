@@ -12,7 +12,7 @@ import { BusyError, createPool, editorEnv, processesOf, reap, spawnEditor } from
 import { userKey } from './token.mjs';
 
 describe('the pool', () => {
-  let spawned, clock, pool, failNext, slowReap, hang;
+  let spawned, clock, pool, failNext, stuckStart, slowReap, hang;
 
   // A fake editor process: `die()` is a crash, `kill()` is the pool stopping it. Either ends the process (`down`) at once; `exited`
   // follows when the reap is done, which with `slowReap` is when the test calls `reaped()`.
@@ -22,12 +22,12 @@ describe('the pool', () => {
       down: new Promise((resolve) => { down = resolve; }), exited: new Promise((resolve) => { reaped = resolve; }) };
     const slow = slowReap;
     editor.reaped = reaped;
-    editor.die = () => { down(); if (!slow) reaped(); };
+    editor.die = () => { down(); if (!slow) reaped(true); };
     editor.kill = () => { editor.killed += 1; editor.die(); };
     spawned.push(editor);
     if (hang) await new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
     await sleep(5);
-    if (failNext) { failNext = false; throw new Error('did not start'); }
+    if (failNext) { failNext = false; throw Object.assign(new Error('did not start'), { stuck: stuckStart }); }
     return editor;
   };
   // Whether `promise` has settled by now.
@@ -44,6 +44,7 @@ describe('the pool', () => {
     spawned = [];
     clock = 0;
     failNext = false;
+    stuckStart = false;
     slowReap = false;
     hang = false;
     pool = make();
@@ -156,7 +157,7 @@ describe('the pool', () => {
     const other = pool.acquire('b');
     assert.equal(await settled(other), false);
     assert.equal(spawned.length, 1);
-    spawned[0].reaped();
+    spawned[0].reaped(true);
     assert.equal((await other).port, 4001);
   });
 
@@ -170,7 +171,7 @@ describe('the pool', () => {
       const reopened = [pool.acquire(end), pool.acquire(end)];
       assert.equal(await settled(reopened[0]), false, end);
       assert.equal(spawned.at(-1), old, end);
-      old.reaped();
+      old.reaped(true);
       const [one, two] = await Promise.all(reopened);
       assert.notEqual(one.port, first.port, end);
       assert.equal(one.port, two.port, end);
@@ -185,7 +186,7 @@ describe('the pool', () => {
     await pool.acquire('a');
     const stopped = pool.stopAll();
     assert.equal(await settled(stopped), false);
-    spawned[0].reaped();
+    spawned[0].reaped(true);
     await stopped;
   });
 
@@ -249,6 +250,50 @@ describe('the pool', () => {
     pool.release(userKey('nobody'));
   });
 
+  it('keeps the slot from everyone while processes of its last user may still run', async () => {
+    for (const how of ['after its end', 'after a failed start']) {
+      let clear = false;
+      const tried = [];
+      const p = make({ max: 1, reapAgain: async (user) => { tried.push(user.key); return clear; } });
+      slowReap = true;
+      let waiting;
+      if (how === 'after its end') {
+        const { key } = await p.acquire('a');
+        p.release(key);
+        waiting = p.acquire('b');
+        spawned.at(-1).reaped(false);
+      } else {
+        failNext = true;
+        stuckStart = true;
+        await assert.rejects(p.acquire('a'), /did not start/);
+        waiting = p.acquire('b');
+      }
+      const before = spawned.length;
+      await assert.rejects(waiting, BusyError, how);
+      await assert.rejects(p.acquire('a'), BusyError);
+      p.sweep();
+      await sleep(5);
+      await assert.rejects(p.acquire('b'), BusyError);
+      assert.ok(tried.length >= 1);
+      assert.ok(tried.every((key) => key === userKey('a')));
+      clear = true;
+      p.sweep();
+      await sleep(5);
+      slowReap = false;
+      await p.acquire('b');
+      assert.equal(spawned.length, before + 1);
+      await p.stopAll();
+    }
+  });
+
+  it('stopAll does not wait for processes that cannot be killed', async () => {
+    slowReap = true;
+    const { key } = await pool.acquire('a');
+    pool.release(key);
+    spawned[0].reaped(false);
+    await pool.stopAll();
+  });
+
   it('stopAll stops every editor, held or starting', async () => {
     const { key } = await pool.acquire('a');
     pool.hold(key);
@@ -279,6 +324,7 @@ describe('the editor environment', () => {
         OPENCHATCUT_SETTINGS_FILE: '/data/users/k/settings.env',
         OPENCHATCUT_EDITOR_URL: 'https://cut.example',
         OPENCHATCUT_MAX_ACTIVE_EXPORTS: '1',
+        UPLOAD_MAX_BYTES: String(1024 ** 3),
         BROWSER: 'none',
         SC_EDITOR_SECRET: 'sec',
       });
@@ -367,6 +413,25 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
     for (const line of ['Uid', 'Gid']) assert.match(status, new RegExp(`^${line}:(\\t${started.uid}){4}$`, 'm'));
     assert.match(status, /^Groups:[ \t]*$/m);
     for (const set of ['CapPrm', 'CapEff', 'CapAmb']) assert.match(status, new RegExp(`^${set}:\\t0+$`, 'm'));
+    assert.match(status, /^NoNewPrivs:\t1$/m);
+  });
+
+  it('cannot start processes without end, nor raise that limit, and is killed before the gate when memory runs out', async () => {
+    const started = start(`
+      const read = (name) => fs.readFileSync('/proc/self/' + name, 'utf8');
+      const raised = require('node:child_process').spawnSync('/usr/bin/prlimit', ['--nproc=100000:100000', 'true']).status;
+      note({ limits: read('limits'), oom: Number(read('oom_score_adj')), raised });
+      send('{"port":4321}');`);
+    const editor = await started.editor;
+    const { limits, oom, raised } = started.note();
+    editor.kill();
+    assert.equal(await editor.exited, true);
+    const [, soft, hard] = /^Max processes\s+(\d+)\s+(\d+)/m.exec(limits);
+    assert.equal(soft, hard);
+    assert.ok(Number(hard) <= 2048, hard);
+    assert.notEqual(raised, 0);
+    assert.ok(oom >= 500, String(oom));
+    assert.ok(Number(readFileSync('/proc/self/oom_score_adj', 'utf8')) < oom);
   });
 
   it('will not run or reap as root or as the gate itself', async () => {
@@ -467,7 +532,7 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
 
   it('starts no editor while the user\'s processes cannot be cleared', async () => {
     const started = start(`note(1); send('{"port":4321}');`, { reapUser: async () => false });
-    await assert.rejects(started.editor, /still running/);
+    await assert.rejects(started.editor, (error) => /still running/.test(error.message) && error.stuck === true);
     assert.throws(() => started.note(), /ENOENT/);
   });
 
@@ -503,7 +568,7 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
       reapUser: async () => (reaps += 1) === 1, clearTmp: async () => { cleared += 1; },
     }).editor;
     stuck.kill();
-    await stuck.exited;
+    assert.equal(await stuck.exited, false);
     assert.equal(cleared, 1); // the one before the start
     const failing = await start(`send('{"port":4321}');`, {
       reapUser: async () => true, clearTmp: async () => { if ((cleared += 1) > 2) throw new Error('rm failed'); },

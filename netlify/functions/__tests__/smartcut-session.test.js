@@ -56,7 +56,9 @@ describe('smartcut-session', () => {
       expect(res.headers['Cache-Control']).toBe('no-store');
       const { url } = JSON.parse(res.body);
       expect(url.startsWith(`${ORIGIN}/_gate/exchange?token=`)).toBe(true);
-      expect(verifyToken(new URL(url).searchParams.get('token'), SECRET)?.sub).toBe('user_123');
+      const token = new URL(url).searchParams.get('token');
+      expect(verifyToken(token, SECRET, ORIGIN)?.sub).toBe('user_123');
+      expect(verifyToken(token, SECRET, 'https://other-editor.example.test')).toBeNull();
     }
   });
 

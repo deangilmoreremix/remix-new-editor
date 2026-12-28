@@ -13,6 +13,7 @@ const LAST_SECONDS = 365 * 24 * 60 * 60;
 const MAX_HTML = 1024 * 1024;
 const UNREAD_BODY_MS = 10_000;
 const BUILT_FILE_SECONDS = 24 * 60 * 60;
+const OUTSIDE = 'SmartCut opens only inside the SmartVideo site';
 const REOPEN = 'Reopen SmartCut to keep editing';
 const STORAGE_FULL = 'Your SmartCut storage is full. Delete some media and try again';
 const DISK_FULL = 'SmartCut is full, try again later';
@@ -30,6 +31,7 @@ const NOT_FORWARDED = [...HOP_BY_HOP, 'cookie', 'x-sc-editor', 'x-sc-user', 'acc
   'expect'];
 // Never passed to a browser from an editor.
 const NOT_RETURNED = [...HOP_BY_HOP, 'set-cookie', 'clear-site-data', 'content-security-policy-report-only', 'x-frame-options',
+  'cross-origin-opener-policy', 'cross-origin-opener-policy-report-only',
   'service-worker-allowed', 'strict-transport-security', 'alt-svc', 'x-sc-gate', 'nel', 'report-to', 'reporting-endpoints'];
 // Built files, the same for every user, which this browser may keep. Everything else is one user's and must not be stored.
 const SHARED_FILES = /^\/(assets|fonts|models)\//;
@@ -46,6 +48,11 @@ function cookiesNamed(req, name) {
 
 // A refusal that the frame shows as its page needs its own colours: plain text would be dark on the site's dark background.
 const AS_PAGE = ['document', 'iframe'];
+// Every user's editor has this one origin. A page that one user's editor wrote, open as a tab of its own, could open the site and
+// read the frame of whoever is signed in there. So nothing here is shown as a tab, and what is shown is cut off from the tabs it
+// opens (or was opened by). The second also covers browsers too old to send Sec-Fetch-Dest: those are let in, or they could not
+// use the frame either.
+const OPENER_POLICY = 'same-origin';
 const page = (text) => '<!doctype html><meta charset="utf-8"><title>SmartCut</title>'
   + '<body style="margin:0;padding:64px 24px;background:#111214;color:#fff;font:600 16px system-ui,sans-serif;text-align:center">'
   + `<p>${text}</p>`;
@@ -148,7 +155,7 @@ export function createGate({
 
   function exchange(req, res, query) {
     if (req.method !== 'GET') { reply(req, res, 405); return; }
-    const claims = verifyToken(new URLSearchParams(query).get('token'), secret, now());
+    const claims = verifyToken(new URLSearchParams(query).get('token'), secret, origin, now());
     for (const [jti, exp] of used) if (exp <= Math.floor(now() / 1000)) used.delete(jti);
     if (!claims || used.has(claims.jti)) { reply(req, res, 401, REOPEN); return; }
     used.set(claims.jti, claims.exp);
@@ -157,7 +164,7 @@ export function createGate({
     reply(req, res, 302, '', {
       Location: '/',
       'Referrer-Policy': 'no-referrer',
-      'Set-Cookie': [cookie('sc_session', signSession(claims.sub, secret, now()), SESSION_SECONDS), cookie('sc_last', key, LAST_SECONDS)],
+      'Set-Cookie': [cookie('sc_session', signSession(claims.sub, secret, origin, now()), SESSION_SECONDS), cookie('sc_last', key, LAST_SECONDS)],
       // The browser may hold another user's data for this address. A second sc_last is not the gate's doing, so it counts as that.
       ...(last.length === 1 && last[0] === key ? {} : { 'Clear-Site-Data': '"cache", "storage"' }),
     });
@@ -226,7 +233,9 @@ export function createGate({
 
   async function proxy(req, res, path, sub) {
     const userId = userKey(sub);
-    const grant = needsRoom(req.method, path) ? limits.allowUpload(userId, req) : undefined;
+    const adds = needsRoom(req.method, path);
+    if (adds && limits.diskLow()) { refusal(req, res, 503, DISK_FULL); return; }
+    const grant = adds ? limits.allowUpload(userId, req) : undefined;
     if (grant === null) { refusal(req, res, 413, STORAGE_FULL); return; }
     const render = isRender(req.method, path);
     let slot;
@@ -314,17 +323,19 @@ export function createGate({
 
   async function handle(req, res) {
     res.setHeader('Content-Security-Policy', framing);
+    res.setHeader('Cross-Origin-Opener-Policy', OPENER_POLICY);
     const queryAt = req.url.indexOf('?');
     const path = queryAt < 0 ? req.url : req.url.slice(0, queryAt);
     if (path === '/health') { reply(req, res, 200, 'ok'); return; }
     if (req.headers.host?.toLowerCase() !== host) { reply(req, res, 421, 'Wrong address'); return; }
     if (!path.startsWith('/')) { reply(req, res, 400); return; }
+    if (req.headers['sec-fetch-dest'] === 'document') { reply(req, res, 403, OUTSIDE); return; }
     // A service worker would stay in the browser and see the next user's requests.
     if (req.headers['service-worker'] !== undefined) { reply(req, res, 403); return; }
     if (path === '/_gate/exchange') { exchange(req, res, queryAt < 0 ? '' : req.url.slice(queryAt + 1)); return; }
     if (path === '/_gate/logout') { logout(req, res); return; }
 
-    const sessions = cookiesNamed(req, 'sc_session').map((value) => verifySession(value, secret, now())).filter(Boolean);
+    const sessions = cookiesNamed(req, 'sc_session').map((value) => verifySession(value, secret, origin, now())).filter(Boolean);
     const [session] = sessions;
     // Genuine sessions of two users cannot both be the gate's doing, so neither is believed.
     if (!session || sessions.some((other) => other.sub !== session.sub)) { reply(req, res, 401, REOPEN, { 'x-sc-gate': 'reopen' }); return; }

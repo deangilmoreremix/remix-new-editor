@@ -262,7 +262,7 @@ for (const [what, path] of [['project list', entry('projects')], ['media', media
 }
 // A session for A made from what B could know: A's id, but not the secret.
 const [, bSignature] = B.session.split('.');
-const forgedBody = Buffer.from(JSON.stringify({ sub: claimsOf(tokenA).sub, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
+const forgedBody = Buffer.from(JSON.stringify({ aud: origin, sub: claimsOf(tokenA).sub, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
 const forged = `sc_session=${forgedBody}.${bSignature}`;
 await attack('session rewritten to A', '/api/keys', { ...refused, cookie: forged });
 await attack('session with a changed signature', '/api/keys', {
@@ -275,6 +275,18 @@ for (const [whose, token] of [['A', tokenA], ['B', tokenB]]) {
     ...refused, ...nobody, also: (res) => need(!res.headers['set-cookie'], 'a cookie was set'),
   });
 }
+
+// Opened as a tab, a page of one user's editor could reach the site's frame of another's.
+const asTab = (res) => {
+  need(!res.headers['set-cookie'], 'a cookie was set');
+  need(res.headers['cross-origin-opener-policy'] === 'same-origin', 'the opener policy is missing');
+};
+for (const [what, path] of [['the sign-in address', '/_gate/exchange?token=x'], ['the editor', '/'], ['B\'s media list', '/upload/list']]) {
+  await attack(`${what} as a tab of its own`, path, { status: [403], headers: { 'sec-fetch-dest': 'document' }, also: asTab });
+}
+await attack('the editor\'s page in the frame', '/', {
+  ...mine, headers: { 'sec-fetch-dest': 'iframe' }, also: (res) => need(res.headers['cross-origin-opener-policy'] === 'same-origin', 'the opener policy is missing'),
+});
 
 // Attempts to destroy, then A looks whether everything is still there.
 await attack('delete A\'s job', `/export/job/${jobId}`, { ...gone, method: 'DELETE' });

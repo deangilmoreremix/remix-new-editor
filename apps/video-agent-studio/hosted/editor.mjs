@@ -1,7 +1,7 @@
 // One user's editor, started by pool.mjs with `node --import tsx`. It is the upstream desktop server on a loopback port, answering
 // only requests that carry this editor's secret: every user's code can reach loopback.
 import { timingSafeEqual } from 'node:crypto';
-import { closeSync, existsSync, readFileSync, writeSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const GUARDED = new Set(['request', 'upgrade', 'connect']);
@@ -49,6 +49,25 @@ export function routeSelfCalls(port, secret, publicOrigin) {
   };
 }
 
+/**
+ * Reads back the keys and settings this user saved, with upstream's `parse` and `seed`. Whatever is wrong with the file, the editor
+ * starts, without them: its user's own code can put anything there.
+ */
+export function seedSaved(file, parse, seed) {
+  if (!file) return;
+  let fd;
+  try {
+    // Not blocking: opening a named pipe would otherwise wait for a writer.
+    fd = openSync(file, constants.O_RDONLY | constants.O_NONBLOCK);
+    if (!fstatSync(fd).isFile()) throw new Error('not a file');
+    seed(parse(readFileSync(fd, 'utf8')));
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.warn(`The saved settings could not be read: ${error.message}`);
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
 if (process.env.SC_EDITOR_SECRET) {
   const { startEmbeddedServer } = await import('../desktop/embedded-server.ts');
   const { seedKeystore } = await import('../server/keystore.ts');
@@ -59,8 +78,7 @@ if (process.env.SC_EDITOR_SECRET) {
   routeSelfCalls(port, process.env.SC_EDITOR_SECRET, process.env.OPENCHATCUT_EDITOR_URL);
   // Upstream's embedded server reads back only /app/.env.local, so the keys and settings this user saved are read here. Without
   // this they would be gone each time the editor stops for being idle.
-  const saved = process.env.OPENCHATCUT_SETTINGS_FILE;
-  if (saved && existsSync(saved)) seedKeystore(parseEnvText(readFileSync(saved, 'utf8')));
+  seedSaved(process.env.OPENCHATCUT_SETTINGS_FILE, parseEnvText, seedKeystore);
   writeSync(3, `${JSON.stringify({ port })}\n`);
   closeSync(3);
 }

@@ -2,7 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { requireSecret, routeSelfCalls } from './editor.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { requireSecret, routeSelfCalls, seedSaved } from './editor.mjs';
 
 const PUBLIC = 'https://editor.test';
 const SECRET = 'editor-secret';
@@ -78,4 +82,33 @@ test('the routed call passes the secret check, and a redirect is not followed', 
   assert.equal(seen[0]['content-length'], '5');
   assert.equal(seen[0]['x-sc-editor'], undefined); // the check takes it off before upstream sees it
   await assert.rejects(fetch('http://editor.test/llm/away'), TypeError);
+});
+
+// Stands in for upstream's parseEnvText, which needs the app's TypeScript loader. proof.mjs covers the real one.
+const parse = (text) => Object.fromEntries(text.split('\n').filter(Boolean).map((line) => line.split('=')));
+
+test('the keys a user saved are there again when their editor starts', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sc-editor-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'settings.env');
+  writeFileSync(file, 'LLM_OPENAI_API_KEY=sk-saved\nLLM_OPENAI_MODEL=m\n');
+  const seeded = [];
+  seedSaved(file, parse, (env) => seeded.push(env));
+  assert.deepEqual(seeded, [{ LLM_OPENAI_API_KEY: 'sk-saved', LLM_OPENAI_MODEL: 'm' }]);
+});
+
+test('saved settings that cannot be read do not stop the editor', (t) => {
+  const logged = t.mock.method(console, 'warn', () => {});
+  const dir = mkdtempSync(join(tmpdir(), 'sc-editor-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const none = () => assert.fail('nothing to seed');
+  seedSaved(undefined, parse, none);
+  seedSaved(join(dir, 'missing'), parse, none);
+  assert.equal(logged.mock.callCount(), 0);
+  mkdirSync(join(dir, 'folder'));
+  assert.equal(spawnSync('mkfifo', [join(dir, 'pipe')]).status, 0); // opening one waits for a writer, for good
+  for (const name of ['folder', 'pipe']) seedSaved(join(dir, name), parse, none);
+  writeFileSync(join(dir, 'odd'), 'A=1');
+  seedSaved(join(dir, 'odd'), parse, () => { throw new Error('invalid'); });
+  assert.equal(logged.mock.callCount(), 3);
 });

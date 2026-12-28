@@ -2,6 +2,8 @@
 
 export const USER_QUOTA_BYTES = 1024 ** 3;
 const NEW_USER_FREE_BYTES = 1024 ** 3;
+/** With less than this free, nobody may add anything: the gate's own files and saved projects need what is left. */
+export const LOW_DISK_BYTES = 512 * 1024 ** 2;
 
 export const under = (path, route) => path === route || path.startsWith(`${route}/`);
 
@@ -186,6 +188,7 @@ export function createLimits({
   return {
     stillTurn,
     admits: (sub) => known(sub) || freeBytes() >= NEW_USER_FREE_BYTES,
+    diskLow: () => freeBytes() < LOW_DISK_BYTES,
     allowUpload,
     exportStarted,
     close() { if (slot) free(slot); },
