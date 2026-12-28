@@ -1,0 +1,146 @@
+// Editing tools under the picture. Every edit is a new data: URL shown in the stage; the original file is never changed.
+const UNREADABLE = "This picture's site does not allow editing it here.";
+const ASPECTS = ['16:9', '9:16', '1:1'];
+
+const defaults = {
+  loadBlob: async (url) => (await import('../../features/personalization/shared/personalization/backgroundRemoval/loadImageBlob')).loadImageBlob(url),
+  removeBackground: async (blob) => (await import('../../lib/freeImageEdit/removeBackground.js')).removeBackgroundBlob(blob),
+  toDataUrl: (blob) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error('This image could not be read.'));
+    r.readAsDataURL(blob);
+  }),
+  crop: async (url, aspect, opts) => (await import('../../features/personalization/shared/personalization/cropAsset')).cropAssetToAspect(url, aspect, opts),
+  openAiEditor: async (o) => (await import('./aiEditorHost.jsx')).openAiEditor(o),
+};
+
+const button = (name, label) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'ims-btn';
+  b.dataset.edit = name;
+  b.textContent = label;
+  return b;
+};
+
+export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
+  const d = { ...defaults, ...deps };
+  let original = null; // set while the picture shown is an edit
+  let cutout = false;
+  let generation = 0; // bumps when the picture changes, so late results are dropped
+  let closeEditor = null;
+
+  const ai = button('ai', 'Edit with AI');
+  const removeBg = button('remove-bg', 'Remove Background');
+  const compare = button('compare', 'Before / After');
+  const crop = button('crop', 'Crop');
+  const restore = button('restore', 'Restore Original');
+  const aspects = ASPECTS.map((a) => { const b = button('aspect', a); b.dataset.aspect = a; b.hidden = true; return b; });
+  stage.toolRow.append(ai, removeBg, compare, crop, ...aspects, restore);
+
+  const overlay = () => stage.el.querySelector('.ims-compare');
+  const stopCompare = () => { overlay()?.remove(); compare.setAttribute('aria-pressed', 'false'); };
+  const sync = () => { compare.hidden = restore.hidden = original === null; };
+  const busy = (on) => [ai, removeBg, crop, ...aspects].forEach((b) => { b.disabled = on; });
+
+  function apply(dataUrl, { isCutout = cutout } = {}) {
+    if (!dataUrl) return;
+    stopCompare();
+    original ??= stage.getUrl();
+    cutout = isCutout;
+    stage.setUrl(dataUrl);
+    sync();
+  }
+
+  async function run(work, options) {
+    const mine = generation;
+    busy(true);
+    try {
+      const out = await work();
+      if (mine === generation) apply(out, options);
+    } catch (err) {
+      console.warn('[image viewer] edit failed', err);
+      if (mine === generation) toast(UNREADABLE);
+    } finally {
+      if (mine === generation) busy(false);
+    }
+  }
+
+  function showCompare() {
+    if (overlay()) { stopCompare(); return; }
+    // The original sits on top and is clipped from the right by the slider.
+    const box = document.createElement('div');
+    box.className = 'ims-compare';
+    const before = document.createElement('img');
+    before.className = 'ims-img';
+    before.alt = 'Original';
+    before.src = original;
+    const range = document.createElement('input');
+    Object.assign(range, { type: 'range', min: 0, max: 100, value: 50, className: 'ims-compare-range' });
+    range.setAttribute('aria-label', 'Before and after divider');
+    const clip = () => {
+      before.style.clipPath = `inset(0 ${100 - range.value}% 0 0)`;
+      stage.img.style.clipPath = `inset(0 0 0 ${range.value}%)`;
+    };
+    range.addEventListener('input', clip);
+    box.append(before, range);
+    stage.img.parentElement.appendChild(box);
+    clip();
+    compare.setAttribute('aria-pressed', 'true');
+    new MutationObserver((_, o) => { if (!box.isConnected) { stage.img.style.clipPath = ''; o.disconnect(); } })
+      .observe(box.parentElement, { childList: true });
+  }
+
+  const onClick = (e) => {
+    const b = e.target.closest('[data-edit]');
+    if (!b || b.disabled) return;
+    const url = stage.getUrl();
+    switch (b.dataset.edit) {
+      case 'remove-bg':
+        run(async () => d.toDataUrl((await d.removeBackground(await d.loadBlob(url))).blob), { isCutout: true });
+        break;
+      case 'crop':
+        aspects.forEach((a) => { a.hidden = !a.hidden; });
+        break;
+      case 'aspect':
+        aspects.forEach((a) => { a.hidden = true; });
+        run(() => d.crop(url, b.dataset.aspect, { transparent: cutout }));
+        break;
+      case 'compare':
+        showCompare();
+        break;
+      case 'restore': {
+        const back = original;
+        reset();
+        stage.setUrl(back);
+        break;
+      }
+      case 'ai': {
+        const mine = generation;
+        d.openAiEditor({ url, onApply: (result) => { if (mine === generation) apply(result.dataUrl, { isCutout: result.transparent }); } })
+          .then((close) => { closeEditor = close; })
+          .catch((err) => { console.warn('[image viewer] editor failed to open', err); toast('The image editor could not open.'); });
+        break;
+      }
+      default:
+    }
+  };
+
+  function reset() {
+    generation += 1;
+    stopCompare();
+    original = null;
+    cutout = false;
+    aspects.forEach((a) => { a.hidden = true; });
+    busy(false);
+    sync();
+  }
+
+  stage.toolRow.addEventListener('click', onClick);
+  sync();
+  return {
+    reset,
+    destroy() { generation += 1; closeEditor?.(); stage.toolRow.removeEventListener('click', onClick); },
+  };
+}

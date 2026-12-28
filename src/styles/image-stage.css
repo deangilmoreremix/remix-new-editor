@@ -18,3 +18,4 @@
 .ims-frame.is-zoomed { cursor: grab; }
 .ims-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
 .ims-compare { position: absolute; inset: 0; }
+.ims-compare-range { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; }
