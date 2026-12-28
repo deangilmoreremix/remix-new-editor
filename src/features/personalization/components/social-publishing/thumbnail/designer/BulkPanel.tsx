@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw, Upload, X } from 'lucide-react';
-import { createZip, safeFileName } from '../../../../../../lib/outreach/zipStore.js';
+import { createZipBlob, safeFileName } from '../../../../../../lib/outreach/zipStore.js';
 import { chip, Hint, inputStyle } from './designerUi';
 import { loadDraft } from '../../../../../../lib/outreach/draft.js';
 import { loadImage, naturalSize } from './designerAssets';
@@ -19,6 +19,9 @@ import type { Measure } from './model';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const SHOWN = 50;
+/** Save the batch after this long without a change, and at the latest this long after the first unsaved change. */
+const SAVE_PAUSE_MS = 700;
+const SAVE_MAX_WAIT_MS = 8000;
 const EXT: Record<ExportFormat, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }];
 const OVERRIDES: BulkFieldId[] = ['name', 'business', 'headline', 'offer'];
@@ -79,10 +82,17 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   const valid = contacts.filter((c) => (built.get(c.key)?.errors.length ?? 0) === 0);
   const headers = table[0] ?? [];
 
-  // Keep the batch in this browser as it changes, so a reload can pick it up where it stopped.
+  // Keep the batch in this browser as it changes, so a reload can pick it up where it stopped. A save waits for a short pause, but never
+  // longer than SAVE_MAX_WAIT_MS after the first unsaved change: while a big batch is running every picture is a change, so a plain
+  // debounce would never fire and a reload mid-run would lose everything made since the last pause.
+  const pendingSince = useRef<number | null>(null);
   useEffect(() => {
     if (!template || useCustom || table.length < 2) return;
+    const now = Date.now();
+    if (pendingSince.current === null) pendingSince.current = now;
+    const delay = Math.max(0, Math.min(SAVE_PAUSE_MS, pendingSince.current + SAVE_MAX_WAIT_MS - now));
     const t = setTimeout(() => {
+      pendingSince.current = null;
       const rows: BulkJob['rows'] = {};
       for (const [k, r] of Object.entries(results)) {
         if (r.status === 'done' && r.result) rows[k] = { status: 'done', blob: r.result.blob, width: r.result.width, height: r.result.height, note: r.result.note };
@@ -91,7 +101,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
       let base: BulkJob['base'] = null;
       try { const j = JSON.stringify(baseData ?? null); if (j.length <= 300_000) base = JSON.parse(j); } catch { base = null; }
       void saveJob({ v: 1, id: jobId.current, templateId: template.id, width, height, base, text, mapping, wording, overrides, removed: [...removed], format, rows, createdAt: Date.now(), updatedAt: Date.now() });
-    }, 700);
+    }, delay);
     return () => clearTimeout(t);
   }, [template, useCustom, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
 
@@ -189,9 +199,11 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     if (!list.length) { setNotice('There is nobody to generate for yet.'); return; }
     const ctl = new AbortController();
     abort.current = ctl;
-    setRunning(true); setNotice(null); setProgress({ done: 0, total: list.length });
+    setRunning(true); setNotice(null);
     const skip: Record<string, Made> = {};
     if (!only) for (const c of list) { const r = results[c.key]; if (r?.status === 'done' && r.result) skip[c.key] = r.result; }
+    // Start the bar at the pictures already made (a resumed batch), not at zero.
+    setProgress({ done: Object.keys(skip).length, total: list.length });
     const items = list.map((c) => ({ key: c.key, input: c }));
     const res = await runBatch<BulkContact, Made>({
       items, skip, signal: ctl.signal, concurrency: 2, run: (c) => makeOne(c),
@@ -228,10 +240,10 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     return { line: c.line, name: b?.data.fullName ?? '', business: b?.data.businessName ?? '', file: ok ? nameFor(c, i) : '', status: ok ? 'done' : r?.status ?? 'not run', note: err || (ok ? r.result?.note ?? '' : ''), width: ok ? r.result?.width : undefined, height: ok ? r.result?.height : undefined, bytes: ok ? r.result?.bytes : undefined, landing: b?.data.landingUrl };
   });
   const downloadZip = async () => {
-    const files = contacts.flatMap((c, i) => { const r = results[c.key]; return r?.status === 'done' && r.result ? [{ name: nameFor(c, i), blob: r.result.blob }] : []; });
-    const data = await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) })));
-    data.push({ name: 'manifest.csv', data: new TextEncoder().encode(manifestCsv(manifest())) });
-    save(new Blob([createZip(data)], { type: 'application/zip' }), 'personalized-thumbnails.zip');
+    const files = contacts.flatMap((c, i) => { const r = results[c.key]; return r?.status === 'done' && r.result ? [{ name: nameFor(c, i), data: r.result.blob }] : []; });
+    files.push({ name: 'manifest.csv', data: new Blob([manifestCsv(manifest())], { type: 'text/csv' }) });
+    try { save(await createZipBlob(files), 'personalized-thumbnails.zip'); }
+    catch (e) { setNotice(e instanceof Error ? e.message : 'The zip could not be made. Try a smaller list.'); }
   };
 
   const onFile = async (f: File | undefined) => {

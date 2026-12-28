@@ -57,7 +57,7 @@
     {
       "feature": "Film look",
       "explanation": "Set in the Quick camera builder under 'Film Look'. Options: Natural, Anamorphic, Teal & Orange, Moody Noir, Vintage, Neon Nights, Documentary, Golden Hour. Default is Natural.",
-      "whyToUse": "One choice sets the colour and mood wording, for example 'teal and orange blockbuster grade' or 'warm golden-hour glow'.",
+      "whyToUse": "One choice sets the color and mood wording, for example 'teal and orange blockbuster grade' or 'warm golden-hour glow'.",
       "inputRequired": "Open the Quick camera builder and press 'Use This Setup'.",
       "restrictions": "Prompt wording only."
     },
@@ -483,7 +483,7 @@
     "Orbit": "The camera circles the subject.",
     "FPV Drone": "A fast, immersive drone-style fly-through.",
     "Dolly zoom": "The vertigo effect: the camera moves one way while the zoom goes the other.",
-    "Film look": "A colour and mood style like Teal & Orange or Moody Noir.",
+    "Film look": "A color and mood style like Teal & Orange or Moody Noir.",
     "Start / End frame": "The first and last picture of a clip."
   },
   "tips": [

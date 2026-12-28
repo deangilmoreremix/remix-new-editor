@@ -1,0 +1,402 @@
+{
+ "results": [
+  {
+   "name": "the Audio tab shows music and sound-effect entry points and no library yet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing was searched and no library / generator chunk was requested before opening it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the library lists only commercially usable results",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "CC BY and CC0 are shown; NC, Freesound-hosted and share-alike are not",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "creator, licence, source and licence link are shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the page says how many results the licence rule left out",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the Openverse request asks for commercial + modification, CC0/PDM/BY only, and leaves Freesound out",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "share-alike on adds only the BY-SA result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Wikimedia Commons results appear with their credit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Freesound is not offered and was not requested",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Play streams the file and the button changes to Pause",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Pause stops it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing was uploaded by previewing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Add puts the music on the timeline",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "exactly one file was uploaded and its bytes are the provider file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the project keeps creator, source URL, licence name and link, credit text and a modification note",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a copyable credits summary is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the Generated tab lists the original presets",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a generated preview holds one object URL while playing and none after it is stopped",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the generated bed replaces the provider track and needs no credit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the generated bed loops (9.6 s in a 12 s video) and is stored as an original",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "two sound effects sit at 5.0 s and 7.3 s with their licence",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ducking is on by default for new music (35 % under speech)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E1 is a playable MP4 (H.264 + AAC, 12 s) that decodes completely",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ducking switched off in the project",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E4 is a playable WebM with an audio track",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E5 (loudness through the FFmpeg finishing pass) is a playable MP4 with audio",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E6 (freeze frame, so effects and voiceovers are mixed after the finishing pass) is a playable 13 s MP4",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after reload the music, effects, ducking and licence are still there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E1: the effects are at 5.0 s and 7.3 s (within 80 ms), correlation above 0.5 (notification) and 0.3 (impact)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E4: the effects are at 5.0 s and 7.3 s (within 80 ms), correlation above 0.5 (notification) and 0.3 (impact)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E5: the effects are at 5.0 s and 7.3 s (within 80 ms), correlation above 0.5 (notification) and 0.3 (impact)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E6: the effects are at 5.0 s and 7.3 s (within 80 ms), correlation above 0.5 (notification) and 0.3 (impact)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ducking: about -9 dB under speech and about 0 dB in the gap",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "music is audible, keeps playing after the loop joins at 9.6 s, and fades out by the end",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the second tile repeats the start of the track 9.6 s later",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E1: the recorded speech is still there at its original time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "E5 loudness is near -16 LUFS after the finishing pass",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors during the whole run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing was requested from freesound.org or any paid audio API, and nothing left the machine",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "facts": {
+  "Openverse results shown (stand-in)": [
+   "Calm piano (stand-in)",
+   "0:08",
+   "Play",
+   "Add",
+   "by Ann Example · CC BY 4.0 · Openverse / jamendo",
+   "licence",
+   "source",
+   "Soft bell (stand-in)",
+   "0:08",
+   "Play",
+   "Add",
+   "CC0 1.0 · Openverse / jamendo"
+  ],
+  "proxy request": "/api/openverse/picker/audio/search?q=instrumental&category=music&license_type=commercial%2Cmodification&license=cc0%2Cpdm%2Cby&excluded_source=freesound&page=1&page_size=20",
+  "stored music record": {
+   "name": "Calm piano (stand-in)",
+   "volume": 0.35,
+   "license": {
+    "kind": "cc",
+    "code": "by",
+    "version": "4.0",
+    "label": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "provider": "Openverse (jamendo)",
+    "title": "Calm piano (stand-in)",
+    "creator": "Ann Example",
+    "creatorUrl": "https://example.org/ann",
+    "sourceUrl": "https://example.org/track",
+    "attributionRequired": true,
+    "shareAlike": false,
+    "attribution": "Calm piano (stand-in) by Ann Example, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Openverse (jamendo)",
+    "modification": "Faded, looped, mixed with other audio"
+   }
+  },
+  "credits summary": "Audio credits\n- Music: Calm piano (stand-in) by Ann Example, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Openverse (jamendo). Faded, looped, lowered under speech, mixed with other audio. (https://example.org/track)",
+  "generated music record": {
+   "name": "Rhythmic bed (loops)",
+   "duration": 9.6,
+   "loop": true,
+   "license": "generated"
+  },
+  "sound effects in the project": [
+   {
+    "name": "Notification chime",
+    "at": 5,
+    "volume": 0.8,
+    "license": "generated"
+   },
+   {
+    "name": "Impact",
+    "at": 7.3,
+    "volume": 0.8,
+    "license": "generated"
+   }
+  ],
+  "ducking settings": {
+   "on": true,
+   "amount": 0.35
+  },
+  "E1-mp4-voice-music-sfx: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (7 s)",
+  "E1 ffprobe": {
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 12.010667,
+   "v": {
+    "codec": "h264",
+    "w": 1280,
+    "h": 720
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 48000
+   },
+   "decodeOk": true
+  },
+  "E2-mp4-music-duck-on-voice-muted: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (6 s)",
+  "E3-mp4-music-duck-off-voice-muted: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (6 s)",
+  "E4-webm-voice-music-sfx: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (6 s)",
+  "E4 ffprobe": {
+   "container": "matroska,webm",
+   "duration": 12.02,
+   "v": {
+    "codec": "vp9",
+    "w": 1280,
+    "h": 720
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000
+   },
+   "decodeOk": true
+  },
+  "E5-mp4-louder-finishing-pass: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (9 s)",
+  "E5 ffprobe": {
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 12.011,
+   "v": {
+    "codec": "h264",
+    "w": 1280,
+    "h": 720
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 96000
+   },
+   "decodeOk": true
+  },
+  "E6-mp4-freeze-frame-effects-after-finish: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (26 s)",
+  "E6 ffprobe": {
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 13.013,
+   "v": {
+    "codec": "h264",
+    "w": 1280,
+    "h": 720
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 48000
+   },
+   "decodeOk": true
+  },
+  "edit.audio after reload": {
+   "music": "Rhythmic bed (loops)",
+   "sfx": 2,
+   "duck": {
+    "on": true,
+    "amount": 0.35
+   },
+   "licence": "generated"
+  },
+  "sound effect positions by cross-correlation (planned 5.0 and 7.3 s)": {
+   "E1": {
+    "notification": {
+     "at": 5,
+     "corr": 0.955
+    },
+    "impact": {
+     "at": 7.3,
+     "corr": 0.426
+    }
+   },
+   "E4": {
+    "notification": {
+     "at": 5,
+     "corr": 0.955
+    },
+    "impact": {
+     "at": 7.3,
+     "corr": 0.427
+    }
+   },
+   "E5": {
+    "notification": {
+     "at": 5,
+     "corr": 0.95
+    },
+    "impact": {
+     "at": 7.3,
+     "corr": 0.447
+    }
+   },
+   "E6": {
+    "notification": {
+     "at": 5.005,
+     "corr": 0.847
+    },
+    "impact": {
+     "at": 7.305,
+     "corr": 0.42
+    }
+   }
+  },
+  "ducking depth: music under speech with ducking vs the same music without, dB (35 % = -9.1 dB expected)": {
+   "speech 1 (0.9-3.1 s)": -9.09,
+   "gap (3.9-4.9 s)": 0,
+   "speech 2 (8.3-9.4 s)": -9.01
+  },
+  "music level in E3 (dBFS RMS)": {
+   "first 0.5-1.5": -21.4,
+   "middle 4-5": -21,
+   "after the loop joins 9.8-10.5": -23.4,
+   "last 11.7-12": -45.1
+  },
+  "loop repeat correlation (start of the track vs 9.6 s later; unrelated stretch)": {
+   "repeat": 1,
+   "control": 0.003
+  },
+  "speech found in E1": {
+   "at": 0.5,
+   "corr": 0.9965718989990556
+  },
+  "E5 integrated loudness (LUFS)": -15.4,
+  "requests the harness blocked (Remotion licence telemetry from the existing export code; nothing left the machine)": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ]
+ }
+}

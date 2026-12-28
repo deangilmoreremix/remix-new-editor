@@ -14,7 +14,7 @@
     "You want a running history of the characters you generated."
   ],
   "whenToUseAnother": [
-    "Use Character Studio (#/character) when you must keep a real person's face recognisable; it has face-preserving models (Flux PuLID, Subject Reference) and expression presets.",
+    "Use Character Studio (#/character) when you must keep a real person's face recognizable; it has face-preserving models (Flux PuLID, Subject Reference) and expression presets.",
     "Use Image Studio (#/image) for general text-to-image generation with many models.",
     "Use Avatar Studio (#/avatar) or Lip Sync Studio (#/lipsync) to make your influencer talk.",
     "Use Audio Studio (#/audio) for voices and music.",
@@ -81,7 +81,7 @@
       "explanation": "Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed.",
       "whyToUse": "Seed lock to repeat a look.",
       "inputRequired": "Optional.",
-      "restrictions": "Whether the chosen model honours these settings depends on the model; see notConfirmed."
+      "restrictions": "Whether the chosen model honors these settings depends on the model; see notConfirmed."
     },
     {
       "feature": "Additional instructions",
@@ -242,7 +242,7 @@
     "Image only: no voice, script, camera or video.",
     "One reference image only.",
     "Attribute defaults are applied automatically unless you click Reset.",
-    "Seed may not be honoured by every model.",
+    "Seed may not be honored by every model.",
     "History is stored in this browser only.",
     "No batch generation; one image per click.",
     "Sits in the Audio & Avatars group of the side menu, not the Image group."
@@ -348,11 +348,11 @@
   "useCases": [
     {
       "title": "Virtual influencer profile images",
-      "description": "Create a recognisable character look.",
+      "description": "Create a recognizable character look.",
       "steps": [
         "Define attributes.",
         "Generate with the same preset repeatedly.",
-        "Pick favourites from History."
+        "Pick favorites from History."
       ],
       "expectedOutput": "A set of stylized portraits."
     },
@@ -441,7 +441,7 @@
     {
       "studio": "character",
       "relationship": "Face-preserving alternative",
-      "whenToMove": "You need a specific real face kept recognisable.",
+      "whenToMove": "You need a specific real face kept recognizable.",
       "why": "Character Studio uses Flux PuLID or Subject Reference."
     },
     {

@@ -3,7 +3,7 @@
   "name": "Director",
   "route": "#/director",
   "description": "Director is a chat-and-agents workspace where you load a video and ask AI agents to summarize it, find highlights, add subtitles, dub it, cut shorts, fix color and more. It has 48 agents backed by VideoDB, OpenAI and FFmpeg.",
-  "shortDescription": "AI agentic editor with 48 agents that analyse and edit an existing video through chat.",
+  "shortDescription": "AI agentic editor with 48 agents that analyze and edit an existing video through chat.",
   "fullDescription": "Director (also labeled DIRECTOR - AI Agentic Editor - REASONING ENGINE on the page) works on a video you already have. You open it with a video loaded, normally by going to Director from the Render studio. Then you click one of the 48 agent cards, click a Quick Action, or type a command such as 'Summarize this video'.\n\nDirector matches your words to an agent. It shows processing steps and a progress bar, and returns a result in the RESULT panel. The result can be a summary, highlights, scenes, subtitles, a dubbed or processed video, a timeline and so on.\n\nMost agents run as jobs on the backend using VideoDB and OpenAI keys. A few agents use FFmpeg-based actions. These are B-roll, shorts, color correction, upscaling, stabilization, speed and reverse. You need your own VideoDB and OpenAI keys saved in Settings, and an active plan.",
   "bestFor": "People who already have a video and want AI help understanding, cutting, captioning, translating or enhancing it, rather than generating new footage from scratch.",
   "whenToUse": [
@@ -106,7 +106,7 @@
     },
     {
       "feature": "Video preview and loading a video",
-      "explanation": "The centre of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded' and 'Open Director with a video URL to load a video'. The header shows 'DIRECTOR', the agent count and a REASONING ENGINE badge, and the chat is labeled 'Powered by VideoDB'.",
+      "explanation": "The center of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded' and 'Open Director with a video URL to load a video'. The header shows 'DIRECTOR', the agent count and a REASONING ENGINE badge, and the chat is labeled 'Powered by VideoDB'.",
       "whyToUse": "Check the source video while you choose and run agents.",
       "inputRequired": "A video opened from the Render studio.",
       "restrictions": "There is no upload box on this page; without a loaded video every agent card, quick action and command is refused with 'No video loaded'."
@@ -188,7 +188,7 @@
       "description": "A sentence describing the task.",
       "required": false,
       "whenToUse": "When you prefer typing over clicking.",
-      "restrictions": "Must contain a recognised keyword to match an agent."
+      "restrictions": "Must contain a recognized keyword to match an agent."
     },
     {
       "name": "Extra fields",
@@ -206,7 +206,7 @@
   "modeExplanations": [
     {
       "mode": "Backend job agents (VideoDB + OpenAI)",
-      "description": "The request is submitted as a job and polled every 1.5 seconds until it completes, fails or is cancelled (10 minute limit). Used by summaries, highlights, scene detection, subtitles, dubbing, search, text-to-movie, storyboarding, memes, trailers, voiceover and cloning, ad films, lyric video, profanity remover, sales assistant, comparison, Slack, intro/outro, brand elements, dynamic ads and more.",
+      "description": "The request is submitted as a job and polled every 1.5 seconds until it completes, fails or is canceled (10 minute limit). Used by summaries, highlights, scene detection, subtitles, dubbing, search, text-to-movie, storyboarding, memes, trailers, voiceover and cloning, ad films, lyric video, profanity remover, sales assistant, comparison, Slack, intro/outro, brand elements, dynamic ads and more.",
       "useCase": "Analysis and creative AI tasks."
     },
     {
@@ -246,7 +246,7 @@
     },
     {
       "limitation": "Keyword matching",
-      "impact": "A sentence without a recognised keyword gets 'I couldn't match that to a specific agent'.",
+      "impact": "A sentence without a recognized keyword gets 'I couldn't match that to a specific agent'.",
       "workaround": "Click an agent card or use words like summarize, subtitle, dub, highlight, shorts, color or stabilize."
     },
     {
@@ -263,7 +263,7 @@
     "If you see '<Agent> failed: ...', read the message, check your keys and connection, and retry. The app already retries network, 429 and 5xx errors up to 3 times.",
     "'Job timed out after 10 minutes': the video may be too long; try a shorter video or another agent.",
     "'Video Agent job submission failed' or 'Poll failed': the backend may be unreachable; wait and retry.",
-    "Buttons are greyed out: a job is still running; wait or click Cancel."
+    "Buttons are grayed out: a job is still running; wait or click Cancel."
   ],
   "troubleshootingSteps": [
     {

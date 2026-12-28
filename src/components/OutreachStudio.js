@@ -31,7 +31,7 @@ import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
-import { finishWanted, arrangeWanted, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
+import { finishWanted, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
 import { analyzeAudio, soundCheckFor, volumeConsistency, encodeWav } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
@@ -825,8 +825,9 @@ export function OutreachStudio() {
         ]);
         // Voiceovers sit on the FINISHED timeline. When parts are re-ordered or a freeze frame is added the finishing pass cuts the render up,
         // so they are mixed in after it (finishVideo) instead of being cut along with the pictures.
-        const lateVoiceovers = arrangeWanted(edit.finish) && (edit.audio.voiceovers || []).length > 0;
-        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], voiceovers: !lateVoiceovers });
+        const lateVoiceovers = tools.voiceoversAfterFinish(edit);
+        const speech = await speechFor(main, abort.signal);
+        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech, voiceovers: !lateVoiceovers });
         // Ask this browser what it can encode at the chosen size and frame rate; a format it cannot make is replaced by the other one, and said so.
         if (!wanted) {
           const support = await detectExportSupport({ width: size.width, height: size.height, fps: out.fps });
@@ -841,7 +842,7 @@ export function OutreachStudio() {
         blob = await exportModel(model, { container, quality: out.resolution, signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false || (!lateVoiceovers && (edit.audio.voiceovers || []).length > 0), voiceovers: lateVoiceovers ? edit.audio.voiceovers : [], signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false || (!lateVoiceovers && ((edit.audio.voiceovers || []).length > 0 || (edit.audio.sfx || []).length > 0)), voiceovers: lateVoiceovers ? tools.deferredMix(edit) : [], signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
         }
         duration = finishedDuration(edit.finish, seconds) || seconds; // parts, a freeze frame and speed make the finished video shorter or longer
       }
@@ -930,10 +931,24 @@ export function OutreachStudio() {
   // The sample prospect the preview shows personal text for: your first prospect, else the fallbacks.
   const previewProfile = () => contactProfile(draft.contacts[0] || { id: 'preview', firstName: draft.fallbacks.firstname || 'there', company: draft.fallbacks.company || '' }, draft.siteShots || {});
 
+  // Where the recording is spoken, for ducking the music: the caption lines, else the pauses found once per recording (the same answer for the preview and the export).
+  const speechCache = new Map();
+  async function speechFor(main, signal) {
+    const norm = tools.normalizeEdit(edit);
+    const lines = draft.captions?.lines || [];
+    const wantDuck = !!(norm.audio.music && norm.audio.duck.on);
+    if (!wantDuck || lines.length) return lines;
+    if (!speechCache.has(main.src)) {
+      speechCache.set(main.src, tools.speechForDucking({ lines, wantDuck, src: main.src, duration: main.duration, detect: (u) => import('../lib/outreach/mediaTools.js').then((m) => m.detectSilencesIn(u, { signal })) }).catch(() => { speechCache.delete(main.src); return []; }));
+    }
+    return speechCache.get(main.src);
+  }
+
   async function previewModel() {
     const { timelineToComposition } = await import('../lib/editor/remotion/timelineToComposition.js');
     const main = editBase();
-    const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
+    const speech = await speechFor(main);
+    const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech });
     // Personal additions preview for the first prospect.
     project.tracks.push(...tools.personalTracks(edit, seconds, { fallbackShot: Object.values(draft.siteShots || {})[0] || '' }));
     return timelineToComposition(project, { quality: '720p', aspect, profile: previewProfile() });

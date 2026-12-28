@@ -38,7 +38,7 @@
     "Looks wrong flags with hidden bar and Undo flags",
     "Saved searches (Save this search, Run, delete)",
     "Website check, outreach message draft, similar businesses and nearest competitors",
-    "Show competitor map and market stats (Lead Finder results): Leaflet map, competitors in radius, density, mean nearest-neighbour distance, coverage at a service radius and a 0 to 100 saturation score, each tagged Found or Estimate",
+    "Show competitor map and market stats (Lead Finder results): Leaflet map, competitors in radius, density, mean nearest-neighbor distance, coverage at a service radius and a 0 to 100 saturation score, each tagged Found or Estimate",
     "Service-area reports: prospect list, competitor comparison, saturation assessment and opportunity report as Markdown or CSV, plus the map as SVG or PNG",
     "Business intelligence profile (.md): website content (products, prices, offers, testimonials, FAQs, calls to action, blog) plus registry records (Wikidata, GLEIF, SEC EDGAR) for covered companies",
     "Article and feed reader for a business's public pages and feeds",
@@ -173,10 +173,10 @@
     },
     {
       "feature": "Competitor map and market stats",
-      "explanation": "Under the search results, 'Show competitor map and market stats' opens a Leaflet map of the radius with the competitors found and a service-radius circle (choose 1, 3, 5 or 10 km). Beside it are Competitors in radius (Found), Density per km2, Mean nearest-neighbour distance, Coverage at the chosen radius and a Saturation score out of 100 (all marked Estimate), with the formula shown. The Found and Estimate tags keep what was read from OpenStreetMap listings apart from what is worked out from them.",
+      "explanation": "Under the search results, 'Show competitor map and market stats' opens a Leaflet map of the radius with the competitors found and a service-radius circle (choose 1, 3, 5 or 10 km). Beside it are Competitors in radius (Found), Density per km2, Mean nearest-neighbor distance, Coverage at the chosen radius and a Saturation score out of 100 (all marked Estimate), with the formula shown. The Found and Estimate tags keep what was read from OpenStreetMap listings apart from what is worked out from them.",
       "whyToUse": "See at a glance whether an area is crowded or has gaps before you pitch a business there.",
       "inputRequired": "A search with results that have map positions.",
-      "restrictions": "Estimates rest on OpenStreetMap, which is incomplete in places, so a thin area may only mean thin data. The map centre is the middle of the results when the search centre is not known. The saturation score is not a measure of demand or revenue."
+      "restrictions": "Estimates rest on OpenStreetMap, which is incomplete in places, so a thin area may only mean thin data. The map center is the middle of the results when the search center is not known. The saturation score is not a measure of demand or revenue."
     },
     {
       "feature": "Service-area and competitor reports",
@@ -197,7 +197,7 @@
       "explanation": "Enter a website, choose Pages (3, 6, 8 or 12), optionally tick 'Include screenshots' and press 'Run audit'. The report has tabs: Checklist (high, medium and low items with a suggested fix), Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots (desktop and mobile with marked areas). Export with Markdown, CSV or 'Print / PDF'.",
       "whyToUse": "Give a prospect a concrete, evidence-based reason to talk to you.",
       "inputRequired": "A website address and a signed-in account.",
-      "restrictions": "You must be signed in, and runs are rate limited ('Too many audits just now'). robots.txt is respected and pages behind a login are refused. The Speed plan is a heuristic from the page's HTML, labelled not measured. Keywords and topics are suggestions from the site's own words, not Google search volumes or rankings. Accessibility findings come from automated checks (axe-core) and cover only part of the real problems. Conversion ideas are recommendations, not proven causes of lost revenue. Large sites give a partial result with a note."
+      "restrictions": "You must be signed in, and runs are rate limited ('Too many audits just now'). robots.txt is respected and pages behind a login are refused. The Speed plan is a heuristic from the page's HTML, labeled not measured. Keywords and topics are suggestions from the site's own words, not Google search volumes or rankings. Accessibility findings come from automated checks (axe-core) and cover only part of the real problems. Conversion ideas are recommendations, not proven causes of lost revenue. Large sites give a partial result with a note."
     }
   ],
   "howToUse": "1. Open Lead Finder at #/leadfinder. 2. Click Find businesses. 3. Under Find Local Business, pick a Business Type / Niche. 4. Type a Location, for example Tampa, Florida. 5. Pick a Search Radius (5 mi, 10 mi, 15 mi, 25 mi or 50 mi). 6. Click Find Businesses and review the Search Results.\n\n7. Select a business to see its summary. Use Find My Brand to pull its logo and photos from its website. 8. Save the lead (sign in if asked) and set the Lead stage. 9. Close the modal and click Refresh in Saved leads to see it listed.\n\n10. In Simple Mode you can work differently. Pick Search by name and location, enter a website with Find business assets, or choose a saved business profile. Then press Continue through Your video, Personalize and Preview and approve. Use Advanced Editing for Save Lead, Export CSV and the other search tools.",
@@ -208,7 +208,7 @@
     "Select a business and run Find My Brand on its website.",
     "Save the lead and set its stage.",
     "Click Refresh on the Saved leads list.",
-    "Optional: after a search, click 'Show competitor map and market stats' to see density, nearest-neighbour distance and the saturation estimate, then download the reports you want.",
+    "Optional: after a search, click 'Show competitor map and market stats' to see density, nearest-neighbor distance and the saturation estimate, then download the reports you want.",
     "Optional: choose a business under 'Business intelligence profile for' and click 'Build profile (.md)'.",
     "Optional: in 'Audit a prospect's site', enter the website, pick the number of pages and click 'Run audit'; export from the report."
   ],

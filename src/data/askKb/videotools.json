@@ -127,7 +127,7 @@
     },
     {
       "feature": "Free AI Captions window (the '💬 Add AI Captions' button, also in Avatar, Cinema, Effects, Lip Sync, Video and Template studios)",
-      "explanation": "The window has five tabs: Generate, Script & Words, Motion & Style, Export and History.\n\nOn Generate, 'Your videos' lists every video you made in the app. The newest come first, with a picture, search and studio filters. The one you opened it from is already picked. You can also choose 'Upload a file'. Pick the engine, model and language and press 'Generate captions — free'. Whisper listens in your browser, so nothing is uploaded and no credits are used.\n\nScript & Words shows each line with its time. Click a word to jump there, or double-click to fix it. You can also use Find & Replace, change the casing, nudge a line, and split or delete lines.\n\nMotion & Style has 32 looks (Hormozi, MrBeast, Karaoke and more), each drawn on a real picture. It also has colour, font, size and position controls. 'Render video — free' burns the captions into the video in your browser. Export gives SRT, VTT, TXT and ASS. History keeps your caption jobs in this browser so you can reopen and edit them.",
+      "explanation": "The window has five tabs: Generate, Script & Words, Motion & Style, Export and History.\n\nOn Generate, 'Your videos' lists every video you made in the app. The newest come first, with a picture, search and studio filters. The one you opened it from is already picked. You can also choose 'Upload a file'. Pick the engine, model and language and press 'Generate captions — free'. Whisper listens in your browser, so nothing is uploaded and no credits are used.\n\nScript & Words shows each line with its time. Click a word to jump there, or double-click to fix it. You can also use Find & Replace, change the casing, nudge a line, and split or delete lines.\n\nMotion & Style has 32 looks (Hormozi, MrBeast, Karaoke and more), each drawn on a real picture. It also has color, font, size and position controls. 'Render video — free' burns the captions into the video in your browser. Export gives SRT, VTT, TXT and ASS. History keeps your caption jobs in this browser so you can reopen and edit them.",
       "whyToUse": "Caption any video you made without uploading it, fix wrong words, and download the captioned video or the subtitle files."
     },
     {
@@ -352,7 +352,7 @@
     "The Prompt box is missing: the selected tool does not take a prompt. Choose WAN 2.2 Edit Video or Luma Modify Video if you need one.",
     "Recast shows Please upload a motion video first. or Please upload a character image first.: add both before pressing Generate.",
     "Motion control shows Please add at least one character image.: add one or more Character images.",
-    "Recast prompt box is greyed out with This model does not take a prompt: you selected Runway Act Two; pick Kling 3.0 Pro Motion Control or Wan2.2 Animate to use a prompt.",
+    "Recast prompt box is grayed out with This model does not take a prompt: you selected Runway Act Two; pick Kling 3.0 Pro Motion Control or Wan2.2 Animate to use a prompt.",
     "Motion control options are missing (no Quality, Bitrate or Audio pill): those pills only appear for models that support them. Seedance 2.0 shows Quality; Seedance 2.5 models show Bitrate; all four show Audio.",
     "No video URL returned by API: the service finished without a video. Retry or try a shorter clip.",
     "Add AI Captions button is missing on the result: it appears only when the result link looks like a video file.",

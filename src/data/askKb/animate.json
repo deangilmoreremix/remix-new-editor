@@ -220,7 +220,7 @@
     {"question": "Can I animate a video?", "answer": "No. Animate takes images only. For video, use Video Tools or Video Studio."},
     {"question": "Where do my animations go?", "answer": "You get a result card with Download, an entry in your generation history, and (when a brand exists) an Animation History entry."},
     {"question": "Why is Animation History empty?", "answer": "It is tied to a brand saved in this browser. Without one, history is not shown there."},
-    {"question": "What is Use My Brand?", "answer": "A button that opens a personalization window to connect your business name, colours, logos and reference frames."}
+    {"question": "What is Use My Brand?", "answer": "A button that opens a personalization window to connect your business name, colors, logos and reference frames."}
   ],
   "glossary": {
     "Image-to-video (I2V)": "AI that creates a short video from one still image.",
