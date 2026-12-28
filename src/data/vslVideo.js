@@ -8,6 +8,6 @@ export const VSL_VIDEO = {
   title: 'The free walkthrough',
   src: `${VSL_BASE}/vsl.mp4`,
   poster: `${VSL_BASE}/poster.webp`,
-  captions: `${VSL_BASE}/vsl.vtt`,
+  // No `captions` track: the walkthrough already has subtitles burned into the picture (vsl.vtt stays in the bucket).
   chapters: `${VSL_BASE}/vsl.json`,
 };
