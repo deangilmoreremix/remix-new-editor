@@ -13,8 +13,10 @@ Customer uploads and personalization assets are **not** listed here because this
 - `feature`, `feature_route`: the feature the video shows and its page. Blank where none could be told.
 - `tags`: `deep dive` (3 minutes or longer), `walkthrough` (screen recording), `short` (video-shotcraft, under 60 seconds). A video can have two.
 - `made_with`: how it was produced. `(assumed)` means no record was found.
+- `has_voice`: `yes`, `possible` or `no`; `voice_checked_by` says how. `possible` comes mostly from a voice detector that also fires on some music. It does not tell narration from dialogue.
+
 - `landing_section`: a suggestion by video type, not a placement.
 - `used`: a text search of `src/` for the file's path or name. It misses paths built at run time.
 - `labelled_from`: `viewed frame` (one frame was looked at), `project data: …` (title taken from that file) or `filename`.
 
-Labels were not checked by playing each video, and audio was not listened to.
+Labels were not checked by playing each video, and no audio was listened to by a person.
