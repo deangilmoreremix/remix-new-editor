@@ -17,7 +17,7 @@ import { continueRender, delayRender } from 'remotion'
 import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns } from './shatterCanvas'
 import { snapDeltaY } from './localSnap'
 import { withRawCanvasText } from './textShadowAlpha'
-import { backgroundLayers, final35Feature, backgroundTile, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, parseClipPath, shadowShape, tileStarts, unpaintableRich, type BgLayerSpec, type BoxShadowSpec, type ClipShape } from './richCardCanvas'
+import { backgroundLayers, final35Feature, backgroundTile, blinkSingleTile, positionFractions, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, parseClipPath, shadowShape, tileStarts, unpaintableRich, type BgLayerSpec, type BoxShadowSpec, type ClipShape } from './richCardCanvas'
 import { cardPlacement, clampRadius, snapBox, snapChildInCard, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
 
 export interface MasonryCardState {
@@ -65,6 +65,13 @@ let cardRelativeSnap = true
 /** Harness/test hook (slice final37): false = every box is snapped in the stage's space (the rule before), for before / after in one build. */
 export function setMasonryCardRelativeSnap(value: boolean): void {
   cardRelativeSnap = value
+}
+
+let bgTileMode: 'old' | 'blink' = 'blink'
+
+/** Harness/test hook (slice final39): the url() single-tile rule ('old' = the earlier snapped-area rule). */
+export function setMasonryBgTileMode(value: 'old' | 'blink'): void {
+  bgTileMode = value
 }
 
 let final35 = true
@@ -134,9 +141,22 @@ export function cardIsTransformed(scale: number): boolean {
 }
 
 /** The box a browser paints for the element: its layout box snapped to whole pixels in the transformed ancestor's local space. */
-function relBox(env: PaintEnv, el: Element, isCard = false): LayoutBox {
+function floatBox(env: PaintEnv, el: Element): LayoutBox {
   const r = el.getBoundingClientRect()
-  const abs = { left: (r.left - env.origin.left) / env.k, top: (r.top - env.origin.top) / env.k, width: r.width / env.k, height: r.height / env.k }
+  return { left: (r.left - env.origin.left) / env.k, top: (r.top - env.origin.top) / env.k, width: r.width / env.k, height: r.height / env.k }
+}
+
+/** Rounds a coordinate (axis 0 = x, 1 = y) in the space the browser snaps a child box in (the card's, inside a card with a transform; else the stage's). */
+function snapCoord(env: PaintEnv, isCard: boolean, axis: 0 | 1, v: number): number {
+  if (!isCard && cardRelativeSnap && cardIsTransformed(env.cardScale)) {
+    const o = axis === 0 ? env.cardLocal.left : env.cardLocal.top
+    return Math.round(o) + Math.round(v - o)
+  }
+  return Math.round(v)
+}
+
+function relBox(env: PaintEnv, el: Element, isCard = false): LayoutBox {
+  const abs = floatBox(env, el)
   // Slice final37 (measured with a nested DOM test, 0 mismatching pixels vs 800 to 1100): inside a card with a non-identity transform a browser snaps a
   // child box in the CARD's space: the card's origin is rounded in the stage, then the child's offset from it (and its size) are rounded again. A card with
   // an identity transform is not a snapping space, so the child is snapped in the stage like everything else.
@@ -416,7 +436,7 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
     for (let li = layers.length - 1; li >= 0; li--) {
       const layer = layers[li]
       const url = richEnabled ? parseBackgroundUrl(layer.image) : null
-      if (url) paintUrlBackground(env, cs, layer, url, box, bw, bleed, radius)
+      if (url) paintUrlBackground(env, cs, layer, url, box, bw, bleed, radius, bgTileMode === 'old' || isCard ? null : { fl: floatBox(env, el), snap: (axis, v) => snapCoord(env, isCard, axis, v) })
       else {
         ctx.save()
         // a gradient is laid out on the padding box (the border box when there is no border)
@@ -464,7 +484,7 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
 }
 
 /** A `url()` background: size / position / repeat on the positioning area (the padding box), clipped to the (rounded) border box. */
-function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLayerSpec, url: string, box: LayoutBox, bw: { top: number; right: number; bottom: number; left: number }, bleed: number, radius: number): void {
+function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLayerSpec, url: string, box: LayoutBox, bw: { top: number; right: number; bottom: number; left: number }, bleed: number, radius: number, blink: { fl: LayoutBox; snap: (axis: 0 | 1, v: number) => number } | null = null): void {
   const { ctx } = env
   const img = backgroundImage(env, url)
   if (!img) return
@@ -473,6 +493,18 @@ function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLay
   const aw = box.width - inset.left - inset.right
   const ah = box.height - inset.top - inset.bottom
   const tile = backgroundTile(layer.size, layer.position, layer.repeat, aw, ah, img.naturalWidth, img.naturalHeight)
+  // Slice final39 (measured in a standalone Chromium page, `harness/q39-*.mjs`): a single (no-repeat) tile is sized from the SNAPPED positioning area and
+  // rounded to whole pixels, and placed from the UNSNAPPED area's free space, then rounded (see `blinkSingleTile`).
+  if (tile && blink && !tile.repeatX && !tile.repeatY && inset.left === 0 && inset.top === 0 && inset.right === 0 && inset.bottom === 0) {
+    const frac = positionFractions(layer.position)
+    if (frac) {
+      const t = blinkSingleTile(tile, frac, blink.fl, (axis, v) => blink.snap(axis, v))
+      tile.w = t.w
+      tile.h = t.h
+      tile.x = t.x - box.left
+      tile.y = t.y - box.top
+    }
+  }
   const xs = tile ? tileStarts(tile.x, tile.w, aw, tile.repeatX) : null
   const ys = tile ? tileStarts(tile.y, tile.h, ah, tile.repeatY) : null
   if (!tile || !xs || !ys) { env.unsupported = `background ${layer.size} / ${layer.position} / ${layer.repeat}`; return }

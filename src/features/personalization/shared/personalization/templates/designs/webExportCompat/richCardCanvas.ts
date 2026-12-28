@@ -145,6 +145,26 @@ export function backgroundTile(size: string, position: string, repeat: string, a
   return { w, h, x, y, repeatX: rx, repeatY: ry }
 }
 
+/** The fractions a computed `background-position` ("20% 80%") stands for; null for a px offset or anything unparsed. */
+export function positionFractions(position: string): [number, number] | null {
+  const t = (position || '').trim().split(/\s+/)
+  if (t.length !== 2 || !t.every((v) => /^-?\d*\.?\d+%$/.test(v))) return null
+  return [parseFloat(t[0]) / 100, parseFloat(t[1]) / 100]
+}
+
+/**
+ * Slice final39: where a browser puts ONE background tile (no-repeat), measured against Chromium's own render of fractional boxes (standalone page,
+ * `harness/q39-*.mjs`, 480x360 checker and a ramp picture). `tile` is the tile sized from the snapped positioning area (as `backgroundTile` computes it); the
+ * result is the tile rounded to whole pixels and placed at `round(area.left + (area.width - tileW) * fraction)`, the free space taken from the UNSNAPPED area
+ * (`fl`). `snap` rounds a coordinate in the space the box is snapped in. 0 differing pixels for `contain` whenever the snapped size is not larger than the
+ * layout size; when a box edge rounds UP (e.g. 200.6 -> 201) Chromium's tile sits about half a pixel off this rule (638 of 20000 pixels; not reproduced).
+ */
+export function blinkSingleTile(tile: BgTile, frac: [number, number], fl: { left: number; top: number; width: number; height: number }, snap: (axis: 0 | 1, v: number) => number): { x: number; y: number; w: number; h: number } {
+  const w = Math.round(tile.w)
+  const h = Math.round(tile.h)
+  return { x: snap(0, fl.left + (fl.width - w) * frac[0]), y: snap(1, fl.top + (fl.height - h) * frac[1]), w, h }
+}
+
 /** Tile origins along one axis that intersect [0, extent] (the positioning area), at most `limit` of them; null when too many. */
 export function tileStarts(pos: number, tile: number, extent: number, repeat: boolean, limit = 400): number[] | null {
   if (!repeat) return [pos]
