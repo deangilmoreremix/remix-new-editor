@@ -17,6 +17,8 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = Object.freeze([
   { id: '1:1', label: 'Square 1:1', hint: 'Feed posts' },
   { id: '4:5', label: 'Portrait 4:5', hint: 'Instagram and Facebook feed' },
   { id: '16:9', label: 'Wide 16:9', hint: 'YouTube, websites, email' },
+  { id: '4:3', label: 'Classic 4:3', hint: 'Tablets, slides, older displays' },
+  { id: '21:9', label: 'Ultra-wide 21:9', hint: 'Cinematic banners, wide screens' },
 ])
 
 export function settingsForAspect(settings: PersonalizationPreviewSettings, aspect: PreviewAspectRatio): PersonalizationPreviewSettings {

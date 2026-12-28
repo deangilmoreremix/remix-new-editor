@@ -1,0 +1,16 @@
+webm-0-personalized-my7okald.webm 320463B | codec_name=vp9 width=1280 height=720 pix_fmt=yuv420p r_frame_rate=24/1 nb_frames=N/A duration=5.020000  | audio: codec_name=opus sample_rate=48000  | decode: ok
+gif-0-personalized-my7ou7hw.gif 939732B | codec_name=gif width=480 height=270 pix_fmt=bgra r_frame_rate=25/2 nb_frames=63 duration=5.040000  | audio: none | decode: ok
+mp4-720-60-0-personalized-my7ox07c.mp4 1703762B | codec_name=h264 width=1280 height=720 pix_fmt=yuvj420p r_frame_rate=60/1 nb_frames=300 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+a43-0-personalized-my7oyhzp.mp4 731242B | codec_name=h264 width=960 height=720 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+a219-0-personalized-my7p04aq.mp4 1160523B | codec_name=h264 width=1680 height=720 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+a916-0-personalized-my7p1sgi.mp4 932932B | codec_name=h264 width=720 height=1280 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+shapes-0-personalized-my7p2ymg-9x16.mp4 928844B | codec_name=h264 width=720 height=1280 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+shapes-1-personalized-my7p2ymg-1x1.mp4 593289B | codec_name=h264 width=720 height=720 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+shapes-2-personalized-my7p2ymg-4x5.mp4 703110B | codec_name=h264 width=720 height=900 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+shapes-3-personalized-my7p2ymg-4x3.mp4 730246B | codec_name=h264 width=960 height=720 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+shapes-4-personalized-my7p2ymg-21x9.mp4 1160830B | codec_name=h264 width=1680 height=720 pix_fmt=yuvj420p r_frame_rate=30/1 nb_frames=150 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+transp-0-personalized-my7pcuh1.webm 541675B | codec_name=vp9 width=1280 height=720 pix_fmt=yuv420p r_frame_rate=30/1 nb_frames=N/A TAG:alpha_mode=1 duration=5.020000  | audio: codec_name=opus sample_rate=48000  | decode: ok
+cancel2-0-personalized-my7pj184.mp4 6300996B | codec_name=h264 width=1920 height=1080 pix_fmt=yuvj420p r_frame_rate=60/1 nb_frames=300 duration=5.013333  | audio: codec_name=aac sample_rate=48000  | decode: ok
+exp/still-png-0-personalized-frame-61.png:  PNG image data, 1280 x 720, 8-bit/color RGBA, non-interlaced
+exp/still-jpeg-0-personalized-frame-61.jpg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 16, baseline, precision 8, 1920x1080, components 3
+animated webp 480 270 frames 63 ms 5040

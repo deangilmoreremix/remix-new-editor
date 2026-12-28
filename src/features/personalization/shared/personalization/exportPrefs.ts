@@ -30,6 +30,8 @@ export interface ExportPrefs {
   resolution: ExportResolutionChoice
   format: ExportFormatChoice
   quality: ExportQualityChoice
+  /** WebM with an alpha channel: only your layers, nothing behind them (Automatic or WebM format only). Absent = off. */
+  transparent?: boolean
 }
 
 export const DEFAULT_EXPORT_PREFS: ExportPrefs = { resolution: 'source', format: 'auto', quality: 'default' }
@@ -58,12 +60,13 @@ export function normalizeExportPrefs(raw: unknown): ExportPrefs {
     resolution: pick(r.resolution, ['source', '1080p', '720p'] as const, 'source'),
     format: pick(r.format, ['auto', 'mp4', 'webm', 'gif', 'webp'] as const, 'auto'),
     quality: pick(r.quality, ['default', ...QUALITIES] as const, 'default'),
+    ...(r.transparent === true ? { transparent: true } : {}),
   }
 }
 
 /** What `exportPersonalizedVideo` gets for these prefs. A project already smaller than the chosen size is never enlarged. */
-export function resolveExportOptions(prefs: ExportPrefs, settings: { width: number; height: number }): { scale?: number; videoCodec?: WebExportVideoCodec; videoBitrate?: WebExportQuality; gif?: true; webp?: true } {
-  const out: { scale?: number; videoCodec?: WebExportVideoCodec; videoBitrate?: WebExportQuality; gif?: true; webp?: true } = {}
+export function resolveExportOptions(prefs: ExportPrefs, settings: { width: number; height: number }): { scale?: number; videoCodec?: WebExportVideoCodec; videoBitrate?: WebExportQuality; gif?: true; webp?: true; transparent?: true } {
+  const out: { scale?: number; videoCodec?: WebExportVideoCodec; videoBitrate?: WebExportQuality; gif?: true; webp?: true; transparent?: true } = {}
   // An animated GIF has its own fixed size (480 px wide at most) and no codec or bitrate.
   if (prefs.format === 'gif') return { gif: true }
   if (prefs.format === 'webp') return { webp: true }
@@ -74,6 +77,8 @@ export function resolveExportOptions(prefs: ExportPrefs, settings: { width: numb
   if (prefs.format === 'mp4') out.videoCodec = 'h264'
   // WebM: VP9 first; the render engine names the alternative if the browser cannot encode it (VP8 is slower and chosen on request only).
   if (prefs.format === 'webm') out.videoCodec = 'vp9'
+  // Transparent output only exists in WebM (VP9/VP8 carry alpha; H.264 cannot), so it applies to Automatic and WebM and is ignored for MP4.
+  if (prefs.transparent && (prefs.format === 'auto' || prefs.format === 'webm')) { out.transparent = true; out.videoCodec = 'vp9' }
   if (prefs.quality !== 'default') out.videoBitrate = prefs.quality
   return out
 }

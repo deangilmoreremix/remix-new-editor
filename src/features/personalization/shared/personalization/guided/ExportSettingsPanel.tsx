@@ -39,6 +39,7 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
   if (!settings || !size) return null // no project settings yet (nothing to export)
   const gifReason = gifBlocker(settings)
   const isGif = prefs.format === 'gif' || prefs.format === 'webp'
+  const transparentOk = prefs.format === 'auto' || prefs.format === 'webm'
   const seconds = settings.durationInFrames / Math.max(1, settings.fps)
   const noEncoder = support && !support.mp4.ok && !support.webm.ok
   // GIF needs no video encoder (frames are drawn by the renderer and written by a small JavaScript encoder), only a project that fits in one.
@@ -104,6 +105,18 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
           {QUALITY_ORDER.map((q) => <option key={q} value={q}>{EXPORT_QUALITY_LABELS[q]}</option>)}
         </select>
         <p style={{ ...hintStyle, margin: '4px 0 0' }}>Lower quality gives a smaller file. {isGif ? 'Not used for an animated GIF.' : 'Timeline library animations follow the same size and quality.'}</p>
+      </div>
+
+      <div>
+        <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: 8 }} htmlFor="export-transparent">
+          <input id="export-transparent" data-testid="export-transparent" type="checkbox" checked={Boolean(prefs.transparent) && transparentOk} disabled={disabled || !transparentOk} onChange={(e) => setExportPrefs({ transparent: e.target.checked })} />
+          Transparent background (WebM)
+        </label>
+        <p data-testid="export-transparent-note" style={{ ...hintStyle, margin: '4px 0 0' }}>
+          {transparentOk
+            ? 'Leaves the footage, backdrop and dimming out so only your text, logo and shapes are in the file (WebM with an alpha channel, no footage sound). Opening and closing scenes keep their own background.'
+            : 'Needs Automatic or WebM as the file format: MP4 (H.264), GIF and WebP made here have no transparency.'}
+        </p>
       </div>
 
       <StillExport inputProps={inputProps} disabled={disabled} />

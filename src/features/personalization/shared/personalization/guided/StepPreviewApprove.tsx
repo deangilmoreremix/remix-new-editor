@@ -557,6 +557,17 @@ export function StepPreviewApprove(): React.JSX.Element {
         {generation?.status === 'error' && generation?.errorMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
         )}
+        {generation?.status === 'complete' && result?.type === 'image' && result.metadata?.source === 'branded-render' && result.url && (
+          <div data-testid="finished-animated-image" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished animated picture</h4>
+            {/* An animated GIF / WebP is a picture: a <video> cannot play it. It was already saved to your downloads. */}
+            <img src={result.url} alt="Finished animated picture" style={{ maxWidth: '100%', maxHeight: '50vh', borderRadius: 8, border: `1px solid ${C.border}` }} />
+            <p style={{ ...hintStyle, margin: '6px 0 0' }}>Saved to your downloads as {String(result.metadata?.fileName ?? 'personalized.gif')}. No sound.</p>
+            <button type="button" data-testid="finished-animated-image-download" onClick={handleDownload} style={{ ...secondaryButtonStyle, marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Download size={14} /> Download again
+            </button>
+          </div>
+        )}
         {generation?.status === 'complete' && result?.type === 'video' && result.url && (
           <div data-testid="finished-video" style={{ marginTop: 12 }}>
             <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished video</h4>

@@ -27,8 +27,8 @@ describe('settingsForAspect', () => {
 })
 
 describe('formats', () => {
-  it('lists the four shapes and makes file-safe suffixes', () => {
-    expect(EXPORT_FORMATS.map((f) => f.id)).toEqual(['9:16', '1:1', '4:5', '16:9'])
+  it('lists the six shapes and makes file-safe suffixes', () => {
+    expect(EXPORT_FORMATS.map((f) => f.id)).toEqual(['9:16', '1:1', '4:5', '16:9', '4:3', '21:9'])
     expect(formatFileSuffix('9:16')).toBe('9x16')
   })
 })
