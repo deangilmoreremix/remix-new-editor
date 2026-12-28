@@ -91,7 +91,7 @@ Paths below are relative to `apps/video-agent-studio/` unless they start with `n
   - `BusyError` gives 503 with the busy copy.
 - [ ] **Step 2: Run, expect FAIL.**
 - [ ] **Step 3: Implement `gate.mjs`**, streaming bodies both ways.
-- [ ] **Step 4: Failing shim tests** (stubbed `window`): `fetch` and `XMLHttpRequest` non-GET same-origin calls carry `x-sc-user`; cross-origin calls do not; 409 reloads; 401 shows `Reopen SmartCut to keep editing`.
+- [ ] **Step 4: Failing shim tests** (stubbed `window`): `fetch` and `XMLHttpRequest` non-GET same-origin calls carry `x-sc-user`; cross-origin calls do not; 409 reloads; 401 shows `Reopen SmartCut to keep editing`. It also tells the framing page (`postMessage`, only to the site origins) `{type:'smartcut.active'}` on pointer or key input, at most every 30 s, and `{type:'smartcut.busy', busy}` when an export starts and finishes, since the site cannot see inside the frame.
 - [ ] **Step 5: Implement `shim.js`, run all tests, expect PASS.**
 - [ ] **Step 6: Confirm** `grep -rn "sendBeacon\|new WebSocket" src` finds nothing and that no worker sends non-GET requests; if one does, cover it in the shim.
 - [ ] **Step 7: Commit** `feat(smartcut): sign-in gate`.
@@ -129,7 +129,7 @@ Paths below are relative to `apps/video-agent-studio/` unless they start with `n
 - [ ] **Step 1: Failing tests:** 401 signed out; 403 without feature or `legacy_access`; 503 unconfigured; 200 url starts `<SMARTCUT_URL>/_gate/exchange?token=`. Run `npx vitest run netlify/functions/__tests__/smartcut-session.test.js`, expect FAIL.
 - [ ] **Step 2: Implement** the function and its `/api/smartcut/session` redirect; rerun, expect PASS.
 - [ ] **Step 3: Shell:** ask for the url only when the studio is opened; add `#/editor/<id>` after exchange; on 403 show the existing upgrade window. Test: opening another studio makes no session request.
-- [ ] **Step 4: Pause:** after 5 minutes hidden or 15 minutes without input set the frame to `about:blank` and show the paused copy; skip while the frame has posted `smartcut.busy` (sent by the shim during an export). Tests use fake timers for both limits and the busy case.
+- [ ] **Step 4: Pause:** after 5 minutes hidden or 15 minutes without input set the frame to `about:blank` and show the paused copy; count `smartcut.active` messages from the editor origin as input; skip while the last `smartcut.busy` says `busy: true`. Tests use fake timers for both limits and the busy case.
 - [ ] **Step 5: Sign-out:** `POST <SMARTCUT_URL>/_gate/logout` with `credentials:'include', mode:'no-cors'` when Clerk signs out.
 - [ ] **Step 6:** `npm run lint` and `npm run build` pass; update `src/data/askKb/smartchat.json` and run `npm run docs:studios`.
 - [ ] **Step 7: Commit** `feat(smartcut): paid sign-in and idle pause on smartvid.app`.
