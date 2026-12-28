@@ -36,9 +36,9 @@ const UNICODE_HYPHENS = /[\u2010\u2011]/g
 /**
  * Digit groups joined by hyphens, spaces, dots or parentheses ("555-0100", "+971 4 555-0100", "(555) 010-0100"). After an Arabic letter the
  * digits become Arabic-Indic numbers (rule W2) and a hyphen between them is a neutral, so the groups swap places in an RTL line
- * ("0100-555"); after a Hebrew letter they are fine. An LTR isolate (U+2066 ... U+2069, zero width, default-ignorable) keeps the number in reading order.
+ * ("0100-555"); after a Hebrew letter they are fine. A comma directly between digits belongs to the number ("1,234.5": without it the isolate started after "1," and the browser drew "234.5,1"). An LTR isolate (U+2066 ... U+2069, zero width, default-ignorable) keeps the number in reading order.
  */
-const NUMBER_RUN = /\+?\(?\d[\d\u00A0 ().\-]*\d\)?/g
+const NUMBER_RUN = /\+?\(?\d(?:[\d\u00A0 ().\-]|,(?=\d))*\d\)?/g
 const LRI = '\u2066'
 const PDI = '\u2069'
 

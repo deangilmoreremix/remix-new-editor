@@ -84,6 +84,27 @@ See `slice-browsers.md` and `evidence/browsers/live-audio/analysis.json`. Summar
 ## Chromium 158: wider export checks (Round 9, see EXPORT_VERIFICATION.md)
 Chromium only. End-card logo delay at 24/25/30/60 fps; 9:16, 1:1, 4:5 at 720p and 1080p; a real source clip with click-track A/V sync (0.0 ms offset, 0.0 frame skew at 24, 30, 60 fps; trim and speed within 6 ms), the audio mix within 0.016 of the `audioMix.ts` gain curves; four cancellations (no leftover target, heap and RSS level, next export not refused); WebM (vp9, vp8) and GIF each decoded. Firefox, WebKitGTK and Safari were not re-run for these.
 
+## Re-run with the Round 10 to 14 code (final36, 16:9 and 9:16)
+
+Same 5 s project (product-showcase layout, headline / offer / CTA, music + a voice-over with a 2 kHz sync pip at 1.000 s), still PNG at frame 45 and MP4 export per aspect, compared with Chromium 158 by `harness/browsers/export-compare.mjs` + `final36-compare.py`. Text = connected components of the white text fill, matched by nearest centroid (43 glyphs in every picture), offsets in px at full resolution. Evidence `evidence/final36/browsers/` (`compare.json`, per-engine `report.json`, 16:9 stills).
+
+| | Chromium 158 | Firefox 162.0.1 (headed, Xvfb, software GL) | WebKitGTK 2.52.6 |
+|---|---|---|---|
+| Still PNG (export path) | 1920x1080, 1080x1920 | both render | 1920x1080 and 1080x1920 render |
+| MP4 export 16:9 | 16.0 s | works, 74.9 s, 150 frames, full decode | **not rendered** (see below) |
+| MP4 export 9:16 | 19.1 s | works, 57.7 s, 150 frames, full decode | **not run** (the page was dead after the 16:9 failure; the still was taken in a second session) |
+| Text position vs Chromium, still 16:9 | - | mean (dx, dy) = (0.03, 0.59) px, median 0.91, max 1.12 | mean (-1.85, -0.35), median 1.91, **max 4.03** |
+| Text position vs Chromium, still 9:16 | - | (0.03, 0.39), median 0.13, max 1.50 | (0.13, -0.02), median 1.06, max 2.08 |
+| Text position vs Chromium, decoded video frame at 1.5 s | - | 16:9 (0.01, 0.62), max 1.09; 9:16 (0.04, 0.40), max 1.50 | - |
+| Colour, still, mean signed RGB / mean abs vs Chromium | - | 16:9 (-0.01, -0.03, 0.01) / 0.59; 9:16 (-0.17, -0.11, -0.05) / 0.68 | 16:9 (0.19, 0.16, 0.22) / 1.17; 9:16 (0.23, 0.18, 0.20) / 1.32 |
+| Colour, decoded video frame, mean signed RGB / mean abs | - | 16:9 (-0.01, -2.04, -0.76) / 5.63; 9:16 (-2.22, -5.34, -1.16) / 4.99 | - |
+| Audio offset vs Chromium (2 kHz pip onset, music onset) | pip 0.9985 s, music 1 kHz 0.2656 s | 0.0 ms, 0.0 ms (both aspects) | - |
+| Container tags | H.264 High, `yuvj420p`, range `pc`, transfer `iec61966-2-1` | H.264 High, `yuv420p`, range `tv`, transfer `bt709` | - |
+
+* Firefox: the video frames differ from Chromium's by a few levels in colour (mean abs 5 to 5.6 of 255, green down by 2 to 5) while its stills match Chromium within 0.7; the two engines tag the MP4 differently (full range sRGB transfer vs limited range BT.709). Not investigated further. Firefox headless (no display) still refuses to export (`WebGL is not available`, the message the product shows); the run above is headed under Xvfb.
+* WebKitGTK in THIS container: Mesa llvmpipe crashes the WebProcess on any page (kernel log: `llvmpipe ... trap invalid opcode`, the JIT emits an instruction this VM's CPU does not execute; `LP_NATIVE_VECTOR_WIDTH=128` did not help). With `GALLIUM_DRIVER=softpipe` (no JIT) the pages load and the stills render, and the 16:9 export call ended with `Callback was not called before the unload event` (the page went away; nothing was encoded, no mp4 was written). So WebKit's text and colour are measured from stills only, its export and audio are NOT re-verified here (the earlier slice measured the WebKitGTK export, audio 48 ms late, in a container whose llvmpipe worked). Playwright's own WebKit/Firefox builds could not be downloaded (cdn.playwright.dev refused by the sandbox proxy); Safari on macOS/iOS is not available.
+* Everything above is software rendering; the timing numbers say nothing about a GPU.
+
 ## Not run, and why
 
 * Safari on macOS or iOS: no Apple hardware or Safari build here. WebKitGTK is the closest engine available and is not the same product.

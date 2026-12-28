@@ -178,3 +178,29 @@ describe('overrides drawn exactly for the exporter (final21)', () => {
     for (const t of [`${RLO}`, `${LRO}${PDF}${PDF}`, `${RLO}${'(' .repeat(200)}`, `${LRO}${AR}${AR}\u064E${AR}`]) expect(() => realRuns(t, 0, analyzeRuns(t))).not.toThrow()
   })
 })
+
+describe('embeddings and isolates are carried like overrides (final36)', () => {
+  const E = { LRE: '\u202A', RLE: '\u202B', PDF: '\u202C', LRI: '\u2066', RLI: '\u2067', FSI: '\u2068', PDI: '\u2069' }
+  it('analyzeRuns reports the controls still open before each character for an embedding or isolate (no `forced`)', () => {
+    const a = analyzeRuns(`Save ${E.RLE}(20%) today${E.PDF} now`)
+    expect(a.forced).toBeUndefined()
+    expect(a.open).toBeDefined()
+    // characters: S a v e <RLE> ( 2 0 % ) ... (white space and isolate controls are not counted, embedding controls are)
+    expect(a.open?.[0]).toBe('')
+    expect(a.open?.[4]).toBe('')
+    expect(a.open?.[5]).toBe(E.RLE)
+    expect(a.open?.[a.open.length - 1]).toBe('')
+    const b = analyzeRuns(`${E.RLI}abc ${E.LRI}x${E.PDI}${E.PDI} y`)
+    // the isolate control right before a character belongs to that character's own piece, so a piece that starts with it is not given it a second time
+    expect(b.open?.[0]).toBe('')
+    expect(b.open?.[3]).toBe(E.RLI)
+    expect(b.open?.[4]).toBe('')
+  })
+  it('text with no explicit control has no `open`; a line carried over starts with the controls open at its start (openAtLines)', () => {
+    expect(analyzeRuns('Save today now').open).toBeUndefined()
+    expect(openAtLines(['Save big today', 'only now'])).toEqual(['', ''])
+    expect(openAtLines([`Save ${E.RLE}(20%) today`, `only${E.PDF} now`])).toEqual(['', E.RLE])
+    // a line that starts with the isolate control itself carries nothing (the control is in its text)
+    expect(openAtLines([`${E.RLI}one two`, `three${E.PDI} four`])).toEqual(['', E.RLI])
+  })
+})
