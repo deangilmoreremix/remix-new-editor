@@ -86,6 +86,8 @@ export function readSessionAnswer(status, body) {
   if (status === 200 && typeof body?.url === 'string') {
     try {
       const u = new URL(body.url);
+      // A sign-in address never carries a username or password; one that does is not ours, so it is not framed.
+      if (u.username || u.password) return { problem: 'unavailable' };
       if (u.protocol === 'https:' || (u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname))) return { url: u.href, origin: u.origin };
     } catch { /* not a web address */ }
     return { problem: 'unavailable' };
@@ -118,8 +120,8 @@ function note(text, action) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = action.label;
-    // A filled lime button in the SmartVideo look (dark text on #d9ff00), not an outline.
-    b.setAttribute('style', 'margin-top:12px;padding:10px 20px;border-radius:8px;border:1px solid #d9ff00;background:#d9ff00;color:#050505;cursor:pointer;font:inherit;font-weight:700');
+    // An outline button in the SmartVideo look (neon border and neon text, no fill), as outline-buttons.css requires: a filled one is made transparent there and its dark label could not be read.
+    b.setAttribute('style', 'margin-top:12px;padding:10px 20px;border-radius:8px;border:1px solid #d9ff00;background:transparent;color:#d9ff00;cursor:pointer;font:inherit;font-weight:700');
     b.addEventListener('click', action.run);
     box.appendChild(b);
   }

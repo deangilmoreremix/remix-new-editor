@@ -809,3 +809,55 @@ Each has a regression test. Several first-run failures during this pass were mis
 - A real Clerk sign-in and the Netlify proxy, Docker, Beam, Safari, Firefox, and Word or PowerPoint in real Office (LibreOffice stood in).
 - Remotion's licence check, which needs `www.remotion.pro` (blocked here). The video still rendered.
 - The handoff leaves `website` and source links blank for pages that are not `https`, on purpose, so the local `http` fixtures show blanks there.
+
+## 25. QA pass B: the host side, in both repos
+
+Everything outside `apps/smartreports-brand/**` was tried: menus, the studio page and its paid-access gate, the Netlify and Next session endpoints, the five handoffs and the guide and demo files. In remix-new-editor this used a real Chromium window against the built site, with Clerk and the plan check replaced by stand-ins, the session endpoint answered by the test, and a stand-in frame on the service origin that sent valid and hostile messages. OpenHiggsBolt was checked through its unit tests and its menu definitions: its Next app was not run here.
+
+### 25.1 Results
+
+| Area | Result |
+|---|---|
+| Landing "Studios" dropdown (remix) | SmartReports is one link, under Marketing & Outreach, labelled Bonus; it appears once |
+| Apps hub (remix) | Lists SmartReports |
+| Menus (OpenHiggsBolt) | Listed once, in Sell & Outreach with Video Outreach, SmartWarmupAI, SmartAgentSDR and SmartSales |
+| Signed out, or signed in without full access | Unlock note, no frame, and the session endpoint is never asked |
+| Signed in with access | One POST to the session endpoint; the frame loads the exchange address on the service origin only |
+| Session answers 401, 403, 503 not configured, 500 | "Unlock", "Unlock", "not set up on this site yet", "Try again"; never a frame |
+| Session address `javascript:`, `data:`, plain `http` on another host, or carrying a username and password | Refused ("Could not open SmartReports"), no frame (the last one after fix 3) |
+| Lead Finder prefill | Website, name and place ride in the frame address as `audit`, `name`, `place`; nothing starts |
+| Hello from the frame | Answered to the frame's origin with exactly the five actions |
+| Handoffs from anything but the frame, wrong version or type, unknown action, 30 000 characters, no business name | Ignored: no briefing, no draft, no navigation |
+| Hostile content in a valid message | A business name holding `<img onerror>` never runs and creates no element; `__proto__` and `constructor` keys do not reach `Object.prototype`; a `javascript:` website is dropped |
+| Practice sales pitch | Briefing saved with the audited industry, then SmartSales opens |
+| Start a Video Outreach campaign | The business joins the draft once, with its email (an apostrophe is kept), then Video Outreach opens; a second press adds nothing; while another tab holds the draft lock nothing is added and the person is told; nothing is generated or sent |
+| Create video page, thumbnail, Personalize | Each opens its own studio dialog with no page error; the video page makes no create or publish request |
+| Guide and demo | 20 screenshots, poster, captions (14 cues) and tour present; guide text has no local address; README lists the studio once; `check:docs` is current; OpenHiggsBolt's feature index is up to date |
+
+### 25.2 Defects found and fixed
+
+1. **The Netlify session function was not the tested one (remix).** A later commit (`650f4b666`) replaced it with a version that used `randomBytes` without importing it, was written for the older event style that Netlify does not call a default-exported `.mjs` function with, and no longer checked paid access, so any signed-in person would have passed. Its tests no longer loaded. The tested version is back, importing the `_shared` token files, and two new tests keep those copies identical to the gateway's and check that a plain `Request` is answered.
+2. **The Unlock and Try again buttons could not be read (remix).** `outline-buttons.css` makes every button transparent, so the lime fill was dropped and the dark label sat on a dark page: an empty lime box. Both are now outline buttons with neon text, as the stylesheet requires, and OpenHiggsBolt's matching button was changed to the same.
+3. **A session address with a username or password was framed (remix).** It is now refused, with a test.
+
+### 25.3 Found, not changed (needs a decision)
+
+`netlify.toml` changed in commits `650f4b666`, `09576d4c0` and `79f2be0cb`, all already on `develop`:
+
+- The file went from 475 lines to 126: headers 10 to 1, redirects 35 to 11, per-function settings (`external_node_modules`, schedules) 14 to 0, and the build command no longer runs lint and the studio smoke test.
+- The security header gained `frame-src 'self'` plus the two Beam hostnames. Before, there was no `frame-src`, so nothing was restricted. With it, every other embedded frame is blocked (Video Pages embeds, the Watch page, `ai-vfx.smartvid.app`), and `https://smartreports.smartvid.app`, the address `docs/SMARTREPORTS_DEPLOYMENT.md` uses for `SMARTREPORTS_URL`, is not in the list.
+
+I did not edit it: it is shared deploy configuration for every studio. The likely fix is to restore the file from `dadf0b5a9` and re-add only the session redirect, and to drop `frame-src` or list every framed origin.
+
+Design note: the pod's own primary buttons (`.btn.primary`) are filled lime, while the site's rule is outline buttons. The host buttons now follow the site; the pod's were left as they are.
+
+### 25.4 Not testable here
+
+- OpenHiggsBolt's Next app, its real session route against Clerk and Supabase, and its Video Pages, Thumbnail, Personalization and Video Outreach studios with real accounts.
+- Remix's real Clerk, Netlify function deployment, and Netlify's response headers (the preview server does not send them).
+- The real Personalization modal's media step and Video Outreach's add-on check.
+
+### 25.5 Test results
+
+- remix-new-editor: related Vitest files 228 passed (29 files, including the session function tests and `SmartReportsPage`); lint 0 errors (185 warnings); `npm run build` exit 0; gateway 43 and theme current; free-audit 604 (none skipped); Chromium host test 33 of 33.
+- OpenHiggsBolt: `tests/smartreports` and the audit-action test 72 passed; gateway 43 and theme current; free-audit 604 (none skipped); `tsc` shows only the 4 errors that are on `main` (`motion-director` and `personalization` tests).
