@@ -14,3 +14,19 @@ Fix: `renderCompatFinal24.applyStaleShadowCompat`, first term of `applyRenderCom
 ## 3. Tests and checks
 `__tests__/renderCompatFinal24.test.js` (8 tests). `npx eslint --quiet` on the changed files clean; `npx vitest run src/lib/editor/remotion/hyperframes` 21 files / 178 tests green.
 Harness additions: `vite.f34.config.mjs`, `f34probe-dom.mjs` (per-pass DOM dump), `f34bisect.mjs` (export one id, mismatch in a crop against a preview png), `htmlprobe.tsx` / `probe-html.mjs` `full` and `seq:<passes>` modes.
+
+(The `cam2` folder holds the camcorder-hud run after fix 1; its neon-flicker-text rows there are the run BEFORE fix 2, WEAK 3151 px at 0.8 s. `neon-ts` is the 6-time probe before fix 2, `neon2` the run after.)
+
+## 4. Re-verification of the ids not swept since final23
+504 ids (the 665 of `libraryAnimationVerification.json` minus the 161 of `evidence/final31/sweep-j.json`) plus `camcorder-hud` and `rui:neon-flicker-text` re-run with both fixes: 506 rows, `evidence/final34/sweep-0.json`, `sweep-1.json`, `sweep-2.json` (3 shards, STABLE=1, BATCH=8, resumable, ids in `RESUME` mode; the machine was shared and loaded, two mg ids timed out at 500 s in the shards and were re-run alone: `sweep-R.json`). `sweep-R.json` also holds the isolated re-runs of every non-PASS id. `final-merged-665.json` merges all 665 (sweep-j for its 159 other ids, this slice's rows for the rest, later run wins).
+
+Counts over all 665: strict PASS 656 (`strictStatus`, the no-shift count), PASS with the 1-px shift tolerance of the default rule 658, effective PASS 660 (two more through the codec-round-trip / full-size-preview reference rules, unchanged rules), WEAK 5, FAIL 0.
+The 159 ids that came from sweep-j were measured before fix 1 and 2 and were not re-run (the two fixes only touch pseudo-element copies and elements carrying a `data-hf-ts` record).
+
+Not PASS (px = exportPx / previewPx / mismatchPx at 0.8, 1.6, 2.4 s):
+- Strict WEAK, effective PASS by a reference rule: `mg:c6508fa2-...` (mismatch 3 / 14018 / 13449, full-size-preview rule), `tpl:free:lower-third-glass-card` (0 / 0 / 0 after codec round trip, parity 0.118).
+- Strict WEAK without shift, PASS with the 1-px shift of the default rule: `mg:63ea06e3-...` (no-shift 2588 / 2311 / 3564, shifted 2080 / 2311 / 2862 px, about 2.1 to 2.9 %), `mg:49756343-...` (no-shift 17707 / 19635 / 20462, shifted 4965 / 5335 / 5548 px).
+- WEAK (identical with the final34 hooks removed, so NOT caused by this slice; `evidence/final34/weak-reruns`): `hw-path-text` 645/779/581, 1214/3079/4347, 1219/5720/8208 (coverage 0.377); `instagram-follow` 3158/9911/9, 1775/8692/70, 1751/8800/513 (coverage 0.454); `tiktok-follow` 3040/9446/10, 1652/8131/72, 1630/8207/429 (coverage 0.442); `mg:ss-step-list` 7781/50873/0 at 0.8 s only (coverage 0.284); `stop-motion-cadence` mismatch 4180 / 14999 / 16402 px (0.8 / 2.9 / 3.2 %, parity 0.995).
+
+### Partial diagnosis of instagram-follow / tiktok-follow (not fixed)
+The export lacks the dark rounded card (background `#1a1a1a`, `box-shadow`) behind avatar / text / button (the strict mismatch rule does not see it: card vs background differ by 79 < 90). Bisect (source edits, `harness/f34bisect.mjs`, mean abs diff in the card crop): with the whole `applyRenderCompatFinal13` call removed 16.99 -> 4.01 (card back); of its seven terms only `applyOpacityGroupCompat` matters (removing it: 4.02). The block's GSAP fades the card in (opacity 0.24 at the first compat pass, a multiply marker `<i data-hf-opacity-group>` is appended and never removed). Plain re-creations of the card with and without the marker, at opacity 1 / 0.6 / 0.9, with `translate(-50%, y)`, render correctly in the renderer (`harness/probe-html.mjs`), so the trigger is something else in the real frame sequence; not found.
