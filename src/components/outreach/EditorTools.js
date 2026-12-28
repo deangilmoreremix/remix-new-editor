@@ -21,6 +21,7 @@
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
 import { MAX_VOICEOVERS, newVoiceover } from '../../lib/outreach/audioInserts.js';
+import { audioLibraryControls } from './AudioControls.js';
 import { EXPORT_FORMATS, EXPORT_RESOLUTIONS, EXPORT_FPS, formatBytes } from '../../lib/outreach/exportPlan.js';
 import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
@@ -419,19 +420,7 @@ function audio(body, o) {
     check('Make it louder and even (loudness to -16 LUFS with FFmpeg when you apply)', a.louder, (on) => o.update((e) => { e.audio.louder = on; }), 'data-audio-louder'),
   );
   soundFinish(body, o);
-  body.append(heading('Background music'));
-  if (a.music) {
-    const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
-    const rm = btn('Remove'); rm.addEventListener('click', () => o.update((e) => { e.audio.music = null; }));
-    row.append(el('span', 'text-white/80', `♪ ${a.music.name}`), rm);
-    body.append(row, slider('Music volume', a.music.volume, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-music-volume' }, (v, soft) => o.update((e) => { e.audio.music.volume = v; }, { soft })));
-  } else {
-    body.appendChild(filePick('Add music', 'audio/*', async (file) => {
-      const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
-      if (src) o.update((e) => { e.audio.music = { src, name: file.name, volume: 0.15, duration }; });
-    }, 'data-music-file'));
-    body.appendChild(note('Music plays quietly under your voice. Use music you have the rights to.'));
-  }
+  audioLibraryControls(body, o, { el, btn, slider, check, note, heading }); // music, ducking, sound effects, the free library, credits
   voiceoverControls(body, o);
 }
 
