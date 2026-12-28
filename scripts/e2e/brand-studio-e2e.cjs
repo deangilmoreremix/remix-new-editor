@@ -40,7 +40,7 @@ const concepts = { concepts: [1, 2, 3, 4, 5].map((i) => ({ title: `Concept ${i}`
     if (body.generationType === 'poll') { const id = body.endpoint.split('/')[1]; return route.fulfill({ json: { status: 'completed', ...predictions[id] } }); }
     const { endpoint, params = {} } = body; calls.muapi.push({ endpoint, params });
     let out;
-    if (endpoint === 'gpt-5-nano') {
+    if (/^gpt-/.test(endpoint)) {
       const p = params.prompt || '';
       const text = params.image_url ? VISION : /brand analyst/.test(p) ? DNA : /senior brand strategist/.test(p) ? concepts : /marketing copy/.test(p) ? { headline: 'Reach for orbit today friends', body: 'Friendly rockets that ship fast and safe to anywhere in low orbit for everyone', cta: 'Launch now please' } : {};
       out = { outputs: [JSON.stringify(text)] };
@@ -101,7 +101,7 @@ const concepts = { concepts: [1, 2, 3, 4, 5].map((i) => ({ title: `Concept ${i}`
   await page.click('button[data-action="generate-concepts"]');
   await page.waitForTimeout(2500); console.log('  3s later body tail:', (await page.innerText('body')).slice(-300).replace(/\n+/g,' | '));
   await page.waitForSelector('button[data-action="select-concept"]', { timeout: 60000 });
-  const conceptCall = calls.muapi.filter((c) => c.endpoint === 'gpt-5-nano' && /senior brand strategist/.test(c.params.prompt || '')).pop();
+  const conceptCall = calls.muapi.filter((c) => /^gpt-/.test(c.endpoint) && /senior brand strategist/.test(c.params.prompt || '')).pop();
   ok('3. goal + direction + brand DNA reach the concept prompt', conceptCall && /Product Launch/.test(conceptCall.params.prompt) && /USER DIRECTION: playful, about moon landings/.test(conceptCall.params.prompt) && /Orbit for everyone/.test(conceptCall.params.prompt));
   ok('3. exactly 4 concepts shown (model returned 5)', (await page.locator('button[data-action="select-concept"]').count()) === 4);
   const campaign = await page.evaluate(() => JSON.parse(localStorage.getItem('brand_campaigns') || '[]'));

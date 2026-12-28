@@ -15,3 +15,9 @@ export const SOURCE_PROMPTS = {
   photoshoot: 'Slow rotational camera move around the product, soft light play across the surface, premium reveal feel. Preserve product geometry, color and shadows.',
   image: 'Cinematic motion that suits the image. Subtle camera move, gentle ambient motion in environmental elements. Preserve subject geometry.',
 };
+
+/**
+ * seedance-lite-i2v only accepts a duration of 5 or 10 seconds (a live call with 3 is a 422). Anything else is
+ * snapped to the nearest accepted value so the studios' 3-12 s choices never fail the request.
+ */
+export const normalizeSeedanceLiteDuration = (d) => (Number(d) > 7 ? 10 : 5);

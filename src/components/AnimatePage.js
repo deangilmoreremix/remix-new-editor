@@ -9,7 +9,7 @@ import { createUploadPicker } from './UploadPicker.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { showToast, createLoadingOverlay } from '../lib/loading.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
-import { DEFAULT_PROMPTS, SOURCE_PROMPTS } from '../lib/animate.js';
+import { DEFAULT_PROMPTS, SOURCE_PROMPTS, normalizeSeedanceLiteDuration } from '../lib/animate.js';
 import { muapi } from '../lib/muapi.js';
 import { videoSettings } from '../lib/videoSettings.js';
 import { saveGeneration } from '../lib/generationHistory.js';
@@ -491,6 +491,8 @@ export function AnimatePage() {
         data = { videoUrl: result.url, id: result.request_id || result.id };
       } else {
         // Open-Pomelli's animate flow (seedance-lite-i2v), client-side.
+        // seedance-lite-i2v takes 5 or 10 s only: show and save what was actually made.
+        state.duration = normalizeSeedanceLiteDuration(state.duration);
         const videoUrl = await muapi.videoI2V(state.prompt || DEFAULT_PROMPTS[0], state.sourceImageUrl, {
           duration: state.duration,
           resolution: state.resolution,
