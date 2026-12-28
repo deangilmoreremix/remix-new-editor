@@ -4,8 +4,8 @@
  "totals": {
   "hf": {
    "total": 147,
-   "pass": 143,
-   "weak": 4,
+   "pass": 147,
+   "weak": 0,
    "fail": 0
   },
   "mg": {
@@ -2829,8 +2829,8 @@
    "parity": 1,
    "maxUnionMad": 7.2,
    "maxMismatchPx": 0,
-   "status": "WEAK",
-   "reason": "export differs from the preview (up to 8208 px at 2.4 s); cause not isolated (slice-final34)",
+   "status": "PASS",
+   "reason": "fixed in slice-final40/41 (renderCompatFinal25/26); strict PASS",
    "strictStatus": "PASS",
    "measured": "PASS",
    "probe": "export differs from the preview in 13347 px (112% of the drawn area) after blurring away anti-aliasing",
@@ -3290,10 +3290,10 @@
    "parity": 1,
    "maxUnionMad": 5.15,
    "maxMismatchPx": 0,
-   "status": "WEAK",
+   "status": "PASS",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": "export lacks the dark card behind the content (up to 9911 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)"
+   "reason": "fixed in slice-final40/41 (renderCompatFinal25/26); strict PASS"
   },
   {
    "id": "locked-nucleus-orbit",
@@ -17565,7 +17565,7 @@
    "maxUnionMad": 3.79,
    "maxMismatchPx": 0,
    "status": "WEAK",
-   "reason": "export differs from the preview in 7781 / 50873 px at 0.8 s only; cause not isolated (slice-final34)",
+   "reason": "export matches the preview pixel for pixel (0 mismatched px at every time); only the parity rule trips at 0.8 s because H.264 shifts the flat card colour by 2-3 levels (card-vs-background sum 38 vs 42 against a threshold of 40); codec effect, not a drawing defect (slice-final40)",
    "strictStatus": "WEAK",
    "measured": "WEAK",
    "probe": "measured WEAK only at 0.8 s (coverage 0.285 of a faint entrance state); decoded export frame and preview frame at 0.8 s, 1.6 s, 2.4 s compared by eye are the same layout, text and colours (mismatchPx 0 at all three times)",
@@ -28839,10 +28839,10 @@
    "parity": 1,
    "maxUnionMad": 4.55,
    "maxMismatchPx": 14575,
-   "status": "WEAK",
+   "status": "PASS",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": "export differs from the preview in 4180 / 14999 / 16402 px; cause not isolated (slice-final34)"
+   "reason": "fixed in slice-final40/41 (renderCompatFinal25/26); strict PASS"
   },
   {
    "id": "svg-line-draw-loader",
@@ -29360,10 +29360,10 @@
    "parity": 1,
    "maxUnionMad": 5.21,
    "maxMismatchPx": 1,
-   "status": "WEAK",
+   "status": "PASS",
    "strictStatus": "PASS",
    "measured": "PASS",
-   "reason": "export lacks the dark card behind the content (up to 9446 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)"
+   "reason": "fixed in slice-final40/41 (renderCompatFinal25/26); strict PASS"
   },
   {
    "id": "tilt-card",

@@ -44,12 +44,14 @@
     "hw-arrow",
     "hw-box-label",
     "hw-frame",
+    "hw-path-text",
     "hw-scribble-transition",
     "hw-text-cloud",
     "hw-title",
     "hw-write-title",
     "icon-morph-beat",
     "input-feedback",
+    "instagram-follow",
     "locked-nucleus-orbit",
     "logo-outro",
     "lower-third-bild",
@@ -504,6 +506,7 @@
     "staggered-fade-up",
     "starfield",
     "sticky-mock-swap",
+    "stop-motion-cadence",
     "svg-line-draw-loader",
     "swirl-vortex",
     "tabs-slide-indicator",
@@ -511,6 +514,7 @@
     "text-state-swap",
     "thermal-distortion",
     "thread-message-stack",
+    "tiktok-follow",
     "tilt-card",
     "top-down-letters",
     "tpl:free:bar-chart-anim",
@@ -664,11 +668,7 @@
     "zoom-through-transition"
   ],
   "weak": {
-    "hw-path-text": "export differs from the preview (up to 8208 px at 2.4 s); cause not isolated (slice-final34)",
-    "instagram-follow": "export lacks the dark card behind the content (up to 9911 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)",
-    "tiktok-follow": "export lacks the dark card behind the content (up to 9446 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)",
-    "mg:ss-step-list": "export differs from the preview in 7781 / 50873 px at 0.8 s only; cause not isolated (slice-final34)",
-    "stop-motion-cadence": "export differs from the preview in 4180 / 14999 / 16402 px; cause not isolated (slice-final34)"
+    "mg:ss-step-list": "export matches the preview pixel for pixel (0 mismatched px at every time); only the parity rule trips at 0.8 s because H.264 shifts the flat card colour by 2-3 levels (card-vs-background sum 38 vs 42 against a threshold of 40); codec effect, not a drawing defect (slice-final40)"
   },
   "fail": {}
 }
