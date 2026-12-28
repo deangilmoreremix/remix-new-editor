@@ -10,7 +10,8 @@
  * It renders one small status line and nothing else. It never starts when the build has no bridge key / origins.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isSpendAuthorization, type BridgeAppId, type PublishApprovalPayload, type PublishRequestPayload, type SpendAuthorization } from '../../../../../services/postmill/bridge/src/protocol'
+import { isSpendAuthorization, type ActionApprovalPayload, type ActionRequestPayload, type BridgeAppId, type PublishApprovalPayload, type PublishRequestPayload, type SpendAuthorization } from '../../../../../services/postmill/bridge/src/protocol'
+import { packNativeActionApproval, unpackNativeActionRequest, type WireActionKind } from '../../../../../services/postmill/muapi/src/publish/nativeActionWire'
 import PostmillApprovalDialog from '../../../../../components/modals/PostmillApprovalDialog.jsx'
 import type { HostVerifierConfig } from '../../../../../services/postmill/bridge/src/verifier'
 import type { startHostBridge as StartHostBridge, HostBridgeOptions } from '../../../../../services/postmill/bridge/src/hostAdapters'
@@ -85,6 +86,8 @@ export interface PostmillBulkBridgeHostProps {
    * for the signed-in customer. Declining or closing the dialog answers `declined`. Nothing is published from here.
    */
   requestNativePublish?: HostBridgeOptions['requestNativePublish']
+  /** PORT-FIX-02 phase 2c: answers Postmill's `action.request` (approved remote delete of ONE post). Default: the same approval dialog, kind `native-action`. */
+  requestNativeAction?: HostBridgeOptions['requestNativeAction']
   /** Test seam for the default dialog: the approval client and the signed-in user id (default: the real ones, loaded when first needed). */
   nativePublishDeps?: () => Promise<{ client: NativeApprovalClientLike; userId: string | null }>
   /** PORT-FIX-01 test seam: the MuAPI publishing pieces used after the person approves a `muapi-*` post. */
@@ -117,9 +120,25 @@ async function loadMuapiPublishDeps(hostApp: string, userId: string | null, getA
 
 export interface NativeApprovalClientLike {
   approveNativePublish(content: Record<string, unknown>, extra?: { contentHash?: string; display?: { accountName?: string; accountHandle?: string } }): Promise<{ approval: Record<string, unknown> & { contentHash?: string }; summary?: unknown }>
+  approveNativeDelete?(content: Record<string, unknown>, extra?: { contentHash?: string; display?: { accountName?: string; accountHandle?: string } }): Promise<{ approval: Record<string, unknown> & { contentHash?: string }; summary?: unknown }>
+}
+
+interface PendingNativeAction {
+  req: ActionRequestPayload
+  client: NativeApprovalClientLike
+  userId: string | null
+  finish: (answer: ActionApprovalPayload) => void
+}
+
+/** PORT-FIX-02 phase 2a (patch 0071): one reply or one like on a comment of a native channel (merged into the interface above). */
+export interface NativeApprovalClientLike {
+  approveNativeReply?(content: Record<string, unknown>, extra?: { contentHash?: string; display?: { accountName?: string; accountHandle?: string } }): Promise<{ approval: Record<string, unknown> & { contentHash?: string }; summary?: unknown }>
+  approveNativeLike?(content: Record<string, unknown>, extra?: { contentHash?: string; display?: { accountName?: string; accountHandle?: string } }): Promise<{ approval: Record<string, unknown> & { contentHash?: string }; summary?: unknown }>
 }
 
 interface PendingNativePublish {
+  /** Set when the `publish.request` is a packed reply or like (nativeActionWire.ts): the dialog shows that action, not a post. */
+  wire?: { kind: WireActionKind; content: Record<string, unknown> }
   req: PublishRequestPayload
   client: NativeApprovalClientLike
   userId: string | null
@@ -154,6 +173,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
   const latest = useRef(props)
   latest.current = props
   const [pendingPublish, setPendingPublish] = useState<PendingNativePublish | null>(null)
+  const [pendingAction, setPendingAction] = useState<PendingNativeAction | null>(null)
   const [paid, setPaid] = useState<PaidGeneration | null>(null)
   // One approval dialog at a time (the runner also refuses a second `publish.request` while one is open).
   const requestNativePublish = useCallback<NonNullable<HostBridgeOptions['requestNativePublish']>>(
@@ -166,7 +186,25 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
         const onAbort = () => finish({ outcome: 'failed', code: 'timeout', message: 'The approval timed out. Nothing was approved.' })
         if (ctx.signal.aborted) return onAbort()
         ctx.signal.addEventListener('abort', onAbort)
-        setPendingPublish({ req, client: deps.client, userId: deps.userId, finish })
+        // PORT-FIX-02 phase 2a (patch 0071): a reply or a like arrives in the post-shaped request (no bridge change); the dialog shows ONE comment action.
+        const un = unpackNativeActionRequest(req.content)
+        setPendingPublish({ req, client: deps.client, userId: deps.userId, finish, ...(un ? { wire: { kind: un.kind, content: un.raw as unknown as Record<string, unknown> } } : {}) })
+      })
+    },
+    []
+  )
+  // PORT-FIX-02 phase 2c: the same single dialog for the approved remote delete of ONE post (the runner shares its one-open-dialog rule).
+  const requestNativeAction = useCallback<NonNullable<HostBridgeOptions['requestNativeAction']>>(
+    async (req, ctx) => {
+      const custom = latest.current.requestNativeAction
+      if (custom) return custom(req, ctx)
+      const deps = await (latest.current.nativePublishDeps ?? loadNativePublishDeps)()
+      return new Promise<ActionApprovalPayload>((resolve) => {
+        const finish = (answer: ActionApprovalPayload) => { ctx.signal.removeEventListener('abort', onAbort); setPendingAction(null); resolve(answer) }
+        const onAbort = () => finish({ outcome: 'failed', code: 'timeout', message: 'The approval timed out. Nothing was approved.' })
+        if (ctx.signal.aborted) return onAbort()
+        ctx.signal.addEventListener('abort', onAbort)
+        setPendingAction({ req, client: deps.client, userId: deps.userId, finish })
       })
     },
     []
@@ -209,6 +247,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
           resolveMaster: (masterId) => catalog.resolve(masterId),
           getApiKey: () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null,
           requestNativePublish,
+          requestNativeAction,
           discoverChannels: p.discoverChannels ?? (async (signal) => {
             const { createBrowserChannelDiscovery } = await import('../../../../lib/postmill/channelDiscovery')
             return createBrowserChannelDiscovery()(signal)
@@ -220,7 +259,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
       }
     })()
     return () => { cancelled = true; stop?.(); stop = null }
-  }, [appId, props.config, requestNativePublish])
+  }, [appId, props.config, requestNativePublish, requestNativeAction])
 
   // Finished videos are uploaded with the customer's own storage key; without one the adapter cannot deliver an https URL.
   const needsKey = status === 'ready' && !(props.getApiKey ? props.getApiKey() : readStoredApiKey())
@@ -229,7 +268,38 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
       {LINES[status]}
       {needsKey ? ' Add your MuAPI key in Settings so finished videos can be delivered.' : ''}
       {paid && <BulkGenerationApprovalPanel catalog={paid.catalog} modelIds={paid.modelIds} store={paid.store} />}
-      {pendingPublish && (
+      {pendingAction && (
+        <PostmillApprovalDialog
+          open
+          kind="native-action"
+          action={pendingAction.req.action}
+          userId={pendingAction.userId}
+          content={pendingAction.req.content}
+          expectedHash={pendingAction.req.contentHash}
+          display={pendingAction.req.display}
+          client={pendingAction.client as never}
+          onCancel={() => pendingAction.finish({ outcome: 'declined' })}
+          onApproved={({ approval }: { approval: unknown }) => pendingAction.finish({ outcome: 'approved', approval: approval as Record<string, unknown> })}
+        />
+      )}
+      {pendingPublish?.wire && (
+        <PostmillApprovalDialog
+          open
+          kind="native-comment-action"
+          action={pendingPublish.wire.kind}
+          userId={pendingPublish.userId}
+          content={pendingPublish.wire.content}
+          expectedHash={pendingPublish.req.contentHash}
+          display={pendingPublish.req.display}
+          client={pendingPublish.client}
+          onCancel={() => pendingPublish.finish({ outcome: 'declined' })}
+          onApproved={({ approval }: { approval: Record<string, unknown> }) => {
+            const packed = packNativeActionApproval(approval)
+            pendingPublish.finish(packed ? { outcome: 'approved', approval: packed } : { outcome: 'failed', code: 'approval_malformed', message: 'The approval could not be sent. Nothing was approved.' })
+          }}
+        />
+      )}
+      {pendingPublish && !pendingPublish.wire && (
         <PostmillApprovalDialog
           open
           kind="native-publish"

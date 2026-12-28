@@ -6,6 +6,7 @@
 import type { PlanSummary } from './plan'
 import type { PublishSummary } from './content'
 import type { NativePublishSummary } from '../../muapi/src/publish/nativeContent'
+import type { NativeActionSummary } from '../../muapi/src/publish/nativeActionContent'
 
 export const formatUsd = (n: number): string => `$${n.toFixed(2)}`
 export const shortHash = (h: string): string => (h.length > 16 ? `${h.slice(0, 8)}...${h.slice(-6)}` : h)
@@ -81,6 +82,74 @@ export function nativePublishFacts(s: NativePublishSummary): Array<{ label: stri
     { label: isReplySummary(s) ? 'Reply text' : 'Text', value: s.text || '(none)' },
     ...(s.media.length ? [{ label: 'Media', value: s.media.map((m) => m.path).join('; ') }] : []),
     { label: isReplySummary(s) ? 'Comment' : 'Post', value: isReplySummary(s) ? s.postId.slice('reply:'.length) : s.postId },
+    { label: 'Fingerprint', value: shortHash(s.contentHash) },
+  ]
+}
+
+// ---- Native ACTION approvals (PORT-FIX-02 phase 2c: approved remote delete of ONE published post) ------------------------------------
+
+/** "Delete from Bluesky". Only `delete` has a dialog today; reply, like and thread get theirs in their own slices. */
+export const nativeActionButtonLabel = (s: Pick<NativeActionSummary, 'kind' | 'providerLabel'>): string =>
+  s.kind === 'delete' ? `Delete from ${s.providerLabel}` : `Approve ${s.kind} on ${s.providerLabel}`
+
+/** The https link of the published post, when the server put one in the action settings (`releaseURL`). Anything else is ignored. */
+export function nativeActionReleaseUrl(settings: unknown): string | null {
+  if (typeof settings !== 'string') return null
+  try {
+    const v = JSON.parse(settings) as unknown
+    const url = v && typeof v === 'object' ? (v as Record<string, unknown>).releaseURL : undefined
+    if (typeof url !== 'string' || url.length === 0 || url.length > 2000) return null
+    const u = new URL(url)
+    return u.protocol === 'https:' && !u.username && !u.password ? url : null
+  } catch {
+    return null
+  }
+}
+
+/** Rows for the "exactly what you are approving" list of the delete dialog: the account, the remote post (id and link) and the fingerprint. */
+export function nativeActionFacts(s: NativeActionSummary, settings?: unknown): Array<{ label: string; value: string }> {
+  const account = s.accountName ? `${s.accountName}${s.accountHandle ? ` (${s.accountHandle})` : ''}` : s.accountHandle || `account ${s.integrationId}`
+  const link = nativeActionReleaseUrl(settings)
+  return [
+    { label: 'Where', value: `${s.providerLabel} - ${account}` },
+    { label: 'Action', value: `Permanently delete this one post from ${s.providerLabel} (once). It stays in SmartSocial until you remove it there.` },
+    { label: `${s.providerLabel} post`, value: s.targetId },
+    ...(link ? [{ label: 'Link', value: link }] : []),
+    { label: 'SmartSocial post', value: s.postId },
+    { label: 'Fingerprint', value: shortHash(s.contentHash) },
+  ]
+}
+
+// ---- Thread publish (PORT-FIX-02 phase 2b, patch 0072): ONE approval over every part ------------------------------------------------
+
+/** A first comment is the last part of the thread; the server gives it the id `<root post id>:firstComment` (backend nativeThread.ts). */
+const FIRST_COMMENT_ID = /:firstComment$/
+
+/** The summary of a thread approval (the `thread` action content builder's summary, which carries every part). */
+export type NativeThreadSummary = Pick<NativeActionSummary, 'providerLabel' | 'integrationId' | 'accountName' | 'accountHandle' | 'postId' | 'contentHash' | 'itemCount' | 'items'>
+
+/** "Publish 3-part thread to Bluesky" (the first comment counts as a part). */
+export const nativeThreadButtonLabel = (s: Pick<NativeThreadSummary, 'providerLabel' | 'itemCount'>): string =>
+  `Publish ${s.itemCount ?? 0}-part thread to ${s.providerLabel}`
+
+/**
+ * Rows for the "exactly what you are approving" list of the thread dialog: the account, then EVERY part in publishing order with its text and
+ * its media (nothing is summarised or cut), then the fingerprint. The approval covers all of them together.
+ */
+export function nativeThreadFacts(s: NativeThreadSummary): Array<{ label: string; value: string }> {
+  const account = s.accountName ? `${s.accountName}${s.accountHandle ? ` (${s.accountHandle})` : ''}` : s.accountHandle || `account ${s.integrationId}`
+  const items = s.items ?? []
+  return [
+    { label: 'Where', value: `${s.providerLabel} - ${account}` },
+    {
+      label: 'Action',
+      value: `Publish ${items.length} parts in this order, as one approval. If a part fails the thread stops there: the parts already published stay live and nothing is retried or reposted.`,
+    },
+    ...items.map((it, i) => ({
+      label: FIRST_COMMENT_ID.test(it.id) ? 'First comment' : `Part ${i + 1}`,
+      value: `${it.text || '(no text)'}${it.media.length ? `  [media: ${it.media.map((m) => m.path).join('; ')}]` : ''}`,
+    })),
+    { label: 'Post', value: s.postId },
     { label: 'Fingerprint', value: shortHash(s.contentHash) },
   ]
 }

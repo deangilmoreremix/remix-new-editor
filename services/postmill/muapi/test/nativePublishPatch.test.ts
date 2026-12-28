@@ -345,3 +345,134 @@ describe('patch 0070: native action foundation', () => {
     expect(removed.every((l) => /smartvideo: (describeProviderCapability|describeMuapiChannel)/.test(l))).toBe(true)
   })
 })
+
+// ---- PORT-FIX-02 phase 2c, patch 0073: approved remote delete of ONE published post -----------------------------------------------------
+describe('patch 0073: approved remote delete', () => {
+  const p0073 = readFileSync(join(repo, 'services/postmill/patches/0073-smartvideo-native-remote-delete.patch'), 'utf8')
+  const files = [...p0073.matchAll(/^\+\+\+ b\/(\S+)\t/gm)].map((m) => m[1]).sort()
+  const SV = 'libraries/nestjs-libraries/src/smartvideo'
+  const hunkOf = (path: string): string => {
+    const start = p0073.indexOf(`diff -ruN a/${path} b/${path}\n`)
+    if (start < 0) throw new Error(`the patch does not touch ${path}`)
+    const next = p0073.indexOf('\ndiff -ruN ', start + 1)
+    return p0073.slice(start, next < 0 ? undefined : next)
+  }
+  const added = (path: string) => hunkOf(path).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n')
+
+  it('carries the Postmill-side bridge client for the action message byte for byte from the host copy', () => {
+    expect(createdBy(p0073, 'apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts')).toBe(read('services/postmill/bridge/src/nativeAction.ts'))
+  })
+
+  it('touches only the delete service, its target rule, the DTO, one controller, the module wiring, the capability preview, the delete modal, the bridge copy, the locale catalogs and their specs', () => {
+    const locales = files.filter((f) => /^libraries\/react-shared-libraries\/src\/translation\/locales\/[a-z]{2}\/translation\.json$/.test(f))
+    expect(locales).toHaveLength(16)
+    expect(files.filter((f) => !locales.includes(f))).toEqual([
+      'apps/backend/src/api/api.module.ts',
+      'apps/backend/src/api/routes/smartvideo-delete.controller.ts',
+      'apps/frontend/src/components/launches/delete-post.modal.tsx',
+      'apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts',
+      'apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts',
+      'apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx',
+      'apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts',
+      'apps/frontend/src/components/smartvideo/native-publish/native-delete.ts',
+      'apps/frontend/src/components/smartvideo/native-publish/use-native-delete.ts',
+      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts',
+      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts',
+      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts',
+      'libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts',
+      `${SV}/publish/nativeDeleteTarget.spec.ts`,
+      `${SV}/publish/nativeDeleteTarget.ts`,
+      `${SV}/publish/smartvideo-native-delete.service.spec.ts`,
+      `${SV}/publish/smartvideo-native-delete.service.ts`,
+      `${SV}/publish/smartvideo-native-publish.dto.ts`,
+    ])
+  })
+
+  it('changes no provider, workflow, schema or table and does not edit the shared approval or capability files', () => {
+    expect(files.filter((f) => /libraries\/providers\/|workflows?\/|inngest|schema\.prisma|migrations?\/|providerClassification|providerActions|nativeApproval\.ts$|nativeContent\.ts$|nativeActionApproval\.ts$|nativeActionContent\.ts$|smartvideo-native-publish\.service\.ts$/i.test(f))).toEqual([])
+  })
+
+  it('the provider delete is called in ONE place, behind the verified single-use approval, with no MuAPI call and no retry', () => {
+    const service = createdBy(p0073, `${SV}/publish/smartvideo-native-delete.service.ts`)
+    expect(service.match(/\.deletePost\(/g)).toHaveLength(1)
+    expect(service).toMatch(/await verifyAndConsumeNativeActionApproval\(\s*'delete'/)
+    expect(service.indexOf('await verifyAndConsumeNativeActionApproval(')).toBeLessThan(service.indexOf('.deletePost('))
+    const code = service.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
+    expect(code).not.toMatch(/muapi\.ai|\/social\/posts|fetch\(|axios|setTimeout|setInterval|for \(let attempt|retry\(/)
+    const other = p0073.split('\ndiff -ruN ').filter((d) => !d.startsWith('a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service')).join('\n')
+    expect(other.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++') && !/^\+\s*(\/\/|\*)/.test(l)).join('\n')).not.toMatch(/\.deletePost\(\s*(internalId|id|integration)/)
+  })
+
+  it('the group delete stays closed: the capability preview only POINTS at the single-post action and never makes the group supported', () => {
+    const post = added('libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts')
+    expect(post).toContain('native_delete_requires_approval')
+    expect(post).not.toMatch(/deletePost\(|deleteRemote\(/)
+    const removed = hunkOf('libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts').split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'))
+    expect(removed.join('\n')).not.toMatch(/REMOTE_DELETE_UNSUPPORTED|nativeRemoteDeleteBlocked/)
+  })
+
+  it('the controller requires the delete permission and a throttle on both routes', () => {
+    const c = createdBy(p0073, 'apps/backend/src/api/routes/smartvideo-delete.controller.ts')
+    expect(c.match(/@RequirePermission\('posts', 'delete'\)/g)).toHaveLength(2)
+    expect(c.match(/@Throttle\(/g)).toHaveLength(2)
+    expect(c).toContain("@Controller('/smartvideo/publish/delete')")
+  })
+})
+
+// ---- PORT-FIX-02 phase 2a, patch 0071: approved reply and like on ONE comment -------------------------------------------------------------
+describe('patch 0071: approved reply and like', () => {
+  const p0071 = readFileSync(join(repo, 'services/postmill/patches/0071-smartvideo-native-comment-actions.patch'), 'utf8')
+  const files = [...p0071.matchAll(/^\+\+\+ b\/(\S+)\t/gm)].map((m) => m[1]).sort()
+  const SV = 'libraries/nestjs-libraries/src/smartvideo'
+  const added = (path: string): string => {
+    const start = p0071.indexOf(`diff -ruN a/${path} b/${path}\n`)
+    if (start < 0) throw new Error(`the patch does not touch ${path}`)
+    const next = p0071.indexOf('\ndiff -ruN ', start + 1)
+    return p0071.slice(start, next < 0 ? undefined : next).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n')
+  }
+
+  it('carries the shared wire helper byte for byte from the host copy', () => {
+    expect(createdBy(p0071, `${SV}/publish/nativeActionWire.ts`)).toBe(read('services/postmill/muapi/src/publish/nativeActionWire.ts'))
+  })
+
+  it('touches only the action service and controller, the module wiring, the reply and like call sites, the comments service, the frontend flow, the catalogs and their specs; no schema, workflow, bridge or shared approval file', () => {
+    expect(files.filter((f) => /schema\.prisma|migrations?\/|inngest|workflows?\/|bridge\/|protocol\.ts|providerClassification\.ts|providerActions\.ts|nativeApproval\.ts$|nativeContent\.ts$|nativeActionApproval\.ts$|nativeActionContent\.ts$|smartvideo-native-publish\.service\.ts$|muapi/i.test(f))).toEqual([])
+    expect(files.filter((f) => /libraries\/providers\/[^/]+\/src\/.*\.ts$/.test(f) && !/\.(spec|testkit)\.ts$/.test(f) && !/testkit/.test(f)).sort()).toEqual([
+      'libraries/providers/bluesky/src/v1/social.adapter.ts',
+      'libraries/providers/hashnode/src/v1/social.adapter.ts',
+      'libraries/providers/kernel/src/domains/smartvideo-approved-publish.ts',
+      'libraries/providers/kernel/src/domains/social-families/mastodon-base.ts',
+      'libraries/providers/kernel/src/domains/social-families/misskey-base.ts',
+      'libraries/providers/wordpress/src/v1/social.adapter.ts',
+    ])
+    expect(files.filter((f) => /locales\/[a-z]{2}\/translation\.json$/.test(f))).toHaveLength(16)
+  })
+
+  it('the provider reply and like are called in ONE place behind the verified single-use approval, with no retry and no MuAPI call', () => {
+    const service = createdBy(p0071, `${SV}/publish/smartvideo-native-action.service.ts`)
+    expect(service.match(/\.replyToCommentGuarded\(/g)).toHaveLength(1)
+    expect(service.match(/\.likeComment\(/g)).toHaveLength(1)
+    expect(service).toMatch(/await verifyAndConsumeNativeActionApproval\(/)
+    expect(service.indexOf('await verifyAndConsumeNativeActionApproval(')).toBeLessThan(service.indexOf('.replyToCommentGuarded('))
+    expect(service.indexOf('await verifyAndConsumeNativeActionApproval(')).toBeLessThan(service.indexOf('.likeComment('))
+    const code = service.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
+    expect(code).not.toMatch(/muapi\.ai|fetch\(|axios|setTimeout|setInterval|for \(let attempt|retry\(|@Cron|inngest/)
+  })
+
+  it('every provider reply and like is bound to the approved comment, and the controller needs a permission and a throttle on each route', () => {
+    for (const f of ['bluesky/src/v1/social.adapter.ts', 'wordpress/src/v1/social.adapter.ts', 'hashnode/src/v1/social.adapter.ts', 'kernel/src/domains/social-families/mastodon-base.ts', 'kernel/src/domains/social-families/misskey-base.ts']) {
+      expect(added(`libraries/providers/${f}`), f).toContain('requireApprovedNativeAction(')
+    }
+    const c = createdBy(p0071, 'apps/backend/src/api/routes/smartvideo-action.controller.ts')
+    expect(c.match(/@RequirePermission\(/g)).toHaveLength(4)
+    expect(c.match(/@Throttle\(/g)).toHaveLength(4)
+    expect(c).toContain("@Controller('/smartvideo/action')")
+  })
+
+  it('the comments service keeps the ordinary route, the agent tools and the auto-reply path closed', () => {
+    const svc = added(`${SV.replace('smartvideo', 'database/prisma/social-comments')}/social.comments.service.ts`)
+    // `native_reply_needs_approval` already exists (patch 0021); 0071 keeps it and adds the binding to the approved comment and text
+    expect(svc).toContain('native_like_unavailable')
+    expect(svc).toContain('native_reply_changed')
+  })
+})

@@ -47,6 +47,11 @@ export interface HostBridgeOptions {
    */
   requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish'];
   /**
+   * PORT-FIX-02 phase 2c: shows the native ACTION approval dialog (remote delete of ONE published post) and returns the host-signed
+   * action approval (see runner.ts `requestNativeAction`). Omit and the host answers `action-unavailable`.
+   */
+  requestNativeAction?: HostRuntime<PreviewInputProps>['requestNativeAction'];
+  /**
    * Hybrid / Full: the ledger-backed generation hook (`createBulkGenerate`, bulkGeneration.ts). Omit and the modes are not offered.
    * It runs only for a batch whose verified token carries the `generate` scope and a spend authorization.
    */
@@ -78,6 +83,7 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
+    requestNativeAction: o.requestNativeAction,
     generate: o.generate,
     onEvent: o.onEvent,
   };

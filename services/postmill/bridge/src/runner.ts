@@ -15,7 +15,7 @@
  *    `blob:` URL that only the host window can open (`blob-url`). Never file bytes, never keys.
  */
 import {
-  type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ChannelsSnapshotPayload, type ErrorPayload, type PayloadByType, type PublishApprovalPayload, type PublishRequestPayload,
+  type ActionApprovalPayload, type ActionRequestPayload, type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ChannelsSnapshotPayload, type ErrorPayload, type PayloadByType, type PublishApprovalPayload, type PublishRequestPayload,
   type BridgeMessageType, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
   HOST_FEATURES, MAX_BRIDGE_ROWS, VIDEO_ASPECTS, VIDEO_FIELDS, buildEnvelope, isRecord, parseEnvelope, urlSchemeOf,
 } from './protocol';
@@ -94,6 +94,13 @@ export interface HostRuntime<P> {
    * person's click is the only way an approval is produced. Without this hook the host answers `publish-unavailable`.
    */
   requestNativePublish?(req: PublishRequestPayload, ctx: { appId: BridgeAppId; origin: string; signal: AbortSignal }): Promise<PublishApprovalPayload>;
+  /**
+   * PORT-FIX-02 phase 2c (patch 0073). Shows the person ONE native action (today: remote delete of one published post, naming the platform
+   * account and the remote post) and resolves with the host-signed ACTION approval, `declined`, or `failed`. Same rules as
+   * `requestNativePublish` (one dialog at a time, shared with it; the person's click is the only way an approval is produced). Without this
+   * hook the host answers `action-unavailable`.
+   */
+  requestNativeAction?(req: ActionRequestPayload, ctx: { appId: BridgeAppId; origin: string; signal: AbortSignal }): Promise<ActionApprovalPayload>;
   postTo(source: unknown, message: BridgeMessage, origin: string): void;
   now?: () => number;
   maxRows?: number;
@@ -304,6 +311,31 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     sendError(to, 'approval-failed', 'The approval could not be reported. Nothing was approved.');
   };
 
+  /** `action.request`: as `publish.request` (the same single open dialog and the same rate limit); answered with `action.approval`. */
+  const handleAction = async (v: Extract<VerifyResult, { ok: true }>, p: ActionRequestPayload, target: ReplyTarget) => {
+    const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    if (!rt.requestNativeAction) return sendError(to, 'action-unavailable', 'This host cannot ask for an action approval.');
+    const log = (publishLog.get(v.origin) ?? []).filter((t) => t > now() - 60_000);
+    if (log.length >= PUBLISH_REQUESTS_PER_MINUTE) return sendError(to, 'rate-limited', 'Too many approval requests.');
+    publishLog.set(v.origin, [...log, now()]);
+    if (publishInFlight) return sendError(to, 'publish-busy', 'Another approval is already open.');
+    const abort = new AbortController();
+    publishInFlight = abort;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<ActionApprovalPayload>((resolve) => { timer = setTimeout(() => { abort.abort(); resolve({ outcome: 'failed', code: 'timeout', message: 'The approval timed out. Nothing was approved.' }); }, PUBLISH_APPROVAL_TIMEOUT_MS); });
+    let answer: ActionApprovalPayload;
+    try {
+      answer = await Promise.race([Promise.resolve().then(() => rt.requestNativeAction!(p, { appId: v.message.appId, origin: v.origin, signal: abort.signal })), timeout]);
+    } catch {
+      answer = { outcome: 'failed', code: 'approval-failed', message: 'The approval could not be completed. Nothing was approved.' };
+    } finally {
+      clearTimeout(timer);
+      publishInFlight = null;
+    }
+    if (send(to, 'action.approval', answer)) return;
+    sendError(to, 'approval-failed', 'The approval could not be reported. Nothing was approved.');
+  };
+
   const handleStart = async (v: Extract<VerifyResult, { ok: true }>, p: StartBatchPayload, target: ReplyTarget) => {
     const { message } = v;
     const to = { target, appId: message.appId, batchId: message.batchId };
@@ -451,6 +483,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
       else if (m.type === 'status') handleStatus(result, target);
       else if (m.type === 'channels.request') await handleChannels(result, target);
       else if (m.type === 'publish.request') await handlePublish(result, m.payload, target);
+      else if (m.type === 'action.request') await handleAction(result, m.payload, target);
     } catch {
       sendError({ target, appId: result.message.appId, batchId: result.message.batchId }, 'internal-error', 'The request failed.', false);
     }

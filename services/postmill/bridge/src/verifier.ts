@@ -37,6 +37,8 @@ const SCOPE_FOR: Record<PostmillToHostType, BridgeScope | null> = {
   'channels.request': null,
   // Same: the person's click in the host dialog (and the server-side hash check) is the gate, not a token.
   'publish.request': null,
+  // Same again: the person's click in the host dialog and the server-side verification are the gate (PORT-FIX-02 phase 2c).
+  'action.request': null,
 };
 
 export interface HostVerifier { verify(event: InboundEvent): Promise<VerifyResult>; isOriginAllowed(origin: string): boolean }

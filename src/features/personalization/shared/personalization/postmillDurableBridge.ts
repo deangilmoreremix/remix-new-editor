@@ -28,6 +28,7 @@ export function startDurableHostBridge(o: HostBridgeOptions, durable: DurableBri
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
+    requestNativeAction: o.requestNativeAction, // PORT-FIX-02 phase 2c: answers `action.request`
     generate: o.generate,
     upload: async (blob, meta) => {
       const { uploadPersonalizationAsset } = await import('./assetUploadService')

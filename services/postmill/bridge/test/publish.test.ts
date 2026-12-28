@@ -51,6 +51,47 @@ describe('protocol: publish.request / publish.approval', () => {
   });
 });
 
+describe('protocol: thread publish (PORT-FIX-02 phase 2b)', () => {
+  const okReq = (p: unknown) => validatePayload('publish.request', p);
+  const okAns = (p: unknown) => validatePayload('publish.approval', p);
+  const part = (id: string, over: Record<string, unknown> = {}) => ({ id, content: '<p>x</p>', media: [], settings: '{}', ...over });
+  const thread = (over: Record<string, unknown> = {}) => ({
+    v: 1, kind: 'thread', tenantId: 'user_alice', organizationId: 'org_1', provider: 'mastodon', integrationId: 'int_1', postId: 'post_1', targetId: 'post_1',
+    items: [part('post_1'), part('post_2', { media: [{ path: 'https://cdn.example.com/a.png', alt: 'a' }] })], ...over,
+  });
+  const threadApproval = { action: 'thread_native', provider: 'mastodon', integrationId: 'int_1', organizationId: 'org_1', postId: 'post_1', targetId: 'post_1', itemCount: 2, contentHash: HASH, approvedBy: 'user_alice', approvedAt: '2026-12-17T10:00:00.000Z', expiresAt: '2026-12-17T10:10:00.000Z', signature: 'A'.repeat(86) };
+  it('accepts a thread request and a thread approval', () => {
+    expect(okReq({ content: thread(), contentHash: HASH })).toBeNull();
+    expect(okAns({ outcome: 'approved', approval: threadApproval })).toBeNull();
+  });
+  it('rejects malformed thread content (one part, 26 parts, extra keys, bad media, non-string parts)', () => {
+    const items26 = Array.from({ length: 26 }, (_, i) => part(`p${i}`));
+    for (const [label, c] of [
+      ['one part', thread({ items: [part('post_1')] })], ['26 parts', thread({ items: items26 })], ['extra top key', thread({ extra: 1 })],
+      ['extra item key', thread({ items: [part('a'), part('b', { delay: 5 })] })], ['media extra key', thread({ items: [part('a'), part('b', { media: [{ path: 'https://x.example/a', alt: '', w: 1 }] })] })],
+      ['no items', thread({ items: undefined })], ['numeric content', thread({ items: [part('a'), part('b', { content: 5 })] })],
+    ] as Array<[string, unknown]>) expect(okReq({ content: c, contentHash: HASH }), label).not.toBeNull();
+  });
+  it('rejects malformed thread approvals (no itemCount, huge or fractional itemCount, platforms, extra keys)', () => {
+    for (const [label, a] of [
+      ['no itemCount', { ...threadApproval, itemCount: undefined }], ['one item', { ...threadApproval, itemCount: 1 }], ['26 items', { ...threadApproval, itemCount: 26 }],
+      ['fractional', { ...threadApproval, itemCount: 2.5 }], ['platforms', { ...threadApproval, platforms: ['mastodon'] }], ['extra key', { ...threadApproval, extra: 'x' }],
+      ['no targetId', { ...threadApproval, targetId: undefined }],
+    ] as Array<[string, unknown]>) expect(okAns({ outcome: 'approved', approval: a }), label).not.toBeNull();
+  });
+  it('the single publish content and approval shapes are unchanged', () => {
+    expect(okReq(reqPayload({ content: { ...content, kind: 'thread' } as never }))).not.toBeNull();
+    expect(okAns({ outcome: 'approved', approval: { ...approval, itemCount: 2 } })).not.toBeNull();
+  });
+  it('the envelope guard still refuses secret-like text and non-https media inside a thread', () => {
+    const now = Date.now();
+    const toHost = (payload: unknown) => parseEnvelope(buildEnvelope('publish.request', 'smartvid', REQ, payload as never, { now }), { direction: 'to-host', now });
+    expect(toHost({ content: thread(), contentHash: HASH }).ok).toBe(true);
+    expect(toHost({ content: thread({ items: [part('a'), part('b', { content: 'sk-abcdefghijklmnopqrstuvwxyz' })] }), contentHash: HASH }).ok).toBe(false);
+    expect(toHost({ content: thread({ items: [part('a'), part('b', { media: [{ path: 'http://x.example/a.png', alt: '' }] })] }), contentHash: HASH }).ok).toBe(false);
+  });
+});
+
 function hostRig(o: { publish?: HostRuntime<unknown>['requestNativePublish'] | null; clock?: Clock } = {}) {
   const clock = o.clock ?? new Clock();
   const keys = hmacKeys();

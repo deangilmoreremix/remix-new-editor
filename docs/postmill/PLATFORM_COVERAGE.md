@@ -172,6 +172,47 @@ Source: `libraries/nestjs-libraries/src/smartvideo/providerClassification.ts` (m
 
 What each upstream adapter implements beyond publish (reply, like, delete, thread, first comment), read from the vendored sources and pinned by a test: Bluesky, Mastodon, GoToSocial, Akkoma, Friendica all five; Telegram, Misskey, Sharkey all but like; Pixelfed delete, thread and first comment; WordPress reply and delete; Discourse thread and first comment; Hashnode reply; Matrix, DEV, Medium and LINE none. Table, id validators and the action approvals: `PUBLISHING_ARCHITECTURE.md` section 11. These actions stay closed until a later slice wires them behind the approvals.
 
+### Approved reply and like on a comment (patch 0071, PORT-FIX-02 phase 2a)
+
+"Reply" and the heart on a comment of a native channel are user-initiated, one action at a time, and each needs the customer's approval in the SmartVideo approval dialog. The dialog shows the connected account, the exact comment (its remote id) and, for a reply, the exact text. The host signs a `reply_native` or `like_native` approval bound to user, organization, provider, account, local post, remote comment id and exact content; the backend verifies and consumes it once (`verifyAndConsumeNativeActionApproval`) and then makes exactly ONE provider call, inside an approved context that the adapter checks against the same comment (and, for a reply, the same text). The ordinary reply route, the agent tools and any automatic reply still answer 403 (`native_reply_needs_approval`, `native_like_unavailable`), so nothing replies or likes without the dialog. Implemented but unverified (no live provider call was made; backend specs run only against fakes).
+
+| Provider | Reply | Like | Note |
+|---|---|---|---|
+| Bluesky, Mastodon, GoToSocial, Akkoma, Friendica | Implemented but unverified | Implemented but unverified | the comment id must have the provider's own shape (`providerActions.ts`) |
+| Telegram | Implemented but unverified | Not applicable | the chat is bound into the approval; the older `/smartvideo/publish/reply/*` routes (patch 0021) still work with a publish approval |
+| Misskey, Sharkey, WordPress, Hashnode | Implemented but unverified | Not applicable | the adapter has no like |
+| Pixelfed, Discourse, Matrix, DEV, Medium, LINE | Not applicable | Not applicable | no comment reply in the adapter; the affordance is hidden |
+| MuAPI platforms (8) | Blocked | Blocked | planning only; the reply and like are hidden and every route refuses them |
+
+Still closed: a reply or like without the dialog, scheduled or automatic replies and likes, auto-reply, bulk replies (one approval is one action), replying to your own comment, and an agent approving itself.
+
+### Threads and first comment (patch 0072, PORT-FIX-02 phase 2b)
+
+One customer approval covers every part: the approval dialog lists each part (text and media, first comment last), the host signs a `thread_native` approval over all of them in order, and the backend publishes root then children through the existing adapter, stopping at the first failure (no retry, no repost; the parts already live are reported as `thread_partial`). Implemented but unverified (no live provider call was made; backend specs run only against fakes).
+
+| Provider | Thread | First comment | Note |
+|---|---|---|---|
+| Bluesky, Mastodon, GoToSocial, Akkoma, Friendica, Misskey, Sharkey, Discourse | Implemented but unverified | Implemented but unverified | |
+| Telegram | Implemented but unverified | Implemented but unverified | the chat target is part of every part's hash |
+| Pixelfed | Blocked | Blocked | the capability table says yes because upstream has a `comment()` method, but patch 0024's hardened adapter replaces it with a fail-closed stub; needs its own hardened write path and provider specs |
+| WordPress, Matrix, DEV, Medium, LINE, Hashnode | Not applicable | Not applicable | the adapter has no thread or first comment |
+| MuAPI platforms (8) | Blocked | Blocked | planning only |
+
+Still closed: scheduled, automatic, repeat, autopost, plug, RSS and "thread finisher" workflows; publishing a thread without approval. A first comment on a single post is now a two-part approval. A thread that stopped part way cannot be resumed: the rest needs a new post.
+
+### Approved remote delete of one published post (patch 0073, PORT-FIX-02 phase 2c)
+
+"Delete from <platform>" is a separate, explicit action next to "Remove from SmartSocial only" (the local delete is unchanged and never deletes anything on a network). The person sees a dialog naming the connected account and the remote post (its id and link, read from the server's own publish record, never from the browser), the host signs an `approve_native_delete` approval bound to user, organization, provider, account, local post id and remote post id, and the backend verifies and consumes it once (`verifyAndConsumeNativeActionApproval`) before it calls the existing adapter's `deletePost` exactly once. One approval deletes one post: the group delete (`DELETE /posts/:group/remote`) stays closed for these providers. The local post is not changed; the outcome is recorded as `post.remote-delete` in the audit history and in a Redis record. Implemented but unverified (no live provider call was made; backend specs run only against fakes).
+
+| Provider | Delete from the network | Note |
+|---|---|---|
+| Bluesky, Mastodon, GoToSocial, Akkoma, Friendica, Misskey, Sharkey, Pixelfed, WordPress | Implemented but unverified | the remote id is the one the adapter stored at publish and must match the provider's id shape (`providerActions.ts`) |
+| Telegram | Implemented but unverified | a media group is deleted from the stored comma list of message ids with one approval; an album whose list is incomplete is not offered |
+| Discourse, Hashnode, Matrix, DEV, Medium, LINE | Not applicable | the adapter has no delete; the affordance is hidden and the API answers 409 `REMOTE_DELETE_UNSUPPORTED` |
+| MuAPI platforms (8) | Blocked | their delete is a separate future task; `/social/posts` is not used |
+
+Not offered (no button, and the API refuses with a reason): a post without a stored remote id, a post that is not published, a comment or a post with comments or thread parts, a recurring post, an imported post, a post with several releases, a post of another account or organization. Failures are reported honestly: "already gone" (the network says not found) is reported as that and not as a deletion made by this request, any other error says the post may still be live and nothing was changed in SmartSocial, and the approval is used up either way (a retry needs a new approval). Still closed: bulk or automatic delete, delete of posts not published through this customer's integration, and any delete without the dialog.
+
 ### The seven unsupported providers, reviewed one by one against the vendored adapters (patch 0024)
 
 The owner asked whether their blockers can be resolved through existing upstream functionality without weakening security. Answer: no, for all seven. Paths are under `vendor/postmill/libraries/providers/<name>/src/v1/`.

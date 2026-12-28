@@ -63,6 +63,8 @@ export interface PostmillHostEngineOptions {
   discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels']
   /** PUB-02: answers `publish.request` (native Bluesky Publish Now approval). */
   requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish']
+  /** PORT-FIX-02 phase 2c: answers `action.request` (approved remote delete of ONE post). */
+  requestNativeAction?: HostRuntime<PreviewInputProps>['requestNativeAction']
   onStoreError?: (message: string) => void
   now?: () => number
 }
@@ -195,6 +197,7 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
+    requestNativeAction: o.requestNativeAction, // PORT-FIX-02 phase 2c: answers `action.request`
     // Generation returns a new rows array; the engine finds its batch context by the identity of the rows it builds from.
     generate: o.generate ? async (ctx) => {
       const out = await o.generate!(ctx)

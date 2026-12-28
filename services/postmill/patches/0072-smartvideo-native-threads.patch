@@ -1,0 +1,1134 @@
+diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -168,6 +168,15 @@
+   fetchedAt: string;
+ }
+ 
++// ---- Thread publish (PORT-FIX-02 phase 2b, patch 0072) ---------------------------------------------------------------------------
++// A thread (or a post with a first comment) is still a Publish Now: the SAME `publish.request` carries the server's thread preview
++// (`kind: 'thread'`, every part in order; nativeActionContent.ts owns the shape and the hash) and the host answers with ONE host-signed
++// `thread_native` approval over all of it (`publish.approval`, with `itemCount`).
++export const PUBLISH_THREAD_CONTENT_KEYS = ['v', 'kind', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'targetId', 'items'] as const;
++export const PUBLISH_THREAD_ITEM_KEYS = ['id', 'content', 'media', 'settings'] as const;
++export const PUBLISH_THREAD_MAX_ITEMS = 25;
++export const THREAD_APPROVAL_DOC_ACTION = 'thread_native';
++
+ // ---- Native Publish Now approval (PUB-02: Bluesky publishes through Postmill itself, never without a person's approval) ------
+ // Not a batch: the batchId slot carries a one-off request id. Postmill sends the post as ITS SERVER stored it (the preview the server
+ // built, with the server's content hash); the host shows it to the person, who must press the button. The host answers with the
+@@ -231,6 +240,16 @@
+   return proto === Object.prototype || proto === null;
+ }
+ const str = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
++/** True when a `kind: 'thread'` publish content is NOT well formed (only whitelisted keys, 2 to 25 parts, bounded text and media). */
++const badThreadContent = (c: Record<string, unknown>): boolean => {
++  if (Object.keys(c).some((k) => !(PUBLISH_THREAD_CONTENT_KEYS as readonly string[]).includes(k))) return true;
++  if (!Array.isArray(c.items) || c.items.length < 2 || c.items.length > PUBLISH_THREAD_MAX_ITEMS) return true;
++  return c.items.some((it) =>
++    !isRecord(it) || Object.keys(it).some((k) => !(PUBLISH_THREAD_ITEM_KEYS as readonly string[]).includes(k)) || !str(it.id, 120)
++    || typeof it.content !== 'string' || it.content.length > 20_000 || typeof it.settings !== 'string' || it.settings.length > 4_000
++    || !Array.isArray(it.media) || it.media.length > 16
++    || it.media.some((m) => !isRecord(m) || Object.keys(m).some((k) => k !== 'path' && k !== 'alt') || !str(m.path, 2_000) || typeof m.alt !== 'string' || m.alt.length > 2_000));
++};
+ const isAspect = (v: unknown): v is VideoAspect => typeof v === 'string' && (VIDEO_ASPECTS as readonly string[]).includes(v);
+ const isMode = (v: unknown): v is FactoryModeId => v === 'free' || v === 'hybrid' || v === 'full';
+ const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/;
+@@ -385,7 +404,7 @@
+     }
+     case 'publish.request': {
+       if (Object.keys(p).some((k) => !['content', 'contentHash', 'display'].includes(k))) return 'bad publish.request';
+-      if (!isRecord(p.content) || Object.keys(p.content).some((k) => !(PUBLISH_CONTENT_KEYS as readonly string[]).includes(k))) return 'bad publish content';
++      if (!isRecord(p.content) || (p.content.kind === 'thread' ? badThreadContent(p.content) : Object.keys(p.content).some((k) => !(PUBLISH_CONTENT_KEYS as readonly string[]).includes(k)))) return 'bad publish content';
+       if (typeof p.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.contentHash)) return 'bad contentHash';
+       if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
+       return null;
+@@ -395,6 +414,13 @@
+       if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad publish.approval';
+       if (p.outcome !== 'approved' || Object.keys(p).length !== 2 || !isRecord(p.approval)) return 'bad publish.approval';
+       const a = p.approval;
++      if (a.action === THREAD_APPROVAL_DOC_ACTION) {
++        // One approval over every part of a thread: the publish document plus `targetId` (the head post) and `itemCount`, no `platforms`.
++        const threadText = ['action', 'provider', 'integrationId', 'organizationId', 'postId', 'targetId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'signature'];
++        if (Object.keys(a).some((k) => ![...threadText, 'itemCount'].includes(k)) || !threadText.every((k) => str(a[k], 800))) return 'bad approval document';
++        if (!Number.isInteger(a.itemCount) || (a.itemCount as number) < 2 || (a.itemCount as number) > PUBLISH_THREAD_MAX_ITEMS) return 'bad approval document';
++        return null;
++      }
+       const text = ['postId', 'provider', 'integrationId', 'organizationId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'action', 'signature'];
+       if (Object.keys(a).some((k) => ![...text, 'platforms'].includes(k)) || !text.every((k) => str(a[k], 400))) return 'bad approval document';
+       if (!Array.isArray(a.platforms) || a.platforms.length !== 1 || typeof a.platforms[0] !== 'string') return 'bad approval document';
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -53,6 +53,29 @@
+     expect(out).toMatchObject({ state: 'failed', code: 'approval_replayed', uncertain: false });
+   });
+ 
++  it('a thread (patch 0072) goes through the SAME flow: the host is shown every part and gets the thread content unchanged', async () => {
++    const thread = {
++      postId: 'p1', contentHash: 'b'.repeat(64), display: { accountName: 'Me' },
++      content: { v: 1, kind: 'thread', postId: 'p1', targetId: 'p1', items: [{ id: 'p1', content: 'one', media: [], settings: '{}' }, { id: 'p2', content: 'two', media: [], settings: '{}' }] },
++    };
++    const fetch = vi.fn(async (url: string) =>
++      url.includes('/preview') ? ok(thread) : ok({ published: true, postId: 'p1', releaseURL: 'https://bsky.app/profile/x/post/1', recovered: false, thread: { total: 2, published: 2 } })
++    );
++    const ask = vi.fn(async () => ({ state: 'approved' as const, approval: { action: 'thread_native', itemCount: 2, signature: 'sig' } }));
++    const out = await runNativePublishNow({ fetch, ask }, 'p1');
++    expect(ask).toHaveBeenCalledWith({ content: thread.content, contentHash: thread.contentHash, display: thread.display });
++    expect(out).toMatchObject({ state: 'published', postId: 'p1' });
++    expect(fetch).toHaveBeenCalledTimes(2);
++  });
++
++  it('a thread that stopped part-way is shown with the server message as is, and is never reported as "not published"', async () => {
++    const message = 'Part 2 of 3 was sent to Bluesky but its result was not confirmed. Part 1 is already published on Bluesky and cannot be taken back from here.';
++    const fetch = vi.fn(async (url: string) => (url.includes('/preview') ? ok(PREVIEW) : bad(502, { code: 'thread_partial', message })));
++    const out = await runNativePublishNow({ fetch, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1');
++    expect(out).toEqual({ state: 'failed', code: 'thread_partial', message, uncertain: true });
++    expect(fetch).toHaveBeenCalledTimes(2);
++  });
++
+   it('a lost connection after sending the approval is reported as uncertain, never as "not published"', async () => {
+     const fetch = vi.fn(async (url: string) => {
+       if (url.includes('/preview')) return ok(PREVIEW);
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -62,7 +62,8 @@
+     state: 'failed',
+     code,
+     message: nativePublishMessage(code, message, label),
+-    uncertain: code === 'publish_outcome_uncertain',
++    // A thread that stopped part-way (patch 0072) has live parts: its message already says which, so it is shown as is.
++    uncertain: code === 'publish_outcome_uncertain' || code === 'thread_partial',
+   });
+   let preview: any;
+   try {
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,472 @@
++// Patch 0072 (PORT-FIX-02 phase 2b): threads and the first comment under ONE approval, for every provider that can publish one
++// (parametrized by the capability table, no provider names in the assertions except the withheld ones). Posts, the activity
++// (postSocial / postComment / postFirstComment), Redis and audit are in-memory STUBS that enforce the same approved-context rule the real
++// adapters do; no network is touched and nothing here is live.
++import { describe, it, expect, beforeEach } from 'vitest';
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { readFileSync } from 'node:fs';
++import { dirname, join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { NativePublishNotApprovedError, requireApprovedNativePublish } from '@postmill-ai/provider-kernel';
++import { stableStringify } from '../hash';
++import { SmartVideoNativePublishService, type NativePublishStore } from './smartvideo-native-publish.service';
++import { buildNativeActionContent } from './nativeActionContent';
++import { THREAD_WITHHELD, firstCommentItemId, isThreadPublishProvider } from './nativeThread';
++import { classificationOf, enabledNativeProviderIds } from '../providerClassification';
++import { providersSupporting } from '../providerActions';
++
++const ORG = 'org-a';
++const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
++const TENANT = 'user_alice';
++const NOW = Date.parse('2026-12-28T10:00:00.000Z');
++const keys = generateKeyPairSync('ed25519');
++const otherKeys = generateKeyPairSync('ed25519');
++const pubPem = (k: typeof keys) => k.publicKey.export({ type: 'spki', format: 'pem' }) as string;
++const ENV = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: pubPem(keys), go: pubPem(otherKeys) }) };
++
++const ENABLED = [...enabledNativeProviderIds()];
++const THREAD_PROVIDERS = ENABLED.filter(isThreadPublishProvider);
++const telegramChat = '-1001234567890';
++
++const mkIntegration = (id: string, over: any = {}) => ({
++  id: 'int-1', organizationId: ORG, providerIdentifier: id, providerVersion: 'v1', name: 'Alice', profile: 'alice', disabled: false, refreshNeeded: false,
++  inBetweenSteps: false, deletedAt: null, token: classificationOf(id)?.approvalTarget === 'telegram-chat' ? telegramChat : 'ACCESS-TOKEN-SECRET', refreshToken: 'REFRESH-TOKEN-SECRET',
++  customInstanceDetails: 'enc', internalId: 'acct-x', ...over,
++});
++type Row = Record<string, any>;
++const mkRow = (id: string, n: number, over: Row = {}): Row => ({
++  id: n === 1 ? 'post-1' : `post-${n}`, organizationId: ORG, integrationId: 'int-1', content: `<p>Part ${n}</p>`, image: '[]', settings: `{"__type":"${id}"}`, state: 'QUEUE',
++  deletedAt: null, parentPostId: n === 1 ? null : n === 2 ? 'post-1' : `post-${n - 1}`, delay: 0, publishDate: new Date('2030-01-01T00:00:00Z'), ...over,
++});
++/** A thread of `n` rows for provider `id`. */
++const mkThread = (id: string, n: number, overRoot: Row = {}): Row[] =>
++  Array.from({ length: n }, (_v, i) => mkRow(id, i + 1, i === 0 ? { integration: mkIntegration(id), ...overRoot } : {}));
++
++function memStore(durable = true): NativePublishStore & { map: Map<string, string> } {
++  const map = new Map<string, string>();
++  return {
++    map, durable: () => durable,
++    setIfAbsent: async (k, v) => (map.has(k) ? false : (map.set(k, v), true)),
++    get: async (k) => map.get(k) ?? null, set: async (k, v) => void map.set(k, v), del: async (k) => void map.delete(k),
++  };
++}
++
++type Rig = ReturnType<typeof build>;
++function build(id: string, o: { rows?: Row[]; env?: Record<string, string>; store?: ReturnType<typeof memStore>; failAt?: number | null; failWith?: 'throw' | 'noid'; maxLength?: number; dto?: any } = {}) {
++  const rows = o.rows ?? mkThread(id, 3);
++  const state = { rows, calls: [] as Array<{ kind: string; args: any[]; ctx: any }>, updates: [] as any[], states: [] as Array<[string, string]>, settings: [] as any[], audits: [] as any[] };
++  const store = o.store ?? memStore();
++  const rowOf = (pid: string) => state.rows.find((r) => r.id === pid);
++  const provider = {
++    editor: 'normal', mentionFormat: (a: string) => `@${a}`, maxLength: () => o.maxLength ?? 5000, checkValidity: async () => true as const, dto: o.dto,
++  };
++  let writes = 0;
++  const fail = (idx: number) => o.failAt === idx
++  const respond = (idx: number, pid: string) => {
++    if (fail(idx)) {
++      if (o.failWith === 'noid') return [{ id: pid, postId: '', status: 'completed' }];
++      throw new Error(`provider said no (token ${state.rows[0].integration.token})`);
++    }
++    return [{ id: pid, postId: `remote-${idx + 1}`, status: 'completed', releaseURL: `https://example.test/p/${idx + 1}` }];
++  };
++  const svc = SmartVideoNativePublishService.withDeps({
++    posts: {
++      getPostById: async (pid: string, org: string) => (pid === 'post-1' && org === ORG ? state.rows[0] : null),
++      getPostsRecursively: async () => state.rows,
++      updateMedia: async (_id: string, list: any[]) => list,
++    } as any,
++    activity: {
++      postSocial: async (integration: any, posts: any[]) => {
++        const ctx = requireApprovedNativePublish(integration.providerIdentifier, 'post');
++        if (ctx.integrationId !== integration.id) throw new NativePublishNotApprovedError(integration.providerIdentifier, 'post');
++        state.calls.push({ kind: 'post', args: [posts[0].id], ctx });
++        return respond(writes++, posts[0].id);
++      },
++      postComment: async (postId: string, lastId: string | undefined, integration: any, posts: any[]) => {
++        const ctx = requireApprovedNativePublish(integration.providerIdentifier, 'comment');
++        state.calls.push({ kind: 'comment', args: [postId, lastId, posts[0].id], ctx });
++        return respond(writes++, posts[0].id);
++      },
++      postFirstComment: async (postId: string, integration: any, text: string) => {
++        const ctx = requireApprovedNativePublish(integration.providerIdentifier, 'comment');
++        state.calls.push({ kind: 'firstComment', args: [postId, text], ctx });
++        return respond(writes++, 'fc');
++      },
++      claimForPublish: async (pid: string) => { const r = rowOf(pid); if (r?.state === 'QUEUE') { r.state = 'PUBLISHING'; return 1; } return 0; },
++      claimChildForPublish: async (pid: string) => { const r = rowOf(pid); if (r && ['QUEUE', 'DRAFT', 'ERROR'].includes(r.state)) { r.state = 'PUBLISHING'; return 1; } return 0; },
++      updatePost: async (pid: string, rid: string, url: string) => { state.updates.push({ pid, rid, url }); const r = rowOf(pid); if (r) r.state = 'PUBLISHED'; },
++      updatePostSettings: async (pid: string, s: string) => { state.settings.push({ pid, s }); },
++      changeState: async (pid: string, st: string) => { state.states.push([pid, st]); const r = rowOf(pid); if (r) r.state = st; },
++    } as any,
++    manager: { getSocialIntegration: async () => provider } as any,
++    audit: { record: async (e: any) => void state.audits.push(e) } as any,
++    store, now: () => NOW, env: o.env ?? ENV,
++  });
++  return { svc, state, store };
++}
++
++/** What the HOST does: rebuild the server's preview content, hash it and sign it in the `thread` domain. */
++function hostSign(content: any, over: Record<string, unknown> = {}, o: { key?: typeof keys; tenant?: string; kind?: string; domain?: string } = {}) {
++  const built = buildNativeActionContent('thread', content, o.tenant ?? TENANT);
++  if (built.ok === false) throw new Error('build ' + JSON.stringify(built));
++  const doc: Record<string, unknown> = {
++    action: 'thread_native', provider: built.content.provider, integrationId: built.content.integrationId, organizationId: built.content.organizationId,
++    postId: built.content.postId, targetId: built.content.targetId, contentHash: built.contentHash, approvedBy: o.tenant ?? TENANT,
++    approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), itemCount: (built.content as any).items.length, ...over,
++  };
++  const { signature: _s, ...rest } = doc;
++  doc.signature = sign(null, Buffer.from(`postmill-approval/v1\n${o.domain ?? 'native-action:thread'}\n${stableStringify(rest)}`, 'utf8'), (o.key ?? keys).privateKey).toString('base64url');
++  return doc;
++}
++const approveFor = async (c: Rig, over: Record<string, unknown> = {}, o: Parameters<typeof hostSign>[2] = {}) =>
++  hostSign((await c.svc.preview(ORG, USER, 'post-1')).content, over, o);
++const code = async (p: Promise<unknown>) => p.then(() => 'ok', (e) => (e?.code as string) ?? (e?.response?.code as string) ?? e?.message);
++const callKinds = (c: Rig) => c.state.calls.map((x) => x.kind);
++
++describe('which providers can publish a thread', () => {
++  it('is the capability table\'s thread AND firstComment set minus the withheld providers', () => {
++    const table = providersSupporting('thread').filter((p) => providersSupporting('firstComment').includes(p));
++    expect(new Set(THREAD_PROVIDERS)).toEqual(new Set(table.filter((p) => !(p in THREAD_WITHHELD) && ENABLED.includes(p))));
++    expect([...THREAD_PROVIDERS].sort()).toEqual(['akkoma', 'bluesky', 'discourse', 'friendica', 'gotosocial', 'mastodon', 'misskey', 'sharkey', 'telegram']);
++    expect(Object.keys(THREAD_WITHHELD)).toEqual(['pixelfed']);
++  });
++  it.each(ENABLED.filter((p) => !THREAD_PROVIDERS.includes(p)))('%s is refused as thread_not_supported, nothing is called', async (id) => {
++    const c = build(id, { rows: mkThread(id, 3) });
++    expect(await code(c.svc.preview(ORG, USER, 'post-1'))).toBe('thread_not_supported');
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: {} }))).toBe('thread_not_supported');
++    expect(c.state.calls).toHaveLength(0);
++  });
++  it('the withheld Pixelfed adapter still has a comment() that only throws (remove it from THREAD_WITHHELD together with implementing it, and its hardening spec)', () => {
++    const adapter = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'providers', 'pixelfed', 'src', 'v1', 'social.adapter.ts');
++    const source = readFileSync(adapter, 'utf8');
++    const body = source.slice(source.indexOf('async comment('));
++    expect(body.slice(0, body.indexOf('\n  }\n'))).toMatch(/throw new NativePublishNotApprovedError\(this\.identifier, 'comment'\)/);
++  });
++  it('Pixelfed says why', async () => {
++    const c = build('pixelfed');
++    await expect(c.svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ response: { code: 'thread_not_supported', message: expect.stringContaining('no comment write path') } });
++  });
++});
++
++describe.each(THREAD_PROVIDERS)('thread publish under one approval: %s', (id) => {
++  let c: Rig;
++  beforeEach(() => { c = build(id); });
++
++  it('the preview lists every part, in order, with its text, media and settings, and a hash the host recomputes', async () => {
++    const rows = mkThread(id, 3);
++    rows[1].image = JSON.stringify([{ path: 'https://cdn.example/b.png', alt: 'b' }]);
++    const c2 = build(id, { rows });
++    const p: any = await c2.svc.preview(ORG, USER, 'post-1');
++    expect(p.content.kind).toBe('thread');
++    expect(p.content.items.map((i: any) => i.id)).toEqual(['post-1', 'post-2', 'post-3']);
++    expect(p.content.items.map((i: any) => i.content)).toEqual(['<p>Part 1</p>', '<p>Part 2</p>', '<p>Part 3</p>']);
++    expect(p.content.items[1].media).toEqual([{ path: 'https://cdn.example/b.png', alt: 'b' }]);
++    expect(p.summary).toMatchObject({ kind: 'thread', itemCount: 3 });
++    expect(p.summary.items.map((i: any) => i.text)).toEqual(['Part 1', 'Part 2', 'Part 3']);
++    const host = buildNativeActionContent('thread', p.content, TENANT);
++    expect(host.ok && host.contentHash).toBe(p.contentHash);
++    expect(c2.state.calls).toHaveLength(0);
++  });
++
++  it('an approved thread publishes root then every child, in order, each bound to the same single approval', async () => {
++    const approval = await approveFor(c);
++    const r: any = await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval });
++    expect(r).toMatchObject({ published: true, postId: 'post-1', releaseURL: 'https://example.test/p/1', thread: { total: 3, published: 3 } });
++    expect(callKinds(c)).toEqual(['post', 'comment', 'comment']);
++    // the original publisher's chain: parent = the ROOT's remote id, "last" = nothing for part 2, then the previous part's remote id
++    expect(c.state.calls[1].args).toEqual(['remote-1', undefined, 'post-2']);
++    expect(c.state.calls[2].args).toEqual(['remote-1', 'remote-2', 'post-3']);
++    expect(new Set(c.state.calls.map((x) => x.ctx.approvalId)).size).toBe(1);
++    expect(c.state.calls.map((x) => x.ctx.operation)).toEqual(['post', 'comment', 'comment']);
++    expect(c.state.updates.map((u) => [u.pid, u.rid])).toEqual([['post-1', 'remote-1'], ['post-2', 'remote-2'], ['post-3', 'remote-3']]);
++    expect(c.state.rows.map((x) => x.state)).toEqual(['PUBLISHED', 'PUBLISHED', 'PUBLISHED']);
++    expect([...c.store.map.keys()].filter((k) => k.startsWith('smartvideo:native-action-approval:'))).toHaveLength(1);
++    expect(JSON.parse(c.store.map.get('smartvideo:native-thread:post-1') as string).state).toBe('recorded');
++    expect(c.state.audits.map((a) => a.action)).toContain('thread_published');
++  });
++
++  it('single use: the same approval cannot publish the thread twice, even concurrently', async () => {
++    const a = await approveFor(c);
++    const [x, y] = await Promise.all([code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a })), code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))]);
++    expect([x, y].filter((v) => v === 'ok')).toHaveLength(1);
++    expect(callKinds(c)).toEqual(['post', 'comment', 'comment']);
++  });
++
++  it('a first comment is the LAST part of the thread and is listed for approval', async () => {
++    const rows = mkThread(id, 2, { settings: `{"__type":"${id}","firstComment":"<p>First comment</p>"}` });
++    const c2 = build(id, { rows });
++    const p: any = await c2.svc.preview(ORG, USER, 'post-1');
++    expect(p.content.items.map((i: any) => i.id)).toEqual(['post-1', 'post-2', firstCommentItemId('post-1')]);
++    expect(p.summary.items.at(-1).text).toBe('First comment');
++    await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: hostSign(p.content) });
++    expect(callKinds(c2)).toEqual(['post', 'comment', 'firstComment']);
++    expect(c2.state.calls[2].args).toEqual(['remote-1', '<p>First comment</p>']);
++    expect(c2.state.settings).toHaveLength(1);
++    expect(JSON.parse(c2.state.settings[0].s)).toMatchObject({ firstCommentId: 'remote-3' });
++  });
++
++  it('a single post with only a first comment is a two part approval', async () => {
++    const rows = mkThread(id, 1, { settings: `{"__type":"${id}","firstComment":"hello again"}` });
++    const c2 = build(id, { rows });
++    const p: any = await c2.svc.preview(ORG, USER, 'post-1');
++    expect(p.summary.itemCount).toBe(2);
++    await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: hostSign(p.content) });
++    expect(callKinds(c2)).toEqual(['post', 'firstComment']);
++    expect(c2.state.calls[1].args[0]).toBe('remote-1');
++  });
++
++  it('a first comment that was already posted earlier is not part of the thread', async () => {
++    const rows = mkThread(id, 1, { settings: `{"__type":"${id}","firstComment":"hello again","firstCommentPostedAt":"2026-01-01T00:00:00Z"}` });
++    const c2 = build(id, { rows });
++    const p: any = await c2.svc.preview(ORG, USER, 'post-1');
++    expect(p.content.kind).toBeUndefined();
++    expect(p.content.postId).toBe('post-1');
++  });
++
++  it('a single post (no children, no first comment) still publishes exactly as before: one provider call, no comment', async () => {
++    const c2 = build(id, { rows: mkThread(id, 1) });
++    const p: any = await c2.svc.preview(ORG, USER, 'post-1');
++    expect(p.content.kind).toBeUndefined();
++    const { buildNativePublishContent } = await import('./nativeContent');
++    const built: any = buildNativePublishContent(p.content, TENANT);
++    const doc: Record<string, unknown> = {
++      postId: 'post-1', provider: id, integrationId: 'int-1', organizationId: ORG, platforms: [id], contentHash: built.contentHash, approvedBy: TENANT,
++      approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), action: 'publish_now_native',
++    };
++    const { signature: _s, ...rest } = doc;
++    doc.signature = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${stableStringify(rest)}`, 'utf8'), keys.privateKey).toString('base64url');
++    const r: any = await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: doc });
++    expect(r).toMatchObject({ published: true, postId: 'post-1' });
++    expect(callKinds(c2)).toEqual(['post']);
++  });
++
++  describe('every tampering variant is refused and nothing reaches the provider', () => {
++    const run = async (mutate: (c: Rig, a: Record<string, any>) => Record<string, any> | void, expected: string, o: { post?: any } = {}) => {
++      const c2 = build(id);
++      const a = (await approveFor(c2)) as Record<string, any>;
++      const used = mutate(c2, a) ?? a;
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: o.post ?? 'post-1', approval: used }))).toBe(expected);
++      expect(c2.state.calls).toHaveLength(0);
++      expect(c2.state.updates).toHaveLength(0);
++      return c2;
++    };
++    it('a child edited after approval', () => run((c2) => { c2.state.rows[1].content = '<p>Part 2 EDITED</p>'; }, 'approval_content_mismatch'));
++    it('a child\'s media edited after approval', () => run((c2) => { c2.state.rows[2].image = JSON.stringify([{ path: 'https://cdn.example/x.png' }]); }, 'approval_content_mismatch'));
++    it('a child\'s settings edited after approval', () => run((c2) => { c2.state.rows[1].settings = `{"__type":"${id}","x":1}`; }, 'approval_content_mismatch'));
++    it('the root edited after approval', () => run((c2) => { c2.state.rows[0].content = '<p>Part 1 EDITED</p>'; }, 'approval_content_mismatch'));
++    it('children reordered after approval', () => run((c2) => {
++      const [r, a, b] = c2.state.rows;
++      a.parentPostId = 'post-3'; b.parentPostId = 'post-1';
++      c2.state.rows = [r, b, a];
++    }, 'approval_content_mismatch'));
++    it('a child removed after approval (partial thread)', () => run((c2) => { c2.state.rows = c2.state.rows.slice(0, 2); }, 'approval_wrong_items'));
++    it('an extra child added after approval', () => run((c2) => { c2.state.rows = [...c2.state.rows, mkRow(id, 4)]; }, 'approval_wrong_items'));
++    it('a first comment added after approval', () => run((c2) => { c2.state.rows[0].settings = `{"__type":"${id}","firstComment":"sneaky"}`; }, 'approval_wrong_items'));
++    it('a publish approval cannot publish a thread (wrong action, and extra publish fields are malformed)', async () => {
++      await run((_c, a) => ({ ...a, action: 'publish_now_native' }), 'approval_wrong_action');
++      await run((_c, a) => ({ ...a, action: 'publish_now_native', platforms: [id] }), 'approval_malformed');
++    });
++    it('a thread approval signed in another action\'s domain', async () => {
++      const c2 = build(id);
++      const a = await approveFor(c2, {}, { domain: 'native-action:reply' });
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_signature_invalid');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it('a reply approval cannot publish a thread', async () => {
++      const c2 = build(id);
++      const a = await approveFor(c2, { action: 'reply_native' }, { domain: 'native-action:reply' });
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_wrong_action');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it.each([
++      ['forged signature', (a: any) => ({ ...a, signature: 'A'.repeat(86) }), 'approval_signature_invalid'],
++      ['signed by another key', null, 'approval_signature_invalid'],
++      ['expired', (a: any) => a, 'approval_expired'],
++      ['wrong organization', (a: any) => ({ ...a, organizationId: 'org-b' }), 'approval_wrong_organization'],
++      ['another account', (a: any) => ({ ...a, integrationId: 'int-2' }), 'approval_wrong_account'],
++      ['another post', (a: any) => ({ ...a, postId: 'post-9' }), 'approval_wrong_post'],
++      ['another target', (a: any) => ({ ...a, targetId: 'post-2' }), 'approval_wrong_target'],
++      ['an item count that is not the thread\'s', (a: any) => ({ ...a, itemCount: 2 }), 'approval_wrong_items'],
++      ['unknown extra field', (a: any) => ({ ...a, platforms: [id] }), 'approval_malformed'],
++      ['tampered hash', (a: any) => ({ ...a, contentHash: 'f'.repeat(64) }), 'approval_content_mismatch'],
++    ])('%s', async (name, mut, expected) => {
++      const c2 = build(id);
++      let a: any;
++      if (name === 'signed by another key') a = await approveFor(c2, {}, { key: otherKeys });
++      else if (name === 'expired') a = await approveFor(c2, { approvedAt: new Date(NOW - 20 * 60_000).toISOString(), expiresAt: new Date(NOW - 10 * 60_000).toISOString() });
++      else a = (mut as any)(await approveFor(c2));
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe(expected);
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it('another person\'s approval', async () => {
++      const c2 = build(id);
++      const a = await approveFor(c2, {}, { tenant: 'user_mallory' });
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_wrong_user');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it('missing approval', async () => {
++      const c2 = build(id);
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1' }))).toBe('approval_missing');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it('a refusal does not consume the approval: fixing the cause lets the same approval through once', async () => {
++      const c2 = build(id);
++      const a = await approveFor(c2);
++      c2.state.rows[1].content = '<p>edited</p>';
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_content_mismatch');
++      c2.state.rows[1].content = '<p>Part 2</p>';
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('ok');
++    });
++  });
++
++  describe('failure in the middle of a thread', () => {
++    it('stops at the failed part, never retries, records which parts are live, and answers honestly', async () => {
++      const c2 = build(id, { failAt: 1 }); // the second provider write (child 1) throws
++      const a = await approveFor(c2);
++      const err: any = await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }).then(() => null, (e) => e);
++      expect(err.response.code).toBe('thread_partial');
++      expect(err.getStatus()).toBe(502);
++      expect(err.response.thread).toMatchObject({ total: 3, published: 1, failedPart: 2 });
++      expect(err.response.thread.parts.map((p: any) => p.state)).toEqual(['published', 'uncertain', 'not_sent']);
++      expect(err.response.message).toMatch(/Part 2 of 3/);
++      expect(err.response.message).toMatch(/Part 1 is already published/);
++      expect(err.response.message).toMatch(/Part 3 was not sent/);
++      expect(err.response.message).not.toContain(c2.state.rows[0].integration.token);
++      expect(JSON.stringify([...c2.store.map.values(), c2.state.audits])).not.toContain(c2.state.rows[0].integration.token);
++      expect(callKinds(c2)).toEqual(['post', 'comment']); // no third write, no retry of the second
++      expect(c2.state.rows.map((x) => x.state)).toEqual(['PUBLISHED', 'ERROR', 'QUEUE']);
++      expect(JSON.parse(c2.store.map.get('smartvideo:native-thread:post-1') as string)).toMatchObject({ state: 'partial' });
++      expect(c2.state.audits.map((x) => x.action)).toContain('thread_partial');
++      expect(JSON.stringify(c2.state.audits)).not.toContain('Part 2');
++    });
++
++    it('a new approval for the partly published thread is refused with the same facts, and nothing is sent', async () => {
++      const c2 = build(id, { failAt: 1 });
++      await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: await approveFor(c2) }).catch(() => undefined);
++      const before = c2.state.calls.length;
++      expect(await code(c2.svc.preview(ORG, USER, 'post-1'))).toBe('thread_partial');
++      // even with a store-level retry attempt (rows reset by hand), the record refuses
++      c2.state.rows.forEach((r) => { r.state = 'QUEUE'; });
++      const a = await approveFor(c2);
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('thread_partial');
++      expect(c2.state.calls).toHaveLength(before);
++    });
++
++    it('a child answered without a post id is reported as not confirmed (never assumed sent or unsent)', async () => {
++      const c2 = build(id, { failAt: 2, failWith: 'noid' });
++      const err: any = await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: await approveFor(c2) }).then(() => null, (e) => e);
++      expect(err.response.code).toBe('thread_partial');
++      expect(err.response.thread.parts.map((p: any) => p.state)).toEqual(['published', 'published', 'uncertain']);
++      expect(callKinds(c2)).toEqual(['post', 'comment', 'comment']);
++    });
++
++    it('a failure of the first comment keeps the thread parts as published and says only the first comment is missing', async () => {
++      const rows = mkThread(id, 2, { settings: `{"__type":"${id}","firstComment":"fc"}` });
++      const c2 = build(id, { rows, failAt: 2 });
++      const a = hostSign((await c2.svc.preview(ORG, USER, 'post-1')).content);
++      const err: any = await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }).then(() => null, (e) => e);
++      expect(err.response.code).toBe('thread_partial');
++      expect(err.response.thread).toMatchObject({ total: 3, published: 2, failedPart: 3 });
++      expect(c2.state.rows.map((x) => x.state)).toEqual(['PUBLISHED', 'PUBLISHED']);
++    });
++
++    it('the root failing before any write reports that nothing was published and leaves the thread retryable with a NEW approval', async () => {
++      const c2 = build(id, { failAt: 0 });
++      const err: any = await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: await approveFor(c2) }).then(() => null, (e) => e);
++      expect(err.response.code).toBe('publish_failed');
++      expect(err.response.message).toMatch(/Nothing was published/);
++      expect(callKinds(c2)).toEqual(['post']);
++      expect(c2.state.rows.map((x) => x.state)).toEqual(['ERROR', 'QUEUE', 'QUEUE']);
++    });
++
++    it('a child that is already being published elsewhere stops the thread', async () => {
++      const c2 = build(id);
++      const a = await approveFor(c2);
++      (c2.svc as any).deps.activity.claimChildForPublish = async () => 0;
++      const err: any = await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }).then(() => null, (e) => e);
++      expect(err.response.code).toBe('thread_partial');
++      expect(callKinds(c2)).toEqual(['post']);
++    });
++  });
++
++  describe('closed and limited', () => {
++    it('a delayed child refuses (no scheduled or delayed thread parts)', async () => {
++      const rows = mkThread(id, 3); rows[1].delay = 30;
++      expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('scheduled_publish_refused');
++    });
++    it.each([
++      ['scheduleDate', `{"__type":"X","scheduleDate":"2030-01-01"}`],
++      ['repeat', `{"__type":"X","repeat":{"interval":1}}`],
++      ['autopost', `{"__type":"X","autopost":true}`],
++    ])('a %s setting on any part refuses before any approval is looked at', async (_n, settings) => {
++      const rows = mkThread(id, 3); rows[2].settings = settings.replace('X', id);
++      const c2 = build(id, { rows });
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: {} }))).toBe('scheduled_publish_refused');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it('the thread finisher refuses', async () => {
++      const rows = mkThread(id, 2, { settings: `{"__type":"${id}","active_thread_finisher":true,"thread_finisher":"bye"}` });
++      expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('thread_finisher_refused');
++    });
++    it('more than 25 parts is refused, 25 is accepted', async () => {
++      expect(await code(build(id, { rows: mkThread(id, 26) }).svc.preview(ORG, USER, 'post-1'))).toBe('thread_too_long');
++      expect(await code(build(id, { rows: mkThread(id, 25) }).svc.preview(ORG, USER, 'post-1'))).toBe('ok');
++      const rows = mkThread(id, 25, { settings: `{"__type":"${id}","firstComment":"fc"}` });
++      expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('thread_too_long');
++    });
++    it('a part over the provider\'s text limit names the part', async () => {
++      const rows = mkThread(id, 3); rows[2].content = `<p>${'x'.repeat(40)}</p>`;
++      await expect(build(id, { rows, maxLength: 30 }).svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ response: { code: 'text_too_long', message: expect.stringContaining('Part 3') } });
++    });
++    it('an empty part is refused', async () => {
++      const rows = mkThread(id, 3); rows[1].content = '<p></p>';
++      expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('post_empty');
++    });
++    it('a part with more media than the provider allows is refused by the shared content rules', async () => {
++      const rows = mkThread(id, 2);
++      rows[1].image = JSON.stringify(Array.from({ length: 30 }, (_v, i) => ({ path: `https://cdn.example/${i}.png` })));
++      expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('content_invalid');
++    });
++    it('part settings that fail the provider\'s settings DTO are refused', async () => {
++      class Dto { static __rig = (s: any) => (s.bad ? [{ property: 'bad', constraints: { x: 'bad must not be set' } }] : []) }
++      const rows = mkThread(id, 3); rows[1].settings = `{"__type":"${id}","bad":true}`;
++      await expect(build(id, { rows, dto: Dto }).svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ response: { code: 'settings_invalid', message: expect.stringContaining('Part 2') } });
++    });
++    it('a broken chain, another organization\'s child or a deleted child is refused', async () => {
++      const a = mkThread(id, 3); a[2].parentPostId = 'post-x';
++      const b = mkThread(id, 3); b[1].organizationId = 'org-b';
++      const d = mkThread(id, 3); d[1].deletedAt = new Date();
++      const e = mkThread(id, 3); e[2].integrationId = 'int-other';
++      for (const rows of [a, b, d, e]) expect(await code(build(id, { rows }).svc.preview(ORG, USER, 'post-1'))).toBe('thread_invalid');
++    });
++    it('a thread that is already published, or being published, is refused', async () => {
++      const done = mkThread(id, 3).map((r) => ({ ...r, state: 'PUBLISHED' }));
++      expect(await code(build(id, { rows: done }).svc.preview(ORG, USER, 'post-1'))).toBe('already_published');
++      const busy = mkThread(id, 3); busy[1].state = 'PUBLISHING';
++      expect(await code(build(id, { rows: busy }).svc.preview(ORG, USER, 'post-1'))).toBe('publish_in_progress');
++    });
++    it('Redis unavailable (not durable): nothing is sent and the approval is not used', async () => {
++      const c2 = build(id, { store: memStore(false) });
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: await approveFor(c2) }))).toBe('redis_required');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++    it('a user who did not sign in through a host app cannot publish a thread', async () => {
++      const c2 = build(id);
++      expect(await code(c2.svc.publishNow(ORG, { id: 'u-9', providerId: 'github:1' }, { postId: 'post-1', approval: await approveFor(c2) }))).toBe('approval_key_missing');
++      expect(c2.state.calls).toHaveLength(0);
++    });
++  });
++});
++
++describe('Telegram keeps its destination chat in every part\'s hash', () => {
++  it('each part carries the chat under settings._target, so an approval for one chat cannot publish to another', async () => {
++    if (!THREAD_PROVIDERS.includes('telegram')) return;
++    const c = build('telegram');
++    const p: any = await c.svc.preview(ORG, USER, 'post-1');
++    for (const item of p.content.items) expect(JSON.parse(item.settings)._target).toEqual({ chat: telegramChat });
++    const a = hostSign(p.content);
++    c.state.rows[0].integration.token = '-1009999999999';
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_content_mismatch');
++    expect(c.state.calls).toHaveLength(0);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,432 @@
++/**
++ * PORT-FIX-02 phase 2b (patch 0072): threads and the first comment under ONE approval.
++ *
++ * The composer stores a thread as a root post plus child rows (and a first comment as `settings.firstComment` on the root). Until this
++ * patch the native publish service refused every such post (`thread_not_supported`). For the providers in THREAD_PUBLISH_PROVIDERS it now
++ * publishes the whole original multi-part post, and only ever as ONE customer approval:
++ *   1. `load` builds, from THIS server's database, every part in order (root, children, first comment) and the `thread` action content of
++ *      nativeActionContent.ts. The preview returns it, so the host dialog lists every part and the host signs ONE `thread_native` approval
++ *      whose hash covers every part in order (a partial, extra, reordered or edited part changes the hash).
++ *   2. `run` verifies it with verifyAndConsumeNativeActionApproval (single use, its own signing domain), then publishes the root through the
++ *      provider's `post`, and each further part through the provider's `comment`, one after the other, every call inside the approved
++ *      context the adapter itself requires. There is no retry and no automatic repost: the first part that fails stops the thread, the parts
++ *      already live are recorded (post rows, the store record and the audit log) and the answer says exactly which parts are live.
++ *
++ * Nothing here is reachable from a timer, workflow, queue, calendar, plug, RSS or agent tool; the scheduled, autopost, repeat and thread
++ * finisher settings refuse. Pure helpers (no Nest imports) so the specs can drive it with in-memory stand-ins.
++ */
++import type { Integration, Post } from '@prisma/client';
++import { validate } from 'class-validator';
++import { plainToInstance } from 'class-transformer';
++import { runWithApprovedNativePublish, type ApprovedNativePublishContext } from '@postmill-ai/provider-kernel';
++import { stripHtmlValidation } from '@postmill-ai/helpers/utils/strip.html.validation';
++import type { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import type { PostActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/post.activity';
++import type { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
++import { providerSupportsAction } from '../providerActions';
++import {
++  MAX_THREAD_ITEMS, NATIVE_ACTION_APPROVAL_ACTIONS, buildNativeActionContent, type NativeActionDisplay, type NativeActionSummary, type NativeThreadContent, type NativeThreadItem,
++} from './nativeActionContent';
++import { verifyAndConsumeNativeActionApproval, verifyNativeActionApproval, type NativeActionExpectation, type NativeActionUseStore } from './nativeActionApproval';
++import { canonicalSettings } from './nativeContent';
++
++/**
++ * Providers whose original multi-part post can be published here: the providerActions.ts table says `thread` AND `firstComment` (they are
++ * the same upstream method, `comment`), minus the ones whose adapter does not actually write a comment. Pixelfed is withheld: its adapter
++ * defines `comment()` but the method only calls requireApprovedNativePublish and then throws (libraries/providers/pixelfed/src/v1/social.adapter.ts; its
++ * hardening.spec.ts asserts the refusal, and nativeThread.spec.ts pins it here), so enabling it would approve a thread that can never be published past the first part.
++ */
++export const THREAD_WITHHELD: Readonly<Record<string, string>> = Object.freeze({
++  pixelfed: 'Pixelfed threads are not available: the Pixelfed adapter has no comment write path yet. Publish a single post.',
++})
++export const isThreadPublishProvider = (id: unknown): boolean =>
++  typeof id === 'string' && providerSupportsAction(id, 'thread') && providerSupportsAction(id, 'firstComment') && !Object.prototype.hasOwnProperty.call(THREAD_WITHHELD, id)
++
++/** A first comment is not a post row: it is the LAST part of the thread and its id is the root post id plus this suffix. */
++export const FIRST_COMMENT_SUFFIX = ':firstComment'
++export const firstCommentItemId = (rootId: string): string => `${rootId}${FIRST_COMMENT_SUFFIX}`
++export const isFirstCommentItemId = (id: string): boolean => id.endsWith(FIRST_COMMENT_SUFFIX)
++
++export const NATIVE_THREAD_KEY = (rootId: string): string => `smartvideo:native-thread:${rootId}`
++const THIRTY_DAYS = 30 * 24 * 3600
++
++/** What the thread code needs from the service and its collaborators. The service builds it (see SmartVideoNativePublishService.threadHost). */
++export type ThreadActivity = Pick<
++  PostActivity,
++  'postSocial' | 'claimForPublish' | 'claimChildForPublish' | 'updatePost' | 'updatePostSettings' | 'changeState' | 'postComment' | 'postFirstComment'
++>
++export interface ThreadStore extends NativeActionUseStore {
++  get(key: string): Promise<string | null>
++  set(key: string, value: string, ttlSeconds: number): Promise<void>
++  durable(): boolean
++}
++export interface ThreadHost {
++  posts: Pick<PostsService, 'getPostsRecursively' | 'updateMedia'>
++  activity: ThreadActivity
++  manager: Pick<IntegrationManager, 'getSocialIntegration'>
++  audit: (action: string, postId: unknown, metadata: Record<string, unknown>, provider: string) => Promise<void>
++  store: ThreadStore
++  now: () => number
++  /** Builds an HttpException-compatible error (NativePublishError). */
++  fail: (status: number, code: string, message: string, extra?: Record<string, unknown>) => Error
++  /** The settings text the approval hash covers for an item (adds the Telegram chat under `_target`). */
++  hashedSettings: (integration: Integration, settings: string | null | undefined) => string | null | undefined
++  label: (providerIdentifier: string) => string
++  redact: (err: unknown, secrets: string[]) => string
++}
++
++export interface ThreadPart {
++  /** Post row id; `<root>:firstComment` for the first comment. */
++  id: string
++  state: 'published' | 'uncertain' | 'failed' | 'not_sent'
++  releaseId?: string
++  releaseURL?: string
++}
++export interface ThreadLoaded {
++  /** The post rows in order, root first (the first comment has no row). */
++  rows: Array<Post & Record<string, any>>
++  items: NativeThreadItem[]
++  firstComment: string | null
++  rootSettings: Record<string, any>
++}
++export interface ThreadLoadedResult extends ThreadLoaded {
++  content: NativeThreadContent
++  contentHash: string
++  summary: NativeActionSummary
++}
++
++const HTTP = { BAD_REQUEST: 400, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, UNPROCESSABLE: 422, BAD_GATEWAY: 502 } as const
++const graphemes = (text: string): number => {
++  const Seg = (Intl as any).Segmenter
++  return Seg ? [...new Seg(undefined, { granularity: 'grapheme' }).segment(text)].length : [...text].length
++}
++const parseObj = (s: string | null | undefined): Record<string, any> => {
++  try {
++    const v = JSON.parse(s || '{}')
++    return v && typeof v === 'object' && !Array.isArray(v) ? v : {}
++  } catch {
++    return {}
++  }
++}
++const plain = (provider: any, html: string): string =>
++  stripHtmlValidation(provider.editor, html, true, false, !/<\/?[a-z][\s\S]*>/i.test(html), provider.mentionFormat)
++
++/** The first comment of a root, or null (none, empty, or already posted by an earlier run). */
++export function firstCommentOf(rootSettings: string | null | undefined): string | null {
++  const s = parseObj(rootSettings)
++  if (typeof s.firstComment !== 'string' || !s.firstComment.trim()) return null
++  if (s.firstCommentPostedAt || s.firstCommentId) return null
++  return s.firstComment
++}
++
++/** True when the post is a thread or has a first comment AND its provider can publish one. A post that is neither is a plain single post. */
++export const isThreadedPost = (providerIdentifier: string, rootSettings: string | null | undefined, rowCount: number): boolean =>
++  rowCount > 1 || (isThreadPublishProvider(providerIdentifier) && firstCommentOf(rootSettings) !== null)
++
++/**
++ * Everything the thread approval covers, computed from THIS server's database (never from the request). Throws the service's own
++ * errors. `rows` is getPostsRecursively's answer for the root (root first).
++ */
++export async function loadThread(
++  host: ThreadHost,
++  o: { orgId: string; tenant: string; root: Post & Record<string, any>; integration: Integration; rows: Array<Post & Record<string, any>>; display: NativeActionDisplay }
++): Promise<ThreadLoadedResult> {
++  const { orgId, tenant, root, integration, rows, display } = o
++  const provider = integration.providerIdentifier
++  const label = host.label(provider)
++  if (!isThreadPublishProvider(provider)) {
++    throw host.fail(
++      HTTP.UNPROCESSABLE,
++      'thread_not_supported',
++      THREAD_WITHHELD[provider] ?? 'Posts with comments or thread parts cannot be published yet. Publish a single post.'
++    )
++  }
++  if (rows[0]?.id !== root.id) throw host.fail(HTTP.UNPROCESSABLE, 'thread_invalid', 'The thread could not be read. Reload and try again.')
++
++  // The chain must be exactly the root followed by its children, one after the other, all of this account and organization.
++  for (let i = 1; i < rows.length; i++) {
++    const r = rows[i]
++    if (
++      !r || r.organizationId !== orgId || r.deletedAt || r.parentPostId !== rows[i - 1].id || (r.integrationId !== undefined && r.integrationId !== integration.id)
++    ) {
++      throw host.fail(HTTP.UNPROCESSABLE, 'thread_invalid', `Part ${i + 1} of the thread does not belong to this post. Reload and try again.`)
++    }
++    if (Number(r.delay ?? 0) > 0) {
++      throw host.fail(HTTP.FORBIDDEN, 'scheduled_publish_refused', `Part ${i + 1} has a delay. Delayed or scheduled thread parts are not published here; remove the delay and confirm the thread now.`)
++    }
++  }
++  const rootSettings = parseObj(root.settings)
++  if (rootSettings.active_thread_finisher) {
++    throw host.fail(HTTP.FORBIDDEN, 'thread_finisher_refused', 'The thread finisher is an automatic follow-up and is not published here. Turn it off, or add the closing post as a normal thread part.')
++  }
++  if (rootSettings.firstComment !== undefined && rootSettings.firstComment !== null && typeof rootSettings.firstComment !== 'string') {
++    throw host.fail(HTTP.UNPROCESSABLE, 'thread_invalid', 'The first comment must be text.')
++  }
++
++  // How far a previous attempt got, from the post rows themselves.
++  const states = rows.map((r) => String(r.state))
++  if (states.some((s) => s === 'PUBLISHED' || s === 'PUBLISHING')) {
++    if (states.every((s) => s === 'PUBLISHED')) throw host.fail(HTTP.CONFLICT, 'already_published', 'This thread is already published.')
++    const live = states.map((s, i) => (s === 'PUBLISHED' ? i + 1 : 0)).filter(Boolean)
++    throw host.fail(
++      HTTP.CONFLICT,
++      states.includes('PUBLISHING') ? 'publish_in_progress' : 'thread_partial',
++      states.includes('PUBLISHING')
++        ? 'This thread is being published right now.'
++        : `Part${live.length === 1 ? '' : 's'} ${live.join(', ')} of this thread ${live.length === 1 ? 'is' : 'are'} already published on ${label} and cannot be published again. Check the account on ${label}; to post the rest, create it as a new post.`
++    )
++  }
++  if (rows.length > MAX_THREAD_ITEMS) {
++    throw host.fail(HTTP.UNPROCESSABLE, 'thread_too_long', `A thread can have at most ${MAX_THREAD_ITEMS} parts. This one has ${rows.length}.`)
++  }
++
++  const media: Array<Array<{ path: string; alt: string }>> = []
++  for (const [i, r] of rows.entries()) {
++    try {
++      const list = await host.posts.updateMedia(r.id, JSON.parse(r.image || '[]'), false, orgId)
++      media.push((list || []).map((m: any) => ({ path: String(m?.path ?? ''), alt: typeof m?.alt === 'string' ? m.alt : '' })))
++    } catch {
++      throw host.fail(HTTP.UNPROCESSABLE, 'media_invalid', `The media of part ${i + 1} could not be read.`)
++    }
++  }
++
++  // The provider's own rules, per part: settings DTO, text limit, media rules (the same checks the original composer runs on save).
++  const impl: any = await host.manager.getSocialIntegration(provider, orgId, integration.providerVersion)
++  for (const [i, r] of rows.entries()) {
++    const settings = parseObj(r.settings)
++    if (impl?.dto) {
++      const errors = await validate(plainToInstance(impl.dto, settings, { enableImplicitConversion: true }) as object, { skipMissingProperties: false })
++      if (errors.length) {
++        const first = errors[0]
++        const msg = Object.values(first.constraints ?? {})[0] || `${first.property} is not valid`
++        throw host.fail(HTTP.UNPROCESSABLE, 'settings_invalid', `Part ${i + 1}: ${msg}`)
++      }
++    }
++    const text = plain(impl, r.content || '')
++    const max = typeof impl.approvalTextLimit === 'function' ? impl.approvalTextLimit(media[i].length) : impl.maxLength()
++    if (graphemes(text) > max) {
++      throw host.fail(HTTP.UNPROCESSABLE, 'text_too_long', `${label} posts can have at most ${max} characters. Part ${i + 1} has ${graphemes(text)}.`)
++    }
++    if (!text.trim() && media[i].length === 0) {
++      throw host.fail(HTTP.UNPROCESSABLE, 'post_empty', `Part ${i + 1} has no text and no media.`)
++    }
++  }
++  const valid = await impl.checkValidity(media.map((m) => m.map((x) => ({ path: x.path }))), parseObj(root.settings), [])
++  if (valid !== true) throw host.fail(HTTP.UNPROCESSABLE, 'media_not_allowed', String(valid))
++
++  const items: NativeThreadItem[] = rows.map((r, i) => ({
++    id: r.id,
++    content: r.content || '',
++    media: media[i],
++    settings: (host.hashedSettings(integration, r.settings) as string | undefined) ?? '',
++  }))
++  const firstComment = firstCommentOf(root.settings)
++  if (firstComment !== null) {
++    const text = plain(impl, firstComment)
++    const max = typeof impl.approvalTextLimit === 'function' ? impl.approvalTextLimit(0) : impl.maxLength()
++    if (graphemes(text) > max) throw host.fail(HTTP.UNPROCESSABLE, 'text_too_long', `${label} posts can have at most ${max} characters. The first comment has ${graphemes(text)}.`)
++    if (!text.trim()) throw host.fail(HTTP.UNPROCESSABLE, 'post_empty', 'The first comment has no text.')
++    items.push({ id: firstCommentItemId(root.id), content: firstComment, media: [], settings: (host.hashedSettings(integration, '{}') as string | undefined) ?? '' })
++  }
++  if (items.length > MAX_THREAD_ITEMS) {
++    throw host.fail(HTTP.UNPROCESSABLE, 'thread_too_long', `A thread can have at most ${MAX_THREAD_ITEMS} parts including the first comment. This one has ${items.length}.`)
++  }
++
++  const built = buildNativeActionContent(
++    'thread',
++    { provider, organizationId: orgId, integrationId: integration.id, postId: root.id, targetId: root.id, settings: '{}', items },
++    tenant,
++    display
++  )
++  if (built.ok === false) {
++    throw host.fail(
++      built.code === 'scheduled_publish_refused' ? HTTP.FORBIDDEN : built.code === 'action_unsupported' ? HTTP.UNPROCESSABLE : HTTP.UNPROCESSABLE,
++      built.code,
++      built.message,
++      { issues: built.issues }
++    )
++  }
++  return { rows, items, firstComment, rootSettings, content: built.content as NativeThreadContent, contentHash: built.contentHash, summary: built.summary }
++}
++
++type Progress = ApprovedNativePublishContext['progress']
++const record = (host: ThreadHost, approvalId: string, state: string, parts: ThreadPart[], total: number) =>
++  JSON.stringify({ state, approvalId, total, parts, at: host.now() })
++
++export interface RunThreadInput {
++  orgId: string
++  user: { id?: string } | undefined
++  loaded: ThreadLoadedResult
++  root: Post & Record<string, any>
++  integration: Integration
++  approval: unknown
++  /** The verification key(s) of the host app this user signed in through (undefined when none is configured). */
++  publicKey: NativeActionExpectation['publicKey']
++  secrets: string[]
++}
++
++const partsText = (nums: number[]): string => (nums.length === 1 ? `Part ${nums[0]}` : `Parts ${nums.join(', ')}`)
++
++/** Publishes the approved thread. Returns the same `{ approvalId, provider, result }` shape as a single publish. */
++export async function runThread(host: ThreadHost, i: RunThreadInput): Promise<{ approvalId: string; provider: string; result: Record<string, unknown> }> {
++  const { orgId, loaded: l, root, integration, store } = { ...i, store: host.store }
++  const provider = integration.providerIdentifier
++  const label = host.label(provider)
++  const total = l.items.length
++  const expectation: NativeActionExpectation = {
++    signedInUser: l.content.tenantId, organizationId: orgId, provider, integrationId: integration.id, postId: root.id, targetId: root.id,
++    contentHash: l.contentHash, itemCount: total, nowMs: host.now(), publicKey: i.publicKey,
++  }
++  // 1. the approval, checked first so a wrong or tampered approval is named before anything else is looked at (nothing is consumed yet)
++  const pre = verifyNativeActionApproval('thread', i.approval, expectation)
++  if (pre.ok === false) throw host.fail(pre.code === 'approval_key_missing' ? 503 : HTTP.FORBIDDEN, pre.code, pre.message)
++
++  // 2. single use state must be durable
++  if (!store.durable()) throw host.fail(503, 'redis_required', 'Publishing needs Redis (REDIS_URL) to guarantee a single use per approval.')
++
++  // 3. an earlier attempt for this thread: a thread is never resumed or reposted
++  const threadKey = NATIVE_THREAD_KEY(root.id)
++  const priorRaw = await store.get(threadKey)
++  let prior: { state?: string; parts?: ThreadPart[] } | null = null
++  if (priorRaw) {
++    try { prior = JSON.parse(priorRaw) } catch { prior = { state: 'uncertain' } }
++  }
++  if (prior) {
++    if (prior.state === 'recorded') throw host.fail(HTTP.CONFLICT, 'already_published', 'This thread is already published.')
++    if (prior.state !== 'failed') {
++      const live = (prior.parts ?? []).map((p, idx) => (p.state === 'published' ? idx + 1 : 0)).filter(Boolean)
++      throw host.fail(
++        HTTP.CONFLICT,
++        'thread_partial',
++        `An earlier attempt to publish this thread may have reached ${label}${live.length ? ` (${partsText(live)} published)` : ''}. Check the account on ${label}; to post what is missing, create it as a new post so nothing is posted twice.`,
++        { thread: { total, parts: prior.parts ?? [] } }
++      )
++    }
++  }
++
++  // 4. consume the approval atomically (SET NX): the second use of the same approval is refused
++  const verdict = await verifyAndConsumeNativeActionApproval('thread', i.approval, { ...expectation, nowMs: host.now() }, store)
++  if (verdict.ok === false) throw host.fail(verdict.code === 'approval_key_missing' ? 503 : HTTP.FORBIDDEN, verdict.code, verdict.message)
++  const approvalId = verdict.approvalId
++
++  // 5. claim the root (QUEUE -> PUBLISHING, atomic in the database) and write the intent record
++  const parts: ThreadPart[] = l.items.map((it) => ({ id: it.id, state: 'not_sent' as const }))
++  if (String(root.state) !== 'QUEUE') await host.activity.changeState(root.id, 'QUEUE', orgId)
++  if ((await host.activity.claimForPublish(root.id, orgId)) !== 1) throw host.fail(HTTP.CONFLICT, 'publish_in_progress', 'This thread is being published right now.')
++  if (!(await store.setIfAbsent(threadKey, record(host, approvalId, 'submitting', parts, total), THIRTY_DAYS))) {
++    if (prior?.state === 'failed') await store.set(threadKey, record(host, approvalId, 'submitting', parts, total), THIRTY_DAYS)
++    else throw host.fail(HTTP.CONFLICT, 'publish_in_progress', 'This thread is being published right now.')
++  }
++  const save = async (state: string) => { await store.set(threadKey, record(host, approvalId, state, parts, total), THIRTY_DAYS).catch(() => undefined) }
++  const publishedNums = () => parts.map((p, idx) => (p.state === 'published' ? idx + 1 : 0)).filter(Boolean)
++
++  /** Stop the thread at part `at`: record what is live, say it plainly, never retry. */
++  const stopAt = async (at: number, state: 'uncertain' | 'failed', safe: string, rowId: string | null): Promise<never> => {
++    parts[at] = { ...parts[at], state }
++    await save('partial')
++    if (rowId) await host.activity.changeState(rowId, 'ERROR', orgId, `Thread part ${at + 1} of ${total} ${state === 'uncertain' ? 'was not confirmed' : 'failed'}: ${safe}`).catch(() => undefined)
++    const live = publishedNums()
++    const unsent = parts.map((p, idx) => (idx > at ? idx + 1 : 0)).filter(Boolean)
++    await host.audit('thread_partial', root.id, { published: live.length, total, failedPart: at + 1, state }, provider)
++    const msg =
++      `${partsText([at + 1])} of ${total} ${state === 'uncertain' ? `was sent to ${label} but its result was not confirmed` : `was not published (${safe})`}. ` +
++      `${live.length ? `${partsText(live)} ${live.length === 1 ? 'is' : 'are'} already published on ${label} and cannot be taken back from here. ` : 'Nothing earlier is published. '}` +
++      `${unsent.length ? `${partsText(unsent)} ${unsent.length === 1 ? 'was' : 'were'} not sent. ` : ''}` +
++      `Check the account on ${label} before doing anything else; the thread is not retried automatically.`
++    throw host.fail(HTTP.BAD_GATEWAY, 'thread_partial', msg, {
++      thread: { total, published: live.length, failedPart: at + 1, parts: parts.map((p) => ({ id: p.id, state: p.state, releaseURL: p.releaseURL ?? null })) },
++    })
++  }
++
++  // 6. publish in order. Every provider call runs inside the approved context the adapter requires, bound to this one approval.
++  let rootRemote = ''
++  let lastRemote: string | undefined
++  for (let at = 0; at < total; at++) {
++    const item = l.items[at]
++    const isFirstComment = isFirstCommentItemId(item.id)
++    const row = isFirstComment ? null : l.rows[at]
++    const progress: Progress = { stage: 'prepare' }
++    const ctx: ApprovedNativePublishContext = {
++      operation: (at === 0 ? 'post' : 'comment') as ApprovedNativePublishContext['operation'], provider, postId: item.id, integrationId: integration.id, approvalId, progress,
++    }
++    if (at > 0 && row) {
++      // Like the original publisher: a follow-up part claims its own row right before its provider call.
++      if ((await host.activity.claimChildForPublish(row.id, orgId)) !== 1) {
++        return stopAt(at, 'failed', 'this part is already being published', null)
++      }
++    }
++    let responses: Array<{ postId?: string; releaseURL?: string; status?: string }> | undefined
++    try {
++      responses = (await runWithApprovedNativePublish(ctx, () =>
++        at === 0
++          ? host.activity.postSocial(integration, [root as Post])
++          : isFirstComment
++            ? host.activity.postFirstComment(rootRemote, integration, l.firstComment as string, l.rootSettings)
++            : host.activity.postComment(rootRemote, at === 1 ? undefined : lastRemote, integration, [row as Post])
++      )) as any
++    } catch (err) {
++      const safe = host.redact(err, i.secrets)
++      if (at === 0) {
++        if (progress?.stage === 'write') {
++          // The write call was started: the provider may have the post. Never retry automatically, never post twice.
++          parts[0] = { ...parts[0], state: 'uncertain' }
++          await save('uncertain')
++          await host.activity.changeState(root.id, 'ERROR', orgId, `Publish outcome unknown (check ${label} before retrying): ${safe}`)
++          throw host.fail(HTTP.CONFLICT, 'publish_outcome_uncertain', `The request to ${label} was sent but its result was not confirmed. Check the account on ${label} before publishing again.`)
++        }
++        await save('failed')
++        await host.activity.changeState(root.id, 'ERROR', orgId, safe)
++        throw host.fail(HTTP.BAD_GATEWAY, 'publish_failed', `${label} did not publish the thread: ${safe}. Nothing was published.`)
++      }
++      // A follow-up part: the adapter does not report how far it got, so a failure is "not confirmed", never "not sent".
++      return stopAt(at, 'uncertain', safe, row?.id ?? null)
++    }
++    const first = Array.isArray(responses) ? responses[0] : undefined
++    if (!first?.postId || first.status === 'error' || first.status === 'failed') {
++      if (at === 0) {
++        parts[0] = { ...parts[0], state: 'uncertain' }
++        await save('uncertain')
++        await host.activity.changeState(root.id, 'ERROR', orgId, `Publish outcome unknown (check ${label} before retrying).`)
++        throw host.fail(HTTP.CONFLICT, 'publish_outcome_uncertain', `${label} answered without a post id. Check the account on ${label} before publishing again.`)
++      }
++      return stopAt(at, 'uncertain', `${label} answered without a post id`, row?.id ?? null)
++    }
++    parts[at] = { id: item.id, state: 'published', releaseId: first.postId, releaseURL: first.releaseURL || '' }
++    if (at === 0) rootRemote = first.postId
++    if (!isFirstComment) lastRemote = first.postId
++    // Idempotency record FIRST (a retry can only report, never post again), then the post rows.
++    await save('submitting')
++    try {
++      if (row) await host.activity.updatePost(row.id, first.postId, first.releaseURL || '', orgId)
++      else {
++        await host.activity.updatePostSettings(
++          root.id,
++          JSON.stringify({ ...l.rootSettings, firstCommentId: first.postId, firstCommentReleaseURL: first.releaseURL || null, firstCommentPostedAt: new Date(host.now()).toISOString() }),
++          orgId
++        )
++      }
++    } catch {
++      await save('partial')
++      await host.audit('thread_partial', root.id, { published: publishedNums().length, total, failedPart: at + 1, state: 'record_failed' }, provider)
++      throw host.fail(
++        HTTP.BAD_GATEWAY,
++        'publish_succeeded_record_failed',
++        `${partsText([at + 1])} of ${total} was published on ${label} but could not be recorded in the calendar${at + 1 < total ? `, so ${partsText(parts.map((_p, idx) => (idx > at ? idx + 1 : 0)).filter(Boolean))} were not sent` : ''}. The thread is not retried automatically; check the account on ${label}.`,
++        { thread: { total, published: publishedNums().length, failedPart: at + 1, parts: parts.map((p) => ({ id: p.id, state: p.state, releaseURL: p.releaseURL ?? null })) } }
++      )
++    }
++  }
++  await save('recorded')
++  await host.audit('thread_published', root.id, { published: total, total }, provider)
++  return {
++    approvalId,
++    provider,
++    result: {
++      published: true,
++      recovered: false,
++      postId: root.id,
++      releaseURL: parts[0].releaseURL || null,
++      thread: { total, published: total, parts: parts.map((p) => ({ id: p.id, state: p.state, releaseURL: p.releaseURL || null })) },
++    },
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -321,8 +321,10 @@
+       expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }))).toBe(expected);
+     }
+     const t = build();
++    // Patch 0072: a post with follow-up parts is a THREAD for the providers that can publish one (see nativeThread.spec.ts); a chain that
++    // is not this post's own children is refused. Providers that cannot publish a thread still answer `thread_not_supported` there.
+     (t.svc as any).deps.posts.getPostsRecursively = async () => [{}, {}];
+-    expect(await code(t.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }))).toBe('thread_not_supported');
++    expect(await code(t.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }))).toBe('thread_invalid');
+   });
+   it('disabled / needs-reconnect accounts are refused', async () => {
+     for (const over of [{ disabled: true }, { refreshNeeded: true }, { inBetweenSteps: true }, { deletedAt: new Date() }]) {
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -21,6 +21,7 @@
+   type NativePublishContent, type NativePublishSummary,
+ } from './nativeContent';
+ import { checkMuapiPost, isMuapiChannelIdentifier, muapiPlatformOf } from './muapiPublish';
++import { isThreadedPost, loadThread, runThread, type ThreadActivity, type ThreadHost, type ThreadLoadedResult } from './nativeThread';
+ 
+ export const NATIVE_PUBLISH_AUDIT_ENTITY = 'smartvideo_native_publish';
+ const APPROVAL_KEY = (id: string) => `smartvideo:native-approval:${id}`;
+@@ -100,6 +101,8 @@
+   contentHash: string;
+   summary: NativePublishSummary;
+   display: { accountName?: string; accountHandle?: string };
++  /** PORT-FIX-02 (patch 0072): set when the post is a thread / has a first comment on a provider that can publish one. */
++  thread?: ThreadLoadedResult;
+ };
+ 
+ const REFUSAL_STATUS: Partial<Record<NativeApprovalRefusalCode, number>> = { approval_key_missing: 503 };
+@@ -169,8 +172,15 @@
+       throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'post_is_comment', 'Only the first post of a thread can be published.');
+     }
+     const thread = await this.deps.posts.getPostsRecursively(post.id, false, orgId);
+-    if ((thread?.length ?? 1) > 1) {
+-      throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'thread_not_supported', 'Posts with comments or thread parts cannot be published yet. Publish a single post.');
++    if (isThreadedPost(integration.providerIdentifier, post.settings, thread?.length ?? 1)) {
++      // PORT-FIX-02 (patch 0072): a thread or first comment is ONE approval over every part, for the providers that can publish one.
++      // Any other provider still answers `thread_not_supported` (inside loadThread).
++      const display = { accountName: integration.name || undefined, accountHandle: integration.profile || undefined };
++      const loaded = await loadThread(this.threadHost(orgId, user), { orgId, tenant, root: post as any, integration, rows: (thread ?? []) as any, display });
++      return {
++        post, integration, content: loaded.content as unknown as NativePublishContent, contentHash: loaded.contentHash,
++        summary: loaded.summary as unknown as NativePublishSummary, display, thread: loaded,
++      };
+     }
+     if (post.state === 'PUBLISHED') throw new NativePublishError(HttpStatus.CONFLICT, 'already_published', 'This post is already published.');
+     if (post.state === 'PUBLISHING') {
+@@ -265,6 +275,34 @@
+     }
+   }
+ 
++  /** PORT-FIX-02 (patch 0072): what the thread code needs from this service (see nativeThread.ts). */
++  private threadHost(orgId: string, user: Actor | undefined): ThreadHost {
++    const d = this.deps;
++    return {
++      posts: d.posts, activity: d.activity as unknown as ThreadActivity, manager: d.manager, store: d.store, now: () => this.now(),
++      audit: (action, postId, metadata, provider) => this.audit(orgId, user, action, postId, metadata, provider),
++      fail: (status, code, message, extra) => new NativePublishError(status, code, message, extra),
++      hashedSettings: (integration, settings) => this.hashedSettings(integration, settings),
++      label: (id) => labelOf(id),
++      redact: (err, secrets) => redactSecrets(err, secrets),
++    };
++  }
++
++  /** One approval, every part of a thread (and its first comment), in order. See nativeThread.ts. */
++  private async runThreaded(orgId: string, user: Actor | undefined, l: Loaded, approval: unknown) {
++    let keys;
++    try {
++      keys = loadNativeApprovalKeyLists(this.deps.env ?? process.env);
++    } catch (e) {
++      if (e instanceof NativeApprovalConfigError) throw new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'not_configured', 'Publishing is not configured on this deployment.');
++      throw e;
++    }
++    return runThread(this.threadHost(orgId, user), {
++      orgId, user, loaded: l.thread as ThreadLoadedResult, root: l.post as any, integration: l.integration, approval,
++      publicKey: keys.get(hostAppOf(user)), secrets: secretsOf(l.integration),
++    });
++  }
++
+   /** Step 1 of the customer flow: what the host dialog will show and what the approval will cover. */
+   async preview(orgId: string, user: Actor | undefined, postId: unknown) {
+     try {
+@@ -305,6 +343,7 @@
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Publishing needs an explicit Publish Now approval. None was given.');
+     }
+     const l = await this.load(orgId, user, postId);
++    if (l.thread) return this.runThreaded(orgId, user, l, approval);
+     const lbl = labelOf(l.integration.providerIdentifier);
+ 
+     // 2. the approval: signature, signed-in person, organization, post, account, content hash, window
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.telegram.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.telegram.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.telegram.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.telegram.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -259,10 +259,14 @@
+     expect(fake.writes()[0].method).toBe('sendMediaGroup');
+   });
+ 
+-  it('a thread (a post with follow-up parts) is refused: comment() is never approved', async () => {
++  it('a thread (a post with follow-up parts) is previewed as ONE thread approval listing every part (patch 0072); it is published by nativeThread.spec.ts\' flow', async () => {
+     const { svc, state } = rig();
+-    (svc as any).deps.posts.getPostsRecursively = async () => [state.post, { ...state.post, id: 'post-2', parentPostId: 'post-1' }];
+-    expect(await code(svc.preview(ORG, USER, 'post-1'))).toBe('thread_not_supported');
++    (svc as any).deps.posts.getPostsRecursively = async () => [state.post, { ...state.post, id: 'post-2', parentPostId: 'post-1', content: '<p>Second part</p>' }];
++    const p: any = await svc.preview(ORG, USER, 'post-1');
++    expect(p.content.kind).toBe('thread');
++    expect(p.content.items.map((i: any) => i.id)).toEqual(['post-1', 'post-2']);
++    expect(JSON.parse(p.content.items[1].settings)._target).toEqual({ chat: CHAT });
++    expect(fake.requests).toHaveLength(0);
+   });
+ 
+   it('an uncertain outcome (the write started, the answer is unknown) is never retried and never sent twice', async () => {

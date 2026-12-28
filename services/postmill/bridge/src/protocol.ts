@@ -35,8 +35,8 @@ export const BRIDGE_AUDIENCE = 'smartvideo-render-bridge';
 export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 
-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request'] as const;
-export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval'] as const;
+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request', 'action.request'] as const;
+export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval', 'action.approval'] as const;
 export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
 export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
@@ -168,6 +168,15 @@ export interface ChannelsSnapshotPayload {
   fetchedAt: string;
 }
 
+// ---- Thread publish (PORT-FIX-02 phase 2b, patch 0072) ---------------------------------------------------------------------------
+// A thread (or a post with a first comment) is still a Publish Now: the SAME `publish.request` carries the server's thread preview
+// (`kind: 'thread'`, every part in order; nativeActionContent.ts owns the shape and the hash) and the host answers with ONE host-signed
+// `thread_native` approval over all of it (`publish.approval`, with `itemCount`).
+export const PUBLISH_THREAD_CONTENT_KEYS = ['v', 'kind', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'targetId', 'items'] as const;
+export const PUBLISH_THREAD_ITEM_KEYS = ['id', 'content', 'media', 'settings'] as const;
+export const PUBLISH_THREAD_MAX_ITEMS = 25;
+export const THREAD_APPROVAL_DOC_ACTION = 'thread_native';
+
 // ---- Native Publish Now approval (PUB-02: Bluesky publishes through Postmill itself, never without a person's approval) ------
 // Not a batch: the batchId slot carries a one-off request id. Postmill sends the post as ITS SERVER stored it (the preview the server
 // built, with the server's content hash); the host shows it to the person, who must press the button. The host answers with the
@@ -183,6 +192,28 @@ export type PublishApprovalPayload =
   | { outcome: 'approved'; approval: Record<string, unknown> }
   | { outcome: 'declined' }
   | { outcome: 'failed'; code: string; message: string };
+// ---- Native ACTION approval (PORT-FIX-02 phase 2c, patch 0073: approved remote delete of ONE published post) ------------------
+// Same shape as the publish exchange: the batchId slot carries a one-off request id, Postmill sends what ITS SERVER built (the delete
+// preview with the server's content hash), the host shows the person the platform account and the remote post, and answers with the
+// host-signed ACTION approval (services/postmill/muapi/src/publish/nativeActionContent.ts owns the content and the hash). `delete` is the
+// only action the host accepts here today; reply, like and thread have their own slices and stay refused ('bad action.request').
+// A Bluesky post id is an `at://` URI, so these two message types (and only these) may carry the `at` scheme.
+export const NATIVE_ACTION_REQUEST_KINDS = ['delete'] as const;
+export type NativeActionRequestKind = (typeof NATIVE_ACTION_REQUEST_KINDS)[number];
+export interface ActionRequestPayload {
+  action: NativeActionRequestKind;
+  /** Postmill's server-built action content (see nativeActionContent.ts). The host rebuilds and re-hashes it; it never trusts this hash. */
+  content: Record<string, unknown>;
+  contentHash: string;
+  display?: { accountName?: string; accountHandle?: string };
+}
+export type ActionApprovalPayload =
+  | { outcome: 'approved'; approval: Record<string, unknown> }
+  | { outcome: 'declined' }
+  | { outcome: 'failed'; code: string; message: string };
+export const ACTION_CONTENT_KEYS = ['v', 'kind', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'targetId', 'settings'] as const;
+/** The `action` of the approval document the host signs for each request kind (nativeActionContent.ts NATIVE_ACTION_APPROVAL_ACTIONS). */
+export const ACTION_APPROVAL_DOC_ACTIONS: Readonly<Record<NativeActionRequestKind, string>> = Object.freeze({ delete: 'delete_native' });
 export const PUBLISH_CONTENT_KEYS = ['v', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'content', 'media', 'settings'] as const;
 
 export interface PayloadByType {
@@ -202,6 +233,9 @@ export interface PayloadByType {
   /** Asks the host to show the person ONE native post and, if they approve, return the host-signed approval. Tokenless like `hello`; the origin allow-list, envelope, replay and rate checks apply, and the person's click is the gate. */
   'publish.request': PublishRequestPayload;
   'publish.approval': PublishApprovalPayload;
+  /** Asks the host to show the person ONE native action (remote delete) and, if they approve, return the host-signed action approval. Gates as `publish.request`. */
+  'action.request': ActionRequestPayload;
+  'action.approval': ActionApprovalPayload;
 }
 
 export interface BridgeEnvelope<T extends BridgeMessageType = BridgeMessageType> {
@@ -231,6 +265,16 @@ export function isRecord(v: unknown): v is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 const str = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+/** True when a `kind: 'thread'` publish content is NOT well formed (only whitelisted keys, 2 to 25 parts, bounded text and media). */
+const badThreadContent = (c: Record<string, unknown>): boolean => {
+  if (Object.keys(c).some((k) => !(PUBLISH_THREAD_CONTENT_KEYS as readonly string[]).includes(k))) return true;
+  if (!Array.isArray(c.items) || c.items.length < 2 || c.items.length > PUBLISH_THREAD_MAX_ITEMS) return true;
+  return c.items.some((it) =>
+    !isRecord(it) || Object.keys(it).some((k) => !(PUBLISH_THREAD_ITEM_KEYS as readonly string[]).includes(k)) || !str(it.id, 120)
+    || typeof it.content !== 'string' || it.content.length > 20_000 || typeof it.settings !== 'string' || it.settings.length > 4_000
+    || !Array.isArray(it.media) || it.media.length > 16
+    || it.media.some((m) => !isRecord(m) || Object.keys(m).some((k) => k !== 'path' && k !== 'alt') || !str(m.path, 2_000) || typeof m.alt !== 'string' || m.alt.length > 2_000));
+};
 const isAspect = (v: unknown): v is VideoAspect => typeof v === 'string' && (VIDEO_ASPECTS as readonly string[]).includes(v);
 const isMode = (v: unknown): v is FactoryModeId => v === 'free' || v === 'hybrid' || v === 'full';
 const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -385,9 +429,28 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
     }
     case 'publish.request': {
       if (Object.keys(p).some((k) => !['content', 'contentHash', 'display'].includes(k))) return 'bad publish.request';
-      if (!isRecord(p.content) || Object.keys(p.content).some((k) => !(PUBLISH_CONTENT_KEYS as readonly string[]).includes(k))) return 'bad publish content';
+      if (!isRecord(p.content) || (p.content.kind === 'thread' ? badThreadContent(p.content) : Object.keys(p.content).some((k) => !(PUBLISH_CONTENT_KEYS as readonly string[]).includes(k)))) return 'bad publish content';
       if (typeof p.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.contentHash)) return 'bad contentHash';
       if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
+      return null;
+    }
+    case 'action.request': {
+      if (Object.keys(p).some((k) => !['action', 'content', 'contentHash', 'display'].includes(k))) return 'bad action.request';
+      if (!(NATIVE_ACTION_REQUEST_KINDS as readonly unknown[]).includes(p.action)) return 'bad action.request';
+      if (!isRecord(p.content) || Object.keys(p.content).some((k) => !(ACTION_CONTENT_KEYS as readonly string[]).includes(k))) return 'bad action content';
+      if (p.content.kind !== p.action) return 'bad action content';
+      if (typeof p.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.contentHash)) return 'bad contentHash';
+      if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
+      return null;
+    }
+    case 'action.approval': {
+      if (p.outcome === 'declined') return Object.keys(p).length === 1 ? null : 'bad action.approval';
+      if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad action.approval';
+      if (p.outcome !== 'approved' || Object.keys(p).length !== 2 || !isRecord(p.approval)) return 'bad action.approval';
+      const a = p.approval;
+      const fields = ['action', 'provider', 'integrationId', 'organizationId', 'postId', 'targetId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'signature'];
+      if (Object.keys(a).some((k) => !fields.includes(k)) || !fields.every((k) => str(a[k], 800))) return 'bad approval document';
+      if (!Object.values(ACTION_APPROVAL_DOC_ACTIONS).includes(a.action as string)) return 'bad approval document';
       return null;
     }
     case 'publish.approval': {
@@ -395,6 +458,13 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
       if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad publish.approval';
       if (p.outcome !== 'approved' || Object.keys(p).length !== 2 || !isRecord(p.approval)) return 'bad publish.approval';
       const a = p.approval;
+      if (a.action === THREAD_APPROVAL_DOC_ACTION) {
+        // One approval over every part of a thread: the publish document plus `targetId` (the head post) and `itemCount`, no `platforms`.
+        const threadText = ['action', 'provider', 'integrationId', 'organizationId', 'postId', 'targetId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'signature'];
+        if (Object.keys(a).some((k) => ![...threadText, 'itemCount'].includes(k)) || !threadText.every((k) => str(a[k], 800))) return 'bad approval document';
+        if (!Number.isInteger(a.itemCount) || (a.itemCount as number) < 2 || (a.itemCount as number) > PUBLISH_THREAD_MAX_ITEMS) return 'bad approval document';
+        return null;
+      }
       const text = ['postId', 'provider', 'integrationId', 'organizationId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'action', 'signature'];
       if (Object.keys(a).some((k) => ![...text, 'platforms'].includes(k)) || !text.every((k) => str(a[k], 400))) return 'bad approval document';
       if (!Array.isArray(a.platforms) || a.platforms.length !== 1 || typeof a.platforms[0] !== 'string') return 'bad approval document';
@@ -498,7 +568,7 @@ export function parseEnvelope(data: unknown, opts: ParseOptions): ParseResult {
   if (data.expiresAt > opts.now + (opts.maxTtlMs ?? MAX_MESSAGE_TTL_MS)) return fail('expiry-too-far');
   // Header fields are format-checked above (so random nonces are never mistaken for key material); the guard scans the payload.
   const violation = findForbiddenContent(data.payload, 'payload', {
-    allowedSchemes: opts.direction === 'to-host' ? ['https'] : ['https', 'blob'],
+    allowedSchemes: opts.direction === 'to-host' ? (data.type === 'action.request' ? ['https', 'at'] : ['https']) : (data.type === 'action.approval' ? ['https', 'blob', 'at'] : ['https', 'blob']),
     tokenPaths: opts.direction === 'to-postmill' && data.type === 'capabilities' ? ['payload.token'] : [],
   });
   if (violation) return fail('forbidden-content', `${violation.code} at ${violation.path}`);
