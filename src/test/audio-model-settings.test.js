@@ -27,7 +27,7 @@ const sample = (schema) => {
   if (schema.enum) return typeof schema.enum[0] === 'object' ? schema.enum[0].value : schema.enum[0];
   if (schema.type === 'array') return schema.items?.type === 'object' ? [{ text: 'hi' }] : ['https://x/a.mp3'];
   if (schema.type === 'boolean') return false;
-  return ['int', 'integer', 'float', 'number'].includes(schema.type) ? 0 : 'x';
+  return ['int', 'integer', 'float', 'number'].includes(schema.type) ? (schema.minValue ?? 0) : 'x';
 };
 const send = async (params) => { await muapi.generateAudio(params).catch(() => {}); return sent.at(-1).params; };
 
@@ -47,8 +47,8 @@ describe('generateAudio sends every setting a model declares', () => {
     expect(body).not.toHaveProperty('negative_tags');
   });
   it('turns comma-separated reference audio into a list', async () => {
-    const body = await send({ model: 'flux-3-audio', reference_audios: 'https://x/a.mp3, https://x/b.mp3' });
-    expect(body.reference_audios).toEqual(['https://x/a.mp3', 'https://x/b.mp3']);
+    const body = await send({ model: 'suno-generate-mashup', audios_list: 'https://x/a.mp3, https://x/b.mp3' });
+    expect(body.audios_list).toEqual(['https://x/a.mp3', 'https://x/b.mp3']);
   });
 });
 
@@ -84,6 +84,7 @@ describe('Audio Studio form', () => {
     expect(voice.tagName).toBe('INPUT');
     expect(voice.list.options.length).toBeGreaterThan(0);
     type(voice, 'my-own-voice');
+    type(list.querySelector('[data-field="text"]'), 'Hello');
     expect((await generate(el)).dialogue[0].voice_id).toBe('my-own-voice');
   });
   it('never gives a new speaker an ID already in use', async () => {

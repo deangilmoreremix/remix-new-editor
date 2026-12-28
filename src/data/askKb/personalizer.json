@@ -5,9 +5,9 @@
   "description": "The personalization window turns one video into a version made for each business. It guides you through four steps: find the business, choose and check the video, personalize it, then preview, fix and approve.",
   "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
   "fullDescription": "Personalizer opens the personalization window, where you make a video for one business at a time. Simple Mode has four steps: Find your business, Your video, Personalize, and Preview and approve. Advanced Editing adds the Client, Assets, Full Body Recast and Overlays & Create tabs. Many tools run free on your device; actions that use AI say 'uses credits' before they run. Hover any control for a short explanation, or press the ? button in the header for a searchable list of every feature.",
-  "bestFor": "Marketers, agencies and freelancers who make many versions of one video, each with a business's own name, logo, colours and offer.",
+  "bestFor": "Marketers, agencies and freelancers who make many versions of one video, each with a business's own name, logo, colors and offer.",
   "whenToUse": [
-    "You want one video to show a different business's name, logo, colours and offer.",
+    "You want one video to show a different business's name, logo, colors and offer.",
     "You want to check a video for soft focus, low sound or long pauses before sending it.",
     "You want captions, a translation or an audio mix on the video.",
     "You need to approve a finished version and download it or share it by email merge link.",
@@ -15,7 +15,7 @@
   ],
   "whenToUseAnother": [
     "Use Lead Finder (#/leadfinder) when you need to find local businesses to make videos for.",
-    "Use Find My Brand (#/find-my-brand) when you only want a business's logo, photos and colours from its website.",
+    "Use Find My Brand (#/find-my-brand) when you only want a business's logo, photos and colors from its website.",
     "Use Timeline Editor (#/timeline) when you want to cut or arrange the video yourself.",
     "Use Website Builder (#/website-builder) when you want a full website rather than a video."
   ],
@@ -72,19 +72,19 @@
     "Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select",
     "Customer reputation panel: paste reviews or import a CSV, see an indicative sentiment summary with evidence quotes and nine written outputs",
     "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
-    "Brand and visual tools in the thumbnail designer: brand colour roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates"
+    "Brand and visual tools in the thumbnail designer: brand color roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates"
   ],
   "featureExplanations": [
     {
       "feature": "Find your business",
-      "explanation": "Step 1. Search by name and city, or paste a website with Find My Brand. The window collects the logo, photos, colours and social links, and you review them before anything is used.",
+      "explanation": "Step 1. Search by name and city, or paste a website with Find My Brand. The window collects the logo, photos, colors and social links, and you review them before anything is used.",
       "whyToUse": "Gets the business's own material into the video.",
       "inputRequired": "A business name and city, or a website.",
       "restrictions": "Search uses public map data; website reading uses the public page."
     },
     {
       "feature": "Optimize assets",
-      "explanation": "Checks on your device for duplicates, blurry or small pictures and likely logos, and suggests brand colours. Nothing changes until you choose.",
+      "explanation": "Checks on your device for duplicates, blurry or small pictures and likely logos, and suggests brand colors. Nothing changes until you choose.",
       "whyToUse": "Tidies what was found.",
       "inputRequired": "Found pictures.",
       "restrictions": "Free; runs on your device."
@@ -98,7 +98,7 @@
     },
     {
       "feature": "Personalize",
-      "explanation": "Step 3. Edit each layer's text, picture and shape and the preview updates straight away. Save this look reuses the colours and fonts on another video.",
+      "explanation": "Step 3. Edit each layer's text, picture and shape and the preview updates straight away. Save this look reuses the colors and fonts on another video.",
       "whyToUse": "Makes the video specific to the business.",
       "inputRequired": "Layer text and pictures.",
       "restrictions": "Saved looks live in this browser."
@@ -172,11 +172,11 @@
     },
     {
       "feature": "Prepare from the website",
-      "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
+      "explanation": "After a business is found, the Personalize step can propose what to place on the video. It proposes the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
     },
     {
       "feature": "Website discovery depth",
-      "explanation": "In Find your business, Quick uses the existing lightweight discovery, Deep crawls more pages (products, services, team, locations, offers, reviews, FAQs, events) and Complete profile collects everything. Pick the categories to search; with none ticked everything is searched. Results appear while it runs and can be cancelled.",
+      "explanation": "In Find your business, Quick uses the existing lightweight discovery, Deep crawls more pages (products, services, team, locations, offers, reviews, FAQs, events) and Complete profile collects everything. Pick the categories to search; with none ticked everything is searched. Results appear while it runs and can be canceled.",
       "whyToUse": "Gets products, services, photos and facts for a business without typing them.",
       "inputRequired": "The business website address. Deep and Complete need you to be signed in.",
       "restrictions": "Discovery only reads public pages and respects robots.txt. It reports what a site publishes; a site that publishes no prices or reviews returns none. Deep and Complete need the shared Scrapling worker to be deployed and reachable."
@@ -190,7 +190,7 @@
     },
     {
       "feature": "Lip sync for a spoken line",
-      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
+      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account. The result comes back into the preview with an undo.",
       "whyToUse": "Makes the speaker's lips follow the personalized audio.",
       "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
       "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language')."
@@ -247,27 +247,27 @@
     },
     {
       "feature": "Customer reputation and sentiment",
-      "explanation": "Paste reviews (separated by a blank line, or one per line) and press 'Analyse pasted reviews', or use 'Import reviews CSV'. 'Clear imported' removes them. Reviews the business published on its own site are included when found. Tabs give nine outputs: reputation report, satisfaction assessment, complaint summary, improvement plan, retention recommendations, reputation proposal, review response templates, testimonial video script and testimonial graphic text. Each carries a label (Indicative, Suggestions or Template) and quotes the reviews it rests on.",
+      "explanation": "Paste reviews (separated by a blank line, or one per line) and press 'Analyze pasted reviews', or use 'Import reviews CSV'. 'Clear imported' removes them. Reviews the business published on its own site are included when found. Tabs give nine outputs: reputation report, satisfaction assessment, complaint summary, improvement plan, retention recommendations, reputation proposal, review response templates, testimonial video script and testimonial graphic text. Each carries a label (Indicative, Suggestions or Template) and quotes the reviews it rests on.",
       "whyToUse": "Turn a pile of reviews into a clear picture and ready drafts for a client.",
       "inputRequired": "Reviews you paste or import.",
       "restrictions": "Sentiment is scored with a simple word-based method (VADER), so it is indicative only and can miss sarcasm or context. Pasted and imported reviews stay on your device. Reviews are only quoted in the video script and graphic text when you tick 'permission to quote' for that review. Review-response templates are drafts to edit."
     },
     {
       "feature": "Free AI (on this device)",
-      "explanation": "A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the model ('Download and use'), shows progress and can be cancelled; 'Release memory' frees it.",
+      "explanation": "A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the model ('Download and use'), shows progress and can be canceled; 'Release memory' frees it.",
       "whyToUse": "Draft text and captions without a paid AI account or sending your content to a hosted service.",
       "inputRequired": "A browser and device able to run the model; for captions, an audio or video file.",
       "restrictions": "Drafts come from a small model: always review them. If your device cannot run it, or you decline the download, the tasks fall back to built-in rules and still work. The download is kept on your device for next time."
     },
     {
       "feature": "Brand and visual tools",
-      "explanation": "In the thumbnail designer, an asset-tools section adds: Brand palette (colour roles from a logo and hero images with contrast-checked text colours), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG, and nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
+      "explanation": "In the thumbnail designer, an asset-tools section adds three things. Brand palette gives color roles from a logo and hero images with contrast-checked text colors. Image optimizer gives an EXIF metadata report, resize and compress advice, and before and after export. The section also has nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG. Finally, it has nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
       "whyToUse": "Make consistent branded graphics and short videos for a prospect or client.",
       "inputRequired": "A logo or photos for the palette; text and images for templates.",
       "restrictions": "Statistics must be marked as fact (with a source) or estimate. The testimonial template needs you to confirm permission to quote. Video export is made in your browser and can be slow on a weak device."
     }
   ],
-  "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
+  "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colors to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
   "howToSteps": [
     "Open the window with the Personalize button.",
     "Step 1: search for the business or paste its website, then pick its assets.",
@@ -286,7 +286,7 @@
   ],
   "inputs": [
     "Business name and city, or a website",
-    "Pictures, logo and brand colours",
+    "Pictures, logo and brand colors",
     "A video clip",
     "Layer text and pictures",
     "Captions and audio"
@@ -341,7 +341,7 @@
     "Captions, translations and audio mixes applied to the video",
     "Nine reputation outputs (reports, plans, response templates, testimonial script and graphic text)",
     "On-device AI drafts, voiceover (.wav) and captions (.srt)",
-    "Brand colour roles, optimized images, marketing graphics (PNG) and business videos (MP4 or GIF)"
+    "Brand color roles, optimized images, marketing graphics (PNG) and business videos (MP4 or GIF)"
   ],
   "limitations": [
     "The on-device tools estimate; they can miss a subject, misread text or hear speech only partly, so check the preview.",
@@ -349,7 +349,7 @@
     "Remove branding and other AI actions use credits and ask you to confirm first.",
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
-    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
+    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables. They are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
     "Bilingual captions: tick Show two languages on screen to draw a second, smaller line under every caption in the video; the files (.srt, .vtt, .ass) stack both languages too. The translation needs the one-time small download of its language pair.",
     "The translation check catches broken names, links and numbers, not wrong meaning: have a speaker read ar, zh and ja.",
     "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote.",
@@ -368,7 +368,7 @@
     }
   ],
   "troubleshooting": [
-    "Remove branding is greyed out: choose a video first.",
+    "Remove branding is grayed out: choose a video first.",
     "Add a presenter photo: the presenter mode needs a photo of the person before it can run.",
     "Fix buttons say a fix was not checked: review that change in the preview before approving."
   ],
@@ -412,7 +412,7 @@
   "useCases": [
     {
       "title": "Outreach video per prospect",
-      "description": "One video with each prospect's name, logo and colours.",
+      "description": "One video with each prospect's name, logo and colors.",
       "steps": [
         "Find the business.",
         "Personalize the layers.",
@@ -440,7 +440,7 @@
     },
     {
       "question": "Are reviews sent anywhere?",
-      "answer": "Pasted and imported reviews are analysed on your device. Nothing is sent to a hosted AI for the sentiment."
+      "answer": "Pasted and imported reviews are analyzed on your device. Nothing is sent to a hosted AI for the sentiment."
     },
     {
       "question": "How accurate is the sentiment?",
@@ -448,7 +448,7 @@
     },
     {
       "question": "Why does Free AI ask to download something?",
-      "answer": "It runs a small model in your browser. It asks first, can be cancelled, and without it the tasks use built-in rules."
+      "answer": "It runs a small model in your browser. It asks first, can be canceled, and without it the tasks use built-in rules."
     },
     {
       "question": "Can I quote a customer in a testimonial video?",

@@ -28,5 +28,43 @@ export function deliveryParams(model, { tone, emotion, pitch } = {}) {
 export function hardcodedAudioKeys(model) {
   const keys = ['prompt', 'style', 'duration', 'voice', 'tone', 'emotion', 'pitch'];
   if (model?.type === 'tts') keys.push('speed');
-  return keys;
+  // A model with its own duration range (MMAudio: 1-30s) draws that instead of the 15-120s buttons.
+  return hasDurationRange(model) ? keys.filter((key) => key !== 'duration') : keys;
+}
+
+export const hasDurationRange = (model) => model?.inputs?.duration?.maxValue !== undefined;
+
+const isBlank = (value) => value === undefined || value === null || (Array.isArray(value) ? value.length === 0 : String(value).trim() === '');
+
+/** A message naming the documented required fields that are empty or malformed, or ''. */
+export function missingRequired(model, values) {
+  const required = [...(model.required || (takesPrompt(model) ? ['prompt'] : []))];
+  // Mashup with vocals: the prompt is the lyrics, and a style is needed too.
+  if (model.id === 'suno-generate-mashup' && values.instrumental === false) required.push('prompt', 'style');
+  const missing = [];
+  const invalid = [];
+  for (const key of required) {
+    // The studio always supplies a voice for MiniMax speech.
+    if (key === 'voice_id' && !model.inputs) continue;
+    const schema = model.inputs?.[key] || {};
+    const value = isBlank(values[key]) ? schema.default : values[key];
+    const title = schema.title || key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+    const rowFields = schema.items?.required || [];
+    if (isBlank(value) || (Array.isArray(value) && value.some((row) => rowFields.some((name) => isBlank(row?.[name]))))) {
+      if (key === 'prompt') return 'Please enter a prompt for this model.';
+      missing.push(title);
+    }
+  }
+  for (const [key, schema] of Object.entries(model.inputs || {})) {
+    const value = values[key];
+    if (isBlank(value)) continue;
+    if (schema.pattern && !new RegExp(schema.pattern).test(value)) invalid.push(`${schema.title} ${schema.patternHint}.`);
+  }
+  // MuAPI: minimax-music lyrics are 10-3000 characters.
+  if (model.id.startsWith('minimax-music') && !isBlank(values.lyrics)) {
+    const length = values.lyrics.trim().length;
+    if (length < 10 || length > 3000) invalid.push('Lyrics need at least 10 and at most 3,000 characters.');
+  }
+  if (missing.length) return `Please fill in: ${missing.join(', ')}.`;
+  return invalid[0] || '';
 }

@@ -17,8 +17,9 @@
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
 import { framingOffset, fillScale } from './faceFrame.js';
-import { FINISH, normalizeFinish, finishWanted } from './finishFilters.js';
+import { FINISH, normalizeFinish, finishWanted, arrangeWanted, finishedToSource } from './finishFilters.js';
 import { normalizeVoiceovers, voiceoverTracks } from './audioInserts.js';
+import { normalizeMusic, normalizeSfx, normalizeDuck, audioTracks, sfxPlayLength, DUCK_NEW } from './audio/audioMix.js';
 import { normalizeOutput, isDefaultOutput } from './exportPlan.js';
 import { cleanTrack, trackPlan, segmentKeyframes } from './reframe.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
@@ -38,7 +39,7 @@ export const STICKERS = ['wave', 'thumbs up', 'clap', 'rocket', 'fire', 'party p
 export const LOWER_THIRD_TEMPLATE = 'classic-bar';
 
 export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, faceFrame: false, focal: null, follow: false, followHands: false, autoZoom: false, track: null, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
-export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null, voiceovers: [] });
+export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null, voiceovers: [], sfx: [], duck: DUCK_NEW });
 export const CAPTIONS = Object.freeze({ burn: false, preset: 'classic', position: 'bottom', color: '#FFFFFF', size: 5.5 });
 export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'office', color: '#20232a' });
 
@@ -46,12 +47,10 @@ export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'offic
 export function blankEdit() {
   return {
     trimStart: 0, trimEnd: null, cuts: [], before: null, after: null,
-    look: { ...LOOK }, audio: { ...AUDIO, voiceovers: [] }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
+    look: { ...LOOK }, audio: { ...AUDIO, voiceovers: [], sfx: [], duck: { ...DUCK_NEW } }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
     overlays: [], broll: [], transition: 'none', quality: 'standard', output: normalizeOutput(), v: 2,
   };
 }
-
-const okUrl = (u) => /^(https:\/\/|blob:|data:image\/|\/)/.test(String(u || ''));
 
 /** A saved or partial recipe with every field valid (older drafts had only trim/cuts). */
 export function normalizeEdit(e = {}) {
@@ -59,6 +58,7 @@ export function normalizeEdit(e = {}) {
   const look = { ...b.look, ...(e.look || {}) };
   // Recipes before "Same as recording" saved 16:9 as the default: they mean the recording's own shape.
   if (!e.v && look.aspect === '16:9') look.aspect = 'auto';
+  const music = normalizeMusic(e.audio?.music);
   return {
     ...b,
     trimStart: clamp(e.trimStart, 0, 1e6, 0),
@@ -86,8 +86,11 @@ export function normalizeEdit(e = {}) {
     audio: {
       volume: clamp(e.audio?.volume, 0, 1, 1),
       louder: !!e.audio?.louder,
-      music: e.audio?.music && okUrl(e.audio.music.src) ? { src: e.audio.music.src, name: String(e.audio.music.name || 'Music').slice(0, 80), volume: clamp(e.audio.music.volume, 0, 1, 0.15), duration: clamp(e.audio.music.duration, 0, 1e5, 0) } : null,
+      music,
       voiceovers: normalizeVoiceovers(e.audio?.voiceovers),
+      sfx: normalizeSfx(e.audio?.sfx),
+      // A recipe saved before ducking existed has no `duck`: with music it stays off, so that music sounds as it did; without music it is the new default.
+      duck: e.audio?.duck ? normalizeDuck(e.audio.duck) : music ? normalizeDuck(null) : { ...DUCK_NEW },
     },
     captions: { ...b.captions, ...(e.captions || {}), burn: !!e.captions?.burn, size: clamp(e.captions?.size, 2, 12, 5.5) },
     background: { ...b.background, ...(e.background || {}) },
@@ -113,7 +116,7 @@ export function hasRenderableEdits(edit, main) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   const cut = !(segs.length === 1 && segs[0].src === main.src && segs[0].from === 0 && Math.abs(segs[0].to - main.duration) < 0.05);
-  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || e.audio.voiceovers.length > 0 || finishWanted(e.finish)
+  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || e.audio.voiceovers.length > 0 || e.audio.sfx.length > 0 || finishWanted(e.finish)
     || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard' || !isDefaultOutput(e.output);
 }
 
@@ -155,6 +158,27 @@ export function remapLines(lines = [], segs, mainSrc) {
     out.push({ ...l, startMs: Math.round(start * 1000), endMs: Math.round(end * 1000) });
   }
   return out;
+}
+
+/**
+ * Where the recording is spoken ({ startMs, endMs } in the main video's time) → the same on the edited video. Unlike remapLines (caption lines,
+ * which keep a line that has at least one end kept), a stretch of speech is intersected with every kept part: speech that runs through a trimmed
+ * or cut recording still covers what is kept of it.
+ */
+export function remapSpeech(lines = [], segs, mainSrc) {
+  const out = [];
+  let at = 0;
+  for (const s of segs) {
+    const rate = s.rate > 0 ? s.rate : 1;
+    if (s.src === mainSrc) {
+      for (const l of lines) {
+        const a = Math.max(l.startMs / 1000, s.from); const b = Math.min(l.endMs / 1000, s.to);
+        if (b - a > 0.001) out.push({ ...l, startMs: Math.round((at + (a - s.from) / rate) * 1000), endMs: Math.round((at + (b - s.from) / rate) * 1000) });
+      }
+    }
+    at += (s.to - s.from) / rate;
+  }
+  return out.sort((x, y) => x.startMs - y.startMs);
 }
 
 /** Caption lines → word captions (word times spread over the line by length), for burned-in captions. */
@@ -393,9 +417,10 @@ const aspectRatio = (a) => { const [w, h] = String(a).split(':').map(Number); re
  * The edit as a timeline project (what timelineToComposition reads), everything burned in.
  * @param o.main { src, duration, width?, height? }   the original recording (edits are always made from it)
  * @param o.lines  caption lines in the main video's time (draft.captions.lines), for burned-in captions
+ * @param o.speech the spoken lines of the recording ({ startMs, endMs } in the recording's time; the caption lines when none are given), so the music dips where you talk
  * @returns {{ project, segs, seconds, aspect }}
  */
-export function editProject({ main, edit, lines = [], voiceovers = true }) {
+export function editProject({ main, edit, lines = [], speech = null, voiceovers = true }) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   if (!segs.length) throw new Error('Nothing is left to keep. Undo a cut or the trim.');
@@ -437,14 +462,34 @@ export function editProject({ main, edit, lines = [], voiceovers = true }) {
         items: [{ id: 'captions', type: 'captions', start: 0, end: seconds, captions: words, captionStyle: { preset: e.captions.preset, position: e.captions.position, color: e.captions.color, fontSize: e.captions.size } }] });
     }
   }
-  if (e.audio.music?.src) {
-    const len = e.audio.music.duration > 0 ? Math.min(seconds, e.audio.music.duration) : seconds;
-    tracks.push({ id: 'track-music', type: 'audio', name: 'Music', muted: false, solo: false, items: [{ id: 'music', type: 'audio', src: e.audio.music.src, start: 0, end: round(len), volume: e.audio.music.volume }] });
-  }
+  // Music, sound effects and ducking (./audio/audioMix.js), mapped from the recording's time to the finished timeline.
+  const spoken = remapSpeech(speech || lines, segs, main.src);
+  // Voiceovers mixed in after the finishing pass sit on the FINISHED timeline; the music is rendered before it, so where they duck it is mapped back.
+  const lateVo = !voiceovers && arrangeWanted(e.finish)
+    ? e.audio.voiceovers.flatMap((v) => finishedToSource([[v.at, v.duration > 0 ? v.at + v.duration : Infinity]], e.finish, seconds).map(([s0, e0]) => ({ at: s0, duration: e0 - s0 })))
+    : null;
+  const sound = audioTracks(e, { seconds, speech: spoken, voiceovers: lateVo });
+  tracks.push(...sound.filter((t) => !(!voiceovers && t.id === 'track-sfx'))); // deferred effects are mixed in by the finishing pass, like the voiceovers
   // With `voiceovers: false` they are left out of the render: when parts are re-ordered or a freeze frame is added they are mixed in after
-  // the finishing pass instead (mediaTools.finishVideo), so they play in one piece.
+  // the finishing pass instead (mediaTools.finishVideo), so they play in one piece (sound effects go with them).
   if (voiceovers) tracks.push(...voiceoverTracks(e, seconds));
   return { project: { title: 'Outreach edit', timelineSeconds: seconds, tracks }, segs, seconds, aspect };
+}
+
+/** True when the finishing pass re-orders parts or adds a freeze frame, so voiceovers and sound effects (placed on the FINISHED timeline) are mixed in after it. */
+export function voiceoversAfterFinish(edit) {
+  const e = normalizeEdit(edit);
+  return (e.audio.voiceovers.length > 0 || e.audio.sfx.length > 0) && arrangeWanted(e.finish);
+}
+
+/**
+ * What the finishing pass mixes in after it: [{ src, name, at, volume, duration, ... }] (voiceovers, then the sound effects that are not muted).
+ * An effect carries what the preview plays: where in the file it starts (`trimIn`), how long it plays (`playFor`) and its fades.
+ */
+export function deferredMix(edit) {
+  const e = normalizeEdit(edit);
+  return [...e.audio.voiceovers, ...e.audio.sfx.filter((s) => !s.muted && !(s.duration > 0 && s.duration - s.trimIn <= 0.05))
+    .map((s) => ({ src: s.src, name: s.name, at: s.at, volume: s.volume, duration: s.duration, trimIn: s.trimIn, playFor: Math.round(sfxPlayLength(s) * 1000) / 1000, fadeIn: s.fadeIn, fadeOut: s.fadeOut }))];
 }
 
 /**
@@ -471,4 +516,5 @@ export function recipeKey(edit, sourceUrl) {
 /** The background pass's cache key (the MediaPipe pass is redone only when these change). */
 export const backgroundKey = (sourceUrl, b) => (b?.mode && b.mode !== 'none' ? JSON.stringify([sourceUrl, b.mode, b.blur, b.image, b.color]) : '');
 
+export { speechForDucking, createSpeechScan } from './audio/audioMix.js';
 export { keptRanges };

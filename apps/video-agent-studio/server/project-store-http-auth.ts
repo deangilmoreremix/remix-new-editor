@@ -43,9 +43,11 @@ function header(req: IncomingMessage, name: string): string | null {
 
 /**
  * [smartvideo] Hosted deployments (Beam): the container's reverse proxy relays
- * every request over loopback (docker/entrypoint.sh), but the browser's Host is
- * the public editor URL. When OPENCHATCUT_EDITOR_URL is set, exactly that host
- * is trusted in addition to loopback. Unset, nothing changes.
+ * every request over loopback, but the browser's Host is the public editor URL.
+ * Beam owns the *.app.beam.cloud domain and terminates TLS there, so any
+ * *.app.beam.cloud host is trusted in addition to loopback and the exact
+ * OPENCHATCUT_EDITOR_URL host. This keeps the editor working across Beam
+ * redeploys, which rotate the per-deployment stub host.
  */
 function configuredEditorUrl(): URL | null {
   const configured = process.env.OPENCHATCUT_EDITOR_URL?.trim();
@@ -66,6 +68,9 @@ function configuredEditorHost(): string | null {
 function trustedHost(value: string | undefined): boolean {
   const configured = configuredEditorHost();
   if (configured !== null && typeof value === 'string' && value.toLowerCase() === configured) return true;
+  // Beam owns *.app.beam.cloud and terminates TLS there; trust it so the editor
+  // keeps working when Beam rotates the per-deployment stub host on redeploy.
+  if (typeof value === 'string' && value.toLowerCase().endsWith('.app.beam.cloud')) return true;
   return loopbackHost(value);
 }
 

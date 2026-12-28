@@ -5,7 +5,7 @@ import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { audioModels } from '../lib/models.js';
 import { createObjectListField } from './studio/objectListField.js';
-import { modelHasField, takesPrompt, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from '../lib/audioStudioFields.js';
+import { modelHasField, takesPrompt, deliveryParams, hardcodedAudioKeys, hasDurationRange, missingRequired, DELIVERY_HINT } from '../lib/audioStudioFields.js';
 import { AuthModal } from './AuthModal.js';
 import { getCustomThumbnailFromCache, saveCustomThumbnailToCache, clearCustomThumbnailCache, createStudioHeader } from '../lib/thumbnails.js';
 import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
@@ -48,6 +48,14 @@ function migrateLegacyPersistKey(baseKey, scopedKey) {
 // permanent storage URL -> assetId. Lets generation resolve a FRESH MuAPI URL
 // through the shared adapter instead of storing a temporary one.
 const audioAssetRefs = new Map();
+
+// A selection of the system voices MuAPI documents for minimax-speech-2.6 (llms.txt).
+const MINIMAX_VOICES = [
+  'Friendly_Person', 'Wise_Woman', 'Calm_Woman', 'Lively_Girl', 'Lovely_Girl', 'Inspirational_girl',
+  'Deep_Voice_Man', 'Casual_Guy', 'Patient_Man', 'Young_Knight', 'Determined_Man', 'Elegant_Man',
+  'English_expressive_narrator', 'English_radiant_girl', 'English_magnetic_voiced_man', 'English_compelling_lady1',
+  'English_Trustworth_Man', 'English_CalmWoman', 'English_Graceful_Lady', 'English_Aussie_Bloke',
+];
 
 function createAudioFileUploader(label, value, onChange) {
   const UPLOAD_STATES = { IDLE: 'idle', UPLOADING: 'uploading', READY: 'ready' };
@@ -198,6 +206,7 @@ function createAudioListUploader(label, value, onChange, apiKey, maxItems = 2) {
 
   function renderList() {
     listContainer.innerHTML = '';
+    // `value` is kept current below, so a second upload keeps the first.
     const items = Array.isArray(value) ? value : [];
     for (let i = 0; i < maxItems; i++) {
       const uploader = createAudioFileUploader(
@@ -210,7 +219,8 @@ function createAudioListUploader(label, value, onChange, apiKey, maxItems = 2) {
           } else {
             newItems.splice(i, 1);
           }
-          onChange(newItems.filter(Boolean));
+          value = newItems.filter(Boolean);
+          onChange(value);
           renderList();
         }
       );
@@ -229,7 +239,10 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
   controlsContainer.className = 'space-y-5';
 
   Object.entries(selectedModel.inputs).forEach(([key, schema]) => {
-    if (key === 'model') return;
+    if (key === 'model') {
+      if (!schema.userPick) return;
+      key = 'model_version'; // `model` is our own id in the request params
+    }
     if (hardcodedAudioKeys(selectedModel).includes(key)) return;
 
     if (schema.type === 'string' && schema.field === 'audio') {
@@ -419,7 +432,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       return;
     }
 
-    if (key === 'prompt') {
+    if (key === 'prompt' || key === 'lyrics') {
       const wrapper = document.createElement('div');
       wrapper.className = 'space-y-2';
       const labelEl = document.createElement('label');
@@ -546,7 +559,8 @@ export function AudioStudio() {
   let prompt = '';
   let style = '';
   let duration = '30';
-  let selectedVoice = 'female-1';
+  let selectedVoice = MINIMAX_VOICES[0];
+  let customVoiceId = '';
   let speed = 1.0;
   let pitch = 1.0;
   let toneValue = 'neutral';
@@ -668,6 +682,8 @@ export function AudioStudio() {
         selectedModel = model;
         selectedModelId = model.id;
         schemaParams = {};
+        phrasePanel.classList.add('hidden');
+        phrasePanel.classList.remove('flex');
         showModelName();
         updateFormVisibility();
         schedulePersist();
@@ -853,21 +869,24 @@ export function AudioStudio() {
   styleLabel.className = 'text-sm font-bold text-secondary';
   styleLabel.textContent = 'Style';
   styleGroup.appendChild(styleLabel);
-  const styleSelect = document.createElement('select');
-  styleSelect.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:border-primary focus:outline-none';
-  styleSelect.innerHTML = `
-    <option value="">Select a style</option>
-    <option value="pop">Pop</option>
-    <option value="rock">Rock</option>
-    <option value="electronic">Electronic</option>
-    <option value="classical">Classical</option>
-    <option value="jazz">Jazz</option>
-    <option value="hip-hop">Hip Hop</option>
-    <option value="ambient">Ambient</option>
-  `;
-  styleSelect.value = style;
-  styleSelect.onchange = (e) => { style = e.target.value; schedulePersist(); };
-  styleGroup.appendChild(styleSelect);
+  // Free text: Suno takes any style description; the list is only suggestions.
+  const styleInput = document.createElement('input');
+  styleInput.type = 'text';
+  styleInput.dataset.audioStyle = '';
+  styleInput.setAttribute('aria-label', 'Style');
+  styleInput.setAttribute('list', 'audio-style-choices');
+  styleInput.placeholder = 'Genre, mood, instruments (e.g. warm jazz, brushed drums)';
+  styleInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/30 focus:border-primary focus:outline-none';
+  const styleChoices = document.createElement('datalist');
+  styleChoices.id = 'audio-style-choices';
+  for (const name of ['Pop', 'Rock', 'Electronic', 'Classical', 'Jazz', 'Hip Hop', 'Ambient']) {
+    const opt = document.createElement('option');
+    opt.value = name;
+    styleChoices.appendChild(opt);
+  }
+  styleInput.value = style;
+  styleInput.oninput = (e) => { style = e.target.value; schedulePersist(); };
+  styleGroup.append(styleInput, styleChoices);
   formCard.appendChild(styleGroup);
 
   // Duration selector
@@ -907,13 +926,23 @@ export function AudioStudio() {
   const voiceSelect = document.createElement('select');
   voiceSelect.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:border-primary focus:outline-none';
   voiceSelect.dataset.help = 'voice';
-  voiceSelect.innerHTML = `
-    <option value="female-1">Female 1</option>
-    <option value="male-qn-qingse">Male Qingse</option>
-  `;
+  for (const id of MINIMAX_VOICES) {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = id.replace(/_/g, ' ');
+    voiceSelect.appendChild(opt);
+  }
   voiceSelect.value = selectedVoice;
   voiceSelect.onchange = (e) => { selectedVoice = e.target.value; schedulePersist(); };
   voiceGroup.appendChild(voiceSelect);
+  const customVoiceInput = document.createElement('input');
+  customVoiceInput.type = 'text';
+  customVoiceInput.dataset.audioCustomVoice = '';
+  customVoiceInput.setAttribute('aria-label', 'Cloned voice ID');
+  customVoiceInput.placeholder = 'Or type the ID of a voice you cloned';
+  customVoiceInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/30 focus:border-primary focus:outline-none';
+  customVoiceInput.oninput = (e) => { customVoiceId = e.target.value.trim(); };
+  voiceGroup.appendChild(customVoiceInput);
   formCard.appendChild(voiceGroup);
 
   const toneOptions = ['Neutral', 'Cheerful', 'Serious', 'Excited', 'Calm', 'Empathetic', 'Warm', 'Authoritative'];
@@ -1017,6 +1046,53 @@ export function AudioStudio() {
   deliveryHint.className = 'hidden text-xs text-secondary leading-relaxed';
   deliveryHint.textContent = DELIVERY_HINT;
   formCard.appendChild(deliveryHint);
+
+  // Suno voice cloning, step 2: read the phrase aloud and upload the recording.
+  const phrasePanel = document.createElement('div');
+  phrasePanel.dataset.voicePhrase = '';
+  phrasePanel.className = 'hidden flex-col gap-3';
+  formCard.appendChild(phrasePanel);
+
+  function showVoicePhrase(requestId, phrase) {
+    let recordingUrl = null;
+    phrasePanel.innerHTML = '';
+    phrasePanel.classList.remove('hidden');
+    phrasePanel.classList.add('flex');
+    const intro = document.createElement('p');
+    intro.className = 'text-sm font-bold text-white';
+    intro.textContent = 'Step 2: record yourself reading (or singing) this phrase within a few minutes, then upload it.';
+    const quote = document.createElement('p');
+    quote.className = 'text-base text-primary';
+    quote.textContent = phrase;
+    const uploader = createAudioFileUploader('Phrase recording', null, (url) => { recordingUrl = url; });
+    const confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.dataset.voiceConfirm = '';
+    confirm.className = 'w-full bg-primary text-black py-3 rounded-xl font-black text-sm';
+    confirm.textContent = 'Finish voice clone';
+    confirm.onclick = async () => {
+      if (!recordingUrl) { showToast('Upload your recording of the phrase first.', 'error'); return; }
+      confirm.disabled = true;
+      confirm.textContent = 'Checking your recording...';
+      try {
+        const { resolveMuapiMediaRef } = await import('../lib/muapiStudioMedia.js');
+        const assetId = audioAssetRefs.get(recordingUrl);
+        const freshUrl = await resolveMuapiMediaRef(assetId ? { url: recordingUrl, assetId } : recordingUrl);
+        const voiceId = await muapi.confirmSunoVoiceClone(requestId, freshUrl);
+        phrasePanel.innerHTML = '';
+        const done = document.createElement('p');
+        done.className = 'text-sm text-white select-all';
+        done.textContent = `Your voice is ready. Voice ID: ${voiceId}`;
+        phrasePanel.appendChild(done);
+      } catch (err) {
+        console.error('[AudioStudio]', err);
+        showToast(formatErrorMessage(err, 'Failed to confirm the voice'), 'error');
+        confirm.disabled = false;
+        confirm.textContent = 'Finish voice clone';
+      }
+    };
+    phrasePanel.append(intro, quote, uploader, confirm);
+  }
 
   // Thumbnail studio button
   const thumbBtn = document.createElement('button');
@@ -1146,8 +1222,16 @@ export function AudioStudio() {
     const supportsPrompt = takesPrompt(selectedModel);
     promptGroup.classList.toggle('hidden', !supportsPrompt);
 
-    const supportsStyles = selectedModel.supportsStyles || modelType === 'music';
+    const supportsStyles = selectedModel.supportsStyles || modelType === 'music' || modelHasField(selectedModel, 'style');
     styleGroup.classList.toggle('hidden', !supportsStyles);
+    durationGroup.classList.toggle('hidden', hasDurationRange(selectedModel));
+
+    // Suno create / extend / remix sing the prompt box word for word.
+    const singsLyrics = modelType === 'music';
+    promptLabel.textContent = singsLyrics ? 'Lyrics (optional)' : 'Prompt';
+    promptInput.placeholder = singsLyrics
+      ? 'The exact words to be sung. Leave empty for an instrumental and describe the music under Style.'
+      : 'Describe the music or speech you want to generate...';
 
     const supportsVoice = modelType === 'tts';
     voiceGroup.classList.toggle('hidden', !supportsVoice);
@@ -1429,8 +1513,14 @@ export function AudioStudio() {
   // Generate button handler
   genBtn.onclick = async () => {
     if (!(await requireEntitlement())) return;
-    if (takesPrompt(selectedModel) && !prompt.trim()) {
-      showToast('Please enter a prompt for this model.', 'error');
+    const problem = missingRequired(selectedModel, {
+      ...schemaParams,
+      prompt: takesPrompt(selectedModel) ? prompt : undefined,
+      style,
+      audio_url: schemaParams.audio_url || audioAttachmentState.audio?.url,
+    });
+    if (problem) {
+      showToast(problem, 'error');
       return;
     }
     const apiKey = apiKeyManager.getMuapiKey();
@@ -1498,12 +1588,13 @@ export function AudioStudio() {
         ? await resolveMuapiMediaRefs(audioAttachmentState.videos)
         : [];
 
-      pendingJob = createPendingJobTracker('audio', {
+      // A half-finished voice clone can't be recovered by the generic poller.
+      pendingJob = selectedModel.id === 'suno-voice-clone' ? null : createPendingJobTracker('audio', {
         title: schemaParams.title || prompt || `Generated ${selectedModel.name}`,
         prompt: processedPrompt,
         model: selectedModelId,
       }, { maxAttempts: 180 });
-      const mergedSchemaParams = { ...resolvedSchemaParams, signal: audioAbortController.signal, onRequestId: pendingJob.onRequestId };
+      const mergedSchemaParams = { ...resolvedSchemaParams, signal: audioAbortController.signal, onRequestId: pendingJob?.onRequestId };
       if (resolvedAudioUrl && !mergedSchemaParams.audio_url) {
         mergedSchemaParams.audio_url = resolvedAudioUrl;
       }
@@ -1524,6 +1615,8 @@ export function AudioStudio() {
           style: style || undefined,
           duration: parseInt(duration),
           ...mergedSchemaParams,
+          custom_mode: true,
+          instrumental: !processedPrompt.trim(),
         });
       } else if (modelType === 'tts') {
         result = await muapi.generateAudio({
@@ -1531,21 +1624,24 @@ export function AudioStudio() {
           prompt: processedPrompt, // generateAudio sends `prompt`; `text` was silently dropped
           text: processedPrompt,
           speed: speed,
-          voice: selectedVoice,
+          voice_id: customVoiceId || selectedVoice,
           ...mergedSchemaParams,
         });
       } else {
         const params = {
           model: selectedModel.id,
           prompt: processedPrompt,
-          duration: parseInt(duration),
+          // Models with their own settings get duration only from those.
+          duration: selectedModel.inputs ? undefined : parseInt(duration),
           ...mergedSchemaParams,
         };
-        if (style) params.style = style;
+        if (style && modelHasField(selectedModel, 'style')) params.style = style;
         result = await muapi.generateAudio(params);
       }
 
-      if (result?.url) {
+      if (result?.phrase) {
+        showVoicePhrase(result.requestId, result.phrase);
+      } else if (result?.url) {
         const title = schemaParams.title || prompt || `Generated ${selectedModel.name}`;
         const entry = {
           id: result.id || Date.now().toString(),

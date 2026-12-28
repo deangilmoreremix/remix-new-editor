@@ -248,7 +248,7 @@
   ],
   "limitations": [
     "Scenes are presets; there is no free-text scene box or multi-product composition.",
-    "No lighting, angle, brand-colour or text-overlay controls.",
+    "No lighting, angle, brand-color or text-overlay controls.",
     "Output Format affects Product Photography only (Product Shot sends the scene text only, per the code).",
     "Ad video needs an image product, not a video.",
     "One result per click; no batch.",
@@ -475,7 +475,7 @@
   ],
   "notConfirmed": [
     "Prices, credits and speed for Product Shot, Product Photography and the ad route are not in the files read.",
-    "Whether Output Format is honoured by Product Shot on the service side is unknown; the code only sends scene_description for it.",
+    "Whether Output Format is honored by Product Shot on the service side is unknown; the code only sends scene_description for it.",
     "The in-app Instructions say 'Create multiple shots in different settings' and mention custom scenes; the studio code has presets only.",
     "The older audit file describes a different layout; code was trusted.",
     "Exact avatar and format preset media are hosted on an external CDN and were not inspected.",

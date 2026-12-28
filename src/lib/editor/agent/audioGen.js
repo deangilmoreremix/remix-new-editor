@@ -134,7 +134,7 @@ export function probeDuration(url, { timeoutMs = 15000 } = {}) {
  * Volume keyframes (multipliers) for a music clip: fade in, duck under the
  * voiceover ranges, fade out. Times are seconds from the music clip start.
  */
-export function duckingKeyframes(musicStart, musicEnd, voiceRanges = [], { duck = 0.35, ramp = 0.3, fadeIn = 1, fadeOut = 1.5 } = {}) {
+export function duckingKeyframes(musicStart, musicEnd, voiceRanges = [], { duck = 0.35, ramp = 0.3, fadeIn = 1, fadeOut = 1.5, startLevel = 0, endLevel = 0 } = {}) {
   const len = Math.max(0, musicEnd - musicStart);
   if (!len) return [];
   // Voice ranges relative to the music clip, clipped and merged.
@@ -152,7 +152,11 @@ export function duckingKeyframes(musicStart, musicEnd, voiceRanges = [], { duck 
   const put = (t, v) => { const k = Math.round(Math.max(0, Math.min(len, t)) * 1000) / 1000; if (!pts.has(k)) pts.set(k, v); };
   const fi = Math.min(fadeIn, len / 3);
   const fo = Math.min(fadeOut, len / 3);
-  put(0, 0);
+  // startLevel/endLevel: 0 = fade here, 1 = full level here (fades set on the clip itself), 'speech' = the level the speech gives at this edge
+  // (ducked when speech runs across it: the join of a looped track must not swell while someone keeps talking).
+  const at0 = startLevel === 'speech' ? (ranges.length && ranges[0][0] <= 0 ? duck : 1) : startLevel;
+  const atEnd = endLevel === 'speech' ? (ranges.length && ranges[ranges.length - 1][1] >= len ? duck : 1) : endLevel;
+  put(0, at0);
   ranges.forEach(([s, e]) => {
     put(s, 1);
     put(Math.min(e, s + ramp), duck);
@@ -160,8 +164,8 @@ export function duckingKeyframes(musicStart, musicEnd, voiceRanges = [], { duck 
     put(e, 1);
   });
   // Fade in / out (don't override duck points that fall inside the fades).
-  if (!ranges.some(([s]) => s < fi)) put(fi, 1);
-  if (!ranges.some(([, e]) => e > len - fo)) put(len - fo, 1);
-  pts.set(Math.round(len * 1000) / 1000, 0);
+  if (at0 === 0 && !ranges.some(([s]) => s < fi)) put(fi, 1);
+  if (atEnd === 0 && !ranges.some(([, e]) => e > len - fo)) put(len - fo, 1);
+  pts.set(Math.round(len * 1000) / 1000, atEnd);
   return [...pts.entries()].sort((a, b) => a[0] - b[0]).map(([t, v]) => ({ t, v, easing: 'ease-in-out' }));
 }
