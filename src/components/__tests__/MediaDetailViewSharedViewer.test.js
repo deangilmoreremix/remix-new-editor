@@ -173,3 +173,17 @@ describe('MediaDetailView image tools', () => {
     expect(view.isOpen).toBe(false);
   });
 });
+
+describe('MediaDetailView with a window open over it', () => {
+  it('leaves the keys to that window', () => {
+    const onNavigate = vi.fn();
+    const view = open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg', imageTools: true, onNavigate });
+    const editor = document.body.appendChild(document.createElement('div'));
+    document.elementFromPoint = () => editor;
+    for (const key of ['Escape', 'ArrowRight']) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    vi.runAllTimers();
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(view.isOpen).toBe(true);
+    delete document.elementFromPoint;
+  });
+});

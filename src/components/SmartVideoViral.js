@@ -5,6 +5,7 @@ import { navigate } from '../lib/router.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { findItem } from '../lib/viral/findItem.js';
+import { getPreviewMedia } from '../lib/viral/previewMedia.js';
 import { openViralViewer } from './viewer/openViralViewer.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
@@ -138,14 +139,6 @@ function formatDate(ts) {
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   } catch { return ''; }
 }
-function getPreviewMedia(item) {
-  if (!item.media || item.media.length === 0) return null;
-  const imageMedia = item.media.filter(m => m.type === 'image');
-  if (imageMedia.length > 0) {
-    return imageMedia.find(m => m.role === 'result') || imageMedia[0];
-  }
-  return item.media.find(m => m.role === 'result') || item.media[0];
-}
 function getVideoSource(item) {
   if (!item.media || item.media.length === 0) return '';
   const videoMedia = item.media.find(m => {
@@ -233,6 +226,7 @@ function normalizeSeedanceItem(item) {
         replies: engagement.replies ?? 0,
       },
       publishedAt: source.publishedAt || '',
+      url: source.url || '',
     },
     categories: item.categories || [],
     recommendedModel: item.recommendedModel || 'seedance-2.0',
@@ -269,6 +263,7 @@ function normalizeVpfItem(item) {
         replies: engagement.replies ?? 0,
       },
       publishedAt: source.publishedAt || '',
+      url: source.url || '',
     },
     categories: item.categories || [],
     tags: item.tags || [],
@@ -323,6 +318,7 @@ function normalizeYoumindItem(item) {
         replies: engagement.replies ?? 0,
       },
       publishedAt: source.publishedAt || '',
+      url: source.url || '',
     },
     categories: item.categories || [],
     tags: item.tags || [],
@@ -821,7 +817,7 @@ export function SmartVideoViral() {
               <button class="copy-prompt-btn btn-primary-modern" data-id="${item.imglumeId}" title="Copy prompt to clipboard">Copy Prompt</button>
               <button class="personalize-demo-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Personalize this demo for a business" aria-haspopup="dialog">Personalize This Demo</button>
               <button class="create-style-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Create this style in studio">Create This Style</button>
-              <a href="${escapeHtml(item.source?.url || item.curation?.recordUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn-secondary-modern" title="View source post on X">Source</a>
+              ${item.source?.url || item.curation?.recordUrl ? `<a href="${escapeHtml(item.source?.url || item.curation?.recordUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary-modern" title="View source post">Source</a>` : ''}
             </div>
          </div>
        </div>

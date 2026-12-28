@@ -556,6 +556,9 @@ export class MediaDetailView {
     const inViewer = !!(this._viewer && e.target && typeof e.target.closest === 'function' && e.target.closest('.mdv-shared-viewer'));
     if (inViewer && e.key !== 'Escape') return;
     if (this.stage) {
+      // An editor or publish window covering this popup owns the keyboard.
+      const top = document.elementFromPoint?.(window.innerWidth / 2, window.innerHeight / 2);
+      if (top && !this.overlay.contains(top)) return;
       // A window opened over this one (the image editors) keeps its own keys; sliders keep their arrows.
       const t = e.target;
       if (t instanceof Node && t !== document && t !== document.body && !this.overlay.contains(t)) return;

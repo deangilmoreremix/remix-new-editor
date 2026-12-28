@@ -1,10 +1,9 @@
 // Opens a Viral feed picture in the detail popup with the image tools and buttons.
 import { MediaDetailView } from '../MediaDetailView.js';
 import { buildImageActions } from './imageActions.js';
+import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js';
 
 const isPicture = (item) => !!item && item.mediaType !== 'video';
-const mediaOf = (item) => item.media?.find((m) => m.role === 'preview') || item.media?.[0] || {};
-const pictureUrl = (item) => mediaOf(item).previewUrl || mediaOf(item).sourceUrl || '';
 const PHOTO_EDITOR = [{ title: 'On this device (free)', editors: [{ id: 'photo', label: 'Photo Editor' }] }];
 
 export function openViralViewer(items, item, { onCreateStyle, toast, formatDate = () => '', deps } = {}) {
@@ -66,7 +65,7 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
   view.show();
 
   const { img, el } = view.stage;
-  const fallback = mediaOf(item).sourceUrl;
+  const fallback = fallbackPictureUrl(item);
   img.addEventListener('error', () => { if (fallback && img.getAttribute('src') === url && fallback !== url) view.stage.setUrl(fallback); });
   el.addEventListener('ims:change', (e) => actions.setUrl(e.detail));
   return view;
