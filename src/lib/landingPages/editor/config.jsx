@@ -31,6 +31,7 @@ const EXT_COMPONENTS = Object.assign({}, ...EXT.map((m) => m.components || {}));
 
 const T = (label) => ({ type: 'text', label });
 const ALT_LABEL = 'Description for screen readers (required: say what it shows; leave empty only when it is purely decorative)';
+const SHOW = (label) => ({ type: 'radio', label, options: [{ label: 'Show', value: 'yes' }, { label: 'Hide', value: 'no' }] });
 const A = (label) => ({ type: 'textarea', label });
 const iconField = { type: 'select', label: 'Icon', options: [{ label: 'None', value: '' }, ...ICON_KEYS.map((k) => ({ label: k, value: k }))] };
 const cols = { type: 'select', label: 'Width (grid columns)', options: [1, 2, 3, 4, 5, 6].map((n) => ({ label: `${n}`, value: n })) };
@@ -248,9 +249,10 @@ export const editorConfig = {
       fields: {
         role: { type: 'select', label: 'What the cards show', options: PROFILE_CARD_ROLES.map((r) => ({ label: { products: 'Products', services: 'Services', team: 'Team', events: 'Events', ratings: 'Ratings', offers: 'Offers', locations: 'Locations' }[r], value: r })) },
         title: T('Heading'), text: A('Text under the heading'),
+        showImage: SHOW('Show the picture'), showPrice: SHOW('Show the price or short fact'), showDescription: SHOW('Show the description'), showLink: SHOW('Show the link button'),
         items: { type: 'array', label: 'Cards (up to 12)', arrayFields: { image: T('Picture (https link, optional)'), imageAlt: T(ALT_LABEL), title: T('Title'), text: A('Text'), meta: T('Short fact (price, date, rating)'), url: T('Link (https, mailto: or tel:)'), linkLabel: T('Link text'), offerMeta: T('Offer badge (shown only while the offer runs)'), validFrom: T('Offer starts (date, optional)'), validUntil: T('Offer ends (date, optional)') }, getItemSummary: (i) => i.title || 'Card', defaultItemProps: { image: '', imageAlt: '', title: 'Card', text: '', meta: '', url: '', linkLabel: '' } },
       },
-      defaultProps: { role: 'services', title: 'What we offer', text: '', items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
+      defaultProps: { role: 'services', title: 'What we offer', text: '', showImage: 'yes', showPrice: 'yes', showDescription: 'yes', showLink: 'yes', items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
       render: (p) => <ProfileCards {...p} />,
     },
     ImageGallery: {

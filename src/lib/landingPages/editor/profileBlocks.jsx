@@ -28,7 +28,8 @@ function Picture({ src, alt }) {
 }
 
 /** @param {{role?:string, title?:string, text?:string, items?:any[]}} props */
-export function ProfileCards({ role = 'services', title = '', text = '', items }) {
+const off = (v) => v === 'no' || v === false;
+export function ProfileCards({ role = 'services', title = '', text = '', items, showImage, showPrice, showDescription, showLink }) {
   const t = useTokens();
   const cards = asList(items);
   if (!cards.length && !title) return null;
@@ -38,13 +39,13 @@ export function ProfileCards({ role = 'services', title = '', text = '', items }
       <ul className="pk-pcards-list">
         {cards.map((c, i) => (
           <li key={i} className="pk-pcard">
-            {safeImageUrl(t(c.image)) ? <Picture src={t(c.image)} alt={t(c.imageAlt)} /> : (c.icon && ICON_PATHS[c.icon] ? <span className="pk-pcard-icon" aria-hidden="true"><Icon name={c.icon} /></span> : null)}
+            {off(showImage) ? null : safeImageUrl(t(c.image)) ? <Picture src={t(c.image)} alt={t(c.imageAlt)} /> : (c.icon && ICON_PATHS[c.icon] ? <span className="pk-pcard-icon" aria-hidden="true"><Icon name={c.icon} /></span> : null)}
             <div className="pk-pcard-body">
               {c.title ? <h3 className="pk-card-title">{t(c.title)}</h3> : null}
-              {c.meta || c.offerMeta ? <p className="pk-pcard-meta">{t([c.meta, c.offerMeta].filter(Boolean).join(' · '))}</p> : null}
-              {c.text ? <p className="pk-card-text">{t(c.text)}</p> : null}
+              {!off(showPrice) && (c.meta || c.offerMeta) ? <p className="pk-pcard-meta">{t([c.meta, c.offerMeta].filter(Boolean).join(' · '))}</p> : null}
+              {!off(showDescription) && c.text ? <p className="pk-card-text">{t(c.text)}</p> : null}
               {role === 'offers' && /^\d{4}-\d{2}-\d{2}$/.test(String(c.validUntil || '')) ? <Countdown label="Ends in" endsAt={`${c.validUntil}T23:59:59Z`} expiredText="This offer has ended" /> : null}   {/* a clock only for a real published end date */}
-              {c.url ? <SafeLink className="pk-btn pk-btn--secondary pk-pcard-link" href={c.url}>{t(c.linkLabel) || 'Learn more'}</SafeLink> : null}
+              {!off(showLink) && c.url ? <SafeLink className="pk-btn pk-btn--secondary pk-pcard-link" href={c.url}>{t(c.linkLabel) || 'Learn more'}</SafeLink> : null}
             </div>
           </li>
         ))}

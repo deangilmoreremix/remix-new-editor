@@ -197,7 +197,8 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
     // The design's own picture-card section for this kind first (it shows the picture, the published price and the approved link), else a feature list.
     const own = comps.find((c) => c.type === 'ProfileCards' && c.props.role === label);
     if (own) {
-      own.props.items = list.map((it) => ({ title: it.name, text: it.description, ...(it.price ? { meta: it.price } : {}), ...(it.image ? { image: it.image, imageAlt: it.name } : {}), ...(it.url ? { url: it.url, linkLabel: 'Learn more' } : {}) }));
+      const no = (k) => own.props[k] === 'no' || own.props[k] === false;   // the owner's field choices; nothing hidden is written into the prospect's page
+      own.props.items = list.map((it) => ({ title: it.name, ...(no('showDescription') ? {} : { text: it.description }), ...(it.price && !no('showPrice') ? { meta: it.price } : {}), ...(it.image && !no('showImage') ? { image: it.image, imageAlt: it.name } : {}), ...(it.url && !no('showLink') ? { url: it.url, linkLabel: 'Learn more' } : {}) }));
       delete own.props.autoFilled;
       applied.push(label);
       return;

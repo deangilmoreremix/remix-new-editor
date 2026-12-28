@@ -126,6 +126,7 @@ export function sanitizeProfileBlockProps(type, props) {
       ...base,
       role: PROFILE_CARD_ROLES.includes(p.role) ? p.role : 'services',
       title: plainText(p.title, 120), text: plainText(p.text, 300),
+      ...Object.fromEntries(['showImage', 'showPrice', 'showDescription', 'showLink'].filter((k) => p[k] === 'no' || p[k] === false).map((k) => [k, 'no'])),
       items: list(p.items).slice(0, PROFILE_BLOCK_LIMITS.cards).map(card).filter((c) => c.title || c.text || c.image),
       ...(count(p.total) ? { total: count(p.total) } : {}),
       ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
