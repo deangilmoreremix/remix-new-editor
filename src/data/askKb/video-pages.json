@@ -68,7 +68,8 @@
     "Page goal when creating from a website: personalized video outreach, agency service presentation, website audit, product demonstration, service promotion, appointment booking, business introduction, plus the older leads and sales goals. The goal reorders the three recommended designs; any other design can still be chosen.",
     "A page made from a website cannot be published with the design's sample names, numbers, quotes or placeholder words unless the owner confirms 'Publish anyway'; the server enforces this for every caller.",
     "Personalised words for each business (Personal links tab, Prepare a campaign): the headline reads like \"Hey Sarah, we created this video specifically for Sunshine Dental.\", the description names your business and one approved service, and the tick box \"Add button text for each business\" writes button words such as \"Book a call about Sunshine Dental\". A missing first name, business, industry or service gives a shorter sentence, never a gap or a {{token}}. The button's link stays yours.",
-    "Preview as this prospect: under Review in Prepare a campaign, press Preview as this prospect to see that business's page (their name, logo, colour, headline, description and your own button and video) before anything is saved or shared. The preview changes nothing and sends nothing."
+    "Preview as this prospect: under Review in Prepare a campaign, press Preview as this prospect to see that business's page (their name, logo, colour, headline, description and your own button and video) before anything is saved or shared. The preview changes nothing and sends nothing.",
+    "Each prospect's page can play its own video: a direct https file, YouTube, Vimeo or Wistia (existing player; the previous prospect's video never stays)"
   ],
   "featureExplanations": [
     {
@@ -299,7 +300,9 @@
     "The quality menu switches between files you list; the page does not convert or resize video.",
     "The picture focal point crops by browser; very small frames can still hide part of a picture.",
     "The Business profile control in the editor applies text facts (name, tagline, description, phone, services, products, offers, questions, locations). Pictures, videos and quotes need your rights or permission decision, so they are added from the full-profile website flow.",
-    "Personalised words use fixed sentence patterns from facts you approved (first name, business, industry, one approved service or product, your business name); they are not written by AI and make no claims. A prospect's value can never show a raw {{token}} or HTML; a link is accepted only as a full http(s) address, and the button link on a personal page is always the one you set."
+    "Personalised words use fixed sentence patterns from facts you approved (first name, business, industry, one approved service or product, your business name); they are not written by AI and make no claims. A prospect's value can never show a raw {{token}} or HTML; a link is accepted only as a full http(s) address, and the button link on a personal page is always the one you set.",
+    "The eight button kinds (Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email) are checked by one validator; the editor's button boxes still take a label and a link you type",
+    "Lead forms are checked on the server (required boxes, valid email, a hidden field that scripts fill, one lead per press of Send); this checks answers, it does not stop every spam submission"
   ],
   "limitationDetails": [
     {
@@ -505,6 +508,10 @@
     {
       "question": "What shows when I do not know a prospect's name or business?",
       "answer": "A shorter sentence: \"We created this video specifically for you.\" Nothing in braces ever appears on the page, in the tab title, in picture descriptions, in button or form labels, or in the link preview."
+    },
+    {
+      "question": "Can a prospect's page use a YouTube, Vimeo or Wistia video?",
+      "answer": "Yes. A prospect's own video can be a direct https video file or a YouTube, Vimeo or Wistia link. It plays in the page's own player (nothing is downloaded or re-hosted), and if the provider blocks it the visitor sees a message with a link to watch it on the provider. A video your business profile does not approve is never shown."
     }
   ],
   "glossary": {
@@ -616,11 +623,13 @@
     "src/components/landingPages/pageTypeFilter.js",
     "src/lib/landingPages/prospectPreview.js",
     "src/lib/landingPages/tokenSweep.js",
-    "src/lib/landingPages/enhance/variants.js"
+    "src/lib/landingPages/enhance/variants.js",
+    "src/lib/landingPages/enhance/ctaKinds.js",
+    "supabase/functions/lead-capture/logic.ts"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production). Slice 8 (picture fit, questions, player controls, steps, qualification, lead magnet, page type, embed, kits and library) checked in real Chromium against local stand-ins (e2e/video-pages tp17 to tp20), not production.",
+    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production). Slice 8 (picture fit, questions, player controls, steps, qualification, lead magnet, page type, embed, kits and library) checked in real Chromium against local stand-ins (e2e/video-pages tp17 to tp20), not production. Task 05/06 (per-prospect video, button kinds, lead checks, publish and unpublish) checked by unit tests, a handler-level test of the lead-capture function with a stand-in database, and real Chromium against stand-ins (e2e/video-pages tp27, tp28), not production.",
     "verifiedAt": "2026-12-25",
     "verifiedBy": "Code review (LLM-assisted)"
   }
