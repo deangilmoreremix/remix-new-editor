@@ -134,3 +134,18 @@ describe('actual size of a small picture on its side', () => {
     expect(s.img.style.transform).toContain('scale(1) rotate(90deg)');
   });
 });
+
+describe('native size of a tall picture on its side', () => {
+  it('gives the element the picture\'s own box, so nothing is cut off, until Fit', () => {
+    s = createImageStage({ url: 'https://x.test/tall.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 600 } });
+    s.el.querySelector('[data-tool="rotate-right"]').click();
+    s.el.querySelector('[data-tool="actual"]').click();
+    expect([s.img.style.width, s.img.style.height]).toEqual(['200px', '600px']);
+    expect([s.img.style.left, s.img.style.top]).toEqual(['calc(50% - 100px)', 'calc(50% - 300px)']);
+    s.el.querySelector('[data-tool="fit"]').click();
+    expect([s.img.style.width, s.img.style.height, s.img.style.left, s.img.style.top]).toEqual(['', '', '', '']);
+  });
+});

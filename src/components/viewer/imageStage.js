@@ -58,6 +58,12 @@ export function createImageStage({ url, alt = '' } = {}) {
     img.style.filter = buildFilter(state.picture);
     // A picture smaller than the frame is shown at its own size by not fitting it at all.
     img.style.objectFit = state.native ? 'none' : state.view.fit;
+    // At its own size the element is the picture's own box, centred: a frame-sized one would cut a tall picture
+    // before rotating it.
+    const { naturalWidth: w, naturalHeight: h } = img;
+    Object.assign(img.style, state.native
+      ? { width: `${w}px`, height: `${h}px`, left: `calc(50% - ${w / 2}px)`, top: `calc(50% - ${h / 2}px)` }
+      : { width: '', height: '', left: '', top: '' });
     frame.classList.toggle('is-zoomed', state.view.zoom > 1);
     root.dispatchEvent(new CustomEvent('ims:paint'));
   }
