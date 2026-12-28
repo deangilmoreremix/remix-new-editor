@@ -1,0 +1,281 @@
+{
+  "_note": "Critical netlify.toml settings that must not be dropped by an overwrite. Remove or change an entry here only together with a deliberate, reviewed change to netlify.toml.",
+  "redirects": [
+    {
+      "from": "/api/model-catalog",
+      "to": "/api/model-catalog.json",
+      "status": "200"
+    },
+    {
+      "from": "/api/smartreports/session",
+      "to": "/.netlify/functions/smartreports-session",
+      "status": "200"
+    },
+    {
+      "from": "/api/smartsales/session",
+      "to": "/.netlify/functions/smartsales-session",
+      "status": "200"
+    },
+    {
+      "from": "/api/pixabay/*",
+      "to": "/.netlify/functions/pixabay/:splat",
+      "status": "200"
+    },
+    {
+      "from": "/api/openverse/*",
+      "to": "/.netlify/functions/openverse/:splat",
+      "status": "200"
+    },
+    {
+      "from": "/api/wikimedia/*",
+      "to": "/.netlify/functions/wikimedia/:splat",
+      "status": "200"
+    },
+    {
+      "from": "/api/pexels/*",
+      "to": "/.netlify/functions/pexels/:splat",
+      "status": "200"
+    },
+    {
+      "from": "/api/timeline-script",
+      "to": "/.netlify/functions/timeline-script",
+      "status": "200"
+    },
+    {
+      "from": "/api/timeline-image-generate",
+      "to": "/.netlify/functions/timeline-image-generate",
+      "status": "200"
+    },
+    {
+      "from": "/api/video-agent",
+      "to": "/.netlify/functions/video-agent",
+      "status": "200"
+    },
+    {
+      "from": "/api/microdrama",
+      "to": "/.netlify/functions/microdrama",
+      "status": "200"
+    },
+    {
+      "from": "/api/zackd",
+      "to": "/.netlify/functions/zackd",
+      "status": "200"
+    },
+    {
+      "from": "/api/agent-audio",
+      "to": "/.netlify/functions/agent-audio",
+      "status": "200"
+    },
+    {
+      "from": "/api/timeline-ai",
+      "to": "/.netlify/functions/timeline-ai",
+      "status": "200"
+    },
+    {
+      "from": "/api/landing-sync",
+      "to": "/.netlify/functions/landing-sync",
+      "status": "200"
+    },
+    {
+      "from": "/api/landing-rewrite",
+      "to": "/.netlify/functions/landing-rewrite",
+      "status": "200"
+    },
+    {
+      "from": "/api/timeline-llm",
+      "to": "/.netlify/functions/timeline-llm",
+      "status": "200"
+    },
+    {
+      "from": "/api/timeline-voice",
+      "to": "/.netlify/functions/timeline-voice",
+      "status": "200"
+    },
+    {
+      "from": "/api/cinegen",
+      "to": "/.netlify/functions/cinegen",
+      "status": "200"
+    },
+    {
+      "from": "/api/watch-voice",
+      "to": "/.netlify/functions/watch-voice",
+      "status": "200"
+    },
+    {
+      "from": "/api/video-events",
+      "to": "/.netlify/functions/video-events",
+      "status": "200"
+    },
+    {
+      "from": "/api/onboarding-events",
+      "to": "/.netlify/functions/onboarding-events",
+      "status": "200"
+    },
+    {
+      "from": "/api/admin/onboarding-funnel",
+      "to": "/.netlify/functions/admin-onboarding-funnel",
+      "status": "200"
+    },
+    {
+      "from": "/signin",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/signup",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/forgot-password",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/reset-password",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/account",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/profile",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/openthorn",
+      "to": "/openthorn/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/openthorn/*",
+      "to": "/openthorn/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/thumbnails/*",
+      "to": "/404.html",
+      "status": "404"
+    },
+    {
+      "from": "/academy",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/academy/*",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/recorder",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/zackd",
+      "to": "/index.html",
+      "status": "200"
+    },
+    {
+      "from": "/*",
+      "to": "/index.html",
+      "status": "200"
+    }
+  ],
+  "functions": {
+    "personalization-api": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"@sparticuz/chromium\", \"playwright-core\", \"playwright\"]"
+    },
+    "website-builder-api": {
+      "node_bundler": "esbuild"
+    },
+    "postmill-bridge-token": {
+      "node_bundler": "esbuild"
+    },
+    "postmill-approvals": {
+      "node_bundler": "esbuild"
+    },
+    "brand-scrape": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"@sparticuz/chromium\", \"playwright-core\", \"playwright\"]"
+    },
+    "bizintel-site-audit": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"jsdom\", \"axe-core\", \"html-validate\", \"cheerio\", \"compromise\", \"@sparticuz/chromium\", \"playwright-core\", \"playwright\"]"
+    },
+    "bizintel-discovery-api": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"jsdom\", \"@mozilla/readability\", \"cheerio\", \"rss-parser\"]"
+    },
+    "bizintel-public-intel": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"cheerio\", \"rss-parser\"]"
+    },
+    "brand-kit": {
+      "node_bundler": "esbuild"
+    },
+    "motion-studio-capture-background": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"@sparticuz/chromium\", \"playwright-core\", \"playwright\"]"
+    },
+    "personalization-browser-discovery": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"@sparticuz/chromium\", \"playwright-core\"]"
+    },
+    "personalization-maps-businesses": {
+      "node_bundler": "esbuild",
+      "external_node_modules": "[\"@sparticuz/chromium\", \"playwright-core\"]"
+    },
+    "push-dispatch": {
+      "external_node_modules": "[\"web-push\"]"
+    },
+    "push-quiet-flush": {
+      "external_node_modules": "[\"web-push\"]"
+    }
+  },
+  "buildCommandMustInclude": [
+    "npm run lint",
+    "npm run test:smoke",
+    "npm run build"
+  ],
+  "headers": [
+    {
+      "name": "Permissions-Policy",
+      "mustInclude": [
+        "camera=(self)",
+        "microphone=(self",
+        "https://agentsdr.smartvid.app",
+        "https://smartsales.smartvid.app"
+      ],
+      "mustNotInclude": [
+        "camera=()",
+        "microphone=()"
+      ]
+    },
+    {
+      "name": "Content-Security-Policy",
+      "mustInclude": [
+        "frame-ancestors 'self'",
+        "https://ai-vfx.smartvid.app"
+      ],
+      "mustNotInclude": [
+        "frame-src",
+        "default-src"
+      ]
+    },
+    {
+      "name": "X-Frame-Options",
+      "mustInclude": [
+        "SAMEORIGIN"
+      ]
+    }
+  ],
+  "minRedirects": 37,
+  "minFunctionBlocks": 14
+}
