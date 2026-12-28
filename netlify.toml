@@ -64,8 +64,9 @@
     # embedding (dev via Vite proxy); https://ai-vfx.smartvid.app is the production
     # Next.js app. DENY blocked every embed and produced the browser
     # "This content is blocked" page on every deploy.
-    # frame-src: allow the SmartReports iframe (Beam pod behind the smartreports stub).
-    Content-Security-Policy = "frame-ancestors 'self' https://smartvid.app https://www.smartvid.app https://ai-vfx.smartvid.app https://teal-puffpuff-ce9767.netlify.app; frame-src 'self' https://b6f1eeea-ce34-4200-a56d-b988b318bb38-3000.app.beam.cloud https://9bd58132-7888-4ac4-96a4-bfd2286ca3f6-8080.app.beam.cloud"
+    # frame-src: allow the SmartReports iframe (Beam pod behind the smartreports stub) and the SmartSales AI pod's stable `latest`
+    # address (a per-version address changes on every deploy and nothing listens on 8080, which left the workspace blank).
+    Content-Security-Policy = "frame-ancestors 'self' https://smartvid.app https://www.smartvid.app https://ai-vfx.smartvid.app https://teal-puffpuff-ce9767.netlify.app; frame-src 'self' https://b6f1eeea-ce34-4200-a56d-b988b318bb38-3000.app.beam.cloud https://smartvideo-smartsales-ai-4b15d30-latest-80.app.beam.cloud"
     X-Content-Type-Options = "nosniff"
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
