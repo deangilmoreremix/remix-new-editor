@@ -467,3 +467,28 @@ Evidence: real Chromium against STAND-INS (`e2e/video-pages/tp32-workflows.spec.
 | 5 | page-meta edge function never run | Run in Node (WF-B step B5) against the stand-in page data with a stub of the `Netlify` global; Deno and the Netlify edge runtime are not available here, so runtime behaviour (streaming, header merging with `_headers`) is untested. Result: og:title is the generic page title ("Video for you"), og:image is the page's generic poster, no prospect name, video, thumbnail or contact id in the HTML; a `?c=` response has `cache-control: private, no-store` and `x-robots-tag: noindex, nofollow`; a plain response has `public, max-age=0, s-maxage=60`. |
 
 **Environment note.** On a cold Vite server the first lazy open of the studio can miss the 20 s picker wait; the spec retries once (`retries: 1`). Several Vite servers sharing one `node_modules/.vite` cache also force each other into reload loops, so run with a private `cacheDir`.
+
+## Task 07 analytics port
+
+Branch `claude/sleepy-carson-v83qg0` (not pushed). Same event kinds and payloads as OpenHiggsBolt (`view play progress_25/50/75 complete cta_click booking_click watch seek lead ...`, batch via `record_page_interaction`, component ids `embed-<provider>`, `button-<n>`, `purchase-<n>`, `booking-<n>`), so one contract serves both. Stand-ins are not production.
+
+| Metric | Status in remix | What was done |
+|---|---|---|
+| Page views, unique sessions, plays, completion rate, button / booking / purchase clicks, funnel | Working | `performanceSummary`, `clickEvent`, `visitSession` already counted per visit from stored events. Funnel gained the booking-link click step (`FUNNEL_STEPS` `match`). |
+| Milestones 25/50/75/finished | Repaired | A seek credited every milestone it passed. New `enhance/watchProgress.js` (ported): credit only playback that walked over a mark; finished counts only after 75% (or unknown length). Native and YouTube/Vimeo/Wistia paths. |
+| Seek / pause / reload / duplicate once | Repaired | Player `once()` also keeps sent kinds in sessionStorage (`vp-f-<pageId>`); visit events are sent at once so a reload cannot lose one that the player will not resend; events carry an `eventId` the database de-duplicates. |
+| Hidden tab | Repaired | Hidden tab restarts progress and credits nothing. |
+| Embedded video watch / seek | Repaired | The player sent `embed_watch` / `embed_seek` as a string and `VideoPage` dropped them; now stored as `watch` / `seek` with `embed-<provider>`. Plays and milestones of an embed also carry the player id. |
+| Video by player | Implemented | `analyticsModel.playerReport` + a table; a played player that never reported its position says "progress unavailable", never zero. YouTube/Vimeo/Wistia: only play, time and end are used; none was run against the real provider. |
+| Owner not counted | Repaired | New `owner` action in `landing-pages-server.js`; `VideoPage` asks it only when a Clerk token exists; the `events` action also ignores a signed-in owner. Editor preview already used the `preview` flag. |
+| Leads | Repaired | `lead-capture` (page branch) now writes the server-only `lead` row in `landing_page_interactions` after the lead row was stored, with the visit `session` and contact id, idempotent by submission id (`event_id lead-<submissionId>`); refused, duplicate, bot and failed submissions write nothing. The browser counts a lead only when the server answered `stored: true`. Dashboard counts leads from those events and falls back to the stored `video_leads` count only when the events are unavailable. **Lead-capture must be redeployed**; leads stored before that deploy have no event. |
+| Funnel lead step, per-link "form sent" | Implemented | Come from the `lead` events above. |
+| Per-link activity | Implemented | `contactEngagement` / `engagementWords` in the Contacts tab: about the LINK, never "Maria watched". |
+| DNT / consent, sendBeacon | Working | `consentMode`; delivery is `fetch` with `keepalive` (no `sendBeacon`; same effect on page hide). |
+| Interaction order | Repaired | Consumers sort by `ts` ascending (the server read is newest first). |
+
+**Migration.** `supabase/migrations/20261228000000_landing_page_interactions.sql` (idempotent, owner-only by RLS with no client policy; copied from the OpenHiggsBolt port file and checked against remix's own `record_page_interaction`, which already lives in `20261216090000_landing_page_schedule_expiry.sql`). Production already has the table; NOT applied.
+
+**Not covered / dependencies.** Real Postgres, RLS, Clerk, deployed functions; the lead-capture redeploy; the anonymous coarse `record_page_event('lead')` RPC still accepts a browser-sent lead into the old coarse totals (the dashboard no longer uses it). Muted autoplay counts as a play.
+
+Tests: `task07Analytics.test.js`, `task07Public.test.js`, `task07Server.test.js`, `lead-capture-handler.test.js`, updated `videoSlot` / `embeddedVideos` / `analyticsStored`; browser `e2e/video-pages/tp33-analytics.spec.js` (Workflows C and D), `tp08` lead-event expectation updated.

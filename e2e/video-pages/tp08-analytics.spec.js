@@ -85,7 +85,7 @@ test('Task 08: the dashboard equals the stored events, forged leads are refused,
   expect(count('cta_click', (r) => !purchase(r)), 'one button click (v1 Learn more)').toBe(1);
   expect(count('booking_click'), 'one booking link click, on its own kind').toBe(1);
   expect(count('cta_click', purchase), 'two purchase link clicks, as purchase-N, not button clicks').toBe(2);
-  expect(count('lead'), 'the browser never writes a lead event').toBe(0);
+  expect(count('lead'), 'only the server writes a lead event, after storing the lead: two leads, two events').toBe(2);
   expect(backend.tables.video_leads.filter((l) => l.project_id === PAGE), 'two leads stored by lead-capture').toHaveLength(2);
 
   // ---- the dashboard shows the same numbers

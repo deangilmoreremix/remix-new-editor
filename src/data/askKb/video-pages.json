@@ -77,7 +77,8 @@
     "Choose which product or service details appear: select a products or services section and use Show the picture, Show the price or short fact, Show the description and Show the link button (Show or Hide). Everything shows by default; a price, description or link is only ever one you approved, never invented. The choice applies in the editor preview, on the published page and on each prospect's own page.",
     "Show this prospect's own page (Design tab, next to Preview as): a read-only switch that shows the page exactly as that prospect's link does (video, thumbnail, logo, products, offer). Switch it off to edit; nothing unsaved is lost.",
     "Button types in the editor (hero, text-and-buttons card and bottom button bar): Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email. Picking one fills the text (your own wording is kept) and checks the link (https, tel:, mailto:, booking page) with a plain message under the box. Existing buttons stay Custom.",
-    "Lead form: when the page has a consent notice, a tick box is required before anything is sent and the tick is sent with the lead; failures show a plain message (a box to fill in, the consent tick, too many attempts, no connection), a double tap sends once and a retry of the same answers is stored once. The email sign-up box and the List Builder form (and its gate) follow the same rules: a hidden box scripts fill (kept off-screen, never shown to people) and, with a consent notice, the same required tick. A number typed into a button's link stays as typed until you leave the box, then becomes tel:. A bottom bar set to Call business or Send email opens tel: or mailto:."
+    "Lead form: when the page has a consent notice, a tick box is required before anything is sent and the tick is sent with the lead; failures show a plain message (a box to fill in, the consent tick, too many attempts, no connection), a double tap sends once and a retry of the same answers is stored once. The email sign-up box and the List Builder form (and its gate) follow the same rules: a hidden box scripts fill (kept off-screen, never shown to people) and, with a consent notice, the same required tick. A number typed into a button's link stays as typed until you leave the box, then becomes tel:. A bottom bar set to Call business or Send email opens tel: or mailto:.",
+    "Analytics, Task 07: milestones (25 / 50 / 75 / finished) count only playback that walked over them (a drag to the end credits nothing), each is sent once per visit even after a reload, a hidden tab does not count, the page owner looking at their own live page is not a visitor, a lead counts only after the server stored it, and the Analytics tab adds a visit funnel (with booking-link clicks), a Video by player table (a player that never reports its position says so) and per-link activity in the Contacts tab (worded about the link, never about a named person)."
   ],
   "featureExplanations": [
     {
@@ -244,6 +245,12 @@
       "explanation": "Choose what a button is for. The text fills in unless you wrote your own, and the link is checked for that kind (booking page, web link, phone number or email address).",
       "whyToUse": "Send visitors to a booking page, a call or an email without a broken link.",
       "inputRequired": "The destination link, number or address."
+    },
+    {
+      "feature": "Visit funnel, video by player and link activity",
+      "explanation": "The Analytics tab lists how many visits viewed the page, played, watched half, finished, clicked a button or booking link and sent the form, each only after the step before. Video by player shows plays and milestones for a video file, YouTube, Vimeo and Wistia; if a player never tells the page where it is, the row says progress is unavailable instead of showing zeros. In Contacts, each personal link shows what happened on that link (opened, video played, milestones, clicks, form sent); it describes the link, not a verified person.",
+      "whyToUse": "See where visitors drop off, which player is measured, and which personal links were opened.",
+      "inputRequired": "A published page with some visits."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -330,7 +337,8 @@
     "The eight button kinds (Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email) are checked by one validator; the editor's button boxes still take a label and a link you type",
     "Lead forms are checked on the server (required boxes, valid email, a hidden field that scripts fill, one lead per press of Send); this checks answers, it does not stop every spam submission",
     "The thumbnail step takes a frame only from a video file; YouTube, Vimeo and Wistia show the provider's own picture, so upload a picture for those prospects. Thumbnail styles that need a QR code are not offered here.",
-    "The consent tick is required in the page's own forms. The lead function refuses a submission that says consent was not given on a page with a consent notice once this change is deployed; a submission that sends no consent answer (an older cached page) is still accepted."
+    "The consent tick is required in the page's own forms. The lead function refuses a submission that says consent was not given on a page with a consent notice once this change is deployed; a submission that sends no consent answer (an older cached page) is still accepted.",
+    "YouTube, Vimeo and Wistia milestones depend on what each player reports to the page; they were exercised with stand-ins only, not the real providers. The signed-in owner is left out of the numbers only when the page can reach the page service."
   ],
   "limitationDetails": [
     {

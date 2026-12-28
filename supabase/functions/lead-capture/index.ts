@@ -427,6 +427,14 @@ Deno.serve(async (req: Request) => {
       await logDeliveries(admin, ownerId, { projectId: pageId, clipId: pageClip, kind: pageKind }, sent.deliveries);
     })().catch((err) => console.warn("[lead-capture] landing page after-save work failed:", (err as Error)?.name));
     await afterResponse(afterSave);
+    // The visit's server-only `lead` event: written HERE, after the lead row was stored (never from the browser), so the Analytics funnel and a personal
+    // link's activity count a lead only once it really exists. It needs the visit's random id (`session`); a refused, lost, duplicate or bot submission
+    // returned above or has insertError and writes nothing. Best effort: a missing events table never fails the visitor's submission.
+    if (!deliverOnly && !insertError && typeof body.session === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(body.session)) {
+      // Idempotent by submission id (unique page + event id): a resend of the same submission never makes a second lead event.
+      const leadEventId = submissionId && /^[A-Za-z0-9_-]{1,34}$/.test(submissionId) ? `lead-${submissionId}` : null;
+      try { await admin.from("landing_page_interactions").insert({ page_id: pageId, session_id: body.session, ...(leadEventId ? { event_id: leadEventId } : {}), contact_id: contactId, kind: "lead", detail: {} }); } catch { /* optional */ }
+    }
     return json(req, { ok: true, stored: deliverOnly ? true : !insertError });
   }
 

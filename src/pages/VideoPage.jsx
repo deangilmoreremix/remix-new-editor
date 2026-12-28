@@ -10,7 +10,7 @@
  */
 import '../../styles/video-page.css';
 import {
-  fetchPublicPage, fetchPageAvailability, fetchContactPage, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, CONTACT_ID_RE,
+  fetchPublicPage, fetchPageAvailability, fetchContactPage, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, isPageOwner, CONTACT_ID_RE,
 } from '../lib/landingPages/client.js';
 import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { createInteractionQueue } from '../lib/landingPages/interactive/interactionQueue.js';
@@ -98,21 +98,27 @@ export async function mountVideoPage(container, id, deps = {}) {
   document.title = fillTokens(page.title || '', tokens).replace(/\{\{|\}\}/g, '') || 'Video';
   // Same consent rules as the /watch analytics: with Do-Not-Track, Global Privacy Control or consent=off nothing is recorded; with an
   // essential-only choice events are counted but not tied to the contact. The page itself still personalizes and the lead form still works.
-  const consent = (deps.consent || consentMode)();
+  const baseConsent = (deps.consent || consentMode)();
+  // The page's own signed-in owner looking at the live page is not a visitor: nothing is recorded (like consent=off). Visitors with no
+  // sign-in never make this request.
+  const ownerLooking = baseConsent !== 'off' && !!(await (deps.isOwner || isPageOwner)(page.id));
+  const consent = ownerLooking ? 'off' : baseConsent;
   const trackContact = consent === 'full' ? contactId : null;
   const isEmbed = /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '');
   // The per-visit counters (the owner's headline numbers) also go to the stored visit events, once per kind per page load.
   const VISIT_KINDS = ['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete'];
   const sentVisit = new Set();
-  const track = (kind) => {
+  // An embedded video's events say which player they came from (component id `embed-youtube`), so the dashboard can report per player.
+  const playerId = (prov) => (['youtube', 'vimeo', 'wistia'].includes(prov?.provider) ? { componentId: `embed-${prov.provider}` } : {});
+  const track = (kind, prov) => {
     if (consent === 'off') return undefined;
-    if (VISIT_KINDS.includes(kind) && !isEmbed && !sentVisit.has(kind)) { sentVisit.add(kind); interactions.push({ kind }, { now: kind === 'view' }); }  // the visit is sent at once so a quick reload or close never loses it
+    if (VISIT_KINDS.includes(kind) && !isEmbed && !sentVisit.has(kind)) { sentVisit.add(kind); interactions.push({ kind, ...playerId(prov) }, { now: true }); }  // these are at most six small events a visit, sent at once: a quick reload or close never loses one (the player will not send it again)
     return (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId: trackContact });
   };
   // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
   // and Retarget read (only for pages whose video was linked when the page was made).
   const videoId = pageVideoId(page);
-  const analytics = videoId ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
+  const analytics = videoId && !ownerLooking ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
   // A/B test of the headline and button text: a stable version per visitor; only the version letter is counted.
   const cfg = sanitizeConfig(page.config);
   const ab = cfg.abTest;
@@ -135,17 +141,23 @@ export async function mountVideoPage(container, id, deps = {}) {
     }, true);
   }
   const handlers = {
-    onInteraction: (ev, opts) => { if (consent !== 'off' && !/(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) interactions.push(ev, opts); },
+    // An embedded video's watched stretch / jump arrive as ('embed_watch' | 'embed_seek', { from, to, provider }); they are stored as `watch` / `seek` rows.
+    onInteraction: (ev, opts) => {
+      if (consent === 'off' || /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) return;
+      if (typeof ev === 'string') { if (ev === 'embed_watch' || ev === 'embed_seek') interactions.push({ kind: ev === 'embed_watch' ? 'watch' : 'seek', from: opts?.from, to: opts?.to, ...playerId(opts) }); return; }
+      interactions.push(ev, opts);
+    },
     onPlayerChange: (state) => analytics?.onPlayerChange(state),
-    onPlay: () => track('play'),
-    onProgress: (kind) => track(kind),
-    onComplete: () => track('complete'),
+    onPlay: (prov) => track('play', prov),
+    onProgress: (kind, prov) => track(kind, prov),
+    onComplete: (prov) => track('complete', prov),
     onCta: () => { track('cta_click'); const k = abKind('cta'); if (k) track(k); },
     onFormStart: () => track('form_start'),
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
-      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind, ...(typeof meta.hp === 'string' ? { hp: meta.hp } : {}), ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
-      if (!res?.error) { track('lead'); track('form_submit'); }
+      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, session: interactionSession, data, kind: meta.kind, ...(typeof meta.hp === 'string' ? { hp: meta.hp } : {}), ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
+      // A lead is counted only after the server stored it: a refused or lost submission (error, or `stored: false`) never is.
+      if (!res?.error && res?.stored) { track('lead'); track('form_submit'); }
       return res;
     },
   };

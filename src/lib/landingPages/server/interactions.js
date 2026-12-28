@@ -117,5 +117,5 @@ export async function listInteractions(db, userId, pageId, { since, limit = 5000
     if (missingRelation(error)) return { available: false, rows: [] };
     throw new HttpError(500, 'DB_ERROR', 'Could not load the visit events');
   }
-  return { available: true, rows: (data || []).map(rowToEvent) };
+  return { available: true, rows: (data || []).map(rowToEvent).sort((a, b) => a.ts - b.ts) };   // oldest first, whatever order the database answered in
 }

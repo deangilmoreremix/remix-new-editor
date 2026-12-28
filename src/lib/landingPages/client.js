@@ -505,7 +505,7 @@ export function submissionIdFor(pageId, kind, data, now = Date.now()) {
 const honeypotValue = () => { try { return String(globalThis.document?.querySelector?.('[data-pk-hp]')?.value || '').slice(0, 200); } catch { return ''; } };
 
 /** Send a lead-form submission to the page owner (lead-capture edge function). */
-export async function submitPageLead({ pageId, contactId = null, data, kind = 'lead-form', consent, hp }, { url, key, fetchImpl = fetch } = env()) {
+export async function submitPageLead({ pageId, contactId = null, session, data, kind = 'lead-form', consent, hp }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };
   try {
     const res = await fetchImpl(`${url}/functions/v1/lead-capture`, {
@@ -513,6 +513,7 @@ export async function submitPageLead({ pageId, contactId = null, data, kind = 'l
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         pageId, contactId, kind: safeLeadKind(kind), data,
+        ...(typeof session === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(session) ? { session } : {}),
         ...(typeof consent === 'boolean' ? { consent } : {}),
         signals: { hp: typeof hp === 'string' ? hp.slice(0, 200) : honeypotValue() },
         source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null, submissionId: submissionIdFor(pageId, safeLeadKind(kind), data) },
@@ -553,7 +554,7 @@ export async function fetchPageInteractions(pageId, opts = {}) {
   const r = await callPagesServer({ action: 'interactions', pageId, ...(opts.since ? { since: opts.since } : {}), ...(opts.limit ? { limit: opts.limit } : {}) }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
   if (!r.reachable) return { available: false, rows: [], reason: 'unreachable' };
   if (!r.ok) throw serverError(r, 'Could not load the visit events');
-  return { available: r.body.available !== false, rows: Array.isArray(r.body.rows) ? r.body.rows : [] };
+  return { available: r.body.available !== false, rows: Array.isArray(r.body.rows) ? [...r.body.rows].sort((a, b) => (a.ts || 0) - (b.ts || 0)) : [] };
 }
 
 // -------------------------------------------------------------------- heat maps
@@ -572,6 +573,19 @@ export async function recordPageHeat(pageId, { session, events, contactId = null
       }),
     });
   } catch { /* analytics is best-effort */ }
+}
+
+/**
+ * Is the signed-in viewer the owner of this page? Visitors with no sign-in never make a request (false). Used so the owner opening their own
+ * live page is not counted as a visitor. Any failure answers false (the visit is counted).
+ */
+export async function isPageOwner(pageId, opts = {}) {
+  try {
+    const token = await (opts.getToken || clerkToken)();
+    if (!token) return false;
+    const r = await callPagesServer({ action: 'owner', pageId }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+    return !!(r.reachable && r.ok && r.body.owner === true);
+  } catch { return false; }
 }
 
 /** Best-effort viewer interaction events (record_page_interaction): cue shown / clicked, seeks, form steps. A failed send is dropped. */

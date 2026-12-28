@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+// the player keeps which events it already sent in sessionStorage (once per visit): every test starts a new visit
+beforeEach(() => { try { window.sessionStorage.clear(); } catch { /* none */ } });
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -150,8 +152,15 @@ describe('viewer extras at play time', () => {
   it('the video stops at its stop time and counts as finished', () => {
     const onComplete = vi.fn();
     const { v } = mountLive({ start: 2, end: 12 }, { onComplete });
+    for (let t = 2; t <= 12; t += 1) at(v, t);   // watched through
     at(v, 12.2);
     expect(v.pause).toHaveBeenCalled(); expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+  it('dragging straight to the stop time stops the video but is not a completion', () => {
+    const onComplete = vi.fn();
+    const { v } = mountLive({ start: 2, end: 12 }, { onComplete });
+    at(v, 12.2);
+    expect(v.pause).toHaveBeenCalled(); expect(onComplete).not.toHaveBeenCalled();
   });
   it('with "play again" it restarts from the start time instead', () => {
     const { v } = mountLive({ start: 2, end: 12, loop: 'yes' });
@@ -204,6 +213,8 @@ describe('looping with a start time', () => {
 });
 
 describe('watch progress over the trimmed part', () => {
+  // Milestones are credited for playback that walks over them (a seek or jump credits none), so the readings are a continuous ramp, one per second.
+  const ramp = (from, to, step = 1) => { const out = []; for (let t = from; t <= to + 1e-9; t += step) out.push(Math.round(t * 100) / 100); return out; };
   const run = (viewer, times, duration = 120, opts = {}) => {
     const marks = [];
     const host = document.createElement('div'); document.body.appendChild(host);
@@ -216,19 +227,20 @@ describe('watch progress over the trimmed part', () => {
   };
   it('playing seconds 90-100 of 120 does not record every milestone at once', () => {
     expect(run({ start: 90, end: 100 }, [90.5])).toEqual([]);
-    expect(run({ start: 90, end: 100 }, [92.6, 95.1, 97.6])).toEqual(['progress_25', 'progress_50', 'progress_75']);
+    expect(run({ start: 90, end: 100 }, ramp(90, 98))).toEqual(['progress_25', 'progress_50', 'progress_75']);
+    expect(run({ start: 90, end: 100 }, [91.6, 95.1, 99.6])).toEqual([]);   // jumps: nothing watched in between
   });
   it('playing seconds 0-20 reaches the milestones, including at the stop', () => {
-    expect(run({ start: 0, end: 20 }, [5.1, 10.1, 15.1, 20])).toEqual(['progress_25', 'progress_50', 'progress_75']);
+    expect(run({ start: 0, end: 20 }, ramp(0, 20))).toEqual(['progress_25', 'progress_50', 'progress_75']);
   });
   it('untrimmed video keeps counting over the whole video', () => {
-    expect(run({}, [31, 61, 91])).toEqual(['progress_25', 'progress_50', 'progress_75']);
+    expect(run({}, ramp(0, 91))).toEqual(['progress_25', 'progress_50', 'progress_75']);
   });
   it('a start-frame seek before play is not watching', () => {
     expect(run({ posterAt: 100 }, [100], 120, { beforePlay: true })).toEqual([]);
   });
   it('a stop time past the real end counts to the real end', () => {
-    expect(run({ end: 120 }, [15.1, 30.1, 45.1], 60)).toEqual(['progress_25', 'progress_50', 'progress_75']);
+    expect(run({ end: 120 }, ramp(0, 46), 60)).toEqual(['progress_25', 'progress_50', 'progress_75']);
   });
 });
 

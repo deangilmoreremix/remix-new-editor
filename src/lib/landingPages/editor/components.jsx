@@ -28,8 +28,7 @@ import { ICON_PATHS } from '../siteIcons.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
 import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
 import { EmbedFrame } from './embedPlayer.jsx';
-
-const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
+import { newProgress, resetProgress, stepProgress, completionCredited } from '../enhance/watchProgress.js';
 
 /** {{sender}} and {{brand}}: the sender's own business name from the page's public settings (never the private business profile). */
 const ownTokens = (page) => {
@@ -117,11 +116,20 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     return () => { live = false; clearTimeout(timer); controller.abort(); if (made) URL.revokeObjectURL(made); };
   }, [subtitlesLink]);
   useEffect(() => { if (cues) setVideoEl(ref.current || null); });
+  // Each coarse event (play, 25/50/75, complete) is sent once per VISIT, not once per page load: the kinds are kept in sessionStorage next to
+  // the visit id, so a reload, or a second player on the page, does not send them again (the numbers count visits that reached a step).
+  const sessKey = `vp-f-${page?.id || ''}`;
+  const savedKinds = () => { try { const v = JSON.parse(globalThis.sessionStorage?.getItem(sessKey) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const hasFired = (kind) => fired.current.has(kind) || (!preview && savedKinds().includes(kind));
   const once = (kind, fn) => {
-    if (preview || fired.current.has(kind)) return;
+    if (preview || hasFired(kind)) return;
     fired.current.add(kind);
+    try { globalThis.sessionStorage?.setItem(sessKey, JSON.stringify([...new Set([...savedKinds(), kind])].slice(0, 12))); } catch { /* private mode: once per page load */ }
     fn?.(kind);
   };
+  // A milestone counts only for playback that walked over it (a seek, a hidden tab or an unknown length credits nothing).
+  const progress = useRef(newProgress());
+  const tabHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
   // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
   // which "Save as my page" uploads before the page is stored.
   const blobPreview = preview && /^blob:/i.test(String(page?.video_url || '')) ? String(page.video_url) : '';
@@ -223,7 +231,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if (lastSrc.current === src) return;
     lastSrc.current = src;
     setStarted(false); setHlsError(''); setCtaShown(false);
-    fired.current = new Set(); embedSeeked.current = false; embedTime.current = 0; embedWatch.current = null;
+    fired.current = new Set(); progress.current = newProgress(); embedSeeked.current = false; embedTime.current = 0; embedWatch.current = null;
   }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
   const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
   const closeEmbedWatch = () => {
@@ -248,15 +256,15 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     onEnded: () => {
       closeEmbedWatch();
       if (ctaOn) setCtaShown(true);
-      once('complete', () => handlers.onComplete?.(prov));
+      if (completionCredited(hasFired, embedDur.current > 0)) once('complete', () => handlers.onComplete?.(prov));
     },
     onTime: (cur, duration) => {
       embedTime.current = cur; if (duration) embedDur.current = duration;
       if (!embedSeeked.current) { embedSeeked.current = true; if (startAt && cur < startAt - 0.5) { embedCtl.current?.seek(startAt); return; } }   // plays inside its start/stop range
       if (ctaOn && cur >= ctaAt) setCtaShown(true);
       const end = duration > 0 ? Math.min(endAt || duration, duration) : endAt;
-      if (end > startAt) { const frac = (cur - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, (k) => handlers.onProgress?.(k, prov)); }); }
-      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); once('complete', () => handlers.onComplete?.(prov)); return; }
+      stepProgress(progress.current, cur, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, () => handlers.onProgress?.(k, prov)));
+      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.(prov)); return; }
       const w = embedWatch.current;
       if (!w) embedWatch.current = { from: cur, last: cur };
       else if (cur < w.last || cur - w.last > 2.5) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; fire('embed_seek', { from: r1(w.last), to: r1(cur), provider: embed.provider }); }
@@ -288,10 +296,11 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
           // Progress (25/50/75%) counts over the part that plays: from the start time to the stop time (or the end).
           const known = !!v.duration && Number.isFinite(v.duration);
           const end = known ? Math.min(endAt || v.duration, v.duration) : endAt;   // a stop time past the video's real end counts to the real end
-          if (end > startAt) { const frac = (v.currentTime - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, handlers.onProgress); }); }
-          if (endAt && v.currentTime >= endAt) { v.pause(); once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes') { v.currentTime = startAt; void v.play?.(); } return; }
+          stepProgress(progress.current, v.currentTime, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, handlers.onProgress));
+          if (endAt && v.currentTime >= endAt) { v.pause(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes') { v.currentTime = startAt; void v.play?.(); } return; }
         }}
-        onEnded={(e) => { report(e); if (ctaOn) setCtaShown(true); once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes' && startAt) { e.currentTarget.currentTime = startAt; void e.currentTarget.play?.(); } }}
+        onSeeking={() => resetProgress(progress.current)}
+        onEnded={(e) => { report(e); if (ctaOn) setCtaShown(true); const len = e.currentTarget.duration; if (completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes' && startAt) { e.currentTarget.currentTime = startAt; void e.currentTarget.play?.(); } }}
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>}

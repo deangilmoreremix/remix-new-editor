@@ -138,7 +138,15 @@ export async function savePage(db, userId, pageId, patch = {}, { expectedVersion
   return withClaimedSlug(res.data, await readClaimedSlug(db, userId, pageId));
 }
 
-const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities']);
+const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner']);
+// Public actions that also read a sign-in when one is sent, only to leave the page's own owner out of its numbers (no sign-in is ever required).
+const OPTIONAL_AUTH_ACTIONS = new Set(['events']);
+
+/** Does the signed-in user own this page? Never throws; a lookup failure answers false (the visit is then counted). */
+async function ownsPage(db, userId, pageId) {
+  if (!userId || !validPageId(pageId)) return false;
+  try { const { data } = await db.from('landing_pages').select('id').eq('id', pageId).eq('clerk_user_id', userId).maybeSingle(); return !!data; } catch { return false; }
+}
 // These act on the owner's account, not on one page, so they carry no pageId.
 const ACCOUNT_ACTIONS = new Set(['library', 'capabilities']);
 
@@ -159,7 +167,10 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         const { tokens, variant } = await resolvePublicContact(db, b.pageId, b.contactId);
         return json(200, { ok: true, tokens, variant });
       }
+      case 'owner': return json(200, { ok: true, owner: await ownsPage(db, userId, b.pageId) });
       case 'events': {
+        // The page's own signed-in owner looking at the live page is not a visitor.
+        if (userId && (await ownsPage(db, userId, b.pageId))) return json(200, { ok: true, accepted: 0, stored: false, ignored: 'owner' });
         if (!(await underEventLimits(db, b.pageId, addressKey))) return json(429, { ok: false, error: { code: 'RATE_LIMITED', message: 'Too many events' } });
         const r = await recordInteractions(db, b.pageId, b, b.contactId ?? null);
         return json(200, { ok: true, ...r });
@@ -192,7 +203,7 @@ export const handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return json(400, { ok: false, error: { code: 'BAD_JSON', message: 'Send JSON' } }); }
   let userId = null;
-  if (OWNER_ACTIONS.has(body?.action)) {
+  if (OWNER_ACTIONS.has(body?.action) || OPTIONAL_AUTH_ACTIONS.has(body?.action)) {
     const token = String(event.headers?.authorization || event.headers?.Authorization || '').replace(/^Bearer\s+/i, '');
     const verified = token ? await verifyClerkToken(token) : null;
     userId = verified?.userId || null;

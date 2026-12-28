@@ -260,7 +260,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const body = JSON.parse(req.postData() || '{}');
     const auth = req.headers().authorization || '';
     const token = auth.replace(/^Bearer\s+/i, '');
-    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
+    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner', 'events'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
     resetCapabilityCache();   // the stand-in database changes under the 60 second cache when a test switches a feature
     const out = await handle(body, { db: serviceClient, userId, addressKey: '203.0.113.9' });
     return { status: out.statusCode, headers: out.headers, body: out.body };
@@ -298,6 +298,8 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const src = body.source && typeof body.source === 'object' ? body.source : {};
     t.video_leads.push({ id: `lead${++counter}`, clerk_user_id: p.clerk_user_id, project_id: pageId, clip_id: 'landing-page', kind: body.kind || 'lead-form', data, email_key: key || null,
       source: { page: typeof src.page === 'string' ? src.page.slice(0, 512) : null, published: true, landingPage: true, contactId, ...(submissionId ? { submissionId } : {}) }, created_at: new Date(now()).toISOString() });
+    // the real function's server-only `lead` visit event, written only after the lead row was stored (index.ts, after afterResponse)
+    if (typeof body.session === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(body.session)) t.landing_page_interactions.push({ page_id: pageId, session_id: body.session, event_id: null, contact_id: contactId, kind: 'lead', detail: {}, device: null, source: null, variant: null, ts: new Date(now()).toISOString() });
     return j(200, { ok: true, stored: true });
   }
 

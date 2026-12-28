@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 const URL_ = 'https://fake.supabase.test';
 const ANON = 'anon-key'; const SERVICE = 'service-key';
 const tok = (sub) => `h.${Buffer.from(JSON.stringify({ sub })).toString('base64url')}.s`;
-const state = { pages: [], leads: [], settings: [], n: 0 };
+const state = { pages: [], leads: [], settings: [], events: [], n: 0 };
 let handler;
 
 function makeClient(_url, key, opts) {
@@ -25,6 +25,7 @@ function makeClient(_url, key, opts) {
       order(c, o) { order = [c, o?.ascending !== false]; return q; },
       limit(n) { max = n; return q; },
       insert(row) {
+        if (name === 'landing_page_interactions') { state.events.push(row); return Promise.resolve({ error: null }); }
         if (name === 'video_leads' && row.email_key && state.leads.some((r) => r.project_id === row.project_id && r.email_key === row.email_key)) return Promise.resolve({ error: { code: '23505' } });
         state.leads.push({ id: `l${++state.n}`, created_at: new Date().toISOString(), ...row });
         return Promise.resolve({ error: null });
@@ -76,7 +77,7 @@ beforeEach(() => {
     { id: 'pageBBBB01', clerk_user_id: 'user_B', published: true, go_live_at: null, expires_at: null, config: { editor: editor() } },
     { id: 'pageDRAFT1', clerk_user_id: 'user_A', published: false, go_live_at: null, expires_at: null, config: { editor: editor() } },
   ];
-  state.leads = []; state.settings = []; state.n = 0;
+  state.leads = []; state.settings = []; state.events = []; state.n = 0;
 });
 
 const GOOD = { 'YOUR NAME': 'Sarah Lee', 'YOUR EMAIL': 'sarah@sunshine.test', PHONE: '555-0100', BUSINESS: 'Sunshine Dental', MESSAGE: 'Please call' };
@@ -88,6 +89,24 @@ describe('lead-capture page branch (handler level)', () => {
     expect(state.leads).toHaveLength(1);
     expect(state.leads[0]).toMatchObject({ clerk_user_id: 'user_A', project_id: 'pageAAAA01', kind: 'lead-form', data: GOOD });
     expect(state.leads[0].source.contactId).toBe('cSunshine1');
+  });
+  it('the visit\'s server-only `lead` event is written once, only after the lead was stored, and only with a valid visit id', async () => {
+    const r = await send({ pageId: 'pageAAAA01', contactId: 'cSunshine1', session: 'visit-abc123', data: GOOD });
+    expect(r.body).toEqual({ ok: true, stored: true });
+    expect(state.events).toEqual([{ page_id: 'pageAAAA01', session_id: 'visit-abc123', contact_id: 'cSunshine1', kind: 'lead', detail: {} }]);
+    // with a submission id the event id is derived from it, so the database's unique (page, event id) makes a resend idempotent
+    await send({ pageId: 'pageAAAA01', session: 'visit-def456', data: { ...GOOD, 'YOUR EMAIL': 'sub@x.test' }, source: { submissionId: 'sub_abc12345' } });
+    expect(state.events.at(-1)).toMatchObject({ kind: 'lead', event_id: 'lead-sub_abc12345', session_id: 'visit-def456' });
+    state.events.pop();
+    // the same person sending again is a duplicate: stored once, no second lead event
+    expect((await send({ pageId: 'pageAAAA01', session: 'visit-abc123', data: GOOD })).body).toMatchObject({ stored: true, duplicate: true });
+    expect(state.events).toHaveLength(1);
+    // a refused submission, a bad visit id and no visit id write nothing
+    expect((await send({ pageId: 'pageAAAA01', session: 'visit-zzz999', data: { 'YOUR EMAIL': 'a@b.co' } })).status).toBe(400);
+    await send({ pageId: 'pageAAAA01', session: 'no spaces!', data: { ...GOOD, 'YOUR EMAIL': 'two@x.test' } });
+    await send({ pageId: 'pageAAAA01', data: { ...GOOD, 'YOUR EMAIL': 'three@x.test' } });
+    expect(state.events).toHaveLength(1);
+    expect(state.leads).toHaveLength(4);
   });
   it('consent: a page with a consent notice refuses consent:false, accepts true and an old client that sends none; a page without a notice ignores it', async () => {
     state.pages[0].config = { editor: editor(), consent: { notice: 'I agree to be contacted.' } };
