@@ -30,3 +30,24 @@ export function videoSettings(model, { duration, resolution, aspect_ratio } = {}
   if (ar !== undefined) out.aspect_ratio = ar;
   return out;
 }
+
+const RULE_FIELDS = { durations: 'duration', resolutions: 'resolution', aspectRatios: 'aspect_ratio' };
+
+/** The options a model's `commonParameterRules` still allow for the given settings. */
+export function allowedByRules(model, values = {}) {
+  const allowed = {};
+  for (const rule of model?.commonParameterRules || []) {
+    const applies = Object.entries(rule.when).every(([key, wanted]) => wanted.some((w) => String(w) === String(values[key])));
+    if (applies) Object.assign(allowed, rule.options);
+  }
+  return allowed;
+}
+
+/** Bring a request body within those rules (e.g. Vidu Q2 with background music is 4 seconds). */
+export function applyParameterRules(model, payload) {
+  for (const [option, options] of Object.entries(allowedByRules(model, payload))) {
+    const field = RULE_FIELDS[option];
+    if (field && !options.some((o) => String(o) === String(payload[field]))) payload[field] = options[0];
+  }
+  return payload;
+}

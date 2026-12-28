@@ -168,6 +168,12 @@ const KLING_OMNI_REFERENCE_INPUT = Object.freeze({
   name: "images_list", minItems: 1, maxItems: 4,
 });
 
+// Sent with persona_model: voice_persona, which MuAPI's default Suno version (V6) accepts.
+const SUNO_PERSONA_INPUT = Object.freeze({
+  type: "string", title: "Cloned voice ID (optional)", name: "persona_id",
+  placeholder: "Voice ID from Suno Voice Cloning",
+});
+
 const VIDU_REFERENCE_INPUT = Object.freeze({
   type: "array", items: { type: "string" }, title: "Reference images",
   name: "images_list", minItems: 1,
@@ -31341,6 +31347,7 @@ export const audioModels = [
       "style"
     ],
     "inputs": {
+      "persona_id": SUNO_PERSONA_INPUT,
       "prompt": {
         "type": "string",
         "title": "Lyrics",
@@ -31369,6 +31376,7 @@ export const audioModels = [
       "style"
     ],
     "inputs": {
+      "persona_id": SUNO_PERSONA_INPUT,
       "prompt": {
         "type": "string",
         "title": "Lyrics",
@@ -31403,6 +31411,7 @@ export const audioModels = [
       "style"
     ],
     "inputs": {
+      "persona_id": SUNO_PERSONA_INPUT,
       "prompt": {
         "type": "string",
         "title": "Lyrics",
