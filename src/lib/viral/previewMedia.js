@@ -12,7 +12,8 @@ const isVideoFile = (u) => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u);
 
 export function pictureUrl(item) {
   const m = getPreviewMedia(item) || {};
-  return absolute(m.previewUrl || m.sourceUrl);
+  const url = absolute(m.previewUrl || m.sourceUrl);
+  return isVideoFile(url) ? '' : url;
 }
 
 export function fallbackPictureUrl(item) {

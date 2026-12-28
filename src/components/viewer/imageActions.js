@@ -52,13 +52,15 @@ export function buildImageActions({ item, getUrl, sourceUrl, onCreateStyle, toas
   bar.el.firstElementChild.appendChild(publish);
 
   const actions = [
-    { id: 'personalize', label: 'Personalize', onClick: withWebUrl(async (url) => { d.hide(); await d.openPersonalization({ studioId: 'image', mediaUrl: url, mediaType: 'image', prompt: item.prompt || '' }); }) },
-    { id: 'video-pages', label: 'Video Pages', onClick: withWebUrl(async (url) => { d.hide(); await d.openVideoPages({ type: 'image', url, prompt: item.prompt || '', studio: 'viral', thumbnail_url: '' }); }) },
+    { id: 'personalize', label: 'Personalize', onClick: withWebUrl(async (url) => { await d.openPersonalization({ studioId: 'image', mediaUrl: url, mediaType: 'image', prompt: item.prompt || '' }); d.hide(); }) },
+    { id: 'video-pages', label: 'Video Pages', onClick: withWebUrl(async (url) => { await d.openVideoPages({ type: 'image', url, prompt: item.prompt || '', studio: 'viral', thumbnail_url: '' }); d.hide(); }) },
     { id: 'create-style', label: 'Create This Style', onClick: () => { d.hide(); onCreateStyle?.(); } },
     ...(item.prompt ? [{ id: 'regenerate', label: 'Regenerate', onClick: async () => {
-      d.hide();
-      await d.stagePrefill({ route: 'image', prompt: item.prompt, ref: 'viral-viewer', autoGenerate: false });
-      await d.navigate('image');
+      try {
+        await d.stagePrefill({ route: 'image', prompt: item.prompt, ref: 'viral-viewer', autoGenerate: false });
+        d.hide();
+        await d.navigate('image');
+      } catch (err) { toast(err?.message || 'Could not open the image studio.'); }
     } }] : []),
     { id: 'save-asset', label: 'Save to Assets', onClick: async () => {
       try { await d.saveFile(getUrl()); toast('Saved to your Assets.'); } catch (err) { toast(err?.message || 'Could not save this picture.'); }

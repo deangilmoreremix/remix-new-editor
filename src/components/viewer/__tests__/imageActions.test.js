@@ -61,3 +61,19 @@ describe('viral image actions', () => {
     expect(deps.uploadImage).not.toHaveBeenCalled();
   });
 });
+
+describe('a destination that fails to open', () => {
+  it.each(['personalize', 'video-pages'])('%s keeps the viewer open', async (id) => {
+    deps.openPersonalization.mockRejectedValue(new Error('boom'));
+    deps.openVideoPages.mockRejectedValue(new Error('boom'));
+    await run(make(), id);
+    expect(deps.hide).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith('boom');
+  });
+  it('Regenerate keeps the viewer open and says why', async () => {
+    deps.stagePrefill.mockRejectedValue(new Error('no room'));
+    await run(make(), 'regenerate');
+    expect(deps.hide).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith('no room');
+  });
+});

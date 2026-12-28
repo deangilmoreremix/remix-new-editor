@@ -39,3 +39,14 @@ describe('openViralViewer', () => {
     expect(q('.ims-img').getAttribute('src')).toBe('https://x.test/1-src.jpg');
   });
 });
+
+describe('a prompt with no picture', () => {
+  it('still opens a view with the prompt and Create This Style', () => {
+    const onCreateStyle = vi.fn();
+    const view = openViralViewer(items, { imglumeId: 't', title: 'Words', prompt: 'a long text only prompt', mediaType: 'image', media: [] }, { onCreateStyle });
+    expect(view).toBeTruthy();
+    expect(document.body.textContent).toContain('a long text only prompt');
+    expect(document.body.textContent).toContain('Create This Style');
+    expect(q('.ims')).toBeNull();
+  });
+});

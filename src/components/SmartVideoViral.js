@@ -633,7 +633,7 @@ export function SmartVideoViral() {
   container.addEventListener('click', (e) => {
     // Anywhere on a card except its own buttons and links opens the viewer.
     const card = e.target.closest('.smart-card');
-    if (card && !e.target.closest('button, a')) openViewer(findItem(prompts, card.getAttribute('data-imglume-id')));
+    if (card && !e.target.closest('button, a, [data-rail-item-id]')) openViewer(findItem(prompts, card.getAttribute('data-imglume-id')));
 
     const railItem = e.target.closest('[data-rail-item-id]');
     if (railItem) {

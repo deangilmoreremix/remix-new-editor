@@ -6,8 +6,24 @@ import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js'
 const isPicture = (item) => !!item && item.mediaType !== 'video';
 const PHOTO_EDITOR = [{ title: 'On this device (free)', editors: [{ id: 'photo', label: 'Photo Editor' }] }];
 
+// A prompt with no picture still has a view, so its long prompt can be read and used.
+function openPromptOnly(item, onCreateStyle) {
+  MediaDetailView.closeActive();
+  const view = new MediaDetailView({
+    mediaUrl: '',
+    mediaType: 'image',
+    title: item.title || 'Untitled',
+    prompt: item.prompt || '',
+    model: item.recommendedModel || '',
+    actions: [{ id: 'create-style', label: 'Create This Style', onClick: () => { view.hide(); onCreateStyle?.(item); } }],
+  });
+  view.show();
+  return view;
+}
+
 export function openViralViewer(items, item, { onCreateStyle, toast, formatDate = () => '', deps } = {}) {
-  if (!isPicture(item) || !pictureUrl(item)) return null;
+  if (!isPicture(item)) return null;
+  if (!pictureUrl(item)) return openPromptOnly(item, onCreateStyle);
   const pictures = items.filter((i) => isPicture(i) && pictureUrl(i));
   const index = Math.max(0, pictures.indexOf(item));
   const related = pictures.filter((i) => i !== item && i.categories?.some((c) => item.categories?.includes(c))).slice(0, 4);
