@@ -7,6 +7,8 @@ import { uploadMediaFile } from '../lib/editor/upload.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { createSafeVideo } from '../lib/security.js';
 import { createAdvancedControls } from '../lib/studioControls.js';
+import { allowedByRules } from '../lib/videoSettings.js';
+import { createReferenceUpload } from './studio/referenceUpload.js';
 import { arrangeActionRow, ADVANCED_ICON } from './studio/actionRow.js';
 import { openComposerPopover } from './studio/promptComposer.js';
 import { createCostLine } from './studio/costEstimate.js';
@@ -463,6 +465,18 @@ export function VideoStudio() {
     topRow.appendChild(audioFileInput);
     topRow.appendChild(audioBtn);
 
+    // --- Extra reference video / audio, under whichever name the model declares ---
+    const referenceUploads = [
+        createReferenceUpload('video', ['video_files', 'videos_list', 'reference_videos', 'reference_video_urls', 'reference_video_url']),
+        createReferenceUpload('audio', ['audio_files', 'audios_list', 'reference_audios']),
+    ];
+    // Their own line: in the top row they squeeze the prompt box.
+    const referenceRow = document.createElement('div');
+    referenceRow.className = 'flex flex-wrap gap-3 px-2';
+    referenceRow.style.display = 'none';
+    referenceUploads.forEach((ref) => referenceRow.appendChild(ref.element));
+    const referenceParams = () => Object.assign({}, ...referenceUploads.map((ref) => ref.params()));
+
     const showVideoIcon = () => {
         videoIconEl.classList.replace('hidden', 'flex');
         videoSpinnerEl.classList.add('hidden'); videoSpinnerEl.classList.remove('flex');
@@ -802,6 +816,7 @@ export function VideoStudio() {
     topRow.appendChild(toolbar);
 
     bar.appendChild(topRow);
+    bar.appendChild(referenceRow);
 
     // Extend mode banner (shown when extend model is active, not editable by user)
     const extendBanner = document.createElement('div');
@@ -817,7 +832,8 @@ export function VideoStudio() {
     bottomRow.className = 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 px-2 pt-4 border-t border-white/5';
 
     const controlsLeft = document.createElement('div');
-    controlsLeft.className = 'flex items-center gap-1.5 md:gap-2.5 relative overflow-x-auto no-scrollbar pb-1 md:pb-0';
+    // Wraps: a sideways scroll hid Personalize beside Generate on laptop widths.
+    controlsLeft.className = 'flex flex-wrap items-center gap-1.5 md:gap-2.5 relative min-w-0 flex-1';
 
     const createControlBtn = (icon, label, id, tooltip) => {
         const btn = document.createElement('button');
@@ -1138,7 +1154,8 @@ generateBtn.type = 'button';
     const STUDIO_INPUTS = new Set(['prompt', 'aspect_ratio', 'duration', 'resolution', 'quality', 'name', 'model',
         'image_url', 'video_url', 'audio_url', 'images_list', 'video_files', 'audio_files', 'last_image', 'last_image_url',
         'end_image_url', 'first_frame_url', 'last_frame_url', 'request_id', 'native_audio', 'character_consistency',
-        'reference_images', 'reference_videos', 'reference_audios', 'webhook_url', 'thumbnail_url']);
+        'reference_images', 'reference_videos', 'reference_audios', 'webhook_url', 'thumbnail_url',
+        'videos_list', 'audios_list', 'reference_video_urls', 'reference_video_url']);
 
     const getAdvancedModel = () => {
       const model = getCurrentModel();
@@ -1166,6 +1183,7 @@ generateBtn.type = 'button';
         model: advModel,
         state: { imageMode, v2vMode },
         container: controlsContainer,
+        onChange: () => fitDuration(),
       });
       // Seeded defaults are not choices: only what the user changes is sent.
       dynamicControls.state.dirty.clear();
@@ -1182,11 +1200,27 @@ generateBtn.type = 'button';
       return out;
     };
 
+    // Some settings limit the duration (e.g. Vidu Q2 background music).
+    const allowedDurations = () => {
+      const all = getCurrentDurations(selectedModel);
+      const limit = allowedByRules(getCurrentModel(), { ...advancedValues(), resolution: selectedResolution }).durations;
+      return limit || all;
+    };
+    const fitDuration = () => {
+      const durations = allowedDurations();
+      if (!getCurrentDurations(selectedModel).length || durations.includes(selectedDuration)) return;
+      selectedDuration = durations[0];
+      const label = container.querySelector('#v-duration-btn-label');
+      if (label) label.textContent = `${selectedDuration}s`;
+    };
+
     // Controls that depend on which inputs the model declares, in every mode.
     let controlsModelId = selectedModel;
     const syncInputControls = (model) => {
       audioBtn.style.display = model?.inputs?.audio_url ? '' : 'none';
       if (!model?.inputs?.audio_url) clearAudio();
+      referenceUploads.forEach((ref) => ref.sync(model));
+      referenceRow.style.display = referenceUploads.some((ref) => ref.element.style.display !== 'none') ? '' : 'none';
 
       const effects = model?.inputs?.name?.enum || [];
       effectSelect.style.display = effects.length ? '' : 'none';
@@ -1505,7 +1539,7 @@ generateBtn.type = 'button';
             dropdown.innerHTML = `<div class="text-[10px] font-bold text-secondary uppercase tracking-widest px-3 py-2 border-b border-white/5 mb-2">Duration</div>`;
             const list = document.createElement('div');
             list.className = 'flex flex-col gap-1';
-            const durations = getCurrentDurations(selectedModel);
+            const durations = allowedDurations();
             durations.forEach(d => {
                 const item = document.createElement('div');
                 item.className = 'flex items-center justify-between p-3.5 hover:bg-white/5 rounded-2xl cursor-pointer transition-all group';
@@ -1991,6 +2025,7 @@ generateBtn.type = 'button';
         textarea.value = '';
         picker.reset();
         clearAudio();
+        referenceUploads.forEach((ref) => ref.clear());
         uploadedImageUrl = null;
         imageMode = false;
         uploadedVideoUrl = null;
@@ -2236,6 +2271,8 @@ generateBtn.type = 'button';
             return;
         }
 
+        fitDuration();
+
         // --- Show loading overlay with progress + cancel button ---
         isLoading = true;
         hero.classList.add('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
@@ -2270,7 +2307,7 @@ generateBtn.type = 'button';
                 if (customThumbnailUrl) v2vParams.thumbnail_url = customThumbnailUrl;
                 if (nativeAudio) v2vParams.native_audio = true;
                 if (prompt) v2vParams.prompt = prompt;
-                Object.assign(v2vParams, advancedValues());
+                Object.assign(v2vParams, advancedValues(), referenceParams());
                 if (v2vNeedsImage() && uploadedImageUrl) v2vParams.image_url = uploadedImageUrl;
                 if (currentModel?.inputs?.images_list && uploadedImageUrl) v2vParams.images_list = referenceImages();
                 if (uploadedAudioUrl) v2vParams.audio_url = uploadedAudioUrl;
@@ -2288,6 +2325,7 @@ generateBtn.type = 'button';
             } else if (imageMode) {
                 const i2vParams = {
                     ...advancedValues(),
+                    ...referenceParams(),
                     model: selectedModel,
                     image_url: uploadedImageUrl,
                     signal: abortController.signal,
@@ -2347,7 +2385,7 @@ generateBtn.type = 'button';
                 return;
             }
 
-            const params = { ...advancedValues(), model: selectedModel, signal: abortController.signal, onRequestId: pendingJob.onRequestId };
+            const params = { ...advancedValues(), ...referenceParams(), model: selectedModel, signal: abortController.signal, onRequestId: pendingJob.onRequestId };
             if (currentModel?.inputs?.images_list && uploadedImageUrl) params.images_list = referenceImages();
             if (uploadedAudioUrl) params.audio_url = uploadedAudioUrl;
 

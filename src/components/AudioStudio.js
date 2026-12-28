@@ -482,6 +482,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
 
     const input = document.createElement('input');
     input.type = isNum ? 'number' : 'text';
+    input.dataset.audioField = key;
     input.value = schemaParams[key] !== undefined ? schemaParams[key] : '';
     input.placeholder = schema.placeholder || schema.description || `Enter ${key}...`;
     input.className = 'w-full bg-zinc-900 border border-zinc-700 hover:border-zinc-600 focus:border-primary/80 rounded px-4 py-3.5 text-xs text-white placeholder:text-zinc-400 focus:outline-none transition-all shadow-inner';
@@ -490,6 +491,20 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       setSchemaParams(prev => ({ ...prev, [key]: val }));
     });
     wrapper.appendChild(input);
+
+    const lastVoice = key === 'persona_id' ? localStorage.getItem(LAST_SUNO_VOICE_KEY) : null;
+    if (lastVoice) {
+      const use = document.createElement('button');
+      use.type = 'button';
+      use.dataset.useClonedVoice = '';
+      use.className = 'text-[11px] font-bold text-primary hover:underline';
+      use.textContent = 'Use my last cloned voice';
+      use.onclick = () => {
+        input.value = lastVoice;
+        setSchemaParams(prev => ({ ...prev, [key]: lastVoice }));
+      };
+      wrapper.appendChild(use);
+    }
 
     if (schema.description) {
       const desc = document.createElement('span');
@@ -548,6 +563,8 @@ function createHistoryGrid(history, activeResultUrl, view, onSelect) {
   section.appendChild(grid);
   return section;
 }
+
+const LAST_SUNO_VOICE_KEY = 'suno_last_voice_id';
 
 export function AudioStudio() {
   const container = document.createElement('div');
@@ -1079,6 +1096,7 @@ export function AudioStudio() {
         const assetId = audioAssetRefs.get(recordingUrl);
         const freshUrl = await resolveMuapiMediaRef(assetId ? { url: recordingUrl, assetId } : recordingUrl);
         const voiceId = await muapi.confirmSunoVoiceClone(requestId, freshUrl);
+        localStorage.setItem(LAST_SUNO_VOICE_KEY, voiceId);
         phrasePanel.innerHTML = '';
         const done = document.createElement('p');
         done.className = 'text-sm text-white select-all';

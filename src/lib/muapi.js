@@ -1,4 +1,5 @@
 import { getModelById, getVideoModelById, getI2IModelById, getI2VModelById, getV2VModelById, getLipSyncModelById, getAudioModelById, getVideoToolById, getAvatarModelById, getTextModelById, getTrainingModelById, i2vModels } from './models.js';
+import { applyParameterRules } from './videoSettings.js';
 import { getRecastModelById, getMotionControlModelById } from './motionModels.js';
 import { apiKeyManager } from './apiKeyManager.js';
 import { uploadFileToStorage } from './supabase.js';
@@ -798,6 +799,7 @@ export class MuapiClient {
 
         // Everything else the model declares (images_list, audio_url, shots, …).
         forwardDeclaredInputs(finalPayload, modelInfo, params);
+        applyParameterRules(modelInfo, finalPayload);
 
         try {
             const response = await fetch(this.proxyUrl, {
@@ -1072,6 +1074,7 @@ export class MuapiClient {
 
         // Everything else the model declares (quality, last_image, audio_url, mode, …).
         forwardDeclaredInputs(finalPayload, modelInfo, params);
+        applyParameterRules(modelInfo, finalPayload);
 
         mergeExtraParams(finalPayload, params.extraParams);
 
@@ -1515,6 +1518,9 @@ export class MuapiClient {
         if (params.audio_url) finalPayload.audio_url = params.audio_url;
         if (params.instrumental !== undefined) finalPayload.instrumental = params.instrumental;
         if (params.custom_mode !== undefined) finalPayload.custom_mode = params.custom_mode;
+        // A cloned Suno voice is sent as a voice persona.
+        const personaId = String(params.persona_id || '').trim();
+        if (personaId) Object.assign(finalPayload, { persona_id: personaId, persona_model: 'voice_persona' });
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;
