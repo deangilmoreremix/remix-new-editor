@@ -13,9 +13,13 @@ const b = await chromium.launch({ args: ['--no-sandbox'] });
 const page = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 const remote = []; const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//; // page-wide web fonts, not the cut-out
 const outside = []; page.on('request', (r) => { const u = r.url(); let same = false; try { same = new URL(u).origin === origin; } catch { /* not a URL */ } if (same || /^(data|blob):/.test(u) || FONTS.test(u)) return; outside.push({ url: u, method: r.method(), bodyBytes: Buffer.byteLength(r.postData() || '') }); remote.push(u); });
+// Every request the page makes, same-origin included: a same-origin call to a function or API route could still be the paid path.
+const all = []; page.on('request', (r) => { all.push({ url: r.url(), method: r.method(), body: (r.postData() || '').slice(0, 200) }); });
+const PAID = /\/functions\/|\/\.netlify\/|\/api\/|\/rest\/v1|\/storage\/|muapi|openai|anthropic|replicate|fal\.(ai|run)|elevenlabs|stability|beam\.cloud|supabase|segmind|removebg|remove\.bg|clipdrop/i;
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${URL_}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
-const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
+let mark = 0; const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
+mark = all.length;
 const r = await page.evaluate(async ({ base }) => {
   const A = await import(`/${base}/designerAssets.ts`); const T = await import(`/${base}/pictureTools.ts`);
   const src = '/academy/10-ai-headshots-and-portraits/images/creative-studio-headshot.jpg';
@@ -40,5 +44,13 @@ save('cutout.png', r.cutPng); save('on-website.png', r.onShot); save('on-colour.
 const rep = { ms: r.ms, size: `${r.w}x${r.h}`, topCornerAlpha: r.corners, sideAlpha: r.sides, bottomCornerAlpha: r.bottom, centreAlpha: r.centre, clearShare: +r.clearShare.toFixed(3), solidShare: +r.solidShare.toFixed(3), nonLocalRequests: outside, pageErrors: errors };
 fs.writeFileSync(`${OUT}/cutout.json`, JSON.stringify(rep, null, 1)); console.log(JSON.stringify(rep, null, 1));
 await b.close();
-const ok = r.corners.every((a) => a < 40) && r.sides.every((a) => a < 40) && r.centre > 200 && r.clearShare > 0.1 && r.solidShare > 0.1 && outside.length === 0 && errors.length === 0;
+const during = all.slice(mark).filter((q) => !/^(data|blob):/.test(q.url));
+const paidAtLoad = all.slice(0, mark).filter((q) => PAID.test(q.url) && q.method !== 'GET');
+const paidHits = during.filter((q) => PAID.test(q.url) && !/^(data|blob):/.test(q.url)).filter((q) => !/\.(js|ts|tsx|jsx|css|map|json|woff2?|png|jpe?g|svg)(\?|$)/.test(q.url));
+const nonGet = during.filter((q) => q.method !== 'GET');
+if (paidAtLoad.length) console.log(`note: the page itself made ${paidAtLoad.length} call(s) to a paid-looking route while LOADING, before the cut-out started: ` + paidAtLoad.map((q) => `${q.method} ${q.url} ${q.body}`).join(' | '));
+console.log(`requests while cutting out: ${during.length} (${nonGet.length} non-GET, ${paidHits.length} to paid-looking endpoints)`);
+for (const q of during) console.log(`  ${q.method} ${q.url.slice(0, 140)}`);
+fs.writeFileSync(`${OUT}/cutout-requests.json`, JSON.stringify({ during, paidHits, nonGet, paidAtLoad }, null, 1));
+const ok = paidHits.length === 0 && nonGet.length === 0 && r.corners.every((a) => a < 40) && r.sides.every((a) => a < 40) && r.centre > 200 && r.clearShare > 0.1 && r.solidShare > 0.1 && outside.length === 0 && errors.length === 0;
 console.log(ok ? 'PASS: background removed locally' : 'FAIL'); process.exit(ok ? 0 : 1);

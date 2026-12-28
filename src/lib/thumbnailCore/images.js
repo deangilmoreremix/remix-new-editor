@@ -2,7 +2,11 @@
 //
 // Picture loading for thumbnails, the one version both Video Outreach and the Thumbnail Designer use.
 // A picture is only returned when it is safe to export: data:/blob: addresses load directly, other addresses load with
-// CORS and then through fetch; a picture that would taint the canvas is refused (never drawn and then failing at export).
+// CORS, then as bytes (a direct fetch, then the app's same-origin download route, which is how a prospect's logo or
+// website picture from a site that sends no CORS headers still loads); a picture that cannot be read as bytes is refused
+// (never drawn and then failing at export).
+
+import { loadImageBlob } from '../../features/personalization/shared/personalization/backgroundRemoval/loadImageBlob';
 
 const decode = (src, crossOrigin) => new Promise((resolve, reject) => {
   const img = new Image();
@@ -29,7 +33,7 @@ export async function loadImage(src, { message = NOT_EDITABLE_MESSAGE } = {}) {
     return await decode(s, true);
   } catch {
     try {
-      const blob = await (await fetch(s)).blob();
+      const blob = await loadImageBlob(s);
       if (!blob.type.startsWith('image/')) throw new Error('not an image');
       return await decode(URL.createObjectURL(blob), false);
     } catch {
