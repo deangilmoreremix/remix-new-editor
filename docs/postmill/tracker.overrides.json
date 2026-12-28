@@ -3815,6 +3815,54 @@
       }
     },
     {
+      "id": "PM-SV-upstream-security-fixes",
+      "title": "Upstream security fixes taken without upgrading v2.0.0 (PORT-FIX-09 part A, patch 0130): http-cache-semantics >=4.3.0 (GHSA-f27v-pv5m-c5g6), parse5 >=8.1.1 (GHSA-wp8c-jm64-5g84), probe-image-size ^7.5.0, axios ^1.21.0 (GHSA-6746-99mh-37fc) and es-toolkit ^1.53.1 (GHSA-mc5p-3gj7-h877) as overrides plus upstream's own lockfile hunks, and Settings > Team no longer sends member names to ui-avatars.com (initials avatar). Next.js needs nothing (v2.0.0 already pins 16.5.1); CI audit chain, form-data floor and Docker bumps not applicable. pnpm install --frozen-lockfile and pnpm audit were not run (no network).",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0130-smartvideo-upstream-security-fixes.patch",
+            "symbol": "GHSA-wp8c-jm64-5g84"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/securityFixesPatch.test.ts"
+        ],
+        "note": "Patch 0130 generated against the stack through 0121 and applied with zero rejects, fuzz or offsets (apply-patches.sh onto a copy, brand step skipped; vendor/postmill untouched). Host test securityFixesPatch.test.ts (9). Spec user-avatar.spec.tsx (4) ran with the host's vitest in jsdom with a stub for the translation hook, not in a full patched tree. Not run: pnpm install --frozen-lockfile, pnpm audit, backend or frontend suites on the new dependency graph (no network). Decision table in PUBLISHING_ARCHITECTURE.md section 21."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-upstream-composer-data-fixes",
+      "title": "Upstream composer and data-integrity fixes taken without upgrading v2.0.0 (PORT-FIX-09 part B, patch 0131): calendar day view slots on the shown day and the DST fall-back hour (6b4398ce2, f5e48b442), dialog Tab trap (25469dd18, e32462991, c4897d824), the earlier-posts picker renders, keeps the saved canonical link on close, caches per date, survives a non-list response and is keyboard accessible (c64a28cec, 4626cdedb, 09e93c8a6, f41fc6425, 5c1ce7740), group edit no longer copies the opened channel's settings to a sibling (0470a3547, 610d6338e), post-not-found Close button. One new key select_post in all 16 catalogs. Not ported: the dirty-state chain KAN-2843 to KAN-2895 (code absent from v2.0.0), media queue artifacts and the hourly purge job (not enabled), Template Store retention, leave-organization removal. No migration, route, env var, dependency or publishing path.",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0131-smartvideo-upstream-composer-data-fixes.patch",
+            "symbol": "slotOnShownDay"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/composerFixesPatch.test.ts"
+        ],
+        "note": "Patch 0131 generated against the stack through 0130 and applied with zero rejects, fuzz or offsets (apply-patches.sh onto a copy, brand step included; vendor/postmill untouched). Host test composerFixesPatch.test.ts. In the patched copy the 6 spec files the patch adds or changes ran (141 tests passed) and the wider frontend run of the touched folders passed (244 files, 2169 tests); the composer settings spec was run red without the fix. jsdom only: no browser, lint or next build was run. PUBLISHING_ARCHITECTURE.md section 22 has the per-commit table (applicable, ported, spec ran) and the skipped list."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
       "id": "PM-SV-host-app-configuration",
       "title": "Host app deployment configuration for SmartSocial (PORT-FIX-08 part B): every host variable listed per app with build/runtime, secret and key-pairing rules, .env.example and Netlify secrets-scan omit list for the public bridge values, CSP frame-src (OHB, one exact origin) and frame-ancestors (remix, exact list) confirmed, iframe/same-site cookie mode documented, ordered migration plan 0005/0006 and the public CREATE finding, owner checklist",
       "category": "SmartVideo integration",
