@@ -34,6 +34,7 @@ Run `npm --prefix packages/studio-mcp-core install --workspaces=false` once to i
 
 ## Limits and key hygiene
 - Each key is limited to 120 requests a minute (`MCP_RATE_PER_MIN`, `0` turns it off). Past it the answer is 429 with `Retry-After`. Checking on a finished job is not counted.
+- Lead Finder and brand discovery searches (`businesses_find`, `business_research`, `business_contact_enrich`, `brand_assets_discover`, `find_my_brand`, `brand_scrape`) are also capped at 100 a day per key (`MCP_CAP_DISCOVERY`); past it the answer is 429 until midnight UTC.
 - Keys can expire (`MCP_KEY_MAX_DAYS` sets the default and the longest life; with it unset, keys do not expire). **Rotate** in Settings makes a new key and revokes the old one in one step.
 - Settings → MCP access shows when each key was last used and the last 50 things your keys did (tool, kind of action, outcome, time; never arguments or content).
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { createHandler, publicHost } from '../../netlify/functions/mcp-gateway.js';
+import { createHandler, publicHost, classifyRequest } from '../../netlify/functions/mcp-gateway.js';
 
 const ok = (address, family = 4) => async () => [{ address, family }];
 
@@ -66,5 +66,56 @@ describe('governor and polling', () => {
     await h({ httpMethod: 'GET', path: '/api/mcp-gateway/result/abc', headers: {}, mcpWho: who }).catch(() => {});
     await h({ httpMethod: 'GET', path: '/api/mcp-gateway/balance', headers: {}, mcpWho: who }).catch(() => {});
     expect(hits).toEqual(['poll', 'main']);
+  });
+});
+
+describe('daily cap on operator-paid discovery calls', () => {
+  const who = { id: 'k1', userId: 'u1', keys: { muapi: 'm', openai: null } };
+  const post = (path, body, extra = {}) => ({ httpMethod: 'POST', path: `/api/mcp-gateway${path}`, headers: {}, body: JSON.stringify(body), mcpWho: who, ...extra });
+  const okGovernor = { check: async () => ({ ok: true }), record: async () => {} };
+  const mk = ({ used = 0, env = {}, meter } = {}) => {
+    const ran = []; const asked = [];
+    const studios = { personalization: async (b) => { ran.push(b.path); return { statusCode: 200, body: '{}' }; }, 'brand-scrape': async () => { ran.push('scrape'); return { statusCode: 200, body: '{}' }; } };
+    const m = meter === undefined ? { count: async (a) => { asked.push(a); return used; } } : meter;
+    return { ran, asked, h: createHandler({ studios, env, governor: okGovernor, limiter: null, meter: m }) };
+  };
+  it('classifies each metered call and leaves the rest alone', () => {
+    for (const p of ['/find-businesses', '/research-business', '/enrich-business', '/resolve-website', '/discover-assets', '/demo/discover']) {
+      const c = classifyRequest('/studio/personalization', 'POST', { method: 'POST', path: p });
+      expect(c.metered, p).toBe('discovery'); expect(c.label.startsWith('discovery')).toBe(true);
+    }
+    expect(classifyRequest('/studio/brand-scrape', 'POST', {}).metered).toBe('discovery');
+    expect(classifyRequest('/studio/personalization', 'POST', { method: 'GET', path: '/discover-assets/status' }).metered).toBeUndefined();
+    expect(classifyRequest('/studio/personalization', 'POST', { method: 'POST', path: '/leads' }).metered).toBeUndefined();
+    expect(classifyRequest('/generate', 'POST', {}).metered).toBeUndefined();
+  });
+  it('runs under the cap and counts only this key\'s discovery calls', async () => {
+    const { h, ran, asked } = mk({ used: 99 });
+    const res = await h(post('/studio/personalization', { method: 'POST', path: '/discover-assets', body: {} }));
+    expect(res.statusCode).toBe(200); expect(ran).toEqual(['/discover-assets']);
+    expect(asked[0]).toEqual({ keyId: 'k1', userId: 'u1', prefix: 'discovery' });
+  });
+  it('stops at the cap before the studio runs, with the cap from the environment', async () => {
+    const { h, ran } = mk({ used: 100 });
+    const res = await h(post('/studio/personalization', { method: 'POST', path: '/find-businesses', body: {} }));
+    expect(res.statusCode).toBe(429); expect(JSON.parse(res.body).error.code).toBe('daily_cap'); expect(ran).toEqual([]);
+    const small = mk({ used: 5, env: { MCP_CAP_DISCOVERY: '5' } });
+    expect((await small.h(post('/studio/brand-scrape', { url: 'https://example.com' }))).statusCode).toBe(429);
+  });
+  it('never touches the meter for other routes', async () => {
+    const { h, asked } = mk({ used: 1000 });
+    expect((await h(post('/studio/personalization', { method: 'POST', path: '/leads', body: {} }))).statusCode).toBe(200);
+    expect((await h(post('/studio/personalization', { method: 'GET', path: '/discover-assets/status' }))).statusCode).toBe(200);
+    expect(asked).toEqual([]);
+  });
+  it('fails closed: a meter that throws, or no meter in production', async () => {
+    const bad = mk({ meter: { count: async () => { throw new Error('db down'); } } });
+    const r = await bad.h(post('/studio/personalization', { method: 'POST', path: '/enrich-business', body: {} }));
+    expect(r.statusCode).toBe(503); expect(r.body).not.toMatch(/db down/); expect(bad.ran).toEqual([]);
+    const prod = mk({ meter: null, env: { CONTEXT: 'production' } });
+    expect((await prod.h(post('/studio/personalization', { method: 'POST', path: '/enrich-business', body: {} }))).statusCode).toBe(503);
+    expect((await prod.h(post('/studio/personalization', { method: 'POST', path: '/leads', body: {} }))).statusCode).toBe(200);
+    const dev = mk({ meter: null });
+    expect((await dev.h(post('/studio/personalization', { method: 'POST', path: '/enrich-business', body: {} }))).statusCode).toBe(200);
   });
 });

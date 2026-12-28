@@ -23,6 +23,7 @@ import { handle as cinegenHandle } from './cinegen.js';
 import { createPagesStudio, PAGE_ACTIONS } from './_shared/mcpPages.js';
 import { createDirectorStudio, DIRECTOR_ACTIONS } from './_shared/mcpDirector.js';
 import { createSocialStudio, SOCIAL_ACTIONS } from './_shared/mcpSocial.js';
+import { createAuditMeter, discoveryCap } from './_shared/mcpMeter.js';
 import { createHistoryStudio, HISTORY_ACTIONS } from './_shared/mcpHistory.js';
 import { createPromptsStudio, PROMPT_ACTIONS } from './_shared/mcpPrompts.js';
 import { createPhotoStudio, PHOTO_ACTIONS } from './_shared/mcpPhoto.js';
@@ -151,12 +152,18 @@ function upstreamError(res, data) {
  * What kind of thing a request does. Decided here from the route and the body, never from anything the caller says about itself.
  * Unknown actions of a studio that has an action map default to 'destructive' (they need confirm), so a new action cannot slip in unclassified; add an entry when a studio gains something that deletes or publishes.
  */
+const DISCOVERY_PATHS = new Set(['/find-businesses', '/research-business', '/enrich-business', '/resolve-website', '/discover-assets', '/demo/discover']);
+
 export function classifyRequest(route, method, input = {}) {
   if (route === '/balance' || route.startsWith('/result/') || route === '/estimate' || route.startsWith('/bridge/sessions') || route.startsWith('/bridge/result')) return { risk: 'read', label: route.split('/')[1] };
   if (route === '/generate' || route === '/upload') return { risk: 'write', label: route.slice(1) };
   const studio = /^\/studio\/([a-z0-9-]{1,40})$/.exec(route)?.[1];
+  if (studio === 'brand-scrape') return { risk: 'write', label: 'discovery brand-scrape', metered: 'discovery' };
   if (studio === 'personalization') {
     const m = String(input?.method || 'GET').toUpperCase();
+    // Calls that run on services the operator pays for are metered per key per day (see _shared/mcpMeter.js).
+    const p = String(input?.path || '').replace(/\/+$/, '');
+    if (m === 'POST' && DISCOVERY_PATHS.has(p)) return { risk: 'write', label: `discovery ${p}`.slice(0, 60), metered: 'discovery' };
     return { risk: m === 'DELETE' ? 'destructive' : m === 'GET' ? 'read' : 'write', label: `personalization ${m}` };
   }
   if (studio === 'pages') {
@@ -198,7 +205,7 @@ export function classifyRequest(route, method, input = {}) {
   return { risk: 'write', label: route.slice(1, 40) };
 }
 
-export function createHandler({ pollLimiter = createRateLimiter({ store: createMemoryRateStore(), perMinute: Number(process.env.MCP_POLL_PER_MIN) || 600, brandName: BRAND }), store = () => createSupabaseStore(), studios = STUDIOS, env = process.env, governor = defaultGovernor(env), bridge = defaultBridge(env), limiter = defaultLimiter(env) } = {}) {
+export function createHandler({ pollLimiter = createRateLimiter({ store: createMemoryRateStore(), perMinute: Number(process.env.MCP_POLL_PER_MIN) || 600, brandName: BRAND }), store = () => createSupabaseStore(), studios = STUDIOS, env = process.env, governor = defaultGovernor(env), meter = defaultMeter(env), bridge = defaultBridge(env), limiter = defaultLimiter(env) } = {}) {
   return async function gateway(event) {
   let who;
   try { who = event.mcpWho?.keys ? event.mcpWho : await authenticate(event, { store, env }); } catch (err) {
@@ -247,6 +254,23 @@ export function createHandler({ pollLimiter = createRateLimiter({ store: createM
     if (!gate.ok) return json(gate.status, { error: { message: gate.message, code: gate.code } });
   } else if ((cls.risk === 'destructive' || cls.risk === 'publish') && input?.confirm !== true) {
     return json(409, { error: { message: `This would ${cls.risk === 'publish' ? 'publish or send' : 'delete or overwrite'} something. Nothing was done. Call again with confirm: true.`, code: 'confirm_required' } });
+  }
+  // Calls that cost the operator money: a per-key daily cap. Fails closed (a count we cannot read, or no meter in production, stops the call).
+  if (cls.metered && who.id) {
+    if (!meter) {
+      if (env.CONTEXT === 'production') {
+        console.error('[mcp-gateway] meter unavailable in production; refusing a metered call');
+        return fail(503, `${BRAND} MCP access is temporarily unavailable.`);
+      }
+    } else {
+      const cap = discoveryCap(env);
+      let used;
+      try { used = await meter.count({ keyId: who.id, userId: who.userId, prefix: cls.metered }); } catch (err) {
+        console.error('[mcp-gateway] meter failed:', err?.message || 'error');
+        return fail(503, `${BRAND} MCP access is temporarily unavailable.`);
+      }
+      if (used >= cap) return json(429, { error: { message: `Daily limit reached for discovery searches (${cap} per day per key). It resets at midnight UTC.`, code: 'daily_cap' } });
+    }
   }
   const started = Date.now();
   const run = async () => {
@@ -360,6 +384,11 @@ export function defaultLimiter(env) {
     try { store = createSupabaseRateStore(createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })); } catch { /* memory fallback */ }
   }
   return createRateLimiter({ store, perMinute, brandName: BRAND });
+}
+
+function defaultMeter(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try { return createAuditMeter(createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })); } catch { return null; }
 }
 
 function defaultGovernor(env) {
