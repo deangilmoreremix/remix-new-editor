@@ -177,6 +177,10 @@ describe('audit with a browser', () => {
     const r = await runAudit(url(), { ...fakes, browser: fakeBrowser({ desktop: { ...side({ kind: 'desktop' }), axe } }), saveAsset: async () => true });
     const a = r.categories.find((c) => c.id === 'accessibility');
     assert.ok(a.findings.some((f) => f.severity === 'fail' && /Low colour contrast: 6 pieces/.test(f.text) && /2\.3:1/.test(f.text)));
+    // axe sends the needed ratio as the string "4.5:1"; the sentence must not say "4.5:1:1", and one piece of text is "is", not "are".
+    const real = mergeContrast({ findings: [], score: 80, data: {} }, { passes: 30, violations: [{ id: 'color-contrast', impact: 'serious', help: 'x', count: 1, sample: [{ target: 'p', ratio: 1.9, needs: '4.5:1' }] }] });
+    const one = real.findings.find((f) => /Low colour contrast/.test(f.text)).text;
+    assert.ok(/1 piece of text is hard to read/.test(one), one); assert.ok(/1\.9:1 where 4\.5:1 is needed/.test(one) && !/:1:1/.test(one), one);
     assert.ok(!a.findings.some((f) => /not measured by this scan\. They need a real browser/.test(f.text)));
     assert.equal(a.data.contrast.failing, 6);
     const clean = await runAudit(url(), { ...fakes, browser: fakeBrowser({ desktop: { ...side({ kind: 'desktop' }), axe: { passes: 30, violations: [] } } }), saveAsset: async () => true });

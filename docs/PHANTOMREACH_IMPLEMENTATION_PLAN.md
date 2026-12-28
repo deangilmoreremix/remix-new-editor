@@ -764,3 +764,48 @@ The pod's page never offers an action the host has not announced, so none of the
 - Impact, effort and priority of recommendations are estimates from fixed tables. Model-written text is labelled as such and cannot be proven true.
 - Reports and saved keys in the original upstream audit are shared by everyone who can open SmartReports on both sites.
 - The free browser voice cannot be recorded into the MP4.
+
+## 24. QA pass: every pod-side feature tried in Chromium
+
+Every feature below was used in a real Chromium window through the real gateway, at 1440 px and 390 px, against local fixture sites and fake public services. A stand-in local model answered the written-summary requests. Report files were opened with the tools that normally open them (`pdftotext`, JSZip, ExcelJS, LibreOffice, `ffprobe`).
+
+### 24.1 Results
+
+| Area | Result |
+|---|---|
+| New audit form (name, website, industry, place, 2/5/10/25 km), website-only audit, full audit | Works |
+| Cancel (including while the model never answers), same-address cache and "Run a fresh audit", history list and delete | Works; cancel took 0.5 s |
+| Eight sections and the jump bar | Works. Each link lands its section 110 px from the top, under the sticky bar; History is last, so it stops at the page bottom |
+| Business profile (28 rows with found / not found / could not be checked), per-finding source and time | Works |
+| Competitor comparison (14 indicators), a competitor answering 503, a Facebook-only listing | Works; "Not compared" and "skipped" are shown, nothing is scored as zero |
+| Ten video types, newsletter and email readiness | Works |
+| Recommendations: written summary, claims check ("37 percent" refused with the reason), edit, hide, rename a service, reset | Works after fix 1 below |
+| Market scan page, and its figures in Reports 2 and 4 with source and date | Works |
+| Six reports in HTML, PDF, Word, PowerPoint and Excel (35 files) plus the combined package | All open. LibreOffice converted `all.docx` (27 pages), `all.pptx` (109) and `all.xlsx` (92). PDF text has no `[object Object]`, `undefined` or `NaN` |
+| Package zip (36 files) and brand kit (page and JSON) | Works |
+| Agency name, contact, tagline, colour and logo on covers | Works. Logo: PNG accepted, 2500 px PNG and 900 KB upload 413, SVG and GIF 415, no same-origin header 403, removal works; the agency name is escaped in the page |
+| Proposal: prices, monthly, remove, custom service, Good/Better/Best, ROI illustration, save, reload, start again | Works; the PDF shows an illustration with its assumptions and no guarantee wording |
+| Sales content and the enquiry-rate calculator | Works |
+| Direct actions inside a framed host (mock https host, same-site routing) | Thumbnail, Video Pages, Personalization and SmartSales practice are offered only when the host lists them; each press sends exactly one message with the action name and a payload with no email, token or secret; an unknown action is never offered; a host that lists none gets none; a page on an unlisted origin cannot frame the studio |
+| Video report: script, SRT, VTT, MP4 | MP4 rendered in 24 s: H.264, 1280x720, 44.3 s, silent. Agency name and closing line are on the frames |
+| Browser AI page | Shows licences, "no graphics adapter" on this machine, a consent step, and makes no outside request until the person confirms |
+| No sign-in token | Pages and downloads answer 401 |
+| Console errors | None, apart from the blocked `www.remotion.pro` licence check |
+
+### 24.2 Defects found and fixed
+
+1. **A reworded recommendation title was stored but never shown.** The card and the reports showed only the "what to do" text, so a title-only edit left "Original: …" with no new title. The card now shows the edited title above the action, and the reports add "new title: …" to the edit note (`src/ui/app.js`, `src/reports/model.mjs`).
+2. **The contrast sentence read "4.5:1:1" and "1 piece of text are".** The check appended `:1` to a value that already ended in it, and did not singularise. Fixed in `src/checks/browser.mjs`.
+3. **A failed model download showed the browser's "Failed to fetch".** It now says the model could not be downloaded and nothing was kept (`browser-ai/main.js`).
+
+Each has a regression test. Several first-run failures during this pass were mistakes in the test script (a wrong endpoint, a missing same-origin header, a scroll that had not settled, a selector); each was re-run correctly and is not a product defect.
+
+### 24.3 Not testable here
+
+- A real model download, WebGPU, and the text-writing model.
+- A real OpenAI summary or voiceover, and real keyed sources (YouTube, GeoNames, FRED, BLS, Census keys): the harness leaves them off. Unit tests cover them.
+- The Video Outreach action, which appears only when the website published a business email; the fixture has none. Unit tests cover it.
+- The real Personalization modal, thumbnail designer, Video Pages, SmartSales and Video Outreach studios; a mock host stood in for them.
+- A real Clerk sign-in and the Netlify proxy, Docker, Beam, Safari, Firefox, and Word or PowerPoint in real Office (LibreOffice stood in).
+- Remotion's licence check, which needs `www.remotion.pro` (blocked here). The video still rendered.
+- The handoff leaves `website` and source links blank for pages that are not `https`, on purpose, so the local `http` fixtures show blanks there.

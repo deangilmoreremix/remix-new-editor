@@ -165,6 +165,21 @@ describe('the store and the routes', () => {
     assert.ok(prop.proposal.services.some((s) => s.name === 'Acme Growth Retainer'), 'the proposal offers the service under the name you chose');
     const sales = (await call('GET', `/api/jobs/${id}/sales-content.txt`)); if (sales.status === 200) assert.ok(sales.body.length > 100);
   });
+  it('a reworded title is shown, not just stored: the card heading and the reports name the new title and keep the old one', async () => {
+    const list = JSON.parse((await call('GET', `/api/jobs/${id}/recommendations/edit`)).body);
+    const keep = Object.fromEntries(list.items.filter((x) => x.edit.title || x.edit.action || x.edit.priority || x.edit.hidden).map((x) => [x.id, Object.fromEntries(Object.entries(x.edit).filter(([, v]) => v))]));
+    const target = list.items.find((x) => !keep[x.id] && x.title);
+    const post = await call('POST', `/api/jobs/${id}/recommendations/edit`, { body: { edits: { ...keep, [target.id]: { title: 'Our own headline for this finding' } } } });
+    assert.equal(post.status, 200);
+    const shown = JSON.parse((await call('GET', `/api/jobs/${id}`)).body).report;
+    const x = all(shown.recommendations).find((y) => y.id === target.id);
+    assert.equal(x.title, 'Our own headline for this finding'); assert.equal(x.original.title, target.title); assert.equal(x.edited, true);
+    const html = (await call('GET', `/api/jobs/${id}/reports/all.html`)).body;
+    assert.ok(html.includes('new title: “Our own headline for this finding”'), 'the report says what the title is now');
+    assert.ok(html.includes('original title') || html.includes(target.title.slice(0, 30)), 'and keeps the old one');
+    const ui = (await import('node:fs')).readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+    assert.ok(/x\.edited && x\.original && x\.original\.title \? h\('p', \{ class: 'rec-h' \}, x\.title\)/.test(ui), 'the card shows the edited title above the action');
+  });
   it('service names belong to the person, not to one audit, and never leak to someone else', async () => {
     const mine = store.servicePrefsGet('me'); assert.ok(Object.values(mine).some((p) => p.name === 'Acme Growth Retainer'));
     assert.deepEqual(store.servicePrefsGet('other'), {});

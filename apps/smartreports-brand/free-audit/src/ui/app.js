@@ -87,6 +87,7 @@
       return h('li', { class: 'rec' },
         h('div', null, h('span', { class: 'chip ' + (x.priority === 'high' ? 'high' : x.priority === 'medium' ? 'medium' : 'low') }, x.priority + ' priority'), ' ',
           h('span', { class: 'chip' }, 'impact ' + x.impact), ' ', h('span', { class: 'chip' }, 'effort ' + x.effort)),
+        x.edited && x.original && x.original.title ? h('p', { class: 'rec-h' }, x.title) : null,
         h('p', { class: 'rec-t' }, x.action, x.edited ? [' ', h('span', { class: 'chip edited' }, 'edited by you')] : null),
         x.edited && x.original ? h('p', { class: 'muted small' }, 'Original: ' + (x.original.action || x.original.title || '') + (x.original.priority ? ' (priority was ' + x.original.priority + ')' : '')) : null,
         h('p', { class: 'muted small' }, 'Service: ' + x.service + ' · ' + x.area),

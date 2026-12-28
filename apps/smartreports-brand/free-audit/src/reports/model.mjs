@@ -96,6 +96,7 @@ function checkBlocks(R, report, id, note) {
 const editedNote = (r) => {
   if (!r || !r.edited || !r.original) return '';
   const o = r.original; const bits = [];
+  if (o.title && r.title) bits.push(`new title: “${cut(r.title, 120)}”`);
   if (o.action) bits.push(`original wording: “${cut(o.action, 160)}”`); else if (o.title) bits.push(`original title: “${cut(o.title, 120)}”`);
   if (o.priority) bits.push(`priority changed from ${o.priority}`);
   return ` [Edited by you${bits.length ? `; ${bits.join('; ')}` : ''}]`;

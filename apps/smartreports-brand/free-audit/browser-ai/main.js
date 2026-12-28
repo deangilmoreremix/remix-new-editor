@@ -40,7 +40,14 @@ import { AiError, createRunner, detectHardware } from './core.mjs';
   function stop() { if (ctl) ctl.abort(); }
   function begin(label) { ctl = new AbortController(); st.busy = label; st.progress = null; st.text = ''; st.err = null; draw(); return ctl.signal; }
   function finish() { st.busy = null; st.progress = null; ctl = null; draw(); }
-  function fail(e) { st.err = e && e.code === 'ABORTED' ? 'Stopped. Nothing was kept from that run.' : (e && e.message) || 'That did not work.'; finish(); }
+  /** The browser's own wording for a network failure ("Failed to fetch") says nothing a person can act on. */
+  function plain(e) {
+    if (e && e.code === 'ABORTED') return 'Stopped. Nothing was kept from that run.';
+    var m = String((e && e.message) || '');
+    if (/^(failed to fetch|load failed|networkerror|network error|network request failed)/i.test(m)) return 'The model could not be downloaded. Check that its address can be reached from this device, then try again. Nothing was kept.';
+    return m || 'That did not work.';
+  }
+  function fail(e) { st.err = plain(e); finish(); }
   var onProgress = function (p) { st.progress = p; drawProgress(); };
 
   function runSentiment(model) {

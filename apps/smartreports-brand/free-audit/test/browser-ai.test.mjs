@@ -252,4 +252,12 @@ describe('the engine files', () => {
     assert.match(t, /resolve\/\$\{model\.revision\}/); assert.match(t, /env\.useWasmCache = false/); assert.match(t, /new URL\(wasmBase, self\.location\.href\)/); assert.match(t, /\^\[a-f0-9\]\{40\}\$/);
     assert.match(w, /resolve\/\$\{model\.revision\}/); assert.match(w, /model_lib: model\.lib/); assert.ok(!/https?:\/\/(?!\$)/.test(t.replace(/\/\/.*$/gm, '')) && !/https?:\/\/(?!\$)/.test(w.replace(/\/\/.*$/gm, '')), 'no address is written into either engine');
   });
+  it('a failed model download says what happened in plain words, not the browser\u2019s "Failed to fetch"', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../browser-ai/main.js', import.meta.url), 'utf8');
+    const m = /function plain\(e\) \{[\s\S]*?\n  \}\n/.exec(src); assert.ok(m, 'the page has one place that words errors');
+    const plain = new Function(`${m[0]}; return plain;`)();
+    assert.match(plain(new TypeError('Failed to fetch')), /could not be downloaded/); assert.match(plain(new Error('Load failed')), /could not be downloaded/);
+    assert.match(plain({ code: 'ABORTED' }), /Stopped\. Nothing was kept/); assert.equal(plain(new Error('That model is not on the list.')), 'That model is not on the list.'); assert.equal(plain(null), 'That did not work.');
+  });
 });

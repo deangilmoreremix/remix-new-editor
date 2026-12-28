@@ -95,7 +95,7 @@ export function mergeContrast(a, axe) {
   a.findings = a.findings.filter((x) => !/^Colour contrast and keyboard/.test(x.text));
   if (v) {
     const penalty = 9 * Math.min(3, 1 + Math.log2(v.count));
-    a.findings.splice(1, 0, f('fail', `Low colour contrast: ${v.count} piece${v.count > 1 ? 's' : ''} of text are hard to read against their background${v.sample && v.sample[0] && v.sample[0].ratio ? ` (for example ${Number(v.sample[0].ratio).toFixed(1)}:1 where ${v.sample[0].needs}:1 is needed)` : ''}.`, 'Darken the text or lighten the background until the contrast ratio is at least 4.5:1.', 2));
+    a.findings.splice(1, 0, f('fail', `Low colour contrast: ${v.count} piece${v.count > 1 ? 's' : ''} of text ${v.count > 1 ? 'are' : 'is'} hard to read against their background${v.sample && v.sample[0] && v.sample[0].ratio ? ` (for example ${Number(v.sample[0].ratio).toFixed(1)}:1 where ${String(v.sample[0].needs).replace(/:1$/, '')}:1 is needed)` : ''}.`, 'Darken the text or lighten the background until the contrast ratio is at least 4.5:1.', 2));
     a.score = a.score === null ? null : Math.max(0, Math.round(a.score - penalty));
     a.data.contrast = { failing: v.count, sample: v.sample || [] };
   } else {
