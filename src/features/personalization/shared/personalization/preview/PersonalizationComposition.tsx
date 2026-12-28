@@ -1216,7 +1216,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                         </div>
                       ) : null}
                       {/* Above its outline underlay (an absolutely positioned sibling paints over an unpositioned one, which hid multi-line text in the live view). */}
-                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(false)}</div>
+                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) || layer.typography?.background ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(false)}</div>
                     </TextOpacityGroup>
                   )
                 })()}
