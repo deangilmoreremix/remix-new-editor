@@ -16,8 +16,8 @@ function makeClient(_url, key, opts) {
   const sub = key === ANON && auth.startsWith('Bearer ') ? JSON.parse(Buffer.from(auth.slice(7).split('.')[1], 'base64url').toString()).sub : null;
   const service = key === SERVICE;
   const table = (name) => {
-    let rows = name === 'landing_pages' ? state.pages : name === 'video_leads' ? state.leads : name === 'landing_page_form_settings' ? state.settings : [];
-    const filters = []; let order = null; let max = 1e9; let mode = 'select';
+    const rows = name === 'landing_pages' ? state.pages : name === 'video_leads' ? state.leads : name === 'landing_page_form_settings' ? state.settings : [];
+    const filters = []; let order = null; let max = 1e9; 
     const q = {
       select() { return q; },
       eq(c, v) { filters.push((r) => r[c] === v); return q; },
@@ -38,7 +38,6 @@ function makeClient(_url, key, opts) {
       if (order) out = [...out].sort((a, b) => (a[order[0]] < b[order[0]] ? 1 : -1) * (order[1] ? -1 : 1));
       return out.slice(0, max);
     }
-    void mode;
     return q;
   };
   return { from: table, rpc: async () => ({ data: { allowed: true }, error: null }) };

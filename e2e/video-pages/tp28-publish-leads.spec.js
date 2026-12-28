@@ -1,4 +1,4 @@
-/* global document */
+/* global document, fetch */
 // Task 06 (publish, share, leads, booking, thank-you, unpublish) in real Chromium against STAND-INS (support/backend.js). The lead route is the stand-in
 // for supabase/functions/lead-capture built from the SAME helper module (logic.ts); the real handler is driven in src/test/lead-capture-handler.test.js.
 // NOT production verification: no real Supabase RLS, Netlify edge function, Clerk, Calendly or email.

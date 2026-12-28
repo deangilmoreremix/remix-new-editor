@@ -453,8 +453,6 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined}>
       {title ? <AccentText as="h2" className="pk-form-title" text={title} /> : null}
       {subtitle ? <p className="pk-form-sub">{t(subtitle)}</p> : null}
-      {/* hidden field for scripts (no name, so it is never part of the answers); a person never sees or fills it */}
-      <input type="text" data-pk-hp tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
       {o.pointer && !preview ? <PointerHint text={o.pointerText} seconds={o.pointerSeconds} /> : null}
       {advanced && steps.length > 1 ? <p className="pk-steps-progress" aria-live="polite">{`Step ${at + 1} of ${steps.length}`}</p> : null}
       {shown.map((f) => {
@@ -511,6 +509,8 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
         )}
       <p className="pk-status" role="status">{state.error}</p>
       {privacy || o.privacyLink ? <p className="pk-privacy">{privacy ? t(privacy) : null}{privacy && o.privacyLink ? ' ' : null}{o.privacyLink ? <a href={o.privacyLink} target="_blank" rel="noopener noreferrer">{o.privacyLinkText}</a> : null}</p> : null}
+      {/* hidden field for scripts (no name, so it is never part of the answers); a person never sees or fills it */}
+      <input type="text" data-pk-hp tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
     </form>
   );
 }
