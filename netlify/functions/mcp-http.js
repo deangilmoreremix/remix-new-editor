@@ -13,13 +13,15 @@ let catalog;
 const getCatalog = () => (catalog ||= createCatalog(catalogEntries, { endpointFixes }));
 
 /** Turn a gateway call into an in-process handler call and back, so the client needs no network. */
-export function inProcessFetch(gateway) {
+export function inProcessFetch(gateway, who) {
   return async (url, init = {}) => {
     const u = new URL(url);
     const headers = Object.fromEntries(Object.entries(init.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
     const out = await gateway({
       httpMethod: init.method || 'GET', path: u.pathname + u.search, queryStringParameters: Object.fromEntries(u.searchParams),
       headers, body: typeof init.body === 'string' ? init.body : undefined,
+      // The key was already resolved for this MCP request; the in-process gateway reuses it instead of a second lookup and decrypt.
+      mcpWho: who,
     });
     return { ok: out.statusCode < 400, status: out.statusCode, statusText: '', headers: { get: (n) => out.headers?.[n] ?? null }, text: async () => out.body ?? '' };
   };
@@ -37,10 +39,10 @@ export function createHttpHandler({ store = () => createSupabaseStore(), env = p
       return who ? { who, token } : null;
     },
     limit: applyLimit,
-    buildServer: ({ token }) => createBrandedServer({
+    buildServer: ({ token, who }) => createBrandedServer({
       brand: { ...brand, customTools },
       catalog: getCatalog(),
-      client: createGatewayClient({ gatewayUrl: 'http://gateway.internal/api/mcp-gateway', apiKey: token, brandName: brand.name, fetchImpl: inProcessFetch(gateway) }),
+      client: createGatewayClient({ gatewayUrl: 'http://gateway.internal/api/mcp-gateway', apiKey: token, brandName: brand.name, fetchImpl: inProcessFetch(gateway, who) }),
     }),
   });
 }

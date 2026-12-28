@@ -149,7 +149,7 @@ function upstreamError(res, data) {
 
 /**
  * What kind of thing a request does. Decided here from the route and the body, never from anything the caller says about itself.
- * Unknown studio actions default to 'write'; add an entry when a studio gains something that deletes or publishes.
+ * Unknown actions of a studio that has an action map default to 'destructive' (they need confirm), so a new action cannot slip in unclassified; add an entry when a studio gains something that deletes or publishes.
  */
 export function classifyRequest(route, method, input = {}) {
   if (route === '/balance' || route.startsWith('/result/') || route === '/estimate' || route.startsWith('/bridge/sessions') || route.startsWith('/bridge/result')) return { risk: 'read', label: route.split('/')[1] };
@@ -161,35 +161,35 @@ export function classifyRequest(route, method, input = {}) {
   }
   if (studio === 'pages') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(PAGE_ACTIONS, a) ? PAGE_ACTIONS[a] : 'write', label: `pages ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(PAGE_ACTIONS, a) ? PAGE_ACTIONS[a] : 'destructive', label: `pages ${a.slice(0, 20)}` };
   }
   if (studio === 'social') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(SOCIAL_ACTIONS, a) ? SOCIAL_ACTIONS[a] : 'write', label: `social ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(SOCIAL_ACTIONS, a) ? SOCIAL_ACTIONS[a] : 'destructive', label: `social ${a.slice(0, 20)}` };
   }
   if (studio === 'campaign') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(CAMPAIGN_ACTIONS, a) ? CAMPAIGN_ACTIONS[a] : 'write', label: `campaign ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(CAMPAIGN_ACTIONS, a) ? CAMPAIGN_ACTIONS[a] : 'destructive', label: `campaign ${a.slice(0, 20)}` };
   }
   if (studio === 'builders') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(BUILDER_ACTIONS, a) ? BUILDER_ACTIONS[a] : 'write', label: `builders ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(BUILDER_ACTIONS, a) ? BUILDER_ACTIONS[a] : 'destructive', label: `builders ${a.slice(0, 20)}` };
   }
   if (studio === 'photo') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(PHOTO_ACTIONS, a) ? PHOTO_ACTIONS[a] : 'write', label: `photo ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(PHOTO_ACTIONS, a) ? PHOTO_ACTIONS[a] : 'destructive', label: `photo ${a.slice(0, 20)}` };
   }
   if (studio === 'prompts') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(PROMPT_ACTIONS, a) ? PROMPT_ACTIONS[a] : 'write', label: `prompts ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(PROMPT_ACTIONS, a) ? PROMPT_ACTIONS[a] : 'destructive', label: `prompts ${a.slice(0, 20)}` };
   }
   if (studio === 'history') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(HISTORY_ACTIONS, a) ? HISTORY_ACTIONS[a] : 'write', label: `history ${a.slice(0, 20)}` };
+    return { risk: Object.hasOwn(HISTORY_ACTIONS, a) ? HISTORY_ACTIONS[a] : 'destructive', label: `history ${a.slice(0, 20)}` };
   }
   if (studio === 'director') {
     const a = String(input?.action || '');
-    return { risk: Object.hasOwn(DIRECTOR_ACTIONS, a) ? DIRECTOR_ACTIONS[a] : 'write', label: `director ${a.slice(0, 24)}` };
+    return { risk: Object.hasOwn(DIRECTOR_ACTIONS, a) ? DIRECTOR_ACTIONS[a] : 'destructive', label: `director ${a.slice(0, 24)}` };
   }
   if (route === '/raw') return { risk: 'write', label: 'raw' };
   if (studio) return { risk: 'write', label: studio };
@@ -198,10 +198,10 @@ export function classifyRequest(route, method, input = {}) {
   return { risk: 'write', label: route.slice(1, 40) };
 }
 
-export function createHandler({ store = () => createSupabaseStore(), studios = STUDIOS, env = process.env, governor = defaultGovernor(env), bridge = defaultBridge(env), limiter = defaultLimiter(env) } = {}) {
+export function createHandler({ pollLimiter = createRateLimiter({ store: createMemoryRateStore(), perMinute: Number(process.env.MCP_POLL_PER_MIN) || 600, brandName: BRAND }), store = () => createSupabaseStore(), studios = STUDIOS, env = process.env, governor = defaultGovernor(env), bridge = defaultBridge(env), limiter = defaultLimiter(env) } = {}) {
   return async function gateway(event) {
   let who;
-  try { who = await authenticate(event, { store, env }); } catch (err) {
+  try { who = event.mcpWho?.keys ? event.mcpWho : await authenticate(event, { store, env }); } catch (err) {
     console.error('[mcp-gateway] auth failed:', err?.message || 'error');
     return fail(503, `${BRAND} MCP access is temporarily unavailable.`);
   }
@@ -211,8 +211,10 @@ export function createHandler({ store = () => createSupabaseStore(), studios = S
   const route = String(event.path || '').split('?')[0].replace(/^.*\/(?:api\/mcp-gateway|mcp-gateway)/, '').replace(/\/+$/, '') || '/';
   const method = event.httpMethod;
   // Per-key request limit. Polling for a finished job is exempt: it is cheap and a long job would otherwise eat the allowance.
-  if (limiter && who.id && !(method === 'GET' && (route.startsWith('/result/') || route.startsWith('/bridge/result/')))) {
-    const verdict = await limiter.check(who.id);
+  const polling = method === 'GET' && (route.startsWith('/result/') || route.startsWith('/bridge/result/'));
+  if (limiter && who.id) {
+    // Polling has its own, much larger allowance (per instance): cheap, but not unlimited.
+    const verdict = await (polling ? pollLimiter : limiter).check(who.id);
     if (!verdict.ok) {
       const out = json(429, { error: { message: verdict.message, code: 'rate_limited' } });
       out.headers['Retry-After'] = String(verdict.retryAfter);
@@ -237,7 +239,11 @@ export function createHandler({ store = () => createSupabaseStore(), studios = S
     return fail(503, `${BRAND} MCP access is temporarily unavailable.`);
   }
   if (governor) {
-    const gate = await governor.check({ keyId: who.id, risk: cls.risk, confirm: input?.confirm === true, label: cls.label });
+    let gate;
+    try { gate = await governor.check({ keyId: who.id, risk: cls.risk, confirm: input?.confirm === true, label: cls.label }); } catch (err) {
+      console.error('[mcp-gateway] governor failed:', err?.message || 'error');
+      return fail(503, `${BRAND} MCP access is temporarily unavailable.`);
+    }
     if (!gate.ok) return json(gate.status, { error: { message: gate.message, code: gate.code } });
   } else if ((cls.risk === 'destructive' || cls.risk === 'publish') && input?.confirm !== true) {
     return json(409, { error: { message: `This would ${cls.risk === 'publish' ? 'publish or send' : 'delete or overwrite'} something. Nothing was done. Call again with confirm: true.`, code: 'confirm_required' } });

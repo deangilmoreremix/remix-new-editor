@@ -1,38 +1,60 @@
 // @vitest-environment node
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { createHistoryStudio, HISTORY_ACTIONS } from '../../netlify/functions/_shared/mcpHistory.js';
 import { classifyRequest } from '../../netlify/functions/mcp-gateway.js';
 import { customTools } from '../../mcp/tools.js';
 
-const env = { SUPABASE_URL: 'https://db.example.co' };
+const env = {};
 const who = { userId: 'user_owner' };
 const rows = [
-  { output_url: 'https://cdn.example.com/a.png', prompt: 'a', model_name: 'm', studio_type: 'image', generation_type: 'image', created_at: 't1' },
-  { output_url: 'https://cdn.example.com/b.mp4', prompt: 'b', model_name: 'v', studio_type: 'video', generation_type: 'video', created_at: 't2' },
+  { url: 'https://cdn.example.com/a.png', prompt: 'a', model: 'm', studio: 'image', type: 'image', created_at: 't1' },
+  { url: 'https://cdn.example.com/b.mp4', prompt: 'b', model: 'v', studio: 'video', type: 'video', created_at: 't2' },
 ];
-const ok = (data) => ({ ok: true, json: async () => data });
+// A fake query builder that records the filters and applies the owner and studio filters to a shared table.
+function fakeDb(table = rows.map((r) => ({ ...r, clerk_user_id: 'user_owner' })).concat([{ url: 'https://cdn.example.com/x.png', prompt: 'x', model: 'm', studio: 'image', type: 'image', created_at: 't0', clerk_user_id: 'user_victim' }])) {
+  const log = [];
+  const from = () => {
+    const f = []; let del = false;
+    const b = {
+      select() { return b; }, order() { return b; }, limit() { return b; },
+      delete() { del = true; return b; },
+      eq(k, v) { f.push([k, v]); log.push([k, v]); return b; },
+      then(res) {
+        const hit = table.filter((r) => f.every(([k, v]) => r[k] === v));
+        if (del) for (const r of hit) table.splice(table.indexOf(r), 1);
+        return Promise.resolve({ data: hit, error: null }).then(res);
+      },
+    };
+    return b;
+  };
+  return { db: { from }, log, table };
+}
 
 describe('history studio', () => {
   it('lists only the key owner\'s history, mapped and filterable', async () => {
-    const f = vi.fn(async () => ok({ data: rows }));
-    const r = await createHistoryStudio({ env, fetchImpl: f })({ action: 'list', studio: 'video', user_key: 'user_victim' }, who);
-    expect(JSON.parse(r.body).items).toEqual([{ url: rows[1].output_url, prompt: 'b', model: 'v', studio: 'video', type: 'video', created_at: 't2' }]);
-    expect(f.mock.calls[0][0]).toContain('user_key=user_owner');
-    expect(f.mock.calls[0][0]).not.toContain('victim');
+    const { db, log } = fakeDb();
+    const r = await createHistoryStudio({ env, db })({ action: 'list', studio: 'video', clerk_user_id: 'user_victim', user_key: 'user_victim' }, who);
+    expect(JSON.parse(r.body).items).toEqual([{ url: rows[1].url, prompt: 'b', model: 'v', studio: 'video', type: 'video', created_at: 't2' }]);
+    expect(log).toContainEqual(['clerk_user_id', 'user_owner']);
+    expect(log.some(([, v]) => v === 'user_victim')).toBe(false);
   });
-  it('deletes with the owner id, never one from the request, and only https links', async () => {
-    const f = vi.fn(async () => ok({ ok: true }));
-    const st = createHistoryStudio({ env, fetchImpl: f });
+  it('deletes only the owner\'s own row, only https links, and says when nothing matched', async () => {
+    const { db, table } = fakeDb();
+    const st = createHistoryStudio({ env, db });
     expect((await st({ action: 'delete', url: 'http://x.example/a.png' }, who)).statusCode).toBe(400);
-    const r = await st({ action: 'delete', url: 'https://cdn.example.com/a.png', user_key: 'user_victim' }, who);
+    // The victim's link is not removable by this owner.
+    expect((await st({ action: 'delete', url: 'https://cdn.example.com/x.png' }, who)).statusCode).toBe(404);
+    expect(table.some((r) => r.url === 'https://cdn.example.com/x.png')).toBe(true);
+    const r = await st({ action: 'delete', url: 'https://cdn.example.com/a.png' }, who);
     expect(r.statusCode).toBe(200);
-    expect(f.mock.calls[0][1].headers['x-user-key']).toBe('user_owner');
+    expect(JSON.parse(r.body).removed).toBe(1);
+    expect(table.some((r2) => r2.url === 'https://cdn.example.com/a.png')).toBe(false);
   });
   it('refuses without a signed-in key, unknown actions, and missing config', async () => {
-    const st = createHistoryStudio({ env, fetchImpl: vi.fn() });
+    const st = createHistoryStudio({ env, db: fakeDb().db });
     expect((await st({ action: 'list' }, { userId: 'byok' })).statusCode).toBe(401);
     expect((await st({ action: 'save' }, who)).statusCode).toBe(400);
-    expect((await createHistoryStudio({ env: {}, fetchImpl: vi.fn() })({ action: 'list' }, who)).statusCode).toBe(503);
+    expect((await createHistoryStudio({ env: {} })({ action: 'list' }, who)).statusCode).toBe(503);
   });
   it('classifies list as read and delete as destructive; tools exist with matching risk', () => {
     expect(HISTORY_ACTIONS).toEqual({ list: 'read', delete: 'destructive' });

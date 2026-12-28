@@ -42,3 +42,29 @@ describe('production fails closed', () => {
     expect(res.statusCode).toBe(401);
   });
 });
+
+describe('governor and polling', () => {
+  const store = () => ({ findByHash: async () => null });
+  it('an unlisted action of a studio with an action map needs confirm', async () => {
+    const { classifyRequest } = await import('../../netlify/functions/mcp-gateway.js');
+    for (const s of ['pages', 'social', 'campaign', 'builders', 'photo', 'prompts', 'history', 'director']) {
+      expect(classifyRequest(`/studio/${s}`, 'POST', { action: 'brand_new_action' }).risk, s).toBe('destructive');
+    }
+  });
+  it('a governor that throws gives a branded 503, not a raw 500', async () => {
+    const who = { id: 'k1', userId: 'u1', keys: { muapi: 'm', openai: null } };
+    const h = createHandler({ store, studios: { history: async () => ({ statusCode: 200, body: '{}' }) }, env: {}, limiter: null, governor: { check: async () => { throw new Error('db down'); }, record: async () => {} } });
+    const res = await h({ httpMethod: 'POST', path: '/api/mcp-gateway/studio/history', headers: {}, body: JSON.stringify({ action: 'delete', url: 'https://x.example/a.png', confirm: true }), mcpWho: who });
+    expect(res.statusCode).toBe(503);
+    expect(res.body).not.toMatch(/db down/);
+  });
+  it('polling has its own allowance instead of none', async () => {
+    const who = { id: 'k1', userId: 'u1', keys: { muapi: 'm', openai: null } };
+    const hits = [];
+    const mk = (name) => ({ check: async (id) => { hits.push(name); return { ok: true }; } });
+    const h = createHandler({ store, studios: {}, env: {}, governor: null, limiter: mk('main'), pollLimiter: mk('poll') });
+    await h({ httpMethod: 'GET', path: '/api/mcp-gateway/result/abc', headers: {}, mcpWho: who }).catch(() => {});
+    await h({ httpMethod: 'GET', path: '/api/mcp-gateway/balance', headers: {}, mcpWho: who }).catch(() => {});
+    expect(hits).toEqual(['poll', 'main']);
+  });
+});

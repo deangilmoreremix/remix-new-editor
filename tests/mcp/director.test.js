@@ -151,7 +151,7 @@ describe('safeguards', () => {
   it('the gateway classifies each action itself; deletes are destructive', () => {
     for (const [action, risk] of Object.entries(DIRECTOR_ACTIONS)) expect(classifyRequest('/studio/director', 'POST', { action }).risk, action).toBe(risk);
     for (const a of ['collection_delete', 'media_delete', 'session_delete']) expect(DIRECTOR_ACTIONS[a]).toBe('destructive');
-    expect(classifyRequest('/studio/director', 'POST', { action: 'nope' }).risk).toBe('write');
+    expect(classifyRequest('/studio/director', 'POST', { action: 'nope' }).risk).toBe('destructive');
   });
   it('tools declare the same risk and none is human-only', () => {
     const t = Object.fromEntries(customTools.filter((x) => x.name.startsWith('director_')).map((x) => [x.name, x]));

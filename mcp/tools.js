@@ -170,7 +170,7 @@ customTools.push(
   {
     name: 'leads_save',
     description: 'Save a business as a lead. `business` is a record from businesses_find (needs at least id and name).',
-    input: { business: z.record(z.any()).describe('A business record from businesses_find'), stage: z.enum(STAGES).optional(), notes: z.string().max(5000).optional() },
+    input: { business: z.record(z.string(), z.any()).describe('A business record from businesses_find'), stage: z.enum(STAGES).optional(), notes: z.string().max(5000).optional() },
     run: (a, client) => pz(client, 'POST', '/leads', { body: { business: a.business, stage: a.stage, notes: a.notes } }),
   },
   {

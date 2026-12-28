@@ -93,7 +93,7 @@ describe('video pages studio', () => {
 describe('safeguards for pages', () => {
   it('the gateway classifies each action itself', () => {
     for (const [action, risk] of Object.entries(PAGE_ACTIONS)) expect(classifyRequest('/studio/pages', 'POST', { action }).risk).toBe(risk);
-    expect(classifyRequest('/studio/pages', 'POST', { action: 'nope' }).risk).toBe('write');
+    expect(classifyRequest('/studio/pages', 'POST', { action: 'nope' }).risk).toBe('destructive');
   });
   it('the tools declare matching risk and no tool is human-only', () => {
     const t = Object.fromEntries(customTools.map((x) => [x.name, x]));
