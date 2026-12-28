@@ -312,6 +312,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     if (!n || !S.preview) return;
     const p = S.preview;
     n.textContent = `Preview as ${p.label}: ${p.applied.length ? `changed ${p.applied.join(', ')}` : 'nothing changed'}.${p.fallbacks.length ? ` Shows your standard page for: ${p.fallbacks.join(', ')}.` : ''} Your button links and videos are unchanged. Nothing is saved or sent.`;
+    try { n.scrollIntoView({ block: 'nearest' }); } catch { /* scrolling is a nicety */ }
   }
 
   function personalPage(i, items) {
