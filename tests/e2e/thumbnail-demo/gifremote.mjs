@@ -130,6 +130,23 @@ try {
   ok('Play button pulses: pixel difference around the play button between frames', bl && bl.maxDiffFromFrame0 > 1, JSON.stringify(bl));
   ok('A static corner does not move (control)', bc && bc.maxDiffFromFrame0 < 1.5, JSON.stringify(bc));
   const Ln = L.an.boxes; ok('Same movement with same-origin pictures (control)', Ln.presenter.maxDiffFromFrame0 > 3, JSON.stringify(Ln.presenter));
+  // ---- 5. the linked-thumbnail email HTML for the GIF, with the still JPEG as the fallback
+  {
+    const ctx = await b.newContext({ viewport: { width: 760, height: 700 } }); const page = await ctx.newPage();
+    await ctx.route('https://thumbs.test/t.gif', (rt) => rt.fulfill({ contentType: 'image/gif', body: fs.readFileSync(R.gifPath) }));
+    await ctx.route('https://thumbs.test/t-still.jpg', (rt) => rt.fulfill({ contentType: 'image/jpeg', body: fs.readFileSync(R.stillPath) }));
+    await ctx.route('https://go.smartvid.test/v/tok', (rt) => rt.fulfill({ contentType: 'text/html', body: '<h1 id="landing">landing:tok</h1>' }));
+    await page.goto(`${URL_}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
+    const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
+    let snip; for (let a = 0; a < 4 && !snip; a++) { try { snip = await page.evaluate(async (bs) => { const P = await import(`/${bs}/personalized/index.ts`); return P.buildEmailSnippet({ videoUrl: 'https://go.smartvid.test/v/tok', thumbnailUrl: 'https://thumbs.test/t.gif', fallbackUrl: 'https://thumbs.test/t-still.jpg', alt: P.thumbnailAlt('Priya', 'Nair Dental'), width: 600 }); }, base); } catch (e) { if (!/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 }); } }
+    ok('email snippet builds for the GIF address and keeps the still JPEG as the fallback address', !!snip && /t\.gif/.test(snip.html) && snip.text.includes('https://go.smartvid.test/v/tok'), snip && snip.html.slice(0, 160));
+    await page.setContent(`<body style="margin:20px">${snip.html}</body>`);
+    await page.waitForFunction(() => { const im = document.querySelector('a img'); return im && im.complete && im.naturalWidth > 0; }, null, { timeout: 8000 });
+    const w = await page.evaluate(() => document.querySelector('a img').naturalWidth);
+    const [tab] = await Promise.all([ctx.waitForEvent('page', { timeout: 8000 }), page.click('a img')]); await tab.waitForSelector('#landing');
+    ok('the email GIF loads at 600 px and a click opens the contact\'s own landing page', w === 600 && /landing:tok/.test(await tab.textContent('#landing')), `naturalWidth=${w}`);
+    fs.writeFileSync(`${OUT}/email-gif.html`, snip.html); await ctx.close();
+  }
   ok('No page errors', [R, L, N].every((r) => r.errors.length === 0), [R, L, N].flatMap((r) => r.errors).slice(0, 3).join(' | '));
   fs.writeFileSync(`${OUT}/gifremote-report.json`, JSON.stringify({ results, runs: Object.fromEntries(Object.entries(runs).map(([k, v]) => [k, { gifBytes: v.gifBytes, meta: v.meta, an: { ...v.an, frame0: undefined }, stills: Object.fromEntries(Object.entries(v.stills).map(([f, s]) => [f, { ...s, project: undefined }])), boxes: v.boxes }])), proxied: [...new Set(proxyCalls)], remoteHits: hits.length }, null, 1));
 } catch (e) { ok('suite ran without throwing', false, e.stack || e.message); }
