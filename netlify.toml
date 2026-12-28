@@ -45,7 +45,13 @@
 [[redirects]]
   from = "/api/smartreports/session"
   to = "/.netlify/functions/smartreports-session"
-  status = 200
+  force = true
+
+# SmartSales AI session: POST /api/smartsales/session → Netlify function that mints
+# a 60s SSO token and returns the Beam pod exchange URL.
+[[redirects]]
+  from = "/api/smartsales/session"
+  to = "/.netlify/functions/smartsales-session"
   force = true
 
 # Security headers
@@ -59,7 +65,7 @@
     # Next.js app. DENY blocked every embed and produced the browser
     # "This content is blocked" page on every deploy.
     # frame-src: allow the SmartReports iframe (Beam pod behind the smartreports stub).
-    Content-Security-Policy = "frame-ancestors 'self' https://smartvid.app https://www.smartvid.app https://ai-vfx.smartvid.app https://teal-puffpuff-ce9767.netlify.app; frame-src 'self' https://b6f1eeea-ce34-4200-a56d-b988b318bb38-3000.app.beam.cloud"
+    Content-Security-Policy = "frame-ancestors 'self' https://smartvid.app https://www.smartvid.app https://ai-vfx.smartvid.app https://teal-puffpuff-ce9767.netlify.app; frame-src 'self' https://b6f1eeea-ce34-4200-a56d-b988b318bb38-3000.app.beam.cloud https://9bd58132-7888-4ac4-96a4-bfd2286ca3f6-8080.app.beam.cloud"
     X-Content-Type-Options = "nosniff"
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
