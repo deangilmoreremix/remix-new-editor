@@ -11,7 +11,8 @@ const nameOf = (c) => [c?.firstName, c?.lastName].filter(Boolean).join(' ') || c
 /**
  * Prospects that did not finish, one entry per prospect (a prospect with both problems is one entry).
  * A website error only counts while the campaign uses website backgrounds.
- * @returns {{ contactId:string, name:string, kinds:('site'|'lipsync')[], reasons:string[] }[]}
+ * A greeting that could not be voiced (draft.voiceErrors, kept per prospect by the studio) counts too: that prospect hears the fallback greeting.
+ * @returns {{ contactId:string, name:string, kinds:('site'|'voice'|'lipsync')[], reasons:string[] }[]}
  */
 export function failedProspects(draft) {
   const byId = new Map();
@@ -29,6 +30,10 @@ export function failedProspects(draft) {
       if (err) add(c.id, nameOf(c), 'site', err);
     }
   }
+  const people = new Map((draft?.contacts || []).map((c) => [String(c.id), c]));
+  for (const [cid, err] of Object.entries(draft?.voiceErrors || {})) {
+    if (err && people.has(cid)) add(cid, nameOf(people.get(cid)), 'voice', err);
+  }
   for (const l of draft?.campaign?.links || []) {
     if (l?.lipsyncError) add(l.contactId, l.name || 'Prospect', 'lipsync', l.lipsyncError);
   }
@@ -37,7 +42,7 @@ export function failedProspects(draft) {
 
 /**
  * What trying this prospect again would do.
- * @returns {null | { contactId:string, name:string, kinds:string[], sites:string[], lipsync:boolean, only:string[] }}
+ * @returns {null | { contactId:string, name:string, kinds:string[], sites:string[], voice:boolean, lipsync:boolean, only:string[] }}
  *   null when the prospect has nothing to retry. `sites` are the website addresses (siteKey form) to capture again;
  *   `lipsync` is true only while lip-sync is switched on for the campaign.
  */
@@ -47,9 +52,24 @@ export function retryPlan(draft, contactId) {
   if (!failed) return null;
   const c = (draft.contacts || []).find((x) => String(x.id) === id);
   const sites = failed.kinds.includes('site') && c?.website ? [siteKey(c.website)] : [];
-  const lipsync = failed.kinds.includes('lipsync') && !!draft.voice?.lipsync;
-  if (!sites.length && !lipsync) return null;
-  return { contactId: id, name: failed.name, kinds: failed.kinds, sites, lipsync, only: [id] };
+  const voice = failed.kinds.includes('voice');
+  // A greeting that failed to voice never reached lip-sync, so making the voice again also makes the lip-sync that depends on it (paid, asked first).
+  const lipsync = (failed.kinds.includes('lipsync') || voice) && !!draft.voice?.lipsync;
+  if (!sites.length && !lipsync && !voice) return null;
+  return { contactId: id, name: failed.name, kinds: failed.kinds, sites, voice, lipsync, only: [id] };
+}
+
+/**
+ * Generate one prospect again even though nothing failed (their details, script or look changed). Everything already made is reused
+ * through the same caches as any other run, so this costs only what is genuinely new; the thumbnail is remade and the campaign is
+ * published again with every other prospect's greeting unchanged. null when the prospect is not in the campaign.
+ */
+export function regeneratePlan(draft, contactId) {
+  const id = String(contactId);
+  const c = (draft?.contacts || []).find((x) => String(x.id) === id);
+  if (!c) return null;
+  const personal = draft?.kind !== 'same';
+  return { contactId: id, name: nameOf(c), kinds: ['regenerate'], sites: c.website ? [siteKey(c.website)] : [], voice: personal, lipsync: personal && !!draft?.voice?.lipsync, only: [id] };
 }
 
 /**
@@ -74,10 +94,12 @@ export function mergeRetriedLinks(oldLinks, freshLinks, onlyIds) {
  * @param {{ lipsync:boolean, name:string }} plan
  * @param {{ voiceCached:boolean }} state  whether this prospect's greeting is already voiced (then no speech request is made)
  */
-export function retryCostMessage(plan, { voiceCached = true } = {}) {
-  if (!plan || (!plan.lipsync && voiceCached)) return null;
+export function retryCostMessage(plan, { voiceCached = true, lipsyncCached = false, localVoice = false, verb = 'Try' } = {}) {
+  const speech = !voiceCached && !localVoice;
+  const sync = !!plan?.lipsync && !lipsyncCached;
+  if (!plan || (!sync && !speech)) return null;
   const parts = [];
-  if (!voiceCached) parts.push('one paid speech request on your MuAPI key for the greeting');
-  if (plan.lipsync) parts.push('one paid lip-sync video request (about $0.05)');
-  return `Try ${plan.name} again? This makes ${parts.join(' and ')}. Nobody else is charged or changed. Continue?`;
+  if (speech) parts.push('one paid speech request on your MuAPI key for the greeting');
+  if (sync) parts.push('one paid lip-sync video request (about $0.05)');
+  return `${verb} ${plan.name} again? This makes ${parts.join(' and ')}. Nobody else is charged or changed. Continue?`;
 }

@@ -28,6 +28,7 @@ import { campaignReview, exceptionsCsv } from '../../lib/outreach/research/revie
 import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../lib/outreach/prospectPage.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
+import { createApprovedVarsCard } from './ApprovedVarsCard.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
 
 
@@ -69,6 +70,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   /** Fill EMPTY picture slots from the scan's own labels, for these prospects, when you ask. Returns how many pictures were suggested. */
   const prepareSlots = (ids) => { let n = 0; update((all) => { let cur = all; for (const id of ids) { const sug = suggestSlots(cur[String(id)], runner.profileOf(cur[String(id)])); for (const [k, url] of Object.entries(sug)) { cur = setOverride(cur, id, slotKey(k), url); n += 1; } } return cur; }); return n; };
   const profileOf = (id) => runner.profileOf(rec(id));
+  // VO-10: approve price, headline, call-to-action text, booking / purchase links, contact details and brand colour for pages and messages.
+  const varsCard = createApprovedVarsCard({ getDraft, persist, rerender, ui: { el, button, field, textInput }, profileOf, now });
   const setContact = (id, fn) => { draft().contacts = (draft().contacts || []).map((x) => (String(x.id) === String(id) ? fn(x) : x)); draft().campaign = null; persist(); rerender(); };
   const update = (fn) => { draft().research = fn(draft().research || {}); persist(); rerender(); };
   const scenesPanel = createScenesPanel({ getDraft, persist, rerender, ui, prepare: (ids) => prepareSlots(ids), valuesFor: (c) => sceneValuesFor(c), selected });
@@ -199,6 +202,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       ap.appendChild(wrap);
     }
     box.appendChild(ap);
+    const varsBox = varsCard.render(c); if (varsBox) box.appendChild(varsBox);
 
     // Contact details the research found. Empty fields can be filled; a field that already has a value is never replaced unless you choose to.
     const branches = branchChoices(p);
