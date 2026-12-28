@@ -76,8 +76,18 @@ const rows = fs.existsSync(report) && process.env.RESUME ? JSON.parse(fs.readFil
 const done = new Set(rows.map((r) => r.id))
 const KEEP = new Set((process.env.KEEP_IDS ?? '').split(',').filter(Boolean))
 const flush = () => fs.writeFileSync(report, JSON.stringify({ rows, errors: errors.slice(0, 30), external: [...external] }, null, 1))
+// Slice final32: BATCH (default 8, 0 = never) opens a FRESH export page, preview page and full-size preview page every BATCH ids. Both pages used to live for the whole
+// sweep, so state of an earlier id (a sandboxed preview frame that lags, fonts, canvas state, patched globals) could change a later id's picture (sweep-order
+// dependence of code-scroll and rui:variable-font-morph).
+const BATCH = Number(process.env.BATCH ?? 8); let sinceFresh = 0
+const freshPages = async () => { await exportPage.close({ runBeforeUnload: false }).catch(() => {}); await previewPage.close({ runBeforeUnload: false }).catch(() => {}); if (fullPg) { await fullPg.close({ runBeforeUnload: false }).catch(() => {}); fullPg = null } exportPage = await newPage('ml.html', { width: 1000, height: 1800 }); previewPage = await newPage('libprev.html', { width: 960, height: 540 }) }
 for (const id of IDS) {
   if (done.has(id)) continue
+  // FRESH_IDS (default rui:variable-font-morph): ids whose picture depends on the export runner's font registry (a FontFace registered by an earlier export, e.g. static
+  // Inter 400..700 from rui:feature-list, shadows the system Inter that a variable `wght` axis needs: 4-6 k px of weight difference). The runner iframe lives for the whole page.
+  const FRESH_IDS = (process.env.FRESH_IDS ?? 'rui:variable-font-morph').split(',').filter(Boolean)
+  if ((BATCH > 0 && sinceFresh >= BATCH) || (FRESH_IDS.includes(id) && sinceFresh > 0)) { await freshPages(); sinceFresh = 0 }
+  sinceFresh++
   const anim = { id: `la-${id.replace(/\W/g, '_')}`, blockId: id, placement: 'overlay', title: id, startFrame: 0, durationInFrames: 90, props: process.env.ANIM_PROPS ? JSON.parse(process.env.ANIM_PROPS) : {} }
   const row = { id, kind: id.startsWith('mg:') ? 'mg' : id.startsWith('rui:') ? 'rui' : id.startsWith('tpl:') ? 'tpl' : 'hf' }
   const safe = id.replace(/\W/g, '_')

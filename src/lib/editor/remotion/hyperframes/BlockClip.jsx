@@ -534,6 +534,21 @@ export async function withoutAncestorScale(el, fn) {
   try { return await fn(); } finally { for (const [n, v] of undo) n.style.transform = v; }
 }
 
+/**
+ * Slice final32: a block that builds itself in `document.fonts.ready.then(...)` (code-scroll: it measures `line.getBoundingClientRect()` and tweens the scroll by that
+ * distance) was measured AFTER `withoutAncestorScale` had given the Player's `scale(k)` back whenever a font was still loading when its script returned, so the
+ * scroll distance came out k times too short in the editor preview (export unaffected). Whether a font is still pending depends on what the preview frame
+ * loaded before (sweep-order dependence of code-scroll). The ancestors' transforms now stay suspended until `document.fonts.ready` has resolved (callbacks the
+ * block queued on that promise run before ours; bounded, like settleTimeline).
+ */
+export async function runScriptsAtUnitScale(el, run, { fontsMs = 3000, doc = typeof document !== 'undefined' ? document : null } = {}) {
+  return withoutAncestorScale(el, async () => {
+    const result = await run();
+    try { if (doc?.fonts?.ready) await Promise.race([doc.fonts.ready, new Promise((r) => setTimeout(r, fontsMs))]); } catch { /* ignore */ }
+    return result;
+  });
+}
+
 export function BlockClip({ name, width, height, overrides, expectedSha256, project }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -648,7 +663,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
           for (const j of jobs) {
             scope.store.__hyperframes = { getVariables: () => ({ ...j.vars }) };
             const cs = document.createElement('script'); (j.host || el).appendChild(cs); scope.store.__currentScript = cs; // inert stand-in so document.currentScript.closest(...) works
-            await withoutAncestorScale(el, () => runScripts(j.code, j.name, scope, j.cfg, base, name));
+            await runScriptsAtUnitScale(el, () => runScripts(j.code, j.name, scope, j.cfg, base, name));
           }
         } else report('refused', name, 'scripts not run: not in an opaque-origin sandbox');
         // a script may write its own text into an element the customer edited (e.g. a title taken from a theme object): the customer's text wins
