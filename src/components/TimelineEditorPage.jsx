@@ -7769,6 +7769,7 @@ export function TimelineEditorPage() {
     function openRecorderModal(state, showToast) {
       try {
         const modal = new RecorderModal({
+          studio: 'timeline',
           onComplete: (result) => {
             addVideoToTimeline(result, state);
           },

@@ -78,7 +78,7 @@
     "Browser check: Before you record, Sound check of your recording, Eye contact in your recording and What this browser can do.",
     "Transcript search (studio and prospect page), Speech model on this device (choose or Remove), Saved presets, Device presets, Portrait 4:5, Suggest best moments, Profile card looks.",
     "Recorder: Even out my voice, Camera quality, Float controls and Float over other windows; take length written into WebM files.",
-    "Research card on the Prospects step: read each prospect's website (one, selected or all), see every detail with the page it came from, and approve what is used",
+    "Research card on the Prospects step: read each prospect's website (one, selected or all), see every detail with the page it came from, and approve what is used. Choose the product or service a prospect's video is about to use its description, price and buy or booking link as it was published; look again at only the kinds of content you tick",
     "Brand details on the research card: colors, fonts seen, slogan, headline, description, social pages, a suggested tone and testimonials (a quote is unusable until you record permission). Refresh selected re-reads the site and lists what changed.\n\nA chosen color and picture apply to that prospect's thumbnail only, and approved facts show as notes in the recorder setup panel. A customer quote can go in your text once you tick permission and choose it (Use in my text). Withdrawing permission removes it. Each logo says what its file type can do.\n\nFonts every computer has (Arial, Georgia and similar) can be used on the thumbnail text. A custom font is shown by name but not used. Product picture and Service picture buttons put a picture the scan labeled that way behind the thumbnail bubble.\n\nA note under each prospect says which background they will get, including a failed capture.",
     "Pictures card (under the research card). For each prospect, choose an opening frame, closing frame, product, service or location picture, and their logo, from what the scan found.\n\nThey become clips in the video (a whole-screen scene or a corner picture for the seconds you set) and a logo overlay, filled per prospect from their own link. A prospect with no picture simply gets no clip.\n\nThe card also has page settings (brand color and logo, galleries, a background, an introduction, proposal and offer in your own words) and saved setups you can reuse. Other tools are Prepare pictures for the selected prospects and Preview all messages with what was left out.\n\nThere are also an introduction email and saved brand profiles. Find website helps for a prospect with none, and a branch picker serves multi-location businesses.",
     "Contact details found on a prospect's site can fill empty fields (never overwriting), with undo",
@@ -111,10 +111,14 @@
     "Campaign comparison: campaigns side by side with rates that need a real denominator; a winner is named only when each side has at least 10 prospects",
     "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
     "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labelled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected",
-    "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard; a recording stops safely, keeping what was recorded, when the browser runs low on storage; a speech-model download that did not finish is shown under \"Speech model on this device\" with Start over; a failed or cancelled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4)",
+    "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard; a recording stops safely, keeping what was recorded, when the browser runs low on storage; a speech-model download that did not finish is shown under \"Speech model on this device\" with Start over; a failed or cancelled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4); Stop always lets you start the export again; Download edited video only offers the video of the campaign and recording that is open",
     "Email kit: nine branded email templates, copy HTML, .html download and a mail-merge file, with no sending from our servers",
     "Domain health check (SPF, DKIM, DMARC, MX, website certificate, RDAP registration) and contact data quality check",
-    "Free AI (on this device) section for drafts, voiceover and captions in your browser"
+    "Free AI (on this device) section for drafts, voiceover and captions in your browser",
+    "Recorder microphone gain (-12 to +12 dB) with a limiter, and a Test my microphone that plays your original sound next to the cleaned-up one",
+    "Teleprompter script position (top, middle, bottom) and {{firstname}} / {{company}} filled in from a chosen prospect while you read; the presenter's shape, place, zoom and brightness are remembered",
+    "Only one recording at a time across tabs; an interrupted take is saved at once when the page is hidden, frozen or closed; Download uses the Save dialog where the browser has one",
+    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button"
   ],
   "featureExplanations": [
     {
@@ -505,7 +509,7 @@
     },
     {
       "feature": "Research card",
-      "explanation": "On Prospects, choose prospects (or Research all) and press Start. Each detail shows the page it came from. Nothing is used in a script, message, thumbnail or page until you approve or type it. Offers need an end date or a same-day confirmation. You can stop, resume or retry only the failed ones. Nothing is sent or paid for automatically."
+      "explanation": "On Prospects, choose prospects (or Research all) and press Start. Each detail shows the page it came from. Nothing is used in a script, message, thumbnail or page until you approve or type it. Offers need an end date or a same-day confirmation. You can stop, resume or retry only the failed ones. Under Approve, 'The product this video is about' and 'The service this video is about' let you choose one item the site listed. Choosing it approves it with the description, price (as printed) and buy or booking link its own page published, and adds the tokens {{productDescription}}, {{productPrice}}, {{productLink}}, {{serviceDescription}}, {{servicePrice}} and {{bookingLink}} (script templates 'Chosen product' and 'Chosen service' use them). A detail the page did not publish is left out and the reason is shown; a price read more than a day ago is left out unless you type it; if a later read finds a different price or link it is shown and not applied until you choose the item again. 'Look again at only some kinds of content' re-reads the site for the kinds you tick (products, offers, testimonials and so on) and keeps everything else, your approvals and your typed values. Nothing is sent or paid for automatically."
     },
     {
       "feature": "Keep my face in the frame",
@@ -571,14 +575,14 @@
     },
     {
       "feature": "Free local voice",
-      "explanation": "On the Voice step choose Free local voice. Pick a voice and a speed (0.6x to 1.5x). 'Add a line' puts a ready-made sentence into the greeting for the prospect's name, business, location, product, service, offer or call to action; a prospect who has no value for a line does not hear that line (nothing is made up). 'How to say words' takes one respelling per line, such as 'Nguyen = win', for the whole campaign, and a second box for just the prospect being previewed, which wins. 'Change one part of this greeting' speaks the greeting a sentence at a time so you can speak one sentence again and keep the others. Generate voices every prospect on your computer: repeated names are voiced once, greetings made before (same words, voice and speed) are reused, a failed prospect is tried again once, and Stop ends the run. Prospects that still failed hear the fallback greeting; Generate again retries only them.",
+      "explanation": "On the Voice step choose Free local voice. Pick a voice and a speed (0.6x to 1.5x). 'Add a line' puts a ready-made sentence into the greeting for the prospect's name, business, location, product, service, offer or call to action; a prospect who has no value for a line does not hear that line (nothing is made up). 'How to say words' takes one respelling per line, such as 'Nguyen = win', for the whole campaign, and a second box for just the prospect being previewed, which wins. 'Change one part of this greeting' speaks the greeting a sentence at a time so you can speak one sentence again and keep the others. Generate voices every prospect on your computer: repeated names are voiced once, greetings made before (same words, voice and speed) are reused, a failed prospect is tried again once, and Stop ends the run. Prospects that still failed hear the fallback greeting; Generate again retries only them. While the model downloads or loads, the panel shows a progress bar with sizes, and Stop works at once, even during the first download (what was partly downloaded is discarded). A greeting that could not be uploaded is never published as a temporary link: that prospect is reported as failed and is voiced again on retry. The model is unloaded from memory after a batch and after two idle minutes (the saved copy stays, so the next use does not download again), and a long script is spoken sentence by sentence.",
       "whyToUse": "Voice every prospect without credits and without sending their names to a speech service.",
       "inputRequired": "A computer with WebAssembly; about 93 MB for the one-time download.",
       "restrictions": "English only (other languages need your cloned or stock voice). No voice cloning. Old or low-memory devices can be slow, and the studio says so. Respellings are what you type; they are not guessed."
     },
     {
       "feature": "Write with a model on this device",
-      "explanation": "In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for (their approved research facts are listed, and anything not approved is named as left out), type what you want to say, pick the kind of text and press Write. The first time you need to download the model (SmolLM2 360M Instruct, Apache-2.0 licence): the size is shown first (about 277 MB with WebGPU, about 392 MB without), then a progress bar and a Cancel button while it downloads. It is kept in this browser; 'Delete the model from this device' removes it. Writing runs on your computer, sends your facts and notes nowhere and uses no credits. The draft appears in a box with a note listing every number, price, name, place or claim that is not in your facts. If anything is listed you must tick that you checked it before 'Use this draft' turns on. Nothing is applied or sent until you press Use this draft. On a device without WebGPU, with little memory or without browser storage, the same panel writes from the built-in templates instead and says so (you can choose 'Try the model anyway'). Chapters and the summary are written from your captions, and a chapter time the model makes up is dropped."
+      "explanation": "In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for (their approved research facts are listed, and anything not approved is named as left out), type what you want to say, pick the kind of text (including a product or service promotion script), optionally describe the tone of voice, and press Write. The first time you need to download the model (SmolLM2 360M Instruct, Apache-2.0 licence): the size is shown first (about 262 MB on a graphics adapter that supports 16-bit shaders, about 372 MB otherwise), then a progress bar and a Cancel button while it downloads. It is kept in this browser; 'Delete the model from this device' removes it. Writing runs on your computer, sends your facts and notes nowhere and uses no credits. The draft appears in a box with a note listing every number, price, name, place or claim that is not in your facts. If anything is listed you must tick that you checked it before 'Use this draft' turns on. Write again gives different wording, Free memory unloads the model without deleting it, and 'Hear it with the free local voice' sends a script to the free local voice. A greeting or call to action that is too long is shortened at a whole sentence or word, and the page says so. Nothing is applied or sent until you press Use this draft. On a device without WebGPU (or whose graphics adapter lacks 16-bit shaders), with little memory or without browser storage, the same panel writes from the built-in templates instead and says so (you can choose 'Try the model anyway'). Chapters and the summary are written from your captions, and a chapter time the model makes up is dropped."
     },
     {
       "feature": "Engagement report",
@@ -618,6 +622,11 @@
       "whyToUse": "Draft email copy and captions without a hosted AI.",
       "inputRequired": "A device able to run the model, for model-based output.",
       "restrictions": "Drafts need review. Falls back to built-in rules if the model cannot run."
+    },
+    {
+      "feature": "Recording and editing extras",
+      "explanation": "In the recorder's Settings, Microphone gain turns a quiet microphone up (a limiter stops loud moments clipping). Test my microphone records you twice at once and plays the original next to the version with your switches on. In the Script panel choose where the script sits and, if it uses {{firstname}} or {{company}}, pick which prospect fills it in while you read. Only one recording runs at a time across your tabs (this needs a browser with Web Locks, such as Chrome or Edge; without it each tab can record), and if the page is hidden or closed mid-take what is recorded so far is saved for recovery. A Screen + Camera take that was interrupted is recovered as the combined recording, and only one window can recover or discard a given unfinished take. The presenter window's shape and place are remembered per studio. In the editor, Undo and Redo step through your edits (the recording is never changed), Audio > Voiceovers places a recorded file or a typed line spoken by the free local voice at the playhead (when parts are re-ordered or a freeze frame is added, the voiceover is mixed in after that step so it plays in one piece), Cut > Video details shows the codec, size and frame rate, and the Export tab sets format (MP4 or WebM), 720p or 1080p and 24, 30 or 60 frames a second, with a size estimate and storage warnings. Download edited video saves the result to your device.",
+      "whyToUse": "Get a clean, correctly-sized video without leaving the browser or paying for AI credits."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -737,7 +746,8 @@
     "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
     "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
-    "The email kit does not send mail; the domain health check shows readiness, not inbox placement."
+    "The email kit does not send mail; the domain health check shows readiness, not inbox placement.",
+    "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once."
   ],
   "limitationDetails": [
     {
@@ -969,7 +979,14 @@
     "src/lib/emailMarketing/emailTemplates.ts",
     "src/lib/emailMarketing/domainCheck.ts",
     "src/lib/emailMarketing/contactQuality.ts",
-    "src/components/freeAI/FreeAiPanel.tsx"
+    "src/components/freeAI/FreeAiPanel.tsx",
+    "src/lib/recorder/gainStream.js",
+    "src/lib/recorder/micChain.js",
+    "src/lib/recorder/saveFile.js",
+    "src/lib/outreach/exportPlan.js",
+    "src/lib/outreach/editHistory.js",
+    "src/lib/outreach/audioInserts.js",
+    "src/lib/outreach/mediaDetails.js"
   ],
   "verification": {
     "status": "code-review",

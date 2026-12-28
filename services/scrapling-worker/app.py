@@ -33,16 +33,18 @@ from schemas import (
     DiscoveredAsset,
     BusinessProfile,
     BrandProfile,
+    JobUsage,
 )
 from crawler import ScraplingCrawler, CrawlConfig, CrawlResult
 from security import SSRFError, validate_url
 import durable_checkpoint
+import result_cache
 
 # What is deployed. WORKER_VERSION changes when the worker's contract changes; the build id comes from the deploy
 # (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
-WORKER_VERSION = "2026.12.21"
+WORKER_VERSION = "2026.12.28"
 # What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
-WORKER_FEATURES = ("usage", "job_usage", "microdata_facts", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds")
+WORKER_FEATURES = ("usage", "job_usage", "microdata_facts", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds", "site_signals", "challenge_detection", "unanswered_questions", "provenance", "result_cache", "host_throttle", "progress_state", "browser_limit")
 
 
 def _stamp() -> dict:
@@ -206,6 +208,14 @@ async def require_service_token(x_internal_service_token: str = Header(default="
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 
+def _usage_of(crawler) -> dict:
+    """What a crawl has used so far (pages read, bytes, seconds, mode). Accounting must never fail a crawl, so any problem reads as nothing."""
+    try:
+        return crawler.usage_snapshot()
+    except Exception:
+        return {}
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs(), **build_info()}
@@ -234,6 +244,13 @@ async def discover(req: DiscoverAssetsRequest):
     if isinstance(alias_record, dict) and isinstance(alias_record.get("alias_of"), str) and alias_record["alias_of"]:
         checkpoint_key = alias_record["alias_of"]
 
+    # A finished result for this same crawl key that is still fresh is served without touching the site (result_cache.py). Looked up here,
+    # with the other awaits, for the same reason as the checkpoint lookup above. A request that sets cache_reuse=false always reads the site.
+    key = crawl_key(req)
+    cached = None
+    if req.cache_reuse and job_id not in JOBS and _running_owner(key) is None:
+        cached = await asyncio.to_thread(result_cache.get, key)
+
     # Idempotency: same job id returns existing job.
     if job_id in JOBS:
         existing = JOBS[job_id]
@@ -244,8 +261,15 @@ async def discover(req: DiscoverAssetsRequest):
             error=existing.get("error"),
         )
 
+    if cached is not None:
+        served = {**cached, "job_id": job_id}
+        JOBS[job_id] = {"status": "complete", "progress": 1.0, "pages_discovered": cached.get("pages_crawled", 0), "pages_completed": cached.get("pages_crawled", 0),
+                        "result": served, "error": None, "created_at": time.time(), "partial_results": False, "cache_hit": True}
+        USAGE["cache_hits"] = USAGE.get("cache_hits", 0) + 1
+        return JobStatusResponse(job_id=job_id, status="complete", progress=1.0, pages_discovered=cached.get("pages_crawled", 0),
+                                 pages_completed=cached.get("pages_crawled", 0), result=served)
+
     # The same site is already being read the same way: share that crawl. Costs no slot and no extra requests to the site.
-    key = crawl_key(req)
     owner = _running_owner(key)
     if owner is not None:
         ALIASES[job_id] = owner
@@ -299,6 +323,7 @@ async def discover(req: DiscoverAssetsRequest):
         "result": None,
         "error": None,
         "created_at": time.time(),
+        "cache_key": key,
     }
 
     # Run crawl in background.
@@ -348,8 +373,8 @@ async def discover_status(job_id: str):
         checkpoint_available=job.get("checkpoint_available", False),
         result=job.get("result"),
         error=job.get("error"),
+        usage=(job.get("result") or {}).get("usage") or job.get("usage"),
         shared_crawl=shared,
-        usage=job.get("usage"),
     )
 
 
@@ -410,7 +435,7 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["pages_completed"] = partial.pages_crawled
         job["progress"] = round(min(0.95, partial.pages_crawled / max(budget, job["pages_discovered"])), 3)
         job["partial_results"] = True
-        job["usage"] = crawler.usage_snapshot()
+        job["usage"] = _usage_of(crawler) or None
         job["checkpoint_available"] = durable_checkpoint.is_configured()
         job["result"] = DiscoveryResponse(
             job_id=job_id,
@@ -435,6 +460,7 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             result = await asyncio.wait_for(crawler.crawl(website_url, job_id=getattr(crawler.config, "job_id", None) or job_id), timeout=max_job_seconds())
         except asyncio.TimeoutError:
             crawler.cancel()
+            getattr(crawler, "save_terminal", lambda _s: None)("timed_out")  # the Supabase progress row says so too, not only this process's memory
             USAGE["jobs_timed_out"] += 1
             # A crawl can time out before the first progress update, so there may be nothing stored yet. The stored result is
             # read back as a full DiscoveryResponse, so it always carries the required fields.
@@ -462,7 +488,19 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             duration_ms=result.duration_ms or elapsed_ms,
             cache_hit=result.cache_hit,
             error=result.error,
+            blocked_reason=result.blocked_reason,
+            usage=JobUsage(
+                pages_crawled=result.pages_crawled,
+                bytes_fetched=result.bytes_fetched,
+                duration_ms=result.duration_ms or elapsed_ms,
+                pages_blocked=result.pages_blocked,
+                **{k: v for k, v in _usage_of(crawler).items() if k in ("pages_fetched", "elapsed_seconds", "mode")},
+            ),
         )
+
+        if response.status == "complete" and job["status"] != "cancelled" and job.get("cache_key") is not None:
+            # Stored before the job reads "complete", so a client that sees it finish can already be served from the cache.
+            await asyncio.to_thread(result_cache.put, job["cache_key"], website_url, response.model_dump())
 
         if job["status"] != "cancelled":  # keep an accepted cancellation; the partial result is still stored
             job["status"] = response.status
@@ -481,13 +519,11 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["busy_seconds"] = round(time.monotonic() - start, 1)
         USAGE["busy_seconds"] = round(USAGE["busy_seconds"] + (time.monotonic() - start), 1)
         USAGE["pages_crawled"] += int(job.get("pages_completed") or 0)
-        try:
-            final = crawler.usage_snapshot()
+        final = _usage_of(crawler)
+        if final:
             job["usage"] = final
             USAGE["pages_fetched"] += final["pages_fetched"]
             USAGE["bytes_fetched"] += final["bytes_fetched"]
-        except Exception:  # accounting must never fail a crawl
-            pass
         CRAWLERS.pop(job_id, None)
 
 

@@ -12,6 +12,7 @@ import { KokoroTTS, env } from 'kokoro-js';
 import ortMjs from '../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url';
 import ortWasm from '../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url';
 import { LOCAL_MODELS } from './modelRegistry.js';
+import { chunkText, concatSamples, encodeWav } from '../../../cinegen/lib/local-ai/wav';
 
 env.wasmPaths = { mjs: new URL(ortMjs, self.location.href).href, wasm: new URL(ortWasm, self.location.href).href };
 
@@ -54,21 +55,32 @@ self.onmessage = async ({ data }) => {
     if (task !== 'speak') throw new Error(`Unknown task: ${task}`);
     const text = String(input.text || '').trim();
     if (!text) throw new Error('Nothing to say');
-    const speak = () => tts.generate(text, { voice: input.voice || 'af_heart', speed: Number(input.speed) || 1 });
-    let audio; let fellBack = false;
+    // kokoro-js cuts what it is given at about 510 phoneme tokens (a few sentences) without saying so, so a long script is spoken sentence by sentence
+    // and joined (the same split the in-page engine uses, cinegen audio-runtime kokoroRuntime).
+    const voice = input.voice || 'af_heart'; const speed = Number(input.speed) || 1;
+    const parts = chunkText(text); let fellBack = false;
+    const speakAll = async () => {
+      const out = []; let rate = 24000;
+      for (const [i, part] of parts.entries()) {
+        self.postMessage({ id, type: 'progress', stage: 'speak', model: 'kokoro', progress: i / parts.length, message: `Speaking part ${i + 1} of ${parts.length}` });
+        const a = await tts.generate(part, { voice, speed });
+        rate = a.sampling_rate; out.push(a.audio, new Float32Array(Math.round(rate * 0.12)));
+      }
+      return { samples: concatSamples(out), rate };
+    };
+    let spoken;
     try {
       if (simulateLoss) { simulateLoss = false; throw new Error('GPUDevice was lost (simulated for the recovery check)'); }
-      audio = await speak();
+      spoken = await speakAll();
     } catch (err) {
       // A lost WebGPU device cannot be reused: reload on WASM and say so, instead of failing the job.
       if (!DEVICE_LOSS.test(String(err?.message || err))) throw err;
       forceWasm = true; fellBack = true;
       self.postMessage({ id, type: 'progress', stage: 'fallback', model: 'kokoro', progress: 0, message: 'The GPU stopped, continuing on WASM' });
       ({ tts, device, dtype } = await load(id, input.quant));
-      audio = await speak();
+      spoken = await speakAll();
     }
-    const wav = audio.toBlob();
-    self.postMessage({ id, type: 'done', result: { wav, duration: audio.audio.length / audio.sampling_rate, device, dtype, fellBack } });
+    self.postMessage({ id, type: 'done', result: { wav: encodeWav(spoken.samples, spoken.rate), duration: spoken.samples.length / spoken.rate, device, dtype, fellBack } });
   } catch (err) {
     self.postMessage({ id, type: 'error', message: String(err?.message || err) });
   }

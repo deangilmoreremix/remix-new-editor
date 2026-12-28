@@ -363,7 +363,7 @@
     },
     {
       "feature": "AI Assistant chat",
-      "explanation": "The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it. Then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter, or the send button. It can look at your project and propose edits such as trimming, reordering and adding titles. You approve or undo each change. When your question matches one of the feature demos (for example lower thirds or captions), a short silent demo clip appears under the answer: press play, or use the clip's controls. The clip stays paused and loads only when you play it.",
+      "explanation": "The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it. Then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter, or the send button. It can look at your project and propose edits such as trimming, reordering and adding titles. You approve or undo each change. When your question matches one of the feature demos (for example lower thirds or captions), a short demo clip appears under the answer (most are silent with on-screen captions; some include a voice-over): press play, or use the clip's controls. The clip stays paused and loads only when you play it.",
       "whyToUse": "Get editing help in plain words without hunting through panels.",
       "inputRequired": "A message; an OpenAI key.",
       "restrictions": "Uses your own OpenAI key. Until you add it in Settings the send button stays disabled and the drawer tells you to add your OpenAI key."

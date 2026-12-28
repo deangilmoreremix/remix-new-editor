@@ -331,6 +331,7 @@ async function openTemplateBrowser(clip, state, showToast) {
 async function openVideoRecorder(state, showToast) {
   try {
     const modal = new RecorderModal({
+      studio: 'editor',
       onComplete: (videoUrl) => {
         addVideoToTimeline({ src: videoUrl, name: 'Recorded Video' }, state);
       }

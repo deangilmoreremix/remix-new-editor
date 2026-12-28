@@ -83,3 +83,40 @@ export function layoutBox(l, width, height) {
   const size = Math.round(c.size * width);
   return { size, left: Math.round(c.left * width), bottom: Math.round(c.bottom * height) };
 }
+
+/**
+ * The look of the presenter window in the live preview, in `cqw` units (1% of the preview's width), so it is the same
+ * proportion of the frame as in the finished video (composeBoth.jsx draws a border of max(3 px, 2% of the window) and a
+ * soft shadow on a 1920-px frame). The preview box must be a size container (`container-type: inline-size`).
+ */
+export function presenterFrameCss(shape, layout, aspect = 16 / 9) {
+  const l = clampLayout(layout, aspect);
+  const radius = shapeRadius(shape, 100);
+  return {
+    left: `${(l.left * 100).toFixed(2)}%`,
+    bottom: `${(l.bottom * 100).toFixed(2)}%`,
+    width: `${(l.size * 100).toFixed(2)}%`,
+    borderRadius: typeof radius === 'string' ? radius : `${radius}%`,
+    border: `max(${(3 / 19.2).toFixed(3)}cqw, ${(l.size * 2).toFixed(3)}cqw) solid #fff`,
+    boxShadow: `0 ${(8 / 19.2).toFixed(3)}cqw ${(30 / 19.2).toFixed(3)}cqw rgba(0,0,0,.45)`,
+  };
+}
+
+const PRESENTER_KEY = 'recorder-presenter';
+// The recorder opens from several studios. Each studio keeps its own place and shape (`recorder-presenter:<studio>`), so moving the
+// window in one does not move it in another. The older shared key is only READ (never changed or deleted) as the starting point of a studio
+// that has not saved its own yet, so nothing a person already set is lost.
+const keyFor = (studio) => (studio ? `${PRESENTER_KEY}:${String(studio).replace(/[^\w-]/g, '').slice(0, 40)}` : PRESENTER_KEY);
+
+/** The shape and place of the presenter window you last used (in this studio), so the next take starts there. */
+export function loadPresenter(storage = globalThis.localStorage, aspect = 16 / 9, studio = '') {
+  try {
+    const own = studio ? storage?.getItem(keyFor(studio)) : null;
+    const p = JSON.parse(own || storage?.getItem(PRESENTER_KEY) || '{}');
+    return { shape: shapeId(p.shape), layout: clampLayout(p.layout || presetLayout('bottom-left', DEFAULT_SIZE, aspect), aspect) };
+  } catch { return { shape: 'circle', layout: presetLayout('bottom-left', DEFAULT_SIZE, aspect) }; }
+}
+
+export function savePresenter({ shape, layout }, storage = globalThis.localStorage, studio = '') {
+  try { storage?.setItem(keyFor(studio), JSON.stringify({ shape: shapeId(shape), layout: clampLayout(layout) })); } catch { /* blocked */ }
+}

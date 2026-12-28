@@ -79,6 +79,20 @@ export function probeDevice(g = globalThis) {
   };
 }
 
+/**
+ * probeDevice() plus the two facts a sync check cannot know: whether a real GPU adapter exists (`navigator.gpu` is present in
+ * browsers that have no usable GPU, and then the voice runs on the processor) and whether the model runtime can start.
+ * It uses the same detector the model manager uses to pick WebGPU or WASM (audio-runtime.detectCapability).
+ */
+export async function probeDeviceAsync(g = globalThis, detect = null) {
+  const probe = probeDevice(g);
+  try {
+    const d = detect || (await import('../../cinegen/lib/local-ai/audio-runtime')).detectCapability;
+    const cap = await d();
+    return { ...probe, webGpu: !!cap.webgpu, webAssembly: !!cap.wasm };
+  } catch { return probe; }
+}
+
 // ---------------------------------------------------------------- respellings (pronunciation overrides)
 
 const RESPELL_MAX_WORD = 60;
@@ -263,6 +277,50 @@ export function clearLocalGreetings(draft) {
   return removed;
 }
 
+// ---------------------------------------------------------------- live status (download, load, speaking)
+
+const IDLE = Object.freeze({ phase: 'idle', message: '', fraction: 0, device: '' });
+let liveStatus = IDLE;
+let activeEngine = null;
+let activeRuns = 0;
+const statusListeners = new Set();
+function setStatus(next) { liveStatus = Object.freeze({ ...liveStatus, ...next }); for (const f of [...statusListeners]) f(liveStatus); }
+
+/** What the local voice is doing now: { phase: 'idle' | 'downloading' | 'loading' | 'speaking', message, fraction (0-1), device }. */
+export const localVoiceStatus = () => liveStatus;
+/** Subscribe to status changes; returns the unsubscribe function. */
+export function onLocalVoiceStatus(fn) { statusListeners.add(fn); return () => { statusListeners.delete(fn); }; }
+/** Stop whatever the local voice is doing (a model download, a load or a sentence being spoken). A no-op when idle. */
+export function cancelLocalVoice() { activeEngine?.cancelAll(); }
+
+/** Explains a failed download in words a person can act on (the browser's own messages are "Failed to fetch", "Load failed", "NetworkError ..."). */
+export function friendlyVoiceError(e) {
+  const msg = String(e?.message || e || '');
+  if (/failed to fetch|networkerror|load failed|network request failed|err_|connection/i.test(msg)) return Object.assign(new Error('The voice model could not be downloaded. Check your connection and try again: what was already downloaded is kept.'), { cause: e });
+  if (/\b429\b|too many requests|rate limit/i.test(msg)) return Object.assign(new Error('The model host is busy right now (too many requests). Wait a minute and try again.'), { cause: e });
+  if (/quotaexceeded|quota/i.test(msg) && !/Not enough browser storage/.test(msg)) return Object.assign(new Error('This browser has no room to keep the voice model. Free some disk space or remove other site data, then try again.'), { cause: e });
+  return e;
+}
+
+// The loaded model keeps a few hundred MB of memory. After a while without use it is released; the downloaded files stay, so the next use only loads them.
+export const IDLE_RELEASE_MS = 120_000;
+let idleTimer = null;
+const scheduleRelease = (eng, ms) => { clearTimeout(idleTimer); if (typeof eng?.release === 'function' && ms > 0) idleTimer = setTimeout(() => { eng.release().catch(() => {}); }, ms); };
+/** Free the loaded voice model now (files stay on disk). Safe to call at any time: nothing happens while a voice is being made. */
+export async function releaseLocalVoice(engine) {
+  clearTimeout(idleTimer);
+  const eng = engine || activeEngine || lastEngine;
+  return eng?.release ? eng.release() : false;
+}
+let lastEngine = null;
+
+/** The status line for a model state (what AudioModelManager reports while it downloads or loads). */
+export function statusFromModelState(st) {
+  if (!st || st.status !== 'downloading') return null;
+  const loading = /^Loading/i.test(st.message || '');
+  return { phase: loading ? 'loading' : 'downloading', message: st.message || '', fraction: Number(st.progress) || 0, device: st.device || '' };
+}
+
 // ---------------------------------------------------------------- speaking
 
 /**
@@ -272,20 +330,31 @@ export function clearLocalGreetings(draft) {
 export async function speakLocal({ text, voice, speed }, { signal, engine, confirmDownload } = {}) {
   if (signal?.aborted) throw abortError();
   const eng = engine || await (await import('../editor/agent/localSpeech.js')).getLocalVoiceEngine();
+  lastEngine = eng; clearTimeout(idleTimer);
   if (!eng.modelState().consent) {
     const ask = confirmDownload || (({ sizeMB }) => (typeof globalThis.confirm === 'function' && globalThis.confirm(`${sizeNote()}\n\nDownload the ${sizeMB} MB voice model now?`)));
     if (!(await ask({ sizeMB: LOCAL_MODEL.sizeMB }))) throw Object.assign(new Error('The voice model was not downloaded. Pick another voice or try again.'), { name: 'AbortError' });
   }
   const onAbort = () => eng.cancelAll();
   signal?.addEventListener('abort', onAbort, { once: true });
+  activeEngine = eng; activeRuns += 1;
+  const unsub = eng.subscribe?.(() => { const live = statusFromModelState(eng.modelState()); if (live) setStatus(live); });
   try {
+    setStatus({ phase: 'loading', message: 'Preparing the voice…', fraction: 0 });
     await eng.prepare();
-    const out = await eng.synthesize({ script: String(text || ''), profile: null, voice: localVoiceId(voice), speed: clampSpeed(speed) });
+    setStatus({ phase: 'speaking', message: 'Speaking…', fraction: 0 });
+    const out = await eng.synthesize({
+      script: String(text || ''), profile: null, voice: localVoiceId(voice), speed: clampSpeed(speed),
+      onProgress: (message, fraction) => setStatus({ phase: 'speaking', message, fraction: Number(fraction) || 0 }),
+    });
     return { samples: out.samples, sampleRate: out.sampleRate, durationSec: out.durationSec, blob: eng.toWav(out), fromCache: out.fromCache };
   } catch (e) {
     if (e?.code === 'cancelled') throw abortError();
-    throw e;
+    throw friendlyVoiceError(e);
   } finally {
+    unsub?.();
     signal?.removeEventListener('abort', onAbort);
+    activeRuns -= 1;
+    if (!activeRuns) { activeEngine = null; setStatus(IDLE); scheduleRelease(eng, IDLE_RELEASE_MS); }
   }
 }

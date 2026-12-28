@@ -82,6 +82,7 @@ export const emptyProfile = (website = '') => ({
   schemaVersion: PROFILE_SCHEMA, website: safeUrl(website) || '', businessName: null, locations: [], contacts: [],
   brand: { logos: [], colors: [], fonts: [], messaging: [] }, products: [], services: [], offers: [], testimonials: [], videos: [],
   faqs: [], events: [], rating: null, jobs: [], menuItems: [], listings: [], credentials: [],
+  people: [], ctas: [], headlines: [],
   pages: [], assets: [], coverage: { visited: [], skipped: [], incomplete: true, known: false },
 });
 
@@ -152,11 +153,32 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
   p.contacts = keep([bp.phone && m({ kind: 'phone', value: cleanText(bp.phone.value, 60) }, bp.phone.source_url, bp.phone.method, bp.phone.confidence),
     bp.email && m({ kind: 'email', value: cleanText(bp.email.value, 200) }, bp.email.source_url, bp.email.method, bp.email.confidence),
     ...Object.entries(bp.social_profiles || {}).map(([n, u]) => (safeUrl(u) ? m({ kind: `social:${n}`, value: safeUrl(u) }, u) : null))]);
-  const offering = (x) => (!cleanText(x?.name, 160) ? null : m({ name: cleanText(x.name, 160), description: cleanText(x.description, 400) || undefined, price: cleanText(x.price, 60) || undefined, imageUrl: safeUrl(x.image_url) || undefined }, x.source_url, undefined, x.confidence));
+  const urls = (l, max = 6) => (Array.isArray(l) ? l : []).map((u) => safeUrl(u)).filter(Boolean).slice(0, max);
+  const opt = (v, n) => cleanText(v, n) || undefined;
+  // A product or service keeps what its own page published: price (as printed), its own page, where the page lets a shopper buy or book, more pictures. Nothing is derived.
+  const offering = (x) => (!cleanText(x?.name, 160) ? null : m({ name: cleanText(x.name, 160), description: cleanText(x.description, 400) || undefined, price: cleanText(x.price, 60) || undefined, imageUrl: safeUrl(x.image_url) || undefined,
+    amount: opt(x.amount, 30), currency: opt(x.currency, 8), availability: opt(x.availability, 30), category: opt(x.category, 80), imageUrls: urls(x.image_urls).length ? urls(x.image_urls) : undefined,
+    itemUrl: safeUrl(x.item_url) || undefined, purchaseUrl: safeUrl(x.purchase_url) || undefined, bookingUrl: safeUrl(x.booking_url) || undefined }, x.source_url, undefined, x.confidence));
   p.products = keep((bp.products || []).map(offering));
   p.services = keep((bp.services || []).map(offering));
-  p.testimonials = keep((bp.testimonials || []).map((t) => (!cleanText(t?.text, 400) ? null : m({ quote: cleanText(t.text, 400), attribution: cleanText(t.author, 80) || undefined, permission: 'unknown' }, t.source_url, undefined, t.confidence))));
-  p.videos = keep((bp.videos || []).map((u) => (safeUrl(u) ? m({ url: safeUrl(u) }, u) : null)));
+  p.testimonials = keep((bp.testimonials || []).map((t) => (!cleanText(t?.text, 400) ? null : m({ quote: cleanText(t.text, 400), attribution: cleanText(t.author, 80) || undefined, permission: 'unknown',
+    ...(t.published_by === 'third_party' ? { thirdParty: true } : {}), ...(opt(t.platform, 30) ? { platform: opt(t.platform, 30) } : {}), ...(Number.isFinite(Number(t.rating)) && t.rating !== null ? { rating: Number(t.rating) } : {}), ...(opt(t.about, 120) ? { about: opt(t.about, 120) } : {}) }, t.source_url, undefined, t.confidence))));
+  // A video the site itself publishes: its address, and the title / picture / provider the page printed about it. Nothing is searched for or hosted.
+  p.videos = keep((bp.video_items || bp.videoItems || []).map((v) => (safeUrl(v?.url) ? m({ url: safeUrl(v.url), title: opt(v.title, 160), thumbnailUrl: safeUrl(v.thumbnail_url ?? v.thumbnailUrl) || undefined, kind: opt(v.kind, 12), provider: opt(v.provider, 20) }, v.source_url, v.method, v.confidence) : null)));
+  for (const u of bp.videos || []) if (safeUrl(u) && !p.videos.some((x) => x.value.url === safeUrl(u))) { const f = m({ url: safeUrl(u) }, u); if (f) p.videos.push(f); }
+  // People the business itself publishes (owner, team). Listed for review only: a person is never put in a video or on a page without their consent.
+  p.people = keep([...(bp.people || []), ...(bp.team_members || bp.teamMembers || [])].map((x) => (!cleanText(x?.name, 120) ? null : m({ name: cleanText(x.name, 120), role: opt(x.role, 120), imageUrl: safeUrl(x.image_url ?? x.imageUrl) || undefined }, x.source_url ?? x.sourceUrl, x.method, x.confidence))))
+    .filter((f, i, a) => a.findIndex((g) => g.value.name.toLowerCase() === f.value.name.toLowerCase()) === i);
+  // Calls to action and booking / purchase links as the site words them. `intent` is the worker's reading of the link's own words (booking, purchase, contact, quote).
+  p.ctas = keep((bp.ctas || []).map((c) => (safeUrl(c?.url) && cleanText(c?.text, 80) ? m({ text: cleanText(c.text, 80), url: safeUrl(c.url), intent: ['booking', 'purchase', 'contact', 'quote'].includes(c.intent) ? c.intent : 'other', detail: opt(c.detail, 30) }, c.source_url ?? c.sourceUrl, c.method, c.confidence) : null)));
+  p.headlines = keep((bp.headlines || []).map((h) => (!cleanText(h?.text, 200) ? null : m({ text: cleanText(h.text, 200), subtext: opt(h.subtext, 240), kind: opt(h.kind, 12) }, h.source_url ?? h.sourceUrl, h.method, h.confidence))));
+  // Extra phones, emails, contact pages and forms the site published (a detail is added once; address and hours are covered by locations).
+  for (const cp of bp.contact_points || bp.contactPoints || []) {
+    const kind = { phone: 'phone', email: 'email', contact_page: 'contact_page', contact_form: 'contact_form' }[cp?.kind]; if (!kind) continue;
+    const value = kind === 'phone' || kind === 'email' ? cleanText(cp.value, kind === 'email' ? 200 : 60) : safeUrl(cp.value); if (!value) continue;
+    if (p.contacts.some((c) => c.value.kind === kind && String(c.value.value).toLowerCase() === value.toLowerCase())) continue;
+    const f = m({ kind, value, ...(opt(cp.label, 80) ? { label: opt(cp.label, 80) } : {}), ...(opt(cp.location_name, 80) ? { locationName: opt(cp.location_name, 80) } : {}) }, cp.source_url, cp.method, cp.confidence); if (f) p.contacts.push(f);
+  }
   // Read from a page's own structured data only (the worker never infers these). Each keeps the page it came from.
   p.faqs = keep((bp.faqs || []).slice(0, 30).map((f) => (!cleanText(f?.question, 200) ? null : m({ question: cleanText(f.question, 200), answer: cleanText(f.answer, 400) || undefined }, f.source_url, f.method, f.confidence))));
   // Events and the site's own published rating. Dates are kept as the page wrote them (never parsed or shifted); a rating is only ever a value
@@ -185,7 +207,8 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
     brandOffers = keep((b.offers || []).map((o) => (!cleanText(o, 200) ? null : m({ title: cleanText(o, 200), terms: undefined, expiresAt: undefined, freshness: 'unknown' }, bs))));
   }
   // The worker's own offers (a promotion read from a page) keep their page, how they were read, how sure the worker is and the end date the page states.
-  const datedOffers = keep((bp.offers || []).map((o) => { const t = cleanText(o?.text, 200); if (!t) return null; const end = o.valid_until ?? o.validUntil; return m({ title: t, terms: undefined, expiresAt: end && Number.isFinite(Date.parse(end)) ? end : undefined, freshness: 'unknown' }, o.source_url ?? o.sourceUrl, o.method, o.confidence); }));
+  const datedOffers = keep((bp.offers || []).map((o) => { const t = cleanText(o?.text, 200); if (!t) return null; const end = o.valid_until ?? o.validUntil; const from = o.valid_from ?? o.validFrom; return m({ title: t, terms: opt(o.conditions, 160), expiresAt: end && Number.isFinite(Date.parse(end)) ? end : undefined, freshness: 'unknown',
+    ...(opt(o.description, 300) ? { description: opt(o.description, 300) } : {}), ...(opt(o.discount, 60) ? { discount: opt(o.discount, 60) } : {}), ...(opt(o.availability, 40) ? { availability: opt(o.availability, 40) } : {}), ...(safeUrl(o.url) ? { url: safeUrl(o.url) } : {}), ...(from && Number.isFinite(Date.parse(from)) ? { startsAt: from } : {}) }, o.source_url ?? o.sourceUrl, o.method, o.confidence); }));
   const seenOffer = new Set(datedOffers.map((f) => f.value.title.toLowerCase()));
   p.offers = [...datedOffers, ...brandOffers.filter((f) => !seenOffer.has(f.value.title.toLowerCase()))];
   return p;
@@ -200,7 +223,7 @@ export function mergeProfiles(a, b) {
   const out = emptyProfile(a.website || b.website);
   out.businessName = a.businessName || b.businessName;
   out.rating = a.rating || b.rating || null;
-  for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages', 'faqs', 'events', 'jobs', 'menuItems', 'listings', 'credentials']) out[k] = union(a[k], b[k]);
+  for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages', 'faqs', 'events', 'jobs', 'menuItems', 'listings', 'credentials', 'people', 'ctas', 'headlines']) out[k] = union(a[k], b[k]);
   for (const k of ['logos', 'colors', 'fonts', 'messaging']) out.brand[k] = union(a.brand?.[k], b.brand?.[k]);
   out.assets = [...(a.assets || []), ...(b.assets || []).filter((y) => !(a.assets || []).some((x) => x.url === y.url))];
   const ca = a.coverage || {}; const cb = b.coverage || {};
@@ -216,7 +239,7 @@ export function validateProfile(p) {
   if (!p || typeof p !== 'object') return ['not an object'];
   if (p.schemaVersion !== PROFILE_SCHEMA) errs.push(`schemaVersion must be ${PROFILE_SCHEMA}`);
   if (p.website && !safeUrl(p.website)) errs.push('website is not a safe address');
-  const facts = [p.businessName, ...(p.locations || []), ...(p.contacts || []), ...(p.products || []), ...(p.services || []), ...(p.offers || []), ...(p.testimonials || []), ...(p.videos || []), ...(p.faqs || []), ...(p.events || []), p.rating, ...(p.jobs || []), ...(p.menuItems || []), ...(p.listings || []), ...(p.credentials || []),
+  const facts = [p.businessName, ...(p.locations || []), ...(p.contacts || []), ...(p.products || []), ...(p.services || []), ...(p.offers || []), ...(p.testimonials || []), ...(p.videos || []), ...(p.faqs || []), ...(p.events || []), p.rating, ...(p.jobs || []), ...(p.menuItems || []), ...(p.listings || []), ...(p.credentials || []), ...(p.people || []), ...(p.ctas || []), ...(p.headlines || []),
     ...(p.pages || []), ...(p.brand?.logos || []), ...(p.brand?.colors || []), ...(p.brand?.fonts || []), ...(p.brand?.messaging || [])].filter(Boolean);
   facts.forEach((f, i) => { if (!f.sourceUrl || !safeUrl(f.sourceUrl)) errs.push(`fact ${i} has no safe sourceUrl`); if (!f.method) errs.push(`fact ${i} has no method`); if (!f.discoveredAt) errs.push(`fact ${i} has no discoveredAt`); });
   (p.assets || []).forEach((a, i) => { if (!safeUrl(a.url)) errs.push(`asset ${i} has an unsafe url`); });
@@ -240,6 +263,7 @@ export function scopeKey({ website, depth = 'quick', categories = [], path = fal
  */
 export function cacheSatisfies(entry, request, { now = Date.now(), ttlMs = TTL_MS.default } = {}) {
   if (!entry) return { ok: false, reason: 'no stored result' };
+  if (entry.partial) return { ok: false, reason: 'stored result covers only the parts that were looked at again' };
   if ((entry.schema || PROFILE_SCHEMA) !== PROFILE_SCHEMA) return { ok: false, reason: 'different schema version' };
   if (hostOf(entry.website) !== hostOf(request.website)) return { ok: false, reason: 'different business' };
   if ((DEPTHS[entry.depth] ?? -1) < (DEPTHS[request.depth] ?? 0)) return { ok: false, reason: 'stored result is shallower than the request' };
