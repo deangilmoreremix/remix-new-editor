@@ -2,7 +2,7 @@
 // zoom, rotate, flip and picture adjustments are how it is shown.
 import {
   PICTURE_CONTROLS, PICTURE_PRESETS, VIEW_DEFAULTS, buildFilter, buildTransform, clampPan, nextZoomStep,
-  actualSizeZoom, rotationFit, ZOOM_MAX, normalizePicture,
+  rotationFit, ZOOM_MAX, normalizePicture,
 } from '../../lib/playback/viewAdjust.js';
 import '../../styles/image-stage.css';
 
@@ -54,9 +54,11 @@ export function createImageStage({ url, alt = '' } = {}) {
 
   const box = () => ({ width: frame.clientWidth, height: frame.clientHeight });
   function paint() {
-    // At its own size, cancel whatever shrink the current turn and frame add, so nothing is magnified.
-    if (state.native) state.view = { ...state.view, zoom: 1 / rotationFit(state.view.rotate, box()) };
-    img.style.transform = buildTransform(state.view, box());
+    // At its own size nothing is scaled, only turned and flipped.
+    const { rotate, flipH, flipV } = state.view;
+    img.style.transform = state.native
+      ? [rotate ? `rotate(${rotate}deg)` : '', flipH ? 'scaleX(-1)' : '', flipV ? 'scaleY(-1)' : ''].filter(Boolean).join(' ') || 'none'
+      : buildTransform(state.view, box());
     img.style.filter = buildFilter(state.picture);
     // A picture smaller than the frame is shown at its own size by not fitting it at all.
     img.style.objectFit = state.native ? 'none' : state.view.fit;
@@ -166,8 +168,11 @@ export function createImageStage({ url, alt = '' } = {}) {
         return;
       }
       // 100% is measured against the whole-picture fit, less the shrink a quarter turn adds.
-      const z = actualSizeZoom(w, h, box());
-      if (z) setView({ fit: 'contain', zoom: Math.min(ZOOM_MAX, Math.max(1, z / rotationFit(rotate, box()))) });
+      // The fit can enlarge (below 1:1) before the turn shrinks it again, so correct for both before limiting.
+      if (w && h && width && height) {
+        const z = Math.max(w / width, h / height) / rotationFit(rotate, box());
+        setView({ fit: 'contain', zoom: Math.min(ZOOM_MAX, Math.max(1, z)) });
+      }
     },
     'rotate-left': () => setView({ rotate: (state.view.rotate + 270) % 360 }),
     'rotate-right': () => setView({ rotate: (state.view.rotate + 90) % 360 }),

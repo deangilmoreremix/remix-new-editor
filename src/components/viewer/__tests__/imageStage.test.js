@@ -130,8 +130,8 @@ describe('actual size of a small picture on its side', () => {
     s.el.querySelector('[data-tool="rotate-right"]').click();
     s.el.querySelector('[data-tool="actual"]').click();
     expect(s.img.style.objectFit).toBe('none');
-    // scale(1) on screen: the quarter-turn shrink is cancelled, nothing is magnified.
-    expect(s.img.style.transform).toContain('scale(1) rotate(90deg)');
+    // Nothing is scaled: the element is already the picture's own size.
+    expect(s.img.style.transform).toBe('rotate(90deg)');
   });
 });
 
@@ -161,6 +161,26 @@ describe('native size stays native through further turns', () => {
     expect(s.img.style.objectFit).toBe('none');
     expect(s.img.style.transform).toBe('none');
     press('rotate-right');
-    expect(s.img.style.transform).toContain('scale(1) rotate(90deg)');
+    expect(s.img.style.transform).toBe('rotate(90deg)');
+  });
+});
+
+describe('actual size of a picture that only fits upright', () => {
+  const at = (w, h, bw, bh) => {
+    s = createImageStage({ url: 'https://x.test/p.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: bw }, clientHeight: { value: bh } });
+    Object.defineProperties(s.img, { naturalWidth: { value: w }, naturalHeight: { value: h } });
+    s.el.querySelector('[data-tool="rotate-right"]').click();
+    s.el.querySelector('[data-tool="actual"]').click();
+  };
+  it('shows one picture pixel per screen pixel after a quarter turn', () => {
+    // contain scale 4/3 x zoom 1.5 x quarter-turn shrink 0.5 = 1
+    at(600, 300, 800, 400);
+    expect(s.img.style.transform).toContain('scale(0.75) rotate(90deg)');
+  });
+  it('does not shrink a turned small picture in a very wide frame', () => {
+    at(100, 100, 1200, 240);
+    expect(s.img.style.transform).toBe('rotate(90deg)');
   });
 });
