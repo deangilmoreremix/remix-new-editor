@@ -1,0 +1,233 @@
+diff -ruN a/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx b/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx
+--- a/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -557,6 +557,31 @@
+     expect(dialogs[0].getAttribute('aria-label')).toBe('impressions');
+   });
+ 
++  it('patch 0136: the "Not reported by" line names MuAPI channels "YouTube (MuAPI)", not "Muapi Youtube"; native names are unchanged', () => {
++    const unreported = (identifier: string) => ({
++      integrationId: `u-${identifier}`,
++      name: identifier,
++      identifier,
++      picture: null,
++      value: 0,
++      previousValue: null,
++      percentageChange: null,
++      reported: false,
++      series: [],
++    });
++    const data: OverviewResponse = {
++      ...groupedData,
++      groups: groupedData.groups!.map((group, index) =>
++        index === 0
++          ? { ...group, byChannel: [group.byChannel[0], unreported('muapi-youtube'), unreported('bluesky')] }
++          : group
++      ),
++    };
++    render(<OverviewTab {...baseProps} loading={false} data={data} />);
++    expect(screen.getByText('Not reported by YouTube (MuAPI), Bluesky')).toBeTruthy();
++    expect(screen.queryByText(/Muapi/)).toBeNull();
++  });
++
+   it('renders six primary groups and expands generalized secondary metrics', () => {
+     render(<OverviewTab {...baseProps} loading={false} data={groupedData} />);
+     for (const label of [
+diff -ruN a/apps/frontend/src/components/analytics/views/overview.tab.tsx b/apps/frontend/src/components/analytics/views/overview.tab.tsx
+--- a/apps/frontend/src/components/analytics/views/overview.tab.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/views/overview.tab.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -24,6 +24,8 @@
+ import { AnalyticsFreshness } from '../kit/analytics-freshness';
+ import { useHealth } from '../hooks/useHealth';
+ import { formatPreviousAnalyticsRange } from '../date-range';
++import { isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++import { getPostPlatformName } from '@postmill-ai/frontend/components/launches/helpers/post-platform';
+ 
+ interface OverviewTabProps {
+   data?: OverviewResponse;
+@@ -61,12 +63,15 @@
+   gmb: 'Google Business',
+ };
+ 
++// Patch 0136: a MuAPI channel reads "YouTube (MuAPI)" (also in the "Not reported by ..." line), not "Muapi Youtube".
+ const platformLabel = (identifier: string) =>
+-  PLATFORM_LABELS[identifier] ||
+-  identifier
+-    .split('-')
+-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+-    .join(' ');
++  isMuapiChannelIdentifier(identifier)
++    ? getPostPlatformName(identifier)
++    : PLATFORM_LABELS[identifier] ||
++      identifier
++        .split('-')
++        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
++        .join(' ');
+ 
+ const groupKpi = (group: OverviewMetricGroup): KPI => ({
+   metric: group.metric,
+diff -ruN a/apps/frontend/src/components/launches/ai.hashtags.spec.tsx b/apps/frontend/src/components/launches/ai.hashtags.spec.tsx
+--- a/apps/frontend/src/components/launches/ai.hashtags.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/ai.hashtags.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -93,6 +93,17 @@
+ afterEach(cleanup);
+ 
+ describe('AiHashtags', () => {
++  it('patch 0136: a MuAPI channel platform option reads "YouTube (MuAPI)", not "Muapi Youtube"; a native one is unchanged', () => {
++    mocks.aiActive = true;
++    mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ hashtags: [] }) });
++    openPopover({ platform: 'muapi-youtube' });
++    expect(screen.getByRole('option', { name: 'YouTube (MuAPI)' })).toBeTruthy();
++    expect(screen.queryByRole('option', { name: /Muapi/ })).toBeNull();
++    cleanup();
++    openPopover({ platform: 'bluesky' });
++    expect(screen.getByRole('option', { name: 'Bluesky' })).toBeTruthy();
++  });
++
+   it('prefills the post and adds normalized manual tags', () => {
+     mocks.aiActive = true;
+     mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ hashtags: [] }) });
+diff -ruN a/apps/frontend/src/components/launches/ai.hashtags.tsx b/apps/frontend/src/components/launches/ai.hashtags.tsx
+--- a/apps/frontend/src/components/launches/ai.hashtags.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/ai.hashtags.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -33,6 +33,8 @@
+   normalizeHashtags,
+   parseHashtags,
+ } from '@postmill-ai/frontend/components/composer/social-text/social-text';
++import { isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++import { getPostPlatformName } from '@postmill-ai/frontend/components/launches/helpers/post-platform';
+ import {
+   BrandHashtagSet,
+   useBrandHashtagSets,
+@@ -56,13 +58,16 @@
+   return identifier;
+ };
+ 
++// Patch 0136: a MuAPI channel reads "YouTube (MuAPI)", not "Muapi Youtube".
+ const platformLabel = (identifier: string) =>
+   platforms.find(([, value]) => value === identifier)?.[0] ||
+-  identifier
+-    .split('-')
+-    .filter(Boolean)
+-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+-    .join(' ');
++  (isMuapiChannelIdentifier(identifier)
++    ? getPostPlatformName(identifier)
++    : identifier
++        .split('-')
++        .filter(Boolean)
++        .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
++        .join(' '));
+ 
+ interface FirstCommentMoveResult {
+   channels: string[];
+diff -ruN a/apps/frontend/src/components/launches/filters.tsx b/apps/frontend/src/components/launches/filters.tsx
+--- a/apps/frontend/src/components/launches/filters.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/filters.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -33,6 +33,8 @@
+ import { HeldPostsHeaderAction, PauseHeaderAction } from '@postmill-ai/frontend/components/launches/post-pause';
+ import { OverflowTabs } from '@postmill-ai/frontend/components/ui/overflow-tabs';
+ import { CalendarShareButton } from '@postmill-ai/frontend/components/launches/calendar/calendar-share-button';
++import { isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++import { getPostPlatformName } from '@postmill-ai/frontend/components/launches/helpers/post-platform';
+ 
+ // Helper function to get start and end dates based on display type
+ function getDateRange(
+@@ -379,7 +381,10 @@
+     .sort()
+     .map((identifier) => ({
+       value: identifier,
+-      label: identifier.charAt(0).toUpperCase() + identifier.slice(1),
++      // Patch 0136: a MuAPI channel reads "YouTube (MuAPI)", not "Muapi-youtube".
++      label: isMuapiChannelIdentifier(identifier)
++        ? getPostPlatformName(identifier)
++        : identifier.charAt(0).toUpperCase() + identifier.slice(1),
+       icon: (
+         <SafeImage
+           src={`/icons/platforms/${identifier}.png`}
+diff -ruN a/apps/frontend/src/components/launches/launches.component.spec.tsx b/apps/frontend/src/components/launches/launches.component.spec.tsx
+--- a/apps/frontend/src/components/launches/launches.component.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/launches.component.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -130,7 +130,11 @@
+   DNDProvider: ({ children }: any) => <>{children}</>,
+ }));
+ vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
+-  useT: () => (key: string, fallback?: string) => fallback || key,
++  useT: () => (key: string, fallback?: string, params?: Record<string, unknown>) =>
++    Object.entries(params || {}).reduce(
++      (text, [name, value]) => text.replace(`{{${name}}}`, String(value)),
++      fallback || key
++    ),
+ }));
+ vi.mock('@postmill-ai/frontend/components/layout/set.timezone', () => ({
+   newDayjs: (...args: any[]) => dayjs(...args),
+@@ -311,6 +315,24 @@
+     vi.useRealTimers();
+   });
+ 
++  it('patch 0136: the applied platform chip names a MuAPI channel "YouTube (MuAPI)", not "Muapi-youtube"; a native one is unchanged', () => {
++    mockCalendar.integrations.push({
++      id: 'channel-2',
++      name: 'Muapi channel',
++      identifier: 'muapi-youtube',
++      disabled: false,
++      inBetweenSteps: false,
++    });
++    mockCalendar.platformFilter = ['muapi-youtube'];
++    const { unmount } = render(<Filters />);
++    expect(screen.getByText('Platform: YouTube (MuAPI)')).toBeTruthy();
++    expect(screen.queryByText(/Muapi-youtube/)).toBeNull();
++    unmount();
++    mockCalendar.platformFilter = ['instagram'];
++    render(<Filters />);
++    expect(screen.getByText('Platform: Instagram')).toBeTruthy();
++  });
++
+   it('navigates backward, forward, and to today without opening the drawer', () => {
+     render(<Filters />);
+ 
+diff -ruN a/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx b/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx
+--- a/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -1296,6 +1296,19 @@
+       expect(primary[0].textContent).toBe('Plan');
+     });
+ 
++    it('patch 0136: a MuAPI channel header reads "YouTube (MuAPI)", never "Muapi Youtube"; a native one is unchanged', () => {
++      const muapi = draftPostData();
++      muapi.integration.providerIdentifier = 'muapi-youtube';
++      stubData({ postData: muapi });
++      const { unmount } = render(<PostDetailModal postId="post-1" onEdit={vi.fn()} />);
++      expect(screen.getByText('YouTube (MuAPI) · Sunny Bakery')).toBeTruthy();
++      expect(screen.queryByText(/Muapi/)).toBeNull();
++      unmount();
++      stubData({ postData: draftPostData() });
++      render(<PostDetailModal postId="post-1" onEdit={vi.fn()} />);
++      expect(screen.getByText('Bluesky · Sunny Bakery')).toBeTruthy();
++    });
++
+     it('uses null analytics/statistics keys for drafts and enables them for published posts', () => {
+       stubData({ postData: draftPostData() });
+       const { rerender } = render(<PostDetailModal postId="post-1" />);
+diff -ruN a/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx b/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx
+--- a/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -48,6 +48,7 @@
+ import { CommentThread } from './comment.thread';
+ import { CreationMethodBadge } from '@postmill-ai/frontend/components/launches/creation.method.badge';
+ import { getPostPlatformName } from '@postmill-ai/frontend/components/launches/helpers/post-platform';
++import { isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { usePostRecovery } from '@postmill-ai/frontend/components/launches/helpers/use.post.recovery';
+ import { PostMetadataEditor } from './post.metadata';
+ import { PostNotes } from './post.notes';
+@@ -220,6 +221,10 @@
+   if (!identifier) {
+     return null;
+   }
++  // Patch 0136: a MuAPI channel reads "YouTube (MuAPI)", the same as everywhere else, not the title-cased "Muapi Youtube".
++  if (isMuapiChannelIdentifier(identifier)) {
++    return getPostPlatformName(identifier);
++  }
+   return (
+     PLATFORM_LABELS[identifier] ||
+     identifier
