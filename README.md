@@ -953,7 +953,7 @@ npm test
 `npm run build` first builds the embedded apps (OpenThorn, the Motion Workbench, SmartWarmupAI app and
 help, Motion Agent), then regenerates the motion sources and thumbnails, runs `vite build`, and finally
 prerenders the public studio guide pages (`scripts/build-studio-guides.mjs`). The `apps/ai-vfx` app is built
-and deployed separately (`npm run build:ai-vfx`). `npm run lint` also runs `npm run check:docs`.
+and deployed separately (`npm run build:ai-vfx`). `npm run lint` also runs `npm run check:docs` and `npm run check:ask-index` (fails when `src/data/askIndex.json` is stale; fix with `npm run build:ask-index` and commit the result).
 
 ### Why the manifest step exists
 
