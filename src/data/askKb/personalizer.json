@@ -149,7 +149,7 @@
     },
     {
       "feature": "Prepare from the website",
-      "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
+      "explanation": "After a business is found, the Personalize step can propose what to place on the video. It proposes the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
     },
     {
       "feature": "Website discovery depth",
@@ -167,7 +167,7 @@
     },
     {
       "feature": "Lip sync for a spoken line",
-      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
+      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account. The result comes back into the preview with an undo.",
       "whyToUse": "Makes the speaker's lips follow the personalized audio.",
       "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
       "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language')."
@@ -202,7 +202,7 @@
     },
     {
       "feature": "Brand and visual tools",
-      "explanation": "In the thumbnail designer, an asset-tools section adds: Brand palette (color roles from a logo and hero images with contrast-checked text colors), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG, and nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
+      "explanation": "In the thumbnail designer, an asset-tools section adds three things. Brand palette gives color roles from a logo and hero images with contrast-checked text colors. Image optimizer gives an EXIF metadata report, resize and compress advice, and before and after export. The section also has nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG. Finally, it has nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
       "whyToUse": "Make consistent branded graphics and short videos for a prospect or client.",
       "inputRequired": "A logo or photos for the palette; text and images for templates.",
       "restrictions": "Statistics must be marked as fact (with a source) or estimate. The testimonial template needs you to confirm permission to quote. Video export is made in your browser and can be slow on a weak device."

@@ -112,9 +112,6 @@
     "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
     "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labeled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected",
     "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard. A recording stops safely, keeping what was recorded, when the browser runs low on storage.\n\nA speech-model download that did not finish is shown under \"Speech model on this device\" with Start over. A failed or canceled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4). Stop always lets you start the export again.\n\nDownload edited video only offers the video of the campaign and recording that is open.",
-    "Email kit: nine branded email templates, copy HTML, .html download and a mail-merge file, with no sending from our servers",
-    "Domain health check (SPF, DKIM, DMARC, MX, website certificate, RDAP registration) and contact data quality check",
-    "Free AI (on this device) section for drafts, voiceover and captions in your browser",
     "Recorder microphone gain (-12 to +12 dB) with a limiter, and a Test my microphone that plays your original sound next to the cleaned-up one",
     "Teleprompter script position (top, middle, bottom) and {{firstname}} / {{company}} filled in from a chosen prospect while you read; the presenter's shape, place, zoom and brightness are remembered",
     "Only one recording at a time across tabs; an interrupted take is saved at once when the page is hidden, frozen or closed; Download uses the Save dialog where the browser has one",
@@ -270,7 +267,7 @@
     },
     {
       "feature": "Editor tools",
-      "explanation": "On the Record step, click the scissors icon. The editor has these tabs.\n\nCut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions. Look: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame). Audio: waveform, volume, Make it louder (FFmpeg loudness), background music and sound effects. Music has volume, start, trim, fades, repeat and ducking (it dips under your voice, 35% by default for new music). The music dips where captions say you speak, or else where the pauses in your voice are, even after you trim or cut the recording; if the pauses cannot be read, a notice says ducking is unavailable and the music stays at full level. The free sound library searches Openverse and Wikimedia Commons for sound effects, music and ambient sound, shows each sound's licence and credit, and offers only CC0, public domain and CC BY (CC BY-SA is a switch you turn on; non-commercial, no-derivatives and unknown licences are never offered). Sounds made on this computer (whooshes, pops, risers, stingers, short music beds) are original and need no credit. You can also upload your own file and say where it came from. Copy credits gives the attribution text for the description. Captions: burned-in captions in 5 styles, plus .srt and .vtt downloads.\n\nText & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).\n\nThe video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.",
+      "explanation": "On the Record step, click the scissors icon. The editor has these tabs.\n\nCut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions.\n\nLook: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame).\n\nAudio: waveform, volume, Make it louder (FFmpeg loudness), background music and sound effects. Music has volume, start, trim, fades, repeat and ducking (it dips under your voice, 35% by default for new music). The music dips where captions say you speak, or else where the pauses in your voice are, even after you trim or cut the recording. If the pauses cannot be read, a notice says ducking is unavailable and the music stays at full level.\n\nThe free sound library searches Openverse and Wikimedia Commons for sound effects, music and ambient sound. It shows each sound's licence and credit, and offers only CC0, public domain and CC BY (CC BY-SA is a switch you turn on; non-commercial, no-derivatives and unknown licences are never offered).\n\nSounds made on this computer (whooshes, pops, risers, stingers, short music beds) are original and need no credit. You can also upload your own file and say where it came from. Copy credits gives the attribution text for the description.\n\nCaptions: burned-in captions in 5 styles, plus .srt and .vtt downloads.\n\nText & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).\n\nThe video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.",
       "whyToUse": "Polish one recording before it becomes hundreds of personal videos, with free tools that run in your browser."
     },
     {
@@ -334,7 +331,7 @@
     },
     {
       "feature": "Welcome questions and Your first video",
-      "explanation": "The first time you open Video Outreach, a full-screen welcome asks one question per screen. It has a progress bar, Back and Skip. The first question is what to do first (\"Record personal videos\" or \"Dynamic videos\", plus \"Not sure? Learn it in the SmartVideo Academy\"). The second is who else on your team might use SmartVideo (Just myself, 2-5, 6-25, 25+ team members or My agency clients). The third is how many videos you expect to send per month (Just a few, 100+, 1,000+, 5,000+, 10,000+ or Not sure). The fourth is where you work (Company name, Website, Job title). The fifth is how you heard about SmartVideo (a list or \"Something else…\").\n\nA last step, \"Find My Brand\", reads your website for logo, colors and images. Press \"Save my Brand Kit and finish\", \"Review it in Find My Brand\", or Skip. Answers are saved to your account, and leaving half-way resumes at the same question.\n\nThen \"Your first video\" makes a personalized sample for you as the first prospect. Check your first name, company and website, and click \"Make my video\". Watch the steps: capture your website, add your name to the voice, render your video and build your landing page. Then watch it or open it on your landing page. \"Make one for my prospects\" opens Create Dynamic Videos, and \"Do this later\" skips it.",
+      "explanation": "The first time you open Video Outreach, a full-screen welcome asks one question per screen. It has a progress bar, Back and Skip.\n\nThe first question is what to do first (\"Record personal videos\" or \"Dynamic videos\", plus \"Not sure? Learn it in the SmartVideo Academy\"). The second is who else on your team might use SmartVideo (Just myself, 2-5, 6-25, 25+ team members or My agency clients). The third is how many videos you expect to send per month (Just a few, 100+, 1,000+, 5,000+, 10,000+ or Not sure). The fourth is where you work (Company name, Website, Job title). The fifth is how you heard about SmartVideo (a list or \"Something else…\").\n\nA last step, \"Find My Brand\", reads your website for logo, colors and images. Press \"Save my Brand Kit and finish\", \"Review it in Find My Brand\", or Skip. Answers are saved to your account, and leaving half-way resumes at the same question.\n\nThen \"Your first video\" makes a personalized sample for you as the first prospect. Check your first name, company and website, and click \"Make my video\". Watch the steps: capture your website, add your name to the voice, render your video and build your landing page. Then watch it or open it on your landing page. \"Make one for my prospects\" opens Create Dynamic Videos, and \"Do this later\" skips it.",
       "whyToUse": "Get set up with your own company details and see a finished personalized video before you record anything.",
       "inputRequired": "Your answers (where you work cannot be skipped)",
       "restrictions": "Shown once; making the first video takes about 2 minutes and uses one short speech request on your MuAPI key."
@@ -513,7 +510,7 @@
     },
     {
       "feature": "Keep my face in the frame",
-      "explanation": "On the editor's Look tool, after you choose a Shape other than 'Same as recording', 'Keep my face in the frame' finds your face in 12 frames of the recording, in your browser, and moves the crop so your face is in the middle of a tall, square or wide frame instead of the middle of the picture being cut through. It says how many frames your face was found in. 'Find my face again' repeats it, and 'Centre crop instead' goes back to the plain middle crop. The picture is shown whole, scaled up to fill the frame and moved, never past its own edge, so no empty bars appear. Zoom, flip and the other look settings still apply.",
+      "explanation": "On the editor's Look tool, after you choose a Shape other than 'Same as recording', 'Keep my face in the frame' finds your face in 12 frames of the recording, in your browser. It moves the crop so your face is in the middle of a tall, square or wide frame instead of the middle of the picture being cut through. It says how many frames your face was found in. 'Find my face again' repeats it, and 'Centre crop instead' goes back to the plain middle crop. The picture is shown whole, scaled up to fill the frame and moved, never past its own edge, so no empty bars appear. Zoom, flip and the other look settings still apply.",
       "whyToUse": "A recording where you sit to one side does not lose your face when you post it as Portrait 4:5, Vertical 9:16 or Square.",
       "inputRequired": "A recording that shows your face, and a Shape other than 'Same as recording'.",
       "restrictions": "One position for the whole video, not a moving track: if you walk across the frame it will not follow you. It does nothing when the face is found in too few frames (then the middle crop stays and it says so), when the picture is rotated, or for the 'Same as recording' shape. An intro or outro clip you added is not moved. The first use downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device."
@@ -543,7 +540,7 @@
     },
     {
       "feature": "Finishing touches",
-      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
+      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders and fades. It also has Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
       "whyToUse": "Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything."
     },
     {
@@ -596,34 +593,6 @@
       "explanation": "While you record, each few seconds of the take is also saved in this browser (IndexedDB, this device only).\n\nIf the page is refreshed or the browser crashes, the Videos page and the Record step show 'Unfinished recording found' with its length and size: Recover unfinished recording puts it in as your campaign video, Discard deletes it. A finished take that you use or throw away leaves nothing behind.\n\nBefore recording starts the studio checks how much storage the browser has left; if it is almost full the recording is not started, and if it runs out during a take the take stops and keeps what was recorded.\n\nA speech-model download that was canceled or cut off is listed under 'Speech model on this device' with Start over; making captions again carries on with the files already stored.\n\nIf rendering your edits fails or is canceled, your edit settings stay and Retry export repeats it without re-recording; if the browser cannot make MP4, Retry as WebM renders a WebM video."
     },
     {
-      "feature": "Email kit",
-      "explanation": "Tabs: 'Email templates', 'Domain health' and 'Contact data quality'. Templates are Personalized business intro, Sales outreach, Follow-up sequence (4 steps), Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence (5 steps), Appointment booking and Marketing proposal follow-up. Under 'Brand and sample contact' set business name, logo URL, background color, footer, sample first name and company, thumbnail URL and your name; the preview updates. Copy the HTML or use 'Download .html' or the mail-merge file.",
-      "whyToUse": "Send a personal-looking email around your video without building one by hand.",
-      "inputRequired": "Your brand details and a sample contact.",
-      "restrictions": "Nothing here sends mail from our servers: paste the finished email or the mail-merge file into your own email tool. Multi-step sequences list the delay in days between steps for you to schedule yourself."
-    },
-    {
-      "feature": "Domain health check",
-      "explanation": "Enter your sending domain on the 'Domain health' tab. It checks SPF, DKIM, DMARC and MX records, the website certificate and the domain registration (RDAP) and lists what to fix.",
-      "whyToUse": "Catch setup gaps before sending a campaign.",
-      "inputRequired": "A domain name; you must be signed in.",
-      "restrictions": "It reports readiness from public settings. It cannot say whether mail will reach the inbox or the spam folder. DKIM can only be confirmed for the selectors it tries."
-    },
-    {
-      "feature": "Contact data quality",
-      "explanation": "Paste email addresses (separated by spaces, commas or new lines) on the 'Contact data quality' tab to see invalid, duplicate or risky entries.",
-      "whyToUse": "Clean a list before you send.",
-      "inputRequired": "Pasted email addresses.",
-      "restrictions": "It checks the format and patterns only; it does not confirm that a mailbox exists."
-    },
-    {
-      "feature": "Free AI (on this device)",
-      "explanation": "The same on-device section as in the Personalizer: drafts, voiceover and captions in your browser, after you agree to a small model download; without it, built-in rules are used.",
-      "whyToUse": "Draft email copy and captions without a hosted AI.",
-      "inputRequired": "A device able to run the model, for model-based output.",
-      "restrictions": "Drafts need review. Falls back to built-in rules if the model cannot run."
-    },
-    {
       "feature": "Recording and editing extras",
       "explanation": "In the recorder's Settings, Microphone gain turns a quiet microphone up (a limiter stops loud moments clipping). Test my microphone records you twice at once and plays the original next to the version with your switches on. In the Script panel choose where the script sits and, if it uses {{firstname}} or {{company}}, pick which prospect fills it in while you read.\n\nOnly one recording runs at a time across your tabs. This needs a browser with Web Locks, such as Chrome or Edge; without it each tab can record. If the page is hidden or closed mid-take, what is recorded so far is saved for recovery. A Screen + Camera take that was interrupted is recovered as the combined recording, and only one window can recover or discard a given unfinished take.\n\nThe presenter window's shape and place are remembered per studio.\n\nIn the editor, Undo and Redo step through your edits (the recording is never changed). Audio > Voiceovers places a recorded file or a typed line spoken by the free local voice at the playhead. When parts are re-ordered or a freeze frame is added, the voiceover is mixed in after that step so it plays in one piece. Cut > Video details shows the codec, size and frame rate. The Export tab sets format (MP4 or WebM), 720p or 1080p and 24, 30 or 60 frames a second, with a size estimate and storage warnings.\n\nDownload edited video saves the result to your device.",
       "whyToUse": "Get a clean, correctly-sized video without leaving the browser or paying for AI credits."
@@ -637,9 +606,7 @@
     "Page: write the header and message, your details and the booking button.",
     "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time. The Campaign size card tells you which tier (30, 100, 250, 500) the list is in.",
     "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn. Then use Campaign review to approve each prospect (or all that are ready) before you send, and download the approved list.",
-    "Back on Videos, open any dynamic video again and see who watched and clicked.",
-    "Optional: open the Email kit, pick a template, set your brand under 'Brand and sample contact', then copy the HTML or download the .html or mail-merge file.",
-    "Optional: run 'Domain health' for your sending domain and clean your list on 'Contact data quality'."
+    "Back on Videos, open any dynamic video again and see who watched and clicked."
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings > API keys first: cloning and speech use it.",
@@ -717,8 +684,7 @@
     "A voiced greeting per contact",
     "A personal link per contact, and a CSV of links",
     "Views, plays and clicks per contact",
-    "Branded email HTML, .html download and mail-merge file",
-    "Domain health and contact quality reports"
+    "Branded email HTML, .html download and mail-merge file"
   ],
   "limitations": [
     "Voice cloning and per-contact greetings need your own MuAPI key and use its credit.",
@@ -746,7 +712,6 @@
     "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
     "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
-    "The email kit does not send mail; the domain health check shows readiness, not inbox placement.",
     "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once.",
     "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https."
   ],
@@ -879,14 +844,6 @@
     {
       "question": "Which thumbnail design is better?",
       "answer": "The thumbnail comparison shows clicks and what those sessions did next. It names a leader only when two designs each have at least 10 clicks; otherwise it says there is too little data."
-    },
-    {
-      "question": "Does Video Outreach send the emails?",
-      "answer": "No. The email kit gives you HTML and a mail-merge file to use in your own email tool; nothing is sent from our servers."
-    },
-    {
-      "question": "Does the domain health check tell me if my emails will land in the inbox?",
-      "answer": "No. It checks SPF, DKIM, DMARC, MX, the certificate and registration, so it shows readiness, not inbox placement."
     },
     {
       "question": "Do I need to sign in for the domain check?",
