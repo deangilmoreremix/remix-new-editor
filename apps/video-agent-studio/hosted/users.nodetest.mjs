@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import fs, { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -83,6 +85,25 @@ describe('user folders', () => {
     assert.throws(() => open(), /registry\.json/);
   });
 
+  it('stops on a stale registry that has forgotten a user folder', () => {
+    const users = open();
+    users.ensure('a');
+    const file = join(root, 'registry.json');
+    const stale = read(file);
+    users.ensure('b');
+    writeFileSync(file, stale);
+    assert.throws(() => open(), /registry\.json/);
+    assert.equal(read(file), stale);
+  });
+
+  it('closes a registry that was more open', () => {
+    open().ensure('a');
+    const file = join(root, 'registry.json');
+    chmodSync(file, 0o644);
+    open();
+    assert.equal(mode(file), 0o600);
+  });
+
   it('is not stopped by what a killed write leaves behind', () => {
     open().ensure('a');
     writeFileSync(join(root, 'registry.json.tmp'), '{"us');
@@ -126,6 +147,41 @@ describe('user folders', () => {
     assert.equal(users.usedBytes(a.key), 110 + Buffer.byteLength(b.dir));
     assert.equal(users.usedBytes(userKey('nobody')), 0);
     assert.throws(() => users.usedBytes('..'));
+  });
+
+  it('counts a tree deeper than a path can be as endless', () => {
+    const users = open();
+    const a = users.ensure('a');
+    // Only reachable with relative steps, as a hostile user would make it.
+    execFileSync('/bin/sh', ['-c', 'i=0; while [ $i -lt 25 ]; do mkdir "$0" && cd -P "$0" || exit 1; i=$((i+1)); done', 'd'.repeat(200)],
+      { cwd: join(a.dir, 'data') });
+    try {
+      assert.equal(users.usedBytes(a.key), Infinity);
+    } finally {
+      execFileSync('rm', ['-rf', a.dir]);
+    }
+  });
+
+  it('counts a folder that turns into a file mid-walk as gone', (t) => {
+    const users = open();
+    const a = users.ensure('a');
+    const gone = join(a.dir, 'data', 'gone');
+    for (const call of ['lstatSync', 'readdirSync']) {
+      mkdirSync(gone);
+      const real = fs[call];
+      t.mock.method(fs, call, (path, ...rest) => {
+        if (String(path) === gone) throw Object.assign(new Error('not a directory'), { code: 'ENOTDIR' });
+        return real(path, ...rest);
+      });
+      syncBuiltinESMExports();
+      try {
+        assert.equal(users.usedBytes(a.key), 0, call);
+      } finally {
+        t.mock.restoreAll();
+        syncBuiltinESMExports();
+        rmSync(gone, { recursive: true });
+      }
+    }
   });
 
   it('counts files whose names are not valid UTF-8', () => {
@@ -187,11 +243,12 @@ describe('moving the shared data aside', () => {
     mkdirSync(root);
     symlinkSync(outside, join(root, 'link'));
     symlinkSync(join(base, 'gone'), join(root, 'broken'));
+    const before = mode(outside);
     assert.deepEqual(migrateShared(root).sort(), ['broken', 'link']);
     assert.ok(lstatSync(unassigned('link')).isSymbolicLink());
     assert.ok(lstatSync(unassigned('broken')).isSymbolicLink());
     assert.equal(read(join(outside, 'f')), 'keep');
-    assert.equal(mode(outside), 0o755 & ~process.umask());
+    assert.equal(mode(outside), before);
   });
 
   it('refuses an unassigned that is a link or a file, moving nothing', () => {

@@ -30,7 +30,11 @@ function readRegistry(file, usersDir, baseUid) {
   const sound = entries?.every(([key, uid]) => KEY.test(key) && Number.isSafeInteger(uid) && uid >= baseUid)
     && new Set(entries.map(([, uid]) => uid)).size === entries.length;
   if (!sound) throw new Error(`${file} is corrupt; repair or restore it`);
-  return new Map(entries);
+  const map = new Map(entries);
+  // An older copy of the registry would hand out the uid of a user it has forgotten.
+  const forgotten = readdirSync(usersDir).find((name) => !map.has(name));
+  if (forgotten !== undefined) throw new Error(`${file} has no entry for users/${forgotten}; repair or restore it`);
+  return map;
 }
 
 // Written aside, flushed, then renamed over the old one, so a killed process cannot leave half a registry.
@@ -47,17 +51,21 @@ function writeRegistry(file, users) {
   renameSync(temp, file);
 }
 
+// The user can change the tree while it is walked: what has gone, or is no longer a folder, counts as nothing.
+const GONE = new Set(['ENOENT', 'ENOTDIR']);
+
 function bytesIn(path) {
-  const stat = statOf(path);
-  if (!stat) return 0; // removed while we were counting
-  if (!stat.isDirectory()) return stat.size;
-  // Names as bytes: a name that is not UTF-8 would otherwise not be found again, and so not counted.
-  let names;
-  try { names = readdirSync(path, { encoding: 'buffer' }); } catch (error) {
-    if (error.code === 'ENOENT') return 0;
+  try {
+    const stat = lstatSync(path);
+    if (!stat.isDirectory()) return stat.size;
+    // Names as bytes: a name that is not UTF-8 would otherwise not be found again, and so not counted.
+    return readdirSync(path, { encoding: 'buffer' })
+      .reduce((sum, name) => sum + bytesIn(Buffer.concat([Buffer.from(path), Buffer.from('/'), name])), 0);
+  } catch (error) {
+    if (GONE.has(error.code)) return 0;
+    if (error.code === 'ENAMETOOLONG') return Infinity; // too deep to count, so over any quota
     throw error;
   }
-  return names.reduce((sum, name) => sum + bytesIn(Buffer.concat([Buffer.from(path), Buffer.from('/'), name])), 0);
 }
 
 export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
@@ -65,6 +73,7 @@ export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
   // User IDs may pass through these two to their own folder, but not list them.
   for (const path of [root, usersDir]) chmodSync(directory(path), 0o711);
   const file = join(root, 'registry.json');
+  if (statOf(file)?.isFile()) chmodSync(file, 0o600);
   const users = readRegistry(file, usersDir, baseUid);
 
   return {
