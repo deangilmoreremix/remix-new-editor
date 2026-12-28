@@ -10,7 +10,7 @@
  */
 import type { VariableProfile } from '../../registry/variableRegistry'
 
-export interface BatchRecord { id: string; profile: VariableProfile; label?: string }
+export interface BatchRecord { id: string; profile: VariableProfile; label?: string; /** Overrides how duplicates are detected (see recordFingerprint). */ fingerprint?: string }
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'duplicate'
 
@@ -71,6 +71,7 @@ const norm = (s: unknown) => String(s ?? '').trim().toLowerCase().replace(/\s+/g
 
 /** Same person or business: the same email, else the same business name + website host, else the same id. */
 export function recordFingerprint(r: BatchRecord): string {
+  if (r.fingerprint) return r.fingerprint
   const v = (r.profile?.variables ?? {}) as Record<string, unknown>
   const email = norm(v.email)
   if (email) return `email:${email}`

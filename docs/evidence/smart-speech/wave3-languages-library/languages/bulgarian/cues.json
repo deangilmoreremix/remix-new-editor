@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "bg",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.8
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.27,
+      "end": 3.91,
+      "text": "Здравей Анна срещата започва след 3 минути",
+      "words": [
+        {
+          "text": "Здравей",
+          "start": 0.27,
+          "end": 0.73
+        },
+        {
+          "text": "Анна",
+          "start": 0.91,
+          "end": 1.51
+        },
+        {
+          "text": "срещата",
+          "start": 1.57,
+          "end": 2.09
+        },
+        {
+          "text": "започва",
+          "start": 2.09,
+          "end": 2.607
+        },
+        {
+          "text": "след",
+          "start": 2.607,
+          "end": 2.93
+        },
+        {
+          "text": "3",
+          "start": 2.93,
+          "end": 3.25
+        },
+        {
+          "text": "минути",
+          "start": 3.25,
+          "end": 3.91
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 4.15,
+      "end": 5.03,
+      "text": "Готова ли си",
+      "words": [
+        {
+          "text": "Готова",
+          "start": 4.15,
+          "end": 4.51
+        },
+        {
+          "text": "ли",
+          "start": 4.51,
+          "end": 4.71
+        },
+        {
+          "text": "си",
+          "start": 4.71,
+          "end": 5.03
+        }
+      ]
+    }
+  ]
+}

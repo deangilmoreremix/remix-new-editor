@@ -1,0 +1,53 @@
+{
+  "row": "Korean",
+  "language": "ko",
+  "provider": "multi",
+  "voice": "M1",
+  "text": "안녕하세요, 안나 님. 회의는 3분 후에 시작됩니다. 준비되셨나요?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M1",
+    "language": "ko",
+    "mode": "wasm",
+    "at": 1797525018288
+  },
+  "generatedSec": 19.992,
+  "previewDurationSec": 5.851723,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "안녕하세요 안나 님",
+    "회의는 3 분 후에 시작됩니다",
+    "준비되셨나요"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.6,
+    "maxDb": -7.1
+  },
+  "whisper": {
+    "heard": "안녕하세요 안나님 회의는 3분 후에 시작됩니다. 준비되셨나요?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "kor",
+    "frames": {
+      "frame-0.png": "8 (이이엘이크0크01이|4ㅋ0틀14[0[크랩이0그0[크107 5061601238 1060 001 10189610 01[6/160/ 04 03070109 안녕하세요 안나 님",
+      "frame-1.png": "8 (이이엘이크0크01이|4ㅋ0틀14[0[크랩이0그0[크107 5061601238 1060 001 10189610 01[6/160/ 04 03070109 회의는 3 분 후에 시작됩니다",
+      "frame-2.png": "8 (이이엘이크0크01이|4ㅋ0틀14[0[크랩이0그0[크107 5061601238 1060 001 10189610 01[6/160/ 04 03070109 준비되셨나요"
+    },
+    "letterRecall": 1
+  }
+}

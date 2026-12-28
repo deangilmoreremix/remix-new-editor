@@ -1,0 +1,29 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Hi Alex, this is a quick video made just for ABC Roofing.",
+      "heard": "Hi Alex, this is a quick video made just for ABC Roofing."
+    },
+    {
+      "lang": "es",
+      "similarity": 1,
+      "expected": "Hola Alex, este es un video hecho especialmente para ABC Roofing.",
+      "heard": "Hola Alex, este es un vídeo hecho especialmente para ABC Roofing."
+    },
+    {
+      "lang": "ja",
+      "similarity": 1,
+      "expected": "こんにちは、アレックスさん。ABCルーフィングのための特別な動画です。",
+      "heard": "こんにちは、アレックスさん、ABCルーフィングのための特別な動画です。"
+    },
+    {
+      "lang": "ar",
+      "similarity": 0.97,
+      "expected": "مرحبا أليكس، هذا الفيديو مصمم خصيصا لك.",
+      "heard": "مرحباً أليكس هذا الفيديو مسمم خصيصاً لك"
+    }
+  ]
+}

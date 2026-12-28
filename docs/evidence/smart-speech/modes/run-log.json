@@ -1,0 +1,278 @@
+[
+  {
+    "t": "2026-12-15T20:21:12.424Z",
+    "k": "video uploaded and placed on V1"
+  },
+  {
+    "t": "2026-12-15T20:21:12.680Z",
+    "k": "modes offered in the Timeline Editor",
+    "v": [
+      "add",
+      "replace",
+      "video",
+      "scenes",
+      "speakers",
+      "human",
+      "hybrid",
+      "bookends"
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:13.155Z",
+    "k": "scene header",
+    "v": "Scene 1 · 0.5s–12.5s"
+  },
+  {
+    "t": "2026-12-15T20:21:13.482Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-15T20:21:21.094Z",
+    "k": "quality check",
+    "v": "Quality check: the speech you just added 7 passed · 1 to look at · 1 to listen to or read · 1 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it is now. ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. ? Voiceover: Word timing is measured. The timing is estimated, not measured, so captions and visuals are not synchronised. Verify the timing (downloads a speech recogniser). "
+  },
+  {
+    "t": "2026-12-15T20:21:23.747Z",
+    "k": "blobs seen",
+    "v": [
+      [
+        "audio/x-wav",
+        152620
+      ]
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:23.766Z",
+    "k": "scene audio files",
+    "v": [
+      "scene-0.wav"
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:23.770Z",
+    "k": "timeline clips after scene mode",
+    "v": [
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 464,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:24.170Z",
+    "k": "speaker voices",
+    "v": [
+      "en_GB-alan-low",
+      "en_GB-aru-medium"
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:24.627Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-15T20:21:28.370Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-aru-medium needs a one-time 77 MB download (MIT runtime; the voice has its own licence) to this browser. The text you "
+  },
+  {
+    "t": "2026-12-15T20:21:33.760Z",
+    "k": "quality check",
+    "v": "Quality check: the speech you just added 12 passed · 2 to look at · 3 to listen to or read · 1 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it is now. ! No overlapping narration. Voiceover 2 and 1 overlap by 1.60 s; Voiceover 1 and 3 overlap by 1.71 s. Play them one after the other. PLAY THEM ONE AFTER THE OTHER ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. ? Voiceove"
+  },
+  {
+    "t": "2026-12-15T20:21:36.460Z",
+    "k": "timeline clips after speakers mode",
+    "v": [
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 11,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 464,
+        "visible": true
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 439,
+        "visible": true
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 551,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:41.799Z",
+    "k": "quality check",
+    "v": "Quality check: the speech you just added 15 passed · 2 to look at · 4 to listen to or read · 1 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it is now. ! No overlapping narration. Voiceover 2 and 4 overlap by 1.80 s; Voiceover 2 and 1 overlap by 1.60 s; Voiceover 4 and 1 overlap by 1.30 s; Voiceover 1 and 3 overlap by 1.71 s. Play them one after the other. PLAY THEM ONE AFTER THE OTHER ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use"
+  },
+  {
+    "t": "2026-12-15T20:21:44.478Z",
+    "k": "timeline clips after intro and outro",
+    "v": [
+      {
+        "text": "Thank you for watching.",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 11,
+        "visible": true
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 11,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Thank you for watching.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 464,
+        "visible": true
+      },
+      {
+        "text": "Thank you for watching.",
+        "left": 998,
+        "visible": true
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 439,
+        "visible": true
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 551,
+        "visible": true
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 439,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "t": "2026-12-15T20:21:51.377Z",
+    "k": "whisper scene",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 0.83,
+          "expected": "Welcome to Acme Dental. Schedule your appointment today.",
+          "heard": "Welcome to Acme Dental. Kijwa your appointment today."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T20:21:59.833Z",
+    "k": "whisper speakers",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hello and welcome to our clinic. Thanks Anna, we are happy to help.",
+          "heard": "Hello and welcome to our clinic. Thanks Anna, we are happy to help."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T20:22:06.771Z",
+    "k": "whisper bookends",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi there, thanks for watching. Thank you for watching.",
+          "heard": "Hi there, thanks for watching. Thank you for watching."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,16 @@
+whisper-base  dict-0                 | schedule your appointment today.
+whisper-base  dict-1                 | schedule your appointment today.
+whisper-base  dict-2                 | schedule your appointment today.
+whisper-base  dict-3                 | schedule your appointment today.
+whisper-base  dict-4                 | schedule your appointment today.
+whisper-base  dict-5                 | schedule your appointment today.
+whisper-base  dict-6                 | schedule your appointment today.
+whisper-base  dict-7                 | schedule your appointment today.
+whisper-base  raw-0                  | catchable your appointment today.
+whisper-base  raw-1                  | catchable your appointment today.
+whisper-base  raw-2                  | catchable your appointment today.
+whisper-base  raw-3                  | catchable your appointment today.
+whisper-base  raw-4                  | catchable your appointment today.
+whisper-base  raw-5                  | catchable your appointment today.
+whisper-base  raw-6                  | catchable your appointment today.
+whisper-base  raw-7                  | catchable your appointment today.

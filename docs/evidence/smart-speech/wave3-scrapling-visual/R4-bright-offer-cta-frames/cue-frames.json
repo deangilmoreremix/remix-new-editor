@@ -1,0 +1,367 @@
+{
+  "video": "R4-bright-offer-cta.mp4",
+  "transcript": " Welcome to Bright Bakery in 4-Oven Lane Rivertown. Here is the current offer to Quassus 4-1. Order your bread today. Visit BrightBakery.test. Call 1-5550303030.",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.38,
+      "endSec": 0.7
+    },
+    {
+      "word": "to",
+      "startSec": 0.7,
+      "endSec": 0.92
+    },
+    {
+      "word": "Bright",
+      "startSec": 0.92,
+      "endSec": 1.32
+    },
+    {
+      "word": "Bakery",
+      "startSec": 1.32,
+      "endSec": 1.76
+    },
+    {
+      "word": "in",
+      "startSec": 1.76,
+      "endSec": 2
+    },
+    {
+      "word": "4",
+      "startSec": 2,
+      "endSec": 2.18
+    },
+    {
+      "word": "-Oven",
+      "startSec": 2.18,
+      "endSec": 2.62
+    },
+    {
+      "word": "Lane",
+      "startSec": 2.62,
+      "endSec": 3.22
+    },
+    {
+      "word": "Rivertown.",
+      "startSec": 3.22,
+      "endSec": 3.96
+    },
+    {
+      "word": "Here",
+      "startSec": 4.2,
+      "endSec": 4.4
+    },
+    {
+      "word": "is",
+      "startSec": 4.4,
+      "endSec": 4.5
+    },
+    {
+      "word": "the",
+      "startSec": 4.5,
+      "endSec": 4.8
+    },
+    {
+      "word": "current",
+      "startSec": 4.8,
+      "endSec": 5.2
+    },
+    {
+      "word": "offer",
+      "startSec": 5.2,
+      "endSec": 5.58
+    },
+    {
+      "word": "to",
+      "startSec": 5.58,
+      "endSec": 6
+    },
+    {
+      "word": "Quassus",
+      "startSec": 6,
+      "endSec": 6.46
+    },
+    {
+      "word": "4",
+      "startSec": 6.46,
+      "endSec": 6.58
+    },
+    {
+      "word": "-1.",
+      "startSec": 6.58,
+      "endSec": 7
+    },
+    {
+      "word": "Order",
+      "startSec": 7.28,
+      "endSec": 7.48
+    },
+    {
+      "word": "your",
+      "startSec": 7.48,
+      "endSec": 7.76
+    },
+    {
+      "word": "bread",
+      "startSec": 7.76,
+      "endSec": 8.2
+    },
+    {
+      "word": "today.",
+      "startSec": 8.2,
+      "endSec": 8.5
+    },
+    {
+      "word": "Visit",
+      "startSec": 8.76,
+      "endSec": 9.14
+    },
+    {
+      "word": "BrightBakery",
+      "startSec": 9.14,
+      "endSec": 9.9
+    },
+    {
+      "word": ".test.",
+      "startSec": 9.9,
+      "endSec": 10.5
+    },
+    {
+      "word": "Call",
+      "startSec": 10.76,
+      "endSec": 11.1
+    },
+    {
+      "word": "1",
+      "startSec": 11.1,
+      "endSec": 11.36
+    },
+    {
+      "word": "-5550303030.",
+      "startSec": 11.36,
+      "endSec": 15.5
+    }
+  ],
+  "cues": [
+    {
+      "kind": "offer",
+      "spoken": [
+        "croissants",
+        "current",
+        "offer"
+      ],
+      "show": [
+        "croissants"
+      ],
+      "region": [
+        0.1,
+        0.45,
+        0.9,
+        0.75
+      ],
+      "startSec": 5.53,
+      "heardAt": {
+        "word": "offer",
+        "startSec": 5.2,
+        "endSec": 5.58
+      },
+      "offsetSec": 0.33,
+      "appearsAt": 5.73,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue0-offer-before.png",
+        "text": "Bright Bakery Select a video or image to preview your branding"
+      },
+      "after": {
+        "file": "cue0-offer-after.png",
+        "text": "Bright Bakery two croissants for one"
+      },
+      "afterT": 6.73,
+      "shownAfter": [
+        "croissants"
+      ],
+      "shownBefore": [],
+      "pixelChange": 12.69,
+      "curve": [
+        {
+          "t": 4.93,
+          "diff": 0
+        },
+        {
+          "t": 5.13,
+          "diff": 0.11
+        },
+        {
+          "t": 5.33,
+          "diff": 0.11
+        },
+        {
+          "t": 5.53,
+          "diff": 0.11
+        },
+        {
+          "t": 5.73,
+          "diff": 8.52
+        },
+        {
+          "t": 5.93,
+          "diff": 10.74
+        },
+        {
+          "t": 6.13,
+          "diff": 11.49
+        },
+        {
+          "t": 6.33,
+          "diff": 11.32
+        },
+        {
+          "t": 6.53,
+          "diff": 11.27
+        },
+        {
+          "t": 6.73,
+          "diff": 11.27
+        },
+        {
+          "t": 6.93,
+          "diff": 11.27
+        },
+        {
+          "t": 7.13,
+          "diff": 11.27
+        },
+        {
+          "t": 7.33,
+          "diff": 11.28
+        },
+        {
+          "t": 7.53,
+          "diff": 12.69
+        },
+        {
+          "t": 7.73,
+          "diff": 11.91
+        },
+        {
+          "t": 7.93,
+          "diff": 11.28
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "cta",
+      "spoken": [
+        "Order",
+        "bread"
+      ],
+      "show": [
+        "bread"
+      ],
+      "region": [
+        0.2,
+        0.72,
+        0.8,
+        0.9
+      ],
+      "startSec": 7.2,
+      "heardAt": {
+        "word": "Order",
+        "startSec": 7.28,
+        "endSec": 7.48
+      },
+      "offsetSec": -0.08,
+      "appearsAt": 7.4,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue1-cta-before.png",
+        "text": ""
+      },
+      "after": {
+        "file": "cue1-cta-after.png",
+        "text": "Order your bread today"
+      },
+      "afterT": 8.4,
+      "shownAfter": [
+        "bread"
+      ],
+      "shownBefore": [],
+      "pixelChange": 53.88,
+      "curve": [
+        {
+          "t": 6.6,
+          "diff": 0
+        },
+        {
+          "t": 6.8,
+          "diff": 0
+        },
+        {
+          "t": 7,
+          "diff": 0
+        },
+        {
+          "t": 7.2,
+          "diff": 0
+        },
+        {
+          "t": 7.4,
+          "diff": 38.54
+        },
+        {
+          "t": 7.6,
+          "diff": 50.35
+        },
+        {
+          "t": 7.8,
+          "diff": 53.09
+        },
+        {
+          "t": 8,
+          "diff": 50.81
+        },
+        {
+          "t": 8.2,
+          "diff": 48.41
+        },
+        {
+          "t": 8.4,
+          "diff": 47.77
+        },
+        {
+          "t": 8.6,
+          "diff": 48.44
+        },
+        {
+          "t": 8.8,
+          "diff": 50.98
+        },
+        {
+          "t": 9,
+          "diff": 53.14
+        },
+        {
+          "t": 9.2,
+          "diff": 53.88
+        },
+        {
+          "t": 9.4,
+          "diff": 52.38
+        },
+        {
+          "t": 9.6,
+          "diff": 50.7
+        },
+        {
+          "t": 9.8,
+          "diff": 48.32
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}

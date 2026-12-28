@@ -1,0 +1,24 @@
+[
+  {
+    "prov": "local",
+    "seconds": 15.661,
+    "duration": 3.145,
+    "mean": -23.7,
+    "max": -4.1,
+    "evidence": [
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/config.json?%2Fonnx-community%2FKok",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer_config.json?%2Fonnx-commu",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/72db5d760d8920a2fbd09b5a5b109b29c71c5e525956e6166025d1146c851e15?response-content-disposition=in",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer.json",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json?%2Fonnx-community%2F",
+      "request https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/478bbd0d587a03135a4899153eac4a80a046d65a32d924b25ea059319b055df8?user_id=public&xip=cXg0WKLW_nE&"
+    ],
+    "heard": "Hi Sarah, welcome to Acme Dental.",
+    "similarity": 1
+  }
+]

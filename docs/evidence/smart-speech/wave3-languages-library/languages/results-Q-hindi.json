@@ -1,0 +1,51 @@
+{
+  "row": "Hindi",
+  "language": "hi",
+  "provider": "multi",
+  "voice": "F4",
+  "text": "नमस्ते अन्ना, बैठक 3 मिनट में शुरू होगी। क्या आप तैयार हैं?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F4",
+    "language": "hi",
+    "mode": "wasm",
+    "at": 1797523607849
+  },
+  "generatedSec": 12.289,
+  "previewDurationSec": 4.068776,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "नमस्ते अन्ना बैठक 3 मिनट में शुरू",
+    "होगी क्या आप तैयार हैं"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.9,
+    "maxDb": -9.2
+  },
+  "whisper": {
+    "heard": "नमस्ते अन्ना बैट्ख त्री मिन्नट में शुरूगोगी क्या आप देयार हैं?",
+    "similarity": 0.79,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "hin",
+    "frames": {
+      "frame-0.png": "अ०0पा 96 50ावांट60 छांत60 [का 6घां&४/ 5660 8 #060 0 घाा806 १0 6५४ 6४/ ४०० 9वाापी00 नमस्ते अन्ना बैठक 3 मिनट में शुरू",
+      "frame-1.png": "अ०0पा 96 50ावांट60 छांत60 [का 6घां&४/ 5660 8 #060 0 घाा806 १0 6५४ 6४/ ४०० 9वाापी00 होगी क्‍या आप तैयार हैं"
+    },
+    "letterRecall": 1
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "t": "2026-12-17T15:34:19.996Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:34:21.407Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:34:22.408Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:34:24.411Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:34:26.512Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:34:26.633Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:34:26.645Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:34:26.699Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:34:28.411Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:34:28.511Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:34:31.036Z",
+    "k": "modes in the Personalize window",
+    "v": [
+      "add",
+      "replace",
+      "words",
+      "speakers",
+      "human",
+      "hybrid",
+      "bookends",
+      "write",
+      "dub",
+      "multilingual"
+    ]
+  },
+  {
+    "t": "2026-12-17T15:34:31.347Z",
+    "k": "dub panel expanded before",
+    "v": "false"
+  },
+  {
+    "t": "2026-12-17T15:34:31.555Z",
+    "k": "dub panel visible",
+    "v": true
+  },
+  {
+    "t": "2026-12-17T15:34:31.957Z",
+    "k": "batch panel visible",
+    "v": true
+  }
+]

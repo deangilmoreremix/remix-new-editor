@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental. Book your cleaning for $50 at acmedental.com today.",
+      "heard": "Hi Sarah, welcome to Acme Dental. Book your cleaning for $50 at acmedental.com today."
+    }
+  ]
+}

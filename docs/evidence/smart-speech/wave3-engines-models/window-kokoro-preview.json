@@ -1,0 +1,21 @@
+{
+  "a": {
+    "seconds": 3.495,
+    "duration": 6.57,
+    "newDispatches": 1
+  },
+  "again": {
+    "seconds": 0.19,
+    "duration": 6.57,
+    "newDispatches": 0
+  },
+  "f": {
+    "seconds": 0.336,
+    "duration": 5.495,
+    "newDispatches": 1
+  },
+  "whisper": {
+    "speed1": 0.95,
+    "speed1_25": 0.95
+  }
+}

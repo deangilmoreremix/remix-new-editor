@@ -138,7 +138,9 @@ describe('webExport stays a browser-only engine', () => {
   })
 
   it('imports the renderer only through that dynamic import', () => {
-    const staticImports = code.match(/^\s*import\s[^;]*;/gm) ?? []
+    // One statement = `import … from '<module>'`, with or without a trailing semicolon. Type-only imports are erased at build time, so only value imports count.
+    const staticImports = code.match(/^\s*import\s(?!type[\s{])[^'"]*?from\s+['"][^'"]+['"]/gm) ?? []
+    expect(staticImports.length).toBeGreaterThan(0)
     for (const statement of staticImports) {
       expect(statement).not.toContain('@remotion/web-renderer')
     }

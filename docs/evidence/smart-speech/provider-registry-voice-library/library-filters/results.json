@@ -1,0 +1,96 @@
+{
+  "autoPick": {
+    "plain": {
+      "provider": "piper",
+      "message": ""
+    },
+    "timed": {
+      "provider": "head",
+      "message": ""
+    },
+    "spanish": {
+      "provider": "piper",
+      "message": ""
+    }
+  },
+  "filters": {
+    "spanishRows": 25,
+    "mexicanRows": [
+      "piper:es_MX-ald-medium",
+      "piper:es_MX-claude-high"
+    ],
+    "executionOptions": [
+      "",
+      "local",
+      "worker",
+      "cloud"
+    ],
+    "downloadOptions": [
+      {
+        "value": "",
+        "text": "Any"
+      },
+      {
+        "value": "downloaded",
+        "text": "Downloaded"
+      },
+      {
+        "value": "not-downloaded",
+        "text": "Needs download"
+      },
+      {
+        "value": "not-needed",
+        "text": "No download (cloud / worker)"
+      }
+    ],
+    "styles": [
+      "Professional",
+      "Friendly",
+      "Promotional",
+      "Conversational",
+      "Storytelling",
+      "Energetic",
+      "Calm",
+      "Corporate",
+      "Educational",
+      "Documentary",
+      "Customer service",
+      "Sales presentation",
+      "Video outreach",
+      "Podcast narration"
+    ]
+  },
+  "recommended": [
+    "head:am_adam",
+    "head:af_alloy",
+    "head:af_aoede",
+    "head:af_bella",
+    "head:am_echo"
+  ],
+  "stored": {
+    "favorites": [
+      "piper:es_ES-davefx-medium"
+    ],
+    "recent": [
+      {
+        "key": "piper:es_ES-davefx-medium",
+        "language": "es",
+        "at": 1797426914485
+      }
+    ],
+    "defaults": {
+      "language": {
+        "es": "piper:es_ES-davefx-medium"
+      },
+      "project": {
+        "this-project": "piper:es_ES-davefx-medium"
+      }
+    }
+  },
+  "afterReload": {
+    "notice": "",
+    "favorites": [
+      "piper:es_ES-davefx-medium"
+    ]
+  }
+}

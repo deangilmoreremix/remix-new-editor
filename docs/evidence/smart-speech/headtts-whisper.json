@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 0.83,
+      "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+      "heard": "He's Sarah. Welcome to Accidental. Skittle your appointment today."
+    }
+  ]
+}

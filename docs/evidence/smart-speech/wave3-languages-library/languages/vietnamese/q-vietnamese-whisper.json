@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "vi__vi",
+      "similarity": 1,
+      "expected": "Xin chào Anna, cuộc họp bắt đầu sau 3 phút nữa. Bạn đã sẵn sàng chưa?",
+      "heard": "Xin chào Anna. Cuộc hợp bắt đầu sau 3 phút nữa. Bạn đã sẵn sàng chưa?"
+    }
+  ]
+}

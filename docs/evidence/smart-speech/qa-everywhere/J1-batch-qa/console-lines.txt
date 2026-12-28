@@ -1,0 +1,96 @@
+[vite] connecting...
+[vite] connected.
+VITE_MUAPI_URL is not configured. Falling back to default muAPI URL.
+[App] Starting initialization...
+[dev] Auth bypass active — seeded placeholder API key (no real Muapi key set).
+Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://localhost:8888 https://*.sup
+Fetch API cannot load http://127.0.0.1:54321/functions/v1/muapi-proxy. Refused to connect because it violates the document's Content Security Policy.
+[popcorn-init] OK: jquery
+[popcorn-init] OK: jquery-textfill
+[popcorn-init] OK: popcorn-core
+%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[popcorn-init] OK: popcorn-ie8
+[popcorn-init] OK: wrapper-common
+[popcorn-init] OK: wrapper-html5
+[App] Initialized in 639.20ms
+[App] Navigating to initial page: image
+[App] Dev auth bypass active — skipping setup popup.
+[popcorn-init] OK: wrapper-vrview
+[popcorn-init] OK: wrapper-adaptive
+[popcorn-init] OK: wrapper-null
+[popcorn-init] OK: wrapper-soundcloud
+[popcorn-init] OK: wrapper-vimeo
+[popcorn-init] OK: wrapper-youtube
+[popcorn-init] OK: wrapper-jwplayer
+[popcorn-init] OK: player-module
+Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://loca
+Fetch API cannot load http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image. Refused to connect because it violates the document's Content Security Policy.
+[popcorn-init] OK: plugin-image
+[popcorn-init] OK: plugin-jsonTransition
+[popcorn-init] OK: plugin-lottie-json
+[popcorn-init] OK: plugin-json-button
+[popcorn-init] OK: plugin-personalizedImage
+[popcorn-init] OK: plugin-loopPlugin
+[popcorn-init] OK: plugin-pausePlugin
+[popcorn-init] OK: plugin-form
+[popcorn-init] OK: plugin-retarget
+[popcorn-init] OK: plugin-popup
+[popcorn-init] OK: plugin-sequencer
+[popcorn-init] OK: plugin-skip
+[popcorn-init] OK: plugin-text
+[popcorn-init] OK: plugin-social
+[popcorn-init] OK: plugin-jsonAnimation
+[popcorn-init] OK: plugin-videoTransition
+[popcorn-init] OK: plugin-seethroughtext
+[popcorn-init] OK: plugin-wikipedia
+[popcorn-init] OK: plugin-combined
+[popcorn-init] OK: plugin-background
+[popcorn-init] SUMMARY: 20/20 plugins registered; all plugins registered
+[popcorn] function 19
+Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://loca
+Fetch API cannot load http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image. Refused to connect because it violates the document's Content Security Policy.
+Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://loca
+Fetch API cannot load http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image. Refused to connect because it violates the document's Content Security Policy.
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+[vite] connecting...
+[vite] connected.
+Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://loca
+Fetch API cannot load http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image. Refused to connect because it violates the document's Content Security Policy.
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+No available adapters.
+[vite] connecting...
+[vite] connected.
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v=11ad3004:1927:25)
+    at async sendU
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch
+    at window.fetch (http://127.0.0.1:3204/src/features/personalization/lib/apiAuth.ts:50:76)
+    at Object.internalRegisterUsageEvent (http://127.0.0.1:3204/node_modules/.vite/deps/@remotion_web-renderer.js?v

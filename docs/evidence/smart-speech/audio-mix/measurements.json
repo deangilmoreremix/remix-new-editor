@@ -1,0 +1,82 @@
+{
+ "after": {
+  "integrated_lufs": -17.6,
+  "true_peak_dbtp": -2.1,
+  "lra_lu": 5.8,
+  "mean_volume_db": -20.4,
+  "max_volume_db": -2.1,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -2.1252673697895568,
+  "duration_s": 12.01
+ },
+ "afterNoDuck": {
+  "integrated_lufs": -17.0,
+  "true_peak_dbtp": -1.7,
+  "lra_lu": 5.4,
+  "mean_volume_db": -19.7,
+  "max_volume_db": -1.7,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -1.6811208784531622,
+  "duration_s": 12.01
+ },
+ "before": {
+  "integrated_lufs": -20.3,
+  "true_peak_dbtp": -6.5,
+  "lra_lu": 3.3,
+  "mean_volume_db": -22.8,
+  "max_volume_db": -6.5,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -6.471090175226588,
+  "duration_s": 12.01
+ },
+ "hot": {
+  "integrated_lufs": -12.4,
+  "true_peak_dbtp": -1.4,
+  "lra_lu": 4.8,
+  "mean_volume_db": -15.0,
+  "max_volume_db": -1.4,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -1.3838088619027746,
+  "duration_s": 12.01
+ },
+ "musicDuckOnly": {
+  "integrated_lufs": -27.3,
+  "true_peak_dbtp": -16.1,
+  "lra_lu": 9.3,
+  "mean_volume_db": -29.4,
+  "max_volume_db": -16.1,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -16.112811939603866,
+  "duration_s": 12.01
+ },
+ "musicOnly": {
+  "integrated_lufs": -23.3,
+  "true_peak_dbtp": -16.1,
+  "lra_lu": 0.0,
+  "mean_volume_db": -25.5,
+  "max_volume_db": -16.1,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -16.112327141946352,
+  "duration_s": 12.01
+ },
+ "narrAfter": {
+  "integrated_lufs": -16.2,
+  "true_peak_dbtp": -1.7,
+  "lra_lu": 7.6,
+  "mean_volume_db": -21.0,
+  "max_volume_db": -1.8,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -1.767313708763156,
+  "duration_s": 12.01
+ },
+ "narrBefore": {
+  "integrated_lufs": -21.3,
+  "true_peak_dbtp": -6.9,
+  "lra_lu": 7.6,
+  "mean_volume_db": -26.2,
+  "max_volume_db": -7.0,
+  "samples_at_full_scale": 0,
+  "sample_peak_db": -6.958022587081919,
+  "duration_s": 12.01
+ }
+}

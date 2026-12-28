@@ -1,0 +1,33 @@
+{
+  "presets": {
+    "draft": {
+      "disabled": false,
+      "title": null
+    },
+    "standard": {
+      "disabled": false,
+      "title": null
+    },
+    "high": {
+      "disabled": false,
+      "title": null
+    }
+  },
+  "fourKMessage": null,
+  "capabilityNote": null,
+  "browserEncoderTruth": {
+    "720p": {
+      "h264": true,
+      "vp9": true
+    },
+    "1080p": {
+      "h264": true,
+      "vp9": true
+    },
+    "4k": {
+      "h264": true,
+      "vp9": true
+    }
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+}

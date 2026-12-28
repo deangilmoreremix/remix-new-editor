@@ -1,0 +1,280 @@
+[
+ {
+  "t": "2026-12-16T17:44:50.446Z",
+  "k": "console.error",
+  "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+ },
+ {
+  "t": "2026-12-16T17:44:59.069Z",
+  "k": "console.log",
+  "v": "[native-video] renderer playback backend: HTML video"
+ },
+ {
+  "t": "2026-12-16T17:44:59.490Z",
+  "k": "console.error",
+  "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797443099487_pnqlvzbn.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+ },
+ {
+  "t": "2026-12-16T17:45:00.260Z",
+  "k": "video on V1",
+  "v": {
+   "clipLeft": 0,
+   "clipWidth": 400
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:00.389Z",
+  "k": "worker",
+  "v": "http://127.0.0.1:3213/src/features/personalization/shared/personalization/localAI/analysis/structure"
+ },
+ {
+  "t": "2026-12-16T17:45:00.409Z",
+  "k": "worker closed",
+  "v": "http://127.0.0.1:3213/src/features/personalization/shared/personalizat"
+ },
+ {
+  "t": "2026-12-16T17:45:01.113Z",
+  "k": "http 404",
+  "v": "http://127.0.0.1:3213/api/timeline-llm"
+ },
+ {
+  "t": "2026-12-16T17:45:04.278Z",
+  "k": "scene markers",
+  "v": {
+   "scenesText": "2 scenes",
+   "marks": [
+    {
+     "title": "Scene 1",
+     "left": 0
+    },
+    {
+     "title": "Scene 2",
+     "left": 187.5
+    }
+   ],
+   "pps": 50
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:04.412Z",
+  "k": "piper english voices offered",
+  "v": [
+   "",
+   "en_GB-alan-low",
+   "en_GB-alan-medium",
+   "en_GB-alba-medium",
+   "en_GB-aru-medium",
+   "en_GB-cori-high",
+   "en_GB-cori-medium",
+   "en_GB-jenny_dioco-medium",
+   "en_GB-northern_english_male-medium",
+   "en_GB-semaine-medium",
+   "en_GB-southern_english_female-low",
+   "en_GB-vctk-medium",
+   "en_US-amy-low",
+   "en_US-amy-medium",
+   "en_US-arctic-medium",
+   "en_US-danny-low",
+   "en_US-hfc_female-medium",
+   "en_US-hfc_male-medium",
+   "en_US-joe-medium",
+   "en_US-kathleen-low",
+   "en_US-kristin-medium",
+   "en_US-kusal-medium",
+   "en_US-l2arctic-medium",
+   "en_US-lessac-high",
+   "en_US-lessac-low",
+   "en_US-lessac-medium",
+   "en_US-libritts-high",
+   "en_US-libritts_r-medium",
+   "en_US-ljspeech-high",
+   "en_US-ljspeech-medium",
+   "en_US-ryan-high",
+   "en_US-ryan-low",
+   "en_US-ryan-medium"
+  ]
+ },
+ {
+  "t": "2026-12-16T17:45:05.355Z",
+  "k": "playhead after ruler click",
+  "v": "00:00:03:00"
+ },
+ {
+  "t": "2026-12-16T17:45:05.614Z",
+  "k": "window preset",
+  "v": {
+   "provider": null,
+   "lang": "en",
+   "voice": "en_GB-alan-low",
+   "mode": null,
+   "wanted": {
+    "provider": "piper",
+    "lang": "en",
+    "voice": "en_GB-alan-low",
+    "mode": "add"
+   }
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:06.560Z",
+  "k": "dialog",
+  "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+ },
+ {
+  "t": "2026-12-16T17:45:06.582Z",
+  "k": "worker",
+  "v": "http://127.0.0.1:3213/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+ },
+ {
+  "t": "2026-12-16T17:45:17.099Z",
+  "k": "narration file",
+  "v": {
+   "duration": 4.656,
+   "silences": [],
+   "sound": [
+    [
+     0,
+     4.656
+    ]
+   ],
+   "firstSoundSec": 0,
+   "lastSoundSec": 4.656
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:22.197Z",
+  "k": "waveform pixels",
+  "v": {
+   "w": 233,
+   "h": 40,
+   "lit": 825,
+   "total": 9320
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:22.202Z",
+  "k": "track labels",
+  "v": [
+   "V2 M S",
+   "V1 M S two-scenes.mp4 0:08 ×",
+   "A1 M S two-scenes.mp4 (audio) 0:08 ×",
+   "Smart Speech M S Speech: Hi Sarah, welco"
+  ]
+ },
+ {
+  "t": "2026-12-16T17:45:22.213Z",
+  "k": "narration clip start before AutoSync",
+  "v": 3
+ },
+ {
+  "t": "2026-12-16T17:45:22.422Z",
+  "k": "sync",
+  "v": "Moved 1 line so the first word starts with its scene (+0.71 s)."
+ },
+ {
+  "t": "2026-12-16T17:45:23.233Z",
+  "k": "narration clip start after AutoSync",
+  "v": 3.71
+ },
+ {
+  "t": "2026-12-16T17:45:41.640Z",
+  "k": "timecodes seen while previewing",
+  "v": [
+   "00:00:00:02",
+   "00:00:00:15",
+   "00:00:01:04",
+   "00:00:01:18",
+   "00:00:02:07",
+   "00:00:02:20",
+   "00:00:03:08",
+   "00:00:03:20",
+   "00:00:04:08",
+   "00:00:04:21",
+   "00:00:05:09",
+   "00:00:05:21",
+   "00:00:06:10",
+   "00:00:06:22",
+   "00:00:07:10",
+   "00:00:07:23",
+   "00:00:08:11",
+   "00:00:08:23",
+   "00:00:09:11",
+   "00:00:09:23"
+  ]
+ },
+ {
+  "t": "2026-12-16T17:45:44.343Z",
+  "k": "pageerror",
+  "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+ },
+ {
+  "t": "2026-12-16T17:45:44.903Z",
+  "k": "worker",
+  "v": "blob:null/ea8a3c47-cbe9-4b85-83f6-0153146a87fb"
+ },
+ {
+  "t": "2026-12-16T17:45:44.977Z",
+  "k": "worker",
+  "v": "blob:null/a312b694-58b2-41e9-b2c0-8f4fd58eeefe"
+ },
+ {
+  "t": "2026-12-16T17:45:47.881Z",
+  "k": "worker closed",
+  "v": "blob:null/a312b694-58b2-41e9-b2c0-8f4fd58eeefe"
+ },
+ {
+  "t": "2026-12-16T17:45:47.912Z",
+  "k": "worker closed",
+  "v": "blob:null/ea8a3c47-cbe9-4b85-83f6-0153146a87fb"
+ },
+ {
+  "t": "2026-12-16T17:45:47.991Z",
+  "k": "probe",
+  "v": {
+   "v": "h264 1280x720 24/1",
+   "a": "aac",
+   "dur": "8.384000"
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:48.175Z",
+  "k": "placement",
+  "v": {
+   "expectFirst": 3.71,
+   "measured": 3.75008,
+   "duration": 8.384
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:48.222Z",
+  "k": "probe",
+  "v": {
+   "video": "h264 1280x720",
+   "audio": "aac",
+   "duration": "8.384000"
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:48.345Z",
+  "k": "audio level",
+  "v": {
+   "mean": -19.4,
+   "max": -1.2
+  }
+ },
+ {
+  "t": "2026-12-16T17:45:52.520Z",
+  "k": "whisper",
+  "v": {
+   "model": "onnx-community/whisper-small",
+   "rows": [
+    {
+     "lang": "en",
+     "similarity": 0.93,
+     "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+     "heard": "Hi Sarah, welcome to Acme Dental, shed you your appointment today."
+    }
+   ]
+  }
+ }
+]

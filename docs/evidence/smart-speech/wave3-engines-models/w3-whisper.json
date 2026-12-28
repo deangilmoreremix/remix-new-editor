@@ -1,0 +1,29 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "supertonic-en__en",
+      "similarity": 0.92,
+      "expected": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning.",
+      "heard": "Hello, welcome to Akm Dental. Your appointment is confirmed for Tuesday at 9 in the morning."
+    },
+    {
+      "lang": "kokoro-af_heart__en",
+      "similarity": 0.95,
+      "expected": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning.",
+      "heard": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at 9 in the morning."
+    },
+    {
+      "lang": "kokoro-bf_emma__en",
+      "similarity": 0.95,
+      "expected": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning.",
+      "heard": "Hello, welcome to ACME Dental. Your appointment is confirmed for Tuesday at 9 in the morning."
+    },
+    {
+      "lang": "kokoro-long__en",
+      "similarity": 0.95,
+      "expected": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning. Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning. Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning. Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at nine in the morning.",
+      "heard": "Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at 9 in the morning. Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at 9 in the morning. Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at 9 in the morning. Hello, welcome to Acme Dental. Your appointment is confirmed for Tuesday at 9 in the morning."
+    }
+  ]
+}

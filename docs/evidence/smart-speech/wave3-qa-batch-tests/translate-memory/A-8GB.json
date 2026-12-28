@@ -1,0 +1,22 @@
+{
+  "tag": "A-8GB",
+  "deviceMemoryReportedToPage": 8,
+  "question": [
+    "Translating on this device needs a one-time 480 MB download (M2M100 (large, many languages)). Your text stays on your device. Download now?"
+  ],
+  "status": "",
+  "errors": [
+    "Not translated."
+  ],
+  "modelRequests": [],
+  "hosts": [
+    "127.0.0.1:3225",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ],
+  "paid": []
+}

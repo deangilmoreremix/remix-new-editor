@@ -1,0 +1,345 @@
+{
+  "levels": {
+    "off": {
+      "during": -40.5,
+      "afterRelease": -40.6,
+      "duration": 10.005333
+    },
+    "on": {
+      "during": -51.1,
+      "afterRelease": -40.6,
+      "duration": 10.005333
+    },
+    "heard": [
+      {
+        "lang": "on__en",
+        "similarity": 1,
+        "expected": "Welcome to Brightside Dental. Book online today.",
+        "heard": "Welcome to Brightside Dental, book online today.",
+        "id": "on"
+      }
+    ]
+  },
+  "drop": 10.600000000000001,
+  "back": 0,
+  "paid": {
+    "total": 4444,
+    "hosts": [
+      "127.0.0.1:3281",
+      "cdn.jsdelivr.net",
+      "cdn.muapi.ai",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "us.aws.cdn.hf.co",
+      "www.remotion.pro"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "cdn.muapi.ai",
+      "www.remotion.pro"
+    ],
+    "ok": false
+  },
+  "log": [
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/business-profiles"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "k": "modal open"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "dialog",
+      "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "generated",
+      "v": {
+        "provider": "piper",
+        "seconds": 6.177
+      }
+    },
+    {
+      "k": "dialog",
+      "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "k": "added to the audio mix"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/168b76668a4bd9ab6cde57c44f789a3cf6bcc1f9/music-7khz.wav' violates the following Content Secu"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "approved"
+    },
+    {
+      "k": "pre-render check",
+      "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+    },
+    {
+      "k": "render started"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3281/8c08925c-b9ca-4ac9-9b4f-0a68b40aa705"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3281/c567e493-0b1e-4dae-992a-b3f9e712fdef"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3281/c567e493-0b1e-4dae-992a-b3f9e712fdef"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3281/8c08925c-b9ca-4ac9-9b4f-0a68b40aa705"
+    },
+    {
+      "k": "downloaded",
+      "v": {
+        "bytes": 579441,
+        "renderSeconds": 10.265
+      }
+    },
+    {
+      "k": "7 kHz music level (dB) with ducking off",
+      "v": {
+        "during": -40.5,
+        "afterRelease": -40.6,
+        "duration": 10.005333
+      }
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worke"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalizat"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/business-profiles"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "k": "modal open"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "generated",
+      "v": {
+        "provider": "piper",
+        "seconds": 4.263
+      }
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "k": "added to the audio mix"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/168b76668a4bd9ab6cde57c44f789a3cf6bcc1f9/music-7khz.wav' violates the following Content Secu"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "approved"
+    },
+    {
+      "k": "pre-render check",
+      "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+    },
+    {
+      "k": "render started"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3281/76db8de4-e8e3-42ee-a84a-a08d9bd9c1f5"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3281/aee586d0-fb1d-4894-bb09-30ecf176450e"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3281/aee586d0-fb1d-4894-bb09-30ecf176450e"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3281/76db8de4-e8e3-42ee-a84a-a08d9bd9c1f5"
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "downloaded",
+      "v": {
+        "bytes": 579386,
+        "renderSeconds": 9.85
+      }
+    },
+    {
+      "k": "7 kHz music level (dB) with ducking on",
+      "v": {
+        "during": -51.1,
+        "afterRelease": -40.6,
+        "duration": 10.005333
+      }
+    },
+    {
+      "k": "whisper",
+      "v": [
+        {
+          "lang": "on__en",
+          "similarity": 1,
+          "expected": "Welcome to Brightside Dental. Book online today.",
+          "heard": "Welcome to Brightside Dental, book online today.",
+          "id": "on"
+        }
+      ]
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3281/api/personalization/project"
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3281/src/features/personalizati"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/features/personalization/shared/personalizat"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+    },
+    {
+      "k": "worker closed",
+      "v": "http://127.0.0.1:3281/src/lib/captionStudio/transcribe.worker.js?worke"
+    },
+    {
+      "k": "music drop under the narration (dB), level after the release vs off (dB)",
+      "v": {
+        "drop": 10.600000000000001,
+        "back": 0
+      }
+    }
+  ]
+}

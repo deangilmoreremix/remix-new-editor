@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "sr",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.4
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0,
+      "end": 4.07,
+      "text": "Здраво Алекс овај видео је направљен само",
+      "words": [
+        {
+          "text": "Здраво",
+          "start": 0,
+          "end": 0.678
+        },
+        {
+          "text": "Алекс",
+          "start": 0.678,
+          "end": 1.26
+        },
+        {
+          "text": "овај",
+          "start": 1.26,
+          "end": 1.744
+        },
+        {
+          "text": "видео",
+          "start": 1.744,
+          "end": 2.326
+        },
+        {
+          "text": "је",
+          "start": 2.326,
+          "end": 2.616
+        },
+        {
+          "text": "направљен",
+          "start": 2.616,
+          "end": 3.585
+        },
+        {
+          "text": "само",
+          "start": 3.585,
+          "end": 4.07
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 4.07,
+      "end": 4.845,
+      "text": "за тебе",
+      "words": [
+        {
+          "text": "за",
+          "start": 4.07,
+          "end": 4.361
+        },
+        {
+          "text": "тебе",
+          "start": 4.361,
+          "end": 4.845
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "unresolvedNote": "Not a known detail: {{bogusDetail}}. It will be replaced by the fallback line, never spoken.",
+  "unresolvedResolved": "No value for {{bogusDetail}}: add a fallback line.\nSpoken: nothing yet\nOn screen: nothing yet",
+  "unresolvedErrors": "Add a fallback line for viewers without personal details.",
+  "unresolvedAudioMade": false,
+  "resolved": "Spoken: Hello Friend, welcome to Acme Dental. Call one, five five five, zero one zero, two zero two zero or visit Acme Dental dot com. The plan costs 99 dollars. Thanks to win. On screen: Hello Friend, welcome to Acme Dental. Call +1 555 010 2020 or visit AcmeDental.com. The plan costs $99. Thanks to Nguyen.",
+  "varsNote": "All details in this line are known.",
+  "hearBusiness": "Playing “Acme Dental” spoken as “Acme Dental”.",
+  "hearFirst": "There is no value for {{firstName}} yet, so there is nothing to play.",
+  "dictList": "Acme → ack me (this business) ✕",
+  "spokenAs": "The voice will say: Hello Friend, welcome to ack me Dental. Call one, five five five, zero one zero, two zero two zero or visit ack me Dental dot com. The plan costs 99 dollars. Thanks to win.\nAcme → ack me (this business) · Acme → ack me (this business). Captions and on-screen text keep your wording.",
+  "listen": "The recogniser heard: \"Hello friend, welcome to AcmeDental, call 1 -55502020 or visit AcmeDental.com. The plan costs $99, thanks to win.\"",
+  "listenChecks": [],
+  "globalPronAfterReopen": "",
+  "resolvedAfterReopen": "Spoken: Thanks to win. On screen: Thanks to Nguyen.",
+  "dialogs": [],
+  "hosts": [
+    "",
+    "127.0.0.1:3223",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com"
+  ],
+  "paid": []
+}
