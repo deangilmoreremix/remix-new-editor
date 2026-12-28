@@ -326,3 +326,26 @@ export function final35Feature(cs: { boxShadow: string; clipPath: string; backgr
   if (isCard && filterBleeds(cs.filter)) return 'filter blur / drop-shadow on the card itself'
   return null
 }
+
+/**
+ * Blink's gradient line for a CSS angle on a w x h tile (`EndPointsFromAngle`), in single precision like the browser: a 45 degree hard stop sits exactly on a
+ * pixel centre for half the pixels, and which side those pixels fall on is decided by these float32 roundings (slice final43).
+ */
+export function blinkGradientLine(angleDeg: number, w: number, h: number): { x0: number; y0: number; x1: number; y1: number } {
+  const f = Math.fround
+  const a = f(((angleDeg % 360) + 360) % 360)
+  if (a === 0) return { x0: 0, y0: h, x1: 0, y1: 0 }
+  if (a === 90) return { x0: 0, y0: 0, x1: w, y1: 0 }
+  if (a === 180) return { x0: 0, y0: 0, x1: 0, y1: h }
+  if (a === 270) return { x0: w, y0: 0, x1: 0, y1: 0 }
+  const slope = f(Math.tan(f(f(90 - a) * f(Math.PI / 180))))
+  const perp = f(-1 / slope)
+  const hh = f(h / 2)
+  const hw = f(w / 2)
+  const ex = a < 180 ? hw : -hw
+  const ey = a < 90 || a >= 270 ? hh : -hh
+  const c = f(ey - f(perp * ex))
+  const endX = f(c / f(slope - perp))
+  const endY = f(f(perp * endX) + c)
+  return { x0: f(hw - endX), y0: f(hh + endY), x1: f(hw + endX), y1: f(hh - endY) }
+}

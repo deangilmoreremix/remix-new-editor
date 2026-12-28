@@ -17,7 +17,7 @@ import { continueRender, delayRender } from 'remotion'
 import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns, splitTopLevel } from './shatterCanvas'
 import { snapDeltaY } from './localSnap'
 import { withRawCanvasText } from './textShadowAlpha'
-import { backgroundLayers, final35Feature, backgroundTile, blinkSingleTile, plainGradientLayer, positionFractions, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich, isPlainTile, type BgLayerSpec, type BoxShadowSpec } from './richCardCanvas'
+import { blinkGradientLine, backgroundLayers, final35Feature, backgroundTile, blinkSingleTile, plainGradientLayer, positionFractions, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich, isPlainTile, type BgLayerSpec, type BoxShadowSpec } from './richCardCanvas'
 import { strokeDashedBorder } from './dashedBorderCanvas'
 import { parseClipPath, shapePath2D, type ClipShape } from './clipPathCanvas'
 import { cardPlacement, clampRadius, snapBox, snapChildInCard, layerBounds, objectFitRect, paintableStyle, parseObjectPosition, parseRadius, unpaintableProp, type LayoutBox } from './roundedCardCanvas'
@@ -128,14 +128,14 @@ interface PaintEnv {
   cardLocal: { left: number; top: number }
 }
 
-function fillFor(ctx: Ctx, css: string, w: number, h: number): string | CanvasGradient | null {
+function fillFor(ctx: Ctx, css: string, w: number, h: number, blinkLine = false): string | CanvasGradient | null {
   // the gradient line's length is needed for stop positions in px
   const probe = /^\s*linear-gradient\(\s*(-?\d*\.?\d+)deg/i.exec(css)
   const angle = probe ? Number(probe[1]) : 180
   const lineLen = Math.hypot(gradientLine(angle, w, h).x1 - gradientLine(angle, w, h).x0, gradientLine(angle, w, h).y1 - gradientLine(angle, w, h).y0)
   const g = parseLinearGradient(css, lineLen)
   if (!g) return null
-  const line = gradientLine(g.angleDeg, w, h)
+  const line = blinkLine ? blinkGradientLine(g.angleDeg, w, h) : gradientLine(g.angleDeg, w, h)
   const grad = ctx.createLinearGradient(line.x0, line.y0, line.x1, line.y1)
   // a colour the canvas cannot parse throws: report it as 'not painted' (the card keeps the DOM path) instead of failing the render
   try { for (const stop of g.stops) grad.addColorStop(stop.position, stop.color) } catch { return null }
@@ -508,6 +508,41 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
   ctx.restore()
 }
 
+/** Harness/test hook (slice final43): 'old' = the final38 per-tile fills. */
+let tileTextureMode: 'blink' | 'old' = 'blink'
+export function setMasonryTileTextureMode(m: 'blink' | 'old'): void { tileTextureMode = m }
+
+/** A repeating gradient tile as one bilinear-sampled texture of its device size rounded up (see paintGradientTiles). false when it cannot be built. */
+function drawTiledTexture(env: PaintEnv, layer: BgLayerSpec, tile: { w: number; h: number }, tx0: number, ty0: number, ox: number, oy: number, aw: number, ah: number, bleed: number): boolean {
+  const { ctx } = env
+  const tw = Math.max(1, Math.round(tile.w))
+  const th = Math.max(1, Math.round(tile.h))
+  const S = env.scale
+  const Dw = Math.max(1, Math.ceil(tw * S - 1e-6))
+  const Dh = Math.max(1, Math.ceil(th * S - 1e-6))
+  if (Dw > 4096 || Dh > 4096 || typeof document === 'undefined') return false
+  const t = document.createElement('canvas')
+  t.width = Dw
+  t.height = Dh
+  const tc = t.getContext('2d')
+  if (!tc) return false
+  tc.scale(Dw / tw, Dh / th)
+  const f = fillFor(tc, layer.image, tw, th, true)
+  if (!f) return false
+  tc.fillStyle = f
+  tc.fillRect(0, 0, tw, th)
+  const pat = ctx.createPattern(t, 'repeat')
+  if (!pat) return false
+  pat.setTransform(new DOMMatrix().translate(ox + Math.round(tx0), oy + Math.round(ty0)).scale(tw / Dw, th / Dh))
+  ctx.save()
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'low'
+  ctx.fillStyle = pat
+  ctx.fillRect(ox - bleed, oy - bleed, aw + 2 * bleed, ah + 2 * bleed)
+  ctx.restore()
+  return true
+}
+
 /** A tiled `linear-gradient` layer (slice final38): each tile is a gradient fill of its own rectangle, on whole local pixels. */
 function paintGradientTiles(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLayerSpec, box: LayoutBox, bw: { top: number; right: number; bottom: number; left: number }, bleed: number, radius: number): void {
   const { ctx } = env
@@ -524,6 +559,13 @@ function paintGradientTiles(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLay
   roundedRectPath(ctx, box.left + clipInset.left - bleed, box.top + clipInset.top - bleed, box.width - clipInset.left - clipInset.right + bleed * 2, box.height - clipInset.top - clipInset.bottom + bleed * 2, radius)
   ctx.clip()
   const plain = isPlainTile(tile, aw, ah)
+  // Slice final43: a repeating tile is ONE texture, as in Blink (Skia's picture shader): the gradient is rendered once into a bitmap of the tile's DEVICE size
+  // rounded UP, sampled at pixel centres, and that bitmap is stretched to the exact tile pitch with bilinear filtering and repeated. Per-tile fills with a clip
+  // blended at fractional tile edges and decided the exact ties of hard 45 degree stops differently (0 differing pixels against Chromium in 6 scale / size cases).
+  if (!plain && tile.repeatX && tile.repeatY && tileTextureMode === 'blink' && drawTiledTexture(env, layer, tile, xs[0], ys[0], box.left + inset.left, box.top + inset.top, aw, ah, bleed)) {
+    ctx.restore()
+    return
+  }
   for (const ty of ys) {
     for (const tx of xs) {
       ctx.save()
