@@ -81,7 +81,7 @@ import { usesWordEntrance, staggerModeFor } from '../preview/motion'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
 import { TextOpacityGroup } from '../preview/TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, TEXT_SHADOW, textAlignFor } from '../preview/textStyle'
-import { hasMixedDirection, isRtlText } from '../preview/textLayout'
+import { hasMixedDirection, isRtlText, paragraphGapBefore } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
 import { getRemotionDesignTemplate } from '../templates'
 import type {
@@ -1002,6 +1002,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           fontSizePx: box.fontSize,
                           color,
                           fontFamily: layer.fontFamily,
+                          fontWeight: layer.typography?.fontWeight,
+                          fontStyle: layer.typography?.italic ? 'italic' : undefined,
                           align: stageAlign,
                           singleLine: isSingleLineBox(box.width, compW * factor),
                           rtl: isRtlText(text),
@@ -1011,7 +1013,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       }
                       const rows = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
                         box.lines && !repeatsName && stageAlign !== 'justify'
-                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
+                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) } : {}) }}>{line || '\u00A0'}</div>)
                           : strokeUnits
                             ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
                                 <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>
@@ -1020,7 +1022,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       return (
                         <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
                           {strokeRows && layer.typography && box.lines ? (
-                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGap} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
                           ) : strokeUnits && layer.typography ? (
                             <OutlineStrokeUnderlay units mixed={hasMixedDirection(text)} typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
                           ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (

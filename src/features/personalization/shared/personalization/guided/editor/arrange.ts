@@ -158,6 +158,44 @@ export function matchTextSizes(layers: PreviewLayer[], reference: PreviewLayer):
     }))
 }
 
+/** Width of a layer's drawn pixels before rotation (text: the widest line plus its background; pictures: the box). */
+function drawnWidth(layer: PreviewLayer, ctx: ArrangeContext): number {
+  const m = layerBoxMetrics(layer, ctx.width, ctx.height, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : ctx.textOf(layer), ctx.brandFonts)
+  return (m.inkWidthPx ?? m.widthPx) + 2 * (m.bleedXPx ?? 0)
+}
+
+/**
+ * Makes the selected layers as wide as the reference layer. A picture gets the scale that gives the same width; a text layer is sized (its
+ * scale, found by bisection on the measured layout: wrapping changes width in steps) until its widest line is the reference's width.
+ * Layers that cannot reach it inside the allowed scale range get the nearest scale. Locked layers and the reference are left alone.
+ */
+export function matchLayerWidths(layers: PreviewLayer[], reference: PreviewLayer, ctx: ArrangeContext): LayerPatch[] {
+  if (reference.kind === 'endCard' || reference.kind === 'design') return []
+  const target = drawnWidth(reference, ctx)
+  if (!(target > 1)) return []
+  const out: LayerPatch[] = []
+  for (const l of layers) {
+    if (l.id === reference.id || !movable(l)) continue
+    if (isImageLayerKind(l.kind)) {
+      const scale = r4(Math.min(1, Math.max(0.05, target / ctx.width)))
+      if (scale !== l.scale) out.push({ id: l.id, patch: { scale } })
+      continue
+    }
+    if (!isTextLayer(l) || l.kind === 'cta') continue
+    const base: PreviewLayer = { ...l, typography: patchTypography(l.typography, { fontSizePx: null }) }
+    let lo = 0.02
+    let hi = 0.2
+    for (let i = 0; i < 16; i += 1) {
+      const mid = (lo + hi) / 2
+      if (drawnWidth({ ...base, scale: mid }, ctx) > target) hi = mid
+      else lo = mid
+    }
+    const scale = r4(lo)
+    if (scale !== l.scale || l.typography?.fontSizePx !== undefined) out.push({ id: l.id, patch: { scale, typography: base.typography } })
+  }
+  return out
+}
+
 /** Removes the customer's alignment choices (text alignment, vertical anchor, nine-point anchor); the layout's own alignment applies again. Positions stay. */
 export function resetAlignment(layers: PreviewLayer[]): LayerPatch[] {
   return layers

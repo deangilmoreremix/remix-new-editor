@@ -20,7 +20,7 @@
  */
 import React from 'react'
 import { BlurGroupMark } from './TextOpacityGroup'
-import { isRtlText, remotionMeasurer, textLayoutEpoch } from './textLayout'
+import { isRtlText, paragraphOffsetPx, remotionMeasurer, textLayoutEpoch } from './textLayout'
 import { strokeUnderlayShadowFilter, type LayerTypography } from './textTypography'
 
 interface EligibleInput { typography: LayerTypography | undefined; lines: readonly string[] | null | undefined; align: string; rtl: boolean; mixed: boolean; wordMode: boolean; unitMode: boolean }
@@ -892,6 +892,9 @@ export const OutlineStrokeUnderlay: React.FC<{
   /** The style the text block is drawn with (the same object the real text uses), so position, width, alignment, font and rotation are identical. */
   hostStyle: React.CSSProperties
   lines?: readonly string[]
+  /** Paragraph spacing: line indexes that start a paragraph after the first and the gap before each (px, in the units the text is drawn in). */
+  paragraphStarts?: readonly number[]
+  paragraphGapPx?: number
   /** Mixed-direction word entrance: the words of a row with the opacity each is drawn at, so one `<text>` fades its words like the real text does. */
   rowWords?: (line: string, index: number) => ReadonlyArray<{ text: string; opacity: number }>
   /** Mixed-direction character / word / line stagger: the row's units (spaces included) with the opacity each is drawn at, concatenated without separators. */
@@ -904,7 +907,7 @@ export const OutlineStrokeUnderlay: React.FC<{
   /** Sizes the host exactly like the real text does (an invisible copy of it). */
   children: React.ReactNode | ((stroke: StrokeFn) => React.ReactNode)
   defaultShadow: string
-}> = ({ typography, fontSizePx, widthPx, hostStyle, lines = [], units, rtl, mixed, rowWords, rowUnits, children, defaultShadow }) => {
+}> = ({ typography, fontSizePx, widthPx, hostStyle, lines = [], paragraphStarts, paragraphGapPx, units, rtl, mixed, rowWords, rowUnits, children, defaultShadow }) => {
   const o = typography.outline
   if (!o) return null
   const lineH = (typeof hostStyle.lineHeight === 'number' ? hostStyle.lineHeight : Number(hostStyle.lineHeight) || 1.2) * fontSizePx
@@ -914,7 +917,7 @@ export const OutlineStrokeUnderlay: React.FC<{
   const align = hostStyle.textAlign === 'center' ? 'center' : hostStyle.textAlign === 'right' || hostStyle.textAlign === 'end' ? 'right' : 'left'
   const x = align === 'center' ? widthPx / 2 : align === 'right' ? widthPx : 0
   const anchor = align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start'
-  const baseline = (i: number) => i * lineH + (lineH - (asc + desc) * fontSizePx) / 2 + asc * fontSizePx
+  const baseline = (i: number) => i * lineH + paragraphOffsetPx(paragraphStarts, paragraphGapPx, i) + (lineH - (asc + desc) * fontSizePx) / 2 + asc * fontSizePx
   // The web renderer draws an SVG as a standalone image: fonts are NOT inherited from the HTML around it, so every font property is set on the text itself.
   const fontCss: React.CSSProperties = { fontFamily: hostStyle.fontFamily, fontSize: fontSizePx, fontWeight: hostStyle.fontWeight, fontStyle: hostStyle.fontStyle, letterSpacing: hostStyle.letterSpacing }
   const filter = strokeUnderlayShadowFilter(typography, fontSizePx, defaultShadow)
@@ -924,7 +927,7 @@ export const OutlineStrokeUnderlay: React.FC<{
   const reach = rowUnits ? Math.max(0, ...lines.flatMap((l, i) => rowUnits(l, i).map((u) => Math.max(Math.abs(u.shiftX ?? 0), Math.abs(u.lift ?? 0)) + 3 * (u.blur ?? 0)))) : 0
   const pad = strokePad(typography, fontSizePx) + Math.ceil(reach)
   const boxW = widthPx + 2 * pad
-  const boxH = lines.length * lineH + 2 * pad
+  const boxH = lines.length * lineH + paragraphOffsetPx(paragraphStarts, paragraphGapPx, lines.length) + 2 * pad
   const carried = openAtLines(lines)
   // Right-to-left rows: SVG's "start" is the right edge, so the anchors swap sides.
   const rowAnchor = rtl ? (align === 'right' ? 'start' : align === 'left' ? 'end' : 'middle') : anchor
