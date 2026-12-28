@@ -213,6 +213,20 @@ Still closed: scheduled, automatic, repeat, autopost, plug, RSS and "thread fini
 
 Not offered (no button, and the API refuses with a reason): a post without a stored remote id, a post that is not published, a comment or a post with comments or thread parts, a recurring post, an imported post, a post with several releases, a post of another account or organization. Failures are reported honestly: "already gone" (the network says not found) is reported as that and not as a deletion made by this request, any other error says the post may still be live and nothing was changed in SmartSocial, and the approval is used up either way (a retry needs a new approval). Still closed: bulk or automatic delete, delete of posts not published through this customer's integration, and any delete without the dialog.
 
+### Import of already published posts (patch 0080, PORT-FIX-03)
+
+"Import published posts" is in the channel menu of an account and is **customer-clicked and read only against the network**: "Browse previously published posts" lists the account's own earlier posts (text, media, hashtags, original date and link, and whether SmartSocial already has them) without storing anything, and "Import selected" stores exactly the posts the customer ticked as history (marked Imported in the calendar, state published, never queued, never published again). "Use as draft" copies one post into the existing composer as an editable draft (no channel selected, no date, nothing scheduled; the source link is added as an ordinary last paragraph the person can delete). Upstream's automatic import on connect (Inngest `post-import-published`) stays closed and is no longer enqueued. No polling, cron, Beam deployment or auto-publish was added.
+
+| Provider | Import of published posts | Note |
+|---|---|---|
+| Bluesky | Implemented but unverified | `getAuthorFeed`, original posts only (no replies, no reposts); `listPublishedPosts` of the Bluesky adapter |
+| Mastodon, GoToSocial, Akkoma, Friendica | Implemented but unverified | `listPublishedPosts` of the Mastodon family base (account statuses, no replies, no boosts) |
+| Misskey, Sharkey, Pixelfed, Telegram, WordPress, Matrix, Discourse, DEV, Hashnode, Medium, LINE | Not applicable | the adapter has no `listPublishedPosts`; the menu entry is hidden and the API answers 409 `IMPORT_UNSUPPORTED` |
+| Threads, X | Not enabled | the upstream adapters have `listPublishedPosts`, but these are not enabled native providers here (their route is MuAPI, planning only) |
+| MuAPI platforms (8) | Blocked | no import; the entry is hidden and the API refuses every `muapi-*` channel |
+
+Limits of one request: default window 30 days, at most 365; 1 to 50 posts (default 50); the adapters take a start date and a count only (no cursor, no end date), so the newest posts come first, the end date is applied after the read, and a full page is reported as "older posts may exist" (narrow the dates to reach them). Engagement numbers are never shown: no adapter returns them with a listing. Title is always empty for the same reason. The preview does not insert; the import re-reads the window from the network and stores only the ticked ids (the request carries no content), so repeating an import adds nothing (unique index on account and remote post id; a post SmartSocial published itself is also skipped). Routes `POST /smartvideo/import/preview` (20 per minute) and `/now` (10 per minute), cookie session, `posts:create`, organization from the session; another organization's account answers 404. A network failure is reported as such (409 `reconnect_required`, 429, 502), never as an empty list. Status of the whole feature: Implemented but unverified (unit specs with fakes only; no live account, no browser run).
+
 ### The seven unsupported providers, reviewed one by one against the vendored adapters (patch 0024)
 
 The owner asked whether their blockers can be resolved through existing upstream functionality without weakening security. Answer: no, for all seven. Paths are under `vendor/postmill/libraries/providers/<name>/src/v1/`.

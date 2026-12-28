@@ -3589,6 +3589,35 @@
           "docs/postmill/evidence/v2-feature-parity-v3/data/drive-new-patched.json"
         ]
       }
+    },
+    {
+      "id": "PM-SV-published-import",
+      "title": "Customer-clicked import of already published posts (PORT-FIX-03, patch 0080): capability table, one shared listing path, preview and import routes, dialog and Use as draft; the upstream automatic import on connect stays closed",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0080-smartvideo-published-import.patch",
+            "symbol": "SmartVideoImportService"
+          },
+          {
+            "file": "services/postmill/muapi/src/providerImport.ts",
+            "symbol": "PROVIDER_IMPORT_CAPABILITIES"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/providerImport.test.ts",
+          "services/postmill/muapi/test/importPatch.test.ts"
+        ],
+        "note": "Patch 0080 applied after 0001-0073 with zero rejects, fuzz or offsets. Specs inside the patched tree (fakes only): service, DTOs, controller, capability table, gate, UI dialog and filters. Bluesky and the Mastodon family only (the adapters with listPublishedPosts). NOT VERIFIED: any live account, any browser run, the openapi.yml drift check (needs a built backend)."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }

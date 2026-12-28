@@ -20,6 +20,7 @@ Run `node scripts/postmill-tracker-verify.mjs` (add `--json` for machine output,
 
 ## Summary of the real situation (qualitative, from the override file as committed)
 - Done to `integration-tested` (local throwaway Postgres only): database isolation (`PM-SV-db-isolation`).
+- `PM-SV-published-import` (PORT-FIX-03, patch 0080): customer-clicked import of already published posts for Bluesky and the Mastodon family, `unit-tested` (shared scope; fakes only, no live account, no browser run). Upstream's automatic import on connect stays closed.
 - Done to `unit-tested` in both hosts: SSO handoff function, Bulk Video Factory adapter, bulk render queue, Openverse proxy, Openverse licence guard, Openverse image picker (jsdom).
 - Not started: original Bulk Create dialog wired to video, ten and 100-project runs through Bulk Create, MuAPI media/publish adapters, agent tools, hosting evaluation, notifications, publish-approval gate at SDK/MCP/agent level, Openverse audio UI, and almost all `PM-TEST-*` acceptance tests.
 - Nothing is `browser-verified` through the **original Postmill UI**, and nothing is `live-provider-verified`.
