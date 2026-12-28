@@ -101,4 +101,6 @@ Not verified anywhere: real faces. Keep the control experimental and off by defa
 
 ## VO-09 (follow-on, same shared face task)
 
+**Status of the pair:** VO-08 is merged in both apps: remix-new-editor pull request 658 into `develop` as `10c0c4fdb8466ba66c5474689a0d50933d119414` (2026-12-28T11:51:44Z) and OpenHiggsBolt pull request 518 into `main` as `545424d4cb1c996af47d2dfc6d2c056c6c722184` (2026-12-28T11:46:54Z). VO-09 is merged (RNE 673 as `c3826eed84bf751e8f65ba581f8651e477a394de`, OHB 528 as `062eddb0998cee845c3578bffc01019139f99f7b`). The ledger and open items are in `docs/vo-06-rne-parity.md`. Real-face calibration of the gaze thresholds is VO-11 work and is not done.
+
 The greeting-vs-mouth check (`recorder/mouthScan.js`) and the cover's still choice (`outreach/greetingCoverRun.js`) use the shared four-face IMAGE task (`face`) through `vision.hold` and `vision.prepare`, with the same consent key as the eye check; no second MediaPipe instance. Evidence: unit and synthetic headless Chromium only (see `docs/vo-06-rne-parity.md`, VO-09). No real face.

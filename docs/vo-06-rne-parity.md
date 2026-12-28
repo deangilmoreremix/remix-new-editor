@@ -3,6 +3,7 @@
 **Status: merged.** remix-new-editor pull request 639 was merged into `develop` as `6e65b4096c86369826727e5ce89d760ecb3dbbbf` (head `d0ed39390`).
 OpenHiggsBolt pull request 499 (the source of this port) was merged into `main` as `a91ec48ff2cb32119e327feb554fda59ec161bbf`.
 Nothing in VO-06 is production-verified.
+The merge ledger for VO-04 to VO-09, the limitations carried forward and the open owner decisions are in the section "Merge ledger VO-04 to VO-09 and open items" below.
 
 Source of the work: OpenHiggsBolt branch `feat/vo-06-complete`, commit `eb3448048e9366a794915a1701d7717be4a02d8b`
 (`VO-06: strength test uses the whole stage latency of the denoise worklet`). Every item was checked against this repository
@@ -329,6 +330,8 @@ An optional switch in the recorder's Effects panel, "Eye contact correction (exp
 
 ## VO-09: name card, greeting cover, record-the-name clips and the greeting-vs-mouth check (remix-new-editor, port from OpenHiggsBolt)
 
+**Status: merged (RNE 673, OHB 528).** remix-new-editor pull request 673 was merged into `develop` as `c3826eed84bf751e8f65ba581f8651e477a394de` (2026-12-28T18:39:18Z); OpenHiggsBolt pull request 528 was merged into `main` as `062eddb0998cee845c3578bffc01019139f99f7b` (2026-12-28T16:09:36Z). Nothing in VO-09 is production-verified.
+
 Ported from OpenHiggsBolt `feat/vo-09-integration` (head 3e329f36): A (name card + greeting cover), B (record the name yourself), C (greeting-vs-mouth check) and D (their integration rules and the advice buttons `name-card`, `cover`, `rerecord-name`). No lip-sync, no pixel change to a face or mouth, no new dependency, model, table or paid call; `lipsync.js` and the Lip Sync Studio are untouched.
 
 RNE differences: the face reads go through the shared `vision/loader.js` (`vision.hold('face','IMAGE')`, `prepare`, `run`) and the consent is `ensureVisionConsent(['face'])` (key `outreach-vision-consent:face`, the same one the eye check uses), so there is one face model and one question. The new `vision/mainFace.js` picks the biggest face. Frames come from `faceFrame.js` `videoGrabber`. The scan does not close the loader afterwards (a running eye scan must not be broken), so the model stays loaded like after the eye check. The studio is vanilla DOM on the main page (OHB mounts it in an iframe).
@@ -337,6 +340,14 @@ RNE differences: the face reads go through the shared `vision/loader.js` (`visio
 - Unit: 154 new tests in 9 files; neighbouring suites (`src/lib/outreach`, `src/components/outreach`, `src/lib/recorder`, `src/features/recorder`, `src/lib/editor`) 324 files, 3602 passed, 1 skipped.
 - Browser (synthetic), 34 of 34 checks: 5 prospects (a recorded name clip, no first name, stale after rename, two ordinary), cover = hold a still, name card on, one Generate; exported 3 prospects with `/export-runner.html` and measured them: durations equal the 12 s plan, the clip prospect has her own clip and no cover or caption, ordinary prospects have the card and the picture held until the end of their own greeting (Bob 2.43 s, no-name 1.77 s), the no-name prospect has no card; one face-model download and one consent question; mouth check ok path on a still portrait with the clip prospect counted as not checked; advice buttons through an INJECTED risky verdict (a test-only build stub of `mouthScan.js`).
 - **Real faces, real devices, production: none.** Thresholds of the mouth estimate are guesses; "May look out of sync" has never come from a real face model.
+
+### VO-09 rules in one place
+
+- **Eligibility rule:** a recorded, current name clip is eligible when it is at most 8 s and its length plus 0.5 s fits in the shared recording. One rule is read by generation, the splice, preview, export, publication, the cover and the mouth check.
+- **Pending-publish rule:** the published-clip snapshot is kept until a successful republication; added, replaced and removed clips show as pending, and the studio does not claim the published video changed until then.
+- **Mouth-check cancellation:** a run belongs to its recording and greeting/campaign key and is aborted and cleared when either changes. The check is advisory and never edits pixels.
+- **Cutaway above the camera:** the greeting cutaway is drawn above the second-camera (presenter) bubble, so the bubble is covered during the greeting and comes back afterwards.
+- **Evidence levels:** unit, build and browser-synthetic only (headless Chromium, fake camera, still portrait). No real face, no real device, no cross-browser run, no production run.
 
 ### VO-09 repair (PR 673 review findings; remix-new-editor)
 
@@ -350,6 +361,38 @@ What changed (no new dependency, model, API key, table, entitlement or paid call
 - Unit: 4 new files (45 tests: eligibility incl. mixed and too-short recording, panel publication flows, mouth-check cancellation, cutaway/camera layer order) plus updated copy assertions. Neighbouring suites (`src/lib/outreach`, `src/components/outreach`, `src/lib/editor`, `src/lib/recorder`, `src/features/recorder`) 328 files, 3637 passed, 1 skipped; the only failing file is `PresenterAccessibility.test.js`, which cannot import `axe-core` (not installed here, same on develop).
 - Browser (synthetic), 30 of 30: exported MP4s of Ann (eligible clip), Bob (clip too long for the 4 s recording), Cy, Fox (no first name) and measured them with ffprobe/ffmpeg: Bob keeps his own AI greeting (550 Hz) and the dark cutaway covers the camera-bubble region during his greeting (luminance 13 against 84 with no cover) and the bubble is back afterwards; Ann has no cover and her own clip in the bubble; removal, failed republication, republication and replacement behave as above on the stand-in store; name card on and off; camera-only layout.
 - Not run: real faces, real devices, other browsers, production; approved cutaway pictures in a browser; the preview player pixel-compared to the export (they share one composition builder, unit-checked only); a separate screen+camera recording (the recorder produces one file, so it takes the camera-only path).
+
+## Merge ledger VO-04 to VO-09 and open items (docs-only tracker, checked against the GitHub API on 2026-12-28)
+
+Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merge_commit_sha`, `merged_at`, `base.ref`). remix-new-editor (RNE) merges go to `develop`; OpenHiggsBolt (OHB) merges go to `main`.
+
+| Step | RNE PR | RNE merge commit on `develop` | RNE merged at (UTC) | OHB PR | OHB merge commit on `main` | OHB merged at (UTC) |
+| --- | --- | --- | --- | --- | --- | --- |
+| VO-04 | 632 | `4de6c60c9019bd4da81eac5ad565db4bac7f8b74` | 04:13:19 | 489 | `5b0a23ef22872a7dce13881d17c4802d416a5393` | 18:49:56 |
+| VO-05 | 633 | `05a458db555762016fb2b42d6496a14729eedf6e` | 04:13:48 | 493 | `c363e58da9d0e1b1ec8f01a859ce25a1d329bcd3` | 18:50:16 |
+| VO-06 | 639 | `6e65b4096c86369826727e5ce89d760ecb3dbbbf` | 04:14:17 | 499 | `a91ec48ff2cb32119e327feb554fda59ec161bbf` | 04:33:00 |
+| VO-07 | 651 | `9087bb4110ff5011fec2f4c1abd007f844c93b34` | 06:31:56 | 505 | `44c80310920e2e91ba3245e0629fd62374406ed1` | 06:27:06 |
+| VO-07 review fixes | 653 | `dc77a5bc2294f947fe7be748f9be7ccf4f153fd0` | 07:59:07 | 510 | `9c6f550e7c5ad44304721faf44b87f9ec2b7ff15` | 07:59:30 |
+| VO-08 | 658 | `10c0c4fdb8466ba66c5474689a0d50933d119414` | 11:51:44 | 518 | `545424d4cb1c996af47d2dfc6d2c056c6c722184` | 11:46:54 |
+| Recorder "React is not defined" fix (OHB only) | none | none | none | 524 | `34d4bcffa2e1b01f29db7e0ef412112d98552871` | 15:02:21 |
+| VO-09 | 673 | `c3826eed84bf751e8f65ba581f8651e477a394de` | 18:39:18 | 528 | `062eddb0998cee845c3578bffc01019139f99f7b` | 16:09:36 |
+| Review fixes of VO-04 | 680 | `07ac954cf6dbfa525413697156cb9cce5178bea2` | 17:19:37 | none | none | none |
+| Review fixes of VO-05 | 681 | `7059cdb65314fafeb6d616fde592a315db10ebb3` | 17:19:06 | 493 (the same fixes, ported from it) | `c363e58da9d0e1b1ec8f01a859ce25a1d329bcd3` | 18:50:16 |
+
+All times are 2026-12-28. GitHub reports each of these pull requests as `merged: true`. PRs 632, 633 and 639 were merged within one minute of each other, and 489 and 493 were merged on `main` after 528.
+
+### Known limitations carried forward
+
+1. **"Short fade" between a recorded name clip and the shared recording does nothing on website-background layouts.** With a background the camera is the second Multi-Cam track, and `timelineToComposition` leaves that track out of transition pairing. Cosmetic only (the clip and the recording still play in order). Raised in review of PR 673 and not fixed.
+2. **Deferred review items that need `OutreachStudio.js`:** `speakLocal` attaches its abort listener only after it has awaited the engine and the consent (about line 1230), so an abort during that wait is not seen; and a voice failure is dropped from the retry result (about line 3235). Neither is fixed.
+3. **VO-11 (not done):** real-face calibration of the eye-contact thresholds and of the greeting-vs-mouth estimate, real devices, and Firefox, Safari and mobile.
+4. **VO-12 (not done):** production verification of smartvid.app and go.smartvid.app; a legal review of the face-model licence (the model cards say Apache-2.0 but name "AR entertainment" as the intended use; this is not a legal review); redeploying the Scrapling/Beam worker (needs the owner's approval and Beam credentials); the Freesound API terms (Freesound stays disabled until they are authorised for commercial use).
+
+### Open owner decisions
+
+- Two approval stores (not unified).
+- Two 30-layout thumbnail engines (not unified).
+- Two video-reply storage designs: `page-responses` and `page-video-responses`.
 
 ## VO-05 review fixes (ported from OpenHiggsBolt PR 493)
 
