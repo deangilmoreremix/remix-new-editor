@@ -98,3 +98,7 @@ Differences from OpenHiggsBolt:
 Effect of the one-face task on results (measured in headless Chromium on the built app, synthetic stills, not real faces): the shared 4-face task re-detects every frame instead of tracking, so a weak look-away (the 20% still) read under the corrector's dead band and was not corrected (status "Already looking at the camera", shift 0), while the one-face task acts on it (status "Small adjustment active", max shift 1.4 px). On the 30% still the shift went from 1.16 to 1.6 px, and the per-frame landmark time fell from 30 to 38 ms to about 26 to 27 ms. Cost of running both: with the eye-contact coach on as well, two landmarker instances run (one face and four faces), one model request. OpenHiggsBolt has no such second task, so the two apps now match for the adjustment alone.
 
 Not verified anywhere: real faces. Keep the control experimental and off by default in both apps.
+
+## VO-09 (follow-on, same shared face task)
+
+The greeting-vs-mouth check (`recorder/mouthScan.js`) and the cover's still choice (`outreach/greetingCoverRun.js`) use the shared four-face IMAGE task (`face`) through `vision.hold` and `vision.prepare`, with the same consent key as the eye check; no second MediaPipe instance. Evidence: unit and synthetic headless Chromium only (see `docs/vo-06-rne-parity.md`, VO-09). No real face.
