@@ -1,0 +1,469 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer, request } from 'node:http';
+import { connect } from 'node:net';
+import { once } from 'node:events';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { gzipSync } from 'node:zlib';
+import { createGate } from './gate.mjs';
+import { BusyError } from './pool.mjs';
+import { signSession, signToken, userKey } from './token.mjs';
+
+const SECRET = 'x'.repeat(40);
+const HOST = 'editor.test';
+const ORIGIN = `https://${HOST}`;
+const SITES = ['https://smartvid.test', 'https://go.smartvid.test'];
+const CSP = `frame-ancestors ${SITES.join(' ')}`;
+const BUSY = 'The editor is busy, try again in a few minutes';
+
+async function listen(server) {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return server.address().port;
+}
+
+/** A gate in front of a fake editor. `editor(req, res)` answers; by default it echoes what it was sent. */
+async function setup(t, { editor, acquire, upstreamPort, now } = {}) {
+  const seen = [];
+  const upstream = createServer((req, res) => {
+    const record = { method: req.method, url: req.url, headers: req.headers, body: '', aborted: false };
+    seen.push(record);
+    req.on('aborted', () => { record.aborted = true; });
+    req.on('error', () => {});
+    if (editor) return editor(req, res, record);
+    req.setEncoding('utf8').on('data', (chunk) => { record.body += chunk; });
+    req.on('end', () => res.writeHead(200, { 'Content-Type': 'text/plain' }).end(`got ${record.body}`));
+  });
+  const port = upstreamPort ?? await listen(upstream);
+  const pool = {
+    acquired: [], held: 0, released: 0,
+    async acquire(sub) {
+      this.acquired.push(sub);
+      if (acquire) await acquire(sub);
+      return { port, secret: 'editor-secret', key: userKey(sub) };
+    },
+    hold() {
+      this.held += 1;
+      return () => { this.released += 1; };
+    },
+  };
+  const gate = createGate({ secret: SECRET, publicOrigin: ORIGIN, siteOrigins: SITES, pool, now });
+  const gatePort = await listen(gate);
+  t.after(() => {
+    for (const server of [gate, upstream]) { server.close(); server.closeAllConnections(); }
+  });
+  return { gate, port: gatePort, pool, seen };
+}
+
+/** `user` adds that user's session cookie. */
+function send(port, path, { method = 'GET', headers = {}, body, user } = {}) {
+  const all = { host: HOST, ...headers };
+  if (user) all.cookie = [`sc_session=${signSession(user, SECRET)}`, headers.cookie].filter(Boolean).join('; ');
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, path, method, headers: all, agent: false }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+      res.on('error', reject);
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+const write = (user, extra = {}) => ({ user, method: 'POST', body: 'data', headers: { origin: ORIGIN, 'x-sc-user': userKey(user), ...extra } });
+const cookiesOf = (reply) => reply.headers['set-cookie'] ?? [];
+
+async function until(check) {
+  for (let i = 0; i < 200; i += 1) {
+    if (check()) return;
+    await sleep(10);
+  }
+  assert.fail('condition not met in time');
+}
+
+test('/health is 200, skips the Host check and never touches the pool', async (t) => {
+  const { port, pool } = await setup(t);
+  const reply = await send(port, '/health', { headers: { host: 'internal:8080' } });
+  assert.equal(reply.status, 200);
+  assert.equal(reply.headers['content-security-policy'], CSP);
+  assert.equal(pool.acquired.length, 0);
+});
+
+test('any other path without a session is 401 and never reaches the pool', async (t) => {
+  const { port, pool, seen } = await setup(t);
+  const expired = signSession('alice', SECRET, Date.now() - 13 * 3600 * 1000);
+  const cookies = [undefined, 'sc_session=nonsense', 'sc_session=%E0%A4%A', `sc_session=${expired}`,
+    `sc_session=${signSession('alice', 'y'.repeat(40))}`, `sc_session=${signToken('alice', SECRET)}`, ';;;=;"', 'sc_session'];
+  for (const cookie of cookies) {
+    for (const path of ['/', '/media/a.mp4', '/health/x', '/export/job']) {
+      const reply = await send(port, path, { headers: cookie ? { cookie } : {} });
+      assert.equal(reply.status, 401, `${cookie} ${path}`);
+      assert.equal(reply.body, 'Reopen SmartCut to keep editing');
+      assert.equal(reply.headers['x-sc-gate'], 'reopen');
+      assert.equal(reply.headers['content-security-policy'], CSP);
+    }
+  }
+  assert.equal(pool.acquired.length, 0);
+  assert.equal(seen.length, 0);
+});
+
+test('a wrong Host is 421', async (t) => {
+  const { port, pool } = await setup(t);
+  for (const host of ['evil.test', 'editor.test.evil.test', 'x.app.beam.cloud', '127.0.0.1']) {
+    const reply = await send(port, '/', { user: 'alice', headers: { host } });
+    assert.equal(reply.status, 421, host);
+    assert.equal(reply.headers['content-security-policy'], CSP);
+  }
+  assert.equal(pool.acquired.length, 0);
+});
+
+test('exchange sets the session, redirects, and a token works once', async (t) => {
+  const { port, pool } = await setup(t);
+  const path = `/_gate/exchange?token=${encodeURIComponent(signToken('alice', SECRET))}`;
+  const reply = await send(port, path);
+  assert.equal(reply.status, 302);
+  assert.equal(reply.headers.location, '/');
+  assert.equal(reply.headers['cache-control'], 'no-store');
+  assert.equal(reply.headers['referrer-policy'], 'no-referrer');
+  const session = cookiesOf(reply).find((c) => c.startsWith('sc_session='));
+  for (const flag of ['HttpOnly', 'Secure', 'SameSite=None', 'Partitioned', 'Path=/', 'Max-Age=43200']) {
+    assert.ok(session.split('; ').includes(flag), flag);
+  }
+  const forwarded = await send(port, '/x', { headers: { cookie: session.split(';')[0] } });
+  assert.equal(forwarded.status, 200);
+  assert.deepEqual(pool.acquired, ['alice']);
+  const again = await send(port, path);
+  assert.equal(again.status, 401);
+  assert.equal(cookiesOf(again).length, 0);
+});
+
+test('a used token stays used until it expires', async (t) => {
+  let skew = 0;
+  const { port } = await setup(t, { now: () => Date.now() + skew });
+  // Signed with the gate's clock 25 s behind: it expires 85 s from the gate's first look, past any fixed 60 s memory.
+  const path = `/_gate/exchange?token=${signToken('alice', SECRET, Date.now() + 25_000)}`;
+  assert.equal((await send(port, path)).status, 302);
+  skew = 75_000;
+  assert.equal((await send(port, `/_gate/exchange?token=${signToken('bob', SECRET, Date.now() + skew)}`)).status, 302);
+  assert.equal((await send(port, path)).status, 401);
+});
+
+test('exchange refuses bad tokens and other methods without using up the token', async (t) => {
+  const { port, pool } = await setup(t);
+  const token = signToken('alice', SECRET);
+  for (const path of ['/_gate/exchange', '/_gate/exchange?token=', '/_gate/exchange?token=a.b', '/_gate/exchange?token=%E0%A4%A',
+    `/_gate/exchange?token=${signToken('alice', SECRET, Date.now() - 120_000)}`, `/_gate/exchange?token=${signSession('alice', SECRET)}`]) {
+    assert.equal((await send(port, path)).status, 401, path);
+  }
+  assert.equal((await send(port, `/_gate/exchange?token=${token}`, { method: 'HEAD' })).status, 405);
+  assert.equal((await send(port, `/_gate/exchange?token=${token}`)).status, 302);
+  assert.equal((await send(port, '/_gate/other', { user: 'alice' })).status, 404);
+  assert.equal(pool.acquired.length, 0);
+});
+
+test('exchange clears the browser unless the last user was this one', async (t) => {
+  const { port } = await setup(t);
+  const exchange = (cookie) => send(port, `/_gate/exchange?token=${signToken('alice', SECRET)}`, { headers: cookie ? { cookie } : {} });
+  const fresh = await exchange();
+  assert.equal(fresh.headers['clear-site-data'], '"cache", "storage"');
+  const last = cookiesOf(fresh).find((c) => c.startsWith('sc_last='));
+  assert.ok(last.startsWith(`sc_last=${userKey('alice')};`));
+  for (const flag of ['HttpOnly', 'Secure', 'SameSite=None', 'Partitioned']) assert.ok(last.split('; ').includes(flag), flag);
+  assert.equal((await exchange(`sc_last=${userKey('alice')}`)).headers['clear-site-data'], undefined);
+  assert.equal((await exchange(`sc_last=${userKey('bob')}`)).headers['clear-site-data'], '"cache", "storage"');
+});
+
+test('forwarded requests carry only the gate\'s editor secret and no cookies', async (t) => {
+  const { port, seen } = await setup(t);
+  const reply = await send(port, '/api/x?a=1', write('alice', { 'x-sc-editor': 'forged', 'accept-encoding': 'gzip, br',
+    cookie: 'sc_last=abc; other=1', connection: 'x-gone', 'x-gone': '1' }));
+  assert.equal(reply.body, 'got data');
+  const [got] = seen;
+  assert.equal(got.url, '/api/x?a=1');
+  assert.equal(got.method, 'POST');
+  assert.equal(got.headers['x-sc-editor'], 'editor-secret');
+  assert.equal(got.headers.cookie, undefined);
+  assert.equal(got.headers['accept-encoding'], undefined);
+  assert.equal(got.headers['x-sc-user'], undefined);
+  assert.equal(got.headers['x-gone'], undefined);
+  assert.equal(got.headers.host, HOST);
+  assert.equal(got.headers.origin, ORIGIN);
+});
+
+test('a request body without a length arrives framed, whatever the method', async (t) => {
+  const { port, seen } = await setup(t);
+  for (const method of ['POST', 'DELETE']) {
+    const reply = await send(port, '/x', { ...write('alice', { 'transfer-encoding': 'chunked' }), method, body: 'GET /smuggled' });
+    assert.equal(reply.body, 'got GET /smuggled', method);
+  }
+  assert.equal(seen.length, 2);
+});
+
+test('writes need the same origin and the tab\'s user', async (t) => {
+  const { port, pool, seen } = await setup(t);
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+    for (const origin of [undefined, 'null', SITES[0], 'http://editor.test', 'https://evil.test']) {
+      const headers = { 'x-sc-user': userKey('alice'), ...(origin ? { origin } : {}) };
+      assert.equal((await send(port, '/x', { user: 'alice', method, headers })).status, 403, `${method} ${origin}`);
+    }
+    for (const stamp of [undefined, userKey('bob'), '']) {
+      const headers = { origin: ORIGIN, ...(stamp === undefined ? {} : { 'x-sc-user': stamp }) };
+      const reply = await send(port, '/x', { user: 'alice', method, headers });
+      assert.equal(reply.status, 409, `${method} ${stamp}`);
+      assert.equal(reply.headers['x-sc-gate'], 'reload');
+    }
+  }
+  assert.equal(pool.acquired.length, 0);
+  assert.equal(seen.length, 0);
+  assert.equal((await send(port, '/x', { user: 'alice', method: 'HEAD' })).status, 200);
+});
+
+test('HTML gets the shim with the user key; the editor cannot weaken the gate', async (t) => {
+  const { port, seen } = await setup(t, {
+    editor: (req, res) => res.writeHead(req.url === '/missing' ? 404 : 200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': '40',
+      'Cache-Control': 'max-age=999999',
+      ETag: '"v1"',
+      'Content-Security-Policy': 'sandbox',
+      'Clear-Site-Data': '"cookies"',
+      'X-Frame-Options': 'DENY',
+      'Set-Cookie': ['sc_session=evil', 'sc_last=evil', 'a=b'],
+      'Access-Control-Allow-Origin': '*',
+      'Service-Worker-Allowed': '/',
+      'x-sc-gate': 'reload',
+      'Cross-Origin-Opener-Policy': 'same-origin',
+    }).end('<!doctype html><head><title>T</title>   '),
+  });
+  for (const path of ['/', '/missing']) {
+    const reply = await send(port, path, { user: 'alice', headers: { 'if-none-match': '"v1"', range: 'bytes=0-3' } });
+    assert.match(reply.body, /^<!doctype html><head><script>/);
+    assert.ok(reply.body.includes(userKey('alice')));
+    assert.ok(reply.body.includes(SITES[1]));
+    assert.ok(reply.body.trimEnd().endsWith('</script><title>T</title>'));
+    assert.equal(Number(reply.headers['content-length']), Buffer.byteLength(reply.body));
+    assert.equal(reply.headers['content-security-policy'], `sandbox, ${CSP}`);
+    assert.equal(reply.headers['cache-control'], 'private, no-store');
+    assert.equal(reply.headers['cross-origin-opener-policy'], 'same-origin');
+    for (const name of ['clear-site-data', 'x-frame-options', 'set-cookie', 'access-control-allow-origin',
+      'service-worker-allowed', 'x-sc-gate', 'etag']) assert.equal(reply.headers[name], undefined, name);
+  }
+  assert.equal(seen[0].headers['if-none-match'], undefined);
+  const head = await send(port, '/', { user: 'alice', method: 'HEAD' });
+  assert.equal(head.headers['content-length'], undefined);
+});
+
+test('the script put in the page runs and stamps writes with the user', async (t) => {
+  const { port } = await setup(t, {
+    editor: (req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html><title>no head tag</title>'),
+  });
+  const reply = await send(port, '/', { user: 'alice' });
+  const [, script] = /^<!doctype html><script>([\s\S]*)<\/script><title>/.exec(reply.body);
+  let sent;
+  const window = {
+    location: { href: `${ORIGIN}/`, origin: ORIGIN }, document: {}, URL, Headers, Date,
+    addEventListener() {},
+    fetch: async (_input, init) => { sent = init.headers; return new Response(''); },
+    XMLHttpRequest: class { open() {} send() {} },
+  };
+  window.parent = window;
+  new Function('window', script)(window);
+  await window.fetch('/x', { method: 'POST' });
+  assert.equal(sent.get('x-sc-user'), userKey('alice'));
+});
+
+test('compressed or oversized HTML is refused rather than served without the shim', async (t) => {
+  const { port } = await setup(t, {
+    editor: (req, res) => {
+      if (req.url === '/big') return res.writeHead(200, { 'Content-Type': 'text/html' }).end('x'.repeat(9 * 1024 * 1024));
+      return res.writeHead(200, { 'Content-Type': 'TEXT/HTML', 'Content-Encoding': 'gzip' }).end(gzipSync('<head></head>'));
+    },
+  });
+  for (const path of ['/', '/big']) {
+    const reply = await send(port, path, { user: 'alice' });
+    assert.equal(reply.status, 502, path);
+    assert.equal(reply.headers['content-encoding'], undefined);
+    assert.equal(reply.headers['content-security-policy'], CSP);
+  }
+});
+
+test('media is private and never stored; other bytes pass unchanged', async (t) => {
+  const { port } = await setup(t, {
+    editor: (req, res) => res.writeHead(206, { 'Content-Type': 'video/mp4', 'Cache-Control': 'public, max-age=9', 'Content-Range': 'bytes 0-3/9' }).end('abcd'),
+  });
+  const media = await send(port, '/media/uploads/a.mp4', { user: 'alice', headers: { range: 'bytes=0-3' } });
+  assert.equal(media.status, 206);
+  assert.equal(media.body, 'abcd');
+  assert.equal(media.headers['content-range'], 'bytes 0-3/9');
+  assert.equal(media.headers['cache-control'], 'private, no-store');
+  assert.equal(media.headers['content-security-policy'], CSP);
+  assert.equal((await send(port, '/assets/a.js', { user: 'alice' })).headers['cache-control'], 'public, max-age=9');
+});
+
+test('a service worker is never served', async (t) => {
+  const { port, seen } = await setup(t);
+  const reply = await send(port, '/sw.js', { user: 'alice', headers: { 'service-worker': 'script' } });
+  assert.equal(reply.status, 403);
+  assert.equal(seen.length, 0);
+});
+
+test('logout from a site expires the session cookie', async (t) => {
+  const { port, pool } = await setup(t);
+  for (const origin of SITES) {
+    const reply = await send(port, '/_gate/logout', { method: 'POST', headers: { origin } });
+    assert.equal(reply.status, 204);
+    const [cookie] = cookiesOf(reply);
+    assert.ok(cookie.startsWith('sc_session=;'));
+    for (const flag of ['Max-Age=0', 'HttpOnly', 'Secure', 'SameSite=None', 'Partitioned', 'Path=/']) {
+      assert.ok(cookie.split('; ').includes(flag), flag);
+    }
+    assert.equal(reply.headers['access-control-allow-origin'], origin);
+    assert.equal(reply.headers['access-control-allow-credentials'], 'true');
+  }
+  for (const headers of [{}, { origin: ORIGIN }, { origin: 'https://evil.test' }, { origin: 'null' }]) {
+    const reply = await send(port, '/_gate/logout', { method: 'POST', headers });
+    assert.equal(reply.status, 403);
+    assert.equal(cookiesOf(reply).length, 0);
+  }
+  assert.equal((await send(port, '/_gate/logout', { headers: { origin: SITES[0] } })).status, 405);
+  assert.equal(pool.acquired.length, 0);
+});
+
+test('a full pool gives 503 with the busy copy', async (t) => {
+  const { port } = await setup(t, { acquire: () => { throw new BusyError(); } });
+  const reply = await send(port, '/', { user: 'alice' });
+  assert.equal(reply.status, 503);
+  assert.equal(reply.body, BUSY);
+  assert.equal(reply.headers['content-security-policy'], CSP);
+});
+
+test('errors say nothing about the inside and do not stop the gate', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const broken = await setup(t, { acquire: () => { throw new Error('/secret/path uid 20000'); } });
+  const failed = await send(broken.port, '/', { user: 'alice' });
+  assert.equal(failed.status, 502);
+  assert.doesNotMatch(failed.body, /secret|uid/);
+
+  const closed = createServer();
+  const deadPort = await listen(closed);
+  closed.close();
+  const dead = await setup(t, { upstreamPort: deadPort });
+  const reply = await send(dead.port, '/x', write('alice'));
+  assert.equal(reply.status, 502);
+  assert.doesNotMatch(reply.body, /ECONNREFUSED|127\.0/);
+  assert.deepEqual([dead.pool.held, dead.pool.released], [1, 1]);
+  assert.equal((await send(dead.port, '/health')).status, 200);
+
+  // Request targets a browser never sends.
+  for (const target of ['*', 'http://editor.test/', '//evil.test/']) {
+    const socket = connect(dead.port, '127.0.0.1');
+    socket.end(`GET ${target} HTTP/1.1\r\nHost: ${HOST}\r\nConnection: close\r\n\r\n`);
+    let text = '';
+    socket.setEncoding('utf8').on('data', (chunk) => { text += chunk; });
+    await once(socket, 'close');
+    assert.match(text, /^HTTP\/1\.1 (400|401)/, target);
+  }
+});
+
+test('the editor is held for as long as a request runs, then released once', async (t) => {
+  let finish;
+  const { port, pool } = await setup(t, {
+    editor: (req, res) => {
+      req.resume();
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.write('one\n');
+      finish = () => res.end('two\n');
+    },
+  });
+  const reply = send(port, '/events', { user: 'alice' });
+  await until(() => finish);
+  assert.deepEqual([pool.held, pool.released], [1, 0]);
+  finish();
+  assert.equal((await reply).body, 'one\ntwo\n');
+  await until(() => pool.released === 1);
+  await sleep(30);
+  assert.deepEqual([pool.acquired.length, pool.held, pool.released], [1, 1, 1]);
+});
+
+test('a client that gives up releases the editor and ends the upstream request', async (t) => {
+  const open = [];
+  const { port, pool, seen } = await setup(t, {
+    editor: (req, res, record) => {
+      req.resume();
+      res.on('close', () => { record.closed = true; });
+      if (req.url === '/stream') res.writeHead(200).write('part');
+      open.push(res);
+    },
+  });
+  const cookie = `sc_session=${signSession('alice', SECRET)}`;
+  for (const [index, path] of ['/upload', '/stream'].entries()) {
+    const req = request({ host: '127.0.0.1', port, path, method: 'POST', agent: false,
+      headers: { host: HOST, cookie, origin: ORIGIN, 'x-sc-user': userKey('alice'), 'content-length': '1000' } });
+    req.on('error', () => {});
+    req.write('some');
+    await until(() => open.length === index + 1);
+    assert.equal(pool.released, index);
+    req.destroy();
+    await until(() => pool.released === index + 1 && seen[index].closed);
+    assert.equal(seen[index].aborted, true);
+  }
+  await sleep(30);
+  assert.deepEqual([pool.held, pool.released], [2, 2]);
+});
+
+test('a client that leaves while the editor starts never reaches it', async (t) => {
+  let start;
+  const { port, pool, seen } = await setup(t, { acquire: () => new Promise((resolve) => { start = resolve; }) });
+  const req = request({ host: '127.0.0.1', port, path: '/', agent: false,
+    headers: { host: HOST, cookie: `sc_session=${signSession('alice', SECRET)}` } });
+  req.on('error', () => {});
+  req.end();
+  await until(() => start);
+  req.destroy();
+  await sleep(30);
+  start();
+  await sleep(30);
+  assert.deepEqual([pool.held, seen.length], [0, 0]);
+});
+
+test('an editor that dies mid-response or mid-upload releases once', async (t) => {
+  const { port, pool } = await setup(t, {
+    editor: (req, res) => {
+      if (req.url === '/upload') return req.once('data', () => req.socket.destroy());
+      req.resume();
+      res.writeHead(200, { 'Content-Length': '100' });
+      res.write('part', () => res.socket.destroy());
+    },
+  });
+  await assert.rejects(send(port, '/x', { user: 'alice' }));
+  await until(() => pool.released === 1);
+  assert.equal((await send(port, '/upload', { ...write('alice'), body: 'z'.repeat(1_000_000) })).status, 502);
+  await until(() => pool.released === 2);
+  await sleep(30);
+  assert.deepEqual([pool.held, pool.released], [2, 2]);
+});
+
+test('an editor that answers before the upload ends is passed on and released', async (t) => {
+  const { port, pool } = await setup(t, { editor: (req, res) => { req.resume(); res.writeHead(413).end('too big'); } });
+  const reply = await send(port, '/upload', { ...write('alice'), body: 'z'.repeat(1_000_000) });
+  assert.equal(reply.status, 413);
+  await until(() => pool.released === 1);
+});
+
+test('upgrades are refused', async (t) => {
+  const { port, pool, seen } = await setup(t);
+  const socket = connect(port, '127.0.0.1');
+  socket.write(`GET /ws HTTP/1.1\r\nHost: ${HOST}\r\nOrigin: ${ORIGIN}\r\nCookie: sc_session=${signSession('alice', SECRET)}\r\n`
+    + 'Connection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
+  let text = '';
+  socket.setEncoding('utf8').on('data', (chunk) => { text += chunk; });
+  await once(socket, 'close');
+  assert.match(text, /^HTTP\/1\.1 403/);
+  assert.deepEqual([pool.acquired.length, seen.length], [0, 0]);
+});
+
+test('a slow upload is not cut off by the server\'s request timeout', async (t) => {
+  const { gate } = await setup(t);
+  assert.equal(gate.requestTimeout, 0);
+});
