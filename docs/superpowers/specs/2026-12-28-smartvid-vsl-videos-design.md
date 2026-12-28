@@ -71,7 +71,7 @@ These are sales letters, not tours. Footage is proof for a claim, never the subj
 | 0:30-2:00 | Problem and cost of doing nothing | Lost time, tool switching, generic videos | studio clips plus on-screen words |
 | 2:00-3:00 | The new way | Name the offer and what changes | platform tour, reels |
 | 3:00-8:30 | Three or four "so you can" blocks | Outcome, then proof, then who pays for that work | studio tours and reels |
-| 8:30-9:00 | Feature wall | Show the breadth; every feature on screen | reel montage |
+| 8:30-9:00 | Feature wall | Show the breadth; audited features not listed in the blocks above scroll by here | reel montage |
 | 9:00-10:30 | Value stack and price | What you get, then the price; soft call to action | studio thumbnails in motion |
 | 10:30-12:00 | Objections | Page FAQ: skill, time, fit, what is included | short clips answering each |
 | 12:00-13:00 | Close | Two choices, recap, call to action | best results |
