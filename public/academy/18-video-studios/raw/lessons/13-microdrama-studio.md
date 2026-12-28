@@ -71,7 +71,7 @@ Play the video, then click Download to save it. Open shows it in a new tab. Vide
 
 ## What it is
 
-Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.
+Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open SmartDrama Generator.
 
 **Best for:** Creators who want a short story video without writing a storyboard.
 
@@ -145,7 +145,7 @@ Watch and download the finished video
 
 ## How to use it
 
-1. Open MicroDrama Studio from the side menu, or go to #/microdrama.
+1. Open SmartDrama from the side menu, or go to #/microdrama.
 2. Choose Idea to Video or Script to Video.
 3. Type your story idea, or paste your scene script.
 4. Pick a visual style and add any extra requirements.

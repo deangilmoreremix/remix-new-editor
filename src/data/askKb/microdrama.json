@@ -1,6 +1,6 @@
 {
   "id": "microdrama",
-  "name": "MicroDrama Studio",
+  "name": "SmartDrama",
   "route": "#/microdrama",
   "description": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
   "keyFeatures": [
@@ -15,9 +15,9 @@
     "Export one MP4 with an SRT subtitle file",
     "Idea to Video or Script to Video, five visual styles"
   ],
-  "howToUse": "Open MicroDrama Studio at #/microdrama and type an idea or paste a script. Click Make my drama for everything at once, or Step by step to build and edit it one stage at a time. Generation runs on your own MuAPI key and uses paid credits.",
+  "howToUse": "Open SmartDrama at #/microdrama and type an idea or paste a script. Click Make my drama for everything at once, or Step by step to build and edit it one stage at a time. Generation runs on your own MuAPI key and uses paid credits.",
   "howToSteps": [
-    "Open MicroDrama Studio from the side menu, or go to #/microdrama.",
+    "Open SmartDrama from the side menu, or go to #/microdrama.",
     "Type your story idea or paste your script, then choose the mode, style and shape.",
     "Click Make my drama for a one-click video (no cost estimate), or Step by step to create a project.",
     "Script: click Write script, then edit the scenes or ask AI to rewrite one. Save changes.",
@@ -93,7 +93,7 @@
     "verifiedAt": "2026-12-27"
   },
   "shortDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
-  "fullDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles. The pipeline is the open-source Open AI Micro Drama Generator.",
+  "fullDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles. The pipeline is the open-source Open SmartDrama Generator.",
   "whenToUse": [
     "You want a whole short drama from one idea"
   ],
@@ -269,7 +269,7 @@
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings.",
-    "Open MicroDrama Studio.",
+    "Open SmartDrama.",
     "Type an idea, then click Make my drama or Step by step."
   ],
   "bestPractices": [

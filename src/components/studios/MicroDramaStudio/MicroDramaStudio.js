@@ -1,4 +1,4 @@
-// SmartVid MicroDrama Studio: idea or script -> short drama, in one click or step by step. The pipeline is the
+// SmartVid SmartDrama: idea or script -> short drama, in one click or step by step. The pipeline is the
 // unmodified https://github.com/Anil-matcha/Open-AI-Micro-Drama-Generator, run by the shared gateway (see
 // netlify/functions/microdrama.js). Built like the other studios: hero banner, prompt bar with pills, card grid.
 import { mountStudioChrome } from '../../../lib/studioChrome.js';
@@ -41,7 +41,7 @@ export function MicroDramaStudio() {
   let registry = []; // enable/disable functions of the current step's paid buttons
 
   const hero = el('div', 'flex flex-col items-center mb-2 md:mb-4 animate-fade-in-up w-full');
-  hero.appendChild(createStudioHeader('microdrama', 'MicroDrama Studio', 'Turn one story idea into a short drama'));
+  hero.appendChild(createStudioHeader('microdrama', 'SmartDrama', 'Turn one story idea into a short drama'));
 
   const nav = el('div', 'w-full pb-3 flex flex-col gap-2');
   const stepBar = createIsland(el('div', 'w-full'));

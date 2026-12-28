@@ -28,7 +28,7 @@ const step = (name) => fireEvent.click($(`.create-workflow button[aria-label^="$
 const press = (name) => fireEvent.click(screen.getByRole('button', { name, hidden: true }));
 const type = (text) => { const t = $('#md-prompt-textarea'); t.value = text; t.dispatchEvent(new Event('input')); };
 
-describe('MicroDrama Studio', () => {
+describe('SmartDrama', () => {
   let studio;
   beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers(); document.body.innerHTML = ''; studio = MicroDramaStudio(); document.body.appendChild(studio); });
   afterEach(() => { studio.cleanup(); vi.useRealTimers(); });
@@ -67,7 +67,7 @@ describe('MicroDrama Studio', () => {
   });
 
   it('shows the server error when a job cannot start', async () => {
-    call.mockRejectedValueOnce(new Error('MicroDrama Studio is not set up on this site yet'));
+    call.mockRejectedValueOnce(new Error('SmartDrama is not set up on this site yet'));
     type('a story');
     button('Make my drama').click();
     await vi.advanceTimersByTimeAsync(0);
@@ -209,7 +209,7 @@ describe('MicroDrama Studio', () => {
   });
 });
 
-describe('MicroDrama Studio aid-studio views', () => {
+describe('SmartDrama aid-studio views', () => {
   const id = 'd'.repeat(32);
   const shot = (sid, extra) => ({ id: sid, scene_id: 's1', visual: `view ${sid} <b>`, motion: '', audio: '', speaker: '', dialogue: '', asset_ids: ['a1'], ...extra });
   const base = {
