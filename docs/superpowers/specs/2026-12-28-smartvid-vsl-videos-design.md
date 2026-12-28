@@ -18,15 +18,16 @@ generation". Without the key explanation those would mislead.
 | V1 | frontend | Create & Personalize, $47 | 13 min | ample |
 | V2 | oto1 /oto1/ | Create & Publish, $77 (21 studios) | 14 min | 17 min of studio reels |
 | V3 | oto2 /oto2/ | Marketing & Client Acquisition, $197 | 13 min | about 17 min |
-| V4 | oto3 /oto3/ | AI Agent Studio, $97 | 10 min | tours 6 min, reels 3 min |
-| V5 | oto4 /oto4/ | Ultimate Editing & Viral, $127 | 10 min | 3 min of reels plus 55 min of timeline clips |
+| V4 | oto3 /oto3/ | AI Agent Studio, $97 | 12-13 min | tours 6 min, reels 3 min |
+| V5 | oto4 /oto4/ | Ultimate Editing & Viral, $127 | 12-13 min | 3 min of reels plus 55 min of timeline clips |
 | D1 | oto1 /ds1/ | $57 once, or $9.97/mo | 10 min | from V2 |
 | D2 | oto2 /ds2/ | $147 once, or $29.97/mo | 10 min | from V3 |
-| D3 | oto3 /ds3/ | $67 once, or $14.97/mo | 10 min | from V4 |
-| D4 | oto4 /ds4/ | $97 once, or $19.97/mo | 10 min | from V5 |
+| D3 | oto3 /ds3/ | $67 once, or $14.97/mo | 12 min | from V4 |
+| D4 | oto4 /ds4/ | $97 once, or $19.97/mo | 12 min | from V5 |
 | B1 | bundles /bundle/ | Complete lifetime bundle, $397 | 45 min webinar replay | from V1-V5 |
 
-About 145 minutes in total. A $49.97/mo ending for /monthly/ can be cut from B1.
+Every main and downsell video is 10-15 minutes, OTO3 and OTO4 included.
+About 155 minutes in total. A $49.97/mo ending for /monthly/ can be cut from B1.
 
 ### Downsells
 Same product and demonstrations as the upgrade, with a new opening ("not ready for the
@@ -122,8 +123,8 @@ offer. Confirm buyers have it before the video shows Director.
 
 ## Tools and budget
 - The tours are silent, so the five main videos need voiceover nearly throughout.
-  Downsells and the bundle reuse that audio. Estimate: about 72,000 ElevenLabs credits
-  against about 74,000 left, so no room for retakes. Buy more, wait for the reset, or
+  Downsells and the bundle reuse that audio. Estimate: about 76,000 ElevenLabs credits
+  against about 74,000 left, which is not enough. Buy more, wait for the reset, or
   use OpenAI TTS for drafts.
 - Music: ElevenLabs or Pixabay, ducked under speech, final loudness -14 LUFS.
 - Render: HyperFrames (installed) or Remotion (needs install). Recommendation: HyperFrames.
@@ -151,4 +152,5 @@ mention it, by the owner's choice; a viewer who only watches will not learn it t
 
 ## Open decisions
 1. Lengths: keep as tabled (recommended), or stretch V3 (302 features) to 15 minutes.
-2. Voiceover only (recommended) or presenter; HyperFrames (recommended) or Remotion.
+2. Voice credits: top up, wait for the reset, or use OpenAI TTS for part.
+3. Voiceover only (recommended) or presenter; HyperFrames (recommended) or Remotion.
