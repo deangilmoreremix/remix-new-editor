@@ -168,7 +168,7 @@
       "restrictions": "Viewing-only and in your browser: the downloaded or published file is not changed. Captured frames and GIFs are saved only when you choose to download them."
     }
   ],
-  "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'.\n\n4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Style Preset).\n\n7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears, use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions. You can also click + New to start another.",
+  "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'.\n\n4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Style Preset).\n\n7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears, use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions. You can also click + New to start another.\n\nSome models also accept reference clips: add them with '+ Ref video' and '+ Ref audio'.",
   "howToSteps": [
     "Open Video Studio (#/video) from the side menu.",
     "Type your prompt in 'Describe the video you want to create', or attach media first.",
@@ -289,7 +289,9 @@
     "Use image-to-video when you need the subject to look exactly like your picture.",
     "Test a cheaper or faster model first, then switch to a higher-quality one for the final.",
     "Match aspect ratio to where the video will be posted before you generate.",
-    "Use Regenerate to get a new take with the same settings."
+    "Use Regenerate to get a new take with the same settings.",
+    "For models that accept reference video or audio, use the '+ Ref video' and '+ Ref audio' buttons; the count shows how many the model takes, and ✕ removes the last one.",
+    "On Vidu Q2 models, turning on Background music sets the duration to 4 seconds."
   ],
   "bestPractices": [
     "Change one setting at a time when comparing models.",
