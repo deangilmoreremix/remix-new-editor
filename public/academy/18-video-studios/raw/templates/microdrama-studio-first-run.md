@@ -1,6 +1,6 @@
-# MicroDrama Studio: First Run Checklist
+# SmartDrama: First Run Checklist
 
-**Goal:** make your first result in MicroDrama Studio and know what to check before you move on.
+**Goal:** make your first result in SmartDrama and know what to check before you move on.
 
 ## Before you start
 
@@ -10,7 +10,7 @@
 
 ## Steps
 
-- [ ] Open MicroDrama Studio from the side menu, or go to #/microdrama.
+- [ ] Open SmartDrama from the side menu, or go to #/microdrama.
 - [ ] Choose Idea to Video or Script to Video.
 - [ ] Type your story idea, or paste your scene script.
 - [ ] Pick a visual style and add any extra requirements.
