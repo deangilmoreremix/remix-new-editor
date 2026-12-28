@@ -129,13 +129,13 @@ disk, placeholder AI key, no hosted overlay) is not used by the studios and was 
 
 | Setting | Value |
 |---|---|
-| Port | the container listens on `$PORT`; Beam config is `PORT=80` with `ports: [80]`. Never use a `-8080` URL |
+| Port | the container listens on `$PORT`; Beam config is `PORT=8080` with `ports: [8080]` since v13. Use the stable `latest-8080` address, never a per-version one (it changes every deploy) |
 | Disk | `smartvideo-smartsales-ai-data`, 10Gi, mounted at `/data` (database `/data/decroche/data.db`) |
 | Scaling | `min_containers 0`, `max_containers 1`, 2 CPU, 4096 MB, `keep_warm_seconds 900` |
-| Stable URL | `https://smartvideo-smartsales-ai-4b15d30-latest-80.app.beam.cloud`: it follows redeploys. This is `SMARTSALES_URL` in Netlify production for **both** smartvid.app and go.smartvid.app |
+| Stable URL | `https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud`: it follows redeploys. This is `SMARTSALES_URL` in Netlify production for **both** smartvid.app and go.smartvid.app |
 | Health | `GET /health` answers `{"status":"ok","db":"ok"}` |
 
-Why the studios showed an error: Netlify held a per-version URL (a stub id with port 8080). Per-version URLs change on every deploy, and nothing listens on 8080, so
+Why the studios showed an error: Netlify held a per-version URL (a stub id). Per-version URLs change on every deploy, so
 Beam answered `503 Failed to connect to service`. Use the stable `latest` URL above and it cannot go stale.
 
 Why the startup log said the SSO secret and encryption key were empty: both exist as workspace secrets but were **not bound** to the deployment, so the
@@ -155,10 +155,12 @@ lists both secret bindings. `SMARTSALES_SSO_SECRET` in Netlify must hold the sam
 
 **Update, 2026-12-28 (v11, v12).** v11 added `SMARTSALES_FRAME_ANCESTORS=https://smartvid.app https://www.smartvid.app https://go.smartvid.app`, because the pod's own
 `frame-ancestors` only allowed smartvid.app and so refused to be framed by go.smartvid.app. The two sites' Content-Security-Policy `frame-src` must in turn allow the
-pod's stable address above (a per-version or `-8080` address is dead). v12 followed a rotation of `SMARTSALES_SSO_SECRET`: the Beam secret and the value in Netlify
+pod's stable address above (a per-version address goes dead on the next deploy). v12 followed a rotation of `SMARTSALES_SSO_SECRET`: the Beam secret and the value in Netlify
 production (now a secret-flagged variable on both sites) had drifted apart, and the pod logged `[smartsales-sso] refused: signature` while its sign-in page said the
 link was not valid. The two values now match; a Netlify deploy is required after changing the variable, because functions read it at deploy time. The customer-key
 encryption secret was not touched, so saved customer keys are unaffected. If sign-in shows that message again, compare the two secrets first.
+
+**Update (v13/v14, same day).** v13 moved the pod to port 8080 and gave it a new stable address, `https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud`, replacing the `latest-80` one above. v14 re-bound `SMARTSALES_SSO_SECRET` to the workspace secret (the same value as in Netlify) and restored `SMARTSALES_FRAME_ANCESTORS`, both of which v13 had dropped. After a redeploy by hand, check that both are still present.
 
 ### The address changes on every deploy
 
