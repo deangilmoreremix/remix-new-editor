@@ -23,6 +23,13 @@ describe('Personalized image -> thumbnail designer', () => {
     expect(open).toHaveBeenCalledWith({ source: 'personalized-image', backgroundImageUrl: 'https://cdn.example/personalized.png' })
     expect(screen.getByTestId('pz-design-result').querySelector('a')?.getAttribute('href')).toBe('https://cdn.example/thumb.png')
   })
+  it('hands the business being personalized (profile, approved logo) to the designer', async () => {
+    open.mockResolvedValue({ url: 'https://cdn.example/thumb.png' })
+    render(<ResultView {...props('https://cdn.example/personalized.png')} thumbnailProfile={{ client: { id: 'c1', businessName: 'Nair Dental', offer: 'Free exam', brandColors: { primary: '#0e7490' } }, assets: { primaryLogo: { url: 'https://cdn.example/logo.png' }, products: [] } }} />)
+    fireEvent.click(screen.getByTestId('pz-design-thumbnail'))
+    await waitFor(() => expect(open).toHaveBeenCalled())
+    expect(open).toHaveBeenCalledWith({ source: 'personalized-image', backgroundImageUrl: 'https://cdn.example/personalized.png', personalization: { businessName: 'Nair Dental', offer: 'Free exam', brandColor: '#0e7490', logoUrl: 'https://cdn.example/logo.png' }, contactId: 'c1' })
+  })
   it('shows nothing when the designer is closed without a picture', async () => {
     open.mockResolvedValue(null)
     render(<ResultView {...props('https://cdn.example/p.png')} />)

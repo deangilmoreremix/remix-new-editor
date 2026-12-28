@@ -4,7 +4,7 @@
   "route": "#/audio",
   "description": "Audio Studio generates music, speech (text-to-speech) and sound effects from a text prompt, using a model you pick from a list. Results play on a waveform player with a Download Audio button.",
   "shortDescription": "Generate music, speech and sound effects.",
-  "fullDescription": "Audio Studio is one form for several kinds of audio. You choose a model, type a prompt, set the controls the model offers, and click 'Generate Audio'. Examples of models are Suno for songs, MiniMax, ElevenLabs, Gemini or Fish Audio for speech, Lyria or MiniMax Music for music, and Suno Generate Sounds or MM Audio for sound effects.\n\nThe form changes with the model. Music models show a Style list, and speech models show a Voice list. Many newer models show their own controls, such as voice, lyrics, tempo and reference audio. These controls are built from the model's options.\n\nGenerated tracks appear in a waveform player with play, mute, volume, a Download Audio button and an Audio Editor panel. They are also kept in a history grid. You can drag an audio file onto the page to use as a reference input for models that accept audio.",
+  "fullDescription": "Audio Studio is one form for several kinds of audio. You choose a model, type a prompt, set the controls the model offers, and click 'Generate Audio'. Examples of models are Suno for songs, MiniMax, ElevenLabs, Gemini or Fish Audio for speech, Lyria or MiniMax Music for music, and Suno Generate Sounds or MM Audio for sound effects.\n\nThe form changes with the model. Suno music models show a Style box, and MiniMax speech models show a Voice list. Many newer models show their own controls, such as voice, lyrics, tempo and reference audio. These controls are built from the model's options.\n\nGenerated tracks appear in a waveform player with play, mute, volume, a Download Audio button and an Audio Editor panel. They are also kept in a history grid. You can drag an audio file onto the page to use as a reference input for models that accept audio.",
   "bestFor": "Creators who need background music, a voice-over, a song, or sound effects for videos, and beginners who want to try several audio models from one place.",
   "whenToUse": [
     "You need background music or a full song for a video.",
@@ -23,13 +23,13 @@
   "keyFeatures": [
     "Model picker with search and provider filter covering music, speech, voice cloning and sound-effect models.",
     "Prompt box: 'Describe the music or speech you want to generate...'.",
-    "Style list for music models: Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient.",
-    "Duration buttons: 15s, 30s, 60s, 120s.",
-    "Voice list for MiniMax speech models: Female 1, Male Qingse.",
+    "Style box for Suno models: type any style, or pick a suggestion (Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient).",
+    "Duration buttons: 15s, 30s, 60s, 120s. MM Audio V2 shows its own 1-30 second Duration slider instead.",
+    "Voice list for MiniMax speech models (MiniMax system voices such as Friendly Person or Wise Woman), plus a box for the ID of a voice you cloned.",
     "Tone list (Neutral, Cheerful, Serious, Excited, Calm, Empathetic, Warm, Authoritative): shown only for a model whose settings include a tone field. No current model has one.",
     "Emotion list (None, Happy, Sad, Angry, Surprised, Fearful, Disgusted, Neutral): shown only for a model whose settings include an emotion field. No current model has one.",
     "Speed slider (0.5x to 2.0x) for speech models. A Pitch slider appears only for a model whose settings include a pitch field; for speech models without one, the studio shows a hint to describe the delivery in the prompt.",
-    "Model-specific controls built from each model's options: toggles, dropdowns, sliders, audio uploaders.",
+    "Model-specific controls built from each model's options: toggles, dropdowns, sliders, audio uploaders, and rows for speakers and dialogue lines (click '+ Add to …').",
     "Reference attachments: upload an audio track (or drop an audio file on the page).",
     "Waveform player with Play, Mute, Volume, time display and 'Download Audio'.",
     "Audio Editor with Trim and End sliders, Fade In, Fade Out, Apply Edits and Reset.",
@@ -41,29 +41,33 @@
     "Thumbnail button: make square cover art for your tracks.",
     "Attachment toolbar: IMAGE, VIDEO and AUDIO references, with Clear on uploaded tracks.",
     "Click a history card to reopen that track; results are also saved to the library.",
-    "MiniMax H3 Example Styles rail with Create This Style."
+    "MiniMax H3 Example Styles rail with Create This Style.",
+    "Suno Create, Extend and Remix sing the Lyrics box word for word; leave it empty for an instrumental. They need a Style, and Extend and Remix also need an uploaded track.",
+    "Minimax Voice Clone: upload a voice sample, choose a Custom Voice ID (at least 8 characters, starting with a letter, with letters and numbers), a preview model and preview text.",
+    "Suno Voice Cloning has two steps: upload a voice sample, then record the phrase the studio shows and upload it to get a voice ID. Finish within a few minutes, without reloading the page.",
+    "Generate Audio stays blocked with a message naming any required field that is still empty."
   ],
   "featureExplanations": [
     {
       "feature": "Model selector",
-      "explanation": "Pick the audio model at the top of the page. The default is the first model in the list, Minimax Speech Turbo. Your last selected model and form values are remembered in this browser.",
+      "explanation": "Click the model button at the top of the page to open the model picker. Tabs group models into Speech, Music, SFX, Clone and Edit (All shows every model), the left rail filters by provider, and there is a search box. The default is the first model in the list, Minimax Speech Turbo. Your last selected model and form values are remembered in this browser.",
       "whyToUse": "Different models are built for songs, speech, sound effects or voice cloning.",
       "inputRequired": "None.",
       "restrictions": "Switching model clears model-specific options (they reset)."
     },
     {
       "feature": "Prompt",
-      "explanation": "The text for the model: a description of the music, or the actual words to speak for speech models.",
+      "explanation": "The text for the model: a description of the music, or the actual words to speak for speech models. Suno Create, Extend and Remix sing the Lyrics box word for word; leave it empty for an instrumental. They need a Style, and Extend and Remix also need an uploaded track.",
       "whyToUse": "It is the main instruction for generation.",
       "inputRequired": "Required for models that use a prompt. If empty: 'Please enter a prompt for this model.'",
       "restrictions": "Some models limit length: ElevenLabs v4 up to 2,000 characters, Lyria models up to 2,000 characters, Suno Generate Sounds up to 500 characters. The box is hidden for voice-clone models that take no prompt."
     },
     {
       "feature": "Style (music)",
-      "explanation": "A dropdown with 'Select a style' plus Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient. Shown for music models and models flagged as supporting styles.",
+      "explanation": "A text box with suggestions (Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient). Shown for Suno models that take a style.",
       "whyToUse": "Quickly steer the genre.",
       "inputRequired": "Optional.",
-      "restrictions": "Only visible for music-type or style-supporting models."
+      "restrictions": "Required for Suno Create, Extend, Remix and Add Vocals."
     },
     {
       "feature": "Duration",
@@ -74,9 +78,9 @@
     },
     {
       "feature": "Voice and Speed (speech)",
-      "explanation": "For MiniMax speech models (type tts) you get a Voice list (Female 1, Male Qingse) and a Speed slider from 0.5x to 2.0x. Some speech models, such as ElevenLabs Turbo 2.5, show their own Speed setting in the model options instead.",
+      "explanation": "For MiniMax speech models (type tts) you get a Voice list of MiniMax system voices, plus a box for the ID of a voice you cloned, and a Speed slider from 0.5x to 2.0x. Some speech models, such as ElevenLabs Turbo 2.5, show their own Speed setting in the model options instead.",
       "whyToUse": "Adjust how a narrator sounds.",
-      "inputRequired": "Optional (defaults: Female 1, 1.0x).",
+      "inputRequired": "Optional (defaults: Friendly Person, 1.0x).",
       "restrictions": "Tone, Emotion and Pitch controls appear only for a model that has those fields, and are then sent. None of the current models do, so speech models show a hint instead: describe the delivery in your prompt (for example 'in a warm, slow, cheerful voice')."
     },
     {
@@ -168,7 +172,7 @@
   ],
   "gettingStarted": [
     "For speech: keep Minimax Speech Turbo, type a sentence, choose a Voice and click Generate Audio.",
-    "For a song: choose Suno Create Music, describe the song, pick a Style and click Generate Audio.",
+    "For a song: choose Suno Create Music, describe it under Style, type the lyrics (or leave them empty for an instrumental) and click Generate Audio.",
     "For sound effects: choose Suno Generate Sounds and describe the sound, for example 'A car passing by'."
   ],
   "inputs": [
@@ -219,10 +223,10 @@
     },
     {
       "name": "Voice",
-      "description": "Female 1 or Male Qingse for MiniMax speech models. Other speech models offer their own voice list in the model options.",
+      "description": "A MiniMax system voice, or a cloned voice ID, for MiniMax speech models. Other speech models offer their own voice list in the model options.",
       "required": false,
       "whenToUse": "Speech.",
-      "restrictions": "Default Female 1."
+      "restrictions": "Default Friendly Person."
     },
     {
       "name": "Speed",
@@ -268,7 +272,7 @@
       "useCase": "Foley, impacts, ambience."
     }
   ],
-  "modelCapabilities": "This list comes from the studio's model list (src/lib/models.js and the model catalog).\n\nSpeech models are Minimax Speech Turbo (the default) and Minimax Speech HD (high-definition, enhanced quality). Minimax Speech Turbo scores price 1, speed 2 and quality 4 in the comparison data. ElevenLabs TTS Turbo 2.5 has voice stability, similarity and speed controls.\n\nEleven v4 is ElevenLabs' latest expressive TTS, with voices voice_daniel and voice_liam. ElevenLabs Text to Dialogue V3 handles multilingual dialogue. Gemini 3.1 Flash TTS gives expressive multi-speaker speech, and Gemini 2.5 Pro TTS is studio-quality. Fish Audio S2.1 Pro gives high-fidelity long-form narration.\n\nVoice cloning models are Minimax Voice Clone and Suno Voice Cloning.\n\nMusic models start with Suno Create Music, which makes full songs from a description. Its comparison data is price 2, speed 3 and quality 4. The other Suno music models are Suno Extend Music, Suno Remix Music, Suno Add Vocals, Suno Add Instrumental, Suno Geneate Mashup and Suno Convert to WAV. The mashup model takes 1-5 tracks according to the catalog text, and this studio's uploader shows up to 2.\n\nThe remaining music models are MiniMax Music 3.0, FLUX 3 Audio, Lyria 3 Pro, Lyria 3 and Lyria 2. MiniMax Music 3.0 makes songs with vocals or instrumentals and supports lyrics. FLUX 3 Audio takes a prompt, duration, style and reference audios, and its comparison data is price 2, speed 3 and quality 4. Lyria 3 Pro is Google's flagship music model. Lyria 3 makes short clips of up to 30 seconds. Lyria 2 is instrumental.\n\nSound effects models are Suno Generate Sounds (loop, tempo, key) and MM Audio V2.\n\nIn the comparison data, price is a relative unit, speed is estimated generation time and quality is 1-5. Only Minimax Speech Turbo, FLUX 3 Audio, Suno Create Music and Suno Remix Music are scored there.",
+  "modelCapabilities": "This list comes from the studio's model list (src/lib/models.js and the model catalog).\n\nSpeech models are Minimax Speech Turbo (the default) and Minimax Speech HD (high-definition, enhanced quality). Minimax Speech Turbo scores price 1, speed 2 and quality 4 in the comparison data. ElevenLabs TTS Turbo 2.5 has voice stability, similarity and speed controls.\n\nEleven v4 is ElevenLabs' latest expressive TTS, with voices voice_daniel and voice_liam. ElevenLabs Text to Dialogue V3 handles multilingual dialogue. Gemini 3.1 Flash TTS gives expressive multi-speaker speech, and Gemini 2.5 Pro TTS is studio-quality. Fish Audio S2.1 Pro gives high-fidelity long-form narration.\n\nVoice cloning models are Minimax Voice Clone and Suno Voice Cloning.\n\nMusic models start with Suno Create Music, which makes full songs from a description. Its comparison data is price 2, speed 3 and quality 4. The other Suno music models are Suno Extend Music, Suno Remix Music, Suno Add Vocals, Suno Add Instrumental, Suno Generate Mashup and Suno Convert to WAV. The mashup model takes 1-5 tracks according to the catalog text, and this studio's uploader shows up to 2.\n\nThe remaining music models are MiniMax Music 3.0, Lyria 3 Pro, Lyria 3 and Lyria 2. MiniMax Music 3.0 makes songs with vocals or instrumentals and supports lyrics. Lyria 3 Pro is Google's flagship music model. Lyria 3 makes short clips of up to 30 seconds. Lyria 2 is instrumental.\n\nSound effects models are Suno Generate Sounds (loop, tempo, key) and MM Audio V2.\n\nIn the comparison data, price is a relative unit, speed is estimated generation time and quality is 1-5. Only Minimax Speech Turbo, Suno Create Music and Suno Remix Music are scored there.",
   "outputs": [
     "An audio file (shown in a waveform player)",
     "Downloadable file through 'Download Audio'",
@@ -307,10 +311,11 @@
     "Toast 'Drop an audio file (mp3, wav, m4a…)': you dropped a file that is not audio.",
     "Upload shows an error toast: the upload service rejected the file; check type and size and retry.",
     "Toast 'Failed to generate audio' or another error: try again, shorten the prompt, or choose another model.",
-    "Style list is missing: only music models show Style; pick a music model.",
+    "Style box is missing: only Suno models that take a style show it.",
     "Voice list is missing: only MiniMax speech models show the Voice list; other speech models have their own voice option under the prompt.",
     "I can't find Tone, Emotion or Pitch: they only appear for a model that has those settings, and no current model does. Describe the delivery in the prompt instead.",
-    "Page reloaded while generating: wait; the studio shows 'Recovered a generation that finished while you were away' when the job completes."
+    "Page reloaded while generating: wait; the studio shows 'Recovered a generation that finished while you were away' when the job completes.",
+    "Toast 'Please fill in: ...': the model needs those fields; complete them and click Generate Audio again."
   ],
   "troubleshootingSteps": [
     {
@@ -341,7 +346,7 @@
     {
       "issue": "Music does not match the genre",
       "steps": [
-        "Pick a Style.",
+        "Describe the genre in the Style box.",
         "Add genre, mood, tempo and instruments to the prompt.",
         "Try Suno Create Music or MiniMax Music 3.0."
       ]
@@ -379,8 +384,8 @@
       "title": "Background music",
       "steps": [
         "Choose Suno Create Music.",
-        "Write 'calm lo-fi beat with soft piano' as the prompt.",
-        "Pick Style: Ambient or Electronic.",
+        "Leave Lyrics empty and type 'calm lo-fi beat with soft piano' under Style.",
+        "Type a Style, for example Ambient.",
         "Choose Duration 60s.",
         "Click Generate Audio and download."
       ]
@@ -457,7 +462,8 @@
     "Use SSML tags for advanced speech control (where the chosen speech model supports them).",
     "Combine multiple sound effects for ambience.",
     "Write numbers and acronyms the way you want them spoken.",
-    "Download your favorite results; history is only stored in this browser."
+    "Download your favorite results; history is only stored in this browser.",
+    "To sing with your own voice: clone it with Suno Voice Cloning, then pick Suno Create, Extend or Remix, put the voice ID in 'Cloned voice ID' (or click 'Use my last cloned voice') and type lyrics."
   ],
   "bestPractices": [
     "Test with a short prompt and duration first.",
@@ -505,7 +511,7 @@
     "Actual maximum length of audio each model can return.",
     "The effective audio upload limit: this studio checks 20MB, the shared upload limits say 10MB for audio.",
     "Whether MiniMax speech models support emotion or pitch settings upstream: this repo has no schema for them, so the studio does not offer those controls.",
-    "Which voices exist beyond those listed in the form and model options (Female 1, Male Qingse, voice_daniel, voice_liam).",
+    "Which voices exist beyond those listed in the form and model options; MiniMax documents many more system voices, which can be typed into the cloned voice ID box.",
     "Licensing and commercial-use terms of each model's output."
   ],
   "sourceFiles": [

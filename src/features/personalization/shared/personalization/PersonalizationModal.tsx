@@ -94,6 +94,8 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { thumbnailHandoff } from './thumbnailHandoff'
+import { useAssetOwners } from './useAssetOwners'
 import { discoveryJobNote } from './discoveryJobNotes'
 import { rolesOfPreview } from './roleSuggestions'
 import { personalizationRunNotice } from './runNotice'
@@ -114,6 +116,8 @@ import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
+import { PracticeCallAction } from './guided/PracticeCallAction'
+import { briefingFromLead } from '../../../../lib/smartsales/briefing'
 import { HelpDrawer } from './HelpDrawer'
 import { StockMediaPicker } from './StockMediaPicker'
 import type { StockItem } from '../../../../cinegen/components/edit/stock-media-popup'
@@ -822,6 +826,8 @@ export default function PersonalizationModal() {
     download,
     sharedMediaEntries,
   } = ctx
+  // Whose each picture of this job is (see useAssetOwners): only the selected client's own go to the thumbnail designer.
+  const ownedAssetUrls = useAssetOwners(assets as never, selectedClientId)
 
   // Guided Simple Mode is the default presentation whenever the provider
   // exposes the guided API (always in production). A partial context (unit-test
@@ -1744,6 +1750,7 @@ export default function PersonalizationModal() {
               mode={mode}
               setMode={setMode}
               practiceProfile={practiceProfile}
+              thumbnailProfile={{ client: clientForm, assets, ownedUrls: ownedAssetUrls }}
             />
           ) : generation.status === 'error' && !brandedRenderInAdvanced ? (
             <ErrorView
@@ -1991,7 +1998,7 @@ export function ResultView(props: any) {
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
     canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
-    practiceProfile = null,
+    practiceProfile = null, thumbnailProfile = null,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
@@ -2009,12 +2016,14 @@ export function ResultView(props: any) {
     try {
       // @ts-expect-error plain JS module
       const { openThumbnailDesigner } = await import('../../../../components/thumbnail-free/designerDialog.js')
-      const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url })
+      // The business being personalized (and its approved logo and photos) travel with the picture, so the designer opens branded for it.
+      const h = thumbnailHandoff(thumbnailProfile?.client, thumbnailProfile?.assets, thumbnailProfile?.ownedUrls ?? null)
+      const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url, ...(Object.keys(h.personalization).length ? { personalization: h.personalization } : {}), ...(h.headline ? { headline: h.headline } : {}), ...(h.contactId ? { contactId: h.contactId } : {}) })
       setThumb({ busy: false, url: r?.url || '', error: '' })
     } catch (e) {
       setThumb({ busy: false, url: '', error: e instanceof Error ? e.message : 'The thumbnail designer could not open.' })
     }
-  }, [designable, result?.url])
+  }, [designable, result?.url, thumbnailProfile])
   // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
   const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
   const getShareLink = useCallback(async () => {
@@ -3696,6 +3705,8 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
+                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
+                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}

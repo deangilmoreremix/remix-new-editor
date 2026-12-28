@@ -76,6 +76,24 @@ const common = (q) => ({
   mature: 'false',
 });
 
+// The audio library studio (src/lib/outreach/audio) asks for `policy=library`: its licence rules are then enforced HERE, not only in the browser,
+// so a direct call cannot get non-commercial / no-derivatives audio or Freesound results through this route. Other callers (the personalization
+// and cinegen pickers) send no `policy` and behave as before.
+const LIBRARY_LICENSES = ['cc0', 'pdm', 'by'];
+const csv = (v) => String(v || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+export function libraryAudioPolicy(q) {
+  const allowed = q.allow_share_alike === '1' || q.allow_share_alike === 'true' ? [...LIBRARY_LICENSES, 'by-sa'] : LIBRARY_LICENSES;
+  const asked = csv(q.license);
+  const license = asked.length ? asked.filter((l) => allowed.includes(l)) : allowed;
+  if (!license.length) throw httpError(400, 'BAD_REQUEST', `license must be one of: ${allowed.join(', ')}`);
+  if (csv(q.source).includes('freesound')) throw httpError(400, 'BAD_REQUEST', 'source freesound is not available');
+  return {
+    license: license.join(','),
+    license_type: 'commercial,modification',
+    excluded_source: [...new Set(['freesound', ...csv(q.excluded_source)])].join(','),
+  };
+}
+
 export const pickerRoutes = [
   [/^picker\/images\/search$/, (q, _m, ctx) => get('/images/', {
     q: requireQuery(q.q || q.query, 'image'),
@@ -88,7 +106,10 @@ export const pickerRoutes = [
     q: requireQuery(q.q || q.query, 'audio'),
     length: str(q.length), // shortest | short | medium | long
     genres: str(q.genres),
+    // Catalogues the studio leaves out of audio results (Freesound, whose own API terms need an agreement for commercial use).
+    excluded_source: str(q.excluded_source),
     ...common(q),
+    ...(q.policy === 'library' ? libraryAudioPolicy(q) : {}),
   }, ctx)],
   [/^picker\/audio\/([^/]+)$/, (_q, m, ctx) => get(`/audio/${id(m, 'audio')}/`, {}, ctx)],
 ];

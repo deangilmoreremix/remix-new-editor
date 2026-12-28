@@ -87,3 +87,44 @@ export function createZip(files, { now = new Date() } = {}) {
   for (const c of chunks) { out.set(c, at); at += c.length; }
   return out;
 }
+
+const readBytes = (blob) => (typeof blob.arrayBuffer === 'function'
+  ? blob.arrayBuffer().then((b) => new Uint8Array(b))
+  : new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(new Uint8Array(r.result)); r.onerror = () => reject(r.error); r.readAsArrayBuffer(blob); }));
+
+/** The biggest zip this plain (non-ZIP64) writer can make: sizes and offsets are 32-bit. */
+export const ZIP_MAX_BYTES = 0xFFFFFFFF - 1048576;
+
+/**
+ * Like createZip, but for many large files: each file is a Blob (or bytes) that is read ONE AT A TIME for its checksum and then kept as the
+ * Blob itself, so the browser never holds a second whole copy of every file, nor one giant joined array. Returns a Blob.
+ * Throws when the result would pass the 4 GB limit of this format (the caller should offer smaller lists).
+ *   createZipBlob([{ name, data: string | Uint8Array | Blob }]) -> Promise<Blob>
+ */
+export async function createZipBlob(files, { now = new Date() } = {}) {
+  const list = Array.isArray(files) ? files : [];
+  const names = uniqueNames(list);
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const u16 = (v) => new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF]);
+  const u32 = (v) => new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]);
+  const push = (...parts) => { for (const p of parts) { chunks.push(p); offset += p instanceof Blob ? p.size : p.length; } };
+  const time = dosTime(now); const date = dosDate(now);
+  for (let i = 0; i < list.length; i += 1) {
+    const f = list[i];
+    const nameBytes = enc.encode(names[i]);
+    const body = typeof f.data === 'string' ? new Blob([enc.encode(f.data)]) : f.data instanceof Blob ? f.data : new Blob([f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data || 0)]);
+    if (offset + body.size > ZIP_MAX_BYTES) throw new Error('These pictures add up to more than a single zip file can hold (4 GB). Download them in smaller lists.');
+    const crc = crc32(await readBytes(body)); // only this one file is in memory here
+    const size = body.size;
+    const start = offset;
+    push(u32(0x04034B50), u16(20), u16(0x0800), u16(0), u16(time), u16(date), u32(crc), u32(size), u32(size), u16(nameBytes.length), u16(0), nameBytes, body);
+    central.push([u32(0x02014B50), u16(20), u16(20), u16(0x0800), u16(0), u16(time), u16(date), u32(crc), u32(size), u32(size), u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(start), nameBytes]);
+  }
+  const cdStart = offset;
+  for (const parts of central) push(...parts);
+  const cdSize = offset - cdStart;
+  push(u32(0x06054B50), u16(0), u16(0), u16(list.length), u16(list.length), u32(cdSize), u32(cdStart), u16(0));
+  return new Blob(chunks, { type: 'application/zip' });
+}

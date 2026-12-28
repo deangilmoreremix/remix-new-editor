@@ -6,8 +6,9 @@
 import { begin, applyUpdate, cancel as cancelState, retryTargets, markResumable, planBatch, recordChanges, TERMINAL } from './state.js';
 import { diffProfiles } from './diff.js';
 import { resultToProfile } from './client.js';
-import { cacheSatisfies } from './profile.js';
+import { cacheSatisfies, DEPTHS } from './profile.js';
 import { eligibility } from './identity.js';
+import { resolveContent, scopeProfile } from './categories.js';
 
 export const MAX_PARALLEL = 3;
 
@@ -27,9 +28,10 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
   const remember = (identity, entry) => { const e = cache.get(identity); const now0 = now(); const keepOld = e && cacheSatisfies(e, { website: e.website, depth: e.depth }, { now: now0 }).ok && !cacheSatisfies(entry, { website: entry.website, depth: e.depth }, { now: now0 }).ok; if (!keepOld) cache.set(identity, entry); };
 
   /** What a run would do, before anything starts. */
-  const plan = ({ selectedIds = null, depth = 'quick', maxBatch, refresh = false } = {}) => planBatch({ refresh, contacts: getContacts(), selectedIds, research: getResearch(), depth, cache: (identity) => { const c = getContacts().find((x) => eligibility(x).identity === identity); return c ? cacheLookup(identity, c.website, depth) : null; }, now: now(), maxBatch });
+  const plan = ({ selectedIds = null, depth = 'quick', maxBatch, refresh = false, content = [] } = {}) => planBatch({ refresh: refresh || resolveContent(content).ids.length > 0, contacts: getContacts(), selectedIds, research: getResearch(), depth, cache: (identity) => { const c = getContacts().find((x) => eligibility(x).identity === identity); return c ? cacheLookup(identity, c.website, depth) : null; }, now: now(), maxBatch });
 
-  async function runGroup(group, depth, refresh = false) {
+  async function runGroup(group, depth, refresh = false, content = []) {
+    const sel = resolveContent(content); const scoped = sel.ids.length > 0; if (scoped) refresh = true; // looking again at chosen kinds always reads the site
     const website = group.website; const identity = group.identity;
     // A contact whose website changed since this group was planned is a different business now: it is not started from this crawl.
     const ids = group.contactIds.filter((id) => { const c = contactById(id); const el = c ? eligibility(c) : null; return !!el?.ok && el.identity === identity; });
@@ -44,7 +46,7 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     if (hit) { for (const id of mine) set({ contactId: id, jobId, status: 'complete', snapshot: { ref: identity, degraded: hit.degraded || '', fromCache: true, at: hit.fetchedAt } }); return; }
     const controller = new AbortController(); live.set(identity, { controller, jobId });
     try {
-      const started = await client.start({ website, depth, jobId, signal: controller.signal });
+      const started = await client.start({ website, depth, jobId, signal: controller.signal, ...(scoped ? { categories: sel.categories, profileSections: sel.profileSections, includeAssets: sel.includeAssets } : {}) });
       // A start the service did not accept has no job to resume, so it is "failed" (Retry failed starts it again) with the wait the service asked for.
       if (!started.ok) { const wait = started.retryAfter ? ` (try again in about ${started.retryAfter} seconds)` : ''; for (const id of mine) set({ contactId: id, jobId, status: 'failed', error: `${started.error}${wait}` }); return; }
       const serviceJobId = started.jobId || jobId; live.set(identity, { controller, jobId, serviceJobId });
@@ -54,9 +56,14 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
       if (done.state === 'complete') {
         // Quick scans read the discovery service's images only; the existing quick enrichment route adds contact details and the pages it read (best effort).
         const quick = depth === 'quick' && typeof client.enrich === 'function' ? await Promise.resolve().then(() => client.enrich(website, { signal: controller.signal })).catch(() => null) : null;
-        const { profile, degraded } = resultToProfile(done.body, { website, depth, quick });
-        const entry = { website, depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded };
-        const before = cache.get(identity)?.profile;
+        const { profile: read, degraded } = resultToProfile(done.body, { website, depth, quick });
+        const prev = cache.get(identity); const before = prev?.profile;
+        // Looking again at chosen kinds replaces ONLY those kinds in the earlier profile; the result is as deep as the deeper of the two readings, and a scoped
+        // reading with nothing earlier to build on is marked partial so it never answers a later full request.
+        const profile = scoped && before ? scopeProfile(before, read, sel.ids) : read;
+        const entry = scoped
+          ? { website, depth: (DEPTHS[prev?.depth] ?? -1) > (DEPTHS[depth] ?? 0) ? prev.depth : depth, categories: before ? prev.categories || [] : sel.categories, fetchedAt: new Date(now()).toISOString(), profile, degraded: degraded || prev?.degraded || '', ...(before ? (prev.partial ? { partial: true } : {}) : { partial: true }) }
+          : { website, depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded };
         remember(identity, entry);
         if (refresh && before) { const ch = diffProfiles(before, profile); write((r) => recordChanges(r, mine, ch, { now: new Date(now()).toISOString() })); }
         finish(profile, degraded);
@@ -66,8 +73,8 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
   }
 
   /** Research the selected (or all) prospects. Returns the plan that was executed. Nothing runs for ineligible, already-running or unselected contacts. */
-  async function run({ selectedIds = null, depth = 'quick', maxBatch, refresh = false } = {}) {
-    const p = plan({ selectedIds, depth, maxBatch, refresh });
+  async function run({ selectedIds = null, depth = 'quick', maxBatch, refresh = false, content = [] } = {}) {
+    const p = plan({ selectedIds, depth, maxBatch, refresh, content });
     if (p.overLimit) return { ...p, ran: false, reason: 'over the batch limit' };
     const queue = [...p.groups]; const myEpoch = epoch;
     for (const g of queue) for (const id of g.contactIds) stoppedIds.delete(String(id)); // a new run clears an older Stop for these prospects
@@ -75,7 +82,7 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
       for (let g = queue.shift(); g; g = queue.shift()) {
         if (epoch !== myEpoch) break; // Stop was pressed: nothing further is started
         const left = g.contactIds.filter((id) => !stoppedIds.has(String(id)));
-        if (left.length) await runGroup({ ...g, contactIds: left }, depth, refresh);
+        if (left.length) await runGroup({ ...g, contactIds: left }, depth, refresh, content);
       }
     });
     await Promise.all(workers);

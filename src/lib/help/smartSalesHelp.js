@@ -32,12 +32,12 @@ export const SMARTSALES_HELP = {
   'medium': h('Medium', 'A realistic customer who needs convincing.'),
   'hard': h('Hard', 'A guarded customer who pushes back and hides what they really need.'),
   'their business name': h('Business name', 'Optional. Leave it blank and a made-up business is used.'),
-  // the 40 sales scenarios
-  'sales scenario': h('Sales scenario', 'Pick one of 40 sales situations, from a cold call to a renewal. The customer reacts to what you actually say. Leave it on industry practice for the original objection drills.'),
+  // the 56 sales scenarios
+  'sales scenario': h('Sales scenario', 'Pick one of 56 sales situations, from a cold call to a renewal, or one of the 14 SmartVideo Sales Playbook offers. The customer reacts to what you actually say. Leave it on industry practice for the original objection drills.'),
   'industries (25)': h('Industries', 'Browse the 25 industries and practise a call with one of them.'),
-  'sales scenarios (40)': h('Sales scenarios', 'Forty sales situations in eight stages: prospecting, discovery, presenting, objections, negotiating, closing, follow-up and growing an account.'),
+  'sales scenarios (56)': h('Sales scenarios', 'Fifty-six sales situations: eight stages (prospecting, discovery, presenting, objections, negotiating, closing, follow-up and growing an account) plus the SmartVideo Sales Playbook with 14 priced offers.'),
   'search scenarios': h('Search scenarios', 'Find a scenario by its name or what it covers.'),
-  'stage of selling': h('Stage of selling', 'Show only the scenarios from one of the eight stages of selling.'),
+  'stage of selling': h('Stage of selling', 'Show only the scenarios from one stage of selling, or the SmartVideo Sales Playbook.'),
   "the customer's business": h('The customer\'s business', 'The kind of business you will be calling. It changes what the customer cares about.'),
   'practise this': h('Practise this', 'Open this scenario in Free practice with the business, level and deal size you chose.'),
   // in a call
@@ -160,6 +160,8 @@ const PATTERNS = [
   [/^[a-z]{3} \d{1,2}, \d{4} ·/i, h('Choose a call', 'Pick a call to compare.')],
   [/^\$\d[\d,]*$/, h('Training deal size', 'A made-up deal size for practice. It becomes the customer\'s hidden budget. It is not a real price or a promised result.')],
   [/^training deal size/i, h('Training deal size', 'A made-up deal size for practice. It becomes the customer\'s hidden budget. It is not a real price or a promised result.')],
+  [/^the offer:/i, h('The offer', 'What you are selling in this playbook scenario: the simulated price, what is included and what to say about results. Open it to read the details.')],
+  [/^show the recommended rebuttal/i, h('Recommended rebuttal', 'One good answer to this objection. Try your own answer first: it is closed so it does not give the answer away.')],
   [/^(easy|medium|hard)\b/i, h('Difficulty', 'How guarded the customer is. Harder customers hold back their real budget.')],
 ];
 

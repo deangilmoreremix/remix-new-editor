@@ -12,7 +12,7 @@ const cols = { type: 'select', label: 'Width (columns of 4)', options: [1, 2, 3,
 const iconField = { type: 'select', label: 'Icon', options: ICON_KEYS.map((k) => ({ label: k, value: k })) };
 const imgField = T('Custom icon image URL (optional, replaces the icon)');
 const art = (v) => safeImageUrl(v) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(v || '')) ? String(v) : '');
-const Pic = ({ image, icon, className }) => (art(image) ? <img className={className} src={art(image)} alt="" width="56" height="56" /> : <Icon name={icon} className={`${className} lc-svg`} />);
+const Pic = ({ image, icon, className }) => (art(image) ? <img loading="lazy" decoding="async" className={className} src={art(image)} alt="" width="56" height="56" /> : <Icon name={icon} className={`${className} lc-svg`} />);
 function LocalIndustries({ title, text, tiles, more, sectionName }) {
   const t = useTokens();
   return (

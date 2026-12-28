@@ -746,6 +746,38 @@ export const OBJECTIONS = [
     why: 'The price is being compared with the last thing they bought, not with what a lost job costs. They have not priced the problem.',
     rebuttal: 'Fair. Can we compare it with what you already spend to win one customer? If the clip costs less than a single booked job, the question changes from cost to payback, and we can start with one clip rather than the full set.',
     question: 'What are you spending right now to win one new customer?',
+    variants: [
+      "That's more than we planned to spend on something like this.",
+      "Honestly, that price is a lot for a business our size.",
+    ],
+    questions: [
+      "What are you spending right now to win one new customer?",
+      "What did your last marketing purchase cost, and what did it bring back?",
+      "What is one new customer worth to you over a year?",
+    ],
+    questionThemes: [
+      "spend|spending|cost to (win|get|acquire)|acquisition",
+      "worth|lifetime|value of (a|one|each)|per (new )?(customer|patient|client|job)",
+      "last (marketing|campaign|purchase)|bring back|brought back",
+    ],
+    keyIdeas: [
+      "compar|payback|pays? (for itself|back)|return",
+      "one (clip|video)|single (clip|video)|start (small|with one)|smaller",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks. It is not that I mind spending, I just have to see it come back.",
+        "Okay, at least you are not just defending the number. Go on.",
+      ],
+      discovery: [
+        "Honestly I have never worked out what one new {cust} costs us to win, so the price is hard to judge. {pain}.",
+        "We spend on ads without knowing what each {cust} costs us. And {pain}.",
+      ],
+      value: [
+        "If it costs less than what we spend to win one {cust}, that changes how I see the price. How would we start small?",
+        "So you are comparing it with a lost job, not with last year's invoice. I had not framed it that way. Could we begin with one clip?",
+      ],
+    },
   },
   {
     id: 'no-budget',
@@ -753,6 +785,38 @@ export const OBJECTIONS = [
     why: 'Money is committed elsewhere and this is an unbudgeted line. It is a timing and priority problem, not a rejection of the idea.',
     rebuttal: 'Understood, it is not in the plan. Plenty of clients start by redirecting a slice of a line that is already underperforming rather than adding a line. We could begin with a single clip this quarter and decide on anything bigger at the next budget cycle.',
     question: 'Which part of this quarter\'s marketing spend is currently bringing the least back?',
+    variants: [
+      "We've already allocated our budget for this year.",
+      "There is just no room in the budget right now.",
+    ],
+    questions: [
+      "Which part of this quarter's marketing spend is currently bringing the least back?",
+      "Is there a part of your current marketing spend that is not paying off?",
+      "What would have to change for money to be found for something that works?",
+    ],
+    questionThemes: [
+      "marketing (spend|budget)|least|underperform|not (paying|working|bringing)",
+      "what would (have to )?change|money to be found|next (budget )?(cycle|year)|review",
+      "part of|slice|portion|line",
+    ],
+    keyIdeas: [
+      "redirect|reallocat|slice|underperform|already (spend|spending)",
+      "single clip|one clip|start (small|with one)|this quarter|next (budget )?cycle",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks for not arguing. The money really is spoken for this year.",
+        "Okay. I appreciate you not brushing that aside.",
+      ],
+      discovery: [
+        "Most of it goes to things we renewed on autopilot. Some are not bringing much back, and {pain}.",
+        "I could look at which line is weakest, but I would need a reason to move money. {pain}.",
+      ],
+      value: [
+        "If one clip could come out of a line that is not working, I could take that to my accountant. What would it replace?",
+        "Starting this quarter with a single clip and deciding at the next cycle is within what I can do.",
+      ],
+    },
   },
   {
     id: 'already-using-another-provider',
@@ -760,6 +824,38 @@ export const OBJECTIONS = [
     why: 'They do not want to look disloyal or admit the current provider is not working. Often they are doing part of the work themselves.',
     rebuttal: 'Good, that means you already know the difference video makes. I am not asking you to fire anyone. I would rather show you one thing they do not cover and let you compare, so you can decide if there is a gap worth filling.',
     question: 'Which part of what they deliver still leaves you doing the work yourself?',
+    variants: [
+      "We have a video company we use already.",
+      "Our current agency handles our video, thanks.",
+    ],
+    questions: [
+      "Which part of what they deliver still leaves you doing the work yourself?",
+      "What do they deliver on a regular basis, and what do you end up doing yourself?",
+      "If you could add one thing to what they do, what would it be?",
+    ],
+    questionThemes: [
+      "(part|piece) of what they deliver|do(ing)? (the work )?yourself|still leaves",
+      "what (do|does) they (deliver|do|cover)|regular basis",
+      "add|missing|gap|wish",
+    ],
+    keyIdeas: [
+      "not asking you to (fire|replace|switch)|(don'?t|do not|wouldn'?t) (need|have) to (replace|fire|switch)|alongside|complement",
+      "gap|compare|do not cover|don'?t cover|one thing",
+    ],
+    followUps: {
+      empathy: [
+        "Good, I do not want someone telling me my current people are bad.",
+        "Thanks. We have been loyal to them for years.",
+      ],
+      discovery: [
+        "They shoot the main video, but I end up writing the captions and posting everything myself, and {pain}.",
+        "Honestly they do one big video a year. For everything else we are on our own, and {pain}.",
+      ],
+      value: [
+        "If it fills a gap and I do not have to drop anyone, I would look at a comparison. What would you show me?",
+        "A side by side with what they deliver, without firing anyone, is reasonable. What would you cover that they do not?",
+      ],
+    },
   },
   {
     id: 'send-me-information',
@@ -767,6 +863,37 @@ export const OBJECTIONS = [
     why: 'It is a polite way to end the call without saying no. Without a specific question it becomes an unread PDF.',
     rebuttal: 'Happy to. I will keep it to one page and make it about your numbers, not our features. So that it is actually useful, tell me what you would need to see in it to decide one way or the other, and I will send that.',
     question: 'What would you need to see in it to decide one way or the other?',
+    variants: [
+      "Can you just email me something?",
+      "Drop me an email and I'll have a look when I can.",
+    ],
+    questions: [
+      "What would you need to see in it to decide one way or the other?",
+      "Who else would need to see it?",
+    ],
+    questionThemes: [
+      "need to see|to decide|decision",
+      "who else|anyone else|share it|see it",
+      "what (would|do) (you|it) (want|need)|which (numbers|information)",
+    ],
+    keyIdeas: [
+      "one page|one-page|short|your numbers|about your",
+      "tell me what|what you (would )?need to see|actually useful|specific",
+    ],
+    followUps: {
+      empathy: [
+        "Fair enough, I know it sounds like a brush-off.",
+        "Thanks for asking instead of just sending a brochure.",
+      ],
+      discovery: [
+        "To be honest I read nothing that lands in my inbox. I would look at something about our own numbers, because {pain}.",
+        "I would want my manager to see it as well. If it was one page, and {pain}, they would read it.",
+      ],
+      value: [
+        "One page about our numbers I would actually read. Tell me what it would cover and I will tell you if that is enough.",
+        "That is more useful than a PDF of features. Send that and call me {day}.",
+      ],
+    },
   },
   {
     id: 'need-to-think-about-it',
@@ -774,6 +901,37 @@ export const OBJECTIONS = [
     why: 'Something specific is unresolved, and they either cannot name it or do not want to say it yet. Thinking is rarely the actual task.',
     rebuttal: 'Of course. Most people say that when one part of the offer is still unclear. If you tell me which part you would be thinking through, I can either answer it now or send exactly that, so the thinking takes five minutes instead of a week.',
     question: 'Which part would you want to think through first?',
+    variants: [
+      "Let me sleep on it.",
+      "I'll have to think it over.",
+    ],
+    questions: [
+      "Which part would you want to think through first?",
+      "What would you want to be sure of before you decide?",
+    ],
+    questionThemes: [
+      "which part|what part|think (it )?through|first",
+      "sure of|be certain|unclear|need to know|before you decide",
+      "when (would|will|do) you (like to )?(decide|decision)|by when|what would help",
+    ],
+    keyIdeas: [
+      "which part|answer (it )?(now)?|send exactly",
+      "five minutes|short|specific|instead of a week",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks, I am not trying to dodge, there is just a piece I have not worked out.",
+        "I appreciate that you are not pressing me.",
+      ],
+      discovery: [
+        "If I am honest it is the risk of choosing wrong. Nobody has shown me what happens if it does not work, and {pain}.",
+        "One part is unclear: what I would actually get and when. {pain}, so I do not want to waste it.",
+      ],
+      value: [
+        "If you can answer that one part now, I might not need a week. Go ahead.",
+        "That would shorten my thinking a lot. What exactly would you send?",
+      ],
+    },
   },
   {
     id: 'need-to-speak-to-my-partner',
@@ -781,6 +939,37 @@ export const OBJECTIONS = [
     why: 'They are not the only decision maker, or they want a second opinion before committing. They may also be avoiding the decision.',
     rebuttal: 'That makes sense, and I would rather your partner hears it from us than a summary. Let us book 15 minutes with both of you, and before that I will send the one page your partner will actually ask about: cost, what is delivered and when.',
     question: 'What does your partner care about most when they approve this kind of spend?',
+    variants: [
+      "I'd need to check with my business partner first.",
+      "I don't make these decisions on my own.",
+    ],
+    questions: [
+      "What does your partner care about most when they approve this kind of spend?",
+      "How do you and your partner usually decide on something like this?",
+    ],
+    questionThemes: [
+      "partner (care|cares|ask|asks|want)|care(s)? about most|approve",
+      "how (do|does) (you|the two of you|they|decisions)|usually decide|who (signs|decides)",
+      "both of you|join|short call with|together",
+    ],
+    keyIdeas: [
+      "both of you|15 minutes|short call|hears it from us|joined",
+      "one page|cost|what is delivered|when",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks for understanding, we really do decide together.",
+        "Okay. It helps that you are not trying to go around them.",
+      ],
+      discovery: [
+        "My partner cares about cost and what we get for it. {pain} comes up between us a lot.",
+        "They will ask what it costs, what is delivered and when. They are more cautious than I am, and {pain}.",
+      ],
+      value: [
+        "A short call with both of us and a one-page summary beforehand would work. When could you do it?",
+        "I would rather they hear it from you than from me. Let me check a time with them.",
+      ],
+    },
   },
   {
     id: 'no-time',
@@ -788,6 +977,37 @@ export const OBJECTIONS = [
     why: 'They are genuinely overloaded and see the project as another job on their desk. The process feels like more work for them, not less.',
     rebuttal: 'Then let us not add work. Send me the photos and clips you already have and I will build one sample. You review a single link when it suits you. If it is wrong, we stop there and you have lost ten minutes.',
     question: 'If I built one clip from footage you already have, would that be worth ten minutes of your review?',
+    variants: [
+      "I'm swamped this week, I can't take this on.",
+      "Not a good time, we're slammed.",
+    ],
+    questions: [
+      "If I built one clip from footage you already have, would that be worth ten minutes of your review?",
+      "Who on your team could look at something short for you?",
+    ],
+    questionThemes: [
+      "footage|already have|ten minutes|review",
+      "who (on|else)|team|someone",
+      "week|busy|takes (up )?(most|your)",
+    ],
+    keyIdeas: [
+      "don'?t add|not add work|no extra work|nothing (for you )?to (do|prepare)|let us not add",
+      "footage you already have|one sample|one link|single link|ten minutes",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks, I really am buried right now.",
+        "I appreciate that you are not going to add to the pile.",
+      ],
+      discovery: [
+        "Between jobs and staff I have maybe an hour a week to spare, and {pain}.",
+        "I cannot take another project, but {pain} is not going away either.",
+      ],
+      value: [
+        "If you do the work from footage we already have and I only review one link, ten minutes is possible.",
+        "No extra work for me is the only way this happens. One sample, one link: fine.",
+      ],
+    },
   },
   {
     id: 'bad-previous-experience',
@@ -795,6 +1015,37 @@ export const OBJECTIONS = [
     why: 'They have been burned and are protecting themselves from a repeat. The last supplier probably sold a deliverable without owning the outcome.',
     rebuttal: 'That is worth hearing, because repeating it would waste both our time. We work in stages with approval at each one and no long contract, so you can stop after the first clip. Tell me what went wrong last time and I will show you how this process prevents it.',
     question: 'What went wrong last time that we would need to do differently?',
+    variants: [
+      "We got burned by a video company a while back.",
+      "We paid for videos last year and nothing came of it.",
+    ],
+    questions: [
+      "What went wrong last time that we would need to do differently?",
+      "How did you measure whether it worked?",
+    ],
+    questionThemes: [
+      "went wrong|what happened|didn'?t work",
+      "measure|result|track|brought",
+      "different|stop|point|when did",
+    ],
+    keyIdeas: [
+      "stages?|approval|each (stage|step)",
+      "no long contract|stop after|first clip|cancel",
+    ],
+    followUps: {
+      empathy: [
+        "Thank you for letting me say it. Most people skip straight to why it will be different.",
+        "That is the first time someone asked instead of defending themselves.",
+      ],
+      discovery: [
+        "We paid up front and got generic videos nobody used. Nobody tracked anything, and {pain}.",
+        "They disappeared after delivery. We had no say along the way, and {pain}.",
+      ],
+      value: [
+        "Stages with approval at each one is exactly what was missing. I could try a first clip on those terms.",
+        "No long contract and a stop after the first clip would make me less nervous. How would you do it?",
+      ],
+    },
   },
   {
     id: 'concerned-about-results',
@@ -802,6 +1053,37 @@ export const OBJECTIONS = [
     why: 'They have been promised results before. The real request is for a measurable, low-risk test rather than a guarantee.',
     rebuttal: 'You do not, and I would not promise a number I cannot control. What I can do is agree one measure before we start, run a short pilot against it and show you the numbers. If it does not move, you stop and we part on good terms.',
     question: 'What result in 90 days would make this worth doing?',
+    variants: [
+      "Will this actually get me more customers?",
+      "I've been promised results before. What is different here?",
+    ],
+    questions: [
+      "What result in 90 days would make this worth doing?",
+      "What would you need to see in the first month to keep going?",
+    ],
+    questionThemes: [
+      "result.{0,30}(days|month)|90 days|worth doing",
+      "measure|track|number|metric",
+      "first month|keep going|see in",
+    ],
+    keyIdeas: [
+      "(can'?t|cannot|won'?t|don'?t|do not) (promise|guarantee)|no guarantee|not (a )?guarantee",
+      "pilot|one measure|agree (one|a) (measure|number)|numbers",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks, nobody has been straight about that with me before.",
+        "I appreciate that you are not promising me the moon.",
+      ],
+      discovery: [
+        "I have never been able to measure marketing properly. A number I could check would matter more than any promise, and {pain}.",
+        "Last time I was shown views, not enquiries. I need something tied to real {cust}s, and {pain}.",
+      ],
+      value: [
+        "Agreeing one measure and a short pilot is more honest than what I have heard before. What measure would you suggest?",
+        "If I can stop after the pilot when the number does not move, that is a risk I can take.",
+      ],
+    },
   },
   {
     id: 'interested-but-not-ready',
@@ -809,6 +1091,37 @@ export const OBJECTIONS = [
     why: 'The idea is accepted but something else has to happen first: a hire, a season, a new location or a website rebuild. It is a timing decision.',
     rebuttal: 'That is useful, and I would rather start when it can work than force it now. Let us agree what has to be true first and put a date in the calendar to check in. In the meantime I can send one example so it is not starting from zero later.',
     question: 'What needs to be true before this becomes a priority?',
+    variants: [
+      "This is interesting, but the timing is off for us.",
+      "We'll get to it, just not yet.",
+    ],
+    questions: [
+      "What needs to be true before this becomes a priority?",
+      "When do you expect that to be settled?",
+    ],
+    questionThemes: [
+      "needs? to be true|has to (happen|be)|before (this|you)|first thing",
+      "when (do|would|will) you expect|timeline|date|season",
+      "what (is|are) (holding|stopping)|in the way",
+    ],
+    keyIdeas: [
+      "what has to be true|agree what|needs to be true",
+      "check.?in|put a date|calendar|send (you )?(one )?example",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks, I do want to do this. It is just a question of timing.",
+        "Good, I was worried you would push me to start now.",
+      ],
+      discovery: [
+        "We are in the middle of something else that has to finish first, and {pain}.",
+        "Once that is sorted, probably next quarter, we will have the room. {pain} is waiting for it.",
+      ],
+      value: [
+        "Agreeing what has to be true first, and a date to check in, works for me. One example in the meantime would help.",
+        "Putting a date on the calendar is fine, as long as nothing starts before we are ready.",
+      ],
+    },
   },
   {
     id: 'dont-understand-the-value',
@@ -816,6 +1129,37 @@ export const OBJECTIONS = [
     why: 'They have never seen video framed in their own economics, so it looks like decoration. They may also have only seen video used by brands unlike theirs.',
     rebuttal: 'That is a fair position if video looks like decoration. For a business like yours it usually does one job: it answers the question that stops people calling. Let me show you one example from your industry and you can tell me whether the same question comes up in your enquiries.',
     question: 'What does a good month look like for you in booked jobs?',
+    variants: [
+      "I just don't see what video would do for us.",
+      "Video feels like a nice-to-have for a business like ours.",
+    ],
+    questions: [
+      "What does a good month look like for you in booked jobs?",
+      "What questions do customers ask before they call you?",
+    ],
+    questionThemes: [
+      "good month|booked|jobs|per month",
+      "question(s)? (do )?(customers|people|callers)|ask before|stops? (people|them)",
+      "find you|hear about you|come from",
+    ],
+    keyIdeas: [
+      "answers? the question|question that stops|stops people",
+      "example from your industry|show you one|one example|an example",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks for not telling me I am wrong. I just have not seen it work for a {biz} like mine.",
+        "Okay, at least you are listening.",
+      ],
+      discovery: [
+        "A good month for us is when the phone rings with the right {cust}s. I have no idea if video would change that, and {pain}.",
+        "People ask the same questions before they book. I had not thought video could answer them, and {pain}.",
+      ],
+      value: [
+        "If video answers the question that stops people calling, that I understand. Show me an example from a business like mine.",
+        "An example from my own industry would tell me more than any argument. Do you have one?",
+      ],
+    },
   },
   {
     id: 'can-i-do-this-myself',
@@ -823,5 +1167,36 @@ export const OBJECTIONS = [
     why: 'They are weighing the price against their own time and capability. This is often true for one clip and false for a consistent stream.',
     rebuttal: 'You could, and for one clip you probably should. The reason people pay us is consistency: the clips that work are the ones that keep coming out while you are doing the actual job. If you would rather film yourself, we can do a hybrid where you send footage and we handle the edit.',
     question: 'How many hours a week do you want to spend making and editing these?',
+    variants: [
+      "Can't my team just film something on a phone?",
+      "I could probably make these myself.",
+    ],
+    questions: [
+      "How many hours a week do you want to spend making and editing these?",
+      "What happened the last time you tried filming content yourself?",
+    ],
+    questionThemes: [
+      "hours? (a|per) week|time",
+      "last time|tried|stopped|phone",
+      "who (would|will|does) (edit|post|film)|consisten",
+    ],
+    keyIdeas: [
+      "consisten|keep coming|steady",
+      "hybrid|send (us )?(your )?footage|handle the edit|probably should",
+    ],
+    followUps: {
+      empathy: [
+        "Thanks, you are being honest with me, which I did not expect.",
+        "Right, I know I could. Whether I would keep at it is another matter.",
+      ],
+      discovery: [
+        "I filmed a few things on my phone and stopped after two weeks. I never edit them, and {pain}.",
+        "Nobody here has the time to edit. It ends up on my weekend list, and {pain}.",
+      ],
+      value: [
+        "A hybrid where I send footage and you do the editing could work. What would I have to send?",
+        "If the consistency is what I am paying for, that makes sense. Could we try it for one month first?",
+      ],
+    },
   },
 ];

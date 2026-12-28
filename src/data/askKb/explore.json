@@ -42,7 +42,7 @@
   },
   {
    "feature": "Browse by Category",
-   "explanation": "A row for every template category: the standard categories plus the industry ones (marked \"Industry\" in a coloured heading). Each row shows the category name, its real count (\"N templates\"), its first four templates as cards, and a \"See all N →\" link that opens Templates already filtered to that category. The heading states the total, for example \"292 templates in 20 categories\".",
+   "explanation": "A row for every template category: the standard categories plus the industry ones (marked \"Industry\" in a colored heading). Each row shows the category name, its real count (\"N templates\"), its first four templates as cards, and a \"See all N →\" link that opens Templates already filtered to that category. The heading states the total, for example \"292 templates in 20 categories\".",
    "whyToUse": "See what each category contains and jump straight into the full filtered list.",
    "inputRequired": "None",
    "restrictions": "Rows show only the first four templates; use \"See all\" for the rest."

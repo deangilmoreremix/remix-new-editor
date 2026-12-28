@@ -74,9 +74,9 @@ final class ProviderPathTest extends FunctionalTestCase
             self::assertSame('gpt-5.4-mini', $r['body']['model']);
         }
 
-        // Writer (2 requests: investigation with tools, then the strict structured answer), reasoning effort and temperature as configured.
+        // Writer (2 requests: investigation with tools, then the strict structured answer); gpt-5 gets no temperature, and 'none' effort while it has tools.
         [$w1, $w2] = $requests;
-        self::assertSame('high', $w1['body']['reasoning_effort']);
+        self::assertSame('none', $w1['body']['reasoning_effort'], 'gpt-5 on Chat Completions refuses a reasoning effort next to function tools');
         self::assertSame('auto', $w1['body']['tool_choice']);
         self::assertSame(['recent_calls', 'read_offer'], array_map(static fn (array $t): string => $t['function']['name'], $w1['body']['tools']));
         self::assertArrayNotHasKey('response_format', $w1['body']);
@@ -84,13 +84,13 @@ final class ProviderPathTest extends FunctionalTestCase
         self::assertTrue($w2['body']['response_format']['json_schema']['strict'] ?? false);
         self::assertSame('high', $w2['body']['reasoning_effort']);
 
-        // Persona: streamed, usage requested, 'low' effort; the conversation carries over from one turn to the next.
+        // Persona: streamed, usage requested, tools so 'none' effort; the conversation carries over from one turn to the next.
         [$p1, $p2] = \array_slice($requests, 2, 2);
         foreach ([$p1, $p2] as $p) {
             self::assertTrue($p['body']['stream']);
             self::assertSame(['include_usage' => true], $p['body']['stream_options']);
-            self::assertSame('low', $p['body']['reasoning_effort']);
-            self::assertSame(0.8, $p['body']['temperature']);
+            self::assertSame('none', $p['body']['reasoning_effort'], 'the persona has tools');
+            self::assertArrayNotHasKey('temperature', $p['body'], 'gpt-5 accepts only the default temperature');
         }
         self::assertSame(
             [['system', null], ['user', '[The meeting starts: the seller has just arrived. Open the conversation.]'], ['assistant', 'Ana Diaz speaking, hello?'], ['user', 'What budget have you set aside?']],
@@ -102,10 +102,10 @@ final class ProviderPathTest extends FunctionalTestCase
         );
         self::assertSame($p1['body']['messages'][0]['content'], $p2['body']['messages'][0]['content'], 'the persona prompt is the same all along the call');
 
-        // Coach: investigation, then the structured debrief ('medium' effort, temperature 0.4).
+        // Coach: investigation, then the structured debrief (no temperature for gpt-5).
         [$c1, $c2] = \array_slice($requests, 4, 2);
-        self::assertSame('medium', $c1['body']['reasoning_effort']);
-        self::assertSame(0.4, $c2['body']['temperature']);
+        self::assertSame('none', $c1['body']['reasoning_effort']);
+        self::assertArrayNotHasKey('temperature', $c2['body']);
         self::assertSame('json_schema', $c2['body']['response_format']['type']);
         self::assertStringContainsString('Notes: the seller asked about the budget', $c2['body']['messages'][1]['content'], 'the investigation notes feed the structured answer');
         self::assertCount(6, $requests);

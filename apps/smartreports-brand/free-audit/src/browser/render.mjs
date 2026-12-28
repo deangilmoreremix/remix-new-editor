@@ -169,3 +169,43 @@ export async function renderBoth(browser, url, { timeoutMs = 30_000 } = {}) {
   }
   return out;
 }
+
+/**
+ * A light pass for comparing speed and phone layout between sites: no screenshots, no axe, no Lighthouse. Desktop: how long the load event took, how many bytes
+ * came over the network (the browser's own transfer sizes) and how many requests the first page made. Phone: viewport tag, sideways overflow, tap-target size and
+ * tiny text. One load each, so the figures are a single sample, not an average.
+ */
+async function probeOne(browser, url, kind, { timeoutMs }) {
+  const spec = VIEWPORTS[kind];
+  const ctx = await browser.newContext({ viewport: spec.viewport, isMobile: spec.isMobile, hasTouch: spec.isMobile, userAgent: spec.userAgent, deviceScaleFactor: 1, ignoreHTTPSErrors: true, serviceWorkers: 'block' });
+  try {
+    const page = await ctx.newPage();
+    const seen = { requests: 0, bytes: 0 };
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    cdp.on('Network.requestWillBeSent', (e) => { if (!String((e.request && e.request.url) || '').startsWith('data:')) seen.requests++; });
+    cdp.on('Network.loadingFinished', (e) => { seen.bytes += Number(e.encodedDataLength || 0); });
+    const started = Date.now();
+    const resp = await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+    const status = resp ? resp.status() : null;
+    if (status !== null && status >= 400) throw new Error(`The site answered the browser with HTTP ${status}, so the page was not measured`);
+    const fallbackMs = Date.now() - started;
+    const loadMs = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return n && n.loadEventEnd > 0 ? Math.round(n.loadEventEnd) : null; }).catch(() => null);
+    await page.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {});
+    const out = { finalUrl: page.url(), status, loadMs: loadMs === null ? fallbackMs : loadMs, bytes: seen.bytes, requests: seen.requests };
+    if (spec.isMobile) {
+      const m = await measure(page, true, spec.viewport);
+      Object.assign(out, { hasViewportMeta: m.hasViewportMeta, overflowX: m.overflowX, tapTargets: m.tapTargets, smallTapTargets: m.smallTapTargets, tinyText: m.tinyText });
+    }
+    return out;
+  } finally { await ctx.close().catch(() => {}); }
+}
+
+/** probeOne at both sizes. A failure at one size is reported and does not stop the other. */
+export async function probeBoth(browser, url, { timeoutMs = 12_000 } = {}) {
+  const out = { errors: {} };
+  for (const kind of ['desktop', 'mobile']) {
+    try { out[kind] = await probeOne(browser, url, kind, { timeoutMs }); } catch (e) { out.errors[kind] = String(e.message || e).split('\n')[0].slice(0, 160); }
+  }
+  return out;
+}

@@ -18,6 +18,7 @@ import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
 import { trapFocus } from '../../../lib/outreach/focusTrap.js'
+import { collectBlobUrls, normalizeSeededPreviewSettings } from '../shared/personalization/preview/seedSettings'
 import { MAX_FIELD_LENGTH } from '../../../components/demos/personalizeLiveRecipes.js'
 
 const live = new WeakMap() // frame -> { root, host }
@@ -44,7 +45,7 @@ const LOOK_ITEMS = [{ id: 'none', label: 'Original' }, ...LOOK_PRESETS.map((l) =
 const SHAPE_ITEMS = PREVIEW_ASPECT_RATIOS.map((a) => ({ id: a, label: a }))
 
 /** Free in-browser render of exactly what the visitor sees, then a normal file download. */
-function MakeTab({ inputProps, clipTitle, onFullEditor }) {
+function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote = '' }) {
   const seconds = inputProps.settings.durationInFrames / (inputProps.settings.fps || 30)
   const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
   const abortRef = useRef(null)
@@ -84,7 +85,8 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
         {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
       </div>
       <button type="button" onClick={onFullEditor} className={BTN} style={{ ...full, marginTop: 12 }}>Open the full editor with my details</button>
-      <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
+      <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>Your edits here (headline, trim, speed, layout, look, scenes, music and captions) carry over to the full editor, along with your name, company, offer and brand.</div>
+      {handoffNote && <div role="status" style={{ marginTop: 6, font: '12px/1.4 system-ui', color: '#ff9a9a' }}>{handoffNote}</div>}
     </div>
   )
 }
@@ -340,7 +342,10 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // Object URLs outlive the React root, so the studio releases the music, voice and photo it created when it closes.
   const owned = useRef({})
   useEffect(() => { owned.current = { music: opts.music?.url, voice: opts.voice?.url, photo: photoUrl } })
-  useEffect(() => () => { for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
+  // After a successful hand-off the full editor's preview is using these same object URLs, so they are left alive.
+  const handedOff = useRef(false)
+  useEffect(() => () => { if (handedOff.current) return; for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
+  const [handoffNote, setHandoffNote] = useState('')
   const choosePhoto = (url) => { if (photoUrl) URL.revokeObjectURL(photoUrl); setPhotoUrl(url) }
   // Photos found on the visitor's website, and the free on-device background removal. Only one job runs at a time.
   const [photo, setPhoto] = useState({ busy: '', note: '', ask: false, message: '' })
@@ -382,6 +387,40 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
+  // Opens the full editor seeded with exactly what is on screen. The studio closes only once that worked; if not, it stays open with the edits intact.
+  // While it is pending the media tabs are frozen (a swapped music or photo file would be freed under the pending seed), and closing the
+  // studio cancels the hand-off so the editor can never open on files that were already released.
+  const mounted = useRef(true)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  const pendingHandoff = useRef(false)
+  const [handingOff, setHandingOff] = useState(false)
+  const handOff = async () => {
+    if (pendingHandoff.current) return
+    pendingHandoff.current = true
+    setHandingOff(true)
+    setHandoffNote('')
+    // A background-removal or photo download still running would swap the photo that is already captured for the seed, so it stops now.
+    jobRef.current?.abort()
+    setPhoto({ busy: '', note: '', ask: false, message: '' })
+    try {
+      const studioSeed = { previewSettings: inputProps.settings, isCancelled: () => !mounted.current }
+      const opened = await onFullEditor(studioSeed)
+      if (!mounted.current) return
+      if (opened) {
+        // Files the editor adopted stay alive; any other file this studio made (for example a voice-over the seed dropped) is released now.
+        const adopted = new Set(collectBlobUrls(normalizeSeededPreviewSettings(inputProps.settings)))
+        for (const u of Object.values(owned.current)) if (u && !adopted.has(u)) URL.revokeObjectURL(u)
+        handedOff.current = true
+        onClose({ resume: false })
+        return
+      }
+    } catch { /* falls through to the note */ }
+    finally {
+      pendingHandoff.current = false
+      if (mounted.current) setHandingOff(false)
+    }
+    if (mounted.current) setHandoffNote("Could not open the full editor. Your edits are still here: download your video first, then try again.")
+  }
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
@@ -419,6 +458,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={BTN}>{name}</button>
             ))}
           </div>
+          <div inert={handingOff || undefined}>
           {tab === 'style' && (
             <div>
               <div style={label}>Your details</div>
@@ -447,22 +487,29 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} sitePhotos={state.brand?.photos || []} onSitePhoto={pickSitePhoto} photo={photo} onCutout={cutout} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} state={state} />}
-          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
+          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={handOff} handoffNote={handoffNote} />}
+          </div>
         </div>
       )}
     </div>,
   )
 }
 
-export function closePractice(frame) {
+/** Hands the card video back after the studio closes. `resume: false` leaves it paused (used after a hand-off, when the full editor has just paused the page's videos). */
+export function restoreCardVideo(video, resume = true) {
+  if (!video || !video.dataset.pzPaused) return
+  delete video.dataset.pzPaused
+  if (resume) video.play?.().catch(() => {})
+}
+
+export function closePractice(frame, { resume = true } = {}) {
   const entry = live.get(frame)
   if (!entry) return
   live.delete(frame)
   clearInterval(entry.watch)
   entry.root.unmount()
   entry.host.remove()
-  const video = frame.querySelector('video')
-  if (video && video.dataset.pzPaused) { delete video.dataset.pzPaused; video.play?.().catch(() => {}) }
+  restoreCardVideo(frame.querySelector('video'), resume)
 }
 
 export async function openPractice(frame, store) {
@@ -499,5 +546,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => { closePractice(frame); import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null)) }} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={(opts) => closePractice(frame, opts?.resume === false ? { resume: false } : undefined)} onFullEditor={(studio) => import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null, studio))} />)
 }

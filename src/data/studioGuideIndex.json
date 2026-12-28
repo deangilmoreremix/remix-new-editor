@@ -284,7 +284,7 @@
         "slug": "director",
         "name": "Director",
         "route": "director",
-        "shortDescription": "AI agentic editor with 48 agents that analyse and edit an existing video through chat.",
+        "shortDescription": "AI agentic editor with 48 agents that analyze and edit an existing video through chat.",
         "features": 12,
         "thumbnail": "/guides/director/overview.webp"
       },
@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 23,
+        "features": 22,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -332,8 +332,8 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
-        "features": 4,
+        "shortDescription": "Plan, bulk-schedule, move and review posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
+        "features": 6,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
       {
@@ -357,7 +357,7 @@
         "name": "SmartChat",
         "route": "smartchat",
         "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-        "features": 7,
+        "features": 23,
         "thumbnail": "/guides/smartchat/overview.webp"
       },
       {
@@ -373,15 +373,15 @@
         "name": "SmartReports",
         "route": "smartreports",
         "shortDescription": "Audit a local business and export the report.",
-        "features": 11,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "features": 20,
+        "thumbnail": "/guides/smartreports/overview.webp"
       },
       {
         "slug": "smartsales",
         "name": "SmartSales AI",
         "route": "smartsales",
         "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-        "features": 11,
+        "features": 13,
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {
@@ -413,7 +413,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 78,
+        "features": 75,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -421,7 +421,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 9,
+        "features": 24,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {

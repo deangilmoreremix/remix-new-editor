@@ -147,7 +147,11 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
     const fx = arr(kb.featureExplanations).filter((f) => f && f.feature);
     const ids = uniqueIds(fx.map((f) => f.feature));
     // Demo clips for this studio (a published clip has `file` and `poster`), and the ones that belong to each feature.
-    const clipList = clipsManifest && clipsManifest.studio === slug ? clipsManifest.clips.filter((c) => c.file && c.poster).map((c) => ({ ...c, video: `${clipsManifest.base}/${c.file}`, poster: `${clipsManifest.base}/${c.poster}` })) : [];
+    // A manifest `pages` map ({ "<guide slug>": [clip ids] }) adds a chosen subset of the clips to another guide page.
+    const pageIds = clipsManifest && clipsManifest.pages ? clipsManifest.pages[slug] : null;
+    const clipList = clipsManifest && (clipsManifest.studio === slug || pageIds)
+      ? clipsManifest.clips.filter((c) => c.file && c.poster && (clipsManifest.studio === slug || pageIds.includes(c.id))).map((c) => ({ ...c, video: `${clipsManifest.base}/${c.file}`, poster: `${clipsManifest.base}/${c.poster}` }))
+      : [];
     const features = fx.map((f, i) => ({
       id: ids[i],
       name: f.feature,
@@ -181,6 +185,8 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       name,
       // Per-feature demo clips (src/data/timelineClips.json); empty for studios without them.
       clips: clipList,
+      // True when the clips are a chosen subset listed under `pages` (the page is not the Timeline Editor guide).
+      clipsSubset: Boolean(pageIds) && clipsManifest.studio !== slug,
       // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,

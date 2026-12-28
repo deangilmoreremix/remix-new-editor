@@ -1,4 +1,5 @@
 import { getModelById, getVideoModelById, getI2IModelById, getI2VModelById, getV2VModelById, getLipSyncModelById, getAudioModelById, getVideoToolById, getAvatarModelById, getTextModelById, getTrainingModelById, i2vModels } from './models.js';
+import { applyParameterRules } from './videoSettings.js';
 import { getRecastModelById, getMotionControlModelById } from './motionModels.js';
 import { apiKeyManager } from './apiKeyManager.js';
 import { uploadFileToStorage } from './supabase.js';
@@ -6,6 +7,7 @@ import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFile
 import { analytics } from './analytics.js';
 import { rateLimiter } from './services/RateLimiter.js';
 import { getVideoToolOptionDefinitions } from './videoToolCapabilities.js';
+import { getExtendedModel } from './modelInputExtensions.js';
 import {
   validateEffectParams,
   validateEffectName,
@@ -90,6 +92,8 @@ const STATIC_OUTPUT_PATTERNS = [
   '/static/demo/',
 ];
 
+const DEFAULT_MINIMAX_VOICE = 'Friendly_Person';
+
 class OutputIntegrityError extends Error {
   constructor(reason, url) {
     super(`Output integrity check failed: ${reason}`);
@@ -137,6 +141,34 @@ function mergeExtraParams(finalPayload, extra) {
         if (['string', 'number', 'boolean'].includes(typeof value)) finalPayload[key] = value;
     }
     return finalPayload;
+}
+
+/**
+ * Copy every input the chosen model declares (its `inputs` schema) that the caller supplied and the
+ * payload does not carry yet. Only declared keys. A declared `model` input is the provider's own
+ * version (e.g. Topaz "Bloom 2"), never our catalog id, so it takes the schema default.
+ */
+function forwardDeclaredInputs(payload, modelInfo, params) {
+    for (const [rawKey, schema] of Object.entries(modelInfo?.inputs || {})) {
+        const key = rawKey.trim();
+        if (key === 'model') {
+            const version = schema.enum?.includes(params.modelVersion) ? params.modelVersion : (schema.default ?? schema.enum?.[0]);
+            if (version !== undefined) payload.model = version;
+            continue;
+        }
+        if (payload[key] !== undefined || key === 'thumbnail_url' || key === 'webhook_url') continue;
+        let value = params[key];
+        if (value === undefined || value === null || value === '') continue;
+        // -1 means "random seed": leave it out, as the explicit handlers do.
+        if (key === 'seed' && Number(value) === -1) continue;
+        if (schema.type === 'array') {
+            if (!Array.isArray(value)) value = [value];
+            value = value.filter((item) => item !== undefined && item !== null && item !== '');
+            if (!value.length) continue;
+        }
+        payload[key] = value;
+    }
+    return payload;
 }
 
 export class MuapiClient {
@@ -586,7 +618,7 @@ export class MuapiClient {
         }
     }
 
-    async pollForResult(requestId, maxAttempts = 60, baseInterval = 2000, signal) {
+    async pollForResult(requestId, maxAttempts = 60, baseInterval = 2000, signal, until) {
         // Use exponential backoff with jitter for polling
         const getInterval = (attempt) => {
             const exponentialDelay = Math.min(baseInterval * Math.pow(1.5, attempt - 1), 30000); // Cap at 30s
@@ -683,6 +715,9 @@ export class MuapiClient {
                 // before validateResponse turns that into a retryable API error.
                 if (status !== 'failed' && status !== 'error') this.validateResponse(data, 'poll');
 
+                // A caller waiting for a half-way result (e.g. a phrase to read) takes it here.
+                if (status !== 'failed' && status !== 'error' && until?.(data)) return data;
+
                 if (status === 'completed' || status === 'succeeded' || status === 'success') {
                     return data;
                 }
@@ -761,6 +796,10 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
+
+        // Everything else the model declares (images_list, audio_url, shots, …).
+        forwardDeclaredInputs(finalPayload, modelInfo, params);
+        applyParameterRules(modelInfo, finalPayload);
 
         try {
             const response = await fetch(this.proxyUrl, {
@@ -842,9 +881,9 @@ export class MuapiClient {
             }
         }
 
-        if (p.aspect_ratio) finalPayload.aspect_ratio = p.aspect_ratio;
-        if (p.resolution) finalPayload.resolution = p.resolution;
-        if (p.quality) finalPayload.quality = p.quality;
+        // The validator fills in aspect_ratio / resolution defaults: send them only when the caller chose them.
+        if (params.aspect_ratio) finalPayload.aspect_ratio = p.aspect_ratio;
+        if (params.resolution) finalPayload.resolution = p.resolution;
         // Effect endpoints (generate_wan_ai_effects / video-effects) REQUIRE `name`.
         if (p.name) finalPayload.name = p.name;
 
@@ -877,48 +916,8 @@ export class MuapiClient {
         if (params.last_frame_url) finalPayload.last_frame_url = params.last_frame_url;
         if (params.character_consistency !== undefined) finalPayload.character_consistency = params.character_consistency;
 
-        // Forward any tool-specific params defined in the model's input schema
-        // that weren't already handled above. This lets Edit Studio controls like
-        // mask_image_url, garment_image_url, swap_url, watermark_image_url,
-        // target_index, position, opacity, scale, num_images, render_speed,
-        // style, and scene_description reach the API without expanding the
-        // hardcoded allowlist every time a new tool is added.
-        const modelInputKeys = new Set(
-            Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
-        );
-        const alreadyForwarded = new Set([
-            'prompt',
-            'image_url',
-            'images_list',
-            'aspect_ratio',
-            'resolution',
-            'quality',
-            'name',
-            'negative_prompt',
-            'seed',
-            'guidance_scale',
-            'steps',
-            'denoise_strength',
-            'effect_strength',
-            'cfg_scale',
-            'prompt_extend',
-            'thumbnail_url',
-            'reference_images',
-            'reference_videos',
-            'reference_audios',
-            'last_image_url',
-            'sheet_url',
-            'first_frame_url',
-            'last_frame_url',
-            'character_consistency',
-            'native_audio',
-        ]);
-        for (const [key, value] of Object.entries(params)) {
-            if (alreadyForwarded.has(key)) continue;
-            if (!modelInputKeys.has(key)) continue;
-            if (value === undefined || value === null || value === '') continue;
-            finalPayload[key] = value;
-        }
+        // Tool-specific inputs the model declares (quality, output_format, upscale_factor, style, …).
+        forwardDeclaredInputs(finalPayload, modelInfo, params);
         for (const key of AUX_IMAGE_PARAMS) {
             if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
         }
@@ -991,7 +990,11 @@ export class MuapiClient {
         if (p.prompt) finalPayload.prompt = p.prompt;
 
         const imageField = modelInfo?.imageField || 'image_url';
-        if (p.image_url) {
+        const callerList = Array.isArray(params.images_list) ? params.images_list.filter(Boolean) : [];
+        if (callerList.length && (imageField === 'images_list' || modelInfo?.inputs?.images_list)) {
+            // Several references chosen by the caller: send them all, in order.
+            finalPayload.images_list = callerList;
+        } else if (p.image_url) {
             if (imageField === 'images_list') {
                 // Keyframe models take [start, end] in one list.
                 const endFrame = params.lastFrameUrl || params.last_frame_url || params.last_image_url;
@@ -1009,10 +1012,10 @@ export class MuapiClient {
         // that models such as Kling v2.6 I2V do not accept.
         const declaresInput = (key) => !params.onlyDeclaredInputs || !modelInfo?.inputs
             || Object.prototype.hasOwnProperty.call(modelInfo.inputs, key);
-        if (p.aspect_ratio && declaresInput('aspect_ratio')) finalPayload.aspect_ratio = p.aspect_ratio;
-        if (p.duration) finalPayload.duration = p.duration;
-        if (p.resolution && declaresInput('resolution')) finalPayload.resolution = p.resolution;
-        if (p.quality) finalPayload.quality = p.quality;
+        // The validator fills in defaults for these: send them only when the caller chose them.
+        if (params.aspect_ratio && declaresInput('aspect_ratio')) finalPayload.aspect_ratio = p.aspect_ratio;
+        if (params.duration) finalPayload.duration = p.duration;
+        if (params.resolution && declaresInput('resolution')) finalPayload.resolution = p.resolution;
         // First/last-frame control (start + end image). Forwarded from the raw
         // params (not the sanitized object, which strips unknown keys) so
         // first-last-frame models (e.g. seedance-2.5-first-last-frame) can pin
@@ -1068,6 +1071,10 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
+
+        // Everything else the model declares (quality, last_image, audio_url, mode, …).
+        forwardDeclaredInputs(finalPayload, modelInfo, params);
+        applyParameterRules(modelInfo, finalPayload);
 
         mergeExtraParams(finalPayload, params.extraParams);
 
@@ -1247,11 +1254,13 @@ export class MuapiClient {
         // `inputs`, but still need it forwarded.
         const acceptsPrompt = modelInputKeys.has('prompt') || modelInfo?.promptRequired === true;
         for (const [key, value] of Object.entries(params)) {
-            if (alreadyForwarded.has(key)) continue;
+            // `model` is filled in below from the model's own declared versions.
+            if (alreadyForwarded.has(key) || key === 'model') continue;
             if (!modelInputKeys.has(key) && !(key === 'prompt' && acceptsPrompt)) continue;
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
         }
+        if (modelInfo?.inputs?.model) forwardDeclaredInputs(finalPayload, modelInfo, params);
 
         mergeExtraParams(finalPayload, params.extraParams);
 
@@ -1321,6 +1330,10 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
+
+        // Everything else the model declares (seed, resolution, …), including studio extensions.
+        const declared = getExtendedModel(modelInfo);
+        forwardDeclaredInputs(finalPayload, declared, params);
 
         try {
              const response = await fetch(this.proxyUrl, {
@@ -1394,6 +1407,36 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        // Everything else the model declares (lyrics, voice_id, speakers, …).
+        for (const [key, schema] of Object.entries(modelInfo?.inputs || {})) {
+            // `model` in a schema is the provider's own version (Suno V5), not our id.
+            // A user's pick arrives as `model_version`.
+            if (key === 'model') {
+                finalPayload.model = params.model_version || (schema.default ?? schema.enum?.[0]);
+                continue;
+            }
+            let value = params[key];
+            if (value === undefined || value === null || value === '') {
+                value = modelInfo.required?.includes(key) ? schema.default : undefined;
+            }
+            if (value === undefined || value === null) continue;
+            if (schema.type === 'array' && typeof value === 'string') {
+                value = value.split(',').map((item) => item.trim()).filter(Boolean);
+            }
+            finalPayload[key] = value;
+        }
+
+        // MiniMax speech takes `voice_id` (required), not `voice`.
+        if (String(params.model).startsWith('minimax-speech')) {
+            finalPayload.voice_id = params.voice_id || params.voice || DEFAULT_MINIMAX_VOICE;
+            delete finalPayload.voice;
+        }
+        // Some models only accept a duration inside a range (MMAudio: 1-30).
+        const range = modelInfo?.inputs?.duration;
+        if (range?.maxValue !== undefined && finalPayload.duration !== undefined) {
+            finalPayload.duration = Math.round(Math.min(range.maxValue, Math.max(range.minValue ?? 1, finalPayload.duration)));
+        }
+
         try {
              const response = await fetch(this.proxyUrl, {
                  method: 'POST',
@@ -1420,7 +1463,10 @@ export class MuapiClient {
              if (requestId) params?.onRequestId?.(requestId);
              if (!requestId) return submitData;
 
-             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
+             // Suno voice cloning stops half-way: it returns a phrase to read aloud.
+             const until = params.model === 'suno-voice-clone' ? (data) => Boolean(data.phrase || data.output?.phrase) : undefined;
+             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal, until);
+             if (until) return { ...result, requestId, phrase: result.phrase || result.output?.phrase };
              const audioUrl = result.outputs?.[0] || result.url || result.output?.url;
              analytics.trackGenerationComplete(params.model, 'audio', true);
              return { ...result, url: audioUrl };
@@ -1429,6 +1475,31 @@ export class MuapiClient {
              analytics.trackGenerationError(params.model, 'audio', error);
              throw error;
          }
+     }
+
+     /** Stage 2 of Suno voice cloning: send a recording of the returned phrase, get a voice_id. */
+     async confirmSunoVoiceClone(requestId, audioUrl, signal) {
+        this._requireMuapiKey();
+        await acquireRateLimitToken();
+        const response = await fetch(this.proxyUrl, {
+            method: 'POST',
+            headers: this._getMuapiHeaders(),
+            body: JSON.stringify({
+                endpoint: `suno-voice-clone/${requestId}/confirm`,
+                params: { audio_url: audioUrl },
+                generationType: 'audio',
+                studioType: 'audio'
+            }),
+            signal
+        });
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 200)}`);
+        }
+        const voiceId = (data) => data.voice_id || data.output?.voice_id;
+        const result = await this.pollForResult(requestId, 120, 2000, signal, (data) => Boolean(voiceId(data)));
+        if (!voiceId(result)) throw new Error('MuAPI finished without returning a voice ID.');
+        return voiceId(result);
      }
 
      async generateMusic(params, signal) {
@@ -1446,6 +1517,10 @@ export class MuapiClient {
         if (params.style) finalPayload.style = params.style;
         if (params.audio_url) finalPayload.audio_url = params.audio_url;
         if (params.instrumental !== undefined) finalPayload.instrumental = params.instrumental;
+        if (params.custom_mode !== undefined) finalPayload.custom_mode = params.custom_mode;
+        // A cloned Suno voice is sent as a voice persona.
+        const personaId = String(params.persona_id || '').trim();
+        if (personaId) Object.assign(finalPayload, { persona_id: personaId, persona_model: 'voice_persona' });
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;

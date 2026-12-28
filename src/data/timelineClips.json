@@ -1,6 +1,9 @@
 {
   "studio": "timeline-editor",
   "base": "/timeline-demo",
+  "pages": {
+    "video-analytics-retarget": ["analytics-views", "analytics-overview", "analytics-engagement", "analytics-heatmaps", "analytics-demo-videos", "publish-share-leads", "publish-social", "publish-contacts", "publish-email", "leads-table", "personal-links", "alert-preferences"]
+  },
   "clips": [
     {
       "id": "project-and-media",
@@ -104,7 +107,7 @@
     {
       "id": "snap-and-markers",
       "title": "Snap and markers",
-      "summary": "Drag a clip with Snap on and it clicks against its neighbour; turn Snap off to place it freely. Add markers at the playhead with the Marker button or the M key, drag a marker to move it, and remove it with its x.",
+      "summary": "Drag a clip with Snap on and it clicks against its neighbor; turn Snap off to place it freely. Add markers at the playhead with the Marker button or the M key, drag a marker to move it, and remove it with its x.",
       "keywords": [
         "snap",
         "snapping",
@@ -254,7 +257,7 @@
     {
       "id": "library",
       "title": "Library: animations, effects, transitions and sounds",
-      "summary": "Browse animated titles, effects, transitions, colour looks and sound effects, and add them to the timeline.",
+      "summary": "Browse animated titles, effects, transitions, color looks and sound effects, and add them to the timeline.",
       "keywords": [
         "library",
         "animation",
@@ -279,7 +282,7 @@
     {
       "id": "clip-properties",
       "title": "Clip properties: captions, effects and keyframes",
-      "summary": "Captions from an SRT file, effects, colour looks, blend modes, zoom, position and keyframe animation for a selected clip.",
+      "summary": "Captions from an SRT file, effects, color looks, blend modes, zoom, position and keyframe animation for a selected clip.",
       "keywords": [
         "captions",
         "caption",
@@ -710,7 +713,7 @@
     {
       "id": "elements-web-kinds",
       "title": "List Builder designs as an element",
-      "summary": "Switch the Elements library to List Builder, change a design colour and add the design as an overlay.",
+      "summary": "Switch the Elements library to List Builder, change a design color and add the design as an overlay.",
       "keywords": [
         "list builder",
         "web element",
@@ -820,7 +823,7 @@
     {
       "id": "home-published-import-export",
       "title": "Project manager: published videos and analytics",
-      "summary": "Look at the project grid, then switch to Published & analytics. The Import and Export buttons on this page are greyed out.",
+      "summary": "Look at the project grid, then switch to Published & analytics. The Import and Export buttons on this page are grayed out.",
       "keywords": [
         "project manager",
         "published",
@@ -1102,7 +1105,7 @@
     {
       "id": "director-llm-picker",
       "title": "Director: the Director LLM picker",
-      "summary": "Open the Director LLM picker and see which models it offers. This account lists only OpenAI, greyed out until a key is added in Settings, so no model can be chosen.",
+      "summary": "Open the Director LLM picker and see which models it offers. This account lists only OpenAI, grayed out until a key is added in Settings, so no model can be chosen.",
       "keywords": [
         "director llm",
         "llm picker",
@@ -1291,7 +1294,7 @@
     {
       "id": "edit-track-controls",
       "title": "Edit: track and timeline controls",
-      "summary": "Rename and colour a track, change track height and the timeline zoom, set In and Out, turn Loop on, clear the range and delete empty tracks.",
+      "summary": "Rename and color a track, change track height and the timeline zoom, set In and Out, turn Loop on, clear the range and delete empty tracks.",
       "keywords": [
         "rename track",
         "track color",
@@ -1350,7 +1353,7 @@
     {
       "id": "spaces-music-composition",
       "title": "Spaces: Music prompt and Composition plan nodes",
-      "summary": "Add a Music Prompt node and fill genre, mood, style, tempo and the direction (Write music direction is only pointed at), then add a Composition Plan node, set global and excluded styles, style and length a section, add sections and remove one.",
+      "summary": "Add a Music Prompt node and fill genre, mood, style, tempo and the direction (Write music direction is only pointed at). Then add a Composition Plan node, set global and excluded styles, style and length a section, add sections and remove one.",
       "keywords": [
         "music prompt",
         "composition plan",
@@ -1368,6 +1371,42 @@
       "seconds": 59,
       "featureIds": [
         "spaces-tab-sidebar-and-canvas"
+      ]
+    },
+    {
+      "id": "llm-skill-builder-more",
+      "title": "Skill builder: blank skill, copy, import and delete",
+      "summary": "In the Skill builder, start a Blank skill, name and save it, copy it as SKILL.md (clipboard only), import a short SKILL.md typed into the paste box, and delete the imported skill. Nothing is sent to a model.",
+      "keywords": [
+        "blank skill",
+        "copy skill.md",
+        "import skill.md",
+        "delete skill",
+        "skill builder"
+      ],
+      "file": "llm-skill-builder-more.mp4",
+      "poster": "llm-skill-builder-more.poster.webp",
+      "seconds": 53,
+      "featureIds": [
+        "skill-builder"
+      ]
+    },
+    {
+      "id": "edit-multicam-cut",
+      "title": "Edit: multicam, Cut to this camera",
+      "summary": "With two overlapping cameras on two tracks, select one, set the Length and press Cut to this camera: the other camera is removed for that stretch.",
+      "keywords": [
+        "cut to this camera",
+        "multicam",
+        "switch camera",
+        "camera switch",
+        "length"
+      ],
+      "file": "edit-multicam-cut.mp4",
+      "poster": "edit-multicam-cut.poster.webp",
+      "seconds": 28,
+      "featureIds": [
+        "clip-properties-panel"
       ]
     }
   ]

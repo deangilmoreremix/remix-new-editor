@@ -7,7 +7,7 @@
   "fullDescription": "Campaign Studio (#/campaign) is part of Brand Studio. It opens for one of your saved brands. This is the brand you came from, otherwise the brand you used last, otherwise your first brand.\n\nYou pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales). You can add an optional direction, and then click Generate Concepts. The goal cards and direction box stay on the page, so you can change either before generating again. You get 4 concepts written in your brand's voice.\n\nSelect one concept and toggle the platforms you need (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail). Then click Generate Assets. Each asset gets a headline, body and call to action trimmed to that platform's word limits. It also gets a matching picture with no text baked in.\n\nEach goal's run is saved as a campaign. Generating concepts again for the same goal updates that campaign, while picking a different goal starts a new one. The 'View campaign' button and the 'Past campaigns' cards on the Brand DNA page open the campaign page (#/campaign-page). That page shows the saved goal, direction, concepts and assets with Edit and Animate buttons. Campaigns and assets are stored in your browser.",
   "bestFor": "Marketers, founders and agencies who already have a Brand DNA and want matching campaign ideas and platform-sized creatives quickly.",
   "whenToUse": [
-    "You have analysed your brand in Brand Studio and want campaign ideas for a specific goal.",
+    "You have analyzed your brand in Brand Studio and want campaign ideas for a specific goal.",
     "You need the same idea as creatives for several platforms at once (feed, story, LinkedIn, ads, banners, email header, YouTube thumbnail).",
     "You want headline, body and call-to-action copy that respects each platform's word limits.",
     "You want to reopen an earlier campaign and keep editing or animating its assets."
@@ -116,7 +116,7 @@
       "restrictions": "Only public information is read. Private analytics (reach, followers' details, ad spend) are not available. Sources that block reading or have nothing public return nothing."
     }
   ],
-  "howToUse": "1. Open Brand Studio and analyse your website, or open an existing brand. Then click 'New campaign' on the Brand DNA page (or the Campaigns card under 'Brand tools' in Brand Studio). 2. Click a Campaign Goal card. 3. Optionally type a direction in 'Optional direction or theme...'. 4. Click Generate Concepts and wait for the 4 concept cards.\n\n5. Click Select on the concept you like. 6. Turn on the platform chips you need. 7. Click Generate Assets and watch the status rows. 8. Use Edit on an asset to adjust it in the Asset Editor, or Animate to send it to Animate Studio. 9. Click View campaign to see the saved campaign page.",
+  "howToUse": "1. Open Brand Studio and analyze your website, or open an existing brand. Then click 'New campaign' on the Brand DNA page (or the Campaigns card under 'Brand tools' in Brand Studio). 2. Click a Campaign Goal card. 3. Optionally type a direction in 'Optional direction or theme...'. 4. Click Generate Concepts and wait for the 4 concept cards.\n\n5. Click Select on the concept you like. 6. Turn on the platform chips you need. 7. Click Generate Assets and watch the status rows. 8. Use Edit on an asset to adjust it in the Asset Editor, or Animate to send it to Animate Studio. 9. Click View campaign to see the saved campaign page.",
   "howToSteps": [
     "Open Campaign Studio from the Brand DNA page ('New campaign').",
     "Click a Campaign Goal.",
@@ -226,7 +226,7 @@
     }
   ],
   "troubleshooting": [
-    "'Brand not found - Select a brand first to create a campaign.': click 'Back to Brand Studio' and analyse a website or pick a brand.",
+    "'Brand not found - Select a brand first to create a campaign.': click 'Back to Brand Studio' and analyze a website or pick a brand.",
     "Generate Concepts does nothing: pick a goal first.",
     "Generate Assets does nothing: select a concept and turn on at least one platform chip.",
     "Red toast after Generate Concepts: the AI request failed or returned no concepts; check your API key and try again.",
@@ -343,7 +343,7 @@
     },
     {
       "question": "Does the content plan call an AI or outside service?",
-      "answer": "No. It is built from your brand profile with no outside calls, and is labelled Suggestions."
+      "answer": "No. It is built from your brand profile with no outside calls, and is labeled Suggestions."
     },
     {
       "question": "Which holidays are included?",

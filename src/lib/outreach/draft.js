@@ -23,7 +23,7 @@ import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { cleanSpeechWords } from './speechCoach.js';
-import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
+import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -347,6 +347,13 @@ export function stepErrors(draft, step) {
     if (!draft.campaign?.id) errors.push('Generate the campaign to get each contact\u2019s link.');
   }
   return errors;
+}
+
+/** The voice, as a person reads it on the Generate step (the free local voice is named, not shown as the unused stock voice). */
+export function voiceSummary(voice = {}) {
+  if (voice.mode === 'clone') return 'Your cloned voice';
+  if (voice.mode === 'local') { const o = LOCAL_VOICE_OPTIONS.find((v) => v.id === localVoiceId(voice.localVoice)); return `Free local voice${o ? ` (${o.label})` : ''}`; }
+  return String(voice.stockVoice || '').replace(/_/g, ' ');
 }
 
 /** The voice the greeting is spoken in, as Smart Speech / agent-audio understand it. */

@@ -8,11 +8,12 @@
 // facts it used and which it left out, so nothing in a message is unexplained.
 import { fillTemplate, contactValues, tokensIn } from '../draft.js';
 import { TTL_MS } from './profile.js';
+import { itemValues, ITEM_TOKEN_LABELS } from './selectedItem.js';
 
 /** Facts a script can use, and the {{token}} that carries each one. */
 /** The longest customer quote a script will carry. Longer quotes are not used (never cut short). */
 export const TESTIMONIAL_MAX = 200;
-export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use' });
+export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use', ...ITEM_TOKEN_LABELS });
 const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last name', company: 'company', website: 'website', jobtitle: 'job title', email: 'email' });
 
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -51,6 +52,8 @@ export function researchValues(rec, { now = Date.now() } = {}) {
   if (typed && !ended) values.offer = typed;
   else if (!typed && offerUsable(rec, now).ok) values.offer = text(a.offer);
   else left.push({ token: 'offer', reason: ended ? 'the offer has ended' : offerUsable(rec, now).reason || 'no offer' });
+  // The chosen product / service (VO-05): its description, price and links, only after the user chose the item.
+  const it = itemValues(rec, { now }); Object.assign(values, it.values); left.push(...it.left);
   return { values, left };
 }
 
@@ -85,6 +88,9 @@ export const SCRIPT_TEMPLATES = Object.freeze({
   industry: { id: 'industry', label: 'Industry', text: 'Hi {{firstName}}, I made this short video for {{company}}. I work with {{industry}} businesses.' },
   testimonial: { id: 'testimonial', label: 'Customer quote', text: 'Hi {{firstName}}, I made this short video for {{company}}. I saw a customer say: \u201c{{testimonial}}\u201d.' },
   location: { id: 'location', label: 'Location', text: 'Hi {{firstName}}, I made this short video for {{company}}. I put it together with your {{city}} customers in mind.' },
+  // VO-05: the product or service you chose on the research card, described in the words its own page used. No price is spoken: prices change and are for you to say.
+  productDetail: { id: 'productDetail', label: 'Chosen product', text: 'Hi {{firstName}}, I made this short video for {{company}}. I noticed {{product}}: {{productDescription}} I had an idea for how a video could show it off.' },
+  serviceDetail: { id: 'serviceDetail', label: 'Chosen service', text: 'Hi {{firstName}}, I made this short video for {{company}}. I noticed {{service}}: {{serviceDescription}} I had an idea for how a video could explain it.' },
   offer: { id: 'offer', label: 'Offer', text: 'Hi {{firstName}}, I made this short video for {{company}}. I saw you are running {{offer}} and thought a video could help people notice it.' },
   // Reviewed starting points by kind of business. They name no result and make no claim about the recipient; a line that needs a missing detail is left out.
   trades: { id: 'trades', label: 'Trades and home services', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video of a finished job can show homeowners in {{city}} what working with you looks like.' },

@@ -175,7 +175,7 @@ function buildItem(id, { navigate, onPick }) {
     title.appendChild(
       el(
         'span',
-        'flex-shrink-0 whitespace-nowrap rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300',
+        `flex-shrink-0 whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-bold uppercase tracking-wide ${badge === 'Bonus' ? 'border-amber-400 bg-amber-400 text-black' : 'border-purple-400/50 text-purple-300'}`,
         badge,
       ),
     );
@@ -219,7 +219,7 @@ export function buildStudioMenu({ navigate }) {
   // Fixed under the sticky 4rem header, so the nav's own overflow never clips it.
   const panel = el(
     'div',
-    'fixed left-1/2 top-[4.5rem] z-50 hidden w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl max-h-[calc(100vh-5.5rem)] overflow-y-auto',
+    'fixed left-1/2 top-[4.5rem] z-50 hidden w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain',
   );
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'All studios, in the order you make a video');

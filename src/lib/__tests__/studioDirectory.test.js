@@ -38,13 +38,13 @@ describe('studio directory (the 46)', () => {
   });
   it('uses the guide screenshot for the studios that have one, and the thumbnail for the other two', () => {
     const noGuide = STUDIO_DIRECTORY.filter((s) => !s.slug).map((s) => s.id).sort();
-    expect(noGuide).toEqual(['smartreports', 'website-builder']);
+    expect(noGuide).toEqual(['website-builder']);
     for (const s of STUDIO_DIRECTORY.filter((x) => x.slug)) expect(s.image, s.id).toBe(`/guides/${s.slug}/overview.webp`);
     for (const id of noGuide) expect(getStudio(id).image).toBe(getStudio(id).fallback);
   });
   it('matches the screenshots folder: every slug is a folder with an overview, and every feature image exists', () => {
-    // A folder that holds only a hover-preview clip (clip.mp4, e.g. website-builder) is not a screenshot guide.
-    const folders = readdirSync(pub('guides')).filter((f) => !f.startsWith('.') && readdirSync(pub(`guides/${f}`)).some((x) => !x.endsWith('.mp4')));
+    // A folder that holds only videos (a hover-preview clip, or a tour with its poster and captions) is not a screenshot guide.
+    const folders = readdirSync(pub('guides')).filter((f) => !f.startsWith('.') && readdirSync(pub(`guides/${f}`)).some((x) => !x.endsWith('.mp4') && !['poster.webp', 'captions.vtt'].includes(x)));
     expect(folders.sort()).toEqual(guideSlugs().sort());
     for (const slug of guideSlugs()) {
       expect(existsSync(pub(getGuideOverview(slug))), slug).toBe(true);

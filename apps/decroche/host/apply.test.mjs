@@ -68,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 66, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 70, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -303,6 +303,43 @@ test('a changed upstream file fails loudly instead of half-patching', () => {
   }
 });
 
+test('the Docker image build context has no tests/ (upstream .dockerignore): strict mode names the three test files, --without-tests passes and still checks every other patch', () => {
+  const dir = fixture();
+  try {
+    rmSync(join(dir, 'tests'), { recursive: true, force: true });
+    const strict = plan({ target: dir });
+    assert.deepEqual(
+      strict.errors.map((e) => e.split(':')[0]).sort(),
+      ['access-test-framing', 'test-command-foreign-keys', 'test-functional-foreign-keys'],
+      'strict mode must keep failing when a test target is missing',
+    );
+
+    const image = apply({ target: dir, withoutTests: true });
+    assert.deepEqual(image.errors, []);
+    assert.equal(image.patches.filter((p) => p.state === 'pending').length, 0);
+    assert.equal(image.copies.length, 0);
+    assert.equal(image.skipped.filter((f) => f.startsWith('tests/Functional/')).length, 3);
+    assert.ok(image.skipped.length > 3, 'the overlay test files are skipped as well');
+    assert.ok(image.skipped.every((f) => f.startsWith('tests/')), 'only paths under tests/ may be skipped');
+    assert.equal(existsSync(join(dir, 'tests')), false, 'the image gets no tests directory');
+    assert.equal(image.patches.length, PATCHES.length - 3, 'every non-test patch is applied and checked');
+
+    // A real upstream change in a non-test file still fails the image build.
+    const broken = join(dir, 'src/Entity/Member.php');
+    writeFileSync(broken, readFileSync(broken, 'utf8').replace('use App\\Enum\\MemberRole;', 'use App\\Enum\\Role;'));
+    const again = plan({ target: dir, withoutTests: true });
+    assert.equal(again.errors.length, 1);
+    assert.match(again.errors[0], /member-import-tenant/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Dockerfile.beam runs the host layer with --without-tests for both apply and check', () => {
+  const dockerfile = readFileSync(join(APP, 'Dockerfile.beam'), 'utf8');
+  assert.match(dockerfile, /RUN node host\/apply\.mjs --apply --without-tests && node host\/apply\.mjs --check --without-tests/);
+});
+
 test('the vendored PHP files are left untouched in git (the overlay is applied to the build copy)', () => {
   // The Dockerfile applies the overlay in its `host` stage; the repository keeps upstream pristine so `rsync` updates work.
   const member = readFileSync(join(APP, 'src/Entity/Member.php'), 'utf8');
@@ -446,7 +483,7 @@ test('a hosted instance never offers or loads the example company or its demo da
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) and never drifts from them', async () => {
+test('the pod mirrors the studio sales scenarios (56 scenarios, 9 categories) and never drifts from them', async () => {
   const { SALES_SCENARIOS, CATEGORIES } = await import(pathToFileURL(join(APP, '../../src/data/smartsales/salesScenarios.js')).href);
   const php = readFileSync(join(APP, 'host/overlay/src/Host/SmartSalesLibrary.php'), 'utf8');
   const unq = (t) => t.replace(/\\(['\\])/g, '$1');
@@ -455,8 +492,8 @@ test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) an
   const rowRe = new RegExp(`^\\s+'([a-z0-9-]+)' => \\[${str('name')}, ${str('category')}, ${str('role')}, ${str('objective')}, ${str('situation')}, ${str('hidden')}, 'pod' => (null|'[a-z_]+')\\],$`, 'gm');
   const section = php.slice(php.indexOf('const array SCENARIOS = ['), php.indexOf('\n    ];', php.indexOf('const array SCENARIOS = [')));
   const rows = [...section.matchAll(rowRe)].map((m) => ({ id: m[1], name: unq(m[2]), category: unq(m[3]), role: unq(m[4]), objective: unq(m[5]), situation: unq(m[6]), hidden: unq(m[7]), pod: m[8] === 'null' ? null : m[8].slice(1, -1) }));
-  assert.equal(SALES_SCENARIOS.length, 40);
-  assert.equal(rows.length, 40, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
+  assert.equal(SALES_SCENARIOS.length, 56);
+  assert.equal(rows.length, 56, 'SmartSalesLibrary::SCENARIOS must list every registry scenario on one line each');
   assert.deepEqual(rows, SALES_SCENARIOS.map((s) => ({ id: s.id, name: s.name, category: s.category, role: s.customerRole, objective: s.objective, situation: plain(s.situation), hidden: plain(s.hidden[0]), pod: s.podSituation || null })),
     'SmartSalesLibrary::SCENARIOS drifted from src/data/smartsales/salesScenarios.js (regenerate it from the registry)');
   const cats = [...php.slice(php.indexOf('const array SCENARIO_CATEGORIES = ['), php.indexOf('];', php.indexOf('const array SCENARIO_CATEGORIES = [')))
@@ -467,6 +504,23 @@ test('the pod mirrors the studio sales scenarios (40 scenarios, 8 categories) an
   assert.match(context, /'dealValue' => preg_match\('\/\^\[1-9\]\[0-9\]\{2,6\}\$\/'/, 'the deal size is digits only');
   assert.match(context, /The buyer never agrees just because the seller asks for the sale/);
   assert.match(context, /MeetingType::Negotiation/);
+});
+
+test('the discovered business facts: same limits, allow-list and labels on the studio and the pod (no drift)', async () => {
+  const ts = await import(pathToFileURL(join(APP, '../../src/lib/smartsales/discovered.ts')).href).catch(() => null);
+  const context = readFileSync(join(APP, 'host/overlay/src/Host/HostPracticeContext.php'), 'utf8');
+  const tsSource = readFileSync(join(APP, '../../src/lib/smartsales/discovered.ts'), 'utf8');
+  const num = (src, re) => Number(src.match(re)?.[1]);
+  assert.equal(num(context, /MAX_DISCOVERED_LENGTH = (\d+);/), num(tsSource, /DISCOVERED_TOTAL_MAX = (\d+);/), 'total cap');
+  assert.equal(num(context, /MAX_DISCOVERED_NAME = (\d+);/), num(tsSource, /DISCOVERED_NAME_MAX = (\d+);/), 'name cap');
+  assert.equal(num(context, /MAX_DISCOVERED_WEBSITE = (\d+);/), num(tsSource, /DISCOVERED_WEBSITE_MAX = (\d+);/), 'website cap');
+  assert.equal(num(context, /MAX_DISCOVERED_ITEM = (\d+);/), num(tsSource, /DISCOVERED_ITEM_MAX = (\d+);/), 'item cap');
+  assert.equal(num(context, /MAX_DISCOVERED_ITEMS = (\d+);/), num(tsSource, /DISCOVERED_ITEMS_MAX = (\d+);/), 'item count');
+  void ts;
+  assert.ok(context.includes("\"Discovered from the business's own website (real):\""));
+  assert.ok(context.includes("'Simulated by the trainer (not real):'"));
+  assert.ok(!/KEYS = \[[^\]]*discovered/.test(context), 'discovered is validated on its own, not as a 200-character key');
+  assert.match(context, /looksSensitive/, 'emails, phones and keys are dropped');
 });
 
 test('the pod names the studio practice library by its own ids and never drifts from it (25 industries, 12 objections)', async () => {
