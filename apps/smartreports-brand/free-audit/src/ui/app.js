@@ -147,7 +147,7 @@
     });
     var notRead = cmp.competitors.filter(function (c) { return c.status !== 'audited'; });
     return h('div', { class: 'card' }, h('h3', null, 'How you compare with nearby competitors'),
-      h('p', { class: 'muted' }, 'Read lightly on ' + date(cmp.collectedAt) + ' (three pages each' + (cmp.probe && (cmp.probe.status === 'measured' || cmp.probe.status === 'partial') ? ', plus one browser pass each for speed and phone layout' : ', no browser') + '). Ahead on: ' + (cmp.ahead.join(', ') || 'nothing measured') + '. Behind on: ' + (cmp.behind.join(', ') || 'nothing measured') + '.'),
+      h('p', { class: 'muted' }, 'Read lightly on ' + date(cmp.collectedAt) + ' (three pages each' + (cmp.probe && (cmp.probe.status === 'measured' || cmp.probe.status === 'partial') ? ', plus a browser pass for speed and phone layout' + (function () { var no = (cmp.competitors || []).filter(function (c) { return c.status === 'audited' && c.probe && c.probe.status === 'not_measured'; }); return no.length ? ' (not measured for ' + no.map(function (c) { return c.name; }).join(', ') + ')' : ''; })() : ', no browser') + '). Ahead on: ' + (cmp.ahead.join(', ') || 'nothing measured') + '. Behind on: ' + (cmp.behind.join(', ') || 'nothing measured') + '.'),
       h('div', { class: 'tablewrap' }, h('table', { class: 'prof cmp' }, h('thead', null, h('tr', null, head.concat([h('th', null, 'You are')]))), h('tbody', null, rows))),
       notRead.length ? h('p', { class: 'muted' }, 'Not compared: ' + notRead.map(function (c) { return c.name + ' (' + c.error + ')'; }).join('; ') + '.') : null,
       cmp.notes.map(function (n) { return h('p', { class: 'muted small' }, n); }));
@@ -558,7 +558,9 @@
       h('p', { class: 'muted small' }, 'Your name, contact line, tagline and colour stay in this browser and go into the files you download. Your logo (PNG, JPEG or WebP, 300 KB at most) is kept on this service for your account only, as a re-encoded copy, until you remove it. The business’s own colours are used on the reports when you leave the accent as it is.'),
       h('div', { class: 'rep-row all' }, h('div', null, h('strong', null, 'Complete package'), h('div', { class: 'muted small' }, 'All six reports in one file')),
         h('div', { class: 'actions' }, link('all', 'html', 'View / PDF', true), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
-      REPORTS.map(function (x) { return row(x[0], x[1], x[2]); }));
+      REPORTS.map(function (x) { return row(x[0], x[1], x[2]); }),
+      h('div', { class: 'rep-row' }, h('div', null, h('strong', null, 'Brand kit (detected from the site)'), h('div', { class: 'muted small' }, 'The business’s logo, colours, fonts, description and pictures as the website shows them. Not a brand guideline the business published.')),
+        h('div', { class: 'actions' }, h('a', { class: 'btn ghost', href: API + '/' + id + '/brand-kit.html', download: '' }, 'Web page'), h('a', { class: 'btn ghost', href: API + '/' + id + '/brand-kit.json', download: '' }, 'JSON'))));
     Object.keys(fields).forEach(function (k) { fields[k].addEventListener('input', refresh); });
     refresh();
     return card;
@@ -606,6 +608,8 @@
     }
     function agency() { var a = {}; try { a = JSON.parse(window.localStorage.getItem('smartreports.agency') || '{}') || {}; } catch (e) { a = {}; } return { name: a.agency || '', contact: a.contact || '' }; }
     function money(n, cur) { try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n); } catch (e) { return String(n); } }
+    var LATE = 'Saved, but you changed something while it was saving. Save again to include the latest change.';
+    var late = false; // a change was typed while a save was in flight, so the saved copy is already behind
     function mark() { dirty = true; status.textContent = 'You have unsaved changes. Save to update the totals, the illustration and your downloads.'; }
     function label(text, el, cls) { return h('label', { class: 'roi-f ' + (cls || '') }, h('span', { class: 'muted' }, text), el); }
     function text(value, onChange, opts) {
@@ -716,8 +720,8 @@
         var sent = JSON.stringify(state);
         call('POST', API + '/' + id + '/proposal', { proposal: state, agency: agency() }).then(function (out) {
             // Anything typed while the request was in flight is newer than the saved copy: keep it, and say it still needs saving.
-            if (JSON.stringify(state) === sent) { adopt(out); dirty = false; status.textContent = 'Saved. Your reports now use this proposal.'; }
-            else { view = out; dirty = true; status.textContent = 'Saved, but you changed something while it was saving. Save again to include the latest change.'; }
+            if (JSON.stringify(state) === sent) { adopt(out); dirty = false; late = false; status.textContent = 'Saved. Your reports now use this proposal.'; }
+            else { view = out; dirty = true; late = true; status.textContent = LATE; }
             draw();
           },
           function (e) { save.disabled = false; status.textContent = 'Not saved: ' + (e && e.message ? e.message : 'try again'); });
@@ -733,7 +737,7 @@
         h('h4', null, 'Notes and terms'), label('Shown at the end of the proposal (optional)', area(state.notes, function (v) { state.notes = v; }, 3), 'wide'),
         h('div', { class: 'row' }, save, reset, status),
         h('h4', { id: 'sr-sales', tabindex: '-1' }, 'Sales content'), salesBlock()));
-      if (dirty) status.textContent = 'You have unsaved changes. Save to update the totals, the illustration and your downloads.';
+      if (dirty) status.textContent = late ? LATE : 'You have unsaved changes. Save to update the totals, the illustration and your downloads.';
     }
     call('GET', API + '/' + id + '/proposal' + '?agency=' + encodeURIComponent(agency().name) + '&contact=' + encodeURIComponent(agency().contact)).then(function (out) { adopt(out); draw(); },
       function () { body.textContent = ''; body.appendChild(h('p', { class: 'muted' }, 'The proposal could not be loaded.')); });
@@ -782,6 +786,31 @@
       if (text.trim()) s.speak(new window.SpeechSynthesisUtterance(text.slice(0, 1500)));
     } }, 'Listen');
   }
+  // A titled group of cards. The eight groups are: New business audit (the form), Business overview, Competitors, Website and marketing findings,
+  // Marketing opportunities, Reports and downloads, Sales proposal and Audit history (the list under the report). The jump bar links to them.
+  function section(id, title, lede, items) {
+    return h('section', { class: 'grp', id: id, 'aria-labelledby': id + '-h' }, h('h2', { class: 'grp-h', id: id + '-h' }, title), h('p', { class: 'muted grp-lede' }, lede), items);
+  }
+  // Smooth scrolling to a section. Pictures and cards further up the page finish loading while the page is moving, which shifts the target; once the move
+  // ends, if the section is not where it should be (just under the bar), move to it once more, straight away. Only runs for a moment after the click.
+  function goTo(t) {
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var fixed = false;
+    function settle() {
+      if (fixed) return; fixed = true;
+      var top = t.getBoundingClientRect().top;
+      if (top < 60 || top > 200) t.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+    if ('onscrollend' in window) window.addEventListener('scrollend', settle, { once: true });
+    setTimeout(settle, 2200);
+  }
+  function jumpBar() {
+    var links = [['s-new', 'New audit'], ['s-overview', 'Overview'], ['s-competitors', 'Competitors'], ['s-findings', 'Findings'], ['s-opps', 'Opportunities'], ['s-reports', 'Reports'], ['s-proposal', 'Proposal'], ['s-history', 'History']];
+    return h('nav', { class: 'jump noprint', 'aria-label': 'Sections of this audit' }, links.map(function (l) {
+      return h('a', { href: '#' + l[0], onclick: function (e) { var t = document.getElementById(l[0]); if (t) { e.preventDefault(); goTo(t); if (t.focus) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } } } }, l[1]);
+    }));
+  }
+
   function report(r, id) {
     var top = r.priorityFixes || [];
     return h('section', { class: 'report' },
@@ -794,34 +823,49 @@
             h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON'),
             [['docx', 'Word'], ['pptx', 'PowerPoint'], ['xlsx', 'Excel']].map(function (x) { return h('a', { class: 'btn ghost', href: API + '/' + id + '/export.' + x[0], download: '' }, x[1]); }),
             h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report'), listenButton(r)))),
-      profileCard(r),
+      jumpBar(r),
+      section('s-overview', 'Business overview', 'Who the business is, what the audit found overall, and the details read from the website.', [
       summaryCard(r),
-      recommendationsCard(r),
-      nextStepsCard(id),
-      reportsCard(id),
-      proposalCard(id),
+      profileCard(r),
+      h('div', { class: 'grid2' }, snapshot(r), palette(r))
+      ]),
+      section('s-competitors', 'Competitors', 'Nearby competitors, how they compare, and the public records and market context around the business.', [
+      comparisonCard(r),
+      footprintCards(r),
+      h('p', { class: 'muted small' }, 'For a wider local picture, ', h('a', { href: '/_gate/free-audit/market' }, 'run a market scan'), ' for the same town and industry. Its figures then appear in the Competitor and Marketing opportunity reports.')
+      ]),
+      section('s-findings', 'Website and marketing findings', 'What to fix first, how each area scored, and every check behind it.', [
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
         }))) : h('div', { class: 'card' }, h('h3', null, 'Nothing urgent to fix'), h('p', { class: 'muted' }, 'This site passes every check that needs no API key.')),
       bars(r),
-      comparisonCard(r),
-      opportunityCard(r),
       looks(r, id),
       changes(r, id),
       speed(r),
-      roiCard(),
-      packageCard(id),
       gscCard(r),
-      h('div', { class: 'grid2' }, snapshot(r), palette(r)),
-      footprintCards(r),
       h('h3', { class: 'sect' }, 'Every check'),
       r.categories.map(category),
       h('div', { class: 'card' }, h('h3', null, 'Pages read'), h('table', { class: 'pages' },
         h('thead', null, h('tr', null, ['Page', 'Status', 'Size', 'Time'].map(function (x) { return h('th', null, x); }))),
-        h('tbody', null, r.pages.map(function (p) { return h('tr', null, h('td', null, p.title ? p.title + ' — ' : '', h('span', { class: 'muted' }, p.url)), h('td', null, String(p.status || p.error || '–')), h('td', null, Math.round(p.bytes / 1024) + ' KB'), h('td', null, p.ms + ' ms')); })))),
+        h('tbody', null, r.pages.map(function (p) { return h('tr', null, h('td', null, p.title ? p.title + ' — ' : '', h('span', { class: 'muted' }, p.url)), h('td', null, String(p.status || p.error || '–')), h('td', null, Math.round(p.bytes / 1024) + ' KB'), h('td', null, p.ms + ' ms')); }))))
+      ]),
+      section('s-opps', 'Marketing opportunities', 'Recommended actions with their evidence, and the video and email opportunities found.', [
+      recommendationsCard(r),
+      opportunityCard(r)
+      ]),
+      section('s-reports', 'Reports and downloads', 'Use this audit in another studio, download the six reports, or take the whole package.', [
+      nextStepsCard(id),
+      reportsCard(id),
+      packageCard(id)
+      ]),
+      section('s-proposal', 'Sales proposal', 'Choose services, set prices, and illustrate a return. Prices and figures are yours; nothing is assumed.', [
+      proposalCard(id),
+      roiCard()
+      ]),
       h('div', { class: 'card notes' }, h('h3', null, 'How to read this'), r.notes.map(function (n) { return h('p', { class: 'muted' }, n); }),
-        h('p', { class: 'muted' }, 'No API keys were used. Google reviews, competitor data and private analytics are not part of this audit; the Audits page covers those once its keys are set.')));
+        h('p', { class: 'muted' }, 'No API keys were used. Google reviews, competitor data and private analytics are not part of this audit; the Audits page covers those once its keys are set.'))
+    );
   }
 
   function download(r) {
@@ -840,7 +884,7 @@
   fetch('/_gate/free-audit/api/market/industries', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
     (j.industries || []).forEach(function (i) { industryIn.appendChild(h('option', { value: i.tag }, i.plural.charAt(0).toUpperCase() + i.plural.slice(1))); });
   }).catch(function () { /* the list is optional */ });
-  var history = h('div', { class: 'card noprint' });
+  var history = h('div', { class: 'card noprint', id: 's-history' });
 
   var current = null; // the audit being waited for, so it can be cancelled
   var note = null; // a card shown above the report, such as "this is your earlier audit"
@@ -894,7 +938,7 @@
       poll(j.id);
     }).catch(function (err) { go.disabled = false; setStatus(err.message, 'error'); });
   }
-  var form = h('form', { class: 'card start noprint', onsubmit: function (e) {
+  var form = h('form', { class: 'card start noprint', id: 's-new', onsubmit: function (e) {
     e.preventDefault();
     var v = input.value.trim();
     if (!v) { setStatus('Enter a website address.', 'error'); return; }

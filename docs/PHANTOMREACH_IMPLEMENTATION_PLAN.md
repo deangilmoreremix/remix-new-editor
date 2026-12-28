@@ -521,3 +521,64 @@ Left: nothing from these 13 comments. Not touched: anything inside `apps/smartre
 **Checks run.** OpenHiggsBolt: `tests/smartreports` 63/63 (new: busy/free lock, apostrophe address, channel notice only after a real write, briefing-save failure, industry id, credentials in audit links, the slot hook, handed-in fields), the thumbnail designer, free design tab and SmartSales suites 276 passed (3 skipped), `tsc` only the 2 existing errors (`signing.ts` and the motion-director test). Remix: the page, module and Lead Finder suites. Chromium through the real gateway with the real OpenHiggsBolt host component: a free lock writes the contact and opens Video Outreach; a held lock writes nothing and shows the notice; a failing briefing save shows the notice and opens nothing. Not run in a browser: the thumbnail slot hook and the designer's kept fields (unit tests only; the thumbnail studio is not part of the host bundle).
 
 **Limits.** Web Locks are per browser profile, so this protects against another tab, not another browser. If the editing tab holds the lock the contact is not queued; the person adds it in that tab or closes it. The real Video Outreach studio was not run against the new write.
+
+## 20. Final gaps wave: interface, market scan in the reports, leftover review items, free voice, brand kit
+
+Scope: the pod and brand folder only (`apps/smartreports-brand`, identical in both repos). Branch `claude/smartreports-gaps-1798448384` in each repo; no pull request opened.
+
+### 20.1 The eight sections (final interface)
+
+**Audit of the page first.** The finished-audit view was one flat list of 20-odd cards with no grouping; the form was at the top and the history list at the bottom. All five direct actions existed (Reports and downloads, the "Use this audit" card).
+
+**Change (smallest that fits).** `src/ui/app.js` and `app.css` only: existing cards were regrouped, not duplicated, under eight anchors in the order of the brief: `s-new` (the form: New business audit), `s-overview` (Business overview: summary, profile, snapshot, palette), `s-competitors` (comparison, public footprint, a link to the existing Market scan), `s-findings` (Website and marketing findings: fix-first list, scores, screenshots, changes, speed, search performance, every check, pages read), `s-opps` (Marketing opportunities: recommendations, opportunity card), `s-reports` (the direct actions, Reports and downloads, the marketing package), `s-proposal` (Sales proposal and the return illustration), `s-history` (Audit history). A sticky jump bar links to the eight; on a phone it is one row that scrolls sideways (it was 129 px tall wrapped). A jump that lands off target because content above it finished loading while the page moved is corrected once, straight away, when the scroll ends. Nothing was added to the side menu or the nav; the bar and headings are hidden when printing.
+
+**Verified in Chromium through the real gateway.** All eight anchors and the eight bar links exist; the bar is `position: sticky`; at 1440 and 390 px every link lands the section at 110 px under the bar (History sits at the end of the page and cannot go higher), the section gets focus, and horizontal overflow is 0 px.
+
+Test: `test/interface.test.mjs` (each card appears once and in order; the corrective scroll and the phone bar are in the source).
+
+### 20.2 The market scan in the six reports
+
+**Finding.** Before this change the market scan did not reach any report: `reports/model.mjs` had no market references and a scan was not linked to an audit.
+
+**Change.** `buildReports(report, { market })` takes the person's newest finished scan of the same town and industry (new `matchFor` in `market/store.mjs`: the town as typed, compared without case or punctuation, and the industry chosen on the audit form, owner only, finished scans only; the job store gets a `market` lookup and `marketOf` fails soft). Report 2 (Competitors) gets "Local market: competitor density and saturation" and Report 4 (Marketing opportunities) gets "Local market opportunity".
+
+What they say, each statement with its source and the scan's date in the source list: how many businesses OpenStreetMap lists within the radius and how many show no website (shown only from five listed businesses up; a truncated list says "at least" and that it was cut); the county's establishments per 10,000 residents against the state's (Census County Business Patterns); the area's population, households, median age, incomes and home value against the US figure (Census American Community Survey); industry change and local unemployment (BLS); and the scan's own opportunity reading, labelled a recommendation, not a measurement. A figure the scan could not reach is stated as unavailable and the scan's skipped sources are listed; it is never shown as zero. With no matching scan, both reports say so and tell the person what to do. The scan is not re-run on download and the section states its date.
+
+Test: `test/market-in-reports.test.mjs` (sections and sources, no scan, unavailable, matching, newest scan, the download path, a failing lookup).
+
+**Verified in Chromium.** An audit with a town and industry, then a market scan against the harness's stand-ins for the public services: Report 4 said no scan matched before it, and both reports carried the new sections after it, with sources. The figures were the stand-ins', not live data.
+
+### 20.3 Leftover review comments
+
+The 80 pod-side CodeRabbit comments on the two pull requests were re-read (their titles and first lines). About 35 of them, those on cancellation, crawl, extraction, report wording, the proposal and package code and the editor, were checked against the current code line by line; every one except the two below was already fixed in sections 18 and 19 (cancellation during post-processing and asset writes after cancel, the retry after a cancel, failed pages in extraction, base URL and path matching, the competitor's redirect host, unmeasured links and trust signals, the video landing page claim, deleting a cancelled audit, the stale logo reply, per-period unpriced totals, saved package names, source and time on priority findings, the provisional score in package files, the comparison's near-equality rule, competitor columns in Excel, package totals in the handoff). Fixed now, each with a regression test:
+
+- **The "saved, but you changed something" notice was lost when the proposal editor redrew itself,** so the person saw only "unsaved changes". It now stays until the next save (`late` flag in `proposalCard`).
+- **The comparison said a browser pass was made for every site** when one competitor could not be measured. The Competitor report's speed section and the page's comparison card now name each competitor that was not measured and why, and say it is left out of those rows, not counted as zero.
+
+Not bugs, unchanged: the phone score ignoring tiny text (a stated design choice) and the CDP listener cleanup (closed in `finally`). The remaining comments (mostly repeats of these, or the narration, ROI and proposal-field checks that section 18 lists as fixed) were not re-checked one by one.
+
+### 20.4 Free voice for the video report
+
+**What was checked, not assumed.** A browser's Web Speech API (`speechSynthesis`) plays through the speakers. It gives a page no audio stream, and a page cannot record it with `MediaRecorder` or mix it into the file; capturing it would mean recording the tab or system audio by hand, which most browsers do not offer. So the downloaded video is never given a Web Speech voice, and the page says so.
+
+**What was built** (`video/main.jsx`, new `src/video-speech.mjs`, `video.css`): a "Free browser voice (no key)" section on the Video report page. A voice picker (the person's language and on-device voices first; online voices are marked and the page says they may send the words to the browser maker's speech service), Hear the script (reads scene by scene), and, once the video is made, "Speak the script while the video plays" (each scene is spoken as it starts; pause, seek and the end stop it; speed is set per scene so a line ends about when its scene does). Downloads: the script as text and captions as SRT and WebVTT, with times that match the silent video. The OpenAI voiceover is unchanged and the sync option is off for a video that already has that voice.
+
+**Verified in Chromium** through the real gateway, with a stand-in for the browser's speech service (headless Chromium here has no voices): the section, voice list and notices showed; Hear the script spoke six scenes at a rate of 0.9; the SRT, VTT and script downloaded with the expected content; the video rendered to an MP4 in 22 s; during playback each of the six scenes was spoken in order, and pausing cancelled the speech; 0 px overflow at 1440 and 390 px. Not verified: a real voice, and Safari or Firefox.
+
+Tests: `test/video-speech.test.mjs` (timing, scene lookup, rate, caption cues stay inside their scene and use only the narration, SRT/VTT format, script text, voices, and that the page makes no recording claim).
+
+### 20.5 Brand kit
+
+`src/brandkit.mjs`, two routes (`GET /api/jobs/<id>/brand-kit.html` and `.json`, owner only, attachment, `no-store`, a locked-down content policy) and links in Reports and downloads. Made only from what the audit stored: logo address, the colours the site's own CSS uses most (hex, RGB, contrast against white and black), neutrals, fonts, description, main headline (the h1 preferred), share picture and photographs, each with its source and time in the JSON. Everything not found is listed under `notFound` and shown as not found; a tagline is never guessed. Labelled everywhere as detected from the site and not a published brand guideline. Only http and https addresses are kept (no `javascript:`, `data:` or addresses with a password); all text is escaped; the page has no script, and the page's own policy allows only inline styles and images. It loads the logo and pictures from the business's own site when opened.
+
+This sits beside the small `brand-kit.svg` and `brand-kit.json` already in the marketing package zip (a picture card and a short palette); it does not replace them.
+
+Test: `test/brandkit.test.mjs` (data, not-found, address filtering, escaping against a hostile site, the two routes, another person refused). Verified in Chromium: the JSON and the page came from a real audit and the page was viewed; the fixture site has no logo, fonts or photographs, so those states showed as not found.
+
+### 20.6 Checks run and what is not verified
+
+- free-audit tests 543/543 in both repos (new files: `market-in-reports`, `video-speech`, `brandkit`, `interface`).
+- Remix: `npm run docs:studios` and `check:docs`, lint and `npm run build`. OpenHiggsBolt: `npx vitest run tests/smartreports` and `tsc` (only the two known errors).
+- Chromium through the real gateway for each item above.
+- **Not verified:** real browser voices, live OpenStreetMap, Census and BLS data, Safari and Firefox, the Docker image build (the video bundle builds here), Beam, the Netlify proxy and a real Clerk sign-in. The market figures in Chromium came from stand-ins.
+

@@ -10,6 +10,7 @@
 //   GET    /_gate/free-audit/api/agency/logo        your agency logo as saved (404 if none; ?info=1 answers { has } instead); PUT (raw PNG, JPEG or WebP, 300 KB at most) checks and re-encodes it; DELETE removes it
 //   GET    /_gate/free-audit/api/jobs/<id>/reports       the six reports of one of your audits (titles and formats)
 //   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>[?agency=&contact=&tagline=&accent=&view=1]
+//   GET    /_gate/free-audit/api/jobs/<id>/brand-kit.<html|json>   the brand kit of one of your audits (logo, colours, fonts, words, pictures as the site shows them)
 //   GET    /_gate/free-audit/api/jobs/<id>/handoff       the small text-only record another SmartVideo studio may start from (built on the pod, owner only)
 //   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
 //   GET    /_gate/free-audit/api/jobs/<id>/package.zip   the same as files: Word proposal, CSV calendars, emails, picture cards, brand kit, QR code, audit page
@@ -41,6 +42,7 @@ import { xlsxBuffer } from './export/xlsx.mjs';
 import { FOLD_IMAGES } from './export/model.mjs';
 import { VOICES } from './narrate.mjs';
 import { videoScript } from './video-script.mjs';
+import { brandKitHtml, buildBrandKit } from './brandkit.mjs';
 import { buildPackage, COUNTS } from './package/content.mjs';
 import { packageZip } from './package/render.mjs';
 import { buildReports, FORMATS as REPORT_FORMATS, HTML_CSP, renderReports, REPORT_IDS, REPORTS } from './reports/index.mjs';
@@ -79,7 +81,7 @@ class Refusal extends Error {
 /** Runs audits in the background, a couple at a time, and keeps finished ones on disk. */
 export function createJobStore({
   dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? BROWSER_AUDIT_LIMIT_MS : 150_000,
-  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null, cacheMs = 0,
+  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null, cacheMs = 0, market = null,
 } = {}) {
   const jobs = new Map();
   const queue = [];
@@ -323,6 +325,8 @@ export function createJobStore({
     },
     // The package is worked out from the finished report only. ROI inputs are optional numbers from the person; roi() clamps anything odd.
     /** One of the six reports (or all of them) in one format, with the agency's own name and colour if given. Built from the finished audit only. */
+    /** The person's market scan of the same town and industry as this audit, if they ran one; any failure just means none. */
+    marketOf(sub, j) { try { return market ? market(sub, (j.report && j.report.input) || {}) : null; } catch { return null; } },
     async reportFile(sub, id, which, format, agency) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report || !REPORT_FORMATS[format] || (which !== 'all' && !REPORT_IDS.includes(which))) return null;
@@ -331,7 +335,7 @@ export function createJobStore({
       try {
         const images = {};
         for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
-        const model = buildReports(j.report, { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null });
+        const model = buildReports(j.report, { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null, market: this.marketOf(sub, j) });
         return model ? await renderReports(model, which, format, images) : null;
       } finally { exporting--; }
     },
@@ -364,10 +368,20 @@ export function createJobStore({
       const text = salesText(salesContent(j.report, { proposal: resolveProposal(j.report, j.proposal), agency: cleanAgency(agency) }));
       return text ? { buf: Buffer.from(text, 'utf8'), type: 'text/plain; charset=utf-8', name: `smartreports-${String(j.report.host || 'site').replace(/[^a-z0-9.-]/gi, '-').slice(0, 60)}-sales-content.txt` } : null;
     },
+    /** The brand kit of one finished audit, as a web page or as data: only what the audit found on the website, labelled that way. */
+    brandKitFile(sub, id, fmt) {
+      const j = this.get(sub, id);
+      if (!j || j.status !== 'done' || !j.report) return null;
+      const kit = buildBrandKit(j.report);
+      if (!kit) return null;
+      const stem = `smartreports-${String(j.report.host || 'site').replace(/[^a-z0-9.-]/gi, '-').slice(0, 60)}-brand-kit`;
+      if (fmt === 'json') return { buf: Buffer.from(`${JSON.stringify(kit, null, 2)}\n`, 'utf8'), type: 'application/json; charset=utf-8', name: `${stem}.json` };
+      return { buf: Buffer.from(brandKitHtml(kit), 'utf8'), type: 'text/html; charset=utf-8', name: `${stem}.html` };
+    },
     reportList(sub, id) {
       const j = this.get(sub, id);
       if (!j || j.status !== 'done' || !j.report) return null;
-      const model = buildReports(j.report, {});
+      const model = buildReports(j.report, { market: this.marketOf(sub, j) });
       if (!model) return null;
       return { business: model.meta.business, score: model.meta.score, grade: model.meta.grade, formats: Object.keys(REPORT_FORMATS), reports: REPORTS.map((r) => ({ id: r.id, number: r.number, title: r.title, about: r.about })) };
     },
@@ -409,8 +423,8 @@ function readBody(req, limit = 4096) {
 /** Builds the handler the gateway calls for everything under /_gate/free-audit. Returns { handle(req, res, session) -> boolean, store }. */
 export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, marketStore, marketOptions = {}, marketRun, speak = null, keys = null, remotionLicense = 'free-license', now = Date.now, ...storeOptions } = {}) {
   // Finished audits of the same address are reused for a day unless the person asks for a fresh one (cacheMs: 0 turns that off).
-  const jobs = store || createJobStore({ dir, now, cacheMs: DAY, ...storeOptions });
   const markets = marketStore || createMarketStore({ dir: dir ? join(dir, 'market') : undefined, scanOptions: marketOptions, now, ...(marketRun ? { run: marketRun } : {}) });
+  const jobs = store || createJobStore({ dir, now, cacheMs: DAY, market: (sub, hint) => markets.matchFor(sub, hint), ...storeOptions });
   const files = {};
   for (const [path, [name, type]] of Object.entries(ASSETS)) files[path] = { body: readFileSync(new URL(name, ASSET_DIR)), type };
   // The video maker's script and styles ship with the code; its bundle (video/video.js) is built from video/ by build-video.mjs when the image is built.
@@ -523,6 +537,13 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
       if (hv && req.method === 'GET') {
         const out = jobs.handoffView(session.sub, hv[1]);
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+      }
+      const bk = /^\/api\/jobs\/([a-f0-9]{32})\/brand-kit\.(html|json)$/.exec(rest);
+      if (bk && req.method === 'GET') {
+        const f = jobs.brandKitFile(session.sub, bk[1], bk[2]);
+        if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length, 'Content-Security-Policy': "default-src 'none'; img-src https: http:; style-src 'unsafe-inline'; sandbox" });
+        return res.end(f.buf);
       }
       const sl = /^\/api\/jobs\/([a-f0-9]{32})\/sales\.txt$/.exec(rest);
       if (sl && req.method === 'GET') {

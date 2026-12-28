@@ -37,7 +37,11 @@
     "Evidence-backed recommendations with impact, effort, priority and service, and a 90-day plan; model text is checked against the audit before it is shown",
     "Six client-ready reports (audit, competitors, website and conversion, opportunities, 90-day plan, proposal) as web page, Word, PowerPoint and Excel, with your branding and numbered sources",
     "Editable sales proposal with your own prices, Good-Better-Best packages, a hypothetical return illustration and sales scripts and emails made from the audit",
-    "One-click next steps from an audit: practise the sales pitch in SmartSales AI, open the thumbnail designer with the business filled in, open Personalization with the business filled in (you add the picture or video), add the business to your Video Outreach draft as a prospect (and Video Pages on the go.smartvid.app site), plus an Audit website action in Lead Finder"
+    "One-click next steps from an audit: practise the sales pitch in SmartSales AI, open the thumbnail designer with the business filled in, open Personalization with the business filled in (you add the picture or video), add the business to your Video Outreach draft as a prospect (and Video Pages on the go.smartvid.app site), plus an Audit website action in Lead Finder",
+    "Eight clearly named sections on the audit page (New business audit, Business overview, Competitors, Website and marketing findings, Marketing opportunities, Reports and downloads, Sales proposal, Audit history) with a sticky jump bar to move between them",
+    "Local market figures inside the Competitor and Marketing opportunity reports when you have run a Market scan for the same town and industry: nearby competitors and gaps, county saturation, area demographics, industry change and local unemployment, each with its public source and date",
+    "Free browser voice for the video report: hear the script read aloud, and download the script and captions (SRT and WebVTT) that match the silent video; no key",
+    "Brand kit download from any finished audit: the logo, colours, fonts, description and pictures as the website shows them, as a web page and as JSON, labelled as detected from the site"
   ],
   "featureExplanations": [
     {
@@ -119,6 +123,22 @@
     {
       "feature": "Agency logo on the report covers",
       "explanation": "Under Reports and downloads, Choose agency logo lets a person add their own logo (PNG, JPEG or WebP, 300 KB at most) to the cover of all six reports and the combined package, in the web page, Word, PowerPoint and Excel files.\n\nThe picture is checked from its real contents, not its file name. SVG and GIF files, animated pictures, files over the size limit or with anything attached after the picture, and files with hidden markup are refused with a plain message.\n\nWhat is kept is a fresh, small PNG or JPEG with no hidden metadata, stored on the service for that person only until they press Remove logo. Their name, contact line, tagline and color still stay in their own browser. With no logo the covers are unchanged."
+    },
+    {
+      "feature": "Eight sections and the jump bar",
+      "explanation": "A finished audit is grouped under eight headings in the order of a sales conversation: New business audit (the form), Business overview, Competitors, Website and marketing findings, Marketing opportunities, Reports and downloads, Sales proposal and Audit history. A bar under the score sticks to the top of the page; each link takes you to its section (on a phone the bar scrolls sideways). The buttons for the personalized video, thumbnail, video page, outreach message and sales practice are in Reports and downloads. Nothing was added to the side menu."
+    },
+    {
+      "feature": "Market scan in the reports",
+      "explanation": "Run a Market scan (the Market scan link in the Competitors section) for the same town and industry you typed on the audit. When you download Report 2 (Competitors) or Report 4 (Marketing opportunities), the newest finished scan of yours that matches is added as a labelled section: how many competitors OpenStreetMap lists and how many show no website, county industry saturation (Census County Business Patterns), area demographics (American Community Survey), industry change and local unemployment (BLS), and the scan's own rule-based opportunity reading. Each statement names its source and the scan's date. A figure the scan could not reach is listed as unavailable, never as zero, and with no matching scan the reports say that no scan was matched. The scan is not re-run when you download."
+    },
+    {
+      "feature": "Free browser voice",
+      "explanation": "On the Video report page, the Free browser voice section lists the voices your browser offers, reads the script aloud, and, after you make the video, can speak each scene while the video plays. It also downloads the script as text and captions as SRT and WebVTT whose times match the silent video, ready for an editor. A web page cannot record the browser's speech into the video file, so the downloaded video stays silent unless you add the OpenAI voiceover, which still uses your own key. Voices marked online may send the words to the browser maker's speech service."
+    },
+    {
+      "feature": "Brand kit",
+      "explanation": "In Reports and downloads, Brand kit (detected from the site) gives a web page and a JSON file for the audited business: its logo address, the colours its own CSS uses most (with hex, RGB and contrast against white and black), fonts, description, main headline and share picture. Anything not found is listed as not found; a tagline is never guessed. It is what the audit read from the website, not a brand guideline the business published, so check it with them. The page loads the logo and pictures from the business's own site."
     }
   ],
   "howToUse": "1. Open SmartReports at #/smartreports (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",
@@ -188,7 +208,9 @@
     "Market context only shows the lookups whose key is set on the service, and the Census, FRED and BLS parts cover US businesses only.",
     "The market scan and the free audit's identity, social and security-grade cards use shared free public services (OpenStreetMap, US Census, BLS, Wikidata, GLEIF, GDELT, Bluesky, Mastodon, Mozilla Observatory). They have usage limits, are cached, and are incomplete for small businesses; US demographics and industry figures apply only to US places. SEC filings are included only when the operator has set a contact for the SEC.",
     "Not built: connecting to Google Search Console, Analytics or YouTube Analytics directly (each needs the client's Google sign-in), Gemini, Groq and OpenRouter as writers, and any data feed from Google Trends, Google Ads Transparency Center or Meta Ad Library (the report only links to them).",
-    "Next-step actions open a studio with text only (business name, address, colors, a few facts and recommendations). No screenshot or video file is passed on, and the audit video is rendered in the browser and not hosted, so Video Pages starts from the business address rather than the video."
+    "Next-step actions open a studio with text only (business name, address, colors, a few facts and recommendations). No screenshot or video file is passed on, and the audit video is rendered in the browser and not hosted, so Video Pages starts from the business address rather than the video.",
+    "The browser voice cannot be recorded into the video file (a web page has no access to the browser's speech audio). Use the narrated preview, or the script and captions in an editor, or the OpenAI voiceover for a spoken file.",
+    "The market figures in Reports 2 and 4 come from a Market scan you ran earlier for the same town and industry (matched by what you typed on the audit), so type both on the audit; they are as old as that scan."
   ],
   "limitationDetails": [
     {
@@ -287,6 +309,14 @@
     {
       "question": "Why is there no Market context card on my report?",
       "answer": "The lookups need keys that the person running the service sets on it, and the Census, FRED and BLS parts need a US address. Without them the card is left out or lists what was off."
+    },
+    {
+      "question": "Why do my Competitor and Marketing opportunity reports say no market scan was matched?",
+      "answer": "A scan is matched by the town and industry you typed on the audit form. Run a Market scan for the same town and industry, then download the reports again."
+    },
+    {
+      "question": "Can the free browser voice be in the downloaded video?",
+      "answer": "No. Browsers play it through the speakers only and give a web page no audio to record. It plays alongside the video in the page, and you can download the script and captions for an editor."
     }
   ],
   "glossary": {
