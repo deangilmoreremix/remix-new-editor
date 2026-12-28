@@ -1,0 +1,47 @@
+{
+  "voice": "it_IT-paola-medium",
+  "lang": "it",
+  "line": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+  "genSeconds": 6.093,
+  "preview": {
+    "duration": 3.773243,
+    "mean": -20.7,
+    "max": -4.1
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "it_IT-paola-medium",
+        "language": "it",
+        "mode": "wasm",
+        "at": 1797450017319
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -24,
+    "max": -4.2
+  },
+  "whisper": {
+    "lang": "v__it",
+    "similarity": 0.91,
+    "expected": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+    "heard": "Ciao Alex, questo video è stato fatto solo per te e per abici rofi.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

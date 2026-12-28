@@ -1,0 +1,12 @@
+[
+  {
+    "layer": "Logo",
+    "shownFromWas": 1.13,
+    "shownFromNow": 2.29,
+    "rows": [
+      "qa-cues-audio_my675g1q_4lsjc|warn|!Voiceover: on-screen items appear when spoken. 1 of 3 items appear more than 0.3 s away from their words.Re-sync them to the speech.Sync items to the speech",
+      "qa-action-cues-audio_my675g1q_4lsjc|null|Sync items to the speech"
+    ],
+    "warned": true
+  }
+]

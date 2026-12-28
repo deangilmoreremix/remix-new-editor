@@ -40,7 +40,15 @@ export function createLocalVoicePanel(o) {
     bar.style.width = `${pct}%`; bar.parentElement.setAttribute('aria-valuenow', String(pct));
     box.setAttribute('data-local-voice-phase', s.phase);
   }
-  onLocalVoiceStatus(() => paintLive());
+  // The status listener lives in a module-level set, so a panel that is gone must let go of it (it holds the segment sample buffers). The panel is
+  // reused when its step is shown again, so it subscribes on render, and unsubscribes when an event finds its progress box detached or on destroy().
+  let unsub = null;
+  function onStatus() {
+    if (state.live && !state.live.isConnected) { destroy(); return; }
+    paintLive();
+  }
+  function ensureSubscribed() { if (!unsub) unsub = onLocalVoiceStatus(onStatus); }
+  function destroy() { if (unsub) { unsub(); unsub = null; } }
 
   async function refreshStatus() { state.status = await modelStatus(); o.rerender(); }
 
@@ -112,6 +120,7 @@ export function createLocalVoicePanel(o) {
   }
 
   function render() {
+    ensureSubscribed();
     const draft = o.getDraft();
     const box = el('div', 'flex flex-col gap-3');
     box.setAttribute('data-local-voice', '');
@@ -200,5 +209,5 @@ export function createLocalVoicePanel(o) {
     return box;
   }
 
-  return { render, state, refreshStatus };
+  return { render, state, refreshStatus, destroy };
 }

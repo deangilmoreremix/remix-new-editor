@@ -91,4 +91,22 @@ describe('declared inputs are forwarded', () => {
     const body = await sent('processV2V', { model: 'volcengine-video-to-video-lip-sync', video_url: IMG, audio_url: AUD, mode: 'basic' });
     expect(body).toMatchObject({ audio_url: AUD, mode: 'basic' });
   });
+
+  test('Vidu Q2 background music forces the 4 second duration', async () => {
+    expect((await sent('generateVideo', { model: 'vidu-q2-pro-text-to-video', prompt: 'x', duration: 5, bgm: true })).duration).toBe(4);
+    global.fetch.mockClear();
+    expect((await sent('generateI2V', { model: 'vidu-q2-turbo-image-to-video', image_url: IMG, prompt: 'x', duration: 6, bgm: true })).duration).toBe(4);
+    global.fetch.mockClear();
+    expect((await sent('generateVideo', { model: 'vidu-q2-pro-text-to-video', prompt: 'x', duration: 5, bgm: false })).duration).toBe(5);
+  });
+
+  test('a cloned voice goes to Suno as a voice persona', async () => {
+    for (const model of ['suno-create-music', 'suno-extend-music', 'suno-remix-music']) {
+      global.fetch.mockClear();
+      const body = await sent('generateMusic', { model, prompt: 'la', style: 'pop', audio_url: AUD, persona_id: ' voice-1 ' });
+      expect(body).toMatchObject({ persona_id: 'voice-1', persona_model: 'voice_persona' });
+    }
+    global.fetch.mockClear();
+    expect(await sent('generateMusic', { model: 'suno-create-music', style: 'pop' })).not.toHaveProperty('persona_model');
+  });
 });

@@ -1,24 +1,30 @@
 {
   "id": "microdrama",
-  "name": "MicroDrama Studio",
+  "name": "SmartDrama",
   "route": "#/microdrama",
-  "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+  "description": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
   "keyFeatures": [
-    "Idea to Video: writes the story and 2-4 scenes for you",
-    "Script to Video: starts from your own scene script",
-    "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
-    "Optional extra requirements for the story",
-    "Live progress for each stage",
-    "Watch and download the finished video"
+    "Make my drama: the whole drama in one click",
+    "Step by step: Settings, Script, Assets, Storyboard, Video, Voice, Export",
+    "Edit the story, scenes, assets and shots, and ask AI to rewrite a scene",
+    "Assets, Storyboard, Video and Voice screens from aid-studio, with list and card views, progress counts, shot copy, delete and drag reorder; step bar with completed ticks and Next step",
+    "Reusable characters, locations and props with reference images",
+    "Redo a single image, frame, clip, voice or lip sync",
+    "Voices for characters and lip sync",
+    "Cost estimate before step-by-step paid buttons",
+    "Export one MP4 with an SRT subtitle file",
+    "Idea to Video or Script to Video, five visual styles"
   ],
-  "howToUse": "Open MicroDrama Studio at #/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
+  "howToUse": "Open SmartDrama at #/microdrama (where the standalone SmartDrama app is switched on, the menu entry and that address open it instead) and type an idea or paste a script. Click Make my drama for everything at once, or Step by step to build and edit it one stage at a time (the button appears only once the SmartDrama server supports projects). Generation runs on your own MuAPI key and uses paid credits.",
   "howToSteps": [
-    "Open MicroDrama Studio from the side menu, or go to #/microdrama.",
-    "Choose Idea to Video or Script to Video.",
-    "Type your story idea, or paste your scene script.",
-    "Pick a visual style and add any extra requirements.",
-    "Click Generate. This uses paid credits on your MuAPI key and can take many minutes.",
-    "Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long."
+    "Open SmartDrama from the side menu, or go to #/microdrama.",
+    "Type your story idea or paste your script, then choose the mode, style and shape.",
+    "Click Make my drama for a one-click video (no cost estimate), or Step by step to create a project.",
+    "Script: click Write script, then edit the scenes or ask AI to rewrite one. Save changes.",
+    "Assets: list the characters, locations and props, make their images and choose each character's voice. Each paid button shows the cost, then Confirm runs it.",
+    "Storyboard: switch between List and Cards, plan shots and make frames from the toolbar, and edit a shot's script. Edits here save by themselves. Video: make the clips.",
+    "Voice: make the voices, then lip sync.",
+    "Export: export the video, then download the MP4 and the subtitles."
   ],
   "inputs": [
     "story idea or scene script",
@@ -38,13 +44,16 @@
   ],
   "modelCapabilities": "Claude on MuAPI writes; Seedream makes portraits; Nano Banana makes frames; Seedance 2, with Kling 2.1 as fallback, makes clips.",
   "outputs": [
-    "finished video"
+    "finished video",
+    "SRT subtitle file (step by step)"
   ],
   "limitations": [
     "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
-    "No voiceover, captions or editing of the script or shots",
-    "One drama at a time per user",
-    "Finished videos are kept on the server for a short time only",
+    "One-click dramas cannot be edited and show no cost estimate",
+    "One running action or drama at a time per user",
+    "Cost estimates may be unavailable or leave some items unpriced",
+    "Unsaved edits block the paid buttons; saving a change can clear media made from the old text",
+    "Characters, locations and props belong to one project",
     "Generation uses your MuAPI credits"
   ],
   "troubleshooting": [
@@ -58,16 +67,33 @@
   ],
   "sourceFiles": [
     "src/components/studios/MicroDramaStudio/MicroDramaStudio.js",
+    "src/components/studios/MicroDramaStudio/composer.js",
+    "src/components/studios/MicroDramaStudio/jobs.js",
+    "src/components/studios/MicroDramaStudio/project.js",
+    "src/components/studios/MicroDramaStudio/widgets.js",
+    "src/components/studios/MicroDramaStudio/stepsStory.js",
+    "src/components/studios/MicroDramaStudio/stepsMedia.js",
+    "src/components/studios/MicroDramaStudio/dropdown.js",
+    "src/components/studios/MicroDramaStudio/ui.js",
     "src/lib/microdrama/api.js",
-    "netlify/functions/microdrama.js"
+    "netlify/functions/microdrama.js",
+    "src/components/studios/MicroDramaStudio/island.js",
+    "src/components/studios/MicroDramaStudio/studioAdapter.js",
+    "src/components/studios/MicroDramaStudio/aidViews/views.jsx",
+    "src/components/studios/MicroDramaStudio/StepBar.jsx",
+    "src/components/studios/MicroDramaStudio/AssetsStep.jsx",
+    "src/components/studios/MicroDramaStudio/StoryboardStep.jsx",
+    "src/components/studios/MicroDramaStudio/VideoStep.jsx",
+    "src/components/studios/MicroDramaStudio/VoiceStep.jsx",
+    "src/components/studios/MicroDramaStudio/aid.scoped.css"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Source read; not run against live MuAPI.",
-    "verifiedAt": "2026-12-22"
+    "evidence": "Source read and unit tests; not run against the gateway or live MuAPI.",
+    "verifiedAt": "2026-12-27"
   },
-  "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-  "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
+  "shortDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
+  "fullDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles. The pipeline is the open-source Open SmartDrama Generator.",
   "whenToUse": [
     "You want a whole short drama from one idea"
   ],
@@ -78,38 +104,62 @@
   "bestFor": "Creators who want a short story video without writing a storyboard.",
   "featureExplanations": [
     {
-      "feature": "Idea to Video: writes the story and 2-4 scenes for you",
-      "explanation": "Idea to Video: writes the story and 2-4 scenes for you",
+      "feature": "Make my drama: the whole drama in one click",
+      "explanation": "Make my drama: the whole drama in one click",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     },
     {
-      "feature": "Script to Video: starts from your own scene script",
-      "explanation": "Script to Video: starts from your own scene script",
+      "feature": "Step by step: Settings, Script, Assets, Storyboard, Video, Voice, Export",
+      "explanation": "Step by step: Settings, Script, Assets, Storyboard, Video, Voice, Export",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     },
     {
-      "feature": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
-      "explanation": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+      "feature": "Edit the story, scenes, assets and shots, and ask AI to rewrite a scene",
+      "explanation": "Edit the story, scenes, assets and shots, and ask AI to rewrite a scene",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     },
     {
-      "feature": "Optional extra requirements for the story",
-      "explanation": "Optional extra requirements for the story",
+      "feature": "Assets, Storyboard, Video and Voice screens from aid-studio, with list and card views, progress counts, shot copy, delete and drag reorder; step bar with completed ticks and Next step",
+      "explanation": "Each shot is listed with its frame, reference images and script, clip or voice line, or shown as cards.",
+      "whyToUse": "Review and fix shots before paying for clips.",
+      "inputRequired": "A written script."
+    },
+    {
+      "feature": "Reusable characters, locations and props with reference images",
+      "explanation": "Reusable characters, locations and props with reference images",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     },
     {
-      "feature": "Live progress for each stage",
-      "explanation": "Live progress for each stage",
+      "feature": "Redo a single image, frame, clip, voice or lip sync",
+      "explanation": "Redo a single image, frame, clip, voice or lip sync",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     },
     {
-      "feature": "Watch and download the finished video",
-      "explanation": "Watch and download the finished video",
+      "feature": "Voices for characters and lip sync",
+      "explanation": "Voices for characters and lip sync",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Cost estimate before step-by-step paid buttons",
+      "explanation": "Cost estimate before step-by-step paid buttons",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Export one MP4 with an SRT subtitle file",
+      "explanation": "Export one MP4 with an SRT subtitle file",
+      "whyToUse": "Part of the drama workflow.",
+      "inputRequired": "An idea or script."
+    },
+    {
+      "feature": "Idea to Video or Script to Video, five visual styles",
+      "explanation": "Idea to Video or Script to Video, five visual styles",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     }
@@ -133,12 +183,12 @@
   ],
   "exampleWorkflows": [
     {
-      "title": "Idea to drama",
+      "title": "Idea to drama, step by step",
       "steps": [
         "Type an idea.",
-        "Pick a style.",
-        "Click Generate.",
-        "Download the video."
+        "Click Step by step.",
+        "Work through each step.",
+        "Export and download."
       ]
     }
   ],
@@ -148,9 +198,9 @@
   ],
   "commonProblems": [
     {
-      "problem": "Generate is disabled",
-      "whyItHappens": "The box is empty or a drama is in progress.",
-      "howToFix": "Type an idea, or wait for the current one."
+      "problem": "A generate button is disabled",
+      "whyItHappens": "There are unsaved changes, an action is running, the estimate is still loading, or nothing is missing.",
+      "howToFix": "Save changes, wait, or use the redo button on one item."
     }
   ],
   "troubleshootingSteps": [
@@ -169,18 +219,28 @@
       "workaround": "Plan around it."
     },
     {
-      "limitation": "No voiceover, captions or editing of the script or shots",
-      "impact": "No voiceover, captions or editing of the script or shots",
+      "limitation": "One-click dramas cannot be edited and show no cost estimate",
+      "impact": "One-click dramas cannot be edited and show no cost estimate",
       "workaround": "Plan around it."
     },
     {
-      "limitation": "One drama at a time per user",
-      "impact": "One drama at a time per user",
+      "limitation": "One running action or drama at a time per user",
+      "impact": "One running action or drama at a time per user",
       "workaround": "Plan around it."
     },
     {
-      "limitation": "Finished videos are kept on the server for a short time only",
-      "impact": "Finished videos are kept on the server for a short time only",
+      "limitation": "Cost estimates may be unavailable or leave some items unpriced",
+      "impact": "Cost estimates may be unavailable or leave some items unpriced",
+      "workaround": "Plan around it."
+    },
+    {
+      "limitation": "Unsaved edits block the paid buttons; saving a change can clear media made from the old text",
+      "impact": "Unsaved edits block the paid buttons; saving a change can clear media made from the old text",
+      "workaround": "Plan around it."
+    },
+    {
+      "limitation": "Characters, locations and props belong to one project",
+      "impact": "Characters, locations and props belong to one project",
       "workaround": "Plan around it."
     },
     {
@@ -209,8 +269,8 @@
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings.",
-    "Open MicroDrama Studio.",
-    "Type an idea and click Generate."
+    "Open SmartDrama.",
+    "Type an idea, then click Make my drama or Step by step."
   ],
   "bestPractices": [
     "Start with a simple two-character story."

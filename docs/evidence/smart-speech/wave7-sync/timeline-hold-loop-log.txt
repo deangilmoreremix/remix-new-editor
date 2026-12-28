@@ -1,0 +1,32 @@
+[hold] freeze: second clip after the scene (clip start seconds, picture and its sound) [6.5,6.5]
+[hold] freeze: video on V1 and selected {"lanePieces":1}
+[hold] freeze: narration length {"narrationSec":11.632,"clipSec":3}
+[hold] freeze: estimate note shown with the preview figure {"estimateNote":1,"status":"Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.4 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."}
+[hold] freeze: fit status "Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.4 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."
+[hold] freeze: added line "Added 8.23 s of narration (measured from the audio); the scene is 5.23 s longer, later clips moved by the same amount."
+[hold] freeze: every clip card after the add [{"t":"source-video.mp40:03×","start":0,"w":150,"tts":null},{"t":"source-video-2.mp40:02×","start":11.733,"w":100,"tts":null},{"t":"source-video.mp4 (held frame)0","start":3,"w":262,"tts":null},{"t":"source-video.mp4 (audio)0:03×","start":0,"w":150,"tts":null},{"t":"source-video-2.mp4 (audio)0:02","start":11.733,"w":100,"tts":null},{"t":"Speech: Hi Sarah, welcome to A","start":0,"w":412,"tts":"tru
+[hold] freeze: ripple {"laterBefore":[6.5,6.5],"laterAfter":[11.733,11.733],"rippleSec":5.233,"sceneEnd":8.233125000000001,"sceneExtension":5.23,"narrationEnd":8.2303125,"fitStatusEstimate":4.4,"pieces":2}
+[hold] freeze: placed narration {"addedLine":8.23,"clipCardSec":8.23,"previewAudioSec":11.632}
+[hold] freeze: undo 1 {"clipCards":4,"redoEnabled":true,"laterStarts":[6.5,6.5]}
+[hold] freeze: undo/redo clip cards {"afterAdd":6,"afterUndo":4,"afterRedo":6,"laterRedone":[11.733,11.733]}
+[hold] pageerror "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+[hold] freeze: paid-request check {"captured":2216,"hosts":["127.0.0.1:3281","cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com","huggingface.co","us.aws.cdn.hf.co","www.remotion.pro"],"paid":[]}
+[hold] freeze: exported {"videoSec":13.733333,"audioSec":13.738667,"narrationSec":11.632}
+[hold] freeze: expected export length {"sceneSec":3,"sceneExtension":5.23,"rippleSec":5.233,"laterStart":11.733,"secondSec":2,"expected":13.733}
+[hold] freeze: frame comparison {"rippleSec":5.233,"laterStart":11.733,"ssimLateBC":1,"ssimLateAB":0.988341,"ssimHeldVsStart":0.881336,"ssimLateAC":0.988341,"ssimToLastClipFrame":0.978546,"ssimStartVsAgain":0.884419,"ssimStartVsMid":0.930072,"videoSec":13.733333,"audioSec":13.738667,"narrationSec":11.632}
+[hold] loop: second clip after the scene (clip start seconds, picture and its sound) [6.5,6.5]
+[hold] loop: video on V1 and selected {"lanePieces":1}
+[hold] loop: narration length {"narrationSec":11.648,"clipSec":3}
+[hold] loop: estimate note shown with the preview figure {"estimateNote":1,"status":"Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.5 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."}
+[hold] loop: fit status "Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 4.5 s · 3.0 s of room selected 2 clips (0.0–3.0 s)."
+[hold] loop: added line "Added 8.17 s of narration (measured from the audio); the scene is 5.17 s longer, later clips moved by the same amount."
+[hold] loop: every clip card after the add [{"t":"source-video.mp40:03×","start":0,"w":150,"tts":null},{"t":"source-video-2.mp40:02×","start":11.667,"w":100,"tts":null},{"t":"source-video.mp40:03×","start":3,"w":150,"tts":null},{"t":"source-video.mp40:02×","start":6,"w":108,"tts":null},{"t":"source-video.mp4 (audio)0:03×","start":0,"w":150,"tts":null},{"t":"source-video-2.mp4 (audio)0:02","start":11.667,"w":100,"tts":null},{"t":"source-vid
+[hold] loop: ripple {"laterBefore":[6.5,6.5],"laterAfter":[11.667,11.667],"rippleSec":5.167,"sceneEnd":8.1665625,"sceneExtension":5.17,"narrationEnd":8.16625,"fitStatusEstimate":4.5,"pieces":3}
+[hold] loop: placed narration {"addedLine":8.17,"clipCardSec":8.166,"previewAudioSec":11.648}
+[hold] loop: undo 1 {"clipCards":4,"redoEnabled":true,"laterStarts":[6.5,6.5]}
+[hold] loop: undo/redo clip cards {"afterAdd":9,"afterUndo":4,"afterRedo":9,"laterRedone":[11.667,11.667]}
+[hold] pageerror "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+[hold] loop: paid-request check {"captured":2217,"hosts":["127.0.0.1:3281","cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com","huggingface.co","us.aws.cdn.hf.co","www.remotion.pro"],"paid":[]}
+[hold] loop: exported {"videoSec":13.666667,"audioSec":13.674667,"narrationSec":11.648}
+[hold] loop: expected export length {"sceneSec":3,"sceneExtension":5.17,"rippleSec":5.167,"laterStart":11.667,"secondSec":2,"expected":13.667}
+[hold] loop: frame comparison {"rippleSec":5.167,"laterStart":11.667,"ssimLateBC":0.895156,"ssimLateAB":0.906706,"ssimHeldVsStart":0.886747,"ssimLateAC":0.948707,"ssimToLastClipFrame":0.979235,"ssimStartVsAgain":0.995266,"ssimStartVsMid":0.930066,"videoSec":13.666667,"audioSec":13.674667,"narrationSec":11.648}

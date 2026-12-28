@@ -1,0 +1,30 @@
+{
+  "room": "Fit to the scene 5.5 s of room the whole video",
+  "planned": "Fitted: Stretched 1.24× (pitch kept) · 5.5 s of room the whole video.",
+  "stretchRate": 1.24,
+  "unstretchedGenerationSec": 6.803,
+  "spokenSecUnstretched": 6.46,
+  "spokenSecInExport": 5.22,
+  "measuredSpeechRatio": 0.808,
+  "expectedRatio": 0.806,
+  "medianF0HzUnstretched": 189.7,
+  "medianF0HzExport": 192,
+  "f0ShiftSemitones": 0.207,
+  "exportDurationSec": 5.504,
+  "levels": {
+    "rmsDb": -22.409971,
+    "peakDb": -3.226153,
+    "noiseFloorDb": -84.265691
+  },
+  "whisper": {
+    "model": "onnx-community/whisper-small",
+    "rows": [
+      {
+        "lang": "en",
+        "similarity": 1,
+        "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation and cleaning.",
+        "heard": "Hi Sarah, welcome to Acme Dental, schedule your appointment today and get a free whitening consultation and cleaning."
+      }
+    ]
+  }
+}

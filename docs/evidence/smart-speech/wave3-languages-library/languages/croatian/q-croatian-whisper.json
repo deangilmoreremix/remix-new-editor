@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "hr__hr",
+      "similarity": 0.93,
+      "expected": "Bok Anna, sastanak počinje za 3 minute. Jesi li spremna?",
+      "heard": "Bok Anna, sastanak počinje za tri minute. Jesili spremna?"
+    }
+  ]
+}

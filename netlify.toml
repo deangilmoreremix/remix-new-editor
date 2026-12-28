@@ -1,5 +1,12 @@
 # Netlify build configuration
 #
+# EDIT THIS FILE WITH TARGETED CHANGES ONLY. Never replace it with an older or a
+# generated copy: a stale copy once silently dropped 28 redirects, every
+# [functions.*] setting, the lint and studio smoke test guards and the recording
+# permissions (see docs/NETLIFY_CONFIG_REGRESSION.md). `npm run check:netlify`
+# (part of `npm run lint`, so it also runs in every Netlify build) fails if any
+# of those critical settings goes missing.
+#
 # Netlify is the only CI/CD for this project (GitHub Actions workflows were
 # removed). Every deploy — production, branch deploys and deploy previews —
 # runs ESLint and then the studio smoke test (every studio must mount without
@@ -21,12 +28,10 @@
   PUPPETEER_SKIP_DOWNLOAD = "true"
   PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = "true"
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
-  # Server-only secrets that the Netlify functions read at runtime. Listing them
-  # here keeps the build-time secrets scanner from failing a deploy when one of
-  # them legitimately appears in a log line or build output. Every name below is
-  # read ONLY by code under netlify/functions/ (server-side) — none is inlined
-  # into the client bundle, and none carries a VITE_ prefix.
-  SECRETS_SCAN_OMIT_KEYS = "SMARTAGENTSDR_SSO_SECRET,INTERNAL_FUNCTION_SECRET,FIRECRAWL_API_KEY,CLERK_SECRET_KEY,MAIGRET_WORKER_SECRET,MAIGRET_WORKER_URL,PERSONALIZATION_DISCOVERY_SECRET,SUPABASE_SERVICE_ROLE_KEY,CLERK_WEBHOOK_SIGNING_SECRET,OPENAI_API_KEY,MUAPI_API_KEY,PIXABAY_API_KEY,FAL_KEY,GEMINI_API_KEY,GITHUB_TOKEN,VAPID_PRIVATE_KEY,PUSH_DISPATCH_SECRET,RESEND_API_KEY,ALERT_EMAIL_FROM,ADMIN_ALERT_EMAIL"
+  # Secrets scan: only these three server-only names are exempt (the production build passes with
+  # exactly this list). Do NOT add names to it to make a deploy go green: find where the value is
+  # leaking into the build output (a log line, a VITE_ variable, a committed file) and fix that.
+  SECRETS_SCAN_OMIT_KEYS = "CLERK_SECRET_KEY,MAIGRET_WORKER_SECRET,MAIGRET_WORKER_URL"
 
 # MEDIA UPLOADS DO NOT TRANSIT NETLIFY FUNCTIONS.
 # Netlify synchronous functions cap the request payload at 6 MB (≈4.5 MB for
@@ -114,6 +119,21 @@
 [[redirects]]
   from = "/api/model-catalog"
   to = "/api/model-catalog.json"
+  status = 200
+  force = true
+
+# SmartReports and SmartSales session endpoints. The studio pages call the functions directly
+# (/.netlify/functions/<name>), so these are only short aliases; keep them. Each function checks the
+# Clerk session and entitlement, then mints a 60-second single-use token for its Beam pod.
+[[redirects]]
+  from = "/api/smartreports/session"
+  to = "/.netlify/functions/smartreports-session"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/smartsales/session"
+  to = "/.netlify/functions/smartsales-session"
   status = 200
   force = true
 
@@ -338,8 +358,12 @@
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
     # camera=(self): the Video Outreach studio and the recorders record the webcam (same origin only).
-    # microphone also for the SmartAgentSDR frame (voice rehearsal and calls on agentsdr.smartvid.app).
-    Permissions-Policy = "camera=(self), microphone=(self \"https://agentsdr.smartvid.app\")"
+    # microphone also for the framed studios that hold voice conversations: SmartAgentSDR (voice rehearsal and
+    # calls on agentsdr.smartvid.app) and SmartSales (live practice, SMARTSALES_URL). The frames also need
+    # allow="microphone" on the iframe (set in AgentSDRPage.js and SmartSalesPage.js). The second SmartSales
+    # origin is the Beam "latest" address that is configured today; remove it once SMARTSALES_URL points
+    # at https://smartsales.smartvid.app.
+    Permissions-Policy = "camera=(self), microphone=(self \"https://agentsdr.smartvid.app\" \"https://smartsales.smartvid.app\" \"https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud\")"
 
 # Ensure the SPA fallback only fires when no file matches.
 # Netlify's default redirect behavior already skips existing files.

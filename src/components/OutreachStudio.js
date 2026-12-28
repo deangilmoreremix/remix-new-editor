@@ -30,6 +30,8 @@ import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
+import { createEyeCheck } from './outreach/EyeContactReport.js';
+import { buildAdviceOptions } from '../lib/outreach/mouthCheck.js'; // VO-09 C
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { finishWanted, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
@@ -44,9 +46,12 @@ import { normalizeOutput, isDefaultOutput, detectExportSupport, pickFormat, esti
 import { downloadTracker, interruptedDownloads, forgetDownload, checkRoomForModel, describeDownloadError } from '../lib/outreach/modelRecovery.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
-import { createOutreachExtras } from './outreach/OutreachExtras.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
+import { createNameClipPanel } from './outreach/NameClipPanel.js'; // VO-09 B
+import { createGreetingCoverPanel } from './outreach/GreetingCoverPanel.js'; // VO-09 A
+import { greetingsStamp, publishedVideo } from '../lib/outreach/mouthGreetings.js';
+import { hasUsableClip, usableClips, ineligibleClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
@@ -364,13 +369,9 @@ export function OutreachStudio() {
       const hit = outLines([{ startMs: ms, endMs: ms + 1, text: '.' }])[0];
       const v = container.querySelector('[data-editor-video] video');
       if (hit && v) { v.currentTime = hit.startMs / 1000; v.play?.().catch(() => {}); }
+      return !!(hit && v);
     },
     rerender: () => render(), ui: { el, button },
-  });
-  // Email kit and Free AI sections (built once; opening one loads its panel).
-  const outreachExtras = createOutreachExtras({
-    getContacts: () => (draft.campaign?.links || []).map((l) => ({ ...contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '' })),
-    getText: () => String(draft.email?.body || ''),
   });
   // Free local voice (Voice step): Kokoro in the browser, with respellings, a batch that can be stopped and retried, and segment replacement.
   let openingPause; // seconds of silence at the start of the recording, measured once for the placement note
@@ -390,6 +391,22 @@ export function OutreachStudio() {
     insertLine: (text) => { draft.greeting = `${String(draft.greeting || '').trim()} ${text}`.trim(); draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); },
     videoSeconds: () => Number(draft.video?.duration) || 0,
     speechStartSec: () => openingPause,
+  });
+  // VO-09 A: name card and greeting cover (Voice step, under "Lip sync"). It only edits draft.greetingCover; the clips are made when the campaign is generated.
+  const greetingCoverPanel = createGreetingCoverPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { el, toggle: (...a) => toggle(...a) } });
+  // VO-09 B: "Record the name yourself": a short "Hi name," clip per prospect, recorded with the existing recorder. src/lib/outreach/nameClips.js
+  const nameClipPanel = createNameClipPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button },
+    openRecorder: async ({ contact, line, note, onComplete }) => {
+      if (!(await gate('Video Outreach'))) return;
+      const { RecorderModal } = await import('./modals/RecorderModal.jsx');
+      const modal = new RecorderModal({ script: line, prospects: [contact], notes: note ? [note] : [], fallbacks: draft.fallbacks, studio: 'outreach', onComplete });
+      modal.recordingType = 'camera';
+      modal.open();
+    },
+    upload: (file) => uploadToStorage(file),
+    publish: () => generateCampaign({ confirmed: true }),
+    openingPause: () => openingPause,
   });
   const researchStore = createResearchStore();
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
@@ -423,7 +440,7 @@ export function OutreachStudio() {
     },
   });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
-  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.(), () => outreachExtras.cleanup?.()];
+  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
   setTimeout(() => syncNow({ pull: true }), 0); // bring the account's saved research onto this device (does nothing when signed out)
 
@@ -1838,43 +1855,48 @@ export function OutreachStudio() {
     return box;
   }
 
-  // An eye-contact check of the recording you have: a handful of frames looked at in this browser (nothing is uploaded).
-  let eyeCheck = null; // { state:'working'|'done'|'error', url, result?, message? }
-  function renderEyeCheck() {
-    const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
-    box.setAttribute('data-outreach-eye-check', '');
-    box.appendChild(el('div', 'text-sm font-bold', 'Eye contact in your recording'));
-    const status = el('div', 'flex flex-col gap-1 text-xs'); status.setAttribute('role', 'status');
-    const has = !!draft.video?.url;
-    eyeCheck = soundCheckFor(eyeCheck, source()?.url); // a result belongs to the recording it was measured on
-    const run = button(eyeCheck?.state === 'working' ? 'Checking…' : eyeCheck?.state === 'done' ? 'Check again' : 'Check eye contact', { small: true });
-    run.setAttribute('data-eye-check-run', '');
-    run.disabled = !has || eyeCheck?.state === 'working';
-    run.addEventListener('click', async () => {
-      const checked = source().url;
-      eyeCheck = { state: 'working', url: checked }; render();
-      try {
-        const { analyseFaces } = await import('../lib/outreach/faceFrame.js');
-        const { eye } = await analyseFaces(checked, { duration: source().duration });
-        if (!soundCheckFor({ url: checked }, source()?.url)) return; // the recording changed while this was running: ignore the answer
-        eyeCheck = { state: 'done', url: checked, result: eye };
-      } catch (err) { if (!soundCheckFor({ url: checked }, source()?.url)) return; eyeCheck = { state: 'error', url: checked, message: err?.message || 'The eye contact could not be checked.' }; }
-      render();
-    });
-    if (!has) status.appendChild(el('p', 'text-white/50', 'Record or add a video first.'));
-    else if (!eyeCheck) status.appendChild(el('p', 'text-white/50', 'Looks at a few frames in this browser to see how often you look toward the camera. The first time downloads a face model of about 4 MB, which your browser then keeps. Nothing is uploaded.'));
-    if (eyeCheck?.state === 'working') status.appendChild(el('p', 'text-white/70', 'Looking at your recording…'));
-    if (eyeCheck?.state === 'error') status.appendChild(el('p', 'text-amber-300', eyeCheck.message));
-    if (eyeCheck?.state === 'done') {
-      const r = eyeCheck.result;
-      const tone = r.state === 'good' ? 'text-emerald-300' : r.state === 'unsure' ? 'text-white/70' : r.state === 'ok' ? 'text-amber-300' : 'text-red-300';
-      const head = r.state === 'unsure' ? 'Not sure' : `${r.percent}% toward the camera · ${r.state === 'good' ? 'Good' : r.state === 'ok' ? 'Could be better' : 'Needs work'}`;
-      status.appendChild(el('p', `text-sm font-bold ${tone}`, head));
-      r.notes.forEach((n) => status.appendChild(el('p', 'text-white/70', n)));
-    }
-    box.append(run, status);
-    return box;
-  }
+  // VO-09: the advice buttons of the "Greeting vs mouth" check open cards on the AI intro step: go there, then scroll to and focus the control.
+  const revealAdvice = (cardSel, focusSel, before) => {
+    if (step !== 2) goStep(2, '');
+    before?.();
+    const card = container.querySelector(cardSel);
+    card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    const target = container.querySelector(focusSel) || card;
+    if (target) { if (!target.hasAttribute('tabindex') && !/^(BUTTON|SELECT|INPUT|A)$/.test(target.tagName)) target.setAttribute('tabindex', '-1'); target.focus?.({ preventScroll: true }); }
+  };
+  // An eye-contact check of the recording you have: the recording is read a few times a second in this browser (nothing is uploaded),
+  // then an estimated report with a timeline, ranges that jump the preview, and teleprompter advice. See outreach/EyeContactReport.js.
+  const eyeCheck = createEyeCheck({
+    el, button,
+    getUrl: () => source()?.url,
+    getDuration: () => source()?.duration,
+    scan: async (url, o) => (await import('../lib/outreach/vision/scan.js')).scanVideo(url, o),
+    ask: async (o) => (await import('./outreach/AskDialog.js')).askConfirm({ ...o, confirmLabel: 'Download', cancelLabel: 'Not now' }),
+    rerender: () => render(),
+    seek: (t) => editActions.seekMs(t * 1000),
+    // VO-09: does the greeting play over a moving mouth? (information only; never touches the paid lip-sync). See lib/outreach/mouthCheck.js.
+    mouth: {
+      getGreeting: () => (draft.voice?.fallbackUrl && Number(draft.voice.fallbackDuration) > 0 ? { url: draft.voice.fallbackUrl, seconds: Number(draft.voice.fallbackDuration) } : null),
+      // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
+      getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
+      hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
+      stamp: () => greetingsStamp(draft),
+      // The check reads the video the campaign PUBLISHES (the finished edit in draft.video when one was applied, else the original), with that video's length,
+      // so a trim, a reordered opening or a prepended clip is what gets checked. The effective url + length are in the stamp, so an edit drops an older result.
+      getUrl: () => publishedVideo(draft, source())?.url,
+      getVideoSeconds: () => publishedVideo(draft, source())?.duration,
+      scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
+      loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
+      // ADVICE BUTTONS (contract: ADVICE CONTRACT in lib/outreach/mouthCheck.js). They live on the "AI intro" step, so each one moves there first.
+      // They only change the settings of those cards (never the video by itself); the paid lip-sync is information only and has no button.
+      options: buildAdviceOptions({
+        'name-card': () => { greetingCoverPanel.enableNameCard(); revealAdvice('[data-outreach-greeting-cover]', '[data-greeting-name-card] [role="switch"], [data-greeting-name-card] button'); },
+        cover: () => { greetingCoverPanel.chooseCover(); revealAdvice('[data-outreach-greeting-cover]', '[data-greeting-cover-mode]'); },
+        'rerecord-name': (ctx) => { revealAdvice('[data-name-clips]', '[data-name-clip-next]', () => nameClipPanel.highlight(ctx?.affectedIds || [])); },
+      }),
+    },
+  });
+  const renderEyeCheck = () => eyeCheck.render();
 
   // How you look on camera: face, hands and posture from one pass over the recording, in this browser (nothing is uploaded).
   const presenter = createPresenterCheck({
@@ -2480,13 +2502,14 @@ export function OutreachStudio() {
       sel.addEventListener('change', () => { draft.voice = { ...draft.voice, stockVoice: sel.value, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
       voice.appendChild(sel);
     }
+    // The recording's opening pause is measured once for EVERY voice source (the name-clip slot replaces the recording's first seconds whatever voice speaks the greeting).
+    if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
+      openingPause = null;
+      Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
+        .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
+        .catch(() => { openingPause = null; }); // unknown (no audio, or not readable): no warning, and not scanned again on every render
+    }
     if (draft.voice.mode === 'local') {
-      if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
-        openingPause = null;
-        Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
-          .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
-          .catch(() => { openingPause = undefined; });
-      }
       voice.appendChild(localVoicePanel.render());
     }
     const lipRow = el('div', 'flex items-center gap-3 text-[15px]');
@@ -2495,6 +2518,8 @@ export function OutreachStudio() {
     lipRow.append(el('span', 'flex-1', 'Lip sync'), lipSw);
     voice.appendChild(lipRow);
     if (draft.voice.lipsync) voice.appendChild(el('p', 'text-[11px] text-white/45', 'Your mouth says each prospect\u2019s name: one paid MuAPI lip-sync request per different greeting (about $0.05). Leave a pause at the start of your recording.'));
+    voice.appendChild(greetingCoverPanel.render()); // VO-09 A: name card and greeting cover (no lip-sync)
+    voice.appendChild(nameClipPanel.render()); // VO-09 B: record the name yourself
     const langRow = el('div', 'flex flex-wrap items-center gap-2 text-[15px]');
     langRow.appendChild(el('span', 'flex-1', 'Language'));
     const lang = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
@@ -3379,7 +3404,8 @@ export function OutreachStudio() {
         ]);
         // Trying one prospect again: they are voiced (their saved greeting is reused for free); everyone else only if their
         // greeting is already saved, so nobody else is ever charged for here.
-        const voicing = draft.contacts.filter((c) => !onlyIds || isTarget(c) || cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c))));
+        // VO-09: a prospect whose own recorded name clip is used does not need the AI greeting voiced (nothing is requested or paid for them). Not with lip-sync.
+        const voicing = draft.contacts.filter((c) => (draft.voice.lipsync || !hasUsableClip(draft, c)) && (!onlyIds || isTarget(c) || cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c)))));
         onStage('voice');
         progress = { total: voicing.length, done: 0, phase: 'Voicing' };
         setBusy(`Voicing greetings: 0 of ${voicing.length}…`);
@@ -3470,7 +3496,24 @@ export function OutreachStudio() {
       // The transcript and chapters as they fall in the edited video (they are kept on the original's timeline).
       if (draft.video?.url && !draft.video.width) { const m = await videoMeta(draft.video.url); if (m.width) draft.video = { ...draft.video, width: m.width, height: m.height }; }
       const aspect = draft.video?.width ? t.resolveAspect('auto', draft.video) : '';
-      const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect });
+      // VO-09: the still of the presenter and where their first words start, for the name card and the greeting cover (nothing changes without a choice).
+      if (draft.greetingCover) {
+        const { prepareGreetingCover } = await import('../lib/outreach/greetingCoverRun.js');
+        draft.greetingCover = await prepareGreetingCover({ draft, upload: (f) => uploadToStorage(f, { signal: abort.signal }), signal: abort.signal, ask: async (q) => (await import('./outreach/AskDialog.js')).askConfirm({ ...q, confirmLabel: 'Download', cancelLabel: 'Not now' }) });
+        persist();
+      }
+      // The silent greeting entry for prospects whose own clip plays (saved once, reused).
+      let nameSilenceUrl = '';
+      if (!draft.voice.lipsync && draft.kind !== 'same' && Object.keys(usableClips(draft)).length) {
+        if (!/^https:\/\//.test(draft.nameSilence || '')) {
+          const { persistAudio } = await import('../lib/editor/agent/audioGen.js');
+          draft.nameSilence = await persistAudio(URL.createObjectURL(silentWav()), { upload: uploadToStorage, name: 'greeting-silence' });
+          persist();
+        }
+        nameSilenceUrl = /^https:\/\//.test(draft.nameSilence) ? draft.nameSilence : '';
+        if (!nameSilenceUrl) throw new Error('The silent greeting that keeps the AI voice off your name clips could not be saved. Check your connection and generate again.');
+      }
+      const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect, nameSilenceUrl });
       const project = preparePublishProject(built, { title: built.title });
       const id = draft.campaign?.id || makeSlug();
       await publishVideo(await ownerClient(), { id, project });
@@ -3487,6 +3530,8 @@ export function OutreachStudio() {
         ...(lipsync?.errors?.[l.contactId] ? { lipsyncError: lipsync.errors[l.contactId] } : {}),
         ...(page ? { pageLink: (() => { const ct = draft.contacts.find((c) => c.id === l.contactId) || {}; return landingLink(page.url, l.link, ct, research.landingTokensFor(ct)); })() } : {}),
       }));
+      // Which clip each prospect had when this went out (the queue says "not published yet" for a newer one).
+      draft.nameClipsPublished = draft.voice.lipsync ? {} : Object.fromEntries(Object.entries(usableClips(draft)).map(([cid, c]) => [cid, c.url]));
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
         // "followed up" marks survive a retry; trying one prospect again leaves every other prospect's link exactly as it was
@@ -3505,7 +3550,10 @@ export function OutreachStudio() {
       onStage('page');
       if (!(await publishCampaignPage({ quiet: true }))) return false; // the page failed: its message stays
       busy = '';
-      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}`;
+      // VO-09: a recorded name clip that does not fit the shared recording is not used; that prospect was voiced and hears the AI greeting. Say so, never silently.
+      const tooLong = ineligibleClips(draft);
+      const clipNotice = tooLong.length ? ` ${tooLong.length} recorded name clip${tooLong.length === 1 ? ' does' : 's do'} not fit in your shared recording (${tooLong.slice(0, 3).map((b) => b.name).join(', ')}${tooLong.length > 3 ? '…' : ''}), so ${tooLong.length === 1 ? 'that prospect hears' : 'those prospects hear'} the AI greeting instead. Shorten or replace the clip on the Voice step, or keep the AI greeting.` : '';
+      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}${clipNotice}`;
       if (onlyIds) {
         // Trying one prospect again: say what happened to them, not the whole campaign.
         const left = failedProspects(draft).filter((f) => onlyIds.includes(f.contactId));
@@ -3621,7 +3669,7 @@ export function OutreachStudio() {
       const list = card('Generated videos', 'Each prospect\u2019s own video, thumbnail and page. Share or send it from their row; you\u2019ll see who watched and how much.', 2);
       list.setAttribute('data-outreach-prospects', '');
       const contactOfLink = (l) => draft.contacts.find((c) => c.id === l.contactId) || {};
-      const links = draft.campaign.links.map((l) => ({ ...l, heard: l.voiced ? fillTemplate(draft.greeting, contactValues(contactOfLink(l)), draft.fallbacks).trim() : '' }));
+      const links = draft.campaign.links.map((l) => ({ ...l, heard: draft.nameClipsPublished?.[l.contactId] ? `${nameLine(contactOfLink(l))} (your own recorded clip)` : l.voiced ? fillTemplate(draft.greeting, contactValues(contactOfLink(l)), draft.fallbacks).trim() : '' }));
       list.appendChild(renderProspectTable({
         links, contacts: draft.contacts, total: draft.contacts.length,
         stats: linkStats.byContact, filter: prospectFilter,
@@ -4458,7 +4506,6 @@ export function OutreachStudio() {
     });
     actions.appendChild(merge);
     box.append(actions, el('p', 'text-[11px] text-white/45', 'Copy email puts the finished email (with the thumbnail) on your clipboard to paste into Gmail or Outlook. Share opens each prospect\u2019s Link, GIF (Copy GIF, Download GIF, Outlook still) and Embed code for email tools. GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so for Outlook-heavy lists use Still image or the .csv\u2019s Outlook still URL. The .csv works with mail-merge tools.'));
-    box.appendChild(outreachExtras);
     return box;
   }
 

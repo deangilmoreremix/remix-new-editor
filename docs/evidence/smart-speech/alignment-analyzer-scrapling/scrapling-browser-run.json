@@ -1,0 +1,183 @@
+{
+  "app": "real Chromium, CTC forced timing in a worker, planBusinessCues",
+  "asked": [
+    {
+      "sizeMB": 91,
+      "model": "English letter model (wav2vec2 base, 8-bit)",
+      "license": "Apache-2.0 (facebook/wav2vec2-base-960h)"
+    }
+  ],
+  "A": {
+    "id": "rcpt-a",
+    "source": "forced",
+    "verified": true,
+    "confidence": 0.91,
+    "cues": [
+      {
+        "id": "cue:product:teeth-whitening",
+        "factKey": "product:teeth-whitening",
+        "kind": "product",
+        "layerId": "rcpt-a:productImage",
+        "layerKind": "productImage",
+        "phrase": "Teeth Whitening",
+        "apply": {
+          "imageUrl": "https://acme.example/img/whitening.jpg"
+        },
+        "startSec": 2.6,
+        "endSec": 8.267,
+        "startFrame": 78,
+        "endFrame": 248,
+        "timingSource": "forced",
+        "approved": true,
+        "provenance": {
+          "sourceUrl": "https://acme.example/whitening",
+          "method": "jsonld",
+          "factKey": "product:teeth-whitening"
+        }
+      },
+      {
+        "id": "cue:offer:free-first-checkup",
+        "factKey": "offer:free-first-checkup",
+        "kind": "offer",
+        "layerId": "rcpt-a:offer",
+        "layerKind": "offer",
+        "phrase": "free first checkup",
+        "apply": {
+          "text": "free first checkup"
+        },
+        "startSec": 4.9,
+        "endSec": 8.267,
+        "startFrame": 147,
+        "endFrame": 248,
+        "timingSource": "forced",
+        "approved": true,
+        "provenance": {
+          "sourceUrl": "https://acme.example/offers",
+          "method": "dom",
+          "factKey": "offer:free-first-checkup"
+        }
+      },
+      {
+        "id": "cue:cta:book-your-appointment",
+        "factKey": "cta:book-your-appointment",
+        "kind": "cta",
+        "layerId": "rcpt-a:cta",
+        "layerKind": "cta",
+        "phrase": "Book your appointment",
+        "apply": {
+          "text": "Book your appointment"
+        },
+        "startSec": 6,
+        "endSec": 8.267,
+        "startFrame": 180,
+        "endFrame": 248,
+        "timingSource": "forced",
+        "approved": true,
+        "provenance": {
+          "sourceUrl": "https://acme.example/",
+          "method": "dom",
+          "factKey": "cta:book-your-appointment"
+        }
+      }
+    ],
+    "patches": [
+      {
+        "layerId": "rcpt-a:productImage",
+        "patch": {
+          "visible": true,
+          "startFrame": 78,
+          "endFrame": 248,
+          "imageUrl": "https://acme.example/img/whitening.jpg"
+        }
+      },
+      {
+        "layerId": "rcpt-a:offer",
+        "patch": {
+          "visible": true,
+          "startFrame": 147,
+          "endFrame": 248,
+          "text": "free first checkup"
+        }
+      },
+      {
+        "layerId": "rcpt-a:cta",
+        "patch": {
+          "visible": true,
+          "startFrame": 180,
+          "endFrame": 248,
+          "text": "Book your appointment"
+        }
+      }
+    ],
+    "rejected": [
+      {
+        "kind": "offer",
+        "reason": "Not approved."
+      }
+    ]
+  },
+  "B": {
+    "id": "rcpt-b",
+    "source": "forced",
+    "verified": true,
+    "confidence": 0.91,
+    "cues": [
+      {
+        "id": "cue:product:teeth-whitening",
+        "factKey": "product:teeth-whitening",
+        "kind": "product",
+        "layerId": "rcpt-b:productImage",
+        "layerKind": "productImage",
+        "phrase": "Teeth Whitening",
+        "apply": {
+          "imageUrl": "https://acme.example/img/whitening.jpg"
+        },
+        "startSec": 2.633,
+        "endSec": 8.633,
+        "startFrame": 79,
+        "endFrame": 259,
+        "timingSource": "forced",
+        "approved": true,
+        "provenance": {
+          "sourceUrl": "https://acme.example/whitening",
+          "method": "jsonld",
+          "factKey": "product:teeth-whitening"
+        }
+      }
+    ],
+    "patches": [
+      {
+        "layerId": "rcpt-b:productImage",
+        "patch": {
+          "visible": true,
+          "startFrame": 79,
+          "endFrame": 259,
+          "imageUrl": "https://acme.example/img/whitening.jpg"
+        }
+      }
+    ],
+    "rejected": [
+      {
+        "kind": "offer",
+        "reason": "Not approved."
+      },
+      {
+        "kind": "offer",
+        "reason": "Not approved."
+      },
+      {
+        "kind": "cta",
+        "reason": "Not approved."
+      }
+    ]
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3203",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ]
+}

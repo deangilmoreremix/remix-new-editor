@@ -50,6 +50,8 @@ Netlify environment variables, then redeploy:
 - `SMARTAGENTSDR_URL=https://agentsdr.smartvid.app` (https origin of the pod; `VITE_AGENTSDR_URL` is used if this is not set).
 - `SMARTAGENTSDR_SSO_SECRET=<the same value as the Beam secret>` (at least 32 characters; server-only, never `VITE_`-prefixed).
 
+If the SmartAgentSDR page says it "is not set up on this site yet" (the session function answers `503 not_configured`), one of these is missing or too short. Netlify applies variable changes only from the next deploy. The secret must match the one the go.smartvid.app Netlify site uses.
+
 Without them the page says "SmartAgentSDR is not set up yet" and nothing else breaks.
 
 ## 5. Sell it

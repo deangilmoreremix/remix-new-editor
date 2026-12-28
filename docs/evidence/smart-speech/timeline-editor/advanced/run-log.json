@@ -1,0 +1,534 @@
+[
+ {
+  "t": "2026-12-16T19:57:55.981Z",
+  "k": "reference tone level in the source video (330 Hz band)",
+  "v": -21.1
+ },
+ {
+  "t": "2026-12-16T19:58:02.510Z",
+  "k": "console.error",
+  "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+ },
+ {
+  "t": "2026-12-16T19:58:10.880Z",
+  "k": "console.log",
+  "v": "[native-video] renderer playback backend: HTML video"
+ },
+ {
+  "t": "2026-12-16T19:58:10.983Z",
+  "k": "console.error",
+  "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797451090981_0k7lqela.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+ },
+ {
+  "t": "2026-12-16T19:58:11.975Z",
+  "k": "http 404",
+  "v": "http://127.0.0.1:3213/api/timeline-llm"
+ },
+ {
+  "t": "2026-12-16T19:58:18.691Z",
+  "k": "V1 / A1",
+  "v": {
+   "v1": [
+    {
+     "id": "883bf492-ce55-454e-8cb7-3099757cf81a",
+     "x": 454,
+     "w": 400,
+     "y": 714.609375,
+     "h": 63,
+     "st": 0.5,
+     "start": 0.5,
+     "end": 8.5,
+     "px": 0.5
+    }
+   ],
+   "a1": "source-video.mp4 (audio) 0:08 ×"
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:19.030Z",
+  "k": "dialog",
+  "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+ },
+ {
+  "t": "2026-12-16T19:58:19.044Z",
+  "k": "worker",
+  "v": "http://127.0.0.1:3213/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+ },
+ {
+  "t": "2026-12-16T19:58:30.090Z",
+  "k": "track labels",
+  "v": [
+   "V2",
+   "V1",
+   "A1",
+   "Smart Speech"
+  ]
+ },
+ {
+  "t": "2026-12-16T19:58:30.254Z",
+  "k": "regenerate window text",
+  "v": "Hi Sarah, welcome to Acme Dental. Schedu"
+ },
+ {
+  "t": "2026-12-16T19:58:41.068Z",
+  "k": "regenerate geometry",
+  "v": {
+   "before": {
+    "id": "839d7697-31a6-489f-aa55-b1dea8bc59ae",
+    "x": 429,
+    "w": 227.1875,
+    "y": 878.609375,
+    "h": 63,
+    "st": 0,
+    "start": 0,
+    "end": 4.54375,
+    "px": 0
+   },
+   "after": [
+    {
+     "id": "839d7697-31a6-489f-aa55-b1dea8bc59ae",
+     "x": 429,
+     "w": 197.796875,
+     "y": 879.859375,
+     "h": 63,
+     "st": 0,
+     "start": 0,
+     "end": 3.9559375,
+     "px": 0
+    }
+   ]
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:41.163Z",
+  "k": "word markers",
+  "v": [
+   {
+    "w": "Welcome",
+    "at": 0.038,
+    "phrase": true,
+    "x": 429.890625
+   },
+   {
+    "w": "back",
+    "at": 0.524,
+    "phrase": false,
+    "x": 454.1875
+   },
+   {
+    "w": "Your",
+    "at": 0.827,
+    "phrase": true,
+    "x": 469.34375
+   },
+   {
+    "w": "free",
+    "at": 1.131,
+    "phrase": false,
+    "x": 484.546875
+   },
+   {
+    "w": "dental",
+    "at": 1.434,
+    "phrase": false,
+    "x": 499.6875
+   },
+   {
+    "w": "checkup",
+    "at": 1.86,
+    "phrase": false,
+    "x": 521
+   },
+   {
+    "w": "is",
+    "at": 2.346,
+    "phrase": false,
+    "x": 545.296875
+   },
+   {
+    "w": "ready",
+    "at": 2.527,
+    "phrase": false,
+    "x": 554.34375
+   },
+   {
+    "w": "so",
+    "at": 2.892,
+    "phrase": true,
+    "x": 572.59375
+   },
+   {
+    "w": "call",
+    "at": 3.074,
+    "phrase": false,
+    "x": 581.6875
+   },
+   {
+    "w": "us",
+    "at": 3.377,
+    "phrase": false,
+    "x": 596.84375
+   },
+   {
+    "w": "now",
+    "at": 3.56,
+    "phrase": false,
+    "x": 606
+   }
+  ]
+ },
+ {
+  "t": "2026-12-16T19:58:41.270Z",
+  "k": "phrase markers visible",
+  "v": {
+   "visible": [
+    "Welcome",
+    "Your",
+    "so"
+   ],
+   "phrases": [
+    "Welcome",
+    "Your",
+    "so"
+   ]
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:41.941Z",
+  "k": "playhead after clicking a word marker",
+  "v": {
+   "word": "free",
+   "at": 1.131,
+   "playhead": 1.125
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:43.704Z",
+  "k": "scrub",
+  "v": {
+   "clickAt2": 2,
+   "whileDragging": [
+    3,
+    3.9166666666666665,
+    5,
+    6
+   ]
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:44.966Z",
+  "k": "drag with snap on",
+  "v": {
+   "from": 0,
+   "to": 2.044
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:44.977Z",
+  "k": "snap target",
+  "v": {
+   "start": 2.044,
+   "end": 5.9999375,
+   "playhead": 6,
+   "edgeHit": 6,
+   "onGrid": false
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:46.348Z",
+  "k": "undo / redo",
+  "v": {
+   "afterUndo": 0,
+   "afterRedo": 2.044
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:47.645Z",
+  "k": "drag with snap off",
+  "v": {
+   "to": 2.417,
+   "offGrid": 0.16600000000000037
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:50.304Z",
+  "k": "zoom px per second",
+  "v": {
+   "start": 50,
+   "zoomedIn": 110.404296875,
+   "fit": 66,
+   "sliderStart": 729
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:52.001Z",
+  "k": "drag on a locked track",
+  "v": {
+   "before": 2.044,
+   "during": 2.044
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:55.561Z",
+  "k": "V1 after split at 4 s",
+  "v": [
+   {
+    "id": "883bf492-ce55-454e-8cb7-3099757cf81a",
+    "x": 453.9375,
+    "w": 174.046875,
+    "y": 715.859375,
+    "h": 63,
+    "st": 0.5,
+    "start": 0.5,
+    "end": 3.9889785051485847,
+    "px": 0.49990211816295366
+   },
+   {
+    "id": "34736dab-757b-42e3-9c41-ca30bc887fee",
+    "x": 628,
+    "w": 225.03125,
+    "y": 715.859375,
+    "h": 63,
+    "st": 3.989,
+    "start": 3.989,
+    "end": 8.500021494851415,
+    "px": 3.9891938451900866
+   }
+  ]
+ },
+ {
+  "t": "2026-12-16T19:58:58.307Z",
+  "k": "locked scene",
+  "v": {
+   "moved": 0,
+   "trimmedEnd": 0,
+   "scenesAfterBlade": 2
+  }
+ },
+ {
+  "t": "2026-12-16T19:58:58.568Z",
+  "k": "voice window \"Lock this scene's length\"",
+  "v": true
+ },
+ {
+  "t": "2026-12-16T19:59:04.145Z",
+  "k": "scene preview",
+  "v": {
+   "first": 3.9583333333333335,
+   "last": 8.458333333333334,
+   "samples": 13
+  }
+ },
+ {
+  "t": "2026-12-16T19:59:22.966Z",
+  "k": "composition preview",
+  "v": {
+   "halfSecondsSeen": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    3.5,
+    4,
+    4.5,
+    5,
+    5.5,
+    6,
+    6.5,
+    7,
+    7.5,
+    8,
+    8.5,
+    9,
+    9.5,
+    10,
+    10.5,
+    11,
+    11.5,
+    12,
+    12.5,
+    13,
+    13.5,
+    14,
+    14.5,
+    15,
+    15.5,
+    16,
+    16.5,
+    17,
+    17.5,
+    18,
+    18.5
+   ],
+   "endAt": 18.458333333333332
+  }
+ },
+ {
+  "t": "2026-12-16T19:59:23.913Z",
+  "k": "narration pieces after the split",
+  "v": [
+   {
+    "id": "839d7697-31a6-489f-aa55-b1dea8bc59ae",
+    "x": 530.953125,
+    "w": 98.03125,
+    "y": 879.859375,
+    "h": 63,
+    "st": 2.044,
+    "start": 2.044,
+    "end": 4.0091540660115115,
+    "px": 2.043772757527113
+   },
+   {
+    "id": "51864594-98d4-4595-93ed-ff1b9b166865",
+    "x": 629,
+    "w": 99.3125,
+    "y": 879.859375,
+    "h": 63,
+    "st": 4.009,
+    "start": 4.009,
+    "end": 5.999838260052465,
+    "px": 4.009240045417172
+   }
+  ]
+ },
+ {
+  "t": "2026-12-16T19:59:26.230Z",
+  "k": "narration pieces after move and trim",
+  "v": [
+   {
+    "id": "839d7697-31a6-489f-aa55-b1dea8bc59ae",
+    "x": 530.953125,
+    "w": 98.03125,
+    "y": 879.859375,
+    "h": 63,
+    "st": 2.044,
+    "start": 2.044,
+    "end": 4.0091540660115115,
+    "px": 2.043772757527113
+   },
+   {
+    "id": "51864594-98d4-4595-93ed-ff1b9b166865",
+    "x": 703.359375,
+    "w": 74.359375,
+    "y": 879.859375,
+    "h": 63,
+    "st": 5.5,
+    "start": 5.5,
+    "end": 6.990622920010963,
+    "px": 5.499862965428135
+   }
+  ]
+ },
+ {
+  "t": "2026-12-16T19:59:28.907Z",
+  "k": "pageerror",
+  "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+ },
+ {
+  "t": "2026-12-16T19:59:29.498Z",
+  "k": "worker",
+  "v": "blob:null/b0f59efa-8c9e-4a90-a8da-aea413f48046"
+ },
+ {
+  "t": "2026-12-16T19:59:29.503Z",
+  "k": "worker",
+  "v": "blob:null/ada03a6b-3643-45ce-891e-fa1ec06b9316"
+ },
+ {
+  "t": "2026-12-16T19:59:32.540Z",
+  "k": "worker closed",
+  "v": "blob:null/ada03a6b-3643-45ce-891e-fa1ec06b9316"
+ },
+ {
+  "t": "2026-12-16T19:59:32.569Z",
+  "k": "worker closed",
+  "v": "blob:null/b0f59efa-8c9e-4a90-a8da-aea413f48046"
+ },
+ {
+  "t": "2026-12-16T19:59:32.827Z",
+  "k": "render 1",
+  "v": {
+   "span": [
+    [
+     2.08248,
+     4
+    ],
+    [
+     5.5,
+     7.00012
+    ]
+   ],
+   "toneMuted": -91,
+   "pieces": [
+    [
+     2.044,
+     4.0091540660115115
+    ],
+    [
+     5.5,
+     6.990622920010963
+    ]
+   ]
+  }
+ },
+ {
+  "t": "2026-12-16T19:59:32.828Z",
+  "k": "gaps inside the speech",
+  "v": [
+   [
+    4,
+    5.5
+   ]
+  ]
+ },
+ {
+  "t": "2026-12-16T19:59:32.831Z",
+  "k": "console.log",
+  "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at Object.internalRegisterUsageEvent (http://127.0.0.1:3213/node_"
+ },
+ {
+  "t": "2026-12-16T19:59:32.896Z",
+  "k": "console.log",
+  "v": "[native-video] renderer playback backend: HTML video"
+ },
+ {
+  "t": "2026-12-16T19:59:33.808Z",
+  "k": "console.log",
+  "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at Object.internalRegisterUsageEvent (http://127.0.0.1:3213/node_"
+ },
+ {
+  "t": "2026-12-16T19:59:35.653Z",
+  "k": "worker",
+  "v": "blob:null/66459619-f07a-4591-9711-91902ccd72f9"
+ },
+ {
+  "t": "2026-12-16T19:59:35.656Z",
+  "k": "worker",
+  "v": "blob:null/4587d2ab-654e-4fae-8155-7e58645cb676"
+ },
+ {
+  "t": "2026-12-16T19:59:35.822Z",
+  "k": "console.log",
+  "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at Object.internalRegisterUsageEvent (http://127.0.0.1:3213/node_"
+ },
+ {
+  "t": "2026-12-16T19:59:38.857Z",
+  "k": "worker closed",
+  "v": "blob:null/4587d2ab-654e-4fae-8155-7e58645cb676"
+ },
+ {
+  "t": "2026-12-16T19:59:38.885Z",
+  "k": "worker closed",
+  "v": "blob:null/66459619-f07a-4591-9711-91902ccd72f9"
+ },
+ {
+  "t": "2026-12-16T19:59:38.957Z",
+  "k": "render 2",
+  "v": {
+   "toneOn": -22.1
+  }
+ }
+]

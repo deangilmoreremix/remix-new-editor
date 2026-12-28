@@ -10,3 +10,7 @@
 .vid-error { color: #f87171; font-weight: 600; }
 .vid-player { display: block; width: 100%; border-radius: 10px; background: #000; }
 @media (max-width: 480px) { .vid-field input[type="text"], .vid-field select { max-width: none; } }
+.vid-free { margin: 16px 0; padding: 14px 0 2px; border-top: 1px solid #262626; }
+.vid-free h3 { margin: 0 0 6px; }
+.vid-free .small { font-size: 0.85rem; }
+.vid-now { color: #d9ff00; font-weight: 600; }

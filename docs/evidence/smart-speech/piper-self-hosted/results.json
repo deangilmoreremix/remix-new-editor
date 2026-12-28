@@ -1,0 +1,200 @@
+{
+  "app": "http://127.0.0.1:3281",
+  "runs": [
+    {
+      "run": 1,
+      "seconds": 6.507,
+      "audioSec": 3.264,
+      "runtimeUrls": [
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data"
+      ],
+      "jsdelivrRequests": [
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+      ],
+      "cdnInitiators": [
+        {
+          "url": "ort-wasm-simd-threaded.jsep.mjs",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "script"
+        },
+        {
+          "url": "ort-wasm-simd-threaded.jsep.wasm",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "fetch"
+        }
+      ],
+      "failedRuntime": [],
+      "failedOtherCdn": [],
+      "paid": 0,
+      "requests": 2135
+    },
+    {
+      "run": 2,
+      "seconds": 6.627,
+      "audioSec": 3.264,
+      "runtimeUrls": [
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data"
+      ],
+      "jsdelivrRequests": [
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+      ],
+      "cdnInitiators": [
+        {
+          "url": "ort-wasm-simd-threaded.jsep.mjs",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "script"
+        },
+        {
+          "url": "ort-wasm-simd-threaded.jsep.wasm",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "fetch"
+        }
+      ],
+      "failedRuntime": [],
+      "failedOtherCdn": [],
+      "paid": 0,
+      "requests": 2135
+    },
+    {
+      "run": 3,
+      "seconds": 6.415,
+      "audioSec": 3.424,
+      "runtimeUrls": [
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data"
+      ],
+      "jsdelivrRequests": [
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+      ],
+      "cdnInitiators": [
+        {
+          "url": "ort-wasm-simd-threaded.jsep.mjs",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "script"
+        },
+        {
+          "url": "ort-wasm-simd-threaded.jsep.wasm",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "fetch"
+        }
+      ],
+      "failedRuntime": [],
+      "failedOtherCdn": [],
+      "paid": 0,
+      "requests": 2135
+    },
+    {
+      "run": 4,
+      "seconds": 6.702,
+      "audioSec": 3.264,
+      "runtimeUrls": [
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data"
+      ],
+      "jsdelivrRequests": [
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+      ],
+      "cdnInitiators": [
+        {
+          "url": "ort-wasm-simd-threaded.jsep.mjs",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "script"
+        },
+        {
+          "url": "ort-wasm-simd-threaded.jsep.wasm",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "fetch"
+        }
+      ],
+      "failedRuntime": [],
+      "failedOtherCdn": [],
+      "paid": 0,
+      "requests": 2135
+    },
+    {
+      "run": 5,
+      "seconds": 6.969,
+      "audioSec": 3.296,
+      "runtimeUrls": [
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data?import&url",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.wasm",
+        "http://127.0.0.1:3281/src/lib/editor/ml/vendor/piper/runtime/piper_phonemize.data"
+      ],
+      "jsdelivrRequests": [
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+      ],
+      "cdnInitiators": [
+        {
+          "url": "ort-wasm-simd-threaded.jsep.mjs",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "script"
+        },
+        {
+          "url": "ort-wasm-simd-threaded.jsep.wasm",
+          "frame": "http://127.0.0.1:3281/image?dev=",
+          "workers": [
+            "removeBackgroundWorker.js?worker_file&ty",
+            "piper.worker.js?worker_file&type=module"
+          ],
+          "type": "fetch"
+        }
+      ],
+      "failedRuntime": [],
+      "failedOtherCdn": [],
+      "paid": 0,
+      "requests": 2135
+    }
+  ]
+}

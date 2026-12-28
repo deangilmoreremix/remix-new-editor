@@ -1,20 +1,44 @@
 WEBVTT
 
-00:00:00.500 --> 00:00:09.993
-This is SmartReports, local business audits inside SmartVideo. It opens on your list of audits. This sample workspace has none yet.
+00:00.300 --> 00:04.800
+Enter a business website. Add its name, industry, town and radius to help find nearby competitors. No API keys are needed.
 
-00:00:10.850 --> 00:00:16.397
-Choose New Audit, type the business name, and add the city, state or website if you know them.
+00:05.300 --> 00:09.800
+The audit reads the site's pages, then runs a real browser pass for speed and phone layout. You can cancel at any time.
 
-00:00:22.363 --> 00:00:37.979
-A report covers the Google Business Profile, reviews, competitors, website speed, tech stack and social presence. You can export it as PDF, Word, PowerPoint or Excel. A source without a key is marked unavailable.
+00:10.300 --> 00:14.800
+You get a score out of 100 and a plain-English summary, in eight sections you can jump between.
 
-00:00:38.874 --> 00:00:44.463
-Settings holds the keys for Google and other data sources, and branding for your reports.
+00:15.300 --> 00:19.800
+The business profile lists what was found, where and when. Anything not found is marked not found, never guessed.
 
-00:00:46.365 --> 00:00:54.984
-The free site audit needs no API keys. Enter a business website to get a score and a ranked list of what to fix first.
+00:20.300 --> 00:24.800
+Compare the business with nearby competitors on the measures both sides could read, including page speed and phone layout.
 
-00:00:55.851 --> 00:01:03.019
-Market scan looks at a town, a kind of business and a radius, to show local competitors and gaps on a map.
+00:25.300 --> 00:29.800
+Scores by area, with the fixes to make first and the evidence behind each one.
+
+00:30.300 --> 00:34.800
+Annotated screenshots mark the problems on desktop and on a phone.
+
+00:35.300 --> 00:39.800
+Recommendations are marked as suggestions, with their evidence, impact, effort and a 90 day plan.
+
+00:40.300 --> 00:44.800
+Six reports as web pages, PDF, Word, PowerPoint and Excel, with your agency name and logo on the cover.
+
+00:45.300 --> 00:49.800
+Set your own prices, choose Good, Better and Best packages, and add a return illustration that is labelled hypothetical.
+
+00:50.300 --> 00:54.800
+Make a short video of the audit in your browser. A free browser voice can read the script aloud.
+
+00:55.300 --> 00:59.800
+Market scan shows local competitors, empty areas and an opportunity score from public sources.
+
+01:00.300 --> 01:04.800
+Open the SmartVideo studios with the business filled in. Nothing is created, published or sent for you.
+
+01:05.300 --> 01:09.800
+This is a demonstration from a local test run on a made-up business, Acme Plumbing. It is not a real audit.
 

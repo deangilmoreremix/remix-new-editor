@@ -1,0 +1,22 @@
+{
+  "tag": "B-2GB",
+  "deviceMemoryReportedToPage": 2,
+  "question": [
+    "Translating on this device needs a one-time 120 MB download (OPUS-MT (small, one language pair)). Your text stays on your device. Download now?"
+  ],
+  "status": "",
+  "errors": [
+    "Not translated."
+  ],
+  "modelRequests": [],
+  "hosts": [
+    "127.0.0.1:3225",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ],
+  "paid": []
+}

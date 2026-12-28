@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "et",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.6
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.05,
+      "end": 3.45,
+      "text": "Tere Anna koosolek algab 3 minuti pärast",
+      "words": [
+        {
+          "text": "Tere",
+          "start": 0.05,
+          "end": 0.47
+        },
+        {
+          "text": "Anna",
+          "start": 0.47,
+          "end": 0.93
+        },
+        {
+          "text": "koosolek",
+          "start": 0.93,
+          "end": 1.682
+        },
+        {
+          "text": "algab",
+          "start": 1.682,
+          "end": 2.183
+        },
+        {
+          "text": "3",
+          "start": 2.183,
+          "end": 2.35
+        },
+        {
+          "text": "minuti",
+          "start": 2.35,
+          "end": 2.71
+        },
+        {
+          "text": "pärast",
+          "start": 2.71,
+          "end": 3.45
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.45,
+      "end": 4.49,
+      "text": "Kas oled valmis",
+      "words": [
+        {
+          "text": "Kas",
+          "start": 3.45,
+          "end": 3.59
+        },
+        {
+          "text": "oled",
+          "start": 3.59,
+          "end": 3.87
+        },
+        {
+          "text": "valmis",
+          "start": 3.87,
+          "end": 4.49
+        }
+      ]
+    }
+  ]
+}

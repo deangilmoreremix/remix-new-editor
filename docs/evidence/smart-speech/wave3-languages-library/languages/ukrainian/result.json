@@ -1,0 +1,51 @@
+{
+  "row": "Ukrainian",
+  "language": "uk",
+  "provider": "multi",
+  "voice": "F1",
+  "text": "Привіт, Анно, зустріч почнеться за 3 хвилини. Ти готова?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F1",
+    "language": "uk",
+    "mode": "wasm",
+    "at": 1797506276111
+  },
+  "generatedSec": 9.125,
+  "previewDurationSec": 5.278186,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Привіт Анно зустріч почнеться за 3 хвилини",
+    "Ти готова"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.9,
+    "maxDb": -9.4
+  },
+  "whisper": {
+    "heard": "Привіт, Анно зустріч почнеться за три хвилини. Ти готова!",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ukr",
+    "frames": {
+      "frame-0.png": "Хоиг регзопаїїі2еа мідео ргеміем/ зЗеїесі а мідео ог ітаде о ргеміем/ уоиг бгапаїпд ПРИВІТ АННО ЗУСТРІЧ ПОЧНЕТЬСЯ ЗА З хвилини",
+      "frame-1.png": "Хоиг регзопаїїгеа мідео ргеміем/ зЗеїесі а мідео ог ітаде о ргеміем/ уоиг бгапаїпд ТИ ГОТОВА"
+    },
+    "letterRecall": 0.95
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "row": "Czech",
+  "language": "cs",
+  "provider": "multi",
+  "voice": "M2",
+  "text": "Ahoj Anno, schůzka začíná za 3 minuty. Jsi připravená?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M2",
+    "language": "cs",
+    "mode": "wasm",
+    "at": 1797512365429
+  },
+  "generatedSec": 10.67,
+  "previewDurationSec": 5.52254,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Ahoj Anno schůzka začíná za 3 minuty",
+    "Jsi připravená"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26.6,
+    "maxDb": -4.2
+  },
+  "whisper": {
+    "heard": "Ahoj, ano. Schůzka začíná za 3 minuty. Jsi připravená?",
+    "similarity": 0.98,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ces",
+    "frames": {
+      "frame-0.png": "Your personalized video preview AHOJ ANNO SCHŮZKA ZACINA ZA 3 MINUTY",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding JSI PRIPRAVENA"
+    },
+    "letterRecall": 1
+  }
+}

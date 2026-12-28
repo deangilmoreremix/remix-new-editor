@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "language": "ar",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.75
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.11,
+      "end": 3.21,
+      "text": "مرحبا آنا يبدأ الاجتماع بعد 3 دقائق",
+      "words": [
+        {
+          "text": "مرحبا",
+          "start": 0.11,
+          "end": 0.65
+        },
+        {
+          "text": "آنا",
+          "start": 0.65,
+          "end": 1.11
+        },
+        {
+          "text": "يبدأ",
+          "start": 1.11,
+          "end": 1.39
+        },
+        {
+          "text": "الاجتماع",
+          "start": 1.39,
+          "end": 1.97
+        },
+        {
+          "text": "بعد",
+          "start": 1.97,
+          "end": 2.17
+        },
+        {
+          "text": "3",
+          "start": 2.17,
+          "end": 2.43
+        },
+        {
+          "text": "دقائق",
+          "start": 2.43,
+          "end": 3.21
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.21,
+      "end": 4.1,
+      "text": "هل أنت مستعدة",
+      "words": [
+        {
+          "text": "هل",
+          "start": 3.21,
+          "end": 3.43
+        },
+        {
+          "text": "أنت",
+          "start": 3.43,
+          "end": 3.67
+        },
+        {
+          "text": "مستعدة",
+          "start": 3.67,
+          "end": 4.1
+        }
+      ]
+    }
+  ]
+}

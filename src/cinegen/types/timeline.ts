@@ -58,6 +58,8 @@ export interface Clip {
   blendMode?: string;
   /** [remix] Smart Speech settings (text, provider, voice, per-contact variants) kept next to the generated audio so it can be regenerated */
   tts?: Record<string, unknown>;
+  /** [remix] TLN-030: a locked scene (picture clip) cannot be moved, trimmed or split, and Smart Speech never lengthens it */
+  sceneLocked?: boolean;
   /** [remix] set on clips materialised from a multicam group */
   multicam?: { groupId: string; angleId: string };
   /** [remix] position / scale / rotation (+ tracked path) of the clip in the frame. */

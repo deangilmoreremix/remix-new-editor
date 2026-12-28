@@ -1,0 +1,324 @@
+[
+  {
+    "ms": 6459,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "ms": 7659,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 8657,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 10659,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 12319,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/business-profiles"
+  },
+  {
+    "ms": 12427,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "ms": 12468,
+    "k": "worker",
+    "v": "http://127.0.0.1:3208/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "ms": 12779,
+    "k": "modal open"
+  },
+  {
+    "ms": 14659,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "ms": 16996,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 18399,
+    "k": "language dropdown (Local)",
+    "v": [
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "pt"
+    ]
+  },
+  {
+    "ms": 18419,
+    "k": "voices for the language",
+    "v": [
+      "hf_alpha",
+      "hf_beta",
+      "hm_omega",
+      "hm_psi"
+    ]
+  },
+  {
+    "ms": 18652,
+    "k": "library rows",
+    "v": [
+      {
+        "key": "local:hf_alpha",
+        "text": "Alpha LOCAL Hindi · India · female Runs in your browser · Needs download (117 MB) ▶ Preview ☆ A B Use"
+      },
+      {
+        "key": "local:hf_beta",
+        "text": "Beta LOCAL Hindi · India · female Runs in your browser · Needs download (117 MB) ▶ Preview ☆ A B Use"
+      },
+      {
+        "key": "local:hm_omega",
+        "text": "Omega LOCAL Hindi · India · male Runs in your browser · Needs download (117 MB) ▶ Preview ☆ A B Use"
+      },
+      {
+        "key": "local:hm_psi",
+        "text": "Psi LOCAL Hindi · India · male Runs in your browser · Needs download (117 MB) ▶ Preview ☆ A B Use"
+      }
+    ]
+  },
+  {
+    "ms": 19627,
+    "k": "use button",
+    "v": {
+      "disabled": false,
+      "box": {
+        "x": 1123.59375,
+        "y": 527.25,
+        "width": 58.40625,
+        "height": 39.5,
+        "top": 527.25,
+        "right": 1182,
+        "bottom": 566.75,
+        "left": 1123.59375
+      },
+      "rows": 4
+    }
+  },
+  {
+    "ms": 19993,
+    "k": "dialog (accepted)",
+    "v": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "ms": 20314,
+    "k": "dialog (accepted)",
+    "v": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "ms": 21347,
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "ms": 25523,
+    "k": "worker",
+    "v": "http://127.0.0.1:3208/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module"
+  },
+  {
+    "ms": 43767,
+    "k": "dispatch log",
+    "v": [
+      {
+        "provider": "local",
+        "voice": "hf_alpha",
+        "language": "hi",
+        "mode": "wasm",
+        "at": 1797445546362
+      }
+    ]
+  },
+  {
+    "ms": 44145,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "ms": 56928,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "ms": 57090,
+    "k": "dialog (accepted)",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "ms": 57135,
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/8ff46ef8142d14efb889cd97ade3a657efb78c1f/Speech.wav' violates the following Content Security"
+  },
+  {
+    "ms": 58995,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 59003,
+    "k": "approved"
+  },
+  {
+    "ms": 59551,
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "ms": 59844,
+    "k": "render started"
+  },
+  {
+    "ms": 60101,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3208/102fa39e-4e91-4e61-aa74-4bbc28068107"
+  },
+  {
+    "ms": 60365,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3208/2de30469-4eb6-47d3-8158-a6e0cc3321e1"
+  },
+  {
+    "ms": 61860,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 64713,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3208/2de30469-4eb6-47d3-8158-a6e0cc3321e1"
+  },
+  {
+    "ms": 64723,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3208/102fa39e-4e91-4e61-aa74-4bbc28068107"
+  },
+  {
+    "ms": 64788,
+    "k": "downloaded",
+    "v": {
+      "bytes": 283100,
+      "renderSeconds": 4.943
+    }
+  },
+  {
+    "ms": 70929,
+    "k": "whisper on the MP4",
+    "v": {
+      "lang": "hf_alpha__hi",
+      "similarity": 0.83,
+      "expected": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+      "heard": "नमस्ते एलेक्स यह वीडियो सिर्प आपके और आबी सी रूपिंक के लिए बनाया गया है.",
+      "id": "hf_alpha"
+    }
+  },
+  {
+    "ms": 70933,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3208/src/features/personalizati"
+  },
+  {
+    "ms": 70933,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3208/src/features/personalizati"
+  },
+  {
+    "ms": 70933,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3208/api/personalization/project"
+  },
+  {
+    "ms": 70934,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3208/src/features/personalizati"
+  },
+  {
+    "ms": 70935,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3208/src/features/personalization/shared/personalizat"
+  },
+  {
+    "ms": 70944,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3208/src/lib/editor/ml/kokoroPhonemizer.worker.js?wor"
+  },
+  {
+    "ms": 70948,
+    "k": "events",
+    "v": [
+      {
+        "ms": 12671,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json"
+      },
+      {
+        "ms": 12970,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config."
+      },
+      {
+        "ms": 12992,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json"
+      },
+      {
+        "ms": 13048,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json?%2Fstudi"
+      },
+      {
+        "ms": 13075,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/onnx/model.onnx"
+      },
+      {
+        "ms": 19992,
+        "kind": "dialog",
+        "message": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+      },
+      {
+        "ms": 20314,
+        "kind": "dialog",
+        "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+      },
+      {
+        "ms": 20885,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json"
+      },
+      {
+        "ms": 20886,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json"
+      },
+      {
+        "ms": 21255,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/config.json?%2F"
+      },
+      {
+        "ms": 21331,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer_confi"
+      },
+      {
+        "ms": 21351,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx"
+      }
+    ]
+  }
+]

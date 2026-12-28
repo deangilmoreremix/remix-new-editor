@@ -1,0 +1,93 @@
+[
+  {
+    "t": "2026-12-16T17:13:51.828Z",
+    "k": "voices offered to the de line",
+    "v": [
+      "piper:de_DE-mls-medium",
+      "piper:de_DE-thorsten-high",
+      "piper:de_DE-thorsten-medium",
+      "piper:de_DE-thorsten_emotional-medium",
+      "multi:F1",
+      "multi:F2",
+      "multi:F3",
+      "multi:F4",
+      "multi:F5",
+      "multi:M1",
+      "multi:M2",
+      "multi:M3",
+      "multi:M4",
+      "multi:M5"
+    ]
+  },
+  {
+    "t": "2026-12-16T17:13:51.930Z",
+    "k": "voices offered to the hi line",
+    "v": [
+      "multi:F1",
+      "multi:F2",
+      "multi:F3",
+      "multi:F4",
+      "multi:F5",
+      "multi:M1",
+      "multi:M2",
+      "multi:M3",
+      "multi:M4",
+      "multi:M5"
+    ]
+  },
+  {
+    "t": "2026-12-16T17:13:52.259Z",
+    "k": "dialog",
+    "v": "The multilingual voice needs a one-time 398 MB download (Supertonic 3, OpenRAIL-M licence) to this b"
+  },
+  {
+    "t": "2026-12-16T17:14:14.346Z",
+    "k": "engine calls",
+    "v": [
+      {
+        "provider": "multi",
+        "voice": "M2",
+        "language": "de",
+        "mode": "wasm",
+        "at": 1797441232224
+      },
+      {
+        "provider": "multi",
+        "voice": "F3",
+        "language": "hi",
+        "mode": "wasm",
+        "at": 1797441247049
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T17:14:17.976Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T17:14:32.955Z",
+    "k": "exported",
+    "v": {
+      "video": "h264",
+      "audio": "aac",
+      "duration": 20.501333,
+      "mean": -28.5,
+      "max": -4.3
+    }
+  },
+  {
+    "t": "2026-12-16T17:14:33.149Z",
+    "k": "sound spans in the exported audio",
+    "v": [
+      [
+        0,
+        4.12369
+      ],
+      [
+        15.9739,
+        20.501333
+      ]
+    ]
+  }
+]

@@ -1,0 +1,1343 @@
+{
+  "baseline": [
+    {
+      "id": "qa-listen-audio_my0ek1kg_hbk5o",
+      "status": "not-checked",
+      "text": "– Voiceover: heard by an independent listener. Not checked. Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed. Listen and compare with the script. LISTEN AND CHECK"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1925 requests this session; none to a paid AI service."
+    }
+  ],
+  "afterListen": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1926 requests this session; none to a paid AI service."
+    }
+  ],
+  "captionBoundsBroken": [
+    {
+      "id": "qa-captionBounds",
+      "status": "fail",
+      "text": "✕ Captions inside the video. 1 caption run past the end of the video. Cut the captions to the video, or let the video run longer. CUT CAPTIONS TO THE VIDEO"
+    },
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-drift-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start +0.00 s and end +94.08 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1926 requests this session; none to a paid AI service."
+    }
+  ],
+  "captionBoundsFixed": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-drift-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start +0.00 s and end +3.08 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 8.00 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1927 requests this session; none to a paid AI service."
+    }
+  ],
+  "captionTextBroken": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-captionText",
+      "status": "warn",
+      "text": "! Voiceover: Captions match the spoken line. 31% of the spoken words appear in the captions. Regenerate the captions from the current line. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-drift-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start +0.00 s and end +3.08 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 8.00 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1928 requests this session; none to a paid AI service."
+    }
+  ],
+  "captionTextFixed": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1929 requests this session; none to a paid AI service."
+    }
+  ],
+  "driftBroken": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-drift-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start -1.50 s and end -1.50 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 4.92 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1930 requests this session; none to a paid AI service."
+    }
+  ],
+  "cuesRowApplicable": false,
+  "driftFixed": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1931 requests this session; none to a paid AI service."
+    }
+  ],
+  "overflowBroken": [
+    {
+      "id": "qa-window-audio_my0ek1kg_hbk5o",
+      "status": "fail",
+      "text": "✕ Voiceover: inside the video. It runs to 6.63 s but the video ends at 2.00 s. Let the video run longer, or shorten the line. EXTEND THE VIDEO TO 6.83 S"
+    },
+    {
+      "id": "qa-captionBounds",
+      "status": "fail",
+      "text": "✕ Captions inside the video. 3 captions run past the end of the video. Cut the captions to the video, or let the video run longer. CUT CAPTIONS TO THE VIDEO"
+    },
+    {
+      "id": "qa-overflow",
+      "status": "fail",
+      "text": "✕ Voiceover: Speech fits its scene. The speech ends at 6.42 s but the scene ends at 2.00 s. Shorten the line, speed it up a little, or allow the video to run longer. EXTEND THE VIDEO"
+    },
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1932 requests this session; none to a paid AI service."
+    }
+  ],
+  "overflowFixed": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. Fewer than two voiceovers."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 6.42 s of 6.83 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover: Speech fits its scene. Ends at 6.42 s of 6.83 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1933 requests this session; none to a paid AI service."
+    }
+  ],
+  "clipBroken": [
+    {
+      "id": "qa-clip-audio_my0el3i2_pa6ag",
+      "status": "warn",
+      "text": "! Voiceover 2: not clipped. 84.35% of the samples are at full scale. Lower its volume. LOWER THE VOLUME"
+    },
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover 1: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; a"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover 1: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. No two voiceovers play at the same time."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover 1: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover 1: Speech fits its scene. Ends at 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover 1: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1934 requests this session; none to a paid AI service."
+    }
+  ],
+  "clipFixed": [
+    {
+      "id": "qa-say-business-audio_my0ek1kg_hbk5o",
+      "status": "warn",
+      "text": "! Voiceover 1: Says the business name. the recogniser did not hear \"Acme Dental\" (it heard \"Hi Sarah, welcome to Accadental, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; a"
+    },
+    {
+      "id": "qa-heard-missing-audio_my0ek1kg_hbk5o",
+      "status": "review",
+      "text": "? Voiceover 1: No words missing. 2 words in the script were not heard: \"acme dental\". Listen to the line; speak it again if words are skipped. OPEN SMART SPEECH"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": "Personalization filled in. No {{tokens}} in 11 texts (overlays, scripts, captions)."
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": "Pictures are present. No picture layers are shown in this video."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: not silent. Level 0.139 (RMS), peak 0.85."
+    },
+    {
+      "id": "qa-pass-silent-audio_my0el3i2_pa6ag",
+      "status": "pass",
+      "text": "Voiceover 2: not silent. Level 0.944 (RMS), peak 1.00."
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": "No overlapping narration. No two voiceovers play at the same time."
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": "Captions inside the video. 3 captions end by 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Heard by an independent listener. The recogniser matched 86% of the words in the script (12 of 14)."
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: No unexpected words. One extra word (\"accadental\"), within what the recogniser mishears."
+    },
+    {
+      "id": "qa-pass-say-price-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-offer-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Says the offer. \"Teeth whitening for $50\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-say-cta-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Says the call to action. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "qa-pass-heard-language-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: Spoken in the right language. The words heard look like en."
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": "Voiceover 1: Word timing is measured. Source: transcribed, confidence 0.82."
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": "Voiceover 1: Speech fits its scene. Ends at 6.42 s of 8.00 s."
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": "Voiceover 1: Captions match the spoken line. 100% of the spoken words appear in the captions."
+    },
+    {
+      "id": "qa-pass-drift-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: captions follow the speech. Within 0.00 s of the spoken words (transcribed timing)."
+    },
+    {
+      "id": "qa-pass-lang-audio_my0ek1kg_hbk5o",
+      "status": "pass",
+      "text": "Voiceover 1: written in English. The script uses the writing system of English."
+    },
+    {
+      "id": "qa-pass-paid",
+      "status": "pass",
+      "text": "No paid AI used. 1935 requests this session; none to a paid AI service."
+    }
+  ],
+  "exportQa": [
+    {
+      "id": "export-qa-exportHeard",
+      "status": "not-checked",
+      "text": "– Spoken words in the finished video. Not checked. Nobody has listened to the finished file yet, so the spoken name, business, price, web address and call to action in it are not confirmed. Listen to the exported file and compare it with the script. LISTEN AND"
+    },
+    {
+      "id": "export-qa-pass-container",
+      "status": "pass",
+      "text": "File can be opened. WebM read back, 8.01 s."
+    },
+    {
+      "id": "export-qa-pass-videoStream",
+      "status": "pass",
+      "text": "Video stream present. vp9, 8.00 s."
+    },
+    {
+      "id": "export-qa-pass-audioStream",
+      "status": "pass",
+      "text": "Audio stream present. opus, 8.01 s."
+    },
+    {
+      "id": "export-qa-pass-duration",
+      "status": "pass",
+      "text": "Length matches the plan. 8.01 s vs 8.00 s."
+    },
+    {
+      "id": "export-qa-pass-previewDuration",
+      "status": "pass",
+      "text": "Same length as the preview. Preview 8.00 s, file 8.01 s."
+    },
+    {
+      "id": "export-qa-pass-drift",
+      "status": "pass",
+      "text": "Audio and video stay in step. 0.013 s apart."
+    },
+    {
+      "id": "export-qa-pass-blackFrames",
+      "status": "pass",
+      "text": "No black frames. Start, middle and end have picture (brightness 15 / 19 / 211)."
+    },
+    {
+      "id": "export-qa-pass-playable",
+      "status": "pass",
+      "text": "Plays back. Decoded 3 pictures and the sound from the file."
+    },
+    {
+      "id": "export-qa-pass-exportSilent",
+      "status": "pass",
+      "text": "Audio is not silent. Level 0.111 (RMS), 41% silent windows."
+    },
+    {
+      "id": "export-qa-pass-exportClip",
+      "status": "pass",
+      "text": "Audio is not clipped. Peak 0.84."
+    }
+  ],
+  "ffprobe": {
+    "v": "vp9",
+    "a": "opus",
+    "duration": 8.02,
+    "mean": -19.1,
+    "max": -1.5
+  },
+  "dialogs": [
+    "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your dev",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi",
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3225",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

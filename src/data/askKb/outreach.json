@@ -89,6 +89,8 @@
     "Keep my face in the frame (Look tool) and Eye contact in your recording (Browser check): both run a face model in your browser, nothing is uploaded.",
     "Presenter check (Browser check tool): looks at your recording in your browser and reports your face (how long it was in view, head tilt and direction, smile, blinks, more than one person), your hands (a timeline of when they are in view or cut off, how much they move, with Relaxed, Normal and Strict limits, and moments you pointed with an Add an arrow here button) and your posture (shoulder level and position). It also ranks the best thumbnail moments and offers Follow my face.",
     "Follow my face: the crop glides to keep you in a tall or square picture as you move, optionally keeping your hands in and zooming in when you sit back. Thumbnails can be cropped around your face from a moment the check liked.",
+    "Eye-contact coaching while recording (optional, off until you turn it on, then remembered): in the recorder's Presenter help, 'Coach my eye contact (estimated)' shows a small live indicator (looking at the camera, away, down or reading) with a marker for where your eyes point relative to the lens, warns after a few seconds away (never during a blink, with a cool-down between warnings), and offers one-click teleprompter changes (script to the top, narrower, smaller font). Sensitivity: Relaxed, Standard or Strict. 'Calibrate' asks you to look at the lens for 3 seconds and fits the limits to you; 'Reset calibration' clears it. It runs on your computer, never appears in the recording, and the coaching only measures and advises: it does not change your video.",
+    "Eye contact correction (experimental, off by default): in the recorder's Effects panel, a separate switch makes a small adjustment to how your eyes look in the recording. It only nudges each iris a little toward the middle of the eye when you are looking just off the lens, fades out on blinks, head turns and large look-aways (it does not work as an automatic correction for those), and leaves everything outside the eyes untouched. Turning it on asks first, every time, and it is never remembered as on. There is a Strength slider, a Hold to see original button (preview only) and a status line. The change is recorded into the video, so viewers may not be told unless you tell them. It uses the same on-device face model as the coaching, downloaded only after you agree, and uses no credits. Not verified on real faces, so check the result before you send.",
     "Presenter help while recording (optional, off until you turn it on): live coaching hints when your face leaves the picture or the camera is badly placed, and hand-gesture controls with a hold bar. Open palm pauses or resumes, Thumbs up marks a good moment, Thumbs down marks a moment to cut, Closed fist stops, Victory starts a countdown, a finger pointing up moves the teleprompter on, and I love you is yours to set. A gesture only counts after you hold it for about a second (a bit over two for Stop). Marks appear in the Cut tool.",
     "Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only.",
     "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them.",
@@ -112,13 +114,13 @@
     "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
     "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labeled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected",
     "Recovery: pieces of a recording are kept in this browser while you record, so after a refresh or crash the Videos page and Record step offer \"Recover unfinished recording\" (with its length and size) or Discard. A recording stops safely, keeping what was recorded, when the browser runs low on storage.\n\nA speech-model download that did not finish is shown under \"Speech model on this device\" with Start over. A failed or canceled edit export keeps its settings and offers Retry (as WebM when the browser cannot make MP4). Stop always lets you start the export again.\n\nDownload edited video only offers the video of the campaign and recording that is open.",
-    "Email kit: nine branded email templates, copy HTML, .html download and a mail-merge file, with no sending from our servers",
-    "Domain health check (SPF, DKIM, DMARC, MX, website certificate, RDAP registration) and contact data quality check",
-    "Free AI (on this device) section for drafts, voiceover and captions in your browser",
     "Recorder microphone gain (-12 to +12 dB) with a limiter, and a Test my microphone that plays your original sound next to the cleaned-up one",
     "Teleprompter script position (top, middle, bottom) and {{firstname}} / {{company}} filled in from a chosen prospect while you read; the presenter's shape, place, zoom and brightness are remembered",
     "Only one recording at a time across tabs; an interrupted take is saved at once when the page is hidden, frozen or closed; Download uses the Save dialog where the browser has one",
-    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button"
+    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button",
+    "Name card and greeting cover (Voice step, no lip-sync, off by default): show each prospect's first name on a lower-third strap while the AI greeting plays, and optionally cover the presenter for those seconds with a held still of the recording (the best frame of the first 2.5 seconds when you agree to the face model) or the prospect's own picture on a plain dark card (the picture cover shows a picture, not the name: the name appears only if the Name card is also on), plus an optional 'AI-personalized greeting' caption. With a website background the picture cover also covers the camera bubble for those seconds. A prospect without a first name gets no card.",
+    "Record the name yourself (Voice step): a short 'Hi Jane,' clip per prospect in your own voice and on camera, up to 8 seconds, using the studio's recorder. It plays at the start of that prospect's video instead of the AI voice; nothing is generated or lip-synced.",
+    "Greeting vs mouth check (Record step > Checks, inside the eye-contact card): on request it reads only the opening of your recording and estimates whether the greeting would play over a moving mouth, with safe options (name card, cover, record the name yourself; the paid lip-sync is information only)."
   ],
   "featureExplanations": [
     {
@@ -214,10 +216,10 @@
     },
     {
       "feature": "Camera effects",
-      "explanation": "In the recorder's Camera or Both mode, click Effects. Background: None, Blur (with Blur amount), Office, Studio, Gradient or Upload image. Touch-up softens your skin; Mirror flips the camera. The preview shows the effect and it is recorded into the video, so AI intros made from it keep it.",
+      "explanation": "In the recorder's Camera or Both mode, click Effects. Background: None, Blur (with Blur amount), Office, Studio, Gradient or Upload image. Touch-up softens your skin; Mirror flips the camera. Eye contact correction (experimental, small adjustments only) is a separate switch that asks before it turns on. The preview shows the effect and it is recorded into the video, so AI intros made from it keep it.",
       "whyToUse": "Hide a messy room or look more polished.",
       "inputRequired": "A camera.",
-      "restrictions": "Runs on your device; slower computers may lower the frame rate. The person cut-out is automatic and can miss fine edges."
+      "restrictions": "Runs on your device; slower computers may lower the frame rate. The person cut-out is automatic and can miss fine edges. The experimental Eye contact correction switch at the bottom of the panel makes small adjustments only: it asks first every time, is never remembered as on, and is baked into the take."
     },
     {
       "feature": "Script and teleprompter",
@@ -270,7 +272,7 @@
     },
     {
       "feature": "Editor tools",
-      "explanation": "On the Record step, click the scissors icon. The editor has these tabs.\n\nCut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions. Look: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame). Audio: waveform, volume, Make it louder (FFmpeg loudness), background music and sound effects. Music has volume, start, trim, fades, repeat and ducking (it dips under your voice, 35% by default for new music). The music dips where captions say you speak, or else where the pauses in your voice are, even after you trim or cut the recording; if the pauses cannot be read, a notice says ducking is unavailable and the music stays at full level. The free sound library searches Openverse and Wikimedia Commons for sound effects, music and ambient sound, shows each sound's licence and credit, and offers only CC0, public domain and CC BY (CC BY-SA is a switch you turn on; non-commercial, no-derivatives and unknown licences are never offered). Sounds made on this computer (whooshes, pops, risers, stingers, short music beds) are original and need no credit. You can also upload your own file and say where it came from. Copy credits gives the attribution text for the description. Captions: burned-in captions in 5 styles, plus .srt and .vtt downloads.\n\nText & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).\n\nThe video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.",
+      "explanation": "On the Record step, click the scissors icon. The editor has these tabs.\n\nCut: trim, cut sections, add a clip before or after, Remove silences (keeps the greeting pause at the start) and transitions.\n\nLook: shape (Same as recording, Landscape 16:9, Square 1:1, Portrait 4:5, Vertical 9:16), rotate, flip, zoom, brightness, contrast, saturation, warmth and vignette. Background: blur, a picture or a solid color behind you (MediaPipe, frame by frame).\n\nAudio: waveform, volume, Make it louder (FFmpeg loudness), background music and sound effects. Music has volume, start, trim, fades, repeat and ducking (it dips under your voice, 35% by default for new music). The music dips where captions say you speak, or else where the pauses in your voice are, even after you trim or cut the recording. If the pauses cannot be read, a notice says ducking is unavailable and the music stays at full level.\n\nThe free sound library searches Openverse and Wikimedia Commons for sound effects, music and ambient sound. It shows each sound's licence and credit, and offers only CC0, public domain and CC BY (CC BY-SA is a switch you turn on; non-commercial, no-derivatives and unknown licences are never offered).\n\nSounds made on this computer (whooshes, pops, risers, stingers, short music beds) are original and need no credit. You can also upload your own file and say where it came from. Copy credits gives the attribution text for the description.\n\nCaptions: burned-in captions in 5 styles, plus .srt and .vtt downloads.\n\nText & graphics: text, name and title, logo or picture (optionally with its background removed by BG0, in your browser), animated stickers, and Saved presets. B-roll: a clip, a picture, or each prospect's own website, full screen or in a corner. Chapters: made from your captions and shown under the video. Export: Device presets (Light, Balanced, Best quality) and File size (Small file, Standard, High quality).\n\nThe video area plays your edits live. Apply edits renders them from your original recording into a new video. New text, logos and stickers are placed where they cover nothing else, and a card warns you if something overlaps.",
       "whyToUse": "Polish one recording before it becomes hundreds of personal videos, with free tools that run in your browser."
     },
     {
@@ -334,7 +336,7 @@
     },
     {
       "feature": "Welcome questions and Your first video",
-      "explanation": "The first time you open Video Outreach, a full-screen welcome asks one question per screen. It has a progress bar, Back and Skip. The first question is what to do first (\"Record personal videos\" or \"Dynamic videos\", plus \"Not sure? Learn it in the SmartVideo Academy\"). The second is who else on your team might use SmartVideo (Just myself, 2-5, 6-25, 25+ team members or My agency clients). The third is how many videos you expect to send per month (Just a few, 100+, 1,000+, 5,000+, 10,000+ or Not sure). The fourth is where you work (Company name, Website, Job title). The fifth is how you heard about SmartVideo (a list or \"Something else…\").\n\nA last step, \"Find My Brand\", reads your website for logo, colors and images. Press \"Save my Brand Kit and finish\", \"Review it in Find My Brand\", or Skip. Answers are saved to your account, and leaving half-way resumes at the same question.\n\nThen \"Your first video\" makes a personalized sample for you as the first prospect. Check your first name, company and website, and click \"Make my video\". Watch the steps: capture your website, add your name to the voice, render your video and build your landing page. Then watch it or open it on your landing page. \"Make one for my prospects\" opens Create Dynamic Videos, and \"Do this later\" skips it.",
+      "explanation": "The first time you open Video Outreach, a full-screen welcome asks one question per screen. It has a progress bar, Back and Skip.\n\nThe first question is what to do first (\"Record personal videos\" or \"Dynamic videos\", plus \"Not sure? Learn it in the SmartVideo Academy\"). The second is who else on your team might use SmartVideo (Just myself, 2-5, 6-25, 25+ team members or My agency clients). The third is how many videos you expect to send per month (Just a few, 100+, 1,000+, 5,000+, 10,000+ or Not sure). The fourth is where you work (Company name, Website, Job title). The fifth is how you heard about SmartVideo (a list or \"Something else…\").\n\nA last step, \"Find My Brand\", reads your website for logo, colors and images. Press \"Save my Brand Kit and finish\", \"Review it in Find My Brand\", or Skip. Answers are saved to your account, and leaving half-way resumes at the same question.\n\nThen \"Your first video\" makes a personalized sample for you as the first prospect. Check your first name, company and website, and click \"Make my video\". Watch the steps: capture your website, add your name to the voice, render your video and build your landing page. Then watch it or open it on your landing page. \"Make one for my prospects\" opens Create Dynamic Videos, and \"Do this later\" skips it.",
       "whyToUse": "Get set up with your own company details and see a finished personalized video before you record anything.",
       "inputRequired": "Your answers (where you work cannot be skipped)",
       "restrictions": "Shown once; making the first video takes about 2 minutes and uses one short speech request on your MuAPI key."
@@ -453,10 +455,10 @@
     },
     {
       "feature": "Browser check",
-      "explanation": "The Browser check tool in the editor's top bar has four parts. 'Before you record' lists Secure page, Camera and microphone support, Video format, Camera and microphone found, Camera permission, Microphone permission, Space for the recording, Battery and Connection. Each is marked Ready, Check or Fix first with one sentence on what to do.\n\n'Sound check of your recording' has 'Check the sound' (then 'Check again') and gives 'N out of 100' with Good, Could be better or Needs work, notes, and 'Voice about N dB, background about N dB, N% distorted'.\n\n'Eye contact in your recording' has 'Check eye contact' (then 'Check again'). It looks at 12 frames in your browser. It says how often you looked toward the camera, as 'N% toward the camera' with Good, Could be better or Needs work. It also shows the stretches where you looked away, and a note that it is an estimate.\n\nIt says 'Not sure' when your face is not clear in enough frames. 'What this browser can do' lists each feature (recording, media, on-device AI, sharing, notifications, storage, device) as Ready, Needs permission, Not available or Unknown.",
+      "explanation": "The Browser check tool in the editor's top bar has four parts. 'Before you record' lists Secure page, Camera and microphone support, Video format, Camera and microphone found, Camera permission, Microphone permission, Space for the recording, Battery and Connection. Each is marked Ready, Check or Fix first with one sentence on what to do.\n\n'Sound check of your recording' has 'Check the sound' (then 'Check again') and gives 'N out of 100' with Good, Could be better or Needs work, notes, and 'Voice about N dB, background about N dB, N% distorted'.\n\n'Eye contact in your recording' has 'Check eye contact' (then 'Check again'). It reads your recording several times a second in your browser and ESTIMATES how often you looked toward the camera, away, down or at a script, as 'N% toward the camera (estimated)' with Good, Could be better or Needs work. You also get a Consistency score out of 100 (100 minus up to 40 for how much of the time you were not at the camera, 35 for the longest unbroken stretch and 25 for how often it happened), a timeline, and a list of parts to improve; select one to jump the preview to that moment. Blinks are ignored, eyes shut for longer are left out, and the report says how much of the video your eyes were clear in. A Sensitivity menu (Relaxed, Standard, Strict) re-reads the same frames, and buttons can set the teleprompter for your next take (script at the top, narrower, smaller). It measures and coaches; it does NOT correct your eye contact or change your video.\n\nIt says 'Not sure' when your face is not clear in enough of the video. 'What this browser can do' lists each feature (recording, media, on-device AI, sharing, notifications, storage, device) as Ready, Needs permission, Not available or Unknown.",
       "whyToUse": "Find out before you record that the camera, microphone, space and browser are fine, and whether the sound is good enough.",
       "inputRequired": "A recording with sound for the sound check, and a recording showing your face for the eye contact check.",
-      "restrictions": "Nothing is requested, opened or uploaded by these checks. Check the sound says 'There is no sound in this recording to check.' for silent videos. It is a guide only: it does not predict replies. Eye contact is an estimate from a few frames, not a judgment: reading a script naturally looks away briefly. The first check downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device."
+      "restrictions": "Nothing is requested, opened or uploaded by these checks. Check the sound says 'There is no sound in this recording to check.' for silent videos. It is a guide only: it does not predict replies. Eye contact is an estimate from a webcam picture, not a judgment, and the limits were not calibrated on a study of real faces: reading a script naturally looks away briefly. The first check downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device."
     },
     {
       "feature": "Transcript search and speech model",
@@ -513,7 +515,7 @@
     },
     {
       "feature": "Keep my face in the frame",
-      "explanation": "On the editor's Look tool, after you choose a Shape other than 'Same as recording', 'Keep my face in the frame' finds your face in 12 frames of the recording, in your browser, and moves the crop so your face is in the middle of a tall, square or wide frame instead of the middle of the picture being cut through. It says how many frames your face was found in. 'Find my face again' repeats it, and 'Centre crop instead' goes back to the plain middle crop. The picture is shown whole, scaled up to fill the frame and moved, never past its own edge, so no empty bars appear. Zoom, flip and the other look settings still apply.",
+      "explanation": "On the editor's Look tool, after you choose a Shape other than 'Same as recording', 'Keep my face in the frame' finds your face in 12 frames of the recording, in your browser. It moves the crop so your face is in the middle of a tall, square or wide frame instead of the middle of the picture being cut through. It says how many frames your face was found in. 'Find my face again' repeats it, and 'Centre crop instead' goes back to the plain middle crop. The picture is shown whole, scaled up to fill the frame and moved, never past its own edge, so no empty bars appear. Zoom, flip and the other look settings still apply.",
       "whyToUse": "A recording where you sit to one side does not lose your face when you post it as Portrait 4:5, Vertical 9:16 or Square.",
       "inputRequired": "A recording that shows your face, and a Shape other than 'Same as recording'.",
       "restrictions": "One position for the whole video, not a moving track: if you walk across the frame it will not follow you. It does nothing when the face is found in too few frames (then the middle crop stays and it says so), when the picture is rotated, or for the 'Same as recording' shape. An intro or outro clip you added is not moved. The first use downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device."
@@ -543,7 +545,7 @@
     },
     {
       "feature": "Finishing touches",
-      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
+      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders and fades. It also has Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
       "whyToUse": "Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything."
     },
     {
@@ -596,37 +598,30 @@
       "explanation": "While you record, each few seconds of the take is also saved in this browser (IndexedDB, this device only).\n\nIf the page is refreshed or the browser crashes, the Videos page and the Record step show 'Unfinished recording found' with its length and size: Recover unfinished recording puts it in as your campaign video, Discard deletes it. A finished take that you use or throw away leaves nothing behind.\n\nBefore recording starts the studio checks how much storage the browser has left; if it is almost full the recording is not started, and if it runs out during a take the take stops and keeps what was recorded.\n\nA speech-model download that was canceled or cut off is listed under 'Speech model on this device' with Start over; making captions again carries on with the files already stored.\n\nIf rendering your edits fails or is canceled, your edit settings stay and Retry export repeats it without re-recording; if the browser cannot make MP4, Retry as WebM renders a WebM video."
     },
     {
-      "feature": "Email kit",
-      "explanation": "Tabs: 'Email templates', 'Domain health' and 'Contact data quality'. Templates are Personalized business intro, Sales outreach, Follow-up sequence (4 steps), Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence (5 steps), Appointment booking and Marketing proposal follow-up. Under 'Brand and sample contact' set business name, logo URL, background color, footer, sample first name and company, thumbnail URL and your name; the preview updates. Copy the HTML or use 'Download .html' or the mail-merge file.",
-      "whyToUse": "Send a personal-looking email around your video without building one by hand.",
-      "inputRequired": "Your brand details and a sample contact.",
-      "restrictions": "Nothing here sends mail from our servers: paste the finished email or the mail-merge file into your own email tool. Multi-step sequences list the delay in days between steps for you to schedule yourself."
-    },
-    {
-      "feature": "Domain health check",
-      "explanation": "Enter your sending domain on the 'Domain health' tab. It checks SPF, DKIM, DMARC and MX records, the website certificate and the domain registration (RDAP) and lists what to fix.",
-      "whyToUse": "Catch setup gaps before sending a campaign.",
-      "inputRequired": "A domain name; you must be signed in.",
-      "restrictions": "It reports readiness from public settings. It cannot say whether mail will reach the inbox or the spam folder. DKIM can only be confirmed for the selectors it tries."
-    },
-    {
-      "feature": "Contact data quality",
-      "explanation": "Paste email addresses (separated by spaces, commas or new lines) on the 'Contact data quality' tab to see invalid, duplicate or risky entries.",
-      "whyToUse": "Clean a list before you send.",
-      "inputRequired": "Pasted email addresses.",
-      "restrictions": "It checks the format and patterns only; it does not confirm that a mailbox exists."
-    },
-    {
-      "feature": "Free AI (on this device)",
-      "explanation": "The same on-device section as in the Personalizer: drafts, voiceover and captions in your browser, after you agree to a small model download; without it, built-in rules are used.",
-      "whyToUse": "Draft email copy and captions without a hosted AI.",
-      "inputRequired": "A device able to run the model, for model-based output.",
-      "restrictions": "Drafts need review. Falls back to built-in rules if the model cannot run."
-    },
-    {
       "feature": "Recording and editing extras",
       "explanation": "In the recorder's Settings, Microphone gain turns a quiet microphone up (a limiter stops loud moments clipping). Test my microphone records you twice at once and plays the original next to the version with your switches on. In the Script panel choose where the script sits and, if it uses {{firstname}} or {{company}}, pick which prospect fills it in while you read.\n\nOnly one recording runs at a time across your tabs. This needs a browser with Web Locks, such as Chrome or Edge; without it each tab can record. If the page is hidden or closed mid-take, what is recorded so far is saved for recovery. A Screen + Camera take that was interrupted is recovered as the combined recording, and only one window can recover or discard a given unfinished take.\n\nThe presenter window's shape and place are remembered per studio.\n\nIn the editor, Undo and Redo step through your edits (the recording is never changed). Audio > Voiceovers places a recorded file or a typed line spoken by the free local voice at the playhead. When parts are re-ordered or a freeze frame is added, the voiceover is mixed in after that step so it plays in one piece. Cut > Video details shows the codec, size and frame rate. The Export tab sets format (MP4 or WebM), 720p or 1080p and 24, 30 or 60 frames a second, with a size estimate and storage warnings.\n\nDownload edited video saves the result to your device.",
       "whyToUse": "Get a clean, correctly-sized video without leaving the browser or paying for AI credits."
+    },
+    {
+      "feature": "Name card and greeting cover",
+      "explanation": "Voice step, under Lip sync. Name card: turn it on to show {{firstname}} (and optionally the company) on a lower-third while the greeting plays; pick the style and position. While the greeting plays: Nothing, Hold a still of the presenter, or Show their picture (logo, product, service or location from the research card). Optional caption 'AI-personalized greeting'. The picture cover shows the dark card and the approved picture only (a prospect without an approved picture sees just the dark card); to show the name as well, turn the Name card on.\n\nThe cover and the card last as long as that prospect's own greeting, never past the recording or past the moment you start talking. For 'hold a still', the still is the best frame of the first 2.5 seconds (a face, closed mouth, open eyes) if you agree to the face model download (the same one question as the eye-contact check; it runs on this computer); otherwise the frame at 0.1 seconds. Your recording is never changed: the cover and the card are extra clips, so the preview, the export and the Video Page show the same. With a website background the presenter is the camera bubble; the picture cover is drawn above it, so the bubble is hidden for the whole window.\n\nWith the paid lip-sync on, the cover is not used (the card still is). A prospect whose own recorded name clip plays gets no cover and no caption.",
+      "whenToUse": "When the AI voice says each prospect's name over your moving mouth and you would rather hide the mouth for those seconds than lip-sync it.",
+      "inputRequired": "A recording, a greeting with a name in it and a voice (Voice step). Pictures only if you choose the picture cover.",
+      "restrictions": "It covers; it does not match the mouth. Not used with the paid lip-sync. A held still needs the recording to fill the frame (not with a website background; use the picture cover there)."
+    },
+    {
+      "feature": "Record the name yourself",
+      "explanation": "Voice step > Record the name yourself. The list shows every prospect with a first name (one without is skipped, never guessed): the line to read, its state (not recorded, recorded, failed, needs a new recording), a pronunciation note, and Record, Re-record, Play and Remove. A clip that is too long for your shared recording (its length plus half a second must fit) is shown as not used with a warning: that prospect keeps the AI greeting, so nobody is left without one. Record a shorter clip, use a longer shared recording, or keep the AI greeting. Removing or replacing a clip that is already published is a pending change: the published video keeps playing the old clip, and Publish again stays visible, until you publish again. If publishing again fails, the published video is unchanged. It uses the studio's normal recorder with the teleprompter and moves to the next prospect by itself (can be turned off). After recording, Generate again to publish the clips into the shared links.\n\nThe clip replaces the first seconds of the shared recording for that prospect (as long as your longest clip), so every video is the same length. A clip belongs to one prospect and the exact name it was recorded for: if the name changes it is marked out of date and not used until you record it again. Not used when the paid lip-sync is on.",
+      "whenToUse": "When you want the name in your own voice and face, for a few high-value prospects.",
+      "inputRequired": "A camera and microphone, a first name per prospect.",
+      "restrictions": "8 seconds at most per clip. Nothing is synthesised or lip-synced. The studio warns if your recording speaks during the replaced opening."
+    },
+    {
+      "feature": "Greeting vs mouth check",
+      "explanation": "Record step > Checks > Eye contact in your recording > Greeting vs mouth. Press Check greeting vs mouth (needs a recording and a greeting). It reads only the first few seconds (as long as the greeting, at most 10 seconds, about 10 frames a second) in this browser with the same face model as the eye-contact check, compares your mouth movement with each prospect's greeting loudness, and says Looks fine, May look out of sync or Not sure (estimated), with a timeline. It can be cancelled. Prospects whose own recorded name clip plays are not checked (the card says how many).\n\nWhen it is risky it lists safe options with an Open button: turn on the name card, hold a still or show their picture over the opening, or record the name yourself. The existing paid lip-sync is mentioned as information only and never has a button.",
+      "whenToUse": "Before sharing, to see whether the AI greeting might play over a talking mouth.",
+      "inputRequired": "A recording and a made greeting.",
+      "restrictions": "An estimate from the face model's mouth scores; a beard, glasses, a turned head or a hand near the mouth can fool it. It does not change the video or lip-sync."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -637,9 +632,7 @@
     "Page: write the header and message, your details and the booking button.",
     "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time. The Campaign size card tells you which tier (30, 100, 250, 500) the list is in.",
     "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn. Then use Campaign review to approve each prospect (or all that are ready) before you send, and download the approved list.",
-    "Back on Videos, open any dynamic video again and see who watched and clicked.",
-    "Optional: open the Email kit, pick a template, set your brand under 'Brand and sample contact', then copy the HTML or download the .html or mail-merge file.",
-    "Optional: run 'Domain health' for your sending domain and clean your list on 'Contact data quality'."
+    "Back on Videos, open any dynamic video again and see who watched and clicked."
   ],
   "gettingStarted": [
     "Add your MuAPI key in Settings > API keys first: cloning and speech use it.",
@@ -717,8 +710,7 @@
     "A voiced greeting per contact",
     "A personal link per contact, and a CSV of links",
     "Views, plays and clicks per contact",
-    "Branded email HTML, .html download and mail-merge file",
-    "Domain health and contact quality reports"
+    "Branded email HTML, .html download and mail-merge file"
   ],
   "limitations": [
     "Voice cloning and per-contact greetings need your own MuAPI key and use its credit.",
@@ -746,9 +738,10 @@
     "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
     "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
-    "The email kit does not send mail; the domain health check shows readiness, not inbox placement.",
     "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once.",
-    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https."
+    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https.",
+    "Name card and greeting cover, Record the name yourself and the Greeting vs mouth check were tested with synthetic faces, tones and fake camera in unit tests and headless Chromium; not with a real face, a real person or in production. The mouth-check thresholds are starting points that have not been tried on real talking faces.",
+    "The name card, the cover and recorded name clips cover or replace the opening of the video; none of them lip-syncs or changes your face or mouth."
   ],
   "limitationDetails": [
     {
@@ -881,16 +874,12 @@
       "answer": "The thumbnail comparison shows clicks and what those sessions did next. It names a leader only when two designs each have at least 10 clicks; otherwise it says there is too little data."
     },
     {
-      "question": "Does Video Outreach send the emails?",
-      "answer": "No. The email kit gives you HTML and a mail-merge file to use in your own email tool; nothing is sent from our servers."
-    },
-    {
-      "question": "Does the domain health check tell me if my emails will land in the inbox?",
-      "answer": "No. It checks SPF, DKIM, DMARC, MX, the certificate and registration, so it shows readiness, not inbox placement."
-    },
-    {
       "question": "Do I need to sign in for the domain check?",
       "answer": "Yes. The panel asks you to sign in to run it."
+    },
+    {
+      "question": "Do the name card or the cover lip-sync the AI greeting?",
+      "answer": "No. They hide the mouth or show a name card while the greeting plays, or you record the name yourself. Nothing changes your face or mouth. The optional paid lip-sync is a separate switch and is unchanged."
     }
   ],
   "glossary": [
@@ -930,7 +919,8 @@
     "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested.",
     "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
     "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
-    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones."
+    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones.",
+    "Name card, greeting cover, recorded name clips and the greeting vs mouth check: checked in unit tests and a headless Chromium run with synthetic media; real faces, real people, other browsers and production were not tried."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -994,7 +984,17 @@
     "src/lib/outreach/audio/soundGen.js",
     "src/components/outreach/AudioLibraryPane.js",
     "src/components/outreach/AudioControls.js",
-    "src/lib/outreach/mediaDetails.js"
+    "src/lib/outreach/mediaDetails.js",
+    "src/lib/outreach/greetingCover.js",
+    "src/lib/outreach/greetingCoverRun.js",
+    "src/lib/outreach/stillScore.js",
+    "src/lib/outreach/nameClips.js",
+    "src/lib/outreach/mouthCheck.js",
+    "src/lib/outreach/mouthGreetings.js",
+    "src/lib/recorder/mouthScan.js",
+    "src/components/outreach/GreetingCoverPanel.js",
+    "src/components/outreach/NameClipPanel.js",
+    "src/components/outreach/MouthCheckSection.js"
   ],
   "verification": {
     "status": "code-review",

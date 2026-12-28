@@ -46,9 +46,31 @@
     "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
     "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
     "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
+    "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video",
+    "Quality check: after you generate speech, after sync, before render and after render, the modal lists what is wrong with the spoken line, with a Listen and check button that asks before downloading the 80 MB Whisper model and says Uncertain instead of passed when it is not sure",
+    "Batch quality check: each finished video in a batch shows its own check (names, prices, unresolved tokens, audio, timing) and the same result is saved in the results CSV and manifest",
+    "Smart Speech From the website can draw the approved website facts on the video: the product or service picture, the logo, a screenshot of the website, the offer text and the call to action appear on their own layers at the moment the narration says them, each with the page it was read from; only ticked facts with a page address are used, and website text is shown as plain text",
+    "Smart Speech Script tools: a Hear a name control plays just the first name or the business name as it will be spoken (with your pronunciation rules applied), next to the resolved Spoken and On screen previews; a missing detail says there is no value instead of playing anything",
+    "Smart Speech Align to script gives word times with a confidence for every word (English and Spanish), labelled forced; word times can be edited by hand and the edit is kept with the clip",
+    "Free local dubbing fits each translated line into the original timing: shorten wording first (protected names, prices and web addresses are never cut), trim silence, faster natural speech up to a limit you set, a small run-on, then a clear warning telling you what to change",
+    "Preview and approve: Video size (720p, 1080p or 4K, each greyed out with the reason when this browser's encoder cannot make it), shape and frame rate (24, 25, 30, 50, 60), Try again after a failed render, and extra files that need no render: Narration (.wav), Captions (.srt, .vtt, .json) and Timing (.json) written from the same placement the preview plays",
+    "Smart Speech translation memory and glossary: a line already translated is reused, your own wording wins, and glossary lines (term = wording) are kept in every translation",
+    "Smart Speech language detection (the browser's detector when ready, otherwise a local check of the words), right-to-left text direction, and dates and prices written the local way",
+    "Smart Speech token check: old spellings such as {{first_name}} are listed and can be updated to the current names in one click; unknown details are flagged and never spoken",
+    "Captions: timing .json download, bilingual .srt, .vtt and .ass, editable words and times for each line, and a label that says where the timing came from (native, forced, transcribed or estimated)",
+    "Translate captions to another language on this device (names, numbers and links kept): a visible progress, a download question first, Cancel, and a plain Try again after a failure; the original is kept and both languages can be drawn in the video, including Arabic (right to left) and Chinese",
+    "Batch videos: a Language column in the CSV plus Translate each recipient's line gives each recipient their own translated spoken line, on-screen headline, offer and call to action, voice and captions; words you list under Words to keep as written stay unchanged",
+    "Smart Speech Write a script: eight kinds of script (marketing, product demonstration, service promotion, personalized outreach, video sales letter, educational, testimonial introduction, call to action) written only from the details you type; a sentence whose detail is missing is left out, one sentence can be written again, and Shorten / Expand to the scene fit a line to its scene length without touching names, the offer, the call to action, the website or the phone number",
+    "Smart Speech modes Translate and dub and Personalized in several languages open the Dub and Batch panels for you; if the line is longer than the picture, Flexible length can hold the last frame or play the video again instead of only making the video longer",
+    "Audio mix Sound shaping per track: high-pass and low-pass filters, a three-band equaliser, compressor, de-esser, pan, silence removal, noise reduction (Enhance speech) and voice-or-backing isolation with a quality report; the shaped sound is rendered once and used by both the preview and the export. Split, duplicate and crossfade clips, see the video's own sound as a waveform, and download the final soundtrack as WAV, MP3, M4A or FLAC at the sample rate you choose",
+    "Smart Speech Model manager (in the voice window): shows what this browser can run (WebGPU, WebAssembly, SIMD, CPU cores, memory, video encoders, storage), lists every stored voice model with its size and a Delete button, keeps to a storage limit you set, and downloads the Supertonic voice only after you agree, with progress, Cancel, Try again and resume from where an interrupted download stopped; each file is checked against its pinned size and SHA-256. Run mode (Low memory, Performance, Quality) decides how long a model stays loaded and whether Kokoro uses its 8-bit or full-precision file; only one heavy voice engine runs at a time. A voice file that is refused, cut short or cannot be stored is not kept, and the message says what to do.",
+    "Website findings (Find your business > What we found): on the Brand tab the colors, headline and slogan the site states can each be used with one click (\"Use these colors\", \"Use\" on the headline), and on Contact & hours \"Use as description\" fills the tagline. Nothing is applied until you click; the values arrive in the Personalize step exactly as the site wrote them. Videos the site publishes are listed on the Brand tab; \"Use as my video\" downloads one into this browser only when you press it (the site must allow it, otherwise you are asked to upload the file). A spoken line that says a business detail you later changed is flagged in the quality check, with \"Update the spoken line\" opening Smart Speech with the changed sentences already rewritten.",
+    "Smart Speech controls: Voice sentence by sentence (free voices): each sentence of the line is listed, \"Hear this sentence\" voices just that one before anything else, \"Voice again\" redoes one sentence, an edit voices only the sentence that changed, and \"Pause between sentences\" adds real silence between them (0 to 1.5 s). Volume sets how loud the line is when it is added. A pronunciation kept for one recipient (Applies to: One recipient) is heard in that recipient's video only.",
+    "Smart Speech About this engine: every voice engine lists its model and version, languages, locales, voices, accents, where it runs, hardware needed, download size and state, and what it can or cannot do (word, phoneme and mouth-shape times, speed, pitch, expression, pronunciation, streaming, batch, progress, cancel). Nothing is claimed beyond what the engine does.",
+    "Smart Speech Last line: after each voice line the window shows the engine, voice, language, how long the audio really is, its sample rate and format (read from the finished audio), how long it took and the download percentage while a voice model downloads. Cancel stops the engine, and a failed download shows the reason and changes nothing.",
+    "Smart Speech Pick an engine for me: choose by language, by a voice you want to keep, by needed mouth shapes, phoneme or word times, by speed or pronunciation control, by voices already downloaded, and by what the browser and the device memory can run. A need no free engine meets is refused in words and no paid engine is tried.",
     "Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select",
     "Customer reputation panel: paste reviews or import a CSV, see an indicative sentiment summary with evidence quotes and nine written outputs",
-    "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
     "Brand and visual tools in the thumbnail designer: brand color roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates"
   ],
   "featureExplanations": [
@@ -149,7 +171,7 @@
     },
     {
       "feature": "Prepare from the website",
-      "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
+      "explanation": "After a business is found, the Personalize step can propose what to place on the video. It proposes the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
     },
     {
       "feature": "Website discovery depth",
@@ -167,7 +189,7 @@
     },
     {
       "feature": "Lip sync for a spoken line",
-      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
+      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account. The result comes back into the preview with an undo.",
       "whyToUse": "Makes the speaker's lips follow the personalized audio.",
       "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
       "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language')."
@@ -187,6 +209,42 @@
       "restrictions": "Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider."
     },
     {
+      "feature": "Analyze video (scenes, on-screen text, speech, narration lines)",
+      "explanation": "In the Personalize window, on the step where you choose the video, the Analyze video panel reads the chosen video on your device in a background worker: the scenes (start, length, a picture and how sure the cut is), and the sound level. Three readers are optional and each shows its one-time download size before anything downloads: text on screen (Tesseract, about 7 MB), what is said and where there is speech or silence (Whisper tiny, about 40 MB), and a short description per scene (CLIP labels about 90 MB, or Florence-2 captions about 240 MB; these are automatic suggestions, never facts about the business). The result is remembered in this browser per video, so every other recipient or language reuses it instead of analyzing again. In Smart Speech, From the video can also ask a small language model to reword each scene's line. It is optional: the template lines are the default, the download (SmolLM2 360M, about 391 MB) is shown and asked first, it runs on your device only, and its lines are accepted only when every word, name, number and address comes from what was read in that scene; anything else keeps the template line. Expect it to keep the template for many scenes, and read every line before approving. Each scene lets you split it at a second, merge it with the previous one, write your own description, and shows a narration recommendation (keep the original speaker, narrate over silence, or too short) with an editable script line. Script lines come only from text on the screen, the original speech, or the business details you already entered, never invented claims; prices and offers read from the picture are held back until you add them. Send to Smart Speech opens the Smart Speech window with that scene's line. For a Motion template, its own timing and text are used and no frame is analyzed.",
+      "whyToUse": "Narrate each scene of a video for a recipient or language without watching and timing it by hand, and analyze each video only once.",
+      "inputRequired": "A chosen or uploaded video. Optional readers need a one-time download that you confirm first.",
+      "restrictions": "Automatic scenes, text and speech can be wrong; check them. Very long videos are limited to 400 MB. If this browser cannot decode the video, the slower fallback reads it on the main thread, and if that fails the panel says so. Nothing is uploaded."
+    },
+    {
+      "feature": "Website facts on the video (Smart Speech, From the website)",
+      "explanation": "In From the website, tick the facts you want (products, services, offers, calls to action, the logo and the website screenshot). When you add the lines, each ticked fact is shown on the matching layer of the video (product picture, service picture, logo, offer, call to action) from the moment its words are spoken, using the measured word timing. Every shown item lists the page it came from. A fact is skipped, with the reason, if it has no page address, has expired, is not spoken in the line, or the video has no free layer for it. The website's text is only ever drawn as text and is never followed as an instruction.",
+      "whyToUse": "The picture and the words stay in step without placing layers by hand.",
+      "inputRequired": "A business found from its website, and the facts ticked.",
+      "restrictions": "Nothing is shown from estimated timing. The website screenshot is taken on request (Take a screenshot of the website, with the studio's existing screenshot service), is unticked until you tick it, and is spoken about in its own short line (Take a look at our website). One picture layer holds one picture, so the screenshot takes the free product or service slot."
+    },
+    {
+      "feature": "Free local dub: fitting a dub into the original timing",
+      "explanation": "In 'Dub into other languages' (free, on your device) each translated line must end inside the time the original line took. The window tries, in this order, and stops at the first that fits: it shortens the wording (filler words and a repeated greeting only; names, business names, prices, web addresses, call to action and {{tokens}} are never touched), trims silence, speaks the line again faster up to the 'Fastest dub speech' you choose (natural voice speed, no chipmunk effect), and lets the line run past its end by up to 'Let a dub run past its line' (default 0.5 s, only into free picture, with a warning that the speaker's mouth has stopped). If it still does not fit, nothing is cut. The row shows a red warning that says exactly what to change: raise the fastest speed to a number, raise the run-on allowance to a number, or shorten the English line by about a percentage. 'Shorten the wording' can be switched off."
+    },
+    {
+      "feature": "Translation memory, glossary and local formats (Smart Speech)",
+      "explanation": "Under Translate this line: Detect language, a glossary box (one line per term: Free estimate = Presupuesto gratis), a tick box to write dates and prices the local way, and Save my wording to memory after you edit a translation. A line translated before is reused without the model. Names, links and {{details}} are still protected and checked.",
+      "whyToUse": "Keeps wording the same across videos and saves time.",
+      "inputs": "A line, a target language, optional glossary lines."
+    },
+    {
+      "feature": "Caption lines, timing label and downloads",
+      "explanation": "Under Captions in the Personalize step: the label says whether the word timing is native, forced, transcribed or estimated (estimated is never shown as verified). Each line has start, end and words you can edit. Download .srt, .vtt, .txt, .ass or the timing .json; after translating the captions, Bilingual .srt and .vtt stack both languages.",
+      "whyToUse": "Fix a line, then reuse the files elsewhere.",
+      "inputs": "Captions made from the speech or the Caption Studio."
+    },
+    {
+      "feature": "About this engine, Last line and engine pick (Smart Speech)",
+      "explanation": "In the Smart Speech window, open About this engine under the voice settings to see what the chosen engine is and can do, as a list of facts read from the engine. After Preview, Last line shows the measured length, sample rate and format of the audio that was made. While a voice model downloads the line shows its percentage and Cancel stops it. Open Pick an engine for me, tick what you need (exact word times, mouth shapes, a speed control, the pronunciation dictionary, only voices already downloaded, keep my voice) and press the button: the window picks a free engine and says why, or says nothing can do it and changes nothing.",
+      "whyToUse": "Choose an engine on facts, and see what really came out.",
+      "inputs": "A line of text, a language and a voice."
+    },
+    {
       "feature": "Customer reputation and sentiment",
       "explanation": "Paste reviews (separated by a blank line, or one per line) and press 'Analyze pasted reviews', or use 'Import reviews CSV'. 'Clear imported' removes them. Reviews the business published on its own site are included when found. Tabs give nine outputs: reputation report, satisfaction assessment, complaint summary, improvement plan, retention recommendations, reputation proposal, review response templates, testimonial video script and testimonial graphic text. Each carries a label (Indicative, Suggestions or Template) and quotes the reviews it rests on.",
       "whyToUse": "Turn a pile of reviews into a clear picture and ready drafts for a client.",
@@ -194,15 +252,8 @@
       "restrictions": "Sentiment is scored with a simple word-based method (VADER), so it is indicative only and can miss sarcasm or context. Pasted and imported reviews stay on your device. Reviews are only quoted in the video script and graphic text when you tick 'permission to quote' for that review. Review-response templates are drafts to edit."
     },
     {
-      "feature": "Free AI (on this device)",
-      "explanation": "A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the model ('Download and use'), shows progress and can be canceled; 'Release memory' frees it.",
-      "whyToUse": "Draft text and captions without a paid AI account or sending your content to a hosted service.",
-      "inputRequired": "A browser and device able to run the model; for captions, an audio or video file.",
-      "restrictions": "Drafts come from a small model: always review them. If your device cannot run it, or you decline the download, the tasks fall back to built-in rules and still work. The download is kept on your device for next time."
-    },
-    {
       "feature": "Brand and visual tools",
-      "explanation": "In the thumbnail designer, an asset-tools section adds: Brand palette (color roles from a logo and hero images with contrast-checked text colors), Image optimizer (EXIF metadata report, resize and compress advice, before and after export), nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG, and nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
+      "explanation": "In the thumbnail designer, an asset-tools section adds three things. Brand palette gives color roles from a logo and hero images with contrast-checked text colors. Image optimizer gives an EXIF metadata report, resize and compress advice, and before and after export. The section also has nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG. Finally, it has nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
       "whyToUse": "Make consistent branded graphics and short videos for a prospect or client.",
       "inputRequired": "A logo or photos for the palette; text and images for templates.",
       "restrictions": "Statistics must be marked as fact (with a source) or estimate. The testimonial template needs you to confirm permission to quote. Video export is made in your browser and can be slow on a weak device."
@@ -217,7 +268,6 @@
     "Step 4: choose the video shape, apply the safe fixes and approve.",
     "Download the video or copy the email merge links.",
     "Optional: open the customer reputation panel, paste or import reviews and read the nine outputs.",
-    "Optional: use Free AI (on this device) for drafts, agreeing to the small model download first if you want it.",
     "Optional: in the thumbnail designer, open the brand and visual tools for palette, image, graphic and video templates."
   ],
   "gettingStarted": [
@@ -281,7 +331,6 @@
     "Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others",
     "Captions, translations and audio mixes applied to the video",
     "Nine reputation outputs (reports, plans, response templates, testimonial script and graphic text)",
-    "On-device AI drafts, voiceover (.wav) and captions (.srt)",
     "Brand color roles, optimized images, marketing graphics (PNG) and business videos (MP4 or GIF)"
   ],
   "limitations": [
@@ -291,8 +340,9 @@
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables. They are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
-    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote.",
-    "Free AI (on this device) uses a small model; output needs review, and it falls back to built-in rules if your device cannot run it."
+    "Bilingual captions: tick Show two languages on screen to draw a second, smaller line under every caption in the video; the files (.srt, .vtt, .ass) stack both languages too. The translation needs the one-time small download of its language pair.",
+    "The translation check catches broken names, links and numbers, not wrong meaning: have a speaker read ar, zh and ja.",
+    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote."
   ],
   "limitationDetails": [
     {
@@ -374,16 +424,16 @@
       "answer": "Press the ? button in the window header for a searchable list with a Show me button that jumps to the step."
     },
     {
+      "question": "Does Analyze video upload my video or invent claims?",
+      "answer": "No. It runs on your device and the video is not sent anywhere. Scene scripts use only text read from the video, the original speech, and the business details you already entered; automatic descriptions are labelled as suggestions."
+    },
+    {
       "question": "Are reviews sent anywhere?",
       "answer": "Pasted and imported reviews are analyzed on your device. Nothing is sent to a hosted AI for the sentiment."
     },
     {
       "question": "How accurate is the sentiment?",
       "answer": "It is indicative only. It uses a word-based method (VADER) and can misread sarcasm, mixed reviews or slang, so check the evidence quotes."
-    },
-    {
-      "question": "Why does Free AI ask to download something?",
-      "answer": "It runs a small model in your browser. It asks first, can be canceled, and without it the tasks use built-in rules."
     },
     {
       "question": "Can I quote a customer in a testimonial video?",

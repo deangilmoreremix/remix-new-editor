@@ -72,7 +72,7 @@ describe('studio settings', () => {
     document.body.appendChild(el);
     expect(el.querySelector('#v-audio-btn').style.display).toBe('');
     await pickFile(el.querySelector('input[type="file"][accept="audio/*"]'), 'a.mp3', 'audio/mpeg');
-    const video = [...el.querySelectorAll('input[type="file"][accept="video/*"]')].pop();
+    const video = [...el.querySelectorAll('input[type="file"][accept="video/*"]:not([data-ref-input])')].pop();
     await pickFile(video, 'v.mp4', 'video/mp4');
     el.querySelector('#v-advanced-btn').click();
     const mode = [...el.querySelectorAll('#v-advanced-controls-container select')]
@@ -123,7 +123,7 @@ describe('studio settings', () => {
     vi.spyOn(muapi, 'estimateV2VCost').mockResolvedValue({});
     localStorage.setItem('prefill_model', 'topaz-upscale-video-precision');
     const el = mountVideo();
-    await pickFile([...el.querySelectorAll('input[type="file"][accept="video/*"]')].pop(), 'v.mp4', 'video/mp4');
+    await pickFile([...el.querySelectorAll('input[type="file"][accept="video/*"]:not([data-ref-input])')].pop(), 'v.mp4', 'video/mp4');
     await vi.waitFor(() => {
       el.querySelector('[aria-label="Generate video"]').click();
       expect(process).toHaveBeenCalled();
@@ -160,5 +160,59 @@ describe('studio settings', () => {
     choose('Seed Upscale');
     expect(toggle.style.display).toBe('none');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  const pickVideoModel = (el, id, mode) => {
+    el.querySelector('#v-model-btn').click();
+    const variant = { model: { id }, mode };
+    h.video.onSelect({ variantsByMode: { [mode]: variant }, defaultVariant: variant }, mode);
+  };
+
+  test('Video Studio drops to 4 seconds when Vidu Q2 background music is on', async () => {
+    const generate = vi.spyOn(muapi, 'generateVideo').mockResolvedValue({ url: 'https://cdn.muapi.ai/o.mp4', id: '1' });
+    const el = VideoStudio();
+    document.body.appendChild(el);
+    pickVideoModel(el, 'vidu-q2-pro-text-to-video', 't2v');
+    el.querySelector('#v-advanced-btn').click();
+    const bgm = [...el.querySelectorAll('#v-advanced-controls-container [role="switch"]')]
+      .find((b) => b.parentElement.textContent.includes('Background music'));
+    bgm.click();
+    expect(el.querySelector('#v-duration-btn-label').textContent).toBe('4s');
+    el.querySelector('textarea').value = 'a boat';
+    el.querySelector('[aria-label="Generate video"]').click();
+    await vi.waitFor(() => expect(generate).toHaveBeenCalled());
+    expect(generate.mock.calls[0][0]).toMatchObject({ bgm: true, duration: 4 });
+  });
+
+  test('Video Studio uploads extra reference video and audio under the names the model declares', async () => {
+    const generate = vi.spyOn(muapi, 'generateI2V').mockResolvedValue({ url: 'https://cdn.muapi.ai/o.mp4', id: '1' });
+    const el = VideoStudio();
+    document.body.appendChild(el);
+    pickVideoModel(el, 'seedance-2-omni-reference', 'i2v');
+    h.upload.onSelect({ url: 'https://cdn.muapi.ai/r.png', urls: ['https://cdn.muapi.ai/r.png'] });
+    await pickFile(el.querySelector('[data-ref-input="video"]'), 'a.mp4', 'video/mp4');
+    await pickFile(el.querySelector('[data-ref-input="video"]'), 'b.mp4', 'video/mp4');
+    await pickFile(el.querySelector('[data-ref-input="audio"]'), 'a.mp3', 'audio/mpeg');
+    expect(el.querySelector('[data-ref-add="video"]').textContent).toContain('2/3');
+    el.querySelector('textarea').value = 'a boat';
+    await vi.waitFor(() => {
+      el.querySelector('[aria-label="Generate video"]').click();
+      expect(generate).toHaveBeenCalled();
+    });
+    expect(generate.mock.calls[0][0]).toMatchObject({
+      video_files: ['https://cdn.muapi.ai/a.mp4', 'https://cdn.muapi.ai/b.mp4'],
+      audio_files: ['https://cdn.muapi.ai/a.mp3'],
+    });
+  });
+
+  test('Video Studio hides and empties reference uploads for a model without them', async () => {
+    const el = VideoStudio();
+    document.body.appendChild(el);
+    pickVideoModel(el, 'seedance-2-omni-reference', 'i2v');
+    await pickFile(el.querySelector('[data-ref-input="video"]'), 'a.mp4', 'video/mp4');
+    pickVideoModel(el, 'vidu-q2-pro-text-to-video', 't2v');
+    expect(el.querySelector('[data-ref-add="video"]').parentElement.style.display).toBe('none');
+    pickVideoModel(el, 'seedance-2-omni-reference', 'i2v');
+    expect(el.querySelector('[data-ref-add="video"]').textContent).not.toContain('1/3');
   });
 });

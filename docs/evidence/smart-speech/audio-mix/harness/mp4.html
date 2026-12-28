@@ -1,0 +1,36 @@
+<!doctype html><html><body><script type="module">
+import { runSupertonicTask } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/lib/editor/ml/mlClient.js';
+import { exportPersonalizedVideo } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/features/personalization/shared/personalization/webExport.ts';
+import { createDefaultPreviewSettings } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/features/personalization/shared/personalization/preview/presets.ts';
+import { newAudioTrack } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/features/personalization/shared/personalization/preview/audioMix.ts';
+import { measureTrackLoudness } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/features/personalization/shared/personalization/localAI/audio/mixPlan.ts';
+import { planNormalize } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/features/personalization/shared/personalization/localAI/audio/loudness.ts';
+import { NARRATION_PEAK_CEILING_DB, NARRATION_LIMITER_REACH_DB } from '/@fs/home/user/remix-new-editor/.claude/worktrees/agent-ad129f1b63ebfe293/src/features/personalization/shared/personalization/guided/TrackLevel.tsx';
+const b64 = async (blob) => { const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
+window.speak = async (text, voice, language) => {
+  // Real Supertonic output (voice F1, en) generated earlier by runSupertonicTask in this sandbox; the model cannot be re-run
+  // reliably here while other builds share the memory, so the same file is used for every render below.
+  const res = await fetch('/@fs/tmp/claude-0/s/371114032132/scratchpad/ms/speech_supertonic.wav'); const blob = await res.blob();
+  window.__wav = URL.createObjectURL(blob); window.__dur = 10.606;
+  return { duration: 10.606, b64: await b64(blob) };
+};
+// What the panel's "Normalize to -16 LUFS" button computes (same functions).
+window.normalize = async () => {
+  const m = await measureTrackLoudness(window.__wav);
+  const plan = planNormalize({ integratedLufs: m.lufs, truePeakDb: m.truePeakDb }, { ceilingDb: NARRATION_PEAK_CEILING_DB, limiterReachDb: NARRATION_LIMITER_REACH_DB });
+  return { measured: m, plan };
+};
+window.render = async ({ narration, music, musicVol = 0.5, gainDb = 0, ducking, narrationMuted = false }) => {
+  const tracks = [];
+  if (narration) tracks.push(newAudioTrack({ id: 'voice', url: window.__wav, name: 'Narration', kind: 'voiceover', start: 0.5, length: window.__dur, gainDb, muted: narrationMuted }));
+  if (music) tracks.push(newAudioTrack({ id: 'music', url: location.origin + '/@fs/tmp/claude-0/s/371114032132/scratchpad/ms/music.wav', name: 'Music', kind: 'music', volume: musicVol }));
+  const settings = createDefaultPreviewSettings({ durationInFrames: 360, showEndCard: false, audioTracks: tracks, videoMuted: true, ...(ducking ? { ducking } : {}) });
+  const inputProps = { videoUrl: location.origin + '/@fs/tmp/claude-0/s/371114032132/scratchpad/ms/src12.mp4', posterUrl: null, isImageSource: false, audioUrl: null, settings,
+    brand: { businessName: 'Acme Dental', headline: 'Hi Sarah', offer: '', cta: 'Schedule your appointment today', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null } };
+  const t0 = performance.now();
+  const r = await exportPersonalizedVideo({ inputProps, onProgress: (p) => { window.__rp = p; } });
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason };
+  return { ok: true, ms: Math.round(performance.now() - t0), ext: r.extension, size: r.blob.size, mixLimiter: r.mixLimiter, b64: await b64(r.blob) };
+};
+window.ready = true;
+</script></body></html>

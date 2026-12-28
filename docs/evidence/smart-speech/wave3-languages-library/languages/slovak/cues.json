@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "language": "sk",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.7
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.64,
+      "end": 2.78,
+      "text": "Ahoj Anna stretnutie sa začína o 3",
+      "words": [
+        {
+          "text": "Ahoj",
+          "start": 0.64,
+          "end": 0.94
+        },
+        {
+          "text": "Anna",
+          "start": 1.02,
+          "end": 1.42
+        },
+        {
+          "text": "stretnutie",
+          "start": 1.42,
+          "end": 1.96
+        },
+        {
+          "text": "sa",
+          "start": 1.96,
+          "end": 2.14
+        },
+        {
+          "text": "začína",
+          "start": 2.14,
+          "end": 2.44
+        },
+        {
+          "text": "o",
+          "start": 2.44,
+          "end": 2.58
+        },
+        {
+          "text": "3",
+          "start": 2.58,
+          "end": 2.78
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.78,
+      "end": 3.5,
+      "text": "minúty",
+      "words": [
+        {
+          "text": "minúty",
+          "start": 2.78,
+          "end": 3.5
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.5,
+      "end": 4.246,
+      "text": "Si pripravená",
+      "words": [
+        {
+          "text": "Si",
+          "start": 3.5,
+          "end": 3.66
+        },
+        {
+          "text": "pripravená",
+          "start": 3.66,
+          "end": 4.246
+        }
+      ]
+    }
+  ]
+}

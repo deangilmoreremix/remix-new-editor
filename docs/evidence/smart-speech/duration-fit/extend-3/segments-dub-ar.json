@@ -1,0 +1,16 @@
+{
+  "file": "dub-ar.mp4",
+  "lang": "ar",
+  "durationSec": 10.0078125,
+  "text": "ساعة محبابكم في يكمد انتل أحس تنذفك مقابل تمسون دولارا في يكمد انتل كم؟",
+  "chunks": [
+    {
+      "text": "ساعة محبابكم في يكمد انتل أحس تنذفك مقابل تمسون دولارا في يكمد انتل كم؟",
+      "startSec": 0,
+      "endSec": 8
+    }
+  ],
+  "whisperLastSegmentEndSec": 8,
+  "lastSoundSec": 7.62094,
+  "firstSoundSec": 0.5655
+}

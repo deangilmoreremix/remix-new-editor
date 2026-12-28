@@ -68,7 +68,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 68, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 70, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -301,6 +301,43 @@ test('a changed upstream file fails loudly instead of half-patching', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the Docker image build context has no tests/ (upstream .dockerignore): strict mode names the three test files, --without-tests passes and still checks every other patch', () => {
+  const dir = fixture();
+  try {
+    rmSync(join(dir, 'tests'), { recursive: true, force: true });
+    const strict = plan({ target: dir });
+    assert.deepEqual(
+      strict.errors.map((e) => e.split(':')[0]).sort(),
+      ['access-test-framing', 'test-command-foreign-keys', 'test-functional-foreign-keys'],
+      'strict mode must keep failing when a test target is missing',
+    );
+
+    const image = apply({ target: dir, withoutTests: true });
+    assert.deepEqual(image.errors, []);
+    assert.equal(image.patches.filter((p) => p.state === 'pending').length, 0);
+    assert.equal(image.copies.length, 0);
+    assert.equal(image.skipped.filter((f) => f.startsWith('tests/Functional/')).length, 3);
+    assert.ok(image.skipped.length > 3, 'the overlay test files are skipped as well');
+    assert.ok(image.skipped.every((f) => f.startsWith('tests/')), 'only paths under tests/ may be skipped');
+    assert.equal(existsSync(join(dir, 'tests')), false, 'the image gets no tests directory');
+    assert.equal(image.patches.length, PATCHES.length - 3, 'every non-test patch is applied and checked');
+
+    // A real upstream change in a non-test file still fails the image build.
+    const broken = join(dir, 'src/Entity/Member.php');
+    writeFileSync(broken, readFileSync(broken, 'utf8').replace('use App\\Enum\\MemberRole;', 'use App\\Enum\\Role;'));
+    const again = plan({ target: dir, withoutTests: true });
+    assert.equal(again.errors.length, 1);
+    assert.match(again.errors[0], /member-import-tenant/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Dockerfile.beam runs the host layer with --without-tests for both apply and check', () => {
+  const dockerfile = readFileSync(join(APP, 'Dockerfile.beam'), 'utf8');
+  assert.match(dockerfile, /RUN node host\/apply\.mjs --apply --without-tests && node host\/apply\.mjs --check --without-tests/);
 });
 
 test('the vendored PHP files are left untouched in git (the overlay is applied to the build copy)', () => {

@@ -122,6 +122,46 @@ contains the patched app and the build fails if an upstream anchor drifted.
 curl -fsS https://<id>-8080.app.beam.cloud/health
 ```
 
+### Canonical deployment (read from the live workspace, 2026-12-28)
+
+One service is canonical: **`smartvideo-smartsales-ai`**, built from `Dockerfile.beam`. The older `decroche` deployment (v8, upstream image, `/var/decroche`
+disk, placeholder AI key, no hosted overlay) is not used by the studios and was left running and untouched.
+
+| Setting | Value |
+|---|---|
+| Port | the container listens on `$PORT`; Beam config is `PORT=8080` with `ports: [8080]` since v13. Use the stable `latest-8080` address, never a per-version one (it changes every deploy) |
+| Disk | `smartvideo-smartsales-ai-data`, 10Gi, mounted at `/data` (database `/data/decroche/data.db`) |
+| Scaling | `min_containers 0`, `max_containers 1`, 2 CPU, 4096 MB, `keep_warm_seconds 900` |
+| Stable URL | `https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud`: it follows redeploys. This is `SMARTSALES_URL` in Netlify production for **both** smartvid.app and go.smartvid.app |
+| Health | `GET /health` answers `{"status":"ok","db":"ok"}` |
+
+Why the studios showed an error: Netlify held a per-version URL (a stub id). Per-version URLs change on every deploy, so
+Beam answered `503 Failed to connect to service`. Use the stable `latest` URL above and it cannot go stale.
+
+Why the startup log said the SSO secret and encryption key were empty: both exist as workspace secrets but were **not bound** to the deployment, so the
+container received empty variables. Binding them (config change only, same image, same disk) is:
+
+```
+SMARTSALES_SSO_SECRET=${{secret.SMARTSALES_SSO_SECRET}}
+SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY=${{secret.SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY}}
+AI_PROVIDER_MODE=byok
+```
+
+Docker build note: upstream's `.dockerignore` keeps `tests/` and `docs/` out of the build context, so the host stage cannot patch the three upstream test files (`tests/Functional/AccessTest.php`, `FunctionalTestCase.php`, `CommandTest.php`) and a strict `host/apply.mjs --check` fails with "missing (upstream moved or renamed it)". `Dockerfile.beam` therefore runs `node host/apply.mjs --apply --without-tests && node host/apply.mjs --check --without-tests`: only paths under `tests/` are skipped (the image ships no tests), every other patch is still applied and checked, and the plain strict check still runs in CI and locally.
+
+Done with the Beam workspace MCP `set_env` (it deploys a new version; v10). Check after any redeploy: no `WARNING` / `is empty` lines at start, and the app config
+lists both secret bindings. `SMARTSALES_SSO_SECRET` in Netlify must hold the same value as the Beam secret. After v10: `/health` 200, `/login` 403,
+`/register` 404, an invalid SSO token 403, and `/api/host/key` without a session 401.
+
+**Update, 2026-12-28 (v11, v12).** v11 added `SMARTSALES_FRAME_ANCESTORS=https://smartvid.app https://www.smartvid.app https://go.smartvid.app`, because the pod's own
+`frame-ancestors` only allowed smartvid.app and so refused to be framed by go.smartvid.app. The two sites' Content-Security-Policy `frame-src` must in turn allow the
+pod's stable address above (a per-version address goes dead on the next deploy). v12 followed a rotation of `SMARTSALES_SSO_SECRET`: the Beam secret and the value in Netlify
+production (now a secret-flagged variable on both sites) had drifted apart, and the pod logged `[smartsales-sso] refused: signature` while its sign-in page said the
+link was not valid. The two values now match; a Netlify deploy is required after changing the variable, because functions read it at deploy time. The customer-key
+encryption secret was not touched, so saved customer keys are unaffected. If sign-in shows that message again, compare the two secrets first.
+
+**Update (v13/v14, same day).** v13 moved the pod to port 8080 and gave it a new stable address, `https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud`, replacing the `latest-80` one above. v14 re-bound `SMARTSALES_SSO_SECRET` to the workspace secret (the same value as in Netlify) and restored `SMARTSALES_FRAME_ANCESTORS`, both of which v13 had dropped. After a redeploy by hand, check that both are still present.
+
 ### The address changes on every deploy
 
 Beam issues a new URL per deployment version. After each deploy:

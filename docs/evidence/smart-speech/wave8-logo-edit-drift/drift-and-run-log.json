@@ -1,0 +1,182 @@
+{
+  "planned": {
+    "logo": 1.13,
+    "headline": 2.07
+  },
+  "driftWarning": "!\nVoiceover: on-screen items appear when spoken. 1 of 3 items appear more than 0.3 s away from their words.\nRe-sync them to the speech.\nSYNC ITEMS TO THE SPEECH",
+  "logoRow": {
+    "label": "logo",
+    "word": "BrightsideDental,",
+    "heardSec": 1.22,
+    "plannedSec": 1.13,
+    "firstVisibleSec": 1.17,
+    "offsetSec": -0.05,
+    "regionBrightnessBefore": 14,
+    "regionBrightnessAfter": 212.015,
+    "frame": "logo-first-visible-plus-0.5s.png"
+  },
+  "log": [
+    {
+      "t": "2026-12-27T18:42:24.746Z",
+      "k": "logo uploaded",
+      "v": {
+        "logoCardImages": 1
+      }
+    },
+    {
+      "t": "2026-12-27T18:42:27.670Z",
+      "k": "layout state",
+      "v": {
+        "selected": [
+          "layout-thumb-business-introduction"
+        ],
+        "hint": 0
+      }
+    },
+    {
+      "t": "2026-12-27T18:42:49.009Z",
+      "k": "timing",
+      "v": "Timing verified (transcribed, confidence 0.90).\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+    },
+    {
+      "t": "2026-12-27T18:43:09.198Z",
+      "k": "Add asked again",
+      "v": "Narration is 0.32s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.35x (it is 1."
+    },
+    {
+      "t": "2026-12-27T18:43:29.270Z",
+      "k": "Add asked again",
+      "v": "The quality check found something to fix (below). Fix it, or press Add again to add the line anyway."
+    },
+    {
+      "t": "2026-12-27T18:43:38.230Z",
+      "k": "status after Add",
+      "v": "Added to the audio mix as a voiceover. Needs review: Narration is 0.32s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: raise the fastest speech speed to about 1.35x (it is 1.25x now; faster than 1.4x starts to sound hurried). Or unlock the scene so it may run about 0.4s longer (the length is fixed now). Or shorten the line by about 6% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. This line needs your review (see above). Captions were created from the spoken words. 3 on-screen items now appear when spoken: logo at 1.13 s, businessName at 1.13 s, headline at 2.07 s."
+    },
+    {
+      "t": "2026-12-27T18:43:38.232Z",
+      "k": "planned cue times",
+      "v": {
+        "logo": 1.13,
+        "headline": 2.07
+      }
+    },
+    {
+      "t": "2026-12-27T18:43:45.223Z",
+      "k": "step 4 controls",
+      "v": {
+        "shownFrom": 1,
+        "qa": [
+          "project-qa",
+          "project-qa-summary",
+          "project-qa-recheck",
+          "qa-listen-audio_my675g1q_4lsjc",
+          "qa-action-listen-audio_my675g1q_4lsjc",
+          "qa-passed",
+          "qa-pass-tokens",
+          "qa-pass-recipientBusiness",
+          "qa-pass-images",
+          "qa-pass-silent-audio_my675g1q_4lsjc",
+          "qa-pass-overlap",
+          "qa-pass-captionBounds",
+          "qa-pass-stale-audio_my675g1q_4lsjc",
+          "qa-pass-timing",
+          "qa-pass-overflow",
+          "qa-pass-captionOrder",
+          "qa-pass-captionText",
+          "qa-pass-drift-audio_my675g1q_4lsjc",
+          "qa-pass-cues-audio_my675g1q_4lsjc",
+          "qa-pass-lang-audio_my675g1q_4lsjc",
+          "qa-pass-paid"
+        ],
+        "layerButtons": [
+          "layer-toolbar:",
+          "layer-toolbar-forward:",
+          "layer-toolbar-backward:",
+          "layer-toolbar-lock:",
+          "layer-toolbar-hide:",
+          "timeline-bar:",
+          "timeline-bar:",
+          "timeline-bar:",
+          "layer-row:Headline",
+          "layer-drag-handle:",
+          "layer-row:Business name",
+          "layer-drag-handle:",
+          "layer-row:Logo",
+          "layer-drag-handle:",
+          "layer-effects:EffectsBrightnessContrast"
+        ]
+      }
+    },
+    {
+      "t": "2026-12-27T18:43:45.236Z",
+      "k": "quality check before moving a layer",
+      "v": {
+        "cuesPass": [
+          "Voiceover: on-screen items appear when spoken. 3 items are within 0.3 s of their words."
+        ],
+        "cuesWarn": 0
+      }
+    },
+    {
+      "t": "2026-12-27T18:43:52.351Z",
+      "k": "moved layer by +1.2 s",
+      "v": {
+        "layer": "Logo",
+        "shownFromWas": 1.13,
+        "shownFromNow": 2.29,
+        "rows": [
+          "qa-cues-audio_my675g1q_4lsjc|warn|!Voiceover: on-screen items appear when spoken. 1 of 3 items appear more than 0.3 s away from their words.Re-sync them to the speech.Sync items to the speech",
+          "qa-action-cues-audio_my675g1q_4lsjc|null|Sync items to the speech"
+        ],
+        "warned": true
+      }
+    },
+    {
+      "t": "2026-12-27T18:43:52.465Z",
+      "k": "drift message",
+      "v": {
+        "movedLayer": "Logo",
+        "warnText": "!\nVoiceover: on-screen items appear when spoken. 1 of 3 items appear more than 0.3 s away from their words.\nRe-sync them to the speech.\nSYNC ITEMS TO THE SPEECH"
+      }
+    },
+    {
+      "t": "2026-12-27T18:44:20.226Z",
+      "k": "paid-request check",
+      "v": {
+        "captured": 2008,
+        "hosts": [
+          "127.0.0.1:3281",
+          "cdn.jsdelivr.net",
+          "cdn.muapi.ai",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co",
+          "us.aws.cdn.hf.co",
+          "www.remotion.pro"
+        ],
+        "paid": []
+      }
+    },
+    {
+      "t": "2026-12-27T18:44:35.234Z",
+      "k": "sync-measure",
+      "v": "{\n \"durations\": {\n  \"videoSec\": 12,\n  \"audioSec\": 12.010667,\n  \"formatSec\": 12.010667,\n  \"fps\": \"24/1\"\n },\n \"items\": [\n  {\n   \"label\": \"logo\",\n   \"heardSec\": null,\n   \"firstVisibleSec\": null\n  },\n  {\n   \"label\": \"headline\",\n   \"heardSec\": 2.12,\n   \"firstVisibleSec\": 2.2,\n   \"offsetSec\": 0.08,\n   \"shownAfter\": true,\n   \"notThereBefore\": true,\n   \"plannedVsFirstVisibleSec\": 0.13\n  }\n ],\n \"leaks\": [],\n \"missingSpoken\": [],\n \"transcript\": \" Hi Sarah, welcome to BrightsideDental, Smile Brighter today. Enjoy a free whitening kit, book online today.\"\n}\n"
+    },
+    {
+      "t": "2026-12-27T18:44:35.530Z",
+      "k": "logo cue",
+      "v": {
+        "label": "logo",
+        "word": "BrightsideDental,",
+        "heardSec": 1.22,
+        "plannedSec": 1.13,
+        "firstVisibleSec": 1.17,
+        "offsetSec": -0.05,
+        "regionBrightnessBefore": 14,
+        "regionBrightnessAfter": 212.015,
+        "frame": "logo-first-visible-plus-0.5s.png"
+      }
+    }
+  ]
+}

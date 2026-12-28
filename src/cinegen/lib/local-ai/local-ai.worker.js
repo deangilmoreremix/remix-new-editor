@@ -5,6 +5,7 @@
 // (single-threaded unless the page is cross-origin isolated). The pipeline structure follows FreeCut's whisper.worker.ts / clip-worker.ts (MIT).
 import { AutoModelForVision2Seq, AutoProcessor, AutoTokenizer, CLIPTextModelWithProjection, CLIPVisionModelWithProjection, RawImage, env, pipeline } from "@huggingface/transformers";
 import { ModelCache, idbBlobStore } from "./model-cache.js";
+import { needsShaderF16 } from "./backend-rules.js";
 env.allowLocalModels = false;
 env.useBrowserCache = false;
 env.useCustomCache = true;
@@ -88,7 +89,7 @@ async function loadVlm(m, id) {
 async function loadLlm(m, id) {
   return once(`llm:${m.repo}:${m.backend}`, async () => {
     const load = (device, dtype) => pipeline("text-generation", m.repo, { device, dtype, progress_callback: progressFor(id) });
-    if (m.backend === "webgpu" && await webgpuOk(/f16/.test(m.dtypes?.webgpu || "q4f16"))) {
+    if (m.backend === "webgpu" && await webgpuOk(needsShaderF16(m.dtypes?.webgpu))) {
       try {
         return { gen: await load("webgpu", m.dtypes?.webgpu || "q4f16"), backend: "webgpu" };
       } catch {

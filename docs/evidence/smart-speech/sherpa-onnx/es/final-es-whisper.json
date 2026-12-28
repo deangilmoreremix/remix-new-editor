@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "es__es",
+      "similarity": 0.97,
+      "expected": "Hola Sarah, bienvenida a Acme Dental.",
+      "heard": "Hola Sara, bienvenida a Acmedental."
+    }
+  ]
+}

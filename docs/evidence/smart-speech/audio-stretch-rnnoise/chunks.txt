@@ -1,0 +1,7 @@
+# Chunks from a Vite build of the two audio modules with the same manualChunks rule as vite.config.js (size in bytes, file). The entry holds neither library; each is a separate file loaded on first use.
+2458 entry-DUYa8dqc.js
+2095 noiseReduce-DQ499JIL.js
+1858 pcm-CpiUidjJ.js
+2407 timeStretch-BYJX1x5H.js
+1932919 vendor-rnnoise-8uP9V991.js
+19846 vendor-soundtouch-fk8BA8us.js

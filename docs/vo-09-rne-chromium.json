@@ -1,0 +1,212 @@
+{
+ "note": "VO-09 combined scenario in headless Chromium against a BUILT RNE app. SYNTHETIC: fake camera/microphone, still portrait with moving marker as the shared recording, seeded tone greetings, stand-in Clerk user and Supabase. The risky mouth verdict is INJECTED through a test-only build stub of mouthScan.js, not from a real face. Real faces, real devices, production: none.",
+ "passed": 34,
+ "total": 34,
+ "summary": {
+  "info": {
+   "c1": {
+    "dur": 12.010667
+   },
+   "c2": {
+    "dur": 12.010667
+   },
+   "c5": {
+    "dur": 12.010667
+   }
+  },
+  "plan": 12,
+  "clipSec": {
+   "c1": 2.4,
+   "c3": 2.8
+  },
+  "bobStillEnd": 2.43333,
+  "foxStillEnd": 1.76667,
+  "bobVsFox": {
+   "card": 9.686882300089847,
+   "top": 0.10901580459770115,
+   "caption": 0.030864197530864196
+  },
+  "annLuminance": {
+   "annCard": 43.561936363636384,
+   "annCtl": 54.355199999999975,
+   "annCap": 54.355199999999975
+  },
+  "slotSec": 2.4000000000000004,
+  "modelRequests": 1,
+  "dialogs": [
+   "Download the video check models? | These checks run on this computer, so your video is not uploaded. The first time, your browser downloads the models once and then keeps them."
+  ]
+ },
+ "checks": [
+  {
+   "name": "all three Voice-step cards are present: name clips (B), name card + cover (A)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Ann and Cara have recorded clips",
+   "ok": true,
+   "detail": "[\"c1\",\"c3\"]"
+  },
+  {
+   "name": "queue: Ann recorded, Bob/Dan not recorded, Cara\u2192Cathy stale, the prospect without a first name skipped",
+   "ok": true,
+   "detail": "[\"c1:recorded\",\"c2:missing\",\"c3:stale\",\"c4:missing\",\"c5:no-name\"]"
+  },
+  {
+   "name": "draft: name card on, caption on, cover = hold a still",
+   "ok": true,
+   "detail": "{\"nameCard\":{\"on\":true,\"company\":false,\"template\":\"classic-bar\",\"position\":\"bl\"},\"mode\":\"freeze\",\"cutaway\":{\"asset\":\"logo\"},\"drift\":false,\"disclosure\":{\"on\":true},\"still\":null,\"introEnd\":null}"
+  },
+  {
+   "name": "one Generate published the campaign for all five prospects",
+   "ok": true,
+   "detail": "{\"id\":\"pncsHwo66j\",\"url\":\"http://127.0.0.1:3261/watch/pncsHwo66j\",\"publishedAt\":\"2026-12-28T14:07:06.763Z\",\"links\":[{\"contactId\":\"c1\",\"name\":\"Ann Baker\",\"email\""
+  },
+  {
+   "name": "published track order is the deterministic one: camera (clip slot + body), voiceover, held still, name card",
+   "ok": true,
+   "detail": "[\"track-video-my7cpou2\",\"track-voiceover-my7cpou2\",\"track-greeting-freeze\",\"track-greeting-card\"]"
+  },
+  {
+   "name": "the same Generate made the still (A) and put the clips in the video (B)",
+   "ok": true,
+   "detail": "[{\"url\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798466826718_d7hpw31x.jpg\",\"src\":\"https://cdn.standin.test/v.webm\",\"at\":0.1},[\"c1\"]]"
+  },
+  {
+   "name": "only Ann\u2019s clip plays (Cara\u2019s is stale), and Ann hears a silent greeting entry, not the AI voice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "project: Ann has NO cover and NO caption (end = start) but a name card as long as her clip; ordinary prospects have cover, card and caption for their own greeting",
+   "ok": true,
+   "detail": "[{\"c2\":2.66,\"c3\":1.54,\"c4\":1.54,\"c1\":0,\"c5\":2},{\"c2\":2.66,\"c3\":1.54,\"c4\":1.54,\"c1\":2.4,\"c5\":2},{\"c1\":2.4,\"c3\":2.8}]"
+  },
+  {
+   "name": "Generate asked for the face model once (the still scan)",
+   "ok": true,
+   "detail": "[\"Download the video check models? | These checks run on this computer, so your video is not uploaded. The first time, your browser downloads the models once and then keeps them.\"]"
+  },
+  {
+   "name": "consent stored under the one shared key",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Ann\u2019s clip is recorded as published (nameClipsPublished)",
+   "ok": true,
+   "detail": "{\"c1\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798466812522_cersrct5.webm\"}"
+  },
+  {
+   "name": "all three exports are valid MP4 (h264 + audio) and each lasts the planned time (the project\u2019s timeline)",
+   "ok": true,
+   "detail": "{\"c1\":12.010667,\"c2\":12.010667,\"c5\":12.010667}"
+  },
+  {
+   "name": "Ann: her own recorded clip plays at the start (the picture moves; no held still)",
+   "ok": true,
+   "detail": "motion 2.931695072062499"
+  },
+  {
+   "name": "Ann\u2019s output shows her own clip (the fake camera\u2019s green test pattern) until the end of the clip slot, then the shared recording (the portrait)",
+   "ok": true,
+   "detail": "[7.771118434100722,7.80016260037889,0.4937004399072225]"
+  },
+  {
+   "name": "Ann has the name card (a dark box in the card area) and no \"AI-personalized\" caption (the caption area is plain footage like the control area)",
+   "ok": true,
+   "detail": "{\"annCard\":43.561936363636384,\"annCtl\":54.355199999999975,\"annCap\":54.355199999999975}"
+  },
+  {
+   "name": "Bob: the picture is held still from the start and moves again at the end of HIS greeting (about 2.66 s, minus the 0.25 s fade-out)",
+   "ok": true,
+   "detail": "still 0.000046562241379310344 moves 2.43333"
+  },
+  {
+   "name": "Fox (no first name): the held window follows the fallback greeting length (the 2.0 s fallback greeting), shorter than Bob\u2019s",
+   "ok": true,
+   "detail": "still 0.00007246810810810812 moves 1.76667"
+  },
+  {
+   "name": "Bob has the name card, Fox does not (same held still, only the card area differs; both show the caption)",
+   "ok": true,
+   "detail": "{\"card\":9.686882300089847,\"top\":0.10901580459770115,\"caption\":0.030864197530864196}"
+  },
+  {
+   "name": "audio: Ann hears no AI greeting (no 550/660/770/330 Hz tone) but has sound (her own clip); Bob hears his greeting (550 Hz); Fox the fallback greeting (330 Hz)",
+   "ok": true,
+   "detail": "{\"c1\":{\"t550\":0,\"t660\":0.001,\"t770\":0.001,\"t330\":0.005,\"rms\":0.118},\"c2\":{\"t550\":0.168,\"t660\":0,\"t770\":0,\"t330\":0,\"rms\":0.118},\"c5\":{\"t550\":0,\"t660\":0,\"t770\":0,\"t330\":0.168,\"rms\":0.119}}"
+  },
+  {
+   "name": "Greeting vs mouth is in the Checks tab",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the mouth check finished and says \"Looks fine (estimated)\" (a still portrait: the mouth does not move)",
+   "ok": true,
+   "detail": "Greeting vs mouth\nCheck again\n\nLooks fine (estimated)\n\nYour mouth looks mostly still while the greeting would play (estimated), so a voice swap should not look wrong.\n\nLooks fine for all 4 checked greetings (4 prospects). 1 more prospect was not checked (their own recorded name clip plays).\n\n1 prosp"
+  },
+  {
+   "name": "no second face-model question: the consent from Generate is reused (one shared key)",
+   "ok": true,
+   "detail": "[\"Download the video check models? | These checks run on this computer, so your video is not uploaded. The first time, your browser downloads the models once and then keeps them.\"]"
+  },
+  {
+   "name": "Ann (own clip) is counted as NOT checked: the summary says so and she is in no ok/risky count",
+   "ok": true,
+   "detail": "Looks fine for all 4 checked greetings (4 prospects). 1 more prospect was not checked (their own recorded name clip plays)."
+  },
+  {
+   "name": "the note says a name clip plays for her, so she hears your own voice, and she is not counted as fine or risky",
+   "ok": true,
+   "detail": "1 prospect was not checked: a name clip you recorded plays for them, so they hear your own voice, not a synthetic greeting. Not counted as fine or risky."
+  },
+  {
+   "name": "(setup) name card off and cover none, ready for the advice buttons",
+   "ok": true,
+   "detail": "{\"nameCard\":{\"on\":false,\"company\":false,\"template\":\"classic-bar\",\"position\":\"bl\"},\"mode\":\"none\",\"cutaway\":{\"asset\":\"logo\"},\"drift\":false,\"disclosure\":{\"on\":true},\"still\":{\"url\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798466826718_d7hpw31x.jpg\",\"src\":\"https://cdn.standin.test/v.webm\",\"at\":0.1},\"introEnd\":3}"
+  },
+  {
+   "name": "RISKY verdict shown (INJECTED scan result: synthetic frames + envelope, not a real face): \"May look out of sync (estimated)\"",
+   "ok": true,
+   "detail": "Greeting vs mouth\nCheck again\n\nMay look out of sync (estimated)\n\nYour mouth looks to be moving while the greeting would play, and not in time with it (estimated). A swapped-in greeting may look out of"
+  },
+  {
+   "name": "three actionable options have an Open button; the paid lip-sync is text only, with no button",
+   "ok": true,
+   "detail": "[{\"id\":\"name-card\",\"button\":true},{\"id\":\"cover\",\"button\":true},{\"id\":\"rerecord-name\",\"button\":true},{\"id\":\"paid-lipsync\",\"button\":false}]"
+  },
+  {
+   "name": "Ann is not among the affected prospects (not checked)",
+   "ok": true,
+   "detail": "First affected: Bob Chen, Cathy Diaz, Dan Evans, Fox."
+  },
+  {
+   "name": "name-card button: moves to the AI intro step, turns the name card ON and focuses its switch",
+   "ok": true,
+   "detail": "[{\"on\":true,\"company\":false,\"template\":\"classic-bar\",\"position\":\"bl\"},\"true\",\"BUTTON[switch]|name-card\"]"
+  },
+  {
+   "name": "cover button: moves to the AI intro step, sets \"hold a still\" and focuses the cover choice",
+   "ok": true,
+   "detail": "[\"freeze\",\"SELECT|cover-mode\"]"
+  },
+  {
+   "name": "rerecord-name button: moves to the AI intro step, focuses the \"Record the name yourself\" card and marks the affected prospects (Bob, Cathy, Dan, the no-name one; not Ann)",
+   "ok": true,
+   "detail": "[[\"c2\",\"c3\",\"c4\",\"c5\"],\"BUTTON|clip-next\"]"
+  },
+  {
+   "name": "the paid lip-sync was never switched on by any of this",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

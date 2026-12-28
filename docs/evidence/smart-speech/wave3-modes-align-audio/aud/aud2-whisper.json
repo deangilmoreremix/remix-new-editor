@@ -1,0 +1,23 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "enhanced-narration__en",
+      "similarity": 0.9,
+      "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation.",
+      "heard": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free appointment consultation."
+    },
+    {
+      "lang": "voice-only__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental.",
+      "heard": "Hi Sarah, welcome to Acme Dental."
+    },
+    {
+      "lang": "music-only__en",
+      "similarity": 0.04,
+      "expected": "Hi Sarah, welcome to Acme Dental.",
+      "heard": "you"
+    }
+  ]
+}

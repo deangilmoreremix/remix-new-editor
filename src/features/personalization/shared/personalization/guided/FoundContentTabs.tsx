@@ -7,6 +7,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { C, badgeStyle } from './tokens'
 import { FoundEmpty, FoundGroup, FoundRow } from './FoundRows'
+import { isWebsiteVideoUrl, websiteVideoName } from '../websiteVideo'
 import { displayHost } from '../displayUrl'
 import { applicableInfo, businessOverview, type InfoChoice } from '../businessOverview'
 import { describeProfileHours, fontLook, isExpired, offerTerms, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
@@ -32,6 +33,10 @@ interface Props {
   onApply?: (item: ApplicableFact) => void
   client?: { businessName?: string; phone?: string; email?: string; website?: string; location?: string; brandDescription?: string }
   onApplyClient?: (patch: Record<string, string>) => void
+  /** Puts the colors found on the website straight on the video (primary first, then accent). */
+  onApplyColors?: (colors: { primary?: string; accent?: string }) => void
+  /** Makes a video the website publishes the video of this project. Only called when the person presses its button. */
+  onUseVideo?: (url: string) => Promise<void>
   /** Lets the footer say plainly what was not published on the pages we read. */
   assets?: readonly DiscoveredAsset[]
   /** When this business was saved before, and what changed since. */
@@ -64,9 +69,10 @@ const AVAILABILITY_NOTE: Record<string, string> = { in_stock: 'in stock', out_of
 // What each selling-point kind means, in plain words.
 const KIND_NOTE: Record<string, string> = { specialty: 'specialty', service_area: 'area they serve', ownership: 'ownership', credential: 'credential', experience: 'experience', award: 'award', guarantee: 'guarantee' }
 
-export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
+export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount, onApply, client, onApplyClient, onApplyColors, onUseVideo, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
+  const [videoState, setVideoState] = useState<Record<string, 'loading' | 'done' | string>>({})
   const [showExpired, setShowExpired] = useState(false)
   const facts = Boolean(profile && onApply)
 
@@ -78,6 +84,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   const palette = [brand?.primary_color, brand?.secondary_color, brand?.accent_color, ...(brand?.palette ?? []), brand?.background_color].filter(isHex)
   const styleReading = useMemo(() => readBrandStyle(profile), [profile])
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
+  const siteVideos = onUseVideo ? (profile?.videos ?? []).filter(isWebsiteVideoUrl).filter((u, i, all) => all.indexOf(u) === i).slice(0, 6) : []
 
   const overviewSections = useMemo(() => (facts ? businessOverview({ profile, assets: assets ?? [], client }) : []), [facts, profile, assets, client])
   const overviewCount = overviewSections.filter((s) => s.id === 'identity' || s.id === 'brand' || s.id === 'assets').reduce((n, s) => n + s.rows.length, 0)
@@ -87,7 +94,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
     offers: facts && profile
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
-    brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.tagline, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
+    brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.tagline, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length + siteVideos.length : 0,
     contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.people ?? []).length + (profile.history ?? []).length + (profile.about_text ? 1 : 0) : 0,
     reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
   }
@@ -268,7 +275,36 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
                 <li style={{ padding: '10px 0', display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
                   {colorsUnique.slice(0, 8).map(swatch)}
                   <span style={{ color: C.muted2, fontSize: 11, marginLeft: 6 }}>{brand?.background_color && isHex(brand.background_color) ? `Their page background is ${brand.background_color}. ` : ''}Applied together in Personalize → Prepare this video</span>
+                  {onApplyColors && (
+                    <button type="button" data-testid="use-site-colors" aria-label="Use these colors"
+                      onClick={() => { onApplyColors({ primary: colorsUnique[0], ...(colorsUnique[1] ? { accent: colorsUnique[1] } : {}) }); markUsed('colors') }}
+                      style={{ marginLeft: 10, padding: '4px 10px', borderRadius: 8, border: `1px solid ${C.borderStrong}`, background: 'transparent', color: C.text, fontSize: 12, cursor: 'pointer' }}>
+                      {used.has('colors') ? 'Colors used' : 'Use these colors'}
+                    </button>
+                  )}
                 </li>
+              </FoundGroup>
+            )}
+            {siteVideos.length > 0 && (
+              <FoundGroup title="Videos on the website">
+                {siteVideos.map((u) => {
+                  const st = videoState[u]
+                  return (
+                    <FoundRow key={u} value={websiteVideoName(u)} sourceUrl={u}
+                      note={st === 'loading' ? 'Downloading in this browser…' : st && st !== 'done' ? st : 'Nothing is downloaded until you press the button.'}
+                      actions={[{
+                        label: 'Use as my video', doneLabel: 'In use', done: st === 'done', ariaLabel: `Use video: ${websiteVideoName(u)}`, testId: 'use-site-video',
+                        onClick: () => {
+                          if (st === 'loading') return
+                          setVideoState((p) => ({ ...p, [u]: 'loading' }))
+                          void onUseVideo!(u).then(
+                            () => setVideoState((p) => ({ ...p, [u]: 'done' })),
+                            (e) => setVideoState((p) => ({ ...p, [u]: e instanceof Error ? e.message : 'The video could not be added.' })),
+                          )
+                        },
+                      }]} />
+                  )
+                })}
               </FoundGroup>
             )}
             {(brand.heading_font || brand.body_font) && (
@@ -279,7 +315,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             )}
             {(brand.headline || brand.slogan || brand.tagline || brand.messaging) && (
               <FoundGroup title="Wording">
-                {brand.headline && <FoundRow edit={editFor('headline', fromOriginal(profile.edited_originals?.headline), brand.headline, 'headline')} value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
+                {brand.headline && <FoundRow edit={editFor('headline', fromOriginal(profile.edited_originals?.headline), brand.headline, 'headline')} value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} actions={[use('headline', brand.headline, { kind: 'headline', text: brand.headline })]} />}
                 {brand.slogan && <FoundRow edit={editFor('slogan', fromOriginal(profile.edited_originals?.slogan), brand.slogan, 'slogan')} value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
                 {brand.tagline && brand.tagline !== brand.slogan && <FoundRow value={brand.tagline} note="tagline" sourceUrl={profile.about_source_url ?? undefined} />}
                 {brand.messaging && <FoundRow value={brand.messaging} note="how the site describes itself" sourceUrl={profile.about_source_url ?? undefined} />}
