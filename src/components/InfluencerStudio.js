@@ -322,7 +322,6 @@ export async function InfluencerStudio() {
   // GTM Boost → "Make Thumbnail" saves the image for this studio; keep the
   // in-memory copy in sync so the next generation uses it.
   subscribeToGtmThumbnails(({ imageUrl }) => { customThumbnailUrl = imageUrl; }, { studioId: 'influencer-studio' });
-  let styleIntensity = 70;
   let seedLocked = false;
   const currentSeed = Math.floor(Math.random() * 999999999);
   const generationHistory = [];
@@ -617,27 +616,6 @@ export async function InfluencerStudio() {
   });
   formCard.appendChild(formatRow);
 
-  const intensityRow = document.createElement('div');
-  intensityRow.className = 'flex flex-col gap-2';
-  intensityRow.innerHTML = `
-    <div class="flex items-center justify-between">
-      <label class="text-xs font-bold text-secondary uppercase tracking-wider">Style Intensity</label>
-      <span id="intensity-val" class="text-xs font-bold text-primary">${styleIntensity}%</span>
-    </div>
-    <input type="range" id="style-intensity-slider" min="0" max="100" step="5" value="${styleIntensity}"
-      class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary">
-  `;
-  formCard.appendChild(intensityRow);
-
-  const intensitySlider = intensityRow.querySelector('#style-intensity-slider');
-  const intensityVal = intensityRow.querySelector('#intensity-val');
-  if (intensitySlider) {
-    intensitySlider.oninput = (e) => {
-      styleIntensity = parseInt(e.target.value, 10);
-      intensityVal.textContent = styleIntensity + '%';
-    };
-  }
-
   const stylePresetRow = document.createElement('div');
   stylePresetRow.className = 'flex flex-col gap-2';
   const stylePresetLabel = document.createElement('label');
@@ -857,7 +835,7 @@ export async function InfluencerStudio() {
     modal.open();
   });
   // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
-  const advanced = createAdvancedPanel({ id: 'influencer-advanced-btn', elements: [intensityRow, seedRow] });
+  const advanced = createAdvancedPanel({ id: 'influencer-advanced-btn', elements: [seedRow] });
   arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button, personalize: personalizeHandle?.button });
 
   const genBtn = document.createElement('button');
@@ -1171,7 +1149,6 @@ export async function InfluencerStudio() {
         image_url: uploadedUrl,
         prompt,
         style: selectedStyle,
-        style_intensity: styleIntensity / 100,
         aspect_ratio: selectedFormat.ar,
         thumbnail_url: customThumbnailUrl || undefined,
       };
@@ -1195,7 +1172,7 @@ export async function InfluencerStudio() {
           url: result.url,
           prompt,
           model: selectedModel.id,
-          parameters: { style: selectedStyle, style_intensity: styleIntensity / 100, aspect_ratio: selectedFormat.ar, seed_locked: seedLocked },
+          parameters: { style: selectedStyle, aspect_ratio: selectedFormat.ar, seed_locked: seedLocked },
         });
         showToast('Influencer content generated!', 'success');
       }

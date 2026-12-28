@@ -82,6 +82,9 @@ export function VideoStudio() {
     let progressHandle = null;
     let generationError = null;
     let uploadedImageUrl = null;
+    let uploadedImageUrls = []; // every picked reference; used by models that take a list
+    let uploadedAudioUrl = null;
+    let selectedEffect = '';
     let uploadedEndImageUrl = null;
     let imageMode = false; // false = t2v models, true = i2v models
     let refreshVideoCost = () => {};
@@ -197,11 +200,18 @@ export function VideoStudio() {
     // --- Image Upload Picker (Image-to-Video) ---
     // Video-to-video models that also take a character image (Motion transfer).
     const v2vNeedsImage = () => v2vMode && !!v2vModels.find((m) => m.id === selectedModel)?.inputs?.image_url;
+    // A text- or video-input model that takes reference images keeps the model when one is added.
+    const keepsModelOnImage = () => v2vNeedsImage()
+        || (!imageMode && !!getCurrentModels().find((m) => m.id === selectedModel)?.inputs?.images_list);
+    // The full reference list, while it still belongs to the image that is selected.
+    const referenceImages = () => (uploadedImageUrls[0] === uploadedImageUrl ? uploadedImageUrls : [uploadedImageUrl].filter(Boolean));
     const picker = createUploadPicker({
         anchorContainer: container,
-        onSelect: ({ url }) => {
+        onSelect: ({ url, urls }) => {
             uploadedImageUrl = url;
+            uploadedImageUrls = urls?.length ? urls : [url];
             if (v2vNeedsImage()) return; // keep the motion video and its model
+            if (keepsModelOnImage()) return; // the chosen model takes this image itself
             // Clear video mode if active
             if (v2vMode) {
                 uploadedVideoUrl = null;
@@ -221,7 +231,8 @@ export function VideoStudio() {
         },
         onClear: () => {
             uploadedImageUrl = null;
-            if (v2vNeedsImage()) return;
+            uploadedImageUrls = [];
+            if (keepsModelOnImage()) return;
             imageMode = false;
         selectedModel = t2vModels[0].id;
         selectedModelName = t2vModels[0].name;
@@ -412,6 +423,38 @@ export function VideoStudio() {
     videoPickerBtn.appendChild(videoIconEl);
     videoPickerBtn.appendChild(videoSpinnerEl);
     videoPickerBtn.appendChild(videoReadyEl);
+
+    // --- Audio upload, for models that declare `audio_url` ---
+    const audioFileInput = document.createElement('input');
+    audioFileInput.type = 'file';
+    audioFileInput.accept = 'audio/*';
+    audioFileInput.className = 'hidden';
+    const audioBtn = document.createElement('button');
+    audioBtn.type = 'button';
+    audioBtn.id = 'v-audio-btn';
+    audioBtn.className = 'shrink-0 h-10 px-3 mt-1.5 rounded-xl border text-xs font-bold bg-white/5 border-white/10 text-secondary hover:bg-white/10 hover:border-primary/40';
+    audioBtn.textContent = '🎵 Audio';
+    audioBtn.style.display = 'none';
+    audioBtn.onclick = () => audioFileInput.click();
+    audioFileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!apiKeyManager.getKey()) { AuthModal(() => audioFileInput.click()); return; }
+        audioBtn.disabled = true;
+        audioBtn.textContent = 'Uploading…';
+        try {
+            uploadedAudioUrl = await uploadMediaFile(file);
+            audioBtn.title = file.name;
+        } catch (err) {
+            showToast('Failed to upload audio: ' + err.message, 'error');
+        } finally {
+            audioBtn.disabled = false;
+            audioBtn.textContent = uploadedAudioUrl ? '🎵 Audio ✓' : '🎵 Audio';
+            audioFileInput.value = '';
+        }
+    };
+    topRow.appendChild(audioFileInput);
+    topRow.appendChild(audioBtn);
 
     const showVideoIcon = () => {
         videoIconEl.classList.replace('hidden', 'flex');
@@ -632,7 +675,7 @@ export function VideoStudio() {
               const modelLabel = document.getElementById('v-model-btn-label');
               if (modelLabel) modelLabel.textContent = selectedModelName;
               updateModelBtnIcon();
-              updateControlsForModel();
+              updateControlsForModel(selectedModel);
             }
             textarea.placeholder = 'Describe the motion or effect (optional)';
             textarea.disabled = false;
@@ -646,7 +689,7 @@ export function VideoStudio() {
               const modelLabel = document.getElementById('v-model-btn-label');
               if (modelLabel) modelLabel.textContent = selectedModelName;
               updateModelBtnIcon();
-              updateControlsForModel();
+              updateControlsForModel(selectedModel);
             }
             textarea.placeholder = 'Describe the motion or effect (optional)';
             textarea.disabled = false;
@@ -663,7 +706,7 @@ export function VideoStudio() {
             const modelLabel = document.getElementById('v-model-btn-label');
             if (modelLabel) modelLabel.textContent = selectedModelName;
             updateModelBtnIcon();
-            updateControlsForModel();
+            updateControlsForModel(selectedModel);
             textarea.placeholder = 'Video ready — click Generate to remove watermark';
             textarea.disabled = true;
           }
@@ -865,7 +908,16 @@ export function VideoStudio() {
     const topRowTextarea = topRow.querySelector('textarea');
     if (topRowTextarea) topRow.insertBefore(workflowBtn, topRowTextarea); else topRow.appendChild(workflowBtn);
     workflowBtn.classList.add('shrink-0', 'self-center');
+    // Effect picker, for effect models (they declare `name`).
+    const effectSelect = document.createElement('select');
+    effectSelect.id = 'v-effect-select';
+    effectSelect.setAttribute('aria-label', 'Effect');
+    effectSelect.className = 'max-w-[180px] px-3 py-2 md:py-2.5 bg-white/5 rounded-xl md:rounded-2xl border border-white/5 text-xs font-bold text-white focus:outline-none';
+    effectSelect.style.display = 'none';
+    effectSelect.onchange = () => { selectedEffect = effectSelect.value; };
+
     controlsLeft.appendChild(modelBtn);
+    controlsLeft.appendChild(effectSelect);
     controlsLeft.appendChild(arBtn);
     controlsLeft.appendChild(durationBtn);
     controlsLeft.appendChild(resolutionBtn);
@@ -1075,29 +1127,80 @@ generateBtn.type = 'button';
 
     let dynamicControls = null;
 
+    // Inputs drawn by the studio's own controls (or filled from its own state).
+    const STUDIO_INPUTS = new Set(['prompt', 'aspect_ratio', 'duration', 'resolution', 'quality', 'name', 'model',
+        'image_url', 'video_url', 'audio_url', 'images_list', 'video_files', 'audio_files', 'last_image', 'last_image_url',
+        'end_image_url', 'first_frame_url', 'last_frame_url', 'request_id', 'native_audio', 'character_consistency',
+        'reference_images', 'reference_videos', 'reference_audios', 'webhook_url', 'thumbnail_url']);
+
     const getAdvancedModel = () => {
-      const base = getExtendedModel(getCurrentModel());
-      if (!base) return null;
+      const model = getCurrentModel();
+      const extended = getExtendedModel(model);
+      if (!extended) return null;
       const advancedInputs = {};
-      for (const [key, schema] of Object.entries(base.inputs || {})) {
-        if (key === 'negative_prompt' || key === 'seed') {
-          advancedInputs[key] = schema;
-        }
+      for (const [key, schema] of Object.entries(extended.inputs || {})) {
+        if (STUDIO_INPUTS.has(key)) continue;
+        // Of the studio-added extras only negative prompt and seed are offered.
+        if (!model.inputs?.[key] && key !== 'negative_prompt' && key !== 'seed') continue;
+        if (schema.type === 'array' || schema.type === 'object') continue;
+        const type = schema.enum ? 'select' : (schema.type === 'float' ? 'number' : schema.type);
+        advancedInputs[key] = { ...schema, type, group: schema.group || 'basic' };
       }
-      return { ...base, inputs: advancedInputs };
+      return { ...extended, inputs: advancedInputs };
     };
 
     const initAdvancedControls = () => {
       if (dynamicControls) return;
+      const controlsContainer = advancedPanel.querySelector('#v-advanced-controls-container');
+      controlsContainer.innerHTML = '';
       const advModel = getAdvancedModel();
       if (!advModel) return;
-      const controlsContainer = advancedPanel.querySelector('#v-advanced-controls-container');
       dynamicControls = createAdvancedControls({
         model: advModel,
         state: { imageMode, v2vMode },
         container: controlsContainer,
-        exclude: new Set(['aspect_ratio', 'duration', 'resolution', 'quality']),
       });
+      // Seeded defaults are not choices: only what the user changes is sent.
+      dynamicControls.state.dirty.clear();
+    };
+
+    // The advanced settings the user changed, keyed by input name.
+    const advancedValues = () => {
+      const out = {};
+      for (const key of dynamicControls?.state.dirty || []) {
+        const value = dynamicControls.state.values[key];
+        if (value === undefined || value === '' || (key === 'seed' && value === -1)) continue;
+        out[key] = value;
+      }
+      return out;
+    };
+
+    // Controls that depend on which inputs the model declares, in every mode.
+    let controlsModelId = selectedModel;
+    const syncInputControls = (model) => {
+      audioBtn.style.display = model?.inputs?.audio_url ? '' : 'none';
+
+      const effects = model?.inputs?.name?.enum || [];
+      effectSelect.style.display = effects.length ? '' : 'none';
+      if (!effects.includes(selectedEffect)) selectedEffect = effects.length ? (model.inputs.name.default || effects[0]) : '';
+      effectSelect.replaceChildren(...effects.map((name) => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        option.selected = name === selectedEffect;
+        return option;
+      }));
+
+      picker.setMaxImages?.(model?.inputs?.images_list?.maxItems || 1);
+
+      // Rebuild the advanced panel for the new model.
+      if (dynamicControls && model?.id !== controlsModelId) {
+        dynamicControls.destroy();
+        dynamicControls = null;
+        if (showAdvanced) initAdvancedControls();
+        else advancedPanel.querySelector('#v-advanced-controls-container').innerHTML = '';
+      }
+      controlsModelId = model?.id;
     };
 
     const toggleAdvanced = () => {
@@ -1198,6 +1301,7 @@ generateBtn.type = 'button';
     const updateControlsForModel = (modelId) => {
         const model = getCurrentModels().find(m => m.id === modelId);
         refreshVideoCost(model);
+        syncInputControls(model);
 
         // Native audio toggle — only show for models that support it
         const vNativeAudioRow = advancedPanel.querySelector('#v-native-audio-row');
@@ -1275,17 +1379,13 @@ generateBtn.type = 'button';
             extendBanner.classList.add('hidden');
             extendBanner.classList.remove('flex');
         }
-
-        if (dynamicControls) {
-          const advModel = getAdvancedModel();
-          if (advModel) dynamicControls.update(advModel);
-        }
     };
 
     // Opened straight into a v2v tool (prefill): the "Initial visibility" block
     // above assumed t2v and showed a bogus duration (getDurationsForModel → [5]
     // for unknown ids). Run the same v2v path a mode switch would.
     if (v2vMode) updateControlsForModel(selectedModel);
+    else syncInputControls(getCurrentModel());
 
     // ---- Upstream split-pane video model picker integration ----------------
     let videoPickerController = null;
@@ -1331,7 +1431,8 @@ generateBtn.type = 'button';
                     uploadedImageUrl = null;
                     uploadedVideoUrl = null;
                     textarea.placeholder = 'Upload a video using the 🎥 button, then click Generate';
-                    textarea.disabled = true;
+                    const picked = getCurrentModels().find((m) => m.id === modelId);
+                    textarea.disabled = !(picked?.inputs?.prompt || picked?.promptRequired);
                 } else {
                     if (wasV2V) {
                         uploadedVideoUrl = null;
@@ -2081,6 +2182,12 @@ generateBtn.type = 'button';
             } catch {}
         }
 
+        const currentModel = getCurrentModel();
+        if (currentModel?.required?.includes('audio_url') && !uploadedAudioUrl) {
+            showInlineError(container, 'Please add the audio file for this model.');
+            return;
+        }
+
         if (v2vMode) {
             if (!uploadedVideoUrl) {
                 showInlineError(container, 'Please upload a video first.');
@@ -2151,7 +2258,10 @@ generateBtn.type = 'button';
                 if (customThumbnailUrl) v2vParams.thumbnail_url = customThumbnailUrl;
                 if (nativeAudio) v2vParams.native_audio = true;
                 if (prompt) v2vParams.prompt = prompt;
+                Object.assign(v2vParams, advancedValues());
                 if (v2vNeedsImage() && uploadedImageUrl) v2vParams.image_url = uploadedImageUrl;
+                if (currentModel?.inputs?.images_list && uploadedImageUrl) v2vParams.images_list = referenceImages();
+                if (uploadedAudioUrl) v2vParams.audio_url = uploadedAudioUrl;
                 const res = await muapi.processV2V(v2vParams);
                 if (res && res.url) {
                     const genId = res.id || res.request_id || Date.now().toString();
@@ -2164,6 +2274,7 @@ generateBtn.type = 'button';
                 }
             } else if (imageMode) {
                 const i2vParams = {
+                    ...advancedValues(),
                     model: selectedModel,
                     image_url: uploadedImageUrl,
                     signal: abortController.signal,
@@ -2176,9 +2287,13 @@ generateBtn.type = 'button';
                 if (prompt) i2vParams.prompt = prompt;
                 const isWanI2V = selectedModel === 'wan2.1-image-to-video' || selectedModel === 'wan2.5-image-to-video';
                 if (!isWanI2V && customThumbnailUrl) i2vParams.thumbnail_url = customThumbnailUrl;
-                const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
-                if (!isWanI2V && advancedPayload.negative_prompt) i2vParams.negative_prompt = advancedPayload.negative_prompt;
-                if (!isWanI2V && advancedPayload.seed) i2vParams.seed = advancedPayload.seed;
+                if (isWanI2V) { delete i2vParams.negative_prompt; delete i2vParams.seed; }
+                if (getCurrentAspectRatios(selectedModel).length > 0) i2vParams.aspect_ratio = selectedAr;
+                if (selectedQuality) i2vParams.quality = selectedQuality;
+                if (selectedEffect) i2vParams.name = selectedEffect;
+                if (uploadedAudioUrl) i2vParams.audio_url = uploadedAudioUrl;
+                const references = referenceImages();
+                if (references.length > 1) i2vParams.images_list = references;
                 const durations = getCurrentDurations(selectedModel);
                 if (durations.length > 0) i2vParams.duration = selectedDuration;
                 const resolutions = getCurrentResolutions(selectedModel);
@@ -2217,14 +2332,12 @@ generateBtn.type = 'button';
                 return;
             }
 
-            const params = { model: selectedModel, signal: abortController.signal, onRequestId: pendingJob.onRequestId };
+            const params = { ...advancedValues(), model: selectedModel, signal: abortController.signal, onRequestId: pendingJob.onRequestId };
+            if (currentModel?.inputs?.images_list && uploadedImageUrl) params.images_list = referenceImages();
+            if (uploadedAudioUrl) params.audio_url = uploadedAudioUrl;
 
             if (customThumbnailUrl) params.thumbnail_url = customThumbnailUrl;
             if (enrichedPrompt) params.prompt = enrichedPrompt;
-            const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
-            if (advancedPayload.negative_prompt) params.negative_prompt = advancedPayload.negative_prompt;
-            if (advancedPayload.seed) params.seed = advancedPayload.seed;
-
             // Extend mode: pass stored request_id, skip aspect_ratio
             if (isExtendMode) {
                 params.request_id = lastGenerationId;

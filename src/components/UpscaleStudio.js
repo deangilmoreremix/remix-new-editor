@@ -19,8 +19,8 @@ import { showToast } from '../lib/loading.js';
 import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
 
 const UPSCALE_METHODS = [
-  { id: 'ai-image-upscaler', name: 'AI Upscaler', description: 'General-purpose AI upscaling with 2x/4x factor', factors: ['2', '4'], provider: 'muapi', provider_name: 'MuAPI' },
-  { id: 'topaz-image-upscale', name: 'Topaz Upscale', description: 'Premium Topaz-quality enhancement', factors: [], provider: 'topaz', provider_name: 'Topaz' },
+  { id: 'ai-image-upscaler', name: 'AI Upscaler', description: 'General-purpose AI upscaling', factors: [], provider: 'muapi', provider_name: 'MuAPI' },
+  { id: 'topaz-image-upscale', name: 'Topaz Upscale', description: 'Premium Topaz-quality enhancement with 2x/4x/8x factor', factors: ['2', '4', '8'], provider: 'topaz', provider_name: 'Topaz' },
   { id: 'seedvr2-image-upscale', name: 'Seed Upscale', description: 'SeedVR2 high-fidelity upscaling', factors: [], provider: 'bytedance', provider_name: 'ByteDance' },
 ];
 
@@ -30,7 +30,7 @@ export function UpscaleStudio() {
   mountStudioChrome(container, { currentRoute: 'upscale' });
 
   let selectedMethod = UPSCALE_METHODS[0];
-  let selectedFactor = '2';
+  let selectedFactor = selectedMethod.factors[0] || '';
   let uploadedUrl = null;
   let uploadedAssetId = null;
   // Aborts the in-flight upscale. Assigned a fresh controller at handler start
@@ -354,7 +354,11 @@ genBtn.type = 'button';
 
   function updateFactorBtns() {
     factorRow.innerHTML = '';
-    if (selectedMethod.factors.length === 0) return;
+    // Only methods whose backend takes `upscale_factor` get the control.
+    const hasFactors = selectedMethod.factors.length > 0;
+    factorGroup.style.display = hasFactors ? '' : 'none';
+    advanced.button.style.display = hasFactors ? '' : 'none';
+    if (!hasFactors) return;
     selectedMethod.factors.forEach(f => {
       const btn = document.createElement('button');
       btn.className = f === selectedFactor

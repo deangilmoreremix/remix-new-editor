@@ -2,6 +2,7 @@
 import { showToast } from '../lib/loading.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { muapi } from '../lib/muapi.js';
+import { videoSettings } from '../lib/videoSettings.js';
 import { confirmDeleteGeneration, registerGeneration } from '../lib/generationHistory.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
@@ -767,6 +768,14 @@ export function CinemaStudio() {
         }
     }
 
+    // What the picked video model declares for a setting, so the menus only offer values it accepts.
+    const declaredOptions = (key, fallback) => {
+        if (outputMode === 'image') return fallback;
+        const isI2V = !!currentSettings.referenceUrl;
+        const model = isI2V ? getI2VModelById(currentSettings.model) : getVideoModelById(currentSettings.model);
+        return model?.inputs?.[key]?.enum || fallback;
+    };
+
     // Aspect Ratio
     const arBtn = document.createElement('button');
     arBtn.dataset.help = 'aspect ratio';
@@ -776,7 +785,7 @@ export function CinemaStudio() {
     };
     updateArBtn();
     arBtn.onclick = () => {
-        createDropdown(['16:9', '21:9', '9:16', '1:1', '4:5'], currentSettings.aspect_ratio, (val) => {
+        createDropdown(declaredOptions('aspect_ratio', ['16:9', '21:9', '9:16', '1:1', '4:5']), currentSettings.aspect_ratio, (val) => {
             currentSettings.aspect_ratio = val;
             updateArBtn();
             if (dynamicControls) dynamicControls.setValue('aspect_ratio', val);
@@ -794,7 +803,7 @@ export function CinemaStudio() {
     };
     updateResBtn('2K');
     resBtn.onclick = () => {
-        createDropdown(['1K', '2K', '4K'], resBtn.dataset.value, (val) => { updateResBtn(val); resBtn.dataset.touched = '1'; }, resBtn);
+        createDropdown(declaredOptions('resolution', ['1K', '2K', '4K']), resBtn.dataset.value, (val) => { updateResBtn(val); resBtn.dataset.touched = '1'; }, resBtn);
     };
     settingsToolbar.appendChild(resBtn);
 
@@ -1602,8 +1611,6 @@ export function CinemaStudio() {
             // Advanced settings (negative prompt, seed, …). This was referenced
             // below but never defined, so every successful render threw.
             const dynamicPayload = dynamicControls ? dynamicControls.getPayload({}) : {};
-            const resolution = (resBtn.dataset.value || '1k').toLowerCase();
-
             if (outputMode === 'image') {
                 // Still-image render (upstream Cinema behaviour): 1K/2K/4K.
                 // The resolution control is shared with video (e.g. 480p after a model
@@ -1662,12 +1669,26 @@ export function CinemaStudio() {
                 resolvedModel = (catalogModel && catalogModel.id) || currentSettings.model || 'kling-v2.6-pro-t2v';
             }
 
-            // Honor the per-model duration if the catalog advertises one,
-            // otherwise keep the default 5s.
-            const durations = (isRef || useFrameToFrame)
-                ? getDurationsForI2VModel(resolvedModel)
-                : getDurationsForModel(resolvedModel);
-            const duration = (durations && durations.length > 0) ? durations[0] : (currentSettings.duration || 5);
+            // Keep the chosen duration / resolution / aspect ratio where the model accepts
+            // them; never send one it does not declare or would reject.
+            const videoModel = (isRef || useFrameToFrame)
+                ? getI2VModelById(resolvedModel)
+                : getVideoModelById(resolvedModel);
+            const fitted = videoSettings(videoModel, {
+                duration: currentSettings.duration,
+                resolution: resBtn.dataset.value,
+                aspect_ratio: currentSettings.aspect_ratio,
+            });
+            const duration = videoModel ? fitted.duration : (currentSettings.duration || 5);
+            const resolution = fitted.resolution;
+            const aspectRatio = videoModel ? fitted.aspect_ratio : currentSettings.aspect_ratio;
+            if (aspectRatio && aspectRatio !== currentSettings.aspect_ratio) {
+                showToast(`This model has no ${currentSettings.aspect_ratio} format, so ${aspectRatio} was used`, 'info');
+            }
+            // These three are set from `fitted` above, not from the Advanced panel's defaults.
+            delete dynamicPayload.duration;
+            delete dynamicPayload.resolution;
+            delete dynamicPayload.aspect_ratio;
 
             let refImages = null;
             if (characterLock) {
@@ -1721,7 +1742,7 @@ export function CinemaStudio() {
             }
 
             pendingJob = createPendingJobTracker('cinema', {
-                settings: { prompt: basePrompt, ...currentSettings, resolution: dynamicPayload.resolution || resBtn.dataset.value },
+                settings: { prompt: basePrompt, ...currentSettings, resolution: resolution || resBtn.dataset.value },
             }, { maxAttempts: 180 });
             let res;
             if (useFrameToFrame) {
@@ -1733,7 +1754,7 @@ export function CinemaStudio() {
                     firstFrameUrl,
                     lastFrameUrl,
                     prompt: finalPrompt,
-                    aspect_ratio: currentSettings.aspect_ratio,
+                    aspect_ratio: aspectRatio,
                     duration,
                     resolution,
                     thumbnail_url: customThumbnailUrl || undefined,
@@ -1747,7 +1768,7 @@ export function CinemaStudio() {
                     model: resolvedModel,
                     image_url: firstFrameUrl,
                     prompt: finalPrompt,
-                    aspect_ratio: currentSettings.aspect_ratio,
+                    aspect_ratio: aspectRatio,
                     duration,
                     resolution,
                     thumbnail_url: customThumbnailUrl || undefined,
@@ -1771,7 +1792,7 @@ export function CinemaStudio() {
                 let t2vParams = {
                     model: resolvedModel,
                     prompt: finalPrompt,
-                    aspect_ratio: currentSettings.aspect_ratio,
+                    aspect_ratio: aspectRatio,
                     duration,
                     resolution,
                     thumbnail_url: customThumbnailUrl || undefined,
@@ -1802,7 +1823,7 @@ export function CinemaStudio() {
                     settings: {
                         prompt: basePrompt,
                         ...currentSettings,
-                        resolution: dynamicPayload.resolution || resBtn.dataset.value
+                        resolution: resolution || resBtn.dataset.value
                     }
                 });
 
