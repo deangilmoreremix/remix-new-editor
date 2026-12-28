@@ -61,7 +61,7 @@ describe('templates', () => {
   it('fills tokens with fallbacks and never leaves braces', () => {
     expect(fillTokens('Hi {{firstname|there}}!', { firstname: 'Ann' })).toBe('Hi Ann!');
     expect(fillTokens('Hi {{firstname|there}}!', {})).toBe('Hi there!');
-    expect(fillTokens('Hi {{ firstname }}!', {})).toBe('Hi !');
+    expect(fillTokens('Hi {{ firstname }}!', {})).toBe('Hi there!');
     expect(fillTokens('{{company|your team}}', { company: '  ' })).toBe('your team');
   });
 

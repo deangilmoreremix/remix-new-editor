@@ -801,16 +801,60 @@ export function formatDuration(seconds) {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 }
 
+/** Words shown when a personal detail is not known and the text gave no fallback of its own. */
+export const TOKEN_FALLBACKS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what you offer', sender: 'our team' });
+
+// Other placeholder spellings an author may paste ({first_name}, [name], %NAME%, <<name>>, *|FNAME|*, ${name}). They are never public
+// text: a known one is filled from the same tokens, anything unresolved gets a safe default or nothing.
+const OTHER_ALIASES = Object.freeze({
+  firstname: 'firstname', first_name: 'firstname', fname: 'firstname', name: 'firstname', first: 'firstname', contact_name: 'firstname', recipient: 'firstname', recipient_name: 'firstname', prospect: 'firstname', prospect_name: 'firstname',
+  lastname: 'lastname', last_name: 'lastname', lname: 'lastname', surname: 'lastname',
+  company: 'company', company_name: 'company', business: 'company', business_name: 'company', organization: 'company', organisation: 'company', org: 'company', prospect_business: 'company',
+  industry: 'industry', niche: 'industry', product: 'product', service: 'product', offer: 'product',
+  role: 'role', title: 'role', job_title: 'role', city: 'city', sender: 'sender', sender_name: 'sender', brand: 'brand',
+});
+const TOKEN_DEFAULTS = Object.freeze({ ...TOKEN_FALLBACKS, brand: '' });
+const normKey = (k) => String(k).toLowerCase().replace(/[\s.-]+/g, '_');
+const canonicalToken = (k) => OTHER_ALIASES[normKey(k)] || String(k).toLowerCase();
+const tokenValue = (key, tokens) => {
+  const c = canonicalToken(key);
+  const raw = tokens?.[c] ?? tokens?.[key];
+  const v = raw != null ? cleanTokenValue(raw) : '';
+  return v !== '' ? v : (TOKEN_DEFAULTS[c] ?? '');
+};
+function fillOtherSyntaxes(s, tokens) {
+  const known = (k) => Object.prototype.hasOwnProperty.call(OTHER_ALIASES, normKey(k));
+  let n = 0;
+  const sub = (re, onlyKnown) => { s = s.replace(re, (m, k) => { if (onlyKnown && !known(k)) return m; n += 1; return tokenValue(k, tokens); }); };
+  sub(/\*\|\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*\|\*/g, false);
+  sub(/<<\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*>>/g, false);
+  sub(/\$?(?<!\{)\{\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\}(?!\})/g, false);
+  sub(/(?<!\[)\[\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\](?!\])/g, true);
+  sub(/%\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*%/g, true);
+  return { s, n };
+}
+
 /**
- * Fill {{token}} / {{token|fallback}} from a token map. Unknown tokens without a
- * fallback collapse to '' so a viewer never sees raw braces.
+ * Fill {{token}} / {{token|fallback}} (and the other spellings above) from a token map. A missing value uses the text's own
+ * fallback, else the built-in word for firstname, company, industry, product and sender, else nothing. Nothing that looks
+ * like a variable is left in the text ("Hey {{firstname}}," reads "Hey there,"), and a gap left by an empty value is tidied.
  */
 export function fillTokens(text, tokens = {}) {
-  return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
-    const v = tokens[key];
+  let out = String(text ?? '');
+  if (!/[{[%<*]/.test(out)) return out;
+  const other = fillOtherSyntaxes(out, tokens);
+  out = other.s;
+  let changed = other.n > 0;
+  out = out.replace(/\{\{\s*([a-zA-Z0-9_][a-zA-Z0-9_ .-]{0,39}?)\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
+    const v = tokens[key] ?? tokens[canonicalToken(key)];
     if (v != null && cleanTokenValue(v) !== '') return cleanTokenValue(v);
-    return fallback != null ? cleanTokenValue(fallback) : '';
+    if (fallback != null && cleanTokenValue(fallback) !== '') return cleanTokenValue(fallback);
+    const w = fallback != null ? '' : (TOKEN_DEFAULTS[canonicalToken(key)] ?? '');
+    if (w === '') changed = true;
+    return w;
   });
+  if (/\{\{|\}\}/.test(out)) { out = out.replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*$/g, '').replace(/\{\{|\}\}/g, ''); changed = true; }
+  return changed ? out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim() : out;
 }
 
 /**

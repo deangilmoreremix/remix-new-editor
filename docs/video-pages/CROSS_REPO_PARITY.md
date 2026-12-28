@@ -345,6 +345,8 @@ Not ported because remix has no counterpart: OpenHiggsBolt's Puck-specific `Page
 
 ## Task 04: personalised Video Page messaging for one prospect (VP-015, VP-016, VP-045, VP-046, VP-047, VP-048, VP-053), done natively in remix
 
+
+**Isolation port (from OpenHiggsBolt).** `fillTokens` (and the `page-meta` edge preview) now also fill `{x}`, `${x}`, `[x]`, `%X%`, `<<x>>` and `*|X|*` plus aliases (first_name, business_name, sender_name, ...) and never leave an unresolved placeholder: missing values read "there", "your business", "your industry", "what you offer" or "our team" (so "Hey {{firstname}}," is "Hey there,", not "Hey ,"). Prospect-value scrubbing, CTA link rules and `tokenSweep` are unchanged.
 **Honesty rule.** The proofs below ran in vitest and in real Chromium against STAND-INS (`e2e/video-pages/support/backend.js`: in-memory database, fake Clerk, no discovery worker). They are NOT production verification. The Netlify edge function `page-meta.js` does not run under Vite, so its head and cache behaviour is proven by unit tests that call the handler directly, not in a browser.
 
 **Already present in remix (not rebuilt):** per-contact variants and the server resolver (`enhance/variants.js`, `server/contactVariant.js`, the `contact` action, which already answers `Cache-Control: no-store` and allow-lists tokens), Task 02 branding (logo, colour, hero), headline and description generators for the owner's page, the Prepare a campaign flow, and revoke/stale handling.
