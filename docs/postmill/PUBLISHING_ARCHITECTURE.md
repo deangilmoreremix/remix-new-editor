@@ -451,3 +451,124 @@ What upstream v2.0.0 has: Settings has no organization name or logo editor (the 
 ### Test evidence
 
 Patched copy (`vendor/postmill` + patches 0001 to 0111 through `apply-patches.sh`, zero reject, fuzz or offset; `vendor/postmill` untouched). Run there (Postmill's vitest with the installed dependencies of a sibling checkout): backend `public-route-inventory.spec.ts` (7), `account-deletion.host-managed.spec.ts` (2), the updated `calendar-share.controller.spec.ts` (5) and the existing calendar, design and RBAC coverage specs; libraries `calendar-share.planning-only.spec.ts` (9), `org-settings.policy.spec.ts` (5), `org-settings.guard.spec.ts` (2), the updated `calendar-share.service.spec.ts`; frontend `host-managed-notice.spec.tsx` (3), `settings-nav.host-managed.spec.tsx` (4), `settings/account/page.spec.tsx` (2), `user/me/page.sso.spec.tsx` (2), the public-calendar planning-only case (1) and the updated nav, share dialog and button specs. Host: `muapi/test/calendarSharePatch.test.ts` (14), `deploy/test/deploy.test.mjs` (22 with the new template test), `hook/test/hook-patch.test.mjs` (7, the apply test included).
+
+
+## 19. Notifications: in-app results (PORT-FIX-07 part A, patch 0120)
+
+> Verified = a spec that ran in the patched copy (see "Test evidence" at the end of this section). Nothing here was run against a live Postgres, Redis or browser.
+
+### 19.1 What upstream does, and why the feed was silent
+
+Upstream tells the customer about a post through `notifyPostPublished`, `notifyPostPublishFailure` and `notifyChannelError`, all called from the Inngest publish workflow (`post-publish`, `post.activity.ts`). That workflow, and the other 43 post-publish workflows, are closed in this product (patch 0001 allow-list), so none of those notices ever fire. What is left of the feed is the bell and `/notifications` (upstream components, upstream read / unread / delete behaviour, recipient rows per member). Patch 0025 restored `refresh-token` and `streak-tracker`, and the channel-error notice still fires from the refresh path, but it e-mails (the SSO addresses are synthetic) and says nothing about what a customer's own Publish Now, reply, like, delete, import or draft run actually did.
+
+### 19.2 The model
+
+- **Inline, never in the background.** The notice is written at the ONE success / failure point of the service that did the work (`publishNow`, `perform`, `replyNow`, `deleteNow`, `importSelected`, `generateDraftsNow`, `informAboutRefreshError`). No cron, queue, timer, Inngest event, webhook, new route, migration or schema change (pinned by `notice-closed-paths.spec.ts` and the host test `noticesPatch.test.ts`).
+- **The existing feed, in-app channel only.** `SmartVideoNoticeService` calls the existing `NotificationService.notify` with `channels: { email: false, push: false, inApp: true, comms: false }` and `digest: false`. Nothing is mailed (the SSO addresses are synthetic and patch 0110 already refuses them), nothing is pushed, nothing goes to a chat app. A member who switched the in-app channel off for that category gets no row (upstream preference behaviour, kept).
+- **Never changes the action.** Every call is wrapped (`try { await this.deps.notices.record(...) } catch { }` at the call site, and `record` itself never throws). A broken feed leaves the publish, reply, like, delete, import or draft run exactly as it was (specs: a throwing writer on every source).
+- **Only what happened.** A refusal before the provider was reached (no or replayed approval, wrong person, expired, a stale record from an earlier attempt, validation) changed nothing and the dialog already shows it, so it writes no notice. `trace.attempted` is set at the one place where the provider call is made; an "outcome uncertain" thrown for an EARLIER attempt is not a new result and adds nothing.
+- **Honest wording.** Past tense, the customer's channel name, no "scheduled", "will publish", "queued" or "automatic" (pinned for every code by `notice-model.spec.ts`). A MuAPI row says "SmartVideo reported your post as published on Instagram. SmartSocial recorded that report; it did not contact Instagram itself." A thread that stopped says "2 parts of 4 are live on Bluesky. Part 3 did not go through, and the rest were not sent." A draft run says "drafts only: nothing is published unless you publish it yourself."
+- **No secrets.** Free text (provider error detail) goes through `scrubText` (bearer tokens, JWTs, app passwords, key shapes, `password=`/`token=`/`approval=` pairs, bounded to 300 characters); the row metadata holds ids and counts only, never the reason, the approval or a token. The action id is the SHA-256 of the single-use approval document (first 32 hex), which cannot be read back.
+- **Links.** Always an in-app path: `/posts?post=<id>` for a post, `/posts` for the calendar and for account events. A post id that is not a plain id falls back to `/posts`. The network's own URL is shown in the text only when it is a plain http(s) URL without credentials, and is never the link. The row opens in-app links in the same tab with "Open post", "Open calendar" or "Reconnect account" (frontend `sv-notice-link.ts`; a javascript:, protocol-relative or backslash link is not rendered).
+- **One row per action and organization.** `dedupeKey = <family>:<action id>` stored in `metadata.svKey`; before writing, a probe inside the organization (`organizationId` + JSON path `svKey`) and a per-process in-flight set. The same approval is one action whatever its outcome. Organization isolation: the organization id is an argument of every call, the probe and the write are scoped to it, and the same action id in another organization is its own row.
+- **Bounded retention, no new cron.** After a write, rows with `metadata.sv = 1` beyond the newest 200 for that organization are soft-deleted (`deletedAt`), oldest first, 100 at a time. Upstream's `retention-purge` (open in the allow-list) still removes old rows by age.
+- **Read / unread** is upstream's (`NotificationDelivery` rows per recipient); this patch does not touch it.
+
+### 19.3 What is written, and when
+
+| Source (call point) | Notice | When | Category | Verified by |
+|---|---|---|---|---|
+| Native Publish Now (`publishNow`) | Published on X (with the network link in the text) / published and now recorded | the post is live and recorded (or recovered record) | `post_published` | `smartvideo-notices.wiring.spec.ts`, `notice-outcomes.spec.ts` |
+| same | Not published on X | the provider was called and refused it before the write step | `post_failed` | wiring spec (secret scrubbed) |
+| same | Check X: result not confirmed | the write step started and the answer was lost; a retry with a new approval is refused and adds nothing | `post_failed` | wiring spec |
+| same | Published on X, not recorded | live on the network, calendar record failed (a retry only records) | `post_failed` | wiring spec |
+| Thread (`runThread`, via `publishNow`) | Thread only partly published on X | a part stopped the thread: lists the parts that are live; a stale partial record adds nothing | `post_failed` | `nativeThread.spec.ts` (2 added cases), `notice-model.spec.ts` |
+| MuAPI route (`publishNow`, host reported) | Reported as published on X / reported, not recorded | the host handed back an approval for a post its own adapter published; Postmill only records | `post_published` / `post_failed` | wiring spec (MuAPI block) |
+| Telegram reply (`replyNow`) | Reply sent / not sent / not confirmed on X | after the one provider call | `comments` / `post_failed` family | `notice-outcomes.spec.ts`; the service path is shared code with `perform` and was not run separately for Telegram |
+| Approved reply, like, unlike (`perform`) | Reply sent, Liked, Like removed; not sent / not changed; not confirmed | after the one provider call | `comments` | wiring spec |
+| Approved remote delete (`deleteNow`) | Deleted from X (the SmartSocial post stays) / already gone / not deleted | after the one provider call | `post_published` / `post_failed` | wiring spec |
+| Import click (`importSelected`) | Imported from X (count, already there) / nothing new | after the insert, only when at least one selected post was found | `post_published` | `smartvideo-import.notices.spec.ts` |
+| Import read failed | Reconnect X / X returned an error (the account events below) | the saved login was refused, or the network answered with an error | `channels` | `smartvideo-import.notices.spec.ts` |
+| Generate drafts now (`generateDraftsNow`) | N drafts created (drafts only) / drafts could not be created | after the run, once, with the real count; nothing when nothing new | `agent` | `autopost.service.notices.spec.ts` |
+| Account events (`informAboutRefreshError`, under `SMARTVIDEO_SSO=1`) | Reconnect X / could not renew the login / X was disconnected | from the refresh sweep, the refresh step or a disconnect: ONE notice per account and day whichever reports first; outside SSO upstream's notice (and its 24 hour dedupe) is unchanged | `channels` | `integration.service.notices.spec.ts` |
+
+### 19.4 Not done, and not verified
+
+- **A host-reported MuAPI FAILURE has no way in.** Postmill only learns about a MuAPI post when the host hands back an approval after its adapter succeeded (`route: "muapi"`); when the host's adapter fails, nothing reaches Postmill. The wording exists (`muapi_failed`, pinned in `notice-model.spec.ts`) but nothing calls it. A report route would be a new write route; it was not added here. The host bridge (part B) or a later task can call `SmartVideoNoticeService.record` for it.
+- **"Managed in SmartVideo" entitlement notices** were not built: the broker refuses an unentitled customer at hand-off, the settings pages already say what is managed in SmartVideo, and no event in the stack is a meaningful trigger for a notification. Nothing is invented.
+- The feed text is the server's English; only the link labels are translated (3 strings, English text in the 15 other catalogs, as earlier patches).
+- Two server processes writing the same action at the same millisecond could each pass the probe: there is no unique index (no migration), only the probe and a per-process set. The approval is single use, so the window needs two requests for one approval, and the second is refused by the store before it can reach a notice.
+- The probe, the retention query and the in-app write were run against a recording fake and an in-memory feed, not a real Postgres. The JSON path filter is the same form as upstream's `hasRecentForIntegration`; the numeric `sv = 1` filter has not been run on a database.
+- No browser run of the bell or the page (jsdom only). Preferences for the `agent` and `comments` categories behave as upstream does.
+- Upstream's own publish notices (`notifyPostPublished` and the others) stay as they are; their workflows are closed and they were not re-routed.
+
+### Test evidence
+
+Patched copy (`vendor/postmill` + patches 0001 to 0111, then 0120 with zero reject, fuzz or offset; `vendor/postmill` untouched). Run there (Postmill's vitest with the installed dependencies of a sibling checkout): libraries `smartvideo/notices/*.spec.ts` (91: wording and links for all 28 codes, secrets, outcome mapping, writer, dedupe, concurrency, organization isolation, failure isolation, in-app only, retention, closed paths), `publish/smartvideo-notices.wiring.spec.ts` (16: Publish Now published / failed / uncertain / not recorded / refusals / replay, MuAPI route, reply, like, unlike, delete), two thread cases in `nativeThread.spec.ts`, `smartvideo-import.notices.spec.ts` (6), `autopost.service.notices.spec.ts` (5), `integration.service.notices.spec.ts` (6); frontend `notifications/sv-notice.spec.tsx` (9). Existing suites around the touched files (smartvideo, notifications, integrations, autopost, posts; frontend notifications) show the same failures as before the patch (134 in `post-deletion*`, native-gate and others that fail on the unpatched stack in this environment) and 126 more passing tests. Host: `muapi/test/noticesPatch.test.ts` (12), `hook/test/hook-patch.test.mjs` (the whole set applies).
+
+
+## 20. Webhooks, chat channels and host notifications (PORT-FIX-07 part B, patch 0121)
+
+> Verified = a spec that ran in the patched copy (see "Test evidence" at the end of this section). Nothing here was run against a live receiver, a live chat app, a deployed backend or a browser.
+
+### 20.1 Webhooks: what upstream does, and why it was silent
+
+Upstream's Settings > Webhooks stores an organization's webhook URLs (name, URL, subscribed events, optional channel list). It fires `post.published` and `post.failed` from its publishing workflows, which patch 0001 closes, so for SmartSocial those two events never fired. Upstream also has no signature on the events it dispatches (only on the "Test" ping and `/webhooks/send`), no delivery status, and no cap on how many webhooks an organization may have.
+
+### 20.2 What fires now, and from where
+
+Events fire INLINE, in the same request that completes the approved action: no cron, no queue worker, no Inngest event. `smartvideo/webhooks/webhook-sink.ts` (`emitWebhook`) is a bare, never-awaited call that hands the event to `WebhooksService` (which registers itself as the sink when it is constructed). It cannot throw and cannot change the action's result.
+
+| Event | Fires when | Source | Verified |
+| --- | --- | --- | --- |
+| `post.published` | Publish Now finished: native channel, thread, or a MuAPI channel the HOST reported as published and handed back as an approval (`route: "muapi"`) | `SmartVideoNativePublishService.publishNow` | yes (`smartvideo-native-publish.webhooks.spec.ts`) |
+| `post.failed` | Publish Now reached the provider and failed (`publish_failed`), its outcome is unknown (`publish_outcome_uncertain`), or a thread stopped part way (`thread_partial`). A refusal before anything was attempted (no approval, forged approval, wrong organization, text too long) fires nothing | `publishNow` | yes (spec above; `thread_partial` only by code table) |
+| `post.deleted` | An approved remote delete was confirmed by the network | `SmartVideoNativeDeleteService.deleteNow` | yes (delete spec) |
+| `comment.reply` | An approved reply was sent | upstream's own `SocialCommentsService` dispatch, unchanged | source pinned; not run (the comments service spec does not load in this environment, same before and after the patch) |
+| `comment.like` | An approved like or unlike was sent | `SmartVideoNativeActionService.perform` | yes (action spec) |
+| `posts.imported` | The customer clicked Import and at least one post was added | `SmartVideoImportService.importSelected` | yes (import spec) |
+| `draft.created` | An AI path (agent, MCP, public API, autopost click) saved a draft | `PostsService.createPost` (patch 0091 paths only; a draft a person saves is not an "AI draft") | source pinned only (`posts.service.spec.ts` does not load in this environment, before or after the patch) |
+| `comment.new` | A comment sync found a new comment | Inngest `comments-collection` (allow-listed; the sync starts when a person opens or refreshes comments) | registry pinned; not run |
+| `analytics.snapshot_complete`, `analytics.anomaly_detected` | An analytics collection run finished / its anomaly check | Inngest `analytics-collection` (allow-listed) | registry pinned; not run |
+
+`WEBHOOK_EVENT_SOURCES` (`webhook-events.ts`) is this table in code. Specs fail if the Settings list (`EVENT_OPTIONS` in `webhooks.tsx`) differs from `SUPPORTED_WEBHOOK_EVENTS` or from that table, if a workflow-sourced event names a function that is not on `SMARTVIDEO_ALLOWED_FUNCTION_IDS`, or if an inline event has no call site. So the page cannot offer an event that can never fire. Not offered because no approved path completes it: scheduled-publish results, `post.failed` for a MuAPI channel (the host does not report a MuAPI failure to Postmill; the person sees it in the host dialog), and failed deletes, likes, replies and imports.
+
+### 20.3 Delivery rules
+
+- **Where to:** the stored webhook URL, `https` only, public addresses only: the shared `safeFetch` (DNS pinned, loopback, private, link-local and cloud-metadata addresses, and IPv4-mapped IPv6 spellings refused). **Redirects are refused**: a 3xx answer is a failed delivery (`safeFetch` gained a `refuseRedirects` option; every other caller still follows and re-checks redirects). Verified (`safe.fetch.refuse-redirects.spec.ts`, 11 tests, with the real URL validator).
+- **Signature:** the upstream scheme, `X-Postmill-Signature: sha256=<hex HMAC of the exact body>` keyed with `WEBHOOK_SIGNING_SECRET` (falls back to `JWT_SECRET`), plus `X-Postmill-Event`. The body is `{ "event": "...", ...fields }`, as before.
+- **Timeout:** at most 5 seconds per delivery (`WEBHOOK_TIMEOUT_MS` may lower it, never raise it); all of an organization's webhooks are sent in parallel.
+- **No secrets in payloads:** the payload is flat; any key that looks like a credential (`token`, `secret`, `password`, `authorization`, `approval`, `signature`, `api key`, ...) is dropped, strings are cut at 500 characters, and a failure is reported as a code (`timeout`, `blocked_url`, `redirect_refused`, `network_error`, `http_status`), never as provider or network text. Post text and tokens are not sent: a publish event carries the post id, channel type, link and route.
+- **Caps (per organization):** at most 10 webhooks (`SMARTVIDEO_WEBHOOKS_MAX_PER_ORG`, 1 to 50; creating the 11th is a 400 with the reason, editing an existing one is always allowed) and at most 60 deliveries per minute on a server (`SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE`, 1 to 600; over the budget the event is dropped and logged, nothing is queued). The per-minute counter is in memory: it protects the receiver and this process, not a fleet.
+- **Channel-limited webhooks** receive `post.published`, `post.failed` and `post.deleted` only for the channels they list when the event names its channel (upstream sent every `post.published` to every limited webhook); the other events go to webhooks that are not limited to channels.
+- **Failure isolation:** a webhook that is down, slow, redirecting or blocked affects nothing but its own delivery; one failing webhook does not stop the others. Verified.
+- **Best effort, no retry.** There is no worker, so a delivery that fails is not retried and the event is lost for that receiver. On a host that sleeps when idle, an instance may also be stopped right after it answered the request; a delivery still in flight can be cut short. Receivers must not rely on webhooks as their only source of truth. The Settings page says so.
+- **Delivery status:** upstream has none and there is no table for it (no migration). Settings > Webhooks shows the last delivery of each webhook ("Delivered (200)", "Failed: timed out", "No delivery yet"), kept in memory on the server: it resets when the server restarts and is per server. The "Active" label it replaces was shown for every webhook whatever happened.
+
+### 20.4 Chat-app channels (Settings > Chat)
+
+Telegram and LINE are PUBLISHING channels here (a post to a Telegram channel or LINE account, with approval). Their separate CHAT adapters (talk to the agent, receive notifications in a chat app) cannot work: `sendDirectMessage` throws (patches 0021 and 0024) and no webhook is registered. Settings > Chat still listed them and a connect attempt failed. Now, when `SMARTVIDEO_SSO=1` (every SmartSocial deployment):
+
+- they are not listed, existing links to them are not shown, and saving, minting a webhook for, connecting, testing or resolving them answers 400 "Telegram chat is not available in SmartSocial. Telegram channels can still publish posts." (LINE likewise), so a stored row or an old inbound call cannot revive them;
+- Slack, Discord and Matrix are untouched, and Matrix keeps its "Sync now" button (patch 0025: its minutely poll is not scheduled, the member asks for a poll);
+- without `SMARTVIDEO_SSO` the code behaves as upstream (the 26 existing Telegram-based comms specs run unchanged).
+
+Verified: `chat-channels.spec.ts` (4), `comms-config.service.chat-channels.spec.ts` (4), `webhooks.smartvideo.spec.ts` (3, links), the 177 existing comms specs still pass. Not changed: notification e-mail (off by omission, see section 17), in-app notifications (part A, patch 0120).
+
+### 20.5 Host notification bridge: NOT built
+
+The task allowed surfacing a short toast in the SmartVideo shell only if (a) notification infrastructure exists in the host and (b) an EXISTING bridge message can carry it, without a new protocol. (a) holds: both apps have `owner_notifications`, `push-dispatch` and (remix) a `NotificationCenter`; OpenHiggsBolt writes `post_published` / `post_failed` there from its own scheduled MuAPI publisher. (b) does not: the bridge messages are `hello`, `start-batch`, `cancel`, `retry-row`, `status`, `channels.request`, `publish.request`, `action.request` (to the host) and `capabilities`, `progress`, `row-done`, `error`, `channels.snapshot`, `publish.approval`, `action.approval` (from it). None carries a result from Postmill to the host: the result of a publish, delete, like or import goes to the Postmill page that made the call. The only outcome the host itself learns (a MuAPI publish) is already shown to the person in the host's own approval dialog. A new `action.result` message and a host endpoint to write `owner_notifications` would be a new protocol and a new host surface, so nothing was added (`webhooksPatch.test.ts` pins that the patch touches no bridge or host file and the protocol has no notify message). If wanted later: add a signed `action.result` bridge message (new protocol version, both repos, host verifier and tests).
+
+### 20.6 Not done, and not verified
+
+- No migration (none needed: the webhook table, events column and channel list already exist; delivery status is in memory).
+- Not run against a live receiver: the HTTP call itself was exercised with `safeFetch` mocked at undici (redirect, SSRF refusal with the real validator) and with an injected fetch (signature, timeout, classification); no real TLS connection, DNS pinning or timeout against a slow server happened here.
+- `PostsService.createPost` (`draft.created`) and the upstream `comment.reply` dispatch were checked in the source only: their service specs (`posts.service.spec.ts`, `social.comments.service.spec.ts`) fail identically in this environment with and without the patch.
+- The per-minute budget and last-delivery status are per server instance and in memory.
+- Failed deletes, likes, replies and imports, and MuAPI failures, fire no webhook.
+- Existing scheduled-publish results (the host's own scheduled MuAPI publisher in OpenHiggsBolt) are not Postmill events and fire nothing here.
+- No browser run of the Settings > Webhooks page (jsdom only); the new i18n keys use English text in the 15 other catalogs.
+
+### Test evidence
+
+Patched copy (`vendor/postmill` + patches 0001 to 0111, then 0121; `vendor/postmill` untouched). Run there (Postmill's vitest with the installed dependencies of a sibling checkout): libraries `webhook-delivery.spec.ts` (11), `webhook-sink.spec.ts` (5), `webhook-events.spec.ts` (4), `webhook-call-sites.spec.ts` (6), `safe.fetch.refuse-redirects.spec.ts` (11), `webhooks.service.smartvideo.spec.ts` (10), `smartvideo-native-publish.webhooks.spec.ts` (5), new cases in the delete (2), action (2) and import (2) specs, `chat-channels.spec.ts` (4), `comms-config.service.chat-channels.spec.ts` (4), and the updated `webhooks.service.spec.ts` and `webhooks.dto.spec.ts`; backend `webhook-events.registry.spec.ts` (3), `webhooks.smartvideo.spec.ts` (3); frontend `webhooks.delivery-status.spec.tsx` (4) and the 12 existing webhook specs. Host: `services/postmill/muapi/test/webhooksPatch.test.ts` (12).

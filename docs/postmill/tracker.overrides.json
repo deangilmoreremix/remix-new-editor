@@ -3765,6 +3765,54 @@
       "ohb": {
         "status": "not-started"
       }
+    },
+    {
+      "id": "PM-SV-inapp-result-notices",
+      "title": "In-app notices of publishing and action results and of account events (PORT-FIX-07 part A, patch 0120): the existing bell and /notifications feed says what a customer's own Publish Now, reply, like, delete, import and draft run actually did (published with its link, failed, result unconfirmed, a thread partly live with the parts listed, the MuAPI result the host reported), and under SSO when an account needs reconnecting, could not renew its login, was disconnected or returned a provider error; written inline in the in-app channel only, deduped per action, organization scoped, 200 rows per organization, no e-mail, no job, no migration",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0120-smartvideo-in-app-notices.patch",
+            "symbol": "SmartVideoNoticeService"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/noticesPatch.test.ts"
+        ],
+        "note": "Patch 0120 generated against the stack through 0111 and applied with zero rejects, fuzz or offsets (patch -F0 onto a copy; vendor/postmill untouched). Run in the patched copy with installed dependencies: notice model, outcome mapping, writer, closed-path, Publish Now / MuAPI / reply / like / delete wiring, thread (published, partial, stale approval), import, drafts and account-event specs (124 tests) and the frontend feed-row spec (9 tests); the existing suites around the touched files show the same failures as the unpatched stack. Not run: no live Postgres (the dedupe probe and the retention query were run against a recording fake), no browser, no real provider call. Not built: a host-reported MuAPI FAILURE has no entry route (only a published report reaches Postmill), and no 'managed in SmartVideo' entitlement notice (no meaningful trigger). Notices are organization-wide rows, not per member. Webhooks, chat apps and the host bridge are patch 0121. No migration."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-webhooks-chat-channels",
+      "title": "Webhooks fired inline, chat channels made honest, host notification bridge not built (PORT-FIX-07 part B, patch 0121): post.published, post.failed, post.deleted, comment.like, posts.imported and draft.created reach an organization's webhooks from the request that completed the action (no cron, queue or Inngest event), signed, https and public addresses only, redirects refused, 5 second ceiling, per-organization caps, best effort without retry; Settings lists only events that can fire and shows the last delivery; Telegram and LINE chat are not offered under SMARTVIDEO_SSO=1",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/patches/0121-smartvideo-webhooks-and-chat-channels.patch",
+            "symbol": "emitWebhook"
+          }
+        ],
+        "tests": [
+          "services/postmill/muapi/test/webhooksPatch.test.ts"
+        ],
+        "note": "Patch 0121 generated against the stack through 0120 and applied with zero rejects, fuzz or offsets (apply-patches.sh onto a copy, brand layer included; vendor/postmill untouched). Run in the patched tree with installed dependencies: webhook delivery, sink, event registry and call-site specs, safeFetch redirect and SSRF refusal with the real URL validator, the webhooks service spec (signature, last delivery, failure isolation, per-organization rate and webhook caps, channel scoping), the publish, delete, action and import webhook specs, the chat channel specs, the backend registry and controller specs and the jsdom delivery status spec. Not run: no live receiver, no real TLS, DNS pinning or slow-server timeout, no browser; draft.created (PostsService.createPost) and upstream comment.reply are pinned in source only because their service specs do not load in this environment with or without the patch. Delivery status and the per-minute budget are in memory per server. The host notification bridge is NOT built: no existing bridge message carries an action result to the host. No migration."
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
     }
   ]
 }
