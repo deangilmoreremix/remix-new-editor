@@ -16,9 +16,13 @@
  *   node host/apply.mjs --apply         # make the changes (used by the Docker build)
  *   node host/apply.mjs --check         # verify everything is applied (exit 1 if not; used after --apply and by tests)
  *   node host/apply.mjs --target <dir>  # operate on a copy (tests)
+ *   node host/apply.mjs --without-tests # image builds only: skip every patch and overlay file under tests/ (see below)
  *   node host/apply.mjs --list          # list the overlay files and patches
  *
- * The Dockerfile.beam flow is: `node host/apply.mjs --apply && node host/apply.mjs --check`.
+ * The Dockerfile.beam flow is: `node host/apply.mjs --apply --without-tests && node host/apply.mjs --check --without-tests`.
+ * Why --without-tests: upstream's .dockerignore keeps tests/ out of the build context, so in the image build those test files do not
+ * exist and the three test patches would fail as "missing". The image does not ship tests. The flag skips ONLY paths under tests/ and
+ * reports how many it skipped; every other patch is still validated, and without the flag the check stays strict (CI and local runs).
  * If upstream renames something, --apply fails loudly and prints the file and anchor; fix the overlay, do not disable this.
  */
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, statSync } from 'node:fs';
@@ -1188,13 +1192,18 @@ function walk(dir, base = dir) {
   return out;
 }
 
-export function plan({ target = APP } = {}) {
+export function plan({ target = APP, withoutTests = false } = {}) {
   const files = walk(OVERLAY);
   const copies = [];
   const patches = [];
   const errors = [];
+  const skipped = [];
 
   for (const rel of files) {
+    if (withoutTests && rel.startsWith('tests/')) {
+      skipped.push(rel);
+      continue;
+    }
     const to = join(target, rel);
     const from = join(OVERLAY, rel);
     if (!existsSync(to) || !readFileSync(to).equals(readFileSync(from))) {
@@ -1203,6 +1212,10 @@ export function plan({ target = APP } = {}) {
   }
 
   for (const patch of PATCHES) {
+    if (withoutTests && patch.file.startsWith('tests/')) {
+      skipped.push(patch.file);
+      continue;
+    }
     const path = join(target, patch.file);
     if (!existsSync(path)) {
       errors.push(`${patch.id}: ${patch.file} is missing (upstream moved or renamed it)`);
@@ -1233,11 +1246,11 @@ export function plan({ target = APP } = {}) {
     patches.push({ ...patch, state: 'pending', path });
   }
 
-  return { target, copies, patches, errors };
+  return { target, copies, patches, errors, skipped };
 }
 
-export function apply({ target = APP } = {}) {
-  const result = plan({ target });
+export function apply({ target = APP, withoutTests = false } = {}) {
+  const result = plan({ target, withoutTests });
   if (result.errors.length) return result;
 
   for (const copy of result.copies) {
@@ -1250,7 +1263,7 @@ export function apply({ target = APP } = {}) {
     writeFileSync(patch.path, patch.pattern ? text.replace(patch.pattern, patch.replace) : text.replace(patch.find, patch.replace));
   }
 
-  return plan({ target });
+  return plan({ target, withoutTests });
 }
 
 function main(argv) {
@@ -1258,6 +1271,7 @@ function main(argv) {
   const target = targetFlag !== -1 ? resolve(argv[targetFlag + 1]) : APP;
   const write = argv.includes('--apply');
   const check = argv.includes('--check');
+  const withoutTests = argv.includes('--without-tests');
 
   if (argv.includes('--list')) {
     for (const rel of walk(OVERLAY)) console.log(`overlay  ${rel}`);
@@ -1270,7 +1284,7 @@ function main(argv) {
     return 2;
   }
 
-  const result = write ? apply({ target }) : plan({ target });
+  const result = write ? apply({ target, withoutTests }) : plan({ target, withoutTests });
   const pendingCopies = result.copies.length;
   const pendingPatches = result.patches.filter((p) => p.state === 'pending').length;
   const applied = result.patches.filter((p) => p.state === 'applied').length;
@@ -1281,8 +1295,9 @@ function main(argv) {
   }
   for (const error of result.errors) console.error(`error    ${error}`);
 
+  if (withoutTests) console.log(`\nskipped ${result.skipped.length} path(s) under tests/ (--without-tests; the image ships no tests): ${result.skipped.join(', ')}`);
   console.log(
-    `\n${applied}/${PATCHES.length} patches applied, ${pendingPatches} pending, ${pendingCopies} overlay file(s) to copy, ${result.errors.length} error(s) — target ${target}`,
+    `\n${applied}/${PATCHES.length - result.skipped.filter((f) => PATCHES.some((p) => p.file === f)).length} patches applied, ${pendingPatches} pending, ${pendingCopies} overlay file(s) to copy, ${result.errors.length} error(s) — target ${target}`,
   );
 
   if (result.errors.length) return 1;
