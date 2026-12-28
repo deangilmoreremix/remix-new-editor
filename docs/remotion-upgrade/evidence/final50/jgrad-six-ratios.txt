@@ -1,0 +1,14 @@
+16:9
+failures 0
+9:16
+FAIL j-ps-outline         export-vs-preview hot=64
+failures 1
+1:1
+failures 0
+4:5
+failures 0
+4:3
+failures 0
+21:9
+FAIL j-he                 export-vs-preview hot=271
+failures 1
