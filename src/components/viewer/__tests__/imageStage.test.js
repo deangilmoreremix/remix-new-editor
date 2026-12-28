@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createImageStage } from '../imageStage.js';
 
 let s;
@@ -71,7 +71,7 @@ describe('image stage', () => {
 
 describe('actual size', () => {
   it('shows a picture smaller than the frame at its own size, until Fit', () => {
-    const s = createImageStage({ url: 'https://x.test/small.jpg' });
+    s = createImageStage({ url: 'https://x.test/small.jpg' });
     document.body.appendChild(s.el);
     const frame = s.el.querySelector('.ims-frame');
     Object.defineProperties(frame, { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
@@ -80,6 +80,107 @@ describe('actual size', () => {
     expect(s.img.style.objectFit).toBe('none');
     s.el.querySelector('[data-tool="fit"]').click();
     expect(s.img.style.objectFit).toBe('contain');
-    s.destroy();
+  });
+});
+
+describe('actual size after other view tools', () => {
+  const sized = (w, h) => {
+    s = createImageStage({ url: 'https://x.test/p.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: w }, naturalHeight: { value: h } });
+    return (tool) => s.el.querySelector(`[data-tool="${tool}"]`).click();
+  };
+  it('leaves Fill frame', () => {
+    const press = sized(1600, 800);
+    press('view'); press('fit-cover'); press('actual');
+    expect(s.img.style.objectFit).toBe('contain');
+    expect(s.img.style.transform).toContain('scale(2)');
+  });
+  it('allows for the shrink of a quarter turn', () => {
+    const press = sized(1600, 800);
+    press('rotate-right'); press('actual');
+    expect(s.img.style.transform).toContain('scale(2) rotate(90deg)');
+  });
+  it('zoom out leaves a small picture at its own size', () => {
+    const press = sized(200, 100);
+    press('actual'); press('zoom-out');
+    expect(s.img.style.objectFit).toBe('none');
+  });
+});
+
+describe('previous and next inside full screen', () => {
+  it('adds buttons that step through the pictures', () => {
+    s = createImageStage({ url: 'https://x.test/p.jpg' });
+    document.body.appendChild(s.el);
+    const step = vi.fn();
+    s.addSteps(step);
+    s.el.querySelector('[data-tool="prev"]').click();
+    s.el.querySelector('[data-tool="next"]').click();
+    expect(step.mock.calls).toEqual([[-1], [1]]);
+  });
+});
+
+describe('actual size of a small picture on its side', () => {
+  it('stays at its own pixel size', () => {
+    s = createImageStage({ url: 'https://x.test/small.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 100 } });
+    s.el.querySelector('[data-tool="rotate-right"]').click();
+    s.el.querySelector('[data-tool="actual"]').click();
+    expect(s.img.style.objectFit).toBe('none');
+    // Nothing is scaled: the element is already the picture's own size.
+    expect(s.img.style.transform).toBe('rotate(90deg)');
+  });
+});
+
+describe('native size of a tall picture on its side', () => {
+  it('gives the element the picture\'s own box, so nothing is cut off, until Fit', () => {
+    s = createImageStage({ url: 'https://x.test/tall.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 600 } });
+    s.el.querySelector('[data-tool="rotate-right"]').click();
+    s.el.querySelector('[data-tool="actual"]').click();
+    expect([s.img.style.width, s.img.style.height]).toEqual(['200px', '600px']);
+    expect([s.img.style.left, s.img.style.top]).toEqual(['calc(50% - 100px)', 'calc(50% - 300px)']);
+    s.el.querySelector('[data-tool="fit"]').click();
+    expect([s.img.style.width, s.img.style.height, s.img.style.left, s.img.style.top]).toEqual(['', '', '', '']);
+  });
+});
+
+describe('native size stays native through further turns', () => {
+  it('does not double when turned back upright', () => {
+    s = createImageStage({ url: 'https://x.test/small.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 100 } });
+    const press = (tool) => s.el.querySelector(`[data-tool="${tool}"]`).click();
+    press('rotate-right'); press('actual'); press('rotate-left');
+    expect(s.img.style.objectFit).toBe('none');
+    expect(s.img.style.transform).toBe('none');
+    press('rotate-right');
+    expect(s.img.style.transform).toBe('rotate(90deg)');
+  });
+});
+
+describe('actual size of a picture that only fits upright', () => {
+  const at = (w, h, bw, bh) => {
+    s = createImageStage({ url: 'https://x.test/p.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: bw }, clientHeight: { value: bh } });
+    Object.defineProperties(s.img, { naturalWidth: { value: w }, naturalHeight: { value: h } });
+    s.el.querySelector('[data-tool="rotate-right"]').click();
+    s.el.querySelector('[data-tool="actual"]').click();
+  };
+  it('shows one picture pixel per screen pixel after a quarter turn', () => {
+    // contain scale 4/3 x zoom 1.5 x quarter-turn shrink 0.5 = 1
+    at(600, 300, 800, 400);
+    expect(s.img.style.transform).toContain('scale(0.75) rotate(90deg)');
+  });
+  it('does not shrink a turned small picture in a very wide frame', () => {
+    at(100, 100, 1200, 240);
+    expect(s.img.style.transform).toBe('rotate(90deg)');
   });
 });

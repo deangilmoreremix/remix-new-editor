@@ -112,7 +112,6 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   bundled in the app. Runs on-device with onnxruntime-web (MIT). **Use restrictions travel with the model**: it may not be used for the purposes in the licence's Attachment A
   (for example harming, defrauding or deceiving people, impersonation or deceptive synthetic media presented as real, discrimination, breaking the law), and anyone given the
   model must receive the same restrictions. Only the 10 preset voices are used; no voice is cloned or fine-tuned. Full text: https://huggingface.co/Supertone/supertonic-3.
-  The owner has still to confirm these restrictions are acceptable for the product (see `SMART_SPEECH_BLOCKERS.md`).
 
 ## Piper phonemiser runtime (Smart Speech, `src/lib/editor/ml/vendor/piper/runtime/`)
 
