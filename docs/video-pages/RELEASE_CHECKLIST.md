@@ -41,7 +41,7 @@ Pending (none applied):
 
 ## 5. Production blockers (owner only)
 
-- go.smartvid.app discovery returns `BACKGROUND_WORKER_500`: needs the Netlify function logs for the background worker.
+- go.smartvid.app discovery returns `BACKGROUND_WORKER_500`. Read-only Netlify look (site `marvelous-strudel-a6dc23`, last 3 days): `personalization-browser-discovery` answered 500 in 50-150 ms with a 628-byte text/plain body and NO retained log lines, called from the Netlify-side `/api/personalization/project` function; a function that fails that fast with a plain-text body usually fails at start-up or its first guard (missing or wrong environment value such as `ENABLE_BROWSER_DISCOVERY`, `BEAM_DISCOVERY_URL`/`BEAM_DISCOVERY_SECRET`, `INTERNAL_FUNCTION_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, or a bundling error). The response body and function logs are not readable from here; open the failing request (id `01MAY5HXF15A1V9NEVZJ2EVQ5H`) in the Netlify dashboard function log to see the exact message.
 - smartvid.app discovery falls back to static extraction until `ENABLE_BROWSER_DISCOVERY` is set.
 - Real YouTube, Vimeo and Wistia playback milestones were tested with fakes only; check one real embed of each after release.
 - Signed-in production QA has not been repeated since these changes.
@@ -49,8 +49,8 @@ Pending (none applied):
 ## 6. Known, not fixed
 
 - Remix `discoveryBeamPoll.ts` drops the worker's `usage` and `blocked_reason` (the "site blocks automated access" reason is not shown).
-- Authenticated users can still call `page_stats` / `page_events_by_contact` with any page id (counts only); fixing it needs the production function bodies.
-- Muted autoplay counts as a play.
+- Checked read-only against production: `page_stats` and `page_events_by_contact` are plain (security-invoker) SQL functions and `landing_page_events` has one SELECT policy, "Owners read their page events" (page owner by JWT `sub`), so a signed-in stranger or anon caller gets zero rows for someone else's page. Not a leak; revoking anon execute in the hardening SQL is hygiene only.
+- Muted autoplay used to count as a play; a follow-up change counts a play only after the visitor interacts (see the Task 08 gaps section of the parity doc).
 - Past view counts stay with the old id when a personal link is regenerated.
 - Remix develop's own `package-lock.json` is out of step with its `package.json` (`npm ci` fails); `npm install` works. Not changed here.
 - Remix `demoSections.test.js` ("every tour reachable", 59 vs 60) fails on the `develop` code that is unchanged by this branch.
