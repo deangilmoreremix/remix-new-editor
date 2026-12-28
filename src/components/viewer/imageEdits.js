@@ -1,5 +1,6 @@
 // Editing tools under the picture. Every edit is a new data: URL shown in the stage; the original file is never changed.
 const UNREADABLE = "This picture's site does not allow editing it here.";
+const failed = (what) => `${what} did not work. Please try again.`;
 const ASPECTS = ['16:9', '9:16', '1:1'];
 
 const defaults = {
@@ -40,7 +41,15 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
   stage.toolRow.append(ai, removeBg, compare, crop, ...aspects, restore);
 
   const overlay = () => stage.el.querySelector('.ims-compare');
-  const stopCompare = () => { overlay()?.remove(); compare.setAttribute('aria-pressed', 'false'); };
+  const layer = stage.img.parentElement;
+  let follow = null;
+  const stopCompare = () => {
+    overlay()?.remove();
+    layer.style.clipPath = '';
+    if (follow) stage.el.removeEventListener('ims:paint', follow);
+    follow = null;
+    compare.setAttribute('aria-pressed', 'false');
+  };
   const sync = () => { compare.hidden = restore.hidden = original === null; };
   const busy = (on) => [ai, removeBg, crop, ...aspects].forEach((b) => { b.disabled = on; });
 
@@ -53,15 +62,19 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     sync();
   }
 
-  async function run(work, options) {
+  // `what` names the edit for the message; a picture that cannot be read at all is a different problem.
+  async function run(what, url, work, options) {
     const mine = generation;
     busy(true);
+    let message = UNREADABLE;
     try {
-      const out = await work();
+      const picture = await d.loadBlob(url);
+      message = failed(what);
+      const out = await work(picture);
       if (mine === generation) apply(out, options);
     } catch (err) {
       console.warn('[image viewer] edit failed', err);
-      if (mine === generation) toast(UNREADABLE);
+      if (mine === generation) toast(message);
     } finally {
       if (mine === generation) busy(false);
     }
@@ -76,20 +89,25 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     before.className = 'ims-img';
     before.alt = 'Original';
     before.src = original;
+    const beforeLayer = document.createElement('div');
+    beforeLayer.className = 'ims-layer';
+    beforeLayer.appendChild(before);
     const range = document.createElement('input');
     Object.assign(range, { type: 'range', min: 0, max: 100, value: 50, className: 'ims-compare-range' });
     range.setAttribute('aria-label', 'Before and after divider');
     const clip = () => {
-      before.style.clipPath = `inset(0 ${100 - range.value}% 0 0)`;
-      stage.img.style.clipPath = `inset(0 0 0 ${range.value}%)`;
+      beforeLayer.style.clipPath = `inset(0 ${100 - range.value}% 0 0)`;
+      layer.style.clipPath = `inset(0 0 0 ${range.value}%)`;
     };
     range.addEventListener('input', clip);
-    box.append(before, range);
-    stage.img.parentElement.appendChild(box);
+    // Zoom, rotation, flip and picture settings apply to both sides.
+    follow = () => ['transform', 'filter', 'objectFit'].forEach((k) => { before.style[k] = stage.img.style[k]; });
+    stage.el.addEventListener('ims:paint', follow);
+    follow();
+    box.append(beforeLayer, range);
+    layer.parentElement.appendChild(box);
     clip();
     compare.setAttribute('aria-pressed', 'true');
-    new MutationObserver((_, o) => { if (!box.isConnected) { stage.img.style.clipPath = ''; o.disconnect(); } })
-      .observe(box.parentElement, { childList: true });
   }
 
   const onClick = (e) => {
@@ -98,14 +116,22 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     const url = stage.getUrl();
     switch (b.dataset.edit) {
       case 'remove-bg':
-        run(async () => d.toDataUrl((await d.removeBackground(await d.loadBlob(url))).blob), { isCutout: true });
+        run('Background removal', url, async (picture) => d.toDataUrl((await d.removeBackground(picture)).blob), { isCutout: true });
         break;
       case 'crop':
         aspects.forEach((a) => { a.hidden = !a.hidden; });
         break;
       case 'aspect':
         aspects.forEach((a) => { a.hidden = true; });
-        run(() => d.crop(url, b.dataset.aspect, { transparent: cutout }));
+        {
+        const { aspect } = b.dataset;
+        const mine = generation;
+        run('Cropping', url, async (picture) => {
+          const out = await d.crop(await d.toDataUrl(picture), aspect, { transparent: cutout });
+          if (!out && mine === generation) toast(`This picture is already ${aspect}.`);
+          return out;
+        });
+        }
         break;
       case 'compare':
         showCompare();

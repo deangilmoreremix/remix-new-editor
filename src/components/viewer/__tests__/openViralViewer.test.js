@@ -22,6 +22,13 @@ describe('openViralViewer', () => {
     expect(q('.mdv-overlay, body').textContent).toContain('Second');
     expect(q('.ims-img').getAttribute('src')).toBe('https://x.test/2.jpg');
   });
+  it('stays full screen when stepping to another picture', () => {
+    openViralViewer(items, items[0]);
+    q('[data-tool="fullscreen"]').click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(q('.ims-img').getAttribute('src')).toBe('https://x.test/2.jpg');
+    expect(q('.ims.is-fullscreen')).not.toBeNull();
+  });
   it('ignores a video', () => {
     expect(openViralViewer(items, items[1])).toBeNull();
     expect(q('.ims')).toBeNull();

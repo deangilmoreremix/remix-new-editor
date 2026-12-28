@@ -34,3 +34,9 @@
 }
 /* The model badge would sit on the editing tools; the model is already in the details. */
 .mdv-media-panel:has(.mdv-has-stage) .mdv-model-badge { display: none; }
+.ims-layer { position: absolute; inset: 0; }
+.ims-compare .ims-compare-range { z-index: 1; }
+.ims-missing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; text-align: center; color: #a1a1aa; font-size: 13px; }
+.ims-missing[hidden] { display: none; }
+/* The position counter normally sits at the bottom, where the editing tools are. */
+.mdv-media-panel:has(.mdv-has-stage) .mdv-nav-counter { top: 24px; bottom: auto; left: 24px; transform: none; z-index: 2; }

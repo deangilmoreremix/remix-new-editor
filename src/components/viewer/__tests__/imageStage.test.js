@@ -50,6 +50,16 @@ describe('image stage', () => {
     expect(s.isFullscreen()).toBe(false);
     expect(esc().defaultPrevented).toBe(false);
   });
+  it('says when the picture cannot be loaded, and clears that for a new one', () => {
+    make();
+    const note = () => s.el.querySelector('.ims-missing');
+    expect(note().hidden).toBe(true);
+    img().dispatchEvent(new Event('error'));
+    expect(note().hidden).toBe(false);
+    expect(note().textContent).toBe('This picture could not be loaded.');
+    s.setUrl('https://x.test/b.jpg');
+    expect(note().hidden).toBe(true);
+  });
   it('a new picture starts unadjusted', () => {
     make();
     btn('zoom-in').click();

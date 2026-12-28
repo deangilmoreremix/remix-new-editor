@@ -35,7 +35,15 @@ export function createImageStage({ url, alt = '' } = {}) {
   const img = el('img', 'ims-img');
   img.alt = alt;
   img.draggable = false;
-  frame.appendChild(img);
+  // The picture sits in a layer of its own, so before/after can cut it in screen space however it is rotated.
+  const layer = el('div', 'ims-layer');
+  layer.appendChild(img);
+  const missing = el('p', 'ims-missing', 'This picture could not be loaded.');
+  missing.setAttribute('role', 'status');
+  missing.hidden = true;
+  img.addEventListener('error', () => { missing.hidden = false; });
+  img.addEventListener('load', () => { missing.hidden = true; });
+  frame.append(layer, missing);
   const bottom = el('div', 'ims-row');
   bottom.append(
     button('zoom-out', '−', 'Zoom out'), button('fit', 'Fit'), button('actual', '100%', 'Actual size'), button('zoom-in', '+', 'Zoom in'),
@@ -50,6 +58,7 @@ export function createImageStage({ url, alt = '' } = {}) {
     img.style.filter = buildFilter(state.picture);
     img.style.objectFit = state.view.fit;
     frame.classList.toggle('is-zoomed', state.view.zoom > 1);
+    root.dispatchEvent(new CustomEvent('ims:paint'));
   }
   const setView = (over) => {
     const v = { ...state.view, ...over };
@@ -58,6 +67,7 @@ export function createImageStage({ url, alt = '' } = {}) {
   };
   const setUrl = (next) => {
     state.url = next;
+    missing.hidden = true;
     img.src = next;
     root.dispatchEvent(new CustomEvent('ims:change', { detail: next }));
   };
@@ -159,7 +169,7 @@ export function createImageStage({ url, alt = '' } = {}) {
 
   let drag = null;
   frame.addEventListener('pointerdown', (e) => {
-    if (state.view.zoom <= 1) return;
+    if (state.view.zoom <= 1 || e.target.closest('input')) return;
     drag = { x: e.clientX - state.view.panX, y: e.clientY - state.view.panY };
     frame.setPointerCapture?.(e.pointerId);
   });
@@ -176,6 +186,7 @@ export function createImageStage({ url, alt = '' } = {}) {
     getUrl: () => state.url,
     reset,
     isFullscreen,
+    enterFullscreen: () => setFullscreen(true),
     exitFullscreen: () => setFullscreen(false),
     destroy() { root.remove(); },
   };

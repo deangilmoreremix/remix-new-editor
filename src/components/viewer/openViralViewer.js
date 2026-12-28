@@ -57,7 +57,11 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     },
     galleryItems: pictures,
     galleryIndex: index,
-    onNavigate: (dir) => open(pictures[(index + (dir === 'next' ? 1 : -1) + pictures.length) % pictures.length]),
+    onNavigate: (dir) => {
+      const full = view.stage?.isFullscreen();
+      const next = open(pictures[(index + (dir === 'next' ? 1 : -1) + pictures.length) % pictures.length]);
+      if (full) next?.stage?.enterFullscreen();
+    },
     relatedTitle: 'More like this',
     relatedItems: related.map((i) => ({ url: pictureUrl(i), type: 'image', thumbnail: pictureUrl(i), title: i.title })),
     onRelatedClick: (i) => open(related[i]),

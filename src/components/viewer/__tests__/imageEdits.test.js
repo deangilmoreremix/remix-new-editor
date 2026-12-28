@@ -65,4 +65,28 @@ describe('image editing tools', () => {
     apply({ dataUrl: CUT });
     expect(stage.getUrl()).toBe(CUT);
   });
+  it('before/after follows zoom, rotation and flip', async () => {
+    btn('remove-bg').click(); await tick(); await tick();
+    btn('compare').click();
+    stage.el.querySelector('[data-tool="zoom-in"]').click();
+    stage.el.querySelector('[data-tool="rotate-right"]').click();
+    const [after, before] = [stage.img, stage.el.querySelector('.ims-compare img')];
+    expect(before.style.transform).toBe(after.style.transform);
+    // the divider cuts in screen space, so the clip sits on the unrotated layers
+    expect(after.style.clipPath || '').toBe('');
+    expect(after.parentElement.style.clipPath).toContain('inset(0 0 0 50%)');
+    btn('compare').click();
+    expect(after.parentElement.style.clipPath).toBe('');
+  });
+  it('a failed edit of a readable picture does not blame the site', async () => {
+    deps.removeBackground.mockRejectedValueOnce(new Error('model'));
+    btn('remove-bg').click(); await tick(); await tick();
+    expect(toast).toHaveBeenCalledWith('Background removal did not work. Please try again.');
+  });
+  it('cropping to the shape it already has says so', async () => {
+    deps.crop.mockResolvedValueOnce(null);
+    btn('crop').click(); stage.el.querySelector('[data-aspect="16:9"]').click(); await tick(); await tick();
+    expect(toast).toHaveBeenCalledWith('This picture is already 16:9.');
+    expect(stage.getUrl()).toBe(URL0);
+  });
 });
