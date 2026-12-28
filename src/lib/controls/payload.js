@@ -8,7 +8,9 @@ export function buildApiPayload(state, model, exclude = new Set()) {
 
   for (const [inputName, inputDef] of Object.entries(inputs)) {
     if (exclude.has(inputName)) continue;
-    const apiField = inputDef.field || inputName;
+    // Some models declare a provider-version setting called `model`; it must not
+    // replace the studio's model id.
+    const apiField = inputName === 'model' ? 'modelVersion' : inputDef.field || inputName;
     const value = state.values[inputName];
 
     if (value === undefined || value === null || value === '') continue;
