@@ -183,6 +183,22 @@ describe('painting text onto frames', () => {
     expect(calls.some((c) => c[0] === 'fillText' && c[1] === 'Hello')).toBe(true)
     expect(calls.filter((c) => c[0] === 'save')).toHaveLength(calls.filter((c) => c[0] === 'restore').length) // state always restored
   })
+  it('typewriter never cuts an emoji, ZWJ family or combining mark (final52)', () => {
+    const fam = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'
+    const text = `a${fam}e\u0301\u{1F1EF}\u{1F1F5}z`
+    const whole = ['a', fam, 'e\u0301', '\u{1F1EF}\u{1F1F5}', 'z']
+    const prefixes = whole.map((_, n) => whole.slice(0, n + 1).join(''))
+    const seen = new Set<string>()
+    for (let t = 0.05; t < 3; t += 0.05) {
+      const { ctx, calls } = fakeCanvas()
+      drawTextOverlay(ctx, defaultOverlay({ text, start: 0, end: 5, preset: 'typewriter' }), t, 1000, 500)
+      const typed = calls.find((c) => c[0] === 'fillText')?.[1] as string | undefined
+      if (typed === undefined) continue
+      expect(prefixes).toContain(typed)
+      seen.add(typed)
+    }
+    expect(seen.has(text)).toBe(true)
+  })
   it('typewriter shows only the typed part; position moves the block', () => {
     const { ctx, calls } = fakeCanvas()
     drawTextOverlay(ctx, defaultOverlay({ text: 'ABCDEFGHIJ', start: 0, end: 5, preset: 'typewriter' }), 0.25, 1000, 500)

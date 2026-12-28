@@ -48,6 +48,11 @@
 // only while an image is set). Default: undefined — the upstream plain
 // gradient icon is rendered, with no overflow rule.
 //
+// EDITED (slice final52): the wordmark is cut by GRAPHEME cluster (`splitGraphemes`,
+// Intl.Segmenter) instead of UTF-16 code unit, so an emoji / ZWJ family / flag /
+// combining mark / Indic conjunct is never cut for a few frames. ASCII text types
+// exactly as before. Re-pinned on purpose.
+//
 // NOT TOUCHED: the icon spring, the 15-frame type start, the 0.15 chars/frame
 // rate, the 15-frame cursor blink (upstream lines 12-29) and every layout rule.
 // ---------------------------------------------------------------------------
@@ -56,6 +61,7 @@
 
 import React from "react";
 import { Img, useCurrentFrame, useVideoConfig, spring } from "remotion";
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export type LogoTypewriterProps = {
   /** The typed wordmark. Upstream literal: "ACME STUDIO". */
@@ -139,15 +145,16 @@ export const LogoTypewriter: React.FC<LogoTypewriterProps> = ({
   // Typewriter starts after icon settles
   const typeStart = 15;
   const charsPerFrame = 0.15;
+  const graphemes = splitGraphemes(text);
   const charsVisible = Math.min(
     Math.floor(Math.max(0, frame - typeStart) * charsPerFrame),
-    text.length
+    graphemes.length
   );
-  const displayedText = text.slice(0, charsVisible);
+  const displayedText = graphemes.slice(0, charsVisible).join("");
 
   // Blinking cursor
   const cursorVisible = Math.floor(frame / 15) % 2 === 0;
-  const showCursor = frame > typeStart && (charsVisible < text.length || cursorVisible);
+  const showCursor = frame > typeStart && (charsVisible < graphemes.length || cursorVisible);
 
   return (
     <div

@@ -28,6 +28,7 @@ import { brandFontStack, useBrandFonts } from '../brandFont'
 import { DESIGN_FONT_STACK } from '../typography'
 import type { RemotionDesignComponentProps } from '../types'
 import { useExportStageSnap } from './webExportCompat/useExportLocalSnap'
+import { takeGraphemes } from '../../preview/textUnits'
 
 /**
  * The only canvas fill an overlay may use.
@@ -59,7 +60,7 @@ export function truncateText(value: string | null | undefined, max: number): str
   const trimmed = typeof value === 'string' ? value.trim() : ''
   if (!trimmed) return ''
   if (trimmed.length <= max) return trimmed
-  const cut = trimmed.slice(0, Math.max(1, max - 1)).trimEnd()
+  const cut = takeGraphemes(trimmed, Math.max(1, max - 1)).trimEnd()
   return `${cut}…`
 }
 

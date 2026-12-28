@@ -25,6 +25,7 @@ import {
   truncateText,
   type DesignAdapterProps,
 } from './shared'
+import { firstGrapheme } from '../../preview/textUnits'
 
 /** The upstream's badge geometry (fractions of the composition height). */
 const BADGE_RADIUS_FACTOR = 0.2
@@ -50,7 +51,7 @@ export const LogoRevealDesign: React.FC<DesignAdapterProps> = (props) => {
   // customer's own logo is faded in on top of it.
   const monogram = hasLogo
     ? ' '
-    : brandText.charAt(0).toUpperCase() || '★'
+    : firstGrapheme(brandText).toUpperCase() || '★'
 
   const accentColor = pickColor([props.colors?.accent, props.colors?.primary], '#eab308')
   const textColor = pickColor([props.color, props.colors?.text])
