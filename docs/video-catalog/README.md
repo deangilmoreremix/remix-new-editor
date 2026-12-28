@@ -1,0 +1,15 @@
+# Video catalog
+
+A one-time audit (2026-12-28) of the videos stored for this project: files tracked in git and videos in Supabase storage (SmartCRM buckets left out). `catalog.csv` and `catalog.json` hold one row per file.
+
+Customer uploads and personalization assets are **not** listed here because this repository is public.
+
+## Columns
+
+- `status`: `ready`, `needs review`, `duplicate` (see `duplicate_of`) or `do not use`.
+- `flags`: `test`, `claim` (states a statistic), `visible-branding`, `watermark`, `third-party-example`, `third-party-brand`, `third-party-ip`, `third-party-style`, `political`, `real-person`, `unreadable`.
+- `landing_section`: a suggestion by video type, not a placement.
+- `used`: a text search of `src/` for the file's path or name. It misses paths built at run time.
+- `labelled_from`: `viewed frame` (one frame was looked at), `project data: …` (title taken from that file) or `filename`.
+
+Labels were not checked by playing each video, and audio was not listened to.
