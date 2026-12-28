@@ -29,4 +29,25 @@ describe('viewer minor items', () => {
     expect(img.getAttribute('src')).toBe('https://cdn.example.test/2-preview.jpg');
     expect(document.querySelector('.ims').classList.contains('is-fullscreen')).toBe(true);
   });
+  it('shows a video the feed labels as a picture as a video, and opens it in the video viewer', () => {
+    const items = [pic(1), pic(2)];
+    const openVideo = vi.fn();
+    openViralViewer(items, items[0], { deps: {}, openVideo });
+    const button = document.querySelector('.mdv-related-item');
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    expect(button.querySelector('video').getAttribute('src')).toBe('https://cdn.example.test/2-source.jpg#t=0.1');
+    button.click();
+    expect(openVideo).toHaveBeenCalledWith(items[1]);
+    expect(document.querySelector('.ims')).toBeNull();
+  });
+  it('drops a More like this entry that is neither a picture nor a video', () => {
+    const items = [pic(1), pic(2)];
+    openViralViewer(items, items[0], { deps: {}, openVideo: vi.fn() });
+    const button = document.querySelector('.mdv-related-item');
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('video').dispatchEvent(new Event('error'));
+    expect(document.querySelector('.mdv-related-item')).toBeNull();
+  });
 });
