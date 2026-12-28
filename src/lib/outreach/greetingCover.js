@@ -31,7 +31,7 @@ export const CUTAWAY_ASSETS = Object.freeze([
 export const CARD_SPOTS = Object.freeze({ bl: { label: 'Bottom left', left: 3, top: 60 }, tl: { label: 'Top left', left: 3, top: 6 }, bc: { label: 'Bottom centre', left: 28, top: 60 } });
 export const CARD_TEMPLATES = Object.freeze(LOWER_THIRD_TEMPLATES.map(([id, label]) => ({ id, label })));
 export const DISCLOSURE_TEXT = 'AI-personalized greeting';
-export const COVER_NOTE = 'Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice.';
+export const COVER_NOTE = 'Covers the presenter while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice. The picture cover shows a dark card with the prospect\u2019s approved picture (no name); the name appears only if you switch on the Name card. Nothing here changes your mouth or face.';
 
 const PLATE = `data:image/svg+xml;base64,${typeof btoa === 'function' ? btoa('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="#0b0c10"/></svg>') : 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSI5Ij48cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iOSIgZmlsbD0iIzBiMGMxMCIvPjwvc3ZnPg=='}`;
 const round = (n) => Math.round(n * 1000) / 1000;
@@ -168,8 +168,11 @@ export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 
   if (cover && n.mode === 'cutaway') {
     const asset = cutawayAsset(n);
     tracks.push({ id: 'track-greeting-cutaway', type: 'video', name: 'Greeting cover (their picture)', muted: true, solo: false, items: [
-      pct({ id: 'greeting-cutaway-plate', start: at, end, type: 'image', src: PLATE, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25 }),
-      pct({ id: 'greeting-cutaway', start: at, end, type: 'image', src: `{{${asset.token}}}`, fit: 'contain', transform: { x: 0, y: 0, scale: 0.8, rotation: 0 }, fadeIn: 0.15, fadeOut: 0.25 }),
+      // `aboveCamera`: with a website background the presenter is the Multi-Cam bubble, which is drawn above every other picture; these two are drawn
+      // above it, so the bubble is covered for the whole window. The plate is opaque from its first frame to its last (no fade) so the bubble never
+      // shows through a fade; only the picture on top of it fades.
+      pct({ id: 'greeting-cutaway-plate', start: at, end, type: 'image', src: PLATE, fit: 'cover', aboveCamera: true }),
+      pct({ id: 'greeting-cutaway', start: at, end, type: 'image', src: `{{${asset.token}}}`, fit: 'contain', transform: { x: 0, y: 0, scale: 0.8, rotation: 0 }, fadeIn: 0.15, fadeOut: 0.25, aboveCamera: true }),
     ] });
   }
   const over = [];

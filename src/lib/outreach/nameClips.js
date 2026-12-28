@@ -88,20 +88,31 @@ export function clipState(draft, contact) {
 export function queueRows(draft) {
   const clips = draft?.nameClips || {};
   const published = draft?.nameClipsPublished || {};
+  const v = sharedVideoSeconds(draft);
+  const pending = new Map(pendingClipChanges(draft).map((p) => [p.contactId, p.kind]));
   return (draft?.contacts || []).map((c) => {
     const state = clipState(draft, c);
     const e = clips[String(c.id)] || {};
-    const inVideo = state === 'recorded' && published[String(c.id)] === e.url;
+    const cid = String(c.id);
+    const fit = state === 'recorded' ? clipEligibility(draft, c, v) : null;
+    const eligible = !!fit?.eligible;
+    const inVideo = eligible && published[cid] === e.url;
+    const change = pending.get(cid) || '';
+    // A clip that is in the PUBLISHED video but is no longer wanted (removed, replaced by a clip that cannot play, name changed) keeps playing there until republication.
+    const stillPublished = !!published[cid] && !inVideo;
     return {
-      contactId: String(c.id), name: approvedFirstName(c) || [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email || 'Prospect',
+      contactId: cid, name: approvedFirstName(c) || [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email || 'Prospect',
       line: nameLine(c), state, label: STATES[state], note: e.note || '', duration: e.duration || 0, url: state === 'recorded' ? e.url : '',
       warnings: state === 'recorded' ? e.warnings || [] : [], error: state === 'failed' ? e.failed : '',
-      recordedFor: state === 'stale' ? e.name || '' : '', inVideo,
+      recordedFor: state === 'stale' ? e.name || '' : '', inVideo, eligible, ineligibleReason: state === 'recorded' && !eligible ? fit.reason : '', ineligibleCode: state === 'recorded' && !eligible ? fit.code : '',
+      pendingChange: change, publishedUrl: published[cid] || '',
       // What this prospect gets in the published video, said in plain words.
-      outcome: state === 'recorded' ? (inVideo ? 'Your clip plays at the start of their video.' : 'Your clip will play at the start of their video once you publish again.')
-        : state === 'no-name' ? 'No first name on the record: they get the shared video and its greeting.'
-          : state === 'stale' ? `The clip was recorded for "${e.name || 'another name'}" and is not used. They hear the AI greeting until you record it again.`
-            : 'They hear the campaign\u2019s greeting (the AI voice) until a clip is recorded.',
+      outcome: state === 'recorded' && !eligible ? `${fit.reason} It is not used: ${approvedFirstName(c)} hears the AI greeting. Record a shorter clip, replace your shared recording with a longer one, or keep the AI greeting.${stillPublished ? ' The published video still plays your earlier clip until you publish again.' : ''}`
+        : state === 'recorded' ? (inVideo ? 'Your clip plays at the start of their video.' : change === 'replaced' ? 'The published video still plays your earlier clip. The new clip plays once you publish again.' : 'Your clip will play at the start of their video once you publish again.')
+          : change === 'removed' ? `The published video still plays your earlier clip for them. They hear the AI greeting once you publish again.`
+            : state === 'no-name' ? 'No first name on the record: they get the shared video and its greeting.'
+              : state === 'stale' ? `The clip was recorded for "${e.name || 'another name'}" and is not used. They hear the AI greeting until you record it again.`
+                : 'They hear the campaign\u2019s greeting (the AI voice) until a clip is recorded.',
     };
   });
 }
@@ -109,12 +120,12 @@ export function queueRows(draft) {
 /** Counts for the header of the queue. */
 export function queueSummary(rows) {
   const n = (s) => rows.filter((r) => r.state === s).length;
-  return { total: rows.length, recorded: n('recorded'), missing: n('missing'), failed: n('failed'), stale: n('stale'), skipped: n('no-name'), toRecord: n('missing') + n('failed') + n('stale') };
+  return { total: rows.length, recorded: n('recorded'), ineligible: rows.filter((r) => r.state === 'recorded' && !r.eligible).length, pending: rows.filter((r) => r.pendingChange).length, missing: n('missing'), failed: n('failed'), stale: n('stale'), skipped: n('no-name'), toRecord: n('missing') + n('failed') + n('stale') };
 }
 
 /** The next prospect after `afterId` that still needs a clip (not recorded, failed or stale), wrapping round; null when all are done. */
 export function nextToRecord(rows, afterId = '') {
-  const open = (r) => r.state === 'missing' || r.state === 'failed' || r.state === 'stale';
+  const open = (r) => r.state === 'missing' || r.state === 'failed' || r.state === 'stale' || (r.state === 'recorded' && !r.eligible); // a clip that cannot play needs recording again
   const i = rows.findIndex((r) => r.contactId === String(afterId));
   const order = i < 0 ? rows : [...rows.slice(i + 1), ...rows.slice(0, i)];
   return order.find(open) || null;
@@ -180,8 +191,11 @@ export function withoutClip(clips, contact) {
   return next;
 }
 
-/** Only the clips that may be played: recorded for this prospect and this spelling of their name. { [contactId]: { url, duration, name } } */
-export function usableClips(draft) {
+/** The campaign's shared recording length in seconds, exactly as the campaign project measures it (whole seconds, at least 1). */
+export const sharedVideoSeconds = (draft) => Math.max(1, Math.round(Number(draft?.video?.duration) || 30));
+
+/** Recorded for this prospect and this spelling of their name (state 'recorded'), whether or not the clip fits the shared recording. { [contactId]: { url, duration, name } } */
+export function recordedClips(draft) {
   const out = {};
   for (const c of draft?.contacts || []) {
     if (clipState(draft, c) !== 'recorded') continue;
@@ -191,8 +205,63 @@ export function usableClips(draft) {
   return out;
 }
 
-/** Contacts whose clip stands in for the AI greeting: they do not need their greeting voiced (no paid or local request is made for them). */
+/**
+ * THE eligibility rule for a recorded name clip. One function, used by voiceover generation, the video splice, the campaign preview, export, publication
+ * and the greeting cover, so they can never disagree. A recorded clip is eligible when it is at most NAME_CLIP_MAX_SECONDS long and fits in front of the
+ * shared recording with SLOT_END_GUARD seconds to spare (the same test spliceNameClips applies). Not while paid lip-sync is on (the two are alternatives).
+ * @returns {{ eligible:boolean, code:''|'too-long-for-recording'|'over-cap'|'lipsync', reason:string, needs:number }}  needs = the recording length the clip needs
+ */
+export function clipEligibility(draft, contact, videoSeconds = sharedVideoSeconds(draft)) {
+  const e = recordedClips(draft)[String(contact?.id)];
+  if (!e) return { eligible: false, code: '', reason: '', needs: 0 };
+  if (draft?.voice?.lipsync) return { eligible: false, code: 'lipsync', reason: 'Lip-sync is on, so name clips are not used.', needs: 0 };
+  const d = ceil1(Number(e.duration) || 0);
+  if (d > NAME_CLIP_MAX_SECONDS) return { eligible: false, code: 'over-cap', reason: `The clip is ${d.toFixed(1)} s; a name clip can be at most ${NAME_CLIP_MAX_SECONDS} s.`, needs: 0 };
+  const needs = d + SLOT_END_GUARD;
+  if (needs > Number(videoSeconds) + 1e-9) {
+    return { eligible: false, code: 'too-long-for-recording', needs,
+      reason: `The clip is ${d.toFixed(1)} s but your shared recording is only ${Number(videoSeconds).toFixed(0)} s (the recording needs to be at least ${needs.toFixed(1)} s to hold it).` };
+  }
+  return { eligible: true, code: '', reason: '', needs };
+}
+
+/** The clips that WILL play: recorded, current and eligible (clipEligibility). { [contactId]: { url, duration, name } } */
+export function usableClips(draft, v = sharedVideoSeconds(draft)) {
+  const out = {};
+  const rec = recordedClips(draft);
+  for (const c of draft?.contacts || []) {
+    if (rec[String(c.id)] && clipEligibility(draft, c, v).eligible) out[String(c.id)] = rec[String(c.id)];
+  }
+  return out;
+}
+
+/** Recorded clips that cannot play, with why: [{ contactId, name, duration, code, reason, needs }]. Their prospects keep the AI greeting (they ARE voiced). */
+export function ineligibleClips(draft) {
+  const rec = recordedClips(draft);
+  const v = sharedVideoSeconds(draft);
+  return (draft?.contacts || []).filter((c) => rec[String(c.id)]).map((c) => ({ contactId: String(c.id), name: rec[String(c.id)].name, duration: rec[String(c.id)].duration, ...clipEligibility(draft, c, v) }))
+    .filter((x) => !x.eligible && x.code !== 'lipsync');
+}
+
+/** Contacts whose clip stands in for the AI greeting: they do not need their greeting voiced. An ineligible clip does NOT count: that prospect is voiced as usual. */
 export const hasUsableClip = (draft, contact) => !!usableClips(draft)[String(contact?.id)];
+
+/**
+ * What changed since the campaign was last published (nameClipsPublished = { [contactId]: url } of the clips that went out).
+ * 'added' (a clip now plays that did not), 'replaced' (another clip plays), 'removed' (a published clip no longer plays: removed, stale or no longer eligible).
+ * @returns {{ contactId:string, kind:'added'|'replaced'|'removed' }[]}
+ */
+export function pendingClipChanges(draft) {
+  const pub = draft?.nameClipsPublished || {};
+  const now = usableClips(draft);
+  const out = [];
+  for (const id of new Set([...Object.keys(pub), ...Object.keys(now)])) {
+    if (pub[id] && !now[id]) out.push({ contactId: id, kind: 'removed' });
+    else if (pub[id] && now[id].url !== pub[id]) out.push({ contactId: id, kind: 'replaced' });
+    else if (!pub[id] && now[id]) out.push({ contactId: id, kind: 'added' });
+  }
+  return out;
+}
 
 /** The length of the clip slot: the longest clip, rounded up to a tenth. 0 when the recording is too short to give a slot. */
 export function slotSeconds(clips, videoSeconds) {
@@ -223,10 +292,11 @@ export function slotWarning(slot, speechStart) {
  */
 export function spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl = '', skip = false, join = 'cut' } = {}) {
   const none = (why) => ({ tracks, slot: 0, applied: [], skipped: why, join: 'cut' });
-  const clips = usableClips(draft);
+  const clips = usableClips(draft, videoSeconds);
   const ids = Object.keys(clips);
-  if (!ids.length) return none('');
-  if (skip) return none('Name clips are not used together with lip-sync.');
+  if (!Object.keys(recordedClips(draft)).length) return none('');
+  if (skip || draft?.voice?.lipsync) return none('Name clips are not used together with lip-sync.');
+  if (!ids.length) return none('No recorded clip fits your recording: those prospects keep the AI greeting.');
   const slot = slotSeconds(clips, videoSeconds);
   if (!slot) return none('The recording is too short for the name clips.');
   const recId = `outreach-video-${id}`;

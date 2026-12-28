@@ -27,7 +27,13 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
   const canRun = (url) => !!url && (!!single() || !!hasGreetings?.());
   const setProgress = (text) => { if (st?.state === 'working') { st.progress = text; const n = document.querySelector?.('[data-mouth-progress]'); if (n) n.textContent = text; } };
 
+  // A run belongs to the recording and the greeting/campaign it started on. When either changes, the run is outdated: it is cancelled and forgotten
+  // (the check is advisory, so nothing waits on it), and a new check can start at once. A result is only kept by the run that is still the current one.
+  const outdated = (s) => !!s && (s.url !== getUrl() || s.key !== keyOf(getUrl()));
+  const dropIfOutdated = () => { if (st && outdated(st)) { st.ac?.abort(); st = null; return true; } return false; };
+
   async function run() {
+    dropIfOutdated();
     const url = getUrl();
     if (!canRun(url) || st?.state === 'working') return;
     const key = keyOf(url); const ac = new AbortController(); const mine = { state: 'working', url, key, progress: 'Looking at the opening\u2026', ac };
@@ -47,7 +53,8 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
       const videoSeconds = getVideoSeconds?.();
       const seconds = greetingWindow(Math.max(...decoded.map((d) => d.g.seconds)), videoSeconds);
       const res = await scan(url, { seconds, signal: ac.signal, onProgress: (p) => setProgress(p.message) });
-      if (st !== mine || getUrl() !== url) return; // the recording changed, or this run was replaced
+      if (st !== mine) return; // this run was replaced or cancelled: its result is dropped
+      if (outdated(mine)) { st = null; rerender(); return; } // the recording, greeting or campaign changed while it ran: nothing stale is shown, and a new check can start
       const items = decoded.map(({ g, audio }) => ({ ...g, result: analyzeMouth({ frames: framesWithin(res.frames, greetingWindow(g.seconds, videoSeconds)), env: audio.env, hopSec: audio.hopSec }) }));
       st = { state: 'done', url, key, seconds, set: { ...set, unreadable }, summary: summarizeGreetingChecks(items) };
     } catch (err) {
@@ -58,7 +65,7 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
     rerender();
   }
 
-  const cancel = () => { if (st?.state === 'working') { st.ac?.abort(); setProgress('Stopping\u2026'); } };
+  const cancel = () => { if (dropIfOutdated()) { rerender(); return; } if (st?.state === 'working') { st.ac?.abort(); setProgress('Stopping\u2026'); } };
 
   function timeline(r, seconds) {
     const wrap = el('div', 'flex flex-col gap-0.5'); wrap.setAttribute('data-mouth-timeline', '');
@@ -116,7 +123,7 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
     box.appendChild(el('div', 'text-sm font-bold', 'Greeting vs mouth'));
     const status = el('div', 'flex flex-col gap-1 text-xs'); status.setAttribute('role', 'status');
     const url = getUrl();
-    st = st && st.url === url && st.key === keyOf(url) ? st : (st?.state === 'working' ? st : null); // a result belongs to the recording and greetings it was measured on
+    dropIfOutdated(); // a result (or a run still going) belongs to the recording and greetings it was measured on
     const ready = canRun(url); const working = st?.state === 'working';
     const run_ = button(working ? 'Checking\u2026' : st?.state === 'done' ? 'Check again' : 'Check greeting vs mouth', { small: true });
     run_.setAttribute('data-mouth-check-run', ''); run_.disabled = !ready || working;

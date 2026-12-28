@@ -20,7 +20,7 @@ const q = (s) => document.querySelector(s);
 describe('greeting cover panel', () => {
   it('explains itself, says the greeting is synthetic, and everything is off by default', () => {
     const { host, draft } = mount();
-    expect(host.textContent).toContain('Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice.');
+    expect(host.textContent).toContain('Covers the presenter while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice. The picture cover shows a dark card with the prospect\u2019s approved picture (no name); the name appears only if you switch on the Name card. Nothing here changes your mouth or face.');
     expect(q('[data-greeting-name-card] [role=switch]').getAttribute('aria-checked')).toBe('false');
     expect(q('[data-greeting-cover-mode]').value).toBe('none');
     expect(q('[data-greeting-disclosure] [role=switch]').getAttribute('aria-checked')).toBe('false');

@@ -36,7 +36,7 @@ describe('settings', () => {
     expect(n.still).toBe(null); expect(n.introEnd).toBe(null); expect(n.junk).toBeUndefined(); expect(n.nameCard.on).toBe(true);
   });
   it('says what it does, and does not claim lip-sync', () => {
-    expect(COVER_NOTE).toBe('Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice.');
+    expect(COVER_NOTE).toBe('Covers the presenter while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice. The picture cover shows a dark card with the prospect\u2019s approved picture (no name); the name appears only if you switch on the Name card. Nothing here changes your mouth or face.');
     expect(DISCLOSURE_TEXT).toBe('AI-personalized greeting');
   });
 });

@@ -50,7 +50,7 @@ import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
 import { createNameClipPanel } from './outreach/NameClipPanel.js'; // VO-09 B
 import { createGreetingCoverPanel } from './outreach/GreetingCoverPanel.js'; // VO-09 A
-import { hasUsableClip, usableClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
+import { hasUsableClip, usableClips, ineligibleClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
@@ -1879,7 +1879,7 @@ export function OutreachStudio() {
       // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
       getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
       hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
-      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(usableClips(draft)).join(',')}`,
+      stamp: () => `${draft.campaign?.id || ''}|${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(usableClips(draft)).join(',')}`,
       getVideoSeconds: () => source()?.duration,
       scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
       loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
@@ -3545,7 +3545,10 @@ export function OutreachStudio() {
       onStage('page');
       if (!(await publishCampaignPage({ quiet: true }))) return false; // the page failed: its message stays
       busy = '';
-      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}`;
+      // VO-09: a recorded name clip that does not fit the shared recording is not used; that prospect was voiced and hears the AI greeting. Say so, never silently.
+      const tooLong = ineligibleClips(draft);
+      const clipNotice = tooLong.length ? ` ${tooLong.length} recorded name clip${tooLong.length === 1 ? ' does' : 's do'} not fit in your shared recording (${tooLong.slice(0, 3).map((b) => b.name).join(', ')}${tooLong.length > 3 ? '…' : ''}), so ${tooLong.length === 1 ? 'that prospect hears' : 'those prospects hear'} the AI greeting instead. Shorten or replace the clip on the Voice step, or keep the AI greeting.` : '';
+      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}${clipNotice}`;
       if (onlyIds) {
         // Trying one prospect again: say what happened to them, not the whole campaign.
         const left = failedProspects(draft).filter((f) => onlyIds.includes(f.contactId));

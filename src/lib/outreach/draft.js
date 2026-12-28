@@ -22,7 +22,7 @@
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
-import { normalizeNameClips, spliceNameClips, usableClips } from './nameClips.js';
+import { normalizeNameClips, spliceNameClips, usableClips, sharedVideoSeconds } from './nameClips.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { cleanSpeechWords } from './speechCoach.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
@@ -745,7 +745,7 @@ const GREETING_START = 0;
 // The greeting track must be as long as the longest greeting (and the lip-synced intro): the
 // player stops a clip's audio at its end, so a longer name would otherwise be cut off.
 const clipsTimeline = (draft, variants = {}, lipsync = null) => {
-  const videoSeconds = Math.max(1, Math.round(Number(draft.video.duration) || 30));
+  const videoSeconds = sharedVideoSeconds(draft);
   const greetingSeconds = Math.max(0.5, Number(draft.voice.fallbackDuration) || 2,
     ...Object.values(variants || {}).map((v) => Number(v?.duration) || 0),
     lipsync?.introUrl ? Number(lipsync.seconds) || 0 : 0);
@@ -822,7 +822,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   const nameSplice = spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl: nameSilenceUrl, skip: !!synced || !!draft.voice?.lipsync, join: draft.nameJoin });
   tracks.splice(0, tracks.length, ...nameSplice.tracks);
   // Prospects whose own clip plays (VO-09 B) are told to the cover (VO-09 A): no cover and no AI caption for them (their voice is real); the name card follows its own toggle.
-  const usable = usableClips(draft);
+  const usable = usableClips(draft, videoSeconds);
   const ownClips = Object.fromEntries(nameSplice.applied.map((cid) => [cid, Number(usable[cid]?.duration) || 0]));
 
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the

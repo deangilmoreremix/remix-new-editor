@@ -89,11 +89,12 @@ export function applyMultiCam(layers, tracks, mc) {
     if (l.trackId === mainId && mainBox) return { ...l, box: mainBox, camera: 'main' };
     return l;
   });
-  // Second camera above every other media layer.
+  // Second camera above every other media layer, except pictures that ask to cover it (`aboveCamera`, e.g. the Video Outreach greeting cutaway).
   const second = out.filter((l) => l.camera === 'second');
-  const rest = out.filter((l) => l.camera !== 'second');
+  const cover = out.filter((l) => l.camera !== 'second' && l.aboveCamera && isMedia(l));
+  const rest = out.filter((l) => l.camera !== 'second' && !(l.aboveCamera && isMedia(l)));
   let at = -1;
   rest.forEach((l, i) => { if (isMedia(l)) at = i; });
-  rest.splice(at + 1, 0, ...second);
+  rest.splice(at + 1, 0, ...second, ...cover);
   return rest;
 }

@@ -165,6 +165,8 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
         effects: Array.isArray(clip.effects) ? clip.effects : [],
         // [remix] OpenChatCut GL effects / LUT ({ id, overrides }[]), burned in by <OccClipFx>
         ...(Array.isArray(clip.occFx) && clip.occFx.length ? { occFx: clip.occFx } : {}),
+        // VO-09: a picture that must be drawn above the Multi-Cam camera bubble (the greeting cutaway covers the presenter)
+        ...(clip.aboveCamera ? { aboveCamera: true } : {}),
         ...(clip.blendMode && clip.blendMode !== 'normal' ? { clipBlend: clip.blendMode } : {}),
         ...(clip.zoom ? { clipZoom: clip.zoom } : {}),
         ...(clip.transform ? { clipTransform: clip.transform } : {}),

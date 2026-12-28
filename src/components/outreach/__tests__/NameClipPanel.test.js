@@ -144,7 +144,8 @@ describe('Record the name yourself: the queue', () => {
     $('[data-name-clip-remove="c1"]').click(); await tick();
     expect($('[data-name-clip-row="c1"]').getAttribute('data-state')).toBe('missing');
     expect(draft.nameClips.c1).toEqual({ note: 'Jane: "jayn"' });
-    expect(draft.nameClipsPublished.c1).toBeUndefined();
+    // the published snapshot is kept until republication: the removal is a pending change
+    expect(draft.nameClipsPublished.c1).toMatch(/name-c1/);
   });
 
   it('offers to publish again after a clip changed, not before a campaign exists', async () => {
