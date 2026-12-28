@@ -8,6 +8,7 @@
 import React from 'react'
 import { staggerPlan } from './motionPlan'
 import { BlurGroupMark } from './TextOpacityGroup'
+import { ExportGroupMarker } from '../templates/designs/webExportCompat/ExportGroupMarker'
 import { analyzeRuns, breakParts, pieceStarts, realRuns, strokedParts, type BidiContext } from './OutlineStrokeUnderlay'
 import { forcedKerningMargins, hostMeasure, readsLeftToRight, unitKerningMargins } from './unitKerning'
 import { foldBlurPx, unitMotion, type LayerMotion, type MotionStagger } from './motionFx'
@@ -86,7 +87,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       // a transform, which an inline box cannot take); blur and sideways travel are not drawn on it.
       if (plain) {
         const off = plainOffsets(m)
-        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(host?.direction === 'rtl' && readsLeftToRight(u.text, analysis.forced?.[at]) ? { direction: 'ltr' as const } : {}), ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}><BlurGroupMark blurPx={m.blurPx} />{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : <>{stroke ? stroke(u.text) : null}{realRuns(u.text, at, analysis)}</>}</span>
+        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(host?.direction === 'rtl' && readsLeftToRight(u.text, analysis.forced?.[at]) ? { direction: 'ltr' as const } : {}), ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}><BlurGroupMark blurPx={m.blurPx} />{m.opacity < 1 ? <ExportGroupMarker /> : null}{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : <>{stroke ? stroke(u.text) : null}{realRuns(u.text, at, analysis)}</>}</span>
       }
       const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (
@@ -95,7 +96,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
           data-testid={decorative ? undefined : 'motion-unit'}
           style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined, ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(stroke ? { position: 'relative' as const } : {}) }}
         >
-          <BlurGroupMark blurPx={m.blurPx} />
+          <BlurGroupMark blurPx={m.blurPx} />{m.opacity < 1 ? <ExportGroupMarker /> : null}
           {stroke ? stroke(u.text) : null}
           {/* The unit's gradient sits on an INNER span: the exporter ignores the opacity of an element that is itself clipped to a gradient, so the fade stays on the outer one. */}
           {gradient ? <span style={{ display: 'inline-block', whiteSpace: 'pre', ...gradient }}>{realRuns(u.text, at, analysis)}</span> : realRuns(u.text, at, analysis)}

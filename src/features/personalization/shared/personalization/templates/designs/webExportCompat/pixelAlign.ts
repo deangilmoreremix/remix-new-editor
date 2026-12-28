@@ -146,16 +146,17 @@ export function alignClipTextBox(el: HTMLElement): boolean {
 }
 
 const ORIGIN_ATTR = 'data-export-origin-snap'
+const STAGE_ATTR = 'data-export-stage-snap'
 const ORIGIN_PROPS = ['position', 'left', 'top', 'transformOrigin'] as const
 
-function restoreOrigin(el: HTMLElement): void {
-  const saved = el.getAttribute(ORIGIN_ATTR)
+function restoreOrigin(el: HTMLElement, attr = ORIGIN_ATTR): void {
+  const saved = el.getAttribute(attr)
   if (saved === null) return
   try {
     const o = JSON.parse(saved) as Record<string, string>
     for (const k of ORIGIN_PROPS) el.style[k] = o[k] ?? ''
   } catch { /* written by someone else */ }
-  el.removeAttribute(ORIGIN_ATTR)
+  el.removeAttribute(attr)
 }
 
 /**
@@ -167,8 +168,9 @@ function restoreOrigin(el: HTMLElement): void {
  * Moves `el` by `round(origin) - origin` (relative offset) and pins `transform-origin` to the centre of the snapped box. Only for an element whose
  * ancestors up to `parent` are not transformed (their space is then the device space). Safe to call after every render. Returns true when it changed anything.
  */
-export function snapTransformedOrigin(el: HTMLElement): boolean {
-  restoreOrigin(el)
+export function snapTransformedOrigin(el: HTMLElement, mode: 'parent' | 'stage' = 'parent'): boolean {
+  const attr = mode === 'stage' ? STAGE_ATTR : ORIGIN_ATTR
+  restoreOrigin(el, attr)
   const parent = el.parentElement
   if (!enabled || !parent || typeof DOMMatrix === 'undefined' || typeof el.getBoundingClientRect !== 'function') return false
   for (let p: HTMLElement | null = parent; p; p = p.parentElement) {
@@ -183,8 +185,10 @@ export function snapTransformedOrigin(el: HTMLElement): boolean {
   const pr = parent.getBoundingClientRect()
   el.style.transform = keep
   const q = (v: number) => Math.round(v * 64) / 64
-  const left = r.left - pr.left
-  const top = r.top - pr.top
+  // 'stage': the browser rounds the offset accumulated from the page origin (a stage centred at a fractional left inside a whole-pixel parent, or inside a
+  // parent that is itself at a fractional offset), not the offset inside the parent.
+  const left = mode === 'stage' ? r.left : r.left - pr.left
+  const top = mode === 'stage' ? r.top : r.top - pr.top
   const l2 = Math.round(q(left))
   const t2 = Math.round(q(top))
   const w2 = Math.round(q(left + r.width)) - l2
@@ -193,7 +197,7 @@ export function snapTransformedOrigin(el: HTMLElement): boolean {
   const dy = t2 - top
   const saved: Record<string, string> = {}
   for (const k of ORIGIN_PROPS) saved[k] = el.style[k]
-  el.setAttribute(ORIGIN_ATTR, JSON.stringify(saved))
+  el.setAttribute(attr, JSON.stringify(saved))
   if (cs.position === 'static') el.style.position = 'relative'
   const bl = parseFloat(cs.left)
   const bt = parseFloat(cs.top)
@@ -203,4 +207,37 @@ export function snapTransformedOrigin(el: HTMLElement): boolean {
   const [ox, oy] = cs.transformOrigin.split(' ').map((v) => parseFloat(v))
   if (Math.abs(ox - r.width / 2) < 0.01 && Math.abs(oy - r.height / 2) < 0.01) el.style.transformOrigin = `${+(w2 / 2).toFixed(4)}px ${+(h2 / 2).toFixed(4)}px`
   return true
+}
+
+const STAGE_MIN_SCALE_DELTA = 0.05
+const STAGE_MIN_SPAN = 0.8
+
+/**
+ * Export only (slice final31): the stage correction of final28 (a browser rounds the paint offset of a transformed element to whole pixels) applied to every
+ * scaled stage / scaled block under `root`, wherever an adapter or a frozen upstream (`PixelStage`: a 360 x 640 scene at `scale(1.6875)` centred at
+ * `left: 656.25`) puts a uniformly scaled element at a fractional position. Only elements whose transform is a scale (not 1) without rotation or skew and that have
+ * no transformed ancestor are moved; everything it wrote is undone first, so an element that stops being scaled (a settled spring) is back where it was.
+ * Returns how many elements were moved.
+ */
+export function snapStageTransforms(root: HTMLElement): number {
+  if (!enabled || typeof DOMMatrix === 'undefined') return 0
+  const all = Array.from(root.querySelectorAll<HTMLElement>('*'))
+  for (const el of all) if (el.hasAttribute(STAGE_ATTR)) restoreOrigin(el, STAGE_ATTR)
+  let moved = 0
+  for (const el of all) {
+    if (el.hasAttribute(ORIGIN_ATTR) || el instanceof SVGElement) continue
+    const t = getComputedStyle(el).transform
+    if (!t || t === 'none') continue
+    const m = new DOMMatrix(t)
+    if (!m.is2D || Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || m.a <= 0 || m.d <= 0 || (Math.abs(m.a - 1) < 1e-6 && Math.abs(m.d - 1) < 1e-6)) continue // a pure translation does not start a snapping space (final28)
+    // A stage is scaled well away from 1, or spans most of the design: a small card riding a spring around 1 is NOT moved (measured on rve-gallery-grid 9:16 frame 30:
+    // 0.83 % -> 0.93 %: only the origin moves, the card's own edges would also need the snapped size).
+    if (Math.abs(m.a - 1) < STAGE_MIN_SCALE_DELTA && Math.abs(m.d - 1) < STAGE_MIN_SCALE_DELTA) {
+      const rr = root.getBoundingClientRect()
+      const er = el.getBoundingClientRect()
+      if (!(er.width >= STAGE_MIN_SPAN * rr.width || er.height >= STAGE_MIN_SPAN * rr.height)) continue
+    }
+    if (snapTransformedOrigin(el, 'stage')) moved++
+  }
+  return moved
 }

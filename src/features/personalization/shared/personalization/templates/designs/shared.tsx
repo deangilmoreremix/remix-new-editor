@@ -27,6 +27,7 @@ import { useDesignFonts } from './fonts'
 import { brandFontStack, useBrandFonts } from '../brandFont'
 import { DESIGN_FONT_STACK } from '../typography'
 import type { RemotionDesignComponentProps } from '../types'
+import { useExportStageSnap } from './webExportCompat/useExportLocalSnap'
 
 /**
  * The only canvas fill an overlay may use.
@@ -191,8 +192,11 @@ export function DesignStage({
   const scaleY = props.box.heightPx / Math.max(1, props.height)
   const isIdentity = Math.abs(scaleX - 1) < 0.0001 && Math.abs(scaleY - 1) < 0.0001
 
+  const stageRootRef = React.useRef<HTMLDivElement>(null)
+  useExportStageSnap(stageRootRef)
   return (
     <AbsoluteFill
+      ref={stageRootRef}
       data-remotion-design={designId}
       style={{
         position: 'absolute',

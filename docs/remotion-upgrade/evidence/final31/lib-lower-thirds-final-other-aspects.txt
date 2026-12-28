@@ -1,0 +1,40 @@
+== 4:5 (final code, frames 4 / 12 / 50% / 92%)
+lib-lt-clean-bar           4:0.01% 12:0.04% 75:0.22% 137:0.22%
+lib-lt-accent-underline    4:0% 12:0.17% 75:0.21% 137:0.21%
+lib-lt-bold-block          4:0% 12:0% 75:0.01% 137:0.01%
+lib-lt-color-block         4:0% 12:0.27% 75:0.06% 137:0.06%
+lib-lt-dark-card           4:0% 12:0.01% 75:0.04% 137:0.04%
+lib-lt-kicker-name         4:0.01% 12:0.14% 75:0.26% 137:0.26%
+lib-lt-side-rule           4:0% 12:0.28% 75:0.34% 137:0.34%
+lib-lt-soft-pill           4:0.03% 12:0.04% 75:0.01% 137:0.01%
+lib-lt-stack-bars          4:0% 12:0.02% 75:0.01% 137:0.01%
+== 1:1 (final code, frames 4 / 12 / 50% / 92%)
+lib-lt-clean-bar           4:0.01% 12:0.05% 75:0.28% 137:0.28%
+lib-lt-accent-underline    4:0% 12:0.21% 75:0.27% 137:0.27%
+lib-lt-bold-block          4:0% 12:0% 75:0.02% 137:0.02%
+lib-lt-color-block         4:0% 12:0.33% 75:0.07% 137:0.07%
+lib-lt-dark-card           4:0% 12:0.01% 75:0.05% 137:0.05%
+lib-lt-kicker-name         4:0.01% 12:0.18% 75:0.33% 137:0.33%
+lib-lt-side-rule           4:0% 12:0.35% 75:0.43% 137:0.43%
+lib-lt-soft-pill           4:0.04% 12:0.05% 75:0.02% 137:0.02%
+lib-lt-stack-bars          4:0% 12:0.02% 75:0.01% 137:0.01%
+== 4:3 (final code, frames 4 / 12 / 50% / 92%)
+lib-lt-clean-bar           4:0.02% 12:0.21% 75:0.26% 137:0.26%
+lib-lt-accent-underline    4:0% 12:0.26% 75:0.34% 137:0.34%
+lib-lt-bold-block          4:0% 12:0% 75:0.02% 137:0.02%
+lib-lt-color-block         4:0% 12:0.08% 75:0.07% 137:0.07%
+lib-lt-dark-card           4:0% 12:0.03% 75:0.04% 137:0.04%
+lib-lt-kicker-name         4:0.03% 12:0.3% 75:0.33% 137:0.33%
+lib-lt-side-rule           4:0% 12:0.25% 75:0.31% 137:0.31%
+lib-lt-soft-pill           4:0.04% 12:0.08% 75:0.05% 137:0.05%
+lib-lt-stack-bars          4:0% 12:0.01% 75:0.01% 137:0.01%
+== 21:9 (final code, frames 4 / 12 / 50% / 92%)
+lib-lt-clean-bar           4:0.01% 12:0.04% 75:0.05% 137:0.05%
+lib-lt-accent-underline    4:0% 12:0.29% 75:0.52% 137:0.52%
+lib-lt-bold-block          4:0% 12:0.01% 75:0.03% 137:0.03%
+lib-lt-color-block         4:0% 12:0.16% 75:0.2% 137:0.2%
+lib-lt-dark-card           4:0% 12:0% 75:0.04% 137:0.04%
+lib-lt-kicker-name         4:0.03% 12:0.25% 75:0.29% 137:0.29%
+lib-lt-side-rule           4:0% 12:0.23% 75:0.32% 137:0.32%
+lib-lt-soft-pill           4:0.01% 12:0.08% 75:0.14% 137:0.14%
+lib-lt-stack-bars          4:0% 12:0.01% 75:0.01% 137:0.01%

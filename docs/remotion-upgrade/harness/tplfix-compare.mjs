@@ -1,3 +1,4 @@
+// slice final31: --pct 0.2,0.5,0.8 (fractions of the duration) and --phase 1 (frames 4, 12, 50 %, 92 %)
 // Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--frames 50,52,54] [--shard i/n] [--span full|120] [--raster 1] [--keep 0|1]
 // For each design: N frames spread over its duration, real preview screenshot (native size) vs real export still (captureCompositionFrame);
 // writes both PNGs for each frame and prints the number of pixels that differ, so a preview/export mismatch is reproduced, not assumed.
@@ -42,7 +43,9 @@ for (const id of ids) {
   await page.setViewportSize({ width: Math.max(2000, info.width + 40), height: Math.max(1200, info.height + 40) })
   const rows = []
   const span = opt('span', '120') === 'full' ? info.frames - 1 : Math.min(info.frames - 1, 120) // full: entrance, settled and exit all sampled
-  const explicit = opt('frames', '') ? opt('frames', '').split(',').map(Number) : null
+  const pct = opt('pct', '') ? opt('pct', '').split(',').map(Number) : null // slice final31: frames at these fractions of the design's duration
+  const phase = opt('phase', '0') === '1' // slice final31: first visible (frame 4), mid-entrance (frame 12), settled (50%), late (92%) of the design's own duration
+  const explicit = opt('frames', '') ? opt('frames', '').split(',').map(Number) : phase ? [4, 12, Math.round((info.frames - 1) * 0.5), Math.round((info.frames - 1) * 0.92)] : pct ? pct.map((q) => Math.round((info.frames - 1) * q)) : null
   for (let i = 0; i < (explicit ? explicit.length : N); i++) {
     const frame = explicit ? explicit[i] : Math.round((span * (i + 0.5)) / N)
     await page.evaluate((c) => window.__cmpMount(c), { id, aspect, frame })
