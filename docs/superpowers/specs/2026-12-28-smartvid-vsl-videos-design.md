@@ -15,7 +15,7 @@ generation". Without the key explanation those would mislead.
 ## Videos
 | # | Page | Offer / price on page | Target | Finished footage available |
 |---|------|-----------------------|--------|----------------------------|
-| V1 | frontend | Create & Personalize, $47 | 13 min | ample |
+| V1 | frontend | Create & Personalize, $47 | 14 min | ample |
 | V2 | oto1 /oto1/ | Create & Publish, $77 (21 studios) | 14 min | 17 min of studio reels |
 | V3 | oto2 /oto2/ | Marketing & Client Acquisition, $197 | 13 min | about 17 min |
 | V4 | oto3 /oto3/ | AI Agent Studio, $97 | 12-13 min | tours 6 min, reels 3 min |
@@ -104,6 +104,8 @@ shot. No new recording, stock footage or generated clips.
 - `public/guide-reels`: 49 narrated studio reels, about 50 s each. The backbone.
 - `public/timeline-demo`: 72 silent clips, 55 min (timeline, director stage, publishing).
 - `public/guides`, `public/promo-videos`, `public/landing-videos`: tours, promos, loops.
+- `public/academy`: 47 lesson example videos, plus the Academy tour and reel. The Academy
+  gets its own section in V1 and in the bundle replay.
 - Live pages: personalized before/after clips and the 11.7 min walkthrough.
 
 Key mentions to cut or cover: the walkthrough narration talks about credits and API keys,

@@ -1,6 +1,6 @@
 # V1 script: Create & Personalize, $47 (draft 1, awaiting approval)
 
-About 13 minutes. **VO** is spoken. **Screen** names the finished video to show.
+About 14 minutes. **VO** is spoken. **Screen** names the finished video to show.
 **Cards** is on-screen text. Personalized businesses are examples and are labelled
 "Example" on screen. Captions burned into tours are cropped or covered.
 
@@ -117,16 +117,33 @@ Those first seconds decide whether anyone stays. So instead of fading in on a lo
 Screen: `public/landing/design-looks/` montage, `R/templates`.
 Cards: "689 animated designs" · "159 full-screen scenes" · "64 transitions" · "131 animated headlines" (counts from the page; they overlap)
 
-## 7. And there's more in the box (8:30-9:00)
+## 7. So you never wonder what to make next: the Academy (8:30-10:00)
 
-VO: Everything you make is saved in your library, searchable, ready to reuse or build a simple page around. SmartVidDownloader brings in video and audio from links you have the right to use, and turns speech into text you can search. The Academy and recorded webinars teach you the skills behind it all.
+VO: Having the tools is one thing. Knowing what to make with them is another. That's why the Academy is included.
 
-That matters more than it sounds. The video you made last month is a head start on the one you need today. And when you're unsure what to make next, a short lesson beats another evening of guessing.
+It's organised into tracks, with more than a hundred and thirty lessons. Video ads in the style your customers already watch. AI filmmaking. Faceless channels. Product photography. Real estate staging. Headshots. Freelancing and agency work. There are studio guides too, so you can see how a screen works before you touch it.
 
-Screen: `R/library`, `T/smartviddownloader`, `T/smart-video-academy`.
-Cards: feature wall for Library, SmartVidDownloader, Academy, Webinar Recordings.
+Every lesson follows the same simple path. Learn: read what it is and the steps. See: look at real examples. Create: turn it into something of your own with a ready-made template.
 
-## 8. What you get, and the price (9:00-10:30)
+Say you've never made a video ad. You open the ads track, read how a good opening works, watch the examples, then fill in the script template. You've gone from "where do I start?" to a plan on the page.
+
+Mark lessons complete, bookmark the ones you want again, and pick up where you left off. Some lessons use studios that come with the upgrades, and they're worth reading either way.
+
+And the recorded webinars and walkthroughs are yours to watch when you'd rather be shown.
+
+Screen: `T/smart-video-academy` (137 s) and `R/smart-video-academy` with its audio muted, then lesson example videos from `public/academy/`: `gripmount-hook-clip`, `gripmount-ad2-problem-first`, `astronaut-clip`, `coffee-motion`, `perfume-motion`, `living-room-staging-motion`, `headshot-transformation-motion`, `linen-shirt-motion`.
+Cards: "Smart Video Academy" · "Learn · See · Create" · track names · "Lesson examples" on every example clip
+
+## 8. And there's more in the box (10:00-10:20)
+
+VO: Everything you make is saved in your library, searchable, ready to reuse or build a simple page around. SmartVidDownloader brings in video and audio from links you have the right to use, and turns speech into text you can search.
+
+That matters more than it sounds. The video you made last month is a head start on the one you need today.
+
+Screen: `R/library`, `T/smartviddownloader`.
+Cards: feature wall for Library, SmartVidDownloader, Webinar Recordings.
+
+## 9. What you get, and the price (10:20-11:40)
 
 VO: Let's put it together. You get the Personalizer, to turn one video into a video for a particular business. Lead Finder, to find who it's for. Find My Brand, to collect their look. Captions with thirty-two styles. Smart Speech for narration. The animated design library. Templates. SmartVidDownloader. Your content library. The Academy and the webinar recordings.
 
@@ -143,7 +160,7 @@ Click the button below.
 Screen: studio reels as a moving grid; `public/landing-videos/p-hero-v1.mp4`.
 Cards: the stack, one line at a time · "$47 one time"
 
-## 9. Questions you might have (10:30-12:00)
+## 10. Questions you might have (11:40-13:10)
 
 VO: "I'm not a video editor." You don't need to be. You choose a video, fill in the details and check the preview. The advanced tools are there when you want them, and out of the way when you don't.
 
@@ -160,7 +177,7 @@ VO: "I'm not a video editor." You don't need to be. You choose a video, fill in 
 Screen: a short matching clip behind each question; `P/` results.
 Cards: each question as a title.
 
-## 10. Close (12:00-13:00)
+## 11. Close (13:10-14:15)
 
 VO: So here you are. You can keep doing it the way you have been: several tools, long afternoons, and videos that could be for anyone. Or the videos that never get made at all.
 
@@ -174,14 +191,17 @@ Screen: the five hook clips again, then `P/morning-ritual-cafe` full screen.
 Cards: "Create & Personalize · $47 one time" · "Get it below" · "Results vary and are not guaranteed"
 
 ## Checks before audio
-- **Runtime:** about 12 minutes of speech at 150 words a minute, plus pauses on the
-  footage, for about 13 minutes. One hook is used per cut.
+- **Runtime:** about 13 minutes of speech at 150 words a minute, plus pauses on the
+  footage, for about 14 minutes. One hook is used per cut.
 - **Claims** come from the front-end page and the studio guides. Counts (689, 159, 64,
   131, 32) are the page's own.
 - **Left out on purpose:** API keys and credits; checkout, guarantee and testimonials;
   analytics, recording and video pages, which are sold in OTO 2.
-- **Academy:** the guide data and the reel narration give different lesson counts, so no
-  count is spoken or shown, and that reel's audio is not used.
+- **Academy:** the catalog has 23 tracks, 134 lessons and 144 templates; the studio guide
+  and reel narration give other numbers. The script says "more than a hundred and thirty
+  lessons". The `client-dashboard` and `agency-pricing-deck` clips are not used, because
+  money figures on screen would read as earnings claims.
+- **Webinar recordings:** no recording files were found in this repo, so none are shown.
 - **Walkthrough video:** not used. Its burned-in subtitles talk about credits.
 - **SmartVidDownloader** is one shared instance for everyone allowed in (shared history
   and files), so the script does not call it private.
