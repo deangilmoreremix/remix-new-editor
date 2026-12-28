@@ -24,7 +24,7 @@
   "keyFeatures": [
     "Three source types: Upload image, From Photo Studio, or From campaign asset.",
     "Motion Prompt box with five one-click suggestion chips.",
-    "Duration choices 3, 5, 10 and 12 seconds; Resolution choices 480p, 720p and 1080p.",
+    "Duration is a 3 to 12 second slider (the default model renders 5 or 10 seconds, so other values round to the nearest); Resolution choices are 480p, 720p and 1080p.",
     "Default model Seedance Lite, or Choose a model with a large list of image-to-video models.",
     "Optional advanced fields for the chosen model (only those it supports, such as Negative Prompt or Seed), plus Thumbnail URL.",
     "Use My Brand / Connect Personalization row for brand details.",
@@ -60,7 +60,7 @@
     },
     {
       "feature": "Duration and Resolution",
-      "explanation": "Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p, 720p (default), 1080p.",
+      "explanation": "A Duration slider (3 to 12 seconds, 5 by default; the default model renders 5 or 10 seconds and rounds other values to the nearest) and a Resolution drop-down: 480p, 720p (default), 1080p.",
       "whyToUse": "Pick length and sharpness; start at 480p for quick tests (change it from the 720p default).",
       "inputRequired": "Optional, defaults apply.",
       "restrictions": "The page offers all values to every model. If a chosen model does not support a value the service may reject the request or adjust it; this is not checked in the code."

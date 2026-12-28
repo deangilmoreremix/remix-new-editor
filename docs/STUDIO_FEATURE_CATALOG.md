@@ -605,7 +605,7 @@ Turn any image or product shot into a 3-12s video with AI motion.
 | Source: Upload image | Uses the upload picker to add one image. After you choose it a small preview appears under the picker. |
 | Source: From Photo Studio | Shows a drop-down labeled Select a photoshoot... listing photoshoots you created in Photo Studio for your current brand, in the form category and style. |
 | Motion Prompt and suggestion chips | A text area with the placeholder 'Describe the motion or effect (optional)'. Five chips fill it for you. They are 'Slow pan across the scene with subtle motion', 'Zoom into the subject with gentle focus pull', 'Drift camera to the right with parallax'. The la… |
-| Duration and Resolution | Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p, 720p (default), 1080p. |
+| Duration and Resolution | A Duration slider (3 to 12 seconds, 5 by default; the default model renders 5 or 10 seconds and rounds other values to the nearest) and a Resolution drop-down: 480p, 720p (default), 1080p. |
 | Model: Seedance Lite (default) / Choose a model | A toggle button beside the label Model. In the default state it reads Seedance Lite (default). Press it and it reads Choose a model, a MuAPI Model (I2V) drop-down appears with Select a model... as the first entry, plus the advanced fields. |
 | Advanced model fields | After Choose a model is on and a model is picked, only the settings that model supports are shown (for example Negative Prompt or Seed), plus Thumbnail URL. Empty fields are not sent. |
 | Use My Brand | A card labeled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window. |
