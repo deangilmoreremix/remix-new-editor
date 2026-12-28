@@ -87,7 +87,7 @@ const MAX_BODY_CHARS = 1_000_000; // JSON requests are prompts and URLs; files g
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 const fail = (statusCode, message) => json(statusCode, { error: { message } });
-const brandText = (s) => String(s ?? '').replace(/mu-?api(?:\.ai|app)?/gi, BRAND);
+const brandText = (s) => String(s ?? '').replace(/mu-?api(?:\.ai|app)?|fal\.(?:ai|run)|video-?db|openai/gi, BRAND);
 
 const header = (h = {}, name) => Object.entries(h).find(([k]) => k.toLowerCase() === name)?.[1];
 function bearerToken(headers) {
@@ -144,7 +144,7 @@ async function upstream(path, { method = 'GET', body, key, form } = {}) {
 function upstreamError(res, data) {
   if (res.status === 401 || res.status === 403) return fail(401, 'Your SmartVid API key was rejected, or the account is out of credit. Check it in SmartVid → Settings → API keys.');
   const detail = data?.detail?.error || data?.detail || data?.error?.message || data?.error || data?.message || res.statusText;
-  return fail(res.status >= 500 ? 502 : res.status, brandText(typeof detail === 'string' ? detail : JSON.stringify(detail)));
+  return fail(res.status >= 500 ? 502 : res.status, brandText(typeof detail === 'string' ? detail : (detail?.message || 'The request was rejected.')));
 }
 
 /**

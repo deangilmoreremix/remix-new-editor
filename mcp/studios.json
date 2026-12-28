@@ -408,6 +408,22 @@
       ],
       "kinds": [],
       "note": "Needs the Director backend deployed (DIRECTOR_API_URL). The gateway scopes its shared collections and sessions to the key owner."
+    },
+    "muapi-studio": {
+      "tools": [
+        "image_generate",
+        "image_edit",
+        "video_generate",
+        "video_from_image",
+        "video_to_video"
+      ],
+      "kinds": [
+        "t2i",
+        "i2i",
+        "t2v",
+        "i2v",
+        "v2v"
+      ]
     }
   },
   "unsupported": {
@@ -425,17 +441,16 @@
     "video-agent-studio": "Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open.",
     "cinegen": "Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live).",
     "viral": "A static gallery of example videos; nothing to generate.",
-    "thumbnail-demo": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
-    "outreach": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
-    "recorder": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "thumbnail-demo": "A public demo and tour of personalized thumbnails with no backend call of its own. The real work is covered by the image and video tools and the leads tools.",
+    "outreach": "Video outreach is assembled in the browser (overlay layout, site screenshots through /api/outreach/site-shot, then the personalization pipeline). Its inputs are covered by the leads_* and business tools; the browser-side layout has no server call to drive.",
+    "recorder": "Records the user's own screen and camera in the browser, then edits scenes and captions there. It needs the person's devices, so there is nothing a server-side key can run.",
     "admin/onboarding": "Non-generative UI (browsing, learning or navigation).",
-    "muapi-studio": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
-    "smartwarmupai": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
-    "agentsdr": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
-    "smartsales": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "smartwarmupai": "Frames the separately hosted SmartWarmupAI dashboard (own sign-in, paid entitlement and mailboxes). It is not a BYOK generation call, so there is no gateway handler to add.",
+    "agentsdr": "Frames the separately hosted SmartAgentSDR platform (own tenant, database and paid entitlement). It is not a BYOK generation call, so there is no gateway handler to add.",
+    "smartsales": "Frames the separately hosted SmartSales AI voice rehearsal. Calls run in their own pod behind a paid entitlement and a 60-second signed URL, so there is nothing to run with an MCP key.",
     "onboarding": "Non-generative UI (browsing, learning or navigation).",
-    "media-hub": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
-    "smartviddownloader": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "media-hub": "Frames the vendored VidBee downloader, which runs behind its own backend cookie gate. It is not a generation call; the page is a shell around upstream's own UI.",
+    "smartviddownloader": "Same page as media-hub: the vendored VidBee downloader behind its own backend gate. It is not a generation call.",
     "guide": "Non-generative UI (browsing, learning or navigation)."
   },
   "features": {

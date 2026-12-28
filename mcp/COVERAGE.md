@@ -5,7 +5,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 No live run recorded yet.
 
-42 supported, 8 controlled through tools, 26 not exposed.
+43 supported, 8 controlled through tools, 25 not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|
@@ -51,6 +51,7 @@ No live run recorded yet.
 | `leadfinder` | supported | `leads_list`, `leads_save`, `leads_update`, `leads_delete`, `businesses_find`, `business_research`, `business_contact_enrich` | not run |
 | `find-my-brand` | supported | `find_my_brand`, `brand_assets_discover`, `brand_assets_status` | not run |
 | `director` | supported | `director_health`, `director_config_check`, `director_agents_list`, `director_run_agent`, `director_chat`, `director_workflow`, `director_collections_list`, `director_collection_get`, `director_collection_create`, `director_collection_delete`, `director_media_list`, `director_media_get`, `director_media_url`, `director_media_delete`, `director_upload`, `director_sessions_list`, `director_session_get`, `director_session_delete` (Needs the Director backend deployed (DIRECTOR_API_URL). The gateway scopes its shared collections and sessions to the key owner.) | not run |
+| `muapi-studio` | supported | `image_generate`, `image_edit`, `video_generate`, `video_from_image`, `video_to_video` | not run |
 | `content-library` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `explore` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `apps` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
@@ -65,17 +66,16 @@ No live run recorded yet.
 | `video-agent-studio` | not exposed | Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open. | n/a |
 | `cinegen` | not exposed | Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live). | n/a |
 | `viral` | not exposed | A static gallery of example videos; nothing to generate. | n/a |
-| `thumbnail-demo` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
-| `outreach` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
-| `recorder` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `thumbnail-demo` | not exposed | A public demo and tour of personalized thumbnails with no backend call of its own. The real work is covered by the image and video tools and the leads tools. | n/a |
+| `outreach` | not exposed | Video outreach is assembled in the browser (overlay layout, site screenshots through /api/outreach/site-shot, then the personalization pipeline). Its inputs are covered by the leads_* and business tools; the browser-side layout has no server call to drive. | n/a |
+| `recorder` | not exposed | Records the user's own screen and camera in the browser, then edits scenes and captions there. It needs the person's devices, so there is nothing a server-side key can run. | n/a |
 | `admin/onboarding` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
-| `muapi-studio` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
-| `smartwarmupai` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
-| `agentsdr` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
-| `smartsales` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `smartwarmupai` | not exposed | Frames the separately hosted SmartWarmupAI dashboard (own sign-in, paid entitlement and mailboxes). It is not a BYOK generation call, so there is no gateway handler to add. | n/a |
+| `agentsdr` | not exposed | Frames the separately hosted SmartAgentSDR platform (own tenant, database and paid entitlement). It is not a BYOK generation call, so there is no gateway handler to add. | n/a |
+| `smartsales` | not exposed | Frames the separately hosted SmartSales AI voice rehearsal. Calls run in their own pod behind a paid entitlement and a 60-second signed URL, so there is nothing to run with an MCP key. | n/a |
 | `onboarding` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
-| `media-hub` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
-| `smartviddownloader` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `media-hub` | not exposed | Frames the vendored VidBee downloader, which runs behind its own backend cookie gate. It is not a generation call; the page is a shell around upstream's own UI. | n/a |
+| `smartviddownloader` | not exposed | Same page as media-hub: the vendored VidBee downloader behind its own backend gate. It is not a generation call. | n/a |
 | `guide` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 
 ## Studios controlled through tools
