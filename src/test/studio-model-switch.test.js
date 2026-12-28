@@ -121,6 +121,17 @@ describe('Image Studio', () => {
     expect(params.model).not.toBe('flux-dev');
     expect(el.querySelector('#model-btn-label').textContent).toBe((await import('../lib/models.js')).getI2IModelById(params.model).name);
   });
+
+  // These models declare a provider-version setting that is also called `model`.
+  it('keeps the picked model when the model has its own version setting', async () => {
+    const el = await mount(ImageStudio);
+    h.upload.onSelect({ url: 'https://example.com/a.png', urls: ['https://example.com/a.png'] });
+    pick(el, 'topaz-upscale-image-creative', 'i2i');
+    button(el, 'Generate').click();
+    const params = await sent('generateI2I');
+    expect(params.model).toBe('topaz-upscale-image-creative');
+    expect(params.modelVersion).toBe('Bloom 2');
+  });
 });
 
 describe('Lip Sync Studio', () => {
