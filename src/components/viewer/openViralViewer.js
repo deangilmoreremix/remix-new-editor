@@ -1,6 +1,7 @@
 // Opens a Viral feed picture in the detail popup with the image tools and buttons.
 import { MediaDetailView } from '../MediaDetailView.js';
 import { buildImageActions } from './imageActions.js';
+import { pictureFetch } from './pictureFetch.js';
 import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js';
 
 const isPicture = (item) => !!item && item.mediaType !== 'video';
@@ -61,8 +62,11 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     editGroups: PHOTO_EDITOR,
     onEdit: async () => {
       const { openPhotoEditor } = await import('../photo-editor/index.js');
+      const address = view.stage.getUrl();
+      // The picture itself, read through the app when its host refuses the browser; the address if that fails too.
+      const imageBlob = /^https?:/i.test(address) ? await pictureFetch(address).then((r) => (r.ok ? r.blob() : null)).catch(() => null) : null;
       openPhotoEditor({
-        imageUrl: view.stage.getUrl(),
+        ...(imageBlob ? { imageBlob } : { imageUrl: address }),
         title: item.title,
         onDone: ({ blob }) => {
           const reader = new FileReader();
