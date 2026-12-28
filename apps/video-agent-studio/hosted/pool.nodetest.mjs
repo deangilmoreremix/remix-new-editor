@@ -482,6 +482,37 @@ describe('spawnEditor', { skip: process.getuid() !== 0 && 'needs root' }, () => 
     await editor.exited;
   });
 
+  it('empties tmp again once an editor has ended, before it counts as gone', async () => {
+    // An editor that has rendered leaves about 150 MB there, on the durable disk, and its user may not be back for weeks.
+    for (const code of [`send('{"port":4321}');`, `process.exit(1);`]) {
+      const uid = nextUid += 1;
+      const steps = [];
+      const started = start(code, {
+        uid, reapUser: async () => { steps.push('reap'); return true; }, clearTmp: async () => { await sleep(20); steps.push('tmp'); },
+      });
+      await started.editor.then(async (editor) => { steps.length = 0; editor.kill(); await editor.exited; }, () => {});
+      assert.deepEqual(steps.slice(-2), ['reap', 'tmp'], code);
+    }
+  });
+
+  it('leaves tmp alone while processes of the user may still run, and is not stopped by a clean-up that fails', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    let reaps = 0;
+    let cleared = 0;
+    const stuck = await start(`send('{"port":4321}');`, {
+      reapUser: async () => (reaps += 1) === 1, clearTmp: async () => { cleared += 1; },
+    }).editor;
+    stuck.kill();
+    await stuck.exited;
+    assert.equal(cleared, 1); // the one before the start
+    const failing = await start(`send('{"port":4321}');`, {
+      reapUser: async () => true, clearTmp: async () => { if ((cleared += 1) > 2) throw new Error('rm failed'); },
+    }).editor;
+    failing.kill();
+    await failing.exited;
+    assert.match(String(logged.mock.calls[0].arguments.join(' ')), /rm failed/);
+  });
+
   it('really empties tmp when not told otherwise', async () => {
     const stale = join(dir, 'tmp', 'stale');
     mkdirSync(join(dir, 'tmp'), { recursive: true });

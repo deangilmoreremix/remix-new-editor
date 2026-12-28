@@ -124,11 +124,11 @@ function relayOutput(streams, key, write, limit, windowMs) {
 
 /**
  * Starts one editor and resolves `{port, secret, kill(), down, exited}` when it listens. `down` resolves when the editor process has
- * ended, `exited` once nothing of its user is left running. A start that fails, takes too long, is aborted through `signal` or sends
+ * ended, `exited` once nothing of its user is left running and its tmp is emptied. A start that fails, takes too long, is aborted through `signal` or sends
  * anything unsound is killed, and rejects after the same clean-up.
  *
  * Nothing is started until no process of the user is left (`reapUser`), whatever an earlier reap ended with; the user's tmp folder
- * is then emptied (`clearTmp`).
+ * is then emptied (`clearTmp`), as it is again after the editor's end.
  *
  * The editor reports its port as one JSON line on fd 3. That is a plain pipe on purpose: Node's own IPC channel throws inside the
  * parent on a malformed message, which would let a user crash the gate.
@@ -162,7 +162,11 @@ export async function spawnEditor(user, {
     killGroup(); // at once; reap() then catches what left the group
     resolve();
   }));
-  const exited = down.then(() => reapUser(uid)).then(() => {});
+  // Emptied again once nothing of the user is left: a rendering editor leaves about 150 MB there, on the durable disk.
+  const exited = down.then(() => reapUser(uid)).then(async (clear) => {
+    if (!clear) return;
+    await clearTmp(user).catch((error) => console.error(`[pool] could not empty the tmp of ${key}:`, error.message));
+  });
   // Once it has exited its process group number is free for reuse, so never signal it again.
   const kill = () => { if (!gone) killGroup(); };
 

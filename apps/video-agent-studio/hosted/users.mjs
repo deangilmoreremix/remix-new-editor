@@ -92,10 +92,12 @@ function bytesIn(path, budget) {
  */
 export async function emptyTmp({ dir, uid }, chown = lchownSync) {
   const tmp = join(dir, 'tmp');
-  await promisify(execFile)('/bin/rm', ['-rf', '--', tmp], { timeout: 60_000 });
+  await remove([tmp]);
   mkdirSync(tmp, { mode: 0o700 });
   chown(tmp, uid, uid);
 }
+
+const remove = (paths) => promisify(execFile)('/bin/rm', ['-rf', '--', ...paths], { timeout: 60_000 });
 
 export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
   const usersDir = join(root, 'users');
@@ -129,6 +131,11 @@ export function openUsers(root, { chown = lchownSync, baseUid = 20000 } = {}) {
     },
 
     has: (sub) => users.has(userKey(sub)),
+
+    /** Removes every user's tmp folder: what is left if the server is cut off. Only call this before any editor starts. */
+    async clearTmps() {
+      if (users.size) await remove([...users.keys()].map((key) => join(usersDir, key, 'tmp')));
+    },
 
     freeBytes() {
       const { bavail, bsize } = statfsSync(root);
