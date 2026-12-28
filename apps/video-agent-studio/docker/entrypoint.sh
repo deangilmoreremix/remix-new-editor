@@ -25,7 +25,7 @@ if [ "$#" -gt 0 ]; then
   exec "$@"
 fi
 
-socat "TCP-LISTEN:${PUBLIC_PORT},fork,reuseaddr,bind=0.0.0.0" "TCP:127.0.0.1:${INTERNAL_PORT}" &
+socat "TCP-LISTEN:${PUBLIC_PORT},fork,reuseaddr,bind=0.0.0.0" "TCP:127.0.0.1:${INTERNAL_PORT},retry=120,interval=1" &
 
 echo "[OpenChatCut] data: ${OPENCHATCUT_DATA_DIR:-$HOME/.openchatcut} · open http://localhost:${PUBLIC_PORT}"
 exec node node_modules/vite/bin/vite.js --config config/vite.config.ts \
