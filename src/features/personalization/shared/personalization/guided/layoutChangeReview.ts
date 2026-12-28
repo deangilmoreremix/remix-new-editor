@@ -30,6 +30,7 @@ export function describeLayerChanges(before: readonly PreviewLayer[], after: rea
     if (a.textAlign !== b.textAlign || a.verticalAlign !== b.verticalAlign) c.push('alignment changed')
     if (a.maxLines !== b.maxLines) c.push(a.maxLines ? `limited to ${a.maxLines} line${a.maxLines === 1 ? '' : 's'}` : 'line limit removed')
     if (JSON.stringify(a.typography ?? null) !== JSON.stringify(b.typography ?? null)) c.push('typography changed')
+    if ((a.scrimStrength ?? 0) !== (b.scrimStrength ?? 0)) c.push((a.scrimStrength ?? 0) > (b.scrimStrength ?? 0) ? 'soft dark band behind the text made stronger' : 'soft dark band behind the text made weaker')
     if (a.startFrame !== b.startFrame || a.endFrame !== b.endFrame) c.push('timing changed')
     if (c.length) out.push({ id: b.id, label: LABEL[b.kind] ?? b.kind, changes: c })
   }

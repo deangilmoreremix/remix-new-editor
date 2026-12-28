@@ -1662,6 +1662,22 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
                           </select>
                         </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('rotation')}>Rotation (degrees)</label>
+                          <input
+                            id={controlId('rotation')}
+                            data-testid="text-rotation"
+                            aria-label="Rotation"
+                            type="number"
+                            min={-180}
+                            max={180}
+                            step={1}
+                            value={Math.round(selected.rotation ?? 0)}
+                            disabled={Boolean(selected.locked)}
+                            onChange={(event) => { const v = Number(event.target.value); if (Number.isFinite(v)) commitRotation(selected, v) }}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          />
+                        </div>
                       </>
                     )}
                   </div>

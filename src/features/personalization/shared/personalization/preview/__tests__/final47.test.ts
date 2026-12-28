@@ -6,6 +6,7 @@ import { effectiveLayerTypography } from '../../templates/brandFont'
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { matchLayerWidths, type ArrangeContext } from '../../guided/editor/arrange'
 import { describeLayerChanges } from '../../guided/layoutChangeReview'
+import { syntheticItalic, obliqueTransform, SYNTHETIC_OBLIQUE_SKEW_DEG } from '../OutlineStrokeUnderlay'
 import type { PreviewLayer } from '../types'
 
 const fixed: TextMeasurer = (text, font, size) => {
@@ -144,5 +145,22 @@ describe('final47 review of automatic changes', () => {
     expect(out[0].changes).toEqual(expect.arrayContaining(['moved up 5%', '20% smaller']))
     expect(out[0].changes.some((x) => x.startsWith('colour changed'))).toBe(true)
     expect(describeLayerChanges([a], [a])).toEqual([])
+  })
+})
+
+describe('final47: synthetic italic outline + band review', () => {
+  it('only the bundled variable font (no italic face) gets the explicit oblique transform', () => {
+    expect(syntheticItalic({ fontStyle: 'italic', fontFamily: '"Personalization Sans", sans-serif' })).toBe(true)
+    expect(syntheticItalic({ fontStyle: 'normal', fontFamily: 'Personalization Sans' })).toBe(false)
+    expect(syntheticItalic({ fontStyle: 'italic', fontFamily: 'Georgia' })).toBe(false)
+  })
+  it('the oblique transform skews about the text centre by the browser synthetic angle', () => {
+    expect(SYNTHETIC_OBLIQUE_SKEW_DEG).toBeCloseTo(-14.036, 3)
+    expect(obliqueTransform(10, 20)).toBe('translate(10 20) skewX(-14.036) translate(-10 -20)')
+  })
+  it('a stronger soft band is described as such in the review', () => {
+    const a = { id: 'h', kind: 'headline', x: 0.1, y: 0.1, scale: 0.05, opacity: 1, visible: true } as never
+    const b = { ...(a as object), scrimStrength: 0.5 } as never
+    expect(describeLayerChanges([a], [b])[0].changes.join(' ')).toMatch(/band behind the text made stronger/)
   })
 })

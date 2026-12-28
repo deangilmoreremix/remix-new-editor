@@ -1,0 +1,29 @@
+{
+ "results": [
+  {
+   "name": "snap to the frame centre: a vertical guide is drawn and x lands on 0.5000 (raw pointer would be 0.4951)",
+   "pass": true,
+   "detail": {
+    "guides": 1,
+    "x": 0.4998
+   }
+  },
+  {
+   "name": "Alt bypasses snapping: no guide, x is the raw pointer position (0.495 +-0.002)",
+   "pass": true,
+   "detail": {
+    "guides": 0,
+    "x": 0.4967
+   }
+  },
+  {
+   "name": "snap to another layer's centre (business name at 0.70): guide + x lands on 0.7000",
+   "pass": true,
+   "detail": {
+    "guides": 1,
+    "x": 0.6998
+   }
+  }
+ ],
+ "errors": []
+}

@@ -3,7 +3,7 @@
  * fit text. Pure functions over the layers and the SAME measured boxes the stage and the renderer use (`layerBoxMetrics`), returning the
  * layer patches to apply. Nothing here touches layers that are locked, and a position change is always stored as the customer's own.
  */
-import { layerBoxMetrics, type LayerBoxMetrics } from '../overlayGeometry'
+import { layerBoxMetrics, MIN_LAYER_SCALE, type LayerBoxMetrics } from '../overlayGeometry'
 import { isImageLayerKind, layerTextLayout } from '../../preview/presets'
 import { rotatedExtent } from '../../preview/rotation'
 import { anchorV, patchTypography, type TextAnchor } from '../../preview/textTypography'
@@ -167,7 +167,7 @@ function drawnWidth(layer: PreviewLayer, ctx: ArrangeContext): number {
 /**
  * Makes the selected layers as wide as the reference layer. A picture gets the scale that gives the same width; a text layer is sized (its
  * scale, found by bisection on the measured layout: wrapping changes width in steps) until its widest line is the reference's width.
- * Layers that cannot reach it inside the allowed scale range get the nearest scale. Locked layers and the reference are left alone.
+ * Layers that cannot reach it inside the allowed scale range (the editor's smallest text size, or 20% of the frame height) get the nearest scale. Locked layers and the reference are left alone.
  */
 export function matchLayerWidths(layers: PreviewLayer[], reference: PreviewLayer, ctx: ArrangeContext): LayerPatch[] {
   if (reference.kind === 'endCard' || reference.kind === 'design') return []
@@ -183,7 +183,8 @@ export function matchLayerWidths(layers: PreviewLayer[], reference: PreviewLayer
     }
     if (!isTextLayer(l) || l.kind === 'cta') continue
     const base: PreviewLayer = { ...l, typography: patchTypography(l.typography, { fontSizePx: null }) }
-    let lo = 0.02
+    // The editor never sizes text below MIN_LAYER_SCALE: a layer that is already wider than the reference at that size gets the smallest size.
+    let lo = MIN_LAYER_SCALE
     let hi = 0.2
     for (let i = 0; i < 16; i += 1) {
       const mid = (lo + hi) / 2

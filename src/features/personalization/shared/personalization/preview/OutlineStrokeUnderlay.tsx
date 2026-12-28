@@ -875,14 +875,26 @@ const UnitStroke: React.FC<{ text: string; ctx?: BidiContext; typography: LayerT
   const w = unitWidth(text, host, fontSizePx)
   // An inline-block unit's box is the whole line box (the font's content area is centred in it); a plain INLINE span's box is the content area itself.
   const base = inline ? asc * fontSizePx : (lineHeightPx - (asc + desc) * fontSizePx) / 2 + asc * fontSizePx
-  const fontCss: React.CSSProperties = { fontFamily: host.fontFamily, fontSize: fontSizePx, fontWeight: host.fontWeight, fontStyle: host.fontStyle, letterSpacing: host.letterSpacing }
+  const oblique = syntheticItalic(host)
+  const fontCss: React.CSSProperties = { fontFamily: host.fontFamily, fontSize: fontSizePx, fontWeight: host.fontWeight, fontStyle: oblique ? 'normal' : host.fontStyle, letterSpacing: host.letterSpacing }
   return (
     <svg aria-hidden="true" data-testid="unit-stroke" width={w + 2 * pad} height={(inline ? (asc + desc) * fontSizePx : lineHeightPx) + 2 * pad} style={{ position: 'absolute', ...(rtl && inline ? { right: -pad } : { left: -pad }), top: -pad, overflow: 'visible', pointerEvents: 'none' }}>
       {/* A right-to-left part hangs from its span's RIGHT edge (not a measured width), so it sits where the browser drew the span. In a right-to-left run SVG's "start" is the right edge. */}
-      <text x={rtl ? pad + w : pad} y={base + pad} textAnchor="start" direction={rtl ? 'rtl' : inline ? 'ltr' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss, ...(ctx?.arabic ? { letterSpacing: 'normal' } : {}), ...(DIGIT_JOINER.test(text) ? NO_CONTEXTUAL : {}) }}>{ctx ? `${ctx.pre}${ctx.text ?? text}${ctx.post}` : text}</text>
+      <text x={rtl ? pad + w : pad} y={base + pad} transform={oblique ? obliqueTransform(rtl ? pad + w : pad, base + pad) : undefined} textAnchor="start" direction={rtl ? 'rtl' : inline ? 'ltr' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss, ...(ctx?.arabic ? { letterSpacing: 'normal' } : {}), ...(DIGIT_JOINER.test(text) ? NO_CONTEXTUAL : {}) }}>{ctx ? `${ctx.pre}${ctx.text ?? text}${ctx.post}` : text}</text>
     </svg>
   )
 }
+
+/**
+ * The bundled face has no italic. The browser slants it (Skia's synthetic oblique, a skew of 0.25), and a standalone SVG image does not slant the
+ * same way as the page (measured: the stroke copy of italic text sat off the fill in the exported frame), so a stroke row of the bundled face is
+ * written upright and skewed with an explicit transform about its baseline origin, which is what the synthetic oblique is.
+ */
+export const SYNTHETIC_OBLIQUE_SKEW_DEG = -14.036
+export function syntheticItalic(style: React.CSSProperties): boolean {
+  return style.fontStyle === 'italic' && String(style.fontFamily ?? '').includes('Personalization Sans')
+}
+export const obliqueTransform = (cx: number, cy: number): string => `translate(${cx} ${cy}) skewX(${SYNTHETIC_OBLIQUE_SKEW_DEG}) translate(${-cx} ${-cy})`
 
 export const OutlineStrokeUnderlay: React.FC<{
   typography: LayerTypography
@@ -919,7 +931,8 @@ export const OutlineStrokeUnderlay: React.FC<{
   const anchor = align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start'
   const baseline = (i: number) => i * lineH + paragraphOffsetPx(paragraphStarts, paragraphGapPx, i) + (lineH - (asc + desc) * fontSizePx) / 2 + asc * fontSizePx
   // The web renderer draws an SVG as a standalone image: fonts are NOT inherited from the HTML around it, so every font property is set on the text itself.
-  const fontCss: React.CSSProperties = { fontFamily: hostStyle.fontFamily, fontSize: fontSizePx, fontWeight: hostStyle.fontWeight, fontStyle: hostStyle.fontStyle, letterSpacing: hostStyle.letterSpacing }
+  const oblique = syntheticItalic(hostStyle)
+  const fontCss: React.CSSProperties = { fontFamily: hostStyle.fontFamily, fontSize: fontSizePx, fontWeight: hostStyle.fontWeight, fontStyle: oblique ? 'normal' : hostStyle.fontStyle, letterSpacing: hostStyle.letterSpacing }
   const filter = strokeUnderlayShadowFilter(typography, fontSizePx, defaultShadow)
   // The web renderer clips an SVG to its own box (it ignores `overflow: visible`), so the box is padded by everything drawn outside the lines:
   // the stroke, and the shadow's offset and blur.
@@ -947,7 +960,7 @@ export const OutlineStrokeUnderlay: React.FC<{
           <svg width={boxW} height={boxH} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', ...(filter ? { filter } : {}) }}>
             {lines.map((line, i) => {
               const rowText = (key: string, us: ReadonlyArray<MixedUnit>) => (
-                <text key={key} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{mergeUnitRuns(us).map((w, k, all) => <tspan key={k} fillOpacity={w.opacity} strokeOpacity={w.opacity} {...liftShift(w.lift, k > 0 ? all[k - 1].lift : undefined)}>{w.text}</tspan>)}</text>
+                <text key={key} x={x + pad} y={baseline(i) + pad} transform={oblique ? obliqueTransform(x + pad, baseline(i) + pad) : undefined} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{mergeUnitRuns(us).map((w, k, all) => <tspan key={k} fillOpacity={w.opacity} strokeOpacity={w.opacity} {...liftShift(w.lift, k > 0 ? all[k - 1].lift : undefined)}>{w.text}</tspan>)}</text>
               )
               if (rowUnits) {
                 const { base, extras } = splitMixedRow(rowUnits(line, i))
@@ -959,7 +972,7 @@ export const OutlineStrokeUnderlay: React.FC<{
                 )
               }
               return (
-                <text key={i} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? rowWords(line, i).map((w, k) => (
+                <text key={i} x={x + pad} y={baseline(i) + pad} transform={oblique ? obliqueTransform(x + pad, baseline(i) + pad) : undefined} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{rowWords ? rowWords(line, i).map((w, k) => (
                   <React.Fragment key={k}>{k > 0 ? ' ' : null}<tspan fillOpacity={w.opacity} strokeOpacity={w.opacity}>{w.text}</tspan></React.Fragment>
                 )) : carried[i] ? carried[i] + line : line || ' '}</text>
               )
