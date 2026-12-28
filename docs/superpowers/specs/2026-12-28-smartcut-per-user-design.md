@@ -1,6 +1,6 @@
 # SmartCut: each user sees only their own content (design)
 
-Date: 2026-12-28. Status: draft for owner approval. Nothing here is built.
+Date: 2026-12-28. Status: approved by the owner, keeping the current server size. Nothing here is built.
 
 ## Intent
 
@@ -85,11 +85,12 @@ Not measured: exporting or rendering a video, large media, a real project, start
 
 ### 4. Capacity
 
-- At most `MAX_EDITORS` run at once. Proposal: 4, on a machine with 8 GB (today 2 CPUs and 4 GB).
+- **Owner's decision: keep the current server** (2 CPUs, 4 GB, 10 GB disk). `MAX_EDITORS` is 2, and only one export or render
+  runs at a time. Export memory is unmeasured; if two editors plus an export do not fit, `MAX_EDITORS` drops to 1.
 - An editor stops after 15 minutes without requests, but not while an export, render or generation job is running.
 - When full, a new user sees "The editor is busy, try again in a few minutes".
-- Disk: proposal 50 GB (today 10 GB) with 2 GB per user; the gate refuses uploads over the quota. Nothing is deleted
-  automatically, including for lapsed customers.
+- Disk: 1 GB per user (builder's proposal), about 8 users on the 10 GB disk after the existing data. The gate refuses uploads
+  over the quota and new users when the disk is nearly full. Nothing is deleted automatically, including for lapsed customers.
 - The gate's `/health` does not start an editor.
 
 ### 5. In the browser
@@ -132,7 +133,6 @@ if it holds, the deploy steps are run by a person or a CI runner from a written 
 ## Open questions for the owner
 
 1. Whose are the 4 existing projects?
-2. Are 4 editors at once on an 8 GB machine, and a 50 GB disk (25 users at 2 GB), acceptable? Both cost more than today.
 
 ## Left to the builder
 
