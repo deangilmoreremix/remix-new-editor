@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 class FakeFace { constructor(public family: string, public data: unknown) {} async load() { return this } }
+const bytesOf = (f: FakeFace) => Array.from(new Uint8Array(f.data as ArrayBuffer))
 
 beforeEach(() => {
   vi.resetModules()
@@ -54,7 +55,10 @@ describe('uploaded brand fonts in saved designs', () => {
     await restoreBrandFonts({ 'Brand X': b }, doc)
     await restoreBrandFonts({ 'Brand X': a }, doc)
     expect(live.size).toBe(1)
+    const kept = [...live][0]
+    expect(bytesOf(kept)).toEqual([0, 0, 0]) // the bytes of `a` ('AAAA' decodes to three zero bytes), not those of `b`
     await restoreBrandFonts({ 'Brand X': a }, doc) // same bytes: nothing new
     expect(live.size).toBe(1)
+    expect([...live][0]).toBe(kept)
   })
 })

@@ -132,7 +132,10 @@ export function jobProgress(job: BulkJob, total: number): { done: number; failed
 export const customJobId = (name: string): string => `${CUSTOM_PREFIX}${name}`
 
 /** How the saved template of that name compares with the copy a batch holds: same, edited since, or deleted. Used for the Resume message only. */
+/** JSON with the keys sorted, so two equivalent projects compare equal whatever order their keys were written in. */
+const canonical = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x))
+
 export function customTemplateState(copy: DesignProject, current: DesignProject | null | undefined): 'same' | 'changed' | 'deleted' {
   if (!current) return 'deleted'
-  try { return JSON.stringify(copy) === JSON.stringify(current) ? 'same' : 'changed' } catch { return 'changed' }
+  try { return canonical(copy) === canonical(current) ? 'same' : 'changed' } catch { return 'changed' }
 }

@@ -99,4 +99,12 @@ describe('bulk batch from your own template', () => {
     const back = sanitizeJob(good)
     expect(back?.custom ?? null).toBeNull()
   })
+
+  it('does not call a template edited when only the order of its keys differs', () => {
+    const a = { ...createProject(1280, 720), template: { category: 'My templates', tags: ['x'] } }
+    const reordered = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(a).reverse())))
+    expect(customTemplateState(a as never, reordered)).toBe('same')
+    expect(customTemplateState(a as never, { ...reordered, width: 999 })).toBe('changed')
+    expect(customTemplateState(a as never, null)).toBe('deleted')
+  })
 })

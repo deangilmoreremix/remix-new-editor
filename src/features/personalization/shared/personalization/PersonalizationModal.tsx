@@ -94,8 +94,8 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
-import { thumbnailHandoff, savedAssetUrls } from './thumbnailHandoff'
-import { loadClientAssets } from './clientAssets'
+import { thumbnailHandoff } from './thumbnailHandoff'
+import { useAssetOwners } from './useAssetOwners'
 import { discoveryJobNote } from './discoveryJobNotes'
 import { rolesOfPreview } from './roleSuggestions'
 import { personalizationRunNotice } from './runNotice'
@@ -826,6 +826,8 @@ export default function PersonalizationModal() {
     download,
     sharedMediaEntries,
   } = ctx
+  // Whose each picture of this job is (see useAssetOwners): only the selected client's own go to the thumbnail designer.
+  const ownedAssetUrls = useAssetOwners(assets as never, selectedClientId)
 
   // Guided Simple Mode is the default presentation whenever the provider
   // exposes the guided API (always in production). A partial context (unit-test
@@ -1748,7 +1750,7 @@ export default function PersonalizationModal() {
               mode={mode}
               setMode={setMode}
               practiceProfile={practiceProfile}
-              thumbnailProfile={{ client: clientForm, assets, clientId: selectedClientId || '' }}
+              thumbnailProfile={{ client: clientForm, assets, ownedUrls: ownedAssetUrls }}
             />
           ) : generation.status === 'error' && !brandedRenderInAdvanced ? (
             <ErrorView
@@ -2015,7 +2017,7 @@ export function ResultView(props: any) {
       // @ts-expect-error plain JS module
       const { openThumbnailDesigner } = await import('../../../../components/thumbnail-free/designerDialog.js')
       // The business being personalized (and its approved logo and photos) travel with the picture, so the designer opens branded for it.
-      const h = thumbnailHandoff(thumbnailProfile?.client, thumbnailProfile?.assets, thumbnailProfile?.clientId ? savedAssetUrls(loadClientAssets(thumbnailProfile.clientId)) : null)
+      const h = thumbnailHandoff(thumbnailProfile?.client, thumbnailProfile?.assets, thumbnailProfile?.ownedUrls ?? null)
       const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url, ...(Object.keys(h.personalization).length ? { personalization: h.personalization } : {}), ...(h.headline ? { headline: h.headline } : {}), ...(h.contactId ? { contactId: h.contactId } : {}) })
       setThumb({ busy: false, url: r?.url || '', error: '' })
     } catch (e) {

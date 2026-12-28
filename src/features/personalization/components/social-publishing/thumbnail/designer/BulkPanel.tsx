@@ -341,6 +341,7 @@ export function BulkPanel({ custom: customProp = null, template: tplProp, baseDa
           </div>
           {running && <div role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="Bulk progress" className="space-y-1"><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-primary transition-all" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></div><p className="flex items-center gap-1.5 text-[10px] text-white/50"><Loader2 size={11} className="animate-spin" />{progress.done} of {progress.total} done</p></div>}
           {notice && <p role="status" data-testid="bulk-notice" className="text-[11px] text-emerald-300">{notice}</p>}
+          {custom && customBytes > MAX_CUSTOM_BYTES && table.length >= 2 && <p role="status" data-testid="bulk-nosave" className="text-[11px] text-amber-200">This template is too large to keep for recovery, so a reload will not bring this batch back. Download your results before leaving.</p>}
 
           <ul className="space-y-1.5" data-testid="bulk-rows">
             {contacts.slice(0, SHOWN).map((c, i) => {

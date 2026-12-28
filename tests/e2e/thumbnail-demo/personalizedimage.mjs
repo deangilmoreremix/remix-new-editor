@@ -52,7 +52,11 @@ try {
   // the business being personalized travelled with the picture: the designer shows its name and logo (nothing typed in the designer)
   const biz = await page.evaluate(() => { const d = document.querySelector('[data-thumbnail-designer-dialog]'); const vals = [...d.querySelectorAll('input,textarea')].map((i) => i.value); const imgs = [...d.querySelectorAll('img')].map((i) => i.src); return { hasName: vals.some((v) => /Nair Dental/.test(v)) || /Nair Dental/.test(d.innerText), vals: vals.filter(Boolean).slice(0, 8), logoSeen: imgs.some((s) => /logo\.png/.test(s)) || document.body.innerHTML.includes('cdn.test/logo.png') }; });
   ok('the designer opened with the business being personalized (name from its profile)', biz.hasName, JSON.stringify(biz));
-  await page.waitForTimeout(1500); ok('the business\'s approved logo was loaded by the designer', logoFetched > 0, `${logoFetched} request(s) for the logo`);
+  await page.waitForTimeout(1500);
+  // A request alone does not prove the logo loaded: the designer swallows a failed or undecodable picture and shows a message instead.
+  // The layout cards say "Uses their logo" only once the logo has actually decoded into a picture slot (a failed load shows the message instead).
+  const logoState = await page.evaluate(() => { const t = document.querySelector('[data-thumbnail-designer-dialog]').textContent || ''; return { decoded: /Uses their logo/.test(t), loadError: /could not be loaded here/i.test(t) }; });
+  ok('the business\'s approved logo was loaded and decoded by the designer (no load error shown)', logoFetched > 0 && logoState.decoded && !logoState.loadError, `${logoFetched} request(s); ${JSON.stringify(logoState)}`);
   await page.screenshot({ path: `${OUT}/1-designer-opened.png` });
   // edit a field: add a headline and type into it
   await dlg.getByRole('button', { name: 'Headline', exact: true }).click(); await page.waitForSelector('#designer-text-content');
