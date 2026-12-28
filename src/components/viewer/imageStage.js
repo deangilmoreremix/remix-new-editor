@@ -54,6 +54,8 @@ export function createImageStage({ url, alt = '' } = {}) {
 
   const box = () => ({ width: frame.clientWidth, height: frame.clientHeight });
   function paint() {
+    // At its own size, cancel whatever shrink the current turn and frame add, so nothing is magnified.
+    if (state.native) state.view = { ...state.view, zoom: 1 / rotationFit(state.view.rotate, box()) };
     img.style.transform = buildTransform(state.view, box());
     img.style.filter = buildFilter(state.picture);
     // A picture smaller than the frame is shown at its own size by not fitting it at all.
@@ -158,7 +160,7 @@ export function createImageStage({ url, alt = '' } = {}) {
       // On its side the picture's width and height swap, and the painter shrinks it: cancel that, do not magnify.
       const [across, down] = rotate % 180 === 0 ? [w, h] : [h, w];
       if (w && h && across <= width && down <= height) {
-        state.view = { ...VIEW_DEFAULTS, rotate, flipH, flipV, zoom: 1 / rotationFit(rotate, box()) };
+        state.view = { ...VIEW_DEFAULTS, rotate, flipH, flipV };
         state.native = true;
         paint();
         return;

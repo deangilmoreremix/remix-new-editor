@@ -149,3 +149,18 @@ describe('native size of a tall picture on its side', () => {
     expect([s.img.style.width, s.img.style.height, s.img.style.left, s.img.style.top]).toEqual(['', '', '', '']);
   });
 });
+
+describe('native size stays native through further turns', () => {
+  it('does not double when turned back upright', () => {
+    s = createImageStage({ url: 'https://x.test/small.jpg' });
+    document.body.appendChild(s.el);
+    Object.defineProperties(s.el.querySelector('.ims-frame'), { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 100 } });
+    const press = (tool) => s.el.querySelector(`[data-tool="${tool}"]`).click();
+    press('rotate-right'); press('actual'); press('rotate-left');
+    expect(s.img.style.objectFit).toBe('none');
+    expect(s.img.style.transform).toBe('none');
+    press('rotate-right');
+    expect(s.img.style.transform).toContain('scale(1) rotate(90deg)');
+  });
+});
