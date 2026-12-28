@@ -48,6 +48,22 @@ export function strokeUnitEligible(o: EligibleInput): boolean {
   return o.align === 'justify' || o.wordMode || o.unitMode
 }
 
+/**
+ * Neighbouring units with the same fade and lift are written as ONE tspan (final43). A row `<text>` with one tspan per character is shaped piece by piece by the
+ * renderer's image of the SVG, so the kerning pairs between the characters are lost and the row (centred on its own width) drifts about 1 px against the real text,
+ * which the browser shaped as one run (measured: per-character entrance of mixed text, ring 1 px off, 595 to 1217 hot px). A settled row merges into a single piece;
+ * during an entrance the pieces that differ stay apart.
+ */
+export function mergeUnitRuns(us: ReadonlyArray<MixedUnit>): MixedUnit[] {
+  const out: MixedUnit[] = []
+  for (const u of us) {
+    const last = out[out.length - 1]
+    if (last && last.opacity === u.opacity && Math.abs((last.lift ?? 0) - (u.lift ?? 0)) < 0.005 && !(u.blur && u.blur > 0.05) && !(u.shiftX && Math.abs(u.shiftX) >= 0.01)) last.text += u.text
+    else out.push({ ...u })
+  }
+  return out
+}
+
 /** `dy` for one tspan so it sits `lift` px lower than the baseline (each tspan shifts the ones after it, so only the CHANGE from the previous one is applied). */
 export function liftShift(lift: number | undefined, prev: number | undefined): { dy?: number } {
   const d = Math.round(((lift ?? 0) - (prev ?? 0)) * 100) / 100
@@ -606,6 +622,19 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
     const levels = resolveLevels(text, rtl)
     const mark = Array.from({ length: n }, () => false)
     all.forEach((ch, i) => { if (compact[i] >= 0 && levels[i] % 2 === 0 && !strongClass(ch) && /[\p{N}\p{P}\p{S}]/u.test(ch)) mark[compact[i]] = true })
+    // A letter in the same word as a marked character (the "d" of "(d)", the "abc" of "abc,") is written the same way: right-aligned next to left-anchored spans the exporter put it
+    // letter-spacing (about 2 px at 97 px type) off its box, 133 to 171 hot pixels (final43). A word without any marked character is left alone (a plain Latin word measured 0).
+    const wordIdx: number[] = []
+    let hasMarked = false
+    const flushWord = () => { if (hasMarked) for (const k of wordIdx) mark[k] = true; wordIdx.length = 0; hasMarked = false }
+    all.forEach((ch, i) => {
+      if (compact[i] < 0) { if (/\s/.test(ch)) flushWord(); return }
+      const k = compact[i]
+      if (mark[k]) { wordIdx.push(k); hasMarked = true }
+      else if (strongClass(ch) === 'L' && levels[i] % 2 === 0) wordIdx.push(k)
+      else flushWord()
+    })
+    flushWord()
     if (mark.some(Boolean)) ltr = mark
   }
   if (!all.some((ch) => MIRROR[ch])) {
@@ -915,7 +944,7 @@ export const OutlineStrokeUnderlay: React.FC<{
           <svg width={boxW} height={boxH} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible', ...(filter ? { filter } : {}) }}>
             {lines.map((line, i) => {
               const rowText = (key: string, us: ReadonlyArray<MixedUnit>) => (
-                <text key={key} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{us.map((w, k, all) => <tspan key={k} fillOpacity={w.opacity} strokeOpacity={w.opacity} {...liftShift(w.lift, k > 0 ? all[k - 1].lift : undefined)}>{w.text}</tspan>)}</text>
+                <text key={key} x={x + pad} y={baseline(i) + pad} textAnchor={rowAnchor} direction={rtl ? 'rtl' : undefined} fill={o.color} stroke={o.color} strokeWidth={o.width * fontSizePx * 2} strokeLinejoin="round" strokeLinecap="round" style={{ whiteSpace: 'pre', ...(rtl ? { unicodeBidi: 'embed' as const } : {}), ...fontCss }}>{mergeUnitRuns(us).map((w, k, all) => <tspan key={k} fillOpacity={w.opacity} strokeOpacity={w.opacity} {...liftShift(w.lift, k > 0 ? all[k - 1].lift : undefined)}>{w.text}</tspan>)}</text>
               )
               if (rowUnits) {
                 const { base, extras } = splitMixedRow(rowUnits(line, i))

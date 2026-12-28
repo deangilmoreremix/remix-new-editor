@@ -213,6 +213,11 @@ const graphemes = (text: string): string[] => {
 
 /** Scripts written without spaces between words: breaks inside a run of these come from the dictionary segmenter (like the browser's own). */
 const UNSPACED = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/
+/** True when the text holds a script written without spaces between words (Thai, Japanese, Chinese, Korean, Khmer, Burmese, Lao): the browser breaks lines inside its runs. */
+export const hasUnspacedScript = (text: string): boolean => UNSPACED.test(text)
+// Line-break classes the browser follows (UAX #14): a closing mark never starts a line, an opening mark never ends one (final43: the engine left "「" at the end of a line and "！" at the start of the next).
+const CLOSING_PIECE = /^[,.;:!?)\]}%»”’…‥\u3001\u3002\uFF0C\uFF0E\uFF01\uFF1A\uFF1B\uFF1F\uFF09\uFF3D\uFF5D\uFF60\u3009\u300B\u300D\u300F\u3011\u3015\u3017\u3019\u301B]+$/
+const OPENING_PIECE = /^[(\[{«“‘\u3008\u300A\u300C\u300E\u3010\u3014\u3016\u3018\u301A\uFF08\uFF3B\uFF5B\uFF5F]+$/
 
 /**
  * Tokens a line may break between, following what a browser's line breaker does for the text it will draw: after whitespace and after a
@@ -235,8 +240,9 @@ function breakTokens(paragraph: string, safeUrlBreaks = false): string[] {
     }
     if (Seg && UNSPACED.test(chunk)) {
       for (const piece of Array.from(new Seg(undefined, { granularity: 'word' }).segment(chunk), (x) => x.segment)) {
-        // Closing punctuation stays on the word before it, so a line never starts with "、" or ")".
-        if (tokens.length && !/\s$/.test(tokens[tokens.length - 1]!) && /^[,.;:!?)\]}%»”’\u3001\u3002\uFF0C\uFF0E\uFF09\u300D]+$/.test(piece)) tokens[tokens.length - 1] += piece
+        // Closing punctuation stays on the word before it, so a line never starts with "、" or ")"; an opening bracket or quote stays with the word after it.
+        const last = tokens[tokens.length - 1]
+        if (last !== undefined && !/\s$/.test(last) && (CLOSING_PIECE.test(piece) || OPENING_PIECE.test(last))) tokens[tokens.length - 1] += piece
         else tokens.push(piece)
       }
       continue
@@ -262,6 +268,9 @@ function lineWidthFn(font: TextFont, fontSizePx: number, widthFactor: number): {
     const hit = memo.get(key)
     if (hit !== undefined) return hit
     if (!t) return 0
+    // A token that is only zero-width format controls (a lone PDF / PDI after a space, an LRM) has no width to measure: the measurer answers null for it, which marked the WHOLE layout
+    // as estimated (no lines, the browser wrapped the text itself: final43, an embedding spanning a wrapped line broke its lines differently in word entrance).
+    if (/^\p{Cf}+$/u.test(t)) { memo.set(key, 0); return 0 }
     const real = activeMeasurer(t, font, fontSizePx)
     let w: number
     if (real !== null) {

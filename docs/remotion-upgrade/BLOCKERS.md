@@ -163,4 +163,5 @@ Still open:
 - Audio: export measured against the source with real speech: 0 ms lag, ducking -10.41 dB vs -10.46 expected. The live Player duck stall cannot be mitigated without hooking @remotion/media's private GainNode.
 - Browsers: Firefox 162 exports at 16:9 and 9:16 (text within 1.5 px, audio 0 ms, colour a few levels off). WebKitGTK export crashes in this VM; Safari untested.
 - Bidi: number split and export offset fixed; three per-character cases, one embedding spanning a wrapped line in per-word mode, and one parenthesis case still above the gate.
+- Round 16 (final43): those four are fixed (56 of 56 and 59 of 59 browser cases within the gate); open: Hebrew with `abc, (d) abc 1,234.5` in word entrance (1415 hot px); Japanese 9:16 overlay + caption MP4 frame 68-79 hot px; vendored upstream typewriters cut text by UTF-16 unit. Korean and Japanese captions that wrapped inside a word drew overlapping lines in the export: fixed. See slice-final43.md.
 - Chromium only except as noted; frames sampled.
