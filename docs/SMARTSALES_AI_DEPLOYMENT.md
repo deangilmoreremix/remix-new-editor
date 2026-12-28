@@ -122,6 +122,35 @@ contains the patched app and the build fails if an upstream anchor drifted.
 curl -fsS https://<id>-8080.app.beam.cloud/health
 ```
 
+### Canonical deployment (read from the live workspace, 2026-12-28)
+
+One service is canonical: **`smartvideo-smartsales-ai`**, built from `Dockerfile.beam`. The older `decroche` deployment (v8, upstream image, `/var/decroche`
+disk, placeholder AI key, no hosted overlay) is not used by the studios and was left running and untouched.
+
+| Setting | Value |
+|---|---|
+| Port | the container listens on `$PORT`; Beam config is `PORT=80` with `ports: [80]`. Never use a `-8080` URL |
+| Disk | `smartvideo-smartsales-ai-data`, 10Gi, mounted at `/data` (database `/data/decroche/data.db`) |
+| Scaling | `min_containers 0`, `max_containers 1`, 2 CPU, 4096 MB, `keep_warm_seconds 900` |
+| Stable URL | `https://smartvideo-smartsales-ai-4b15d30-latest-80.app.beam.cloud`: it follows redeploys. This is `SMARTSALES_URL` in Netlify production for **both** smartvid.app and go.smartvid.app |
+| Health | `GET /health` answers `{"status":"ok","db":"ok"}` |
+
+Why the studios showed an error: Netlify held a per-version URL (a stub id with port 8080). Per-version URLs change on every deploy, and nothing listens on 8080, so
+Beam answered `503 Failed to connect to service`. Use the stable `latest` URL above and it cannot go stale.
+
+Why the startup log said the SSO secret and encryption key were empty: both exist as workspace secrets but were **not bound** to the deployment, so the
+container received empty variables. Binding them (config change only, same image, same disk) is:
+
+```
+SMARTSALES_SSO_SECRET=${{secret.SMARTSALES_SSO_SECRET}}
+SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY=${{secret.SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY}}
+AI_PROVIDER_MODE=byok
+```
+
+Done with the Beam workspace MCP `set_env` (it deploys a new version; v10). Check after any redeploy: no `WARNING` / `is empty` lines at start, and the app config
+lists both secret bindings. `SMARTSALES_SSO_SECRET` in Netlify must hold the same value as the Beam secret. After v10: `/health` 200, `/login` 403,
+`/register` 404, an invalid SSO token 403, and `/api/host/key` without a session 401.
+
 ### The address changes on every deploy
 
 Beam issues a new URL per deployment version. After each deploy:
