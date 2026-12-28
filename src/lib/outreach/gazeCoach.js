@@ -415,7 +415,8 @@ export const MIN_COVERAGE = 0.4;
 
 /**
  * Consistency score, 0..100: 100 minus three penalties, each capped, from the runs of away / down / reading that last at least MIN_RUN_S.
- *   share:      40 * min(1, notLooking / 0.5)       how much of the rated time was not at the camera (50% or more = the full 40)
+ * A run ends at looking, no face or closed eyes, so closed-eye time is never part of its length; glances shorter than MIN_RUN_S add nothing to any penalty.
+ *   share:      40 * min(1, notLooking / 0.5)       the share of rated time spent in qualifying runs (50% or more = the full 40)
  *   longest:    35 * min(1, longestRun / 8 s)       the longest unbroken stretch (8 seconds or more = the full 35)
  *   frequency:  25 * min(1, runsPerMinute / 6)      how often it happened (6 or more a minute = the full 25)
  * Reading counts as not looking, like the others, because the viewer sees it the same way.
@@ -450,8 +451,7 @@ export function buildGazeReport(samples = [], { duration, prompter = null, sensi
   let cur = null;
   for (const g of timeline) {
     if (NOT_LOOKING.has(g.state)) { cur = cur ? { ...cur, end: g.end, parts: [...cur.parts, g] } : { start: g.start, end: g.end, parts: [g] }; }
-    else if (g.state === 'closed') { if (cur) cur = { ...cur, end: cur.end }; } // eyes shut do not break or extend a stretch
-    else { if (cur) runs.push(cur); cur = null; }
+    else { if (cur) runs.push(cur); cur = null; } // looking, no face or eyes shut end a stretch: closed time is never counted as looking away
   }
   if (cur) runs.push(cur);
   const listed = runs.map((r) => {
@@ -461,7 +461,7 @@ export function buildGazeReport(samples = [], { duration, prompter = null, sensi
   }).filter((r) => r.seconds >= MIN_RUN_S);
   const longest = listed.reduce((m, r) => Math.max(m, r.seconds), 0);
   const minutes = Math.max(rated / 60, 1 / 60);
-  const notLookingShare = (sec.away + sec.down + sec.reading) / rated;
+  const notLookingShare = listed.reduce((m, r) => m + r.seconds, 0) / rated; // only runs of at least MIN_RUN_S are penalised; `percent` above keeps every second
   const score = consistencyScore({ notLookingShare, longestRun: longest, runsPerMinute: listed.length / minutes });
   const state = percent.looking >= 70 ? 'good' : percent.looking >= 40 ? 'ok' : 'low';
   const rep = { ...base, state, percent, score, runs: listed.sort((a, b) => b.seconds - a.seconds).slice(0, 12).sort((a, b) => a.start - b.start), longestRun: round(longest, 10), eyeContactSeconds: round(sec.looking, 10) };

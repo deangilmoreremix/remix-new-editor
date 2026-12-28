@@ -298,6 +298,37 @@ describe('timeline and report', () => {
   });
 });
 
+describe('review fixes: run length and share penalty', () => {
+  const seq = (spec, step = 0.25) => { const out = []; let t = 0; for (const [s, state] of spec) for (let i = 0; i < Math.round(s / step); i += 1) { out.push({ t, state }); t += step; } return out; };
+  it('closed-eye time is not part of a look-away run (0.5 s away, 5 s closed, 0.5 s away, 9 s looking)', () => {
+    const rep = buildGazeReport(seq([[0.5, 'away'], [5, 'closed'], [0.5, 'away'], [9, 'looking']]), { duration: 15 });
+    expect(rep.seconds.away).toBe(1);
+    expect(rep.runs).toEqual([]); expect(rep.longestRun).toBe(0);
+    expect(rep.score).toBe(100);
+  });
+  it('1 s away, 6 s closed, 1 s away gives two 1 s runs, not one 8 s run', () => {
+    const rep = buildGazeReport(seq([[5, 'looking'], [1, 'away'], [6, 'closed'], [1, 'away'], [5, 'looking']]), { duration: 18 });
+    expect(rep.runs.map((r) => r.seconds)).toEqual([1, 1]);
+    expect(rep.longestRun).toBe(1);
+    expect(rep.score).toBeGreaterThan(50); // not the 8 s longest-run maximum (was 22)
+    expect(rep.recommendations.join(' ')).not.toMatch(/longest stretch/);
+  });
+  it('a run that stays open across no-face time is split too', () => {
+    const rep = buildGazeReport(seq([[5, 'looking'], [2, 'down'], [4, 'none'], [2, 'down'], [5, 'looking']]), { duration: 18 });
+    expect(rep.runs.every((r) => r.seconds <= 2)).toBe(true);
+  });
+  it('glances under the minimum run do not lower the score, alone or repeated; percentages still count them', () => {
+    const one = buildGazeReport(seq([[10, 'looking'], [0.75, 'away'], [9.25, 'looking']]), { duration: 20 });
+    expect(one.runs).toEqual([]); expect(one.score).toBe(100); expect(one.percent.away).toBeGreaterThan(0);
+    const many = buildGazeReport(seq(Array.from({ length: 10 }, () => [[1.25, 'looking'], [0.75, 'away']]).flat()), { duration: 20 });
+    expect(many.runs).toEqual([]); expect(many.score).toBe(100); expect(many.percent.away).toBeGreaterThanOrEqual(30);
+  });
+  it('qualifying runs still count in the share penalty', () => {
+    const rep = buildGazeReport(seq([[10, 'looking'], [5, 'away'], [5, 'looking']]), { duration: 20 });
+    expect(rep.runs).toHaveLength(1); expect(rep.score).toBeLessThan(80);
+  });
+});
+
 describe('timeline dates a change from when the eyes moved, not from when it was confirmed', () => {
   it('the away segment starts at the first away frame', () => {
     const fr = []; for (let i = 0; i < 40; i += 1) fr.push({ t: i / 4, faces: [i < 20 ? f({}) : f({ g: 0.4 })] });
