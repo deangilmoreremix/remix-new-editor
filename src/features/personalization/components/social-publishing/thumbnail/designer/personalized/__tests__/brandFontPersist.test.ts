@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 class FakeFace { constructor(public family: string, public data: unknown) {} async load() { return this } }
+const bytesOf = (f: FakeFace) => Array.from(new Uint8Array(f.data as ArrayBuffer))
 
 beforeEach(() => {
   vi.resetModules()
@@ -44,5 +45,20 @@ describe('uploaded brand fonts in saved designs', () => {
     const kv = memoryHistoryKV()
     await saveDesign('Plain', createProject(1280, 720), kv, 1)
     expect((await listDesigns(kv))[0].fonts).toBeUndefined()
+  })
+
+  it('replaces a registered face when the same family is restored with different bytes (a batch keeps its own font)', async () => {
+    const live = new Set<FakeFace>()
+    const doc = { fonts: { add: (f: FakeFace) => live.add(f), delete: (f: FakeFace) => live.delete(f) } } as unknown as Document
+    const { restoreBrandFonts } = await import('../brandFont')
+    const a = 'data:font/woff2;base64,AAAA', b = 'data:font/woff2;base64,BBBB'
+    await restoreBrandFonts({ 'Brand X': b }, doc)
+    await restoreBrandFonts({ 'Brand X': a }, doc)
+    expect(live.size).toBe(1)
+    const kept = [...live][0]
+    expect(bytesOf(kept)).toEqual([0, 0, 0]) // the bytes of `a` ('AAAA' decodes to three zero bytes), not those of `b`
+    await restoreBrandFonts({ 'Brand X': a }, doc) // same bytes: nothing new
+    expect(live.size).toBe(1)
+    expect([...live][0]).toBe(kept)
   })
 })
