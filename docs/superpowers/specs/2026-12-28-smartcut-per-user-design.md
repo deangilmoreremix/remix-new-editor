@@ -52,7 +52,10 @@ runs the same server plugins without Vite). The Vite dev server is not exposed: 
 ### 2. Signing in
 
 - The host site's server (a Netlify function on remix, a Next route on GO) checks the Clerk session and access to the studio,
-  then returns `<editor>/_gate/exchange?token=…`. The token is signed with a shared secret, lasts 60 seconds and works once.
+  then returns `<editor>/_gate/exchange?token=…`. **Paid users only (owner's decision, 2026-12-28):** remix requires the
+  `smartvideo_full_access` billing feature or `legacy_access` (the rule in `src/lib/clerkEntitlements.js`); GO requires
+  `smartvideo_go` or the super user, checked with `requireApiEntitlement` as its SmartReports session route does. Anyone else gets 403.
+  Access is checked when a token is issued, so it can outlive a cancelled plan by up to the 12-hour session. The token is signed with a shared secret, lasts 60 seconds and works once.
   Reuse the format in `ssoToken.mjs`.
 - The editor verifies it and sets a session cookie: `HttpOnly; Secure; SameSite=None; Partitioned`, 12 hours.
   `Lax` would not be sent inside the frame; this is the fault SmartReports has now.
@@ -171,9 +174,7 @@ object-tracking cache keys, anything at run time. The first build step extends t
 ## Open questions for the owner
 
 1. Whose are the 4 existing projects?
-2. Who may use it? On remix no paid check for SmartCut was found, so today it appears open to any account. Other studios there
-   require `smartvideo_full_access` or `legacy_access`; GO uses `smartvideo_go`.
-3. How many users per site, in total and at once? The service is 2 CPUs, 4 GB of memory and a 10 GB disk: five users at 2 GB fill
+2. How many users per site, in total and at once? The service is 2 CPUs, 4 GB of memory and a 10 GB disk: five users at 2 GB fill
    it. A large number means a bigger disk, queue limits, and possibly a different approach than one process.
 
 ## Left to the builder
