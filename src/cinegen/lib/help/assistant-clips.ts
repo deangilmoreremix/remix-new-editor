@@ -16,7 +16,7 @@ export function demoClipsKnowledge(): string {
   const lines = (allClips() as HelpClipData[]).map((c) => `- ${c.title}: ${c.summary ?? ''}`.trim());
   return [
     '## Demo clips (shown by the app)',
-    'The app can show a short silent demo clip under your answer when the question matches one of these. You may recommend one by its exact title ("Watch the demo: <title>"). Never write video addresses or links yourself.',
+    'The app can show a short demo clip (most are silent with on-screen captions; some include a voice-over) under your answer when the question matches one of these. You may recommend one by its exact title ("Watch the demo: <title>"). Never write video addresses or links yourself.',
     ...lines,
   ].join('\n');
 }

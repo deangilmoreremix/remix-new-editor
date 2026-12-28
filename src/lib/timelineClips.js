@@ -1,4 +1,4 @@
-// Timeline Editor demo clips (src/data/timelineClips.json): one short silent clip per feature, served from
+// Timeline Editor demo clips (src/data/timelineClips.json): one short clip per feature (most silent with captions, the first 28 with a voice-over), served from
 // public/timeline-demo/. Pure helpers shared by the landing page, the guide pages, the Academy, the assistant and
 // the in-app help, so each surface reads the same manifest. Nothing here touches the DOM.
 import MANIFEST from '../data/timelineClips.json';
