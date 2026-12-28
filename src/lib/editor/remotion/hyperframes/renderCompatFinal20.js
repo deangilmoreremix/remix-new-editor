@@ -22,6 +22,7 @@
 import { applyRenderCompatFinal21 } from './renderCompatFinal21.js';
 import { applyRenderCompatFinal22 } from './renderCompatFinal22.js';
 import { applyRenderCompatFinal23 } from './renderCompatFinal23.js';
+import { applyRenderCompatFinal24 } from './renderCompatFinal24.js';
 
 const A_BS = 'data-hf20-bs';
 const A_BD_WRAP = 'data-hf14-bd', A_BD_ORIG = 'data-hf14-bd-el', A_BD_FIX = 'data-hf20-bdscale';
@@ -200,5 +201,5 @@ export function applyBackdropScaleCompat(root, doc = typeof document !== 'undefi
 /** All of the above, called at the end of applyRenderCompatFinal14. */
 export function applyRenderCompatFinal20(root, doc = typeof document !== 'undefined' ? document : null) {
   if (!root) return 0;
-  return applyBackdropScaleCompat(root, doc) + applyTextBaselineSnapCompat(root, doc) + applyRenderCompatFinal21(root, doc) + applyRenderCompatFinal22(root, doc) + applyRenderCompatFinal23(root, doc);
+  return applyBackdropScaleCompat(root, doc) + applyTextBaselineSnapCompat(root, doc) + applyRenderCompatFinal21(root, doc) + applyRenderCompatFinal22(root, doc) + applyRenderCompatFinal23(root, doc) + applyRenderCompatFinal24(root, doc);
 }
