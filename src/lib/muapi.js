@@ -6,6 +6,7 @@ import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFile
 import { analytics } from './analytics.js';
 import { rateLimiter } from './services/RateLimiter.js';
 import { getVideoToolOptionDefinitions } from './videoToolCapabilities.js';
+import { getExtendedModel } from './modelInputExtensions.js';
 import {
   validateEffectParams,
   validateEffectName,
@@ -137,6 +138,34 @@ function mergeExtraParams(finalPayload, extra) {
         if (['string', 'number', 'boolean'].includes(typeof value)) finalPayload[key] = value;
     }
     return finalPayload;
+}
+
+/**
+ * Copy every input the chosen model declares (its `inputs` schema) that the caller supplied and the
+ * payload does not carry yet. Only declared keys. A declared `model` input is the provider's own
+ * version (e.g. Topaz "Bloom 2"), never our catalog id, so it takes the schema default.
+ */
+function forwardDeclaredInputs(payload, modelInfo, params) {
+    for (const [rawKey, schema] of Object.entries(modelInfo?.inputs || {})) {
+        const key = rawKey.trim();
+        if (key === 'model') {
+            const version = schema.enum?.includes(params.modelVersion) ? params.modelVersion : (schema.default ?? schema.enum?.[0]);
+            if (version !== undefined) payload.model = version;
+            continue;
+        }
+        if (payload[key] !== undefined || key === 'thumbnail_url' || key === 'webhook_url') continue;
+        let value = params[key];
+        if (value === undefined || value === null || value === '') continue;
+        // -1 means "random seed": leave it out, as the explicit handlers do.
+        if (key === 'seed' && Number(value) === -1) continue;
+        if (schema.type === 'array') {
+            if (!Array.isArray(value)) value = [value];
+            value = value.filter((item) => item !== undefined && item !== null && item !== '');
+            if (!value.length) continue;
+        }
+        payload[key] = value;
+    }
+    return payload;
 }
 
 export class MuapiClient {
@@ -762,6 +791,9 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        // Everything else the model declares (images_list, audio_url, shots, …).
+        forwardDeclaredInputs(finalPayload, modelInfo, params);
+
         try {
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
@@ -842,9 +874,9 @@ export class MuapiClient {
             }
         }
 
-        if (p.aspect_ratio) finalPayload.aspect_ratio = p.aspect_ratio;
-        if (p.resolution) finalPayload.resolution = p.resolution;
-        if (p.quality) finalPayload.quality = p.quality;
+        // The validator fills in aspect_ratio / resolution defaults: send them only when the caller chose them.
+        if (params.aspect_ratio) finalPayload.aspect_ratio = p.aspect_ratio;
+        if (params.resolution) finalPayload.resolution = p.resolution;
         // Effect endpoints (generate_wan_ai_effects / video-effects) REQUIRE `name`.
         if (p.name) finalPayload.name = p.name;
 
@@ -877,48 +909,8 @@ export class MuapiClient {
         if (params.last_frame_url) finalPayload.last_frame_url = params.last_frame_url;
         if (params.character_consistency !== undefined) finalPayload.character_consistency = params.character_consistency;
 
-        // Forward any tool-specific params defined in the model's input schema
-        // that weren't already handled above. This lets Edit Studio controls like
-        // mask_image_url, garment_image_url, swap_url, watermark_image_url,
-        // target_index, position, opacity, scale, num_images, render_speed,
-        // style, and scene_description reach the API without expanding the
-        // hardcoded allowlist every time a new tool is added.
-        const modelInputKeys = new Set(
-            Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
-        );
-        const alreadyForwarded = new Set([
-            'prompt',
-            'image_url',
-            'images_list',
-            'aspect_ratio',
-            'resolution',
-            'quality',
-            'name',
-            'negative_prompt',
-            'seed',
-            'guidance_scale',
-            'steps',
-            'denoise_strength',
-            'effect_strength',
-            'cfg_scale',
-            'prompt_extend',
-            'thumbnail_url',
-            'reference_images',
-            'reference_videos',
-            'reference_audios',
-            'last_image_url',
-            'sheet_url',
-            'first_frame_url',
-            'last_frame_url',
-            'character_consistency',
-            'native_audio',
-        ]);
-        for (const [key, value] of Object.entries(params)) {
-            if (alreadyForwarded.has(key)) continue;
-            if (!modelInputKeys.has(key)) continue;
-            if (value === undefined || value === null || value === '') continue;
-            finalPayload[key] = value;
-        }
+        // Tool-specific inputs the model declares (quality, output_format, upscale_factor, style, …).
+        forwardDeclaredInputs(finalPayload, modelInfo, params);
         for (const key of AUX_IMAGE_PARAMS) {
             if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
         }
@@ -991,7 +983,11 @@ export class MuapiClient {
         if (p.prompt) finalPayload.prompt = p.prompt;
 
         const imageField = modelInfo?.imageField || 'image_url';
-        if (p.image_url) {
+        const callerList = Array.isArray(params.images_list) ? params.images_list.filter(Boolean) : [];
+        if (callerList.length && (imageField === 'images_list' || modelInfo?.inputs?.images_list)) {
+            // Several references chosen by the caller: send them all, in order.
+            finalPayload.images_list = callerList;
+        } else if (p.image_url) {
             if (imageField === 'images_list') {
                 // Keyframe models take [start, end] in one list.
                 const endFrame = params.lastFrameUrl || params.last_frame_url || params.last_image_url;
@@ -1009,10 +1005,10 @@ export class MuapiClient {
         // that models such as Kling v2.6 I2V do not accept.
         const declaresInput = (key) => !params.onlyDeclaredInputs || !modelInfo?.inputs
             || Object.prototype.hasOwnProperty.call(modelInfo.inputs, key);
-        if (p.aspect_ratio && declaresInput('aspect_ratio')) finalPayload.aspect_ratio = p.aspect_ratio;
-        if (p.duration) finalPayload.duration = p.duration;
-        if (p.resolution && declaresInput('resolution')) finalPayload.resolution = p.resolution;
-        if (p.quality) finalPayload.quality = p.quality;
+        // The validator fills in defaults for these: send them only when the caller chose them.
+        if (params.aspect_ratio && declaresInput('aspect_ratio')) finalPayload.aspect_ratio = p.aspect_ratio;
+        if (params.duration) finalPayload.duration = p.duration;
+        if (params.resolution && declaresInput('resolution')) finalPayload.resolution = p.resolution;
         // First/last-frame control (start + end image). Forwarded from the raw
         // params (not the sanitized object, which strips unknown keys) so
         // first-last-frame models (e.g. seedance-2.5-first-last-frame) can pin
@@ -1068,6 +1064,9 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
+
+        // Everything else the model declares (quality, last_image, audio_url, mode, …).
+        forwardDeclaredInputs(finalPayload, modelInfo, params);
 
         mergeExtraParams(finalPayload, params.extraParams);
 
@@ -1247,11 +1246,13 @@ export class MuapiClient {
         // `inputs`, but still need it forwarded.
         const acceptsPrompt = modelInputKeys.has('prompt') || modelInfo?.promptRequired === true;
         for (const [key, value] of Object.entries(params)) {
-            if (alreadyForwarded.has(key)) continue;
+            // `model` is filled in below from the model's own declared versions.
+            if (alreadyForwarded.has(key) || key === 'model') continue;
             if (!modelInputKeys.has(key) && !(key === 'prompt' && acceptsPrompt)) continue;
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
         }
+        if (modelInfo?.inputs?.model) forwardDeclaredInputs(finalPayload, modelInfo, params);
 
         mergeExtraParams(finalPayload, params.extraParams);
 
@@ -1321,6 +1322,10 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
+
+        // Everything else the model declares (seed, resolution, …), including studio extensions.
+        const declared = getExtendedModel(modelInfo);
+        forwardDeclaredInputs(finalPayload, declared, params);
 
         try {
              const response = await fetch(this.proxyUrl, {

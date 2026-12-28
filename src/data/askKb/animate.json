@@ -26,7 +26,7 @@
     "Motion Prompt box with five one-click suggestion chips.",
     "Duration choices 3, 5, 10 and 12 seconds; Resolution choices 480p, 720p and 1080p.",
     "Default model Seedance Lite, or Choose a model with a large list of image-to-video models.",
-    "Optional advanced fields when choosing a model: Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend.",
+    "Optional advanced fields for the chosen model (only those it supports, such as Negative Prompt or Seed), plus Thumbnail URL.",
     "Use My Brand / Connect Personalization row for brand details.",
     "Result card with video player, details line and Download button.",
     "Animation History grid of the latest 8 animations for your brand.",
@@ -74,7 +74,7 @@
     },
     {
       "feature": "Advanced model fields",
-      "explanation": "After Choose a model is on: Negative Prompt (Things to avoid...), Seed (-1 for random), Steps (20), Guidance Scale (7.5), Denoise Strength (0.7), CFG Scale (0.5), Thumbnail URL (https://...), and a Prompt Extend checkbox. Placeholders show typical values; empty fields are not sent.",
+      "explanation": "After Choose a model is on and a model is picked, only the settings that model supports are shown (for example Negative Prompt or Seed), plus Thumbnail URL. Empty fields are not sent.",
       "whyToUse": "Reproducibility and steering for models that support these settings.",
       "inputRequired": "Optional.",
       "restrictions": "Not every video model supports every field; unsupported ones may be ignored."
@@ -154,7 +154,7 @@
     {"name": "Duration", "description": "3, 5, 10 or 12 seconds.", "required": false, "whenToUse": "Longer for slower moves.", "restrictions": "Default 5. Storyboard hand-off clamps duration between 3 and 12."},
     {"name": "Resolution", "description": "480p, 720p or 1080p.", "required": false, "whenToUse": "Higher for final output.", "restrictions": "Default 720p. Model support per resolution not checked by the page."},
     {"name": "Model", "description": "Seedance Lite (default) or any entry from the MuAPI Model (I2V) list.", "required": false, "whenToUse": "To try another look or quality tier.", "restrictions": "You must actually select a model after pressing Choose a model, otherwise Seedance Lite is used."},
-    {"name": "Advanced fields", "description": "Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend.", "required": false, "whenToUse": "Only with Choose a model.", "restrictions": "Hidden in the default Seedance Lite mode."}
+    {"name": "Advanced fields", "description": "The settings the chosen model supports, plus Thumbnail URL.", "required": false, "whenToUse": "Only with Choose a model.", "restrictions": "Hidden in the default Seedance Lite mode."}
   ],
   "generationModes": ["Default (Seedance Lite)", "Choose a model", "From Photo Studio source", "Storyboard hand-off"],
   "modeExplanations": [
@@ -187,7 +187,7 @@
     "Animation returned no video: the service finished without output. Retry, shorten the duration, or try another model.",
     "Error toast after Animate (shows the error text): read the message; common causes are a missing MuAPI key, unsupported duration or resolution for the chosen model, or a service problem. Retry with 5s and 480p.",
     "My model choice seems ignored: press the Model button so it reads Choose a model, then select an entry in MuAPI Model (I2V). If left on Select a model... the default Seedance Lite is used.",
-    "Chosen advanced values have no effect: not every model supports Seed, Steps, Guidance, Denoise or CFG. Leave them empty to use model defaults.",
+    "An advanced field is missing: the chosen model does not support it.",
     "Animation History is empty: it only records when a brand exists in this browser; your result card and generation history still show the video.",
     "Prompt box shows a default sentence and the first chip is highlighted: click another chip to replace the text, or type your own. Empty is fine in default mode.",
     "Upload fails or the image is rejected: use a JPEG, PNG or WebP under 10 MB."

@@ -27,7 +27,7 @@
     "Shuffle (randomise) and Reset (clear) buttons.",
     "20 Style Presets, default Realistic.",
     "4 Output Formats: Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3), plus quick ratio buttons 3:4, 1:1, 9:16, 16:9 above the preview.",
-    "Style Intensity slider (0-100%, default 70%) and Seed lock toggle in the Advanced panel.",
+    "Seed lock toggle in the Advanced panel.",
     "Optional 'Additional instructions' text box.",
     "Model picker: pill that opens a searchable split-pane list of photo-plus-prompt models.",
     "History strip of up to 50 generated characters with download and delete.",
@@ -77,9 +77,9 @@
       "restrictions": "The 3:4 button is the only way to choose 3:4; 2:3 comes from the Pinterest Pin preset."
     },
     {
-      "feature": "Style Intensity and Seed lock (Advanced)",
-      "explanation": "Style Intensity is a 0-100% slider in steps of 5, default 70%, sent as 0.0-1.0. Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed.",
-      "whyToUse": "Intensity to strengthen or soften the style; seed lock to repeat a look.",
+      "feature": "Seed lock (Advanced)",
+      "explanation": "Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed.",
+      "whyToUse": "Seed lock to repeat a look.",
       "inputRequired": "Optional.",
       "restrictions": "Whether the chosen model honors these settings depends on the model; see notConfirmed."
     },
@@ -109,7 +109,7 @@
       "explanation": "The pill at the top left of the form shows the current model name. The default is 'Influencer Image', and the tooltip says 'Model'. The pill opens the same split-pane model picker that the image studios use (dialog 'Select model').\n\nThe picker has a provider list on the left ('All Providers' plus each provider). It also has a 'Search models...' box and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation. The pill then shows its name and the picker closes. Clicking the pill again also closes the picker.",
       "whyToUse": "Try a different image model for a different look or quality.",
       "inputRequired": "None.",
-      "restrictions": "Only models that take one photo plus a prompt are listed. Tools that need a second image (such as face swap or outfit change) or no prompt at all are left out; they live in their own studios. A model may ignore Style Intensity or Seed lock. An example's 'Create This Style' button sets the pill to that example's model."
+      "restrictions": "Only models that take one photo plus a prompt are listed. Tools that need a second image (such as face swap or outfit change) or no prompt at all are left out; they live in their own studios. A model may ignore Seed lock. An example's 'Create This Style' button sets the pill to that example's model."
     },
     {
       "feature": "Reference picker (Upload new, From URL, paste)",
@@ -147,13 +147,13 @@
       "restrictions": "Only shown when sample assets exist for this studio."
     }
   ],
-  "howToUse": "1. Open AI Influencer from the Audio & Avatars group of the side menu (#/influencer).\n\n2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button).\n\n3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want. Click Shuffle for random choices or Reset to clear them.\n\n4. Under Style Preset, pick a look such as Realistic or Quiet luxury.\n\n5. Under Output Format, pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3).\n\n6. Optionally open Advanced to set Style Intensity or turn on the seed lock.\n\n7. Optionally type extra instructions in 'Additional instructions (optional)'.\n\n8. Click Generate Content (or the Generate button above the preview).\n\n9. Click Save to download, or use the History strip to review past results.",
+  "howToUse": "1. Open AI Influencer from the Audio & Avatars group of the side menu (#/influencer).\n\n2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button).\n\n3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want. Click Shuffle for random choices or Reset to clear them.\n\n4. Under Style Preset, pick a look such as Realistic or Quiet luxury.\n\n5. Under Output Format, pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3).\n\n6. Optionally open Advanced to turn on the seed lock.\n\n7. Optionally type extra instructions in 'Additional instructions (optional)'.\n\n8. Click Generate Content (or the Generate button above the preview).\n\n9. Click Save to download, or use the History strip to review past results.",
   "howToSteps": [
     "Open #/influencer.",
     "Upload a reference photo.",
     "Pick attributes in Face, Body and Style tabs (or Shuffle/Reset).",
     "Choose a Style Preset and Output Format.",
-    "Optionally adjust Style Intensity and Seed lock under Advanced.",
+    "Optionally turn on Seed lock under Advanced.",
     "Add optional instructions.",
     "Click Generate Content and Save the result."
   ],
@@ -167,7 +167,7 @@
     "Visual Attributes",
     "Style Preset",
     "Output Format",
-    "Style Intensity",
+    "Seed lock",
     "Seed lock",
     "Additional instructions",
     "Model"
@@ -179,7 +179,7 @@
     "Visual Attributes",
     "Style Preset (default Realistic)",
     "Output Format (default Instagram Post 1:1)",
-    "Style Intensity (default 70%)",
+    "Seed lock (default off)",
     "Seed lock (default off)",
     "Additional instructions",
     "Model"
@@ -214,13 +214,6 @@
       "restrictions": "None."
     },
     {
-      "name": "Style Intensity",
-      "description": "Slider 0-100% (steps of 5).",
-      "required": false,
-      "whenToUse": "To control style strength.",
-      "restrictions": "Default 70%."
-    },
-    {
       "name": "Seed lock",
       "description": "Switch that reuses one fixed seed number.",
       "required": false,
@@ -249,7 +242,7 @@
     "Image only: no voice, script, camera or video.",
     "One reference image only.",
     "Attribute defaults are applied automatically unless you click Reset.",
-    "Seed and intensity may not be honored by every model.",
+    "Seed may not be honored by every model.",
     "History is stored in this browser only.",
     "No batch generation; one image per click.",
     "Sits in the Audio & Avatars group of the side menu, not the Image group."
@@ -280,7 +273,7 @@
     "Output has the wrong shape: choose another Output Format or the ratio buttons (3:4, 1:1, 9:16, 16:9) above the preview.",
     "I cannot find the studio in the menu: open #/influencer directly.",
     "History is empty: it only records images generated on this browser.",
-    "Style looks weak: raise Style Intensity under Advanced, or pick a different Style Preset."
+    "Style looks weak: pick a different Style Preset, or describe the style in the additional instructions."
   ],
   "troubleshootingSteps": [
     {
@@ -409,7 +402,7 @@
     },
     {
       "question": "What are the default settings?",
-      "answer": "Style Preset Realistic, Instagram Post (1:1), Style Intensity 70%, Seed lock off."
+      "answer": "Style Preset Realistic, Instagram Post (1:1), Seed lock off."
     },
     {
       "question": "Does the seed lock guarantee identical results?",
@@ -419,7 +412,6 @@
   "glossary": {
     "Visual Attributes": "The picture-card options for building a character.",
     "Style Preset": "A named overall look added to the prompt.",
-    "Style Intensity": "A 0-100% slider for how strongly the style is applied.",
     "Seed": "A number that starts the random generator; reusing it can repeat a look.",
     "Shuffle": "Randomises all attributes.",
     "Reset": "Clears all attributes.",
@@ -467,7 +459,7 @@
   ],
   "notConfirmed": [
     "The default model id 'higgsfield-soul-image-to-image' is not in the catalog files read, so its provider, quality, price and speed are unknown.",
-    "Whether Style Preset, Style Intensity and seed are accepted by the chosen model (the generation helper only forwards parameters a model's schema allows) was not verified.",
+    "Whether Style Preset and seed are accepted by the chosen model (the generation helper only forwards parameters a model's schema allows) was not verified.",
     "The landing page promises voice cloning, lip-sync and batch pipelines; the studio code has none of these.",
     "INFLUENCER_CONTENT_AUDIT.md describes an older 233-line version without attributes, history or sliders; the code was trusted.",
     "SMARTVIDEO_UIUX_RECOVERY_REPORT.md lists features (e.g. Character Studio seed lock) that are only present in Influencer Studio in the code.",

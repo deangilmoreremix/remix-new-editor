@@ -80,7 +80,7 @@
     },
     {
       "feature": "Advanced MuAPI settings",
-      "explanation": "In Direct MuAPI mode a card shows Negative Prompt, Seed ('-1 for random'), Steps, Guidance Scale, Denoise Strength, CFG Scale, Style ('e.g. photorealistic'), Strength and a Prompt Extend checkbox.",
+      "explanation": "In Direct MuAPI mode, after you pick a model, a card shows only the settings that model supports (for example Seed, Negative Prompt or Strength).",
       "whyToUse": "Fine control for advanced users.",
       "inputRequired": "None; empty fields are not sent.",
       "restrictions": "Whether a model uses each setting depends on the model."
