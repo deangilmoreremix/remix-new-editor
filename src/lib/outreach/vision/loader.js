@@ -100,9 +100,11 @@ export function createVisionLoader({ runtime = defaultRuntime, fetchBytes = fetc
     return normalise(kind, result);
   }
 
-  function close(kind) {
+  /** Free a task (and with `mode`, only that mode's): the downloaded model file stays cached, only the running task goes. */
+  function close(kind, mode) {
     for (const [key, p] of tasks) {
       if (kind && !key.startsWith(`${kind}:`)) continue;
+      if (mode && !key.endsWith(`:${mode}`)) continue;
       p.then((t) => t.close?.()).catch(() => {});
       tasks.delete(key);
     }

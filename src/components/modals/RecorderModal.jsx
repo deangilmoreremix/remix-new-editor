@@ -5,7 +5,7 @@ import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
-import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
+import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, PROMPTER_WIDTHS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { clampGain, gainLabel } from '../../lib/recorder/gainStream.js';
@@ -13,6 +13,7 @@ import { createCountdown } from '../../lib/recorder/countdown.js';
 import { createPresenterAssist, loadCoach, saveCoach } from '../../lib/recorder/presenterAssist.js';
 import { ACTIONS, GESTURES, GESTURE_LABEL, loadSettings as loadGestureSettings, saveSettings as saveGestureSettings } from '../../lib/outreach/gestureControls.js';
 import { lineStartMs } from '../../lib/recorder/teleprompter.js';
+import { GAZE_PRESETS, STATE_LABEL, createLiveGazeCoach, loadGazeSettings, saveGazeOn, saveGazeSensitivity, saveCalibration, stampCalibration, prompterAdvice } from '../../lib/outreach/gazeCoach.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
 const QUALITY_OPTIONS = [
@@ -197,6 +198,12 @@ export class RecorderModal extends BaseModal {
     this.coachOn = loadCoach();
     this.gesture = loadGestureSettings();
     this.assist = null;
+    // Eye-contact coaching (VO-08, src/lib/outreach/gazeCoach.js): OFF until switched on, then remembered. Measures and coaches; it does not change the video.
+    this.gaze = loadGazeSettings();
+    this.gazeCoach = null;
+    this.gazeView = null;
+    this.gazeSig = '';
+    this.gazeNote = '';
     this.hints = [];
     this.gestureProgress = null;
     this.assistNote = '';
@@ -480,11 +487,81 @@ export class RecorderModal extends BaseModal {
   // ---- Presenter help: hints and hand gestures ----
 
   renderLiveStrip() {
-    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) return '';
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on && !this.gaze.on)) return '';
     const hints = this.hints.map((h) => `<div class="rec-hint-chip" style="background:rgba(20,20,24,.82);color:#fde68a;border:1px solid rgba(253,230,138,.35);border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(h.text)}</div>`).join('');
     const p = this.gestureProgress;
     const prog = p && p.gesture ? `<div data-gesture-bar style="background:rgba(20,20,24,.82);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(GESTURE_LABEL[p.gesture] || p.gesture)}: ${escAttr(ACTIONS[p.action] || '')} <span style="display:inline-block;vertical-align:middle;width:60px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:6px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.round(p.fraction * 100)}%;background:#34d399;"></span></span></div>` : '';
-    return `<div data-live-strip role="status" aria-live="polite" style="position:absolute;top:8px;left:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;">${hints}${prog}</div>`;
+    return `<div data-live-strip role="status" aria-live="polite" style="position:absolute;top:8px;left:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;">${this.renderGazeChip()}${hints}${prog}</div>`;
+  }
+
+  // The live eye-contact indicator and its lens marker. A DOM overlay on the preview, like the teleprompter: it is never part of the recorded stream.
+  renderGazeChip() {
+    if (!this.gaze.on) return '';
+    const v = this.gazeView;
+    const cal = v?.calibration;
+    const tone = { looking: '#34d399', away: '#fb923c', down: '#fb923c', reading: '#fbbf24', closed: '#a1a1aa', none: '#a1a1aa' };
+    const state = cal?.state === 'collecting' ? 'calibrating' : (v?.state || 'none');
+    const label = cal?.state === 'collecting' ? `Look at the camera lens… ${Math.round((cal.progress || 0) * 3)}/3 s` : (STATE_LABEL[state] || 'No face');
+    const m = v?.marker;
+    const dot = m ? `<span style="position:absolute;left:${50 + m.x * 45}%;top:${50 + m.y * 45}%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:${tone[state] || '#a1a1aa'};"></span>` : '';
+    const pad = `<span data-gaze-lens aria-hidden="true" title="The centre is the camera lens; the dot is where your eyes point (estimated)" style="position:relative;display:inline-block;width:34px;height:22px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(255,255,255,.06);flex:none;"><span style="position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:1px solid rgba(255,255,255,.7);border-radius:50%;"></span>${dot}</span>`;
+    const warn = v?.warning ? `<div data-gaze-warning style="background:rgba(20,20,24,.9);color:#fed7aa;border:1px solid rgba(251,146,60,.5);border-radius:8px;padding:4px 10px;font-size:12px;max-width:360px;">${escAttr(v.warning.text)}</div>` : '';
+    const advice = this.gazeAdvice();
+    const adv = advice.length ? `<div data-gaze-advice style="display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;">${advice.map((a) => `<button type="button" class="preview-toggle" data-gaze-apply="${a.id}" style="font-size:11px;">${escAttr(a.label)}</button>`).join('')}</div>` : '';
+    return `<div data-gaze-chip data-gaze-state="${state}" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;"><div style="display:flex;align-items:center;gap:8px;background:rgba(20,20,24,.82);color:#fff;border:1px solid ${tone[state] || 'rgba(255,255,255,.2)'};border-radius:8px;padding:4px 10px;font-size:12px;">${pad}<span>${escAttr(label)} <small style="opacity:.6;">(estimated)</small></span></div>${warn}${adv}</div>`;
+  }
+
+  /** One-click teleprompter changes, offered while reading or looking down (or when the script sits away from the lens). */
+  gazeAdvice() {
+    if (!this.gaze.on || !this.prompter.on || !this.prompter.script.trim()) return [];
+    const st = this.gazeView?.state;
+    return prompterAdvice(this.prompter, { reading: st === 'reading', down: st === 'down' });
+  }
+
+  /** Called about 8 times a second with the face the model found. Updates the indicator only when something visible changed. */
+  onGazeReading(face, now, phase) {
+    if (!this.gazeCoach) return;
+    const view = this.gazeCoach.feed({ t: now, face, recording: phase === 'recording' });
+    this.gazeView = view;
+    if (view.calibration?.state === 'done') this.finishCalibration(view.calibration.result);
+    const sig = `${view.state}|${view.calibration?.state === 'collecting' ? Math.floor((view.calibration.progress || 0) * 6) : ''}|${view.marker ? `${Math.round(view.marker.x * 8)},${Math.round(view.marker.y * 8)}` : ''}|${view.warning?.text || ''}|${this.gazeAdvice().map((a) => a.id).join()}`;
+    if (sig !== this.gazeSig) { this.gazeSig = sig; this.paintLiveStrip(); }
+  }
+
+  finishCalibration(result) {
+    if (result?.ok) {
+      const stamped = stampCalibration(result);
+      saveCalibration(stamped); this.gaze = { ...this.gaze, calibration: stamped };
+      this.gazeCoach?.setCalibration(stamped);
+      this.gazeNote = 'Calibrated to your own "looking at the lens". Estimates now measure from there.';
+    } else this.gazeNote = result?.message || 'Calibration did not work. Try again.';
+    this.rerender();
+  }
+
+  startGazeCalibration() {
+    if (!this.gaze.on || !this.gazeCoach) { this.gazeNote = 'Switch on eye-contact coaching first.'; this.rerender(); return; }
+    if (this.assistPhase() !== 'setup') { this.gazeNote = 'Calibrate before you start recording.'; this.rerender(); return; }
+    this.gazeCoach.startCalibration();
+    this.gazeNote = 'Look straight at the camera lens for 3 seconds.';
+    this.rerender();
+  }
+
+  resetGazeCalibration() {
+    saveCalibration(null); this.gaze = { ...this.gaze, calibration: null };
+    this.gazeCoach?.setCalibration(null);
+    this.gazeNote = 'Calibration cleared.';
+    this.rerender();
+  }
+
+  setGazeSensitivity(id) {
+    if (!GAZE_PRESETS[id]) return;
+    saveGazeSensitivity(id); this.gaze = { ...this.gaze, sensitivity: id };
+    this.gazeCoach?.setSensitivity(id);
+  }
+
+  applyGazeAdvice(id) {
+    const a = this.gazeAdvice().find((x) => x.id === id);
+    if (a) this.setPrompter(a.patch, { rerender: true });
   }
 
   paintLiveStrip() {
@@ -507,6 +584,13 @@ export class RecorderModal extends BaseModal {
       <label class="rec-switch"><input type="checkbox" data-assist="coach" ${this.coachOn ? 'checked' : ''}><span>Tell me when I drift out of the picture</span><small>Short hints on the preview: your face leaving the picture, your head tilted, the camera too low or high. Runs on this computer; nothing is stored or sent. The first time downloads a face model of about 4 MB.</small></label>
       <label class="rec-switch"><input type="checkbox" data-assist="gestures" ${g.on ? 'checked' : ''}><span>Control the recording with hand gestures</span><small>Hold a gesture to the camera for about ${(g.holdMs / 1000).toFixed(1)} seconds to act; stopping needs ${(g.stopHoldMs / 1000).toFixed(1)}. These are this studio's own choices, set below. The first time downloads a hand model of about 8 MB, whose licence could not be verified here.</small></label>
       ${g.on ? `<div style="display:flex;flex-direction:column;gap:6px;" data-gesture-map-box>${mapRow}</div>` : ''}
+      <label class="rec-switch"><input type="checkbox" data-assist="gaze" ${this.gaze.on ? 'checked' : ''}><span>Coach my eye contact (estimated)</span><small>Shows whether you are looking at the camera, away, down or reading, and warns after a few seconds. It measures and coaches; it does not change your video. Blinks are ignored. Runs on this computer and nothing is stored or sent. The first time downloads the face model of about 4 MB, which your browser keeps.</small></label>
+      ${this.gaze.on ? `<div data-gaze-controls style="display:flex;flex-direction:column;gap:6px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><span style="width:130px;">Sensitivity</span><select class="rec-select" data-gaze-sensitivity aria-label="Eye-contact sensitivity" style="max-width:none;flex:1;">${Object.values(GAZE_PRESETS).map((p) => `<option value="${p.id}" ${this.gaze.sensitivity === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}</select></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="preview-toggle" data-gaze-calibrate>Calibrate: look at the lens for 3 s</button>${this.gaze.calibration ? '<button type="button" class="preview-toggle" data-gaze-reset>Reset calibration</button>' : ''}</div>
+        <span class="rec-hint" data-gaze-cal-status>${this.gaze.calibration ? 'Calibrated for you on this browser.' : 'Not calibrated: standard limits are used. Calibrating fits them to how you look at the lens.'}</span>
+      </div>` : ''}
+      ${this.gazeNote ? `<span class="rec-hint" data-gaze-note role="status">${escAttr(this.gazeNote)}</span>` : ''}
       ${this.assistNote ? `<span class="rec-hint" data-assist-note role="status">${escAttr(this.assistNote)}</span>` : ''}`;
   }
 
@@ -515,14 +599,15 @@ export class RecorderModal extends BaseModal {
     if (on) {
       try {
         const [{ ensureVisionConsent }, { askConfirm }] = await Promise.all([import('../../lib/outreach/vision/consent.js'), import('../outreach/AskDialog.js')]);
-        const keys = which === 'gestures' ? ['gesture'] : ['face'];
+        const keys = which === 'gestures' ? ['gesture'] : ['face']; // 'coach' and 'gaze' share the one face model
         await ensureVisionConsent(keys, { ask: (q) => askConfirm({ title: q.title, message: q.message, details: q.details, confirmLabel: 'Download', cancelLabel: 'Not now' }) });
       } catch (err) {
         this.assistNote = err?.name === 'AbortError' ? 'Not switched on: the model was not downloaded.' : `Could not switch this on: ${err?.message || err}`;
         this.rerender(); return;
       }
     }
-    if (which === 'coach') { this.coachOn = !!on; saveCoach(this.coachOn); this.hints = []; } else { this.gesture = { ...this.gesture, on: !!on }; saveGestureSettings(this.gesture); this.gestureProgress = null; }
+    if (which === 'gaze') { this.gaze = { ...this.gaze, on: !!on }; saveGazeOn(!!on); this.gazeView = null; this.gazeSig = ''; if (!on) this.gazeCoach = null; }
+    else if (which === 'coach') { this.coachOn = !!on; saveCoach(this.coachOn); this.hints = []; } else { this.gesture = { ...this.gesture, on: !!on }; saveGestureSettings(this.gesture); this.gestureProgress = null; }
     this.syncAssist();
     this.rerender();
   }
@@ -553,7 +638,8 @@ export class RecorderModal extends BaseModal {
   /** (Re)start or stop the live hints and gesture reading to match what is switched on and whether the camera is in use. */
   async syncAssist() {
     if (this.destroyed) return;
-    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) { this.assist?.stop(); this.hints = []; this.gestureProgress = null; return; }
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on && !this.gaze.on)) { this.assist?.stop(); this.hints = []; this.gestureProgress = null; this.gazeView = null; if (this.assist) this.releaseFaceIfIdle(); return; }
+    if (this.gaze.on && !this.gazeCoach) this.gazeCoach = createLiveGazeCoach({ sensitivity: this.gaze.sensitivity, calibration: this.gaze.calibration });
     let vision;
     try { ({ vision } = await import('../../lib/outreach/vision/loader.js')); } catch (err) { this.assistNote = `Could not load the model: ${err?.message || err}`; return; }
     if (this.destroyed) return;
@@ -565,6 +651,7 @@ export class RecorderModal extends BaseModal {
         takeSeconds: () => this.recordingTime || 0,
         coachOn: () => this.coachOn,
         gestureSettings: () => this.gesture,
+        gaze: { on: () => this.gaze.on, onReading: (face, now, phase) => this.onGazeReading(face, now, phase), onStop: () => { this.gazeView = null; this.gazeSig = ''; this.gazeCoach?.resetTake(); } },
         vision,
         actions: {
           pause: () => this.pauseRecording(), resume: () => this.resumeRecording(), stop: () => this.stopRecording(),
@@ -578,6 +665,13 @@ export class RecorderModal extends BaseModal {
       });
     }
     this.assist.sync();
+    this.releaseFaceIfIdle();
+  }
+
+  // The face model is only needed while the hints or the eye-contact coach are on; switching them off frees it (the downloaded file stays cached).
+  async releaseFaceIfIdle() {
+    if (this.coachOn || this.gaze.on) return;
+    try { const { vision } = await import('../../lib/outreach/vision/loader.js'); vision.close('face', 'VIDEO'); } catch { /* nothing was loaded */ }
   }
 
   addMark(kind, seconds) {
@@ -843,7 +937,7 @@ export class RecorderModal extends BaseModal {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const lines = scriptLines(this.promptText());
     return `
-      <div class="tp-overlay" data-teleprompter data-tp-at="${this.prompter.position}" style="${floating ? 'inset:0;' : prompterBoxStyle(this.prompter.position)}overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
+      <div class="tp-overlay" data-teleprompter data-tp-at="${this.prompter.position}" style="${floating ? 'inset:0;' : prompterBoxStyle(this.prompter.position, this.prompter.width)}overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
         <div class="tp-lines" style="position:absolute;left:6%;right:6%;top:${floating ? '38%' : '30%'};transition:transform .25s linear;font-size:${this.prompter.fontSize}px;line-height:1.35;font-weight:700;text-align:center;">
           ${lines.map((l, i) => `<div class="tp-line" data-tp-line="${i}" style="color:rgba(255,255,255,.45);">${esc(l)}</div>`).join('')}
         </div>
@@ -858,6 +952,7 @@ export class RecorderModal extends BaseModal {
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Speed</span><input type="range" min="60" max="260" step="10" value="${p.wpm}" data-tp-wpm style="flex:1;"><span data-tp-wpm-label style="width:70px;text-align:right;opacity:.7;">${p.wpm} wpm</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Font size</span><input type="range" min="14" max="48" step="1" value="${p.fontSize}" data-tp-size style="flex:1;"><span style="width:70px;text-align:right;opacity:.7;">${p.fontSize}px</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Position</span><select class="rec-select" data-tp-position style="flex:1;max-width:none;" aria-label="Where the script sits">${PROMPTER_POSITIONS.map((o) => `<option value="${o.id}" ${p.position === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Width</span><select class="rec-select" data-tp-width style="flex:1;max-width:none;" aria-label="How wide the script is">${PROMPTER_WIDTHS.map((o) => `<option value="${o.id}" ${p.width === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
         ${this.renderProspectPicker()}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input type="checkbox" data-tp-follow ${p.follow ? 'checked' : ''}> Follow my voice: scroll as I speak (speech is recognised on this device; the model downloads once, about 50 MB)</label>
         <span data-tp-follow-status style="font-size:11px;opacity:.6;">${this.followStatus || ''}</span>
@@ -1073,6 +1168,7 @@ export class RecorderModal extends BaseModal {
       if (e.target.checked) import('../../lib/recorder/voiceFollow.js').then((m) => m.preloadFollow()).catch(() => {});
     });
     on('[data-tp-position]', 'change', (e) => this.setPrompter({ position: e.target.value }, { rerender: true }));
+    on('[data-tp-width]', 'change', (e) => this.setPrompter({ width: e.target.value }, { rerender: true }));
     on('[data-tp-prospect]', 'change', (e) => { this.prospectIndex = Number(e.target.value) || 0; this.followWords = null; this.followAt = 0; this.rerender(); });
     on('[data-tp-size]', 'change', (e) => this.setPrompter({ fontSize: Number(e.target.value) }, { rerender: true }));
     on('[data-tp-practice]', 'click', () => {
@@ -1141,6 +1237,11 @@ export class RecorderModal extends BaseModal {
     onAll('[data-audio-gain]', 'change', (el) => this.setAudio({ micGain: clampGain(10 ** (Number(el.value) / 20)) }));
     onAll('[data-audio-amount]', 'change', (el) => this.setAudio({ [el.dataset.audioAmount]: Math.min(1, Math.max(0, Number(el.value) / 100)) }));
     onAll('[data-assist]', 'change', (el) => this.setAssist(el.dataset.assist, el.checked));
+    onAll('[data-gaze-sensitivity]', 'change', (el) => this.setGazeSensitivity(el.value));
+    on('[data-gaze-calibrate]', 'click', () => this.startGazeCalibration());
+    on('[data-gaze-reset]', 'click', () => this.resetGazeCalibration());
+    // The one-click teleprompter buttons live in the live strip, which is redrawn often: one listener on the overlay, set once.
+    if (this.overlay && !this.overlay.dataset.gazeDelegated) { this.overlay.dataset.gazeDelegated = '1'; this.overlay.addEventListener('click', (e) => { const b = e.target?.closest?.('[data-gaze-apply]'); if (b) this.applyGazeAdvice(b.dataset.gazeApply); }); }
     onAll('[data-gesture-map]', 'change', (el) => this.setGestureMap(el.dataset.gestureMap, el.value));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
     onAll('[data-countdown-set]', 'click', (b) => {
@@ -1864,6 +1965,8 @@ export class RecorderModal extends BaseModal {
     if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } this.fxVideoUrl = null; }
     this.destroyed = true;
     this.assist?.stop(); this.assist = null;
+    this.gazeCoach?.reset(); this.gazeCoach = null; this.gazeView = null;
+    if (this.gaze.on || this.coachOn) import('../../lib/outreach/vision/loader.js').then(({ vision }) => vision.close('face', 'VIDEO')).catch(() => {});
     this.cancelTranscribe();
     this.reviewTranscript = null;
     this.unmountReviewViewer();
