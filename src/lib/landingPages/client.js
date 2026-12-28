@@ -488,6 +488,22 @@ export async function recordPageEvent(pageId, { kind, contactId = null } = {}, {
   } catch { /* analytics is best-effort */ }
 }
 
+// One id per press of Send, kept for 10 minutes: a retry of the SAME answers (after a timeout, a double tap) carries the same id, so the server stores it once.
+const SUBMISSION_IDS = new Map();
+export function submissionIdFor(pageId, kind, data, now = Date.now()) {
+  const key = `${pageId}|${kind}|${JSON.stringify(Object.entries(data || {}).sort(([a], [b]) => (a < b ? -1 : 1)))}`;
+  for (const [k, v] of SUBMISSION_IDS) if (now - v.at > 600_000) SUBMISSION_IDS.delete(k);
+  const hit = SUBMISSION_IDS.get(key);
+  if (hit) return hit.id;
+  const bytes = new Uint8Array(12);
+  (globalThis.crypto || { getRandomValues: (a) => a.map(() => Math.floor(Math.random() * 256)) }).getRandomValues(bytes);
+  const id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  SUBMISSION_IDS.set(key, { id, at: now });
+  return id;
+}
+/** The hidden field no person sees (a script fills it): sent next to the answers so the server drops script submissions. */
+const honeypotValue = () => { try { return String(globalThis.document?.querySelector?.('[data-pk-hp]')?.value || '').slice(0, 200); } catch { return ''; } };
+
 /** Send a lead-form submission to the page owner (lead-capture edge function). */
 export async function submitPageLead({ pageId, contactId = null, data, kind = 'lead-form' }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };
@@ -497,7 +513,8 @@ export async function submitPageLead({ pageId, contactId = null, data, kind = 'l
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         pageId, contactId, kind: safeLeadKind(kind), data,
-        source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null },
+        signals: { hp: honeypotValue() },
+        source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null, submissionId: submissionIdFor(pageId, safeLeadKind(kind), data) },
       }),
     });
     const body = await res.json().catch(() => ({}));

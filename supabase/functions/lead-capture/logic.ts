@@ -86,6 +86,8 @@ export function sanitizeSource(raw: unknown): Record<string, unknown> {
   if (src.variant === "A" || src.variant === "B") out.variant = src.variant; // which version of an A/B-tested form the viewer saw
   // The viewer's analytics session (only sent when analytics is on), so the owner can see how much of the video the lead watched.
   if (typeof src.session === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(src.session)) out.session = src.session;
+  // One id per press of Send (kept by the browser across retries), so a retry after a timeout is stored once even when the answers were edited.
+  if (typeof src.submissionId === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(src.submissionId)) out.submissionId = src.submissionId;
   return out;
 }
 
@@ -447,9 +449,10 @@ const comparable = (d: Record<string, unknown>): Record<string, string> =>
  */
 export function isQuickResend(
   recent: { data?: Record<string, unknown> | null; kind?: string | null; source?: Record<string, unknown> | null; created_at?: string | null }[] | null | undefined,
-  submission: { data: Record<string, string>; kind: string; contactId: string | null; userAgent: string | null },
+  submission: { data: Record<string, string>; kind: string; contactId: string | null; userAgent: string | null; submissionId?: string | null },
   now: number = Date.now(),
 ): boolean {
+  if (submission.submissionId && (recent ?? []).some((r) => (r?.source as Record<string, unknown> | null | undefined)?.submissionId === submission.submissionId)) return true;
   const mine = comparable(submission.data);
   const keys = Object.keys(mine).sort();
   if (!keys.length) return false;
@@ -769,4 +772,45 @@ export function pageTakesLeads(config: Json | null | undefined): boolean {
   if (!form || form.enabled !== false) return true;
   const editor = config?.editor as Json | null | undefined;
   return !!(editor && typeof editor === "object" && Array.isArray((editor as Json).content));
+}
+
+
+/**
+ * Server-side "required" check for the page's own lead form (the browser checks too, but a script can skip the browser). The editable pages keep their
+ * forms inside the design (props.formFields: { key, label, required, showIf }); an answer is keyed by its label upper-cased (see leadFieldTokens).
+ * The submission is matched to the form it shares most answers with; that form's unconditional required boxes must all be filled in. A submission
+ * that matches no form on the page (a question answer, a sign-up button, a proposal acknowledgment) is not judged here. Returns a message or "".
+ */
+export function pageRequiredProblem(data: Record<string, string>, config: Json | null | undefined, kind?: unknown): string {
+  if (kind === "call-attempt") return "";
+  const editor = (config?.editor ?? null) as Json | null;
+  if (!editor || typeof editor !== "object") return "";
+  const comps: Json[] = [];
+  const take = (list: unknown) => { if (Array.isArray(list)) for (const c of list) if (c && typeof c === "object") comps.push(c as Json); };
+  take(editor.content);
+  if (editor.zones && typeof editor.zones === "object") for (const z of Object.values(editor.zones as Json)) take(z);
+  const have = new Map(Object.entries(data).map(([k, v]) => [k.trim().toUpperCase(), String(v ?? "").trim()]));
+  let best: { overlap: number; missing: string[] } | null = null;
+  for (const c of comps) {
+    const props = (c.props ?? null) as Json | null;
+    const fields = props && Array.isArray(props.formFields) ? (props.formFields as Json[]) : null;
+    if (!fields || !fields.length || props?.showForm === "no") continue;
+    const seen = new Map<string, number>();
+    let overlap = 0;
+    const missing: string[] = [];
+    for (const f of fields) {
+      const label = String(f?.label || f?.key || "FIELD").trim();
+      const base = label.toUpperCase() || "FIELD";
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      const token = n === 1 ? base : `${base}_${n}`;
+      const filled = (have.get(token) ?? "") !== "";
+      if (have.has(token)) overlap++;
+      const conditional = f?.showIf && typeof f.showIf === "object" && (f.showIf as Json).key;
+      if (f?.required === true && !conditional && !filled) missing.push(label.replace(/^your\s+/i, "") || "this field");
+    }
+    if (overlap > 0 && (!best || overlap > best.overlap)) best = { overlap, missing };
+  }
+  if (!best || !best.missing.length) return "";
+  return `Please fill in: ${best.missing.slice(0, 5).join(", ")}.`;
 }

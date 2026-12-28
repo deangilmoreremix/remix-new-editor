@@ -30,7 +30,7 @@ import {
   isForwardableWebhook, isPrivateAddress, sanitizeData, looksAutomated, emailProblem, pageEmailProblem, verifyTurnstile, parseExtraDomains, emailKeyOf, emailDomain, domainAcceptsMail, isGuestOwner, needsHumanCheck, insertLeadRow, type DnsResolver, declaredEmailKeys, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, autoReplyReplyTo, sanitizeSource, attributionOf, savedWebhooks, savedNotifyEmails, uniqueEmails, isValidEmail, buildLeadEmail,
   isCallClip, leadConfigFor, hashKey, MAX_WEBHOOKS, MAX_ATTEMPTS, hostOf, deriveSigningSecret,
   savedEsp, leadContact, espRequests, espCheckRequest, encryptSecret, decryptSecret, ESP_PROVIDERS, deliverWebhook, keyResolver, type Delivery, type DeliverDeps, type HttpCall, type Json,
-  pageTakesLeads, isQuickResend, RESEND_WINDOW_MS,
+  pageTakesLeads, pageRequiredProblem, isQuickResend, RESEND_WINDOW_MS,
 } from "./logic.ts";
 export { isForwardableWebhook, savedWebhooks, isCallClip, leadConfigFor };
 
@@ -334,6 +334,8 @@ Deno.serve(async (req: Request) => {
     const pageId = String(body.pageId);
     if (!PUBLISHED_ID.test(pageId)) return json(req, { ok: false, error: "Unknown page" }, 404);
     if (!SUPABASE_SERVICE_ROLE_KEY) return json(req, { ok: false, error: "Lead backend not configured" }, 500);
+    // A filled hidden field or a form sent faster than a person can type is a script: it gets the same answer a person gets, and nothing is stored.
+    if (looksAutomated(body.signals)) return json(req, { ok: true, stored: true });
     const leadData = sanitizeData(body.data);
     if (!Object.keys(leadData).length) return json(req, { ok: false, error: "Empty submission" }, 400);
     const pageEmailIssue = pageEmailProblem(leadData, body.kind);
@@ -349,6 +351,8 @@ Deno.serve(async (req: Request) => {
     }
     // An editable-design page keeps its forms inside the design; only the old template pages can switch their form off.
     if (!pageTakesLeads(pageRow.config as Json | null)) return json(req, { ok: false, error: "This page has no form" }, 400);
+    const requiredIssue = pageRequiredProblem(leadData, pageRow.config as Json | null, body.kind);
+    if (requiredIssue) return json(req, { ok: false, error: requiredIssue }, 400);
     // The same kinds as the timeline: Lead Generator = lead-form, List Builder = list-builder, Personalizer = personalizer.
     const pageKind = typeof body.kind === "string" && KINDS.has(body.kind) && body.kind !== "call-attempt" ? body.kind : "lead-form";
     const pageClip = pageKind === "list-builder" || pageKind === "personalizer" ? "list-builder" : "landing-page";
@@ -366,7 +370,9 @@ Deno.serve(async (req: Request) => {
     }
     const contactId = typeof body.contactId === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(body.contactId) ? body.contactId : null;
     const src = body.source && typeof body.source === "object" ? body.source as Json : {};
-    const attribution = attributionOf(sanitizeSource(body.source));
+    const cleanSource = sanitizeSource(body.source);
+    const submissionId = typeof cleanSource.submissionId === "string" ? cleanSource.submissionId : null;
+    const attribution = attributionOf(cleanSource);
     let insertError: { code?: string } | null = null;
     if (!deliverOnly) {
       // An identical resend (double click, retry after a timeout) by the same visitor within 10 minutes is stored once. An email lead is also
@@ -374,7 +380,7 @@ Deno.serve(async (req: Request) => {
       try {
         const since = new Date(Date.now() - RESEND_WINDOW_MS).toISOString();
         const { data: recent, error: recentError } = await admin.from("video_leads").select("data, kind, source, created_at").eq("project_id", pageId).gte("created_at", since).order("created_at", { ascending: false }).limit(25);
-        if (!recentError && isQuickResend(recent, { data: leadData, kind: pageKind, contactId, userAgent: typeof src.userAgent === "string" ? src.userAgent.slice(0, 512) : null })) {
+        if (!recentError && isQuickResend(recent, { data: leadData, kind: pageKind, contactId, userAgent: typeof src.userAgent === "string" ? src.userAgent.slice(0, 512) : null, submissionId })) {
           return json(req, { ok: true, stored: true, duplicate: true });
         }
       } catch { /* best effort */ }
@@ -391,6 +397,7 @@ Deno.serve(async (req: Request) => {
           published: true,
           landingPage: true,
           contactId,
+          ...(submissionId ? { submissionId } : {}),
         },
         preview: false,
       }, emailKeyOf(leadData));

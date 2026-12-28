@@ -210,6 +210,15 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const embedTime = useRef(0);
   const embedWatch = useRef(null);
   const embedSeeked = useRef(false);
+  // A different video (another prospect's link opened without a reload, a changed slot) is a fresh player: nothing of the previous one stays
+  // (started, the once-per-video analytics marks, an earlier error or embed start check).
+  const lastSrc = useRef(src);
+  useEffect(() => {
+    if (lastSrc.current === src) return;
+    lastSrc.current = src;
+    setStarted(false); setHlsError(''); setCtaShown(false);
+    fired.current = new Set(); embedSeeked.current = false; embedTime.current = 0; embedWatch.current = null;
+  }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
   const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
   const closeEmbedWatch = () => {
     const w = embedWatch.current; embedWatch.current = null;
@@ -251,6 +260,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const body = (
     <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
       {embed ? <EmbedFrame key={embed.key} embed={embed} meta={embedMeta || {}} poster={posterUrl} label={embedMeta?.title || page?.title || ''} startAt={startAt} ctlRef={embedCtl} events={embedEvents} /> : <video
+        key={src || 'no-video'}
         ref={ref}
         controls={!!src && viewer.controls !== 'no'}
         {...(autoplay ? { autoPlay: true, muted: true } : {})}
@@ -261,7 +271,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         src={src && !hlsOn ? `${src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={viewer.alt ? t(viewer.alt) : still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
-        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
+        onError={() => setHlsError((m) => m || 'This video could not be played.')}
         onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); once('play', () => handlers.onPlay?.()); report(e); }}
         onPause={report}
         onTimeUpdate={(e) => {
@@ -280,7 +290,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>}
       {coverUrl && !reduceMotion && !started ? <img className="pk-video-cover" src={coverUrl} alt={viewer.alt ? t(viewer.alt) : page?.title ? `Preview of ${page.title}` : 'Video preview'} decoding="async" onClick={src ? play : undefined} /> : null}
-      {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
+      {hlsError ? <p className="pk-status" role="alert" data-video-error>{hlsError}{src ? <> <a href={src} target="_blank" rel="noopener noreferrer">Open the video in a new tab</a></> : null}</p> : null}
       {embed && (viewer.extras === 'yes' || subtitlesLink) ? <p className="pk-embed-note" role="note" data-embed-note>Speed, quality, picture-in-picture and captions for this {EMBED_LABEL[embed.provider]} video use {EMBED_LABEL[embed.provider]}&apos;s own controls.</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{t(viewer.ctaLabel)}</SafeLink> : null}
@@ -443,6 +453,8 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined}>
       {title ? <AccentText as="h2" className="pk-form-title" text={title} /> : null}
       {subtitle ? <p className="pk-form-sub">{t(subtitle)}</p> : null}
+      {/* hidden field for scripts (no name, so it is never part of the answers); a person never sees or fills it */}
+      <input type="text" data-pk-hp tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
       {o.pointer && !preview ? <PointerHint text={o.pointerText} seconds={o.pointerSeconds} /> : null}
       {advanced && steps.length > 1 ? <p className="pk-steps-progress" aria-live="polite">{`Step ${at + 1} of ${steps.length}`}</p> : null}
       {shown.map((f) => {

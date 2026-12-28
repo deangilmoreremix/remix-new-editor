@@ -16,11 +16,28 @@ import { contrastRatio, isCalendarUrl, safeImageUrl } from '../templates.js';
 import { checkoutHref } from './sales.js';
 import { componentsOf, getAt } from './profilePatch.js';
 import { RULE_KEYS, RULE_OPS, DEVICES } from './ruleConstants.js';
+import { parseEmbed, canonicalEmbedUrl, isProviderHost } from './embedProviders.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const https = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) ? s : ''; };
-const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i;
+
+/**
+ * The one video a prospect's page may play (VP-049): a direct https video file, or a YouTube / Vimeo / Wistia address (rewritten to its
+ * canonical watch address, so the existing embed player is the only thing that ever plays it). A provider address that is not a video,
+ * a plain http address, credentials and anything else give ''. Nothing is downloaded or rehosted.
+ */
+export function sanitizeVariantVideo(value) {
+  const u = https(value);
+  if (!u) return '';
+  let parsed; try { parsed = new URL(u); } catch { return ''; }
+  if (parsed.username || parsed.password) return '';
+  const embed = parseEmbed(u);
+  if (embed) return embed.https ? canonicalEmbedUrl(embed) : '';
+  if (isProviderHost(u)) return '';
+  return VIDEO_EXT.test(u) ? u : '';
+}
 
 export const VARIANT_LIMITS = Object.freeze({ products: 8, services: 8, bytes: 6000 });
 
@@ -38,7 +55,7 @@ export function sanitizeVariant(raw) {
     headline: clip(r.headline, 160), subhead: clip(r.subhead, 300), ctaLabel: clip(r.ctaLabel, 60),
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
-    heroImage: safeImageUrl(r.heroImage), video: VIDEO_EXT.test(https(r.video)) ? https(r.video) : '',
+    heroImage: safeImageUrl(r.heroImage), video: sanitizeVariantVideo(r.video),
     offer: offer && offer.name ? offer : null,
     products: (Array.isArray(r.products) ? r.products : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.products),
     services: (Array.isArray(r.services) ? r.services : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.services),
@@ -267,6 +284,11 @@ export function stripUnapprovedAssets(variantRaw, blocked) {
   if (!blocked || !blocked.size) return v;
   const out = { ...v };
   for (const k of ['logo', 'heroImage', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
+  // A video the profile lists as not approved is matched by what it is, not how it was typed (youtu.be and watch?v= are the same video).
+  if (out.video) {
+    const mine = parseEmbed(out.video);
+    if (mine) for (const b of blocked) { const o = parseEmbed(b); if (o && o.key === mine.key) { delete out.video; break; } }
+  }
   for (const k of ['products', 'services']) if (out[k]) { out[k] = out[k].map((c) => (c.image && blocked.has(c.image) ? { ...c, image: '' } : c)).map((c) => Object.fromEntries(Object.entries(c).filter(([, x]) => x))); }
   return out;
 }
