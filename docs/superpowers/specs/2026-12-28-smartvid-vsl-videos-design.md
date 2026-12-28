@@ -103,8 +103,8 @@ shot. No new recording, stock footage or generated clips.
 ## Footage: completed content first
 The owner's video catalog (IDs v0541-v2092) is the list to choose from. Rules:
 - Use entries marked `ready`. Never `do not use` (v1244).
-- `needs review` (v0582 demo reel, v0637-v0642 topic walkthroughs, about 3.5 hours): use
-  only after the chosen part has been watched and is free of key and credit screens.
+- v0637-v0642 topic walkthroughs: reviewed; usable apart from the spans listed in
+  `docs/vsl/long-walkthrough-review.md`. Take shots from these, not from v0582.
 - Skip v0643 (burned-in credit subtitles) and v2083 (API keys page).
 - Studio preview clips (v0541-v0581) are 1920x1080: prefer them for hooks and montages.
 - Many Timeline Editor clips (v2021-v2092) and v2017 are narrated; mute or reuse per shot.
