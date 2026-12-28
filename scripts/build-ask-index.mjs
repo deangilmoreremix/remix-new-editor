@@ -248,7 +248,7 @@ if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   const curList = fs.existsSync(JOURNEY_LIST_OUT) ? fs.readFileSync(JOURNEY_LIST_OUT, 'utf8') : '';
   if (cur !== json || curList !== journeyList) {
-    console.error('src/data/askIndex.json or askJourneyList.json is stale. Run: npm run build:ask-index');
+    console.error('src/data/askIndex.json or askJourneyList.json is stale. Run: npm run build:ask-index, then commit the regenerated files');
     process.exit(1);
   }
   console.log(`askIndex.json is up to date (${chunks.length} chunks)`);

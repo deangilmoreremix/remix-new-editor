@@ -71,7 +71,6 @@
     "Smart Speech Pick an engine for me: choose by language, by a voice you want to keep, by needed mouth shapes, phoneme or word times, by speed or pronunciation control, by voices already downloaded, and by what the browser and the device memory can run. A need no free engine meets is refused in words and no paid engine is tried.",
     "Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select",
     "Customer reputation panel: paste reviews or import a CSV, see an indicative sentiment summary with evidence quotes and nine written outputs",
-    "Free AI (on this device): summaries, classification, sentiment, marketing copy, proposals, business reports, voiceover and captions in your browser, after you agree to a small model download",
     "Brand and visual tools in the thumbnail designer: brand color roles from a logo and photos, image optimization with an EXIF report, nine marketing graphic templates and nine video templates"
   ],
   "featureExplanations": [
@@ -253,13 +252,6 @@
       "restrictions": "Sentiment is scored with a simple word-based method (VADER), so it is indicative only and can miss sarcasm or context. Pasted and imported reviews stay on your device. Reviews are only quoted in the video script and graphic text when you tick 'permission to quote' for that review. Review-response templates are drafts to edit."
     },
     {
-      "feature": "Free AI (on this device)",
-      "explanation": "A section where a small AI model runs in your browser for summaries, classifying, sentiment, marketing copy, a proposal, a business report, a voiceover (.wav) and captions from an audio or video file (.srt). The first time, a card asks before downloading the model ('Download and use'), shows progress and can be canceled; 'Release memory' frees it.",
-      "whyToUse": "Draft text and captions without a paid AI account or sending your content to a hosted service.",
-      "inputRequired": "A browser and device able to run the model; for captions, an audio or video file.",
-      "restrictions": "Drafts come from a small model: always review them. If your device cannot run it, or you decline the download, the tasks fall back to built-in rules and still work. The download is kept on your device for next time."
-    },
-    {
       "feature": "Brand and visual tools",
       "explanation": "In the thumbnail designer, an asset-tools section adds three things. Brand palette gives color roles from a logo and hero images with contrast-checked text colors. Image optimizer gives an EXIF metadata report, resize and compress advice, and before and after export. The section also has nine marketing graphic templates (social post, ad creative, product promo, service promo, testimonial, before and after, statistic, website mock-up, sales slide) in several sizes exported as PNG. Finally, it has nine video templates (such as business intro, competitor comparison, business statistics, proposal and infographic) previewed in the browser with MP4 and email GIF export.",
       "whyToUse": "Make consistent branded graphics and short videos for a prospect or client.",
@@ -276,7 +268,6 @@
     "Step 4: choose the video shape, apply the safe fixes and approve.",
     "Download the video or copy the email merge links.",
     "Optional: open the customer reputation panel, paste or import reviews and read the nine outputs.",
-    "Optional: use Free AI (on this device) for drafts, agreeing to the small model download first if you want it.",
     "Optional: in the thumbnail designer, open the brand and visual tools for palette, image, graphic and video templates."
   ],
   "gettingStarted": [
@@ -340,7 +331,6 @@
     "Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others",
     "Captions, translations and audio mixes applied to the video",
     "Nine reputation outputs (reports, plans, response templates, testimonial script and graphic text)",
-    "On-device AI drafts, voiceover (.wav) and captions (.srt)",
     "Brand color roles, optimized images, marketing graphics (PNG) and business videos (MP4 or GIF)"
   ],
   "limitations": [
@@ -352,8 +342,7 @@
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables. They are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
     "Bilingual captions: tick Show two languages on screen to draw a second, smaller line under every caption in the video; the files (.srt, .vtt, .ass) stack both languages too. The translation needs the one-time small download of its language pair.",
     "The translation check catches broken names, links and numbers, not wrong meaning: have a speaker read ar, zh and ja.",
-    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote.",
-    "Free AI (on this device) uses a small model; output needs review, and it falls back to built-in rules if your device cannot run it."
+    "Reputation sentiment is indicative only and drafts such as response templates and testimonial scripts need your review and the customer's permission to quote."
   ],
   "limitationDetails": [
     {
@@ -445,10 +434,6 @@
     {
       "question": "How accurate is the sentiment?",
       "answer": "It is indicative only. It uses a word-based method (VADER) and can misread sarcasm, mixed reviews or slang, so check the evidence quotes."
-    },
-    {
-      "question": "Why does Free AI ask to download something?",
-      "answer": "It runs a small model in your browser. It asks first, can be canceled, and without it the tasks use built-in rules."
     },
     {
       "question": "Can I quote a customer in a testimonial video?",

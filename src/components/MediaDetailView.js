@@ -2,6 +2,20 @@ import { createSafeImage, createSafeVideo } from '../lib/security.js';
 import { canMakeLandingPage, openLandingPageFor } from './studio/landingPageAction.js';
 import { canRetarget, retargetFor } from './studio/retargetAction.js';
 import { EmbeddedMediaViewer } from './modals/EmbeddedMediaViewer.jsx';
+import { createImageStage } from './viewer/imageStage.js';
+import { attachImageEdits } from './viewer/imageEdits.js';
+
+// video.twimg.com refuses (403) a request that names another site. While such a video is open, send no address.
+function holdReferrer(on) {
+  let meta = document.head.querySelector('meta[name="referrer"][data-video-hold]');
+  if (!meta) {
+    if (!on) return;
+    meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'referrer' }));
+    meta.dataset.videoHold = '';
+  }
+  // Removing the tag would not undo it, so the browser default is written back.
+  meta.content = on ? 'no-referrer' : 'strict-origin-when-cross-origin';
+}
 
 let activeInstance = null;
 
@@ -30,12 +44,18 @@ export class MediaDetailView {
     this.captionsLabel = options.captionsLabel || '💬 Free Captions';
     // Editors offered behind one "Edit video" button: [{ title, editors: [{ id, label }] }].
     this.editGroups = options.editGroups || [];
+    this.editLabel = options.editLabel || 'Edit video';
     this.onEdit = options.onEdit || null;
     this.promptLoading = Boolean(options.promptLoading);
     // Videos play in the shared viewer (picture, captions, zoom, capture...). `sharedViewer: false` keeps the plain video.
     this.sharedViewer = options.sharedViewer !== false;
     this._viewer = null;
     this.PROMPT_COLLAPSE_LENGTH = 280;
+    // Pictures get view and editing tools (the image viewer). Off unless asked for, so other popups are unchanged.
+    this.imageTools = Boolean(options.imageTools);
+    this.onToast = options.onToast || null;
+    this.stage = null;
+    this.edits = null;
 
     this.overlay = null;
     this.container = null;
@@ -63,6 +83,9 @@ export class MediaDetailView {
     if (!this.isOpen && !silent) return;
     this._animateOut(() => {
       this._unmountSharedViewer();
+      this._unmountImageStage();
+      // A popup opened meanwhile has set its own.
+      if (!activeInstance || activeInstance === this) holdReferrer(false);
       if (this.overlay && this.overlay.parentNode) {
         this.overlay.parentNode.removeChild(this.overlay);
       }
@@ -82,6 +105,8 @@ export class MediaDetailView {
     const inst = activeInstance;
     if (!inst) return;
     inst._unmountSharedViewer();
+    inst._unmountImageStage();
+    holdReferrer(false);
     if (inst.overlay && inst.overlay.parentNode) {
       inst.overlay.parentNode.removeChild(inst.overlay);
     }
@@ -169,6 +194,8 @@ export class MediaDetailView {
 
   _build() {
     this._unmountSharedViewer();
+    // Before the video element exists, so its very first request already goes without the address.
+    holdReferrer(this.mediaType === 'video' && /^https:\/\/video\.twimg\.com\//.test(this.mediaUrl));
     this.overlay = document.createElement('div');
     this.overlay.className = 'mdv-overlay';
     this.overlay.setAttribute('role', 'dialog');
@@ -185,6 +212,23 @@ export class MediaDetailView {
     this._mountActionsElement();
     this._mountEditMenu();
     this._mountSharedViewer();
+    this._mountImageStage();
+  }
+
+  _mountImageStage() {
+    if (!this.imageTools || this.mediaType !== 'image' || !this.container) return;
+    const inner = this.container.querySelector('.mdv-media-inner');
+    if (!inner) return;
+    this.stage = createImageStage({ url: this.mediaUrl, alt: this.title });
+    this.edits = attachImageEdits(this.stage, { toast: (m) => (this.onToast ? this.onToast(m) : this._showToast(m, true)) });
+    inner.replaceChildren(this.stage.el);
+    inner.parentElement.classList.add('mdv-has-stage');
+  }
+
+  _unmountImageStage() {
+    this.edits?.destroy();
+    this.stage?.destroy();
+    this.edits = this.stage = null;
   }
 
   _mountActionsElement() {
@@ -200,7 +244,7 @@ export class MediaDetailView {
     toggle.type = 'button';
     toggle.className = 'mdv-action-btn mdv-edit-toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = 'Edit video ▾';
+    toggle.textContent = `${this.editLabel} ▾`;
     const menu = document.createElement('div');
     menu.className = 'mdv-edit-menu';
     menu.hidden = true;
@@ -224,7 +268,7 @@ export class MediaDetailView {
     toggle.addEventListener('click', () => {
       menu.hidden = !menu.hidden;
       toggle.setAttribute('aria-expanded', String(!menu.hidden));
-      toggle.textContent = menu.hidden ? 'Edit video ▾' : 'Edit video ▴';
+      toggle.textContent = `${this.editLabel} ${menu.hidden ? '▾' : '▴'}`;
     });
     actions.append(toggle, menu);
   }
@@ -258,7 +302,7 @@ export class MediaDetailView {
          </div>`
       : `<div class="mdv-media-wrap">
            <div class="mdv-media-inner">
-             <img src="${escapeHtml(this.mediaUrl)}" alt="${escapeHtml(this.title || 'Preview')}" class="mdv-media-element" loading="eager" />
+             ${this.mediaUrl ? `<img src="${escapeHtml(this.mediaUrl)}" alt="${escapeHtml(this.title || 'Preview')}" class="mdv-media-element" loading="eager" />` : ''}
            </div>
            ${this.model ? `<div class="mdv-model-badge">${escapeHtml(this.model)}</div>` : ''}
          </div>`;
@@ -382,15 +426,7 @@ export class MediaDetailView {
         </button>
       `);
     }
-    if (this.prompt) {
-      actions.push(`
-        <button class="mdv-action-btn" data-action="copy-prompt">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span>Copy Prompt</span>
-        </button>
-      `);
-    }
-    if (canMakeLandingPage({ url: this.mediaUrl, type: this.mediaType }) && !this.actions.some((a) => a.id === 'landing-page')) {
+    if (!this.imageTools && canMakeLandingPage({ url: this.mediaUrl, type: this.mediaType }) && !this.actions.some((a) => a.id === 'landing-page')) {
       actions.push(`
         <button class="mdv-action-btn mdv-action-ghost" data-action="create-landing-page">
           <span>Create landing page</span>
@@ -436,9 +472,20 @@ export class MediaDetailView {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const action = el.getAttribute('data-action');
+        // A browser ignores "download" on another site's file and would leave the app for it, so save it here.
+        if (action === 'download' && this.mediaType === 'video' && /^https:\/\/video\.twimg\.com\//.test(this.mediaUrl)) {
+          e.preventDefault();
+          void this._saveVideo();
+          return;
+        }
         this._handleAction(action, el);
       });
     });
+  }
+
+  async _saveVideo() {
+    const { downloadMedia } = await import('../lib/resultActions/download.js');
+    await downloadMedia(this.mediaUrl, { filename: 'viral-video', kind: 'video', onStatus: this.onToast || undefined });
   }
 
   _handleAction(action, el) {
@@ -528,6 +575,17 @@ export class MediaDetailView {
     // Inside the shared viewer, arrows seek and Space plays: they must not also move through the gallery.
     const inViewer = !!(this._viewer && e.target && typeof e.target.closest === 'function' && e.target.closest('.mdv-shared-viewer'));
     if (inViewer && e.key !== 'Escape') return;
+    if (this.stage) {
+      // An editor or publish window covering this popup owns the keyboard.
+      const top = document.elementFromPoint?.(window.innerWidth / 2, window.innerHeight / 2);
+      if (top && !this.overlay.contains(top)) return;
+      // A window opened over this one (the image editors) keeps its own keys; sliders keep their arrows.
+      const t = e.target;
+      if (t instanceof Node && t !== document && t !== document.body && !this.overlay.contains(t)) return;
+      if (t?.type === 'range' && e.key !== 'Escape') return;
+      if (e.key === 'Escape' && this.stage.isFullscreen()) { e.preventDefault(); this.stage.exitFullscreen(); return; }
+      if (e.defaultPrevented) return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       this.hide();

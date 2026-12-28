@@ -1,0 +1,98 @@
+// Opens a Viral feed picture in the detail popup with the image tools and buttons.
+import { MediaDetailView } from '../MediaDetailView.js';
+import { buildImageActions } from './imageActions.js';
+import { pictureFetch } from './pictureFetch.js';
+import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js';
+
+const isPicture = (item) => !!item && item.mediaType !== 'video';
+const PHOTO_EDITOR = [{ title: 'On this device (free)', editors: [{ id: 'photo', label: 'Photo Editor' }] }];
+
+// A prompt with no picture still has a view, so its long prompt can be read and used.
+function openPromptOnly(item, onCreateStyle) {
+  MediaDetailView.closeActive();
+  const view = new MediaDetailView({
+    mediaUrl: '',
+    mediaType: 'image',
+    title: item.title || 'Untitled',
+    prompt: item.prompt || '',
+    model: item.recommendedModel || '',
+    actions: [{ id: 'create-style', label: 'Create This Style', onClick: () => { view.hide(); onCreateStyle?.(item); } }],
+  });
+  view.show();
+  return view;
+}
+
+export function openViralViewer(items, item, { onCreateStyle, toast, formatDate = () => '', deps } = {}) {
+  if (!isPicture(item)) return null;
+  if (!pictureUrl(item)) return openPromptOnly(item, onCreateStyle);
+  const pictures = items.filter((i) => isPicture(i) && pictureUrl(i));
+  const index = Math.max(0, pictures.indexOf(item));
+  const related = pictures.filter((i) => i !== item && i.categories?.some((c) => item.categories?.includes(c))).slice(0, 4);
+  const open = (next) => openViralViewer(items, next, { onCreateStyle, toast, formatDate, deps });
+  const url = pictureUrl(item);
+
+  // Stepping to another picture replaces the popup at once, so two never overlap.
+  MediaDetailView.closeActive();
+  let view = null;
+  const actions = buildImageActions({
+    item,
+    getUrl: () => view?.stage?.getUrl() || url,
+    sourceUrl: item.source?.url || item.curation?.recordUrl || '',
+    onCreateStyle: () => onCreateStyle?.(item),
+    toast,
+    deps: { hide: () => view.hide(), ...deps },
+  });
+
+  view = new MediaDetailView({
+    mediaUrl: url,
+    mediaType: 'image',
+    imageTools: true,
+    onToast: toast,
+    title: item.title || 'Untitled',
+    prompt: item.prompt || '',
+    model: item.recommendedModel || '',
+    source: item.recommendedModel || '',
+    author: item.source?.author?.name || item.source?.author?.handle || '',
+    category: item.categories?.[0] || '',
+    tags: item.categories || [],
+    date: formatDate(item.provenance?.updatedAt || item.source?.publishedAt),
+    actionsElement: actions.element,
+    actions: actions.actions,
+    editLabel: 'Edit image',
+    editGroups: PHOTO_EDITOR,
+    onEdit: async () => {
+      const { openPhotoEditor } = await import('../photo-editor/index.js');
+      const address = view.stage.getUrl();
+      // The picture itself, read through the app when its host refuses the browser; the address if that fails too.
+      const imageBlob = /^https?:/i.test(address) ? await pictureFetch(address).then((r) => (r.ok ? r.blob() : null)).catch(() => null) : null;
+      // Closed or stepped on while loading.
+      if (view.stage?.getUrl() !== address) return;
+      openPhotoEditor({
+        ...(imageBlob ? { imageBlob } : { imageUrl: address }),
+        title: item.title,
+        onDone: ({ blob }) => {
+          const reader = new FileReader();
+          reader.onload = () => view.edits?.apply(String(reader.result));
+          reader.readAsDataURL(blob);
+        },
+      });
+    },
+    galleryItems: pictures,
+    galleryIndex: index,
+    onNavigate: (dir) => {
+      const full = view.stage?.isFullscreen();
+      const next = open(pictures[(index + (dir === 'next' ? 1 : -1) + pictures.length) % pictures.length]);
+      if (full) next?.stage?.enterFullscreen();
+    },
+    relatedTitle: 'More like this',
+    relatedItems: related.map((i) => ({ url: pictureUrl(i), type: 'image', thumbnail: pictureUrl(i), title: i.title })),
+    onRelatedClick: (i) => open(related[i]),
+  });
+  view.show();
+
+  const { img, el } = view.stage;
+  const fallback = fallbackPictureUrl(item);
+  img.addEventListener('error', () => { if (fallback && img.getAttribute('src') === url && fallback !== url) view.stage.setUrl(fallback); });
+  el.addEventListener('ims:change', (e) => actions.setUrl(e.detail));
+  return view;
+}

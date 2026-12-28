@@ -152,3 +152,38 @@ describe('MediaDetailView "Edit video"', () => {
     document.body.innerHTML = '';
   });
 });
+
+describe('MediaDetailView image tools', () => {
+  it('shows a plain picture unless imageTools is asked for', () => {
+    open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg' });
+    expect(q('.ims')).toBeNull();
+    expect(q('img.mdv-media-element')).not.toBeNull();
+  });
+  it('mounts the image stage, and Esc leaves full screen before closing', () => {
+    const view = open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg', imageTools: true });
+    expect(q('.ims')).not.toBeNull();
+    expect(q('[data-action="create-landing-page"]')).toBeNull();
+    q('[data-tool="fullscreen"]').click();
+    const press = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    press();
+    expect(q('.ims.is-fullscreen')).toBeNull();
+    expect(view.isOpen).toBe(true);
+    press();
+    vi.runAllTimers();
+    expect(view.isOpen).toBe(false);
+  });
+});
+
+describe('MediaDetailView with a window open over it', () => {
+  it('leaves the keys to that window', () => {
+    const onNavigate = vi.fn();
+    const view = open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg', imageTools: true, onNavigate });
+    const editor = document.body.appendChild(document.createElement('div'));
+    document.elementFromPoint = () => editor;
+    for (const key of ['Escape', 'ArrowRight']) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    vi.runAllTimers();
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(view.isOpen).toBe(true);
+    delete document.elementFromPoint;
+  });
+});
