@@ -585,8 +585,19 @@ export function analyzeRuns(text: string, paragraphRtl?: boolean): RunAnalysis {
     // Nothing to mirror: only the letter-spacing runs after Arabic text are left to find.
     if (!all.some((c) => strongClass(c) === 'AL')) return { unspaced, swap, forced, open }
   }
+  // The browser itemizes SCRIPTS over the text in logical order: a letter sets the script, any other character takes the one before it, and a closing bracket takes the script
+  // its opening bracket had (so "(b)" after Arabic text stays in the Arabic run, and so does the " (d)" after it). Arabic runs take no letter spacing (measured, Chromium).
   let arabic = false
-  all.forEach((ch, i) => { if (compact[i] < 0) return; const c = strongClass(ch); if (c) arabic = c === 'AL'; else if (arabic && /[\p{N}\p{P}\p{S}]/u.test(ch)) unspaced[compact[i]] = true })
+  const opened: boolean[] = []
+  all.forEach((ch, i) => {
+    if (compact[i] < 0) return
+    const c = strongClass(ch)
+    if (c) { arabic = c === 'AL'; return }
+    const isCloser = CLOSERS.has(canonicalBracket(ch))
+    if (isCloser && opened.length) arabic = opened.pop() as boolean
+    else if (BRACKET_PAIRS[ch]) opened.push(arabic)
+    if (arabic && /[\p{N}\p{P}\p{S}]/u.test(ch)) unspaced[compact[i]] = true
+  })
   // Mirroring (rule L4): a character drawn at an odd embedding level, which the whole algorithm (explicit embeddings, overrides and isolates included) decides.
   if (all.some((ch) => MIRROR[ch])) {
     const levels = resolveLevels(text, paragraphRtl)

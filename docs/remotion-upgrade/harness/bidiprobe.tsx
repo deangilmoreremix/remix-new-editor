@@ -7,6 +7,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { analyzeRuns, mirrorOf, pieceStarts, realRuns, visualWordOrder } from '../../../src/features/personalization/shared/personalization/preview/OutlineStrokeUnderlay'
 import { staggerPlan } from '../../../src/features/personalization/shared/personalization/preview/motionPlan'
+import { forcedKerningMargins, hostMeasure } from '../../../src/features/personalization/shared/personalization/preview/unitKerning'
 import { isRtlText } from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 
 /** The same analysis with every mirrored character's decision inverted: what the export would draw if each decision were wrong (the yardstick for sub-pixel residue). */
@@ -98,7 +99,14 @@ function structured(t: { text: string; rtl?: boolean; wrap?: number; mode?: stri
     const open = mode === 'rowwords' ? a.open?.[wStarts[first]] ?? '' : a.open?.[uStarts[ui]] ?? ''
     let kids: React.ReactNode
     if (mode === 'rowwords') kids = ws.map((wd, i) => <React.Fragment key={i}>{i > 0 ? ' ' : null}<span>{realRuns(wd, wStarts[wi++], a)}</span></React.Fragment>)
-    else { kids = staggerPlan([l], 'char').lines[0].units.map((u, i) => (u.space ? <React.Fragment key={i}>{u.text}</React.Fragment> : <span key={i}>{realRuns(u.text, uStarts[ui++], a)}</span>)); wi += ws.length }
+    else {
+      // final30: what MotionText does for plain units inside a forced-direction run: the kerning pair the per-character spans lose is given back as a left margin
+      const units = staggerPlan([l], 'char').lines[0].units
+      const first = ui
+      const measure = hostMeasure({ fontFamily: "'Noto Sans','Noto Sans Arabic','Noto Sans Hebrew',sans-serif", fontWeight: 600 }, 36)
+      const kern = measure && a.forced ? forcedKerningMargins(units, (n) => a.forced?.[uStarts[first + n] ?? -1], measure) : null
+      kids = units.map((u, i) => (u.space ? <React.Fragment key={i}>{u.text}</React.Fragment> : <span key={i} style={kern?.[i] ? { marginLeft: kern[i] } : undefined}>{realRuns(u.text, uStarts[ui++], a)}</span>)); wi += ws.length
+    }
     return <div key={k} style={{ whiteSpace: 'pre' }}>{open}{kids}</div>
   })
 }

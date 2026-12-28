@@ -4,7 +4,7 @@ import { embeddedFont, fontStack, loadEmbeddedFont, resolveWeight } from '../cap
 import { activePageAt, layoutCaptionFrame, WEIGHT_MOTION, HEAVY_WEIGHT } from '../captions/studioLayout'
 import type { StudioCaptions } from '../captions/studioCaptions'
 import { canvasMeasurer } from '../captions/studioMeasure'
-import { analyzeRuns, realRuns } from './OutlineStrokeUnderlay'
+import { analyzeRuns, DIGIT_JOINER, realRuns } from './OutlineStrokeUnderlay'
 import { placeForOverrides } from './studioBidi'
 
 /**
@@ -72,7 +72,8 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
           // Each word is a paragraph of its own here (left to right); an explicit embedding in it can still put a bracket at an odd level, which the exporter would not mirror (see `realRuns`).
           const wordText = w.text
           const shown = placed?.forcedWord[i] ? realRuns(wordText, placed.starts[i] ?? 0, placed.analysis) : realRuns(wordText, 0, analyzeRuns(wordText, false))
-          const plainBrackets = CAPS_BRACKET.test(wordText) ? NO_CONTEXTUAL : undefined
+          // A hyphen or slash between digits is raised the same way ("123-45", see DIGIT_JOINER): the exporter draws the digits and the hyphen as separate tokens.
+          const plainBrackets = CAPS_BRACKET.test(wordText) || DIGIT_JOINER.test(wordText) ? NO_CONTEXTUAL : undefined
           return (
             <div key={`w${i}`} style={{ position: 'absolute', left: w.cx, top: w.cy, width: w.width, height: frame.lineH, transform: `translate(-50%, -50%) scale(${w.scale})` }}>
               {w.box && <div style={{ position: 'absolute', left: w.width / 2 + w.box.x, top: frame.lineH / 2 + w.box.y, width: w.box.w, height: w.box.h, borderRadius: w.box.r, background: w.box.color }} />}

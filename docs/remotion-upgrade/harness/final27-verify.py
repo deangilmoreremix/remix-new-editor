@@ -23,10 +23,16 @@ def comps(a):
         if len(ys) >= 6: out.append((float(np.mean(xs)), float(np.mean(ys)), len(ys)))
     return sorted(out)
 def tol(p, q):
-    """Glyph-by-glyph agreement of two pictures: number of fill components whose position differs by more than 2 px or whose area by more than 15%, or that exist in one picture only."""
+    """Glyph-by-glyph agreement of two pictures: number of fill components whose nearest counterpart in the other picture is more than 2 px away or whose area differs by more than 15%, or that exist in one picture only.
+    Counterparts are matched by nearest centroid (final30: pairing by x order swapped glyphs of two wrapped rows whose x differed by a sub-pixel)."""
     A, B = comps(p), comps(q)
     if len(A) != len(B): return 1000 + abs(len(A) - len(B))
-    return sum(1 for (ax, ay, aa), (bx, by, ba) in zip(A, B) if abs(ax - bx) > 2 or abs(ay - by) > 2 or abs(aa - ba) > 0.15 * max(aa, ba))
+    free = list(range(len(B))); n = 0
+    for ax, ay, aa in A:
+        j = min(free, key=lambda k: (B[k][0] - ax) ** 2 + (B[k][1] - ay) ** 2)
+        free.remove(j); bx, by, ba = B[j]
+        if abs(ax - bx) > 2 or abs(ay - by) > 2 or abs(aa - ba) > 0.15 * max(aa, ba): n += 1
+    return n
 bad = 0
 for r in rep:
     if pre and not r['id'].startswith(pre): continue

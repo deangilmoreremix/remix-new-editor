@@ -9,6 +9,7 @@ import React from 'react'
 import { staggerPlan } from './motionPlan'
 import { BlurGroupMark } from './TextOpacityGroup'
 import { analyzeRuns, breakParts, pieceStarts, realRuns, strokedParts, type BidiContext } from './OutlineStrokeUnderlay'
+import { forcedKerningMargins, hostMeasure, readsLeftToRight, unitKerningMargins } from './unitKerning'
 import { foldBlurPx, unitMotion, type LayerMotion, type MotionStagger } from './motionFx'
 
 export interface MotionTextProps {
@@ -36,6 +37,8 @@ export interface MotionTextProps {
   plain?: boolean
   /** With `plain` and a per-unit stroke: the text is cut into the same parts in the stroke copy and in the real text (see `breakParts`). */
   splitParts?: boolean
+  /** The block's own text style: with it, units regain the kerning they lose as separate boxes (see `unitKerning.ts`). */
+  host?: React.CSSProperties
   unitGradient?: (rowIndex: number, unit: string, before: string, row: string) => React.CSSProperties
 }
 
@@ -48,7 +51,7 @@ export function plainOffsets(m: { translateX: number; translateY: number }): { t
   return { ...(Math.abs(m.translateY) >= 0.01 ? { top: r(m.translateY) } : {}), ...(Math.abs(m.translateX) >= 0.01 ? { left: r(m.translateX) } : {}) }
 }
 
-export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, revealBlurPx = 0, decorative, stroke, unitGradient, plain, splitParts }: MotionTextProps): React.JSX.Element {
+export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, revealBlurPx = 0, decorative, stroke, unitGradient, plain, splitParts, host }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
   // Mixed text: each unit's stroke text carries the bidi context of its neighbours (see `bidiContext`).
   const flat = plain && splitParts ? plan.lines.flatMap((l) => l.units.filter((x) => !x.space).flatMap((x) => breakParts(x.text))) : []
@@ -63,6 +66,11 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
     const row = units.map((x) => x.text).join('')
     let before = ''
     // A wrapped row starts with the forced direction still open from the rows before it (plain inline units only: an atomic box cannot be reordered by it).
+    const measure = hostMeasure(host, fontSizePx)
+    // Boxes of their own: kerning at each unit's left edge. Plain inline units keep it by themselves, except inside a forced-direction run (see `forcedKerningMargins`).
+    const rowFirst = unitAt
+    const nonSpace = units.filter((x) => !x.space).map((x) => x.text)
+    const kern = !measure ? null : plain ? (analysis.forced ? forcedKerningMargins(units, (n) => { const at = unitStarts[rowFirst + n] ?? -1; const t = nonSpace[n]; return /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/u.test(t) || analysis.unspaced[at] ? null : analysis.forced?.[at] }, measure) : null) : unitKerningMargins(units, measure)
     const carried = plain ? analysis.open?.[unitStarts[unitAt] ?? -1] : undefined
     const cells = units.map((u, i) => {
       const prefix = before
@@ -78,14 +86,14 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       // a transform, which an inline box cannot take); blur and sideways travel are not drawn on it.
       if (plain) {
         const off = plainOffsets(m)
-        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}><BlurGroupMark blurPx={m.blurPx} />{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : <>{stroke ? stroke(u.text) : null}{realRuns(u.text, at, analysis)}</>}</span>
+        return <span key={i} data-testid={decorative ? undefined : 'motion-unit'} style={{ opacity: m.opacity, whiteSpace: 'pre', ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(host?.direction === 'rtl' && readsLeftToRight(u.text, analysis.forced?.[at]) ? { direction: 'ltr' as const } : {}), ...(off.top !== undefined || off.left !== undefined ? { position: 'relative' as const, ...off } : stroke ? { position: 'relative' as const } : {}), ...(m.blurPx > 0.05 ? { filter: `blur(${m.blurPx}px)` } : {}) }}><BlurGroupMark blurPx={m.blurPx} />{splitParts ? strokedParts(u.text, stroke, flat, partsAt) : <>{stroke ? stroke(u.text) : null}{realRuns(u.text, at, analysis)}</>}</span>
       }
       const gradient = unitGradient && !decorative && rows ? unitGradient(rowIndex, u.text, prefix, row) : null
       return (
         <span
           key={i}
           data-testid={decorative ? undefined : 'motion-unit'}
-          style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
+          style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined, ...(kern?.[i] ? { marginLeft: kern[i] } : {}), ...(stroke ? { position: 'relative' as const } : {}) }}
         >
           <BlurGroupMark blurPx={m.blurPx} />
           {stroke ? stroke(u.text) : null}

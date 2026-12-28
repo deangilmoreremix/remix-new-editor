@@ -1171,7 +1171,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
                   const body = (decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} revealBlurPx={textReveal.blurPx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} />
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} revealBlurPx={textReveal.blurPx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} host={textStyle} />
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
