@@ -84,8 +84,8 @@ These are sales letters, not tours. Footage is proof for a claim, never the subj
 - Proof is the product's own output.
 
 ## Clip rule
-Every product shot comes from a completed video: reels, tours, timeline clips, promos,
-personalized clips and the walkthrough picture. The only new material is voiceover,
+Every product shot comes from a completed video: reels, tours, timeline clips, promos and
+personalized clips. The only new material is voiceover,
 music and the text, price and feature cards. The clip log lists the source file of each
 shot. No new recording, stock footage or generated clips.
 
@@ -107,7 +107,7 @@ shot. No new recording, stock footage or generated clips.
 - Live pages: personalized before/after clips and the 11.7 min walkthrough.
 
 Key mentions to cut or cover: the walkthrough narration talks about credits and API keys,
-so use its picture only. Skip `settings-api-keys.mp4`, and crop or skip the
+and its subtitles are burned in, so leave it out. Skip `settings-api-keys.mp4`, and crop or skip the
 `director-llm-picker` tooltip. In the reels' scripts, trim the website-builder
 "provider keys" line and the lines about credits in personalizer and zack-d-studio.
 Every chosen clip gets a frame check for key or credit screens.
