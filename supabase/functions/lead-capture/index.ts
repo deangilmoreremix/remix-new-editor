@@ -30,7 +30,7 @@ import {
   isForwardableWebhook, isPrivateAddress, sanitizeData, looksAutomated, emailProblem, pageEmailProblem, verifyTurnstile, parseExtraDomains, emailKeyOf, emailDomain, domainAcceptsMail, isGuestOwner, needsHumanCheck, insertLeadRow, type DnsResolver, declaredEmailKeys, chatPreset, chatBody, leadAlertText, autoReplySettings, buildAutoReply, autoReplyReplyTo, sanitizeSource, attributionOf, savedWebhooks, savedNotifyEmails, uniqueEmails, isValidEmail, buildLeadEmail,
   isCallClip, leadConfigFor, hashKey, MAX_WEBHOOKS, MAX_ATTEMPTS, hostOf, deriveSigningSecret,
   savedEsp, leadContact, espRequests, espCheckRequest, encryptSecret, decryptSecret, ESP_PROVIDERS, deliverWebhook, keyResolver, type Delivery, type DeliverDeps, type HttpCall, type Json,
-  pageTakesLeads, pageRequiredProblem, isQuickResend, RESEND_WINDOW_MS,
+  pageTakesLeads, pageRequiredProblem, pageConsentProblem, isQuickResend, RESEND_WINDOW_MS,
 } from "./logic.ts";
 export { isForwardableWebhook, savedWebhooks, isCallClip, leadConfigFor };
 
@@ -351,6 +351,7 @@ Deno.serve(async (req: Request) => {
     }
     // An editable-design page keeps its forms inside the design; only the old template pages can switch their form off.
     if (!pageTakesLeads(pageRow.config as Json | null)) return json(req, { ok: false, error: "This page has no form" }, 400);
+    if (pageConsentProblem(pageRow.config as Json | null, body.consent)) return json(req, { ok: false, error: pageConsentProblem(pageRow.config as Json | null, body.consent), code: "CONSENT" }, 400);
     const requiredIssue = pageRequiredProblem(leadData, pageRow.config as Json | null, body.kind);
     if (requiredIssue) return json(req, { ok: false, error: requiredIssue }, 400);
     // The same kinds as the timeline: Lead Generator = lead-form, List Builder = list-builder, Personalizer = personalizer.

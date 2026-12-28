@@ -776,6 +776,16 @@ export function pageTakesLeads(config: Json | null | undefined): boolean {
 
 
 /**
+ * A page that shows a consent notice takes a lead only when the visitor ticked it. Backward compatible: the check refuses only an explicit
+ * `consent: false`; a submission with no `consent` at all (an older cached client, a non-form sender) is still accepted. Returns a message or "".
+ */
+export function pageConsentProblem(config: Json | null | undefined, consent: unknown): string {
+  if (consent !== false) return "";
+  const notice = String(((config?.consent ?? null) as Json | null)?.notice ?? "").trim();
+  return notice ? "Please accept the consent notice to continue." : "";
+}
+
+/**
  * Server-side "required" check for the page's own lead form (the browser checks too, but a script can skip the browser). The editable pages keep their
  * forms inside the design (props.formFields: { key, label, required, showIf }); an answer is keyed by its label upper-cased (see leadFieldTokens).
  * The submission is matched to the form it shares most answers with; that form's unconditional required boxes must all be filled in. A submission

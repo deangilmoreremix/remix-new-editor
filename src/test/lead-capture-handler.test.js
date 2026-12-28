@@ -89,6 +89,15 @@ describe('lead-capture page branch (handler level)', () => {
     expect(state.leads[0]).toMatchObject({ clerk_user_id: 'user_A', project_id: 'pageAAAA01', kind: 'lead-form', data: GOOD });
     expect(state.leads[0].source.contactId).toBe('cSunshine1');
   });
+  it('consent: a page with a consent notice refuses consent:false, accepts true and an old client that sends none; a page without a notice ignores it', async () => {
+    state.pages[0].config = { editor: editor(), consent: { notice: 'I agree to be contacted.' } };
+    const no = await send({ pageId: 'pageAAAA01', data: GOOD, consent: false });
+    expect(no.status).toBe(400); expect(no.body).toMatchObject({ ok: false, code: 'CONSENT' }); expect(state.leads).toHaveLength(0);
+    expect((await send({ pageId: 'pageAAAA01', data: GOOD, consent: true })).status).toBe(200);
+    expect((await send({ pageId: 'pageAAAA01', data: { ...GOOD, 'YOUR EMAIL': 'old@client.test' } })).status).toBe(200);   // no consent field: still accepted
+    expect(state.leads).toHaveLength(2);
+    expect((await send({ pageId: 'pageBBBB01', data: GOOD, consent: false })).status).toBe(200);   // page B has no notice
+  });
   it('a lead on page B belongs to B, never to A (two owners stay isolated)', async () => {
     await send({ pageId: 'pageAAAA01', data: GOOD });
     await send({ pageId: 'pageBBBB01', data: { ...GOOD, 'YOUR EMAIL': 'omar@dune.test' } });
