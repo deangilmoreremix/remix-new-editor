@@ -659,7 +659,9 @@ export function CinemaStudio() {
     modelBtn.dataset.help = 'model';
     modelBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
     modelBtn.className = 'flex items-center gap-1.5 md:gap-2.5 px-3 md:px-4 py-2 md:py-2.5 bg-white/5 hover:bg-white/10 rounded-xl md:rounded-2xl transition-all border border-white/5 group whitespace-nowrap';
+    let syncAdvancedControls = () => {}; // assigned once the Advanced panel exists
     const updateModelBtn = () => {
+        syncAdvancedControls(); // every model / mode switch lands here
         const m = (currentSettings.referenceUrl ? i2vModels : t2vModels).find(x => x.id === currentSettings.model)
             || t2vModels.find(x => x.id === currentSettings.model)
             || t2vModels[0];
@@ -1212,9 +1214,15 @@ export function CinemaStudio() {
     advancedControlsContainer.className = 'flex flex-col gap-4';
     advancedCard.appendChild(advancedControlsContainer);
 
-    const isI2V = !!currentSettings.referenceUrl;
+    const currentControlsModel = () => {
+      const id = currentSettings.model;
+      const model = currentSettings.referenceUrl
+        ? getI2VModelById(id) || getVideoModelById(id)
+        : getVideoModelById(id) || getI2VModelById(id);
+      return getExtendedModel(model || { id, inputs: {} });
+    };
     const dynamicControls = createAdvancedControls({
-      model: getExtendedModel(isI2V ? getI2VModelById(currentSettings.model) : getVideoModelById(currentSettings.model)),
+      model: currentControlsModel(),
       state: {},
       container: advancedControlsContainer,
       exclude: new Set(['style', 'batch_count', 'prompt']),
@@ -1229,6 +1237,14 @@ export function CinemaStudio() {
         if (key === 'seed') currentSettings.seed = value;
       }
     });
+    syncAdvancedControls = () => {
+      const previous = dynamicControls.state.modelId;
+      dynamicControls.update(currentControlsModel());
+      if (dynamicControls.state.modelId !== previous) {
+        currentSettings.negativePrompt = '';
+        currentSettings.seed = undefined;
+      }
+    };
     container.appendChild(advancedPanel);
 
     const toggleAdvanced = () => {
@@ -1610,6 +1626,7 @@ export function CinemaStudio() {
         try {
             // Advanced settings (negative prompt, seed, …). This was referenced
             // below but never defined, so every successful render threw.
+            syncAdvancedControls();
             const dynamicPayload = dynamicControls ? dynamicControls.getPayload({}) : {};
             if (outputMode === 'image') {
                 // Still-image render (upstream Cinema behaviour): 1K/2K/4K.

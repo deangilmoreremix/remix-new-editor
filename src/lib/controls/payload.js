@@ -2,7 +2,8 @@
 // Build API payload from ValidatedState and model schema.
 
 export function buildApiPayload(state, model, exclude = new Set()) {
-  const payload = { model: model.id };
+  // No `model` field: the studio's current selection is the only source of it.
+  const payload = {};
   const inputs = model.inputs || {};
 
   for (const [inputName, inputDef] of Object.entries(inputs)) {
