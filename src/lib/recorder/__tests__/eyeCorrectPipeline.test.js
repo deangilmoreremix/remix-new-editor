@@ -132,23 +132,23 @@ describe('pipeline', () => {
   });
 });
 
-describe('shared landmarker (the studio\'s one face task)', () => {
+describe('one-face landmarker (the adjustment\'s own task, same model file)', () => {
   const fakeVision = () => {
-    const calls = { stamps: [], closed: 0, held: 0, released: 0, deferred: false };
+    const calls = { stamps: [], closed: 0, held: 0, released: 0, deferred: false, kinds: [], closedKinds: [] };
     const task = { detectForVideo: (_v, ts) => { calls.stamps.push(ts); return { faceLandmarks: [makeFace()], faceBlendshapes: [] }; } };
     let ts = -1; let idle = Infinity;
     return {
       calls, setIdle: (v) => { idle = v; },
       vision: {
-        hold: () => { calls.held += 1; let done = false; return () => { if (!done) { done = true; calls.released += 1; } }; },
-        get: async () => task,
+        hold: (k, m) => { calls.held += 1; calls.kinds.push(`${k}:${m}`); let done = false; return () => { if (!done) { done = true; calls.released += 1; } }; },
+        get: async (k, o) => { calls.kinds.push(`get ${k}:${o?.mode}`); return task; },
         stamp: (_k, _m, t) => { ts = Math.max(Math.round(t), ts + 1); return ts; },
         idleFor: () => idle,
-        close: () => { calls.closed += 1; },
+        close: (k, m) => { calls.closed += 1; calls.closedKinds.push(`${k}:${m}`); },
       },
     };
   };
-  it('takes part in the loader\'s task, never creates its own, and closes it at the last release when the coach is not using it', async () => {
+  it('asks the loader for the ONE-face task (kind face1), never the coach\'s four-face task, and closes only its own at the last release', async () => {
     const f = fakeVision();
     const a = await acquireFaceLandmarker({ vision: f.vision });
     const b = await acquireFaceLandmarker({ vision: f.vision });
@@ -162,13 +162,16 @@ describe('shared landmarker (the studio\'s one face task)', () => {
     expect(f.calls.released).toBe(2);
     expect(f.calls.closed).toBeGreaterThan(0);
     expect(b.detect({}, 200)).toBeNull(); // nothing after release
+    expect(f.calls.kinds.every((k) => /face1:VIDEO$/.test(k))).toBe(true);
+    expect(f.calls.kinds).toContain('get face1:VIDEO');
+    expect(f.calls.closedKinds.every((k) => k === 'face1:VIDEO')).toBe(true);
   });
-  it('leaves the task running when the live coach used it a moment ago', async () => {
+  it('closes its own task on release even when the live coach used the four-face task a moment ago', async () => {
     const f = fakeVision();
     const a = await acquireFaceLandmarker({ vision: f.vision });
-    f.setIdle(100);
+    f.setIdle(100); // the coach is busy, on its own task
     a.release();
-    expect(f.calls.closed).toBe(0);
+    expect(f.calls.closedKinds).toEqual(['face1:VIDEO']);
   });
   it('timestamps always grow, no face is reported as no landmarks, and a failed load releases its hold', async () => {
     const f = fakeVision();

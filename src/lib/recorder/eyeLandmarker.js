@@ -1,14 +1,16 @@
 // src/lib/recorder/eyeLandmarker.js
 //
-// The recorder's face tracking for the experimental eye adjustment. It does NOT start a second engine: it takes part in the
-// studio's one Face Landmarker (MediaPipe, `vision/loader.js`, VIDEO mode, the cached and size-checked model, the bundled
-// WebAssembly), the same task the live coach and the eye-contact coach use. The task is started here only when the feature is
-// switched on, a hold keeps it open while the adjustment uses it, and it is closed at the last release when nobody else
-// (the coach) has been using it. It runs on the device (CPU/WebAssembly); nothing is uploaded.
+// The recorder's face tracking for the experimental eye adjustment. It uses the studio's loader (`vision/loader.js`: the same
+// cached, size-checked model file and the bundled WebAssembly, so no second download and no new dependency) but its OWN
+// one-face VIDEO task (kind `face1`, numFaces 1). A task made for several faces re-detects every frame, which read a weak
+// look-away about a third smaller and cost more per frame; with one face it tracks from the previous landmarks. The live coach
+// keeps its four-face task (`face`, it counts people), so the two never share an instance: when only the adjustment is on, only
+// the one-face task runs; when both are on, two tasks run (one per user). The task is started here only when the feature is
+// switched on, a hold keeps it open while the adjustment uses it, and it is closed at the last release. It runs on the device
+// (CPU/WebAssembly); nothing is uploaded.
 
-const FACE = 'face';
+const FACE = 'face1';
 const MODE = 'VIDEO';
-const COACH_IDLE_MS = 1500; // the coach looks about 8 times a second; if nobody has looked for this long, nobody is using the task
 
 let users = 0;
 
@@ -41,7 +43,7 @@ export async function acquireFaceLandmarker(deps = {}) {
       stats.lastMs = performance.now() - t0; stats.totalMs += stats.lastMs; stats.count += 1;
       const faces = result?.faceLandmarks || [];
       if (!faces.length) return { landmarks: null, blendshapes: null };
-      // The task may follow several faces (the coach counts them); the adjustment edits the biggest one only.
+      // The task follows one face; if a result ever holds more, the adjustment edits the biggest one only.
       let at = 0;
       for (let i = 1; i < faces.length; i += 1) if (spread(faces[i]) > spread(faces[at])) at = i;
       return { landmarks: faces[at].map((p) => ({ x: p.x, y: p.y, z: p.z })), blendshapes: result.faceBlendshapes?.[at] || null };
@@ -51,12 +53,12 @@ export async function acquireFaceLandmarker(deps = {}) {
       released = true;
       users -= 1;
       release();
-      // Free the task when this was the last user and the coach is not using it; a coach that is running keeps it, and a
-      // close the coach asked for while this held it has already happened at the release above.
-      if (vision.idleFor(FACE, MODE) > COACH_IDLE_MS) vision.close(FACE, MODE);
+      // Free the task at the last release: close() waits while another adjustment still holds it. The coach's own task
+      // (`face`) is a different one and is not touched.
+      vision.close(FACE, MODE);
     },
   };
 }
 
-/** For tests: how many adjustment users the shared task has. */
+/** For tests: how many adjustment users the one-face task has. */
 export const faceLandmarkerUsers = () => users;

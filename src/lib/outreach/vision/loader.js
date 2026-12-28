@@ -17,6 +17,7 @@ const defaultRuntime = () => import('../../freeImageEdit/ai/mediapipeRuntime.js'
 export function taskOptions(kind, bytes, mode) {
   const base = { baseOptions: { modelAssetBuffer: bytes, delegate: 'CPU' }, runningMode: mode };
   switch (kind) {
+    case 'face1': return { ...base, numFaces: 1, minFaceDetectionConfidence: 0.4, minFacePresenceConfidence: 0.4, minTrackingConfidence: 0.4, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true };
     case 'face': return { ...base, numFaces: 4, minFaceDetectionConfidence: 0.4, minFacePresenceConfidence: 0.4, minTrackingConfidence: 0.4, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true };
     case 'gesture': return { ...base, numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 };
     case 'pose': return { ...base, numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.4 };
@@ -24,15 +25,19 @@ export function taskOptions(kind, bytes, mode) {
   }
 }
 
-const CLASS = { face: 'FaceLandmarker', gesture: 'GestureRecognizer', pose: 'PoseLandmarker' };
+const CLASS = { face: 'FaceLandmarker', face1: 'FaceLandmarker', gesture: 'GestureRecognizer', pose: 'PoseLandmarker' };
+// `face1` is the face task for ONE face (numFaces 1), used by the eye adjustment. With more than one face the library
+// re-detects on every frame; with one it tracks from the previous landmarks, which reads gaze steadier and costs less per frame.
+// It is a separate running task but the same model file (one download, one cache entry) and the same bundled engine.
+const MODEL_OF = { face1: 'face' };
 
 const pts = (list) => (Array.isArray(list) ? list.map((p) => ({ x: p.x, y: p.y, z: p.z ?? 0, v: p.visibility })) : []);
 const sideOf = (h) => (Array.isArray(h) && h[0] ? { side: h[0].categoryName || h[0].displayName || null, score: h[0].score ?? null } : { side: null, score: null });
 
 /** Library result → plain data. Anything missing becomes an empty list, never an error. */
 export function normalise(kind, r) {
-  if (!r) return kind === 'pose' ? { poses: [] } : kind === 'face' ? { faces: [] } : { hands: [] };
-  if (kind === 'face') {
+  if (!r) return kind === 'pose' ? { poses: [] } : kind === 'face' || kind === 'face1' ? { faces: [] } : { hands: [] };
+  if (kind === 'face' || kind === 'face1') {
     const faces = (r.faceLandmarks || []).map((lm, i) => {
       const blend = {};
       for (const c of r.faceBlendshapes?.[i]?.categories || []) blend[c.categoryName] = c.score;
@@ -78,7 +83,7 @@ export function createVisionLoader({ runtime = defaultRuntime, fetchBytes = fetc
     const key = `${kind}:${mode}`;
     deferred.delete(key); // asked for again: a close that was waiting for the last release no longer applies
     if (tasks.has(key)) return tasks.get(key);
-    const model = models[kind];
+    const model = models[MODEL_OF[kind] || kind];
     if (!model) return Promise.reject(new Error(`Unknown vision task: ${kind}`));
     const p = (async () => {
       const [{ vision, fileset }, bytes] = await Promise.all([
