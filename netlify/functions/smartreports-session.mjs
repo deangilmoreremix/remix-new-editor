@@ -9,6 +9,7 @@
 //
 // Environment: SMARTREPORTS_SSO_SECRET (>= 32 chars, same as Beam secret),
 // SMARTREPORTS_URL (https origin of the Beam pod, e.g. the smartreports stub).
+import { randomBytes } from 'node:crypto';
 import { verifyClerkToken } from './_shared/clerkAuth.js';
 import { MIN_SECRET_LENGTH, SSO_AUDIENCE, TOKEN_TTL_SECONDS, signToken } from './_shared/ssoToken.mjs';
 import { pushUserKey } from './_shared/keyPush.mjs';
@@ -34,7 +35,7 @@ function smartreportsOrigin(env = process.env) {
   }
 }
 
-export default async function handler(event) {
+export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: { ...cors, 'Content-Length': '0' }, body: '' };
   }
