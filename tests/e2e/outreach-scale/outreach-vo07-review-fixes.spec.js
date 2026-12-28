@@ -62,7 +62,7 @@ test.describe('Video Outreach: VO-07 review fixes (synthetic media)', () => {
       await context.route('https://audio.standin.test/**', (route) => route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'audio/mpeg' }, body: fs.readFileSync(music) }));
       // Make the browser's audio decoder fail while window.__failScan is set (the silence scan decodes the recording's audio).
       await page.evaluate(() => {
-        window.__failScan = false; window.__decodes = 0;
+        window.__failScan = true; window.__decodes = 0; // failing from the start: the preview's first scan fails too
         const orig = OfflineAudioContext.prototype.decodeAudioData;
         OfflineAudioContext.prototype.decodeAudioData = function patched(...a) { window.__decodes += 1; return window.__failScan ? Promise.reject(new Error('injected decode failure')) : orig.apply(this, a); };
       });
@@ -86,12 +86,14 @@ test.describe('Video Outreach: VO-07 review fixes (synthetic media)', () => {
       check('the project has both ends trimmed (3 s to 9 s of 12 s), music and ducking on, and no captions', d0.edit.trimStart === 3 && d0.edit.trimEnd === 9 && d0.edit.audio.duck.on && (d0.captions?.lines || []).length === 0, JSON.stringify({ t: [d0.edit.trimStart, d0.edit.trimEnd], duck: d0.edit.audio.duck }));
 
       // A: the scan fails. The export says so and the music stays at full level.
-      await page.evaluate(() => { window.__failScan = true; });
       const A = await doExport('A-scan-fails');
       check('fix 4: the export says ducking was unavailable (not silently dropped)', /Ducking is unavailable/.test(A.message), A.message);
       const decodesAfterA = await page.evaluate(() => window.__decodes);
       // B: the decoder works again. The failure was not remembered: the scan runs again and the music ducks.
       await page.evaluate(() => { window.__failScan = false; });
+      await sel('[data-tools-tab="audio"]').click(); await page.waitForTimeout(500);
+      // a change that cannot alter the level in the windows measured below (a 0.1 s fade at the very end), so that Apply is offered again
+      await page.evaluate(() => { const el = document.querySelector('[data-music-fadeout]'); el.value = '0.1'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); await page.waitForTimeout(500);
       const B = await doExport('B-scan-works-continuous-speech-trimmed');
       const decodesAfterB = await page.evaluate(() => window.__decodes);
       check('fix 4: after a failure the scan is tried again (not cached as "no speech")', decodesAfterB > decodesAfterA, JSON.stringify({ decodesAfterA, decodesAfterB }));
