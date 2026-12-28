@@ -107,3 +107,19 @@ describe('image editing tools', () => {
     expect(btn('compare').hidden).toBe(false);
   });
 });
+
+describe('an edit that is no longer wanted', () => {
+  it('does not start its work after the picture has moved on', async () => {
+    let loaded;
+    const removeBackground = vi.fn();
+    const s = createImageStage({ url: 'https://x.test/a.jpg' });
+    document.body.appendChild(s.el);
+    const e = attachImageEdits(s, { toast: vi.fn(), deps: { loadBlob: () => new Promise((r) => { loaded = r; }), removeBackground } });
+    s.el.querySelector('[data-edit="remove-bg"]').click();
+    e.destroy();
+    loaded(new Blob(['x']));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(removeBackground).not.toHaveBeenCalled();
+    s.destroy();
+  });
+});

@@ -21,7 +21,7 @@ const button = (tool, label, title) => {
 };
 
 export function createImageStage({ url, alt = '' } = {}) {
-  const state = { url, view: { ...VIEW_DEFAULTS }, picture: normalizePicture(), panel: '' };
+  const state = { url, native: false, view: { ...VIEW_DEFAULTS }, picture: normalizePicture(), panel: '' };
   const root = el('div', 'ims');
   root.tabIndex = -1;
 
@@ -56,22 +56,25 @@ export function createImageStage({ url, alt = '' } = {}) {
   function paint() {
     img.style.transform = buildTransform(state.view, box());
     img.style.filter = buildFilter(state.picture);
-    img.style.objectFit = state.view.fit;
+    // A picture smaller than the frame is shown at its own size by not fitting it at all.
+    img.style.objectFit = state.native ? 'none' : state.view.fit;
     frame.classList.toggle('is-zoomed', state.view.zoom > 1);
     root.dispatchEvent(new CustomEvent('ims:paint'));
   }
   const setView = (over) => {
+    if ('zoom' in over || 'fit' in over) state.native = false;
     const v = { ...state.view, ...over };
     state.view = { ...v, ...clampPan(v.panX, v.panY, v.zoom, box()) };
     paint();
   };
   const setUrl = (next) => {
     state.url = next;
+    state.native = false;
     missing.hidden = true;
     img.src = next;
     root.dispatchEvent(new CustomEvent('ims:change', { detail: next }));
   };
-  const reset = () => { state.view = { ...VIEW_DEFAULTS }; state.picture = normalizePicture(); showPanel(''); paint(); };
+  const reset = () => { state.native = false; state.view = { ...VIEW_DEFAULTS }; state.picture = normalizePicture(); showPanel(''); paint(); };
 
   function infoRows() {
     let host = '';
@@ -136,8 +139,14 @@ export function createImageStage({ url, alt = '' } = {}) {
     fullscreen: () => setFullscreen(!isFullscreen()),
     'zoom-in': () => setView({ zoom: nextZoomStep(state.view.zoom, 1) }),
     'zoom-out': () => setView({ zoom: nextZoomStep(state.view.zoom, -1) }),
-    fit: () => { state.view = { ...VIEW_DEFAULTS }; paint(); },
-    actual: () => { const z = actualSizeZoom(img.naturalWidth, img.naturalHeight, box()); if (z) setView({ zoom: z }); },
+    fit: () => { state.native = false; state.view = { ...VIEW_DEFAULTS }; paint(); },
+    actual: () => {
+      const { width, height } = box();
+      const { naturalWidth: w, naturalHeight: h } = img;
+      if (w && h && w <= width && h <= height) { state.view = { ...VIEW_DEFAULTS }; state.native = true; paint(); return; }
+      const z = actualSizeZoom(w, h, box());
+      if (z) setView({ zoom: z });
+    },
     'rotate-left': () => setView({ rotate: (state.view.rotate + 270) % 360 }),
     'rotate-right': () => setView({ rotate: (state.view.rotate + 90) % 360 }),
     flip: () => setView({ flipH: !state.view.flipH }),

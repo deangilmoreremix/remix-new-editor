@@ -68,3 +68,18 @@ describe('image stage', () => {
     expect(img().getAttribute('src')).toBe('https://x.test/b.jpg');
   });
 });
+
+describe('actual size', () => {
+  it('shows a picture smaller than the frame at its own size, until Fit', () => {
+    const s = createImageStage({ url: 'https://x.test/small.jpg' });
+    document.body.appendChild(s.el);
+    const frame = s.el.querySelector('.ims-frame');
+    Object.defineProperties(frame, { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(s.img, { naturalWidth: { value: 200 }, naturalHeight: { value: 100 } });
+    s.el.querySelector('[data-tool="actual"]').click();
+    expect(s.img.style.objectFit).toBe('none');
+    s.el.querySelector('[data-tool="fit"]').click();
+    expect(s.img.style.objectFit).toBe('contain');
+    s.destroy();
+  });
+});

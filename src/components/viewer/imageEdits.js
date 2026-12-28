@@ -83,6 +83,8 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     let message = UNREADABLE;
     try {
       const picture = await d.loadBlob(url);
+      // The viewer may have moved on while the picture loaded: do not queue work nobody will see.
+      if (mine !== generation) return;
       message = failed(what);
       const out = await work(picture);
       if (mine === generation) apply(out, options);
