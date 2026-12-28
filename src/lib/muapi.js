@@ -91,6 +91,8 @@ const STATIC_OUTPUT_PATTERNS = [
   '/static/demo/',
 ];
 
+const DEFAULT_MINIMAX_VOICE = 'Friendly_Person';
+
 class OutputIntegrityError extends Error {
   constructor(reason, url) {
     super(`Output integrity check failed: ${reason}`);
@@ -615,7 +617,7 @@ export class MuapiClient {
         }
     }
 
-    async pollForResult(requestId, maxAttempts = 60, baseInterval = 2000, signal) {
+    async pollForResult(requestId, maxAttempts = 60, baseInterval = 2000, signal, until) {
         // Use exponential backoff with jitter for polling
         const getInterval = (attempt) => {
             const exponentialDelay = Math.min(baseInterval * Math.pow(1.5, attempt - 1), 30000); // Cap at 30s
@@ -711,6 +713,9 @@ export class MuapiClient {
                 // Failed jobs carry an `error` field; report them (terminally)
                 // before validateResponse turns that into a retryable API error.
                 if (status !== 'failed' && status !== 'error') this.validateResponse(data, 'poll');
+
+                // A caller waiting for a half-way result (e.g. a phrase to read) takes it here.
+                if (status !== 'failed' && status !== 'error' && until?.(data)) return data;
 
                 if (status === 'completed' || status === 'succeeded' || status === 'success') {
                     return data;
@@ -1402,8 +1407,9 @@ export class MuapiClient {
         // Everything else the model declares (lyrics, voice_id, speakers, …).
         for (const [key, schema] of Object.entries(modelInfo?.inputs || {})) {
             // `model` in a schema is the provider's own version (Suno V5), not our id.
+            // A user's pick arrives as `model_version`.
             if (key === 'model') {
-                finalPayload.model = schema.default ?? schema.enum?.[0];
+                finalPayload.model = params.model_version || (schema.default ?? schema.enum?.[0]);
                 continue;
             }
             let value = params[key];
@@ -1415,6 +1421,17 @@ export class MuapiClient {
                 value = value.split(',').map((item) => item.trim()).filter(Boolean);
             }
             finalPayload[key] = value;
+        }
+
+        // MiniMax speech takes `voice_id` (required), not `voice`.
+        if (String(params.model).startsWith('minimax-speech')) {
+            finalPayload.voice_id = params.voice_id || params.voice || DEFAULT_MINIMAX_VOICE;
+            delete finalPayload.voice;
+        }
+        // Some models only accept a duration inside a range (MMAudio: 1-30).
+        const range = modelInfo?.inputs?.duration;
+        if (range?.maxValue !== undefined && finalPayload.duration !== undefined) {
+            finalPayload.duration = Math.round(Math.min(range.maxValue, Math.max(range.minValue ?? 1, finalPayload.duration)));
         }
 
         try {
@@ -1443,7 +1460,10 @@ export class MuapiClient {
              if (requestId) params?.onRequestId?.(requestId);
              if (!requestId) return submitData;
 
-             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal);
+             // Suno voice cloning stops half-way: it returns a phrase to read aloud.
+             const until = params.model === 'suno-voice-clone' ? (data) => Boolean(data.phrase || data.output?.phrase) : undefined;
+             const result = await this.pollForResult(requestId, 120, 2000, effectiveSignal, until);
+             if (until) return { ...result, requestId, phrase: result.phrase || result.output?.phrase };
              const audioUrl = result.outputs?.[0] || result.url || result.output?.url;
              analytics.trackGenerationComplete(params.model, 'audio', true);
              return { ...result, url: audioUrl };
@@ -1452,6 +1472,31 @@ export class MuapiClient {
              analytics.trackGenerationError(params.model, 'audio', error);
              throw error;
          }
+     }
+
+     /** Stage 2 of Suno voice cloning: send a recording of the returned phrase, get a voice_id. */
+     async confirmSunoVoiceClone(requestId, audioUrl, signal) {
+        this._requireMuapiKey();
+        await acquireRateLimitToken();
+        const response = await fetch(this.proxyUrl, {
+            method: 'POST',
+            headers: this._getMuapiHeaders(),
+            body: JSON.stringify({
+                endpoint: `suno-voice-clone/${requestId}/confirm`,
+                params: { audio_url: audioUrl },
+                generationType: 'audio',
+                studioType: 'audio'
+            }),
+            signal
+        });
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 200)}`);
+        }
+        const voiceId = (data) => data.voice_id || data.output?.voice_id;
+        const result = await this.pollForResult(requestId, 120, 2000, signal, (data) => Boolean(voiceId(data)));
+        if (!voiceId(result)) throw new Error('MuAPI finished without returning a voice ID.');
+        return voiceId(result);
      }
 
      async generateMusic(params, signal) {
@@ -1469,6 +1514,7 @@ export class MuapiClient {
         if (params.style) finalPayload.style = params.style;
         if (params.audio_url) finalPayload.audio_url = params.audio_url;
         if (params.instrumental !== undefined) finalPayload.instrumental = params.instrumental;
+        if (params.custom_mode !== undefined) finalPayload.custom_mode = params.custom_mode;
 
         // Multimodal references (Phase 0)
         if (params.reference_images?.length) finalPayload.reference_images = params.reference_images;

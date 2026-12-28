@@ -705,10 +705,10 @@ Generate music, speech and sound effects.
 | Feature | What it does |
 |---|---|
 | Model selector | Click the model button at the top of the page to open the model picker. Tabs group models into Speech, Music, SFX, Clone and Edit (All shows every model), the left rail filters by provider, and there is a search box. The default is the first model in the list… |
-| Prompt | The text for the model: a description of the music, or the actual words to speak for speech models. |
-| Style (music) | A dropdown with 'Select a style' plus Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient. Shown for music models and models flagged as supporting styles. |
+| Prompt | The text for the model: a description of the music, or the actual words to speak for speech models. Suno Create, Extend and Remix sing the Lyrics box word for word; leave it empty for an instrumental. They need a Style, and Extend and Remix also need an uploa… |
+| Style (music) | A text box with suggestions (Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient). Shown for Suno models that take a style. |
 | Duration | Buttons 15s, 30s, 60s and 120s (30s is the default). The value is sent for music and other non-speech models. |
-| Voice and Speed (speech) | For MiniMax speech models (type tts) you get a Voice list (Female 1, Male Qingse) and a Speed slider from 0.5x to 2.0x. Some speech models, such as ElevenLabs Turbo 2.5, show their own Speed setting in the model options instead. |
+| Voice and Speed (speech) | For MiniMax speech models (type tts) you get a Voice list of MiniMax system voices, plus a box for the ID of a voice you cloned, and a Speed slider from 0.5x to 2.0x. Some speech models, such as ElevenLabs Turbo 2.5, show their own Speed setting in the model… |
 | Model-specific controls | Newer models show their own options right under the prompt. ElevenLabs has 'Voice' (voice_daniel, voice_liam). Suno has 'Loop', 'Sound Tempo' and 'Sound Key', plus vocal gender and style weight. MiniMax Music has lyrics and an instrumental toggle. Gemini TTS… |
 | Audio upload and drag and drop | Models that need audio (for example Suno Add Vocals, Add Instrumental, Voice Cloning, Mashup) show an 'Upload audio track' area ('MP3, WAV, M4A up to 20MB'). Mashup shows up to 2 tracks. You can also use the attachment toolbar or drop an audio file anywhere o… |
 | Waveform player and Audio Editor | After generation you see a waveform with Play, Mute, Volume and 'Download Audio'. Below it the Audio Editor offers Trim and End sliders (percent), Fade In, Fade Out, Apply Edits and Reset. |
