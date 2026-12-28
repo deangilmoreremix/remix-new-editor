@@ -71,7 +71,7 @@ export function speechStart(silences = []) {
  * recording (muted, the greeting plays there), so words said inside it are not heard. null when the pause is long enough.
  */
 export function pauseWarning(seconds, start) {
-  if (!(start >= 0) || seconds <= start + 0.15) return null;
+  if (!Number.isFinite(start) || !(start >= 0) || seconds <= start + 0.15) return null;
   return `Your video's opening pause is ${start.toFixed(1)}s, but the longest greeting needs ${seconds.toFixed(1)}s: the first ${(seconds - start).toFixed(1)}s of what you say after the pause won't be heard on lip-synced videos. Re-record with a longer pause, or shorten the greeting.`;
 }
 

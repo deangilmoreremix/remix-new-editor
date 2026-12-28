@@ -13,6 +13,7 @@ import { soundCheckFor } from '../../lib/outreach/audioQuality.js';
 import { ensureVisionConsent } from '../../lib/outreach/vision/consent.js';
 import { buildGazeReport, samplesFromFrames, fmtTime, GAZE_PRESETS, loadGazeSettings, saveGazeSensitivity, prompterAdvice, STATE_LABEL } from '../../lib/outreach/gazeCoach.js';
 import { loadTeleprompter, saveTeleprompter } from '../../lib/recorder/teleprompter.js';
+import { createMouthSection } from './MouthCheckSection.js';
 
 /** Frames read for the eye check: more than the other checks, so blinks and line-by-line reading can be told apart. */
 export const EYE_SCAN_FPS = 6;
@@ -23,7 +24,9 @@ const TONE = { good: 'text-emerald-300', ok: 'text-amber-300', low: 'text-red-30
 const HEAD = { good: 'Good', ok: 'Could be better', low: 'Needs work' };
 const RANGE_WORD = { away: 'Looking away', down: 'Looking down', reading: 'Reading' };
 
-export function createEyeCheck({ el, button, getUrl, getDuration, scan, ask, rerender, seek, storage = globalThis.localStorage }) {
+export function createEyeCheck({ el, button, getUrl, getDuration, scan, ask, rerender, seek, storage = globalThis.localStorage, mouth = null }) {
+  // VO-09: "Greeting vs mouth" lives in this card (one panel, one face model). Off unless the studio passes `mouth`.
+  const mouthSection = mouth ? createMouthSection({ el, button, getUrl, ask, rerender, storage, ...mouth }) : null;
   let st = null; // { state:'working'|'done'|'error', url, frames?, step?, duration?, report?, message?, progress?, note? }
 
   const settings = () => loadGazeSettings(storage);
@@ -151,8 +154,9 @@ export function createEyeCheck({ el, button, getUrl, getDuration, scan, ask, rer
       row.append(el('span', '', 'Sensitivity'), sel, el('span', 'text-white/45', settings().calibration ? 'Using your calibration.' : 'Not calibrated (calibrate in the recorder).'));
       box.appendChild(row);
     }
+    if (mouthSection) box.appendChild(mouthSection.render());
     return box;
   }
 
-  return { render, run, recompute, state: () => st };
+  return { render, run, recompute, state: () => st, mouth: mouthSection };
 }

@@ -14,6 +14,7 @@
  * Builder) are never cleared by mistake.
  */
 import { resolveTokensInText } from '../../../components/personalize/tokenSchema.js';
+import { missingRequired } from './requiredValues.js';
 import { personalizedImageLook } from '../../personalization/imageStyle.js';
 import { getAddon, addonOptions } from './registry.js';
 import { ensureFormFont } from './addonOverlay.js';
@@ -454,6 +455,7 @@ const FULL_FRAME = new Set(['overlay-text-mask', 'overlay-background', 'overlay-
 export function buildOverlayElement(clip, ctx = {}) {
   const build = BUILDERS[clip.type];
   if (!build) return null;
+  if (missingRequired(clip, ctx.profile)) return null; // VO-09: e.g. the name card of a contact with no name
   const opts = addonOptions(clip);
   const el = build(opts, ctx, clip.id);
   el.classList.add('addon-overlay-clip');
