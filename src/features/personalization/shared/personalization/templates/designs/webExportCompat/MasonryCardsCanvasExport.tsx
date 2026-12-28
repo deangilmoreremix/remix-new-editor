@@ -273,16 +273,18 @@ function backgroundImage(env: PaintEnv, url: string): HTMLImageElement | null {
  * An outer `box-shadow`: the shape is cast with the canvas shadow (offset, blur = the CSS blur in device px: both are a Gaussian of sigma blur / 2) from a copy of
  * the shape drawn far outside the bitmap, and the box's own interior is cut out of the result (CSS does not paint a shadow under its box).
  */
-function paintOuterShadow(ctx: Ctx, box: LayoutBox, radius: number, sh: BoxShadowSpec, deviceScale: number): void {
+function paintOuterShadow(ctx: Ctx, box: LayoutBox, radius: number, sh: BoxShadowSpec, deviceScale: number, hardCut = true): void {
   const shape = shadowShape(box, radius, sh.spread)
   if (!(shape.width > 0) || !(shape.height > 0)) return
   const FAR = 40000
   ctx.save()
-  ctx.beginPath()
-  ctx.rect(-1e5, -1e5, 2e5, 2e5)
-  if (radius > 0) ctx.roundRect(box.left, box.top, box.width, box.height, radius)
-  else ctx.rect(box.left, box.top, box.width, box.height)
-  ctx.clip('evenodd')
+  if (hardCut) {
+    ctx.beginPath()
+    ctx.rect(-1e5, -1e5, 2e5, 2e5)
+    if (radius > 0) ctx.roundRect(box.left, box.top, box.width, box.height, radius)
+    else ctx.rect(box.left, box.top, box.width, box.height)
+    ctx.clip('evenodd')
+  }
   ctx.shadowColor = sh.color
   ctx.shadowBlur = canvasShadowBlur(sh.blur, deviceScale)
   ctx.shadowOffsetX = (sh.x + FAR) * deviceScale
@@ -458,7 +460,11 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
       const url = richEnabled ? parseBackgroundUrl(layer.image) : null
       if (url) paintUrlBackground(env, cs, layer, url, box, bw, bleed, radius, bgTileMode === 'old' || isCard ? null : { fl: floatBox(env, el), snap: (axis, v) => snapCoord(env, isCard, axis, v) })
       else if (richEnabled && !plainGradientLayer(layer)) paintGradientTiles(env, cs, layer, box, bw, bleed, radius)
-      else {
+      else if (richEnabled && tileTextureMode === 'blink' && (bw.top > 0 || bw.right > 0 || bw.bottom > 0 || bw.left > 0) && layer.repeat.trim() === 'repeat' && box.width > bw.left + bw.right && box.height > bw.top + bw.bottom
+        && drawTiledTexture(env, layer, { w: box.width - bw.left - bw.right, h: box.height - bw.top - bw.bottom }, 0, 0, box.left + bw.left, box.top + bw.top, box.width, box.height, bleed, { x, y, w, h, radius }, false)) {
+        // slice final43: a gradient is laid out on the padding box and REPEATS under the border (the default `background-repeat`): where the border's edge
+        // pixel is only partly covered, the opposite end of the gradient shows through, which the preview paints and a single clamped fill did not
+      } else {
         ctx.save()
         // a gradient is laid out on the padding box (the border box when there is no border)
         ctx.translate(box.left + bw.left, box.top + bw.top)
@@ -501,22 +507,53 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
       }
     }
   }
+  // Slice final43: `overflow: hidden` clips the children to the PADDING box (the border box minus the border, rounded corners radius - width) with an
+  // anti-aliased edge; the card's outer mask alone let a picture cover the border's inner anti-aliased line, and the preview shows the card background through it.
+  const clipsToPadding = richEnabled && isCard && cardPaddingClip && cs.overflowX !== 'visible' && (bw.top > 0 || bw.right > 0 || bw.bottom > 0 || bw.left > 0) && box.width > bw.left + bw.right && box.height > bw.top + bw.bottom && typeof document !== 'undefined'
+  let childEnv = env
+  let tmp: HTMLCanvasElement | null = null
+  if (clipsToPadding) {
+    tmp = document.createElement('canvas')
+    tmp.width = ctx.canvas.width
+    tmp.height = ctx.canvas.height
+    const tctx = tmp.getContext('2d')
+    if (tctx) { tctx.setTransform(ctx.getTransform()); childEnv = { ...env, ctx: tctx } } else tmp = null
+  }
   for (const node of Array.from(el.childNodes)) {
-    if (node.nodeType === Node.TEXT_NODE) paintText(env, node as Text, cs)
-    else if (node instanceof HTMLElement) paintElement(env, node, false)
+    if (node.nodeType === Node.TEXT_NODE) paintText(childEnv, node as Text, cs)
+    else if (node instanceof HTMLElement) paintElement(childEnv, node, false)
+  }
+  if (childEnv !== env && env.unsupported == null && childEnv.unsupported != null) env.unsupported = childEnv.unsupported
+  if (tmp && childEnv !== env) {
+    const tctx = childEnv.ctx
+    const r = shapeRadius
+    const corner = (rx: number, ry: number) => ({ x: Math.max(0, r - rx), y: Math.max(0, r - ry) })
+    tctx.globalCompositeOperation = 'destination-in'
+    tctx.fillStyle = '#000'
+    tctx.beginPath()
+    tctx.roundRect(box.left + bw.left, box.top + bw.top, box.width - bw.left - bw.right, box.height - bw.top - bw.bottom, [corner(bw.left, bw.top), corner(bw.right, bw.top), corner(bw.right, bw.bottom), corner(bw.left, bw.bottom)])
+    tctx.fill()
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(tmp, 0, 0)
+    ctx.restore()
   }
   ctx.restore()
 }
+
+/** Harness/test hook (slice final43): false = the card's children are not clipped to its padding box. */
+let cardPaddingClip = true
+export function setMasonryCardPaddingClip(on: boolean): void { cardPaddingClip = on }
 
 /** Harness/test hook (slice final43): 'old' = the final38 per-tile fills. */
 let tileTextureMode: 'blink' | 'old' = 'blink'
 export function setMasonryTileTextureMode(m: 'blink' | 'old'): void { tileTextureMode = m }
 
 /** A repeating gradient tile as one bilinear-sampled texture of its device size rounded up (see paintGradientTiles). false when it cannot be built. */
-function drawTiledTexture(env: PaintEnv, layer: BgLayerSpec, tile: { w: number; h: number }, tx0: number, ty0: number, ox: number, oy: number, aw: number, ah: number, bleed: number): boolean {
+function drawTiledTexture(env: PaintEnv, layer: BgLayerSpec, tile: { w: number; h: number }, tx0: number, ty0: number, ox: number, oy: number, aw: number, ah: number, bleed: number, area: { x: number; y: number; w: number; h: number; radius: number } | null = null, round = true): boolean {
   const { ctx } = env
-  const tw = Math.max(1, Math.round(tile.w))
-  const th = Math.max(1, Math.round(tile.h))
+  const tw = Math.max(1, round ? Math.round(tile.w) : tile.w)
+  const th = Math.max(1, round ? Math.round(tile.h) : tile.h)
   const S = env.scale
   const Dw = Math.max(1, Math.ceil(tw * S - 1e-6))
   const Dh = Math.max(1, Math.ceil(th * S - 1e-6))
@@ -533,12 +570,12 @@ function drawTiledTexture(env: PaintEnv, layer: BgLayerSpec, tile: { w: number; 
   tc.fillRect(0, 0, tw, th)
   const pat = ctx.createPattern(t, 'repeat')
   if (!pat) return false
-  pat.setTransform(new DOMMatrix().translate(ox + Math.round(tx0), oy + Math.round(ty0)).scale(tw / Dw, th / Dh))
+  pat.setTransform(new DOMMatrix().translate(ox + (round ? Math.round(tx0) : tx0), oy + (round ? Math.round(ty0) : ty0)).scale(tw / Dw, th / Dh))
   ctx.save()
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'low'
   ctx.fillStyle = pat
-  ctx.fillRect(ox - bleed, oy - bleed, aw + 2 * bleed, ah + 2 * bleed)
+  if (area) { roundedPath(ctx, area.x, area.y, area.w, area.h, area.radius); ctx.fill() } else ctx.fillRect(ox - bleed, oy - bleed, aw + 2 * bleed, ah + 2 * bleed)
   ctx.restore()
   return true
 }
@@ -624,15 +661,20 @@ function paintUrlBackground(env: PaintEnv, cs: CSSStyleDeclaration, layer: BgLay
   ctx.restore()
 }
 
+/** Harness/test hook (slice final43): false = the card shadow is cut out with a hard canvas clip. */
+let cardShadowAaCut = true
+export function setMasonryCardShadowAaCut(on: boolean): void { cardShadowAaCut = on }
+
 /** The card's own outer box-shadows, cast on the main bitmap (outside the card's mask) under the stage and card transform. */
 function paintCardShadows(ctx: Ctx, el: HTMLElement, placement: ReturnType<typeof cardPlacement>, k: number, scale: number, clip: ClipShape | null = null): void {
   const cs = getComputedStyle(el)
   const shadows = (parseBoxShadows(cs.boxShadow) ?? []).filter((sh) => !sh.inset)
   if (!shadows.length) return
-  // with a clip-path the shadow is cast on its own bitmap and masked by the shape
+  // Slice final43: the shadow is cast on its own bitmap and the card's box is cut out with an ANTI-ALIASED fill (a canvas clip is not anti-aliased: the pixel
+  // on the card's edge got all or none of the shadow, Blink clips it out with coverage); with a clip-path the same bitmap is masked by the shape
   let target = ctx
   let tmp: HTMLCanvasElement | null = null
-  if (clip) {
+  if (clip || cardShadowAaCut) {
     tmp = document.createElement('canvas')
     tmp.width = ctx.canvas.width
     tmp.height = ctx.canvas.height
@@ -640,13 +682,20 @@ function paintCardShadows(ctx: Ctx, el: HTMLElement, placement: ReturnType<typeo
     if (!t) return
     target = t
   }
+  const aaCut = !!tmp && cardShadowAaCut
   target.save()
   target.scale(k, k)
   target.translate(placement.cx, placement.cy)
   target.scale(scale, scale)
   target.translate(-placement.cx, -placement.cy)
   const radius = clampRadius(parseRadius(cs.borderRadius), placement.box.width, placement.box.height)
-  for (let i = shadows.length - 1; i >= 0; i--) paintOuterShadow(target, placement.box, radius, shadows[i], scale * k)
+  for (let i = shadows.length - 1; i >= 0; i--) paintOuterShadow(target, placement.box, radius, shadows[i], scale * k, !aaCut)
+  if (aaCut) {
+    target.globalCompositeOperation = 'destination-out'
+    target.fillStyle = '#000'
+    roundedPath(target, placement.box.left, placement.box.top, placement.box.width, placement.box.height, radius)
+    target.fill()
+  }
   if (clip && tmp) {
     target.globalCompositeOperation = 'destination-in'
     target.fillStyle = '#000'
