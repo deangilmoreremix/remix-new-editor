@@ -11,6 +11,15 @@ import { landingLink } from './landingPage.js';
 
 const https = (u) => (/^https:\/\/\S+$/i.test(String(u || '')) ? String(u) : '');
 
+/**
+ * The picture for the page's cover (and so its share preview): the prospect's still thumbnail, never the animated GIF (chat and social
+ * previews do not animate it and some reject it). '' when only a GIF was made, so the page keeps its own cover.
+ */
+export function posterFor(link) {
+  const isGif = (u) => /\.gif(\?|#|$)/i.test(u);
+  return [link?.stillUrl, link?.thumbnailUrl].map(https).find((u) => u && !isGif(u)) || '';
+}
+
 /** What the prospect's page is built from: their research, plus the typed name when you changed it. */
 function withOverrides(profile, record) {
   const p = JSON.parse(JSON.stringify(profile || {}));

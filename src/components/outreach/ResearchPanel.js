@@ -25,7 +25,7 @@ import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/researc
 import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, removeBrandProfile, brandOverridesFrom } from '../../lib/outreach/research/brand.js';
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
 import { campaignReview, exceptionsCsv } from '../../lib/outreach/research/review.js';
-import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../lib/outreach/prospectPage.js';
+import { buildProspectPage, prospectPageEntry, prospectPageLink, posterFor } from '../../lib/outreach/prospectPage.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { createApprovedVarsCard } from './ApprovedVarsCard.js';
@@ -118,7 +118,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       note('A draft Video Page with their own video, built only from what was found about them and the pictures you chose. It is not published until you publish it in Video Pages.');
       const make = button('Make a page draft', { small: true }); make.setAttribute('data-outreach-prospect-page-make', '');
       make.addEventListener('click', async () => {
-        const built = buildProspectPage({ profile: p, record: r, campaignUrl: draft().campaign?.url, logo: approvedLogoFor(c), posterUrl: (draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))?.thumbnailUrl });
+        const built = buildProspectPage({ profile: p, record: r, campaignUrl: draft().campaign?.url, logo: approvedLogoFor(c), posterUrl: posterFor((draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))) });
         if (!built.ok) { state.message = built.reason; rerender(); return; }
         make.disabled = true; state.message = 'Making the page draft…'; rerender();
         try {
