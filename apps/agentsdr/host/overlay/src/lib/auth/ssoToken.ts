@@ -76,3 +76,12 @@ export function consumeTokenId(jti: string, expSeconds: number, nowMs: number = 
   used.set(jti, expSeconds);
   return true;
 }
+
+/**
+ * go.smartvid.app and smartvid.app have separate Clerk instances, so one customer arrives with two account ids and one
+ * verified email: both open the same workspace. A second account from the same site is refused. `linkedIssuers` holds the
+ * `iss` of each account already linked to the user (null for links made before it was recorded).
+ */
+export function mayLinkAccount(linkedIssuers: (string | null)[], issuer: string): boolean {
+  return !linkedIssuers.includes(issuer);
+}

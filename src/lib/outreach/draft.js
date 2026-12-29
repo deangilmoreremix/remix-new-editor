@@ -243,7 +243,7 @@ function pageOf(saved) {
 }
 
 export function saveDraft(draft, storage = globalThis.localStorage) {
-  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage full or blocked: the draft stays in memory */ }
+  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); return true; } catch { return false; /* storage full or blocked: the draft stays in memory */ }
 }
 
 export function clearDraft(storage = globalThis.localStorage) {
@@ -593,11 +593,14 @@ export function siteKey(raw) {
 export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
 
 /** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
-export function sitesToCapture(draft) {
-  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+export function sitesToCapture(draft, ids = null) {
+  // `ids` (a Set of contact ids): only these prospects' addresses, the home page and the chosen page both (a subset run), and not the shared fallback site.
+  const people = (draft.contacts || []).filter((c) => !ids || ids.has(String(c.id)));
+  const keys = people.filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
   const sites = new Set(keys);
   // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
-  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
+  for (const c of people) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
+  if (ids) return [...sites];
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];

@@ -120,7 +120,9 @@
     "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button",
     "Name card and greeting cover (Voice step, no lip-sync, off by default): show each prospect's first name on a lower-third strap while the AI greeting plays, and optionally cover the presenter for those seconds with a held still of the recording (the best frame of the first 2.5 seconds when you agree to the face model) or the prospect's own picture on a plain dark card (the picture cover shows a picture, not the name: the name appears only if the Name card is also on), plus an optional 'AI-personalized greeting' caption. With a website background the picture cover also covers the camera bubble for those seconds. A prospect without a first name gets no card.",
     "Record the name yourself (Voice step): a short 'Hi Jane,' clip per prospect in your own voice and on camera, up to 8 seconds, using the studio's recorder. It plays at the start of that prospect's video instead of the AI voice; nothing is generated or lip-synced.",
-    "Greeting vs mouth check (Record step > Checks, inside the eye-contact card): on request it reads only the opening of your recording and estimates whether the greeting would play over a moving mouth, with safe options (name card, cover, record the name yourself; the paid lip-sync is information only)."
+    "Greeting vs mouth check (Record step > Checks, inside the eye-contact card): on request it reads only the opening of your recording and estimates whether the greeting would play over a moving mouth, with safe options (name card, cover, record the name yourself; the paid lip-sync is information only).",
+    "Approved details for pages and messages (Research card, per prospect): price, headline, button text, booking link, purchase link, phone, email, address and brand colour. Each is used only after you approve it from their website or type it; the page it was read from and when stays with it, every decision is kept in a short approval history, and a researched price expires after a day. Anything you do not approve is left out of scripts (the sentence is dropped) and out of a page, never guessed.",
+    "Batch reliability (Generate step): when some prospects are approved in the campaign review, Generate covers only those and says who was skipped and why, with 'Generate everyone instead' as the way out. Each prospect has a progress row (website, voice, lip-sync, thumbnail), Pause holds after the prospect it is on and Resume continues, a closed tab offers Resume with finished work reused, and Try again or Regenerate redoes one prospect without touching anyone else."
   ],
   "featureExplanations": [
     {
@@ -622,6 +624,14 @@
       "whenToUse": "Before sharing, to see whether the AI greeting might play over a talking mouth.",
       "inputRequired": "A recording and a made greeting.",
       "restrictions": "An estimate from the face model's mouth scores; a beard, glasses, a turned head or a hand near the mouth can fool it. It does not change the video or lip-sync."
+    },
+    {
+      "feature": "Approved details for pages and messages",
+      "explanation": "Prospects step > Research > a prospect's Details > 'Details for pages and messages'. Nine details (price, headline, call-to-action text, booking link, purchase link, phone, email, address, brand colour). Pick a value found on their website, or type one, then Approve or Reject; 'Take back' withdraws an approval. Approved values fill the matching {{price}}, {{headline}}, {{ctaText}}, {{bookingLink}}, {{purchaseLink}}, {{businessPhone}}, {{businessEmail}}, {{businessAddress}} and {{brandColor}} tokens; a line that needs one you have not approved is left out for that prospect. Links must be https and carry no secret, a phone or email is validated, a colour is #rrggbb. A researched price is used for one day after it was read; a typed one does not expire. If a newer scan no longer shows an approved value you are warned and the approval stays until you decide. A booking or purchase link on the business's own site is used in scripts but only a supported calendar or hosted-checkout link can ever replace a button on a personal page. Each detail keeps an approval history (when, approved, rejected or taken back, which research it was made against, and where it was read)."
+    },
+    {
+      "feature": "Batch reliability",
+      "explanation": "Generate step. With prospects approved in the campaign review, 'Generate campaign' (or 'Regenerate N approved and republish') covers only the approved ones and a note lists the skipped prospects and the reason (changed since approved, needs an asset, failed, not approved); skipped prospects keep the link they had. 'Generate everyone instead' runs all. While it runs each prospect has a row showing the step it is on; Pause finishes the prospect it is on and holds, Resume continues, Stop ends the run. The run record (ids and step states only) is kept in this browser, so after a reload or a closed tab a banner offers Resume, which reuses everything already made. Under Needs attention and on each progress row, 'Try again' redoes only that prospect (including a greeting that could not be voiced) and 'Regenerate' redoes one prospect that did not fail; a paid speech or lip-sync request is confirmed first, nobody else is charged or changed, and another prospect's published greeting and lip-sync clip are kept."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -741,7 +751,9 @@
     "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once.",
     "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https.",
     "Name card and greeting cover, Record the name yourself and the Greeting vs mouth check were tested with synthetic faces, tones and fake camera in unit tests and headless Chromium; not with a real face, a real person or in production. The mouth-check thresholds are starting points that have not been tried on real talking faces.",
-    "The name card, the cover and recorded name clips cover or replace the opening of the video; none of them lip-syncs or changes your face or mouth."
+    "The name card, the cover and recorded name clips cover or replace the opening of the video; none of them lip-syncs or changes your face or mouth.",
+    "Approved details are used in scripts, emails and thumbnails through their tokens. This studio does not yet build a personal-page variant from them (that builder is not part of this studio), so nothing is put on a prospect's page from here; the page server already ignores anything it was not sent and drops an expired researched price.",
+    "A one-prospect run cannot change something every prospect shares: if the new greeting would change the shared lip-sync window, or another prospect would lose a published greeting or lip-sync clip, it stops before anything is paid or published and says to regenerate the whole campaign."
   ],
   "limitationDetails": [
     {
@@ -880,6 +892,18 @@
     {
       "question": "Do the name card or the cover lip-sync the AI greeting?",
       "answer": "No. They hide the mouth or show a name card while the greeting plays, or you record the name yourself. Nothing changes your face or mouth. The optional paid lip-sync is a separate switch and is unchanged."
+    },
+    {
+      "question": "Why did Generate skip some of my prospects?",
+      "answer": "Once you have approved at least one prospect in the campaign review, Generate covers only the approved ones. The note above the button lists who was skipped and why. Press 'Generate everyone instead' to include them; skipped prospects keep the link they had."
+    },
+    {
+      "question": "Can I pause a generation or pick it up after closing the tab?",
+      "answer": "Yes. Pause finishes the prospect it is on and holds; Resume continues. If the tab was closed, a banner on the Generate step offers Resume: prospects already finished are reused and nothing is made twice."
+    },
+    {
+      "question": "Is a price from a prospect's website used automatically?",
+      "answer": "No. A price, headline, link, phone, email, address or colour is used only after you approve the value found on their website or type it. A researched price expires after a day; a missing detail is left out, never guessed."
     }
   ],
   "glossary": [
@@ -920,7 +944,8 @@
     "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
     "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
     "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones.",
-    "Name card, greeting cover, recorded name clips and the greeting vs mouth check: checked in unit tests and a headless Chromium run with synthetic media; real faces, real people, other browsers and production were not tried."
+    "Name card, greeting cover, recorded name clips and the greeting vs mouth check: checked in unit tests and a headless Chromium run with synthetic media; real faces, real people, other browsers and production were not tried.",
+    "Approved details and batch reliability were checked in unit tests (the run record, scope rule, retry and lip-sync hooks, the details card with a stand-in research client, the page server's allow-list); the full Generate flow with Pause, Resume and a reload was not run in a browser against real services, and nothing was run in production."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -994,7 +1019,11 @@
     "src/lib/recorder/mouthScan.js",
     "src/components/outreach/GreetingCoverPanel.js",
     "src/components/outreach/NameClipPanel.js",
-    "src/components/outreach/MouthCheckSection.js"
+    "src/components/outreach/MouthCheckSection.js",
+    "src/components/outreach/ApprovedVarsCard.js",
+    "src/lib/outreach/research/approvedVars.js",
+    "src/lib/outreach/batchRun.js",
+    "src/lib/outreach/review/trail.js"
   ],
   "verification": {
     "status": "code-review",

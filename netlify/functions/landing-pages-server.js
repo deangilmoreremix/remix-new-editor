@@ -36,8 +36,11 @@ import {
   readClaimedSlug, withClaimedSlug, SLUG_TAKEN_MESSAGE,
 } from '../../src/lib/landingPages/server/slugs.js';
 import { sanitizePublish } from '../../src/lib/landingPages/enhance/publishing.js';
-import { safeImageUrl } from '../../src/lib/landingPages/templates.js';
+import { safeImageUrl, TEMPLATES } from '../../src/lib/landingPages/templates.js';
 import { pageVersion, STALE_PAGE_MESSAGE } from '../../src/lib/landingPages/pageVersion.js';
+
+// A bundle that lacks the one-file page designs makes sanitizeConfig reset every such design to the default on save. Say so in the logs instead of failing silently.
+if (!TEMPLATES.some((t) => t.id === 'editable-reach')) console.warn('landing-pages-server: page design registry is empty; saved designs will fall back to the default');
 
 export const EVENTS_PER_PAGE_PER_MIN = 1200;
 export const EVENTS_PER_ADDRESS_PER_MIN = 120;

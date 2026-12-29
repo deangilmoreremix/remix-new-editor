@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { openViralViewer } from '../openViralViewer.js';
+import { MediaDetailView } from '../../MediaDetailView.js';
+
+const pic = (id) => ({ id, mediaType: 'image', title: `P${id}`, categories: ['a'], source: {},
+  media: [{ type: 'image', role: 'result', previewUrl: `https://cdn.example.test/${id}-preview.jpg`, sourceUrl: `https://cdn.example.test/${id}-source.jpg` }] });
+afterEach(() => { MediaDetailView.closeActive(); document.body.innerHTML = ''; });
+
+describe('viewer minor items', () => {
+  it('uses the other address when a More like this thumbnail is broken', () => {
+    const items = [pic(1), pic(2)];
+    openViralViewer(items, items[0], { deps: {} });
+    const thumb = document.querySelector('img.mdv-related-img');
+    thumb.dispatchEvent(new Event('error'));
+    expect(thumb.getAttribute('src')).toBe('https://cdn.example.test/2-source.jpg');
+  });
+  it('does not reload a lone picture on the arrow keys', () => {
+    const view = openViralViewer([pic(1)], pic(1), { deps: {} });
+    expect(view.onNavigate).toBeFalsy();
+    expect(document.querySelector('[data-tool="next"]')).toBeNull();
+  });
+  it('steps to the next picture from inside full screen', () => {
+    const items = [pic(1), pic(2)];
+    const view = openViralViewer(items, items[0], { deps: {} });
+    view.stage.enterFullscreen();
+    view.stage.el.querySelector('[data-tool="next"]').click();
+    const img = document.querySelector('.ims-img');
+    expect(img.getAttribute('src')).toBe('https://cdn.example.test/2-preview.jpg');
+    expect(document.querySelector('.ims').classList.contains('is-fullscreen')).toBe(true);
+  });
+  it('shows a video the feed labels as a picture as a video, and opens it in the video viewer', () => {
+    const items = [pic(1), pic(2)];
+    const openVideo = vi.fn();
+    openViralViewer(items, items[0], { deps: {}, openVideo });
+    const button = document.querySelector('.mdv-related-item');
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    expect(button.querySelector('video').getAttribute('src')).toBe('https://cdn.example.test/2-source.jpg#t=0.1');
+    button.click();
+    expect(openVideo).toHaveBeenCalledWith(items[1]);
+    expect(document.querySelector('.ims')).toBeNull();
+  });
+  it('drops a More like this entry that is neither a picture nor a video', () => {
+    const items = [pic(1), pic(2)];
+    openViralViewer(items, items[0], { deps: {}, openVideo: vi.fn() });
+    const button = document.querySelector('.mdv-related-item');
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('video').dispatchEvent(new Event('error'));
+    expect(document.querySelector('.mdv-related-item')).toBeNull();
+  });
+});

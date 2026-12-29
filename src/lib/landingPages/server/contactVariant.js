@@ -5,7 +5,7 @@
  * returns ONLY the allow-listed variant keys (sanitizeVariant): never the contact's email, notes or other fields.
  */
 import { CONTACT_ID_RE } from '../ids.js';
-import { sanitizeVariant, stripUnapprovedAssets, unapprovedAssetUrls, variantStale, VARIANT_LIMITS } from '../enhance/variants.js';
+import { sanitizeVariant, dropExpiredPrice, stripUnapprovedAssets, unapprovedAssetUrls, variantStale, VARIANT_LIMITS } from '../enhance/variants.js';
 import { getPublishedPage, validPageId, isLiveNow } from './pages.js';
 import { PUBLIC_TOKEN_KEYS } from '../templates.js';
 
@@ -47,7 +47,7 @@ export async function getContactVariant(db, pageId, contactId) {
     if (variantStale(variant, current)) return null;
     if (data.fields.linkRevoked === true) return null;
     // Public output never carries a picture the page's own profile lists as unapproved.
-    const safe = stripUnapprovedAssets(variant, await blockedAssets(db, page.id));
+    const safe = stripUnapprovedAssets(dropExpiredPrice(variant), await blockedAssets(db, page.id));
     // An offer that has ended is not sent to the browser at all (the page also checks, so a page left open stops showing it).
     if (safe.offer && Date.parse(safe.offer.endsAt || '') <= Date.now()) delete safe.offer;
     return Object.keys(safe).length ? safe : null;
