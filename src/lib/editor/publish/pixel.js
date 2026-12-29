@@ -16,7 +16,9 @@
  * such a container behind any G- id, runs in an isolated frame (landingPages/editor/isolatedAnalytics.js).
  */
 import { consentMode } from './analyticsClient.js';
-import { sendToIsolatedGa } from '../../landingPages/editor/isolatedAnalytics.js';
+import { sendToIsolatedGa, safePageLocation } from '../../landingPages/editor/isolatedAnalytics.js';
+
+export { safePageLocation };
 
 const FB_ID = /^\d{5,20}$/;
 const GA_ID = /^G-[A-Z0-9]{6,12}$/;
@@ -102,21 +104,6 @@ export function fireLeadPixel(pixelId, { win = globalThis, mode = consentMode() 
     return true;
   } catch {
     return false;
-  }
-}
-
-// Campaign tags are kept so GA can attribute the lead; everything else in the query (personal links carry
-// ?firstname=&company=…) and the #hash are dropped before the URL is sent as page metadata.
-const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'];
-export function safePageLocation(href) {
-  try {
-    const u = new URL(href);
-    const keep = new URLSearchParams();
-    for (const k of KEEP_PARAMS) if (u.searchParams.has(k)) keep.set(k, u.searchParams.get(k));
-    const q = keep.toString();
-    return `${u.origin}${u.pathname}${q ? `?${q}` : ''}`;
-  } catch {
-    return undefined;
   }
 }
 

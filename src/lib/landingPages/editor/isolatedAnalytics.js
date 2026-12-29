@@ -39,11 +39,26 @@ addEventListener('message',function(e){if(e.source===parent&&e.data&&typeof e.da
 </script><script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>`;
 }
 
+// Campaign tags are kept so GA can attribute the lead; everything else in the query (personal links carry
+// ?firstname=&company=…) and the #hash are dropped before the URL is sent as page metadata.
+const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'];
+export function safePageLocation(href) {
+  try {
+    const u = new URL(href);
+    const keep = new URLSearchParams();
+    for (const k of KEEP_PARAMS) if (u.searchParams.has(k)) keep.set(k, u.searchParams.get(k));
+    const q = keep.toString();
+    return `${u.origin}${u.pathname}${q ? `?${q}` : ''}`;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Starts Google Analytics for `id` (once per page) and sends `event` when one is given. Returns false for an id that is not a G- id.
  * @param {{ win?: Window, pageView?: boolean, pageLocation?: string, event?: string }} o
  */
-export function sendToIsolatedGa(id, { win = globalThis, pageView = false, pageLocation = win.location?.href, event = '' } = {}) {
+export function sendToIsolatedGa(id, { win = globalThis, pageView = false, pageLocation = safePageLocation(win.location?.href), event = '' } = {}) {
   const doc = win?.document;
   if (!doc || !GA_ID.test(String(id || ''))) return false;
   if (!frames.has(doc)) frames.set(doc, new Map());
@@ -52,9 +67,10 @@ export function sendToIsolatedGa(id, { win = globalThis, pageView = false, pageL
     if (event) { if (known.loaded) known.post(event); else known.waiting.push(event); }
     return true;
   }
+  const referrer = safePageLocation(doc.referrer);
   const config = {
     client_id: gaClientId(win), send_page_view: pageView,
-    ...(pageLocation ? { page_location: pageLocation } : {}), ...(doc.title ? { page_title: doc.title } : {}), ...(doc.referrer ? { page_referrer: doc.referrer } : {}),
+    ...(pageLocation ? { page_location: pageLocation } : {}), ...(doc.title ? { page_title: doc.title } : {}), ...(referrer ? { page_referrer: referrer } : {}),
   };
   const frame = doc.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');   // the boundary, see above

@@ -46,3 +46,15 @@ describe('the frame and the address of the page', () => {
     expect(doc.referrer).toBe('');
   });
 });
+
+describe('what leaves the page', () => {
+  it('drops personal details from the address and the referrer, and keeps campaign tags', () => {
+    let html = '';
+    const doc = { title: '', cookie: '', referrer: 'https://site.test/q?email=a@b.test', createElement: (tag) => document.createElement(tag), body: { appendChild: (f) => { html = f.srcdoc; } } };
+    const win = { localStorage, location: { href: 'https://site.test/p?firstname=Ann&c=7&utm_source=g#x' }, document: doc };
+    sendToIsolatedGa(freshId(), { win, pageView: true });
+    expect(html).toContain('https://site.test/p?utm_source=g');
+    expect(html).toContain('https://site.test/q');
+    expect(html).not.toMatch(/Ann|firstname|a@b\.test|c=7/);
+  });
+});

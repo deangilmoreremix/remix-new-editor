@@ -85,3 +85,10 @@ test('what the frame sends is untrusted: only a picture of the right kind and si
   }, doc('<style>body{background:#00f}</style>', 'x'));
   expect(px).toEqual([0, 0, 255]);
 });
+
+test('a see-through page background is painted once', async ({ page }) => {
+  for (const [name, css] of [['body', 'body{background:rgba(255,0,0,.5)}'], ['html', 'html{background:rgba(255,0,0,.5)}']]) {
+    const shot = await capture(page, doc(`<style>${css}</style>`, '<p></p>'), { margin: [1, 1], middle: [320, 200] });
+    for (const [at, [r, g, b]] of Object.entries(shot.pixels)) expect([r, Math.abs(g - 127) <= 2, Math.abs(b - 127) <= 2], `${name} ${at}: ${[r, g, b]}`).toEqual([255, true, true]);
+  }
+});

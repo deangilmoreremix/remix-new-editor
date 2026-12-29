@@ -117,11 +117,11 @@ function buildCaptureScript(waitMs: number): string {
 
     var sheets=[].slice.call(document.styleSheets).concat([].slice.call(document.adoptedStyleSheets||[]));
     var css=Promise.all(sheets.map(sheetCss)).then(function(all){ return all.join('\\n').replace(/:root\\b/g, 'html'); });   // in the copy the root is the svg
-    var clear='rgba(0, 0, 0, 0)', bg=getComputedStyle(html).backgroundColor; if (bg===clear) bg=getComputedStyle(body).backgroundColor; if (bg===clear) bg='#ffffff';
+    var clear='rgba(0, 0, 0, 0)', bg=getComputedStyle(html).backgroundColor, from='html'; if (bg===clear) { bg=getComputedStyle(body).backgroundColor; from='body'; } if (bg===clear) bg='#ffffff';
 
     return Promise.all([css].concat(jobs)).then(function(r){
       var head=copy.querySelector('head') || copy.insertBefore(document.createElement('head'), copy.firstChild), style=document.createElement('style');
-      style.textContent='html,body{display:block;min-height:'+H+'px}\\n'+r[0]+'\\nhtml{width:'+W+'px}head{display:none}*,*::before,*::after{animation:none!important;transition:none!important}';
+      style.textContent='html,body{display:block;min-height:'+H+'px}\\n'+r[0]+'\\nhtml{width:'+W+'px}head{display:none}*,*::before,*::after{animation:none!important;transition:none!important}'+from+'{background-color:transparent!important}';   // painted once, on the canvas
       head.appendChild(style); copy.setAttribute('xmlns', XH);
       var xml=new XMLSerializer().serializeToString(copy).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\ufffe\\uffff]/g, '');
       var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
