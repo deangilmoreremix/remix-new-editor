@@ -4,6 +4,7 @@ import { fillTokens } from '../landingPages/templates.js';
 import { fillTemplate } from '../outreach/draft.js';
 import { contactTokenValues, fillTokens as fillEmail } from '../emailMarketing/emailTemplates';
 import { toThumbData } from '../../features/personalization/components/social-publishing/thumbnail/designer/personalized/data';
+import { mergeFieldReport } from '../outreach/contactQa.js';
 import { contactData } from '../../features/personalization/components/social-publishing/thumbnail/designer/personalized/bulk';
 
 describe('fixNameCase', () => {
@@ -47,6 +48,13 @@ describe('fixNameCase', () => {
     expect(fixNameCase(undefined)).toBeUndefined();
     expect(fixNameCase(42)).toBe(42);
   });
+  it('skips leading punctuation, keeps digit-led words, and handles a hyphenated initial', () => {
+    expect(fixPersonName('(dana) smith')).toBe('(Dana) Smith');
+    expect(fixBusinessName('(acme) dental')).toBe('(Acme) Dental');
+    expect(fixBusinessName('2nd street cafe')).toBe('2nd Street Cafe');
+    expect(fixPersonName('AJ-JOHN SMITH')).toBe('AJ-John Smith');
+    expect(fixPersonName('MARY-JANE SMITH')).toBe('Mary-Jane Smith');
+  });
   it('knows which token keys are names', () => {
     expect(nameKindOf('firstName')).toBe('person');
     expect(nameKindOf('last_name')).toBe('person');
@@ -74,6 +82,20 @@ describe('where the name is used', () => {
     const v = contactTokenValues({ firstName: 'dana', lastName: 'SMITH', company: 'acme dental', jobTitle: 'owner' });
     expect(v).toMatchObject({ firstname: 'Dana', lastname: 'Smith', company: 'Acme Dental', jobtitle: 'owner' });
     expect(fillEmail('Hi {{firstname}} {{lastname}}', v)).toBe('Hi Dana Smith');
+  });
+  it('the contact QA report never re-cases a fallback word', () => {
+    const run = (contact) => mergeFieldReport({ templates: { greeting: 'Hi {{firstname}}, {{company}}' }, contacts: [contact], fallbacks: { firstname: 'there', company: 'your business' } }).rows[0];
+    expect(run({}).filled.greeting).toBe('Hi there, your business');
+    expect(run({ firstName: 'dana', company: 'acme dental' }).filled.greeting).toBe('Hi Dana, Acme Dental');
+    expect(run({ firstName: 'dana' }).filled.greeting).toBe('Hi Dana, your business');
+  });
+  it('a bulk row derives first and last name from the same full name the thumbnail shows', () => {
+    for (const [name, first, last, full] of [['JOHN DE LA CRUZ', 'John', 'de la Cruz', 'John de la Cruz'], ['van der Berg', 'van', 'der Berg', 'van der Berg'], ['sam jones', 'Sam', 'Jones', 'Sam Jones']]) {
+      const d = contactData({ id: 'x', values: { name, business: 'ABC Dental' } }, null).data;
+      expect([d.firstName, d.lastName, d.fullName]).toEqual([first, last, full]);
+    }
+    const given = contactData({ id: 'y', values: { firstName: 'sam', lastName: 'JONES' } }, null).data;
+    expect([given.firstName, given.lastName, given.fullName]).toEqual(['Sam', 'Jones', 'Sam Jones']);
   });
   it('thumbnail data from a profile and from a bulk row', () => {
     const t = toThumbData({ contact: { firstName: 'dana', lastName: 'smith', company: 'acme dental' } });

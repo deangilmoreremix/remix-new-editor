@@ -140,10 +140,12 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const v = c.values
   const warnings: string[] = []
   const errors: string[] = []
-  const split = (v.name ?? '').split(/\s+/).filter(Boolean)
-  const firstName = fixPersonName(v.firstName || split[0] || '')
-  const lastName = fixPersonName(v.lastName || (split.length > 1 ? split.slice(1).join(' ') : ''))
-  const fullName = fixPersonName(v.name || '') || [firstName, lastName].filter(Boolean).join(' ')
+  // The full name is normalised once and the missing parts are taken from it as they are, so {{firstName}} {{lastName}} and {{fullName}} always agree.
+  const nameFull = fixPersonName(v.name ?? '')
+  const split = nameFull.split(/\s+/).filter(Boolean)
+  const firstName = v.firstName ? fixPersonName(v.firstName) : split[0] || ''
+  const lastName = v.lastName ? fixPersonName(v.lastName) : (split.length > 1 ? split.slice(1).join(' ') : '')
+  const fullName = nameFull || [firstName, lastName].filter(Boolean).join(' ')
   const pic = (id: BulkFieldId, raw: string | undefined): string => {
     if (!raw) return ''
     const label = BULK_FIELDS.find((f) => f.id === id)?.label.replace(/ \(.*/, '') ?? id

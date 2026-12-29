@@ -13,13 +13,16 @@ const KEEP_UPPER = new Set(['llc', 'llp', 'lp', 'pllc', 'usa', 'uk', 'hvac', 'bb
 const SHORT_NAMES = new Set(['ed', 'jo', 'bo', 'al', 'jr', 'sr']);
 
 const hasCase = (s) => s.toLowerCase() !== s.toUpperCase();
-const capFirst = (w) => { const a = Array.from(w); return a.length ? a[0].toUpperCase() + a.slice(1).join('') : w; };
 
-// One hyphen-free part: capital first letter, rest lower; a one-letter prefix before an apostrophe also carries a capital (O'Brien, D'Angelo, L'Oreal), never Joe's.
-const capPart = (part) => capFirst(part.toLowerCase())
-  .replace(/^(\p{L})(['’])(\p{L})/u, (_, a, q, b) => a + q + b.toUpperCase())
+// One hyphen-free part: capital first letter (after any leading punctuation, so "(dana)" reads "(Dana)" and "2nd" stays), rest lower;
+// a one-letter prefix before an apostrophe also carries a capital (O'Brien, D'Angelo, L'Oreal), never Joe's.
+const capPart = (part) => part.toLowerCase()
+  .replace(/^([^\p{L}\p{N}]*)(\p{L})/u, (_, lead, a) => lead + a.toUpperCase())
+  .replace(/^([^\p{L}\p{N}]*)(\p{L})(['’])(\p{L})/u, (_, lead, a, q, b) => lead + a + q + b.toUpperCase())
   .replace(/\.(\p{L})/gu, (_, a) => `.${a.toUpperCase()}`);
-const capWord = (word) => word.split('-').map(capPart).join('-');
+// An ALL-CAPS part of one or two letters is initials (AJ, J.), unless it is a real short name, suffix or particle.
+const isInitials = (p) => { const bare = p.toLowerCase().replace(/[^\p{L}]/gu, ''); return !!bare && Array.from(bare).length <= 2 && p === p.toUpperCase() && !SHORT_NAMES.has(bare) && !SMALL.has(bare); };
+const capWord = (word, keepShort) => word.split('-').map((p) => (keepShort && isInitials(p) ? p : capPart(p))).join('-');
 
 function titleCase(s, { small, upper, keepShort }) {
   const tokens = s.split(/(\s+)/);
@@ -31,8 +34,7 @@ function titleCase(s, { small, upper, keepShort }) {
     if (upper && KEEP_UPPER.has(bare)) return t.toUpperCase();
     // A particle (de, la, van, der) is handled before the initials rule, so DE LA CRUZ reads the same as de la cruz.
     if (small && i !== first && i !== last && SMALL.has(bare)) return t.toLowerCase();
-    if (keepShort && bare && Array.from(bare).length <= 2 && t === t.toUpperCase() && !SHORT_NAMES.has(bare) && !SMALL.has(bare)) return t;
-    return capWord(t);
+    return capWord(t, keepShort);
   }).join('');
 }
 
