@@ -179,6 +179,7 @@ export default async function LandingPage() {
     const problem = createLazySection(() => import('./sections/ProblemSection.jsx'), 'problem', {}, 6);
     const workflow = createLazySection(() => import('./sections/WorkflowSection.jsx'), 'workflow', {}, 7);
     const comparison = createLazySection(() => import('./sections/ComparisonSection.jsx'), 'comparison', {}, 8);
+    const customerProof = createLazySection(() => import('./sections/CustomerProofSection.jsx'), 'customer-proof', {}, 9);
     const valueStack = createLazySection(() => import('./sections/ValueStackSection.jsx'), 'value', {}, 9);
     const agency = createLazySection(() => import('./sections/AgencySection.jsx'), 'agency', {}, 10);
     const offer = createLazySection(() => import('./sections/OfferSection.jsx'), 'offer', {}, 11);
@@ -240,6 +241,7 @@ export default async function LandingPage() {
     container.appendChild(comparison);
     container.appendChild(valueStack);
     container.appendChild(agency);
+    container.appendChild(customerProof); // customer results and case studies, right above the price
     container.appendChild(offer);
     container.appendChild(finalCTA);
     // Footer links, not a landing section. Not lazy: the links should be in the page from the start, for crawlers.

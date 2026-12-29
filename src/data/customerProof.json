@@ -1,0 +1,44 @@
+{
+  "stories": [],
+  "posts": [],
+  "caseStudies": [
+    {
+      "id": "zumba",
+      "company": "Zumba Fitness",
+      "year": "2014",
+      "result": "21%",
+      "label": "of people who got the personalized video email clicked it. The control email got 5.4%.",
+      "source": "MarketingSherpa",
+      "url": "https://www.marketingsherpa.com/article/case-study/email-personalized-video-zumba-fitness",
+      "bars": [
+        {
+          "name": "Personalized video",
+          "value": 21
+        },
+        {
+          "name": "Control email",
+          "value": 5.4
+        }
+      ]
+    },
+    {
+      "id": "switch-merge",
+      "company": "Switch Merge",
+      "year": "2014",
+      "result": "272%",
+      "label": "higher click-through for the email with a personalized video, in the company's own A/B test.",
+      "source": "Switch Video",
+      "url": "https://www.switchvideo.com/2014/10/23/272-percent-increase-ctr-personalized-video/",
+      "bars": [
+        {
+          "name": "Personalized video",
+          "value": 6.7
+        },
+        {
+          "name": "Same email, standard video",
+          "value": 1.8
+        }
+      ]
+    }
+  ]
+}
