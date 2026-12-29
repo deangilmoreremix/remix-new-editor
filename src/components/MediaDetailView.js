@@ -4,18 +4,7 @@ import { canRetarget, retargetFor } from './studio/retargetAction.js';
 import { EmbeddedMediaViewer } from './modals/EmbeddedMediaViewer.jsx';
 import { createImageStage } from './viewer/imageStage.js';
 import { attachImageEdits } from './viewer/imageEdits.js';
-
-// video.twimg.com refuses (403) a request that names another site. While such a video is open, send no address.
-function holdReferrer(on) {
-  let meta = document.head.querySelector('meta[name="referrer"][data-video-hold]');
-  if (!meta) {
-    if (!on) return;
-    meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'referrer' }));
-    meta.dataset.videoHold = '';
-  }
-  // Removing the tag would not undo it, so the browser default is written back.
-  meta.content = on ? 'no-referrer' : 'strict-origin-when-cross-origin';
-}
+import { holdReferrer } from './viewer/videoReferrer.js';
 
 let activeInstance = null;
 
@@ -86,8 +75,8 @@ export class MediaDetailView {
     this._animateOut(() => {
       this._unmountSharedViewer();
       this._unmountImageStage();
-      // A popup opened meanwhile has set its own.
-      if (!activeInstance || activeInstance === this) holdReferrer(false);
+      // A popup opened meanwhile holds its own.
+      this.releaseReferrer?.();
       if (this.overlay && this.overlay.parentNode) {
         this.overlay.parentNode.removeChild(this.overlay);
       }
@@ -108,7 +97,7 @@ export class MediaDetailView {
     if (!inst) return;
     inst._unmountSharedViewer();
     inst._unmountImageStage();
-    holdReferrer(false);
+    inst.releaseReferrer?.();
     if (inst.overlay && inst.overlay.parentNode) {
       inst.overlay.parentNode.removeChild(inst.overlay);
     }
@@ -197,7 +186,8 @@ export class MediaDetailView {
   _build() {
     this._unmountSharedViewer();
     // Before the video element exists, so its very first request already goes without the address.
-    holdReferrer(this.mediaType === 'video' && /^https:\/\/video\.twimg\.com\//.test(this.mediaUrl));
+    this.releaseReferrer?.();
+    this.releaseReferrer = this.mediaType === 'video' ? holdReferrer(this.mediaUrl) : null;
     this.overlay = document.createElement('div');
     this.overlay.className = 'mdv-overlay';
     this.overlay.setAttribute('role', 'dialog');

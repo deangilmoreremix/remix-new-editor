@@ -18,7 +18,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  BUCKET, MAX_BYTES, SIGNED_URL_SECONDS, LIMITS, RESPONSE_ID, normalizeMime, sniffMime, parseFields, checkCaps,
+  BUCKET, LEGACY_BUCKET, LEGACY_REPLY_KEY, LEAD_ID, PAGE_ID, isLegacyReplyPath, ownershipVerdict, MAX_BYTES, SIGNED_URL_SECONDS, LIMITS, RESPONSE_ID, normalizeMime, sniffMime, parseFields, checkCaps,
   findVideoResponseProps, clampPageSeconds, storagePathFor, isSafePath, isPageLive,
 } from "./logic.ts";
 
@@ -88,6 +88,12 @@ async function upload(req: Request): Promise<Response> {
   const denied = checkCaps({ size: file.size, durationS: f.durationS, mime, sniffed: sniffMime(head), pageSeconds });
   if (denied) return json(req, { ok: false, error: denied.error }, denied.status);
 
+  // The same send repeated (a retry) stores nothing new: one row per (page, submissionId).
+  if (f.submissionId) {
+    const { data: prior } = await admin.from("landing_page_video_responses").select("id").eq("page_id", f.pageId).eq("submission_id", f.submissionId).maybeSingle();
+    if (prior) return json(req, { ok: true, id: prior.id, duplicate: true });
+  }
+
   const [perPage, perClient] = await Promise.all([
     admin.rpc("rate_limit_check", { p_scope: "video-response", p_key: f.pageId, p_limit: LIMITS.perPage.limit, p_window_seconds: LIMITS.perPage.windowSeconds }),
     admin.rpc("rate_limit_check", { p_scope: "video-response-client", p_key: await hashKey(clientKey(req), f.pageId), p_limit: LIMITS.perClient.limit, p_window_seconds: LIMITS.perClient.windowSeconds }),
@@ -108,10 +114,14 @@ async function upload(req: Request): Promise<Response> {
   const { data: row, error } = await admin.from("landing_page_video_responses").insert({
     page_id: f.pageId, clerk_user_id: page.clerk_user_id, contact_id: contactId, storage_path: path, mime,
     duration_s: Math.min(f.durationS, 125), size_bytes: file.size, consent_at: new Date().toISOString(), consent_text: f.consentText,
-    name: f.name, email: f.email,
+    name: f.name, email: f.email, submission_id: f.submissionId, message: f.message, attribution: f.attribution,
   }).select("id").single();
   if (error || !row) {
     await admin.storage.from(BUCKET).remove([path]); // never leave a file with no row (and no consent record)
+    if (error?.code === "23505" && f.submissionId) { // a parallel retry won the race: report that row
+      const { data: prior } = await admin.from("landing_page_video_responses").select("id").eq("page_id", f.pageId).eq("submission_id", f.submissionId).maybeSingle();
+      if (prior) return json(req, { ok: true, id: prior.id, duplicate: true });
+    }
     return json(req, { ok: false, error: "Could not save the video. Please try again." }, 500);
   }
   // Lead scoring: no event is written here. The Leads tab reads this table and the owner's own rules award points (rule type "video_reply").
@@ -122,6 +132,7 @@ async function ownerAction(req: Request): Promise<Response> {
   const auth = req.headers.get("authorization") ?? "";
   if (!auth.startsWith("Bearer ") || auth.slice(7) === SUPABASE_ANON_KEY) return json(req, { ok: false, error: "Sign in to continue." }, 401);
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+  if (body.action === "sign" && body.leadId !== undefined) return await signLegacy(req, auth, body);
   const id = String(body.id ?? "");
   if (!RESPONSE_ID.test(id)) return json(req, { ok: false, error: "Unknown reply" }, 404);
   // Read the row AS THE CALLER: row level security returns it only to the page owner.
@@ -142,4 +153,26 @@ async function ownerAction(req: Request): Promise<Response> {
     return json(req, { ok: true });
   }
   return json(req, { ok: false, error: "Unknown action" }, 400);
+}
+
+// A reply stored by the older design (lead row whose `VIDEO REPLY` answer is a path in the private bucket `page-responses`).
+// The caller must own the page (read with the CALLER's token, so RLS decides); the lead must belong to that page and the path
+// must sit in that page's own folder. Only then does the service role sign that one file.
+async function signLegacy(req: Request, auth: string, body: Record<string, unknown>): Promise<Response> {
+  const pageId = String(body.pageId ?? "");
+  const leadId = String(body.leadId ?? "");
+  if (!LEAD_ID.test(leadId)) return json(req, { ok: false, error: "Unknown reply" }, 404);
+  // Ownership comes from the DATABASE, evaluated on the caller's own token: PostgREST verifies the token's signature and
+  // `owns_landing_page` compares the verified `sub` with the page owner. This function runs with verify_jwt = false, so no claim is
+  // ever read from the token here, and a forged token fails at PostgREST. Fail closed on any error or non-true answer.
+  const asOwner = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
+  if (!PAGE_ID.test(pageId) || !ownershipVerdict(await asOwner.rpc("owns_landing_page", { p_page: pageId }))) return json(req, { ok: false, error: "Unknown reply" }, 404);
+  const admin = adminClient();
+  const page = { id: pageId };
+  const { data: lead } = await admin.from("landing_page_leads").select("id, data").eq("id", leadId).eq("page_id", page.id).maybeSingle();
+  const path = (lead?.data as Record<string, unknown> | undefined)?.[LEGACY_REPLY_KEY];
+  if (!lead || !isLegacyReplyPath(path, page.id)) return json(req, { ok: false, error: "Unknown reply" }, 404);
+  const { data, error } = await admin.storage.from(LEGACY_BUCKET).createSignedUrl(path as string, SIGNED_URL_SECONDS);
+  if (error || !data?.signedUrl) return json(req, { ok: false, error: "Could not open the video." }, 500);
+  return json(req, { ok: true, url: data.signedUrl, expiresIn: SIGNED_URL_SECONDS });
 }

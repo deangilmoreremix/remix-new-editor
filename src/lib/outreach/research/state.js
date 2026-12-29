@@ -18,7 +18,7 @@ const ACTIVE = new Set(['queued', 'running']);
 export const BATCH_TARGETS = Object.freeze([30, 100, 250, 500]);
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured. */
 export const ENABLED_BATCH = 30;
-/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps 60 profiles (research/store.js). */
+/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps up to 500 profiles, the largest campaign tier (research/store.js). */
 export const QUICK_BATCH = 50;
 
 const blank = (contactId, identity, depth, jobId, now) => ({
@@ -134,6 +134,15 @@ export function planBatch({ contacts, selectedIds = null, research = {}, depth =
     estimate: null, sharedWith: groupContacts(eligible.map((e) => e.contact)).shared,
   };
 }
+
+/** The business ids (store keys) a campaign's research records point at: what the shared store must not drop while this campaign is open. */
+export const researchRefs = (research) => [...new Set(Object.values(research || {}).flatMap((r) => [r?.identity, r?.snapshot?.ref]).filter(Boolean).map(String))];
+
+/**
+ * A finished record (complete / partial) whose stored public profile is no longer on this device (dropped to make room, cleared, another browser).
+ * It must not read as "Done": the prospect needs research again (the normal Research button reads it again and keeps the user's own choices).
+ */
+export const needsResearchAgain = (rec, profile) => !!rec && (rec.status === 'complete' || rec.status === 'partial') && !profile;
 
 /** Counts by research status for the campaign UI, taken from the real records (never invented). */
 export function statusCounts(research, contactIds) {

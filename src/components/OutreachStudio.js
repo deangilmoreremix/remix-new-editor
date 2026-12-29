@@ -54,6 +54,7 @@ import { greetingsStamp, publishedVideo } from '../lib/outreach/mouthGreetings.j
 import { hasUsableClip, usableClips, ineligibleClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
+import { researchRefs } from '../lib/outreach/research/state.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
@@ -451,7 +452,8 @@ export function OutreachStudio() {
     publish: () => generateCampaign({ confirmed: true }),
     openingPause: () => openingPause,
   });
-  const researchStore = createResearchStore();
+  // The browser keeps up to 500 business profiles; the ones this campaign points at are dropped last, so a prospect of the open campaign is never left without its profile.
+  const researchStore = createResearchStore(undefined, { protect: () => researchRefs(draft?.research) });
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
   // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record, so they reach the account through the same sync.
   let overflowContacts = []; // contacts an import did not have room for: kept aside, never dropped (campaignReview.planAddContacts)

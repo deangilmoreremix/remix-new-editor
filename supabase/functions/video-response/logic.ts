@@ -15,6 +15,17 @@ export const PAGE_ID = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
 export const RESPONSE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const STATUSES = ["new", "seen", "archived"] as const;
+// Owner's decision on a reply (shared with OpenHiggsBolt's review). "pending" is stored as NULL.
+export const REVIEWS = ["approved", "rejected", "pending"] as const;
+// Fields both apps send (additive): an idempotency key per send, a short message, the campaign / prospect attribution.
+export const SUBMISSION_ID = /^[A-Za-z0-9_-]{6,80}$/;
+export const MESSAGE_MAX = 400;
+export const ATTRIBUTION_MAX = 600;
+// Replies stored by the older OpenHiggsBolt design: private bucket `page-responses`, path <pageId>/<uuid>.<ext>, saved as the
+// `VIDEO REPLY` answer of a landing_page_leads row. Still readable (signed for the owner) but nothing new is written there.
+export const LEGACY_BUCKET = "page-responses";
+export const LEGACY_REPLY_KEY = "VIDEO REPLY";
+export const LEAD_ID = /^[1-9][0-9]{0,17}$/;
 // Per page and per visitor (hashed IP + page). Counts are for the rate_limit_check RPC the other public functions use.
 export const LIMITS = {
   perPage: { limit: 40, windowSeconds: 3600 },
@@ -29,10 +40,16 @@ export function normalizeMime(raw: unknown): "video/webm" | "video/mp4" | null {
   return (ALLOWED_MIME as readonly string[]).includes(base) ? (base as "video/webm" | "video/mp4") : null;
 }
 
+/** MP4 major brands a video can carry (the same list OpenHiggsBolt used). */
+export const MP4_VIDEO_BRANDS = new Set(["isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "dash", "M4V "]);
+
 /** The first bytes of the file must really be WebM (EBML header) or MP4 (an ftyp box), whatever the client said. */
 export function sniffMime(head: Uint8Array): "video/webm" | "video/mp4" | null {
   if (head.length >= 4 && head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return "video/webm";
-  if (head.length >= 12 && head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70) return "video/mp4";
+  if (head.length >= 12 && head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70) {
+    const brand = String.fromCharCode(head[8], head[9], head[10], head[11]);
+    return MP4_VIDEO_BRANDS.has(brand) ? "video/mp4" : null; // heic / M4A audio / QuickTime brands are not a video reply
+  }
   return null;
 }
 
@@ -60,7 +77,40 @@ export function findVideoResponseProps(config: unknown): Json | null {
   return walk(config, 0);
 }
 
-export type Fields = { pageId: string; contactId: string | null; durationS: number; consent: boolean; consentText: string; name: string | null; email: string | null };
+export type Fields = {
+  pageId: string; contactId: string | null; durationS: number; consent: boolean; consentText: string; name: string | null; email: string | null;
+  submissionId: string | null; message: string | null; attribution: Record<string, string | number> | null;
+};
+
+/** The attribution reduced to whole string / number fields that fit `max` characters as JSON. A field is dropped, never cut. */
+export function capAttribution(raw: unknown, max = ATTRIBUTION_MAX): Record<string, string | number> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const kept: Record<string, string | number> = {};
+  let size = 2;
+  for (const [k, v] of Object.entries(raw as Json)) {
+    if (typeof v !== "string" && typeof v !== "number") continue;
+    if (!/^[A-Za-z0-9_.-]{1,40}$/.test(k)) continue;
+    const cost = `${JSON.stringify(k)}:${JSON.stringify(v)},`.length;
+    if (size + cost > max) continue;
+    kept[k] = v; size += cost;
+  }
+  return Object.keys(kept).length ? kept : null;
+}
+
+/** Attribution arrives as a JSON string in a form field (or an object from a server caller). Bad JSON is ignored. */
+export function parseAttribution(raw: unknown): Record<string, string | number> | null {
+  if (typeof raw === "string") {
+    if (!raw || raw.length > ATTRIBUTION_MAX * 3) return null;
+    try { return capAttribution(JSON.parse(raw)); } catch { return null; }
+  }
+  return capAttribution(raw);
+}
+
+/** The path of a reply stored by the older design: <pageId>/<uuid>.webm|mp4, inside this page's own folder only. */
+export function isLegacyReplyPath(path: unknown, pageId: string): boolean {
+  return typeof path === "string" && PAGE_ID.test(pageId) && path.startsWith(`${pageId}/`)
+    && /^[A-Za-z0-9_-]{8,32}\/[a-f0-9-]{36}\.(webm|mp4)$/.test(path);
+}
 
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/\p{Cc}/gu, " ").trim().slice(0, n);
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -80,7 +130,12 @@ export function parseFields(get: (k: string) => unknown): { ok: true; fields: Fi
   if (emailRaw && !EMAIL.test(emailRaw)) return { ok: false, error: "That email address does not look right.", status: 400 };
   return {
     ok: true,
-    fields: { pageId, contactId: CONTACT_ID.test(c) ? c : null, durationS: Math.round(durationS * 10) / 10, consent, consentText, name: clip(get("name"), 120) || null, email: emailRaw || null },
+    fields: {
+      pageId, contactId: CONTACT_ID.test(c) ? c : null, durationS: Math.round(durationS * 10) / 10, consent, consentText, name: clip(get("name"), 120) || null, email: emailRaw || null,
+      submissionId: SUBMISSION_ID.test(String(get("submissionId") ?? "")) ? String(get("submissionId")) : null,
+      message: clip(get("message"), MESSAGE_MAX) || null,
+      attribution: parseAttribution(get("attribution")),
+    },
   };
 }
 
@@ -111,4 +166,10 @@ export function isPageLive(row: { published?: unknown; go_live_at?: unknown; exp
   if (row.go_live_at && new Date(String(row.go_live_at)).getTime() > now) return false;
   if (row.expires_at && new Date(String(row.expires_at)).getTime() <= now) return false;
   return true;
+}
+
+/** Verdict of the database's own ownership check (`owns_landing_page`, run with the CALLER's token so PostgREST verifies the signature
+ *  and the SQL compares the verified `sub`). Only an explicit `true` without an error counts; everything else fails closed. */
+export function ownershipVerdict(result: { data?: unknown; error?: unknown } | null | undefined): boolean {
+  return !!result && !result.error && result.data === true;
 }
