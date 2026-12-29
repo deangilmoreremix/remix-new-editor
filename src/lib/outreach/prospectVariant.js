@@ -31,6 +31,14 @@ export function sameBusiness(prospect, profile) {
 
 const rightsOk = (a) => a && a.approved && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
 
+// An offer's end: a full timestamp ends at exactly that instant; a bare date (no time was approved) lasts through the END of that UTC day (the same rule sanitizeVariant applies on the page
+// and in the public contact answer, so the builder, the page and the server agree and none keeps an offer later than approved).
+const offerEnded = (endsAt, now) => {
+  const x = String(endsAt || '').trim();
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(x) ? Date.parse(`${x}T23:59:59.999Z`) : Date.parse(x);
+  return Number.isFinite(t) && t <= now;
+};
+
 /**
  * @param {{id?:string,company?:string,website?:string,firstName?:string}} prospect
  * @param {object} profile  the prospect's approved profile (personalPage.approvedProfileFor); ONLY approved items are used
@@ -54,7 +62,7 @@ export function buildProspectVariant(prospect, profile, extras = {}) {
   const accent = list(profile.brand?.colors).find((c) => HEX6.test(c));
   const services = list(profile.services).filter((s) => s?.approved && clip(s.name)).map((s) => ({ name: clip(s.name, 80), description: clip(s.description, 200) }));
   const products = list(profile.products).filter((p) => p?.approved && clip(p.name)).map((p) => ({ name: clip(p.name, 80), description: clip(p.description, 200), image: https(p.image) }));
-  const offer = list(profile.offers).find((o) => o?.approved && clip(o.name) && !(Number.isFinite(Date.parse(o.endsAt || '')) && Date.parse(`${o.endsAt}T23:59:59Z`) < now));
+  const offer = list(profile.offers).find((o) => o?.approved && clip(o.name) && !offerEnded(o.endsAt, now));
   const first = clip(prospect?.firstName, 60);
 
   const variant = {};

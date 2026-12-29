@@ -27,7 +27,9 @@ const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? S
 export function approvedProfileFor(prospect, rec, profile = null, { now = Date.now() } = {}) {
   const v = researchValues(rec, { now }).values;
   const website = httpsUrl(profile?.website) || (rec?.identity ? `https://${rec.identity}` : '');
-  const ends = rec?.approved?.offerExpiresAt && Number.isFinite(Date.parse(rec.approved.offerExpiresAt)) ? new Date(rec.approved.offerExpiresAt).toISOString().slice(0, 10) : '';
+  // The approved END INSTANT is passed on whole (research already ends the offer exactly there). Cutting it to a date would let sanitizeVariant read it as the END of that UTC day and
+  // keep the offer on the page for hours after it was approved to stop.
+  const ends = rec?.approved?.offerExpiresAt && Number.isFinite(Date.parse(rec.approved.offerExpiresAt)) ? new Date(rec.approved.offerExpiresAt).toISOString() : '';
   return {
     website,
     approvedFields: v.businessname ? ['business.name'] : [],
