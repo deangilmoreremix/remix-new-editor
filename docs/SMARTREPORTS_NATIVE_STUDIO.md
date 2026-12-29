@@ -70,8 +70,11 @@ v1
 <X-SR-Key-Sha256>
 ```
 
-On success the pod puts `X-SR-Openai-Key` (when present) into the existing in-memory key store for that person (`createKeyStore().set(sub, key)`;
-memory only, never logged, never written to disk, never returned) and then runs the same route handler with `{ sub }`. The key header is removed
+On success every signed request states the person's CURRENT key: the pod puts `X-SR-Openai-Key` into the existing in-memory key store for that person
+(`createKeyStore().set(sub, key)`; memory only, never logged, never written to disk, never returned) and, when the header is absent (`X-SR-Key-Sha256` is
+`-`), REMOVES any key held for that person, so deleting the key in the API modal stops its use at the very next request. Then it runs the same route
+handler with `{ sub }`. Hosts therefore send the key on every request (remix-new-editor: the studio's fetch adds the `x-openai-key` header to every call;
+OpenHiggsBolt: the server reads the person's saved key, cached for 30 s per person) and never on a request that is not the person's own. The key header is removed
 before anything else sees the request. Errors are JSON `{ "error": CODE, "message": "..." }` with `Cache-Control: no-store`:
 `401 SIGNATURE_INVALID | STALE | REPLAY`, `403 SITE_NOT_ALLOWED`, `400 BAD_REQUEST`, `413 TOO_LARGE`, `404 NOT_FOUND`, `503 NOT_CONFIGURED`.
 Bodies over the same limits the routes already enforce are refused; the BFF also caps requests at 5 MB (Netlify's own limit is 6 MB).
