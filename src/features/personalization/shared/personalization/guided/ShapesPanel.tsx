@@ -5,7 +5,7 @@ import { Shapes, Trash2, Copy } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { BADGE_STYLES, MAX_SHAPES, PATH_PRESETS, PATH_PRESET_IDS, SHAPE_KINDS, SHAPE_KIND_LABELS, defaultShape, isChartKind, nextShapeId, normalizeMotionPath, safePathData, type BadgeStyle, type PathPresetId, type ShapeKind, type ShapeLayer, type ShapeMotionPath } from '../preview/shapes'
+import { BADGE_STYLES, MASK_MAIN_TARGET, MAX_SHAPES, PATH_PRESETS, PATH_PRESET_IDS, SHAPE_KINDS, SHAPE_KIND_LABELS, defaultShape, isChartKind, nextShapeId, normalizeMotionPath, safePathData, type BadgeStyle, type PathPresetId, type ShapeKind, type ShapeLayer, type ShapeMotionPath } from '../preview/shapes'
 import type { PreviewAnimationId, PreviewInputProps } from '../preview/types'
 
 const ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
@@ -201,6 +201,7 @@ export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedCh
                   Use as a mask
                   <select data-testid="shape-mask-target" style={{ ...inputStyle, minHeight: 30 }} value={selected.maskTarget ?? ''} onChange={(e) => patch(selected.id, { maskTarget: e.target.value || undefined })}>
                     <option value="">Not a mask (draw the shape)</option>
+                    <option value={MASK_MAIN_TARGET}>The main picture or video</option>
                     {(previewSettings.videoLayers ?? []).map((v) => <option key={v.id} value={v.id}>Clip: {v.name || v.id}</option>)}
                     {(previewSettings.lotties ?? []).map((l) => <option key={l.id} value={l.id}>Animation: {l.name || l.id}</option>)}
                   </select>

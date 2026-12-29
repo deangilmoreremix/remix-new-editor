@@ -41,6 +41,8 @@ import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
 import { ShapesLayer } from './ShapesLayer'
+import { maskClipPathFor } from './shapeExtras'
+import { MASK_MAIN_TARGET } from './shapes'
 import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
 import { isMotionBlurActive } from './motionBlur'
 import { LottieLayer } from './LottieLayer'
@@ -504,6 +506,13 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   // Live preview: shape the gain at the frame the SOUND is at (see audioClock.ts); exports are unchanged (lead 0 while rendering).
   const audioLead = useAudioLead(settings.fps)
 
+  // A shape whose `maskTarget` is the main picture / footage clips it to the shape's outline (same clip the video layers get).
+  const maskMain = (el: React.ReactNode): React.ReactNode => {
+    if (!settings.shapes?.some((x) => x.maskTarget === MASK_MAIN_TARGET)) return el
+    const clip = maskClipPathFor(settings.shapes, MASK_MAIN_TARGET, frame, compW, compH)
+    return <AbsoluteFill data-testid="main-mask" style={clip ? { clipPath: clip } : undefined}>{el}</AbsoluteFill>
+  }
+
   const renderBackground = () => {
     if (cutoutActive && videoUrl && settings.cutout) {
       // The presenter is cut out of every frame and drawn over the chosen background by CutoutBackdrop.
@@ -754,7 +763,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       {renderScenes('intro')}
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       <MainTransitionWrap transition={settings.sceneTransition} intro={introLen} outro={outroLen} mainLen={mainLen} compFrame={compFrame} fps={settings.fps} width={compW} height={compH}>
-      {!transparent && renderBackground()}
+      {!transparent && maskMain(renderBackground())}
       {(() => {
         // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
         const cover = transparent ? null : coverRect(viewerOverride?.cover)

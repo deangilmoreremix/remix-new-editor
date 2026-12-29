@@ -117,6 +117,8 @@ export interface ShapeLayer {
   maskTarget?: string
 }
 
+/** `maskTarget` value that clips the main picture / footage (the background of the video) instead of an overlay layer. */
+export const MASK_MAIN_TARGET = '__main__'
 export const BADGE_STYLES = ['pill', 'ribbon', 'seal'] as const
 export type BadgeStyle = (typeof BADGE_STYLES)[number]
 export const CHART_KINDS: readonly ShapeKind[] = ['bar-chart', 'line-chart', 'donut-chart']
