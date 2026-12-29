@@ -88,9 +88,13 @@ export async function mountVideoPage(container, id, deps = {}) {
   const fromUrl = tokensFromQuery(globalThis.location?.search || '');
   // The contact's tokens and its approved variant (server `contact` action: allow-listed fields only, never other contacts' data).
   let contactVariant = null; let fromContact = {};
+  // `?preview=1` on a personal link (opened from the Outreach review table) is decided by the page server, never by the address: the owner check comes FIRST so a held link's
+  // own variant can be read for the owner (the contact read then carries the owner's sign-in); anyone else is read exactly like any visitor.
+  const wantsPreview = !!contactId && params.get('preview') === '1';
+  const previewOwner = wantsPreview ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false;
   if (contactId) {
     if (deps.fetchTokens) fromContact = await deps.fetchTokens(page.id, contactId);
-    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId); fromContact = r.tokens; contactVariant = r.variant; }
+    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId, ...(previewOwner ? [{ preview: true }] : [])); fromContact = r.tokens; contactVariant = r.variant; }
   }
   const tokens = { ...fromUrl, ...fromContact };
 
@@ -103,8 +107,7 @@ export async function mountVideoPage(container, id, deps = {}) {
   // sign-in never make this request.
   // `?preview=1` (a personal link opened from the Outreach review table) is honoured ONLY when the server says the signed-in viewer owns this page; the address alone
   // never decides it, so a visitor who adds it is counted like any other. A preview records nothing and submits nothing (see onLead).
-  const wantsPreview = !!contactId && params.get('preview') === '1';
-  const isOwnerNow = (baseConsent !== 'off' || wantsPreview) ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false;
+  const isOwnerNow = wantsPreview ? previewOwner : (baseConsent !== 'off' ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false);
   const previewing = wantsPreview && isOwnerNow;
   const ownerLooking = baseConsent !== 'off' && isOwnerNow;
   const consent = ownerLooking || previewing ? 'off' : baseConsent;
@@ -204,7 +207,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers, ...(previewing ? { playerParams: { consent: 'off', preview: '1' } } : {}) });
 
   container.replaceChildren(view.root);
   track('view');

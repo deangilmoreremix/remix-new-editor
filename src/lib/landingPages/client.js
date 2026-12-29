@@ -487,13 +487,18 @@ export async function fetchContactTokens(pageId, contactId, opts) {
 }
 
 /** The contact's public tokens AND the approved page variant (the server `contact` action only; the RPC fallback has no variant). Never throws. */
-export async function fetchContactPage(pageId, contactId, { url, key, fetchImpl = fetch, serverUrl } = env()) {
+export async function fetchContactPage(pageId, contactId, opts = {}) {
+  const { url, key, fetchImpl = fetch, serverUrl } = { ...env(), ...opts };
+  const { preview = false, getToken } = opts;
   const empty = { tokens: {}, variant: null };
   if (!CONTACT_ID_RE.test(String(contactId || ''))) return empty;
   const plain = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t : {});
   // The server function first: it returns only the public fields, drops unapproved assets and answers a turned-off link with nothing.
   // Any answer from it is final (an empty one included); the direct RPC below is only for when it cannot be reached.
-  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId }, { fetchImpl, serverUrl });
+  // An owner preview (`preview: true`, only after the page server confirmed the viewer owns the page) carries the owner's sign-in so the server may also answer for a turned-off link.
+  // Without a token the server answers as it does for any visitor.
+  const token = preview ? await Promise.resolve((getToken || clerkToken)()).catch(() => null) : null;
+  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId, ...(token ? { preview: true } : {}) }, { fetchImpl, serverUrl, ...(token ? { token } : {}) });
   if (viaServer.reachable) {
     if (!viaServer.ok) return empty;
     const v = viaServer.body.variant;

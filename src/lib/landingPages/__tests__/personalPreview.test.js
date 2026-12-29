@@ -80,3 +80,39 @@ describe('the prospect\u2019s own thumbnail is the video poster of their link', 
     expect(poster(other.root)).toBe('https://x/p.jpg');
   });
 });
+
+describe('owner preview of a held link, and the embedded player', () => {
+  const PLAYER = () => `${window.location.origin}/watch/abc12345`;
+  const mountWith = async (deps = {}) => {
+    const fetchContactPage = vi.fn(async () => ({ tokens: { firstname: 'Ann' }, variant: { headline: 'Ann, a video for Acme' } }));
+    const root = document.createElement('div');
+    await mountVideoPage(root, 'abc12345', { fetchPage: async () => ({ ...page, video_url: PLAYER() }), fetchContactPage, recordEvent: vi.fn(), recordInteraction: vi.fn(), submitLead: vi.fn(), noHeat: true, ...deps });
+    return { root, fetchContactPage };
+  };
+  it('the owner previewing asks the server for the held variant WITH preview, after the owner check; the verified owner check comes first', async () => {
+    go('?c=ann12345&preview=1');
+    const order = [];
+    const isOwner = vi.fn(async () => { order.push('owner'); return true; });
+    const m = await mountWith({ isOwner, fetchContactPage: vi.fn(async (...a) => { order.push('contact'); void a; return { tokens: {}, variant: null }; }) });
+    expect(order).toEqual(['owner', 'contact']);
+  });
+  it('passes preview:true to the contact read only for a verified owner; a visitor who adds ?preview=1 is read like anyone', async () => {
+    go('?c=ann12345&preview=1');
+    const own = await mountWith({ isOwner: async () => true });
+    expect(own.fetchContactPage.mock.calls[0][2]).toMatchObject({ preview: true });
+    const vis = await mountWith({ isOwner: async () => false });
+    expect(vis.fetchContactPage.mock.calls[0][2]?.preview).toBeFalsy();
+    go('?c=ann12345');
+    const plain = await mountWith({ isOwner: async () => true });
+    expect(plain.fetchContactPage.mock.calls[0][2]?.preview).toBeFalsy();
+  });
+  it('the embedded /watch player of an owner preview records nothing and cannot submit (consent off + preview); a visitor\u2019s player is unchanged', async () => {
+    go('?c=ann12345&preview=1');
+    const own = await mountWith({ isOwner: async () => true });
+    const u = new URL(own.root.querySelector('iframe').src);
+    expect(u.searchParams.get('consent')).toBe('off'); expect(u.searchParams.get('preview')).toBe('1'); expect(u.searchParams.get('embed')).toBe('1'); expect(u.searchParams.get('c')).toBe('ann12345');
+    const vis = await mountWith({ isOwner: async () => false });
+    const v = new URL(vis.root.querySelector('iframe').src);
+    expect(v.searchParams.get('consent')).toBeNull(); expect(v.searchParams.get('preview')).toBeNull();
+  });
+});

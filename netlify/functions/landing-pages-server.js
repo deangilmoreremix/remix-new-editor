@@ -145,7 +145,7 @@ export async function savePage(db, userId, pageId, patch = {}, { expectedVersion
 
 const OWNER_ACTIONS = new Set(['revoke', 'restore', 'regenerate', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner']);
 // Public actions that also read a sign-in when one is sent, only to leave the page's own owner out of its numbers (no sign-in is ever required).
-const OPTIONAL_AUTH_ACTIONS = new Set(['events']);
+const OPTIONAL_AUTH_ACTIONS = new Set(['events', 'contact']);
 
 /** Does the signed-in user own this page? Never throws; a lookup failure answers false (the visit is then counted). */
 async function ownsPage(db, userId, pageId) {
@@ -169,7 +169,10 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         throw new HttpError(400, 'BAD_ACTION', 'Unknown library operation');
       }
       case 'contact': {
-        const { tokens, variant } = await resolvePublicContact(db, b.pageId, b.contactId);
+        // `preview: true` from the page's own VERIFIED owner (a Clerk session verified in the handler, then owns-this-page checked here) also reads a turned-off link, so the
+        // owner can see what they are about to approve. Anyone else, with or without a token, gets exactly the public answer.
+        const ownerPreview = b.preview === true && !!userId && (await ownsPage(db, userId, b.pageId));
+        const { tokens, variant } = await resolvePublicContact(db, b.pageId, b.contactId, { ownerPreview });
         return json(200, { ok: true, tokens, variant });
       }
       case 'owner': return json(200, { ok: true, owner: await ownsPage(db, userId, b.pageId) });
