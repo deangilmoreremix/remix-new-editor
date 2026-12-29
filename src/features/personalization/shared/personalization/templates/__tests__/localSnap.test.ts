@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { isIdentityTransform, isTranslateOnly, snapDeltaY, snapEdge } from '../designs/webExportCompat/localSnap'
-import { snapShift, snapStageTransforms, setPixelAlignEnabled, setRotatedStageSnapMode } from '../designs/webExportCompat/pixelAlign'
+import { snapShift, snapStageTransforms, setPixelAlignEnabled, setRotatedStageSnapMode, setSpaceSnapEnabled, underRigidSpace } from '../designs/webExportCompat/pixelAlign'
 import { parseCssColor, premultipliedGradient } from '../designs/webExportCompat/compat'
 
 describe('snapDeltaY (text top rounded in the local space, half up)', () => {
@@ -173,5 +173,58 @@ describe('snapStageTransforms (a browser rounds the paint offset of a scaled sta
     const { root, stage } = setup('matrix(1.6875, 0, 0, 1.6875, 0, 0)', { left: 656.25, top: 0, width: 360, height: 640 })
     expect(snapStageTransforms(root)).toBe(0)
     expect(stage.style.left).toBe('')
+  })
+})
+
+describe('slice final50: a scaled box under a rotated (shake) layer is snapped in that layer\'s space', () => {
+  class Matrix {
+    a = 1; b = 0; c = 0; d = 1; e = 0; f = 0; is2D = true
+    constructor(t?: string) {
+      const m = t ? /^matrix\(([^)]*)\)$/.exec(t) : null
+      if (m) [this.a, this.b, this.c, this.d, this.e, this.f] = m[1].split(',').map(Number)
+    }
+  }
+  const realMatrix = (globalThis as { DOMMatrix?: unknown }).DOMMatrix
+  afterEach(() => { vi.restoreAllMocks(); (globalThis as { DOMMatrix?: unknown }).DOMMatrix = realMatrix; setSpaceSnapEnabled(true) })
+  const SHAKE = 'matrix(0.999996, -0.00266803, 0.00266803, 0.999996, 6.12733, -1.57223)'
+  const SCALE = 'matrix(1.045, 0, 0, 1.045, 0, 0)'
+
+  function setup() {
+    (globalThis as { DOMMatrix?: unknown }).DOMMatrix = Matrix
+    const root = document.createElement('div')
+    const shake = document.createElement('div')
+    const box = document.createElement('div')
+    shake.appendChild(box); root.appendChild(shake); document.body.appendChild(root)
+    const rect = (r: { left: number; top: number; width: number; height: number }) => ({ ...r, right: r.left + r.width, bottom: r.top + r.height, x: r.left, y: r.top, toJSON: () => ({}) }) as DOMRect
+    vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(rect({ left: 0, top: 0, width: 2520, height: 1080 }))
+    vi.spyOn(shake, 'getBoundingClientRect').mockReturnValue(rect({ left: 0, top: 0, width: 2520, height: 1080 }))
+    // the headline box of camera-shake at 21:9 with every transform undone: 1/64 px layout units
+    vi.spyOn(box, 'getBoundingClientRect').mockReturnValue(rect({ left: 123.953125, top: 390.703125, width: 2272.09375, height: 218.59375 }))
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => (el === box
+      ? { transform: SCALE, position: 'static', left: 'auto', top: 'auto', transformOrigin: '1136.05px 109.297px' }
+      : el === shake ? { transform: SHAKE, position: 'absolute', left: '0px', top: '0px', transformOrigin: '1260px 540px' }
+      : { transform: 'none', position: 'static', left: 'auto', top: 'auto', transformOrigin: '0 0' }) as unknown as CSSStyleDeclaration)
+    return { root, shake, box }
+  }
+
+  it('classifies the ancestors: none, a rotation plus translation (rigid), anything else (blocked)', () => {
+    const { box } = setup()
+    expect(underRigidSpace(box)).toBe('rigid')
+    expect(underRigidSpace(document.createElement('div'))).toBe('none')
+    vi.mocked(window.getComputedStyle).mockImplementation((el: Element) => ({ transform: el === box ? SCALE : 'matrix(0.9, 0, 0, 0.9, 0, 0)' }) as unknown as CSSStyleDeclaration)
+    expect(underRigidSpace(box)).toBe('blocked')
+  })
+  it('rounds the box origin and its far edges in the shake layer\'s space (123.953 -> 124, 390.703 -> 391, 2272.094 -> 2272, 218.594 -> 219)', () => {
+    const { root, box } = setup()
+    expect(snapStageTransforms(root)).toBeGreaterThanOrEqual(1)
+    expect(parseFloat(box.style.left)).toBeCloseTo(124 - 123.953125, 4)
+    expect(parseFloat(box.style.top)).toBeCloseTo(391 - 390.703125, 4)
+    expect(parseFloat(box.style.transformOrigin)).toBeCloseTo(2272 / 2, 3)
+  })
+  it('is off with the switch', () => {
+    setSpaceSnapEnabled(false)
+    const { root, box } = setup()
+    snapStageTransforms(root)
+    expect(box.style.left).toBe('')
   })
 })
