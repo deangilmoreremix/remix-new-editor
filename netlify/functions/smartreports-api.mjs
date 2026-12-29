@@ -18,79 +18,27 @@
 // docs/SMARTREPORTS_NATIVE_STUDIO.md; the signer is a byte-identical copy of apps/smartreports-brand/gateway/serverAuth.mjs.
 import { createPaidAccessCheck } from './_shared/paidAccess.mjs';
 import { MIN_SECRET_LENGTH, USER_SHAPE, signRequest } from './_shared/srServerAuth.mjs';
+import { createForwarder, fail, isRead, isWrite, podOrigin, restOf, sameSiteWrite } from './_shared/srBff.mjs';
 
 export const config = { path: '/api/smartreports/v1/*' };
 
 export const SITE = 'smartvid';
-const PREFIX = '/api/smartreports/v1';
-const MAX_BODY = 5 * 1024 * 1024; // Netlify's own limit is 6 MB
-const POD_TIMEOUT_MS = 24_000; // the function itself is allowed 26 s (netlify.toml)
-const NO_STORE = { 'Cache-Control': 'no-store' };
-const READ = new Set(['GET', 'HEAD']);
-const WRITE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const PASS_HEADERS = ['content-type', 'content-disposition', 'content-length', 'content-language'];
-const UNAVAILABLE = 'The reporting service is waking up or unavailable. Try again in a moment.';
-
-const fail = (status, error, message) => Response.json({ error, message }, { status, headers: NO_STORE });
+export { restOf, sameSiteWrite };
 
 /** The pod's origin: https only (http://localhost is allowed outside production). */
-export function smartreportsOrigin(env = process.env) {
-  const raw = String(env.SMARTREPORTS_URL || '').trim();
-  if (!raw) return null;
-  try {
-    const u = new URL(raw);
-    const local = u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname) && env.CONTEXT !== 'production';
-    return (u.protocol === 'https:' || local) && !u.username && !u.password ? u.origin : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The part after /api/smartreports/v1, checked. Only plain path characters; no dot segments, no doubled or encoded slashes, no backslashes.
- * Returns the path with its query string (still starting with "/"), or null.
- */
-export function restOf(url) {
-  const { pathname, search } = new URL(url);
-  if (pathname !== PREFIX && !pathname.startsWith(`${PREFIX}/`)) return null;
-  const rest = pathname.slice(PREFIX.length) || '/';
-  if (rest === '/' || rest.length > 300) return null;
-  if (!/^\/[A-Za-z0-9._~/-]*$/.test(rest) || rest.includes('//')) return null; // percent signs are not allowed: no encoded slash or dot can sneak in
-  if (rest.split('/').some((part) => part === '.' || part === '..')) return null;
-  if (search.length > 600 || /[\r\n\\]/.test(search)) return null;
-  return rest + search;
-}
-
-/** A write must come from this site: the custom header cannot be added by a plain cross-site form, and a foreign Origin is refused. */
-export function sameSiteWrite(req) {
-  if (req.headers.get('x-requested-with') !== 'smartreports') return false;
-  const origin = req.headers.get('origin');
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === new URL(req.url).host;
-  } catch {
-    return false;
-  }
-}
-
-async function readBody(req) {
-  const declared = Number(req.headers.get('content-length') || 0);
-  if (declared > MAX_BODY) return null;
-  const buf = Buffer.from(await req.arrayBuffer());
-  return buf.length > MAX_BODY ? null : buf;
-}
+export const smartreportsOrigin = (env = process.env) => podOrigin(env.SMARTREPORTS_URL, { production: env.CONTEXT === 'production' });
 
 export function createHandler({ check = createPaidAccessCheck(), env = process.env, now = Date.now, fetchImpl = fetch } = {}) {
+  const forward = createForwarder({ signRequest, site: SITE, fetchImpl, now });
   return async function smartreportsApi(req) {
     const method = req.method.toUpperCase();
-    const write = WRITE.has(method);
-    if (!READ.has(method) && !write) return fail(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
+    if (!isRead(method) && !isWrite(method)) return fail(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
     const rest = restOf(req.url);
     if (!rest) return fail(404, 'NOT_FOUND', 'Not found.');
-    if (write && !sameSiteWrite(req)) return fail(403, 'CROSS_SITE', 'This request was not made from the SmartReports studio.');
+    if (isWrite(method) && !sameSiteWrite(req)) return fail(403, 'CROSS_SITE', 'This request was not made from the SmartReports studio.');
 
     const access = await check(req);
-    if (!access.ok) return Response.json(access.body, { status: access.status, headers: NO_STORE });
+    if (!access.ok) return Response.json(access.body, { status: access.status, headers: { 'Cache-Control': 'no-store' } });
     if (!USER_SHAPE.test(String(access.userId || ''))) return fail(403, 'PAID_ACCESS_REQUIRED', 'Your account could not be checked.');
 
     const secret = env.SMARTREPORTS_SSO_SECRET;
@@ -99,39 +47,8 @@ export function createHandler({ check = createPaidAccessCheck(), env = process.e
       console.error('[smartreports-api] not configured (SMARTREPORTS_SSO_SECRET >= 32 chars, SMARTREPORTS_URL https)');
       return fail(503, 'NOT_CONFIGURED', 'SmartReports is not set up yet.');
     }
-
-    const body = write ? await readBody(req) : Buffer.alloc(0);
-    if (body === null) return fail(413, 'TOO_LARGE', 'That request is too large.');
-    const key = (req.headers.get('x-openai-key') || '').trim();
-    const path = `/_api/v1${rest}`;
-
-    const send = () => fetchImpl(`${origin}${path}`, {
-      method,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(POD_TIMEOUT_MS),
-      headers: {
-        ...signRequest({ secret, method, path, user: access.userId, site: SITE, body, openaiKey: key, now: now() }),
-        ...(body.length ? { 'content-type': req.headers.get('content-type') || 'application/octet-stream' } : {}),
-        accept: req.headers.get('accept') || '*/*',
-      },
-      body: body.length ? body : undefined,
-    });
-
-    let up;
-    try {
-      up = await send();
-    } catch {
-      if (method !== 'GET') return fail(502, 'SERVICE_UNAVAILABLE', UNAVAILABLE);
-      try { up = await send(); } catch { return fail(502, 'SERVICE_UNAVAILABLE', UNAVAILABLE); } // a sleeping pod can drop the first connection
-    }
-    if (up.status >= 300 && up.status < 400) return fail(502, 'SERVICE_UNAVAILABLE', UNAVAILABLE);
-    const json = /^application\/json/i.test(up.headers.get('content-type') || '');
-    if (up.status >= 500 && !json) return fail(502, 'SERVICE_UNAVAILABLE', UNAVAILABLE);
-
-    const headers = new Headers(NO_STORE);
-    for (const name of PASS_HEADERS) { const v = up.headers.get(name); if (v) headers.set(name, v); }
-    headers.set('x-content-type-options', 'nosniff');
-    return new Response(method === 'HEAD' ? null : up.body, { status: up.status, headers });
+    // The person's own key (BYOK, header X-OpenAI-Key, like the other functions). It leaves here only as a signed header; no key means none is sent.
+    return forward({ req, rest, userId: access.userId, secret, origin, openaiKey: (req.headers.get('x-openai-key') || '').trim() });
   };
 }
 

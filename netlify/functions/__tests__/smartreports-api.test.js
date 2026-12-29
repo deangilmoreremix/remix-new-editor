@@ -280,3 +280,11 @@ describe('smartreports-api: the signer is the pods own file', () => {
     expect(a.equals(b)).toBe(true);
   });
 });
+
+describe('smartreports-api: the shared forwarding file is the same in both places', () => {
+  it('_shared/srBff.mjs is byte-identical to apps/smartreports-brand/bff/bff.mjs', () => {
+    const a = readFileSync(resolve(__dirname, '../_shared/srBff.mjs'));
+    const b = readFileSync(resolve(__dirname, '../../../apps/smartreports-brand/bff/bff.mjs'));
+    expect(a.equals(b)).toBe(true);
+  });
+});
