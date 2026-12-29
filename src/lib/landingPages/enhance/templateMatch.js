@@ -10,6 +10,8 @@
  * a locksmith, a lawyer) still gets compatible designs rather than an arbitrary list. Ties break by design id.
  */
 
+import { objectiveOf } from './objectives.js';
+
 const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** Design id fragments (after "puck-" or "editable-") per parent group. A fragment matches an id exactly or as a prefix of its family (pc-septic matches pc-septic-long). */
@@ -74,12 +76,6 @@ const matchesAny = (id, frags) => frags.some((f) => idMatches(id, f));
 
 const walk = (data) => { const out = []; const rec = (l) => (Array.isArray(l) ? l : []).forEach((c) => { if (!c?.type) return; out.push(c); Object.values(c.props || {}).forEach((v) => { if (Array.isArray(v) && v[0]?.type && v[0]?.props) rec(v); }); }); rec(data?.content); return out; };
 
-const OBJECTIVE_BLOCKS = Object.freeze({
-  leads: { blocks: ['ContactBand', 'Hero'], label: 'capture leads' },
-  bookings: { blocks: ['ContactBand', 'CtaBar'], label: 'get bookings' },
-  awareness: { blocks: ['Showcase', 'FeaturesCard'], label: 'introduce the business' },
-  sales: { blocks: ['Grid', 'CtaBar', 'FeaturesCard'], label: 'sell products' },
-});
 // Tone -> the page mode that usually suits it (a soft nudge, never a rule).
 const TONE_MODE = Object.freeze({ premium: 'dark', energetic: 'dark', professional: 'light', friendly: 'light', calm: 'light' });
 
@@ -105,7 +101,7 @@ export function matchTemplates(profile, templates, { objective = 'leads', indust
   const found = detectIndustry(`${industry} ${profile?.business?.industry?.value || ''}`).via !== 'none' ? detectIndustry(`${industry} ${profile?.business?.industry?.value || ''}`) : detectIndustry(text);
   const group = found.group ? GROUPS[found.group] : null;
   const have = { ...availableMedia(profile), ...(media || {}) };
-  const obj = OBJECTIVE_BLOCKS[objective] || OBJECTIVE_BLOCKS.leads;
+  const obj = objectiveOf(objective);
   const needProducts = (profile?.products || []).length > 0; const needServices = (profile?.services || []).length > 0; const needOffer = (profile?.offers || []).length > 0; const needFaq = (profile?.faqs || []).length > 0;
   const wantMode = TONE_MODE[tone] || '';
 
@@ -119,7 +115,7 @@ export function matchTemplates(profile, templates, { objective = 'leads', indust
     if (group && fit !== 'exact' && fit !== 'group' && found.group === 'local-service' && matchesAny(t.id, ['local', 'pa-local'])) { score += 2; }
 
     const objFit = obj.blocks.filter((b) => types.has(b)).length;
-    if (objFit) { score += objFit * 2; reasons.push(`Has the sections to ${obj.label}`); }
+    if (objFit) { score += objFit * 2; reasons.push(`Has the sections to ${obj.goal}`); }
     if (needServices && types.has('FeaturesCard')) { score += 1; reasons.push('Has a section for your services'); }
     if (needProducts && types.has('FeaturesCard')) score += 1;
     if (needFaq && types.has('FaqCard')) { score += 2; reasons.push('Has an FAQ section for your questions'); }

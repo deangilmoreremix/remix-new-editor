@@ -98,7 +98,7 @@ export function dataReport(page) {
   const config = page?.config || {};
   const puck = config.editor ?? config.puck;
   if (puck == null) return { issues: [], critical: [], warnings: [], ok: true };
-  return checkPage({ puck, page: { video_url: page.video_url, poster_url: page.poster_url, title: page.title }, templateId: config.template || '', imports: config.businessProfile?.assets || [], profile: config.businessProfile || null });
+  return checkPage({ puck, page: { video_url: page.video_url, poster_url: page.poster_url, title: page.title, samplesStrict: config.publish?.samplesOk === false }, templateId: config.template || '', imports: config.businessProfile?.assets || [], profile: config.businessProfile || null });
 }
 
 /**

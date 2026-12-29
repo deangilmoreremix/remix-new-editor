@@ -6,8 +6,10 @@
 //   Public (no sign-in; the page id and the opaque ?c= contact id are the only inputs)
 //     POST { action: 'contact', pageId, contactId }            -> { ok, tokens, variant }   allow-listed fields only; revoked/unknown -> empty
 //     POST { action: 'events',  pageId, session, events, contactId? } -> { ok, accepted, stored }
+//     POST { action: 'heat',    pageId, session, events, contactId? }   -> { ok, accepted, stored }  heat samples via the service role (record_page_heat need not be anon-callable)
 //   Owner (Authorization: Bearer <Clerk session token>)
 //     POST { action: 'revoke' | 'restore', pageId, contactId } -> { ok, revoked }
+//     POST { action: 'regenerate', pageId, contactId }       -> { ok, contactId }   new opaque id; the old link then shows the standard page
 //     POST { action: 'variant', pageId, contactId, variant }   -> { ok }   (variant null clears it)
 //     POST { action: 'save', pageId, patch, expectedVersion?, overwrite? } -> { ok, page, version }  publish quality gate, also on saves to a live page;
 //                                                              a stale expectedVersion (title+config changed elsewhere) -> 409 STALE_PAGE unless overwrite:true.
@@ -23,8 +25,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { verifyClerkToken } from './_shared/clerkAuth.js';
 import { resolvePublicContact } from '../../src/lib/landingPages/server/contactVariant.js';
-import { setContactVariant, clearContactVariant, setLinkRevoked } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
-import { recordInteractions, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
+import { setContactVariant, clearContactVariant, setLinkRevoked, regenerateContactLink } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
+import { recordInteractions, recordHeat, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
 import { HttpError } from '../../src/lib/landingPages/server/errors.js';
 import { getOwnedPage, prepareOwnerConfig, validPageId } from '../../src/lib/landingPages/server/pages.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from '../../src/lib/landingPages/server/publishGate.js';
@@ -141,7 +143,15 @@ export async function savePage(db, userId, pageId, patch = {}, { expectedVersion
   return withClaimedSlug(res.data, await readClaimedSlug(db, userId, pageId));
 }
 
-const OWNER_ACTIONS = new Set(['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities']);
+const OWNER_ACTIONS = new Set(['revoke', 'restore', 'regenerate', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner']);
+// Public actions that also read a sign-in when one is sent, only to leave the page's own owner out of its numbers (no sign-in is ever required).
+const OPTIONAL_AUTH_ACTIONS = new Set(['events']);
+
+/** Does the signed-in user own this page? Never throws; a lookup failure answers false (the visit is then counted). */
+async function ownsPage(db, userId, pageId) {
+  if (!userId || !validPageId(pageId)) return false;
+  try { const { data } = await db.from('landing_pages').select('id').eq('id', pageId).eq('clerk_user_id', userId).maybeSingle(); return !!data; } catch { return false; }
+}
 // These act on the owner's account, not on one page, so they carry no pageId.
 const ACCOUNT_ACTIONS = new Set(['library', 'capabilities']);
 
@@ -162,16 +172,27 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         const { tokens, variant } = await resolvePublicContact(db, b.pageId, b.contactId);
         return json(200, { ok: true, tokens, variant });
       }
+      case 'owner': return json(200, { ok: true, owner: await ownsPage(db, userId, b.pageId) });
       case 'events': {
+        // The page's own signed-in owner looking at the live page is not a visitor.
+        if (userId && (await ownsPage(db, userId, b.pageId))) return json(200, { ok: true, accepted: 0, stored: false, ignored: 'owner' });
         if (!(await underEventLimits(db, b.pageId, addressKey))) return json(429, { ok: false, error: { code: 'RATE_LIMITED', message: 'Too many events' } });
         const r = await recordInteractions(db, b.pageId, b, b.contactId ?? null);
         return json(200, { ok: true, ...r });
+      }
+      case 'heat': {
+        if (!(await underEventLimits(db, b.pageId, addressKey))) return json(429, { ok: false, error: { code: 'RATE_LIMITED', message: 'Too many events' } });
+        return json(200, { ok: true, ...(await recordHeat(db, b.pageId, b, b.contactId ?? null)) });
       }
       case 'interactions': return json(200, { ok: true, ...(await listInteractions(db, userId, b.pageId, { since: b.since, limit: b.limit })) });
       case 'revoke':
       case 'restore': {
         await setLinkRevoked(db, userId, b.pageId, b.contactId, b.action === 'revoke');
         return json(200, { ok: true, revoked: b.action === 'revoke' });
+      }
+      case 'regenerate': {
+        const c = await regenerateContactLink(db, userId, b.pageId, b.contactId);
+        return json(200, { ok: true, contactId: c.id });
       }
       case 'variant': {
         if (b.variant === null) await clearContactVariant(db, userId, b.pageId, b.contactId);
@@ -195,7 +216,7 @@ export const handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return json(400, { ok: false, error: { code: 'BAD_JSON', message: 'Send JSON' } }); }
   let userId = null;
-  if (OWNER_ACTIONS.has(body?.action)) {
+  if (OWNER_ACTIONS.has(body?.action) || OPTIONAL_AUTH_ACTIONS.has(body?.action)) {
     const token = String(event.headers?.authorization || event.headers?.Authorization || '').replace(/^Bearer\s+/i, '');
     const verified = token ? await verifyClerkToken(token) : null;
     userId = verified?.userId || null;

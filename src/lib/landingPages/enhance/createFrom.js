@@ -31,7 +31,7 @@ export const SOURCES = Object.freeze([
 const KINDS = new Set(SOURCES.map((s) => s.id));
 export const isSource = (k) => KINDS.has(k);
 
-const OBJECTIVE = Object.freeze({ website: 'leads', saved: 'leads', 'brand-kit': 'awareness', product: 'sales', service: 'bookings', offer: 'bookings', prospect: 'leads' });
+const OBJECTIVE = Object.freeze({ website: 'leads', saved: 'leads', 'brand-kit': 'intro', product: 'sales', service: 'booking', offer: 'promo', prospect: 'leads' });
 export const suggestedObjective = (kind) => OBJECTIVE[kind] || 'leads';
 
 const COLL = Object.freeze({ product: 'products', service: 'services', offer: 'offers' });

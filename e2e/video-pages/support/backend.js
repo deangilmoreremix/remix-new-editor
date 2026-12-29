@@ -29,6 +29,29 @@ async function loadServerModules() {
 }
 export async function closeServerModules() { if (ssr) { const v = await ssr; ssr = null; await v.close(); } }
 
+/**
+ * supabase-js uploads a File/Blob as multipart/form-data. Real storage keeps the file itself, so the stand-in unwraps it the same way
+ * (the file part's bytes and its own content type); anything that is not multipart is kept as sent.
+ */
+export function unwrapUpload(contentType, body) {
+  const m = /multipart\/form-data;\s*boundary=("?)([^";]+)\1/i.exec(contentType || '');
+  if (!m || !body?.length) return { type: contentType || 'application/octet-stream', body: body || Buffer.alloc(0) };
+  const delim = Buffer.from(`--${m[2]}`);
+  let at = body.indexOf(delim); let found = null;
+  while (at !== -1) {
+    const start = at + delim.length;
+    if (body.subarray(start, start + 2).toString() === '--') break;
+    const next = body.indexOf(delim, start);
+    if (next === -1) break;
+    const part = body.subarray(start + 2, next - 2);   // drop the CRLF after the boundary and the CRLF before the next one
+    const split = part.indexOf('\r\n\r\n');
+    const head = part.subarray(0, split).toString();
+    if (/filename=|content-type:/i.test(head) || !found) found = { type: /content-type:\s*([^\r\n]+)/i.exec(head)?.[1]?.trim() || 'application/octet-stream', body: part.subarray(split + 4) };
+    at = next;
+  }
+  return found || { type: contentType, body };
+}
+
 export const SUPABASE_URL = 'https://fake-supabase.test';
 export const ANON_KEY = 'anon-test';
 export const SERVICE_KEY = 'service-test';
@@ -69,7 +92,7 @@ function matcher(key, spec) {
 }
 
 export async function createBackend({ now = () => Date.now() } = {}) {
-  const { handle, resetCapabilityCache, sanitizeData, pageEmailProblem, emailKeyOf, pageTakesLeads, templates } = await loadServerModules();
+  const { handle, resetCapabilityCache, sanitizeData, sanitizeSource, looksAutomated, pageRequiredProblem, pageEmailProblem, emailKeyOf, pageTakesLeads, templates } = await loadServerModules();
   const features = { slugs: false, privateOn: false, library: false };
   const t = { landing_page_library_items: [], landing_pages: [], landing_page_contacts: [], video_leads: [], published_videos: [], landing_page_form_settings: [], landing_page_interactions: [], page_events: [] };
   const log = []; // every request, for assertions
@@ -237,7 +260,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const body = JSON.parse(req.postData() || '{}');
     const auth = req.headers().authorization || '';
     const token = auth.replace(/^Bearer\s+/i, '');
-    const userId = body.action && ['revoke', 'restore', 'variant', 'save', 'interactions', 'library', 'capabilities'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
+    const userId = body.action && ['revoke', 'restore', 'regenerate', 'variant', 'save', 'interactions', 'library', 'capabilities', 'owner', 'events'].includes(body.action) && token.startsWith('clerk-session:') ? token.slice('clerk-session:'.length) : null;
     resetCapabilityCache();   // the stand-in database changes under the 60 second cache when a test switches a feature
     const out = await handle(body, { db: serviceClient, userId, addressKey: '203.0.113.9' });
     return { status: out.statusCode, headers: out.headers, body: out.body };
@@ -257,6 +280,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     }
     const pageId = String(body.pageId ?? '');
     if (!/^[A-Za-z0-9_-]{8,32}$/.test(pageId)) return j(404, { ok: false, error: 'Unknown page' });
+    if (looksAutomated(body.signals)) return j(200, { ok: true, stored: true });
     const data = sanitizeData(body.data);
     if (!Object.keys(data).length) return j(400, { ok: false, error: 'Empty submission' });
     const issue = pageEmailProblem(data, body.kind);
@@ -264,12 +288,20 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const p = t.landing_pages.find((x) => x.id === pageId && x.published === true);
     if (!p || !live(p)) return j(404, { ok: false, error: 'Unknown page' });
     if (!pageTakesLeads(p.config)) return j(400, { ok: false, error: 'This page has no form' });
+    const requiredIssue = pageRequiredProblem(data, p.config, body.kind);
+    if (requiredIssue) return j(400, { ok: false, error: requiredIssue });
     const contactId = typeof body.contactId === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(body.contactId) ? body.contactId : null;
     const key = emailKeyOf(data);
+    const submissionId = sanitizeSource(body.source).submissionId || null;
+    if (submissionId && t.video_leads.some((r) => r.source?.submissionId === submissionId)) return j(200, { ok: true, stored: true, duplicate: true });
     if (key && t.video_leads.some((r) => r.project_id === pageId && r.email_key === key)) return j(200, { ok: true, stored: true, duplicate: true });
     const src = body.source && typeof body.source === 'object' ? body.source : {};
     t.video_leads.push({ id: `lead${++counter}`, clerk_user_id: p.clerk_user_id, project_id: pageId, clip_id: 'landing-page', kind: body.kind || 'lead-form', data, email_key: key || null,
-      source: { page: typeof src.page === 'string' ? src.page.slice(0, 512) : null, published: true, landingPage: true, contactId }, created_at: new Date(now()).toISOString() });
+      source: { page: typeof src.page === 'string' ? src.page.slice(0, 512) : null, published: true, landingPage: true, contactId, ...(submissionId ? { submissionId } : {}) }, created_at: new Date(now()).toISOString() });
+    // the real function also writes the page's coarse 'lead' count with the service role, once the lead row is stored (the browser can no longer send it)
+    t.page_events.push({ page_id: pageId, kind: 'lead', contact_id: contactId || null, at: now() });
+    // the real function's server-only `lead` visit event, written only after the lead row was stored (index.ts, after afterResponse)
+    if (typeof body.session === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(body.session)) t.landing_page_interactions.push({ page_id: pageId, session_id: body.session, event_id: null, contact_id: contactId, kind: 'lead', detail: {}, device: null, source: null, variant: null, ts: new Date(now()).toISOString() });
     return j(200, { ok: true, stored: true });
   }
 
@@ -296,7 +328,7 @@ export async function createBackend({ now = () => Date.now() } = {}) {
         const path = decodeURIComponent(up[1]);
         if (!who.sub) return route.fulfill({ status: 403, headers: cors, contentType: 'application/json', body: JSON.stringify({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }) });
         if (files.has(path)) return route.fulfill({ status: 409, headers: cors, contentType: 'application/json', body: JSON.stringify({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }) });
-        files.set(path, { type: h['content-type'] || 'application/octet-stream', body: req.postDataBuffer() || Buffer.alloc(0) });
+        files.set(path, unwrapUpload(h['content-type'], req.postDataBuffer()));
         return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ Key: `uploads/${path}`, Id: path }) });
       }
       if (pathname.startsWith('/rest/v1/')) {

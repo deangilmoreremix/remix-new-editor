@@ -9,7 +9,7 @@
  */
 import {
   approveProfile, editBusinessField, editItem, removeItem, editOffer, editFaq, editVideo, setVideoRights, editContact, confirmOwnAddress,
-  needsOwnConfirmation, setTestimonialPermission, RIGHTS, assetCategoryCounts, ASSET_CATEGORIES,
+  needsOwnConfirmation, setTestimonialPermission, validateBusinessField, RIGHTS, assetCategoryCounts, ASSET_CATEGORIES,
 } from '../enhance/businessProfile.js';
 import { featuredCandidates, sanitizeFeatured } from '../enhance/featuredItem.js';
 import { createTip } from '../tip.js';
@@ -168,9 +168,21 @@ export function renderDiscoveryReview(initial, { onChange = () => {}, doc = glob
   function businessRows() {
     const b = profile.business || {};
     const ok = new Set(profile.approvedFields || []);
-    return ['name', 'tagline', 'description', 'industry', 'phone', 'email', 'address'].filter((k) => k in b || ['name', 'tagline', 'description'].includes(k)).map((k) => row(
+    // Phone and email are always offered (the owner can type them when the website had none); a value that is not a real phone or email is explained, never silently dropped.
+    return ['name', 'tagline', 'description', 'industry', 'phone', 'email', 'address'].filter((k) => k in b || ['name', 'tagline', 'description', 'phone', 'email'].includes(k)).map((k) => row(
       el('span', 'w-24 text-xs text-secondary', k),
-      field(b[k]?.value ?? '', (v) => commit(editBusinessField(profile, k, v)), { label: k }),
+      (() => {
+        const wrap = el('span', 'inline-flex flex-col gap-1');
+        const err = el('span', 'text-xs text-amber-300'); err.setAttribute('role', 'alert'); err.dataset.fieldError = k;
+        const input = field(b[k]?.value ?? '', (v) => {
+          const check = validateBusinessField(k, v);
+          if (!check.ok) { err.textContent = check.error || 'That value cannot be used.'; return; }
+          err.textContent = '';
+          commit(editBusinessField(profile, k, v));
+        }, { label: k, attrs: { 'data-business-field': k } });
+        wrap.append(input, err);
+        return wrap;
+      })(),
       check(ok.has(`business.${k}`), 'Use on my page', (on) => commit(on ? approveProfile(profile, [`business.${k}`]) : { ...profile, approvedFields: list(profile.approvedFields).filter((x) => x !== `business.${k}`) }), { 'data-approve': `business.${k}` })));
   }
 
