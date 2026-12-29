@@ -234,7 +234,8 @@ export function chartLayout(s: ShapeLayer, boxW: number, boxH: number, compW: nu
     out.legend = lg.items
     legendH = lg.rows * fontPx * 1.5 + fontPx * 0.3
   }
-  const top = legendH + (s.showValues && !donut ? fontPx * 1.5 : 0)
+  // The top axis label is centred on the top grid line: keep half a line of room so it is not cut at the box edge.
+  const top = legendH + (s.showValues && !donut ? fontPx * 1.5 : s.showAxis && !donut ? fontPx * 0.7 : 0)
   const tickTexts = s.showAxis && !donut ? scale.ticks.map((t) => fitOneLine(`${formatChartNumber(t)}${suffix}`, boxW * 0.3, fontPx, font)) : []
   const gutter = tickTexts.length ? Math.max(...tickTexts.map((t) => t.widthPx)) + fontPx * 0.6 : 0
   const plot = { x: gutter, y: top, w: Math.max(1, boxW - gutter), h: Math.max(1, boxH - bottom - top) }
@@ -301,8 +302,8 @@ export function chartLayout(s: ShapeLayer, boxW: number, boxH: number, compW: nu
     }
   }
   if (s.showValues) {
-    // One group of S bars shares a slot, so a number may use its own bar plus a little. Numbers that do not fit even shrunk are thinned (one series) or left out (grouped bars).
-    const avail = S > 1 ? barW * 1.15 : slotW * 0.96
+    // One group of S bars shares a slot, so a number may use at most its own bar's width. Numbers that do not fit even shrunk are thinned (one series) or left out (grouped bars).
+    const avail = S > 1 ? barW * 0.98 : slotW * 0.96
     const texts = list.map((ser) => Array.from({ length: n }, (_, i) => fmtValue(ser.values[i] ?? 0, suffix)))
     const widest = Math.max(...texts.flat().map((t) => lineWidth(t, fontPx, font)))
     const squeezed = widest * 0.6 > avail

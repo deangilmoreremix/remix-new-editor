@@ -1,0 +1,152 @@
+[
+ {
+  "id": "mainmask-16x9",
+  "aspect": "16:9",
+  "ext": "mp4",
+  "w": 1920,
+  "h": 1080,
+  "frames": 45,
+  "exportMs": 1813,
+  "kinds": [
+   "star"
+  ]
+ },
+ {
+  "id": "maskkf-16x9",
+  "aspect": "16:9",
+  "ext": "mp4",
+  "w": 1920,
+  "h": 1080,
+  "frames": 45,
+  "exportMs": 1584,
+  "kinds": [
+   "heart"
+  ]
+ },
+ {
+  "id": "chartsbig-16x9",
+  "aspect": "16:9",
+  "ext": "mp4",
+  "w": 1920,
+  "h": 1080,
+  "frames": 60,
+  "exportMs": 3817,
+  "kinds": [
+   "bar-chart",
+   "bar-chart",
+   "line-chart"
+  ]
+ },
+ {
+  "id": "chartsgroup-16x9",
+  "aspect": "16:9",
+  "ext": "mp4",
+  "w": 1920,
+  "h": 1080,
+  "frames": 60,
+  "exportMs": 3056,
+  "kinds": [
+   "bar-chart"
+  ]
+ },
+ {
+  "id": "mainmask-9x16",
+  "aspect": "9:16",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1920,
+  "frames": 45,
+  "exportMs": 1812,
+  "kinds": [
+   "star"
+  ]
+ },
+ {
+  "id": "maskkf-9x16",
+  "aspect": "9:16",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1920,
+  "frames": 45,
+  "exportMs": 2538,
+  "kinds": [
+   "heart"
+  ]
+ },
+ {
+  "id": "chartsbig-9x16",
+  "aspect": "9:16",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1920,
+  "frames": 60,
+  "exportMs": 6009,
+  "kinds": [
+   "bar-chart",
+   "bar-chart",
+   "line-chart"
+  ]
+ },
+ {
+  "id": "chartsgroup-9x16",
+  "aspect": "9:16",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1920,
+  "frames": 60,
+  "exportMs": 5480,
+  "kinds": [
+   "bar-chart"
+  ]
+ },
+ {
+  "id": "mainmask-1x1",
+  "aspect": "1:1",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1080,
+  "frames": 45,
+  "exportMs": 1353,
+  "kinds": [
+   "star"
+  ]
+ },
+ {
+  "id": "maskkf-1x1",
+  "aspect": "1:1",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1080,
+  "frames": 45,
+  "exportMs": 1722,
+  "kinds": [
+   "heart"
+  ]
+ },
+ {
+  "id": "chartsbig-1x1",
+  "aspect": "1:1",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1080,
+  "frames": 60,
+  "exportMs": 3983,
+  "kinds": [
+   "bar-chart",
+   "bar-chart",
+   "line-chart"
+  ]
+ },
+ {
+  "id": "chartsgroup-1x1",
+  "aspect": "1:1",
+  "ext": "mp4",
+  "w": 1080,
+  "h": 1080,
+  "frames": 60,
+  "exportMs": 4184,
+  "kinds": [
+   "bar-chart"
+  ]
+ }
+]
