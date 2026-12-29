@@ -27,6 +27,8 @@ export function mountAudit(ctx) {
   if (ctx.cfg.ai !== false) ctx.raw(ctx.api + '/ai-config', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { aiOn = Boolean(c && c.assets && c.models && c.models.length); }).catch(function () { /* stays off */ });
   var tone = function (n) { return n === null || n === undefined ? 'none' : n >= 80 ? 'good' : n >= 55 ? 'ok' : 'bad'; };
   var ICON = { pass: '✓', warn: '!', fail: '✕', info: 'i' };
+  // A link is only ever drawn for an http(s) address; anything else a source or a competitor listing says (javascript:, data:) is shown as plain text.
+  var web = function (u) { return typeof u === 'string' && /^https?:\/\//i.test(u); };
   var date = function (s) { try { return new Date(s).toLocaleString(); } catch (e) { return s; } };
 
   function ring(score, grade) {
@@ -199,7 +201,7 @@ export function mountAudit(ctx) {
     if (!cmp) return null;
     if (cmp.status === 'none' || cmp.status === 'failed') return h('div', { class: 'card' }, h('h3', null, 'How you compare'), h('p', { class: 'muted' }, cmp.reason));
     var shown = cmp.competitors.filter(function (c) { return c.status === 'audited'; });
-    var head = [h('th', null, 'Measure'), h('th', null, 'This business')].concat(shown.map(function (c) { return h('th', null, h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, c.name)); }));
+    var head = [h('th', null, 'Measure'), h('th', null, 'This business')].concat(shown.map(function (c) { return h('th', null, web(c.url) ? h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, c.name) : c.name); }));
     var tone2 = { ahead: 'low', behind: 'high', mixed: 'medium', level: '' };
     var word = { ahead: 'ahead', behind: 'behind', mixed: 'mixed', level: 'level' };
     var rows = cmp.indicators.map(function (i) {
@@ -375,7 +377,7 @@ export function mountAudit(ctx) {
     }
     if (d.research && d.research.length) {
       cards.push(h('div', { class: 'card noprint' }, h('h3', null, 'Research further'),
-        h('ul', { class: 'plain' }, d.research.map(function (l) { return h('li', null, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.label), h('span', { class: 'muted' }, ' \u2014 ' + l.note)); })),
+        h('ul', { class: 'plain' }, d.research.map(function (l) { return h('li', null, web(l.url) ? h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.label) : l.label, h('span', { class: 'muted' }, ' \u2014 ' + l.note)); })),
         h('p', { class: 'muted' }, 'These open in the other service. They have no free data feed, so nothing was fetched.')));
     }
     var mk = d.market;

@@ -90,7 +90,7 @@ export function mountAi(ctx) {
 
   function modelCard(model, can, why, run, runLabel) {
     var inTab = runner.loadedId === model.id;
-    var src = model.licenceSource && model.licenceSource.url ? h('a', { href: model.licenceSource.url, target: '_blank', rel: 'noopener noreferrer' }, 'licence source') : null;
+    var src = model.licenceSource && /^https:\/\//i.test(String(model.licenceSource.url || '')) ? h('a', { href: model.licenceSource.url, target: '_blank', rel: 'noopener noreferrer' }, 'licence source') : null;
     var kids = [
       h('h3', null, model.label),
       h('p', { class: 'ai-small' }, h('span', { class: 'ai-chip ok' }, 'Licence: ' + model.licence), ' ', h('span', { class: 'ai-chip' }, '≈ ' + mb(model.downloadMB) + ' download'), ' ', h('span', { class: 'ai-chip' }, 'revision ' + String(model.revision).slice(0, 8)), ' ', src),
