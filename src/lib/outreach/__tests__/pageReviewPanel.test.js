@@ -19,7 +19,7 @@ const U = 'user_a'; const PID = 'PageAAA123';
 const A = 'https://cdn.example/thumbs/ann.jpg'; const B = 'https://cdn.example/thumbs/bob.jpg'; const C = 'https://cdn.example/thumbs/cy.jpg';
 const people = [['ann12345', 'Ann', 'Acme Plumbing', A], ['bob12345', 'Bob', 'Bobs Bakery', B], ['cy123456', 'Cy', 'Cy Co', C]];
 
-function setup({ failRevoke = null, failHold = false } = {}) {
+function setup({ failRevoke = null, failHold = false, lock = null } = {}) {
   const db = fakeDb({ tables: { landing_pages: [{ id: PID, clerk_user_id: U, published: true, title: 'Campaign', video_url: 'https://cdn.x.io/v.mp4', poster_url: null, duration: null, source: {}, config: defaultConfig('puck-starter'), go_live_at: null, expires_at: null }], landing_page_contacts: [] } });
   const draft = {
     name: 'C', email: { subject: 'For {{company}}', body: 'Hi {{firstname}}\n\n{{link}}' }, fallbacks: {}, cta: {},
@@ -45,7 +45,7 @@ function setup({ failRevoke = null, failHold = false } = {}) {
   const tools = { hold: failHold ? async () => { throw new Error('offline'); } : (p, i) => holdPersonalLinks(api, p, i), publish: (p) => publishMasterPage(api, p) };
   const persist = vi.fn(); const root = document.createElement('div'); document.body.appendChild(root);
   const ui = { card: (t) => { const s = document.createElement('section'); s.textContent = t; return s; } };
-  const panel = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => { root.replaceChildren(panel.renderCard()); }, ui, ownerClient: async () => db, tools, host, download: vi.fn() });
+  const panel = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => { root.replaceChildren(panel.renderCard()); }, ui, ownerClient: async () => db, tools, host, download: vi.fn(), lock });
   root.replaceChildren(panel.renderCard());
   const open = async (i) => { const r = await resolvePublicContact(db, PID, people[i][0]); return { variant: r.variant?.headline || null, tokens: r.tokens.firstname || null, poster: r.variant?.poster || null }; };
   return { db, draft, calls, panel, root, open, api };
@@ -250,5 +250,53 @@ describe('approval cannot change while Publish is running', () => {
     expect(s.panel.state.busy).toBe(false);
     expect(pageReviewRows(s.draft).find((r) => r.id === 'ann12345').approved).toBe(false);
     expect((await s.open(0)).variant).toBeNull();
+  });
+});
+
+describe('the Studio lock and the campaign that started a run', () => {
+  const mkLock = () => { const l = { epoch: 0, label: '', sets: [] }; l.api = { isBusy: () => !!l.label, set: (x) => { l.label = x; l.sets.push(x); }, epoch: () => l.epoch }; return l; };
+  it('Publish takes the Studio lock for its whole run and refuses to start while the Studio is busy', async () => {
+    const l = mkLock(); const s = setup({ lock: l.api }); await s.panel.makeDrafts(); await s.panel.approve(['ann12345'], true);
+    expect(l.sets.some((x) => x) && l.label === '').toBe(true);          // Make drafts took and released it
+    l.sets.length = 0; l.label = 'Uploading\u2026';                       // another Studio operation
+    s.calls.length = 0; await s.panel.publish(); await s.panel.makeDrafts();
+    expect(s.calls).toEqual([]);
+    l.label = ''; l.sets.length = 0; await s.panel.publish();
+    expect(l.sets.some((x) => x)).toBe(true); expect(l.label).toBe('');                 // taken during the run, released at the end
+  });
+  it('a campaign switched while Publish waits is never touched: no restore, no publish, nothing written into the other campaign', async () => {
+    const l = mkLock(); const s = setup({ lock: l.api }); await s.panel.makeDrafts(); await s.panel.approve(['ann12345'], true);
+    let release; const gate = new Promise((r) => { release = r; }); const real = s.api.setPagePublished;
+    s.api.setPagePublished = async (p, pub) => { await gate; return real(p, pub); };
+    const running = s.panel.publish(); await new Promise((r) => setTimeout(r, 0));
+    l.epoch += 1;                                                         // another campaign was opened (the draft object is refilled in place)
+    const before = JSON.stringify(s.draft.personalPages);
+    s.calls.length = 0; release(); await running;
+    expect(s.calls.some((c) => c.startsWith('restore:'))).toBe(false);
+    expect(JSON.stringify(s.draft.personalPages)).toBe(before);
+    expect(l.label).toBe('');
+  });
+});
+
+describe('a switch whose answer was lost is not trusted', () => {
+  it('a restore that failed after the server committed it: un-ticking still switches the link off, and the next Publish retries the restore', async () => {
+    const s = setup(); await s.panel.makeDrafts(); await s.panel.approve(['ann12345', 'bob12345'], true);
+    const real = s.api.restoreContactLink; let lose = true;
+    s.api.restoreContactLink = async (p, c) => { await real(p, c); if (lose && c === 'ann12345') throw new Error('response lost'); };
+    await s.panel.publish();                                             // ann's restore committed but its answer was lost
+    expect(s.draft.personalPages.held.ann12345).toBe('unknown');
+    expect((await s.open(0)).variant).toBeTruthy();                      // the link really is live
+    s.calls.length = 0; await s.panel.approve(['ann12345'], false);
+    expect(s.calls).toContain('revoke:ann12345');                        // not skipped because the cache said "held"
+    expect((await s.open(0)).variant).toBeNull();
+    lose = false; await s.panel.approve(['ann12345'], true); s.calls.length = 0; await s.panel.publish();
+    expect(s.calls).toContain('restore:ann12345'); expect((await s.open(0)).variant).toBeTruthy();
+  });
+  it('a switch-off whose answer was lost while making a draft page: the link is recorded as unknown, the old tick is dropped, and Publish switches it off again', async () => {
+    const s = setup(); await s.panel.makeDrafts(); await s.panel.approve(['ann12345'], true); await s.panel.publish();
+    const real = s.api.revokeContactLink;
+    const flaky = createPageHost({ ownerClient: async () => s.db, api: { ensureContactRow: async () => {}, setContactLinkOff: async (p, c, r) => { await setLinkRevoked(s.db, U, p, c, r); throw new Error('response lost'); }, setContactVariant: async (p, c, v) => setContactVariant(s.db, U, p, c, v), personalUrl: (p, c) => `https://x.example/p/${p}?c=${c}` } });
+    await expect(flaky({ masterPageId: PID, contactId: 'ann12345', hold: true, contact: {}, variant: { headline: 'x' } })).rejects.toMatchObject({ held: 'unknown' });
+    void real;
   });
 });

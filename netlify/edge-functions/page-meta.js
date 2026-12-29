@@ -46,7 +46,12 @@ const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
 const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
 export function thumbnailOf(v) {
   if (typeof v !== 'string' || v.length > 2048 || !/^https:\/\/[^\s"'<>()\\]+$/i.test(v) || SECRET_QUERY.test(v)) return '';
-  try { const u = new URL(v); return u.username || u.password || /\.gif$/i.test(u.pathname) ? '' : v; } catch { return ''; }
+  try {
+    const u = new URL(v);
+    // Parameter names are checked after percent-decoding (`?%74oken=` is `token`), query and fragment alike (mirrors variantThumbnail in enhance/variants.js).
+    const names = [...u.searchParams.keys(), ...new URLSearchParams(String(u.hash || '').replace(/^#/, '')).keys()];
+    return u.username || u.password || /\.gif$/i.test(u.pathname) || names.some((k) => /^(token|key|secret|sig|signature|password|apikey|access_token)$/i.test(k.trim())) ? '' : v;
+  } catch { return ''; }
 }
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);

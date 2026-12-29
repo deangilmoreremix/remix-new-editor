@@ -27,6 +27,7 @@ const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? S
 export function approvedProfileFor(prospect, rec, profile = null, { now = Date.now() } = {}) {
   const v = researchValues(rec, { now }).values;
   const website = httpsUrl(profile?.website) || (rec?.identity ? `https://${rec.identity}` : '');
+  // (Research stores a bare typed date as the END of its UTC day and a full timestamp as itself: offerEndFromInput.)
   // The approved END INSTANT is passed on whole (research already ends the offer exactly there). Cutting it to a date would let sanitizeVariant read it as the END of that UTC day and
   // keep the offer on the page for hours after it was approved to stop.
   const ends = rec?.approved?.offerExpiresAt && Number.isFinite(Date.parse(rec.approved.offerExpiresAt)) ? new Date(rec.approved.offerExpiresAt).toISOString() : '';
@@ -87,7 +88,7 @@ export async function createPersonalPage({ prospect, rec = null, profile = null,
       contact: { firstname: prospect.firstName || '', lastname: prospect.lastName || '', company: prospect.company || '', role: prospect.jobTitle || '' },
       variant: plan.variant,
     });
-  } catch (err) { return { ok: false, reason: String(err?.message || 'The page could not be made').slice(0, 200), held: err?.held === true }; }
+  } catch (err) { return { ok: false, reason: String(err?.message || 'The page could not be made').slice(0, 200), held: err?.held === true || err?.held === 'unknown' ? err.held : false }; }
   // Whatever the host says, the page is a draft: it goes live only through the review table's Publish button.
   const url = httpsUrl(out?.url);
   if (!url || String(out?.pageId || '') !== masterPageId || String(out?.contactId || '') !== contactId) return { ok: false, reason: 'The page tool returned an unusable link', held: out?.held === true };
@@ -116,7 +117,7 @@ export function withCampaignParams(url, campaignLink) {
  * @param {{ getDraft:()=>object, recOf:(c:object)=>object|null, profileOf:(rec:object|null)=>object|null, factsStatusOf?:(c:object)=>string, host:()=>Function|null, persist?:()=>void, now?:()=>number }} d
  * @returns {{ make:(contact:object)=>Promise<object> }}
  */
-export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf: statusOf = null, host, persist = () => {}, now = Date.now }) {
+export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf: statusOf = null, host, persist = () => {}, now = Date.now, isCurrent = () => true }) {
   let chain = Promise.resolve();
   const run = async (contact) => {
     const draft = getDraft();
@@ -138,10 +139,12 @@ export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf: sta
       prospect: contact, rec, profile, factsStatus: (statusOf || ((c) => factsStatusOf(recOf(c), c, { now: now() })))(contact), host: host(),
       masterPageId: master, contactId, hold: !keepsApproval, extras, now: now(),
     });
+    // The campaign may have been switched while the request ran (the draft object is refilled in place): the page server already stored this prospect's page for ITS campaign, but nothing is written into the other one.
+    if (!isCurrent()) return done;
     const after = cleanPersonalPages(getDraft().personalPages);
     if (!done.ok) {
       // The link was switched off before the failure: it stays off, and what a person ticked no longer matches the page.
-      if (done.held && contactId) { after.held[contactId] = true; if (after.byId[id]) after.byId[id] = { ...after.byId[id], status: 'draft' }; if (after.review[id]) { const { approvedAt: _a, ...r } = after.review[id]; void _a; after.review[id] = r; } getDraft().personalPages = after; persist(); }
+      if (done.held && contactId) { after.held[contactId] = done.held === 'unknown' ? 'unknown' : true; if (after.byId[id]) after.byId[id] = { ...after.byId[id], status: 'draft' }; if (after.review[id]) { const { approvedAt: _a, ...r } = after.review[id]; void _a; after.review[id] = r; } getDraft().personalPages = after; persist(); }
       return done;
     }
     after.masterPageId = master;

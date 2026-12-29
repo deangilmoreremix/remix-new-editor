@@ -48,6 +48,12 @@ describe('the thumbnail goes to that prospect\u2019s page only', () => {
     expect(variantThumbnail(`https://cdn.example/${'a'.repeat(2000)}.jpg`)).toBe(`https://cdn.example/${'a'.repeat(2000)}.jpg`); // 2048 or fewer is kept whole
   });
 
+  it('a credential parameter is refused however its name is spelled (percent-encoded, in the query or the fragment), on the page side and the preview side', () => {
+    const bad = ['https://cdn.example/a.jpg?%74oken=x', 'https://cdn.example/a.jpg?size=600&%6Bey=x', 'https://cdn.example/a.jpg?a=1#%73ecret=x', 'https://cdn.example/a.jpg?API%4Bey=x'.replace('API%4Bey', 'api%6Bey'), 'https://cdn.example/a.jpg?token=x'];
+    for (const u of bad) { expect(variantThumbnail(u), u).toBe(''); expect(thumbnailOf(u), u).toBe(''); }
+    for (const u of ['https://cdn.example/a.jpg?size=600', 'https://cdn.example/a.jpg?monkey=1&tokens=2']) { expect(variantThumbnail(u), u).toBe(u); expect(thumbnailOf(u), u).toBe(u); }
+  });
+
   it('each prospect\u2019s page is asked for with their own thumbnail: Ann\u2019s still (not the GIF), Bob\u2019s, and none for Cy; Ann\u2019s never reaches Bob', async () => {
     const draft = mkDraft(); const calls = []; const m = maker(draft, hostFor(calls));
     for (const c of draft.contacts) expect((await m.make(c)).ok).toBe(true);
@@ -164,6 +170,27 @@ describe('the review rows', () => {
     expect(u.searchParams.get('firstName')).toBe('Ann'); expect(u.searchParams.get('websiteShotUrl')).toBe('https://cdn.example/a.jpg');
     expect(u.searchParams.get('preview')).toBeNull(); expect(u.searchParams.get('consent')).toBeNull();
     expect(draft.personalPages.byId.bob12345?.url ?? `https://x.example/p/${PAGE}?c=bob12345`).toMatch(/\?c=bob12345$/);
+  });
+
+  it('a switch-off whose answer is lost is recorded as UNKNOWN (not "still live"), the old tick is dropped, and Publish would switch it off again', async () => {
+    const { draft } = await madeDraft(); approve(draft, ['ann12345']);
+    draft.campaign.links[0] = { ...draft.campaign.links[0], stillUrl: 'https://cdn.example/thumbs/ann-new.jpg' };
+    const host = createPageHost({ ownerClient: async () => ({}), api: { ensureContactRow: async () => {}, setContactLinkOff: async () => { throw new Error('response lost'); }, setContactVariant: async () => {}, personalUrl: () => '' } });
+    const r = await maker(draft, host).make(draft.contacts[0]);
+    expect(r.ok).toBe(false); expect(r.held).toBe('unknown');
+    expect(draft.personalPages.held.ann12345).toBe('unknown'); expect(draft.personalPages.review.ann12345.approvedAt).toBeUndefined();
+    expect(linkPlan(draft, PAGE).revoke.map((x) => x.contactId)).toContain('ann12345');
+    expect(cleanPersonalPages(draft.personalPages).held.ann12345).toBe('unknown');   // survives saving
+  });
+
+  it('a result that comes back after another campaign was opened is not written into it', async () => {
+    const draft = mkDraft(); let current = true; const persist = vi.fn();
+    const m = createPageMaker({ getDraft: () => draft, recOf: (c) => draft.research[String(c.id)], profileOf: () => null, host: () => hostFor([]), persist, now: () => NOW, isCurrent: () => current });
+    const host = vi.fn(async (input) => { current = false; return { pageId: input.masterPageId, contactId: input.contactId, url: `https://x.example/p/${input.masterPageId}?c=${input.contactId}`, held: input.hold }; });
+    const m2 = createPageMaker({ getDraft: () => draft, recOf: (c) => draft.research[String(c.id)], profileOf: () => null, host: () => host, persist, now: () => NOW, isCurrent: () => current });
+    void m; const r = await m2.make(draft.contacts[0]);
+    expect(r.ok).toBe(true); expect(host).toHaveBeenCalled();           // the server stored it for its own campaign
+    expect(draft.personalPages).toBeUndefined(); expect(persist).not.toHaveBeenCalled();
   });
 
   it('a failure after the link was switched off keeps it off and drops the old tick', async () => {

@@ -160,7 +160,8 @@ export function linkPlan(draft, masterPageId) {
   const mine = pageReviewRows(draft).filter((r) => r.contactId && r.pageId === masterPageId);
   const live = mine.filter((r) => r.approved); const off = mine.filter((r) => !r.approved);
   return {
-    revoke: off.filter((r) => !held[r.contactId]).map((r) => ({ id: r.id, contactId: r.contactId })),
+    // 'unknown' (a request got no answer) is switched off again, never trusted
+    revoke: off.filter((r) => held[r.contactId] !== true).map((r) => ({ id: r.id, contactId: r.contactId })),
     restore: live.filter((r) => held[r.contactId]).map((r) => ({ id: r.id, contactId: r.contactId })),
     live: live.length, held: off.length,
   };

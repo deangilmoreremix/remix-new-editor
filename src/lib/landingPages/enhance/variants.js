@@ -49,11 +49,19 @@ const VIDEO_EXT = /\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i;
 // A prospect's own thumbnail (VO-10 slice C): a STILL picture (never an animated GIF: chat and social previews do not animate it) at a plain https address,
 // without credentials or a secret in the address. It is that contact's video poster and, on a personal link only, the social preview picture.
 const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
+const SECRET_NAME = /^(token|key|secret|sig|signature|password|apikey|access_token)$/i;
+/** True when a query or fragment parameter NAME, once percent-decoded the way URL does, is a credential name (`?%74oken=` is `token`). */
+export function hasSecretParam(u) {
+  try {
+    const names = [...u.searchParams.keys(), ...new URLSearchParams(String(u.hash || '').replace(/^#/, '')).keys()];
+    return names.some((k) => SECRET_NAME.test(k.trim()));
+  } catch { return true; }
+}
 export function variantThumbnail(v) {
   if (typeof v !== 'string' || v.length > 2048) return ''; // a longer address is refused, never cut short into a different one
   const s = https(v);
   if (!s || SECRET_QUERY.test(s)) return '';
-  try { const u = new URL(s); return u.username || u.password || /\.gif$/i.test(u.pathname) ? '' : s; } catch { return ''; }
+  try { const u = new URL(s); return u.username || u.password || /\.gif$/i.test(u.pathname) || hasSecretParam(u) ? '' : s; } catch { return ''; }
 }
 
 /**

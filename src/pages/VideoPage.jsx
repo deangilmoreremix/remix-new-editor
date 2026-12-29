@@ -110,6 +110,9 @@ export async function mountVideoPage(container, id, deps = {}) {
   // never decides it, so a visitor who adds it is counted like any other. A preview records nothing and submits nothing (see onLead).
   const isOwnerNow = wantsPreview ? previewOwner : (baseConsent !== 'off' ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false);
   const previewing = wantsPreview && isOwnerNow;
+  // What the embedded outreach player is given, for the editable page and the plain one alike: an owner preview (server-verified) switches its recording and submitting off; a turned-off link drops the
+  // personalization in the address and keeps only its own contact id.
+  const playerExtras = { ...(previewing ? { playerParams: { consent: 'off', preview: '1' } } : {}), ...(linkHeld ? { playerSearch: `?c=${contactId}` } : {}) };
   const ownerLooking = baseConsent !== 'off' && isOwnerNow;
   const consent = ownerLooking || previewing ? 'off' : baseConsent;
   const trackContact = consent === 'full' ? contactId : null;
@@ -192,14 +195,14 @@ export async function mountVideoPage(container, id, deps = {}) {
     const dataAt = (now) => filterHiddenSections(applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now), { tokens, personalLink, now });
     // A prospect's own video never wears the page's picture for the page's own video.
     const shownPage = contactVariant ? { ...page, poster_url: posterForVariant(page.poster_url, contactVariant), ...(contactVariant.poster ? { variantPoster: contactVariant.poster } : {}) } : page;
-    let current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink });
+    let current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink, ...playerExtras });
     let timer = null;
     // A page left open across the start or end of an offer is mounted again once at that moment.
     const arm = () => {
       if (!hasOfferWindows(withVariant)) return;
       const wait = nextOfferBoundary(withVariant, Date.now()) - Date.now();
       if (!Number.isFinite(wait) || wait > 2 ** 31 - 1) return;
-      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
+      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink, ...playerExtras }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
     };
     arm();
     const view = { destroy: () => { clearTimeout(timer); current.destroy(); } };
@@ -208,7 +211,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers, ...(previewing ? { playerParams: { consent: 'off', preview: '1' } } : {}), ...(linkHeld ? { playerSearch: `?c=${contactId}` } : {}) });
+  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers, ...playerExtras });
 
   container.replaceChildren(view.root);
   track('view');

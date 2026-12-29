@@ -17,7 +17,10 @@ export function createPageHost({ ownerClient, api = { ensureContactRow, setConta
     if (!masterPageId || !contactId) throw new Error('There is no campaign page to put a personal page on.');
     await api.ensureContactRow(await ownerClient(), masterPageId, contactId, contact);
     let held = false;
-    if (hold) { await api.setContactLinkOff(masterPageId, contactId, true); held = true; }
+    if (hold) {
+      // A switch-off whose answer is lost may still have happened on the server: the link's state is UNKNOWN, never "still live". The caller records it and reconciles before publishing.
+      try { await api.setContactLinkOff(masterPageId, contactId, true); held = true; } catch (err) { const e = new Error(String(err?.message || 'The link could not be switched off.')); e.held = 'unknown'; throw e; }
+    }
     try { await api.setContactVariant(masterPageId, contactId, variant); } catch (err) { const e = new Error(String(err?.message || 'The personal page was not saved.')); e.held = held; throw e; }
     return { pageId: masterPageId, contactId, url: api.personalUrl(masterPageId, contactId, origin), held };
   };

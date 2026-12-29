@@ -4,6 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mountVideoPage } from '../../../pages/VideoPage.jsx';
 import { defaultConfig } from '../templates.js';
+import { isPageOwner } from '../client.js';
 
 const VIDEO = 'https://x.supabase.co/storage/v1/object/public/uploads/u/clip.mp4';
 const THUMB = 'https://cdn.example/thumbs/ann.jpg';
@@ -38,9 +39,11 @@ describe('?preview=1', () => {
 
   it('the signed-in owner previewing a personal link: nothing is recorded, no visit id is made and a form submit is refused', async () => {
     go('?c=ann12345&preview=1');
+    // The test environment's sessionStorage is an empty stub (reads always give null), so what is checked is that nothing was WRITTEN under the visit-id key.
+    sessionStorage.setItem.mockClear();
     const m = await mount({ isOwner: async () => true });
     expect(m.recordEvent).not.toHaveBeenCalled(); expect(m.recordInteraction).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem('vp-s-abc12345') ?? null).toBeNull();
+    expect(sessionStorage.setItem.mock.calls.filter(([k]) => String(k).includes('vp-s-abc12345'))).toEqual([]);
     send(m.root); await new Promise((r) => setTimeout(r, 0));
     expect(m.submitLead).not.toHaveBeenCalled();
   });
@@ -63,9 +66,9 @@ describe('?preview=1', () => {
 
   it('the address alone never decides: a visitor whose owner check fails is counted', async () => {
     go('?c=ann12345&preview=1');
-    const m = await mount({ isOwner: async () => { throw new Error('offline'); } }).catch(() => null);
-    // a failing check must not turn the preview on: either the page still records, or the mount reported the failure; it never silently skips recording
-    if (m) expect(kinds(m.recordEvent)).toContain('view');
+    // The real owner check meets a failed request: it must answer "not the owner" (never throw), so the visitor is counted exactly as usual.
+    const m = await mount({ isOwner: (id) => isPageOwner(id, { getToken: async () => 'tok', fetchImpl: async () => { throw new Error('offline'); } }) });
+    expect(kinds(m.recordEvent)).toContain('view');
   });
 });
 

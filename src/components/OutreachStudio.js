@@ -487,7 +487,9 @@ export function OutreachStudio() {
     },
   });
   // Draft personal pages: review, Publish and share (VO-10 slice C). Reads the approvals the Research card keeps; the app never sends anything.
-  const pageReview = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { card }, ownerClient, profileOf: (rec) => research.runner.profileOf(rec), download: downloadText });
+  // Shares the Studio's operation lock (no campaign can be opened while Publish or Make drafts runs) and its campaign epoch (raised each time the open draft is refilled by another campaign).
+  let pagesEpoch = 0;
+  const pageReview = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { card }, ownerClient, lock: { isBusy: () => !!busy, set: (label) => { busy = label; }, epoch: () => pagesEpoch }, profileOf: (rec) => research.runner.profileOf(rec), download: downloadText });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
   const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
@@ -527,7 +529,7 @@ export function OutreachStudio() {
     if (list.length) hostLine = createHostLine({ campaigns: list, hostName: String(draft.sender?.name || '').trim().split(/\s+/)[0], onUpdate: onHostUpdate, onCallLog: saveLiveCall });
   }
   cleanups.push(() => { hostKey = ''; hostLine?.destroy(); hostLine = null; ringBox?.close(); ringBox = null; callWin?.destroy(); callWin = null; });
-  const replaceDraft = (next) => { for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); editHistory?.clear?.(); dropExport(); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; if (!busy) reloadBatch(); persist(); };
+  const replaceDraft = (next) => { pagesEpoch += 1; for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); editHistory?.clear?.(); dropExport(); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; if (!busy) reloadBatch(); persist(); };
   const setBusy = (label) => { busy = label; render(); };
   const fail = (err) => { busy = ''; notice = err?.message || String(err); render(); };
   // Everyone can look around Video Outreach; recording, generating and sharing need SmartVideo full access.

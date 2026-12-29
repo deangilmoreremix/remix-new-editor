@@ -27,7 +27,7 @@ export function cleanPersonalPages(raw) {
       thumbnailUrl: https(e.thumbnailUrl), ...(clip(e.contentKey, 60) ? { contentKey: clip(e.contentKey, 60) } : {}), ...(clip(e.approvedAt, 40) ? { approvedAt: clip(e.approvedAt, 40) } : {}),
     };
   }
-  for (const [cid, v] of Object.entries(r.held && typeof r.held === 'object' ? r.held : {}).slice(0, 600)) if (v === true && CONTACT_ID_RE.test(cid)) out.held[cid] = true;
+  for (const [cid, v] of Object.entries(r.held && typeof r.held === 'object' ? r.held : {}).slice(0, 600)) if ((v === true || v === 'unknown') && CONTACT_ID_RE.test(cid)) out.held[cid] = v;   // 'unknown': a switch-off or switch-on request got no answer, so the link's real state is not known
   return out;
 }
 

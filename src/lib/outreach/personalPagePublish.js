@@ -32,7 +32,7 @@ export async function holdPersonalLinks(api, pageId, input = {}) {
   for (const [ids, held] of [[ok(input?.revoke), true], [ok(input?.restore), false]]) {
     for (const contactId of ids) {
       try { await (held ? api.revokeContactLink(pageId, contactId) : api.restoreContactLink(pageId, contactId)); out.done.push({ contactId, held }); }
-      catch (e) { out.failed.push({ contactId, message: String(e?.message || 'failed').slice(0, 160) }); return out; }
+      catch (e) { out.failed.push({ contactId, held, message: String(e?.message || 'failed').slice(0, 160) }); return out; }
     }
   }
   return out;

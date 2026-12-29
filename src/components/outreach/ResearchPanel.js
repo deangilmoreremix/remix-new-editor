@@ -10,7 +10,7 @@ import { CONTENT } from '../../lib/outreach/research/categories.js';
 import { itemChoices, selectItem, clearItem, itemDrift, chosenItem } from '../../lib/outreach/research/selectedItem.js';
 import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
-import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
+import { offerEndFromInput, buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges, needsResearchAgain, ENABLED_BATCH, QUICK_BATCH } from '../../lib/outreach/research/state.js';
@@ -180,7 +180,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     }
     ap.appendChild(grid);
     const exp = textInput(r.approved?.offerExpiresAt || '', 'Offer end date (YYYY-MM-DD)'); exp.setAttribute('aria-label', 'Offer end date');
-    exp.addEventListener('change', () => { const t = Date.parse(exp.value); update((all) => approve(all, c.id, { offerExpiresAt: Number.isFinite(t) ? new Date(t).toISOString() : '', ...(r.overrides?.offer ? { offer: r.overrides.offer } : {}) })); });
+    exp.addEventListener('change', () => { update((all) => approve(all, c.id, { offerExpiresAt: offerEndFromInput(exp.value), ...(r.overrides?.offer ? { offer: r.overrides.offer } : {}) })); });
     ap.appendChild(field('Offer end date', exp, 'An offer with no end date is left out unless you confirm it today.'));
     // The product or service this video is about. Choosing one approves it WITH the details its own page published (description, price as printed, buy or booking link).
     for (const kind of ['product', 'service']) {
