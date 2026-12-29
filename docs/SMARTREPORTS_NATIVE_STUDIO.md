@@ -82,8 +82,9 @@ Downloads (Word, PowerPoint, Excel, ZIP, brand kit, sales text, screenshots, voi
 ## BFF: `smartreports-api` Netlify function (new, in each host repo, NOT in `apps/`)
 
 - Path `/api/smartreports/v1/*` declared in the function (`export const config = { path: ... }`), so `netlify.toml` needs no redirect.
-- A timeout of 26 s: add `[functions."smartreports-api"] timeout = 26` to `netlify.toml` with a targeted edit only (never overwrite the file;
-  `npm run check:netlify` must still pass; add the new function to the baseline file the same way the existing ones are).
+- Timeouts: `netlify.toml` has no per-function timeout key (it is a Netlify project setting), so nothing is added to `netlify.toml` for this function.
+  The function gives the pod 24 s and answers a clear JSON error after that; the studio also pings `${api}/health` when it opens so a sleeping pod is
+  already awake when the first audit starts. Audits return at once (the page polls); nothing here waits for a whole audit.
 - Auth: Clerk session verified server-side and the paid-access check, both through the same helpers as `smartreports-session`. Anything that cannot be
   checked is refused (fail closed). Not signed in: `401 SIGN_IN_REQUIRED`. Not a buyer: `403 PAID_ACCESS_REQUIRED` (the page shows its Unlock prompt).
 - CSRF: every non-GET/HEAD request needs `X-Requested-With: smartreports` and a same-site `Origin` (or none); otherwise `403`.
