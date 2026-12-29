@@ -23,6 +23,13 @@ describe('fixNameCase', () => {
     expect(fixPersonName('ED SMITH')).toBe('Ed Smith');
     expect(fixPersonName('JOHN SMITH JR')).toBe('John Smith Jr');
   });
+  it('treats an ALL-CAPS surname particle like a lower-case one, and still keeps initials', () => {
+    expect(fixPersonName('JOHN DE LA CRUZ')).toBe('John de la Cruz');
+    expect(fixPersonName('john de la cruz')).toBe('John de la Cruz');
+    expect(fixPersonName('MARIA VAN DER BERG')).toBe('Maria van der Berg');
+    expect(fixPersonName('DE LA CRUZ')).toBe('De la Cruz');
+    expect(fixPersonName('AJ DE LA CRUZ')).toBe('AJ de la Cruz');
+  });
   it("never touches a name that already has mixed case, or initials", () => {
     for (const n of ['Dana Smith', 'McDonald', 'van der Berg', 'DeShawn', 'AJ', 'TJ', 'iPhone Repair Co']) expect(fixPersonName(n)).toBe(n);
   });

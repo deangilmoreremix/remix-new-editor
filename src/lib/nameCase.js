@@ -28,9 +28,10 @@ function titleCase(s, { small, upper, keepShort }) {
   return tokens.map((t, i) => {
     if (i < 0 || /^\s*$/.test(t)) return t;
     const bare = t.toLowerCase().replace(/[^\p{L}]/gu, '');
-    if (keepShort && bare && Array.from(bare).length <= 2 && t === t.toUpperCase() && !SHORT_NAMES.has(bare)) return t;
     if (upper && KEEP_UPPER.has(bare)) return t.toUpperCase();
-    if (small && i !== first && i !== last && SMALL.has(bare) && bare === t.toLowerCase()) return t.toLowerCase();
+    // A particle (de, la, van, der) is handled before the initials rule, so DE LA CRUZ reads the same as de la cruz.
+    if (small && i !== first && i !== last && SMALL.has(bare)) return t.toLowerCase();
+    if (keepShort && bare && Array.from(bare).length <= 2 && t === t.toUpperCase() && !SHORT_NAMES.has(bare) && !SMALL.has(bare)) return t;
     return capWord(t);
   }).join('');
 }
