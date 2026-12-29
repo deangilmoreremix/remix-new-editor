@@ -288,6 +288,11 @@ export function mountPersonalizationHub(container) {
   renderAiResults();
   renderDiscoveryStatus();
 
+  // Businesses saved from Video Pages or on the owner's account (the shared bridge) are listed here too. Best effort, never blocks the hub.
+  void import('../../lib/supabase.js')
+    .then((m) => clientProfileStore.syncFromAccount(m.getClerkUserId?.() || null))
+    .catch(() => {});
+
   const refresh = () => {
     renderClient();
     renderLibrary();

@@ -88,7 +88,9 @@ function buildCaptureScript(waitMs: number): string {
     function box(el, node, src){   // a picture of the same size in place of something that cannot be copied
       var img=document.createElement('img'), cs=getComputedStyle(el);
       [].slice.call(node.attributes).forEach(function(a){ if (a.name==='class'||a.name==='style'||a.name==='id') img.setAttribute(a.name, a.value); });
-      img.style.width=cs.width; img.style.height=cs.height; img.style.objectFit=cs.objectFit;
+      // Rules written for the element's tag (canvas, video, iframe) no longer match the picture: keep where and how it was laid out.
+      ['display','position','top','right','bottom','left','float','margin','padding','border','border-radius','box-sizing','transform','transform-origin','z-index','opacity','filter','align-self','justify-self','flex','grid-area','vertical-align','object-fit','object-position'].forEach(function(p){ img.style.setProperty(p, cs.getPropertyValue(p)); });
+      img.style.width=cs.width; img.style.height=cs.height;
       if (src) img.setAttribute('src', src);
       node.replaceWith(img);
     }
@@ -119,7 +121,7 @@ function buildCaptureScript(waitMs: number): string {
 
     return Promise.all([css].concat(jobs)).then(function(r){
       var head=copy.querySelector('head') || copy.insertBefore(document.createElement('head'), copy.firstChild), style=document.createElement('style');
-      style.textContent=r[0]+'\\nhtml{display:block;width:'+W+'px;min-height:'+H+'px}body{display:block;min-height:'+H+'px}head{display:none}*,*::before,*::after{animation:none!important;transition:none!important}';
+      style.textContent='html,body{display:block;min-height:'+H+'px}\\n'+r[0]+'\\nhtml{width:'+W+'px}head{display:none}*,*::before,*::after{animation:none!important;transition:none!important}';
       head.appendChild(style); copy.setAttribute('xmlns', XH);
       var xml=new XMLSerializer().serializeToString(copy).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\ufffe\\uffff]/g, '');
       var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';

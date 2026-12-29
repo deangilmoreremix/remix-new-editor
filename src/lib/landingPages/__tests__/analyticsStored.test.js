@@ -120,8 +120,8 @@ describe('the dashboard cards', () => {
     ev('z', 'play'),                       // no view: ignored
   ];
   const val = (m, label) => m.cards.find(([k]) => k === label)[1];
-  it('equals the stored events, keeps booking and purchase apart, and counts leads only from the stored lead rows', () => {
-    const m = performanceCards({ available: true, rows }, { leads: 1, people: 2 });
+  it('equals the stored events, keeps booking and purchase apart, and counts leads from the server-written lead events', () => {
+    const m = performanceCards({ available: true, rows: [...rows, ev('c', 'lead')] }, { leads: 7, people: 2 });   // the stored-row count is only a fallback
     expect(m.cards.map(([k, v]) => [k, v])).toEqual([['Views', '4'], ['Unique visitors', '3'], ['Plays', '2'], ['Completed', '1'], ['Completion rate', '50%'], ['Button clicks', '1'], ['Leads', '1'], ['Lead conversion rate', '33.3%'], ['People (personal links)', '2']]);
     expect(m.clicks).toEqual([['Button clicks', 1], ['Booking link clicks', 1], ['Purchase link clicks', 2]]);
     expect(m.milestones.find(([k]) => /Finished/.test(k))[1]).toBe(1);
@@ -132,8 +132,9 @@ describe('the dashboard cards', () => {
     const off = performanceCards({ available: false, rows: [] }, { leads: null, people: null });
     expect(off.cards.every(([, v]) => v === '–')).toBe(true);
   });
-  it('a forged lead event in the rows never raises the lead count', () => {
-    const m = performanceCards({ available: true, rows: [...rows, ev('a', 'lead'), ev('a', 'booking_confirmed'), ev('a', 'purchase_confirmed')] }, { leads: 0, people: 0 });
+  it('confirmations are not leads; with no visit events the stored lead rows are the fallback', () => {
+    const m = performanceCards({ available: true, rows: [...rows, ev('a', 'booking_confirmed'), ev('a', 'purchase_confirmed')] }, { leads: 5, people: 0 });
     expect(val(m, 'Leads')).toBe('0'); expect(val(m, 'Lead conversion rate')).toBe('0%');
+    expect(val(performanceCards({ available: false, rows: [] }, { leads: 5, people: 0 }), 'Leads')).toBe('5');   // fallback: no rate without visits
   });
 });

@@ -24,7 +24,16 @@ export const PROFILE_SCHEMA_VERSION = 1;
 export const DISCOVERY_SCOPES = Object.freeze(['quick', 'deep', 'complete_profile']);
 
 const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-const httpsUrl = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) ? s : ''; };
+// https only; no embedded credentials (https://user:pw@host); no loopback / private-range / link-local / metadata / internal host literal (Task 08).
+const PRIVATE_FETCH_HOST = /^(localhost|.*\.(local|localhost|internal|lan|home|corp))$|^(127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^\[?(::1?|f[cd][0-9a-f]{2}:|fe80:)/i;
+const httpsUrl = (v) => {
+  const s = clip(v, 2048);
+  if (!/^https:\/\/[^\s"'<>()\\]+$/i.test(s)) return '';
+  const authority = s.slice(8).split(/[/?#]/)[0];
+  if (authority.includes('@')) return '';
+  const host = authority.replace(/:\d*$/, '');
+  return PRIVATE_FETCH_HOST.test(host) ? '' : s;
+};
 const hex = (v) => { const s = clip(v, 9).toLowerCase(); return /^#[0-9a-f]{6}$/.test(s) ? s : (/^#[0-9a-f]{3}$/.test(s) ? `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}` : ''); };
 const toList = (v) => (Array.isArray(v) ? v : []);
 const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});

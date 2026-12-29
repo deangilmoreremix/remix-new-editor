@@ -48,6 +48,8 @@ export async function getContactVariant(db, pageId, contactId) {
     if (data.fields.linkRevoked === true) return null;
     // Public output never carries a picture the page's own profile lists as unapproved.
     const safe = stripUnapprovedAssets(dropExpiredPrice(variant), await blockedAssets(db, page.id));
+    // An offer that has ended is not sent to the browser at all (the page also checks, so a page left open stops showing it).
+    if (safe.offer && Date.parse(safe.offer.endsAt || '') <= Date.now()) delete safe.offer;
     return Object.keys(safe).length ? safe : null;
   } catch {
     return null;

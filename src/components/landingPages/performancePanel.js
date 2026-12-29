@@ -3,7 +3,7 @@
 // A dash means "nothing to count it from" (no stored visits, the events table not set up, or no sign-in), never a made-up zero rate.
 // Booking and purchase CLICKS are interest and are shown apart from button clicks. Bookings and sales are not counted until a connected
 // calendar or checkout confirms them, and no integration is connected here.
-import { performanceSummary } from '../../lib/landingPages/enhance/analyticsModel.js';
+import { performanceSummary, playerReport, funnel } from '../../lib/landingPages/enhance/analyticsModel.js';
 import { createTip } from '../../lib/landingPages/tip.js';
 
 const DASH = '–';
@@ -29,8 +29,9 @@ export function performanceCards(events, extra = {}) {
   const has = !!events?.available;
   const s = has ? performanceSummary(events.rows) : null;
   const count = (v) => (v === null || v === undefined ? DASH : String(v));
-  // Lead conversion = stored leads / visits. Leads come from the stored lead rows (the lead-capture function), never from a browser-sent event.
-  const leads = extra.leads ?? null;
+  // Lead conversion = leads / visits. A lead is the server-only `lead` visit event that lead-capture writes AFTER the lead row was stored (never a
+  // browser-sent event); only when the visit events are unavailable does the count fall back to the stored lead rows.
+  const leads = s ? s.leads : (extra.leads ?? null);
   const conv = s && leads !== null ? rateOf(leads, s.uniqueVisitors) : null;
   const cards = [
     ['Views', s ? count(s.pageViews) : DASH],
@@ -45,7 +46,10 @@ export function performanceCards(events, extra = {}) {
   ];
   const clicks = s ? [['Button clicks', s.ctaClicks], ['Booking link clicks', s.bookingClicks], ['Purchase link clicks', s.purchaseClicks]] : [];
   const milestones = s ? [...s.milestones.map((m) => [m.percent === 100 ? 'Finished (100%)' : `${m.percent}%`, m.sessions]) ] : [];
-  return { summary: s, cards, clicks, milestones, available: has };
+  // Per player (video file, YouTube, Vimeo, Wistia): plays and milestones; "Unavailable" when a played video never reported its position.
+  const players = has ? playerReport(events.rows).map((p) => [p.label, p.milestones ? `${p.plays} play${p.plays === 1 ? '' : 's'} · ${p.milestones.map((m) => `${m.percent === 100 ? 'end' : `${m.percent}%`} ${m.sessions}`).join(' · ')}` : `${p.plays} play${p.plays === 1 ? '' : 's'} · progress unavailable (this player did not report where it was)`]) : [];
+  const steps = has ? funnel(events.rows).steps.map((x) => [x.label, `${x.sessions}${x.rateOfFirst === null ? '' : ` (${x.rateOfFirst}%)`}`]) : [];
+  return { summary: s, cards, clicks, milestones, players, steps, available: has };
 }
 
 function table(caption, rows, head, tipId) {
@@ -82,6 +86,10 @@ export function performancePanel({ events, extra, published = true }) {
     const two = el('div', 'grid gap-3 md:grid-cols-2');
     two.append(table('Clicks by kind', m.clicks, ['Kind', 'Clicks'], 'statBookingPurchase'), table('Video milestones', m.milestones, ['Reached', 'Visits']));
     root.appendChild(two);
+    const more = el('div', 'grid gap-3 md:grid-cols-2');
+    more.appendChild(table('Visit funnel (visits that viewed the page)', m.steps, ['Step', 'Visits'], null));
+    if (m.players.length) more.appendChild(table('Video by player', m.players, ['Player', 'Plays and milestones (visits)'], null));
+    root.appendChild(more);
   } else {
     root.appendChild(el('p', 'text-xs text-secondary', 'Visit counts are not available yet (sign in, or the visit events are not set up). Nothing is estimated.'));
   }

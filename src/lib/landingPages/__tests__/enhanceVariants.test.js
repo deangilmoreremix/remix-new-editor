@@ -48,7 +48,11 @@ describe('applyVariantToPuck (VP-045..053, VP-055)', () => {
     const r = applyVariantToPuck(tpl, { offer: { name: 'Summer sale', endsAt: '2026-06-01T00:00:00Z' } }, { now: NOW });
     expect(r.fallbacks).toContain('offer (ended)'); expect(r.applied).not.toContain('offer');
     const ok = applyVariantToPuck(tpl, { offer: { name: 'Holiday sale', terms: '20% off', endsAt: '2027-01-01T00:00:00Z' } }, { now: NOW });
-    expect(componentsOf(ok.data).find((c) => c.type === 'CtaBar').props.text).toBe('Holiday sale — 20% off');
+    // The prospect's offer is its own section; the sender's button bar text is never replaced by it.
+    const bar = componentsOf(ok.data).find((c) => c.type === 'CtaBar');
+    expect(bar.props.text).not.toBe('Holiday sale — 20% off');
+    const sec = componentsOf(ok.data).find((c) => c.props?.id === 'variant-offer');
+    expect(sec.type).toBe('ProfileCards'); expect(sec.props.items[0].title).toBe('Holiday sale'); expect(sec.props.items[0].text).toContain('20% off');
   });
   it('refuses an accent that is unreadable, empty collections fall back', () => {
     const light = { ...tpl, root: { props: { ...tpl.root.props, background: '#ffffff' } } };

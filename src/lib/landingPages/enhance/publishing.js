@@ -85,6 +85,7 @@ export function sanitizePublish(raw) {
     ogTitle: clip(r.ogTitle, 70),
     ogDescription: clip(r.ogDescription, 200),
     ogImage: safeImageUrl(r.ogImage),
+    ...(typeof r.samplesOk === 'boolean' ? { samplesOk: r.samplesOk } : {}),   // false: made from a website, sample content is blocked; true: the owner chose to publish it anyway
     favicon: safeImageUrl(r.favicon),   // the browser tab icon (VP-024): an https picture only
     visibility: VISIBILITY.includes(r.visibility) ? r.visibility : 'public',
     publishAt,

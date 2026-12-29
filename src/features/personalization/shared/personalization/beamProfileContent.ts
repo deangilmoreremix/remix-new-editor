@@ -105,7 +105,9 @@ export interface BeamBusinessProfile {
 }
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
-const isHttp = (v: string): boolean => /^https?:\/\//i.test(v)
+// https only, no embedded credentials (Task 08): a profile link filled into the client form must be safe to open.
+const isHttp = (v: string): boolean => /^https:\/\/[^\s"'<>\\]+$/i.test(v) && !v.slice(8).split(/[/?#]/)[0].includes('@')
+const asList = (v: unknown): Array<{ name?: unknown } | null | undefined> => (Array.isArray(v) ? v : [])
 
 export function businessContentFromBeamProfile(profile: Maybe<BeamBusinessProfile>): AutoFilledValues {
   const out: AutoFilledValues = {}
@@ -119,14 +121,14 @@ export function businessContentFromBeamProfile(profile: Maybe<BeamBusinessProfil
   set('email', clean(profile.email?.value))
   set('brandDescription', clean(profile.brand?.messaging))
 
-  const social = profile.social_profiles ?? {}
+  const social = (profile.social_profiles && typeof profile.social_profiles === 'object' ? profile.social_profiles : {}) as Record<string, unknown>
   for (const key of ['facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'] as const) {
     const url = clean(social[key])
     if (isHttp(url)) out[key] = url
   }
 
-  const names = [...(profile.products ?? []), ...(profile.services ?? [])]
-    .map((item) => clean(item?.name))
+  const names = [...asList(profile.products), ...asList(profile.services)]
+    .map((item) => clean((item as { name?: unknown } | null | undefined)?.name))
     .filter(Boolean)
   const unique = Array.from(new Set(names)).slice(0, 8)
   set('productService', unique.join(', '))

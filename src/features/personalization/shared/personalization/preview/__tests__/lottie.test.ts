@@ -157,3 +157,13 @@ describe('lottieCompat', () => {
     expect(ok({ bm: 10, tt: 1, masksProperties: [{ mode: 'a' }], shapes: [{ ty: 'gf', t: 1 }] }).verified).toBe(true)
   })
 })
+
+describe('a very deeply nested "x" in an imported file', () => {
+  it('is refused with a message, not a stack overflow', () => {
+    const d = clone()
+    d.layers[0].x = 'DEEP'
+    const text = JSON.stringify(d).replace('"DEEP"', '['.repeat(20000) + '1' + ']'.repeat(20000))
+    expect(() => validateLottieJson(text)).not.toThrow()
+    expect(validateLottieJson(text).ok).toBe(false)
+  })
+})

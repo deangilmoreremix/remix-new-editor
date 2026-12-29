@@ -41,6 +41,7 @@ export function EmbedFallback({ embed, meta, label }) {
 export function EmbedFrame({ embed, meta = {}, poster = '', label = '', startAt = 0, ctlRef, events = {}, onFail, timeoutMs = EMBED_TIMEOUT_MS, create = createEmbedPlayer }) {
   const stage = useRef(null);
   const [phase, setPhase] = useState('facade');
+  const [posterFailed, setPosterFailed] = useState(false);   // the poster's host is unreachable or blocked: the facade stays usable without a broken-picture icon
   const cb = useRef({ events, onFail }); cb.current = { events, onFail };
   const run = useRef({ handle: null, started: false, failed: false, dead: false, wantPlay: false, seekTo: null, timer: null });
 
@@ -100,7 +101,7 @@ export function EmbedFrame({ embed, meta = {}, poster = '', label = '', startAt 
       <div ref={stage} className="pk-embed-stage" style={{ visibility: phase === 'ready' ? 'visible' : 'hidden' }} />
       {phase === 'facade' || phase === 'loading' ? (
         <button type="button" className="pk-embed-facade" onClick={press} disabled={phase === 'loading'} aria-busy={phase === 'loading'} aria-label={`Play video${shown ? `: ${shown}` : ''}`}>
-          {poster ? <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : null}
+          {poster && !posterFailed ? <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setPosterFailed(true)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setPosterFailed(true); }} /> : null}
           <span className="pk-video-play" aria-hidden="true" />
           <span className="pk-embed-badge">{name}</span>
           {phase === 'loading' ? <span className="pk-embed-loading" role="status">Loading video…</span> : null}

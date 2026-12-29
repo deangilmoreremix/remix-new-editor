@@ -3,12 +3,15 @@
 // each personal page is, approve and save the complete ones (at most CHUNK_SIZE saves in flight), cancel / resume / retry, export links.
 // Nothing here discovers anything: it only reads the profiles already saved in this browser. Nothing is sent or published from here.
 import { createTip } from '../../lib/landingPages/tip.js';
+import { mountProspectPreview } from '../../lib/landingPages/prospectPreview.js';
+import { sanitizeVariantVideo } from '../../lib/landingPages/enhance/variants.js';
+import { loadThumbnailStyles, drawProspectThumbnail, canvasPng, uploadPicture, frameNote } from '../../lib/landingPages/personalThumbnails.js';
 import { toContactFields } from '../../lib/landingPages/customerProfile.js';
 import { loadCustomers as defaultLoadCustomers } from '../../lib/landingPages/customerSources.js';
-import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl } from '../../lib/landingPages/client.js';
+import { addContacts as defaultAddContacts, setContactVariant as defaultSetVariant, clearContactVariant as defaultClearVariant, personalUrl, pageUrl } from '../../lib/landingPages/client.js';
 import {
   MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
-  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
+  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch, screenProspects, bulkCounts,
 } from '../../lib/landingPages/enhance/campaign.js';
 
 /**
@@ -65,12 +68,14 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   const pageId = page.id;
   const vKey = `${pageId}:pages`;
   const profileRevision = Number(page.config?.profileRevision) || 0;
+  // The sender's own business name (public page settings only, never the private business profile).
+  const senderName = String(page.config?.sender?.name || page.config?.brand?.name || '');
 
   const root = el('section', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-4');
   root.setAttribute('aria-label', 'Campaign preparation');
   const S = {
-    customers: [], loaded: false, skipped: new Set(), useBusinessLinks: false, includeEmail: false,
-    videos: [], overrides: {}, batch: null, running: false, note: '', approved: new Set(), vBatch: null, vRunning: false, vNote: '', chooseOpen: true,
+    customers: [], loaded: false, skipped: new Set(), useBusinessLinks: false, buttonText: false, includeEmail: false,
+    videos: [], overrides: {}, links: {}, posters: {}, styles: [], style: '', source: 'frame', picture: '', previewId: '', thumbNote: '', thumbBusy: false, videoNote: '', batch: null, running: false, note: '', approved: new Set(), vBatch: null, vRunning: false, vNote: '', chooseOpen: true,
   };
 
   // A batch left behind by a reload or a closed tab is offered for Resume (never started on its own).
@@ -89,14 +94,26 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       const fields = toContactFields(c);
       if (!fields) return null;
       const dupe = !!((c.email && have.has(`e:${String(c.email).toLowerCase()}`)) || have.has(`n:${String(fields.firstname || '').toLowerCase()}|${businessKey({ fields })}`));
-      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe };
+      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe, customer: c };
     }).filter(Boolean);
   };
+  // Each saved business screened before anything is added: ready, needs information (what is missing), or left out with the reason (duplicate / no name). Nothing is looked up.
+  const screened = () => { const rows = resolved(); const by = new Map(screenProspects(rows).map((x) => [x.id, x])); return rows.map((r) => ({ ...r, screen: by.get(r.id) })); };
   const profilesByKey = () => profilesByBusinessKey(S.customers);
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
-  const needsVideo = () => S.videos.some((v) => v.businessKey) || Object.values(S.overrides).some(Boolean);
-  const assignment = () => assignVideos(contacts(), S.videos, S.overrides);
-  const itemsNow = () => prepareVariants(contacts(), profilesByKey(), { videos: assignment().assigned, needsVideo: needsVideo(), useBusinessLinks: S.useBusinessLinks });
+  const needsVideo = () => S.videos.some((v) => v.businessKey) || Object.values(S.overrides).some(Boolean) || Object.values(S.links).some(Boolean);
+  // A video the owner pasted or uploaded for one contact (an https file or a YouTube / Vimeo / Wistia address) wins over a library pick; anything else is refused with the reason.
+  const assignment = () => {
+    const a = assignVideos(contacts(), S.videos, S.overrides);
+    const assigned = { ...a.assigned }; const rejected = [...a.rejected];
+    for (const [id, u] of Object.entries(S.links)) {
+      if (!u || !contacts().some((c) => c.id === id)) continue;
+      const v = sanitizeVariantVideo(u);
+      if (v) { assigned[id] = v; } else rejected.push({ contactId: id, reason: 'That address is not a video file or a YouTube, Vimeo or Wistia video (https only)' });
+    }
+    return { assigned, rejected };
+  };
+  const itemsNow = () => prepareVariants(contacts(), profilesByKey(), { videos: assignment().assigned, posters: S.posters, needsVideo: needsVideo(), useBusinessLinks: S.useBusinessLinks, sender: senderName, buttonText: S.buttonText });
   const stateOf = (id) => contactVariantState(contacts().find((c) => c.id === id)?.fields || {}, profileRevision);
 
   // ---- batch 1: add customers as contacts
@@ -132,7 +149,7 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       draw();
     }
   }
-  const chosen = () => resolved().filter((r) => !r.dupe && !S.skipped.has(r.id));
+  const chosen = () => screened().filter((r) => ['ready', 'needs-info'].includes(r.screen.state) && !S.skipped.has(r.id));
   const start = () => {
     const ids = chosen().map((c) => c.id);
     if (!ids.length) return;
@@ -241,7 +258,9 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
   function drawAdd() {
     const sec = box('1. Add customers');
     const all = resolved();
-    const candidates = all.filter((r) => !r.dupe);
+    const sc = screened();
+    const candidates = sc.filter((r) => ['ready', 'needs-info'].includes(r.screen.state));
+    const leftOut = sc.filter((r) => !['ready', 'needs-info'].includes(r.screen.state));
     const picked = chosen();
     const b = S.batch;
     if (!b) {
@@ -256,10 +275,19 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
         const tools = el('div', 'mt-1 flex flex-wrap gap-2');
         tools.append(btn('Select all', () => { S.skipped = new Set(); draw(); }), btn('Select none', () => { S.skipped = new Set(candidates.map((x) => x.id)); draw(); }));
         const ul = el('ul', 'mt-1 grid gap-1 sm:grid-cols-2');
-        candidates.forEach((x) => { const li = el('li'); li.appendChild(check(x.label, !S.skipped.has(x.id), (on) => { if (on) S.skipped.delete(x.id); else S.skipped.add(x.id); draw(); }, `Include ${x.label}`)); ul.appendChild(li); });
+        candidates.forEach((x) => {
+          const li = el('li'); li.dataset.prospect = x.id; li.appendChild(check(x.label, !S.skipped.has(x.id), (on) => { if (on) S.skipped.delete(x.id); else S.skipped.add(x.id); draw(); }, `Include ${x.label}`));
+          li.appendChild(el('span', x.screen.state === 'ready' ? 'text-[11px] text-emerald-300 ml-6' : 'text-[11px] text-amber-300 ml-6', x.screen.state === 'ready' ? 'Ready' : `Needs information: ${x.screen.blocking.join(', ')}`));
+          ul.appendChild(li);
+        });
         tools.appendChild(createTip('bulkSelect'));
         d.append(tools, ul);
         sec.appendChild(d);
+      }
+      if (leftOut.length) {
+        const lo = el('ul', 'text-[11px] text-white/50 list-disc pl-4'); lo.setAttribute('aria-label', 'Left out');
+        leftOut.forEach((x) => lo.appendChild(el('li', '', `${x.label}: left out. ${x.screen.reason}`)));
+        sec.appendChild(lo);
       }
       const shared = Object.values(profilesByKey()).filter((p) => p?.ambiguous).map((p) => String(p.names?.[0] || '')).filter(Boolean);
       if (shared.length) {
@@ -288,6 +316,30 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     return sec;
   }
 
+  // Read-only preview of one prospect's page (nothing is saved, sent or looked up).
+  let previewView = null;
+  async function openPreview(i) {
+    try { previewView?.destroy(); } catch { /* ignore */ }
+    previewView = null;
+    const c = contacts().find((x) => x.id === i.contactId);
+    S.preview = { id: i.contactId, label: i.label, applied: [], fallbacks: [], pending: true };
+    draw();
+    const host = root.querySelector('[data-prospect-preview-host]');
+    if (!host) return;
+    const view = await (deps.mountProspectPreview || mountProspectPreview)(host, page, c?.fields || {}, i.variant);
+    previewView = view;
+    S.preview = { id: i.contactId, label: i.label, applied: view.applied, fallbacks: view.fallbacks, pending: false };
+    drawPreviewNote();
+  }
+  function closePreview() { try { previewView?.destroy(); } catch { /* ignore */ } previewView = null; S.preview = null; draw(); }
+  function drawPreviewNote() {
+    const n = root.querySelector('[data-prospect-preview-note]');
+    if (!n || !S.preview) return;
+    const p = S.preview;
+    n.textContent = `Preview as ${p.label}: ${p.applied.length ? `changed ${p.applied.join(', ')}` : 'nothing changed'}.${p.fallbacks.length ? ` Shows your standard page for: ${p.fallbacks.join(', ')}.` : ''} Your button links and videos are unchanged. Nothing is saved or sent.`;
+    try { n.scrollIntoView({ block: 'nearest' }); } catch { /* scrolling is a nicety */ }
+  }
+
   function personalPage(i, items) {
     void items;
     const st = stateOf(i.contactId);
@@ -310,37 +362,63 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
       if (v.logo) lines.appendChild(el('span', '', 'Logo: included'));
       if (v.accent) { const s = el('span', '', `Colour: ${v.accent}`); s.dataset.accent = v.accent; lines.appendChild(s); }
       if (v.subhead) lines.appendChild(el('span', '', `Subheading: ${v.subhead}`));
+      if (v.ctaLabel) lines.appendChild(el('span', '', `Button text: ${v.ctaLabel} (button link stays yours)`));
       if (v.offer) lines.appendChild(el('span', '', `Offer: ${v.offer.name}${v.offer.endsAt ? ` (until ${String(v.offer.endsAt).slice(0, 10)})` : ''}`));
       if (v.bookingUrl) lines.appendChild(el('span', '', `Booking link: ${v.bookingUrl}`));
       if (v.purchaseUrl) lines.appendChild(el('span', '', `Checkout link: ${v.purchaseUrl}`));
       if (v.video) lines.appendChild(el('span', '', 'Video: included'));
+      if (v.poster) lines.appendChild(el('span', '', 'Thumbnail: included'));
       if (v.services?.length) lines.appendChild(el('span', '', `Services: ${v.services.map((x) => x.name).join(', ')}`));
       if (v.products?.length) lines.appendChild(el('span', '', `Products: ${v.products.map((x) => x.name).join(', ')}`));
       lines.appendChild(el('span', 'text-white/40', "Replaces the matching text and pictures on this person's link only. Button destinations stay as you set them, except the calendar and checkout buttons when you turned that on."));
-      d.appendChild(lines); wrap.appendChild(d);
+      d.appendChild(lines);
+      // Preview as this prospect, before saving or sharing: their name, logo, colour, headline and description, with your button and your videos kept.
+      const pv = el('button', 'mt-1 underline text-white/80 self-start', 'Preview as this prospect'); pv.type = 'button'; pv.dataset.prospectPreview = i.contactId;
+      pv.setAttribute('aria-label', `Preview as ${i.label}`);
+      pv.addEventListener('click', () => { void openPreview(i); });
+      d.appendChild(pv); wrap.appendChild(d);
     }
     return wrap;
   }
 
+  const pickedVideo = (id) => assignment().assigned[id] || '';
   function drawVideos() {
-    if (!S.videos.length) return null;
+    if (!contacts().length) return null;
     const sec = box('3. Videos');
-    { const vp = el('p', 'text-[11px] text-white/40', 'A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact. A video that cannot be used is listed below.'); vp.appendChild(createTip('bulkVideos')); sec.appendChild(vp); }
+    { const vp = el('p', 'text-[11px] text-white/40', 'Give each contact their own video: paste an https video file or a YouTube, Vimeo or Wistia address, upload a file, or pick one from your library. Nothing is downloaded or re-hosted. A video made for a company is matched to the contact with that company; library videos are never matched on their own. A video that cannot be used is listed below.'); vp.appendChild(createTip('bulkVideos')); sec.appendChild(vp); }
     const a = assignment();
-    const list = el('div', 'flex flex-col gap-1');
+    const list = el('div', 'flex flex-col gap-2');
     contacts().slice(0, MAX_BATCH).forEach((ct) => {
       const name = ct.fields?.company || ct.fields?.firstname || 'contact';
-      const l = el('label', 'flex items-center gap-2 text-xs text-white/70');
-      l.appendChild(el('span', 'w-1/3 truncate', ct.fields?.company || ct.fields?.firstname || 'Contact'));
-      const sel = el('select', 'min-h-[44px] flex-1 rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white');
-      sel.setAttribute('aria-label', `Video for ${name}`);
-      const none = el('option', '', a.assigned[ct.id] ? 'Matched by company' : 'No video'); none.value = ''; sel.appendChild(none);
-      S.videos.forEach((v) => { const o = el('option', '', v.label || v.id); o.value = v.id; sel.appendChild(o); });
-      sel.value = S.overrides[ct.id] || '';
-      sel.addEventListener('change', () => { if (sel.value) S.overrides[ct.id] = sel.value; else delete S.overrides[ct.id]; S.approved.delete(ct.id); draw(); });
-      l.appendChild(sel); list.appendChild(l);
+      const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70');
+      row.dataset.videoRow = ct.id;
+      row.appendChild(el('span', 'w-1/4 min-w-[80px] truncate', ct.fields?.company || ct.fields?.firstname || 'Contact'));
+      const inp = el('input', 'min-h-[44px] flex-1 min-w-[160px] rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white'); inp.type = 'url'; inp.placeholder = 'https:// video file, YouTube, Vimeo or Wistia';
+      inp.setAttribute('aria-label', `Video address for ${name}`); inp.dataset.videoLink = ct.id; inp.value = S.links[ct.id] || '';
+      inp.addEventListener('change', () => { const v = inp.value.trim(); if (v) S.links[ct.id] = v; else delete S.links[ct.id]; S.approved.delete(ct.id); draw(); });
+      row.appendChild(inp);
+      const up = el('label', `${BTN} cursor-pointer`, 'Upload video');
+      const f = el('input', 'sr-only'); f.type = 'file'; f.accept = 'video/mp4,video/webm,video/quicktime'; f.setAttribute('aria-label', `Upload a video for ${name}`); f.dataset.videoUpload = ct.id;
+      f.addEventListener('change', async () => {
+        const file = f.files?.[0]; f.value = ''; if (!file) return;
+        S.videoNote = '';
+        try { const url = await (deps.uploadVideo || uploadPicture)(file); if (url) { S.links[ct.id] = url; S.approved.delete(ct.id); } else S.videoNote = `${name}: that video could not be uploaded.`; } catch (e) { S.videoNote = `${name}: ${e instanceof Error ? e.message : 'that video could not be uploaded.'}`; }
+        draw();
+      });
+      up.appendChild(f); row.appendChild(up);
+      if (S.videos.length) {
+        const sel = el('select', 'min-h-[44px] rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white');
+        sel.setAttribute('aria-label', `Video for ${name}`);
+        const none = el('option', '', a.assigned[ct.id] && !S.overrides[ct.id] && !S.links[ct.id] ? 'Matched by company' : 'Library video'); none.value = ''; sel.appendChild(none);
+        S.videos.forEach((v) => { const o = el('option', '', v.label || v.id); o.value = v.id; sel.appendChild(o); });
+        sel.value = S.overrides[ct.id] || '';
+        sel.addEventListener('change', () => { if (sel.value) { S.overrides[ct.id] = sel.value; delete S.links[ct.id]; } else delete S.overrides[ct.id]; S.approved.delete(ct.id); draw(); });
+        row.appendChild(sel);
+      }
+      list.appendChild(row);
     });
     sec.appendChild(list);
+    if (S.videoNote) { const n = el('p', 'text-[11px] text-amber-300', S.videoNote); n.setAttribute('role', 'status'); sec.appendChild(n); }
     if (a.rejected.length) {
       const ul = el('ul', 'text-[11px] text-amber-300 list-disc pl-4'); ul.setAttribute('aria-label', 'Videos not assigned');
       a.rejected.forEach((r) => ul.appendChild(el('li', '', `${r.contactId ? contacts().find((x) => x.id === r.contactId)?.fields?.company || 'A contact' : S.videos.find((v) => v.id === r.videoId)?.label || 'A video'}: ${r.reason}`)));
@@ -349,12 +427,102 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     return sec;
   }
 
+  // ---- thumbnails: one of the existing styles drawn per prospect (name, approved logo, a frame of their video file) or an uploaded picture
+  const thumbCanvas = el('canvas', 'w-full max-w-md rounded border border-white/10'); thumbCanvas.dataset.thumbCanvas = ''; thumbCanvas.setAttribute('aria-label', 'Thumbnail preview'); thumbCanvas.style.aspectRatio = '16 / 9';
+  let thumbSeq = 0;
+  const drawOne = (canvas, it) => {
+    const c = contacts().find((x) => x.id === it.contactId);
+    return (deps.drawThumbnail || drawProspectThumbnail)(canvas, { styleId: S.style, fields: c?.fields || {}, company: it.company, logo: it.variant?.logo || '', accent: it.variant?.accent || '', video: pickedVideo(it.contactId), source: S.source, picture: S.picture, qrLink: it.contactId ? personalUrl(pageId, it.contactId, origin) : pageUrl(pageId, origin) });
+  };
+  async function redrawThumb() {
+    const items = itemsNow();
+    const it = items.find((i) => i.contactId === S.previewId) || items[0];
+    if (!S.style || !it) return;
+    const mine = ++thumbSeq;
+    try { const issues = await drawOne(thumbCanvas, it); if (mine === thumbSeq) { S.thumbNote = issues.length ? `Preview: ${issues.join('; ')}.` : ''; drawThumbNote(); } } catch (e) { if (mine === thumbSeq) { S.thumbNote = e instanceof Error ? e.message : 'The preview could not be drawn.'; drawThumbNote(); } }
+  }
+  function drawThumbNote() { const n = root.querySelector('[data-thumb-note]'); if (n) n.textContent = S.thumbNote; }
+  async function makeAllThumbs() {
+    if (!S.style) { S.thumbNote = 'Choose a thumbnail style first.'; draw(); return; }
+    S.thumbBusy = true; S.thumbNote = ''; draw();
+    const problems = []; const items = itemsNow().filter((i) => i.company || i.label);
+    try {
+      for (const it of items) {
+        const canvas = document.createElement('canvas');
+        try {
+          const issues = await drawOne(canvas, it);
+          const blob = await (deps.canvasPng || canvasPng)(canvas);
+          if (!blob) { problems.push(`${it.label}: the picture could not be saved from the browser (a picture on another site blocked it)`); continue; }
+          const url = await (deps.uploadPicture || uploadPicture)(new File([blob], `thumbnail-${it.contactId}.png`, { type: 'image/png' }));
+          if (!url) { problems.push(`${it.label}: the upload did not finish`); continue; }
+          S.posters[it.contactId] = url; S.approved.delete(it.contactId);
+          if (issues.length) problems.push(`${it.label}: made without ${issues.join(', ')}`);
+        } catch (e) { problems.push(`${it.label}: ${e instanceof Error ? e.message : 'failed'}`); }
+      }
+      S.thumbNote = problems.length ? `Done with notes: ${problems.join(' | ')}` : `Made ${items.length} thumbnail${items.length === 1 ? '' : 's'}.`;
+    } finally { S.thumbBusy = false; draw(); }
+  }
+  function drawThumbnails() {
+    if (!contacts().length) return null;
+    const sec = box('4. Thumbnails (optional)'); sec.dataset.personalThumbnails = '';
+    sec.appendChild(el('p', 'text-[11px] text-white/40', "The picture each prospect sees before their video plays. Use one of the existing thumbnail styles with their business name, their approved logo and a frame of their video, or upload a picture for a prospect. Without one, the video's own picture is used. Your page's sharing card stays generic. A frame can only be taken from a video file; YouTube, Vimeo and Wistia show the provider's own picture."));
+    const items = itemsNow();
+    const bar = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70');
+    const styleSel = el('select', 'min-h-[44px] rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white'); styleSel.setAttribute('aria-label', 'Thumbnail style'); styleSel.dataset.thumbStyle = '';
+    const none = el('option', '', "No style (video's own picture)"); none.value = ''; styleSel.appendChild(none);
+    S.styles.forEach((x) => { const o = el('option', '', `${x.name} (${x.category})`); o.value = x.id; styleSel.appendChild(o); });
+    styleSel.value = S.style; styleSel.addEventListener('change', () => { S.style = styleSel.value; draw(); void redrawThumb(); });
+    const srcSel = el('select', 'min-h-[44px] rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white'); srcSel.setAttribute('aria-label', 'Thumbnail background'); srcSel.dataset.thumbSource = '';
+    [['frame', 'A frame of their video'], ['picture', 'A picture I upload']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; srcSel.appendChild(o); });
+    srcSel.value = S.source; srcSel.addEventListener('change', () => { S.source = srcSel.value; draw(); void redrawThumb(); });
+    bar.append(styleSel, srcSel);
+    if (S.source === 'picture') {
+      const up = el('label', `${BTN} cursor-pointer`, 'Upload picture');
+      const f = el('input', 'sr-only'); f.type = 'file'; f.accept = 'image/png,image/jpeg,image/webp'; f.setAttribute('aria-label', 'Upload a background picture'); f.dataset.thumbPicture = '';
+      f.addEventListener('change', async () => { const file = f.files?.[0]; f.value = ''; if (!file) return; try { S.picture = await (deps.uploadPicture || uploadPicture)(file); S.thumbNote = S.picture ? '' : 'That picture could not be uploaded.'; } catch { S.thumbNote = 'That picture could not be uploaded.'; } draw(); void redrawThumb(); });
+      up.appendChild(f); bar.appendChild(up);
+    }
+    if (items.length) {
+      const pv = el('select', 'min-h-[44px] rounded-lg border border-white/15 bg-black/30 px-2 text-xs text-white'); pv.setAttribute('aria-label', 'Thumbnail preview prospect'); pv.dataset.thumbPreviewAs = '';
+      items.forEach((i) => { const o = el('option', '', i.company || i.label); o.value = i.contactId; pv.appendChild(o); });
+      pv.value = items.some((i) => i.contactId === S.previewId) ? S.previewId : items[0].contactId;
+      pv.addEventListener('change', () => { S.previewId = pv.value; void redrawThumb(); });
+      bar.appendChild(pv);
+    }
+    const mk = btn(S.thumbBusy ? 'Working…' : `Make ${items.length} thumbnail${items.length === 1 ? '' : 's'}`, () => { void makeAllThumbs(); }, { disabled: S.thumbBusy || !S.style || !items.length }); mk.dataset.thumbMake = '';
+    bar.appendChild(mk);
+    sec.appendChild(bar);
+    if (S.style) sec.appendChild(thumbCanvas);
+    const note = el('p', 'text-xs text-white/60', S.thumbNote); note.setAttribute('role', 'status'); note.dataset.thumbNote = ''; sec.appendChild(note);
+    const ul = el('ul', 'flex flex-col gap-1');
+    contacts().slice(0, MAX_BATCH).forEach((ct) => {
+      const name = ct.fields?.company || ct.fields?.firstname || 'Contact';
+      const li = el('li', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); li.dataset.thumbRow = ct.id;
+      li.appendChild(el('span', 'w-1/3 truncate', name));
+      if (S.posters[ct.id]) {
+        const img = el('img', 'h-8 w-14 rounded object-cover'); img.src = S.posters[ct.id]; img.alt = ''; img.dataset.thumbImg = ct.id; li.appendChild(img);
+        li.appendChild(btn('Remove', () => { delete S.posters[ct.id]; S.approved.delete(ct.id); draw(); }));
+      } else li.appendChild(el('span', 'text-white/40', frameNote(pickedVideo(ct.id)) && S.source === 'frame' && S.style ? `video's own picture (${frameNote(pickedVideo(ct.id))})` : "video's own picture"));
+      // An uploaded picture replaces a made one.
+      const own = el('label', `${BTN} cursor-pointer`, 'Upload own');
+      const f = el('input', 'sr-only'); f.type = 'file'; f.accept = 'image/png,image/jpeg,image/webp'; f.setAttribute('aria-label', `Upload a thumbnail for ${name}`); f.dataset.thumbOwn = ct.id;
+      f.addEventListener('change', async () => { const file = f.files?.[0]; f.value = ''; if (!file) return; S.thumbBusy = true; draw(); try { const u = await (deps.uploadPicture || uploadPicture)(file); if (u) { S.posters[ct.id] = u; S.approved.delete(ct.id); S.thumbNote = ''; } else S.thumbNote = 'That picture could not be uploaded. Use a png, jpg or webp.'; } catch { S.thumbNote = 'That picture could not be uploaded.'; } S.thumbBusy = false; draw(); });
+      own.appendChild(f); li.appendChild(own);
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    return sec;
+  }
+
   function drawCheck() {
     const sec = box('2. Check each page');
     sec.appendChild((() => { const c = check("Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)", S.useBusinessLinks, (on) => { S.useBusinessLinks = on; draw(); }); const w = el('div', 'flex items-center gap-1'); w.append(c, createTip('bulkBusinessLinks')); return w; })());
+    sec.appendChild(check('Add button text for each business, such as "Book a call about Sunshine Dental" (the button still goes to your own link; off by default)', S.buttonText, (on) => { S.buttonText = on; S.approved = new Set(); draw(); }, 'Add button text for each business'));
     const items = itemsNow();
     const report = readinessReport(items);
     if (!report.total) { sec.appendChild(el('p', 'text-xs text-white/40', 'No contacts yet. Add saved businesses above first.')); return { sec, items, report }; }
+    const bc = bulkCounts({ selected: report.total, items, saved: S.vBatch ? counts(S.vBatch) : null, added: S.batch ? counts(S.batch) : null, approvedCount: items.filter((i) => stateOf(i.contactId) === 'approved').length });
+    const cl = el('p', 'text-xs font-bold text-white', `${bc.selected} selected · ${bc.ready} ready · ${bc.completed} completed · ${bc.needsAttention} need attention · ${bc.failed} failed`); cl.dataset.bulkCounts = ''; cl.setAttribute('role', 'status'); sec.appendChild(cl);
     const st = el('p', 'text-xs text-white/70', `${report.ready} of ${report.total} personal pages are complete (${report.completeness}% average completeness). ${report.note}`);
     st.setAttribute('role', 'status'); sec.appendChild(st);
     if (contacts().length > MAX_BATCH) sec.appendChild(el('p', 'text-[11px] text-white/40', `Showing the first ${MAX_BATCH} contacts.`));
@@ -413,17 +581,39 @@ export function campaignPanel({ page, getContacts, reloadContacts = async () => 
     const { sec, items, report } = drawCheck();
     kids.push(sec);
     const vs = drawVideos(); if (vs) kids.push(vs);
-    const ex = box(`${vs ? '4' : '3'}. Export approved links`);
+    const ts = drawThumbnails(); if (ts) kids.push(ts);
+    const ex = box(`${vs ? '5' : '3'}. Export approved links`);
     ex.appendChild(check('Include email addresses in the file (off by default)', S.includeEmail, (on) => { S.includeEmail = on; draw(); }));
     ex.appendChild(btn(`Export ${report.ready} approved link${report.ready === 1 ? '' : 's'} (CSV)`, () => exportApproved(items, report), { disabled: !report.ready }));
     kids.push(ex);
+    if (S.preview) {
+      const box2 = el('div', 'rounded-xl border border-white/15 bg-black/30 p-2 flex flex-col gap-2'); box2.setAttribute('role', 'region'); box2.setAttribute('aria-label', 'Prospect preview');
+      const note = el('p', 'text-xs text-white/70', ''); note.dataset.prospectPreviewNote = ''; note.setAttribute('role', 'status');
+      const host = el('div', 'rounded-lg overflow-y-auto max-h-[70vh] bg-white'); host.dataset.prospectPreviewHost = '';
+      box2.append(note, btn('Close preview', closePreview), host);
+      kids.push(box2);
+    }
     root.replaceChildren(...kids);
+    // The thumbnail preview follows the chosen style, background, prospect and that prospect's video and logo (drawn again only when one of them changed).
+    if (S.style && ts) { const pid = S.previewId || items[0]?.contactId || ''; const it = items.find((i) => i.contactId === pid); const sig = [S.style, S.source, S.picture, pid, it ? pickedVideo(pid) : '', it?.variant?.logo || ''].join('|'); if (sig !== S.thumbSig) { S.thumbSig = sig; void redrawThumb(); } }
+    if (S.preview && !S.preview.pending && previewView) { /* the drawn preview was replaced: draw it again */ void reopenPreview(); }
+  }
+  async function reopenPreview() {
+    const p = S.preview; if (!p || S.reopening) return;
+    S.reopening = true;
+    try {
+      const c = contacts().find((x) => x.id === p.id);
+      const it = itemsNow().find((x) => x.contactId === p.id);
+      const host = root.querySelector('[data-prospect-preview-host]');
+      if (host && it) { try { previewView?.destroy(); } catch { /* ignore */ } previewView = await (deps.mountProspectPreview || mountProspectPreview)(host, page, c?.fields || {}, it.variant); drawPreviewNote(); }
+    } finally { S.reopening = false; }
   }
 
   root.refresh = () => draw();   // the Contacts tab calls this after it reloads its list (a CSV import adds contacts from outside this panel)
   draw();
   const videosReady = Promise.resolve().then(() => loadVideos()).then((v) => { S.videos = Array.isArray(v) ? v : []; }).catch(() => { S.videos = []; });
-  root.ready = Promise.all([videosReady, Promise.resolve(loadCustomers()).then((r) => { S.customers = r?.customers || []; }).catch(() => { S.customers = []; })]).then(() => undefined).finally(() => { S.loaded = true; draw(); });
+  const stylesReady = Promise.resolve().then(() => (deps.loadStyles || loadThumbnailStyles)()).then((x) => { S.styles = Array.isArray(x) ? x : []; }).catch(() => { S.styles = []; S.thumbNote = 'The thumbnail styles could not be loaded.'; });
+  root.ready = Promise.all([videosReady, stylesReady, Promise.resolve(loadCustomers()).then((r) => { S.customers = r?.customers || []; }).catch(() => { S.customers = []; })]).then(() => undefined).finally(() => { S.loaded = true; draw(); });
   void toast;
   return root;
 }
