@@ -478,6 +478,30 @@ Skipped: `CampaignInsights.js` (the engagement card, with "Clicked to book" vers
 **Still to port to RNE (not started; nothing below is in RNE today):**
 - Slice C (OHB 543): each prospect's thumbnail on their page, the draft pages review, sharing, and the Review card.
 - Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
+
+| D1: Lead Finder follows the OpenStreetMap usage policies | `feat/vo-10-rne-finder-policy` (PR open, not merged) | none yet | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | Ported, pending merge (see the D1 section below) |
+| D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
+
+**Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
+
+### Slice D1 (OHB 544): Lead Finder follows the OpenStreetMap usage policies (ported, pending merge)
+
+Ported from OHB 544 (including its later review fixes: 24 h Retry-After ceiling, remaining-backoff reporting, hints from current eligibility). RNE keeps one copy of the finder server code, under `netlify/functions/_personalization/src/server/businessDiscovery/`; OHB's `src/server` and `netlify/functions/_personalization` mirror collapse to that one place here, and OHB's `src/shared/personalization` maps to `src/features/personalization/shared/personalization`.
+
+| Piece | RNE location |
+| --- | --- |
+| One shared Nominatim client (gate of at least 1.1 s, bounded cache, Retry-After memory, generic User-Agent), used by the finder geocoder, the business search and the Outreach site-shot map | `businessDiscovery/nominatimClient.ts`, `nominatimProvider.ts`, `nominatimSearchProvider.ts`, `nominatimRateGate.ts`, `app/api/outreach/site-shot/route.ts` |
+| Overpass: one endpoint at a time with fallback, 1 s start gate, bounded cache, per-request timeout that covers the body read, result limit 50 | `businessDiscovery/overpassProvider.ts`, `startGate.ts`, `osmPolicy.ts` |
+| `OSM_RATE_LIMITED` (502 with `retryAfterSeconds`) and the attribution in the find-businesses answer | `app/api/personalization/find-businesses/route.ts` |
+| "© OpenStreetMap contributors (ODbL)" under results (Modal and guided step), opt-in trailing CSV row, and the Video Outreach CSV import skipping exactly that row | `OsmAttribution.tsx`, `PersonalizationModal.tsx`, `guided/StepFindBusiness.tsx`, `leadInsights.ts`, `src/lib/landingPages/csv.js` |
+
+Tests: `businessDiscovery/__tests__/zz-osm-usage-policy.test.ts`, `zz-osm-review-fixes.test.ts`, the rewritten `zz-fix-lead-finder-resilience.test.ts`, `netlify/functions/_personalization/tests/osmSharedGeocoder.vitest.test.ts`, `outreachSiteShot.vitest.test.ts`, `__tests__/osmAttribution.test.tsx`, `src/lib/landingPages/__tests__/csv.test.js`. All are mocked-service tests: nothing reached the real Overpass or Nominatim.
+
+Skipped: OHB's own docs pages (`docs/features/studio/video-outreach-lead-finder-osm-policy.md`, the IMPLEMENTATION.md section; RNE records this in the Lead Finder guide `src/data/askKb/leadfinder.json`) and the duplicate `src/server` mirror. The older lightweight finder backend `netlify/functions/_businessDiscovery.js` (used by `personalizer-api.js`) was only trimmed (the `z.overpass-api.de` alias dropped, the credit added to its answer); it already tries Overpass endpoints one at a time and caches.
+
+**Still to port to RNE (not started; nothing below is in RNE today):**
+- Slice C (OHB 543): each prospect's thumbnail on their page, the draft pages review, sharing, and the Review card.
+- Slice D2 (OHB 541): analytics honesty, including the null-versus-0 report, booking click versus booking, the watch-time column and the reconcile helper.
 - The slice B hand-over into personal pages (`approvedProfileFor` / `buildProspectVariant`), which waits on a personal-page variant builder in RNE.
 
 **Limitations (the same honest list as the VO-10 slice documents):**

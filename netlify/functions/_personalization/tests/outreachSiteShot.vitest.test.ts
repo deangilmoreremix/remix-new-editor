@@ -89,14 +89,15 @@ describe('outreach site shot', () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ lat: '1.5', lon: '2.5' }])))
     expect(await geocodeAddress('1 market st', fetchImpl as unknown as typeof fetch)).toEqual({ lat: 1.5, lon: 2.5 })
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=1%20market%20st')
+    expect(url).toBe('https://nominatim.openstreetmap.org/search?q=1+market+st&format=jsonv2&limit=1&addressdetails=1')
     expect((init.headers as Record<string, string>)['User-Agent']).toMatch(/SmartVideo/)
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 
   it('a lookup that fails or times out gives no map instead of an error', async () => {
     const fetchImpl = vi.fn(async () => { throw new DOMException('The operation timed out.', 'TimeoutError') })
-    expect(await geocodeAddress('1 market st', fetchImpl as unknown as typeof fetch)).toBeNull()
+    // another address: the shared client caches the earlier answer
+    expect(await geocodeAddress('2 market st', fetchImpl as unknown as typeof fetch)).toBeNull()
   })
 })
 
