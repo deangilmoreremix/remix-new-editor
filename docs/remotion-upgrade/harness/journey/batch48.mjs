@@ -75,8 +75,9 @@ await step('open + steps 1-3, then Advanced > Create > Overlays', async () => {
   await page.evaluate(() => window.__journeyOpen())
   await page.getByLabel('Business name').fill(TEXT.name); await page.getByLabel('Website').fill('https://acme-plumbing.example')
   await page.getByRole('button', { name: /find business assets/i }).click(); await page.getByText('READY FOR YOUR VIDEO').waitFor({ timeout: 20000 }); await sleep(1500)
+  if (process.env.FONTS) { const t = page.locator('[data-testid="tick-brand.fonts"]'); const n = await t.count(); console.log('brand.fonts tick present:', n); if (n) { if (!(await t.isChecked())) await t.check(); await page.locator('[data-testid=apply-plan]').click(); await sleep(3000); console.log('plan applied') } }
   await cont(); await sleep(800)
-  await page.getByText('Upload', { exact: true }).first().click(); await page.setInputFiles('#guided-video-upload', FX + '/source-click.mp4'); await sleep(3000)
+  await page.getByText('Upload', { exact: true }).first().click(); await page.setInputFiles('#guided-video-upload', process.env.SRC ?? FX + '/source-click.mp4'); await sleep(3000)
   await cont(); await page.locator('#guided-headline').waitFor({ timeout: 20000 })
   await page.locator('#guided-headline').fill(TEXT.headline); await page.locator('#guided-offer').fill(TEXT.offer); await page.locator('#guided-cta').fill(TEXT.cta); await sleep(400)
   await page.getByRole('button', { name: /advanced editing/i }).click(); await sleep(1500)

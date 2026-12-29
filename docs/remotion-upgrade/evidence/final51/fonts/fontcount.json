@@ -1,0 +1,28 @@
+{
+ "res": {
+  "calls": 25,
+  "hits": 23,
+  "misses": 2,
+  "facesBefore": 1,
+  "facesAfter": 11,
+  "familiesAdded": {
+   "Personalization Sans": 1,
+   "Capite IBM Plex Sans": 4,
+   "Capite Anton": 1,
+   "Capite Montserrat": 2,
+   "Capite Bebas Neue": 1,
+   "Capite Inter": 2
+  },
+  "loaded": 11
+ },
+ "requests": 5,
+ "byUrl": {
+  "/src/lib/captionStudio/fonts/data/ibm-plex-sans.js": 1,
+  "/src/lib/captionStudio/fonts/data/montserrat.js": 1,
+  "/src/lib/captionStudio/fonts/data/anton.js": 1,
+  "/src/lib/captionStudio/fonts/data/bebas-neue.js": 1,
+  "/src/lib/captionStudio/fonts/data/inter.js": 1
+ },
+ "aiRequests": 0,
+ "pageErrors": []
+}
