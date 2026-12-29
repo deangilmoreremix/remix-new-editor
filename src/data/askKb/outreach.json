@@ -590,7 +590,7 @@
     },
     {
       "feature": "Engagement report",
-      "explanation": "On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the follow-up score (form, button click, finishing, 75% watched, play, view, activity in the last day) and lists why. Type in the filter to narrow by prospect or business, then Export CSV saves exactly the rows shown. A thumbnail comparison and a campaign comparison sit below.",
+      "explanation": "On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the follow-up score (form, button click, finishing, 75% watched, play, view, activity in the last day) and lists why. Type in the filter to narrow by prospect or business, then Export CSV saves exactly the rows shown. A thumbnail comparison and a campaign comparison sit below.\n\nMissing is not zero: a number the report could not read (not recorded, not loaded, or the database function is not installed) shows a dash or 'not measured'; a real 0 shows 0. Rates show what they divide, for example '50% (1 of 2)', and a rate with nothing to divide by shows '— (0 of 0)', never 0%. A Watch time column shows each prospect's watched seconds; a play with no recorded seconds shows 'not measured', and the CSV leaves it blank. Button clicks are labelled 'not bookings'. In Compare campaigns, a campaign whose numbers have not loaded (or failed to load) shows 'not measured' in every column and 'Numbers not loaded', not a row of zeros. A legend under the table lists what is not tracked here: form starts, video replies and landing-page A/B results.",
       "whyToUse": "To see who is engaging, whether pausing or replaying signals interest, and which thumbnail design gets people to press play.",
       "inputRequired": "A generated campaign whose links have been opened.",
       "restrictions": "It reads what the page recorded. Unique viewers count a random id kept in the viewer's own browser, only when they allow analytics, so it is an estimate and never a person. Viewers who opt out (Do Not Track, Global Privacy Control, consent off) are not counted. Thumbnail clicks need emails or embeds made after this feature; older links carry no design tag. Form contents are never recorded. The database update for the report must be applied; until then the card says so."
@@ -904,6 +904,10 @@
     {
       "question": "Is a price from a prospect's website used automatically?",
       "answer": "No. A price, headline, link, phone, email, address or colour is used only after you approve the value found on their website or type it. A researched price expires after a day; a missing detail is left out, never guessed."
+    },
+    {
+      "question": "Why does the engagement report show a dash or 'not measured' instead of 0?",
+      "answer": "A dash means the report has no data for that number (not recorded, not loaded, or its database function is not installed). 0 means it was measured and nothing happened. Rates show their counts, such as '50% (1 of 2)', and button clicks are never counted as bookings."
     }
   ],
   "glossary": [
@@ -1027,7 +1031,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run. Added the email kit and Free AI section (read their source).",
+    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run. Added the email kit and Free AI section (read their source). VO-10 D2 port: null-versus-0 display, rates with denominators, watch-time column, reconcile helper and unloaded campaigns shown as not measured, read from the code and covered by synthetic-data tests.",
     "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
