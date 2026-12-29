@@ -62,6 +62,31 @@ describe('shared research store', () => {
     expect(st.keys().length).toBeLessThan(40); expect(st.keys().length).toBeGreaterThan(10)
     expect(st.get('big0')).not.toBeNull(); expect(st.get('big1')).toBeNull(); expect(st.get('big39')).not.toBeNull()
   })
+  it('skips an entry that does not fit and keeps the smaller ones, protected ones included', () => {
+    const s = memory(); const st = createResearchStore(s as never, { protect: () => ['small0', 'small1'] })
+    st.set('huge', { fetchedAt: at(100), profile: { t: 'b'.repeat(MAX_BYTES - 500) } }) // newest, and too big to sit beside the campaign's own entries
+    for (let i = 0; i < 5; i++) st.set(`small${i}`, { fetchedAt: at(i), profile: { t: 'a'.repeat(1000) } })
+    for (let i = 0; i < 5; i++) expect(st.get(`small${i}`)).not.toBeNull() // the huge one is skipped, not allowed to empty the store
+    expect(st.get('huge')).toBeNull()
+    const st2 = createResearchStore(memory() as never)
+    st2.set('huge', { fetchedAt: at(100), profile: { t: 'b'.repeat(MAX_BYTES) } })
+    for (let i = 0; i < 5; i++) st2.set(`small${i}`, { fetchedAt: at(i), profile: { t: 'a'.repeat(1000) } })
+    expect(st2.keys().sort()).toEqual(['small0', 'small1', 'small2', 'small3', 'small4']) // the older oversize entry makes way; the small ones all fit
+  })
+  it('always keeps the entry just written, even when the campaign\'s existing profiles fill the budget', () => {
+    const mine = Array.from({ length: 30 }, (_, i) => `mine${i}`)
+    const s = memory(); const st = createResearchStore(s as never, { protect: () => mine })
+    for (const k of mine) st.set(k, { fetchedAt: at(50), profile: { t: 'c'.repeat(90_000) } }) // 30 x 90 KB leaves little room
+    st.set('inflight', { fetchedAt: at(1), profile: { t: 'd'.repeat(90_000) } }) // older timestamp than all of them
+    expect(st.get('inflight')).not.toBeNull()
+    expect(Buffer.byteLength(s.m[STORE_KEY])).toBeLessThanOrEqual(MAX_BYTES)
+  })
+  it('measures the budget in real UTF-8 bytes, not characters', () => {
+    const s = memory(); const st = createResearchStore(s as never)
+    for (let i = 0; i < 40; i++) st.set(`u${i}`, { fetchedAt: at(i), profile: { t: '€'.repeat(100_000) } }) // 3 bytes per character
+    expect(Buffer.byteLength(s.m[STORE_KEY])).toBeLessThanOrEqual(MAX_BYTES)
+    expect(st.keys().length).toBeLessThan(10); expect(st.get('u39')).not.toBeNull()
+  })
   it('keeps the newest entry even if it alone is over the budget, and a full store with a failing protect source still does not throw', () => {
     const st = createResearchStore(memory() as never); st.set('huge', { fetchedAt: at(1), profile: { t: 'y'.repeat(MAX_BYTES + 10) } })
     expect(st.get('huge')).not.toBeNull()

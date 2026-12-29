@@ -436,9 +436,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     if (state.message) root.appendChild(el('p', 'text-xs text-amber-200', state.message));
 
     // Readiness for the chosen script (real counts from the records).
-    const tpl = SCRIPT_TEMPLATES[state.template] || SCRIPT_TEMPLATES.intro; const rc = readinessCounts(contacts, d.research, tpl.text, { now: now() });
-    const needAgain = contacts.filter((c) => needsResearchAgain(rec(c.id), profileOf(c.id))).length;
-    const dash = el('p', 'text-xs text-white/60', `${rc.ready} ready · ${rc.partial} missing something · ${rc.notStarted} not researched · ${rc.blocked} failed or blocked (for the “${tpl.label}” script). ${counts.running + counts.queued} reading now.${needAgain ? ` ${needAgain} need research again (the saved copy is no longer on this device).` : ''}`);
+    const tpl = SCRIPT_TEMPLATES[state.template] || SCRIPT_TEMPLATES.intro; const needIds = new Set(contacts.filter((c) => needsResearchAgain(rec(c.id), profileOf(c.id))).map((c) => String(c.id))); const rc = readinessCounts(contacts.filter((c) => !needIds.has(String(c.id))), d.research, tpl.text, { now: now() }); // a prospect is counted once: needing research again is its own group
+    const dash = el('p', 'text-xs text-white/60', `${rc.ready} ready · ${rc.partial} missing something · ${rc.notStarted} not researched · ${rc.blocked} failed or blocked${needIds.size ? ` · ${needIds.size} need research again (the saved copy is no longer on this device)` : ''} (for the “${tpl.label}” script). ${counts.running + counts.queued} reading now.`);
     dash.setAttribute('data-outreach-research-counts', ''); root.appendChild(dash);
     // A review of the whole campaign: who is ready, who needs what, and the exceptions to download. It changes nothing.
     const rev = button(state.review ? 'Hide campaign review' : 'Campaign review', { small: true }); rev.setAttribute('data-outreach-research-review', ''); rev.addEventListener('click', () => { state.review = !state.review; rerender(); }); root.appendChild(rev);

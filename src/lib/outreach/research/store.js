@@ -13,7 +13,10 @@ import { browserStorage } from '../safeStorage.js';
 
 export const STORE_KEY = 'outreach-research-cache-v1';
 export const MAX_ENTRIES = 500;
-export const MAX_BYTES = 2_500_000;
+export const MAX_BYTES = 2_500_000; // real UTF-8 bytes of the saved JSON, not UTF-16 characters
+
+/** UTF-8 size of a string (browser and tests). */
+const byteLength = (s) => { try { return new TextEncoder().encode(s).length; } catch { return unescape(encodeURIComponent(s)).length; } };
 
 /**
  * @param {Storage|null} storage
@@ -29,14 +32,16 @@ export function createResearchStore(storage = browserStorage(), { protect = null
     return mem;
   };
   const pinnedKeys = () => { try { return new Set(typeof pinned === 'function' ? pinned() : pinned || []); } catch { return new Set(); } };
-  const save = () => {
+  // `fresh` is the entry just written: it is always kept (an in-flight business must not be dropped the moment it is saved), then the campaign's own, then the rest newest first.
+  // An entry that does not fit is skipped and the next one is tried, so one large entry never evicts many small ones that would fit.
+  const save = (fresh = null) => {
     try {
       const keep = pinnedKeys();
-      // Highest priority first: the current campaign's entries (newest first), then everything else (newest first). Entries past the entry or byte limit are dropped from the end.
-      const ranked = Object.entries(mem || {}).map(([k, v]) => ({ k, v, pin: keep.has(k) ? 1 : 0, at: String(v?.fetchedAt), n: (JSON.stringify(v) ?? 'null').length + k.length + 6 }))
+      const rank = (k) => (k === fresh ? 2 : keep.has(k) ? 1 : 0);
+      const ranked = Object.entries(mem || {}).map(([k, v]) => ({ k, v, pin: rank(k), at: String(v?.fetchedAt), n: byteLength(`${JSON.stringify(k)}:${JSON.stringify(v) ?? 'null'},`) }))
         .sort((a, b) => b.pin - a.pin || b.at.localeCompare(a.at));
       const kept = []; let bytes = 2;
-      for (const e of ranked) { if (kept.length >= MAX_ENTRIES || (kept.length && bytes + e.n > MAX_BYTES)) break; kept.push(e); bytes += e.n; }
+      for (const e of ranked) { if (kept.length >= MAX_ENTRIES) break; if (kept.length && bytes + e.n > MAX_BYTES) continue; kept.push(e); bytes += e.n; }
       mem = Object.fromEntries(kept.map((e) => [e.k, e.v]));
       storage?.setItem(STORE_KEY, JSON.stringify(mem));
       return true;
@@ -44,7 +49,7 @@ export function createResearchStore(storage = browserStorage(), { protect = null
   };
   return {
     get: (key) => load()[key] || null,
-    set: (key, value) => { load()[key] = value; save(); },
+    set: (key, value) => { load()[key] = value; save(key); },
     delete: (key) => { delete load()[key]; save(); },
     keys: () => Object.keys(load()),
     protect: (keys) => { pinned = keys; },
