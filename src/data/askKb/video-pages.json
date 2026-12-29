@@ -473,7 +473,7 @@
     },
     {
       "question": "Where do video replies go and who can see them?",
-      "answer": "They are saved privately and appear under Video replies in the page's Leads tab. Only you can play, download, archive or delete them. A play or download link works for about 2 minutes. Deleting a reply also deletes its video file. A reply can add points through the scoring rule 'Sent a video reply'."
+      "answer": "They are saved privately and appear under Video replies in the page's Leads tab. Only you can play, download, approve, reject, archive or delete them. A play or download link works for about 2 minutes. Deleting a reply also deletes its video file. A reply can add points through the scoring rule 'Sent a video reply'."
     },
     {
       "question": "Can I use an animated GIF as the video's picture?",

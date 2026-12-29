@@ -82,3 +82,7 @@ Not run:
 - The page editor can only be tested in jsdom here; the component was not clicked through inside the live editor.
 - Contact matching for scoring uses the personal link id or an e-mail typed by the visitor (unverified).
 - iOS Safari records MP4; very old browsers fall back to the file picker.
+
+## Unified with OpenHiggsBolt (20261229120000_unify_video_replies.sql)
+
+Both apps now store a visitor's reply the same way: private bucket `page-video-responses`, table `landing_page_video_responses`, the `video-response` edge function (RNE) or the same table written by OHB's server (service role). New nullable columns: `submission_id` (retry key, unique per page), `message`, `attribution` (utm fields), `lead_id`, `review` (approved / rejected, NULL = pending). The older OHB bucket `page-responses` is read-only legacy: the owner can still get a signed link for it with `{ action: 'sign', pageId, leadId }` (the caller must own the page; the path must sit in that page's own folder). Apply the migration before deploying the function.

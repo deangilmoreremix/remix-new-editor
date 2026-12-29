@@ -10,6 +10,10 @@ export const VR_MAX_SECONDS = 120;
 export const VR_DEFAULT_SECONDS = 60;
 export const VR_ALLOWED_MIME = ['video/webm', 'video/mp4'];
 export const VR_STATUSES = ['new', 'seen', 'archived'];
+/** Owner's decision on a reply (shared with OpenHiggsBolt). 'pending' is stored as NULL. */
+export const VR_REVIEWS = ['approved', 'rejected', 'pending'];
+/** Replies the older OpenHiggsBolt design stored in the private bucket `page-responses` stay readable, read-only. */
+export const VR_LEGACY_BUCKET = 'page-responses';
 export const VR_DEFAULT_CONSENT = 'I agree that the page owner may watch and keep this video to reply to me.';
 /** Bitrates for a reply (about 2.5 Mbit/s video + 96 kbit/s audio = about 19 MB for 60 s), well under the 50 MB cap at 120 s. */
 export const VR_RECORDER_OPTIONS = Object.freeze({ videoBitsPerSecond: 2_500_000, audioBitsPerSecond: 96_000 });
@@ -51,7 +55,7 @@ function env() {
  * Send a visitor's reply through the video-response edge function (the only way in). Returns { ok, error }.
  * Nothing is sent unless consent is true.
  */
-export async function submitVideoResponse({ pageId, contactId = null, blob, durationS, consent, consentText, name = '', email = '', maxSeconds }, { url, key, fetchImpl = fetch } = env()) {
+export async function submitVideoResponse({ pageId, contactId = null, blob, durationS, consent, consentText, name = '', email = '', maxSeconds, submissionId = '', message = '', attribution = null }, { url, key, fetchImpl = fetch } = env()) {
   if (!consent) return { ok: false, error: 'Please tick the consent box before sending.' };
   const problem = takeProblem({ size: blob?.size, durationS, mime: blob?.type, maxSeconds });
   if (problem) return { ok: false, error: problem };
@@ -64,6 +68,9 @@ export async function submitVideoResponse({ pageId, contactId = null, blob, dura
   form.set('consentText', String(consentText || VR_DEFAULT_CONSENT).slice(0, 500));
   if (name) form.set('name', String(name).slice(0, 120));
   if (email) form.set('email', String(email).slice(0, 254));
+  if (submissionId) form.set('submissionId', String(submissionId).slice(0, 80));
+  if (message) form.set('message', String(message).slice(0, 400));
+  if (attribution && typeof attribution === 'object') form.set('attribution', JSON.stringify(attribution).slice(0, 1800));
   const ext = baseMime(blob.type) === 'video/mp4' ? 'mp4' : 'webm';
   form.set('file', blob, `reply.${ext}`);
   try {
@@ -77,7 +84,7 @@ export async function submitVideoResponse({ pageId, contactId = null, blob, dura
 
 // ----------------------------------------------------------------------------------------------- owner side
 
-const COLUMNS = 'id, page_id, contact_id, mime, duration_s, size_bytes, consent_at, name, email, status, created_at';
+const COLUMNS = 'id, page_id, contact_id, mime, duration_s, size_bytes, consent_at, name, email, status, review, message, attribution, created_at';
 
 /** The owner's replies for one page, newest first (row level security returns nothing for anyone else). */
 export async function listVideoReplies(client, pageId) {
@@ -92,8 +99,8 @@ export async function setReplyStatus(client, id, status) {
   if (error) throw new Error(error.message || 'Could not update the reply');
 }
 
-async function ownerCall(client, action, id) {
-  const { data, error } = await client.functions.invoke('video-response', { body: { action, id } });
+async function ownerCall(client, action, id, extra = {}) {
+  const { data, error } = await client.functions.invoke('video-response', { body: { action, id, ...extra } });
   if (error || !data?.ok) {
     let msg = data?.error || error?.message || 'The request failed';
     try { const b = await error?.context?.json?.(); if (b?.error) msg = b.error; } catch { /* keep msg */ }
@@ -104,6 +111,14 @@ async function ownerCall(client, action, id) {
 
 /** A short-lived signed link, created only when the owner presses play or download. */
 export async function signReplyUrl(client, id) { return (await ownerCall(client, 'sign', id)).url; }
+/** Approve / reject / reset one reply (owner only: row level security). */
+export async function setReplyReview(client, id, review) {
+  if (!VR_REVIEWS.includes(review)) throw new Error('Unknown review');
+  const { error } = await client.from('landing_page_video_responses').update({ review: review === 'pending' ? null : review }).eq('id', id);
+  if (error) throw new Error(error.message || 'Could not update the reply');
+}
+/** A signed link for a reply the older design stored (lead `leadId` of page `pageId`); the server checks the caller owns the page. */
+export async function signLegacyReplyUrl(client, pageId, leadId) { return (await ownerCall(client, 'sign', undefined, { pageId, leadId: String(leadId) })).url; }
 /** Deletes the video file and then the row. */
 export async function deleteReply(client, id) { await ownerCall(client, 'delete', id); }
 
