@@ -327,6 +327,8 @@ export async function mountWatchPage(container, ref, deps = {}) {
     fps: FPS,
     voiceFor: (clip, profile) => (deps.voiceFor || fetchPersonalVoice)({ publishedId: video.id, clip, profile }),
     onLead: async ({ clipId, kind, data, signals, variant }) => {
+      // An owner preview (the embedded player of a personal page the server said the viewer owns: `preview=1`) submits nothing.
+      if (embed && params.get('preview') === '1') return { stored: false, error: 'This is a preview: nothing was submitted.' };
       // The viewing session (null when analytics is off or the viewer opted out) lets the owner see how much of the video a lead watched.
       const res = await (deps.onLead || submitViewerLead)({ publishedId: video.id, clipId, kind, data, attribution, signals, variant, session: analytics.sessionId || null });
       if (kind !== 'call-attempt' && res?.stored !== false) {

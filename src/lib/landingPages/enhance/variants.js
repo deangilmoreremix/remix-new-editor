@@ -46,6 +46,23 @@ export function dropExpiredPrice(variant, now = Date.now()) {
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const https = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) ? s : ''; };
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i;
+// A prospect's own thumbnail (VO-10 slice C): a STILL picture (never an animated GIF: chat and social previews do not animate it) at a plain https address,
+// without credentials or a secret in the address. It is that contact's video poster and, on a personal link only, the social preview picture.
+const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
+const SECRET_NAME = /^(token|key|secret|sig|signature|password|apikey|access_token)$/i;
+/** True when a query or fragment parameter NAME, once percent-decoded the way URL does, is a credential name (`?%74oken=` is `token`). */
+export function hasSecretParam(u) {
+  try {
+    const names = [...u.searchParams.keys(), ...new URLSearchParams(String(u.hash || '').replace(/^#/, '')).keys()];
+    return names.some((k) => SECRET_NAME.test(k.trim()));
+  } catch { return true; }
+}
+export function variantThumbnail(v) {
+  if (typeof v !== 'string' || v.length > 2048) return ''; // a longer address is refused, never cut short into a different one
+  const s = https(v);
+  if (!s || SECRET_QUERY.test(s)) return '';
+  try { const u = new URL(s); return u.username || u.password || /\.gif$/i.test(u.pathname) || hasSecretParam(u) ? '' : s; } catch { return ''; }
+}
 
 /**
  * The one video a prospect's page may play (VP-049): a direct https video file, or a YouTube / Vimeo / Wistia address (rewritten to its
@@ -98,7 +115,7 @@ export function sanitizeVariant(raw) {
     price: /\d/.test(price) && priceMethod ? price : '', priceMethod: /\d/.test(price) && priceMethod ? priceMethod : '', priceReadAt: /\d/.test(price) ? priceReadAt : '', contact: Object.keys(cleanContact).length ? cleanContact : null,
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
-    heroImage: safeImageUrl(r.heroImage), poster: safeImageUrl(r.poster), video: sanitizeVariantVideo(r.video),
+    heroImage: safeImageUrl(r.heroImage), poster: variantThumbnail(r.poster), video: sanitizeVariantVideo(r.video),
     offer: offer && offer.name ? offer : null,
     products: (Array.isArray(r.products) ? r.products : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.products),
     services: (Array.isArray(r.services) ? r.services : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.services),
@@ -179,7 +196,14 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   if (v.logo) { if (!set(nav, 'logo', v.logo, 'logo')) fallbacks.push('logo'); }
   // An approved price goes on the hero's small label; approved contact details go to the page's own contact block. A page without that block says so (no invented place).
   if (sanitizeVariant(variantRaw).price && !v.price) fallbacks.push('price (the researched price is more than a day old)');
-  if (v.price) { if (hero && !String(hero.props.chip || '').trim()) { hero.props.chip = v.price; applied.push('price'); } else fallbacks.push('price (this page has no free label to put it on)'); }
+  // The hero's small label first; the default designs use it for a greeting ("Hi Ann!"), so then the price goes on the hero's list of short points as "Price: ...", in front of the
+  // page's own points (never replacing one, never more than four). Only a design with neither says so.
+  if (v.price) {
+    const points = hero && Array.isArray(hero.props.bullets) ? hero.props.bullets : null;
+    if (hero && !String(hero.props.chip || '').trim()) { hero.props.chip = v.price; applied.push('price'); }
+    else if (points && points.length < 4) { hero.props.bullets = [{ text: plain(`Price: ${v.price}`, 60) }, ...points]; applied.push('price'); }
+    else fallbacks.push('price (this page has no free label to put it on)');
+  }
   if (v.contact) {
     const block = first('ContactDetails');
     if (!block) fallbacks.push('contact details (this page has no contact block)');

@@ -30,7 +30,7 @@ const rawSize = (v) => { try { return JSON.stringify(v).length; } catch { return
  * @returns {Promise<object|null>} the sanitized variant, or null (no contact, other page, unpublished, nothing stored,
  *   invalid, oversized or stale): the caller then shows the generic page. Never throws.
  */
-export async function getContactVariant(db, pageId, contactId) {
+export async function getContactVariant(db, pageId, contactId, { ownerPreview = false } = {}) {
   try {
     if (!validPageId(pageId) || typeof contactId !== 'string' || !CONTACT_ID_RE.test(contactId)) return null;
     const page = await getPublishedPage(db, pageId);
@@ -45,7 +45,8 @@ export async function getContactVariant(db, pageId, contactId) {
     // The page's own saved profile revision counts too: editing or refreshing the profile after approval makes the variant stale.
     const current = Math.max(Number(data.fields.profileRevision) || 0, Number(page.config?.profileRevision) || 0);
     if (variantStale(variant, current)) return null;
-    if (data.fields.linkRevoked === true) return null;
+    // A turned-off link shows the generic page to everyone but the page's verified owner previewing it (the caller proved ownership).
+    if (data.fields.linkRevoked === true && !ownerPreview) return null;
     // Public output never carries a picture the page's own profile lists as unapproved.
     const safe = stripUnapprovedAssets(dropExpiredPrice(variant), await blockedAssets(db, page.id));
     // An offer that has ended is not sent to the browser at all (the page also checks, so a page left open stops showing it).
@@ -62,7 +63,7 @@ export async function getContactVariant(db, pageId, contactId) {
  * an id that is not this page's contact resolves to nothing. Never email, notes, other fields or other contacts.
  * @returns {Promise<{tokens:Record<string,string>, variant:object|null}>} never throws
  */
-export async function resolvePublicContact(db, pageId, contactId) {
+export async function resolvePublicContact(db, pageId, contactId, { ownerPreview = false } = {}) {
   const empty = { tokens: {}, variant: null };
   try {
     if (!validPageId(pageId) || typeof contactId !== 'string' || !CONTACT_ID_RE.test(contactId)) return empty;
@@ -70,11 +71,25 @@ export async function resolvePublicContact(db, pageId, contactId) {
     if (!page || !isLiveNow(page)) return empty;
     const { data } = await db.from('landing_page_contacts').select('fields').eq('id', contactId).eq('page_id', page.id).maybeSingle();
     const fields = data?.fields && typeof data.fields === 'object' ? data.fields : null;
-    if (!fields || fields.linkRevoked === true) return empty;
+    if (!fields || (fields.linkRevoked === true && !ownerPreview)) return empty;
     const tokens = {};
     for (const k of PUBLIC_TOKEN_KEYS) if (typeof fields[k] === 'string' && fields[k]) tokens[k] = fields[k].slice(0, 200);
-    return { tokens, variant: await getContactVariant(db, pageId, contactId) };
+    return { tokens, variant: await getContactVariant(db, pageId, contactId, { ownerPreview }) };
   } catch {
     return empty;
   }
+}
+
+/**
+ * Is this contact's personal link switched off on a live page? Only that fact is returned (never a field): the page then ignores the name, company and background carried in
+ * its own address, so a link that was taken back shows the generic page. Never throws; anything else (unknown contact, page not live, bad ids) is false.
+ */
+export async function isContactHeld(db, pageId, contactId) {
+  try {
+    if (!validPageId(pageId) || typeof contactId !== 'string' || !CONTACT_ID_RE.test(contactId)) return false;
+    const page = await getPublishedPage(db, pageId);
+    if (!page || !isLiveNow(page)) return false;
+    const { data } = await db.from('landing_page_contacts').select('fields').eq('id', contactId).eq('page_id', page.id).maybeSingle();
+    return data?.fields?.linkRevoked === true;
+  } catch { return false; }
 }

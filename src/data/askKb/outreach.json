@@ -122,7 +122,8 @@
     "Record the name yourself (Voice step): a short 'Hi Jane,' clip per prospect in your own voice and on camera, up to 8 seconds, using the studio's recorder. It plays at the start of that prospect's video instead of the AI voice; nothing is generated or lip-synced.",
     "Greeting vs mouth check (Record step > Checks, inside the eye-contact card): on request it reads only the opening of your recording and estimates whether the greeting would play over a moving mouth, with safe options (name card, cover, record the name yourself; the paid lip-sync is information only).",
     "Approved details for pages and messages (Research card, per prospect): price, headline, button text, booking link, purchase link, phone, email, address and brand colour. Each is used only after you approve it from their website or type it; the page it was read from and when stays with it, every decision is kept in a short approval history, and a researched price expires after a day. Anything you do not approve is left out of scripts (the sentence is dropped) and out of a page, never guessed.",
-    "Batch reliability (Generate step): when some prospects are approved in the campaign review, Generate covers only those and says who was skipped and why, with 'Generate everyone instead' as the way out. Each prospect has a progress row (website, voice, lip-sync, thumbnail), Pause holds after the prospect it is on and Resume continues, a closed tab offers Resume with finished work reused, and Try again or Regenerate redoes one prospect without touching anyone else."
+    "Batch reliability (Generate step): when some prospects are approved in the campaign review, Generate covers only those and says who was skipped and why, with 'Generate everyone instead' as the way out. Each prospect has a progress row (website, voice, lip-sync, thumbnail), Pause holds after the prospect it is on and Resume continues, a closed tab offers Resume with finished work reused, and Try again or Regenerate redoes one prospect without touching anyone else.",
+    "Personal pages card: draft page per prospect with the prospect's own thumbnail and approved details, a tick table, a confirmed Publish that revokes every unticked link, and CSV, copy links, QR and email text for the pages you ticked (nothing is sent)"
   ],
   "featureExplanations": [
     {
@@ -632,6 +633,10 @@
     {
       "feature": "Batch reliability",
       "explanation": "Generate step. With prospects approved in the campaign review, 'Generate campaign' (or 'Regenerate N approved and republish') covers only the approved ones and a note lists the skipped prospects and the reason (changed since approved, needs an asset, failed, not approved); skipped prospects keep the link they had. 'Generate everyone instead' runs all. While it runs each prospect has a row showing the step it is on; Pause finishes the prospect it is on and holds, Resume continues, Stop ends the run. The run record (ids and step states only) is kept in this browser, so after a reload or a closed tab a banner offers Resume, which reuses everything already made. Under Needs attention and on each progress row, 'Try again' redoes only that prospect (including a greeting that could not be voiced) and 'Regenerate' redoes one prospect that did not fail; a paid speech or lip-sync request is confirmed first, nobody else is charged or changed, and another prospect's published greeting and lip-sync clip are kept."
+    },
+    {
+      "feature": "Draft pages for the ticked prospects (Personal pages card)",
+      "explanation": "After the campaign is made, the Personal pages card lists every prospect with a table: a draft page per prospect (click Make draft pages, or Make/Update personal page on one row), the thumbnail that will be that prospect's own video picture, the approved details used and the ones left out with the reason, and a tick box. A draft is held: the prospect's link keeps showing the generic page until you tick it and press Publish. Publish asks first and says exactly how many personal links go live and how many other links with a draft stay off; it switches off every unticked link first and, if any link cannot be switched off, publishes nothing. Update personal page on a live page holds that link until you tick it again, unless nothing changed. Un-ticking a live page switches its link off at once. For ticked pages you can download a CSV (prospect, company, personal link, thumbnail URL, status), copy one link or all links, copy an email text, make a QR code and open a preview. The preview link ends in ?preview=1: it only counts for you, signed in as the page's owner, shows the page without recording a visit or sending a form, and a visitor who types it gets the ordinary page and is counted. The app never sends anything: you paste the text into your own mail app."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -752,8 +757,9 @@
     "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https.",
     "Name card and greeting cover, Record the name yourself and the Greeting vs mouth check were tested with synthetic faces, tones and fake camera in unit tests and headless Chromium; not with a real face, a real person or in production. The mouth-check thresholds are starting points that have not been tried on real talking faces.",
     "The name card, the cover and recorded name clips cover or replace the opening of the video; none of them lip-syncs or changes your face or mouth.",
-    "Approved details are used in scripts, emails and thumbnails through their tokens. This studio does not yet build a personal-page variant from them (that builder is not part of this studio), so nothing is put on a prospect's page from here; the page server already ignores anything it was not sent and drops an expired researched price.",
-    "A one-prospect run cannot change something every prospect shares: if the new greeting would change the shared lip-sync window, or another prospect would lose a published greeting or lip-sync clip, it stops before anything is paid or published and says to regenerate the whole campaign."
+    "Approved details are used in scripts, emails and thumbnails through their tokens. They also go onto that prospect's own personal page, but only the details you approved: \"Draft pages: review and share\" makes a draft page for each prospect, its link stays switched off until you tick that page and press Publish, and a changed value needs a new tick. The page server drops an expired researched price and an offer past the end you set (a bare end date lasts through that day, UTC).",
+    "A one-prospect run cannot change something every prospect shares: if the new greeting would change the shared lip-sync window, or another prospect would lose a published greeting or lip-sync clip, it stops before anything is paid or published and says to regenerate the whole campaign.",
+    "Personal pages: the app never sends the links; you copy or download them. The prospect's thumbnail must be a plain https picture of at most 2048 characters with no sign-in details in the address; an animated GIF is not used."
   ],
   "limitationDetails": [
     {
@@ -949,7 +955,8 @@
     "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
     "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones.",
     "Name card, greeting cover, recorded name clips and the greeting vs mouth check: checked in unit tests and a headless Chromium run with synthetic media; real faces, real people, other browsers and production were not tried.",
-    "Approved details and batch reliability were checked in unit tests (the run record, scope rule, retry and lip-sync hooks, the details card with a stand-in research client, the page server's allow-list); the full Generate flow with Pause, Resume and a reload was not run in a browser against real services, and nothing was run in production."
+    "Approved details and batch reliability were checked in unit tests (the run record, scope rule, retry and lip-sync hooks, the details card with a stand-in research client, the page server's allow-list); the full Generate flow with Pause, Resume and a reload was not run in a browser against real services, and nothing was run in production.",
+    "Draft pages, the Publish revoke order and the preview rule were tested with an in-memory database and a simulated page, not on a live Supabase project or a deployed page. Link-preview pictures in chat apps and QR scans were not checked."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -1027,7 +1034,12 @@
     "src/components/outreach/ApprovedVarsCard.js",
     "src/lib/outreach/research/approvedVars.js",
     "src/lib/outreach/batchRun.js",
-    "src/lib/outreach/review/trail.js"
+    "src/lib/outreach/review/trail.js",
+    "src/components/outreach/PageReview.js",
+    "src/components/outreach/PageReviewPanel.js",
+    "src/lib/outreach/pageShare.js",
+    "src/lib/outreach/personalPage.js",
+    "src/lib/outreach/prospectVariant.js"
   ],
   "verification": {
     "status": "code-review",

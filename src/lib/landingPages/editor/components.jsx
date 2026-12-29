@@ -88,7 +88,7 @@ export function withPlayerPoster(src, image) {
 }
 
 export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
-  const { page, handlers, preview, tokens } = usePage();
+  const { page, handlers, preview, tokens, playerSearch, playerParams } = usePage();
   const viewer = useViewer();
   const t = useTokens();
   const cues = useInteractive(); // interactive-video cues (null on every page that has none: the player below is then unchanged)
@@ -174,7 +174,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setPip(!!src && pipAvailable(globalThis.document, ref.current)); }, [src, started]);
   // A Video Outreach campaign plays its personal player (each contact's greeting) here.
-  const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url);   // "still only" never plays a video, personal player included
+  const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url, playerSearch, undefined, playerParams || {});   // "still only" never plays a video, personal player included
   if (outreachSrc) {
     return (
       <div className="pk-video">
