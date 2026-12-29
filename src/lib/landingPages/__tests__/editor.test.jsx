@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { Render } from '@page-editor/core';
 import { editorConfig } from '../editor/config.jsx';
 import { PageContext } from '../editor/context.js';
+import { withImagePickers } from '../editor/ImageField.jsx';
 import { EDITABLE_TEMPLATES } from '../editor/designs.js';
 import { sanitizeEditorData, sanitizeConfig, defaultConfig } from '../templates.js';
 
@@ -240,5 +241,23 @@ describe('calendar weekday labels', () => {
     const defaults = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     expect(heads(card('a, b, c, d, e, f'))).toEqual(defaults);
     expect(heads(card('a, b, c, d, e, f, g, h'))).toEqual(defaults);
+  });
+});
+
+describe('hero logo typed by hand (live QA)', () => {
+  const withLogo = (props) => ({ ...starter, content: starter.content.map((c) => (c.type === 'Hero' ? { ...c, props: { ...c.props, ...props } } : c)) });
+  it('shows a hero logo when only the link is set (no size limit needed)', () => {
+    const out = html(withLogo({ logo: 'https://example.com/logo.svg', logoAlt: 'QA Test Co', logoMax: undefined }));
+    expect(out).toContain('pk-hero-logo');
+    expect(out).toContain('https://example.com/logo.svg');
+  });
+  it('shows no hero logo box when no logo is set', () => {
+    expect(html(withLogo({ logo: '' }))).not.toContain('pk-hero-logo');
+  });
+  it('the logo size fields are not turned into picture pickers; the logo link is', () => {
+    const comps = { X: { fields: { logo: { type: 'text', label: 'Logo image (https link)' }, logoW: { type: 'text', label: 'Logo width in pixels (optional)' }, logoMax: { type: 'text', label: 'Tallest the logo may be, in pixels' }, logoMaxW: { type: 'text', label: 'Widest the logo may be, in pixels' } } } };
+    withImagePickers(comps);
+    expect(comps.X.fields.logo.type).not.toBe('text');
+    for (const k of ['logoW', 'logoMax', 'logoMaxW']) expect(comps.X.fields[k].type).toBe('text');
   });
 });
