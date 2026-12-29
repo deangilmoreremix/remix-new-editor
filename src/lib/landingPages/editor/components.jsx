@@ -710,7 +710,7 @@ export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH,
   return (
     <header className={`pk-hero pk-hero--${variant}${showForm === 'yes' ? '' : ' pk-hero--noform'}`} id="top" style={cssImage(background) ? { '--pk-hero-bg': cssImage(background) } : undefined}>
       <div className="pk-hero-copy">
-        {logo && logoMax && !logoFailed ? <p className="pk-hero-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setLogoFailed(true)} /></p> : null}
+        {logo && !logoFailed ? <p className="pk-hero-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setLogoFailed(true)} /></p> : null}
         {eyebrow ? <span className="pk-eyebrow">{t(eyebrow)}</span> : null}
         <AccentText as="h1" className="pk-headline" text={headline} />
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
