@@ -140,6 +140,9 @@ export default async (request, context) => {
     html = /<title>[\s\S]*?<\/title>/i.test(html)
       ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
       : html;
+    // The site's own head already carries og:/twitter: tags for the home page; crawlers read the first one, so replace those, don't append after them.
+    const own = /<meta\s+[^>]*?(?:property|name)\s*=\s*["'](?:og:(?:type|title|description|url|image(?::[a-z_]+)?)|twitter:(?:card|title|description|image(?::alt)?)|description)["'][^>]*>\s*|<link\s+[^>]*?rel\s*=\s*["']canonical["'][^>]*>\s*/gi;
+    html = html.replace(/<head[\s\S]*?<\/head>/i, (head) => head.replace(own, ''));
     html = html.replace(/<\/head>/i, `    ${tags}\n  </head>`);
     // A shared cache must never hold one prospect's link as another's: a personal link (?c=) or a link carrying a person's own values
     // (?firstname=...) is private and never stored. The head it gets is the page's generic copy either way (no prospect value is written here).

@@ -3,6 +3,8 @@
 // validated before it enters the markup, and the compiled HTML is cleaned with DOMPurify. Nothing
 // here sends mail: the output is copy-HTML, a downloadable .html file or a mail-merge CSV.
 
+import { fixPersonName, fixBusinessName } from '../nameCase.js'
+
 export type BrandKit = {
   businessName: string
   primary: string
@@ -153,7 +155,7 @@ const THUMB_MARK = '\u0000THUMB\u0000';
 /** Contact fields in the shape the studios already use ({ firstName, company, ... }) as lower-case token values. */
 export function contactTokenValues(c: Record<string, unknown> = {}): MergeValues {
   const s = (v: unknown) => String(v ?? '').trim();
-  return { firstname: s(c.firstName), lastname: s(c.lastName), email: s(c.email), company: s(c.company), jobtitle: s(c.jobTitle), website: s(c.website) };
+  return { firstname: fixPersonName(s(c.firstName)), lastname: fixPersonName(s(c.lastName)), email: s(c.email), company: fixBusinessName(s(c.company)), jobtitle: s(c.jobTitle), website: s(c.website) };
 }
 
 /** The same rule as outreach/draft.js fillTemplate: contact value, else fallback, else ''. Unknown tokens vanish. */

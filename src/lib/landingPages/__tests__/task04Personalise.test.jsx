@@ -168,3 +168,21 @@ describe('link preview head (edge function)', () => {
     expect(previewFacts(row, { personal: true }).noindex).toBe(true);
   });
 });
+
+describe('page link preview replaces the site defaults', () => {
+  it('leaves exactly one set of preview tags, the page\'s own', async () => {
+    const head = '<title>x</title><meta name="description" content="site"><meta property="og:title" content="Site"><meta property="og:image" content="https://smartvid.app/default.webp"><meta property="og:image:width" content="1200"><meta name="twitter:image" content="https://smartvid.app/default.webp"><link rel="canonical" href="https://smartvid.app/"><meta property="og:site_name" content="SmartVid">';
+    const next = async () => new Response(`<html><head>${head}</head><body></body></html>`, { headers: { 'content-type': 'text/html' } });
+    vi.stubGlobal('Netlify', { env: { get: (k) => (k === 'VITE_SUPABASE_URL' ? 'https://s.test' : k === 'VITE_SUPABASE_ANON_KEY' ? 'k' : '') } });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => [{ id: 'Page12345A', title: 'Hello', poster_url: 'https://cdn.example.com/p.png', config: { publish: { visibility: 'public' } }, slug: null }] })));
+    try {
+      const html = await (await edge(new Request('https://smartvid.app/p/Page12345A'), { next })).text();
+      expect((html.match(/property="og:image"/g) || []).length).toBe(1);
+      expect(html).toContain('https://cdn.example.com/p.png');
+      expect(html).not.toContain('default.webp');
+      expect((html.match(/rel="canonical"/g) || []).length).toBe(1);
+      expect(html).not.toContain('og:image:width');
+      expect(html).toContain('og:site_name');
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
