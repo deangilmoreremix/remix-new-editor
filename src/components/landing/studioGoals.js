@@ -69,7 +69,7 @@ export const STUDIO_GOALS = [
       { slug: 'smart-video-scheduler', text: 'Pick a connected YouTube, TikTok or Instagram account, add the media link and copy, and choose the time. It publishes then and shows the status.' },
       { slug: 'smartsocial', text: 'If your plan includes it, plan posts on a calendar and approve each one before it goes out.' },
     ],
-    need: ['A MuAPI API key with credits.', 'A connected social account for publishing.', 'SmartSocial in your plan, if you use it.'],
+    need: ['A MuAPI API key with credits.', 'A connected social account for publishing.', 'SmartSocial in your plan, if you use it. Its shared service may not be switched on yet; you will see "Social is not set up" until it is.'],
     get: ['Short videos and images.', 'Captioned previews.', 'Scheduled posts with a status record.'],
     limits: ['Smart Video Viral only shows prompts; check reuse rights before copying someone’s style or media.', 'Scheduler history shows your scheduling record, not views or likes.', 'No studio can promise that a video will be watched or go viral.'] },
 
