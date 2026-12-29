@@ -83,6 +83,10 @@ export function prepareOwnerConfig(currentConfig, patchConfig) {
   const explicit = !!patchConfig && typeof patchConfig === 'object' && 'businessProfile' in patchConfig;
   const kept = explicit ? sanitizeSavedProfile(patchConfig.businessProfile, { minRevision: Number(cur.businessProfile?.revision) || 0 }) : sanitizeSavedProfile(cur.businessProfile);
   const out = { ...next };
+  // The function's bundle may not know every page design; sanitizeConfig then resets the id to the default. The id is only a name the
+  // browser looks up (an unknown one already falls back to the default there), so keep a well-formed design id the owner chose.
+  const asked = patchConfig && typeof patchConfig === 'object' ? patchConfig.template : null;
+  if (typeof asked === 'string' && asked !== out.template && asked.length <= 60 && /^(site|editable)(-[a-z0-9]+)+$/.test(asked)) out.template = asked;
   const rev = Math.max(prior, Number(patchConfig?.profileRevision) || 0);
   if (rev) out.profileRevision = rev;
   if (kept) out.businessProfile = kept; else delete out.businessProfile;
