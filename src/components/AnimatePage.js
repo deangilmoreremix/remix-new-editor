@@ -161,6 +161,7 @@ export function AnimatePage() {
           if (photoshoot) {
             state.sourceImageUrl = photoshoot.imageUrl;
             state.sourceId = photoshoot.id;
+            renderUpload(); // refresh the preview so it shows the image that will be animated
             renderResult();
           }
         };
@@ -207,6 +208,7 @@ export function AnimatePage() {
           if (asset) {
             state.sourceImageUrl = asset.imageUrl;
             state.sourceId = asset.id;
+            renderUpload(); // refresh the preview so it shows the image that will be animated
             renderResult();
           }
         };
