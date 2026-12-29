@@ -265,12 +265,15 @@ export function strokeSquareBorder(ctx: CanvasRenderingContext2D, box: DashBox, 
       t.setLineDash(round ? [0, gap - DOT_PITCH_EPSILON] : [base.dash, gap])
       t.stroke()
     }
-    t.globalCompositeOperation = 'destination-in'
-    t.fillStyle = '#000'
-    t.beginPath()
-    side.poly.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y)))
-    t.closePath()
-    t.fill()
+    // round dots lie wholly inside the ring: the browser does not trim them to the mitre, and the corner dot is drawn by both sides (its edge coverage doubles)
+    if (!round) {
+      t.globalCompositeOperation = 'destination-in'
+      t.fillStyle = '#000'
+      t.beginPath()
+      side.poly.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y)))
+      t.closePath()
+      t.fill()
+    }
     o.drawImage(layer, 0, 0)
   }
   if (outerRadius > 0) {
