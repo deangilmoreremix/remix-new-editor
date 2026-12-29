@@ -50,6 +50,19 @@ describe('publishMuapiNative', () => {
     expect(await publishMuapiNative(req(), deps({ userId: null }).d)).toMatchObject({ ok: false, code: 'not_signed_in' })
     for (const x of [t]) { expect(x.publishApproved).not.toHaveBeenCalled() }
   })
+  it('0143 D6: with no MuAPI key saved the message says a key is needed and where to add it, and still publishes nothing', async () => {
+    const t = deps({ discoverChannels: async () => ({ status: 'no_key', accounts: [] }) })
+    const r = await publishMuapiNative(req(), t.d)
+    expect(r).toMatchObject({ ok: false, code: 'accounts_unavailable' })
+    const message = (r as { message: string }).message
+    expect(message).toMatch(/MuAPI key is needed/)
+    expect(message).toMatch(/SmartVideo app/)
+    expect(message).not.toMatch(/could not be read|OpenHiggsBolt|Postmill/i)
+    expect(t.approvePublish).not.toHaveBeenCalled(); expect(t.publishApproved).not.toHaveBeenCalled()
+    // any other unreadable state keeps its own wording
+    const other = await publishMuapiNative(req(), deps({ discoverChannels: async () => ({ status: 'provider_error', accounts: [] }) }).d)
+    expect((other as { message: string }).message).toMatch(/could not be read/)
+  })
   it('reports MuAPI failures, uncertain results and thrown errors as not published', async () => {
     expect(await publishMuapiNative(req(), deps({}, 'failed').d)).toEqual({ ok: false, code: 'publish_failed', message: 'MuAPI said no' })
     expect(await publishMuapiNative(req(), deps({}, 'uncertain').d)).toMatchObject({ ok: false, code: 'publish_uncertain' })

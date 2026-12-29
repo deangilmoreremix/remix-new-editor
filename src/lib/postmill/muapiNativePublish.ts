@@ -48,6 +48,8 @@ export async function publishMuapiNative(req: MuapiNativeRequest, deps: MuapiNat
 
   // The account: one of THIS customer's usable MuAPI accounts of this platform whose Postmill row id is the integration in the request.
   const found = await deps.discoverChannels(signal)
+  // With no key saved there is nothing to read: say that a key is needed and where it is added (the key lives in the SmartVideo app).
+  if (found.status === 'no_key') return fail('accounts_unavailable', 'A MuAPI key is needed to publish here. Add your MuAPI key in the SmartVideo app (Settings, API keys), then try again. Nothing was published.')
   if (found.status !== 'ok') return fail('accounts_unavailable', 'Your connected MuAPI accounts could not be read, so nothing was published.')
   const account = found.accounts.find(
     (a) => a.platform === platform && channelRowId(a.id, { orgId: typeof c.organizationId === 'string' ? c.organizationId : undefined, hostApp: deps.hostApp }) === c.integrationId
