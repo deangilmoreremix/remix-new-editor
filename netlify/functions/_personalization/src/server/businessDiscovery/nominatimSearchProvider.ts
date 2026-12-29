@@ -72,12 +72,13 @@
 
 import type { BusinessDiscoveryRecord } from './types'
 import { getNicheMapping, getSupportedNiches } from './nicheMappings'
-import { reserveNominatimStart, __resetNominatimRateGateForTests } from './nominatimRateGate'
+import { __resetNominatimRateGateForTests } from './nominatimRateGate'
+import { OsmRateLimited } from './osmPolicy'
+import { nominatimGetJson, __resetNominatimClientForTests } from './nominatimClient'
 import { createStageDeadline, withDeadline, type StageDeadline } from './deadline'
 import { extractWebsiteAndSocial } from './websiteTags'
 
 const NOMINATIM_SEARCH_BASE_URL = 'https://nominatim.openstreetmap.org'
-const USER_AGENT = 'SmartVideoGO-AI/1.0 (https://go.smartvid.app)'
 
 /** Per-request timeout for a single Nominatim search call. */
 const PER_REQUEST_TIMEOUT_MS = 4_000
@@ -200,6 +201,7 @@ export function __resetNominatimSearchCircuitForTests(): void {
   circuitState.openUntil = 0
   // The request gate is shared with the geocoder, so it is reset too.
   __resetNominatimRateGateForTests()
+  __resetNominatimClientForTests()
 }
 
 /**
@@ -229,32 +231,6 @@ export function __nominatimSearchBudgetForTests(): {
   }
 }
 
-async function fetchWithTimeout(
-  url: string,
-  options: RequestInit = {},
-  timeoutMs = PER_REQUEST_TIMEOUT_MS,
-  externalSignals: AbortSignal[] = [],
-): Promise<Response> {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), timeoutMs)
-  const onExternalAbort = () => controller.abort()
-  const listeners: Array<() => void> = []
-  for (const signal of externalSignals) {
-    if (signal.aborted) {
-      controller.abort()
-      continue
-    }
-    signal.addEventListener('abort', onExternalAbort)
-    listeners.push(() => signal.removeEventListener('abort', onExternalAbort))
-  }
-  try {
-    return await fetch(url, { ...options, signal: controller.signal })
-  } finally {
-    clearTimeout(timeout)
-    for (const remove of listeners) remove()
-  }
-}
-
 /**
  * Marker error thrown when this provider cannot produce results. Carries a
  * public-safe message so the route can surface actionable copy without leaking
@@ -263,9 +239,12 @@ async function fetchWithTimeout(
 export class NominatimSearchUnavailable extends Error {
   readonly userMessage =
     'Local business search is temporarily busy. Please try again in a moment or enter a business website manually to continue.'
-  constructor(message: string) {
+  /** Set when the service asked us to slow down (HTTP 429/503): how long to wait before trying again. */
+  readonly retryAfterMs?: number
+  constructor(message: string, retryAfterMs?: number) {
     super(message)
     this.name = 'NominatimSearchUnavailable'
+    this.retryAfterMs = retryAfterMs
   }
 }
 
@@ -530,23 +509,15 @@ export async function searchBusinessesViaNominatim(
     url.searchParams.set('viewbox', viewboxParam)
     url.searchParams.set('bounded', '1')
 
-    // The reservation is abortable, so a query that is still queued when the
-    // budget is spent releases its slot instead of waiting out the pacing
-    // interval.
-    await reserveNominatimStart(stageSignal)
-
-    const response = await fetchWithTimeout(
-      url.toString(),
-      { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } },
-      PER_REQUEST_TIMEOUT_MS,
-      [stageSignal],
-    )
-
-    if (!response.ok) {
-      throw new Error(`Nominatim search HTTP ${response.status}`)
-    }
-
-    const data = await response.json()
+    // The shared client paces the start (abortable), caches, sends the app User-Agent and honours
+    // a 429/503 Retry-After. A query still queued when the budget is spent releases its slot.
+    const data = await nominatimGetJson(url.toString(), {
+      signal: stageSignal,
+      // The stage deadline (via stageSignal) bounds queue + request; each query keeps its full allowance once admitted.
+      timeoutMs: STAGE_DEADLINE_MS,
+      requestTimeoutMs: PER_REQUEST_TIMEOUT_MS,
+      errorLabel: 'Nominatim search',
+    })
     return Array.isArray(data) ? (data as NominatimSearchResult[]) : []
   }
 
@@ -589,10 +560,18 @@ export async function searchBusinessesViaNominatim(
   // would open the circuit after two healthy requests and silently disable
   // the fallback for the cooldown window.
   let firstError: Error | null = null
+  // Longest wait any query was told to observe (HTTP 429/503, or refused locally by the shared backoff).
+  let rateLimitWaitMs: number | undefined
   for (const outcome of outcomes) {
     if (!outcome) continue
     if (outcome.error) {
       if (outcome.error.name === 'AbortError') continue
+      if (outcome.error instanceof OsmRateLimited) {
+        // The shared client asked everyone to wait: the service did not misbehave, and a query refused without
+        // any request must not count toward the failure circuit.
+        rateLimitWaitMs = Math.max(rateLimitWaitMs ?? 0, outcome.error.retryAfterMs)
+        continue
+      }
       recordFailure()
       if (!firstError) firstError = outcome.error
       continue
@@ -645,7 +624,7 @@ export async function searchBusinessesViaNominatim(
     const cause = firstError ?? providerError!
     throw cause instanceof NominatimSearchUnavailable
       ? cause
-      : new NominatimSearchUnavailable(`Nominatim search failed: ${cause.message}`)
+      : new NominatimSearchUnavailable(`Nominatim search failed: ${cause.message}`, rateLimitWaitMs)
   }
 
   if (records.length === 0 && deadline.expired()) {

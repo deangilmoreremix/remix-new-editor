@@ -21,7 +21,8 @@ vi.mock('node:dns', async (importOriginal) => {
 
 import axios from 'axios'
 import { geocodeLocation } from '../nominatimProvider'
-import { discoverBusinesses } from '../overpassProvider'
+import { __resetNominatimClientForTests } from '../nominatimClient'
+import { discoverBusinesses, __resetOverpassCircuitBreakerForTests } from '../overpassProvider'
 import { deduplicateBusinesses, enrichBusinessRecord } from '../businessNormalizer'
 import { computeLeadScore, computeActivityScore, scoreAndSort } from '../businessScoring'
 import { businessDiscoveryCache, createCacheKey } from '../businessCache'
@@ -265,6 +266,8 @@ describe('Geocoding', () => {
 
 describe('Overpass discovery', () => {
   beforeEach(() => {
+    __resetOverpassCircuitBreakerForTests()
+    __resetNominatimClientForTests()
     vi.restoreAllMocks()
     businessDiscoveryCache.clear()
   })
@@ -554,6 +557,8 @@ describe('Research provider', () => {
 
 describe('Failure handling', () => {
   beforeEach(() => {
+    __resetOverpassCircuitBreakerForTests()
+    __resetNominatimClientForTests()
     vi.restoreAllMocks()
     businessDiscoveryCache.clear()
   })

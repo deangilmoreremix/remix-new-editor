@@ -3,6 +3,7 @@
  * things a person can act on: a CSV export, look-alike and nearby-competitor suggestions, "seen before" marks and
  * freshness labels. Nothing here fetches anything.
  */
+import { OSM_ATTRIBUTION_LINE } from '../../../../../netlify/functions/_personalization/src/server/businessDiscovery/osmPolicy'
 import type { BusinessDiscoveryRecord } from './types'
 import type { BusinessEnrichment } from '../../../../../netlify/functions/_personalization/src/server/businessEnrichment/types'
 import { identityKeys } from '../../../../../netlify/functions/_personalization/src/server/businessDiscovery/backfill'
@@ -23,7 +24,15 @@ export const LEAD_CSV_COLUMNS = [
   'Video on site', 'Lead score', 'Video opportunity', 'Contacts found', 'Source',
 ] as const
 
-export interface CsvOptions { enrichment?: Record<string, BusinessEnrichment | undefined>; now?: Date }
+export interface CsvOptions {
+  enrichment?: Record<string, BusinessEnrichment | undefined>
+  now?: Date
+  /**
+   * Append the OpenStreetMap credit (ODbL) as one extra single-cell row after a blank line, when any business comes
+   * from OpenStreetMap. Off by default so the column layout and row count consumers rely on stay as they were.
+   */
+  attribution?: boolean
+}
 
 export function leadsToCsv(businesses: BusinessDiscoveryRecord[], opts: CsvOptions = {}): string {
   const rows = businesses.map((b) => {
@@ -43,7 +52,9 @@ export function leadsToCsv(businesses: BusinessDiscoveryRecord[], opts: CsvOptio
       e ? `${e.pagesVisited.length} page(s) read` : '', b.source,
     ]
   })
-  return [LEAD_CSV_COLUMNS.map(csvCell).join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\r\n') + '\r\n'
+  const lines = [LEAD_CSV_COLUMNS.map(csvCell).join(','), ...rows.map((r) => r.map(csvCell).join(','))]
+  if (opts.attribution && businesses.some((b) => /OPENSTREETMAP|NOMINATIM/i.test(String(b.source ?? '')))) lines.push('', csvCell(OSM_ATTRIBUTION_LINE))
+  return lines.join('\r\n') + '\r\n'
 }
 
 // ── Seen before ──────────────────────────────────────────────────────────────
