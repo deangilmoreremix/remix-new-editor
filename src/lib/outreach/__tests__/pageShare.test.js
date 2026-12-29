@@ -124,9 +124,10 @@ describe('the review rows', () => {
   it('making the page again with the same facts keeps the approval and the link on; a new thumbnail or new facts need a new look', async () => {
     const { draft } = await madeDraft(); approve(draft, ['ann12345']);
     const rev = draft.personalPages.review.ann12345;
-    expect(reviewEntryAfterBuild(rev, { transfer: { included: rev.included, omitted: rev.omitted }, thumbnailUrl: A_THUMB, now: NOW + 1 }).approvedAt).toBeTruthy();
-    expect(reviewEntryAfterBuild(rev, { transfer: { included: rev.included, omitted: rev.omitted }, thumbnailUrl: 'https://cdn.example/thumbs/ann-2.jpg', now: NOW }).approvedAt).toBeUndefined();
-    expect(reviewEntryAfterBuild(rev, { transfer: { included: ['business name', 'price'], omitted: [] }, thumbnailUrl: A_THUMB, now: NOW }).approvedAt).toBeUndefined();
+    expect(reviewEntryAfterBuild(rev, { transfer: { included: rev.included, omitted: rev.omitted }, thumbnailUrl: A_THUMB, contentKey: rev.contentKey, now: NOW + 1 }).approvedAt).toBeTruthy();
+    expect(reviewEntryAfterBuild(rev, { transfer: { included: rev.included, omitted: rev.omitted }, thumbnailUrl: 'https://cdn.example/thumbs/ann-2.jpg', contentKey: rev.contentKey, now: NOW }).approvedAt).toBeUndefined();
+    expect(reviewEntryAfterBuild(rev, { transfer: { included: rev.included, omitted: rev.omitted }, thumbnailUrl: A_THUMB, contentKey: 'different', now: NOW }).approvedAt).toBeUndefined();
+    expect(reviewEntryAfterBuild(rev, { transfer: { included: ['business name', 'price'], omitted: [] }, thumbnailUrl: A_THUMB, contentKey: rev.contentKey, now: NOW }).approvedAt).toBeUndefined();
     const calls = []; await maker(draft, hostFor(calls)).make(draft.contacts[0]);
     expect(draft.personalPages.byId.ann12345.url).toBe(`https://x.example/p/${PAGE}?c=ann12345`);   // the same personal link: links already shared keep working
     expect(calls[0].hold).toBe(false); expect(draft.personalPages.review.ann12345.approvedAt).toBeTruthy(); expect(draft.personalPages.byId.ann12345.status).toBe('approved');
@@ -141,6 +142,17 @@ describe('the review rows', () => {
     expect(calls[0].hold).toBe(true);                                         // the host switches the link off BEFORE storing the new page
     expect(draft.personalPages.byId.ann12345.status).toBe('draft'); expect(draft.personalPages.held.ann12345).toBe(true);
     expect(pageReviewRows(draft)[0].approved).toBe(false); expect(shareRows(draft)).toEqual([]);
+  });
+
+  it('changed page CONTENT (same fact labels, same thumbnail) holds the link and needs a new tick', async () => {
+    for (const change of [(d) => { d.cta.url = 'https://cal.example/other'; }, (d) => { d.cta.label = 'Book now'; }, (d) => { d.research.ann12345.approved = { businessName: 'Acme Plumbing and Heating' }; }]) {
+      const { draft } = await madeDraft(); approve(draft, ['ann12345']);
+      change(draft);
+      const calls = []; await maker(draft, hostFor(calls)).make(draft.contacts[0]);
+      expect(calls[0].hold, String(change)).toBe(true);
+      expect(draft.personalPages.review.ann12345.approvedAt).toBeUndefined(); expect(draft.personalPages.byId.ann12345.status).toBe('draft');
+      expect(pageReviewRows(draft)[0].approved).toBe(false);
+    }
   });
 
   it('a failure after the link was switched off keeps it off and drops the old tick', async () => {

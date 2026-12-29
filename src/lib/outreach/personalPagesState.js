@@ -24,7 +24,7 @@ export function cleanPersonalPages(raw) {
     out.review[String(id).slice(0, 80)] = {
       at: clip(e.at, 40), included: list(e.included).map((x) => clip(x, 80)).slice(0, 30),
       omitted: list(e.omitted).map((o) => ({ what: clip(o?.what, 60), why: clip(o?.why, 120) })).filter((o) => o.what).slice(0, 30),
-      thumbnailUrl: https(e.thumbnailUrl), ...(clip(e.approvedAt, 40) ? { approvedAt: clip(e.approvedAt, 40) } : {}),
+      thumbnailUrl: https(e.thumbnailUrl), ...(clip(e.contentKey, 60) ? { contentKey: clip(e.contentKey, 60) } : {}), ...(clip(e.approvedAt, 40) ? { approvedAt: clip(e.approvedAt, 40) } : {}),
     };
   }
   for (const [cid, v] of Object.entries(r.held && typeof r.held === 'object' ? r.held : {}).slice(0, 600)) if (v === true && CONTACT_ID_RE.test(cid)) out.held[cid] = true;

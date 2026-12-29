@@ -13,7 +13,7 @@ import { buildProspectVariant, sameBusiness } from './prospectVariant.js';
 import { researchValues } from './research/personalize.js';
 import { chosenItem } from './research/selectedItem.js';
 import { variantFields } from './research/approvedVars.js';
-import { reviewEntryAfterBuild, shareImageFor, cleanPersonalPages, masterIdOf } from './pageShare.js';
+import { reviewEntryAfterBuild, contentKeyOf, shareImageFor, cleanPersonalPages, masterIdOf } from './pageShare.js';
 import { CONTACT_ID_RE } from '../landingPages/ids.js';
 
 const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? String(v) : '');
@@ -113,7 +113,7 @@ export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf: sta
     const st = cleanPersonalPages(draft.personalPages);
     // Would this exact page already be ticked? Then updating it changes nothing a person looked at, and its link need not be switched off.
     const plan = planPersonalPage({ prospect: contact, rec, profile, factsStatus: (statusOf || ((c) => factsStatusOf(recOf(c), c, { now: now() })))(contact), extras, now: now() });
-    const next = plan.ok ? reviewEntryAfterBuild(st.review[id], { transfer: plan.transfer, thumbnailUrl: plan.variant.poster || '', now: now() }) : null;
+    const next = plan.ok ? reviewEntryAfterBuild(st.review[id], { transfer: plan.transfer, thumbnailUrl: plan.variant.poster || '', contentKey: contentKeyOf({ variant: plan.variant, bookingUrl: plan.bookingUrl || extras.bookingUrl || '', ctaLabel: extras.ctaLabel || '', personalImage: extras.personalImage || '' }), now: now() }) : null;
     const prior = st.byId[id];
     const keepsApproval = !!next?.approvedAt && !!prior && prior.pageId === master && prior.contactId === contactId;
     const done = await createPersonalPage({

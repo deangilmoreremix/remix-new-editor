@@ -8,7 +8,7 @@
 // `status` is draft | approved | published; `review` is what the person looked at; `held` remembers which personal links are switched off on the page server (so a repeat makes
 // no needless calls). The campaign page is the draft's own landing page (`draft.campaign.page`): a prospect's personal link is that page's `?c=<contact id>` link.
 //
-//   reviewEntryAfterBuild(prev, { transfer, thumbnailUrl, now })   what the review keeps about a page just made (approval survives only an identical page)
+//   reviewEntryAfterBuild(prev, { transfer, thumbnailUrl, contentKey, now })   what the review keeps about a page just made (approval survives only an identical page: same labels, thumbnail AND content)
 //   pageReviewRows(draft)         one row per prospect: link, thumbnail present / on the page, approved facts used, status, human approval
 //   setApproval(draft, ids, on)   { personalPages, changed } with the approval set (a person ticks it); a published page keeps its status
 //   markPublished(draft)          { personalPages, published } after the page was published: only approved rows become 'published'
@@ -42,12 +42,21 @@ export function shareImageFor(link) {
  * What the review keeps about one prospect's page. The human approval carries over only when the page is made again with exactly the same facts and thumbnail
  * (so "Update personal page" with nothing new keeps it; anything new must be looked at again).
  */
-export function reviewEntryAfterBuild(prev, { transfer = {}, thumbnailUrl = '', now = Date.now() } = {}) {
+/** A short, stable fingerprint of the page content a person looked at (values, not just labels), so a changed name, price, link or image is never carried over as "already approved". */
+export function contentKeyOf(content) {
+  const stable = (v) => (Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}` : JSON.stringify(v ?? null));
+  const str = stable(content); let a = 0x811c9dc5; let b = 0x01000193;
+  for (let i = 0; i < str.length; i += 1) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 31) + c) >>> 0; }
+  return `${a.toString(36)}${b.toString(36)}${str.length.toString(36)}`;
+}
+
+export function reviewEntryAfterBuild(prev, { transfer = {}, thumbnailUrl = '', contentKey = '', now = Date.now() } = {}) {
   const included = list(transfer.included).map((x) => clip(x, 80)).slice(0, 30);
   const omitted = list(transfer.omitted).map((o) => ({ what: clip(o?.what, 60), why: clip(o?.why, 120) })).filter((o) => o.what).slice(0, 30);
   const thumb = String(thumbnailUrl || '');
-  const same = !!prev && sameList(prev.included, included) && sameList(prev.omitted, omitted) && String(prev.thumbnailUrl || '') === thumb;
-  return { at: new Date(now).toISOString(), included, omitted, thumbnailUrl: thumb, ...(same && prev.approvedAt ? { approvedAt: prev.approvedAt } : {}) };
+  const same = !!prev && sameList(prev.included, included) && sameList(prev.omitted, omitted) && String(prev.thumbnailUrl || '') === thumb
+    && !!contentKey && String(prev.contentKey || '') === String(contentKey);   // an entry saved before content keys existed is never trusted
+  return { at: new Date(now).toISOString(), included, omitted, thumbnailUrl: thumb, ...(contentKey ? { contentKey: String(contentKey).slice(0, 60) } : {}), ...(same && prev.approvedAt ? { approvedAt: prev.approvedAt } : {}) };
 }
 
 /** @returns {{ id:string, contactId:string, pageId:string, name:string, company:string, pageUrl:string, pageStatus:string, status:string, thumbnailUrl:string, thumbnailPresent:boolean, thumbnailOnPage:boolean, needsUpdate:boolean, reviewed:boolean, facts:string[], omitted:{what:string,why:string}[], approved:boolean, shareable:boolean, madeAt:string }[]} */
