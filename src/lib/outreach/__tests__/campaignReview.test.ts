@@ -94,6 +94,7 @@ describe('safety plan', () => {
     expect(p.tier.tier).toBe(250); expect(p.status).toBe('ok'); expect(safetyPlan({ count: 250, sites: MAX_ENTRIES + 1 }).status).toBe('warn')
     expect(find(p, 'reads').note).toContain(`${QUICK_BATCH} new websites per run, ${MAX_PARALLEL} at a time`); expect(find(p, 'reads').note).toContain('3 runs')
     expect(find(p, 'profiles').status).toBe('ok'); expect(find(p, 'profiles').value).toBe('120 of 500') // 120 businesses all fit now
+    expect(find(p, 'profiles').note).toContain('size limit') // the byte budget can bind before the entry count
     const over = find(safetyPlan({ count: 250, sites: MAX_ENTRIES + 1 }), 'profiles'); expect(over.status).toBe('warn'); expect(over.value).toBe(`${MAX_ENTRIES} of ${MAX_ENTRIES}`); expect(over.note).toContain('Needs research again')
     expect(find(p, 'lipsync').note).toContain(`${CONCURRENCY} at a time`); expect(find(p, 'lipsync').note).toContain('roughly 84 minutes')
     expect(find(p, 'thumbs').note).toContain(`${Math.ceil((250 * GIF_MAX_BYTES) / 1048576)} MB`)

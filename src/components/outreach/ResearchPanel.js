@@ -442,7 +442,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     // A review of the whole campaign: who is ready, who needs what, and the exceptions to download. It changes nothing.
     const rev = button(state.review ? 'Hide campaign review' : 'Campaign review', { small: true }); rev.setAttribute('data-outreach-research-review', ''); rev.addEventListener('click', () => { state.review = !state.review; rerender(); }); root.appendChild(rev);
     if (state.review) {
-      const rv = campaignReview(contacts, d.research, tpl.text, { now: now(), prospectPages: d.prospectPages });
+      const rv = campaignReview(contacts, d.research, tpl.text, { now: now(), prospectPages: d.prospectPages, profileOf });
       const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-xs'); box.setAttribute('data-outreach-research-review-box', '');
       box.appendChild(el('p', 'text-white/80', `${rv.counts.ready} ready · ${rv.counts.needs} missing something · ${rv.counts.blocked} failed or blocked · ${rv.counts['not-started']} not researched. Nothing is approved, published or sent from here.`));
       for (const r2 of rv.rows.filter((x) => x.state !== 'ready').slice(0, 10)) box.appendChild(el('p', 'text-white/60', `${r2.name || r2.id}${r2.company ? ` (${r2.company})` : ''}: ${r2.reasons.slice(0, 3).join('; ')}`));

@@ -17,7 +17,7 @@ import { readiness } from './research/personalize.js';
 import { prepareDrafts } from './research/messages.js';
 import { BATCH_TARGETS, ENABLED_BATCH, QUICK_BATCH } from './research/state.js';
 import { MAX_PARALLEL } from './research/runner.js';
-import { MAX_ENTRIES } from './research/store.js';
+import { MAX_ENTRIES, MAX_BYTES } from './research/store.js';
 import { stable } from './research/cloudSync.js';
 import { csvCell } from './research/review.js';
 import { failedProspects } from './prospectRetry.js';
@@ -124,7 +124,7 @@ export function safetyPlan({ count, sites = 0, greetings = 0, personal = true, l
     add('profiles', 'Business profiles kept on this device', `${Math.min(sites, MAX_ENTRIES)} of ${MAX_ENTRIES}`, sites > MAX_ENTRIES ? 'warn' : 'ok',
       sites > MAX_ENTRIES
         ? `This browser keeps up to ${MAX_ENTRIES} business profiles (fewer if they are very large), and this campaign’s own are dropped last. With ${sites} businesses some are dropped from the browser copy; those prospects show “Needs research again” until you read them again. What you approved stays on each prospect (and in your account when you are signed in).`
-        : 'Every business profile fits in this browser’s store.',
+        : `Every business profile fits the ${MAX_ENTRIES}-profile limit. The store also has a size limit of about ${Math.round(MAX_BYTES / 1e6 * 10) / 10} MB; with very large profiles that can be reached first, and those prospects then show “Needs research again”.`,
       'MAX_ENTRIES in research/store.js');
   }
   if (personal && greetings > 0) {

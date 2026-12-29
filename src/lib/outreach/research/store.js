@@ -40,8 +40,8 @@ export function createResearchStore(storage = browserStorage(), { protect = null
       const rank = (k) => (k === fresh ? 2 : keep.has(k) ? 1 : 0);
       const ranked = Object.entries(mem || {}).map(([k, v]) => ({ k, v, pin: rank(k), at: String(v?.fetchedAt), n: byteLength(`${JSON.stringify(k)}:${JSON.stringify(v) ?? 'null'},`) }))
         .sort((a, b) => b.pin - a.pin || b.at.localeCompare(a.at));
-      const kept = []; let bytes = 2;
-      for (const e of ranked) { if (kept.length >= MAX_ENTRIES) break; if (kept.length && bytes + e.n > MAX_BYTES) continue; kept.push(e); bytes += e.n; }
+      const kept = []; let bytes = 2; // the two braces; each entry adds its own text plus a comma, except the last (one comma is taken back below)
+      for (const e of ranked) { if (kept.length >= MAX_ENTRIES) break; if (kept.length && bytes + e.n - 1 > MAX_BYTES) continue; kept.push(e); bytes += e.n; }
       mem = Object.fromEntries(kept.map((e) => [e.k, e.v]));
       storage?.setItem(STORE_KEY, JSON.stringify(mem));
       return true;

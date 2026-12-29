@@ -87,6 +87,13 @@ describe('shared research store', () => {
     expect(Buffer.byteLength(s.m[STORE_KEY])).toBeLessThanOrEqual(MAX_BYTES)
     expect(st.keys().length).toBeLessThan(10); expect(st.get('u39')).not.toBeNull()
   })
+  it('counts no trailing comma: a store that is exactly MAX_BYTES keeps every entry', () => {
+    const mk = (n: number, i: number) => ({ fetchedAt: at(i), p: 'z'.repeat(n) })
+    const base = Buffer.byteLength(JSON.stringify({ a: mk(0, 1), b: mk(0, 2) })); const pad = MAX_BYTES - base
+    const s = memory(); const st = createResearchStore(s as never)
+    st.set('a', mk(pad - 5, 1)); st.set('b', mk(5, 2))
+    expect(Buffer.byteLength(s.m[STORE_KEY])).toBe(MAX_BYTES); expect(st.keys().sort()).toEqual(['a', 'b'])
+  })
   it('keeps the newest entry even if it alone is over the budget, and a full store with a failing protect source still does not throw', () => {
     const st = createResearchStore(memory() as never); st.set('huge', { fetchedAt: at(1), profile: { t: 'y'.repeat(MAX_BYTES + 10) } })
     expect(st.get('huge')).not.toBeNull()

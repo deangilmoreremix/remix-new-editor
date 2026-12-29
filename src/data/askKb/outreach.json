@@ -851,7 +851,7 @@
     },
     {
       "question": "Is my prospect research saved to my account?",
-      "answer": "Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. A device that opens the same campaign brings them back. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser."
+      "answer": "Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. Approvals come back on another device that opens the same campaign. Business profiles are restored only when the studio opens while you are signed in, and only the newest 120 across your whole account, so on a new device some prospects can show “Needs research again” until you read them again. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser."
     },
     {
       "question": "How many prospects can I research at once?",

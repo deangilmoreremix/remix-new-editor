@@ -77,6 +77,9 @@ describe('Research card', () => {
     expect(statuses()).toEqual(['needsAgain', 'needsAgain', 'idle', 'needsAgain'])
     expect($$('[data-outreach-research-status]')[0].textContent).toBe('Needs research again')
     expect($('[data-outreach-research-counts]').textContent).toMatch(/0 ready · 0 missing something · 1 not researched · 0 failed or blocked · 3 need research again/) // each prospect is in one group only
+    click($('[data-outreach-research-review]')); redraw() // Campaign review classifies them the same way as the counts line
+    expect($('[data-outreach-research-review-box]').textContent).toMatch(/0 ready · 3 missing something/); expect($('[data-outreach-research-review-box]').textContent).toMatch(/Needs research again/)
+    click($('[data-outreach-research-review]')); redraw()
     click($$('[data-outreach-research-row] button').find((b) => b.textContent === 'Details')!); redraw()
     expect($('[data-outreach-research-detail]').textContent).toMatch(/no longer on this device/)
     starts = []; click($('[data-outreach-research-all]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw()
