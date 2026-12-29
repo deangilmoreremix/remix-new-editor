@@ -135,7 +135,7 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     video.muted = true;
     video.preload = 'metadata';
     video.addEventListener('loadedmetadata', () => {
-      if (view.isClosing || img.getAttribute('src') !== address) return;
+      if (!view.isOpen || view.isClosing || img.getAttribute('src') !== address) return;
       MediaDetailView.closeActive();
       openVideo(asVideo(item, address));
     }, { once: true });

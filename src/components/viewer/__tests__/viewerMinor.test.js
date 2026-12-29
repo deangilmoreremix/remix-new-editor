@@ -65,4 +65,20 @@ describe('viewer minor items', () => {
     expect(openVideo).toHaveBeenCalledWith(expect.objectContaining({ id: 1, mediaType: 'video' }));
     expect(document.querySelector('.ims')).toBeNull();
   });
+  it('ignores a late video check for a picture you have already stepped past', () => {
+    const openVideo = vi.fn();
+    const items = [pic(1), pic(2)];
+    const made = [];
+    const create = document.createElement.bind(document);
+    const spy = vi.spyOn(document, 'createElement').mockImplementation((tag) => { const e = create(tag); if (tag === 'video') made.push(e); return e; });
+    const view = openViralViewer(items, items[0], { deps: {}, openVideo });
+    const img = document.querySelector('.ims-img');
+    img.dispatchEvent(new Event('error'));
+    img.dispatchEvent(new Event('error'));
+    spy.mockRestore();
+    view.onNavigate('next');
+    made.at(-1).dispatchEvent(new Event('loadedmetadata'));
+    expect(openVideo).not.toHaveBeenCalled();
+    expect(document.querySelector('.ims-img').getAttribute('src')).toBe('https://cdn.example.test/2-preview.jpg');
+  });
 });
