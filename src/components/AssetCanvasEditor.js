@@ -13,6 +13,7 @@ import { POSITIONS, SIZES, ALIGNS, defaultLayout } from '../lib/layout.js';
 import { PLATFORMS } from '../lib/platforms.js';
 import { regenerateImage } from '../lib/campaignGenerator.js';
 import { muapi } from '../lib/muapi.js';
+import { animateLink } from '../lib/brandLinks.js';
 
 const SIZE_PX = {
   small: 'clamp(10px, 1.4cqw, 18px)',
@@ -89,7 +90,8 @@ export function AssetCanvasEditor(params = {}) {
 
   const platformId = asset.variants?.platformId || asset.platform;
   const platform = PLATFORMS.find((p) => p.id === platformId) || null;
-  const aspect = platform?.aspect || '1:1';
+  const aspect = asset.variants?.aspect || platform?.aspect || '1:1';
+  let current = asset; // the persisted record: image changes are written to it immediately
   const palette = [...(brand.primaryColors || []), ...(brand.secondaryColors || [])].filter((c) => HEX.test(c));
   const fonts = fontOptions(brand.fonts || []);
 
@@ -208,6 +210,8 @@ export function AssetCanvasEditor(params = {}) {
       `border-radius:${isCta ? '9999px' : b.bg ? '0.25em' : '0'}`,
       `outline:${state.active === kind ? '2px dashed rgba(255,255,255,0.6)' : 'none'}`,
       'outline-offset:4px',
+      // No background: a soft shadow keeps the copy readable on any picture (intentional improvement over upstream).
+      b.bg ? '' : 'text-shadow:0 1px 3px rgba(0,0,0,0.55)',
       'line-height:1.15',
       `font-weight:${kind === 'headline' ? 700 : isCta ? 600 : 400}`,
       'max-width:90%',
@@ -261,16 +265,16 @@ export function AssetCanvasEditor(params = {}) {
     actions.appendChild(upload);
 
     if (state.imageUrl) {
-      const animate = document.createElement('button');
-      animate.className = btnCls;
+      const animate = animateLink(
+        { image: state.imageUrl, sourceType: 'asset', sourceId: asset.id, brandId: brand.id },
+        { className: `${btnCls} inline-flex items-center${state.busy !== null ? ' pointer-events-none opacity-50' : ''}`, text: 'Animate →' },
+      );
       animate.dataset.action = 'animate';
-      animate.textContent = 'Animate →';
-      animate.onclick = () => {
-        try {
-          sessionStorage.setItem('storyboard_animate_frame', JSON.stringify({ imageUrl: state.imageUrl, sourceType: 'asset', sourceId: asset.id }));
-        } catch { /* storage unavailable */ }
-        navigate('animate');
-      };
+      if (state.busy !== null) {
+        animate.setAttribute('aria-disabled', 'true');
+        animate.tabIndex = -1;
+        animate.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
+      }
       actions.appendChild(animate);
     }
 
@@ -414,8 +418,8 @@ export function AssetCanvasEditor(params = {}) {
   function saveAssetEdits() {
     state.saving = true;
     try {
-      saveAsset({
-        ...asset,
+      current = saveAsset({
+        ...current,
         headline: state.layout.headline.text,
         body: state.layout.body.text,
         cta: state.layout.cta.text,
@@ -434,6 +438,11 @@ export function AssetCanvasEditor(params = {}) {
     }
   }
 
+  // The picture is saved the moment it changes; text and layout are saved by Save.
+  function persistImage(url) {
+    current = saveAsset({ ...current, imageUrl: url || '' });
+  }
+
   async function regenerate(noText) {
     const concept = Array.isArray(campaign?.concepts) ? campaign.concepts[asset.variants?.conceptIndex ?? 0] : null;
     if (!concept || !platform) {
@@ -448,7 +457,8 @@ export function AssetCanvasEditor(params = {}) {
       const url = await regenerateImage(brand, concept, platform.id, state.layout.headline.text || concept.hook || '', { noText });
       if (!url) throw new Error('Image generation returned no url');
       state.imageUrl = url;
-      state.status = 'New image ready — save to keep it';
+      persistImage(url);
+      state.status = 'New image saved';
       state.statusKind = 'idle';
     } catch (e) {
       state.status = String(e?.message || e);
@@ -465,7 +475,8 @@ export function AssetCanvasEditor(params = {}) {
     try {
       // A hosted URL survives reloads and can be animated; fall back to a local copy if hosting fails.
       state.imageUrl = await muapi.uploadBrandAsset(file, file.name || `upload-${Date.now()}.png`, file.type || 'image/png');
-      state.status = 'Image uploaded — save to keep it';
+      persistImage(state.imageUrl);
+      state.status = 'Image uploaded and saved';
       state.statusKind = 'idle';
     } catch (e) {
       state.imageUrl = await new Promise((resolve, reject) => {
@@ -474,6 +485,7 @@ export function AssetCanvasEditor(params = {}) {
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
       }).catch(() => state.imageUrl);
+      if (state.imageUrl) persistImage(state.imageUrl);
       state.status = `Upload failed (${String(e?.message || e)}); using a local copy`;
       state.statusKind = 'error';
     } finally {
