@@ -8,6 +8,7 @@
  */
 
 import { sanitizeAbTest } from './pageAbTest.js';
+import { fixByKey } from '../nameCase.js';
 import { sanitizeInteractive } from './interactive/cues.js';
 import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
@@ -811,7 +812,7 @@ const tokenValue = (key, tokens) => {
   const c = canonicalToken(key);
   const raw = tokens?.[c] ?? tokens?.[key];
   const v = raw != null ? cleanTokenValue(raw) : '';
-  return v !== '' ? v : (TOKEN_DEFAULTS[c] ?? '');
+  return v !== '' ? fixByKey(c, v) : (TOKEN_DEFAULTS[c] ?? '');
 };
 function fillOtherSyntaxes(s, tokens) {
   const known = (k) => Object.prototype.hasOwnProperty.call(OTHER_ALIASES, normKey(k));
@@ -838,7 +839,7 @@ export function fillTokens(text, tokens = {}) {
   let changed = other.n > 0;
   out = out.replace(/\{\{\s*([a-zA-Z0-9_][a-zA-Z0-9_ .-]{0,39}?)\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
     const v = tokens[key] ?? tokens[canonicalToken(key)];
-    if (v != null && cleanTokenValue(v) !== '') return cleanTokenValue(v);
+    if (v != null && cleanTokenValue(v) !== '') return fixByKey(canonicalToken(key), cleanTokenValue(v));
     if (fallback != null && cleanTokenValue(fallback) !== '') return cleanTokenValue(fallback);
     const w = fallback != null ? '' : (TOKEN_DEFAULTS[canonicalToken(key)] ?? '');
     if (w === '') changed = true;
