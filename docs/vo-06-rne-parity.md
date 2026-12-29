@@ -462,6 +462,23 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 | A: batch reliability | 694 (A and B together) | `608f9d52dd7480b42406dd443592b1d317655207` (2026-12-28T23:29:25Z) | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 2026-12-28T20:12:53Z | Yes, via 694 |
 | B: approved business variables | 694 (same PR) | `608f9d52dd7480b42406dd443592b1d317655207` | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 2026-12-28T19:45:06Z | Yes, via 694 |
 | C: thumbnails on pages, draft pages review and sharing | none | none | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | **No** |
+| D1: Lead Finder follows the OpenStreetMap usage policies | none | none | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | **No** |
+| D2: honest engagement analytics | `feat/vo-10-rne-analytics-honesty` (PR open, not merged) | none yet | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | Ported, pending merge (see the D2 section below) |
+
+**Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
+
+### Slice D2 (OHB 541): honest engagement analytics (ported, pending merge)
+
+Ported: the null-versus-0 report (`mapEngagement`, `mapThumbnails`, `reportRows`, `reportTotals`, `countText`, `rateText`, `LEGEND`), rates with denominators, the per-prospect Watch time column (CSV blank when not measured), button clicks labelled "not bookings", the thumbnail "not measured" state and `engagementReconcile.js` (all in `src/lib/outreach/engagementReport.js`, `engagementReconcile.js` and `src/components/outreach/EngagementReport.js`). Test: `tests/outreach/engagementHonesty.vitest.test.js` (synthetic data only).
+
+Also done here (the known follow-up in OHB 541): `OutreachStudio.js` used to summarise a campaign whose stats were not loaded as all zeros, so the comparison table showed zeros. It now calls `campaignsForReport(...)` (new, in `engagementReport.js`), which passes no summary for a campaign that is not loaded or failed to load; `compareCampaigns` keeps it as an unmeasured row and the table shows "not measured" and "Numbers not loaded".
+
+Skipped: `CampaignInsights.js` (the engagement card, with "Clicked to book" versus "Booking confirmed") and `engagement.js` (`buildEngagement`, `summarizeEngagement`, `scoreEngagement`, `bookingsConfirmed`) do not exist in RNE, so the booking-click versus confirmed-booking split has nothing to attach to here (RNE's landing-page analytics in `src/lib/landingPages/enhance/analyticsModel.js` is a different feature and was not part of OHB 541). Also skipped: `scripts/e2e-outreach-vo10d2/render.cjs` (OHB-specific browser proof) and OHB's docs pages (RNE records the change in the Video Outreach guide `src/data/askKb/outreach.json`).
+
+**Still to port to RNE (not started; nothing below is in RNE today):**
+- Slice C (OHB 543): each prospect's thumbnail on their page, the draft pages review, sharing, and the Review card.
+- Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
+
 | D1: Lead Finder follows the OpenStreetMap usage policies | `feat/vo-10-rne-finder-policy` (PR open, not merged) | none yet | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | Ported, pending merge (see the D1 section below) |
 | D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
 

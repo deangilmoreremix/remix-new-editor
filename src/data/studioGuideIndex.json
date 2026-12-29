@@ -301,7 +301,7 @@
         "name": "Lead Finder",
         "route": "leadfinder",
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
-        "features": 22,
+        "features": 23,
         "thumbnail": "/guides/lead-finder/overview.webp"
       },
       {
