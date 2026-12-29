@@ -19,6 +19,7 @@
  * server.
  */
 
+import { fixByKey } from '../nameCase.js';
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
@@ -263,7 +264,7 @@ export function fillTemplate(template, contact = {}, fallbacks = {}) {
   for (const [k, v] of Object.entries(fallbacks || {})) fb[k.toLowerCase()] = v;
   return String(template || '').replace(TOKEN_RE, (_, key) => {
     const k = key.toLowerCase();
-    const value = String(values[k] ?? '').trim();
+    const value = fixByKey(k, String(values[k] ?? '').trim());
     return value || String(fb[k] ?? '').trim();
   }).replace(/\s{2,}/g, ' ').trim();
 }

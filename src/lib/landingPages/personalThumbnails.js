@@ -2,6 +2,8 @@
 // and their canvas drawing (the Video Outreach / Thumbnail designer bridge) and the editor's own upload. Nothing is drawn from a business that is
 // not this prospect: the business name from their contact row, their approved logo, a frame of their own video file, or a picture the owner uploaded.
 // The finished picture is the prospect's thumbnail (shown before their video plays); the page's sharing card stays generic on purpose.
+import { fixPersonName, fixBusinessName } from '../nameCase.js';
+
 const BRIDGE = '../../features/personalization/components/social-publishing/thumbnail/designer/personalized';
 export const THUMB_W = 1280;
 export const THUMB_H = 720;
@@ -53,7 +55,7 @@ export async function drawProspectThumbnail(canvas, { styleId, fields = {}, comp
   canvas.width = THUMB_W; canvas.height = THUMB_H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Drawing is not supported in this browser.');
-  b.drawOutreachTemplate(ctx, { templateId: styleId, contact: { firstName: fields.firstname || '', lastName: fields.lastname || '', company: fields.company || company || '', website: '' }, frame, logo: logoImg, qr, width: THUMB_W, height: THUMB_H, showPlay: true, brandColor: accent || '' });
+  b.drawOutreachTemplate(ctx, { templateId: styleId, contact: { firstName: fixPersonName(fields.firstname || ''), lastName: fixPersonName(fields.lastname || ''), company: fixBusinessName(fields.company || company || ''), website: '' }, frame, logo: logoImg, qr, width: THUMB_W, height: THUMB_H, showPlay: true, brandColor: accent || '' });
   return issues;
 }
 

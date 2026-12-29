@@ -40,6 +40,15 @@ function fileDuration(file) {
   });
 }
 
+const utmAttribution = () => {
+  try {
+    const q = new URLSearchParams(globalThis.location?.search || '');
+    const out = {};
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) { const v = q.get(k); if (v) out[k] = v.slice(0, 100); }
+    return Object.keys(out).length ? out : null;
+  } catch { return null; }
+};
+
 export function VideoResponseRequest(props) {
   const { prompt, buttonLabel, consentText, askContact } = { ...VIDEO_RESPONSE_DEFAULTS, ...props };
   const maxSeconds = clampSeconds(props.maxSeconds ?? VIDEO_RESPONSE_DEFAULTS.maxSeconds);
@@ -52,6 +61,7 @@ export function VideoResponseRequest(props) {
   const [consent, setConsent] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const submissionRef = useRef(''); // one retry key per take: sending the same take twice stores one reply
   const liveRef = useRef(null);
   const streamRef = useRef(null);
   const recRef = useRef(null);
@@ -116,7 +126,7 @@ export function VideoResponseRequest(props) {
     }
   };
 
-  const again = () => { setTake(null); setError(''); setPhase('idle'); openCamera(); };
+  const again = () => { submissionRef.current = ''; setTake(null); setError(''); setPhase('idle'); openCamera(); };
 
   const chooseFile = async (e) => {
     const file = e.target.files?.[0]; e.target.value = '';
@@ -128,7 +138,7 @@ export function VideoResponseRequest(props) {
     if (!Number.isFinite(durationS)) { setError('We could not read the length of that video. Try a WebM or MP4 file.'); return; }
     const bad = takeProblem({ size: file.size, durationS, mime: file.type, maxSeconds });
     if (bad) { setError(bad); return; }
-    setTake({ blob: file, durationS, url: URL.createObjectURL?.(file) || '' }); setPhase('review');
+    submissionRef.current = ''; setTake({ blob: file, durationS, url: URL.createObjectURL?.(file) || '' }); setPhase('review');
   };
 
   const send = async () => {
@@ -137,6 +147,7 @@ export function VideoResponseRequest(props) {
     const res = await submitVideoResponse({
       pageId: page?.id, contactId: personalLink(), blob: take.blob, durationS: take.durationS, consent: true, consentText,
       name: askContact === 'yes' ? name.trim() : '', email: askContact === 'yes' ? email.trim() : '', maxSeconds,
+      submissionId: submissionRef.current || (submissionRef.current = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`), attribution: utmAttribution(),
     });
     if (res.ok) { setPhase('done'); setTake(null); } else { setError(res.error || 'Could not send.'); setPhase('review'); }
   };
