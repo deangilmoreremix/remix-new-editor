@@ -1177,10 +1177,13 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   // The block itself then carries no gradient: the exporter ignores the opacity of every unit inside a block clipped to a gradient.
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
                   // One run of justified text (a paragraph, or all of it): its words, their stroke copies and bidi pieces start at the given offsets into the whole text.
+                  // Justified GRADIENT text: each word is its own box (as in the outlined and per-word cases). The exporter measures a word by wrapping it in a span,
+                  // and a comma that ends a justified row then moved about 5 px against the row (slice final50); inside a word box the measure is the browser's own.
+                  const justifiedGradientWords = Boolean(g) && align === 'justify' && !mixedText
                   const justifiedBody = (seg: string, wordBase: number, pieceBase: number, decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
                     wordMode
                       ? renderWords(seg, wordBase, decorative, stroke, strokeUnits)
-                      : strokeUnits
+                      : strokeUnits || justifiedGradientWords
                         // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
                         ? (() => {
                             // Text with both directions: a word is split where the browser may break it (after a hyphen or slash), and each part is stroked with the bidi context of its neighbours.

@@ -17,11 +17,25 @@ export interface LayoutBox {
   height: number
 }
 
+let layoutUnitSnap = true
+/** Harness/test hook (slice final50): false = the unquantised rounding of final37 (before). */
+export function setLayoutUnitSnapEnabled(value: boolean): void {
+  layoutUnitSnap = value
+}
+/**
+ * A browser lays boxes out in 1/64 px units (LayoutUnit), so an edge that is exactly on a half pixel IS on a half pixel, and `round` takes it up. The rects read
+ * back from the DOM and divided by the layer scale carry float noise (389.49997 for 389.5), which turned such a tie the wrong way (measured: one card of a
+ * bordered 4:5 gallery had its picture one row short, 1135 -> 3496 differing px with the card-space rule).
+ */
+export function q64(v: number): number {
+  return layoutUnitSnap ? Math.round(v * 64) / 64 : v
+}
+
 /** Chromium's pixel snapping of a layout box (PixelSnappedIntRect): the origin is rounded and the size is `round(origin + size) - round(origin)`. */
 export function snapBox(box: LayoutBox): LayoutBox {
-  const left = Math.round(box.left)
-  const top = Math.round(box.top)
-  return { left, top, width: Math.round(box.left + box.width) - left, height: Math.round(box.top + box.height) - top }
+  const left = Math.round(q64(box.left))
+  const top = Math.round(q64(box.top))
+  return { left, top, width: Math.round(q64(box.left + box.width)) - left, height: Math.round(q64(box.top + box.height)) - top }
 }
 
 /**
@@ -30,11 +44,11 @@ export function snapBox(box: LayoutBox): LayoutBox {
  * `width = round(rel + width) - round(rel)`. (A child of an identity-transform card is snapped in the stage: `snapBox`.)
  */
 export function snapChildInCard(child: LayoutBox, card: { left: number; top: number }): LayoutBox {
-  const relLeft = child.left - card.left
-  const relTop = child.top - card.top
+  const relLeft = q64(child.left - card.left)
+  const relTop = q64(child.top - card.top)
   const rl = Math.round(relLeft)
   const rt = Math.round(relTop)
-  return { left: Math.round(card.left) + rl, top: Math.round(card.top) + rt, width: Math.round(relLeft + child.width) - rl, height: Math.round(relTop + child.height) - rt }
+  return { left: Math.round(q64(card.left)) + rl, top: Math.round(q64(card.top)) + rt, width: Math.round(q64(relLeft + child.width)) - rl, height: Math.round(q64(relTop + child.height)) - rt }
 }
 
 export interface CardPlacement {

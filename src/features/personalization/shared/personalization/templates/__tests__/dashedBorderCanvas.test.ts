@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { baseDash, centerlineInset, dashPattern, selectBestDashGap, skiaQuarterLength, skiaRRectLength } from '../designs/webExportCompat/dashedBorderCanvas'
+import { DOT_PITCH_EPSILON, baseDash, centerlineInset, dashPattern, selectBestDashGap, skiaQuarterLength, skiaRRectLength } from '../designs/webExportCompat/dashedBorderCanvas'
 
 describe('skia path length of a rounded rectangle', () => {
   // values read from Chromium's own `<rect rx>.getTotalLength()` (docs/remotion-upgrade/harness/q38-len.mjs)
@@ -47,6 +47,12 @@ describe('dash rule', () => {
     expect(p.round).toBe(true)
     expect(p.intervals[0]).toBe(0)
     expect(p.intervals[1]).toBeGreaterThan(11)
+  })
+  it('dot pitch is the fitted pitch of the integer length minus the 0.01 px epsilon (measured in Chromium)', () => {
+    // 972.7 px of Skia length -> 972 -> 122 dots of 4 px (the same count Chromium draws), pitch 972 / 122 - 0.01
+    const p = dashPattern('dotted', 4, 972.738)
+    expect(p.intervals[1]).toBeCloseTo(972 / 122 - DOT_PITCH_EPSILON, 6)
+    expect(DOT_PITCH_EPSILON).toBe(0.01)
   })
   it('the centre line sits a whole pixel inside', () => {
     expect(centerlineInset(3)).toBe(1)

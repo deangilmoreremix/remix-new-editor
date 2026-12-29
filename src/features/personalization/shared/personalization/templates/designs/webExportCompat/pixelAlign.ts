@@ -168,21 +168,28 @@ function restoreOrigin(el: HTMLElement, attr = ORIGIN_ATTR): void {
  * Moves `el` by `round(origin) - origin` (relative offset) and pins `transform-origin` to the centre of the snapped box. Only for an element whose
  * ancestors up to `parent` are not transformed (their space is then the device space). Safe to call after every render. Returns true when it changed anything.
  */
-export function snapTransformedOrigin(el: HTMLElement, mode: 'parent' | 'stage' = 'parent'): boolean {
-  const attr = mode === 'stage' ? STAGE_ATTR : ORIGIN_ATTR
+export function snapTransformedOrigin(el: HTMLElement, mode: 'parent' | 'stage' | 'space' = 'parent'): boolean {
+  const attr = mode === 'parent' ? ORIGIN_ATTR : STAGE_ATTR
   restoreOrigin(el, attr)
   const parent = el.parentElement
   if (!enabled || !parent || typeof DOMMatrix === 'undefined' || typeof el.getBoundingClientRect !== 'function') return false
+  // 'space': the nearest transformed ancestor (a rigid shake layer) is the paint space; its transform and every higher one are undone while the boxes are measured
+  const transformed: HTMLElement[] = []
   for (let p: HTMLElement | null = parent; p; p = p.parentElement) {
     const t = getComputedStyle(p).transform
-    if (t && t !== 'none') return false
+    if (t && t !== 'none') transformed.push(p)
   }
+  if (transformed.length && mode !== 'space') return false
+  if (mode === 'space' && !transformed.length) return false
   const cs = getComputedStyle(el)
   if (!cs.transform || cs.transform === 'none' || isIdentityMatrix(cs.transform)) return false
   const keep = el.style.transform
+  const keepAnc = transformed.map((p) => p.style.transform)
   el.style.transform = 'none'
+  transformed.forEach((p) => { p.style.transform = 'none' })
   const r = el.getBoundingClientRect()
-  const pr = parent.getBoundingClientRect()
+  const pr = (mode === 'space' ? transformed.find((p) => { const m = new DOMMatrix(getComputedStyle(p).transform); return Math.abs(m.b) > 1e-6 }) ?? transformed[0] : parent).getBoundingClientRect()
+  transformed.forEach((p, i) => { p.style.transform = keepAnc[i] })
   el.style.transform = keep
   const q = (v: number) => Math.round(v * 64) / 64
   // 'stage': the browser rounds the offset accumulated from the page origin (a stage centred at a fractional left inside a whole-pixel parent, or inside a
@@ -224,6 +231,30 @@ export function rotatedStageSnapModeValue(): RotatedStageSnapMode {
   return rotatedStageSnapMode
 }
 
+/**
+ * Where a scaled box sits: `none` = no transformed ancestor (the page is its space), `rigid` = every transformed ancestor is a rotation plus translation
+ * (a camera shake layer; a browser then snaps the box in that layer's space, slice final50), `blocked` = any other ancestor transform (left alone).
+ */
+let spaceSnapEnabled = true
+let spaceSnapMoves = 0
+/** Harness/test hook: false = a scaled box under a rotated (shake) layer keeps the exact layout box (the behaviour before slice final50). */
+export function setSpaceSnapEnabled(value: boolean): void { spaceSnapEnabled = value }
+/** Harness hook: how many boxes were snapped in a rotated layer's space since the page loaded (a design with 0 is unaffected by the rule). */
+export function spaceSnapMoveCount(): number { return spaceSnapMoves }
+
+export function underRigidSpace(el: HTMLElement): 'none' | 'rigid' | 'blocked' {
+  let any = false
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    if (!t || t === 'none') continue
+    const m = new DOMMatrix(t)
+    if (!m.is2D || Math.abs(m.a - m.d) > 1e-3 || Math.abs(m.b + m.c) > 1e-3 || Math.abs(m.a * m.a + m.b * m.b - 1) > 1e-3) return 'blocked'
+    if (Math.abs(m.b) > 1e-6) any = true
+    else if (m.e !== 0 || m.f !== 0 || Math.abs(m.a - 1) > 1e-6) return 'blocked'
+  }
+  return any ? 'rigid' : 'none'
+}
+
 const STAGE_MIN_SCALE_DELTA = 0.05
 const STAGE_MIN_SPAN = 0.8
 
@@ -246,6 +277,8 @@ export function snapStageTransforms(root: HTMLElement): number {
     const m = new DOMMatrix(t)
     const rotated = Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6
     if (!m.is2D || (rotated && rotatedStageSnapMode === 'off')) continue
+    const space = underRigidSpace(el)
+    if (space === 'blocked' || (space === 'rigid' && !spaceSnapEnabled)) continue
     if (!rotated && (m.a <= 0 || m.d <= 0 || (Math.abs(m.a - 1) < 1e-6 && Math.abs(m.d - 1) < 1e-6))) continue // a pure translation does not start a snapping space (final28)
     if (rotated && m.a * m.d - m.b * m.c <= 0) continue // a mirrored element: not handled
     if (rotated && rotatedStageSnapMode === 'wide') {
@@ -260,7 +293,7 @@ export function snapStageTransforms(root: HTMLElement): number {
       const er = el.getBoundingClientRect()
       if (!(er.width >= STAGE_MIN_SPAN * rr.width || er.height >= STAGE_MIN_SPAN * rr.height)) continue
     }
-    if (snapTransformedOrigin(el, 'stage')) moved++
+    if (snapTransformedOrigin(el, space === 'rigid' ? 'space' : 'stage')) { moved++; if (space === 'rigid') spaceSnapMoves++ }
   }
   return moved
 }

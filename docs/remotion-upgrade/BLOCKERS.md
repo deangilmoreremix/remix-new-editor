@@ -181,3 +181,7 @@ Still open:
 - Batch and export (final48): batch now honours the export settings; blob URL leak fixed; 4:3 and 21:9 added to extra shapes; transparent WebM added; GIF/WebP preview and download. Batch 1/10/25/50 videos at 720p: 24/335/348/480 s, 0 failures in 86 videos, peak RSS 2.9 GB, 0 AI requests. Not done: 100-video batch, single-render cancel re-proof, missing-logo case, web-font fetch count. Unsupported: transparent MP4/GIF/WebP, AV1/HEVC/MKV/MOV, kbps bitrate.
 - Text background (final49): the gate failures were a PREVIEW paint-order bug (the box painted over words with no transform), fixed; justified backgrounds were one row high, fixed; justified paragraph spacing done; CTA text is one paragraph (newlines stripped). Outline 9:16 residual is anti-aliasing slivers (libverify mismatch 0-14 against gate 120). Not fixed: justified gradient at 9:16 (324 hot px, pre-existing).
 - Chromium only.
+
+
+## Round 18 (final50)
+Dotted border rule found and drawn (floor length fit, pitch minus 0.01); card cover pictures drawn as Blink does (cardbs 1:1/4:5/4:3 now 0.70/0.68/0.52); camera-shake rotated-layer snapping (21:9 1.13 -> 0.68); justified gradient text 9:16 324 -> 0 px. Still open: url() background 1:1 checker 1.14 (round-up tiles), dotted <= 3 px on square boxes. See slice-final50.md.
