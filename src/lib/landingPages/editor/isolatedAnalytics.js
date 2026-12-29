@@ -29,7 +29,10 @@ export function gaClientId(win) {
 
 /** The frame's document. `document.cookie` throws in an opaque origin, so gtag.js gets one that lives as long as the frame. */
 export function gaFrameHtml(id, config, events = []) {
-  return `<!doctype html><meta charset="utf-8"><script>
+  // Without a base of its own the frame reports the page's full address (query string included) as its base. This stops code that only reads
+  // it; code that removes the element gets the address back.
+  const base = String(config?.page_location || 'about:blank').replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return `<!doctype html><meta charset="utf-8"><base href="${base}"><script>
 (function(){var jar={};try{Object.defineProperty(document,'cookie',{get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},set:function(v){var p=String(v).split(';')[0],i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1)}})}catch(e){}})();
 try{Object.defineProperty(document,'referrer',{get:function(){return ''}})}catch(e){}
 window.dataLayer=[];function gtag(){dataLayer.push(arguments)}

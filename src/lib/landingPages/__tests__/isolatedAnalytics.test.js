@@ -58,3 +58,11 @@ describe('what leaves the page', () => {
     expect(html).not.toMatch(/Ann|firstname|a@b\.test|c=7/);
   });
 });
+
+describe('the base address of the frame', () => {
+  const baseOf = (html) => new DOMParser().parseFromString(html, 'text/html').querySelector('base').getAttribute('href');
+  it('is the cleaned page address, never the full one', () => {
+    expect(baseOf(gaFrameHtml('G-ABCD1234', { page_location: 'https://site.test/p?utm_source=g&utm_medium=e' }))).toBe('https://site.test/p?utm_source=g&utm_medium=e');
+    expect(baseOf(gaFrameHtml('G-ABCD1234', {}))).toBe('about:blank');
+  });
+});
