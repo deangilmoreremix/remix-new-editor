@@ -51,13 +51,45 @@ function pathOf(input: RequestInfo | URL): string | null {
   }
 }
 
+type ClerkLike = { loaded?: boolean; session?: { getToken?: () => Promise<string | null> } | null }
+
+/** How long a request may wait for Clerk to finish loading before it goes out unauthenticated. */
+export const CLERK_READY_TIMEOUT_MS = 5000
+const CLERK_POLL_MS = 50
+let clerkWaitGaveUp = false
+
+/**
+ * Resolves once Clerk has loaded (so `session` is settled), or null if it never shows up in time.
+ * Without this, a call made during page start-up saw `window.Clerk` missing or still loading, sent no
+ * Authorization header, got a 401, and only succeeded on a later retry. Waiting is bounded and happens at
+ * most once per page: if Clerk is absent (signed-out shell) later calls do not wait again.
+ */
+async function clerkReady(): Promise<ClerkLike | null> {
+  const get = () => (window as unknown as { Clerk?: ClerkLike }).Clerk
+  const isReady = (c: ClerkLike | undefined): c is ClerkLike => !!c && c.loaded !== false
+  if (isReady(get())) return get() as ClerkLike
+  if (clerkWaitGaveUp) return null
+  const deadline = Date.now() + CLERK_READY_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, CLERK_POLL_MS))
+    if (isReady(get())) return get() as ClerkLike
+  }
+  clerkWaitGaveUp = true
+  return null
+}
+
 async function clerkToken(): Promise<string | null> {
   try {
-    const clerk = (window as unknown as { Clerk?: { session?: { getToken?: () => Promise<string | null> } } }).Clerk
+    const clerk = await clerkReady()
     return (await clerk?.session?.getToken?.()) || null
   } catch {
     return null
   }
+}
+
+/** Test hook: forget that a previous wait timed out. */
+export function resetClerkWaitForTests(): void {
+  clerkWaitGaveUp = false
 }
 
 export function installPersonalizationApiAuth(): void {
