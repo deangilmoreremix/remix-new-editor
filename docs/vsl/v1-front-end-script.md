@@ -9,16 +9,20 @@ About 14 minutes. **VO** is spoken. **Screen** names the finished video to show.
 Paths: `P/` = `public/landing/personalized/`, `T/x` = the studio tour for `x`,
 `R/x` = `public/guide-reels/x.mp4`.
 
-## 0. Hook (0:00-0:28). Chosen opening: "the ignored pitch"
+## 0. Hook (0:00-0:24): story opening, "the café owner"
 
-VO: If you're trying to win local business clients, your pitch is probably getting ignored. Not because you're bad at what you do. Because it looks like every other message they got this week. So stop sending a pitch. Send them a video that's already about them: their name, their colors, their offer. Stay with me, and I'll show you how to find the business, pull in its brand, and make that video, without filming a thing.
+VO: "Monday morning. A coffee shop owner sits down with her first cup. Forty messages. All
+saying the same thing! Delete. Delete. Delete! If that's your pitch, you just got deleted.
+So don't send a pitch. Send her HER video! Her name! Her colors! Her offer! Now, which
+message would you open? Stay with me! Find the business. Pull in its brand. Make their
+video. No camera. No filming!"
 
-Screen: "Your pitch is getting ignored." from the first frame over a stack of identical
-messages; a plain demo wiping into a named business's version at 0:13; three quick cuts
-(name, colors, offer); then find, brand, make. Word-group captions throughout.
+Screen: Academy café clips (emma-cafe-motion, emma-clip), message pile-up and DELETE stamps,
+Early Bird Coffee personalization, Lead Finder and Find My Brand tours, personalized
+business clips. Music: "Cyberpunk Moonlight Sonata" (CC0, listed in OpenHiggsBolt
+`video/personalized-gallery/public/music/LICENSES.txt`), plus synthesized effects.
 
-Alternative to test later (business owners): "You know your business needs video. So why
-haven't you made it?"
+Alternative opening to test later: "You know your business needs video. So why haven't you made it?"
 
 ## 1. The problem (0:30-2:00)
 
