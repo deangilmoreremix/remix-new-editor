@@ -84,3 +84,19 @@ describe('exportLinksCsv', () => {
     expect(contactLabel({})).toBe('Contact');
   });
 });
+
+describe('buildContacts: Lead Finder export footer', () => {
+  it('does not turn the OpenStreetMap credit row of an exported lead CSV into a contact', () => {
+    const { rows } = parseCsv('Name,Phone\r\nAcme,555\r\n\r\n"© OpenStreetMap contributors (ODbL) - https://www.openstreetmap.org/copyright"\r\n');
+    const { contacts, skipped } = buildContacts(rows, ['company', '']);
+    expect(contacts.map((c) => c.fields.company)).toEqual(['Acme']);
+    expect(skipped).toEqual([{ line: 3, reason: 'attribution note' }]);
+  });
+
+  it('imports a real contact row that merely contains the credit text in another column', () => {
+    const { rows } = parseCsv('Name,Email,Note\r\nAcme,ann@acme.com,"© OpenStreetMap contributors (ODbL) - https://www.openstreetmap.org/copyright"\r\n');
+    const { contacts, skipped } = buildContacts(rows, ['company', 'email', '']);
+    expect(contacts.map((c) => c.fields.company)).toEqual(['Acme']);
+    expect(skipped).toEqual([]);
+  });
+});

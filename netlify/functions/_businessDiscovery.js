@@ -2,7 +2,6 @@ const NOMINATIM_BASE_URL = 'https://nominatim.openstreetmap.org';
 const OVERPASS_ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
   'https://lz4.overpass-api.de/api/interpreter',
-  'https://z.overpass-api.de/api/interpreter',
 ];
 const USER_AGENT = 'SmartVideo-AI/1.0 (https://smartvid.app)';
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -340,6 +339,7 @@ export async function findNearbyBusinesses({
     count: businesses.length,
     businesses,
     providerUsed: 'OPENSTREETMAP_OVERPASS',
+    attribution: { text: '© OpenStreetMap contributors (ODbL)', url: 'https://www.openstreetmap.org/copyright' },
     durationMs: Date.now() - startedAt,
     cached: false,
   };

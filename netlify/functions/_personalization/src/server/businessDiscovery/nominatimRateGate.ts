@@ -18,47 +18,15 @@
  * stays within policy no matter which one is used.
  */
 
+import { createStartGate } from './startGate'
+
 /**
  * Nominatim's public instance is limited to ~1 request/second. Every call is
  * paced through this interval so a burst of searches cannot exceed it.
  */
 export const MIN_REQUEST_INTERVAL_MS = 1_100
 
-let startChain: Promise<void> = Promise.resolve()
-let lastRequestStartedAt = 0
-
-/** An abort error shaped like the one `fetch` throws, so callers can treat
- *  a cancelled request and a cancelled wait the same way. */
-function abortError(): Error {
-  const err = new Error('The operation was aborted')
-  err.name = 'AbortError'
-  return err
-}
-
-/**
- * Waits `ms` milliseconds, rejecting early when `signal` aborts.
- *
- * The abort path matters for the request budget: a queued reservation that is
- * no longer needed (the stage budget is spent) must release the queue
- * immediately instead of holding the slot for another pacing interval.
- */
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(abortError())
-      return
-    }
-    const onAbort = () => {
-      clearTimeout(timer)
-      reject(abortError())
-    }
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', onAbort)
-      resolve()
-    }, ms)
-    signal?.addEventListener('abort', onAbort, { once: true })
-  })
-}
+const gate = createStartGate(MIN_REQUEST_INTERVAL_MS)
 
 /**
  * Reserves the next request start slot and resolves once the caller may
@@ -69,27 +37,11 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
  * abandoned (no request start is consumed) and the call rejects with an
  * `AbortError`.
  */
-export async function reserveNominatimStart(signal?: AbortSignal): Promise<void> {
-  const turn = startChain.then(async () => {
-    if (signal?.aborted) throw abortError()
-    const wait = MIN_REQUEST_INTERVAL_MS - (Date.now() - lastRequestStartedAt)
-    if (wait > 0) await sleep(wait, signal)
-    if (signal?.aborted) throw abortError()
-    lastRequestStartedAt = Date.now()
-  })
-  // Keep the chain alive regardless of this reservation's outcome.
-  startChain = turn.then(
-    () => undefined,
-    () => undefined,
-  )
-  await turn
+export function reserveNominatimStart(signal?: AbortSignal): Promise<void> {
+  return gate.reserve(signal)
 }
 
-/**
- * Test-only helper. Resets the gate so a fresh test starts from a clean
- * state (no pending pacing from a previous test).
- */
+/** Test-only helper. Resets the gate so a fresh test starts from a clean state. */
 export function __resetNominatimRateGateForTests(): void {
-  lastRequestStartedAt = 0
-  startChain = Promise.resolve()
+  gate.reset()
 }

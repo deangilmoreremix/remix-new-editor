@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { BrowserSsrfError, capturePageScreenshots, createSsrfGuard } from '../../../../src/server/browserDiscovery'
 import { CAPTURE_BUCKET, type CaptureStorage } from '../../../../src/server/motionCapture'
 import { rateLimit, rateLimit429 } from '../../../../lib/rateLimit'
+import { geocodeText } from '../../../../src/server/businessDiscovery/nominatimClient'
 import { requireMotionStudioUser } from '../../motion-studio/lib/auth'
 
 export const dynamic = 'force-dynamic'
@@ -178,15 +179,15 @@ export function osmEmbedUrl(lat: number, lon: number): string {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(6)},${lon.toFixed(6)}`
 }
 
-/** Address → coordinates with OpenStreetMap Nominatim (its usage policy: an app User-Agent, ≤1 request/s). */
-export async function geocodeAddress(address: string, fetchImpl: typeof fetch = fetch): Promise<{ lat: number; lon: number } | null> {
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(address)}`
+/**
+ * Address → coordinates with OpenStreetMap Nominatim. Goes through the Lead Finder's ONE shared Nominatim client
+ * (one rate gate of at most 1 request/s, one cache, one app User-Agent, Retry-After honoured), so this route and the
+ * finder can never exceed the policy together.
+ */
+export async function geocodeAddress(address: string, fetchImpl?: typeof fetch): Promise<{ lat: number; lon: number } | null> {
   // A slow lookup must not hold the function open: give up after 10 seconds and use no map.
-  const res = await fetchImpl(url, { signal: AbortSignal.timeout(10_000), headers: { 'User-Agent': 'SmartVideo-Outreach/1.0 (personalized video backgrounds)', Accept: 'application/json' } }).catch(() => null)
-  if (!res?.ok) return null
-  const rows = (await res.json().catch(() => [])) as Array<{ lat?: string; lon?: string }>
-  const lat = Number(rows?.[0]?.lat); const lon = Number(rows?.[0]?.lon)
-  return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null
+  const found = await geocodeText(address, { timeoutMs: 10_000, fetchImpl }).catch(() => null)
+  return found ? { lat: found.latitude, lon: found.longitude } : null
 }
 
 export interface MapShotDeps extends SiteShotDeps {
@@ -211,15 +212,6 @@ export async function mapShot(userId: string, rawAddress: string, refresh: boole
   const imageUrl = deps.storage.getPublicUrl(path).data?.publicUrl || null
   if (!imageUrl) return { ok: false, status: 502, code: 'STORAGE_FAILED', error: 'The map could not be saved' }
   return { ok: true, url: address, imageUrl, logoUrl: null, cached: !!error }
-}
-
-// Nominatim allows one request per second: geocodes from this instance are spaced out.
-let lastGeocode = 0
-async function politeGeocode(address: string) {
-  const wait = lastGeocode + 1100 - Date.now()
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait))
-  lastGeocode = Date.now()
-  return geocodeAddress(address)
 }
 
 async function captureStorage(): Promise<CaptureStorage> {
@@ -253,7 +245,7 @@ export async function POST(req: NextRequest) {
     storage: await captureStorage(),
   }
   const result = map
-    ? await mapShot(user.userId, map, refresh, { ...deps, geocode: politeGeocode })
+    ? await mapShot(user.userId, map, refresh, { ...deps, geocode: (address: string) => geocodeAddress(address) })
     : await siteShot(user.userId, url, refresh, deps, page)
   if (!result.ok) return NextResponse.json({ error: result.error, code: result.code }, { status: result.status })
   return NextResponse.json({ url: result.url, imageUrl: result.imageUrl, logoUrl: result.logoUrl, cached: result.cached })
