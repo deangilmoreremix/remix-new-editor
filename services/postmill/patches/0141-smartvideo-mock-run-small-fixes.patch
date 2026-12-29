@@ -1,0 +1,663 @@
+--- a/apps/backend/src/api/routes/autopost.controller.ts
++++ b/apps/backend/src/api/routes/autopost.controller.ts
+@@ -27,7 +27,7 @@
+ 
+   @Get('/')
+   async getAutoposts(@GetOrgFromRequest() org: Organization) {
+-    return this._autopostsService.getAutoposts(org.id);
++    return this._autopostsService.getAutopostsWithDrafts(org.id);
+   }
+ 
+   @Post('/')
+--- a/apps/frontend/src/components/autopost/autopost.mutations.spec.tsx
++++ b/apps/frontend/src/components/autopost/autopost.mutations.spec.tsx
+@@ -77,13 +77,14 @@
+ );
+ 
+ let listRequests = 0;
++let listRule: Record<string, unknown> = rule;
+ 
+ const mockBackend = (handler: (url: string, options?: RequestInit) => Response | Promise<Response>) => {
+   listRequests = 0;
+   mocks.fetchFn.mockImplementation((url: string, options?: RequestInit) => {
+     if (url === '/autopost' && !options?.method) {
+       listRequests += 1;
+-      return Promise.resolve(response(200, [rule]));
++      return Promise.resolve(response(200, [listRule]));
+     }
+     return Promise.resolve(handler(url, options));
+   });
+@@ -93,6 +94,7 @@
+ 
+ beforeEach(() => {
+   vi.clearAllMocks();
++  listRule = rule;
+   mocks.deleteDialog.mockResolvedValue(true);
+ });
+ 
+@@ -264,12 +266,40 @@
+   });
+ 
+   it('patch 0134: items already turned into drafts are reported as such, not as "no new items"', async () => {
++    listRule = { ...rule, lastDraftAt: '2026-01-02T00:00:00.000Z' };
+     mockBackend((url) => (url === `/autopost/${rule.id}/generate-drafts` ? response(200, { created: [], failed: [], skipped: [], outcome: 'already_imported', alreadyImported: 3 }) : response(200, {})));
+     renderList();
+     fireEvent.click(await screen.findByRole('button', { name: 'Generate drafts now' }));
+     await waitFor(() => expect(mocks.toasterShow).toHaveBeenCalledWith('All 3 items in this feed already became drafts. Nothing new was created.', 'success'));
+   });
+ 
++  it('patch 0141: on a rule with no draft, the baselined items are not said to have become drafts', async () => {
++    mockBackend((url) => (url === `/autopost/${rule.id}/generate-drafts` ? response(200, { created: [], failed: [], skipped: [], outcome: 'already_imported', alreadyImported: 3 }) : response(200, {})));
++    renderList();
++    fireEvent.click(await screen.findByRole('button', { name: 'Generate drafts now' }));
++    await waitFor(() => expect(mocks.toasterShow).toHaveBeenCalledTimes(1));
++    const [text, kind] = mocks.toasterShow.mock.calls[0];
++    expect(text).toBe('The 3 items already in this feed were skipped when this source was saved, so no drafts were made from them. Nothing new is available yet.');
++    expect(text).not.toMatch(/became drafts/);
++    expect(kind).toBe('success');
++  });
++
++  it('patch 0141: the Last draft column says "No drafts yet" for a saved rule that has no draft, "Drafted" once one exists, "Not run yet" with no feed mark', async () => {
++    mockBackend(() => response(200, {}));
++    const first = renderList();
++    expect(await screen.findByText('No drafts yet')).toBeTruthy();
++    expect(screen.queryByText('Drafted')).toBeNull();
++    first.unmount();
++    listRule = { ...rule, lastDraftAt: '2026-01-02T00:00:00.000Z' };
++    const second = renderList();
++    expect(await screen.findByText('Drafted')).toBeTruthy();
++    expect(screen.queryByText('No drafts yet')).toBeNull();
++    second.unmount();
++    listRule = { ...rule, lastUrl: '' };
++    renderList();
++    expect(await screen.findByText('Not run yet')).toBeTruthy();
++  });
++
+   it('patch 0134: new items with no usable text are not reported as "no new items"', async () => {
+     mockBackend((url) => (url === `/autopost/${rule.id}/generate-drafts` ? response(200, { created: [], failed: [], skipped: [{ url: 'u', reason: 'no_text' }], outcome: 'no_text', alreadyImported: 0 }) : response(200, {})));
+     renderList();
+--- a/apps/frontend/src/components/autopost/autopost.tsx
++++ b/apps/frontend/src/components/autopost/autopost.tsx
+@@ -327,6 +327,12 @@
+       const created = run?.created?.length || 0;
+       if (created === 0 && !(run?.failed?.length) && run?.outcome === 'no_text') {
+         toaster.show(t('autopost_no_text', 'The new items had no text to use. Nothing was created.'), 'warning');
++      } else if (created === 0 && !(run?.failed?.length) && run?.alreadyImported > 0 && !rule?.lastDraftAt) {
++        // Patch 0141: no draft exists for this rule, so these items were set aside when it was saved (the feed was baselined), not drafted.
++        toaster.show(
++          t('autopost_baselined', 'The {{n}} items already in this feed were skipped when this source was saved, so no drafts were made from them. Nothing new is available yet.', { n: String(run.alreadyImported) }),
++          'success'
++        );
+       } else if (created === 0 && !(run?.failed?.length) && run?.alreadyImported > 0) {
+         toaster.show(
+           t('autopost_already_imported', 'All {{n}} items in this feed already became drafts. Nothing new was created.', { n: String(run.alreadyImported) }),
+@@ -471,7 +477,7 @@
+                     {t('autopost_generate_on_demand', 'Generate on demand')}
+                   </div>
+                   <div className="text-[12px] text-newTableText">
+-                    {r.lastUrl ? t('autopost_drafted', 'Drafted') : t('not_run_yet', 'Not run yet')}
++                    {r.lastDraftAt ? t('autopost_drafted', 'Drafted') : r.lastUrl ? t('autopost_no_drafts_yet', 'No drafts yet') : t('not_run_yet', 'Not run yet')}
+                   </div>
+                   <div className="flex justify-end gap-[8px]">
+                     <button
+--- a/apps/frontend/src/components/launches/calendar/card.spec.tsx
++++ b/apps/frontend/src/components/launches/calendar/card.spec.tsx
+@@ -560,6 +560,10 @@
+       );
+ 
+       expect(screen.getByTestId('creation-method-badge')).toBeTruthy();
++      // Patch 0141: the badge sits inside the card, not over its bottom edge (a negative offset pushed it out of the box).
++      const badgeBox = screen.getByTestId('creation-method-badge').parentElement!;
++      expect(badgeBox.className).toContain('absolute');
++      expect(badgeBox.className).not.toMatch(/(?:^|\s)(?:bottom|right)-\[-/);
+       fireEvent.click(screen.getByLabelText('Post actions'));
+       expect(screen.getByText('Edit tags')).toBeTruthy();
+       expect(screen.getByText('Duplicate as new post')).toBeTruthy();
+--- a/apps/frontend/src/components/launches/calendar/card.tsx
++++ b/apps/frontend/src/components/launches/calendar/card.tsx
+@@ -359,7 +359,7 @@
+         </div>
+       )}
+       {showCreationMethodBadge && (
+-        <div className="absolute bottom-[-4px] right-[-4px] z-10">
++        <div className="absolute bottom-[4px] right-[4px] z-10">
+           <CreationMethodBadge
+             creationMethod={post.creationMethod}
+             ringColor="var(--new-bgColor)"
+--- a/apps/frontend/src/components/launches/delete-post.modal.spec.tsx
++++ b/apps/frontend/src/components/launches/delete-post.modal.spec.tsx
+@@ -101,6 +101,19 @@
+     expect(mockFetch).toHaveBeenCalledTimes(1);
+   });
+ 
++  it('patch 0141: a post link that looks invalid is explained specifically, not as "unavailable for this channel version"', async () => {
++    const reason = 'The saved link to this post on Bluesky looks invalid, so SmartSocial will not try to delete it there. You can still remove the post from SmartSocial only.';
++    mockFetch.mockResolvedValue(response(preview({
++      canDelete: false,
++      channels: [channel({ providerIdentifier: 'bluesky', supported: false, reasonCode: 'native_remote_id_invalid', reason })],
++    })));
++    renderModal();
++
++    expect(await screen.findByText(reason)).toBeTruthy();
++    expect(screen.queryByText('Platform deletion is unavailable for this channel version')).toBeNull();
++    expect(screen.getByRole('button', { name: 'Remove from SmartSocial only' })).toBeTruthy();
++  });
++
+   it('explains legacy LinkedIn comments that cannot be deleted from here', async () => {
+     mockFetch.mockResolvedValue(response(preview({
+       canDelete: false,
+--- a/apps/frontend/src/components/launches/delete-post.modal.tsx
++++ b/apps/frontend/src/components/launches/delete-post.modal.tsx
+@@ -18,7 +18,7 @@
+   releaseCount: number;
+   supported: boolean;
+   reason?: string;
+-  reasonCode?: 'no_releases' | 'missing_release_id' | 'recurring_series' | 'unsupported_provider' | 'native_delete_requires_approval' | 'muapi_no_remote_delete' | 'legacy_comment_id';
++  reasonCode?: 'no_releases' | 'missing_release_id' | 'recurring_series' | 'unsupported_provider' | 'native_delete_requires_approval' | 'muapi_no_remote_delete' | 'native_remote_id_invalid' | 'legacy_comment_id';
+   /** Set by the server only when ONE published post of this channel can be deleted from its network with the approved action (patch 0073). */
+   nativeDelete?: { postId: string; providerLabel: string };
+ };
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts
+@@ -72,6 +72,22 @@
+     expect(await runNativeDeleteNow({ fetch, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1')).toMatchObject({ state: 'failed', uncertain: true });
+   });
+ 
++  it('patch 0141: remote_id_invalid is explained in plain words, whatever the server wording, and SmartSocial-only removal is named', () => {
++    for (const server of [undefined, 'The stored id of this post is not an id this network issues, so it will not be used.']) {
++      const m = nativeDeleteMessage('remote_id_invalid', server, 'Bluesky');
++      expect(m).toBe('The saved link to this post on Bluesky looks invalid, so SmartSocial will not try to delete it there. Nothing was deleted. You can still remove the post from SmartSocial only.');
++    }
++  });
++
++  it('patch 0141: a preview refused with remote_id_invalid reaches the person as that message and sends nothing to the host', async () => {
++    const fetch = vi.fn(async () => ({ ok: false, status: 422, json: async () => ({ code: 'remote_id_invalid', message: 'The stored id of this post is not an id this network issues, so it will not be used.' }) }) as any);
++    const ask = vi.fn();
++    const out = await runNativeDeleteNow({ fetch, ask }, 'p1', 'Bluesky');
++    expect(out).toMatchObject({ state: 'failed', code: 'remote_id_invalid', uncertain: false });
++    expect((out as any).message).toMatch(/looks invalid/);
++    expect(ask).not.toHaveBeenCalled();
++  });
++
+   it('messages never claim a deletion', () => {
+     for (const c of ['no-host', 'timeout', 'busy', 'action-unavailable', 'rate-limited', 'REMOTE_DELETE_UNSUPPORTED', 'x']) {
+       expect(nativeDeleteMessage(c, undefined, 'Telegram').replace(/Nothing was deleted|was not deleted/g, '')).not.toMatch(/\bdeleted\b/i);
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-delete.ts
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-delete.ts
+@@ -41,6 +41,8 @@
+       return `This SmartVideo page is out of date. Reload SmartVideo and try again. Nothing was deleted on ${label}.`;
+     case 'rate-limited':
+       return `Too many approval requests. Wait a minute and try again. Nothing was deleted on ${label}.`;
++    case 'remote_id_invalid':
++      return `The saved link to this post on ${label} looks invalid, so SmartSocial will not try to delete it there. Nothing was deleted. You can still remove the post from SmartSocial only.`;
+     case 'REMOTE_DELETE_UNSUPPORTED':
+       return serverMessage || `Deleting from ${label} is not available in SmartSocial. Delete the post on ${label}, then remove it here.`;
+     case 'delete_outcome_uncertain':
+--- a/apps/frontend/src/components/webhooks/webhooks.test-ping.spec.tsx
++++ b/apps/frontend/src/components/webhooks/webhooks.test-ping.spec.tsx
+@@ -112,3 +112,34 @@
+     expect(screen.queryByText(/Webhook responded with status/)).toBeNull();
+   });
+ });
++
++describe('patch 0141: Test Webhook says why it is unavailable instead of staying disabled with no explanation', () => {
++  const openAddForm = async () => {
++    render(<Webhooks />, { wrapper });
++    fireEvent.click(await screen.findByRole('button', { name: 'Add webhook' }));
++    await waitFor(() => expect(mocks.openModal).toHaveBeenCalled());
++    const { children } = mocks.openModal.mock.calls[0][0];
++    render(<>{children}</>, { wrapper });
++  };
++
++  it('a new, unsaved webhook: the button is disabled and the form says to save it first (the test is sent to the SAVED address)', async () => {
++    await openAddForm();
++    const button = screen.getByRole('button', { name: 'Test Webhook' }) as HTMLButtonElement;
++    expect(button.disabled).toBe(true);
++    expect(screen.getByTestId('webhook-test-needs-save').textContent).toBe('Save the webhook first: a test is sent to the saved address.');
++    expect(mocks.fetchFn.mock.calls.some(([u]) => String(u).startsWith('/webhooks/test-ping'))).toBe(false);
++  });
++
++  it('a saved webhook with an unchanged address: enabled, no note', async () => {
++    await openEditForm();
++    expect((screen.getByRole('button', { name: 'Test Webhook' }) as HTMLButtonElement).disabled).toBe(false);
++    expect(screen.queryByTestId('webhook-test-needs-save')).toBeNull();
++  });
++
++  it('a saved webhook whose address was edited: the note says the test uses the saved address', async () => {
++    await openEditForm();
++    const input = screen.getByDisplayValue('https://example.test/hook');
++    fireEvent.change(input, { target: { value: 'https://example.test/other' } });
++    expect(await screen.findByTestId('webhook-test-needs-save')).toBeTruthy();
++  });
++});
+--- a/apps/frontend/src/components/webhooks/webhooks.tsx
++++ b/apps/frontend/src/components/webhooks/webhooks.tsx
+@@ -220,10 +220,16 @@
+ 
+           <div className="flex gap-[10px] mt-[24px]">
+             <Button type="submit">{t('save', 'Save')}</Button>
+-            <Button type="button" secondary onClick={testWebhook} disabled={!data?.id}>
++            <Button type="button" secondary onClick={testWebhook} disabled={!data?.id || !url || testing}>
+               {testing ? t('testing', 'Testing...') : t('test_webhook', 'Test Webhook')}
+             </Button>
+           </div>
++          {/* Patch 0141: a test is sent to the SAVED address (POST /webhooks/test-ping/:id); there is no route that tests an unsaved URL. */}
++          {(!data?.id || (data?.url && url !== data.url)) && (
++            <div className="mt-[8px] text-[12px] text-newTableText" data-testid="webhook-test-needs-save">
++              {t('webhook_test_needs_save', 'Save the webhook first: a test is sent to the saved address.')}
++            </div>
++          )}
+ 
+           {testResult && (
+             <div className={clsx('mt-[12px] p-[12px] rounded-[4px] text-[13px]', testResult.success ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-dangerText')}>
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.repository.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.repository.ts
+@@ -5,7 +5,7 @@
+ 
+ @Injectable()
+ export class AutopostRepository {
+-  constructor(private _autoPost: PrismaRepository<'autoPost'>) {}
++  constructor(private _autoPost: PrismaRepository<'autoPost' | 'post'>) {}
+ 
+   getTotal(orgId: string) {
+     return this._autoPost.model.autoPost.count({
+@@ -25,6 +25,23 @@
+     });
+   }
+ 
++  /**
++   * Patch 0141: a rule's `lastUrl` is also written when the rule is saved (the feed is baselined with "sync current last post = No"), so
++   * on its own it does not show that a draft exists. A draft exists when a live AUTOPOST post of this organization carries that item link.
++   */
++  findAutopostDraftAt(orgId: string, lastUrl: string) {
++    return this._autoPost.model.post.findFirst({
++      where: {
++        organizationId: orgId,
++        deletedAt: null,
++        creationMethod: 'AUTOPOST',
++        content: { contains: lastUrl },
++      },
++      orderBy: { createdAt: 'desc' },
++      select: { createdAt: true },
++    });
++  }
++
+   deleteAutopost(orgId: string, id: string) {
+     return this._autoPost.model.autoPost.update({
+       where: {
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.spec.ts
+@@ -412,3 +412,23 @@
+     expect(parseStringMock).not.toHaveBeenCalled();
+   });
+ });
++
++describe('patch 0141: getAutopostsWithDrafts', () => {
++  it('marks a rule with lastDraftAt only when a live AUTOPOST post carries its feed mark (a saved baseline alone is not a draft)', async () => {
++    const r: any = repo;
++    r.getAutoposts.mockResolvedValue([
++      { id: 'a', lastUrl: 'https://x.test/1' },
++      { id: 'b', lastUrl: 'https://x.test/2' },
++      { id: 'c', lastUrl: '' },
++    ]);
++    r.findAutopostDraftAt = vi.fn(async (_org: string, url: string) => (url.endsWith('/2') ? { createdAt: new Date('2026-01-02T00:00:00Z') } : null));
++    const out = await service.getAutopostsWithDrafts('org-1');
++    expect(out.map((r: any) => [r.id, r.lastDraftAt])).toEqual([
++      ['a', null],
++      ['b', new Date('2026-01-02T00:00:00Z')],
++      ['c', null],
++    ]);
++    expect(r.findAutopostDraftAt).toHaveBeenCalledTimes(2);
++    expect(r.findAutopostDraftAt).toHaveBeenCalledWith('org-1', 'https://x.test/1');
++  });
++});
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts
+@@ -111,6 +111,17 @@
+     return this._autopostsRepository.getAutoposts(orgId);
+   }
+ 
++  /** Patch 0141: the rules for the Autopost list, each with `lastDraftAt` (null until a draft of the rule exists). */
++  async getAutopostsWithDrafts(orgId: string) {
++    const rules = await this.getAutoposts(orgId);
++    return Promise.all(
++      rules.map(async (rule) => {
++        const draft = rule.lastUrl ? await this._autopostsRepository.findAutopostDraftAt(orgId, rule.lastUrl) : null;
++        return { ...rule, lastDraftAt: draft?.createdAt ?? null };
++      })
++    );
++  }
++
+   async createAutopost(orgId: string, body: AutopostDto, id?: string) {
+     // `active` is never stored as true and `addPicture` / `onSlot` have no effect: a source is only read when the customer clicks.
+     return this._autopostsRepository.createAutopost(
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts
+@@ -59,6 +59,19 @@
+     expect(thread.channels[0].nativeDelete).toBeUndefined();    await expect(preview([post('mastodon', { creationMethod: 'IMPORT' })])).rejects.toThrow(/read-only/);
+   });
+ 
++  it('patch 0141: a stored post id the network would never issue gets its own reason code and a plain message, not the generic unavailable text', async () => {
++    const r = await preview([post('bluesky', { releaseId: '12345' })]);
++    const channel = r.channels[0];
++    expect(channel.nativeDelete).toBeUndefined();
++    expect(channel).toMatchObject({ supported: false, reasonCode: 'native_remote_id_invalid' });
++    expect(channel.reason).toMatch(/looks invalid/);
++    expect(channel.reason).toMatch(/remove the post from SmartSocial only/);
++    expect(channel.reason).not.toMatch(/Platform deletion is unavailable for this channel version/);
++    // other blocked native posts keep their wording and code
++    const thread = await preview([post('mastodon'), post('mastodon', { id: 'post-2', parentPostId: 'post-1', releaseId: '110123456789012346' })]);
++    expect(thread.channels[0]).toMatchObject({ reasonCode: 'unsupported_provider' });
++  });
++
+   it('is per channel: one approval per post, so two channels each carry their own post id', async () => {
+     const r = await preview([post('mastodon'), post('bluesky', { id: 'post-2', integrationId: 'integration-2', integration: integration('bluesky', 'integration-2'), releaseId: 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3kpublishedaa' })]);
+     expect(r.channels.map((c) => c.nativeDelete?.postId).sort()).toEqual(['post-1', 'post-2']);
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts
+@@ -45,6 +45,7 @@
+   | 'unsupported_provider'
+   | 'native_delete_requires_approval'
+   | 'muapi_no_remote_delete'
++  | 'native_remote_id_invalid'
+   | 'legacy_comment_id';
+ 
+ export type RemoteDeletionChannel = {
+@@ -364,6 +365,8 @@
+         !recurring &&
+         !legacyComment &&
+         (releases.length === 0 || !!provider?.deletePost);
++      // Patch 0141: a saved post id this network would never issue gets its own code, so the dialog says that instead of the generic text.
++      const nativeIdInvalid = nativeTarget?.ok === false && nativeTarget.code === 'remote_id_invalid';
+       const reasonCode: RemoteDeletionReasonCode | undefined = supported
+         ? undefined
+         : muapiRemoteDeleteBlocked
+@@ -371,6 +374,8 @@
+           : nativeRemoteDeleteBlocked
+           ? nativeDelete
+             ? 'native_delete_requires_approval'
++            : nativeIdInvalid
++            ? 'native_remote_id_invalid'
+             : 'unsupported_provider'
+           : recurring
+           ? 'recurring_series'
+@@ -398,6 +403,8 @@
+           : nativeRemoteDeleteBlocked
+             ? nativeDelete
+               ? `Deleting from ${nativeDelete.providerLabel} needs your approval for this one post. Use "Delete from ${nativeDelete.providerLabel}", or remove it from SmartSocial only.`
++              : nativeIdInvalid
++              ? `The saved link to this post on ${classificationOf(integration.providerIdentifier)?.label ?? 'the network'} looks invalid, so SmartSocial will not try to delete it there. You can still remove the post from SmartSocial only.`
+               : integration.providerIdentifier === 'telegram'
+               ? 'Deleting from Telegram is not available in SmartVideo. Delete the message in Telegram, then remove it here.'
+               : `Deleting from ${classificationOf(integration.providerIdentifier)?.label ?? 'this channel'} is not available in SmartVideo. Delete the post on ${classificationOf(integration.providerIdentifier)?.label ?? 'the network'}, then remove it here.`
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts
+@@ -37,13 +37,22 @@
+     expect(r.canDelete).toBe(false);
+     expect(r.channels[0]).toMatchObject({ providerIdentifier: id, supported: false, releaseCount: 1 });
+     // Patch 0073: a Bluesky post with a well formed stored id is offered the separate, approved "Delete from Bluesky" (the group delete below
+-    // stays closed). Every other row here has an id of the wrong shape for its provider, so it keeps the "not available" wording.
++    // stays closed). Every other row here has an id of the wrong shape for its provider (see patch 0141 below).
+     if (id === 'bluesky') {
+       expect(r.channels[0]).toMatchObject({ reasonCode: 'native_delete_requires_approval', nativeDelete: { postId: 'post-1', providerLabel: 'Bluesky' } });
+       expect(r.channels[0].reason).toMatch(/needs your approval/i);
+     } else {
+       expect(r.channels[0].nativeDelete).toBeUndefined();
+-      expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++      // Patch 0141: the wrong-shape stored id gets its own reason code and a plain message instead of the generic "not available" wording.
++      // Providers with no delete method at all (matrix, discourse, devto, hashnode, medium, line) keep the "not available" wording.
++      if (r.channels[0].reasonCode === 'native_remote_id_invalid') {
++        expect(r.channels[0].reason).toMatch(/looks invalid/i);
++        expect(r.channels[0].reason).toMatch(/SmartSocial only/);
++      } else {
++        expect(r.channels[0].reasonCode).toBe('unsupported_provider');
++        expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++      }
++      if (['telegram', 'mastodon', 'gotosocial'].includes(id)) expect(r.channels[0].reasonCode).toBe('native_remote_id_invalid');
+     }
+     expect(r.channels[0].reason).toContain(id === 'telegram' ? 'Telegram' : PROVIDER_CLASSIFICATION.find((e) => e.id === id)!.label);
+   });
+--- a/libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.native-reply.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.native-reply.spec.ts
+@@ -142,3 +142,27 @@
+     expect(svc.canLikeComments(row('discord'))).toBe(true);
+   });
+ });
++
++describe('patch 0141: the refusal names where an approved reply works', () => {
++  const message = async (p: Promise<unknown>) => p.then(() => '', (e: any) => String(e?.getResponse?.()?.message ?? e?.message));
++
++  it('a reply on a native channel outside the approved context still answers 403 native_reply_needs_approval, and says to open the post and reply in its comments', async () => {
++    const { svc, provider } = build('bluesky');
++    const call = svc.replyToComment('org-1', 'u1', 'p1', 'c1', 'hello');
++    expect(await status(call)).toBe(403);
++    const text = await message(svc.replyToComment('org-1', 'u1', 'p1', 'c1', 'hello'));
++    expect(text).toMatch(/open the post/i);
++    expect(text).toMatch(/approve/i);
++    expect(text).not.toMatch(/from the comments inbox/i);
++    expect(await code(svc.replyToComment('org-1', 'u1', 'p1', 'c1', 'hello'))).toBe('native_reply_needs_approval');
++    expect(provider.replyToComment).not.toHaveBeenCalled();
++  });
++
++  it('a like outside the approved context is refused (403) with the same pointer', async () => {
++    const { svc, provider } = build('mastodon');
++    const text = await message(svc.likeComment('org-1', 'u1', 'p1', 'c1', true));
++    expect(text).not.toMatch(/from the comments inbox/i);
++    expect(text).toMatch(/open the post/i);
++    expect(provider.likeComment).not.toHaveBeenCalled();
++  });
++});
+--- a/libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.service.ts
+@@ -856,8 +856,8 @@
+       code: 'native_reply_needs_approval',
+       message:
+         kind === 'post'
+-          ? 'Adding a comment to a post on this channel is not available here. Reply to a single comment from the comments inbox: SmartVideo asks you to approve it first.'
+-          : 'Replies on this channel need your approval in SmartVideo before they are sent. Reply to the comment from the comments inbox and approve it.',
++          ? 'Adding a comment to a post on this channel is not available here. Open the post and reply to a single comment in its comments: SmartVideo asks you to approve it first.'
++          : 'Replies on this channel need your approval in SmartVideo before they are sent. Open the post and reply to the comment in its comments, where you can approve it.',
+     });
+   }
+ 
+@@ -1014,7 +1014,7 @@
+         throw new ForbiddenException({
+           code: 'native_like_unavailable',
+           message: providerSupportsAction(post.integration.providerIdentifier, 'like')
+-            ? 'Liking comments on this channel needs your approval in SmartVideo first. Like the comment from the comments inbox and approve it.'
++            ? 'Liking comments on this channel needs your approval in SmartVideo first. Open the post and like the comment in its comments, where you can approve it.'
+             : 'This channel does not support liking comments.',
+         });
+       }
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9660,6 +9660,9 @@
+   "autopost_last_draft": "آخر مسودة",
+   "autopost_generate_on_demand": "إنشاء عند الطلب",
+   "autopost_drafted": "تمت كتابة المسودة",
++  "autopost_no_drafts_yet": "لا توجد مسودات بعد",
++  "autopost_baselined": "تم تخطي العناصر الـ {{n}} الموجودة في هذا الخلاصة عند حفظ هذا المصدر، لذلك لم تُنشأ منها مسودات. لا يوجد جديد حتى الآن.",
++  "webhook_test_needs_save": "احفظ الويب هوك أولاً: يُرسل الاختبار إلى العنوان المحفوظ.",
+   "autopost_generating": "جارٍ الإنشاء...",
+   "autopost_generate_drafts_now": "إنشاء المسودات الآن",
+   "autopost_test": "اختبار",
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "Letzter Entwurf",
+   "autopost_generate_on_demand": "Auf Abruf erstellen",
+   "autopost_drafted": "Als Entwurf erstellt",
++  "autopost_no_drafts_yet": "Noch keine Entwürfe",
++  "autopost_baselined": "Die {{n}} Einträge, die beim Speichern dieser Quelle bereits im Feed waren, wurden übersprungen, daher wurden daraus keine Entwürfe erstellt. Es ist noch nichts Neues verfügbar.",
++  "webhook_test_needs_save": "Speichere den Webhook zuerst: Ein Test wird an die gespeicherte Adresse gesendet.",
+   "autopost_generating": "Wird erstellt...",
+   "autopost_generate_drafts_now": "Entwürfe jetzt erstellen",
+   "autopost_test": "Test",
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "Last draft",
+   "autopost_generate_on_demand": "Generate on demand",
+   "autopost_drafted": "Drafted",
++  "autopost_no_drafts_yet": "No drafts yet",
++  "autopost_baselined": "The {{n}} items already in this feed were skipped when this source was saved, so no drafts were made from them. Nothing new is available yet.",
++  "webhook_test_needs_save": "Save the webhook first: a test is sent to the saved address.",
+   "autopost_generating": "Generating...",
+   "autopost_generate_drafts_now": "Generate drafts now",
+   "autopost_test": "Test",
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9324,6 +9324,9 @@
+   "autopost_last_draft": "Último borrador",
+   "autopost_generate_on_demand": "Generar bajo demanda",
+   "autopost_drafted": "Redactado",
++  "autopost_no_drafts_yet": "Aún no hay borradores",
++  "autopost_baselined": "Los {{n}} elementos que ya estaban en este feed se omitieron al guardar esta fuente, así que no se crearon borradores a partir de ellos. Todavía no hay nada nuevo disponible.",
++  "webhook_test_needs_save": "Guarda primero el webhook: la prueba se envía a la dirección guardada.",
+   "autopost_generating": "Generando...",
+   "autopost_generate_drafts_now": "Generar borradores ahora",
+   "autopost_test": "Probar",
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9324,6 +9324,9 @@
+   "autopost_last_draft": "Dernier brouillon",
+   "autopost_generate_on_demand": "Générer à la demande",
+   "autopost_drafted": "Brouillon créé",
++  "autopost_no_drafts_yet": "Aucun brouillon pour le moment",
++  "autopost_baselined": "Les {{n}} éléments déjà présents dans ce flux ont été ignorés à l’enregistrement de cette source, donc aucun brouillon n’en a été créé. Rien de nouveau n’est disponible pour le moment.",
++  "webhook_test_needs_save": "Enregistre d’abord le webhook : un test est envoyé à l’adresse enregistrée.",
+   "autopost_generating": "Génération...",
+   "autopost_generate_drafts_now": "Générer les brouillons maintenant",
+   "autopost_test": "Tester",
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "Draf terakhir",
+   "autopost_generate_on_demand": "Buat sesuai permintaan",
+   "autopost_drafted": "Dijadikan draf",
++  "autopost_no_drafts_yet": "Belum ada draf",
++  "autopost_baselined": "{{n}} item yang sudah ada di feed ini dilewati saat sumber ini disimpan, jadi tidak ada draf yang dibuat dari item tersebut. Belum ada yang baru.",
++  "webhook_test_needs_save": "Simpan webhook terlebih dahulu: pengujian dikirim ke alamat yang tersimpan.",
+   "autopost_generating": "Membuat...",
+   "autopost_generate_drafts_now": "Buat draf sekarang",
+   "autopost_test": "Uji",
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9324,6 +9324,9 @@
+   "autopost_last_draft": "Ultima bozza",
+   "autopost_generate_on_demand": "Genera su richiesta",
+   "autopost_drafted": "In bozza",
++  "autopost_no_drafts_yet": "Ancora nessuna bozza",
++  "autopost_baselined": "I {{n}} elementi già presenti in questo feed sono stati saltati al salvataggio di questa fonte, quindi non ne sono state create bozze. Per ora non c’è nulla di nuovo.",
++  "webhook_test_needs_save": "Salva prima il webhook: il test viene inviato all’indirizzo salvato.",
+   "autopost_generating": "Generazione in corso...",
+   "autopost_generate_drafts_now": "Genera bozze ora",
+   "autopost_test": "Prova",
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "最後の下書き",
+   "autopost_generate_on_demand": "オンデマンドで生成",
+   "autopost_drafted": "下書き済み",
++  "autopost_no_drafts_yet": "下書きはまだありません",
++  "autopost_baselined": "このフィードに既にあった {{n}} 件の項目は、このソースの保存時にスキップされたため、下書きは作成されていません。新しい項目はまだありません。",
++  "webhook_test_needs_save": "先にウェブフックを保存してください。テストは保存済みのアドレスに送信されます。",
+   "autopost_generating": "生成中...",
+   "autopost_generate_drafts_now": "今すぐ下書きを生成",
+   "autopost_test": "テスト",
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "마지막 초안",
+   "autopost_generate_on_demand": "요청 시 생성",
+   "autopost_drafted": "초안 작성됨",
++  "autopost_no_drafts_yet": "아직 초안이 없습니다",
++  "autopost_baselined": "이 피드에 이미 있던 {{n}}개 항목은 이 소스를 저장할 때 건너뛰었으므로 초안이 만들어지지 않았습니다. 아직 새로운 항목이 없습니다.",
++  "webhook_test_needs_save": "먼저 웹훅을 저장하세요. 테스트는 저장된 주소로 전송됩니다.",
+   "autopost_generating": "생성 중...",
+   "autopost_generate_drafts_now": "지금 초안 생성",
+   "autopost_test": "테스트",
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "Laatste concept",
+   "autopost_generate_on_demand": "Op aanvraag genereren",
+   "autopost_drafted": "Als concept opgesteld",
++  "autopost_no_drafts_yet": "Nog geen concepten",
++  "autopost_baselined": "De {{n}} items die al in deze feed stonden, zijn overgeslagen toen deze bron werd opgeslagen, dus daarvan zijn geen concepten gemaakt. Er is nog niets nieuws beschikbaar.",
++  "webhook_test_needs_save": "Sla de webhook eerst op: een test wordt naar het opgeslagen adres gestuurd.",
+   "autopost_generating": "Genereren...",
+   "autopost_generate_drafts_now": "Concepten nu genereren",
+   "autopost_test": "Testen",
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9496,6 +9496,9 @@
+   "autopost_last_draft": "Ostatnia wersja robocza",
+   "autopost_generate_on_demand": "Generuj na żądanie",
+   "autopost_drafted": "Utworzono wersję roboczą",
++  "autopost_no_drafts_yet": "Brak szkiców",
++  "autopost_baselined": "{{n}} elementów, które już były w tym kanale, pominięto podczas zapisywania tego źródła, więc nie utworzono z nich szkiców. Na razie nie ma nic nowego.",
++  "webhook_test_needs_save": "Najpierw zapisz webhook: test jest wysyłany na zapisany adres.",
+   "autopost_generating": "Generowanie...",
+   "autopost_generate_drafts_now": "Generuj wersje robocze teraz",
+   "autopost_test": "Test",
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9324,6 +9324,9 @@
+   "autopost_last_draft": "Último rascunho",
+   "autopost_generate_on_demand": "Gerar sob demanda",
+   "autopost_drafted": "Em rascunho",
++  "autopost_no_drafts_yet": "Ainda não há rascunhos",
++  "autopost_baselined": "Os {{n}} itens que já estavam neste feed foram ignorados quando esta fonte foi salva, então nenhum rascunho foi criado a partir deles. Ainda não há nada novo.",
++  "webhook_test_needs_save": "Salve o webhook primeiro: o teste é enviado para o endereço salvo.",
+   "autopost_generating": "Gerando...",
+   "autopost_generate_drafts_now": "Gerar rascunhos agora",
+   "autopost_test": "Testar",
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9488,6 +9488,9 @@
+   "autopost_last_draft": "Последний черновик",
+   "autopost_generate_on_demand": "Создать по требованию",
+   "autopost_drafted": "Черновик создан",
++  "autopost_no_drafts_yet": "Черновиков пока нет",
++  "autopost_baselined": "{{n}} элементов, которые уже были в этой ленте, пропущены при сохранении источника, поэтому черновики из них не созданы. Новых элементов пока нет.",
++  "webhook_test_needs_save": "Сначала сохраните вебхук: тест отправляется на сохранённый адрес.",
+   "autopost_generating": "Создание...",
+   "autopost_generate_drafts_now": "Создать черновики сейчас",
+   "autopost_test": "Тест",
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "Son taslak",
+   "autopost_generate_on_demand": "İsteğe bağlı oluştur",
+   "autopost_drafted": "Taslak oluşturuldu",
++  "autopost_no_drafts_yet": "Henüz taslak yok",
++  "autopost_baselined": "Bu akışta zaten bulunan {{n}} öğe, bu kaynak kaydedilirken atlandı; bu yüzden bunlardan taslak oluşturulmadı. Henüz yeni bir şey yok.",
++  "webhook_test_needs_save": "Önce webhook'u kaydet: test, kaydedilen adrese gönderilir.",
+   "autopost_generating": "Oluşturuluyor...",
+   "autopost_generate_drafts_now": "Taslakları şimdi oluştur",
+   "autopost_test": "Test",
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "Bản nháp gần nhất",
+   "autopost_generate_on_demand": "Tạo theo yêu cầu",
+   "autopost_drafted": "Đã tạo bản nháp",
++  "autopost_no_drafts_yet": "Chưa có bản nháp",
++  "autopost_baselined": "{{n}} mục đã có sẵn trong nguồn cấp này đã bị bỏ qua khi lưu nguồn, nên không có bản nháp nào được tạo từ chúng. Hiện chưa có gì mới.",
++  "webhook_test_needs_save": "Hãy lưu webhook trước: bản kiểm tra được gửi đến địa chỉ đã lưu.",
+   "autopost_generating": "Đang tạo...",
+   "autopost_generate_drafts_now": "Tạo bản nháp ngay",
+   "autopost_test": "Kiểm tra",
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9316,6 +9316,9 @@
+   "autopost_last_draft": "最近的草稿",
+   "autopost_generate_on_demand": "按需生成",
+   "autopost_drafted": "已起草",
++  "autopost_no_drafts_yet": "还没有草稿",
++  "autopost_baselined": "此订阅源中已有的 {{n}} 项在保存该来源时已被跳过，因此没有据此创建草稿。目前没有新内容。",
++  "webhook_test_needs_save": "请先保存 Webhook：测试会发送到已保存的地址。",
+   "autopost_generating": "正在生成...",
+   "autopost_generate_drafts_now": "立即生成草稿",
+   "autopost_test": "测试",
