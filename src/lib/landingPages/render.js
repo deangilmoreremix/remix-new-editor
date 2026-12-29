@@ -62,7 +62,7 @@ function mark(doc, { imageUrl, name, className }) {
  *   preview   true in the studio (no events, form submit is a no-op message)
  * @returns {{ root: HTMLElement, video: HTMLVideoElement, destroy(): void }}
  */
-export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = false, playerParams = null, doc = globalThis.document }) {
+export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = false, playerParams = null, playerSearch, doc = globalThis.document }) {
   const config = sanitizeConfig(page?.config);
   const tpl = getTemplate(config.template);
   const theme = config.theme;
@@ -157,7 +157,7 @@ export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = 
   const frame = h(doc, 'div', 'vp-frame');
   const video = h(doc, 'video', 'vp-video');
   // A Video Outreach campaign plays its personal player (each contact's greeting) in the frame.
-  const outreachSrc = preview ? null : outreachPlayerSrc(page?.video_url, undefined, undefined, playerParams || {});
+  const outreachSrc = preview ? null : outreachPlayerSrc(page?.video_url, playerSearch, undefined, playerParams || {});
   const customPlayer = tpl.customPlayer && !outreachSrc;
   video.controls = !customPlayer;
   video.playsInline = true;

@@ -502,7 +502,7 @@ export async function fetchContactPage(pageId, contactId, opts = {}) {
   if (viaServer.reachable) {
     if (!viaServer.ok) return empty;
     const v = viaServer.body.variant;
-    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null };
+    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null, ...(viaServer.body.held === true ? { held: true } : {}) };
   }
   if (!url || !key) return empty;
   try {

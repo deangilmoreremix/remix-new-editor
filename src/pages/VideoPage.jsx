@@ -87,16 +87,17 @@ export async function mountVideoPage(container, id, deps = {}) {
   const contactId = rawContact && CONTACT_ID_RE.test(rawContact) ? rawContact : null;
   const fromUrl = tokensFromQuery(globalThis.location?.search || '');
   // The contact's tokens and its approved variant (server `contact` action: allow-listed fields only, never other contacts' data).
-  let contactVariant = null; let fromContact = {};
+  let contactVariant = null; let fromContact = {}; let linkHeld = false;
   // `?preview=1` on a personal link (opened from the Outreach review table) is decided by the page server, never by the address: the owner check comes FIRST so a held link's
   // own variant can be read for the owner (the contact read then carries the owner's sign-in); anyone else is read exactly like any visitor.
   const wantsPreview = !!contactId && params.get('preview') === '1';
   const previewOwner = wantsPreview ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false;
   if (contactId) {
     if (deps.fetchTokens) fromContact = await deps.fetchTokens(page.id, contactId);
-    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId, ...(previewOwner ? [{ preview: true }] : [])); fromContact = r.tokens; contactVariant = r.variant; }
+    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId, ...(previewOwner ? [{ preview: true }] : [])); fromContact = r.tokens; contactVariant = r.variant; linkHeld = r.held === true; }
   }
-  const tokens = { ...fromUrl, ...fromContact };
+  // A turned-off link (the server says so) shows the generic page: the name, company and background carried in its own address are ignored too.
+  const tokens = linkHeld ? { ...fromContact } : { ...fromUrl, ...fromContact };
 
   // The tab title never shows a raw {{token}}: it is filled from this link's own values (or the fallback), else left out.
   document.title = fillTokens(page.title || '', tokens).replace(/\{\{|\}\}/g, '') || 'Video';
@@ -207,7 +208,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers, ...(previewing ? { playerParams: { consent: 'off', preview: '1' } } : {}) });
+  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers, ...(previewing ? { playerParams: { consent: 'off', preview: '1' } } : {}), ...(linkHeld ? { playerSearch: `?c=${contactId}` } : {}) });
 
   container.replaceChildren(view.root);
   track('view');

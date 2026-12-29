@@ -115,4 +115,14 @@ describe('owner preview of a held link, and the embedded player', () => {
     const v = new URL(vis.root.querySelector('iframe').src);
     expect(v.searchParams.get('consent')).toBeNull(); expect(v.searchParams.get('preview')).toBeNull();
   });
+  it('a turned-off (held) link ignores the name, company and website background in its address, on the page and in the embedded player', async () => {
+    go('?c=ann12345&firstName=Ann&firstname=Ann&company=Acme&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fa.jpg');
+    const held = await mountWith({ fetchContactPage: vi.fn(async () => ({ tokens: {}, variant: null, held: true })) });
+    expect(held.root.textContent).not.toContain('Ann');
+    const u = new URL(held.root.querySelector('iframe').src);
+    for (const k of ['firstName', 'company', 'websiteShotUrl']) expect(u.searchParams.get(k), k).toBeNull();
+    expect(u.searchParams.get('c')).toBe('ann12345');
+    const live = await mountWith({ fetchContactPage: vi.fn(async () => ({ tokens: { firstname: 'Ann' }, variant: null })) });
+    expect(new URL(live.root.querySelector('iframe').src).searchParams.get('firstName')).toBe('Ann');
+  });
 });

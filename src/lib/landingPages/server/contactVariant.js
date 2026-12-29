@@ -79,3 +79,17 @@ export async function resolvePublicContact(db, pageId, contactId, { ownerPreview
     return empty;
   }
 }
+
+/**
+ * Is this contact's personal link switched off on a live page? Only that fact is returned (never a field): the page then ignores the name, company and background carried in
+ * its own address, so a link that was taken back shows the generic page. Never throws; anything else (unknown contact, page not live, bad ids) is false.
+ */
+export async function isContactHeld(db, pageId, contactId) {
+  try {
+    if (!validPageId(pageId) || typeof contactId !== 'string' || !CONTACT_ID_RE.test(contactId)) return false;
+    const page = await getPublishedPage(db, pageId);
+    if (!page || !isLiveNow(page)) return false;
+    const { data } = await db.from('landing_page_contacts').select('fields').eq('id', contactId).eq('page_id', page.id).maybeSingle();
+    return data?.fields?.linkRevoked === true;
+  } catch { return false; }
+}

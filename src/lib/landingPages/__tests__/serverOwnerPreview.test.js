@@ -33,11 +33,11 @@ describe('contact action: owner preview of a held personal link', () => {
   });
   it('without preview:true even the owner gets the public answer (generic page)', async () => {
     globalThis.ownerPreviewDb = await heldDb();
-    expect(body(await call({ action: 'contact', pageId: PID, contactId: CID }, 'tok_a'))).toEqual(EMPTY);
+    expect(body(await call({ action: 'contact', pageId: PID, contactId: CID }, 'tok_a'))).toEqual({ ...EMPTY, held: true });
   });
   it('anonymous, another signed-in user, and a forged or unverifiable token still get the generic page', async () => {
     globalThis.ownerPreviewDb = await heldDb();
-    for (const tok of [undefined, 'tok_b', 'forged.jwt.value']) expect(body(await call({ action: 'contact', pageId: PID, contactId: CID, preview: true }, tok)), String(tok)).toEqual(EMPTY);
+    for (const tok of [undefined, 'tok_b', 'forged.jwt.value']) expect(body(await call({ action: 'contact', pageId: PID, contactId: CID, preview: true }, tok)), String(tok)).toEqual({ ...EMPTY, held: true });
   });
   it('the owner cannot read another page\u2019s contact through their own page id, and an unpublished page gives nothing', async () => {
     const db = await heldDb(); globalThis.ownerPreviewDb = db;
@@ -47,7 +47,18 @@ describe('contact action: owner preview of a held personal link', () => {
   });
   it('handle() with no verified user ignores preview', async () => {
     const db = await heldDb();
-    expect(body(await handle({ action: 'contact', pageId: PID, contactId: CID, preview: true }, { db, userId: null }))).toEqual(EMPTY);
+    expect(body(await handle({ action: 'contact', pageId: PID, contactId: CID, preview: true }, { db, userId: null }))).toEqual({ ...EMPTY, held: true });
+  });
+});
+
+describe('contact action: a turned-off link says so (so the page ignores the personalization in its address)', () => {
+  it('held:true is added only for a revoked link answered to the public; a live link and the owner preview do not carry it', async () => {
+    globalThis.ownerPreviewDb = await heldDb();
+    expect(body(await call({ action: 'contact', pageId: PID, contactId: CID }))).toEqual({ ...EMPTY, held: true });
+    expect(body(await call({ action: 'contact', pageId: PID, contactId: CID, preview: true }, 'tok_a')).held).toBeUndefined();
+    const live = fakeDb({ tables: { landing_pages: [page()], landing_page_contacts: [contact({ firstname: 'Ann' })] } }); globalThis.ownerPreviewDb = live;
+    expect(body(await call({ action: 'contact', pageId: PID, contactId: CID })).held).toBeUndefined();
+    expect(body(await call({ action: 'contact', pageId: PID, contactId: 'nobody12345' }))).toEqual(EMPTY);   // unknown contact: unchanged
   });
 });
 

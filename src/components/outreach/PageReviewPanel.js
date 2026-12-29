@@ -63,9 +63,12 @@ export function createPageReviewPanel({ getDraft, persist, rerender, ui, ownerCl
     d.personalPages = r.personalPages; persist(); rerender();
     // Un-ticking a page whose link is already live switches that link off at once.
     if (!on && r.changed && (ids || []).some((x) => wasLive.has(String(x)))) {
-      const s = await holdLinks({ restore: false });
-      if (!s.ok) { state.message = { ok: false, text: `${s.text}. Its link may still be open.` }; }
-      rerender();
+      // Same lock as Publish and Make-drafts: no re-tick or Publish can interleave with the revoke request.
+      state.busy = true; rerender();
+      try {
+        const s = await holdLinks({ restore: false });
+        if (!s.ok) { state.message = { ok: false, text: `${s.text}. Its link may still be open.` }; }
+      } finally { state.busy = false; rerender(); }
     }
   };
 

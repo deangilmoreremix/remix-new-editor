@@ -24,7 +24,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { verifyClerkToken } from './_shared/clerkAuth.js';
-import { resolvePublicContact } from '../../src/lib/landingPages/server/contactVariant.js';
+import { resolvePublicContact, isContactHeld } from '../../src/lib/landingPages/server/contactVariant.js';
 import { setContactVariant, clearContactVariant, setLinkRevoked, regenerateContactLink } from '../../src/lib/landingPages/server/contactVariantAdmin.js';
 import { recordInteractions, recordHeat, listInteractions } from '../../src/lib/landingPages/server/interactions.js';
 import { HttpError } from '../../src/lib/landingPages/server/errors.js';
@@ -173,7 +173,8 @@ export async function handle(body, { db, userId = null, addressKey = 'unknown' }
         // owner can see what they are about to approve. Anyone else, with or without a token, gets exactly the public answer.
         const ownerPreview = b.preview === true && !!userId && (await ownsPage(db, userId, b.pageId));
         const { tokens, variant } = await resolvePublicContact(db, b.pageId, b.contactId, { ownerPreview });
-        return json(200, { ok: true, tokens, variant });
+        const held = !ownerPreview && !variant && !Object.keys(tokens).length && (await isContactHeld(db, b.pageId, b.contactId));
+        return json(200, { ok: true, tokens, variant, ...(held ? { held: true } : {}) });
       }
       case 'owner': return json(200, { ok: true, owner: await ownsPage(db, userId, b.pageId) });
       case 'events': {

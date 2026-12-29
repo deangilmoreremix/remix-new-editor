@@ -235,4 +235,20 @@ describe('approval cannot change while Publish is running', () => {
     expect(pageReviewRows(s.draft).find((r) => r.id === 'ann12345').approved).toBe(true);
     expect((await s.open(0)).variant).toBeTruthy();                   // live only because it is still ticked
   });
+
+  it('an approval-triggered revoke holds the same lock: Publish and re-ticking wait until it finishes', async () => {
+    const s = setup(); await s.panel.makeDrafts(); await s.panel.approve(['ann12345'], true); await s.panel.publish();
+    let release; const gate = new Promise((r) => { release = r; }); const real = s.api.revokeContactLink;
+    s.api.revokeContactLink = async (p, c) => { await gate; return real(p, c); };
+    const unticking = s.panel.approve(['ann12345'], false);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.panel.state.busy).toBe(true);
+    await s.panel.approve(['ann12345'], true);                         // refused: still revoking
+    s.calls.length = 0; await s.panel.publish();                       // refused: nothing is sent
+    expect(s.calls).toEqual([]);
+    release(); await unticking;
+    expect(s.panel.state.busy).toBe(false);
+    expect(pageReviewRows(s.draft).find((r) => r.id === 'ann12345').approved).toBe(false);
+    expect((await s.open(0)).variant).toBeNull();
+  });
 });
