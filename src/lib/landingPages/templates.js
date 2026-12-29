@@ -314,7 +314,13 @@ export const getTemplate = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLAT
 export function safeUrl(value) {
   const s = String(value ?? '').trim();
   if (!s || s.length > 2048) return '';
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(s)) return '';
+  if (/^https?:\/\//i.test(s)) {
+    // Checked with the URL parser, not just the first letters: a link that does not parse, or whose scheme is anything but http(s), is dropped.
+    try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname && !u.username && !u.password ? s : ''; } catch { return ''; }   // no user:password@ in a link
+  }
+  if (/^(mailto:|tel:)/i.test(s)) return s;
   return '';
 }
 
@@ -720,7 +726,7 @@ export function ctaHref(kind, value) {
   if (kind === 'phone') { const n = cleanPhone(v); return n ? `tel:${n}` : ''; }
   if (kind === 'sms') { const n = cleanPhone(v); return n ? `sms:${n}` : ''; }
   if (kind === 'download') return safeImageUrl(v); // https only
-  if (kind === 'calendar') return /^https:\/\//i.test(v) && v.length <= 2048 ? v : '';
+  if (kind === 'calendar') return /^https:\/\//i.test(v) && v.length <= 2048 && safeUrl(v) ? v : '';   // any https booking page; never credentials, never a script
   if (kind === 'form') return ''; // scrolls to the lead form on the page; no link
   return safeUrl(v);
 }
@@ -786,17 +792,69 @@ export function formatDuration(seconds) {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 }
 
+/** Words shown when a personal detail is not known and the text gave no fallback of its own. */
+export const TOKEN_FALLBACKS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what you offer', sender: 'our team' });
+
+// Other placeholder spellings an author may paste ({first_name}, [name], %NAME%, <<name>>, *|FNAME|*, ${name}). They are never public
+// text: a known one is filled from the same tokens, anything unresolved gets a safe default or nothing.
+const OTHER_ALIASES = Object.freeze({
+  firstname: 'firstname', first_name: 'firstname', fname: 'firstname', name: 'firstname', first: 'firstname', contact_name: 'firstname', recipient: 'firstname', recipient_name: 'firstname', prospect: 'firstname', prospect_name: 'firstname',
+  lastname: 'lastname', last_name: 'lastname', lname: 'lastname', surname: 'lastname',
+  company: 'company', company_name: 'company', business: 'company', business_name: 'company', organization: 'company', organisation: 'company', org: 'company', prospect_business: 'company',
+  industry: 'industry', niche: 'industry', product: 'product', service: 'product', offer: 'product',
+  role: 'role', title: 'role', job_title: 'role', city: 'city', sender: 'sender', sender_name: 'sender', brand: 'brand',
+});
+const TOKEN_DEFAULTS = Object.freeze({ ...TOKEN_FALLBACKS, brand: '' });
+const normKey = (k) => String(k).toLowerCase().replace(/[\s.-]+/g, '_');
+const canonicalToken = (k) => OTHER_ALIASES[normKey(k)] || String(k).toLowerCase();
+const tokenValue = (key, tokens) => {
+  const c = canonicalToken(key);
+  const raw = tokens?.[c] ?? tokens?.[key];
+  const v = raw != null ? cleanTokenValue(raw) : '';
+  return v !== '' ? v : (TOKEN_DEFAULTS[c] ?? '');
+};
+function fillOtherSyntaxes(s, tokens) {
+  const known = (k) => Object.prototype.hasOwnProperty.call(OTHER_ALIASES, normKey(k));
+  let n = 0;
+  const sub = (re, onlyKnown) => { s = s.replace(re, (m, k) => { if (onlyKnown && !known(k)) return m; n += 1; return tokenValue(k, tokens); }); };
+  sub(/\*\|\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*\|\*/g, false);
+  sub(/<<\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*>>/g, false);
+  sub(/\$?(?<!\{)\{\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\}(?!\})/g, false);
+  sub(/(?<!\[)\[\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\](?!\])/g, true);
+  sub(/%\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*%/g, true);
+  return { s, n };
+}
+
 /**
- * Fill {{token}} / {{token|fallback}} from a token map. Unknown tokens without a
- * fallback collapse to '' so a viewer never sees raw braces.
+ * Fill {{token}} / {{token|fallback}} (and the other spellings above) from a token map. A missing value uses the text's own
+ * fallback, else the built-in word for firstname, company, industry, product and sender, else nothing. Nothing that looks
+ * like a variable is left in the text ("Hey {{firstname}}," reads "Hey there,"), and a gap left by an empty value is tidied.
  */
 export function fillTokens(text, tokens = {}) {
-  return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
-    const v = tokens[key];
-    if (v != null && String(v).trim() !== '') return String(v).trim();
-    return fallback != null ? fallback.trim() : '';
+  let out = String(text ?? '');
+  if (!/[{[%<*]/.test(out)) return out;
+  const other = fillOtherSyntaxes(out, tokens);
+  out = other.s;
+  let changed = other.n > 0;
+  out = out.replace(/\{\{\s*([a-zA-Z0-9_][a-zA-Z0-9_ .-]{0,39}?)\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
+    const v = tokens[key] ?? tokens[canonicalToken(key)];
+    if (v != null && cleanTokenValue(v) !== '') return cleanTokenValue(v);
+    if (fallback != null && cleanTokenValue(fallback) !== '') return cleanTokenValue(fallback);
+    const w = fallback != null ? '' : (TOKEN_DEFAULTS[canonicalToken(key)] ?? '');
+    if (w === '') changed = true;
+    return w;
   });
+  if (/\{\{|\}\}/.test(out)) { out = out.replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*$/g, '').replace(/\{\{|\}\}/g, ''); changed = true; }
+  return changed ? out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim() : out;
 }
+
+/**
+ * A prospect's value is plain words: braces and accent markers inside it are removed (so a value such as "Acme {{secret}}" can never
+ * show a raw token or be read as one), as are control characters and the bidi override marks that can flip the text around it.
+ * Right-to-left words, emoji and quotes are kept (the renderer escapes them).
+ */
+// eslint-disable-next-line no-control-regex
+const cleanTokenValue = (v) => String(v).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\{\{|\}\}|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
 
 /**
  * Fill tokens inside a link or picture address. A whole-URL token (their logo, picture, video, website, button link)

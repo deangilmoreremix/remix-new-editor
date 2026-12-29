@@ -151,7 +151,7 @@ test('Task 09: five businesses - right content per link, no leak between any two
   const lunaRow = cp.locator('tbody tr', { hasText: 'Luna' }).last();
   await lunaRow.locator('summary', { hasText: 'Review' }).click();
   const rv = await lunaRow.innerText();
-  for (const w of [`video for ${luna.name}`, 'Picture: included', 'Logo: included', luna.accent, `Subheading: ${luna.slogan}`, `Offer: ${luna.offer}`, luna.product, luna.service]) expect(rv, w).toContain(w);
+  for (const w of [`video specifically for ${luna.name}`, 'Picture: included', 'Logo: included', luna.accent, `Subheading: ${luna.slogan}`, `Offer: ${luna.offer}`, luna.product, luna.service]) expect(rv, w).toContain(w);
   expect(rv).not.toMatch(/ENDED-OFFER|Harbor|Summit|Orchid|Booking link|Checkout link/);
   await ctx.pages()[0].screenshot({ path: 'docs/video-pages/browser-results/tp09-bulk-review.png' });
 
@@ -175,7 +175,7 @@ test('Task 09: five businesses - right content per link, no leak between any two
   for (const b of four) pubs[b.name] = await publicPage(browser, PAGE5, `?c=${by[b.name].id}`);
   for (const b of four) {
     const x = pubs[b.name];
-    for (const w of [`video for ${b.name}`, b.slogan, b.offer, b.product, b.service]) expect(x.text, `${b.name}: ${w}`).toContain(w);
+    for (const w of [`video specifically for ${b.name}`, b.slogan, b.offer, b.product, b.service]) expect(x.text, `${b.name}: ${w}`).toContain(w);
     expect(x.raw, `${b.name}: logo`).toContain(b.logo);
     expect(x.raw.toLowerCase(), `${b.name}: colour`).toContain(b.accent);
     for (const w of ['GENERIC-HEADLINE', 'GENERIC-OFFER', 'Generic product', 'Generic service']) expect(x.text, `${b.name}: ${w} left`).not.toContain(w);
@@ -281,7 +281,7 @@ test('Task 09: a batch of 30 saved businesses - at most 5 requests at once, canc
   const by30 = byCompany(PAGE30);
   for (const b of [THIRTY[0], THIRTY[14], THIRTY[29]]) {
     const x = await publicPage(browser, PAGE30, `?c=${by30[b.name].id}`);
-    expect(x.text).toContain(`video for ${b.name}`); expect(x.raw).toContain(b.logo); expect(x.text).toContain(b.product); expect(x.text).toContain(b.offer);
+    expect(x.text).toContain(`video specifically for ${b.name}`); expect(x.raw).toContain(b.logo); expect(x.text).toContain(b.product); expect(x.text).toContain(b.offer);
     for (const o of THIRTY) { if (o === b) continue; expect(x.raw.includes(o.logo) || x.text.includes(o.product) || x.text.includes(o.offer), `${b.name} page holds ${o.name}`).toBe(false); }
     await x.ctx.close();
   }

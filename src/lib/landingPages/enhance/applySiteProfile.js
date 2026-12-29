@@ -12,7 +12,7 @@ import { planPublishLogos } from './logos.js';
 import { approvedView } from './approvedView.js';
 import { catalogSelections } from './catalogItems.js';
 import { buildProposals, applyProposals, defaultSelection, restoreSenderOwned } from './profilePatch.js';
-import { brandKitFrom, applyBrandKitToRoot } from './brand.js';
+import { brandKitFrom, planBrandRoot } from './brand.js';
 import { applyFeatured, applyFeaturedVideo, sanitizeFeatured } from './featuredItem.js';
 
 /**
@@ -27,10 +27,12 @@ export function applySiteProfile(cfg, site, tone = '', opts = {}) {
   // OpenHiggsBolt keeps the page data on `cfg.puck`; remix keeps it on `cfg.editor`. Whichever the config carries is read and written back.
   const key = cfg.puck === undefined && cfg.editor !== undefined ? 'editor' : 'puck';
   let puck = cfg[key];
+  let brandRoot = null;
   if (puck) {
     const { proposals } = buildProposals(view, puck, { insert: true, prefer: { locationId: site?.locationId, ...(opts.prefer || {}) }, catalog: catalogSelections(view, opts.catalog) });
     puck = applyProposals(puck, proposals, defaultSelection(proposals)).data;
-    puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } };
+    brandRoot = planBrandRoot(puck.root?.props, brandKitFrom(view));
+    puck = { ...puck, root: { ...(puck.root || {}), props: brandRoot.props } };
     // The sender's own booking links, button and form destinations and phone/email are never changed by what was found on the prospect's site.
     puck = restoreSenderOwned(cfg[key], puck);
     // The item and video the customer chose to promote (absent = nothing changes). After the sender-owned restore: it only fills an empty button address.
@@ -41,5 +43,5 @@ export function applySiteProfile(cfg, site, tone = '', opts = {}) {
   // The browser tab icon and the share image: only the ones the owner assigned to those slots (Task 08), and never over an address already set.
   const logoPub = planPublishLogos(view, cfg.publish || {}).filter((p) => p.state === 'apply');
   const publish = logoPub.length ? { ...(cfg.publish || {}), ...Object.fromEntries(logoPub.map((p) => [p.key, p.url])) } : cfg.publish;
-  return { ...cfg, ...(puck ? { [key]: puck } : {}), ...(logoPub.length ? { publish } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site };
+  return { ...cfg, ...(puck ? { [key]: puck } : {}), ...(logoPub.length ? { publish } : {}), brandKit: { ...brandKitFrom(view, { tone: tone || undefined }), ...(brandRoot && Object.keys(brandRoot.applied).length ? { applied: brandRoot.applied } : {}) }, businessProfile: site };
 }

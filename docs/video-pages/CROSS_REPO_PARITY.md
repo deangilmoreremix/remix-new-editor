@@ -289,3 +289,244 @@ Ported from OpenHiggsBolt (read only). Everything is verified against stand-in s
 | VP-012 | `src/shared/profileBridge` and `profileContext.ts` ported onto the Personalization saved-client store; saved-business picker and "Save to my clients" in "Page from a website (full profile)" | Remix has no Video Outreach campaign editor, so nothing here reads `window.__ovSharedProfile`; `enhance/sharedProfileContract.js` is the copied contract |
 
 Rows still not done: VP-128 (responsive images need a CDN or resizing host), VP-035 and the interactions-table rows (no creating migration in this repo). Needs applying by a person: the two migrations above, then deploy the Netlify functions and edge function.
+
+## VP-012 follow-up: fixes from the signed-in production QA (D2, D3, D4, D5, D7)
+
+Made in this repo only (not yet ported to OpenHiggsBolt). Verified by unit tests and Chromium against stand-in services (`tp23-vp012-editor-profile.spec.js`, plus `tp22` and `tp11` re-run); NOT re-verified on production. No migration, no worker or environment change, nothing deployed.
+
+| Defect | What changed | Honest state |
+|---|---|---|
+| D2 typed tagline / phone | "Save to my clients" now copies the approved phone, tagline, name, industry, address and description to the saved client's own fields on update as well as on create (`savedProfileStore.ts`; `ClientProfile.tagline` added), so the account record no longer reads them as empty. The review screen always offers phone and email and explains a rejected value instead of dropping it silently. | `validatePhone` already accepted `555-0100` and `+1 (555) 010-0100` (now covered by a test). The exact cause of the "rejected" phone seen in production could not be reproduced; the silent drop is what was fixed. The page apply path (hero headline, footer contact line) was already correct and is now tested end to end. |
+| D3 Personalizer hub | The hub store lists the clients the Video Pages bridge keeps (`smartvideo_clients`, mirrored to `/api/personalization/business-profiles`) next to its own, and pulls the account copy once when the hub opens. Another owner's client is never shown; removing a client forgets it in both lists. | Reuses `src/shared/profileBridge`; no second store. Hub-only clients stay hub-only. |
+| D4 empty profile | "Create draft page" warns first when nothing is approved (second press creates it anyway); the page title is the business name, else the website host, else "New page". | The design's sample wording is still what an empty profile gets; the warning says so. |
+| D5 blocked Publish | A persistent message under the top bar lists why (server checks, schedule, sample content) and has an "Open Check this page" button that opens and runs that panel. | |
+| D7 in-editor control | "Business profile" in the Design tab: search saved businesses, preview, tick facts, apply, switch, Undo, Refresh. Hand-edited text is kept unless "Replace text I edited by hand" is ticked. Choosing a business reads no website. | Applies text facts only; pictures, videos and quotes still need a rights or permission decision in the full-profile website flow. "Refresh" re-reads the owner's account copy; it does not start a new website read (that stays in "+ From a website (full profile)"). Hand-edit detection compares the page with the design's own text and with what the previous profile wrote; it is conservative. |
+
+## Task 02: automatic business branding (ported from OpenHiggsBolt, read only)
+
+Verified by unit tests and Chromium against stand-in services (`tp24-brand-apply.spec.js`); NOT production verification. No migration, deploy, worker or environment change. Remix keeps the page data on `editor/` (`editorConfig`, `config.editor`); OpenHiggsBolt uses `puck/`.
+
+| Defect | State in remix before | What changed here |
+|---|---|---|
+| D1 hand-changed accent/font overwritten | Not present: no "apply brand" control and `applyBrandKitToRoot` always overwrote | `planBrandRoot` records what the brand wrote in `config.brandKit.applied` (sanitized in `configExtras.js`); the editor's Business profile box has "Apply brand colours and fonts", which asks before replacing a changed value; declining keeps it. `applySiteProfile` records it on page creation |
+| D2 approved view only | Create-from-website already used the approved view | The new control builds the kit from `approvedView(approveProfile(...))` only (unit-tested: an unapproved font is not applied) |
+| D3 secondary colour, text repair | Not present | `root.secondary` field, `--pk-secondary`, text colour below 4.5:1 on the page background replaced by the best of black/white |
+| D4 accent 4.5:1 | Accent accepted at 3:1 | `brand.js` ported: primary colour kept and adjusted to 4.5:1. Two existing tests that pinned the old 3:1 colour were updated |
+| D5 `--pk-on-accent` | Variable existed with a crude threshold; band/label CSS hard-coded white | Contrast-based `--pk-on-accent` (config.jsx, tokenFields.jsx); `styles/page-editor.css` band, icon box, step number, calendar and window highlights and `styles/page-editor/00-families.css` call-out bars use it, plus the secondary tint/footer rule |
+| D6 hero/About picture | Not present | `profilePatch.js` proposes the best approved, rights-cleared picture for Hero and the first Text + picture section; `assetIntel.js` ranks the `hero` category for hero/gallery |
+| D7 stock sample logo | Not present | `profilePatch.js` replaces a design's stock `/landing-art/` logo with the business name when no approved logo exists |
+| D8 unreachable poster | Not present | `embedPlayer.jsx` drops a poster that fails to load; the play button stays |
+
+Not ported: the OpenHiggsBolt per-design contrast tweaks in `02-lead`, `03-reach`, `05-spark`, `06-mono`, `08-local` and the other design stylesheets (earlier accessibility work, not Task 02; remix design CSS left as it is).
+
+Task 02 requirements checked against remix: saved profile supplies branding (create-from-website, saved-profile picker, editor control); logos (existing `logos.js`: approved only, preview, replacement, name fallback); colours (above); imagery (existing ranking, duplicate detection, rights filter in `approvedView`; hero/about fill added); fonts (`brandFonts.js` mapping to the licensed list, unchanged); nothing in branding touches customer content, sender buttons/links/phone/email (`restoreSenderOwned`, unchanged) or videos. Still unverified: the published `/p/` page against the editor for the new secondary colour (render path shares `editorConfig`, not browser-compared), and everything on production.
+
+
+## Task 03: automatic website-to-Video-Page creation (VP-013, VP-014, VP-030, VP-032), ported from OpenHiggsBolt `1c94db94` (read only)
+
+**Honesty rule.** Everything below ran in unit tests and real Chromium against STAND-INS (`e2e/video-pages/support/backend.js`: a fake discovery worker, a fake Supabase REST server in front of the real data layer and the real publish gate, dummy Clerk). It is NOT production verification: no live Beam/Scrapling worker, Clerk sign-in, Supabase RLS, hosted pictures or paid AI was used. No migration, deploy or environment change. Remix keeps the editor on `editor/`, `editorConfig` and `config.editor`.
+
+**Already present in remix (not rebuilt):** Create from website with review and approval (`discovery/websitePageModal.js`), saved-business reuse without a crawl (`discovery/savedProfilePicker.js`), the 77 designs and the deterministic matcher (`templateMatch.js`, `templateRecommend.js`), page population (`applySiteProfile.js`, `profilePatch.js`), the editor Business profile box with Refresh that never polls (`components/landingPages/businessProfilePanel.js`, hand edits kept through `manualPaths`), conflict detection (`pageVersion` / 409 `STALE_PAGE`), the server publish gate.
+
+| # | Gap | State in remix | What changed here |
+|---|---|---|---|
+| G1 | Only four goals | Same as OpenHiggsBolt, and the website dialog had no goal list at all | `enhance/objectives.js` (one table) ported; `templateMatch.js`, `templateRecommend.js` (goal bonus from what a design can show; video goals count video-first designs only when a video exists), `pageHeadlines.js`, `brand.js`, `createFrom.js` read it; the website dialog gets "What is this page for?" (nine goals; `bookings`/`awareness` stay as aliases), three recommended designs per goal and a "Choose another design" list holding every other editable design |
+| G2 | Create-from "Saved business" ignored the picker's owner | Not applicable: remix has no `CreateFromPanel`; its saved-business picker already receives `ownerId` | none needed |
+| G3 | Website-made pages could publish made-up sample content | Same gap; the confirmation was client-only | Pages made from a website carry `config.publish.samplesOk = false`; with it `sample-content` and `placeholder-text` are critical in `qualityGate.checkPage`; `server/publishGate.js` and the Check this page panel pass `samplesStrict`, so the server answers 422 `PUBLISH_BLOCKED` for every caller. "Publish anyway?" in the studio saves `samplesOk: true`; pages with no setting keep the old warning; `sanitizePublish` keeps the boolean |
+| G4 | "Apply selected" ticked an owner-edited hero headline | `buildProposals` ported with `original` (adds the warning and leaves it unticked). Remix's editor box already keeps hand-edited text (`manualPaths`, shown as "kept, you edited it" before applying) so its flow was not wrong; the option is there for callers that use `defaultSelection` | `profilePatch.js` |
+| extra | A read still running when the owner picked a saved business could replace it when its answer arrived | Real defect found by the stand-in spec | `websitePageModal.js` cancels the read and ignores later states until a new read is started |
+
+Not ported because remix has no counterpart: OpenHiggsBolt's Puck-specific `PageEditor` and `BusinessProfilePanel.tsx` props.
+
+**Verification (stand-ins; NOT production).** `e2e/video-pages/tp25-site2page.spec.js`: saved business reused with zero discovery requests; all nine goals selectable, three designs each, at least three different top-three lists, every editable design reachable; expired offer, unapproved and unlicensed pictures, unapproved quote and video absent from the saved page and the public HTML; decline leaves a draft, accept publishes and records `samplesOk`; direct API 422 then OK, and a page with no setting still publishes; no requests in 6 s with the profile box open; hand-edited headline kept; late answer ignored after switching business; no sideways scroll at 390 and 1280 px. See the commit record for the full-suite counts.
+
+**Remaining deployment dependencies.** Live Beam/Scrapling worker (saved-business reuse needs none; a first read does), real Clerk, Supabase RLS, hosted media. No migration: `publish.samplesOk` lives in the existing config JSON.
+
+
+## Task 04: personalised Video Page messaging for one prospect (VP-015, VP-016, VP-045, VP-046, VP-047, VP-048, VP-053), done natively in remix
+
+
+**Isolation port (from OpenHiggsBolt).** `fillTokens` (and the `page-meta` edge preview) now also fill `{x}`, `${x}`, `[x]`, `%X%`, `<<x>>` and `*|X|*` plus aliases (first_name, business_name, sender_name, ...) and never leave an unresolved placeholder: missing values read "there", "your business", "your industry", "what you offer" or "our team" (so "Hey {{firstname}}," is "Hey there,", not "Hey ,"). Prospect-value scrubbing, CTA link rules and `tokenSweep` are unchanged.
+**Honesty rule.** The proofs below ran in vitest and in real Chromium against STAND-INS (`e2e/video-pages/support/backend.js`: in-memory database, fake Clerk, no discovery worker). They are NOT production verification. The Netlify edge function `page-meta.js` does not run under Vite, so its head and cache behaviour is proven by unit tests that call the handler directly, not in a browser.
+
+**Already present in remix (not rebuilt):** per-contact variants and the server resolver (`enhance/variants.js`, `server/contactVariant.js`, the `contact` action, which already answers `Cache-Control: no-store` and allow-lists tokens), Task 02 branding (logo, colour, hero), headline and description generators for the owner's page, the Prepare a campaign flow, and revoke/stale handling.
+
+| # | Gap found | What changed |
+|---|---|---|
+| P1 | A prospect value containing `{{x}}` (e.g. a company typed as `Acme {{secret}}`) came out of `fillTokens` with the braces intact, and bidi override characters passed through | `fillTokens` cleans every value and fallback: braces, accent marks, control and bidi-override characters removed; RTL, emoji and quotes kept (the renderer escapes them) |
+| P2 | `{{sender}}` and `{{brand}}` never resolved on editable pages (`useTokens` passed the page as a third argument that `fillTokens` ignores), so "made by {{sender\|me}}" always read "me" | `useTokens` now reads the sender and brand name from the page's public settings (never the private business profile); a prospect can never set them |
+| P3 | A token typed in alt text, a section label, a form label or a table heading was shown raw (several components print those props without the token filler); the tab title was the raw page title | `tokenSweep.js` fills or empties any remaining `{{...}}` in text, alt, aria-label, title, placeholder and button values of the rendered page and keeps watching; `VideoPage.jsx` fills the tab title |
+| P4 | Button text from a variant only reached a `CtaBar`; most designs have none, so it fell back silently | `applyVariantToPuck` writes the words to the CtaBar, else the Hero's first button, else the Hero form button, else the menu button. The link is never touched |
+| P5 | The generated personal headline was "Ann, a video for Acme" and nothing used the industry, an approved service or the sender | `personalCopy` (fixed formulas, no AI, no claims) gives "Hey Sarah, we created this video specifically for Sunshine Dental.", a description naming the sender and one approved service, and optional button text, each with a fallback for every missing fact. Ticked in Prepare a campaign ("Add button text for each business", off by default). The business's own saved tagline still wins for the description |
+| P6 | `safeUrl` checked only the first letters of a link | It now parses with the URL API: javascript:, data:, vbscript:, links that do not parse and links with control characters are dropped |
+| P7 | Only a token preview existed in the editor, not the prospect's variant | "Preview as this prospect" (Review in Prepare a campaign, `prospectPreview.js`): the saved design plus that prospect's public tokens and approved variant, unapproved pictures stripped, the private profile removed, read-only and before saving |
+| P8 | The edge function marked a personal link `public, s-maxage=60` | A link with `?c=` or a person's own values (`?firstname=`) is `private, no-store` and `noindex`; its head is the page's generic, token-free copy |
+
+**Verification.** `src/lib/landingPages/__tests__/task04Personalise.test.jsx` (copy and fallbacks, value cleaning, URL checks, button text without link change, token sweep, preview isolation, server and edge isolation, no-store). `e2e/video-pages/tp26-personalise.spec.js` (Chromium, stand-ins): select two businesses, review the sentence, preview as the prospect before saving (nothing stored), approve and save, reopen and see "Approved and saved", public routes for each prospect and the generic link (own headline, description, button text, logo and title; the sender's booking link unchanged on every page; the page's video present; no raw token in the HTML, alt text, labels or tab title; prospect A absent from prospect B's HTML and JSON answers; the answer is `no-store`), hostile values (HTML, script, braces, quotes, 400 characters, emoji, RTL) rendered as escaped text, `javascript:` and `data:` links refused by the owner API, the owner's saved page not rewritten, and zero discovery requests from the owner flow and from every public view.
+
+**Not verified / remaining.** The edge function in a real Netlify runtime, a shared CDN's behaviour with the headers above, real Clerk, Supabase RLS and the database's contact-row size limit (the 6 KB variant cap and the 8 KB row cap are unit-tested). No AI copy, scoring, segmentation, conditional rules or recording were added.
+
+
+
+## Tasks 05 and 06: personalised video, content, publish, leads and booking (done natively in remix)
+
+**Honesty rule.** Everything below ran in vitest and in real Chromium against STAND-INS (`e2e/video-pages/support/backend.js`: in-memory database, a re-implementation of the lead route built from the same `logic.ts` helpers, fake Clerk, every external host answered locally or refused). It is NOT production verification: no real YouTube/Vimeo/Wistia player, Calendly, Supabase RLS, Netlify edge function, deployed `lead-capture` function or email. No migration, deploy, key or paid service. Remix keeps the page on `editor/`, `editorConfig` and `config.editor`.
+
+**Reconciliation.** Already working and left alone: the single video player and its Embed/HLS/native paths, posters, the thumbnail designer hand-off (`thumbContext.js`, `ImageField.jsx`: the previewed prospect's business name and logo, a video frame, upload, earlier thumbnails), per-contact variants and the server resolver, offer windows (server and client), approved-only catalog and offer sections, quality gate, publish/unpublish, 409 STALE_PAGE, existing autosave, rate limit and email-key de-duplication in `lead-capture`.
+
+| Item | State before | What changed |
+|---|---|---|
+| A VP-049 video types | Broken/incomplete: a variant video was accepted only when it ended in a video file extension, so YouTube/Vimeo/Wistia were silently dropped | `sanitizeVariantVideo` (variants.js): direct https files (mp4, webm, mov, m4v, m3u8) and the three providers (rewritten to the canonical watch address, played only by the existing embed player); plain http, credentials, `javascript:`/`data:`, a provider address that is not a video are refused |
+| A unapproved video | Exact-URL match only | A video the profile lists as unapproved is also matched by identity (`youtu.be` = `watch?v=`) |
+| A previous prospect's video | The player kept `started`, once-per-video analytics marks, an earlier error and the CTA state when the video changed | `VideoPlayer` resets them when the source changes and re-mounts the `<video>` |
+| A error state | Only HLS had a failure message; a native video that failed showed a dead player | Every `<video>` failure shows "This video could not be played." with an "Open the video in a new tab" link (embeds already had "Watch it on YouTube") |
+| D ended offer | Hidden by the page after the contact was sent | The server (`getContactVariant`) no longer sends an ended variant offer; the page check stays |
+| E unsaved changes | "All pages" asked; closing the tab did not | `beforeunload` guard while there are unsaved edits (one guard at a time) |
+| H leads | The page branch of `lead-capture` had no hidden-field check, no server-side required check and no explicit retry id | Hidden field `data-pk-hp` (no name, never in the answers) sent as `signals.hp`, dropped by the function (answers like a person); `pageRequiredProblem` checks the matching form's required boxes ("Please fill in: Name."), a question answer or sign-up button that matches no form is not judged; `source.submissionId` (one id per press of Send, kept 10 minutes) makes a retry with edited answers a duplicate. No migration: stored in the existing `source` JSON |
+| I booking | Calendar iframe had no fallback when a booking page refuses framing | A plain "Open the booking page" link always sits under the frame; links with `user:password@` are refused by `safeUrl` and the booking helper |
+| J buttons | No table of the eight button kinds | `enhance/ctaKinds.js`: Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business (`tel:`), Send email (`mailto:`) with owner label and validated destination. NOT wired to a new picker in the editor: the existing button boxes (label + link) remain the UI and are checked by `safeUrl` at render and by the publish gate |
+| G mobile | The "Leadiq" design reserves room for ONE hero button under the form; two or more covered the Send button on desktop | `01-leadiq.css` grows the form's padding per extra button. Other designs were not audited one by one |
+
+**Verification (stand-ins; NOT production).** `src/lib/landingPages/__tests__/task05Video.test.jsx` (video types, hostile addresses, unapproved by identity, player reset and error link, server: two prospects, ended offer, unapproved video; the eight button kinds and unsafe destinations; thank-you rules). `src/test/lead-capture-handler.test.js` drives the REAL `supabase/functions/lead-capture/index.ts` handler (only its two Deno import lines pointed at a stand-in client): owner and page, required validation, honeypot, double submit and retry, unpublished/unknown/expired pages, owner-only list. `e2e/video-pages/tp27-content.spec.js` (prospect A/B videos in the same tab, play/pause/volume/fullscreen API, ended offer absent, unapproved video absent, YouTube facade with no provider request and a clear failure with a link, 390px, unsaved guard, save and reopen). `e2e/video-pages/tp28-publish-leads.spec.js` (draft not public, publish gate refuses a script link, publish, public view without sign-in, buttons `tel:`/`mailto:`/booking, lead stored for the right owner and page, hidden-field signal and submission id sent, double click stored once, thank-you booking button, server refusal and honeypot, owner Leads tab, another owner and anonymous see none, update, unpublish -> 404 with the row and owner kept, two businesses isolated, 390px).
+
+**Not verified / remaining.** The deployed `lead-capture` function and Supabase RLS (the handler test uses a stand-in database that applies the owner rule itself); a real YouTube/Vimeo/Wistia player (only the facade, request silence and failure path were run); Netlify `page-meta` edge function for a prospect link (unit-tested earlier, not re-run in a browser); thumbnails saved as the og image were not re-driven (the designer hand-off is existing code); the owner flow that writes a prospect's video (Prepare a campaign) still accepts only what `sanitizeVariant` allows, now including the providers but with no new picker; the eight-button validator has no editor UI; other designs may have hero-button layouts like the one fixed in Leadiq.
+
+**Remaining deployment dependencies.** Deploy the `lead-capture` edge function (index.ts + logic.ts) so the hidden-field, required-box and submission-id checks apply; deploy the Netlify functions. No migration needed. Real Calendly/Cal.com/Google booking pages and real provider players must be checked once on production by a person.
+
+## Task 05/06 port from OHB (`fe8cbc3c`, read only): content, thumbnails, preview, button kinds and the lead form client
+
+Ported only the gaps left by the native remix pass above. Evidence is vitest/jsdom plus real Chromium against STAND-INS (`tp29-content-ui.spec.js`: in-memory database, fake Clerk, stand-in storage and lead route; no real YouTube/Vimeo/Wistia player, Supabase RLS, hosted storage or Netlify edge). NOT production verification.
+
+| Item | State before in remix | Result |
+|---|---|---|
+| 1 Prospect offer | Overwrote the sender's bottom-bar text; a date-only end ended at the start of the day | Ported: its own "Offer from <business>" `ProfileCards` section after the hero (description, terms, price, discount, https link, end instant); the sender's text is untouched; `endInstant` (date-only = end of day); ISO `validUntil` kept by `profileBlocks.js`; ended offer removed by the existing `applyOfferWindows` and by the server |
+| 2 Thumbnails step | Missing (only the shared designer hand-off for one page poster) | Added to Personal links > Prepare a campaign: existing personalised styles via the thumbnail bridge (`personalThumbnails.js`), prospect business name + approved logo + a frame of their video file, or an uploaded picture; per-prospect preview; stored through `uploadMedia`; saved as `variant.poster`; own upload replaces a made one; Remove. YouTube/Vimeo/Wistia: the owner is told the provider's picture shows. The page's sharing card is unchanged (generic). The 29 styles that need no per-prospect QR link are offered (the QR style needs a link per prospect) |
+| 2b Videos step | Library list only | Per contact: pasted https file or YouTube/Vimeo/Wistia address (validated with `sanitizeVariantVideo`, reason shown), upload, library pick |
+| 3 Products/services, poster, approvals | Name and description only; the page poster showed over a prospect's own video; unapproved videos matched by exact address | `card` keeps picture, published price (only with a source) and approved link (`linkApproved`); filled into the design's picture-card section first; `posterForVariant`; `unapprovedAssetUrls` covers `profile.videos` and matches embeds by provider+id; a prospect's saved thumbnail beats the contact's general picture token (`page.variantPoster`) |
+| 4 Preview as | Prepare a campaign had "Preview as this prospect"; the editor's Preview as showed names only | Editor Design tab: read-only "Show this prospect's own page" using `previewVariantFor` + `applyVariantToPuck` + `applyOfferWindows`; the editor stays mounted (hidden); same video, thumbnail and offer as the public page in Chromium |
+| 5 Button kinds picker | Validator `ctaKinds.js` only, no UI | `CtaKindFields.jsx` / `ctaKindPicker.js`: eight kinds in hero and text-and-buttons-card button rows and the bottom bar (`ctaKind` field + `resolveData`); kind fills the text (owner's own text kept), a destination that does not fit is cleared, inline error from `buildCta`; existing buttons are "Custom" and untouched |
+| 6 Lead form client | Hidden field, submission id, required check already present | Consent tick when `page.config.consent.notice` is set (required, sent as `consent`), `leadErrorText` (required / consent / rate limit / invalid email / network), send guard, same rules on the email sign-up box and error text on the opt-in form; `submitPageLead` returns `status`/`code` and sends `consent` |
+
+**Changed files.** `enhance/variants.js`, `enhance/campaign.js`, `enhance/profileBlocks.js`, `prospectPreview.js`, `personalThumbnails.js` (new), `leadErrors.js` (new), `editor/CtaKindFields.jsx`, `editor/CtaBarKindPicker.jsx`, `editor/ctaKindPicker.js` (new), `editor/components.jsx`, `editor/optinForm.jsx`, `editor/config.jsx`, `client.js`, `components/landingPages/campaignPanel.js`, `components/LandingPagesStudio.js`, `pages/VideoPage.jsx`. Tests: `task05ContentPort`, `task05ThumbnailsStep`, `task06ButtonKindsUi`, `task06LeadFormClient`, additions to `task05Video`; browser: `e2e/video-pages/tp29-content-ui.spec.js` (screenshots in `docs/video-pages/browser-results/tp29-*.png`).
+
+**Not ported / differences from OHB.** The OHB React `PersonalThumbnails.tsx`, `CampaignPanel.tsx` and `PageEditor.tsx` do not exist in remix (vanilla DOM): the same behaviour was built into the existing panel and studio. OHB's `CTA_PRESETS` table is replaced by remix's own `ctaKinds.js`. No new template, editor or player.
+
+**Not verified / remaining.** The real YouTube/Vimeo/Wistia players and the provider pictures; frame capture from a real hosted video needs the storage host to send CORS headers (a video or logo host without it is reported and left out, never faked); the deployed `lead-capture` function does not enforce consent (the page requires the tick and sends it; the server ignores it, so server-side enforcement is a separate deploy of the function); the optin (List Builder) form's own consent line is not added (error text only); the stand-in stores uploads as raw form data, so the made thumbnail's pixels were not decoded by the browser in the YouTube facade (the request for the prospect's own picture is asserted instead). No migration, key or paid call is needed.
+
+
+## Task 06 browser-pass port (from OpenHiggsBolt `5935e93a`, read only)
+
+Ported only the gaps. Evidence: vitest/jsdom (`task06BrowserPass.test.jsx`, `lead-capture-handler.test.js`) and real Chromium against STAND-INS (`e2e/video-pages/tp30-browser-pass-port.spec.js`, `tp29-content-ui.spec.js` TP29b updated for blur cleaning). Not production verification.
+
+| # | OHB fix | Remix state | Result |
+|---|---|---|---|
+| 1 | Optin form, gate and EmailSignup send honeypot, consent and one submissionId | Page lead form had them; EmailSignup had consent but no honeypot; the List Builder form and its gate had neither | New `editor/leadGuards.js` (honeypot `website` off-screen, aria-hidden, tabindex -1; consent box when the page has a notice; `GUARD_KEYS` dropped from answers). `optinForm.jsx` (inline + gate) and `EmailSignup` use it; the honeypot and consent travel in the `onLead` meta (`hp`, `consent`) to `submitPageLead` (`hp` argument; global `[data-pk-hp]` read stays as the fallback). Stable `submissionId` was already present (`submissionIdFor`, same answers = same id) |
+| 2 | Click-demo layer never hid on the inline form | Same defect | Tap or the "Show for" seconds hides it (`optinForm.jsx`); the gate already did |
+| 3 | Typed phone rewritten per key press | Same defect (`storeDestination` in `onChange`) | `CtaKindFields.jsx` keeps the raw text and cleans on blur; `buttonHref` renders a raw or stored value as `tel:` / `mailto:` for Hero and button-card buttons |
+| 4 | Bottom bar Call / Email typed value drawn as `#lead` | Same defect | `CtaBar` takes `ctaKind` and builds `tel:` / `mailto:` via `buildCta` |
+| 5 | Preset fills a placeholder label | `Button` only | `PLACEHOLDER_LABELS` = `Button`, `Book a Free Consultation`; an owner's own label is kept |
+| 6 | Server consent | Not enforced in `supabase/functions/lead-capture` | `pageConsentProblem` (`logic.ts`): refused (400, `code: CONSENT`) only for an explicit `consent: false` on a page whose `config.consent.notice` is set; no `consent` at all (old cached clients) stays accepted. Test in `src/test/lead-capture-handler.test.js` |
+
+**Deployment dependency.** `supabase/functions/lead-capture` must be redeployed (not done here) for item 6; until then the page's own tick still blocks the send in the browser.
+
+
+## Task 05/06 gap closure
+
+| # | Gap | Change | Evidence |
+|---|---|---|---|
+| 1 | Owner could not choose which product/service details appear (VP-017/018/050/051) | `ProfileCards` props `showImage`, `showPrice`, `showDescription`, `showLink` (`'yes'`/`'no'`, default on, so existing pages are unchanged): radio fields in `editor/config.jsx`, honoured by `ProfileCards` in `editor/profileBlocks.jsx`, kept by `sanitizeProfileBlockProps` (only switched-off choices are stored), and prospect variants (`applyVariantToPuck`) write no hidden price/description/picture/link into such a section. Nothing is invented: values still come only from approved profile data. | `__tests__/productFieldChoices.test.jsx`; Chromium `TP29d` (price off, save, reopen, public page has no price) |
+| 2 | Thumbnails step offered 29 of 30 styles | `loadThumbnailStyles` uses `outreachTemplates({ qr: true })`; `drawProspectThumbnail` takes `qrLink` and draws the QR style via the shared designer's `makeQrDataUrl` and `drawOutreachTemplate`; the panel passes the prospect's personal link (`?c=` id) (page link when there is no contact). No new template. | `task05ThumbnailsStep.test.js` (30 styles, personal link passed); TP29a selects `qr-card` |
+| 3 | TP29a re-run to completion | Passed alone in real Chromium (stand-ins) after the changes; the first runs failed only on a cold Vite compile and a wrong port. On the http stand-in origin the QR style shows the note that a QR needs a secure link (the shared maker encodes https only); on https hosts it is drawn. | `tp29-content-ui.spec.js` TP29a, TP29d pass; vitest set 340 files / 5551 tests pass |
+
+Commits: see `git log` on the branch (thumbnail styles, field choices, docs/e2e). No push, migration or deploy.
+
+## Design layout audit
+
+Task 06 item 7. Every one of the 76 editable Video Page designs was opened at 390px and 1280px in real Chromium against STAND-INS (`e2e/video-pages/tp31-designs-layout.spec.js`, results in `docs/video-pages/browser-results/designs-layout.json`; not production). Each page was seeded with a video, two hero buttons, the lead form, product and service cards and a booking bar. Checks: sideways scroll, clipped content, an element covering a button or field (`elementFromPoint` at the centre of each), tap targets under 36px (390px), the video fitting its column, and button text that is the same colour as what is behind it.
+
+| | Before | After |
+|---|---|---|
+| Video only about 165px wide beside the form at 390px (family B "duo" 10 designs, family A "story" 10 designs) | 20 | 0 |
+| Sideways scroll and cut-off sign-up band text at 1280px (local) | 1 | 0 |
+| Gift title cut off at 1280px (neon) | 1 | 0 |
+| Buttons with no fill, so white text on a white card or dark text on a dark page (form Send, hero and card buttons, booking bar), 53 designs | 106 design-viewports | 0 |
+| Covered buttons, tap targets under 36px | 0 | 0 |
+
+Cause of the invisible buttons: the app-wide "outline-only buttons" rule (`src/styles/outline-buttons.css`) also applied to public Video Pages (`/p/<slug>`), which blanked every page button fill. Buttons inside `.pk-page` are now exempt (the app's own buttons are unchanged). Phone layout: the "duo" and "story" heroes stack (video above the form) under 560px / 480px (`styles/page-editor/00-families.css`, `styles/page-editor.css`); local and neon have small rule changes. Not verified: real hosted players, real fonts and images, and other browsers.
+
+## Workflows and server gaps
+
+Evidence: real Chromium against STAND-INS (`e2e/video-pages/tp32-workflows.spec.js`, helpers in `support/workflows.js`; one test per workflow, each step a `test.step`), vitest (`task04Personalise.test.jsx`, `lead-capture-handler.test.js`). Not production verification: no real Supabase RLS, hosted storage, YouTube, Calendly or Netlify edge runtime.
+
+| # | Gap | Result |
+|---|---|---|
+| 1 | Workflows A-E as one spec | **A** saved profile -> personal pages -> own video and made thumbnail -> products, services, offer -> save -> full reload and reopen; **B** publish -> public route -> the right prospect's video plays (currentTime moves, the other prospect's video never requested) -> 1280px and 390px without sideways scroll; **C** lead form on a personal link -> stored once for that page's owner -> confirmation -> the owner's booking address is requested from the new tab -> the other owner's page keeps its own lead; **D** edit a published page's headline in the editor -> public page shows it -> Unpublish -> public route says gone, the lead route answers 404, the owner keeps the page; **E** two prospects: own video, logo, name, offer, product, decoded thumbnail and lead (own contact id) with nothing of the other. |
+| 2 | No business name gave no generated headline | `prepareVariants` now always calls `personalCopy`: "We created this video specifically for you." (with "Hey Sarah, " when the first name is known, "for <business>" when the name is known). Never empty, never a `{{ }}` token. Tests in `task04Personalise.test.jsx`. |
+| 3 | Lead-capture judged an unmatched submission by nothing | Honeypot, consent and submission-id checks already run before the page lookup for every submission. `pageRequiredProblem` now also matches an answer by the form field's KEY (`NAME`, `email`), so a form-style post with other labels is judged by the same required boxes; a question answer or sign-up button (no overlap) is still accepted. Old clients without `consent`, `signals` or `submissionId` stay accepted (`lead-capture-handler.test.js`). **`supabase/functions/lead-capture` must be redeployed (not done here).** |
+| 4 | Thumbnail pixels never decoded | The stand-in storage now unwraps supabase-js's multipart upload (`unwrapUpload` in `support/backend.js`) and serves the real file back. WF-E decodes both made posters in Chromium: 1280x720, not a single colour, a different pixel pattern per prospect (their business name is drawn by the existing style), identical on a second decode. The name itself is not read back (no OCR): the evidence is that the pictures differ between two prospects whose only difference is their name, frame and logo. |
+| 5 | page-meta edge function never run | Run in Node (WF-B step B5) against the stand-in page data with a stub of the `Netlify` global; Deno and the Netlify edge runtime are not available here, so runtime behaviour (streaming, header merging with `_headers`) is untested. Result: og:title is the generic page title ("Video for you"), og:image is the page's generic poster, no prospect name, video, thumbnail or contact id in the HTML; a `?c=` response has `cache-control: private, no-store` and `x-robots-tag: noindex, nofollow`; a plain response has `public, max-age=0, s-maxage=60`. |
+
+**Environment note.** On a cold Vite server the first lazy open of the studio can miss the 20 s picker wait; the spec retries once (`retries: 1`). Several Vite servers sharing one `node_modules/.vite` cache also force each other into reload loops, so run with a private `cacheDir`.
+
+## Task 07 analytics port
+
+Branch `claude/sleepy-carson-v83qg0` (not pushed). Same event kinds and payloads as OpenHiggsBolt (`view play progress_25/50/75 complete cta_click booking_click watch seek lead ...`, batch via `record_page_interaction`, component ids `embed-<provider>`, `button-<n>`, `purchase-<n>`, `booking-<n>`), so one contract serves both. Stand-ins are not production.
+
+| Metric | Status in remix | What was done |
+|---|---|---|
+| Page views, unique sessions, plays, completion rate, button / booking / purchase clicks, funnel | Working | `performanceSummary`, `clickEvent`, `visitSession` already counted per visit from stored events. Funnel gained the booking-link click step (`FUNNEL_STEPS` `match`). |
+| Milestones 25/50/75/finished | Repaired | A seek credited every milestone it passed. New `enhance/watchProgress.js` (ported): credit only playback that walked over a mark; finished counts only after 75% (or unknown length). Native and YouTube/Vimeo/Wistia paths. |
+| Seek / pause / reload / duplicate once | Repaired | Player `once()` also keeps sent kinds in sessionStorage (`vp-f-<pageId>`); visit events are sent at once so a reload cannot lose one that the player will not resend; events carry an `eventId` the database de-duplicates. |
+| Hidden tab | Repaired | Hidden tab restarts progress and credits nothing. |
+| Embedded video watch / seek | Repaired | The player sent `embed_watch` / `embed_seek` as a string and `VideoPage` dropped them; now stored as `watch` / `seek` with `embed-<provider>`. Plays and milestones of an embed also carry the player id. |
+| Video by player | Implemented | `analyticsModel.playerReport` + a table; a played player that never reported its position says "progress unavailable", never zero. YouTube/Vimeo/Wistia: only play, time and end are used; none was run against the real provider. |
+| Owner not counted | Repaired | New `owner` action in `landing-pages-server.js`; `VideoPage` asks it only when a Clerk token exists; the `events` action also ignores a signed-in owner. Editor preview already used the `preview` flag. |
+| Leads | Repaired | `lead-capture` (page branch) now writes the server-only `lead` row in `landing_page_interactions` after the lead row was stored, with the visit `session` and contact id, idempotent by submission id (`event_id lead-<submissionId>`); refused, duplicate, bot and failed submissions write nothing. The browser counts a lead only when the server answered `stored: true`. Dashboard counts leads from those events and falls back to the stored `video_leads` count only when the events are unavailable. **Lead-capture must be redeployed**; leads stored before that deploy have no event. |
+| Funnel lead step, per-link "form sent" | Implemented | Come from the `lead` events above. |
+| Per-link activity | Implemented | `contactEngagement` / `engagementWords` in the Contacts tab: about the LINK, never "Maria watched". |
+| DNT / consent, sendBeacon | Working | `consentMode`; delivery is `fetch` with `keepalive` (no `sendBeacon`; same effect on page hide). |
+| Interaction order | Repaired | Consumers sort by `ts` ascending (the server read is newest first). |
+
+**Migration.** `supabase/migrations/20261228000000_landing_page_interactions.sql` (idempotent, owner-only by RLS with no client policy; copied from the OpenHiggsBolt port file and checked against remix's own `record_page_interaction`, which already lives in `20261216090000_landing_page_schedule_expiry.sql`). Production already has the table; NOT applied.
+
+**Not covered / dependencies.** Real Postgres, RLS, Clerk, deployed functions; the lead-capture redeploy; the anonymous coarse `record_page_event('lead')` RPC still accepts a browser-sent lead into the old coarse totals (the dashboard no longer uses it). Muted autoplay counted as a play (fixed, see Task 08 gaps).
+
+Tests: `task07Analytics.test.js`, `task07Public.test.js`, `task07Server.test.js`, `lead-capture-handler.test.js`, updated `videoSlot` / `embeddedVideos` / `analyticsStored`; browser `e2e/video-pages/tp33-analytics.spec.js` (Workflows C and D), `tp08` lead-event expectation updated.
+
+## Task 07 security
+
+Owner isolation and public-ingestion review, remix side. Details: `docs/video-pages/SCHEMA_CONTRACT_REMIX.md`; tests `src/lib/landingPages/__tests__/securityIsolation.test.js` (in-memory multi-owner database, REAL `handle()` and data layer, not RLS) and `src/test/lead-capture-handler.test.js`.
+
+- Same result as OpenHiggsBolt for B-versus-A, signed-out, personal-link and non-live-page probes; found and fixed here: lead-capture accepted private pages and stored invented contact ids, heat samples bypassed the server, and the lead count was browser-written (forgeable). The lead count is now written by lead-capture with the service role; heat goes through a new `heat` action of `landing-pages-server`.
+- No migration written here: the shared database gets one canonical hardening SQL from OpenHiggsBolt (`docs/video-pages/pending-migrations/`). Deploy lead-capture and the web app before applying it.
+- Remaining: browser `recordPageEvent` still uses the anon RPC for non-lead kinds (needs a server action if that RPC is removed); real RLS and production grants not exercised here.
+
+## Task 07 bulk port (selection, links, per-link controls)
+
+Equivalent of the OpenHiggsBolt Task 07 bulk work, done natively on remix's own panel (`campaignPanel.js`, `contactsPanel.js`), not copied blind. Evidence: vitest (`enhanceBulkSelection.test.js`, `serverRegenerateLink.test.js`, existing `campaignPanel.test.js`) and real Chromium against STAND-INS (`e2e/video-pages/tp34-bulk.spec.js`; not production: no real Supabase RLS, Clerk or hosted storage).
+
+| Requirement | State before | Result |
+|---|---|---|
+| Choose many saved businesses, Lead Finder results, imported contacts, CSV | Working (Task 09: `customerSources` loads saved clients and Lead Finder leads; the existing CSV importer fills the same list) | Reused, unchanged |
+| Duplicates and invalid rows left out with a reason | Missing (already-contacts were silently hidden; same website or name in the list were both added) | Implemented: `screenProspects` (same website host, same name, already a contact, no name), each listed under "Left out" with the reason |
+| Ready vs needs information | Incomplete (only shown after contacts were added) | Implemented before adding: each business shows Ready or "Needs information: approved picture"; nothing is scraped |
+| One page, many people, no duplicate page records | Working (contact-variant system, sender button and booking kept, manual edits kept) | Reused; tp34 checks the page row count is unchanged and the sender's booking, checkout and plain button survive on every link |
+| Progress counts | Incomplete (two separate counters) | Implemented: `5 selected · 5 ready · 5 completed · 0 need attention · 0 failed` |
+| Cancel, resume, retry, 5 in flight, batches of 1/5/30/100 | Working (tp09 30-business run) | Reused; unit test covers 1, 5, 30 and 100 with a retry that never repeats a success |
+| Copy one link, turn one off or on, generic page on a turned-off link | Working | Reused; status text per contact added |
+| Preview a link | Incomplete (only inside the campaign table) | "Preview" in the contact list |
+| Copy all links, status export (name, business, link, status, no e-mail) | Missing | Implemented (`linksText`, `linksStatusCsv`); a turned-off link is left out of Copy all |
+| New link for one person (old link dies, others untouched) | Missing | Implemented: server action `regenerate` (new opaque id, same fields and approved page, old row deleted after the new one is written), client `regenerateContactLink`, "New link" button. Past view counts stay with the old id |
+| Unpublished page resolves to nothing; no contact data in the URL | Working | Reused (`?c=` is an opaque 12 character id) |
+
+Stand-ins, tests and files: `src/lib/landingPages/enhance/campaign.js`, `server/contactVariantAdmin.js`, `client.js`, `netlify/functions/landing-pages-server.js` (new `regenerate` owner action), `e2e/video-pages/support/backend.js` (stand-in accepts `regenerate`), `__tests__/helpers/fakeLandingDb.js` (`delete` added). No migration. Deploy dependency: the `landing-pages-server` Netlify function must be redeployed for New link.
+
+## Task 08 Scrapling contract port
+
+`src/lib/landingPages/enhance/businessProfile.js` `httpsUrl` and `src/features/personalization/shared/personalization/beamProfileContent.ts` now match OpenHiggsBolt: https only, no embedded credentials, no loopback/private/internal hosts, no throw on non-array `products`/`services`, string `social_profiles` ignored. 30 contract tests ported (old, new, partial, garbage and hostile worker shapes). The full field table is in `docs/video-pages/SCRAPLING_CONTRACT.md` (copied from OpenHiggsBolt). Known gap (R4 in that file): `discoveryBeamPoll.ts` still drops the worker's `usage` and `blocked_reason`; nothing crashes, the "site blocks automated access" reason is just not shown.
+
+## Task 08 gaps
+
+**R4 (Scrapling).** `discoveryBeamPoll.ts` `normalizeBeamResult` now carries the worker's `usage` (camelCase counts, `undefined` when absent or garbage) and `blocked_reason` (`blockedReason`: plain text, control characters removed, 240 characters) into the stored discovery result; `BeamDiscoveryResponse` gains the two optional keys. When a failed job has a `blocked_reason`, both discover-assets routes store `errorCode: DISCOVERY_SITE_BLOCKED` and the message "This website blocks automated access ... You can also type your business details in by hand", which the existing discovery error area shows (React text, escaped; the raw worker text is not shown). Old worker shape and garbage values are tested in `scrapling08Contract.test.ts`.
+
+**Autoplayed muted video is not a play.** Loading is not a play; only genuine viewing counts. New `src/lib/landingPages/enhance/playIntent.js`; used by the page player in `editor/components.jsx` and the template player in `render.js`. With autoplay on, nothing is recorded (no `play`, no 25/50/75, no complete, no video-analytics player state) until the visitor's first press, key, touch on the player or its controls (play/pause, seek, fullscreen) or turning the sound on. That interaction records the `play` (still once per visit, same dedupe) when the video is already running, and resets the milestone walker so milestones count only playback that walked past them afterwards. No autoplay: unchanged. Editor preview records nothing (unchanged). Embedded YouTube, Vimeo and Wistia never autoplay (they start only when the visitor presses the picture), so their play is already a gesture and is unchanged. Do Not Track, hidden-tab and owner rules are untouched. Tests: `src/lib/landingPages/__tests__/autoplayNoPlay.test.jsx`; browser check "Workflow C2" added to `e2e/video-pages/tp33-analytics.spec.js` (stand-ins only, not production verification). Known limit: a programmatic `video.play()` with no gesture on a non-autoplay page still counts as before.

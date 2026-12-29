@@ -159,7 +159,8 @@ describe('mountVideoPage', () => {
     form.querySelector('[name=name]').value = 'Ann';
     form.querySelector('[name=email]').value = 'a@b.co';
     form.dispatchEvent(new Event('submit', { cancelable: true }));
-    await vi.waitFor(() => expect(submitLead).toHaveBeenCalledWith({ pageId: 'abc12345', contactId: 'contact_01', data: { name: 'Ann', email: 'a@b.co' } }));
-    await vi.waitFor(() => expect(track).toHaveBeenCalledWith('abc12345', { kind: 'lead', contactId: 'contact_01' }));
+    await vi.waitFor(() => expect(submitLead).toHaveBeenCalledWith(expect.objectContaining({ pageId: 'abc12345', contactId: 'contact_01', data: { name: 'Ann', email: 'a@b.co' } })));
+    await vi.waitFor(() => expect(track).toHaveBeenCalledWith('abc12345', { kind: 'form_submit', contactId: 'contact_01' }));
+    expect(track.mock.calls.map((c) => c[1].kind)).not.toContain('lead');   // the lead count is server-written
   });
 });

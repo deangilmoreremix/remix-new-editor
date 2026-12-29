@@ -31,6 +31,8 @@
   .mdv-media-panel:has(.mdv-has-stage) { height: auto !important; max-height: none !important; min-height: 0 !important; flex: 0 0 auto !important; overflow: visible !important; }
   .mdv-media-wrap.mdv-has-stage, .mdv-media-wrap.mdv-has-stage .mdv-media-inner { height: auto; max-height: none; min-height: 0; }
   .mdv-has-stage .ims:not(.is-fullscreen) .ims-frame { flex: none; height: 46vh; }
+  /* The popup scrolls, so the details under the tools stay reachable. */
+  .mdv-layout:has(.mdv-has-stage) { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 }
 /* The model badge would sit on the editing tools; the model is already in the details. */
 .mdv-media-panel:has(.mdv-has-stage) .mdv-model-badge { display: none; }

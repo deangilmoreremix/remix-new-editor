@@ -16,6 +16,7 @@ import { approvedProfileImages } from '../enhance/profileImages.js';
 import { approvedProfileVideos } from '../enhance/profileVideos.js';
 import { pageStyleHint } from './styleHint.js';
 import { editorConfig } from './config.jsx';
+import { watchTokens } from '../tokenSweep.js';
 
 /** `personalLink`: the visitor came by a contact's own link (sections shown only on, or only off, a personal link follow it). */
 export function mountEditablePage(container, { page, data, tokens = {}, handlers = {}, preview = false, personalLink = false }) {
@@ -25,7 +26,9 @@ export function mountEditablePage(container, { page, data, tokens = {}, handlers
       <Render config={editorConfig} data={data} />
     </PageContext.Provider>,
   );
-  return { destroy: () => root.unmount() };
+  // Whatever field a {{token}} was typed in, the page that is read never shows braces (alt text, labels, form fields and all).
+  const stop = watchTokens(container, { ...tokens, sender: String(page?.config?.sender?.name || page?.config?.brand?.name || ''), brand: String(page?.config?.brand?.name || ''), duration: '' });
+  return { destroy: () => { stop(); root.unmount(); } };
 }
 
 /** The business pictures and videos the owner approved, from the profile kept on the page's config (nothing unapproved is offered). */

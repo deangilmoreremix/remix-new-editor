@@ -21,6 +21,7 @@
     "Page designs (templates) with a live preview.",
     "Video from your library, from generated videos, or uploaded from your computer.",
     "Brand styling from your saved brands.",
+    "In the editor's Business profile box, \"Apply brand colours and fonts\" styles the page from a saved business: its approved colours (a main and a second one, kept readable) and fonts. A colour or font you changed yourself is kept unless you agree to replace it.",
     "Call to action and lead form on the page.",
     "Customer panel: personalize the page for one customer with tokens such as first name and company.",
     "Public link at /p/<slug> and an embed code.",
@@ -62,7 +63,22 @@
     "Custom link name: your page opens at /p/<name> as well as by its id (names are unique, not case sensitive, some words are reserved).",
     "Private pages: hidden even from people who hold the link, offered only when the database confirms it can enforce this.",
     "Brand kits, saved sections and my templates follow you to another computer when you are signed in.",
-    "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients."
+    "Start a page from a business you already saved in Personalization or Video Outreach, and save a reviewed profile back to your clients.",
+    "Business profile control in the editor's Design tab: search your saved businesses, preview them, tick what to use and apply it to the page. Text you edited by hand is kept unless you choose Replace, and Undo restores the page. Choosing a business reads no website; Refresh re-reads your account copy only when you press it.",
+    "Page goal when creating from a website: personalized video outreach, agency service presentation, website audit, product demonstration, service promotion, appointment booking, business introduction, plus the older leads and sales goals. The goal reorders the three recommended designs; any other design can still be chosen.",
+    "A page made from a website cannot be published with the design's sample names, numbers, quotes or placeholder words unless the owner confirms 'Publish anyway'; the server enforces this for every caller.",
+    "Personalised words for each business (Personal links tab, Prepare a campaign): the headline reads like \"Hey Sarah, we created this video specifically for Sunshine Dental.\", the description names your business and one approved service, and the tick box \"Add button text for each business\" writes button words such as \"Book a call about Sunshine Dental\". A missing first name, business, industry or service gives a shorter sentence, never a gap or a {{token}}. The button's link stays yours.",
+    "Preview as this prospect: under Review in Prepare a campaign, press Preview as this prospect to see that business's page (their name, logo, colour, headline, description and your own button and video) before anything is saved or shared. The preview changes nothing and sends nothing.",
+    "Each prospect's page can play its own video: a direct https file, YouTube, Vimeo or Wistia (existing player; the previous prospect's video never stays)",
+    "Videos step (Personal links, Prepare a campaign): give each prospect their own video by pasting an https video file or a YouTube, Vimeo or Wistia address, uploading a file, or picking one from your library. Nothing is downloaded or re-hosted; an address that is not a video is listed with the reason.",
+    "Thumbnails step (Personal links, Prepare a campaign): choose any of the 30 existing personalised thumbnail styles (the QR style is drawn with the prospect's own personal link, or the page's public link before one exists); each prospect's own business name, approved logo and a frame of their video (video files only) or a picture you upload are drawn in, previewed per prospect and stored as the picture shown before their video plays. Upload your own picture for a prospect to replace a made one. YouTube, Vimeo and Wistia show their own picture. Your page's sharing card stays generic.",
+    "A prospect's offer appears as its own section, \"Offer from <business>\", with only the details the business published; it never replaces your own button-bar text, and a date-only end (\"valid until 31 Dec\") lasts to the end of that day.",
+    "Products and services for a prospect keep their picture, the published price and the approved link (a price only when the business published one).",
+    "Choose which product or service details appear: select a products or services section and use Show the picture, Show the price or short fact, Show the description and Show the link button (Show or Hide). Everything shows by default; a price, description or link is only ever one you approved, never invented. The choice applies in the editor preview, on the published page and on each prospect's own page.",
+    "Show this prospect's own page (Design tab, next to Preview as): a read-only switch that shows the page exactly as that prospect's link does (video, thumbnail, logo, products, offer). Switch it off to edit; nothing unsaved is lost.",
+    "Button types in the editor (hero, text-and-buttons card and bottom button bar): Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email. Picking one fills the text (your own wording is kept) and checks the link (https, tel:, mailto:, booking page) with a plain message under the box. Existing buttons stay Custom.",
+    "Lead form: when the page has a consent notice, a tick box is required before anything is sent and the tick is sent with the lead; failures show a plain message (a box to fill in, the consent tick, too many attempts, no connection), a double tap sends once and a retry of the same answers is stored once. The email sign-up box and the List Builder form (and its gate) follow the same rules: a hidden box scripts fill (kept off-screen, never shown to people) and, with a consent notice, the same required tick. A number typed into a button's link stays as typed until you leave the box, then becomes tel:. A bottom bar set to Call business or Send email opens tel: or mailto:.",
+    "Analytics, Task 07: milestones (25 / 50 / 75 / finished) count only playback that walked over them (a drag to the end credits nothing), each is sent once per visit even after a reload, a hidden tab does not count, a video that starts by itself (autoplay, muted) is not a play until the visitor presses, unmutes or otherwise uses the player, the page owner looking at their own live page is not a visitor, a lead counts only after the server stored it, and the Analytics tab adds a visit funnel (with booking-link clicks), a Video by player table (a player that never reports its position says so) and per-link activity in the Contacts tab (worded about the link, never about a named person)."
   ],
   "featureExplanations": [
     {
@@ -133,7 +149,7 @@
     },
     {
       "feature": "Bulk personalized pages",
-      "explanation": "Prepare a campaign (Contacts tab) adds your saved businesses as contacts in groups of 5 (up to 200 a batch), shows what each personal page is missing, and saves only the pages you approve. Cancel, Resume and Retry failed work without duplicates; each item is tried at most 3 times. A video is matched by company or picked per contact. Business booking and checkout links are used only if you tick that option. The picture shows stand-in sample data, not a live business.",
+      "explanation": "Prepare a campaign (Contacts tab) adds your saved businesses as contacts in groups of 5 (up to 200 a batch), leaves out duplicates (same website, same name, already a contact) and rows with no name, each with its reason, marks every business Ready or Needs information, shows what each personal page is missing, and saves only the pages you approve. Cancel, Resume and Retry failed work without duplicates; each item is tried at most 3 times. A video is matched by company or picked per contact. Business booking and checkout links are used only if you tick that option. The picture shows stand-in sample data, not a live business. The counts line reads: selected, ready, completed, need attention, failed.",
       "whyToUse": "Send each business a link whose page shows its own name, color and offer.",
       "inputRequired": "A published page and saved business profiles."
     },
@@ -145,7 +161,7 @@
     },
     {
       "feature": "Analytics headline numbers and click kinds",
-      "explanation": "The Analytics tab counts views, unique visitors, plays, completed, completion rate, button clicks, leads and lead conversion rate from the stored visit events. Calendar-link clicks (booking) and hosted-checkout clicks (purchase) are listed apart from button clicks and show interest only: appointments and sales are not counted until a connected calendar or checkout confirms them, and none is connected here. The picture shows stand-in sample data, not a live business.",
+      "explanation": "The Analytics tab counts views, unique visitors, plays, completed, completion rate, button clicks, leads and lead conversion rate from the stored visit events. A video that autoplays (muted) is not counted as a play until the visitor interacts with it. Calendar-link clicks (booking) and hosted-checkout clicks (purchase) are listed apart from button clicks and show interest only: appointments and sales are not counted until a connected calendar or checkout confirms them, and none is connected here. The picture shows stand-in sample data, not a live business.",
       "whyToUse": "See what visitors did without mixing clicks with real bookings or sales.",
       "inputRequired": "A published page that has been visited."
     },
@@ -205,6 +221,42 @@
       "explanation": "In Page from a website, pick a business already saved in your clients to start from it without reading the website again. You still check and approve every fact and picture.",
       "whyToUse": "Reuse work you already did.",
       "inputRequired": "A signed-in account with a saved business."
+    },
+    {
+      "feature": "Preview as this prospect",
+      "explanation": "Shows exactly what one business's own link will show, using only the facts you approved. Your button link, your videos and your own edits to the page stay as they are, and nothing is saved, sent or looked up.",
+      "whyToUse": "Check the words, name and picture before you share the link.",
+      "inputRequired": "A page with an editable design and a business added as a contact."
+    },
+    {
+      "feature": "Thumbnails step",
+      "explanation": "Makes one picture per prospect from any of the 30 existing thumbnail styles (the QR style uses their personal link), their business name, their approved logo and a frame of their video file (or a picture you upload). It is shown before their video plays. Your own upload for a prospect replaces a made one.",
+      "whyToUse": "Give each prospect a first picture that is clearly theirs.",
+      "inputRequired": "Contacts added in Prepare a campaign; a video file or an uploaded picture for the frame."
+    },
+    {
+      "feature": "Show this prospect's own page",
+      "explanation": "A read-only view of one prospect's saved personal page inside the editor, built the same way the public link is, so the video, thumbnail, logo, products and offer match what they will see.",
+      "whyToUse": "Check a prospect's page before sharing without leaving the editor.",
+      "inputRequired": "A saved (approved) personal page for that contact."
+    },
+    {
+      "feature": "Button types",
+      "explanation": "Choose what a button is for. The text fills in unless you wrote your own, and the link is checked for that kind (booking page, web link, phone number or email address).",
+      "whyToUse": "Send visitors to a booking page, a call or an email without a broken link.",
+      "inputRequired": "The destination link, number or address."
+    },
+    {
+      "feature": "Visit funnel, video by player and link activity",
+      "explanation": "The Analytics tab lists how many visits viewed the page, played, watched half, finished, clicked a button or booking link and sent the form, each only after the step before. Video by player shows plays and milestones for a video file, YouTube, Vimeo and Wistia; if a player never tells the page where it is, the row says progress is unavailable instead of showing zeros. In Contacts, each personal link shows what happened on that link (opened, video played, milestones, clicks, form sent); it describes the link, not a verified person.",
+      "whyToUse": "See where visitors drop off, which player is measured, and which personal links were opened.",
+      "inputRequired": "A published page with some visits."
+    },
+    {
+      "feature": "Link tools for many personal links",
+      "explanation": "In Personal links, every contact shows its link status (Personal page, Standard page, Out of date or Link off). Copy link, Preview, Turn link off or on, and New link work on one contact. New link gives that person a fresh link; the old one then shows your standard page, and every other link keeps working. Copy all links copies every link that is on. Export link status (CSV) writes name, business, link and status, never e-mail addresses.",
+      "whyToUse": "Share many personal links and shut one off without touching the rest.",
+      "inputRequired": "Personal links added to a page."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -285,7 +337,14 @@
     "Brand kits, saved sections and my templates are saved to your account when you are signed in and the service is reachable; otherwise they stay in this browser and the panel says so.",
     "Scoring rule text is saved with the page and is not a secret. A score adds up the points you set; it does not predict who will buy.",
     "The quality menu switches between files you list; the page does not convert or resize video.",
-    "The picture focal point crops by browser; very small frames can still hide part of a picture."
+    "The picture focal point crops by browser; very small frames can still hide part of a picture.",
+    "The Business profile control in the editor applies text facts (name, tagline, description, phone, services, products, offers, questions, locations). Pictures, videos and quotes need your rights or permission decision, so they are added from the full-profile website flow.",
+    "Personalised words use fixed sentence patterns from facts you approved (first name, business, industry, one approved service or product, your business name); they are not written by AI and make no claims. A prospect's value can never show a raw {{token}} or HTML; a link is accepted only as a full http(s) address, and the button link on a personal page is always the one you set.",
+    "The eight button kinds (Book a call, Request a consultation, Get a quote, Contact us, Visit website, View offer, Call business, Send email) are checked by one validator; the editor's button boxes still take a label and a link you type",
+    "Lead forms are checked on the server (required boxes, valid email, a hidden field that scripts fill, one lead per press of Send); this checks answers, it does not stop every spam submission",
+    "The thumbnail step takes a frame only from a video file; YouTube, Vimeo and Wistia show the provider's own picture, so upload a picture for those prospects. Thumbnail styles that need a QR code are not offered here.",
+    "The consent tick is required in the page's own forms. The lead function refuses a submission that says consent was not given on a page with a consent notice once this change is deployed; a submission that sends no consent answer (an older cached page) is still accepted.",
+    "YouTube, Vimeo and Wistia milestones depend on what each player reports to the page; they were exercised with stand-ins only, not the real providers. The signed-in owner is left out of the numbers only when the page can reach the page service."
   ],
   "limitationDetails": [
     {
@@ -467,6 +526,46 @@
     {
       "question": "Can the download button check that my file exists?",
       "answer": "No. It is a plain link to the https address you give. Host the file yourself and test the button once on the published page."
+    },
+    {
+      "question": "Why does Publish say it was not published?",
+      "answer": "A message appears under the top bar listing why (the publish checks, the schedule, or sample content still on the page) with a button that opens Check this page."
+    },
+    {
+      "question": "Does choosing a saved business read its website again?",
+      "answer": "No. Choosing a business only previews it. Nothing is read from the website; Refresh only re-reads your account copy when you press it."
+    },
+    {
+      "question": "Why am I asked 'Publish anyway?' on a page made from my website?",
+      "answer": "The design still holds made-up sample content (names, numbers, quotes or placeholder text). Replace it with your own, or confirm to publish it. Until you confirm, the server refuses to publish the page."
+    },
+    {
+      "question": "Does using a saved business read the website again?",
+      "answer": "No. A saved business is reused as it is and you approve each fact and picture; a website is read only when you press Read the website."
+    },
+    {
+      "question": "Can a business's own link change where my button goes?",
+      "answer": "No. A personal page changes the button's words only. The destination stays your booking or contact link, and a calendar or checkout button is switched only if you turn that option on."
+    },
+    {
+      "question": "What shows when I do not know a prospect's name or business?",
+      "answer": "A shorter sentence: \"We created this video specifically for you.\" Nothing in braces ever appears on the page, in the tab title, in picture descriptions, in button or form labels, or in the link preview."
+    },
+    {
+      "question": "Can a prospect's page use a YouTube, Vimeo or Wistia video?",
+      "answer": "Yes. A prospect's own video can be a direct https video file or a YouTube, Vimeo or Wistia link. It plays in the page's own player (nothing is downloaded or re-hosted), and if the provider blocks it the visitor sees a message with a link to watch it on the provider. A video your business profile does not approve is never shown."
+    },
+    {
+      "question": "What headline does a prospect with no business name get?",
+      "answer": "A generic but friendly one: \"We created this video specifically for you.\" (with their first name when known). It never shows an empty headline or a {{ }} placeholder."
+    },
+    {
+      "question": "How do I stop one personal link without affecting the others?",
+      "answer": "Open Personal links, find the contact and choose Turn link off. That link shows your standard page with nothing about the business. Turn link on brings it back. Choose New link to replace it with a different address; the old address then shows your standard page."
+    },
+    {
+      "question": "Why was a business left out of the campaign list?",
+      "answer": "It shares a website or name with a business already in the list, it is already a contact on this page, or it has no name. The list says which reason applies. Nothing is looked up on the web to decide this."
     }
   ],
   "glossary": {
@@ -483,7 +582,8 @@
     "Pick a Featured item that has a picture and a price, so the top of the page is complete.",
     "Booking-link and purchase-link clicks only show interest. A booking or sale is not counted until a calendar or checkout confirms it.",
     "Download the QR code after you publish, so it carries the final link.",
-    "Hover, focus or tap the small i beside a control for a short explanation; press Escape or tap elsewhere to close it."
+    "Hover, focus or tap the small i beside a control for a short explanation; press Escape or tap elsewhere to close it.",
+    "A prospect with no business name or first name still gets a safe personal headline (\"We created this video specifically for you.\"), never an empty headline or a leftover {{ }} token."
   ],
   "bestPractices": [
     "Publish, then test the public link yourself before sharing."
@@ -575,11 +675,16 @@
     "src/components/landingPages/qualificationPanel.js",
     "src/components/landingPages/pageToolsPanel.js",
     "src/components/landingPages/embedPanel.js",
-    "src/components/landingPages/pageTypeFilter.js"
+    "src/components/landingPages/pageTypeFilter.js",
+    "src/lib/landingPages/prospectPreview.js",
+    "src/lib/landingPages/tokenSweep.js",
+    "src/lib/landingPages/enhance/variants.js",
+    "src/lib/landingPages/enhance/ctaKinds.js",
+    "supabase/functions/lead-capture/logic.ts"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production). Slice 8 (picture fit, questions, player controls, steps, qualification, lead magnet, page type, embed, kits and library) checked in real Chromium against local stand-ins (e2e/video-pages tp17 to tp20), not production.",
+    "evidence": "Read the review, campaign, analytics, save-conflict, after-submit and QR code in this repo; stand-in browser checks in docs/video-pages/browser-results (not production). Slice 8 (picture fit, questions, player controls, steps, qualification, lead magnet, page type, embed, kits and library) checked in real Chromium against local stand-ins (e2e/video-pages tp17 to tp20), not production. Task 05/06 (per-prospect video, button kinds, lead checks, publish and unpublish) checked by unit tests, a handler-level test of the lead-capture function with a stand-in database, and real Chromium against stand-ins (e2e/video-pages tp27, tp28), not production.",
     "verifiedAt": "2026-12-25",
     "verifiedBy": "Code review (LLM-assisted)"
   }

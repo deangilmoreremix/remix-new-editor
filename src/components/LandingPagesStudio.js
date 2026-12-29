@@ -15,12 +15,15 @@ import { TEMPLATES, getTemplate, sanitizeConfig, defaultConfig, applyTemplate, s
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { AFTER_SUBMIT_OPTIONS } from '../lib/landingPages/afterSubmit.js';
 import { contactLabel } from '../lib/landingPages/csv.js';
+import { applyVariantToPuck, posterForVariant, previewVariantFor } from '../lib/landingPages/enhance/variants.js';
+import { applyOfferWindows } from '../lib/landingPages/enhance/offerWindow.js';
 import { sampleSections } from '../lib/landingPages/sampleContent.js';
 import { ownPages } from '../lib/outreach/landingPage.js';
 import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { publishPanel } from './landingPages/publishPanel.js';
+import { businessProfilePanel } from './landingPages/businessProfilePanel.js';
 import { publishErrorFor } from '../lib/landingPages/enhance/publishing.js';
 import { qualityPanel } from './landingPages/qualityPanel.js';
 import { qualificationPanel } from './landingPages/qualificationPanel.js';
@@ -203,11 +206,18 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     let editorHandle = null; // the visual editor, when this page uses it
     let shareBox = null; // the Search and sharing box (built below)
 
+    // Closing the tab or window with edits not saved asks first (one guard at a time: opening another page replaces it).
+    if (window.__vpLeaveGuard) window.removeEventListener('beforeunload', window.__vpLeaveGuard);
+    const leaveGuard = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+    window.__vpLeaveGuard = leaveGuard;
+    window.addEventListener('beforeunload', leaveGuard);
+
     const top = el('div', 'flex flex-wrap items-center gap-3');
     const back = el('button', BTN, '← All pages');
     back.type = 'button';
     back.addEventListener('click', () => {
       if (dirty && !window.confirm('Discard unsaved changes?')) return;
+      window.removeEventListener('beforeunload', leaveGuard);
       if (dirty) pageDrafts.clearDraft(current.id); // an explicit discard also drops the copy kept on this device
       autosave.stop();
       clearTimeout(draftTimer);
@@ -397,10 +407,24 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       draftTimer = setTimeout(() => { pageDrafts.saveDraft(current.id, { title: titleInput.value, config: current.config }); }, 600);
       if (!current.published) autosave.schedule();
     };
+    // Publish blocked: a visible, persistent message (a toast alone can be missed) that lists why and opens "Check this page".
+    const publishNotice = el('div', 'rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white flex flex-col gap-2');
+    publishNotice.hidden = true; publishNotice.dataset.publishBlocked = ''; publishNotice.setAttribute('aria-live', 'assertive');
+    const clearPublishNotice = () => { publishNotice.hidden = true; publishNotice.replaceChildren(); };
+    const showPublishBlocked = (title, reasons = [], { toast = true } = {}) => {
+      const list = el('ul', 'list-disc pl-5 text-xs text-white/80');
+      reasons.filter(Boolean).slice(0, 8).forEach((r) => list.append(el('li', '', String(r))));
+      const open = el('button', BTN, 'Open Check this page'); open.type = 'button'; open.dataset.openChecks = '';
+      open.addEventListener('click', () => { checkBox.open = true; checkBox.scrollIntoView?.({ block: 'center' }); try { void checkBox.run?.(); } catch { /* the panel shows its own errors */ } });
+      publishNotice.replaceChildren(el('p', 'font-bold', `Not published: ${title}`), ...(list.childElementCount ? [list] : []), open);
+      publishNotice.hidden = false;
+      publishNotice.scrollIntoView?.({ block: 'nearest' });
+      if (toast) showToast(`Not published: ${title}`, 'warning', 5000);
+    };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
     const save = async (patch = {}, { quiet = false, overwrite = false } = {}) => {
       const opts = { overwrite };
-      if (schedError) { if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
+      if (schedError) { if (patch.published === true) showPublishBlocked('the schedule needs fixing', [schedError]); else if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
       saveBtn.disabled = publishBtn.disabled = true;
       let ok = false;
       try {
@@ -446,7 +470,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           // A refusal that belongs to one field (a taken link name, a private page the database cannot hide yet) is shown next to that field too.
           const where = err?.code === 'PRIVATE_UNAVAILABLE' ? 'visibility' : publishErrorFor(err).field;
           if (where === 'slug' || where === 'visibility') shareBox?.showError?.(where, err.message);
-          if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
+          if (patch.published === true) showPublishBlocked(err.message || 'the page did not pass the checks', publishErrorFor(err).issues.map((i) => i.message));
+          else if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
         }
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
@@ -462,18 +487,22 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
     const setPublished = async (want) => {
       if (publishBtn.disabled) { showToast('Saving. Try again in a moment.', 'info', 2500); return; }
+      clearPublishNotice();
       const wasPublished = current.published;
       if (want && !wasPublished && current.config.editor) {
         const tpl = getTemplate(current.config.template);
         const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
           // Declined: keep their edits as a draft (published unchanged, so a live page is never taken offline) and never publish.
-          if (await save({})) showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
+          if (await save({})) { showPublishBlocked('sample content from the design is still on the page', left.map((x) => x.title || x.type), { toast: false }); showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500); }
           return;
         }
+        // The owner confirmed: a page made from a website (publish.samplesOk false) may now go out with the sample content.
+        if (left.length && current.config.publish?.samplesOk === false) { current.config = { ...current.config, publish: { ...current.config.publish, samplesOk: true } }; markDirty(); }
       }
       // Already live and asked to publish: keep it live and save the edits, never take it offline.
       await save(want === wasPublished ? {} : { published: want });
+      if (want !== wasPublished && current.published === want) clearPublishNotice();
       if (want !== wasPublished && current.published === want) showToast(want ? 'Published. Your link is ready.' : 'Unpublished', 'success', 3000);
     };
     publishBtn.addEventListener('click', () => setPublished(!current.published));
@@ -517,19 +546,47 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       const asOpt = (v, l) => { const o = el('option', '', l); o.value = v; asSel.appendChild(o); };
       asOpt('sample', 'Preview as: Ann at Acme (sample)');
       asOpt('none', 'Preview as: nobody (shows fallbacks)');
+      // "Show this prospect's own page": read-only, built by the same applyVariantToPuck + previewVariantFor the public link uses, so the video,
+      // thumbnail, logo, products and offer equal the published page. The editor stays mounted (hidden), so nothing unsaved is lost.
+      const asFields = new Map();
+      const viewHost = el('div', 'rounded-2xl border border-white/10 overflow-auto bg-white'); viewHost.style.height = '78vh'; viewHost.style.display = 'none'; viewHost.dataset.prospectPreview = '';
+      const viewLabel = el('label', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); viewLabel.dataset.prospectViewToggle = '';
+      const viewBox = el('input'); viewBox.type = 'checkbox'; viewBox.disabled = true; viewBox.setAttribute('aria-label', "Show this prospect's own page");
+      const viewNote = el('span', 'text-white/40', 'Pick a contact in Preview as to see their own page.');
+      viewLabel.append(viewBox, el('span', '', "Show this prospect's own page (their video, thumbnail, logo, products and offer)"), viewNote);
+      let viewHandle = null;
+      const stopView = () => { try { viewHandle?.destroy(); } catch { /* ignore */ } viewHandle = null; viewHost.replaceChildren(); viewHost.style.display = 'none'; host.style.display = ''; };
+      const syncView = async () => {
+        const fields = asFields.get(asSel.value);
+        const variant = fields ? previewVariantFor(fields, current.config) : null;
+        viewBox.disabled = !variant;
+        viewNote.textContent = !fields ? 'Pick a contact in Preview as to see their own page.' : variant ? 'Read-only: exactly what their personal link shows. Switch it off to edit.' : 'This prospect has no approved personal page yet (prepare and save it in Personal links), so the standard page is shown.';
+        if (!variant || !viewBox.checked) { viewBox.checked = viewBox.checked && !!variant; stopView(); return; }
+        try { viewHandle?.destroy(); } catch { /* ignore */ }
+        const { mountEditablePage } = await import('../lib/landingPages/editor/mount.jsx');
+        const { businessProfile: _p, imports: _i, ...publicConfig } = current.config || {};
+        const data = applyOfferWindows(applyVariantToPuck(current.config.editor, variant).data, Date.now());
+        viewHost.replaceChildren(); const inner = el('div'); viewHost.appendChild(inner);
+        viewHandle = mountEditablePage(inner, { page: { ...current, poster_url: posterForVariant(current.poster_url, variant), ...(variant.poster ? { variantPoster: variant.poster } : {}), config: publicConfig }, data, tokens: editorTokens, handlers: {}, preview: true, personalLink: true });
+        host.style.display = 'none'; viewHost.style.display = '';
+      };
+      viewBox.addEventListener('change', () => { void syncView(); });
       asSel.addEventListener('change', () => {
         editorTokens = asSel.value === 'sample' ? SAMPLE_TOKENS : asSel.value === 'none' ? {} : (asTokens.get(asSel.value) || {});
         if (mountPageEditorFn) mountEditor(current.config.editor);
+        void syncView();
       });
       ownerClient().then((c) => listContacts(c, current.id)).then((rows) => {
         rows.slice(0, 200).forEach((r) => {
           const tk = {};
           PUBLIC_TOKEN_KEYS.forEach((k) => { if (r.fields?.[k]) tk[k] = String(r.fields[k]); });
           asTokens.set(r.id, tk);
+          asFields.set(r.id, r.fields || {});
           asOpt(r.id, `Preview as: ${contactLabel(r)}`);
         });
       }).catch(() => { /* no contacts yet, or not signed in: the sample still works */ });
       bar.append(asSel);
+      bar.append(viewLabel);
       // The page's own video or picture and its poster (what the viewer shows before it plays): change them without starting over.
       const media = el('details', 'rounded-xl border border-white/10 bg-white/5 text-xs text-secondary');
       media.dataset.pageMedia = '';
@@ -596,7 +653,18 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         },
         say: (m) => showToast(m, 'info', 2500),
       }));
-      box.append(bar, media, tools, host);
+      // Business profile: pick a saved business, preview it and apply it to this page (VP-012). Reads no website.
+      const profileBox = businessProfilePanel({
+        getConfig: () => current.config,
+        setConfig: (config, { remount } = {}) => {
+          const cleaned = sanitizeConfig(config);
+          current.config = cleaned;
+          if (remount && cleaned.editor && mountPageEditorFn) setEditorData(cleaned.editor); else markDirty();
+        },
+        ownerId: () => getClerkUserId() || null,
+        say: (m) => showToast(m, 'info', 2500),
+      });
+      box.append(bar, media, profileBox, tools, host, viewHost);
       const danger = el('button', 'self-start text-xs text-red-300 hover:underline mt-4', 'Delete this page');
       danger.type = 'button';
       danger.addEventListener('click', async () => {
@@ -1246,7 +1314,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const checkBox = qualityPanel({ getPage: () => ({ ...current, title: titleInput.value }) });
     // Embed on your own website: responsive or fixed size, shape and frame title (VP-110).
     const embedBox = embedPanel({ getId: () => current.id, published: () => !!current.published, copy });
-    inner.replaceChildren(top, shareRow, embedBox, shareBox, checkBox, schedBox, historyBox, tabs, body);
+    inner.replaceChildren(top, publishNotice, shareRow, embedBox, shareBox, checkBox, schedBox, historyBox, tabs, body);
   }
 
   showList();

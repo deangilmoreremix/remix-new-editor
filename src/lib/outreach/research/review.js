@@ -3,6 +3,7 @@
 // A campaign-wide review of the research: which prospects are ready for the chosen script, which need something, which failed, and a list of the
 // exceptions to download and work through. It only reads the records; it approves nothing, changes nothing and sends nothing.
 import { readiness } from './personalize.js';
+import { needsResearchAgain } from './state.js';
 
 const STATES = ['ready', 'needs', 'blocked', 'not-started'];
 const nameOf = (c) => [c?.firstName, c?.lastName].filter(Boolean).join(' ').trim() || String(c?.email || c?.company || c?.id || '');
@@ -10,7 +11,7 @@ const nameOf = (c) => [c?.firstName, c?.lastName].filter(Boolean).join(' ').trim
 /**
  * @returns {{ rows: {id:string,name:string,company:string,website:string,state:string,reasons:string[],page:string}[], counts: Record<string,number> }}
  */
-export function campaignReview(contacts, research, template, { now = Date.now(), needsBackground = false, prospectPages = {} } = {}) {
+export function campaignReview(contacts, research, template, { now = Date.now(), needsBackground = false, prospectPages = {}, profileOf = null } = {}) {
   const rows = []; const counts = { ready: 0, needs: 0, blocked: 0, 'not-started': 0 };
   for (const c of contacts || []) {
     const rec = research?.[String(c.id)];
@@ -19,6 +20,7 @@ export function campaignReview(contacts, research, template, { now = Date.now(),
     let state; let reasons = [];
     if (!rec) { state = 'not-started'; reasons = ['Not researched yet']; }
     else if (rec.status === 'failed' || rec.status === 'blocked') { state = 'blocked'; reasons = [String(rec.error || (rec.status === 'blocked' ? 'This prospect cannot be researched' : 'The research failed'))]; }
+    else if (typeof profileOf === 'function' && needsResearchAgain(rec, profileOf(String(c.id)))) { state = 'needs'; reasons = ['Needs research again: the saved copy of this business is no longer on this device']; }
     else {
       const r = readiness(template, c, rec, { now, needsBackground });
       state = r.complete ? 'ready' : 'needs';

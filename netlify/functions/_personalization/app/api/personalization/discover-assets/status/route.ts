@@ -5,7 +5,7 @@ import { loadJobForCaller } from '../../../../../src/server/discoveryJobAccess'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../../src/server/discoveryJobResponse'
 import { getBeamJobStatus, isBeamConfigured, isBeamTransportError, startBeamDiscovery } from '../../../../../src/server/discoveryBeamClient'
-import { normalizeBeamResult } from '../../../../../src/server/discoveryBeamPoll'
+import { normalizeBeamResult, normalizeBlockedReason, BLOCKED_SITE_MESSAGE } from '../../../../../src/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
 
@@ -71,8 +71,8 @@ export async function GET(req: NextRequest) {
           completedAt: new Date().toISOString(),
           finalResult: normalizeBeamResult(beam.result) ?? undefined,
           telemetry: progress,
-          errorCode: beam.status === 'error' ? 'BEAM_ERROR' : undefined,
-          errorMessage: beam.status === 'error' ? (beam.error || 'Deep discovery failed') : undefined,
+          errorCode: beam.status === 'error' ? (normalizeBlockedReason(beam.result?.blocked_reason) ? 'DISCOVERY_SITE_BLOCKED' : 'BEAM_ERROR') : undefined,
+          errorMessage: beam.status === 'error' ? (normalizeBlockedReason(beam.result?.blocked_reason) ? BLOCKED_SITE_MESSAGE : (beam.error || 'Deep discovery failed')) : undefined,
           expectedStatus: job.status as 'queued' | 'running',
         })
         const current = updated ?? (await loadJobForCaller(job.id, jobOwnerId))

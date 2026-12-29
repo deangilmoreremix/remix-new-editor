@@ -75,7 +75,7 @@ export function visitorSummary(rowsIn) {
 }
 
 export const FUNNEL_STEPS = Object.freeze([
-  { kind: 'view', label: 'Viewed the page' }, { kind: 'play', label: 'Started the video' }, { kind: 'progress_50', label: 'Watched half' }, { kind: 'complete', label: 'Finished the video' }, { kind: 'cta_click', label: 'Clicked a button' }, { kind: 'lead', label: 'Submitted the form' },
+  { kind: 'view', label: 'Viewed the page' }, { kind: 'play', label: 'Started the video' }, { kind: 'progress_50', label: 'Watched half' }, { kind: 'complete', label: 'Finished the video' }, { kind: 'cta_click', label: 'Clicked a button or booking link', match: (r) => r.kind === 'cta_click' || r.kind === 'booking_click' }, { kind: 'lead', label: 'Submitted the form' },
 ]);
 
 /**
@@ -88,8 +88,8 @@ export function funnel(rowsIn, steps = FUNNEL_STEPS) {
   let alive = cohort.map((l) => ({ l, at: -Infinity }));
   const out = [];
   steps.forEach((s, i) => {
-    alive = alive.map(({ l, at }) => { const hit = l.find((r) => r.kind === s.kind && r.ts >= at); return hit ? { l, at: hit.ts } : null; }).filter(Boolean);
-    out.push({ ...s, sessions: alive.length, rateOfPrevious: i === 0 ? null : rate(alive.length, out[i - 1].sessions), rateOfFirst: rate(alive.length, cohort.length) });
+    alive = alive.map(({ l, at }) => { const hit = l.find((r) => (s.match ? s.match(r) : r.kind === s.kind) && r.ts >= at); return hit ? { l, at: hit.ts } : null; }).filter(Boolean);
+    out.push({ kind: s.kind, label: s.label, sessions: alive.length, rateOfPrevious: i === 0 ? null : rate(alive.length, out[i - 1].sessions), rateOfFirst: rate(alive.length, cohort.length) });
   });
   return { cohort: cohort.length, steps: out };
 }
@@ -170,6 +170,66 @@ export function ctaPerformance(rowsIn) {
     const clickedWhenShown = [...e.sessions].filter((s) => e.shown.has(s)).length;
     return { componentId: e.componentId, revision: e.revision, clicks: e.clicks, uniqueSessions: e.sessions.size, shownSessions: e.shown.size, clickRate: rate(clickedWhenShown, e.shown.size) };
   }).sort((a, b) => b.clicks - a.clicks || b.shownSessions - a.shownSessions);
+}
+
+/**
+ * Which player a coarse video event came from: an embedded video names its provider in the component id (`embed-youtube`), a video file has none.
+ */
+export const PLAYERS = Object.freeze([{ id: 'file', label: 'Video file' }, { id: 'youtube', label: 'YouTube' }, { id: 'vimeo', label: 'Vimeo' }, { id: 'wistia', label: 'Wistia' }]);
+const playerOf = (r) => { const m = /^embed-(youtube|vimeo|wistia)$/.exec(String(r.componentId || '')); return m ? m[1] : 'file'; };
+const VIDEO_KINDS = ['play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'watch'];
+
+/**
+ * Video engagement per player (HTML5 file, YouTube, Vimeo, Wistia), in visits. A player that was played but never reported where the playhead was
+ * (no milestone and no watched stretch) gets `milestones: null`: the dashboard says "unavailable" rather than showing zeros that were never measured.
+ * Players nobody used are left out.
+ */
+export function playerReport(rowsIn) {
+  const eligible = [...bySession(dedupeEvents(rowsIn)).values()].filter((l) => l.some((r) => r.kind === 'view'));
+  return PLAYERS.map((p) => {
+    const mine = eligible.map((l) => l.filter((r) => VIDEO_KINDS.includes(r.kind) && playerOf(r) === p.id));
+    const n = (pred) => mine.filter((l) => l.some(pred)).length;
+    const plays = n((r) => r.kind === 'play');
+    const reported = mine.some((l) => l.some((r) => r.kind !== 'play'));
+    const m = (k) => n((r) => r.kind === k);
+    return { id: p.id, label: p.label, plays, positionReported: reported, milestones: plays && !reported ? null : [['progress_25', 25], ['progress_50', 50], ['progress_75', 75], ['complete', 100]].map(([k, percent]) => ({ percent, sessions: m(k), rateOfPlays: rate(m(k), plays) })) };
+  }).filter((p) => p.plays > 0 || p.positionReported);
+}
+
+/**
+ * What happened on each PERSONAL LINK (`contactId`), from stored events only (VP-101). It describes activity on the link, not a verified person:
+ * someone else may have opened it, and a link opened by a prefetcher or the owner is not a viewer. Links with no recorded visit are absent (not opened).
+ */
+export function contactEngagement(rowsIn) {
+  const out = {};
+  const rows = dedupeEvents(rowsIn).filter((r) => r.contactId);
+  const visited = new Set(rows.filter((r) => r.kind === 'view').map((r) => `${r.contactId}|${r.session}`));
+  rows.forEach((r) => {
+    const c = (out[r.contactId] = out[r.contactId] || { contactId: r.contactId, visits: 0, played: false, milestones: [], ctaClicks: 0, bookingClicks: 0, purchaseClicks: 0, leadSubmitted: false, lastSeen: 0 });
+    c.lastSeen = Math.max(c.lastSeen, r.ts || 0);
+    if (r.kind === 'play') c.played = true;
+    const m = { progress_25: 25, progress_50: 50, progress_75: 75, complete: 100 }[r.kind];
+    if (m && !c.milestones.includes(m)) c.milestones.push(m);
+    if (r.kind === 'cta_click') { if (isPurchaseClick(r)) c.purchaseClicks += 1; else c.ctaClicks += 1; }
+    if (r.kind === 'booking_click') c.bookingClicks += 1;
+    if (r.kind === 'lead') c.leadSubmitted = true;
+  });
+  [...visited].forEach((k) => { out[k.split('|')[0]].visits += 1; });
+  Object.values(out).forEach((c) => { c.milestones.sort((a, b) => a - b); });
+  // a link whose only rows are not visits (no view recorded) was not opened
+  return Object.fromEntries(Object.entries(out).filter(([, c]) => c.visits > 0));
+}
+
+/** The owner-facing words for one personal link's activity. Always about the LINK, never a named person (identity is not verified). */
+export function engagementWords(e) {
+  if (!e) return 'Link not opened yet';
+  const parts = [`Link opened (${e.visits} visit${e.visits === 1 ? '' : 's'})`, e.played ? 'video played on this link' : 'video not played'];
+  if (e.milestones.length) parts.push(`reached ${e.milestones.map((m) => (m === 100 ? 'the end' : `${m}%`)).join(', ')}`);
+  if (e.ctaClicks) parts.push(`${e.ctaClicks} button click${e.ctaClicks === 1 ? '' : 's'}`);
+  if (e.bookingClicks) parts.push(`${e.bookingClicks} booking link click${e.bookingClicks === 1 ? '' : 's'}`);
+  if (e.purchaseClicks) parts.push(`${e.purchaseClicks} checkout link click${e.purchaseClicks === 1 ? '' : 's'}`);
+  parts.push(e.leadSubmitted ? 'form sent' : 'no form sent');
+  return parts.join(' · ');
 }
 
 /** Starts, server-accepted submissions and abandonment. Counts only; never any answer text. */
