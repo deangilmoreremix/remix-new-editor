@@ -7,23 +7,24 @@
 // rule-based follow-up score with its reasons (no probabilities).
 import { scoreProspect } from './followUp.js';
 import { csvCell } from './email.js';
+import { NOT_MEASURED, isMeasured, measuredText } from './campaignStats.js';
 
 /** Fewer prospects or clicks than this is too small to name a winner. */
 export const MIN_SAMPLE = 10;
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 /** A number that may be missing: null/undefined/non-numeric stays null ("not measured"); a real 0 stays 0. */
-const m = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const m = (v) => (isMeasured(v) ? Number(v) : null);
 const pct = (num, den) => (m(num) !== null && m(den) !== null && den > 0 ? Math.round((num / den) * 1000) / 10 : null);
 
-/** Display text for a count: "-" is never used for a missing value; "not measured" (or the short dash) is, and a real 0 shows as 0. */
-export const NOT_MEASURED = 'not measured';
-export const countText = (v, short = true) => (m(v) === null ? (short ? '—' : NOT_MEASURED) : String(v));
-/** "50% (1 of 2)"; a rate with no denominator shows "— (0 of 0)" (never 0%); an unknown count shows "not measured". */
+/** Display text for a count: a missing value is "Not measured" everywhere (never "-", never 0); a real 0 shows as 0. (The `short` argument is kept for old callers and ignored.) */
+export { NOT_MEASURED };
+export const countText = (v) => measuredText(v);
+/** "50% (1 of 2)"; a rate with no denominator shows "— (0 of 0)" (never 0%); an unknown count shows "Not measured". */
 export function rateText(percent, num, den) {
   if (m(num) === null || m(den) === null) return NOT_MEASURED;
   return percent === null || percent === undefined ? `— (${num} of ${den})` : `${percent}% (${num} of ${den})`;
 }
-export const LEGEND = '— or "not measured" means the report has no data for that number (not recorded, not loaded, or this report does not track it). 0 means it was measured and nothing happened. Button clicks are clicks, not bookings: a booking exists only when a booking confirmation was recorded. Not tracked in this report: form starts, video replies and landing-page A/B results.';
+export const LEGEND = '"Not measured" means the report has no data for that number (not recorded, not loaded, or this report does not track it); in the CSV export that is a blank cell. 0 means it was measured and nothing happened. Button clicks are clicks, not bookings: a booking exists only when a booking confirmation was recorded. Not tracked in this report: form starts, video replies and landing-page A/B results.';
 
 export const RANGES = Object.freeze([['7d', 'Last 7 days', 7], ['30d', 'Last 30 days', 30], ['90d', 'Last 90 days', 90], ['all', 'All time', 400]]);
 
@@ -70,7 +71,7 @@ export function reportRows(engagement, links, contacts = {}, { now = Date.now() 
   const byId = new Map((engagement || []).filter((e) => e.contactId).map((e) => [e.contactId, e]));
   return (links || []).map((l) => {
     const e = byId.get(l.contactId) || {};
-    const c = contacts[l.contactId] || {};
+    const c = (Object.prototype.hasOwnProperty.call(contacts || {}, l.contactId) && contacts[l.contactId]) || {}; // own keys only: an id like "constructor" is not a contact
     const has = byId.has(l.contactId);
     // A loaded report with no row for a prospect means no session was recorded in the range: a real 0. A column the row left out stays null.
     const f = (k) => (has ? m(e[k]) : 0);
@@ -162,7 +163,9 @@ export function compareThumbnails(perf) {
 
 export const REPORT_HEADERS = ['Prospect', 'Business', 'Sessions', 'Unique viewers', 'Returning sessions', 'Plays', 'Pauses', 'Replays', 'Finished', 'Furthest point %', 'Watch seconds (blank = not measured)', 'Thumbnail clicks', 'Button clicks (not bookings)', 'Form submissions', 'Score', 'Why', 'Last activity'];
 
-/** CSV of the rows on screen. Cells that start with = + - @ are neutralised, so a spreadsheet never runs a prospect's name as a formula. */
+/**
+ * CSV of the rows on screen. A number that is not measured is a BLANK cell (never 0, never the words "Not measured": numeric columns stay
+ * numeric for spreadsheets); a measured zero is the digit 0. Cells that start with = + - @ are neutralised, so a spreadsheet never runs a prospect's name as a formula. */
 export function reportCsv(rows) {
   const lines = [REPORT_HEADERS.map(csvCell).join(',')];
   for (const r of rows || []) {

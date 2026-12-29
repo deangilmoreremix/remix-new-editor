@@ -4,11 +4,12 @@
 // pick a campaign and a date range, filter by prospect or business, see every prospect's real numbers (plays, pauses, replays, thumbnail
 // clicks, furthest point, rule-based score with reasons), compare thumbnail designs and campaigns, and export the rows on screen as CSV.
 // It only reads. If the database function is not installed yet it says so instead of showing zeros.
-import { RANGES, rangeFor, mapEngagement, mapThumbnails, reportRows, filterReport, reportTotals, compareCampaigns, compareThumbnails, reportCsv, REPORT_HEADERS, countText, rateText, LEGEND } from '../../lib/outreach/engagementReport.js';
+import { RANGES, rangeFor, mapEngagement, mapThumbnails, reportRows, filterReport, reportTotals, compareCampaigns, compareThumbnails, reportCsv, REPORT_HEADERS, countText, rateText, LEGEND, NOT_MEASURED } from '../../lib/outreach/engagementReport.js';
 
 const PAGE = 100;
-const plural = (v, w) => `${countText(v, false)} ${w}${v === 1 ? '' : 's'}`;
-const secs = (v) => (v === null || v === undefined ? '—' : `${v}s`);
+const plural = (v, w) => (countText(v) === NOT_MEASURED ? `${w}s: ${NOT_MEASURED}` : `${v} ${w}${v === 1 ? '' : 's'}`);
+const named = (v, w) => (countText(v) === NOT_MEASURED ? `${w}: ${NOT_MEASURED}` : `${v} ${w}`);
+const secs = (v) => (countText(v) === NOT_MEASURED ? NOT_MEASURED : `${v}s`);
 
 /**
  * @param {{ ui:{el:Function,button:Function,card:Function}, getCampaigns:()=>{id:string,name:string,contacts?:number,summary:object}[],
@@ -69,7 +70,7 @@ export function createEngagementReport({ ui, getCampaigns, getPeople, load, down
     d.appendChild(el('summary', 'cursor-pointer text-sm font-semibold text-white/80', `Compare campaigns (${cmp.rows.length})`));
     if (cmp.rows.length) {
       d.appendChild(table(['Campaign', 'Prospects', 'Opened', 'Watched', 'Watched of opened', 'Finished of watched', 'Button clicks (not bookings)', 'Form submissions', ''],
-        cmp.rows.map((r) => [r.name, r.contacts, countText(r.opened, false), countText(r.watched, false), rateText(r.watchedRate, r.watched, r.opened), rateText(r.finishedRate, r.finished, r.watched), countText(r.clicks, false), countText(r.leads, false), r.id === cmp.leader ? 'Highest watched rate' : (r.measured === false ? 'Numbers not loaded' : '')]), 'data-report-campaign-table'));
+        cmp.rows.map((r) => [r.name, r.contacts, countText(r.opened), countText(r.watched), rateText(r.watchedRate, r.watched, r.opened), rateText(r.finishedRate, r.finished, r.watched), countText(r.clicks), countText(r.leads), r.id === cmp.leader ? 'Highest watched rate' : (r.measured === false ? 'Numbers not loaded' : '')]), 'data-report-campaign-table'));
     }
     d.appendChild(el('p', 'mt-2 text-[11px] text-white/45', `${cmp.note ? `${cmp.note} ` : ''}These totals cover each campaign's whole life, not the date range above.`));
     box.appendChild(d);
@@ -112,11 +113,11 @@ export function createEngagementReport({ ui, getCampaigns, getPeople, load, down
       filters.append(q, act, exp);
       box.appendChild(filters);
 
-      const summaryLine = [`${t.prospects} prospect${t.prospects === 1 ? '' : 's'} shown`, `${countText(t.opened, false)} opened`, `${countText(t.watched, false)} played (${rateText(t.watchedRate, t.watched, t.opened)} of opened)`, plural(t.thumbnailClicks, 'thumbnail click'), plural(t.pauses, 'pause'), plural(t.replays, 'replay'), `${countText(t.ctaClicks, false)} button clicks (not bookings)`, plural(t.leads, 'form submission'), `watch time ${t.watchSeconds === null ? 'not measured' : `${t.watchSeconds}s`}`].join(' · ');
+      const summaryLine = [`${t.prospects} prospect${t.prospects === 1 ? '' : 's'} shown`, named(t.opened, 'opened'), `${named(t.watched, 'played')} (${rateText(t.watchedRate, t.watched, t.opened)} of opened)`, plural(t.thumbnailClicks, 'thumbnail click'), plural(t.pauses, 'pause'), plural(t.replays, 'replay'), `${named(t.ctaClicks, 'button clicks')} (not bookings)`, plural(t.leads, 'form submission'), `watch time ${secs(t.watchSeconds)}`].join(' · ');
       box.appendChild(el('p', 'text-xs text-white/60', summaryLine));
       const sorted = [...shown].sort((a, b) => b.score - a.score || (Date.parse(b.lastSeen) || 0) - (Date.parse(a.lastSeen) || 0));
       box.appendChild(table(['Prospect', 'Business', 'Sessions', 'Unique viewers', 'Plays', 'Pauses', 'Replays', 'Furthest', 'Watch time', 'Thumb clicks', 'Button clicks', 'Form submissions', 'Score', 'Why'],
-        sorted.slice(0, state.limit).map((r) => [r.name || `Contact ${r.contactId}`, r.business, countText(r.sessions), countText(r.uniqueViewers), countText(r.plays), countText(r.pauses), countText(r.replays), r.progress === null ? '—' : `${r.progress}%`, secs(r.watchSeconds), countText(r.thumbnailClicks), countText(r.ctaClicks), countText(r.leads), r.score, r.reasons.join(', ')]), 'data-report-table'));
+        sorted.slice(0, state.limit).map((r) => [r.name || `Contact ${r.contactId}`, r.business, countText(r.sessions), countText(r.uniqueViewers), countText(r.plays), countText(r.pauses), countText(r.replays), r.progress === null ? NOT_MEASURED : `${r.progress}%`, secs(r.watchSeconds), countText(r.thumbnailClicks), countText(r.ctaClicks), countText(r.leads), r.score, r.reasons.join(', ')]), 'data-report-table'));
       if (sorted.length > state.limit) { const more = button(`Show ${Math.min(PAGE, sorted.length - state.limit)} more`, { small: true }); more.addEventListener('click', () => { state.limit += PAGE; rerender(); }); box.appendChild(more); }
       box.appendChild(el('p', 'text-[11px] text-white/45', 'Unique viewers count a random id kept in the viewer’s own browser, only when they allow analytics: an estimate, never a person. A viewer who blocks it still counts as a session. Form contents are never recorded here, only that a form was sent.'));
 
@@ -125,7 +126,7 @@ export function createEngagementReport({ ui, getCampaigns, getPeople, load, down
       const th = compareThumbnails(mapped || []);
       const tbox = el('div', 'flex flex-col gap-2'); tbox.setAttribute('data-report-thumbnails', '');
       tbox.appendChild(el('div', 'text-sm font-semibold text-white/80', 'Thumbnail designs compared'));
-      if (mapped === null) tbox.appendChild(el('p', 'text-[11px] text-amber-300', 'Thumbnail results: not measured (the thumbnail database function is not installed or did not load). This is not the same as zero clicks.'));
+      if (mapped === null) tbox.appendChild(el('p', 'text-[11px] text-amber-300', 'Thumbnail results: Not measured (the thumbnail database function is not installed or did not load). This is not the same as zero clicks.'));
       else if (th.rows.length) tbox.appendChild(table(['Design', 'Clicks', 'Played', 'Played of clicks', 'Finished of played', 'Button clicks of clicks', ''], th.rows.map((r) => [r.variant, r.clicks, r.played, rateText(r.playedRate, r.played, r.clicks), rateText(r.finishedRate, r.completed, r.played), rateText(r.ctaRate, r.ctaSessions, r.clicks), r.variant === th.leader ? 'Highest played rate' : ''])));
       if (mapped !== null && th.note) tbox.appendChild(el('p', 'text-[11px] text-white/45', th.note));
       box.appendChild(tbox);

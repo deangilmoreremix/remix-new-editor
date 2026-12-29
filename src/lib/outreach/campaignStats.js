@@ -4,6 +4,13 @@
 // progress (the furthest point reached, 0-100). Nothing is estimated: a prospect counts only when the page recorded it.
 
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+// ONE rule for "measured?" and ONE display text for "not measured", shared by the library cards, the totals, the comparison table,
+// the prospect rows and (as a blank cell) the CSV. A real 0 is measured and shows as 0; null/undefined/'' (not loaded, failed to
+// load, not recorded) is not measured and never turns into 0.
+export const NOT_MEASURED = 'Not measured';
+export const isMeasured = (v) => v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v));
+export const measuredText = (v) => (isMeasured(v) ? String(v) : NOT_MEASURED);
 export const QUARTILES = Object.freeze([25, 50, 75, 100]);
 
 /**
@@ -44,4 +51,20 @@ export function combineSummaries(list) {
     hasProgress: items.some((s) => s.hasProgress),
     reach: Object.fromEntries(QUARTILES.map((q) => [q, items.reduce((a, s) => a + n(s.reach?.[q]), 0)])),
   };
+}
+
+/** summarizeCampaign for stats that actually loaded; null ("not measured") when they did not load or the load failed. A loaded empty list is a real zero. */
+export const summarizeLoaded = (rows) => (Array.isArray(rows) ? summarizeCampaign(rows) : null);
+
+/**
+ * combineSummaries over only the campaigns that were measured (null entries are skipped, never counted as zero), plus how many that was.
+ * With no measured campaign every number is null.
+ * @param {(object|null)[]} list  summarizeLoaded outputs
+ */
+export function combineMeasured(list) {
+  const all = Array.isArray(list) ? list : [];
+  const items = all.filter(Boolean);
+  const out = { ...combineSummaries(items), measuredCampaigns: items.length, totalCampaigns: all.length };
+  if (items.length) return out;
+  return { ...out, watched: null, views: null, clicks: null, leads: null, finished: null, opened: null, progressSum: null, avgProgress: null, hasProgress: false, reach: null };
 }
