@@ -166,7 +166,7 @@ describe('the script in the page', () => {
     assert.deepEqual(t.posted.map(([m, o]) => [m.action, o]), [['personalize', 'https://smartvid.app'], ['outreach', 'https://smartvid.app']]);
   });
   it('the card labels the new actions as drafts that send nothing, and its buttons are filled', () => {
-    const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+    const app = readFileSync(new URL('../../studio/audit.js', import.meta.url), 'utf8');
     const card = app.slice(app.indexOf('function nextStepsCard'), app.indexOf('function proposalCard'));
     assert.match(card, /Opens Personalization with this business filled in\. You add the picture or video\./);
     assert.match(card, /Adds this business to your Video Outreach draft as a prospect\. Nothing is sent\./);

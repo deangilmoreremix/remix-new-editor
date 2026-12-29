@@ -177,7 +177,7 @@ describe('the store and the routes', () => {
     const html = (await call('GET', `/api/jobs/${id}/reports/all.html`)).body;
     assert.ok(html.includes('new title: “Our own headline for this finding”'), 'the report says what the title is now');
     assert.ok(html.includes('original title') || html.includes(target.title.slice(0, 30)), 'and keeps the old one');
-    const ui = (await import('node:fs')).readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+    const ui = (await import('node:fs')).readFileSync(new URL('../../studio/audit.js', import.meta.url), 'utf8');
     assert.ok(/x\.edited && x\.original && x\.original\.title \? h\('p', \{ class: 'rec-h' \}, x\.title\)/.test(ui), 'the card shows the edited title above the action');
   });
   it('service names belong to the person, not to one audit, and never leak to someone else', async () => {

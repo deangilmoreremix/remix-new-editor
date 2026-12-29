@@ -4,23 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Market scan · SmartReports</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="/_gate/free-audit/app.css">
+<link rel="stylesheet" href="/_gate/free-audit/studio/studio.css">
+<link rel="stylesheet" href="/_gate/free-audit/standalone.css">
 </head>
 <body>
-<header class="bar">
-  <div class="brand"><span class="dot"></span><strong>SmartReports</strong></div>
-  <nav>
-    <a href="/audits">Audits</a>
-    <a href="/_gate/free-audit">Free site audit</a>
-    <a href="/_gate/free-audit/market" aria-current="page">Market scan</a>
-    <a href="/settings">Settings</a>
-  </nav>
-</header>
-<main id="app">
+<main id="app" data-view="market" data-autostart="1">
   <noscript>This page needs JavaScript.</noscript>
 </main>
-<script src="/_gate/free-audit/market.js" defer></script>
+<script src="/_gate/free-audit/handoff.js" defer></script>
+<script type="module" src="/_gate/free-audit/standalone.js"></script>
 </body>
 </html>

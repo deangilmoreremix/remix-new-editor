@@ -5,12 +5,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { canRenderMediaOnWeb, renderMediaOnWeb } from '@remotion/web-renderer';
 import { ReportVideo, SIZE, planFrames } from './ReportVideo.jsx';
-import { captionCues, pickVoices, sceneAt, sceneTimes, speechRate, toScriptText, toSrt, toVtt } from '../src/video-speech.mjs';
+import { captionCues, pickVoices, sceneAt, sceneTimes, speechRate, toScriptText, toSrt, toVtt } from './video-speech.js';
 
-const BASE = '/_gate/free-audit';
-const API = `${BASE}/api/jobs`;
-const WRITE = { 'x-requested-with': 'smartreports', 'content-type': 'application/json' };
-const id = new URLSearchParams(location.search).get('id') || '';
+// Set by mountVideoApp for the screen that is open (the studio hands over its toolbox: requests through the host's fetch, saving files, going back).
+let ctx = null;
+let API = '';
+let id = '';
+const WRITE = { 'content-type': 'application/json' };
 
 const say = async (res, fallback) => { try { const j = await res.json(); return j.message || fallback; } catch { return fallback; } };
 
@@ -25,11 +26,7 @@ async function audioSeconds(blob) {
 }
 
 /** Saves some text as a file on the person's device (nothing goes to the server). */
-function saveText(name, text, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
+function saveText(name, text, type) { ctx.saveText(name, text, type); }
 
 /**
  * A free voice that needs no key: the browser's own speech (Web Speech API). It plays through the speakers only; a web page cannot record it into the video
@@ -129,15 +126,15 @@ function App() {
 
   useEffect(() => {
     if (!/^[a-f0-9]{32}$/.test(id)) { setState({ phase: 'error', message: 'Open this page from a finished audit.' }); return; }
-    fetch(`${API}/${id}/video-script`, { credentials: 'same-origin' })
+    ctx.raw(`${API}/${id}/video-script`, { headers: { Accept: 'application/json' } })
       .then(async (r) => (r.ok ? setState({ phase: 'ready', ...(await r.json()) }) : setState({ phase: 'error', message: await say(r, 'This audit cannot be made into a video.') })))
       .catch(() => setState({ phase: 'error', message: 'Could not load the audit. Check your connection.' }));
-    return () => urls.current.forEach((u) => URL.revokeObjectURL(u));
+    return () => urls.current.forEach((u) => ctx.freeUrl(u));
   }, []);
 
   async function make() {
     const { script, licenseKey } = state;
-    const keep = (blob) => { const u = URL.createObjectURL(blob); urls.current.push(u); return u; };
+    const keep = (blob) => { const u = ctx.blobUrl(blob); urls.current.push(u); return u; };
     abort.current = new AbortController();
     setProgress(0);
     try {
@@ -153,13 +150,13 @@ function App() {
       setState((s) => ({ ...s, step: 'Getting the screenshots' }));
       const images = {};
       for (const name of [...new Set(script.scenes.map((x) => x.image).filter(Boolean))]) {
-        try { const r = await fetch(`${API}/${id}/assets/${name}`, { credentials: 'same-origin' }); if (r.ok) images[name] = keep(await r.blob()); } catch { /* the scene explains instead */ }
+        try { const r = await ctx.raw(`${API}/${id}/assets/${name}`, { headers: { Accept: 'image/*' } }); if (r.ok) images[name] = keep(await r.blob()); } catch { /* the scene explains instead */ }
       }
 
       let audioUrl = null; let seconds = null;
       if (voice) {
         setState((s) => ({ ...s, step: 'Recording the voiceover' }));
-        const r = await fetch(`${API}/${id}/voiceover`, { method: 'POST', headers: WRITE, body: JSON.stringify({ voice: voiceName }), credentials: 'same-origin', signal: abort.current.signal });
+        const r = await ctx.raw(`${API}/${id}/voiceover`, { method: 'POST', headers: WRITE, body: JSON.stringify({ voice: voiceName }), signal: abort.current.signal });
         if (!r.ok) throw new Error(await say(r, 'The voiceover could not be made. Untick it to make a silent video.'));
         const blob = await r.blob();
         audioUrl = keep(blob); seconds = await audioSeconds(blob);
@@ -183,7 +180,7 @@ function App() {
   }
 
   if (state.phase === 'loading') return <p className="muted">Loading…</p>;
-  if (state.phase === 'error') return <div className="card"><p>{state.message}</p><p><a href={BASE}>Back to the free site audit</a></p></div>;
+  if (state.phase === 'error') return <div className="card"><p>{state.message}</p><p><button type="button" className="link" onClick={() => ctx.go('audit', {})}>Back to the free site audit</button></p></div>;
 
   const { script } = state;
   return (
@@ -230,4 +227,11 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('app')).render(<App />);
+/** Draws the video maker into the studio's mount element. Returns { destroy() }. */
+export function mountVideoApp(scope) {
+  ctx = scope; API = `${scope.api}/jobs`; id = scope.params.get('id').toLowerCase();
+  scope.root.textContent = '';
+  const root = createRoot(scope.root);
+  root.render(<App />);
+  return { destroy() { try { root.unmount(); } catch (e) { /* already gone */ } } };
+}

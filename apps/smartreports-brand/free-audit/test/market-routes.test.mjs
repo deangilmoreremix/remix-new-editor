@@ -107,8 +107,8 @@ describe('market http routes', () => {
     assert.equal(r.status, 200);
     const csp = r.headers.get('content-security-policy');
     assert.ok(!/unsafe-inline/.test(csp.split(';').find((d) => d.includes('script-src'))));
-    assert.match(await r.text(), /market\.js/);
-    assert.equal((await fetch(`${base}/market.js`)).status, 200);
+    assert.match(await r.text(), /standalone\.js/);
+    assert.equal((await fetch(`${base}/studio/market.js`)).status, 200);
   });
   it('lists the kinds of business', async () => {
     const j = await (await fetch(`${base}/api/market/industries`)).json();

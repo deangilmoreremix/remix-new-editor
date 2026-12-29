@@ -144,7 +144,7 @@ describe('leftover review items', () => {
   });
   it('keeps the “saved, but you changed something” notice through a redraw of the proposal editor', async () => {
     const { readFileSync } = await import('node:fs');
-    const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+    const app = readFileSync(new URL('../../studio/audit.js', import.meta.url), 'utf8');
     assert.match(app, /var late = false;/); assert.match(app, /late = true; status\.textContent = LATE;/); assert.match(app, /dirty = false; late = false;/);
     assert.match(app, /if \(dirty\) status\.textContent = late \? LATE :/);
     assert.match(app, /not measured for ' \+ no\.map/, 'the card on the page says it too');

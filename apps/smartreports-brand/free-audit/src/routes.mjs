@@ -26,6 +26,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runAudit, normalizeUrl, cleanHint } from './audit.mjs';
 import { profileCoverage } from './profile/build.mjs';
 import { cleanAgency } from './reports/model.mjs';
@@ -67,15 +68,16 @@ const MAX_EXPORTS = 2; // building a file takes a moment of CPU, so only a coupl
 const ASSET_MAX = 2_500_000;
 const DAY = 86_400_000;
 const ASSET_DIR = new URL('./ui/', import.meta.url);
+// The pod's own pages are thin starts (standalone.js) for the one studio in apps/smartreports-brand/studio, which the pod serves under /studio/ (in the image:
+// /app/studio, beside /app/free-audit). nav.js is the retired sidebar script for the upstream dashboard; it stays only until the gateway stops injecting it.
+const STUDIO_DIR = new URL('../../studio/', import.meta.url);
 const ASSETS = {
-  '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
-  '/app.css': ['app.css', 'text/css; charset=utf-8'],
   '/nav.js': ['nav.js', 'text/javascript; charset=utf-8'],
-  '/roi.js': ['roi.js', 'text/javascript; charset=utf-8'],
-  '/gsc.js': ['gsc.js', 'text/javascript; charset=utf-8'],
   '/handoff.js': ['handoff.js', 'text/javascript; charset=utf-8'],
-  '/market.js': ['market.js', 'text/javascript; charset=utf-8'],
+  '/standalone.js': ['standalone.js', 'text/javascript; charset=utf-8'],
+  '/standalone.css': ['standalone.css', 'text/css; charset=utf-8'],
 };
+const STUDIO_TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 
 const ownerOf = (sub) => createHash('sha256').update(String(sub)).digest('hex').slice(0, 16);
 
@@ -524,15 +526,20 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
   // operator has turned it on (a usable model exists), and without them the page says so. Nothing is downloaded from anywhere until a person presses a button on that page.
   const ai = resolveModels(browserAi);
   const aiPage = readFileSync(new URL('ai.html', ASSET_DIR));
-  files['/ai.css'] = { body: readFileSync(new URL('ai.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
   if (ai.models.length) {
     for (const [path, rel, type] of [['/ai.js', 'ai.js', 'text/javascript; charset=utf-8'], ['/ai/engine-transformers.js', 'ai/engine-transformers.js', 'text/javascript; charset=utf-8'], ['/ai/engine-webllm.js', 'ai/engine-webllm.js', 'text/javascript; charset=utf-8'],
       ['/ai/ort/ort-wasm-simd-threaded.mjs', 'ai/ort/ort-wasm-simd-threaded.mjs', 'text/javascript; charset=utf-8'], ['/ai/ort/ort-wasm-simd-threaded.wasm', 'ai/ort/ort-wasm-simd-threaded.wasm', 'application/wasm']]) {
       try { files[path] = { body: readFileSync(new URL(rel, ASSET_DIR)), type }; } catch { /* not built: the page explains */ }
     }
   }
+  // The studio's own modules and styles (never its tests, its package file or the React screens that need a bundler).
+  try {
+    for (const name of readdirSync(fileURLToPath(STUDIO_DIR))) {
+      const ext = name.slice(name.lastIndexOf('.'));
+      if (STUDIO_TYPES[ext] && statSync(new URL(name, STUDIO_DIR)).isFile()) files[`/studio/${name}`] = { body: readFileSync(new URL(name, STUDIO_DIR)), type: STUDIO_TYPES[ext] };
+    }
+  } catch { /* the studio folder is missing from this image: the pages say so */ }
   const videoPage = readFileSync(new URL('video.html', ASSET_DIR));
-  files['/video.css'] = { body: readFileSync(new URL('video.css', ASSET_DIR)), type: 'text/css; charset=utf-8' };
   try { files['/video.js'] = { body: readFileSync(new URL('video/video.js', ASSET_DIR)), type: 'text/javascript; charset=utf-8' }; } catch { /* not built: the page explains */ }
   // Remotion's licence key is not a secret (it is sent to every browser that renders), but it is still only read from the operator's setting.
   const license = /^(free-license|[A-Za-z0-9_-]{8,200})$/.test(String(remotionLicense)) ? String(remotionLicense) : 'free-license';
@@ -543,7 +550,8 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
   const page = Buffer.from(readFileSync(new URL('index.html', ASSET_DIR), 'utf8').replace('<!--host-origins-->', `<meta name="sr-host-origins" content="${hostOrigins.join(' ')}">`));
   const marketPage = readFileSync(new URL('market.html', ASSET_DIR));
   const common = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
-  const pageCsp = `default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
+  // blob: pictures: the screenshots are fetched through the same request path as everything else and shown from a blob address. Scripts stay 'self' only.
+  const pageCsp = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
   // The video page renders in the browser: its own script, blob: URLs for the pictures, the voiceover and the finished video, and a blob: worker for decoding.
   // Remotion's web renderer injects inline styles while it draws frames (they change on every run, so they cannot be allow-listed by hash); with
   // script-src limited to our own file and every piece of text drawn as React text, inline styles are the one thing opened up. 'wasm-unsafe-eval' lets
@@ -551,7 +559,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
   // render to Remotion (licence key, this site's host name and whether it worked; no audit data) so the licence can be metered, hence www.remotion.pro.
   const videoCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: https://www.remotion.pro; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
   // The Browser AI page: its own script, WebAssembly for the models, blob: for their workers, and connections only to this server and to the hosts the operator named for models.
-  const aiCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' blob:${ai.hosts.length ? ` ${ai.hosts.join(' ')}` : ''}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
+  const aiCsp = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' blob:${ai.hosts.length ? ` ${ai.hosts.join(' ')}` : ''}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors ${frameAncestors}`;
 
   const json = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, { ...common, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(s), ...(status === 413 ? { Connection: 'close' } : {}) }); res.end(s); };
 

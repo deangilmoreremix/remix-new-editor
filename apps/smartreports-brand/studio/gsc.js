@@ -1,8 +1,7 @@
 // Search performance from a Google Search Console export. A person downloads the Queries or Pages table from the client's own Search Console
 // (Performance > Export > Download CSV) and drops it on the report; it is read in this browser and never sent anywhere. This takes the place of
 // the Search Console API, which needs the client to sign in to Google with an approved OAuth app.
-(function (root) {
-  'use strict';
+'use strict';
   var MAX_ROWS = 50000;
   // Roughly how often a result gets clicked at each position; used only to flag results that earn clearly less than usual.
   var EXPECTED_CTR = { 1: 28, 2: 15, 3: 11, 4: 8, 5: 6, 6: 5, 7: 4, 8: 3, 9: 2.5, 10: 2 };
@@ -80,5 +79,4 @@
     return out;
   }
 
-  root.SmartGsc = { parseCsv: parseCsv, analyze: analyze };
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { parseCsv, analyze };

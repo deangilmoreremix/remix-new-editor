@@ -98,7 +98,7 @@ describe('browser voices', () => {
 });
 
 describe('the page', () => {
-  const src = readFileSync(new URL('../video/main.jsx', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../../studio/video-app.jsx', import.meta.url), 'utf8');
   it('offers the free browser voice without touching the OpenAI voiceover, and says plainly that it is not in the video file', () => {
     assert.match(src, /Free browser voice \(no key\)/);
     assert.match(src, /a web page cannot record it into the video file/);
