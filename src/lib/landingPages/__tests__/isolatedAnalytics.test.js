@@ -37,3 +37,12 @@ describe('Google Analytics in an isolated frame', () => {
     expect(gaClientId({ get localStorage() { throw new Error('blocked'); }, document: { cookie: '' } })).toMatch(/^\d+\.\d+$/);
   });
 });
+
+describe('the frame and the address of the page', () => {
+  it('cannot read a referrer of its own, whatever the browser would give it', () => {
+    const script = /<script>([\s\S]*?)<\/script>/.exec(gaFrameHtml('G-ABCD1234', {}))[1];
+    const doc = Object.create({ get referrer() { return 'https://site.test/p?firstname=Secret'; } });
+    new Function('window', 'document', 'addEventListener', 'parent', 'dataLayer', `${script.replace('window.dataLayer=[];', 'var dataLayer=[];')}`)({}, doc, () => {}, {}, []);
+    expect(doc.referrer).toBe('');
+  });
+});

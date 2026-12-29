@@ -6,7 +6,8 @@
  * No check of the id can tell the two apart. `sandbox="allow-scripts"` WITHOUT allow-same-origin is the boundary: do not add it.
  *
  * The frame is told what it cannot see: the page's address, title and referrer, and one client id kept by the page, so a returning visitor is
- * still one visitor. Nothing is read back from it.
+ * still one visitor. Nothing is read back from it. Its own `document.referrer` is blanked: a browser could fill it with the full address of
+ * the page, query string included.
  */
 const GA_ID = /^G-[A-Z0-9]{4,14}$/;
 const CLIENT_KEY = 'sv_ga_client';
@@ -30,6 +31,7 @@ export function gaClientId(win) {
 export function gaFrameHtml(id, config, events = []) {
   return `<!doctype html><meta charset="utf-8"><script>
 (function(){var jar={};try{Object.defineProperty(document,'cookie',{get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},set:function(v){var p=String(v).split(';')[0],i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1)}})}catch(e){}})();
+try{Object.defineProperty(document,'referrer',{get:function(){return ''}})}catch(e){}
 window.dataLayer=[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config',${inScript(id)},${inScript(config)});
 ${inScript(events)}.forEach(function(name){gtag('event',name,{send_to:${inScript(id)}})});
