@@ -4,7 +4,7 @@ Read on 2026-12-29 with WebFetch (the tool returns short excerpts from a small m
 
 ## Plain answer
 
-**Commercial use of the Freesound API without an agreement: NO.** Freesound's own API terms say the free API is for non-commercial use only and that commercial use is negotiated case by case with Universitat Pompeu Fabra (UPF). The repo's provider therefore stays **disabled**, and no "safe subset" was implemented, because the published terms do not allow a commercial configuration without that agreement (a CC0-only filter does not change the API terms, which are separate from the licence of each sound).
+**Commercial use of the Freesound API without an agreement: NO.** Freesound's own API terms say the free API is for non-commercial use only and that commercial use is negotiated case by case with Universitat Pompeu Fabra (UPF). The repo's Outreach provider therefore stays **disabled**, and no "safe subset" was implemented, because the published terms do not allow a commercial configuration without that agreement (a CC0-only filter does not change the API terms, which are separate from the licence of each sound).
 
 ## What was read
 
@@ -28,7 +28,7 @@ Read on 2026-12-29 with WebFetch (the tool returns short excerpts from a small m
 | Licence (Freesound label) | Commercial use in a paid product | Credit needed |
 |---|---|---|
 | Creative Commons 0 | Yes (FAQ) | Not required by the licence; courtesy credit is suggested |
-| Attribution (CC BY) | Yes, with credit (FAQ: mention the creator) | Yes: creator, source, licence |
+| Attribution (CC BY) | Yes, with credit (FAQ: mention the creator) | Yes: creator, source, licence, and a note that the sound was changed (and how) when it is modified (CC BY 4.0 change notice) |
 | Attribution NonCommercial (CC BY-NC) | **No** (FAQ) | Yes, and still not allowed commercially |
 | Sampling+ (former) | Restricted ("can't make commercial advertisement"); not offered by the API now | n/a |
 
@@ -39,10 +39,17 @@ Re-hosting: the API terms restrict full copies and replicating Freesound; "limit
 - `src/lib/outreach/audio/audioSearch.js`: `PROVIDERS.freesound = { enabled: false, needsKey: true, reason: 'Needs an agreement with Freesound for commercial use of its API.' }`. No request is made. Freesound-hosted Openverse results are dropped (`fromOpenverseAudio`, and `excluded_source=freesound` on the request).
 - `docs/vo-06-rne-parity.md` (VO-07 section): "Freesound stays disabled until its API terms are authorised for commercial use." (Source of the work: OpenHiggsBolt `docs/video-outreach/IMPLEMENTATION.md`.)
 
-The repo (`src/lib/outreach/audio/audioSearch.js`, `docs/slices/freesound.md`, `docs/free-api-licence-notes.md`) already matches the published terms. Nothing more is safe to build.
+The Outreach provider (`src/lib/outreach/audio/audioSearch.js`, `docs/slices/freesound.md`, `docs/free-api-licence-notes.md`) already matches the published terms. Nothing more is safe to build there.
+
+This conclusion is scoped to the disabled Outreach provider. Two other Freesound request paths exist and are NOT covered by that flag, so each needs its own review under the commercial API terms before any commercial deployment sets a key:
+
+- `apps/video-agent-studio/server/plugins/stock.ts`: schedules a Freesound search (`searchFreesound`, key sent as `token`) when `freesoundApiKey` is set.
+- `tools/audio/freesound_music.py`: reports itself available when `FREESOUND_API_KEY` is set and then calls the Freesound search endpoint.
+
+Whether either runs depends on the deployment configuration; leaving those keys unset keeps them off.
 
 ## Owner action needed
 
 1. Contact Freesound through https://freesound.org/contact/ (UPF is the party named in the terms) and ask for a written commercial API agreement for smartvid.app covering: search plus preview playback in a paid editor, storing or caching previews/downloads for a customer's finished video, request volume, whether one application key (server side) is acceptable or each user must log in with OAuth2, and the credit format Freesound wants.
 2. Until a written yes exists, leave `PROVIDERS.freesound.enabled = false`. Do not apply for or use a free key for this product.
-3. If approved: build a CC0 plus CC BY filter (never CC BY-NC) and a credit line per sound, with tests, behind the existing flag.
+3. If approved: build a CC0 plus CC BY filter (never CC BY-NC) and a credit line per sound (creator, source, licence, and a change notice for modified sounds), with tests, behind the existing flag.
