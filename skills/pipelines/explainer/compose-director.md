@@ -69,7 +69,7 @@ Before rendering, present the user with audio options and get their preferences.
 > - `shimmer` — expressive, warm (organic, lifestyle)
 > - `alloy` — neutral, balanced (general purpose)
 >
-> **Music:** I can automatically find royalty-free background music from Pixabay (no key needed). If you have a `FREESOUND_API_KEY`, I can also search Freesound as a backup.
+> **Music:** I can automatically find royalty-free background music from Pixabay (no key needed). Freesound search is off (its API needs a commercial agreement), so I will not use it.
 >
 > **Subtitles:** I'll generate word-level subtitles using WhisperX transcription of the final narration, burned into the video via Remotion captions.
 >

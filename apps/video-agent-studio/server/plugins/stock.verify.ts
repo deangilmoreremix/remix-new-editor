@@ -9,6 +9,7 @@ import {
   searchStockMedia,
   type StockPluginOptions,
 } from './stock.ts';
+import { FREESOUND_DISABLED_MESSAGE, freesoundProbeBlock, isFreesoundCommercialEnabled } from './freesound-gate.ts';
 import { execStockTool, STOCK_TOOL_SCHEMAS } from '../../src/agent/tools/stock-tools.ts';
 import type { AgentContext } from '../../src/agent/context.ts';
 
@@ -73,6 +74,7 @@ const allKeys: StockPluginOptions = {
   pixabayApiKey: 'pixabay-key',
   unsplashAccessKey: 'unsplash-key',
   freesoundApiKey: 'freesound-key',
+  freesoundCommercialEnabled: true, // the switch ON restores the pre-gate behaviour tested below
 };
 
 assert.equal(normalizeStockKind('music'), 'music');
@@ -213,3 +215,66 @@ try {
 }
 
 console.log('stock search filters verified');
+
+// Freesound is gated by FREESOUND_COMMERCIAL_ENABLED (default off, docs/freesound-terms-finding.md).
+{
+  const saved = process.env.FREESOUND_COMMERCIAL_ENABLED;
+  delete process.env.FREESOUND_COMMERCIAL_ENABLED;
+  try {
+    assert.equal(isFreesoundCommercialEnabled(), false, 'default is off');
+    assert.equal(isFreesoundCommercialEnabled({ FREESOUND_COMMERCIAL_ENABLED: '0' }), false);
+    assert.equal(isFreesoundCommercialEnabled({ FREESOUND_COMMERCIAL_ENABLED: '' }), false);
+    assert.equal(isFreesoundCommercialEnabled({ FREESOUND_COMMERCIAL_ENABLED: 'true' }), true);
+    assert.equal(isFreesoundCommercialEnabled({ FREESOUND_COMMERCIAL_ENABLED: '1' }), true);
+
+    // Key present, switch unset: no request to freesound.org, plain warning, not a silent empty result.
+    const offCalls: FetchCall[] = [];
+    const { freesoundCommercialEnabled: _on, ...keysNoSwitch } = allKeys;
+    const off = await searchStockMedia(keysNoSwitch, { query: 'piano', kind: 'music', platforms: 'freesound' }, createProviderFetch(offCalls));
+    assert.equal(offCalls.length, 0, 'disabled Freesound makes no network call');
+    assert.deepEqual(off.results, []);
+    assert.equal(off.configured, false);
+    assert.deepEqual(off.searchedPlatforms, []);
+    assert.deepEqual(off.warnings, [FREESOUND_DISABLED_MESSAGE]);
+    assert(FREESOUND_DISABLED_MESSAGE.startsWith('Freesound is disabled: no commercial agreement'));
+
+    // kind=any: Pexels/Pixabay/Unsplash still work; only Freesound is skipped.
+    const mixedCalls: FetchCall[] = [];
+    const mixed = await searchStockMedia(keysNoSwitch, { query: 'tokyo', kind: 'any' }, createProviderFetch(mixedCalls));
+    assert(mixedCalls.every((call) => call.url.hostname !== 'freesound.org'));
+    assert(mixedCalls.length > 0 && mixed.results.length > 0);
+    assert(!mixed.searchedPlatforms.includes('freesound'));
+    assert(mixed.warnings.includes(FREESOUND_DISABLED_MESSAGE));
+
+    // The agent tool surfaces the plain disabled message, not the "key missing" text.
+    const toolFetch = globalThis.fetch;
+    globalThis.fetch = (async () => json({
+      configured: false, results: [], warnings: [FREESOUND_DISABLED_MESSAGE], searchedPlatforms: [],
+    })) as typeof fetch;
+    try {
+      const toolRes = await execStockTool('search_stock_media', { query: 'piano', kind: 'music' }, {} as AgentContext) as { error?: string; results?: unknown[] };
+      assert.equal(toolRes.error, FREESOUND_DISABLED_MESSAGE);
+      assert.deepEqual(toolRes.results, []);
+    } finally {
+      globalThis.fetch = toolFetch;
+    }
+
+    // The key probe ("test connection") is itself an API call: blocked while disabled (key-probes.ts runProbe).
+    assert.deepEqual(freesoundProbeBlock('stock/freesound'), { ok: false, message: FREESOUND_DISABLED_MESSAGE });
+    assert.equal(freesoundProbeBlock('stock/pexels'), null);
+    assert.equal(freesoundProbeBlock('stock/freesound', { FREESOUND_COMMERCIAL_ENABLED: '1' }), null);
+
+    // The environment variable (not only the option) turns it on.
+    process.env.FREESOUND_COMMERCIAL_ENABLED = '1';
+    const envCalls: FetchCall[] = [];
+    const viaEnv = await searchStockMedia(keysNoSwitch, { query: 'piano', kind: 'music', platforms: 'freesound' }, createProviderFetch(envCalls));
+    assert.equal(envCalls.length, 1);
+    assert.equal(viaEnv.results[0]?.platform, 'freesound');
+    // Attribution fields the path returns are preserved when enabled.
+    assert.equal(viaEnv.results[0]?.author, 'Sound Author');
+    assert.equal(viaEnv.results[0]?.description, 'Ambient Loop');
+  } finally {
+    if (saved === undefined) delete process.env.FREESOUND_COMMERCIAL_ENABLED;
+    else process.env.FREESOUND_COMMERCIAL_ENABLED = saved;
+  }
+}
