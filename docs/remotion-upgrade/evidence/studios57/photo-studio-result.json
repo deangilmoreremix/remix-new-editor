@@ -1,0 +1,197 @@
+{
+ "studio": "photo-studio",
+ "steps": [
+  {
+   "step": "open modal from studio entry",
+   "ok": true,
+   "ms": 13606,
+   "d": {
+    "title": "Personalize this demo"
+   }
+  },
+  {
+   "step": "Advanced Editing",
+   "ok": true,
+   "ms": 1886
+  },
+  {
+   "step": "Client: find-my-brand (stubbed, long business name)",
+   "ok": true,
+   "ms": 5282
+  },
+  {
+   "step": "Assets tab",
+   "ok": true,
+   "ms": 1098
+  },
+  {
+   "step": "Overlays editor + long name headline fit",
+   "ok": true,
+   "ms": 6464,
+   "d": {
+    "frame": {
+     "w": 617.3,
+     "h": 617.3
+    },
+    "texts": [
+     "The International Association of@13.5-490.6",
+     "Certified Heating, Ventilation and@13.5-510.5",
+     "Air Conditioning Contractors of@13.5-480.7",
+     "Greater Metropolitan Springfield@13.5-497.2",
+     "Headline — add your text@13.5-214.1"
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "select Headline -> typography controls",
+   "ok": true,
+   "ms": 1977,
+   "d": {
+    "weightOptions": 8
+   }
+  },
+  {
+   "step": "Shapes panel: add bar-chart, badge",
+   "ok": true,
+   "ms": 3657,
+   "d": {
+    "mask": 1
+   }
+  },
+  {
+   "step": "Layout quality panel",
+   "ok": true,
+   "ms": 123,
+   "d": {
+    "hasApplyAll": 1
+   }
+  },
+  {
+   "step": "Simple Mode -> Step 3/4",
+   "ok": true,
+   "ms": 10789,
+   "d": {
+    "texts": [
+     "The@19.3-102.3",
+     "International@111.5-384.8",
+     "Association@394-649.4",
+     "of@658.6-703.1",
+     "Certified@19.3-208.9",
+     "Heating,@218.1-401.4",
+     "Ventilation@410.6-643.6",
+     "and@652.8-733.5",
+     "Air@19.3-82.9",
+     "Conditioning@92.1-368.7",
+     "Contractors@377.9-635.2",
+     "of@644.4-688.9",
+     "Greater@19.3-180.8",
+     "Metropolitan@190.1-465.5",
+     "Springfield@474.7-712.4",
+     "Reliable@19.3-172.8",
+     "comfort@180.9-337.2",
+     "for@345.3-401.1",
+     "every@409.2-520.7",
+     "home@528.8-638.9",
+     "and@19.3-92.7",
+     "every@100.8-212.2",
+     "season@220.4-362.1",
+     "of@370.2-410.5",
+     "the@418.6-482.3",
+     "year@490.4-577.5",
+     "NEW@412.4-488.3",
+     "The International Association of@19.3-715.8",
+     "Certified Heating, Ventilation and@19.3-744.9",
+     "Air Conditioning Contractors of@19.3-701.3",
+     "Greater Metropolitan Springfield@19.3-725.3",
+     "Reliable comfort for every home@19.3-701.9",
+     "and every season of the year@19.3-634.3"
+    ],
+    "frame": {
+     "w": 900,
+     "h": 900
+    }
+   }
+  },
+  {
+   "step": "Step 4 export settings",
+   "ok": true,
+   "ms": 715,
+   "d": {
+    "formats": [
+     "export-format-auto",
+     "export-format-mp4",
+     "export-format-webm",
+     "export-format-gif",
+     "export-format-webp"
+    ],
+    "transparent": 1,
+    "extra": []
+   }
+  }
+ ],
+ "seen": {
+  "shape-chart": 2,
+  "shape-badge-controls": 1,
+  "shape-mask-target": 1,
+  "shape-mask-guide": 0,
+  "text-typography": 1,
+  "text-paragraph": 0,
+  "typography-reset": 1,
+  "layout-quality-panel": 0,
+  "layout-quality-bar": 1,
+  "layout-quality-fix-all": 0,
+  "layout-quality-apply-safe": 0,
+  "export-settings": 1,
+  "export-transparent": 1,
+  "extra-formats": 0,
+  "extra-format-9x16": 0,
+  "export-gif-note": 0,
+  "export-gif-unavailable": 0,
+  "export-format-webm": 1,
+  "export-format-gif": 1,
+  "export-format-webp": 1,
+  "fit-text": 1,
+  "personalization-root": 0,
+  "typo-weight": 1,
+  "typo-italic": 1,
+  "typo-paragraph-spacing": 1,
+  "match-widths": 1,
+  "shape-chart-controls": 1,
+  "shapes-panel": 1,
+  "layout-quality-toggle": 1,
+  "pz-export-all-shapes": 0,
+  "extra-format-4x3": 0,
+  "extra-format-21x9": 0,
+  "shape-add-bar-chart": 1,
+  "shape-add-badge": 1,
+  "shape-add-line-chart": 1,
+  "shape-add-donut-chart": 1
+ },
+ "notes": [],
+ "mockedMuapiLocalFixtureReplies": [
+  "POST {\"endpoint\":\"account/balance\",\"params\":{},\"generationType\":\"list\",\"studioType\":\"image\"}",
+  "POST ------WebKitFormBoundary3qDNgdSoJBZ0SsH1\r\nContent-Disposition: form-data; name=\"file\"; filename=\"photo1.jpg\"\r\nContent-Ty",
+  "POST {\"endpoint\":\"nano-banana-2-edit\",\"params\":{\"prompt\":\"Professional product photography. Use the product from the referenc"
+ ],
+ "net": {
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=photo-studio%3Ahttp%3A%2F%2F127.0.0.1%3A5571%2F__fx%2Fphoto1.jpg",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/project",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets"
+  ],
+  "ai": [],
+  "external": [
+   "GET https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+   "GET https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap"
+  ],
+  "pageErrors": [
+   "Unexpected token '<'"
+  ]
+ }
+}
