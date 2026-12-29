@@ -18,11 +18,12 @@ const hasCase = (s) => s.toLowerCase() !== s.toUpperCase();
 // a one-letter prefix before an apostrophe also carries a capital (O'Brien, D'Angelo, L'Oreal), never Joe's.
 const capPart = (part) => part.toLowerCase()
   .replace(/^([^\p{L}\p{N}]*)(\p{L})/u, (_, lead, a) => lead + a.toUpperCase())
-  .replace(/^([^\p{L}\p{N}]*)(\p{L})(['’])(\p{L})/u, (_, lead, a, q, b) => lead + a + q + b.toUpperCase())
-  .replace(/\.(\p{L})/gu, (_, a) => `.${a.toUpperCase()}`);
+  .replace(/^([^\p{L}\p{N}]*)(\p{L})(['’])(\p{L})/u, (_, lead, a, q, b) => lead + a + q + b.toUpperCase());
+// After a single initial and a period the next letter is an initial too (j.r. -> J.R.); after a longer word it is not (acme.com stays acme.com).
+const capDots = (s) => { const segs = s.split('.'); return segs.map((seg, i) => (i > 0 && Array.from(segs[i - 1].replace(/[^\p{L}]/gu, '')).length === 1 && /^\p{L}/u.test(seg) ? seg[0].toUpperCase() + seg.slice(1) : seg)).join('.'); };
 // An ALL-CAPS part of one or two letters is initials (AJ, J.), unless it is a real short name, suffix or particle.
 const isInitials = (p) => { const bare = p.toLowerCase().replace(/[^\p{L}]/gu, ''); return !!bare && Array.from(bare).length <= 2 && p === p.toUpperCase() && !SHORT_NAMES.has(bare) && !SMALL.has(bare); };
-const capWord = (word, keepShort) => word.split('-').map((p) => (keepShort && isInitials(p) ? p : capPart(p))).join('-');
+const capWord = (word, keepShort) => word.split('-').map((p) => (keepShort && isInitials(p) ? p : capDots(capPart(p)))).join('-');
 
 function titleCase(s, { small, upper, keepShort }) {
   const tokens = s.split(/(\s+)/);
@@ -43,6 +44,8 @@ export function fixNameCase(value, kind = 'person') {
   if (typeof value !== 'string') return value;
   const s = value.trim();
   if (!s || !hasCase(s)) return value;
+  // Markup, a link, an email or a path is not a name and is never re-cased.
+  if (/[<>{}[\]@/\\]/.test(s)) return value;
   const lower = s === s.toLowerCase();
   const upper = s === s.toUpperCase();
   if (kind === 'business') return lower ? titleCase(s, { small: true, upper: true }) : value;

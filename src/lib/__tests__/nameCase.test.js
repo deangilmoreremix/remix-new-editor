@@ -55,6 +55,12 @@ describe('fixNameCase', () => {
     expect(fixPersonName('AJ-JOHN SMITH')).toBe('AJ-John Smith');
     expect(fixPersonName('MARY-JANE SMITH')).toBe('Mary-Jane Smith');
   });
+  it('never re-cases markup, links, emails or domains, and keeps a dotted domain as written', () => {
+    for (const v of ['<b>x</b>', '<script>alert(1)</script>', 'https://acme.com', 'dana@acme.com', 'a/b testing']) { expect(fixPersonName(v)).toBe(v); expect(fixBusinessName(v)).toBe(v); }
+    expect(fixBusinessName('acme.com')).toBe('Acme.com');
+    expect(fixBusinessName('a.b.c. holdings')).toBe('A.B.C. Holdings');
+    expect(fixPersonName('j.r.s. smith')).toBe('J.R.S. Smith');
+  });
   it('knows which token keys are names', () => {
     expect(nameKindOf('firstName')).toBe('person');
     expect(nameKindOf('last_name')).toBe('person');
