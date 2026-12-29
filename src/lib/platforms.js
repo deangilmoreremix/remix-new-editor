@@ -86,3 +86,12 @@ export function isRecommendedPlatform(platform, recommended) {
   const wanted = new Set((recommended || []).map((r) => ALIASES[norm(r)] || ALIASES[String(r).trim().toLowerCase()] || norm(r)));
   return wanted.has(platform.id) || wanted.has(FAMILY(platform.id));
 }
+
+/**
+ * The platforms ticked when a concept's asset panel opens: the ones its `recommended_platforms` name, or ALL of
+ * them when none match (so the panel never opens with nothing ticked).
+ */
+export function defaultPlatformSelection(recommended) {
+  const hits = PLATFORMS.filter((p) => isRecommendedPlatform(p, recommended)).map((p) => p.id);
+  return hits.length > 0 ? hits : PLATFORMS.map((p) => p.id);
+}

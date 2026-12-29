@@ -13,7 +13,7 @@ export const DEFAULT_PROMPTS = [
 export const SOURCE_PROMPTS = {
   asset: 'Subtle hero motion: slow camera push-in toward the focal subject, gentle parallax on background elements, ambient light shifts. Brand-consistent mood. Preserve typography and composition.',
   photoshoot: 'Slow rotational camera move around the product, soft light play across the surface, premium reveal feel. Preserve product geometry, color and shadows.',
-  image: 'Cinematic motion that suits the image. Subtle camera move, gentle ambient motion in environmental elements. Preserve subject geometry.',
+  upload: 'Cinematic motion that suits the image. Subtle camera move, gentle ambient motion in environmental elements. Preserve subject geometry.',
 };
 
 /**
@@ -21,3 +21,6 @@ export const SOURCE_PROMPTS = {
  * snapped to the nearest accepted value so the studios' 3-12 s choices never fail the request.
  */
 export const normalizeSeedanceLiteDuration = (d) => (Number(d) > 7 ? 10 : 5);
+
+/** The source kinds Animate knows. Upstream's links say `upload`; this app's older hand-offs said `image`. */
+export const normalizeSourceType = (t) => (t === 'asset' || t === 'photoshoot' ? t : 'upload');
