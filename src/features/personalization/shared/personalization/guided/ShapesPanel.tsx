@@ -5,7 +5,7 @@ import { Shapes, Trash2, Copy } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { MAX_SHAPES, PATH_PRESETS, PATH_PRESET_IDS, SHAPE_KINDS, SHAPE_KIND_LABELS, defaultShape, nextShapeId, normalizeMotionPath, safePathData, type PathPresetId, type ShapeKind, type ShapeLayer, type ShapeMotionPath } from '../preview/shapes'
+import { BADGE_STYLES, MAX_SHAPES, PATH_PRESETS, PATH_PRESET_IDS, SHAPE_KINDS, SHAPE_KIND_LABELS, defaultShape, isChartKind, nextShapeId, normalizeMotionPath, safePathData, type BadgeStyle, type PathPresetId, type ShapeKind, type ShapeLayer, type ShapeMotionPath } from '../preview/shapes'
 import type { PreviewAnimationId, PreviewInputProps } from '../preview/types'
 
 const ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
@@ -159,10 +159,52 @@ export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedCh
                   )}
                 </div>
               )}
-              {selected.kind === 'bar-chart' && (
+              {isChartKind(selected.kind) && (
+                <div data-testid="shape-chart-controls" style={{ display: 'grid', gap: 6 }}>
+                  <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
+                    {selected.kind === 'donut-chart' ? 'Slice sizes (comma separated, 2 to 8)' : 'Values (0 to 100, comma separated, 2 to 8)'}
+                    <input data-testid="shape-values" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.values ?? []).join(', ')} key={selected.id} onBlur={(e) => { const v = e.target.value.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n)).slice(0, 8).map((n) => Math.max(0, Math.min(100, n))); if (v.length >= 2) patch(selected.id, { values: v }) }} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
+                    Labels (comma separated, in the same order)
+                    <input data-testid="shape-labels" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.labels ?? []).join(', ')} key={`${selected.id}-labels`} placeholder="Mon, Tue, Wed" onBlur={(e) => { const l = e.target.value.split(',').map((t) => t.trim()).slice(0, 8); patch(selected.id, { labels: l.some(Boolean) ? l : undefined }) }} />
+                  </label>
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                    <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" data-testid="shape-show-values" checked={!!selected.showValues} onChange={(e) => patch(selected.id, { showValues: e.target.checked || undefined })} /> Show the numbers</label>
+                    {selected.kind !== 'donut-chart' && <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" data-testid="shape-show-axis" checked={!!selected.showAxis} onChange={(e) => patch(selected.id, { showAxis: e.target.checked || undefined })} /> Show the value axis</label>}
+                  </div>
+                  <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
+                    After each number (for example % or $)
+                    <input data-testid="shape-chart-suffix" maxLength={6} style={{ ...inputStyle, minHeight: 30 }} value={selected.suffix ?? ''} onChange={(e) => patch(selected.id, { suffix: e.target.value || undefined })} />
+                  </label>
+                  {slider('shape-label-size', 'Label size', Math.round((selected.fontSize ?? 0.022) * 1000) / 10, 1, 8, 0.1, (v) => patch(selected.id, { fontSize: v / 100 }))}
+                  <ColorField id="shape-label-color" label="Label color" ariaLabel="Chart label color" value={selected.textColor ?? '#ffffff'} onChange={(hex) => patch(selected.id, { textColor: hex })} brand={brand} posterUrl={inputProps.posterUrl} />
+                </div>
+              )}
+              {selected.kind === 'badge' && (
+                <div data-testid="shape-badge-controls" style={{ display: 'grid', gap: 6 }}>
+                  <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
+                    Badge text
+                    <input data-testid="shape-badge-text" maxLength={40} style={{ ...inputStyle, minHeight: 30 }} value={selected.badgeText ?? ''} onChange={(e) => patch(selected.id, { badgeText: e.target.value })} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
+                    Form
+                    <select data-testid="shape-badge-style" style={{ ...inputStyle, minHeight: 30 }} value={selected.badgeStyle ?? 'pill'} onChange={(e) => patch(selected.id, { badgeStyle: e.target.value as BadgeStyle, ...(e.target.value === 'seal' ? { height: Math.max(selected.height, selected.width) } : {}) })}>
+                      {BADGE_STYLES.map((b) => <option key={b} value={b}>{b === 'pill' ? 'Pill label' : b === 'ribbon' ? 'Ribbon' : 'Seal'}</option>)}
+                    </select>
+                  </label>
+                  <ColorField id="shape-badge-color" label="Text color" ariaLabel="Badge text color" value={selected.textColor ?? '#111111'} onChange={(hex) => patch(selected.id, { textColor: hex })} brand={brand} posterUrl={inputProps.posterUrl} />
+                </div>
+              )}
+              {!['counter', 'progress-bar', 'bar-chart', 'line-chart', 'donut-chart', 'line', 'divider'].includes(selected.kind) && (
                 <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
-                  Bar heights (0 to 100, comma separated, 2 to 8 bars)
-                  <input data-testid="shape-values" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.values ?? []).join(', ')} key={selected.id} onBlur={(e) => { const v = e.target.value.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n)).slice(0, 8).map((n) => Math.max(0, Math.min(100, n))); if (v.length >= 2) patch(selected.id, { values: v }) }} />
+                  Use as a mask
+                  <select data-testid="shape-mask-target" style={{ ...inputStyle, minHeight: 30 }} value={selected.maskTarget ?? ''} onChange={(e) => patch(selected.id, { maskTarget: e.target.value || undefined })}>
+                    <option value="">Not a mask (draw the shape)</option>
+                    {(previewSettings.videoLayers ?? []).map((v) => <option key={v.id} value={v.id}>Clip: {v.name || v.id}</option>)}
+                    {(previewSettings.lotties ?? []).map((l) => <option key={l.id} value={l.id}>Animation: {l.name || l.id}</option>)}
+                  </select>
+                  {selected.maskTarget && <span style={hintStyle}>The shape is not drawn. It clips that layer to its outline, and its outline draw-in time reveals the layer.</span>}
                 </label>
               )}
               {selected.kind === 'counter' && (
@@ -185,8 +227,8 @@ export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedCh
                   {ANIMATIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
                 </select>
               </label>
-              {(selected.kind === 'progress-bar' || selected.kind === 'counter' || selected.stroke !== 'none') && (
-                numberField('shape-draw-in', selected.kind === 'progress-bar' ? 'Fills over (s)' : selected.kind === 'counter' ? 'Counts over (s)' : 'Outline draws itself over (s, 0 = at once)', seconds(selected.drawIn ?? 0), (v) => patch(selected.id, { drawIn: toFrames(v) || undefined }))
+              {(selected.kind === 'progress-bar' || selected.kind === 'counter' || isChartKind(selected.kind) || (selected.maskTarget && selected.kind !== 'badge') || selected.stroke !== 'none') && (
+                numberField('shape-draw-in', selected.maskTarget ? 'Mask reveals over (s, 0 = at once)' : selected.kind === 'progress-bar' ? 'Fills over (s)' : selected.kind === 'counter' || isChartKind(selected.kind) ? (isChartKind(selected.kind) ? 'Chart grows over (s)' : 'Counts over (s)') : 'Outline draws itself over (s, 0 = at once)', seconds(selected.drawIn ?? 0), (v) => patch(selected.id, { drawIn: toFrames(v) || undefined }))
               )}
               <MotionPathControls shape={selected} seconds={seconds} toFrames={toFrames} onChange={(mp) => patch(selected.id, { motionPath: mp })} />
               <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>

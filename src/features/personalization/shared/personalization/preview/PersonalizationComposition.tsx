@@ -1252,8 +1252,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           )
         })()))}
         <ShapesLayer shapes={settings.shapes} frame={frame} fps={settings.fps} compW={compW} compH={compH} fallbackFont={settings.brandFonts?.heading} />
-        <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} />
-        <VideoLayersLayer layers={settings.videoLayers} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} resolveSrc={toPlayablePreviewMediaUrl} />
+        <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} masks={settings.shapes} />
+        <VideoLayersLayer layers={settings.videoLayers} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} resolveSrc={toPlayablePreviewMediaUrl} masks={settings.shapes} />
         <CaptionsLayer captions={clearedCaptions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so

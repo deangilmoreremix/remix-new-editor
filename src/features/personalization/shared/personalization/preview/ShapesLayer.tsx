@@ -1,12 +1,14 @@
 import React from 'react'
 import { AbsoluteFill } from 'remotion'
+import { evolvePath } from '@remotion/paths'
 import { entranceFor, exitFor } from './motion'
 import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
 import { isMotionBlurActive } from './motionBlur'
 import { useCurrentFrame } from 'remotion'
 import { keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { fontStackById } from './presets'
-import { buildShapeGeometry, formatCounter, motionPathPx, motionPathState, shapeAsEntranceLayer, shapeTimeline, type ShapeLayer } from './shapes'
+import { buildShapeGeometry, formatCounter, isChartKind, strokeScale, motionPathPx, motionPathState, shapeAsEntranceLayer, shapeTimeline, type ShapeLayer } from './shapes'
+import { badgeLayout, chartColors, chartLayout, donutSegmentPath, shapeFont, valueLabelY } from './shapeExtras'
 
 /** Stacking inside the composition: above the pictures (role stack 40), below the text (50+) - or above all text when `front`. Below captions / end card. */
 const Z_BEHIND_TEXT = 4500
@@ -17,11 +19,11 @@ const Z_FRONT = 9000
  * Plain SVG and CSS only (no filters, masks or blend modes), which the browser exporter draws as the preview does.
  * `frame` is the main video's frame (the intro is not counted), exactly like the other overlay layers.
  */
-export const ShapesLayer: React.FC<{ shapes: ShapeLayer[] | undefined; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string; /** Off for a still drawn outside a Remotion composition (the editor's still stage): blur needs the composition clock. */ motionBlur?: boolean; /** Off for the editor's still stage: a shape on a path sits at its starting point so its selection box matches. */ motion?: boolean }> = ({ shapes, frame, fps, compW, compH, fallbackFont, motionBlur = true, motion = true }) => {
+export const ShapesLayer: React.FC<{ shapes: ShapeLayer[] | undefined; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string; /** Off for a still drawn outside a Remotion composition (the editor's still stage): blur needs the composition clock. */ motionBlur?: boolean; /** Off for the editor's still stage: a shape on a path sits at its starting point so its selection box matches. */ motion?: boolean; /** The editor's still stage: a mask shape (it clips another layer, so it draws nothing) shows as a dashed outline so it can be seen and selected. */ maskGuide?: boolean }> = ({ shapes, frame, fps, compW, compH, fallbackFont, motionBlur = true, motion = true, maskGuide = false }) => {
   if (!shapes || shapes.length === 0) return null
   return (
     <>
-      {shapes.map((raw) => { const s = motion || !raw.motionPath ? raw : { ...raw, motionPath: undefined }; return (motionBlur && isMotionBlurActive(s.motionBlur)
+      {shapes.map((raw) => { if (raw.maskTarget && !maskGuide) return null; const s = motion || !raw.motionPath ? raw : { ...raw, motionPath: undefined }; return (motionBlur && isMotionBlurActive(s.motionBlur)
         ? <BlurredShape key={s.id} shape={s} frame={frame} fps={fps} compW={compW} compH={compH} fallbackFont={fallbackFont} />
         : <OneShape key={s.id} shape={s} frame={frame} fps={fps} compW={compW} compH={compH} fallbackFont={fallbackFont} />) })}
     </>
@@ -53,7 +55,8 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
   const opacity = s.opacity * entrance.opacity * exit.opacity * kf.opacity
   const isBar = s.kind === 'progress-bar'
   const isCounter = s.kind === 'counter'
-  const isChart = s.kind === 'bar-chart'
+  const isChart = isChartKind(s.kind)
+  const isBadge = s.kind === 'badge'
   const boxH = isBar ? Math.max(2, Math.round(s.height * compW)) : isCounter ? Math.round((s.fontSize ?? 0.08) * compW * 1.25) : g.height
   const boxW = g.width
   const pad = Math.ceil(g.strokePx / 2) + 1
@@ -79,19 +82,19 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
       </div>
     )
   } else if (isChart) {
-    const vals = s.values ?? []
-    const n = Math.max(1, vals.length)
-    const gap = boxW * 0.04
-    const bw = (boxW - gap * (n - 1)) / n
+    body = <ChartBody s={s} g={g} progress={t.progress} compW={compW} fallbackFont={fallbackFont} drawn={t.draw} />
+  } else if (isBadge) {
+    const font = shapeFont(s, fallbackFont)
+    const lay = badgeLayout(s, boxW, g.height, font)
     body = (
-      <svg data-testid="shape-bars" width={boxW} height={boxH} viewBox={`0 0 ${boxW} ${boxH}`} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
-        {vals.map((v, i) => {
-          // Each bar grows from the baseline, a little after the one before it.
-          const local = Math.max(0, Math.min(1, t.progress * (1 + (n - 1) * 0.25) - i * 0.25))
-          const bh = (boxH * v / 100) * local
-          return <rect key={i} x={i * (bw + gap)} y={boxH - bh} width={bw} height={Math.max(0, bh)} rx={Math.min(bw / 4, 8)} fill={s.fill} stroke={s.stroke} strokeWidth={g.strokePx} />
-        })}
-      </svg>
+      <>
+        <svg data-testid="shape-svg" width={boxW + pad * 2} height={g.height + pad * 2} viewBox={`${-pad} ${-pad} ${boxW + pad * 2} ${g.height + pad * 2}`} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible' }}>
+          <path d={g.d} fill={s.fill} stroke={s.stroke} strokeWidth={g.strokePx} strokeLinejoin="round" />
+        </svg>
+        <div data-testid="shape-badge-text" style={{ position: 'absolute', left: lay.area.x, top: lay.area.y, width: lay.area.w, height: lay.area.h, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: s.textColor ?? '#111111', fontFamily: font.family, fontWeight: font.weight, fontSize: lay.fontPx, lineHeight: `${lay.lineHeightPx}px`, whiteSpace: 'nowrap', textAlign: 'center' }}>
+          {lay.lines.map((ln, i) => <div key={i}>{ln}</div>)}
+        </div>
+      </>
     )
   } else if (isCounter) {
     body = (
@@ -123,6 +126,18 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
       </svg>
     )
   }
+  if (s.maskTarget) {
+    // Editor only (`maskGuide`): the outline the mask clips with, dashed, so the shape can be seen and picked.
+    return (
+      <AbsoluteFill data-testid="shape-mask-guide" data-shape-id={s.id} style={{ zIndex: Z_FRONT, pointerEvents: 'none' }}>
+        <div style={style}>
+          <svg width={boxW + pad * 2} height={g.height + pad * 2} viewBox={`${-pad} ${-pad} ${boxW + pad * 2} ${g.height + pad * 2}`} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible' }}>
+            {g.d ? <path d={g.d} fill="rgba(0,229,255,0.12)" stroke="#00e5ff" strokeWidth={Math.max(2, 3 * strokeScale(compW, compH))} strokeDasharray="10 8" /> : <rect width={boxW} height={g.height} fill="rgba(0,229,255,0.12)" stroke="#00e5ff" strokeWidth={Math.max(2, 3 * strokeScale(compW, compH))} strokeDasharray="10 8" />}
+          </svg>
+        </div>
+      </AbsoluteFill>
+    )
+  }
   const guide = s.motionPath?.showPath ? motionPathPx(s.motionPath, compW, compH) : null
   return (
     <AbsoluteFill data-testid={`shape-${s.kind}`} data-shape-id={s.id} style={{ zIndex: s.front ? Z_FRONT : Z_BEHIND_TEXT, pointerEvents: 'none' }}>
@@ -134,4 +149,67 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
       <div style={style}>{body}</div>
     </AbsoluteFill>
   )
+}
+
+
+/** Bar / line / donut chart with its labels. Frame-driven: bars grow, the line draws, the donut sweeps, labels fade in at the end. */
+const ChartBody: React.FC<{ s: ShapeLayer; g: ReturnType<typeof buildShapeGeometry>; progress: number; drawn: number; compW: number; fallbackFont?: string }> = ({ s, g, progress, compW, fallbackFont }) => {
+  const font = shapeFont(s, fallbackFont)
+  const lay = chartLayout(s, g.width, g.height, compW, font)
+  const n = Math.max(1, (s.values ?? []).length)
+  const labelColor = s.textColor ?? '#ffffff'
+  const labelFade = Math.max(0, Math.min(1, (progress - 0.6) / 0.4))
+  const textStyle = (l: { fontPx: number }): React.CSSProperties => ({ fontFamily: font.family, fontWeight: font.weight, fontSize: l.fontPx, fill: labelColor })
+  const T = (l: { text: string; cx: number; cy: number; fontPx: number }, key: string, extra?: React.CSSProperties) => (
+    <text key={key} x={l.cx} y={l.cy} textAnchor="middle" dominantBaseline="central" style={{ ...textStyle(l), ...extra }}>{l.text}</text>
+  )
+  const grown = (i: number) => Math.max(0, Math.min(1, progress * (1 + (n - 1) * 0.25) - i * 0.25))
+  const sw = g.strokePx
+  let marks: React.ReactNode = null
+  if (s.kind === 'bar-chart') {
+    marks = lay.bars.map((b, i) => {
+      const bh = lay.plot.h * (b.v / 100) * grown(i)
+      return <rect key={i} x={b.x} y={lay.plot.y + lay.plot.h - bh} width={b.w} height={Math.max(0, bh)} rx={Math.min(b.w / 4, 8)} fill={s.fill} stroke={s.stroke} strokeWidth={sw} />
+    })
+  } else if (s.kind === 'line-chart') {
+    const pts = lay.points
+    const dash = lay.linePath ? evolveLine(lay.linePath, progress) : undefined
+    marks = (
+      <>
+        <path d={lay.linePath} fill="none" stroke={s.stroke !== 'none' ? s.stroke : s.fill} strokeWidth={Math.max(1, sw || 4)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash?.strokeDasharray} strokeDashoffset={dash?.strokeDashoffset} />
+        {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={Math.max(3, (sw || 4) * 1.1)} fill={s.fill !== 'none' ? s.fill : s.stroke} opacity={Math.max(0, Math.min(1, progress * (pts.length + 1) - i - 1))} />)}
+      </>
+    )
+  } else if (lay.donut) {
+    const d = lay.donut
+    const vals = s.values ?? []
+    const total = vals.reduce((a, b) => a + b, 0) || 1
+    const colors = chartColors(s.fill, vals.length)
+    let acc = 0
+    marks = vals.map((v, i) => {
+      const a = acc / total, b = (acc + v) / total
+      acc += v
+      return <path key={i} d={donutSegmentPath(d.cx, d.cy, d.outer, d.inner, a * progress, Math.max(a * progress, b * progress - (vals.length > 1 ? 0.004 : 0)))} fill={colors[i]} stroke={s.stroke} strokeWidth={sw} />
+    })
+  }
+  return (
+    <svg data-testid="shape-chart" data-chart-kind={s.kind} width={g.width} height={g.height} viewBox={`0 0 ${g.width} ${g.height}`} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+      {s.showAxis && lay.grid.map((y, i) => <line key={`g${i}`} x1={lay.plot.x} x2={lay.plot.x + lay.plot.w} y1={y} y2={y} stroke={labelColor} strokeOpacity={i === 0 ? 0.7 : 0.25} strokeWidth={Math.max(1, strokeScale(compW, compW) * (i === 0 ? 2 : 1))} />)}
+      {marks}
+      <g opacity={labelFade}>
+        {lay.axis.map((l, i) => T(l, `a${i}`))}
+        {lay.categories.map((l, i) => (
+          <g key={`c${i}`}>
+            {l.dot && <circle cx={l.cx - l.widthPx / 2 - l.fontPx * 0.6} cy={l.cy} r={l.fontPx * 0.28} fill={l.dot} />}
+            {T(l, `ct${i}`)}
+          </g>
+        ))}
+        {lay.values.map((l, i) => (s.kind === 'donut-chart' ? T(l, `v${i}`) : T({ ...l, cy: valueLabelY(lay.plot, s.values?.[i] ?? 0, 1, l.fontPx) }, `v${i}`)))}
+      </g>
+    </svg>
+  )
+}
+
+function evolveLine(d: string, progress: number): { strokeDasharray: string; strokeDashoffset: number } {
+  return evolvePath(Math.max(0, Math.min(1, progress)), d)
 }

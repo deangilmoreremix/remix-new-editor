@@ -12,7 +12,7 @@ import { normalizeKeyframes, type LayerKeyframe } from './keyframes'
 import { normalizeMotionBlur, type MotionBlurSettings } from './motionBlur'
 import type { PreviewAnimationId } from './types'
 
-export const SHAPE_KINDS = ['rect', 'rounded-rect', 'circle', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'line', 'divider', 'progress-bar', 'counter', 'heart', 'pie', 'callout', 'path', 'bar-chart'] as const
+export const SHAPE_KINDS = ['rect', 'rounded-rect', 'circle', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'line', 'divider', 'progress-bar', 'counter', 'heart', 'pie', 'callout', 'path', 'bar-chart', 'badge', 'line-chart', 'donut-chart'] as const
 export type ShapeKind = (typeof SHAPE_KINDS)[number]
 
 export const SHAPE_KIND_LABELS: Record<ShapeKind, string> = {
@@ -33,6 +33,9 @@ export const SHAPE_KIND_LABELS: Record<ShapeKind, string> = {
   callout: 'Callout bubble',
   path: 'Drawn path',
   'bar-chart': 'Bar chart',
+  badge: 'Badge',
+  'line-chart': 'Line chart',
+  'donut-chart': 'Donut chart',
 }
 
 /** Most shape layers a project may hold (keeps the saved settings and the export small). */
@@ -101,7 +104,24 @@ export interface ShapeLayer {
   values?: number[]
   /** The shape travels along an SVG path (motion along a path). Frame-driven and deterministic. Optional; absent = stays put. */
   motionPath?: ShapeMotionPath
+  /** Charts: category labels under the bars / points / legend (max 8, each up to 18 characters), value labels on top, and a value axis (0 / 50 / 100). Label size is `fontSize` (fraction of the frame width). */
+  labels?: string[]
+  showValues?: boolean
+  showAxis?: boolean
+  /** Charts and badge: label colour (badge: the text colour). */
+  textColor?: string
+  /** Badge: the text, the form (pill, ribbon, seal). The text is fitted into the form by the shared text layout engine. */
+  badgeText?: string
+  badgeStyle?: BadgeStyle
+  /** Mask: this shape clips the layer with this id (a video layer, a Lottie clip) instead of being drawn; the shape's own draw-in reveals the layer. */
+  maskTarget?: string
 }
+
+export const BADGE_STYLES = ['pill', 'ribbon', 'seal'] as const
+export type BadgeStyle = (typeof BADGE_STYLES)[number]
+export const CHART_KINDS: readonly ShapeKind[] = ['bar-chart', 'line-chart', 'donut-chart']
+export const isChartKind = (k: ShapeKind): boolean => CHART_KINDS.includes(k)
+export const MAX_CHART_VALUES = 8
 
 export const PATH_PRESETS = {
   wave: { label: 'Wave', d: 'M 0 50 C 15 0, 35 0, 50 50 S 85 100, 100 50' },
@@ -161,6 +181,9 @@ export function defaultShape(kind: ShapeKind, id: string, over: Partial<ShapeLay
     case 'callout': Object.assign(base, { width: 0.3, height: 0.16, cornerRadius: 0.25 }); break
     case 'path': Object.assign(base, { width: 0.3, height: 0.12, fill: 'none', stroke: '#ffffff', strokeWidth: 6, drawIn: 40, pathPreset: 'wave' }); break
     case 'bar-chart': Object.assign(base, { width: 0.3, height: 0.18, values: [40, 65, 50, 90], drawIn: 40 }); break
+    case 'line-chart': Object.assign(base, { width: 0.32, height: 0.18, values: [30, 55, 45, 80, 70], fill: 'none', stroke: '#22c55e', strokeWidth: 5, drawIn: 40 }); break
+    case 'donut-chart': Object.assign(base, { width: 0.2, height: 0.2, values: [45, 30, 25], innerRatio: 0.6, drawIn: 40 }); break
+    case 'badge': Object.assign(base, { width: 0.26, height: 0.07, fill: '#f59e0b', badgeText: 'NEW', badgeStyle: 'pill', textColor: '#111111', fontWeight: 800, drawIn: undefined }); break
     default: break
   }
   return { ...base, ...over }
@@ -217,10 +240,31 @@ export function normalizeShapes(raw: unknown): ShapeLayer[] | undefined {
       const pd = safePathData(r.pathData)
       if (pd) s.pathData = pd
     }
-    if (kind === 'bar-chart') {
-      const vals = Array.isArray(r.values) ? r.values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(0, 8).map((v) => clamp(v, 0, 100)) : []
+    if (isChartKind(kind)) {
+      const vals = Array.isArray(r.values) ? r.values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(0, MAX_CHART_VALUES).map((v) => clamp(v, 0, 100)) : []
       s.values = vals.length >= 2 ? vals : d.values
+      const labels = Array.isArray(r.labels) ? r.labels.slice(0, MAX_CHART_VALUES).map((l) => text(l, 18) ?? '') : []
+      if (labels.some(Boolean)) s.labels = labels
+      if (r.showValues === true) s.showValues = true
+      if (r.showAxis === true && kind !== 'donut-chart') s.showAxis = true
+      if (r.textColor !== undefined) s.textColor = colorOr(r.textColor, '#ffffff')
+      s.fontSize = num(r.fontSize, 0.022, 0.008, 0.08)
+      s.fontWeight = Math.round(num(r.fontWeight, 600, 100, 900) / 100) * 100
+      const fam = safeFont(r.fontFamily)
+      if (fam) s.fontFamily = fam
+      if (s.suffix === undefined) { const sx = text(r.suffix, 6); if (sx) s.suffix = sx }
     }
+    if (kind === 'badge') {
+      s.badgeText = text(r.badgeText, 40) ?? d.badgeText
+      s.badgeStyle = (BADGE_STYLES as readonly string[]).includes(r.badgeStyle as string) ? (r.badgeStyle as BadgeStyle) : 'pill'
+      s.textColor = colorOr(r.textColor, d.textColor ?? '#111111')
+      s.fontWeight = Math.round(num(r.fontWeight, 800, 100, 900) / 100) * 100
+      const fam = safeFont(r.fontFamily)
+      if (fam) s.fontFamily = fam
+      delete s.drawIn
+    }
+    // A mask follows a real outline or its box; a text/bar/chart kind is clipped by its box. Only a plain id is kept.
+    if (typeof r.maskTarget === 'string' && /^[\w.-]{1,80}$/.test(r.maskTarget) && r.maskTarget !== s.id) s.maskTarget = r.maskTarget
     const mp = normalizeMotionPath(r.motionPath)
     if (mp) s.motionPath = mp
     if (kind === 'counter') {
@@ -294,6 +338,14 @@ function calloutPath(w: number, h: number, cornerRadius: number): string {
   return `M ${f(r)} 0 H ${f(w - r)} Q ${f(w)} 0 ${f(w)} ${f(r)} V ${f(bh - r)} Q ${f(w)} ${f(bh)} ${f(w - r)} ${f(bh)} H ${f(t1)} L ${f(t0 - w * 0.02)} ${f(h)} L ${f(t0)} ${f(bh)} H ${f(r)} Q 0 ${f(bh)} 0 ${f(bh - r)} V ${f(r)} Q 0 0 ${f(r)} 0 Z`
 }
 
+/** Badge outline in the w x h box: a pill (fully rounded ends) or a ribbon (square left end, swallow-tail right end). */
+export function badgePath(style: BadgeStyle, w: number, h: number): string {
+  const f = (n: number) => Math.round(n * 100) / 100
+  if (style === 'ribbon') { const n = Math.min(h * 0.4, w / 3); return `M 0 0 H ${f(w)} L ${f(w - n)} ${f(h / 2)} L ${f(w)} ${f(h)} H 0 Z` }
+  const r = Math.min(w, h) / 2
+  return `M ${f(r)} 0 H ${f(w - r)} A ${f(r)} ${f(r)} 0 0 1 ${f(w - r)} ${f(h)} H ${f(r)} A ${f(r)} ${f(r)} 0 0 1 ${f(r)} 0 Z`
+}
+
 /** `pieProgress` (0..1) scales the pie's filled share while it animates in; ignored by every other kind. */
 export function buildShapeGeometry(s: ShapeLayer, compW: number, compH: number, pieProgress = 1): ShapeGeometry {
   const linear = s.kind === 'line' || s.kind === 'divider'
@@ -323,7 +375,18 @@ export function buildShapeGeometry(s: ShapeLayer, compW: number, compH: number, 
       const d = fitPathToBox(base, w, Math.max(1, h))
       return { d, width: w, height: Math.max(1, h), length: getLength(d), strokePx }
     }
-    case 'bar-chart': return { d: '', width: w, height: h, length: 0, strokePx }
+    case 'bar-chart': case 'line-chart': case 'donut-chart': return { d: '', width: w, height: h, length: 0, strokePx }
+    case 'badge': {
+      const style = s.badgeStyle ?? 'pill'
+      if (style === 'seal') {
+        const side = Math.min(w, h)
+        const star = makeStar({ points: 14, outerRadius: side / 2, innerRadius: (side / 2) * 0.88 })
+        const d = scalePath(star.path, star.width > 0 ? side / star.width : 1, star.height > 0 ? side / star.height : 1)
+        return { d, width: side, height: side, length: getLength(d), strokePx }
+      }
+      const d = badgePath(style, w, h)
+      return { d, width: w, height: h, length: getLength(d), strokePx }
+    }
     case 'line': case 'divider': return { d: `M 0 0 L ${w} 0`, width: w, height: 0, length: w, strokePx }
     default: return { d: '', width: w, height: h, length: 0, strokePx }
   }
@@ -358,7 +421,7 @@ export function shapeTimeline(s: ShapeLayer, frame: number, geometry?: ShapeGeom
   const eased = easeOutCubic(p)
   let strokeDasharray: string | undefined
   let strokeDashoffset: number | undefined
-  if (span && geometry && geometry.d && (s.kind !== 'progress-bar' && s.kind !== 'counter' && s.kind !== 'bar-chart')) {
+  if (span && geometry && geometry.d && (s.kind !== 'progress-bar' && s.kind !== 'counter' && !isChartKind(s.kind) && s.kind !== 'badge')) {
     const e = evolvePath(eased, geometry.d)
     strokeDasharray = e.strokeDasharray
     strokeDashoffset = e.strokeDashoffset
