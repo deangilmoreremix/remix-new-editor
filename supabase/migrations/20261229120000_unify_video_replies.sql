@@ -17,7 +17,17 @@
 -- DOWN (exact):
 --   drop index if exists public.landing_page_video_responses_submission_uidx;
 --   revoke update (review) on public.landing_page_video_responses from anon, authenticated;
---   -- The table is created by remix-new-editor's migration 20261216120000_page_video_responses.sql. That one must be applied first. On a
+--   alter table public.landing_page_video_responses
+--     drop column if exists review, drop column if exists lead_id, drop column if exists attribution,
+--     drop column if exists message, drop column if exists submission_id;
+-- ===========================================================================
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('page-video-responses', 'page-video-responses', false, 52428800, array['video/webm', 'video/mp4'])
+on conflict (id) do update
+  set public = false, file_size_limit = 52428800, allowed_mime_types = array['video/webm', 'video/mp4'];
+
+-- The table is created by remix-new-editor's migration 20261216120000_page_video_responses.sql. That one must be applied first. On a
 -- database that does not have the table yet (for example one built only from OpenHiggsBolt's migrations) the block below does
 -- nothing and says so; apply 20261216120000 and then run this file again (it is idempotent).
 do $$
