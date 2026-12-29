@@ -478,3 +478,13 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 - Nothing was verified against live Overpass or Nominatim, a live Supabase project, real traffic, or a deployed page.
 - No browser run of the full Generate flow with Pause/Resume in RNE, and no production run of either app.
 - Nothing in VO-10 is production-verified (VO-12 is not done).
+
+## One approval store with OpenHiggsBolt (unify-approval-stores)
+
+The shared Supabase project had two pairs of tables for the same job: this app's `outreach_research_profiles` / `outreach_research_approvals` and OpenHiggsBolt's `outreach_business_profiles` / `outreach_prospect_reviews`. **Survivor: this app's pair.** Checked read-only in the live database: all four tables exist with 0 rows, identical owner rule (`clerk_user_id` = JWT `sub`); the survivor has per-command policies and a trigger that makes the revision advance by exactly one, and its per-prospect `record` already holds approved facts, overrides, sources and review decisions (a superset of the other pair).
+
+- `src/lib/outreach/research/approvalContract.js` is the shared contract (identical file in OpenHiggsBolt): table names, sha-256 row ids and the two keys Video Outreach adds beside this app's record (`approvalReview`, `businessApproval`). Each writer changes only its own key.
+- `cloudSync.js` `pullApprovals` now ignores a row that has no finished research record (a row OpenHiggsBolt made only for its own keys), so it never appears as a prospect. A pulled record keeps the other app's key and writes it back unchanged.
+- `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` (same file in OpenHiggsBolt) copies existing rows from the old pair into the survivor: insert only, `on conflict do nothing`, owner kept, no policy/grant/trigger change. **Not applied.** The old tables stay readable (OpenHiggsBolt reads them as a fallback) and are not dropped.
+- Tests: `src/lib/outreach/__tests__/research/unifiedstore.test.ts` (8; the "not shown as a prospect" case fails on the previous code).
+- Not verified: nothing applied to the live database, no round trip between the two apps with real sign-ins. The same prospect is not matched across apps (each names prospects differently); businesses live under the reserved campaign `ohb_business`.

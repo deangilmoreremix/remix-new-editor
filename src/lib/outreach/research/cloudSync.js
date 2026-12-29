@@ -125,6 +125,7 @@ export function createCloudSync({ getClient, getUserId = () => '', now = () => D
     if (error) { set('error', 'Could not read your approvals.'); return out; }
     for (const row of data || []) {
       const cid = row.contact_id; if (!ID.test(String(cid)) || !row.record || typeof row.record !== 'object') continue;
+      if (!TERMINAL.has(row.record.status)) continue; // not a research record: a row Video Outreach made only for its own approval keys (research/approvalContract.js)
       const seen = revisions[cid]; if (seen && seen.rev >= row.revision) continue;
       const localHash = hash(syncRecord(research[cid]) || null, prospectPages[cid] || null);
       const untouched = !research[cid] || (seen && seen.hash === localHash);
