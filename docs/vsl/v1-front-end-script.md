@@ -1,5 +1,7 @@
 # V1 script: Create & Personalize, $47 (draft 1, awaiting approval)
 
+**Voice:** Kokoro `am_michael`, speed 1.08 (local, no credits). Approved by the user.
+
 About 14 minutes. **VO** is spoken. **Screen** names the finished video to show.
 **Cards** is on-screen text. Personalized businesses are examples and are labelled
 "Example" on screen. Captions burned into tours are cropped or covered.

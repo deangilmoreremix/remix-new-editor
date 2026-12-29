@@ -57,7 +57,7 @@ its director in `skills/pipelines/hybrid/`, a checkpoint and `skills/meta/review
 | idea (brief, angle) | idea-director | creative/storytelling, meta/creative-intake | yes |
 | script | script-director | creative/long-form, meta/voice-performance-director | yes |
 | scene_plan | scene-director | creative/broll-planning, meta/taste-direction | yes |
-| assets | asset-director | .agents/skills: text-to-speech, elevenlabs, music | yes |
+| assets | asset-director | .agents/skills: text-to-speech (Kokoro, local), music | yes |
 | edit | edit-director | creative/video-editing, sound-design | no |
 | compose | compose-director | meta/bespoke-composition, .agents/skills/hyperframes*, ffmpeg | no |
 | publish | publish-director | subtitles, chapters, poster | yes |
@@ -149,9 +149,10 @@ offer. Confirm buyers have it before the video shows Director.
 
 ## Tools and budget
 - The tours are silent, so the five main videos need voiceover nearly throughout.
-  Downsells and the bundle reuse that audio. Estimate: about 76,000 ElevenLabs credits
-  against about 74,000 left, which is not enough. Buy more, wait for the reset, or
-  use OpenAI TTS for drafts.
+  Downsells and the bundle reuse that audio.
+- **Voice (chosen by the user): Kokoro `am_michael`**, speed 1.08, the voice of the
+  OpenHiggsBolt VSL. It runs locally, so narration uses no ElevenLabs credits. Studio
+  reels narrated in another voice are muted and re-voiced.
 - Music: ElevenLabs or Pixabay, ducked under speech, final loudness -14 LUFS.
 - Render: HyperFrames (installed) or Remotion (needs install). Recommendation: HyperFrames.
 - No generated video clips. Any paid generation is quoted first.
@@ -180,5 +181,5 @@ mention it, by the owner's choice; a viewer who only watches will not learn it t
 
 ## Open decisions
 1. Lengths: keep as tabled (recommended), or stretch V3 (302 features) to 15 minutes.
-2. Voice credits: top up, wait for the reset, or use OpenAI TTS for part.
+2. Voice: settled, Kokoro `am_michael`.
 3. Voiceover only (recommended) or presenter; HyperFrames (recommended) or Remotion.
