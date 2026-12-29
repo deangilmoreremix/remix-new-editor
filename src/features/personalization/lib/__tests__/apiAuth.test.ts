@@ -1,0 +1,29 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installPersonalizationApiAuth, resetClerkWaitForTests } from '../apiAuth'
+
+describe('personalization api auth', () => {
+  const native = vi.fn(async () => new Response('{}'))
+  let wrapped: typeof fetch
+  beforeAll(() => { window.fetch = native as unknown as typeof fetch; installPersonalizationApiAuth(); wrapped = window.fetch })
+  beforeEach(() => { resetClerkWaitForTests(); native.mockClear(); delete (window as any).Clerk })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('waits for Clerk to load, then sends the Bearer token on the first call', async () => {
+    const p = wrapped('/api/personalization/business-profiles')
+    setTimeout(() => { (window as any).Clerk = { loaded: true, session: { getToken: async () => 'tok' } } }, 120)
+    await p
+    expect(native).toHaveBeenCalledTimes(1)
+    const init = (native.mock.calls[0] as any[])[1]
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer tok')
+  })
+
+  it('does not wait when Clerk is loaded and signed out', async () => {
+    ;(window as any).Clerk = { loaded: true, session: null }
+    const t = Date.now()
+    await wrapped('/api/personalization/business-profiles')
+    expect(Date.now() - t).toBeLessThan(500)
+    const init = (native.mock.calls[0] as any[])[1]
+    expect(new Headers(init.headers).has('authorization')).toBe(false)
+  })
+})
