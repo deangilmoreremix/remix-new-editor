@@ -36,7 +36,7 @@ describe('viewer minor items', () => {
     const button = document.querySelector('.mdv-related-item');
     button.querySelector('img').dispatchEvent(new Event('error'));
     button.querySelector('img').dispatchEvent(new Event('error'));
-    expect(button.querySelector('video').getAttribute('src')).toBe('https://cdn.example.test/2-source.jpg#t=0.1');
+    expect(button.querySelector('video').getAttribute('src')).toBe('https://cdn.example.test/2-preview.jpg#t=0.1');
     button.click();
     expect(openVideo).toHaveBeenCalledWith(expect.objectContaining({ id: 2, mediaType: 'video' }));
     expect(document.querySelector('.ims')).toBeNull();
@@ -47,6 +47,7 @@ describe('viewer minor items', () => {
     const button = document.querySelector('.mdv-related-item');
     button.querySelector('img').dispatchEvent(new Event('error'));
     button.querySelector('img').dispatchEvent(new Event('error'));
+    button.querySelector('video').dispatchEvent(new Event('error'));
     button.querySelector('video').dispatchEvent(new Event('error'));
     expect(document.querySelector('.mdv-related-item')).toBeNull();
   });
@@ -80,5 +81,27 @@ describe('viewer minor items', () => {
     made.at(-1).dispatchEvent(new Event('loadedmetadata'));
     expect(openVideo).not.toHaveBeenCalled();
     expect(document.querySelector('.ims-img').getAttribute('src')).toBe('https://cdn.example.test/2-preview.jpg');
+  });
+  it('tries every address as a video, not only the last', () => {
+    const openVideo = vi.fn();
+    const items = [pic(1), pic(2)];
+    const made = [];
+    const create = document.createElement.bind(document);
+    const spy = vi.spyOn(document, 'createElement').mockImplementation((tag) => { const e = create(tag); if (tag === 'video') made.push(e); return e; });
+    openViralViewer(items, items[0], { deps: {}, openVideo });
+    const thumb = document.querySelector('img.mdv-related-img');
+    thumb.dispatchEvent(new Event('error'));
+    thumb.dispatchEvent(new Event('error'));
+    const video = document.querySelector('video.mdv-related-img');
+    expect(video.getAttribute('src')).toBe('https://cdn.example.test/2-preview.jpg#t=0.1');
+    video.dispatchEvent(new Event('error'));
+    expect(video.getAttribute('src')).toBe('https://cdn.example.test/2-source.jpg#t=0.1');
+    const img = document.querySelector('.ims-img');
+    img.dispatchEvent(new Event('error'));
+    img.dispatchEvent(new Event('error'));
+    made.at(-1).dispatchEvent(new Event('error'));
+    spy.mockRestore();
+    made.at(-1).dispatchEvent(new Event('loadedmetadata'));
+    expect(openVideo.mock.calls[0][0].media[0].previewUrl).toBe('https://cdn.example.test/1-source.jpg');
   });
 });

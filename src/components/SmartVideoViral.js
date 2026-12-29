@@ -862,10 +862,8 @@ export function SmartVideoViral() {
           const parent = img.parentElement;
           if (!parent) return;
           const none = () => { parent.innerHTML = fallbackPlaceholder(); };
-          const address = img.getAttribute('src');
-          if (!address) { none(); return; }
           // The feed labels some videos as pictures: show the first frame of those.
-          const video = videoThumb(address, () => {}, none);
+          const video = videoThumb([img.getAttribute('data-primary'), img.getAttribute('data-fallback')], () => {}, none);
           video.className = 'w-full h-full object-cover';
           img.replaceWith(video);
         }

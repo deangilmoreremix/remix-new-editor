@@ -7,16 +7,23 @@ import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js'
 const isPicture = (item) => !!item && item.mediaType !== 'video';
 const PHOTO_EDITOR = [{ title: 'On this device (free)', editors: [{ id: 'photo', label: 'Photo Editor' }] }];
 
-export function videoThumb(address, onVideo, onBroken) {
+// The first frame of whichever address is a video, tried in turn.
+export function videoThumb(addresses, onVideo, onBroken) {
+  const rest = [...new Set(addresses.filter(Boolean))];
   const video = document.createElement('video');
   video.className = 'mdv-related-img';
   video.muted = true;
   video.playsInline = true;
   video.preload = 'metadata';
-  // Marked at once so an early click opens the video viewer; an address that is no video either is removed.
-  onVideo();
-  video.addEventListener('error', onBroken);
-  video.setAttribute('src', `${address}#t=0.1`);
+  const next = () => {
+    const address = rest.shift();
+    if (!address) { onBroken(); return; }
+    // Marked at once so an early click opens the video viewer.
+    onVideo(address);
+    video.setAttribute('src', `${address}#t=0.1`);
+  };
+  video.addEventListener('error', next);
+  next();
   return video;
 }
 
@@ -124,27 +131,30 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     const other = fallbackPictureUrl(related[index]);
     thumb?.addEventListener('error', () => {
       if (other && thumb.getAttribute('src') !== other) thumb.setAttribute('src', other);
-      else if (openVideo) thumb.replaceWith(videoThumb(thumb.getAttribute('src'), () => videos.set(index, thumb.getAttribute('src')), () => button.remove()));
+      else if (openVideo) thumb.replaceWith(videoThumb([pictureUrl(related[index]), other], (address) => videos.set(index, address), () => button.remove()));
       else button.remove();
     });
   });
   const fallback = fallbackPictureUrl(item);
   // A picture that no address can show may be a video: if it loads as one, the video viewer takes over.
-  const probe = (address) => {
+  const probe = ([address, ...rest]) => {
+    if (!address) return;
     const video = document.createElement('video');
     video.muted = true;
     video.preload = 'metadata';
     video.addEventListener('loadedmetadata', () => {
-      if (!view.isOpen || view.isClosing || img.getAttribute('src') !== address) return;
+      if (!view.isOpen || view.isClosing || img.getAttribute('src') !== shown) return;
       MediaDetailView.closeActive();
       openVideo(asVideo(item, address));
     }, { once: true });
+    const shown = img.getAttribute('src');
+    video.addEventListener('error', () => { if (view.isOpen && img.getAttribute('src') === shown) probe(rest); }, { once: true });
     video.src = address;
   };
   img.addEventListener('error', () => {
     const shown = img.getAttribute('src');
     if (fallback && shown === url && fallback !== url) view.stage.setUrl(fallback);
-    else if (openVideo && /^https?:/i.test(shown)) probe(shown);
+    else if (openVideo && /^https?:/i.test(shown)) probe([...new Set([url, fallback])].filter(Boolean));
   });
   el.addEventListener('ims:change', (e) => actions.setUrl(e.detail));
   return view;
