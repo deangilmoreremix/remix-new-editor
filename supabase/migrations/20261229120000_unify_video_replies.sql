@@ -50,14 +50,17 @@ begin
     alter table public.landing_page_video_responses add column if not exists lead_id bigint;
   end if;
 
-  if not exists (select 1 from pg_constraint where conname = 'landing_page_video_responses_unify_checks') then
-    alter table public.landing_page_video_responses add constraint landing_page_video_responses_unify_checks check (
-      (submission_id is null or submission_id ~ '^[A-Za-z0-9_-]{6,80}$')
-      and (message is null or char_length(message) <= 400)
-      and (attribution is null or (jsonb_typeof(attribution) = 'object' and char_length(attribution::text) <= 700))
-      and (review is null or review in ('approved', 'rejected'))
-    );
-  end if;
+  -- attribution size: both apps cap the compact JSON at 600 characters (capAttribution). PostgreSQL's jsonb::text adds a space after every
+  -- ':' and ',', so the stored text can be longer: the smallest possible field is `"a":1,` (6 characters compact, 8 as jsonb text), so
+  -- 600 compact characters can become at most 600 * 8 / 6 = 800 characters, plus 2 for the braces. The limit below (1200) is therefore
+  -- never reached by anything the apps accept, and still bounds what a row can hold.
+  alter table public.landing_page_video_responses drop constraint if exists landing_page_video_responses_unify_checks;
+  alter table public.landing_page_video_responses add constraint landing_page_video_responses_unify_checks check (
+    (submission_id is null or submission_id ~ '^[A-Za-z0-9_-]{6,80}$')
+    and (message is null or char_length(message) <= 400)
+    and (attribution is null or (jsonb_typeof(attribution) = 'object' and char_length(attribution::text) <= 1200))
+    and (review is null or review in ('approved', 'rejected'))
+  );
 
   create unique index if not exists landing_page_video_responses_submission_uidx
     on public.landing_page_video_responses (page_id, submission_id) where submission_id is not null;

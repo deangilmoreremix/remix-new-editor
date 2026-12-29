@@ -128,3 +128,24 @@ describe('migration 20261229120000 (static)', () => {
     expect(code).toMatch(/revoke all on function public\.owns_landing_page\(text\) from public/);
   });
 });
+
+describe('attribution cap vs the database measure (jsonb::text has a space after ":" and ",")', () => {
+  const sql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261229120000_unify_video_replies.sql'), 'utf8');
+  const dbLimit = Number(/char_length\(attribution::text\) <= (\d+)/.exec(sql)[1]);
+  // The text PostgreSQL stores for a jsonb object: `{"a": 1, "b": 2}`.
+  const jsonbText = (o) => `{${Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')}}`;
+  it('the worst case the app accepts (many tiny fields at the cap) fits the constraint', () => {
+    const many = {};
+    for (let i = 0; i < 400; i++) many[`${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`] = 1;
+    const kept = S.capAttribution(many);
+    expect(JSON.stringify(kept).length).toBeLessThanOrEqual(S.ATTRIBUTION_MAX);
+    expect(Object.keys(kept).length).toBeGreaterThan(60);               // really the many-small-fields case
+    expect(jsonbText(kept).length).toBeLessThanOrEqual(dbLimit);
+  });
+  it('also for the single-letter key case, the tightest packing', () => {
+    const tight = {}; for (let i = 0; i < 26; i++) tight[String.fromCharCode(97 + i)] = 1;
+    const kept = S.capAttribution(tight);
+    expect(jsonbText(kept).length).toBeLessThanOrEqual(dbLimit);
+    expect(Math.ceil(S.ATTRIBUTION_MAX * 8 / 6) + 2).toBeLessThanOrEqual(dbLimit);   // the arithmetic in the migration comment
+  });
+});
