@@ -93,7 +93,10 @@ export function buildPreviewInput(
     imageHints[logoUrl] = { ...imageHints[logoUrl], lightLogo: true }
   }
 
-  const videoUrl = previewVideo?.url || (source?.mediaType === 'image' ? null : source?.sourceMedia) || null
+  // Step 2 auto-selects the source URL as the "preview video", so for a still image that URL arrives here as `previewVideo.url`
+  // too. Fed to <Video> as footage the browser export fails (a JPEG cannot be decoded as video). Only a real video is `videoUrl`.
+  const pickedVideoUrl = previewVideo?.url || (source?.mediaType === 'image' ? null : source?.sourceMedia) || null
+  const videoUrl = source?.mediaType === 'image' && pickedVideoUrl === source.sourceMedia ? null : pickedVideoUrl
   // Measured on the cover crop of this frame shape (see useLayoutQuality), so read it the same way.
   const lumaSamples = source?.mediaType === 'image'
     ? null
