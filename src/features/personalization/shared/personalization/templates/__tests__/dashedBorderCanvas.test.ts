@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DOT_PITCH_EPSILON, baseDash, centerlineInset, dashPattern, selectBestDashGap, skiaQuarterLength, skiaRRectLength } from '../designs/webExportCompat/dashedBorderCanvas'
+import { DOT_PITCH_EPSILON, baseDash, centerlineInset, dashPattern, selectBestDashGap, skiaQuarterLength, skiaRRectLength, thinDashStarts } from '../designs/webExportCompat/dashedBorderCanvas'
 
 describe('skia path length of a rounded rectangle', () => {
   // values read from Chromium's own `<rect rx>.getTotalLength()` (docs/remotion-upgrade/harness/q38-len.mjs)
@@ -58,5 +58,19 @@ describe('dash rule', () => {
     expect(centerlineInset(3)).toBe(1)
     expect(centerlineInset(4)).toBe(2)
     expect(centerlineInset(5)).toBe(2)
+  })
+})
+
+describe('thin dotted dash starts (Chromium, 1170 measured side lengths)', () => {
+  const grid = (a: number, pitch: number, last: number) => { const o: number[] = []; for (let s = a; s <= last; s += pitch) o.push(s); return o }
+  it('puts the remainder at the first interval and keeps a grid of 2 x width', () => {
+    expect(thinDashStarts(101, 3)).toEqual([0, ...grid(7, 6, 91), 98])
+    expect(thinDashStarts(104, 3)).toEqual([0, ...grid(5, 6, 95), 101])
+    expect(thinDashStarts(105, 3)).toEqual([0, ...grid(6, 6, 96), 102])
+    expect(thinDashStarts(60, 2)).toEqual([0, ...grid(3, 4, 55), 58])
+    expect(thinDashStarts(41, 1)).toEqual([0, ...grid(2, 2, 38), 40])
+  })
+  it('adds one dash at each end when the remainder is minus the width (3 px)', () => {
+    expect(thinDashStarts(102, 3)).toEqual([0, 1, ...grid(7, 6, 91), 98, 99])
   })
 })

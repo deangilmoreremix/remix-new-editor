@@ -97,6 +97,33 @@ export function dashPattern(kind: DashKind, width: number, length: number, close
   return { dash: base.dash, gap, intervals: [base.dash, gap], round: false }
 }
 
+/**
+ * Start offsets (whole pixels, from the side's first corner in reading order) of the dashes of a thin (<= 3 px) dotted side, measured over 1170 side
+ * lengths in Chromium (`q53-thinrule.mjs`, 0 mismatches). Blink fits the dash count N like a normal dashed side (`selectBestDashGap`, open path), but the
+ * dashes themselves are pixel-snapped on a grid of EXACTLY 2 x width: the first dash sits at 0, the last at length - width, and the remainder
+ * R = (length - width) - (N - 1) x 2 x width moves the first interior dash by one pixel (R > 0: +1, R < 0: -1). At R = -width (width 3 only) both ends carry one extra
+ * dash (starts 1 and length - width - 1).
+ */
+export function thinDashStarts(length: number, width: number): number[] {
+  const len = Math.floor(length)
+  const pitch = 2 * width
+  if (!(width > 0) || len <= pitch) return [0]
+  const gap = selectBestDashGap(len, width, width, false)
+  const count = Math.max(2, Math.round((len - width) / (width + gap) + 1))
+  const r = len - width - (count - 1) * pitch
+  const first = pitch + (r > 0 ? 1 : r < 0 ? -1 : 0)
+  const out = [0]
+  if (r <= -width && width >= 3) {
+    out.push(1)
+    for (let j = 0; j < count - 3; j++) out.push(pitch + 1 + pitch * j)
+    out.push(len - width - 1, len - width)
+    return out
+  }
+  for (let j = 0; j < count - 2; j++) out.push(first + pitch * j)
+  out.push(len - width)
+  return out
+}
+
 export interface DashBox {
   left: number
   top: number
@@ -206,14 +233,38 @@ export function strokeSquareBorder(ctx: CanvasRenderingContext2D, box: DashBox, 
     let ey = sy + side.dy * span
     // Blink draws dots on the bottom and left side in reading order (left to right, top to bottom), so the 0.01 px pitch epsilon accumulates from the other corner
     if (round && (side.dx < 0 || side.dy < 0)) { [sx, ex] = [ex, sx]; [sy, ey] = [ey, sy] }
-    t.beginPath()
-    t.moveTo(sx, sy)
-    t.lineTo(ex, ey)
-    t.lineWidth = round ? width : width * 2.2
-    t.strokeStyle = color
-    t.lineCap = round ? 'round' : 'butt'
-    t.setLineDash(round ? [0, gap - DOT_PITCH_EPSILON] : [base.dash, gap])
-    t.stroke()
+    if (thin) {
+      // pixel-snapped dashes in reading order (see `thinDashStarts`), drawn row by row so the mitre between two sides is a pixel staircase
+      // (the diagonal pixel belongs to both sides), which is how the browser fills it; a polygon mask would anti-alias the diagonal
+      t.fillStyle = color
+      const horizontal = side.dy === 0
+      const rows = Math.max(1, Math.round(width))
+      const starts = thinDashStarts(side.len, width)
+      for (let d = 0; d < rows; d++) {
+        for (const st of starts) {
+          if (horizontal) {
+            const x0 = Math.max(left + st, left + d)
+            const x1 = Math.min(left + st + width, left + w - d)
+            if (x1 > x0) t.fillRect(x0, side.dx > 0 ? top + d : top + h - 1 - d, x1 - x0, 1)
+          } else {
+            const y0 = Math.max(top + st, top + d)
+            const y1 = Math.min(top + st + width, top + h - d)
+            if (y1 > y0) t.fillRect(side.dy > 0 ? left + w - 1 - d : left + d, y0, 1, y1 - y0)
+          }
+        }
+      }
+      o.drawImage(layer, 0, 0)
+      continue
+    } else {
+      t.beginPath()
+      t.moveTo(sx, sy)
+      t.lineTo(ex, ey)
+      t.lineWidth = round ? width : width * 2.2
+      t.strokeStyle = color
+      t.lineCap = round ? 'round' : 'butt'
+      t.setLineDash(round ? [0, gap - DOT_PITCH_EPSILON] : [base.dash, gap])
+      t.stroke()
+    }
     t.globalCompositeOperation = 'destination-in'
     t.fillStyle = '#000'
     t.beginPath()
