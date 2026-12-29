@@ -196,3 +196,20 @@ test('legacy cookie session still reaches the free-audit pages, but nothing is p
   for (const p of ['/audits', '/api/audit', '/api/health', '/settings', '/r/abc', '/_next/static/x.js']) { const r = await raw('GET', p, { cookie }); assert.equal(r.status, 404, p); assert.equal(JSON.parse(r.text).error, 'NOT_FOUND'); }
   assert.equal(upstreamHits, 0, 'nothing connected to the upstream port');
 });
+
+test('every signed request states the current key: a request without one clears that person\'s key only, and a cleared key is not used', async () => {
+  const kA = 'sk-' + 'M'.repeat(40); const kB = 'sk-' + 'N'.repeat(40);
+  await call(A, 'GET', '/_api/v1/ai-config', { key: kA }); await call(B, 'GET', '/_api/v1/ai-config', { key: kB });
+  assert.equal(keys.get(A), kA); assert.equal(keys.get(B), kB);
+  await call(A, 'GET', '/_api/v1/ai-config');
+  assert.equal(keys.get(A), null, 'A\'s key is cleared by a request with none');
+  assert.equal(keys.get(B), kB, 'B\'s key is untouched');
+  // What narrate/speak read is keys.get(sub): after the clear there is nothing to send to OpenAI.
+  let used = null;
+  const { createNarrator } = await import('../free-audit/src/narrate.mjs');
+  const narrate = createNarrator({ keys, fetchImpl: async (u, o) => { used = o.headers.authorization; throw new Error('stop'); } });
+  await narrate({ overall: 50, categories: [], priorityFixes: [], counts: {}, host: 'x.test' }, A).catch(() => null);
+  assert.equal(used, null, 'no OpenAI call is made for A after the clear');
+  await call(B, 'GET', '/_api/v1/ai-config');
+  assert.equal(keys.get(B), null);
+});

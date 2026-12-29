@@ -136,7 +136,10 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', upst
       if (!v.ok) { apiRefuse(res, v.status, v.error); return; }
       const mapped = mapApiPath(rawPath);
       if (!mapped || !freeAudit) { apiRefuse(res, mapped ? 503 : 404, mapped ? 'NOT_CONFIGURED' : 'NOT_FOUND'); return; }
-      if (v.openaiKey && !(keys && keys.set(v.user, v.openaiKey))) { apiRefuse(res, 400, 'BAD_REQUEST'); return; }
+      // Every signed request states the person's CURRENT key: present = store it, absent = remove whatever is held for this person (and only this person).
+      if (keys) {
+        if (v.openaiKey) { if (!keys.set(v.user, v.openaiKey)) { apiRefuse(res, 400, 'BAD_REQUEST'); return; } } else keys.set(v.user, '');
+      } else if (v.openaiKey) { apiRefuse(res, 400, 'BAD_REQUEST'); return; }
       // The person's key is in the key store now; nothing downstream sees the header, any cookie or any Authorization.
       const headers = {};
       for (const [k, val] of Object.entries(req.headers)) if (!k.startsWith('x-sr-') && k !== 'cookie' && k !== 'authorization') headers[k] = val;
