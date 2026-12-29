@@ -1,5 +1,47 @@
 # VO-06 parity: Video Outreach recording, audio enhancement, editing and export (remix-new-editor)
 
+## VO-10 status (checked against the GitHub API on 2026-12-29; this section supersedes any older "pending merge" or "not applied" wording lower in this file)
+
+Evidence levels: **implemented** (code present), **merged** (GitHub reports `merged: true` on the base branch), **build-verified**, **unit-tested**, **browser-verified**, **production-verified**. Nothing in VO-10 is production-verified. "Live-checked (synthetic)" below means run against the shared Supabase project with synthetic tokens or a SQL-simulated owner, not with a signed-in Clerk session. For code PRs, the tests and builds are the ones recorded in each PR and in the sections below; this docs update did not re-run them.
+
+| # | VO-10 requirement | Status | Evidence level |
+| --- | --- | --- | --- |
+| 1 | Migration `20261229154350` (`unify_video_replies`, file `supabase/migrations/20261229120000_unify_video_replies.sql`) | Applied once to the shared Supabase project `bzxohkrxcwodllketcpz` | merged (RNE 706); applied live; not production-verified |
+| 2 | Edge function `video-response` | Deployed as version 3; `verify_jwt` false by design (visitors upload without signing in; owner paths authenticate through the database with `owns_landing_page`) | deployed; live-checked (synthetic); not production-verified |
+| 3 | Security verification of the video-reply store | Done with synthetic tokens and a SQL-simulated owner: forged and non-owner tokens refused, bucket private, duplicate submissions idempotent, WebM and MP4 accepted, owner approve and reject worked. **Not done:** a real signed-in owner path, a failed-upload retry | live-checked (synthetic) only |
+| 4 | Pull requests | RNE 702, 703, 704, 706, 707, 708, 709, 710 merged into `develop`; OHB 558 to 563 and 567 merged into `main`; OHB 569 open (see the ledger below) | merged |
+| 5 | Studio defects | Fixed and merged (OHB 563, 561; RNE 707, 708, 709, 710). The approval-speed item was investigated and needs no fix (see the approval-speed section below) | merged; unit-tested and build-verified as recorded per PR; approval speed: investigated, no fix needed (unit-measured, jsdom); not browser-verified in production |
+| 6 | Thumbnail parity (30 layouts) | **Not done.** OHB already has 30 template styles; RNE's layout engine needs `konva`, a new dependency that is not allowed. Undecided; recommendation: skip | not implemented |
+| 7 | Production workflow on `go.smartvid.app` / `smartvid.app` | **Not run.** Blocked: the QA account signs in with an emailed code | not production-verified |
+
+### VO-10 merge ledger after PR 694 (read from `gh api repos/<owner>/<repo>/pulls/<n>` on 2026-12-29; RNE base `develop`, OHB base `main`)
+
+| Change | RNE PR | RNE merge commit on `develop` | OHB PR | OHB merge commit on `main` |
+| --- | --- | --- | --- | --- |
+| Freesound API terms finding, and Freesound gating | 702 | `dcdab3fed86ebab5b99f34b5929a518ba237457a` | 558 (terms finding and Scrapling worker deploy runbook); 567 (gate every Freesound path behind `FREESOUND_COMMERCIAL_ENABLED`) | `ac2440670cf15f7cf2eb14ef43f9db2aa2a7c037`; `d362d9ad8a6a8d1b6505191966823109bce56b96` |
+| Face-model licence note (owner holds the licence) | 703 | `6791d54bae7ba6da29cdb483caac3278135d7f73` | 559 | `ae69bb640e28a3ee38ba5d43ac73a991b90c1f3a` |
+| One research-approval store | 704 | `c04f329310eff6c0e33d211956ee3340409cf435` | 560 | `269aaa90e2a7214acfa7047c80579cb2dca406f2` |
+| Visitor video replies in one private store | 706 | `31f7cb5dfa47a3ec9e25078cd5e03ca3d9cc7a49` | 562 | `e61aee183f7fd49c6f18af4a07a6662bcb1707dc` |
+| Personal pages, approval and preview (slice C and the slice B hand-over) | 707 | `4255933e6e279ac6ea9572c798654f1f3e862cf0` | 561 (approved price on the personal page) | `2e5810e5bb2cf2dc99b48cf4d9839576fba53fa8` |
+| Lead Finder follows the OpenStreetMap policies (slice D1) | 708 | `bfbf865867f58337527ccee4fca0969239d09405` | (544, earlier) | |
+| Engagement report: "Not measured" (slice D2 follow-up) | 709 | `dd75366916209f69de44fa40e672d58c831f5384` | 569 is **open, not merged** (head `deedba22354d43f3b334510981116d6068dbabd4`) | none |
+| Static page cover (the still thumbnail, not the animation) | 710 | `39e5ea7cdf81c67a52ea6617051ae63dad893916` | none recorded | |
+| Studio gaps (retry-failed, link hold, and others) | (707, 708, 709, 710 cover the RNE side) | | 563 | `07ea0f7a55a6cf9640b8360d16b1852543c4b160` |
+
+### VO-10 limitations and open items (stated plainly)
+
+- **Leftover test files.** Three synthetic test uploads remain in the private bucket `page-video-responses`: `vo10testpageA01/883eeb919c5a4f46a3da141ddc963f00.webm`, `vo10testpageA01/b7a06659cb4c4469854944d02229a4e7.mp4` and `vo10testpageB01/2f978669914e4c6bba1814f1a50964ac.webm`. Storage SQL deletes are blocked, so the owner must delete them in the Supabase dashboard.
+- **Paid lip-sync cost dialogs** are unit-tested with stand-ins only; no real paid call was made.
+- **Freesound** stays disabled behind `FREESOUND_COMMERCIAL_ENABLED` until a written commercial agreement exists.
+- **Face-model licence** is held by the owner (already recorded above).
+- **Scrapling worker:** the live build is older than the source. Deploying it needs the owner's approval and `BEAM_DISCOVERY_URL`.
+- **Real-face, real-device, Firefox, Safari and mobile checks** are carried to VO-11 and VO-12.
+- **Thumbnail layout port** is not done (row 6 above).
+- **Approval speed:** investigated, no fix needed (unit-measured, jsdom); no code was changed. One approval or typed research value runs `update()` in `ResearchPanel.js`, which saves the draft and rebuilds the whole step view, every prospect row included. Measured on RNE only (jsdom, the real studio on the Prospects step, `change` fired on one prospect's City field, `performance.now()` around the synchronous dispatch, 5 events per size, two runs): 24 to 50 ms at 30 prospects, 36 to 55 ms at 100, 96 to 110 ms at 300; the draft save alone was 0.05 to 0.4 ms. That is roughly 0.3 ms per prospect plus a fixed part, tens of milliseconds at 100 prospects, so the earlier 54 s against 272 s was most likely test-harness time. No fix: patching single rows in place would change the studio's render model and would save only a few tens of milliseconds. Not verified: OHB itself was inferred from identical code and not timed, jsdom is slower than a real browser, nothing above 300 prospects was measured, and the earlier 54 s and 272 s runs were not re-run.
+- **Review coverage:** the Codex review never re-reviewed the final head of PR 707.
+- **Sandbox test failures** (`PresenterAccessibility` axe stub, `discoveryModes`, `offerContactTask03a` phone stub, `serverBundleLoads` sparse checkout) were environment-related; they were not confirmed against a clean `develop`.
+- **Offer end rule:** a bare date (for example `2026-12-31`) lasts through the end of that UTC day; a full timestamp ends at that instant. Offers saved earlier as midnight cannot be recovered.
+
 **Status: merged.** remix-new-editor pull request 639 was merged into `develop` as `6e65b4096c86369826727e5ce89d760ecb3dbbbf` (head `d0ed39390`).
 OpenHiggsBolt pull request 499 (the source of this port) was merged into `main` as `a91ec48ff2cb32119e327feb554fda59ec161bbf`.
 Nothing in VO-06 is production-verified.
@@ -390,9 +432,9 @@ All times are 2026-12-28. GitHub reports each of these pull requests as `merged:
 
 ### Open owner decisions
 
-- Two approval stores (not unified).
-- Two 30-layout thumbnail engines (not unified).
-- Two video-reply storage designs: `page-responses` and `page-video-responses`.
+- Two approval stores: **resolved in code** (RNE 704 and OHB 560, one store). The migration `20261229090000_unify_outreach_approval_stores.sql` (a rows-only copy) is **not applied**: checked live on 2026-12-29, it is not in the migration history of project `bzxohkrxcwodllketcpz`, and all four tables are empty (`outreach_prospect_reviews`, `outreach_business_profiles`, `outreach_research_approvals`, `outreach_research_profiles`: 0 rows, 0 owners), so the copy would move nothing today. Apply it only if rows appear in the old pair before cut-over; the apps read the old pair as a fallback.
+- Two 30-layout thumbnail engines: **still undecided**, nothing ported. Recommendation recorded at the top of this file: skip.
+- Two video-reply storage designs: **resolved in code and applied** (one private bucket `page-video-responses`; RNE 706 and OHB 562; migration applied once, see the top of this file).
 
 ## VO-05 review fixes (ported from OpenHiggsBolt PR 493)
 
@@ -461,13 +503,13 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 | --- | --- | --- | --- | --- | --- | --- |
 | A: batch reliability | 694 (A and B together) | `608f9d52dd7480b42406dd443592b1d317655207` (2026-12-28T23:29:25Z) | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 2026-12-28T20:12:53Z | Yes, via 694 |
 | B: approved business variables | 694 (same PR) | `608f9d52dd7480b42406dd443592b1d317655207` | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 2026-12-28T19:45:06Z | Yes, via 694 |
-| C: thumbnails on pages, draft pages review and sharing | this PR (`feat/vo-10-rne-pages-sharing`) | not merged yet | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | Ported in the PR above (not merged) |
-| D1: Lead Finder follows the OpenStreetMap usage policies | none | none | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | **No** |
-| D2: honest engagement analytics | `feat/vo-10-rne-analytics-honesty` (PR open, not merged) | none yet | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | Ported, pending merge (see the D2 section below) |
+| C: thumbnails on pages, draft pages review and sharing | 707 | `4255933e6e279ac6ea9572c798654f1f3e862cf0` | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | Yes, via 707 (merged; see the C hand-over list below) |
+| D1: Lead Finder follows the OpenStreetMap usage policies | 708 | `bfbf865867f58337527ccee4fca0969239d09405` | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | Yes, via 708 (merged) |
+| D2: honest engagement analytics | 709 | `dd75366916209f69de44fa40e672d58c831f5384` | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | Yes, via 709 (merged) |
 
-**Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
+**Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So at PR 694 approved variables reached scripts, emails and thumbnails but not personal pages; the personal-page builder, preview and approval then arrived with PR 707 (see below).
 
-### Slice D2 (OHB 541): honest engagement analytics (ported, pending merge)
+### Slice D2 (OHB 541): honest engagement analytics (merged as RNE 709, `dd75366916209f69de44fa40e672d58c831f5384`)
 
 Ported: the null-versus-0 report (`mapEngagement`, `mapThumbnails`, `reportRows`, `reportTotals`, `countText`, `rateText`, `LEGEND`), rates with denominators, the per-prospect Watch time column (CSV blank when not measured), button clicks labelled "not bookings", the thumbnail "not measured" state and `engagementReconcile.js` (all in `src/lib/outreach/engagementReport.js`, `engagementReconcile.js` and `src/components/outreach/EngagementReport.js`). Test: `tests/outreach/engagementHonesty.vitest.test.js` (synthetic data only).
 
@@ -475,15 +517,10 @@ Also done here (the known follow-up in OHB 541): `OutreachStudio.js` used to sum
 
 Skipped: `CampaignInsights.js` (the engagement card, with "Clicked to book" versus "Booking confirmed") and `engagement.js` (`buildEngagement`, `summarizeEngagement`, `scoreEngagement`, `bookingsConfirmed`) do not exist in RNE, so the booking-click versus confirmed-booking split has nothing to attach to here (RNE's landing-page analytics in `src/lib/landingPages/enhance/analyticsModel.js` is a different feature and was not part of OHB 541). Also skipped: `scripts/e2e-outreach-vo10d2/render.cjs` (OHB-specific browser proof) and OHB's docs pages (RNE records the change in the Video Outreach guide `src/data/askKb/outreach.json`).
 
-**Still to port to RNE (not started; nothing below is in RNE today):**
-- Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
+**Still to port to RNE from slices A to D2:** nothing; all of them are merged into `develop` (see the ledger above and the "VO-10 status" section at the top).
 
-| D1: Lead Finder follows the OpenStreetMap usage policies | `feat/vo-10-rne-finder-policy` (PR open, not merged) | none yet | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | Ported, pending merge (see the D1 section below) |
-| D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
 
-**Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
-
-### Slice D1 (OHB 544): Lead Finder follows the OpenStreetMap usage policies (ported, pending merge)
+### Slice D1 (OHB 544): Lead Finder follows the OpenStreetMap usage policies (merged as RNE 708, `bfbf865867f58337527ccee4fca0969239d09405`)
 
 Ported from OHB 544 (including its later review fixes: 24 h Retry-After ceiling, remaining-backoff reporting, hints from current eligibility). RNE keeps one copy of the finder server code, under `netlify/functions/_personalization/src/server/businessDiscovery/`; OHB's `src/server` and `netlify/functions/_personalization` mirror collapse to that one place here, and OHB's `src/shared/personalization` maps to `src/features/personalization/shared/personalization`.
 
@@ -498,10 +535,9 @@ Tests: `businessDiscovery/__tests__/zz-osm-usage-policy.test.ts`, `zz-osm-review
 
 Skipped: OHB's own docs pages (`docs/features/studio/video-outreach-lead-finder-osm-policy.md`, the IMPLEMENTATION.md section; RNE records this in the Lead Finder guide `src/data/askKb/leadfinder.json`) and the duplicate `src/server` mirror. The older lightweight finder backend `netlify/functions/_businessDiscovery.js` (used by `personalizer-api.js`) was only trimmed (the `z.overpass-api.de` alias dropped, the credit added to its answer); it already tries Overpass endpoints one at a time and caches.
 
-**Still to port to RNE (not started; nothing below is in RNE today):**
-- Slice D2 (OHB 541): analytics honesty, including the null-versus-0 report, booking click versus booking, the watch-time column and the reconcile helper.
+**Still to port to RNE from slices A to D2:** nothing; all of them are merged into `develop` (see the ledger above and the "VO-10 status" section at the top).
 
-**Ported by the slice C / B hand-over PR (`feat/vo-10-rne-pages-sharing`):**
+**Ported by the slice C / B hand-over PR (`feat/vo-10-rne-pages-sharing`, merged as RNE 707, `4255933e6e279ac6ea9572c798654f1f3e862cf0`):**
 - Personal-page variant builder: `src/lib/outreach/prospectVariant.js` (`buildProspectVariant`) and `personalPage.js` (`approvedProfileFor`, `factsStatusOf`, `planPersonalPage`, `createPageMaker`). It reads RNE's existing research records (`rec.approved`, `rec.overrides`, `rec.approved.vars`, the `outreach_research_*` store), so no second store and no new table. Only https / tel / mailto, supported calendar and checkout hosts, one-day researched-price expiry, owner approval required, nothing of another prospect; the sender's own button text wins over the approved call-to-action text.
 - Slice C: the prospect's own thumbnail as the page's video poster (variant key `poster`) and og:image on their personal link only (`variantThumbnail`: https, 2048 or fewer, no credentials or secret query, not .gif; `enhance/publishing.js`, `netlify/edge-functions/page-meta.js`); `?preview=1` honoured only when the page server says the signed-in viewer owns the page, then nothing is recorded or submitted, including in the embedded `/watch` player (the page adds `consent=off&preview=1` to it only after that server check); for that verified owner the `contact` action also returns a held (link-revoked) prospect's own variant so the draft can be looked at before it is ticked, while anonymous, other-user and unverifiable-token requests get the generic page exactly as before (`landing-pages-server.js`, `server/contactVariant.js`); a personal page link keeps the campaign link's player parameters, but a link the server says is turned off (`held: true` in the `contact` answer) ignores them on the page and in the embedded player; approval changes are locked while Publish, Make drafts or an un-tick's revoke is running; a page is approved again whenever its content (values, not only labels) changes (`contentKey`); bulk draft pages with a tick table (`components/outreach/PageReview.js`, `PageReviewPanel.js`, `lib/outreach/pageShare.js`, `personalPagesState.js`, `personalPageHost.js`, `personalPagePublish.js`); Publish revokes every unticked link first and fails closed, with exact counts in its confirm; Update on a live page holds the link until ticked again; CSV, copy links, QR, email text; a test that the code sends nothing.
 - Price on the page: RNE's default design holds a greeting in the hero label, so `applyVariantToPuck` now puts the price on the hero's list of short points ("Price: ...") when the label is taken.
@@ -520,6 +556,6 @@ The shared Supabase project had two pairs of tables for the same job: this app's
 
 - `src/lib/outreach/research/approvalContract.js` is the shared contract (identical file in OpenHiggsBolt): table names, sha-256 row ids and the two keys Video Outreach adds beside this app's record (`approvalReview`, `businessApproval`). Each writer changes only its own key.
 - `cloudSync.js` `pullApprovals` now ignores a row that has no finished research record (a row OpenHiggsBolt made only for its own keys), so it never appears as a prospect. A pulled record keeps the other app's key and writes it back unchanged.
-- `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` (same file in OpenHiggsBolt) copies existing rows from the old pair into the survivor: insert only, `on conflict do nothing`, owner kept, no policy/grant/trigger change. **Not applied.** The old tables stay readable (OpenHiggsBolt reads them as a fallback) and are not dropped.
+- `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` (same file in OpenHiggsBolt) copies existing rows from the old pair into the survivor: insert only, `on conflict do nothing`, owner kept, no policy/grant/trigger change. **Status update 2026-12-29:** this file was merged with RNE 704 (`c04f329310eff6c0e33d211956ee3340409cf435`); it is **not applied**; checked live on 2026-12-29: not in the migration history, and all four approval tables are empty (0 rows, 0 owners), so the copy would move nothing today. Apply it only if rows appear in the old pair before cut-over; the apps read the old pair as a fallback (the migration applied for VO-10 is the video-replies one, recorded at the top of this file). The old tables stay readable (OpenHiggsBolt reads them as a fallback) and are not dropped.
 - Tests: `src/lib/outreach/__tests__/research/unifiedstore.test.ts` (8; the "not shown as a prospect" case fails on the previous code).
 - Not verified: nothing applied to the live database, no round trip between the two apps with real sign-ins. The same prospect is not matched across apps (each names prospects differently); businesses live under the reserved campaign `ohb_business`.
