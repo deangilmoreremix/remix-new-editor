@@ -28,8 +28,9 @@ import { detectCapabilities, summarizeCapabilities, compatWarnings } from '../li
 import { withRetry } from '../lib/outreach/retry.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
-import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
+import { summarizeLoaded, combineMeasured, measuredText, NOT_MEASURED, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
+import { campaignsForReport } from '../lib/outreach/engagementReport.js';
 import { createEyeCheck } from './outreach/EyeContactReport.js';
 import { buildAdviceOptions } from '../lib/outreach/mouthCheck.js'; // VO-09 C
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
@@ -57,6 +58,7 @@ import { createResearchStore } from '../lib/outreach/research/store.js';
 import { researchRefs } from '../lib/outreach/research/state.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
+import { createPageReviewPanel } from './outreach/PageReviewPanel.js'; // VO-10 slice C: draft personal pages, Publish and sharing
 import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
 import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
 import { cleanTrack } from '../lib/outreach/reframe.js';
@@ -302,7 +304,7 @@ export function OutreachStudio() {
   // Who opened, watched and clicked, per contact, for the links list: { id, loading, byContact }.
   let linkStats = { id: null, loading: false, byContact: null };
   let abort = null;
-  const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: {} };
+  const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: Object.create(null) };
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
   // Video Pages sits in the step bar, after the steps (renderStepper re-adds it on every render).
@@ -484,6 +486,10 @@ export function OutreachStudio() {
       finally { busy = before; render(); }
     },
   });
+  // Draft personal pages: review, Publish and share (VO-10 slice C). Reads the approvals the Research card keeps; the app never sends anything.
+  // Shares the Studio's operation lock (no campaign can be opened while Publish or Make drafts runs) and its campaign epoch (raised each time the open draft is refilled by another campaign).
+  let pagesEpoch = 0;
+  const pageReview = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { card }, ownerClient, lock: { isBusy: () => !!busy, set: (label) => { busy = label; }, epoch: () => pagesEpoch }, profileOf: (rec) => research.runner.profileOf(rec), download: downloadText });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
   const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
@@ -523,7 +529,7 @@ export function OutreachStudio() {
     if (list.length) hostLine = createHostLine({ campaigns: list, hostName: String(draft.sender?.name || '').trim().split(/\s+/)[0], onUpdate: onHostUpdate, onCallLog: saveLiveCall });
   }
   cleanups.push(() => { hostKey = ''; hostLine?.destroy(); hostLine = null; ringBox?.close(); ringBox = null; callWin?.destroy(); callWin = null; });
-  const replaceDraft = (next) => { for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); editHistory?.clear?.(); dropExport(); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; if (!busy) reloadBatch(); persist(); };
+  const replaceDraft = (next) => { pagesEpoch += 1; for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); editHistory?.clear?.(); dropExport(); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; if (!busy) reloadBatch(); persist(); };
   const setBusy = (label) => { busy = label; render(); };
   const fail = (err) => { busy = ''; notice = err?.message || String(err); render(); };
   // Everyone can look around Video Outreach; recording, generating and sharing need SmartVideo full access.
@@ -3965,6 +3971,7 @@ export function OutreachStudio() {
       wrap.appendChild(renderFollowUp());
       wrap.appendChild(renderPushCard());
       wrap.appendChild(renderLandingCard());
+      wrap.appendChild(pageReview.renderCard());
       wrap.appendChild(renderEmailCard());
       wrap.appendChild(renderAlertsCard());
       if (draft.cta?.live) wrap.appendChild(renderLiveCallsCard());
@@ -4011,7 +4018,7 @@ export function OutreachStudio() {
     try {
       const { fetchVideoStats } = await import('../lib/editor/publish/publishClient.js');
       const rows = await fetchVideoStats(await ownerClient(), id);
-      linkStats = { id, loading: false, byContact: Object.fromEntries(rows.filter((r) => r.contactId).map((r) => [r.contactId, r])) };
+      linkStats = { id, loading: false, byContact: Object.assign(Object.create(null), Object.fromEntries(rows.filter((r) => r.contactId).map((r) => [r.contactId, r]))) }; // prototype-free: a contact id is data
       if (step === 5 && !busy) render();
     } catch {
       linkStats = { id, loading: false, byContact: null }; // stats are optional here
@@ -4793,7 +4800,7 @@ export function OutreachStudio() {
       campaigns.rows = data || [];
       const { fetchVideoStats } = await import('../lib/editor/publish/publishClient.js');
       const stats = await Promise.all(campaigns.rows.map((r) => fetchVideoStats(client, r.id).catch(() => null)));
-      campaigns.stats = Object.fromEntries(campaigns.rows.map((r, i) => [r.id, stats[i]]));
+      campaigns.stats = Object.assign(Object.create(null), Object.fromEntries(campaigns.rows.map((r, i) => [r.id, stats[i]]))); // prototype-free: a campaign id is data
       campaigns.loaded = true;
     } catch (err) {
       campaigns.error = err?.message || 'Could not load your campaigns.';
@@ -4803,12 +4810,12 @@ export function OutreachStudio() {
     }
   }
 
-  const summarize = (rows) => summarizeCampaign(rows);
+  const summarize = (rows) => summarizeLoaded(rows); // null when the stats did not load: "Not measured", never zeros
 
   // Engagement report card (date range, filters, thumbnail and campaign comparison, CSV). Reads only.
   const engagementReport = createEngagementReport({
     ui: { el, button, card },
-    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: summarize(campaigns.stats[r.id]) })),
+    getCampaigns: () => campaignsForReport(campaigns.rows, campaigns.stats, summarize), // a campaign whose stats are not loaded is "not measured", not zeros
     getPeople: (id) => {
       const links = draft.campaign?.id === id ? draft.campaign.links : []; // names exist only for the campaign open in this browser
       return { links: links.length ? links : (campaigns.stats[id] || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: Object.fromEntries(draft.contacts.map((c) => [c.id, c])) };
@@ -4842,7 +4849,8 @@ export function OutreachStudio() {
   let libraryQuery = '';
   function renderLibrary() {
     const statsFor = (id) => summarize(campaigns.stats[id]);
-    const lib = [...listLibrary()].sort((a, b) => (librarySort === 'name' ? String(a.name).localeCompare(String(b.name)) : librarySort === 'watched' ? statsFor(b.id).watched - statsFor(a.id).watched : new Date(b.savedAt) - new Date(a.savedAt)));
+    const lib = [...listLibrary()].sort((a, b) => (librarySort === 'name' ? String(a.name).localeCompare(String(b.name)) : librarySort === 'watched' ? (statsFor(b.id)?.watched ?? -1) - (statsFor(a.id)?.watched ?? -1) : // not measured sorts last, below a measured 0
+       new Date(b.savedAt) - new Date(a.savedAt)));
     const box = el('div', 'flex flex-col gap-4');
     box.setAttribute('data-outreach-library', '');
     // Work added since the offer was made takes the offer away (the backup is never allowed to replace it).
@@ -4909,7 +4917,8 @@ export function OutreachStudio() {
       if (draft.campaign?.id === e.id) media.appendChild(el('span', 'absolute bottom-2 right-2 rounded-full border border-primary/40 bg-black/70 px-2 py-0.5 text-[10px] font-bold text-primary', 'Open now'));
       const body = el('div', 'flex flex-1 flex-col gap-2 p-4');
       const st = statsOf(e.id);
-      body.append(el('div', 'truncate font-extrabold', e.name), el('div', 'text-xs text-secondary', `${new Date(e.savedAt).toLocaleDateString()} \u00b7 ${e.contacts} prospect${e.contacts === 1 ? '' : 's'} \u00b7 ${st.watched} watched \u00b7 ${st.clicks} click${st.clicks === 1 ? '' : 's'}`));
+      body.append(el('div', 'truncate font-extrabold', e.name), el('div', 'text-xs text-secondary', `${new Date(e.savedAt).toLocaleDateString()} \u00b7 ${e.contacts} prospect${e.contacts === 1 ? '' : 's'} \u00b7 ${st ? `${st.watched} watched \u00b7 ${st.clicks} click${st.clicks === 1 ? '' : 's'}` : `Watched and clicks: ${NOT_MEASURED}`}`));
+      body.lastChild.setAttribute('data-library-stats', st ? 'measured' : 'not-measured');
       const row = el('div', 'mt-auto flex flex-wrap gap-2 pt-1');
       const open = button('Open', { small: true, primary: true });
       open.disabled = !!busy;
@@ -4942,6 +4951,8 @@ export function OutreachStudio() {
     const card2 = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-3');
     card2.setAttribute('data-outreach-reach', '');
     card2.appendChild(el('div', 'text-sm font-bold', 'How far prospects watched'));
+    // No campaign has loaded numbers: this is "not measured", not "nobody opened their link".
+    if (!t.measuredCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', `${NOT_MEASURED}: the numbers for ${t.totalCampaigns ? 'your campaigns have' : 'a campaign have'} not loaded.`)); return card2; }
     if (!t.opened && !t.watched) { card2.appendChild(el('p', 'text-xs text-white/55', 'Appears once prospects open their links.')); return card2; }
     if (!t.hasProgress) { card2.appendChild(el('p', 'text-xs text-white/55', 'How far each prospect watched is not available for this account yet.')); }
     else {
@@ -4958,6 +4969,7 @@ export function OutreachStudio() {
       card2.appendChild(el('p', 'text-[11px] text-white/45', `Average ${t.avgProgress}% of the video among ${t.watched} prospect${t.watched === 1 ? '' : 's'} who pressed play.`));
     }
     card2.appendChild(el('p', 'text-xs text-white/70', `${t.opened} opened their link \u00b7 ${t.leads} form lead${t.leads === 1 ? '' : 's'} \u00b7 ${t.clicks} button click${t.clicks === 1 ? '' : 's'}`));
+    if (t.measuredCampaigns < t.totalCampaigns) card2.appendChild(el('p', 'text-[11px] text-amber-300', `Counts only the ${t.measuredCampaigns} of ${t.totalCampaigns} campaigns whose numbers loaded; the rest are ${NOT_MEASURED}, not zero.`));
     return card2;
   }
 
@@ -4966,19 +4978,23 @@ export function OutreachStudio() {
     const wrap = el('div', 'flex flex-col gap-5');
     wrap.appendChild(renderLibrary());
     const all = campaigns.rows.map((r) => ({ r, s: summarize(campaigns.stats[r.id]) }));
+    const combined = combineMeasured(all.map((x) => x.s));
     const totals = el('div', 'grid grid-cols-2 md:grid-cols-4 gap-3');
     for (const [label, value] of [
       ['Campaigns', all.length],
       ['Contacts', all.reduce((n, x) => n + (Number(x.r.campaign?.contacts) || 0), 0)],
-      ['Watched', all.reduce((n, x) => n + x.s.watched, 0)],
-      ['Button clicks', all.reduce((n, x) => n + x.s.clicks, 0)],
+      ['Watched', combined.watched],
+      ['Button clicks', combined.clicks],
     ]) {
+      // Watched and clicks sum only the campaigns whose numbers loaded; an unloaded one is never counted as 0.
+      const partial = label === 'Watched' || label === 'Button clicks';
       const f = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4');
-      f.append(el('div', 'text-2xl font-black', String(value)), el('div', 'text-xs text-secondary', label));
+      f.setAttribute('data-outreach-total', label);
+      f.append(el('div', 'text-2xl font-black', measuredText(value)), el('div', 'text-xs text-secondary', partial && all.length && combined.measuredCampaigns < all.length ? `${label} (${combined.measuredCampaigns} of ${all.length} campaigns measured)` : label));
       totals.appendChild(f);
     }
     wrap.appendChild(totals);
-    wrap.appendChild(renderReach(combineSummaries(all.map((x) => x.s))));
+    wrap.appendChild(renderReach(combined));
     wrap.appendChild(engagementReport.render());
 
     const table = card('Results');
@@ -5000,17 +5016,19 @@ export function OutreachStudio() {
         grid.append(nameBtn,
           el('div', 'py-2 text-white/60', new Date(r.updated_at).toLocaleDateString()),
           el('div', 'py-2 tabular-nums', String(Number(r.campaign?.contacts) || 0)),
-          el('div', 'py-2 tabular-nums', String(s.watched)),
-          el('div', 'py-2 tabular-nums', String(s.clicks)));
+          el('div', 'py-2 tabular-nums', measuredText(s?.watched)),
+          el('div', 'py-2 tabular-nums', measuredText(s?.clicks)));
         if (campaigns.openId === r.id) {
           const detail = el('div', 'col-span-5 mb-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm');
           const names = Object.fromEntries((draft.campaign?.id === r.id ? draft.campaign.links : []).map((l) => [l.contactId, l.name]));
-          const rows = (campaigns.stats[r.id] || []).filter((x) => x.contactId);
-          if (!rows.length) detail.appendChild(el('p', 'text-secondary', 'Nobody has opened a personal link yet.'));
+          const loadedRows = Array.isArray(campaigns.stats[r.id]) ? campaigns.stats[r.id] : null;
+          const rows = (loadedRows || []).filter((x) => x.contactId);
+          if (!loadedRows) detail.appendChild(el('p', 'text-secondary', `${NOT_MEASURED}: this campaign's numbers did not load. Use Refresh to try again.`));
+          else if (!rows.length) detail.appendChild(el('p', 'text-secondary', 'Nobody has opened a personal link yet.'));
           rows.forEach((x) => {
             const line = el('div', 'flex gap-3 py-1');
             line.append(el('span', 'flex-1 truncate', names[x.contactId] || `Contact ${x.contactId}`),
-              el('span', 'text-white/60', `${x.views} view${x.views === 1 ? '' : 's'} · ${x.plays} play${x.plays === 1 ? '' : 's'} · ${x.ctaClicks} click${x.ctaClicks === 1 ? '' : 's'}`));
+              el('span', 'text-white/60', `Views: ${measuredText(x.views)} · Plays: ${measuredText(x.plays)} · Clicks: ${measuredText(x.ctaClicks)}`));
             detail.appendChild(line);
           });
           const link = el('a', 'mt-2 inline-block text-xs text-primary underline', 'Open the video page');

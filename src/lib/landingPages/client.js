@@ -328,6 +328,34 @@ export async function setContactPosters(client, pageId, rows, { chunk = 100 } = 
   return { saved, skipped };
 }
 
+/**
+ * Make sure ONE contact row exists on THIS page under this id (the link a campaign already sends is `?c=<id>`), so an approved variant can be stored for it. A row already on this
+ * page is kept as it is (its other fields untouched; only the public name tokens it lacks are added); a row that belongs to a DIFFERENT page is never touched and THROWS, so a
+ * variant can never end up on, or be read from, another page. Only the owner's own client can do this (the table's own row rules). Public name tokens only: never an email or notes.
+ * @returns {Promise<boolean>} true when the row was created, false when it was already there
+ */
+export async function ensureContactRow(client, pageId, contactId, tokens = {}) {
+  if (!PAGE_ID_RE.test(String(pageId || '')) || !CONTACT_ID_RE.test(String(contactId || ''))) throw new Error('That personal link cannot be used.');
+  const fields = {};
+  for (const k of ['firstname', 'lastname', 'company', 'role']) { const v = typeof tokens?.[k] === 'string' ? tokens[k].replace(/\s+/g, ' ').trim().slice(0, 80) : ''; if (v) fields[k] = v; }
+  const T = 'landing_page_contacts';
+  const found = await client.from(T).select('id, page_id, fields').eq('id', contactId).maybeSingle();
+  fail(found.error, 'Could not read the personal link');
+  if (found.data) {
+    if (found.data.page_id !== pageId) throw new Error('That personal link belongs to another page, so nothing was changed.');
+    const have = found.data.fields && typeof found.data.fields === 'object' ? found.data.fields : {};
+    const missing = Object.fromEntries(Object.entries(fields).filter(([k]) => !have[k]));
+    if (Object.keys(missing).length) {
+      const up = await client.from(T).update({ fields: { ...have, ...missing } }).eq('id', contactId).eq('page_id', pageId).select('id');
+      fail(up.error, 'Could not save the personal link');
+    }
+    return false;
+  }
+  const ins = await client.from(T).insert({ id: contactId, page_id: pageId, fields }).select('id');
+  fail(ins.error, 'Could not save the personal link');
+  return true;
+}
+
 export async function listContacts(client, pageId) {
   const { data, error } = await client.from('landing_page_contacts')
     .select('id, fields, external, created_at').eq('page_id', pageId).order('created_at', { ascending: true });
@@ -459,17 +487,22 @@ export async function fetchContactTokens(pageId, contactId, opts) {
 }
 
 /** The contact's public tokens AND the approved page variant (the server `contact` action only; the RPC fallback has no variant). Never throws. */
-export async function fetchContactPage(pageId, contactId, { url, key, fetchImpl = fetch, serverUrl } = env()) {
+export async function fetchContactPage(pageId, contactId, opts = {}) {
+  const { url, key, fetchImpl = fetch, serverUrl } = { ...env(), ...opts };
+  const { preview = false, getToken } = opts;
   const empty = { tokens: {}, variant: null };
   if (!CONTACT_ID_RE.test(String(contactId || ''))) return empty;
   const plain = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t : {});
   // The server function first: it returns only the public fields, drops unapproved assets and answers a turned-off link with nothing.
   // Any answer from it is final (an empty one included); the direct RPC below is only for when it cannot be reached.
-  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId }, { fetchImpl, serverUrl });
+  // An owner preview (`preview: true`, only after the page server confirmed the viewer owns the page) carries the owner's sign-in so the server may also answer for a turned-off link.
+  // Without a token the server answers as it does for any visitor.
+  const token = preview ? await Promise.resolve((getToken || clerkToken)()).catch(() => null) : null;
+  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId, ...(token ? { preview: true } : {}) }, { fetchImpl, serverUrl, ...(token ? { token } : {}) });
   if (viaServer.reachable) {
     if (!viaServer.ok) return empty;
     const v = viaServer.body.variant;
-    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null };
+    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null, ...(viaServer.body.held === true ? { held: true } : {}) };
   }
   if (!url || !key) return empty;
   try {

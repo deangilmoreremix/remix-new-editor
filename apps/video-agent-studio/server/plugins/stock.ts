@@ -1,6 +1,7 @@
 import type { ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { searchFirecrawl } from './stock-firecrawl.ts';
+import { FREESOUND_DISABLED_MESSAGE, isFreesoundCommercialEnabled } from './freesound-gate.ts';
 export { parseFirecrawlImages, parseFirecrawlVideos } from './stock-firecrawl.ts';
 
 export interface StockPluginOptions {
@@ -8,6 +9,8 @@ export interface StockPluginOptions {
   pixabayApiKey: string;
   unsplashAccessKey?: string;
   freesoundApiKey?: string;
+  /** Test override. Default: FREESOUND_COMMERCIAL_ENABLED (default off), see freesound-gate.ts. */
+  freesoundCommercialEnabled?: boolean;
   firecrawlApiKey?: string;
 }
 
@@ -351,6 +354,7 @@ export async function searchStockMedia(
   if (request.orientation && !orientation) warnings.push(`不支持的方向“${request.orientation}”，已忽略方向筛选`);
   const query = buildStockQuery(request.query, request.category);
   const limit = Math.min(MAX_LIMIT, Math.max(1, Number(request.limitPerPlatform) || DEFAULT_LIMIT));
+  const freesoundEnabled = options.freesoundCommercialEnabled ?? isFreesoundCommercialEnabled();
   const jobs: SearchJob[] = [];
   const missingFirecrawlImages: Array<'pexels' | 'pixabay'> = [];
   let missingFirecrawlVideo = false;
@@ -375,6 +379,9 @@ export async function searchStockMedia(
         label: 'unsplash/image', platforms: ['unsplash'],
         run: () => searchUnsplash(fetchImpl, options.unsplashAccessKey!, query, target.kind, orientation, limit),
       });
+    } else if (target.platform === 'freesound' && !freesoundEnabled) {
+      // No request is made. Say so plainly instead of returning an empty list.
+      if (!warnings.includes(FREESOUND_DISABLED_MESSAGE)) warnings.push(FREESOUND_DISABLED_MESSAGE);
     } else if (target.platform === 'freesound' && options.freesoundApiKey) {
       jobs.push({
         label: 'freesound/audio', platforms: ['freesound'],

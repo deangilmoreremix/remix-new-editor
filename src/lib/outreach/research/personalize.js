@@ -19,6 +19,17 @@ const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last 
 
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 
+/**
+ * The offer end the owner typed, as the ISO instant that is stored. THE RULE (one for the whole chain: Research input, variant builder, page and public contact answer):
+ * a bare date (`2026-12-30`, what the field asks for) means the offer lasts through that whole UTC day, so it is stored as 23:59:59.999Z of that day; a full timestamp
+ * with a time (`2026-12-30T12:00:00Z`) ends at exactly that instant. '' when it is not a readable date.
+ */
+export function offerEndFromInput(value) {
+  const x = String(value ?? '').trim();
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(x) ? Date.parse(`${x}T23:59:59.999Z`) : Date.parse(x);
+  return Number.isFinite(t) ? new Date(t).toISOString() : '';
+}
+
 /** A published offer is usable only when approved AND still in date (a future end date, or the user re-confirmed it within a day). */
 export function offerUsable(rec, now = Date.now()) {
   const a = rec?.approved || {};

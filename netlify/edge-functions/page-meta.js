@@ -40,6 +40,20 @@ const plain = (s) => String(s ?? '')
   .replace(/\{\{[^{}]*\}\}|\{\{[^{}]*$|\{\{|\}\}/g, '')
   .replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim();
 
+// A personal link's own thumbnail (VO-10 slice C): the same rules as variantThumbnail in src/lib/landingPages/enhance/variants.js (kept inline: edge functions import
+// nothing from src). A plain https still, at most 2048 characters (a longer one is refused, never cut), no credentials or secret in the address, never an animated GIF.
+const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
+const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
+export function thumbnailOf(v) {
+  if (typeof v !== 'string' || v.length > 2048 || !/^https:\/\/[^\s"'<>()\\]+$/i.test(v) || SECRET_QUERY.test(v)) return '';
+  try {
+    const u = new URL(v);
+    // Parameter names are checked after percent-decoding (`?%74oken=` is `token`), query and fragment alike (mirrors variantThumbnail in enhance/variants.js).
+    const names = [...u.searchParams.keys(), ...new URLSearchParams(String(u.hash || '').replace(/^#/, '')).keys()];
+    return u.username || u.password || /\.gif$/i.test(u.pathname) || names.some((k) => /^(token|key|secret|sig|signature|password|apikey|access_token)$/i.test(k.trim())) ? '' : v;
+  } catch { return ''; }
+}
+
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 // Public metadata must not carry an email address or a phone number (mirrors stripPii in src/lib/landingPages/enhance/publishing.js).
 const PII = [/[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}/g, /\+?\d[\d\s().-]{7,}\d/g];
@@ -50,7 +64,7 @@ const stripPii = (text) => PII.reduce((s, re) => s.replace(re, ''), plain(text))
  * otherwise the page title and sub-headline. A personal link (?c=) and any page that is not "public" ask search engines to
  * skip it. Pure, so it is unit-tested (src/lib/landingPages/__tests__/pageMetaEdge.test.js).
  */
-export function previewFacts(page, { personal = false } = {}) {
+export function previewFacts(page, { personal = false, personalImage = '' } = {}) {
   const cfg = page?.config && typeof page.config === 'object' ? page.config : {};
   const pub = cfg.publish && typeof cfg.publish === 'object' ? cfg.publish : {};
   const title = clip(stripPii(pub.seoTitle || page?.title), 70) || 'Video';
@@ -60,7 +74,8 @@ export function previewFacts(page, { personal = false } = {}) {
     description,
     ogTitle: clip(stripPii(pub.ogTitle), 70) || title,
     ogDescription: clip(stripPii(pub.ogDescription), 200) || description,
-    image: https(pub.ogImage) || https(page?.poster_url),
+    // Title and description stay the page's own (no name or company in a preview); a personal link adds only that contact's own validated thumbnail.
+    image: (personal && thumbnailOf(personalImage)) || https(pub.ogImage) || https(page?.poster_url),
     noindex: personal || (pub.visibility && pub.visibility !== 'public'),
   };
 }
@@ -71,6 +86,20 @@ async function fetchRow(base, key, filter) {
     signal: AbortSignal.timeout(2500),
   });
   return res;
+}
+
+/**
+ * ONE contact's own thumbnail for the link preview, read through the page server's public `contact` action (the same call the page makes: it answers only for a LIVE page and a
+ * contact that is on that page, and nothing for a revoked, held or unknown link). Best-effort: any failure gives the page's own picture.
+ */
+async function personalThumbnail(origin, pageId, contactId) {
+  try {
+    if (!ID.test(String(pageId || '')) || !CONTACT_ID.test(String(contactId || ''))) return '';
+    const res = await fetch(`${origin}/.netlify/functions/landing-pages-server`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'contact', pageId, contactId }), signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return '';
+    const body = await res.json();
+    return thumbnailOf(body?.variant?.poster);
+  } catch { return ''; }
 }
 
 async function loadPage(id) {
@@ -116,7 +145,9 @@ export default async (request, context) => {
   let html = await response.text();
   if (page) {
     const personalKeys = ['c', 'firstname', 'lastname', 'company', 'role', 'city', 'industry', 'custom1', 'custom2', 'custom3'];
-    const f = previewFacts(page, { personal: personalKeys.some((k) => url.searchParams.has(k)) });
+    const contactId = url.searchParams.get('c') || '';
+    const personalImage = CONTACT_ID.test(contactId) ? await personalThumbnail(url.origin, page.id, contactId) : '';
+    const f = previewFacts(page, { personal: personalKeys.some((k) => url.searchParams.has(k)), personalImage });
     const title = esc(f.title);
     const description = esc(f.description);
     const ogTitle = esc(f.ogTitle);

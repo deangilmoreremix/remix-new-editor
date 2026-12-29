@@ -87,12 +87,17 @@ export async function mountVideoPage(container, id, deps = {}) {
   const contactId = rawContact && CONTACT_ID_RE.test(rawContact) ? rawContact : null;
   const fromUrl = tokensFromQuery(globalThis.location?.search || '');
   // The contact's tokens and its approved variant (server `contact` action: allow-listed fields only, never other contacts' data).
-  let contactVariant = null; let fromContact = {};
+  let contactVariant = null; let fromContact = {}; let linkHeld = false;
+  // `?preview=1` on a personal link (opened from the Outreach review table) is decided by the page server, never by the address: the owner check comes FIRST so a held link's
+  // own variant can be read for the owner (the contact read then carries the owner's sign-in); anyone else is read exactly like any visitor.
+  const wantsPreview = !!contactId && params.get('preview') === '1';
+  const previewOwner = wantsPreview ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false;
   if (contactId) {
     if (deps.fetchTokens) fromContact = await deps.fetchTokens(page.id, contactId);
-    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId); fromContact = r.tokens; contactVariant = r.variant; }
+    else { const r = await (deps.fetchContactPage || fetchContactPage)(page.id, contactId, ...(previewOwner ? [{ preview: true }] : [])); fromContact = r.tokens; contactVariant = r.variant; linkHeld = r.held === true; }
   }
-  const tokens = { ...fromUrl, ...fromContact };
+  // A turned-off link (the server says so) shows the generic page: the name, company and background carried in its own address are ignored too.
+  const tokens = linkHeld ? { ...fromContact } : { ...fromUrl, ...fromContact };
 
   // The tab title never shows a raw {{token}}: it is filled from this link's own values (or the fallback), else left out.
   document.title = fillTokens(page.title || '', tokens).replace(/\{\{|\}\}/g, '') || 'Video';
@@ -101,8 +106,15 @@ export async function mountVideoPage(container, id, deps = {}) {
   const baseConsent = (deps.consent || consentMode)();
   // The page's own signed-in owner looking at the live page is not a visitor: nothing is recorded (like consent=off). Visitors with no
   // sign-in never make this request.
-  const ownerLooking = baseConsent !== 'off' && !!(await (deps.isOwner || isPageOwner)(page.id));
-  const consent = ownerLooking ? 'off' : baseConsent;
+  // `?preview=1` (a personal link opened from the Outreach review table) is honoured ONLY when the server says the signed-in viewer owns this page; the address alone
+  // never decides it, so a visitor who adds it is counted like any other. A preview records nothing and submits nothing (see onLead).
+  const isOwnerNow = wantsPreview ? previewOwner : (baseConsent !== 'off' ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false);
+  const previewing = wantsPreview && isOwnerNow;
+  // What the embedded outreach player is given, for the editable page and the plain one alike: an owner preview (server-verified) switches its recording and submitting off; a turned-off link drops the
+  // personalization in the address and keeps only its own contact id.
+  const playerExtras = { ...(previewing ? { playerParams: { consent: 'off', preview: '1' } } : {}), ...(linkHeld ? { playerSearch: `?c=${contactId}` } : {}) };
+  const ownerLooking = baseConsent !== 'off' && isOwnerNow;
+  const consent = ownerLooking || previewing ? 'off' : baseConsent;
   const trackContact = consent === 'full' ? contactId : null;
   const isEmbed = /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '');
   // The per-visit counters (the owner's headline numbers) also go to the stored visit events, once per kind per page load.
@@ -118,7 +130,7 @@ export async function mountVideoPage(container, id, deps = {}) {
   // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
   // and Retarget read (only for pages whose video was linked when the page was made).
   const videoId = pageVideoId(page);
-  const analytics = videoId && !ownerLooking ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
+  const analytics = videoId && !ownerLooking && !previewing ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
   // A/B test of the headline and button text: a stable version per visitor; only the version letter is counted.
   const cfg = sanitizeConfig(page.config);
   const ab = cfg.abTest;
@@ -155,6 +167,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     onFormStart: () => track('form_start'),
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
+      if (previewing) return { error: 'This is a preview: nothing was submitted.', stored: false };
       const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, session: interactionSession, data, kind: meta.kind, ...(typeof meta.hp === 'string' ? { hp: meta.hp } : {}), ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
       // form_submit is counted only after the server stored the lead; the 'lead' event itself is written server-side.
       if (!res?.error && res?.stored) { track('form_submit'); }  // the 'lead' count is written by lead-capture (service role); anon can no longer send it
@@ -182,14 +195,14 @@ export async function mountVideoPage(container, id, deps = {}) {
     const dataAt = (now) => filterHiddenSections(applyOfferWindows(applyPageVariantToEditor(withVariant, ab, variant), now), { tokens, personalLink, now });
     // A prospect's own video never wears the page's picture for the page's own video.
     const shownPage = contactVariant ? { ...page, poster_url: posterForVariant(page.poster_url, contactVariant), ...(contactVariant.poster ? { variantPoster: contactVariant.poster } : {}) } : page;
-    let current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink });
+    let current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink, ...playerExtras });
     let timer = null;
     // A page left open across the start or end of an offer is mounted again once at that moment.
     const arm = () => {
       if (!hasOfferWindows(withVariant)) return;
       const wait = nextOfferBoundary(withVariant, Date.now()) - Date.now();
       if (!Number.isFinite(wait) || wait > 2 ** 31 - 1) return;
-      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
+      timer = setTimeout(() => { try { current.destroy(); current = mountEditablePage(host, { page: shownPage, data: dataAt(Date.now()), tokens, handlers, personalLink, ...playerExtras }); } catch { /* keep the page as it is */ } arm(); }, wait + 500);
     };
     arm();
     const view = { destroy: () => { clearTimeout(timer); current.destroy(); } };
@@ -198,7 +211,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers, ...playerExtras });
 
   container.replaceChildren(view.root);
   track('view');

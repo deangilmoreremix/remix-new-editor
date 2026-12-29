@@ -688,7 +688,9 @@ export default class Media extends BaseStore {
     const providersInfo = { ...this.defaultProvidersInfo };
 
     providersInfo[LIBRARY_KEYS.REMOTE] = this.providersConfiguration[LIBRARY_KEYS.REMOTE];
-    if (this.userStore.isfeatureEnabled(FEATURES.FREESOUND_INTEGRATION)) {
+    // Both the per-user feature flag and the commercial-agreement switch (default off) are needed.
+    if (this.userStore.isfeatureEnabled(FEATURES.FREESOUND_INTEGRATION)
+      && this.providersConfiguration[LIBRARY_KEYS.FREESOUND].commercialEnabled === true) {
       providersInfo[LIBRARY_KEYS.FREESOUND] = this.providersConfiguration[LIBRARY_KEYS.FREESOUND];
     }
     return providersInfo;

@@ -652,8 +652,9 @@ html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
 
 /* Phones, full screen: keep the top of the studio clear of the hamburger and the Menu button. */
 @media (max-width: 767px) {
-    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area [data-studio-root]:has(.studio-header) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area {
         padding-top: 60px !important;
+        box-sizing: border-box;
     }
 }
 

@@ -52,7 +52,7 @@ function VideoToolsCatalogStudio() {
 
   // Model selector
   const modelWrapper = document.createElement('div');
-  modelWrapper.className = 'mt-4 mb-4 flex flex-col items-center gap-2 animate-fade-in-up';
+  modelWrapper.className = 'relative z-50 mt-4 mb-4 flex flex-col items-center gap-2 animate-fade-in-up';
   modelWrapper.style.animationDelay = '0.1s';
 
 const triggerBtn = document.createElement('button');

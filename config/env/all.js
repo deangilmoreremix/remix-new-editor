@@ -102,6 +102,10 @@ module.exports = {
       apiUrl: process.env.FREESOUND_API_URL || 'https://freesound.org',
       apiKey: process.env.FREESOUND_API_KEY || '',
       audiosApiPath: '/apiv2/search/text/',
+      // Default OFF. Freesound's API terms allow free use for non-commercial purposes only;
+      // commercial use needs a written agreement (docs/freesound-terms-finding.md).
+      // Same variable as tools/audio/freesound_music.py and apps/video-agent-studio.
+      commercialEnabled: /^(1|true|yes|on)$/i.test(process.env.FREESOUND_COMMERCIAL_ENABLED || ''),
     },
     PEXELS: {
       apiUrl: process.env.PEXELS_API_URL || 'https://api.pexels.com',

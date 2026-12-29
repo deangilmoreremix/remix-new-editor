@@ -51,6 +51,7 @@ import { SocialIcons } from './SocialIcons'
 import { LeadInsightChips } from './LeadInsightChips'
 import { LeadInsightsPanel } from './LeadInsightsPanel'
 import { createSeenTracker, leadsToCsv } from './leadInsights'
+import { OsmAttribution } from './OsmAttribution'
 import { openStatus } from '../../../../../netlify/functions/_personalization/src/server/businessEnrichment/openingHours'
 import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichment'
 import EmailLinkPanel from './EmailLinkPanel'
@@ -2718,7 +2719,7 @@ function ConfigurationView(props: any) {
   const [seenIds, setSeenIds] = useState<Set<string>>(new Set())
   useEffect(() => { setSeenIds(seenTrackerRef.current.mark(businessSearchResults)) }, [businessSearchResults])
   const exportLeadsCsv = useCallback(() => {
-    const csv = leadsToCsv(businessSearchResults, { enrichment: Object.fromEntries(businessSearchResults.map((b) => [b.id, enrichmentOf(b.id) ?? undefined])) })
+    const csv = leadsToCsv(businessSearchResults, { attribution: true, enrichment: Object.fromEntries(businessSearchResults.map((b) => [b.id, enrichmentOf(b.id) ?? undefined])) })
     const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url; a.download = `businesses-${new Date().toISOString().slice(0, 10)}.csv`
@@ -3591,6 +3592,7 @@ function ConfigurationView(props: any) {
                       : `Showing all ${orderedResults.length}`}
                   </p>
                 )}
+                <OsmAttribution color={C.muted2} />
                 {access !== 'anonymous' && (
                   <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}

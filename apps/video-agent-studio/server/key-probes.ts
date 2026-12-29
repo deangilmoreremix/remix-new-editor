@@ -34,6 +34,7 @@ import {
   parseTextModelCatalog,
   type ProbeResult,
 } from './key-probe-result.ts';
+import { freesoundProbeBlock } from './plugins/freesound-gate.ts';
 import { PROBE_TIMEOUT_MS, runDataDirProbe, runProxyProbe } from './key-probe-local.ts';
 import { falProbe, jevProbe, localAsrProbe } from './key-probe-media.ts';
 export { classifyStatus, networkMessage, parseModelCatalog, sanitizeProbeText as sanitize, type ProbeResult } from './key-probe-result.ts';
@@ -469,6 +470,9 @@ export async function runProbe(page: string, overrides: Record<string, unknown>)
   if (page === 'storage/projects') return runDataDirProbe(overrides);
   const probe = PROBES[page];
   if (!probe) return { ok: false, message: '该厂商暂不支持连接测试' };
+  // Testing a Freesound key is itself an API call; no request unless commercial use is authorised.
+  const blocked = freesoundProbeBlock(page);
+  if (blocked) return blocked;
   const get = makeGetter(overrides);
   const ready = probe.needs.some((group) => group.every((n) => get(n).length > 0));
   if (!ready) return { ok: false, message: '尚未填写 API Key · 填好后再点测试' };

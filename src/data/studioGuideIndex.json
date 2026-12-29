@@ -301,7 +301,7 @@
         "name": "Lead Finder",
         "route": "leadfinder",
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
-        "features": 22,
+        "features": 23,
         "thumbnail": "/guides/lead-finder/overview.webp"
       },
       {
@@ -373,7 +373,7 @@
         "name": "SmartReports",
         "route": "smartreports",
         "shortDescription": "Audit a business website, compare it with competitors and build the report and proposal.",
-        "features": 25,
+        "features": 23,
         "thumbnail": "/guides/smartreports/overview.webp"
       },
       {
@@ -413,7 +413,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 80,
+        "features": 81,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {

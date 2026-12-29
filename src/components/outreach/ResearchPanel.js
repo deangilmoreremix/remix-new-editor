@@ -10,7 +10,7 @@ import { CONTENT } from '../../lib/outreach/research/categories.js';
 import { itemChoices, selectItem, clearItem, itemDrift, chosenItem } from '../../lib/outreach/research/selectedItem.js';
 import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
-import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
+import { offerEndFromInput, buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges, needsResearchAgain, ENABLED_BATCH, QUICK_BATCH } from '../../lib/outreach/research/state.js';
@@ -25,7 +25,7 @@ import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/researc
 import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, removeBrandProfile, brandOverridesFrom } from '../../lib/outreach/research/brand.js';
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
 import { campaignReview, exceptionsCsv } from '../../lib/outreach/research/review.js';
-import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../lib/outreach/prospectPage.js';
+import { buildProspectPage, prospectPageEntry, prospectPageLink, posterFor } from '../../lib/outreach/prospectPage.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { createApprovedVarsCard } from './ApprovedVarsCard.js';
@@ -118,7 +118,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       note('A draft Video Page with their own video, built only from what was found about them and the pictures you chose. It is not published until you publish it in Video Pages.');
       const make = button('Make a page draft', { small: true }); make.setAttribute('data-outreach-prospect-page-make', '');
       make.addEventListener('click', async () => {
-        const built = buildProspectPage({ profile: p, record: r, campaignUrl: draft().campaign?.url, logo: approvedLogoFor(c), posterUrl: (draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))?.thumbnailUrl });
+        const built = buildProspectPage({ profile: p, record: r, campaignUrl: draft().campaign?.url, logo: approvedLogoFor(c), posterUrl: posterFor((draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))) });
         if (!built.ok) { state.message = built.reason; rerender(); return; }
         make.disabled = true; state.message = 'Making the page draft…'; rerender();
         try {
@@ -180,7 +180,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     }
     ap.appendChild(grid);
     const exp = textInput(r.approved?.offerExpiresAt || '', 'Offer end date (YYYY-MM-DD)'); exp.setAttribute('aria-label', 'Offer end date');
-    exp.addEventListener('change', () => { const t = Date.parse(exp.value); update((all) => approve(all, c.id, { offerExpiresAt: Number.isFinite(t) ? new Date(t).toISOString() : '', ...(r.overrides?.offer ? { offer: r.overrides.offer } : {}) })); });
+    exp.addEventListener('change', () => { update((all) => approve(all, c.id, { offerExpiresAt: offerEndFromInput(exp.value), ...(r.overrides?.offer ? { offer: r.overrides.offer } : {}) })); });
     ap.appendChild(field('Offer end date', exp, 'An offer with no end date is left out unless you confirm it today.'));
     // The product or service this video is about. Choosing one approves it WITH the details its own page published (description, price as printed, buy or booking link).
     for (const kind of ['product', 'service']) {

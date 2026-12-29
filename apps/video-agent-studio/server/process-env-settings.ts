@@ -10,6 +10,8 @@ export const PROCESS_ENV_SETTING_NAMES = [
   'OPENCHATCUT_MAX_ACTIVE_EXPORTS',
   'OPENCHATCUT_DISABLE_HARDWARE_ENCODING',
   'OPENCHATCUT_H264_ENCODER',
+  // Non-secret operator switch (default off), not a customer key: see server/plugins/freesound-gate.ts.
+  'FREESOUND_COMMERCIAL_ENABLED',
 ] as const;
 
 /**

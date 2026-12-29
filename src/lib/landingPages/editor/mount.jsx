@@ -19,10 +19,10 @@ import { editorConfig } from './config.jsx';
 import { watchTokens } from '../tokenSweep.js';
 
 /** `personalLink`: the visitor came by a contact's own link (sections shown only on, or only off, a personal link follow it). */
-export function mountEditablePage(container, { page, data, tokens = {}, handlers = {}, preview = false, personalLink = false }) {
+export function mountEditablePage(container, { page, data, tokens = {}, handlers = {}, preview = false, personalLink = false, playerSearch, playerParams = null }) {
   const root = createRoot(container);
   root.render(
-    <PageContext.Provider value={{ page, tokens, handlers, preview, personalLink: personalLink === true }}>
+    <PageContext.Provider value={{ page, tokens, handlers, preview, personalLink: personalLink === true, playerSearch, playerParams }}>
       <Render config={editorConfig} data={data} />
     </PageContext.Provider>,
   );

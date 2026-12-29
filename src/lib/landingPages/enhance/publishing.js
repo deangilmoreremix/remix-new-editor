@@ -10,6 +10,7 @@
  *   qrTargetFor                           the only URL a QR code may carry: the approved, published https page URL
  */
 import { safeImageUrl } from '../templates.js';
+import { variantThumbnail } from './variants.js';
 
 // Every top-level route of the app (app/ folders, groups flattened), every top-level folder of public/, and the file routes
 // the app serves. A link name can never shadow any of them (src/lib/landingPages/__tests__/serverPublish.test.js checks this
@@ -135,17 +136,18 @@ export function stripPii(text) {
 }
 
 /**
- * Metadata for the public route. The social preview is always the GENERIC page: the personal link (?c=) is never
- * indexed and never contributes a name, picture or company.
+ * Metadata for the public route. The title and description are always the GENERIC page's: the personal link (?c=) is never indexed and never contributes a name or company.
+ * The one thing it may carry is `personalImage`: that contact's own thumbnail (a validated https still, read for that one contact's link), used as the social preview
+ * picture so the link shows the picture the recipient clicked. A non-personal request ignores it.
  */
-export function buildMetadata(page, { personal = false, origin = '' } = {}) {
+export function buildMetadata(page, { personal = false, origin = '', personalImage = '' } = {}) {
   const cfg = page?.config || {};
   const pub = sanitizePublish(cfg.publish);
   const title = clip(stripPii(pub.seoTitle || page?.title || 'Video'), 70) || 'Video';
   const description = clip(stripPii(pub.metaDescription || cfg.subhead || ''), 160);
   const ogTitle = clip(stripPii(pub.ogTitle || title), 70) || title;
   const ogDescription = clip(stripPii(pub.ogDescription || description), 200);
-  const image = pub.ogImage || safeImageUrl(page?.poster_url);
+  const image = (personal && variantThumbnail(personalImage)) || pub.ogImage || safeImageUrl(page?.poster_url);
   const noindex = personal || pub.visibility !== 'public';
   // `page.slug` is the CLAIMED link name (landing_pages.slug); the saved-but-unclaimed config.publish.slug is never canonical.
   const canonical = origin ? `${origin}/p/${encodeURIComponent(page?.slug || page?.id || '')}` : '';
@@ -154,7 +156,7 @@ export function buildMetadata(page, { personal = false, origin = '' } = {}) {
     robots: noindex ? { index: false, follow: false } : { index: true, follow: true },
     ...(canonical && !personal ? { alternates: { canonical } } : {}),
     openGraph: { title: ogTitle, description: ogDescription || undefined, type: 'video.other', ...(image ? { images: [image] } : {}) },
-    twitter: { card: image ? 'summary_large_image' : 'summary', title: ogTitle, description: ogDescription || undefined },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title: ogTitle, description: ogDescription || undefined, ...(personal && image ? { images: [image] } : {}) },
     ...(pub.favicon ? { icons: { icon: pub.favicon } } : {}),
   };
 }
