@@ -58,7 +58,7 @@ describe('ShapesPanel final51 controls', () => {
     render(<ShapesPanel inputProps={inputProps} />)
     open('shape-star-1')
     const sel = screen.getByTestId('shape-mask-target') as HTMLSelectElement
-    expect([...sel.options].map((o) => o.value)).toEqual(['', 'vlayer-1', 'lottie-1'])
+    expect([...sel.options].map((o) => o.value)).toEqual(['', '__main__', 'vlayer-1', 'lottie-1'])
     fireEvent.change(sel, { target: { value: 'vlayer-1' } })
     expect(last(update).shapes[0].maskTarget).toBe('vlayer-1')
     fireEvent.change(sel, { target: { value: '' } })

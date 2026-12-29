@@ -44,7 +44,7 @@ describe('Phase 11 shape kinds', () => {
     const out = normalizeShapes(raw)!
     expect(out[0]).toMatchObject({ pathPreset: 'wave', motionPath: { preset: 'arc', dx: 1.5, dy: -1.5, delay: 0, duration: 1, orient: true } })
     expect(out[0].pathData).toBeUndefined()
-    expect(out[1].values).toEqual([10, 100, 0])
+    expect(out[1].values).toEqual([10, 500, 0])
     expect(out[2].values).toEqual(defaultShape('bar-chart', 'x').values)
     expect(normalizeShapes(out)).toEqual(out)
   })

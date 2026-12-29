@@ -169,18 +169,21 @@ const ChartBody: React.FC<{ s: ShapeLayer; g: ReturnType<typeof buildShapeGeomet
   let marks: React.ReactNode = null
   if (s.kind === 'bar-chart') {
     marks = lay.bars.map((b, i) => {
-      const bh = lay.plot.h * (b.v / 100) * grown(i)
-      return <rect key={i} x={b.x} y={lay.plot.y + lay.plot.h - bh} width={b.w} height={Math.max(0, bh)} rx={Math.min(b.w / 4, 8)} fill={s.fill} stroke={s.stroke} strokeWidth={sw} />
+      // Grouped bars grow in step by category (every series of a category together), as a single series always did.
+      const bh = lay.plot.h * (b.v / lay.scale.max) * grown(b.cat)
+      return <rect key={i} x={b.x} y={lay.plot.y + lay.plot.h - bh} width={b.w} height={Math.max(0, bh)} rx={Math.min(b.w / 4, 8)} fill={lay.seriesColors[b.series]} stroke={s.stroke} strokeWidth={sw} />
     })
   } else if (s.kind === 'line-chart') {
-    const pts = lay.points
-    const dash = lay.linePath ? evolveLine(lay.linePath, progress) : undefined
-    marks = (
-      <>
-        <path d={lay.linePath} fill="none" stroke={s.stroke !== 'none' ? s.stroke : s.fill} strokeWidth={Math.max(1, sw || 4)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash?.strokeDasharray} strokeDashoffset={dash?.strokeDashoffset} />
-        {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={Math.max(3, (sw || 4) * 1.1)} fill={s.fill !== 'none' ? s.fill : s.stroke} opacity={Math.max(0, Math.min(1, progress * (pts.length + 1) - i - 1))} />)}
-      </>
-    )
+    marks = lay.lines.map((ln, li) => {
+      const dash = ln.path ? evolveLine(ln.path, progress) : undefined
+      const pts = ln.points
+      return (
+        <g key={li} data-series={li}>
+          <path d={ln.path} fill="none" stroke={ln.color} strokeWidth={Math.max(1, sw || 4)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash?.strokeDasharray} strokeDashoffset={dash?.strokeDashoffset} />
+          {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={Math.max(pts.length > 12 ? 2 : 3, (sw || 4) * (pts.length > 12 ? 0.7 : 1.1))} fill={li === 0 && s.fill !== 'none' ? s.fill : ln.color} opacity={Math.max(0, Math.min(1, progress * (pts.length + 1) - i - 1))} />)}
+        </g>
+      )
+    })
   } else if (lay.donut) {
     const d = lay.donut
     const vals = s.values ?? []
@@ -206,7 +209,13 @@ const ChartBody: React.FC<{ s: ShapeLayer; g: ReturnType<typeof buildShapeGeomet
             {T(l, `ct${i}`)}
           </g>
         ))}
-        {lay.values.map((l, i) => (s.kind === 'donut-chart' ? T(l, `v${i}`) : T({ ...l, cy: valueLabelY(lay.plot, s.values?.[i] ?? 0, 1, l.fontPx) }, `v${i}`)))}
+        {lay.values.map((l, i) => (s.kind === 'donut-chart' ? T(l, `v${i}`) : T({ ...l, cy: valueLabelY(lay.plot, (l.ratio ?? 0) * lay.scale.max, 1, l.fontPx, lay.scale.max) }, `v${i}`)))}
+        {lay.legend.map((l, i) => (
+          <g key={`lg${i}`}>
+            <circle cx={l.cx - l.widthPx / 2 - l.fontPx * 0.45} cy={l.cy} r={l.fontPx * 0.3} fill={l.dot} />
+            {T(l, `lt${i}`)}
+          </g>
+        ))}
       </g>
     </svg>
   )

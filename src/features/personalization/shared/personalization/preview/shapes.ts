@@ -113,6 +113,12 @@ export interface ShapeLayer {
   /** Badge: the text, the form (pill, ribbon, seal). The text is fitted into the form by the shared text layout engine. */
   badgeText?: string
   badgeStyle?: BadgeStyle
+  /** Charts: more data series drawn next to `values` (grouped bars / extra lines, max 3), the first series' name for the legend, the legend switch (default on with 2+ series) and an axis that fits the data. */
+  series?: ChartSeries[]
+  seriesName?: string
+  showLegend?: boolean
+  /** The value axis grows to the largest value with round ticks (it always does when a value is above 100; without this a chart whose values are all 0..100 keeps the fixed 0 / 50 / 100 axis). */
+  autoScale?: boolean
   /** Mask: this shape clips the layer with this id (a video layer, a Lottie clip) instead of being drawn; the shape's own draw-in reveals the layer. */
   maskTarget?: string
 }
@@ -123,7 +129,13 @@ export const BADGE_STYLES = ['pill', 'ribbon', 'seal'] as const
 export type BadgeStyle = (typeof BADGE_STYLES)[number]
 export const CHART_KINDS: readonly ShapeKind[] = ['bar-chart', 'line-chart', 'donut-chart']
 export const isChartKind = (k: ShapeKind): boolean => CHART_KINDS.includes(k)
-export const MAX_CHART_VALUES = 8
+export const MAX_CHART_VALUES = 24
+/** A donut keeps its legend one slot per slice, so it stays at 8 slices. */
+export const MAX_DONUT_VALUES = 8
+export const MAX_EXTRA_SERIES = 3
+export const MAX_CHART_VALUE = 1e9
+/** One more data series of a bar / line chart: one number per category (padded or cut to the first series' count). */
+export interface ChartSeries { name: string; values: number[]; color?: string }
 
 export const PATH_PRESETS = {
   wave: { label: 'Wave', d: 'M 0 50 C 15 0, 35 0, 50 50 S 85 100, 100 50' },
@@ -243,10 +255,29 @@ export function normalizeShapes(raw: unknown): ShapeLayer[] | undefined {
       if (pd) s.pathData = pd
     }
     if (isChartKind(kind)) {
-      const vals = Array.isArray(r.values) ? r.values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(0, MAX_CHART_VALUES).map((v) => clamp(v, 0, 100)) : []
+      const cap = kind === 'donut-chart' ? MAX_DONUT_VALUES : MAX_CHART_VALUES
+      const vals = Array.isArray(r.values) ? r.values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(0, cap).map((v) => clamp(v, 0, MAX_CHART_VALUE)) : []
       s.values = vals.length >= 2 ? vals : d.values
-      const labels = Array.isArray(r.labels) ? r.labels.slice(0, MAX_CHART_VALUES).map((l) => text(l, 18) ?? '') : []
+      const labels = Array.isArray(r.labels) ? r.labels.slice(0, cap).map((l) => text(l, 18) ?? '') : []
       if (labels.some(Boolean)) s.labels = labels
+      if (kind !== 'donut-chart' && Array.isArray(r.series)) {
+        const n = s.values!.length
+        const extra: ChartSeries[] = []
+        for (const sr of r.series) {
+          if (extra.length >= MAX_EXTRA_SERIES) break
+          if (!isRecord(sr) || !Array.isArray(sr.values)) continue
+          const v = sr.values.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)).map((x) => clamp(x, 0, MAX_CHART_VALUE))
+          if (!v.length) continue
+          const item: ChartSeries = { name: text(sr.name, 18) ?? '', values: Array.from({ length: n }, (_, i) => v[i] ?? 0) }
+          if (sr.color !== undefined) item.color = colorOr(sr.color, '#3b82f6')
+          extra.push(item)
+        }
+        if (extra.length) s.series = extra
+        const sn = text(r.seriesName, 18)
+        if (sn) s.seriesName = sn
+        if (r.showLegend === false) s.showLegend = false
+      }
+      if (r.autoScale === true && kind !== 'donut-chart') s.autoScale = true
       if (r.showValues === true) s.showValues = true
       if (r.showAxis === true && kind !== 'donut-chart') s.showAxis = true
       if (r.textColor !== undefined) s.textColor = colorOr(r.textColor, '#ffffff')
