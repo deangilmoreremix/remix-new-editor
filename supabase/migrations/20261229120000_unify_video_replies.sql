@@ -15,6 +15,7 @@
 -- APPLY BEFORE deploying the changed edge function (it writes the new columns). Apply from either repo: the file is identical.
 --
 -- DOWN (exact):
+--   drop function if exists public.owns_landing_page(text);
 --   drop index if exists public.landing_page_video_responses_submission_uidx;
 --   revoke update (review) on public.landing_page_video_responses from anon, authenticated;
 --   alter table public.landing_page_video_responses
@@ -63,3 +64,24 @@ begin
 
   grant update (review) on public.landing_page_video_responses to anon, authenticated;
 end $$;
+
+-- Ownership check for the edge function, evaluated by the database on the CALLER's token (PostgREST verifies the signature; the
+-- function compares the verified `sub` with the page owner). SECURITY INVOKER, so it grants nothing the caller could not already do.
+-- plpgsql: the body is not validated at creation, so this file still applies on a database without landing_pages (the function then
+-- simply returns an error at call time and the caller fails closed).
+create or replace function public.owns_landing_page(p_page text)
+returns boolean
+language plpgsql
+stable
+security invoker
+set search_path = public, pg_temp
+as $fn$
+begin
+  return exists (
+    select 1 from public.landing_pages
+    where id = p_page and clerk_user_id = (select auth.jwt() ->> 'sub')
+  );
+end
+$fn$;
+revoke all on function public.owns_landing_page(text) from public;
+grant execute on function public.owns_landing_page(text) to anon, authenticated;

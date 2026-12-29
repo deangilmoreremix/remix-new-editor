@@ -73,17 +73,34 @@ describe('browser side', () => {
   });
 });
 
-describe('legacy sign: explicit ownership (public pages are readable by every signed-in user)', () => {
+describe('legacy sign: ownership is decided by the database on the caller token (verify_jwt is off on this function)', () => {
+  // A stand-in for PostgREST + owns_landing_page(). It models the two things the real chain does: it REJECTS a token whose signature
+  // is not valid, and otherwise compares the VERIFIED sub with the page owner. It cannot prove PostgREST really behaves like this (that
+  // needs the live database); it proves the function trusts nothing but that answer and fails closed on every other shape.
+  const SECRET = 'good-signature';
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const tok = (claims) => `Bearer ${b64({ alg: 'HS256' })}.${b64(claims)}.sig`;
-  it('the owner is allowed', () => { expect(S.callerOwnsPage(tok({ sub: 'user_owner' }), 'user_owner')).toBe(true); });
-  it('another signed-in user on the same live public page is refused', () => { expect(S.callerOwnsPage(tok({ sub: 'user_other' }), 'user_owner')).toBe(false); });
-  it('fails closed: anon key (no sub), malformed token, missing owner', () => {
-    expect(S.callerOwnsPage(tok({ role: 'anon' }), 'user_owner')).toBe(false);
-    expect(S.callerOwnsPage('Bearer not-a-jwt', 'user_owner')).toBe(false);
-    expect(S.callerOwnsPage(null, 'user_owner')).toBe(false);
-    expect(S.callerOwnsPage(tok({ sub: 'user_owner' }), null)).toBe(false);
-    expect(S.callerOwnsPage(tok({ sub: '' }), '')).toBe(false);
+  const token = (claims, sig = SECRET) => `${b64({ alg: 'HS256' })}.${b64(claims)}.${sig}`;
+  const owners = { page00001: 'user_owner' };
+  const rpc = async (jwt, page) => {
+    const [, payload, sig] = jwt.split('.');
+    if (sig !== SECRET) return { data: null, error: { message: 'JWSInvalidSignature' } };
+    const sub = JSON.parse(Buffer.from(payload, 'base64url').toString()).sub;
+    return { data: owners[page] === sub, error: null };
+  };
+  it('the owner is allowed', async () => { expect(S.ownershipVerdict(await rpc(token({ sub: 'user_owner' }), 'page00001'))).toBe(true); });
+  it('another signed-in user on the same live public page is refused', async () => { expect(S.ownershipVerdict(await rpc(token({ sub: 'user_other' }), 'page00001'))).toBe(false); });
+  it('a token with the owner sub but a forged (invalid) signature is refused', async () => { expect(S.ownershipVerdict(await rpc(token({ sub: 'user_owner' }, 'forged'), 'page00001'))).toBe(false); });
+  it('fails closed on anon, errors, non-true answers and a missing result', () => {
+    expect(S.ownershipVerdict({ data: false, error: null })).toBe(false);
+    expect(S.ownershipVerdict({ data: null, error: null })).toBe(false);
+    expect(S.ownershipVerdict({ data: 'true', error: null })).toBe(false);
+    expect(S.ownershipVerdict({ data: true, error: { message: 'x' } })).toBe(false);
+    expect(S.ownershipVerdict(undefined)).toBe(false);
+    expect(S.ownershipVerdict(null)).toBe(false);
+  });
+  it('the function never reads a claim from the token itself', () => {
+    expect(S.jwtSub).toBeUndefined();
+    expect(S.callerOwnsPage).toBeUndefined();
   });
   it('a path in another page folder is still refused', () => {
     expect(S.isLegacyReplyPath('other0001/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b.webm', 'page00001')).toBe(false);
@@ -94,12 +111,20 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 describe('migration 20261229120000 (static)', () => {
   const sql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261229120000_unify_video_replies.sql'), 'utf8');
+  const code = sql.replace(/^--.*$/gm, '');
   it('guards every change to the shared table behind to_regclass, and never makes a bucket public', () => {
     expect(sql).toMatch(/to_regclass\('public\.landing_page_video_responses'\) is null/);
-    const code = sql.replace(/^--.*$/gm, '');
     const outside = code.slice(0, code.indexOf('do $$'));
     expect(outside).not.toMatch(/alter table/i);
     expect(sql).not.toMatch(/public\s*=\s*true/i);
     expect(sql).toMatch(/values \('page-video-responses', 'page-video-responses', false, 52428800/);
+  });
+  it('defines owns_landing_page as SECURITY INVOKER with a pinned search_path, executable by anon and authenticated only', () => {
+    expect(code).toMatch(/create or replace function public\.owns_landing_page\(p_page text\)/);
+    expect(code).toMatch(/security invoker/);
+    expect(code).toMatch(/set search_path = public, pg_temp/);
+    expect(code).toMatch(/auth\.jwt\(\) ->> 'sub'/);
+    expect(code).not.toMatch(/security definer/i);
+    expect(code).toMatch(/revoke all on function public\.owns_landing_page\(text\) from public/);
   });
 });
