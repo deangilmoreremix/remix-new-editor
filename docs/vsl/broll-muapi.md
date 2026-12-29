@@ -42,3 +42,38 @@ Generations made on the owner's muapi account. IDs match the labels in the previ
 | M204 | Hooks and energy | minimax-hailuo-02-standard-t2v | 2026-08-28 | https://d3adwkbyhxyrtq.cloudfront.net/videos/186/352332399784/7a03a827-7b53-4caf-a2ed-b73e54a6c794.mp4 |
 | M60 | Hooks and energy | wan2.2-5b-fast-t2v | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/25d91922-b64d-4cc4-af6a-6438d29cb28f_da73b060.mp4 |
 | M190 | Hooks and energy | kling-v3-turbo-standard-text-to-video | 2026-08-28 | https://cdn.muapi.ai/assets/kling-v3-turbo-standard-text-to-video.mp4 |
+
+## Image picks
+
+| ID | Group | Model | Made | URL |
+|---|---|---|---|---|
+| P98 | Business and storefront | flux-schnell | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/44cea3b9-175a-46e9-b391-b32a3a5fb2ed_2f469fc5.png |
+| P119 | Business and storefront | flux-schnell | 2026-12-09 | https://cdn.muapi.ai/outputs/generated/ea82def9-f340-4b85-92ae-eb7a3baba733_1f487c13.png |
+| P121 | Business and storefront | flux-schnell | 2026-12-09 | https://cdn.muapi.ai/outputs/generated/817a9166-6530-4136-9927-f387ab058d44_469b67a9.png |
+| P120 | Business and storefront | flux-schnell | 2026-12-09 | https://cdn.muapi.ai/outputs/generated/469bf0c9-1e75-44ef-a322-ac6be96a7b08_a552b566.png |
+| P251 | Business and storefront | gpt-image-2-text-to-image | 2026-11-04 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/gpt-image-2-text-to-image.jpg |
+| P412 | Business and storefront | z-image-base | 2026-07-09 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/z-image-base.jpeg |
+| P74 | Product shots and ads | bytedance-seedream-5.0-pro-edit | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/159bc14e-afb7-4e5a-8e36-18da74db065a_0f430c16.png |
+| P79 | Product shots and ads | bytedance-seedream-5.0-pro-edit | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/0c070987-7466-4c18-8f59-d54e35e35680_dc421784.png |
+| P72 | Product shots and ads | bytedance-seedream-5.0-pro-edit | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/bef9cd51-c6f9-4a48-8af4-cff394f4739f_c648805c.png |
+| P83 | Product shots and ads | flux-schnell | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/90879704-dab0-46f7-a56b-afeb5a937581_a27f860e.png |
+| P86 | Product shots and ads | nano-banana-2-edit | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/c88aeb8e-feb9-4c4b-b540-2e42be3b9532_2c9952b4.png |
+| P92 | Product shots and ads | nano-banana-2-edit | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/df7435b3-0007-4c0c-9c94-986c9a71b890_3504c73d.png |
+| P91 | Product shots and ads | nano-banana-2-edit | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/e36dbbbc-84f6-4ac0-aaba-5b2deed06cb6_1eb7f521.png |
+| P104 | Product shots and ads | flux-schnell | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/0ddca5fd-fbae-4f1b-9039-bb712758cc15_13384458.png |
+| P106 | Product shots and ads | flux-dev | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/8e892a00-10e4-42f1-aa11-33de82089ee6_beadeedd.png |
+| P113 | Product shots and ads | nano-banana | 2026-12-13 | https://cdn.muapi.ai/outputs/generated/5b932fa7-407e-47ff-9077-609bb7323327_5a554e6d.jpg |
+| P71 | People and headshots | bytedance-seedream-5.0-pro-edit | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/4f810363-4f05-4a57-9103-3d93a9ecc301_e392eab9.png |
+| P73 | People and headshots | bytedance-seedream-5.0-pro-edit | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/4ca87d1f-c5ff-4aa6-bc1a-8731c3eba5a5_80f1df86.png |
+| P82 | People and headshots | bytedance-seedream-5.0-pro-edit | 2026-12-26 | https://cdn.muapi.ai/outputs/generated/737c1be5-504a-465b-86ba-fd8b4fa3964b_263015a0.png |
+| P114 | People and headshots | flux-schnell | 2026-12-13 | https://cdn.muapi.ai/outputs/generated/df6d134b-7bab-4c9f-8067-63a97495a8d1_d003830a.png |
+| P102 | People and headshots | nano-banana-pro | 2026-12-16 | https://cdn.muapi.ai/outputs/generated/a80038d8-1d40-4417-9b48-a8b505ac8c3b_00617cb9.jpg |
+| P109 | People and headshots | nano-banana-pro | 2026-12-13 | https://cdn.muapi.ai/outputs/generated/9e804190-ee72-43c6-ae33-ff5487440f4e_86933e89.jpg |
+| P110 | People and headshots | nano-banana-pro | 2026-12-13 | https://cdn.muapi.ai/outputs/generated/9117d149-690c-4bc6-a261-8081308e7037_7e288ad3.jpg |
+| P84 | People and headshots | nano-banana-edit | 2026-12-22 | https://cdn.muapi.ai/outputs/generated/79745da9-905e-41ef-aba0-6b66274165ff_6947b40c.png |
+| P254 | Eye-catchers | flux-2-klein-9b-text-to-image-lora | 2026-08-28 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/flux-2-klein-9b.jpeg |
+| P255 | Eye-catchers | flux-2-klein-4b-text-to-image-lora | 2026-08-28 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/flux-2-klein-4b.jpeg |
+| P260 | Eye-catchers | z-image-p | 2026-08-28 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/z-image-p.jpg |
+| P264 | Eye-catchers | seedvr2-image-upscale | 2026-08-28 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedvr2-output.jpg |
+| P257 | Eye-catchers | qwen-text-to-image-2512 | 2026-08-28 | https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/qwen-text-to-image-2512.jpg |
+| P108 | Eye-catchers | nano-banana-pro | 2026-12-13 | https://cdn.muapi.ai/outputs/generated/640151d9-1c54-485b-9844-69f0f76e9990_25bc3302.jpg |
