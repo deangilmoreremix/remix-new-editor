@@ -1,5 +1,26 @@
 # SmartReports deployment (Beam)
 
+> **Current architecture (native studio).** SmartReports is a studio inside smartvid.app and go.smartvid.app. Each site's Netlify function (`smartreports-api`, path `/api/smartreports/v1/*`) checks the Clerk session and paid access, signs the request and calls the pod server to server at `/_api/v1/*`. There is no iframe, no third Netlify project and no Google Places key. The upstream dashboard described further down (Audits, Scouts, Settings, share pages, the shared SQLite and the 60-second iframe token) is **retired**: it is not built, started or reachable by default. Contract: `docs/SMARTREPORTS_NATIVE_STUDIO.md`. Exact steps for the Beam CLI agent: `docs/SMARTREPORTS_BEAM_HANDOFF.md`. The older sections below still describe the legacy iframe path, which keeps working until phase 2 of the contract.
+
+## Pod settings after the change
+
+| Name | Where | Meaning |
+|---|---|---|
+| `SMARTREPORTS_SSO_SECRET` | Beam secret (exists), at least 32 characters, same value as on both sites | Signs and verifies everything: the signed API (through a derived key) and the legacy token. |
+| `SMARTREPORTS_SITES` | env, default `smartvid,go` | Site names the signed API accepts in `X-SR-Site`. |
+| `SMARTREPORTS_UPSTREAM` | env, default `0` | `1` starts and proxies the retired upstream dashboard (rollback only; needs an image built with `WITH_UPSTREAM=1`). |
+| `WITH_UPSTREAM` | Docker build argument, default `0` | `1` copies, patches and builds upstream into the image (rollback only). |
+| `HOST_ORIGINS` | env | Only the legacy iframe path uses it now; the signed path ignores it. |
+| `FREE_AUDIT_DIR` | env, default `/data/free-audits` | Audits, market scans, agency logos and service-name preferences, on the durable disk. |
+| `UPSTREAM_URL` | env, default `http://127.0.0.1:3001` | Ignored unless `SMARTREPORTS_UPSTREAM=1`. |
+
+The pod stays at 1 CPU (shared tier), 4 GiB and one instance, with the 5 GiB disk at `/data`. `beam/app.py` needs no change: both defaults (`0`) are set in the Dockerfile.
+
+## Old upstream data (kept, never deleted by this change)
+The upstream dashboard keeps its data on the same disk. From the Dockerfile and `apps/smartreports/src/lib/db/local-sqlite.ts`: the SQLite database is `/data/phantom-reach.db` (plus `-wal` and `-shm` files; the image links `/app/service/data` to `/data`, and upstream's default path is `./data/phantom-reach.db`), and the encryption key for its saved API keys is `/data/.phantom-reach/instance.key` (`PHANTOM_REACH_HOME=/data`). The free audit's files are separate, in `/data/free-audits/`. Nothing in this change reads, moves or deletes the upstream files, and nothing in the free audit uses them. It holds the old shared audit history and any saved keys, so treat it as sensitive.
+- **Export (human, optional):** with a shell on a running pod, copy `/data/phantom-reach.db*` and the key file out (for example `beam` shell or a one-off pod mounting the same disk), or run `sqlite3 /data/phantom-reach.db .dump` for a text copy.
+- **Delete (human, only after the owner approves and has an export if wanted):** remove those files by hand from `/data`. Do not remove `/data/free-audits`, which is live customer data.
+
 SmartReports is built on the open-source [PhantomReach](https://github.com/calesthio/PhantomReach) (vendored in `apps/smartreports`, AGPL-3.0, unmodified). It is a Next.js + SQLite server with root-relative URLs and no sign-in, so it does **not** run on Netlify and cannot live under a path of the site. It runs on its own origin, as **one Beam pod shared by both sites** (smartvid.app and go.smartvid.app), and SmartVideo frames it. It follows the same pattern as SmartAgentSDR (`docs/AGENTSDR_DEPLOYMENT.md`).
 
 ```

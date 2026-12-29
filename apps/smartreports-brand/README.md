@@ -6,13 +6,31 @@ This folder holds everything around it, so the vendored sources never change:
 | File | What it is |
 |---|---|
 | `brand.json` | Product name, upstream commit and source link |
+| `gateway/serverAuth.mjs` | The signed server-to-server API (`/_api/v1/*`) the two sites' Netlify functions call: HMAC check, clock window, nonce replay cache, body and key hashes, and the `signRequest` helper that builds the headers (see "The signed API and the retired dashboard") |
 | `gateway/gateway.mjs`, `gateway/ssoToken.mjs`, `gateway/keyPush.mjs` | The access gate and the signed-token format. The gate lets a request through only with a session it set after verifying a 60-second token that SmartVideo's servers signed (tests: `npm run test:smartreports-gateway`). `keyPush.mjs` is what both sites' servers call to hand a signed-in person's own OpenAI key to the pod (see "Written summary") |
-| `Dockerfile`, `start.sh`, `next.config.js` | Builds the upstream app and runs it behind the gateway in one container (build context: `apps/`). `next.config.js` wraps upstream's (see "Build-time adjustments") |
+| `Dockerfile`, `start.sh`, `next.config.js` | Builds the pod (and, only with `WITH_UPSTREAM=1`, the retired upstream app) and runs it behind the gateway in one container (build context: `apps/`). `next.config.js` wraps upstream's (see "Build-time adjustments") |
 | `theme/build-theme.mjs`, `theme/theme.css` | The SmartVideo look for the vendored UI. The generator reads the vendored sources and writes `theme.css`; the gateway injects it into every page (`npm run test:smartreports-gateway` fails if it is out of date) |
 | `free-audit/` | The **free site audit**: crawls a public website and checks it with no API keys (see "Free site audit" below). Its own `package.json` (cheerio, axe-core, jsdom, sharp, vader-sentiment, pixelmatch, playwright-core, lighthouse); the gateway loads it |
 | `beam/app.py` | The Beam pod: `beam deploy apps/smartreports-brand/beam/app.py:pod` |
 | `proxy/` | The Netlify proxy that serves `smartreports.smartvid.app` in front of the pod |
 | `verify-upstream.mjs` | `npm run verify:smartreports -- <upstream clone>` fails on any difference from upstream |
+
+## The signed API and the retired dashboard
+
+SmartReports is now a studio inside both SmartVideo apps (the contract is `docs/SMARTREPORTS_NATIVE_STUDIO.md`). Each site's Netlify function checks the Clerk session and the paid
+access, then calls this pod server to server, signed, under `/_api/v1/`. No iframe, no cookie and no Beam credential reaches the browser.
+
+- `GET /_api/v1/health` answers `200 ok` with no signature (the wake-up check).
+- Every other `/_api/v1/<rest>` call needs the `X-SR-*` headers. The key is `HMAC-SHA256(SMARTREPORTS_SSO_SECRET, "smartreports-api-v1")`, so an old 60-second iframe token can never act as a signature. The gateway checks the signature in constant time, a clock window of 60 seconds, a nonce it has not seen in 180 seconds (the cache is bounded and refuses new nonces when full), the body hash, the OpenAI key hash, the site name (`SMARTREPORTS_SITES`) and the user id shape.
+- `/_api/v1/<rest>` is the free audit's own `/_gate/free-audit/api/<rest>`, and `/_api/v1/ai-config` is its `ai-config`. Nothing else is reachable that way: no HTML page, no static file, no upstream proxy. A path with `..`, `//`, an encoded slash or any odd character is a `404`.
+- The person is the signed `X-SR-User`; each audit, market scan, logo and setting is owned by it exactly as before. A person's own OpenAI key (`X-SR-Openai-Key`) goes into the in-memory key store for that person only, never to disk, never into a log, never into a response.
+- Refusals are JSON `{ "error": CODE, "message": "..." }` with `Cache-Control: no-store`: `401 SIGNATURE_INVALID | STALE | REPLAY`, `403 SITE_NOT_ALLOWED`, `400 BAD_REQUEST`, `413 TOO_LARGE` (the gateway buffers at most 1 MB; the routes' own limits are smaller), `404 NOT_FOUND`, `503 NOT_CONFIGURED`.
+- `gateway/serverAuth.mjs` has no dependencies; the Netlify functions copy it for `signRequest`. Tests: `gateway/serverAuth.test.mjs` and `gateway/api.integration.test.mjs` (two different people through the real routes, every data class, the path allowlist, and a check that nothing connects to port 3001).
+
+**The upstream dashboard (Audits, Scouts, Settings, public share pages) is retired.** `SMARTREPORTS_UPSTREAM=0` is the default: `start.sh` does not start the Next.js server, the gateway has no proxy
+path to it (`UPSTREAM_URL` is ignored) and every non-free-audit path answers `404 NOT_FOUND`. The Dockerfile argument `WITH_UPSTREAM=0` (default) also skips copying, patching and building it, so the image is smaller and builds faster.
+The old cookie routes (`/_gate/exchange`, `/_gate/key`, `/_gate/free-audit/*`) still work unchanged while the old iframe studios are live. Rollback: build with `WITH_UPSTREAM=1` and run with `SMARTREPORTS_UPSTREAM=1`; the old behaviour returns exactly.
+Nothing is deleted: the upstream SQLite database and key file stay on the volume (see "Old upstream data" in `docs/SMARTREPORTS_DEPLOYMENT.md`). `apps/smartreports`, its notices and `verify-upstream.mjs` stay in the repository.
 
 ## Free site audit (no API keys)
 
