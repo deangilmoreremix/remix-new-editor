@@ -8,6 +8,7 @@
 //
 // Email checks are syntax only. A well-formed address is not proof that mail reaches anyone.
 import { tokensIn, fillTemplate } from './draft.js';
+import { fixByKey } from '../nameCase.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const isEmailSyntax = (e) => EMAIL_RE.test(String(e || '').trim());
@@ -103,13 +104,14 @@ export function mergeFieldReport({ templates = {}, contacts = [], fallbacks = {}
     const own = (t) => String(t === 'link' ? linkFor(c) || '' : (VALUE_OF[t] ? VALUE_OF[t](c) : c?.[t]) ?? '').trim();
     const fields = tokens.map((token) => {
       const value = own(token);
-      if (value) return { token, value, source: 'contact' };
+      if (value) return { token, value: fixByKey(token, value), source: 'contact' };
       if (fb[token]) { usingFallback[token] = (usingFallback[token] || 0) + 1; return { token, value: fb[token], source: 'fallback' }; }
       missing[token] = (missing[token] || 0) + 1;
       return { token, value: '', source: 'missing' };
     });
-    const values = Object.fromEntries(fields.map((f) => [f.token, f.value]));
-    const filled = Object.fromEntries(Object.entries(templates).map(([k, t]) => [k, fillTemplate(t, values, {})]));
+    // The contact's own values and the fallback words go in separately, so a fallback such as "there" is never read as a name and re-cased.
+    const given = Object.fromEntries(fields.filter((f) => f.source === 'contact').map((f) => [f.token, f.value]));
+    const filled = Object.fromEntries(Object.entries(templates).map(([k, t]) => [k, fillTemplate(t, given, fb)]));
     return { index, contactId: c?.id || '', name: nameOf(c), fields, filled, ok: fields.every((f) => f.source !== 'missing') };
   });
   return { rows, missing, usingFallback, tokens };

@@ -8,6 +8,7 @@
 import type { BrandingMode, SenderBrand } from './branding'
 import type { CoLogoPos } from './brandKit'
 import { resolveToken, resolveTokensInText, TOKEN_PATTERN } from '../../../../../../../components/personalize/tokenSchema.js'
+import { fixPersonName, fixBusinessName } from '../../../../../../../lib/nameCase.js'
 
 export type Industry = 'general' | 'real-estate' | 'restaurant' | 'automotive' | 'fitness' | 'beauty' | 'professional' | 'ecommerce' | 'agency'
 
@@ -95,15 +96,15 @@ export function toThumbData(profile: Profile | null | undefined, extra: Partial<
   const get = (k: string): string => clean(resolveToken(p, k) ?? '')
   const assets = (p.personalization?.assets || p.assets || {}) as Profile
   const urls = (list: unknown): string[] => (Array.isArray(list) ? list : []).map((x: any) => safeImageUrl(typeof x === 'string' ? x : x?.url)).filter(Boolean)
-  const firstName = get('firstName')
-  const lastName = get('lastName')
+  const firstName = fixPersonName(get('firstName'))
+  const lastName = fixPersonName(get('lastName'))
   const website = get('website')
   const custom: Record<string, string> = {}
   for (const [k, v] of Object.entries((p.variables || {}) as Profile)) if (clean(v) && typeof v !== 'object') custom[k] = clean(v)
   const base: ThumbData = {
     firstName, lastName,
-    fullName: get('fullName') || [firstName, lastName].filter(Boolean).join(' '),
-    businessName: get('businessName') || get('company'),
+    fullName: fixPersonName(get('fullName')) || [firstName, lastName].filter(Boolean).join(' '),
+    businessName: fixBusinessName(get('businessName') || get('company')),
     website, domain: domainOf(website),
     industry: get('industry'), location: get('location'),
     headline: get('ctaHeadline') === get('callToAction') ? '' : get('ctaHeadline'),
