@@ -8,6 +8,7 @@
 import { getLength, getPointAtLength, parsePath, reduceInstructions, serializeInstructions } from '@remotion/paths'
 import { layoutText, type TextFont } from './textLayout'
 import { fontStackById } from './presets'
+import { keyframeStateFor } from './keyframes'
 import { buildShapeGeometry, motionPathPx, motionPathState, shapeTimeline, MAX_CHART_VALUES, type ShapeLayer } from './shapes'
 
 export const shapeFont = (s: Pick<ShapeLayer, 'fontFamily' | 'fontWeight'>, fallbackFont?: string): TextFont => ({
@@ -241,11 +242,18 @@ export function maskPathAt(s: ShapeLayer, frame: number, compW: number, compH: n
   const base = g.d || rectPath(w, h)
   const rot = ((s.rotation + mo.rotation) * Math.PI) / 180
   const cos = Math.cos(rot), sin = Math.sin(rot)
-  const cx = s.x * compW + mo.x
-  const cy = s.y * compH + mo.y
+  const cx = s.x * compW
+  const cy = s.y * compH
+  // Keyframes ride on top exactly as ShapesLayer applies them to a drawn shape: tilt, then scale, then move, all about the box centre
+  // (the pivot stays on the shape's own position while it travels a motion path).
+  const kf = keyframeStateFor(s.keyframes, frame)
+  const kr = (kf.rotation * Math.PI) / 180
+  const kcos = Math.cos(kr), ksin = Math.sin(kr)
   return mapPathPoints(base, (x, y) => {
     const dx = (x - w / 2) * reveal, dy = (y - h / 2) * reveal
-    return [Math.round((cx + dx * cos - dy * sin) * 100) / 100, Math.round((cy + dx * sin + dy * cos) * 100) / 100]
+    const px = dx * cos - dy * sin + mo.x, py = dx * sin + dy * cos + mo.y
+    const qx = (px * kcos - py * ksin) * kf.scale, qy = (px * ksin + py * kcos) * kf.scale
+    return [Math.round((cx + qx + kf.dx * compW) * 100) / 100, Math.round((cy + qy + kf.dy * compH) * 100) / 100]
   })
 }
 
