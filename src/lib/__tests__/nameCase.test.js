@@ -14,6 +14,14 @@ describe('fixNameCase', () => {
     expect(fixPersonName("mary-jane o'neil")).toBe("Mary-Jane O'Neil");
     expect(fixPersonName('élodie dupont')).toBe('Élodie Dupont');
     expect(fixPersonName('j. r. smith')).toBe('J. R. Smith');
+    expect(fixPersonName('j.r. smith')).toBe('J.R. Smith');
+  });
+  it('keeps initials inside an ALL-CAPS full name', () => {
+    expect(fixPersonName('AJ SMITH')).toBe('AJ Smith');
+    expect(fixPersonName('J.R. SMITH')).toBe('J.R. Smith');
+    expect(fixPersonName('MARY J. BLIGE')).toBe('Mary J. Blige');
+    expect(fixPersonName('ED SMITH')).toBe('Ed Smith');
+    expect(fixPersonName('JOHN SMITH JR')).toBe('John Smith Jr');
   });
   it("never touches a name that already has mixed case, or initials", () => {
     for (const n of ['Dana Smith', 'McDonald', 'van der Berg', 'DeShawn', 'AJ', 'TJ', 'iPhone Repair Co']) expect(fixPersonName(n)).toBe(n);

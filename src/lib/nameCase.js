@@ -9,21 +9,26 @@
  */
 const SMALL = new Set(['of', 'and', 'the', 'for', 'at', 'in', 'on', 'de', 'del', 'la', 'le', 'van', 'von', 'der', 'den', 'di', 'da', 'du', 'el', 'al', 'y', 'bin', 'ibn']);
 const KEEP_UPPER = new Set(['llc', 'llp', 'lp', 'pllc', 'usa', 'uk', 'hvac', 'bbq']);
+// In an ALL-CAPS person a one or two letter word is read as initials (AJ, TJ, J.R.) and kept, except real short names and suffixes.
+const SHORT_NAMES = new Set(['ed', 'jo', 'bo', 'al', 'jr', 'sr']);
 
 const hasCase = (s) => s.toLowerCase() !== s.toUpperCase();
 const capFirst = (w) => { const a = Array.from(w); return a.length ? a[0].toUpperCase() + a.slice(1).join('') : w; };
 
 // One hyphen-free part: capital first letter, rest lower; a one-letter prefix before an apostrophe also carries a capital (O'Brien, D'Angelo, L'Oreal), never Joe's.
-const capPart = (part) => capFirst(part.toLowerCase()).replace(/^(\p{L})(['’])(\p{L})/u, (_, a, q, b) => a + q + b.toUpperCase());
+const capPart = (part) => capFirst(part.toLowerCase())
+  .replace(/^(\p{L})(['’])(\p{L})/u, (_, a, q, b) => a + q + b.toUpperCase())
+  .replace(/\.(\p{L})/gu, (_, a) => `.${a.toUpperCase()}`);
 const capWord = (word) => word.split('-').map(capPart).join('-');
 
-function titleCase(s, { small, upper }) {
+function titleCase(s, { small, upper, keepShort }) {
   const tokens = s.split(/(\s+)/);
   const wordIdx = tokens.map((t, i) => (/\s/.test(t) || t === '' ? -1 : i)).filter((i) => i >= 0);
   const first = wordIdx[0]; const last = wordIdx[wordIdx.length - 1];
   return tokens.map((t, i) => {
     if (i < 0 || /^\s*$/.test(t)) return t;
     const bare = t.toLowerCase().replace(/[^\p{L}]/gu, '');
+    if (keepShort && bare && Array.from(bare).length <= 2 && t === t.toUpperCase() && !SHORT_NAMES.has(bare)) return t;
     if (upper && KEEP_UPPER.has(bare)) return t.toUpperCase();
     if (small && i !== first && i !== last && SMALL.has(bare) && bare === t.toLowerCase()) return t.toLowerCase();
     return capWord(t);
@@ -39,8 +44,8 @@ export function fixNameCase(value, kind = 'person') {
   const upper = s === s.toUpperCase();
   if (kind === 'business') return lower ? titleCase(s, { small: true, upper: true }) : value;
   if (lower) return titleCase(s, { small: true, upper: false });
-  // An all-capitals person: one or two letters alone are initials (AJ, TJ), so leave those.
-  if (upper && Array.from(s.replace(/[^\p{L}]/gu, '')).length > 2) return titleCase(s, { small: true, upper: false });
+  // An all-capitals person: a word of one or two letters is initials (AJ, TJ, J.R.), so it stays; every other word is title-cased.
+  if (upper) return titleCase(s, { small: true, upper: false, keepShort: true });
   return value;
 }
 
