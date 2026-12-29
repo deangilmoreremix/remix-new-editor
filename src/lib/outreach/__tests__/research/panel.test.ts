@@ -66,6 +66,24 @@ describe('Research card', () => {
     expect($$('[data-outreach-research-status]').map((n) => n.getAttribute('data-outreach-research-status'))).toEqual(['complete', 'complete', 'idle', 'complete'])
     expect(saves).toBeGreaterThan(0)
   })
+  it('a finished prospect whose stored profile is gone says "Needs research again", not "Done", and the normal Research path reads it again', async () => {
+    const m = new Map<string, unknown>(); const store = { get: (k: string) => m.get(k) ?? null, set: (k: string, v: unknown) => { m.set(k, v) } }
+    panel = createResearchPanel({ getDraft: () => draft, persist: () => { saves++ }, rerender: redraw, ui: ui as never, client: fakeClient() as never, store: store as never }); redraw()
+    click($('[data-outreach-research-all]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw()
+    const statuses = () => $$('[data-outreach-research-status]').map((n) => n.getAttribute('data-outreach-research-status'))
+    expect(statuses()).toEqual(['complete', 'complete', 'idle', 'complete'])
+    draft.research['1'] = { ...draft.research['1'], approved: { product: 'water heaters' } } as never
+    m.clear(); redraw() // the shared store dropped every profile; the campaign records still say complete
+    expect(statuses()).toEqual(['needsAgain', 'needsAgain', 'idle', 'needsAgain'])
+    expect($$('[data-outreach-research-status]')[0].textContent).toBe('Needs research again')
+    expect($('[data-outreach-research-counts]').textContent).toMatch(/3 need research again/)
+    click($$('[data-outreach-research-row] button').find((b) => b.textContent === 'Details')!); redraw()
+    expect($('[data-outreach-research-detail]').textContent).toMatch(/no longer on this device/)
+    starts = []; click($('[data-outreach-research-all]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw()
+    expect(starts.sort()).toEqual(['https://acme-plumbing.example', 'https://other.example'])
+    expect(statuses()).toEqual(['complete', 'complete', 'idle', 'complete'])
+    expect((draft.research['1'] as { approved: object }).approved).toMatchObject({ product: 'water heaters' }) // the user's own approval survives the re-read
+  })
   it('cancelling the plan starts nothing', () => {
     click($('[data-outreach-research-all]')); redraw(); click($$('[data-outreach-research-plan] button')[1]); redraw()
     expect($('[data-outreach-research-plan]')).toBeNull(); expect(starts).toEqual([])

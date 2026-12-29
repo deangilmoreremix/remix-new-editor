@@ -123,7 +123,7 @@ export function safetyPlan({ count, sites = 0, greetings = 0, personal = true, l
       'QUICK_BATCH / ENABLED_BATCH / MAX_PARALLEL in research/state.js and runner.js');
     add('profiles', 'Business profiles kept on this device', `${Math.min(sites, MAX_ENTRIES)} of ${MAX_ENTRIES}`, sites > MAX_ENTRIES ? 'warn' : 'ok',
       sites > MAX_ENTRIES
-        ? `This browser keeps the newest ${MAX_ENTRIES} business profiles. With ${sites} businesses the oldest are dropped from the browser copy and read again if you refresh them. What you approved stays on each prospect (and in your account when you are signed in).`
+        ? `This browser keeps up to ${MAX_ENTRIES} business profiles (fewer if they are very large), and this campaign’s own are dropped last. With ${sites} businesses some are dropped from the browser copy; those prospects show “Needs research again” until you read them again. What you approved stays on each prospect (and in your account when you are signed in).`
         : 'Every business profile fits in this browser’s store.',
       'MAX_ENTRIES in research/store.js');
   }
