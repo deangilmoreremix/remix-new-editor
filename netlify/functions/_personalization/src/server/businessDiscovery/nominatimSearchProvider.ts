@@ -513,7 +513,9 @@ export async function searchBusinessesViaNominatim(
     // a 429/503 Retry-After. A query still queued when the budget is spent releases its slot.
     const data = await nominatimGetJson(url.toString(), {
       signal: stageSignal,
-      timeoutMs: PER_REQUEST_TIMEOUT_MS,
+      // The stage deadline (via stageSignal) bounds queue + request; each query keeps its full allowance once admitted.
+      timeoutMs: STAGE_DEADLINE_MS,
+      requestTimeoutMs: PER_REQUEST_TIMEOUT_MS,
       errorLabel: 'Nominatim search',
     })
     return Array.isArray(data) ? (data as NominatimSearchResult[]) : []

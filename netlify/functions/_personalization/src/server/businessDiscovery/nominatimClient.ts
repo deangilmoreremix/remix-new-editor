@@ -27,7 +27,13 @@ let blockedUntil = 0
 
 export interface NominatimGetOptions {
   signal?: AbortSignal
+  /** Overall bound: covers the time queued at the gate AND the request itself. */
   timeoutMs?: number
+  /**
+   * Per-request allowance that starts only once the gate has admitted the request (so time spent queued does not eat it).
+   * `timeoutMs` still bounds queue + request together; defaults to `timeoutMs`.
+   */
+  requestTimeoutMs?: number
   /** Injected fetch (tests, and callers that already hold one). Defaults to the global fetch at call time. */
   fetchImpl?: typeof fetch
   /** Prefix of the Error message for a non-OK answer, e.g. "Nominatim geocoding failed". */
@@ -59,8 +65,14 @@ export async function nominatimGetJson(rawUrl: string, options: NominatimGetOpti
     if (options.signal.aborted) controller.abort()
     else options.signal.addEventListener('abort', onAbort, { once: true })
   }
+  let requestTimer: ReturnType<typeof setTimeout> | undefined
   try {
     await reserveNominatimStart(controller.signal)
+    if (options.requestTimeoutMs !== undefined) {
+      // Admitted: from here the request has its own full allowance, still capped by the overall timeout above.
+      requestTimer = setTimeout(() => controller.abort(), options.requestTimeoutMs)
+      if (options.timeoutMs === undefined) clearTimeout(timer)
+    }
     // Another request may have been told to back off while this one waited its turn.
     const afterGate = Date.now()
     if (afterGate < blockedUntil) throw new OsmRateLimited('nominatim', blockedUntil - afterGate)
@@ -80,6 +92,7 @@ export async function nominatimGetJson(rawUrl: string, options: NominatimGetOpti
     return data
   } finally {
     clearTimeout(timer)
+    if (requestTimer) clearTimeout(requestTimer)
     options.signal?.removeEventListener('abort', onAbort)
   }
 }

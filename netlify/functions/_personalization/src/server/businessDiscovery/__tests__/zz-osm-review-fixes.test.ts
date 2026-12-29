@@ -113,6 +113,30 @@ describe('Nominatim client: gate queueing and shared backoff', () => {
   }, 15_000)
 })
 
+describe('Nominatim client: per-request allowance starts after gate admission', () => {
+  it('a cold search keeps the full per-request allowance for every query, however long it queued', async () => {
+    // Queries start ~0 / 1.1 / 2.2 s apart; each answer takes 2 s, so the third would end at ~4.2 s after the search began.
+    const urls: string[] = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (i, init) => {
+      const u = String(i); urls.push(u); const idx = urls.length
+      await new Promise<void>((resolve, reject) => {
+        const t = setTimeout(resolve, 2_000)
+        ;(init?.signal as AbortSignal | undefined)?.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('aborted', 'AbortError')) })
+      })
+      return ok([{ lat: '30.26', lon: '-97.74', display_name: `Place ${idx}`, osm_type: 'node', osm_id: idx, name: `Place ${idx}`, type: 'restaurant', class: 'amenity' }])
+    })
+    const res = await searchBusinessesViaNominatim({ niche: 'restaurants-food', latitude: 30.26, longitude: -97.74, radiusMiles: 15, location: 'Austin, TX', __baseUrl: 'https://nominatim.test' })
+    expect(urls.length).toBeGreaterThanOrEqual(3)
+    expect(res.length).toBe(urls.length) // no query was cancelled by a timeout that started while it queued
+  }, 20_000)
+
+  it('the overall timeoutMs still bounds the queue', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => ok([{ lat: '1', lon: '2', display_name: 'x' }]))
+    const [, , third] = await Promise.all([geocodeText('S1'), geocodeText('S2'), geocodeText('S3', { timeoutMs: 500, requestTimeoutMs: 4_000 }).catch((e) => e)])
+    expect((third as Error).name).toBe('AbortError')
+  }, 15_000)
+})
+
 describe('Nominatim business search: shared backoff is not a provider failure', () => {
   const opts = { niche: 'restaurants-food', latitude: 30.26, longitude: -97.74, radiusMiles: 15, location: 'Austin, TX', __baseUrl: 'https://nominatim.test' }
 
