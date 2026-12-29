@@ -1,0 +1,14 @@
+round bw1 n 4 mean 8 max 9
+round bw2 n 4 mean 13 max 16
+round bw3 n 4 mean 13 max 19
+round bw4 n 4 mean 3 max 4
+round bw5 n 4 mean 61 max 72
+round bw6 n 4 mean 1 max 3
+square bw1 n 4 mean 0 max 0
+square bw2 n 4 mean 0 max 0
+square bw3 n 4 mean 0 max 0
+square bw4 n 4 mean 1 max 2
+square bw5 n 4 mean 0 max 0
+square bw6 n 4 mean 0 max 0
+TOTAL 396 mean 8 worst 72 snap
+TOTAL 40274 mean 839 worst 2037 raw
