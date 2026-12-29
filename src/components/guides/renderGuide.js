@@ -4,6 +4,7 @@
 
 import { SITE_NAME, GUIDE_CATEGORIES } from '../../data/studioGuides.core.js';
 import { outcomeSlugs } from '../landing/studioGoals.js';
+import { outcomeDetailsHtml } from '../landing/studioGoalsHtml.js';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -600,9 +601,8 @@ export function renderOutcomesHtml(goals, groups, tours = {}) {
   const total = bySlug.size;
   const featureTotal = [...bySlug.values()].reduce((n, g) => n + guideCount(g), 0);
   const tile = (g) => `<a class="sg-tile" href="${guideHref(g.slug)}" title="${esc(`${g.name}: ${g.shortDescription}`)}">${img(g.thumbnail, `${g.name} screenshot`)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${tours[g.slug]?.seconds ? `▶ Watch tour · ${mmss(tours[g.slug].seconds)} · ` : ''}${guideCount(g)} features →</span></div></a>`;
-  const list = (items) => `<ul class="sg-ul">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-  const how = (x) => `<h3>How you get there</h3><ol class="sg-steps sg-how">${x.steps.filter((s) => bySlug.has(s.slug)).map((s) => `<li><a href="${guideHref(s.slug)}">${esc(bySlug.get(s.slug).name)}</a>: ${esc(s.text)}</li>`).join('')}</ol>
-    <div class="sg-grid sg-facts"><div class="sg-card"><h3>What you need</h3>${list(x.need)}</div><div class="sg-card"><h3>What you walk away with</h3>${list(x.get)}</div><div class="sg-card sg-limits"><h3>What it won't do</h3>${list(x.limits)}</div></div>
+  const cls = { tag: 'h3', steps: 'sg-steps sg-how', list: 'sg-ul', facts: 'sg-grid sg-facts', card: 'sg-card', limits: 'sg-limits' };
+  const how = (x) => `${outcomeDetailsHtml(x, bySlug, cls)}
     <h3>Studios for this outcome</h3>`;
   return `<div class="sg" data-guide="outcomes">${topBar()}<main class="sg-wrap">
   <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Outcomes</span></nav>
