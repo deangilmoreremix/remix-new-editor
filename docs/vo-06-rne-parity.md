@@ -523,3 +523,21 @@ The shared Supabase project had two pairs of tables for the same job: this app's
 - `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` (same file in OpenHiggsBolt) copies existing rows from the old pair into the survivor: insert only, `on conflict do nothing`, owner kept, no policy/grant/trigger change. **Not applied.** The old tables stay readable (OpenHiggsBolt reads them as a fallback) and are not dropped.
 - Tests: `src/lib/outreach/__tests__/research/unifiedstore.test.ts` (8; the "not shown as a prospect" case fails on the previous code).
 - Not verified: nothing applied to the live database, no round trip between the two apps with real sign-ins. The same prospect is not matched across apps (each names prospects differently); businesses live under the reserved campaign `ohb_business`.
+
+## VO-10 item 8: re-render cost of approving a prospect's research (investigated, no code change)
+
+Question: does approving or typing a research value redraw the whole campaign view, and does that cost grow with the number of prospects? An earlier run saw about 54 s against 272 s at larger sizes but could not separate it from the test harness.
+
+What happens (read from the code, same in OpenHiggsBolt, which has the identical `ResearchPanel.js` and studio): the studio is plain DOM, not React, so there is no Profiler. An approval or typed value calls `update()` in `ResearchPanel.js`, which sets `draft.research`, calls `persist()` (one `JSON.stringify` and `localStorage.setItem` of the draft, plus a debounced backup) and then `render()`, which rebuilds the whole step view, including every prospect row of the Research card.
+
+Measured in this repo (jsdom, the real `OutreachStudio` mounted on the Prospects step, one prospect's Details open, `change` fired on its City field; the handler is synchronous, so the time is `performance.now()` around the event dispatch, which covers the draft save and the full redraw and excludes mounting, waiting and test setup; 5 events per size, two runs):
+
+| Prospects | Rows rebuilt per approval | Time per approval | Of which the draft save |
+|---|---|---|---|
+| 30 | 30 of 30 (none kept) | about 24 to 50 ms | about 0.05 ms |
+| 100 | 100 of 100 | about 36 to 55 ms | about 0.1 ms |
+| 300 | 300 of 300 | about 96 to 110 ms | about 0.4 ms |
+
+Result: the whole view is rebuilt on every approval and the cost grows with the list, roughly 0.3 ms per prospect on top of a fixed cost, but it stays in the tens of milliseconds at 100 prospects (jsdom is slower than a browser). That is nowhere near seconds, so the 54 s / 272 s figures are not explained by this path and are most likely harness time (the earlier run measured a whole flow, not one approval). The storage write is negligible. The only way to make the redraw independent of the list would be to patch single rows in place, which means changing the studio's render model; that is outside the scope of a targeted fix, and the saving at 30 to 100 prospects (a few tens of milliseconds) is insignificant. Decision: no code change.
+
+Not verified: no real-browser timing (no Profiler or Performance panel run), no measurement in OpenHiggsBolt itself (inferred from identical code), nothing above 300 prospects, and the earlier 54 s / 272 s runs were not re-run or explained beyond the above.
