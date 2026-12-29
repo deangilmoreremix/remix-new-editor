@@ -3,6 +3,7 @@ import { MediaDetailView } from '../MediaDetailView.js';
 import { buildImageActions } from './imageActions.js';
 import { pictureFetch } from './pictureFetch.js';
 import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js';
+import { holdReferrer } from './videoReferrer.js';
 
 const isPicture = (item) => !!item && item.mediaType !== 'video';
 const PHOTO_EDITOR = [{ title: 'On this device (free)', editors: [{ id: 'photo', label: 'Photo Editor' }] }];
@@ -15,11 +16,15 @@ export function videoThumb(addresses, onVideo, onBroken) {
   video.muted = true;
   video.playsInline = true;
   video.preload = 'metadata';
+  let release = () => {};
+  video.addEventListener('loadeddata', () => release());
   const next = () => {
+    release();
     const address = rest.shift();
     if (!address) { onBroken(); return; }
     // Marked at once so an early click opens the video viewer.
     onVideo(address);
+    release = holdReferrer(address);
     video.setAttribute('src', `${address}#t=0.1`);
   };
   video.addEventListener('error', next);
@@ -142,13 +147,15 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     const video = document.createElement('video');
     video.muted = true;
     video.preload = 'metadata';
+    const release = holdReferrer(address);
     video.addEventListener('loadedmetadata', () => {
+      release();
       if (!view.isOpen || view.isClosing || img.getAttribute('src') !== shown) return;
       MediaDetailView.closeActive();
       openVideo(asVideo(item, address));
     }, { once: true });
     const shown = img.getAttribute('src');
-    video.addEventListener('error', () => { if (view.isOpen && img.getAttribute('src') === shown) probe(rest); }, { once: true });
+    video.addEventListener('error', () => { release(); if (view.isOpen && img.getAttribute('src') === shown) probe(rest); }, { once: true });
     video.src = address;
   };
   img.addEventListener('error', () => {
