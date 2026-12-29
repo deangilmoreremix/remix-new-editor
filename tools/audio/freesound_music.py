@@ -1,7 +1,14 @@
-"""Music search and download from Freesound.org (free with API key).
+"""Music search and download from Freesound.org (DISABLED by default).
 
 Searches Freesound's extensive library of Creative Commons audio and
 downloads high-quality MP3 previews for use as background music.
+
+Freesound's API terms allow the free API for non-commercial use only; commercial
+use needs a written agreement with Freesound (UPF). Until that agreement exists
+this tool makes no request and returns a plain "disabled" result. Set
+FREESOUND_COMMERCIAL_ENABLED=1 (and FREESOUND_API_KEY) only once it does. The
+same variable gates the stock-search plugin in apps/video-agent-studio. See
+docs/freesound-terms-finding.md.
 """
 
 from __future__ import annotations
@@ -28,6 +35,18 @@ from tools.base_tool import (
 )
 
 
+FREESOUND_COMMERCIAL_ENV = "FREESOUND_COMMERCIAL_ENABLED"
+FREESOUND_DISABLED_MESSAGE = (
+    "Freesound is disabled: no commercial agreement. "
+    "Use pixabay_music, music_gen or your own file instead."
+)
+
+
+def freesound_commercial_enabled() -> bool:
+    """The one switch for Freesound API calls. Default OFF; read at call time."""
+    return os.environ.get(FREESOUND_COMMERCIAL_ENV, "").strip().lower() in ("1", "true", "yes", "on")
+
+
 class FreesoundMusic(BaseTool):
     name = "freesound_music"
     version = "0.1.0"
@@ -41,9 +60,11 @@ class FreesoundMusic(BaseTool):
 
     dependencies = []  # checked dynamically via env var
     install_instructions = (
-        "Set the FREESOUND_API_KEY environment variable:\n"
-        "  export FREESOUND_API_KEY=your_key_here\n"
-        "Get a free key at https://freesound.org/apiv2/apply/"
+        "Disabled by default: Freesound's API terms allow free use for non-commercial "
+        "purposes only. Commercial use needs a written agreement with Freesound "
+        "(https://freesound.org/docs/api/terms_of_use.html). Once that exists:\n"
+        "  export FREESOUND_COMMERCIAL_ENABLED=1\n"
+        "  export FREESOUND_API_KEY=your_key_here"
     )
 
     agent_skills = ["music"]
@@ -110,7 +131,7 @@ class FreesoundMusic(BaseTool):
     _BASE_URL = "https://freesound.org/apiv2"
 
     def get_status(self) -> ToolStatus:
-        if os.environ.get("FREESOUND_API_KEY"):
+        if freesound_commercial_enabled() and os.environ.get("FREESOUND_API_KEY"):
             return ToolStatus.AVAILABLE
         return ToolStatus.UNAVAILABLE
 
@@ -118,6 +139,10 @@ class FreesoundMusic(BaseTool):
         return 0.0  # Freesound is free
 
     def execute(self, inputs: dict[str, Any]) -> ToolResult:
+        if not freesound_commercial_enabled():
+            # No request is made. Say so plainly rather than returning an empty result.
+            return ToolResult(success=False, error=FREESOUND_DISABLED_MESSAGE)
+
         api_key = os.environ.get("FREESOUND_API_KEY")
         if not api_key:
             return ToolResult(
@@ -164,6 +189,8 @@ class FreesoundMusic(BaseTool):
                 "output": str(output_path),
                 "format": "mp3",
                 "license": "Creative Commons (check individual sound license)",
+                # The credit must link the sound's own licence page (the API's `license` field is that URL).
+                "license_url": sound.get("license") or "",
                 "freesound_url": f"https://freesound.org/people/{sound.get('username', '')}/sounds/{sound.get('id', '')}/",
                 "results_found": len(search_result),
             },
@@ -182,7 +209,7 @@ class FreesoundMusic(BaseTool):
             "query": query,
             "filter": f"duration:[{min_dur} TO {max_dur}]",
             "sort": "rating_desc",
-            "fields": "id,name,duration,previews,tags,avg_rating,username",
+            "fields": "id,name,duration,previews,tags,avg_rating,username,license",
             "token": api_key,
             "page_size": 15,
         })
