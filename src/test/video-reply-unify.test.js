@@ -72,3 +72,34 @@ describe('browser side', () => {
     expect(invoke).toHaveBeenCalledWith('video-response', { body: expect.objectContaining({ action: 'sign', pageId: 'page00001', leadId: '42' }) });
   });
 });
+
+describe('legacy sign: explicit ownership (public pages are readable by every signed-in user)', () => {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const tok = (claims) => `Bearer ${b64({ alg: 'HS256' })}.${b64(claims)}.sig`;
+  it('the owner is allowed', () => { expect(S.callerOwnsPage(tok({ sub: 'user_owner' }), 'user_owner')).toBe(true); });
+  it('another signed-in user on the same live public page is refused', () => { expect(S.callerOwnsPage(tok({ sub: 'user_other' }), 'user_owner')).toBe(false); });
+  it('fails closed: anon key (no sub), malformed token, missing owner', () => {
+    expect(S.callerOwnsPage(tok({ role: 'anon' }), 'user_owner')).toBe(false);
+    expect(S.callerOwnsPage('Bearer not-a-jwt', 'user_owner')).toBe(false);
+    expect(S.callerOwnsPage(null, 'user_owner')).toBe(false);
+    expect(S.callerOwnsPage(tok({ sub: 'user_owner' }), null)).toBe(false);
+    expect(S.callerOwnsPage(tok({ sub: '' }), '')).toBe(false);
+  });
+  it('a path in another page folder is still refused', () => {
+    expect(S.isLegacyReplyPath('other0001/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b.webm', 'page00001')).toBe(false);
+  });
+});
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+describe('migration 20261229120000 (static)', () => {
+  const sql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261229120000_unify_video_replies.sql'), 'utf8');
+  it('guards every change to the shared table behind to_regclass, and never makes a bucket public', () => {
+    expect(sql).toMatch(/to_regclass\('public\.landing_page_video_responses'\) is null/);
+    const code = sql.replace(/^--.*$/gm, '');
+    const outside = code.slice(0, code.indexOf('do $$'));
+    expect(outside).not.toMatch(/alter table/i);
+    expect(sql).not.toMatch(/public\s*=\s*true/i);
+    expect(sql).toMatch(/values \('page-video-responses', 'page-video-responses', false, 52428800/);
+  });
+});

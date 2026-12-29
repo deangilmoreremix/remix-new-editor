@@ -167,3 +167,21 @@ export function isPageLive(row: { published?: unknown; go_live_at?: unknown; exp
   if (row.expires_at && new Date(String(row.expires_at)).getTime() <= now) return false;
   return true;
 }
+
+/** The `sub` claim of a bearer token (the platform gateway has already verified the signature: verify_jwt stays on). null when absent or malformed. */
+export function jwtSub(authHeader: string | null | undefined): string | null {
+  const m = /^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]*$/.exec(String(authHeader ?? ""));
+  if (!m) return null;
+  try {
+    const b64 = m[2].replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)));
+    return typeof claims?.sub === "string" && claims.sub ? claims.sub : null;
+  } catch { return null; }
+}
+
+/** Explicit ownership: the page's owner id must equal the caller's `sub`. Fails closed on anything missing. The public-read policy on
+ *  landing_pages lets any signed-in user SELECT a live page, so being able to read the page proves nothing. */
+export function callerOwnsPage(authHeader: string | null | undefined, pageOwnerId: unknown): boolean {
+  const sub = jwtSub(authHeader);
+  return !!sub && typeof pageOwnerId === "string" && pageOwnerId.length > 0 && sub === pageOwnerId;
+}

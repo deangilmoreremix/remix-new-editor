@@ -17,24 +17,28 @@
 -- DOWN (exact):
 --   drop index if exists public.landing_page_video_responses_submission_uidx;
 --   revoke update (review) on public.landing_page_video_responses from anon, authenticated;
---   alter table public.landing_page_video_responses
---     drop column if exists review, drop column if exists lead_id, drop column if exists attribution,
---     drop column if exists message, drop column if exists submission_id;
--- ===========================================================================
+--   -- The table is created by remix-new-editor's migration 20261216120000_page_video_responses.sql. That one must be applied first. On a
+-- database that does not have the table yet (for example one built only from OpenHiggsBolt's migrations) the block below does
+-- nothing and says so; apply 20261216120000 and then run this file again (it is idempotent).
+do $$
+begin
+  if to_regclass('public.landing_page_video_responses') is null then
+    raise notice 'unify_video_replies: public.landing_page_video_responses does not exist yet; apply 20261216120000_page_video_responses.sql first, then re-run this file. Skipping the column changes.';
+    return;
+  end if;
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('page-video-responses', 'page-video-responses', false, 52428800, array['video/webm', 'video/mp4'])
-on conflict (id) do update
-  set public = false, file_size_limit = 52428800, allowed_mime_types = array['video/webm', 'video/mp4'];
+  alter table public.landing_page_video_responses
+    add column if not exists submission_id text,
+    add column if not exists message text,
+    add column if not exists attribution jsonb,
+    add column if not exists review text;
+  if to_regclass('public.landing_page_leads') is not null then
+    alter table public.landing_page_video_responses
+      add column if not exists lead_id bigint references public.landing_page_leads (id) on delete set null;
+  else
+    alter table public.landing_page_video_responses add column if not exists lead_id bigint;
+  end if;
 
-alter table public.landing_page_video_responses
-  add column if not exists submission_id text,
-  add column if not exists message text,
-  add column if not exists attribution jsonb,
-  add column if not exists lead_id bigint references public.landing_page_leads (id) on delete set null,
-  add column if not exists review text;
-
-do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'landing_page_video_responses_unify_checks') then
     alter table public.landing_page_video_responses add constraint landing_page_video_responses_unify_checks check (
       (submission_id is null or submission_id ~ '^[A-Za-z0-9_-]{6,80}$')
@@ -43,9 +47,9 @@ do $$ begin
       and (review is null or review in ('approved', 'rejected'))
     );
   end if;
+
+  create unique index if not exists landing_page_video_responses_submission_uidx
+    on public.landing_page_video_responses (page_id, submission_id) where submission_id is not null;
+
+  grant update (review) on public.landing_page_video_responses to anon, authenticated;
 end $$;
-
-create unique index if not exists landing_page_video_responses_submission_uidx
-  on public.landing_page_video_responses (page_id, submission_id) where submission_id is not null;
-
-grant update (review) on public.landing_page_video_responses to anon, authenticated;

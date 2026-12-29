@@ -18,7 +18,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  BUCKET, LEGACY_BUCKET, LEGACY_REPLY_KEY, LEAD_ID, isLegacyReplyPath, MAX_BYTES, SIGNED_URL_SECONDS, LIMITS, RESPONSE_ID, normalizeMime, sniffMime, parseFields, checkCaps,
+  BUCKET, LEGACY_BUCKET, LEGACY_REPLY_KEY, LEAD_ID, isLegacyReplyPath, callerOwnsPage, MAX_BYTES, SIGNED_URL_SECONDS, LIMITS, RESPONSE_ID, normalizeMime, sniffMime, parseFields, checkCaps,
   findVideoResponseProps, clampPageSeconds, storagePathFor, isSafePath, isPageLive,
 } from "./logic.ts";
 
@@ -162,10 +162,11 @@ async function signLegacy(req: Request, auth: string, body: Record<string, unkno
   const pageId = String(body.pageId ?? "");
   const leadId = String(body.leadId ?? "");
   if (!LEAD_ID.test(leadId)) return json(req, { ok: false, error: "Unknown reply" }, 404);
-  const asOwner = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: page } = await asOwner.from("landing_pages").select("id").eq("id", pageId).maybeSingle();
-  if (!page) return json(req, { ok: false, error: "Unknown reply" }, 404);
+  // Ownership is checked explicitly: the page's owner id (read with the service role) must equal the caller's token `sub`.
+  // Reading the page with the caller's token proves nothing, because live public pages are readable by every signed-in user.
   const admin = adminClient();
+  const { data: page } = await admin.from("landing_pages").select("id, clerk_user_id").eq("id", pageId).maybeSingle();
+  if (!page || !callerOwnsPage(auth, page.clerk_user_id)) return json(req, { ok: false, error: "Unknown reply" }, 404);
   const { data: lead } = await admin.from("landing_page_leads").select("id, data").eq("id", leadId).eq("page_id", page.id).maybeSingle();
   const path = (lead?.data as Record<string, unknown> | undefined)?.[LEGACY_REPLY_KEY];
   if (!lead || !isLegacyReplyPath(path, page.id)) return json(req, { ok: false, error: "Unknown reply" }, 404);
