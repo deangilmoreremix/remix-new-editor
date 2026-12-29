@@ -38,7 +38,7 @@ describe('viewer minor items', () => {
     button.querySelector('img').dispatchEvent(new Event('error'));
     expect(button.querySelector('video').getAttribute('src')).toBe('https://cdn.example.test/2-source.jpg#t=0.1');
     button.click();
-    expect(openVideo).toHaveBeenCalledWith(items[1]);
+    expect(openVideo).toHaveBeenCalledWith(expect.objectContaining({ id: 2, mediaType: 'video' }));
     expect(document.querySelector('.ims')).toBeNull();
   });
   it('drops a More like this entry that is neither a picture nor a video', () => {
@@ -49,5 +49,20 @@ describe('viewer minor items', () => {
     button.querySelector('img').dispatchEvent(new Event('error'));
     button.querySelector('video').dispatchEvent(new Event('error'));
     expect(document.querySelector('.mdv-related-item')).toBeNull();
+  });
+  it('moves a picture that turns out to be a video into the video viewer', () => {
+    const openVideo = vi.fn();
+    const items = [pic(1)];
+    const made = [];
+    const create = document.createElement.bind(document);
+    const spy = vi.spyOn(document, 'createElement').mockImplementation((tag) => { const e = create(tag); if (tag === 'video') made.push(e); return e; });
+    openViralViewer(items, items[0], { deps: {}, openVideo });
+    const img = document.querySelector('.ims-img');
+    img.dispatchEvent(new Event('error'));
+    img.dispatchEvent(new Event('error'));
+    spy.mockRestore();
+    made.at(-1).dispatchEvent(new Event('loadedmetadata'));
+    expect(openVideo).toHaveBeenCalledWith(expect.objectContaining({ id: 1, mediaType: 'video' }));
+    expect(document.querySelector('.ims')).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { findItem } from '../lib/viral/findItem.js';
 import { getPreviewMedia } from '../lib/viral/previewMedia.js';
-import { openViralViewer } from './viewer/openViralViewer.js';
+import { openViralViewer, videoThumb } from './viewer/openViralViewer.js';
 import { sourceLink } from '../lib/viral/sourceLink.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
@@ -827,7 +827,11 @@ export function SmartVideoViral() {
   }
 
   function setupCardPostRender() {
-    const previewImgs = gridEl.querySelectorAll('img.smart-card-preview');
+    // Each card is wired once: loading more must not wire the earlier ones again.
+    const fresh = [...gridEl.querySelectorAll('.smart-card:not([data-bound])')];
+    fresh.forEach((card) => { card.dataset.bound = 'true'; });
+    const inFresh = (selector) => fresh.flatMap((card) => [...card.querySelectorAll(selector)]);
+    const previewImgs = inFresh('img.smart-card-preview');
     if (previewImgs.length && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -854,11 +858,21 @@ export function SmartVideoViral() {
           if (fallback) { img.dataset.triedFallback = 'true'; img.src = fallback; return; }
         }
         if (isVideoCard) { img.style.display = 'none'; }
-        else { const parent = img.parentElement; if (parent) parent.innerHTML = fallbackPlaceholder(); }
+        else {
+          const parent = img.parentElement;
+          if (!parent) return;
+          const none = () => { parent.innerHTML = fallbackPlaceholder(); };
+          const address = img.getAttribute('src');
+          if (!address) { none(); return; }
+          // The feed labels some videos as pictures: show the first frame of those.
+          const video = videoThumb(address, () => {}, none);
+          video.className = 'w-full h-full object-cover';
+          img.replaceWith(video);
+        }
       });
     });
 
-    const cardVideos = gridEl.querySelectorAll('.smart-card-video');
+    const cardVideos = inFresh('.smart-card-video');
     const videoVisibilityObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         const video = entry.target;
@@ -884,7 +898,7 @@ export function SmartVideoViral() {
       videoVisibilityObserver.observe(video);
     });
 
-    gridEl.querySelectorAll('.smart-play-toggle').forEach(btn => {
+    inFresh('.smart-play-toggle').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -896,7 +910,7 @@ export function SmartVideoViral() {
         if (item) openVideoModal(item);
       });
     });
-    gridEl.querySelectorAll('.copy-prompt-btn').forEach(btn => {
+    inFresh('.copy-prompt-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const item = findItem(prompts, btn.getAttribute('data-id'));
@@ -915,7 +929,7 @@ export function SmartVideoViral() {
       });
     });
     // "Personalize This Demo" (OpenHiggsBolt GO AI Viral → personalization modal).
-    gridEl.querySelectorAll('.personalize-demo-btn').forEach(btn => {
+    inFresh('.personalize-demo-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -925,7 +939,7 @@ export function SmartVideoViral() {
         openViralPersonalization(item, { trigger: btn });
       });
     });
-    gridEl.querySelectorAll('.create-style-btn').forEach(btn => {
+    inFresh('.create-style-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -934,7 +948,7 @@ export function SmartVideoViral() {
         openItemInStudio(item);
       });
     });
-    gridEl.querySelectorAll('.view-full-btn').forEach(btn => {
+    inFresh('.view-full-btn').forEach(btn => {
       btn.addEventListener('click', () => openViewer(findItem(prompts, btn.getAttribute('data-id')))?.revealPrompt());
     });
   }
@@ -1016,7 +1030,7 @@ export function SmartVideoViral() {
         {
           id: 'create-style',
           label: 'Create This Style',
-          onClick: () => openItemInStudio(item),
+          onClick: () => { detailView.hide(); openItemInStudio(item); },
         },
       ],
     });
@@ -1027,7 +1041,9 @@ export function SmartVideoViral() {
   // KEYBOARD SHORTCUTS
   // =====================
   function setupKeyboardShortcuts() {
-    window.addEventListener('keydown', (e) => {
+    keyHandler = (e) => {
+      // Not after leaving the page, and not behind an open popup.
+      if (!container.isConnected || document.querySelector('.mdv-overlay:not(.mdv-exit)')) return;
       const tag = document.activeElement?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable) return;
       if (e.key === '/') { e.preventDefault(); searchInput.focus(); }
@@ -1035,7 +1051,8 @@ export function SmartVideoViral() {
       else if (e.key === 'c' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); langToggle.click(); }
       else if (e.key === 'Escape') { /* MediaDetailView handles its own Escape */ }
       else if (e.key === '?') { showToast('Shortcuts: / search · r refresh · c toggle CN · Esc close modal', 'info', 4000); }
-    });
+    };
+    window.addEventListener('keydown', keyHandler);
   }
   setupKeyboardShortcuts();
 
@@ -1446,7 +1463,10 @@ export function SmartVideoViral() {
   // =====================
   // CLEANUP
   // =====================
-  autoRefreshTimer = setInterval(() => { if (mounted) loadData(); }, REFRESH_INTERVAL_MS);
+  // A refresh redraws the first page only, so it waits while you are further down or looking at an item.
+  autoRefreshTimer = setInterval(() => {
+    if (mounted && currentPage === 0 && !document.querySelector('.mdv-overlay')) loadData();
+  }, REFRESH_INTERVAL_MS);
   loadData();
 
   const stopObserving = observeRemoval(container, () => unmount());
@@ -1458,13 +1478,14 @@ export function SmartVideoViral() {
 }
 
 function observeRemoval(node, onRemove) {
-  if (!node.parentNode) return () => {};
+  // The page is watched before the router attaches it, so wait to see it arrive before watching it leave.
+  let attached = node.isConnected;
   const observer = new MutationObserver(() => {
-    if (!node.parentNode) {
-      observer.disconnect();
-      onRemove();
-    }
+    if (node.isConnected) { attached = true; return; }
+    if (!attached) return;
+    observer.disconnect();
+    onRemove();
   });
-  observer.observe(node.parentNode || document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true });
   return () => observer.disconnect();
 }
