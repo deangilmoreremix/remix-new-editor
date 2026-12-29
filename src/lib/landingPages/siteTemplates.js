@@ -8,6 +8,8 @@
  * This module must not import templates.js (templates.js imports it).
  */
 
+import { SITE_DESIGNS } from './siteDesigns/index.js';
+
 const it = (title, extra = {}) => ({ title, ...extra });
 const quote = (text, by, role, w = 3) => ({ type: 'quotes', w, items: [{ text, by, title: role }] });
 const nav = (links, cta, login = 'Log In') => ({ links: links.map((label) => ({ label, url: '' })), login, loginUrl: '', cta });
@@ -162,10 +164,5 @@ const BUILT_IN = [
   },
 ];
 
-// Designs added as one file each (siteDesigns/NN-name.js, default export = a template object), registered automatically.
-const EXTRA = Object.entries(import.meta.glob('./siteDesigns/*.js', { eager: true }))
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, m]) => m.default)
-  .filter(Boolean);
-
-export const SITE_TEMPLATES = [...BUILT_IN, ...EXTRA];
+// Designs added as one file each (siteDesigns/NN-name.js, default export = a template object), listed in siteDesigns/index.js.
+export const SITE_TEMPLATES = [...BUILT_IN, ...SITE_DESIGNS];

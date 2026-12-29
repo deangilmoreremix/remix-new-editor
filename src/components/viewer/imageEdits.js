@@ -117,7 +117,7 @@ export function attachImageEdits(stage, { toast = () => {}, deps = {} } = {}) {
     };
     range.addEventListener('input', clip);
     // Zoom, rotation, flip and picture settings apply to both sides.
-    follow = () => ['transform', 'filter', 'objectFit'].forEach((k) => { before.style[k] = stage.img.style[k]; });
+    follow = () => ['transform', 'filter', 'objectFit', 'width', 'height', 'left', 'top'].forEach((k) => { before.style[k] = stage.img.style[k]; });
     stage.el.addEventListener('ims:paint', follow);
     follow();
     box.append(beforeLayer, range);

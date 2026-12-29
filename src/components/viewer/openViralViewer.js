@@ -7,6 +7,19 @@ import { pictureUrl, fallbackPictureUrl } from '../../lib/viral/previewMedia.js'
 const isPicture = (item) => !!item && item.mediaType !== 'video';
 const PHOTO_EDITOR = [{ title: 'On this device (free)', editors: [{ id: 'photo', label: 'Photo Editor' }] }];
 
+function videoThumb(address, onVideo, onBroken) {
+  const video = document.createElement('video');
+  video.className = 'mdv-related-img';
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  // Marked at once so an early click opens the video viewer; an address that is no video either is removed.
+  onVideo();
+  video.addEventListener('error', onBroken);
+  video.setAttribute('src', `${address}#t=0.1`);
+  return video;
+}
+
 // A prompt with no picture still has a view, so its long prompt can be read and used.
 function openPromptOnly(item, onCreateStyle) {
   MediaDetailView.closeActive();
@@ -22,13 +35,15 @@ function openPromptOnly(item, onCreateStyle) {
   return view;
 }
 
-export function openViralViewer(items, item, { onCreateStyle, toast, formatDate = () => '', deps } = {}) {
+export function openViralViewer(items, item, { onCreateStyle, toast, formatDate = () => '', openVideo, deps } = {}) {
   if (!isPicture(item)) return null;
   if (!pictureUrl(item)) return openPromptOnly(item, onCreateStyle);
   const pictures = items.filter((i) => isPicture(i) && pictureUrl(i));
   const index = Math.max(0, pictures.indexOf(item));
   const related = pictures.filter((i) => i !== item && i.categories?.some((c) => item.categories?.includes(c))).slice(0, 4);
-  const open = (next) => openViralViewer(items, next, { onCreateStyle, toast, formatDate, deps });
+  const open = (next) => openViralViewer(items, next, { onCreateStyle, toast, formatDate, openVideo, deps });
+  // Related entries whose "picture" turned out to be a video.
+  const videos = new Set();
   const url = pictureUrl(item);
 
   // Stepping to another picture replaces the popup at once, so two never overlap.
@@ -81,18 +96,35 @@ export function openViralViewer(items, item, { onCreateStyle, toast, formatDate 
     },
     galleryItems: pictures,
     galleryIndex: index,
-    onNavigate: (dir) => {
+    onNavigate: pictures.length > 1 ? (dir) => {
       const full = view.stage?.isFullscreen();
       const next = open(pictures[(index + (dir === 'next' ? 1 : -1) + pictures.length) % pictures.length]);
       if (full) next?.stage?.enterFullscreen();
-    },
+    } : null,
     relatedTitle: 'More like this',
     relatedItems: related.map((i) => ({ url: pictureUrl(i), type: 'image', thumbnail: pictureUrl(i), title: i.title })),
-    onRelatedClick: (i) => open(related[i]),
+    onRelatedClick: (i) => {
+      if (!videos.has(i)) return open(related[i]);
+      MediaDetailView.closeActive();
+      return openVideo(related[i]);
+    },
   });
   view.show();
 
   const { img, el } = view.stage;
+  if (pictures.length > 1) view.stage.addSteps((by) => view.onNavigate(by > 0 ? 'next' : 'prev'));
+  // A related picture whose preview is gone shows its other address, like the main picture does. The feed also
+  // labels some videos as pictures: when no address loads as a picture, show and open it as the video it is.
+  view.overlay.querySelectorAll('.mdv-related-item').forEach((button) => {
+    const thumb = button.querySelector('img');
+    const index = Number(button.dataset.index);
+    const other = fallbackPictureUrl(related[index]);
+    thumb?.addEventListener('error', () => {
+      if (other && thumb.getAttribute('src') !== other) thumb.setAttribute('src', other);
+      else if (openVideo) thumb.replaceWith(videoThumb(thumb.getAttribute('src'), () => videos.add(index), () => button.remove()));
+      else button.remove();
+    });
+  });
   const fallback = fallbackPictureUrl(item);
   img.addEventListener('error', () => { if (fallback && img.getAttribute('src') === url && fallback !== url) view.stage.setUrl(fallback); });
   el.addEventListener('ims:change', (e) => actions.setUrl(e.detail));

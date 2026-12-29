@@ -40,3 +40,8 @@
 .ims-missing[hidden] { display: none; }
 /* The position counter normally sits at the bottom, where the editing tools are. */
 .mdv-media-panel:has(.mdv-has-stage) .mdv-nav-counter { top: 24px; bottom: auto; left: 24px; transform: none; z-index: 2; }
+/* Previous / next inside full screen. */
+.ims-step { display: none; position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); min-width: 44px; min-height: 44px; font-size: 22px; background: rgba(0, 0, 0, 0.6); }
+.ims.is-fullscreen .ims-step { display: block; }
+.ims-step-prev { left: 8px; }
+.ims-step-next { right: 8px; }

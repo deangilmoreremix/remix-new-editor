@@ -18,6 +18,30 @@ import { componentsOf, getAt } from './profilePatch.js';
 import { RULE_KEYS, RULE_OPS, DEVICES } from './ruleConstants.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+/** Text with HTML removed (tags, angle brackets, backticks, control characters), whitespace collapsed, length capped. */
+// eslint-disable-next-line no-control-regex -- control characters are exactly what is being stripped
+const plain = (v, n) => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/[<>`]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+/** A phone number worth a tel: link: 7 to 15 digits, an optional leading +, nothing else but spacing. Returns { text, dial } or null. */
+export function variantPhone(v) {
+  const raw = String(v ?? '').trim();
+  if (!/^\+?[\d\s().-]{7,30}$/.test(raw)) return null;
+  const d = raw.replace(/\D/g, '');
+  return d.length >= 7 && d.length <= 15 ? { text: plain(raw, 30), dial: `${raw.startsWith('+') ? '+' : ''}${d}` } : null;
+}
+const EMAIL = /^[^\s@<>"'`()\\,;:]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+export const variantEmail = (v) => { const t = String(v ?? '').trim(); return t.length <= 120 && EMAIL.test(t) ? t : ''; };
+
+/** A researched price is shown for one day after it was read (the same rule as the Outreach studio's TTL_MS.prices). */
+export const PRICE_TTL_MS = 86400000;
+/** The variant without its price when that price was researched and is now older than PRICE_TTL_MS (or from the future). A typed price stays. */
+export function dropExpiredPrice(variant, now = Date.now()) {
+  if (!variant?.price || variant.priceMethod !== 'researched') return variant;
+  const age = now - Date.parse(variant.priceReadAt);
+  if (Number.isFinite(age) && age >= 0 && age <= PRICE_TTL_MS) return variant;
+  const { price: _p, priceMethod: _m, priceReadAt: _r, ...rest } = variant; void _p; void _m; void _r;
+  return rest;
+}
+
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const https = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) ? s : ''; };
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -34,8 +58,18 @@ const card = (c) => {
 export function sanitizeVariant(raw) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const offer = r.offer && typeof r.offer === 'object' ? { name: clip(r.offer.name, 100), terms: clip(r.offer.terms, 160), endsAt: Number.isFinite(Date.parse(r.offer.endsAt)) ? new Date(Date.parse(r.offer.endsAt)).toISOString() : '', revision: Math.max(0, Math.floor(Number(r.offer.revision)) || 0) } : null;
+  // Approved contact facts (VO-10): a phone, an email and an address, each validated on its own. The tel: / mailto: links are made from the validated value when the
+  // page is built (applyVariantToPuck); a link is never accepted from the stored data.
+  const c = r.contact && typeof r.contact === 'object' && !Array.isArray(r.contact) ? r.contact : {};
+  const contact = { phone: variantPhone(c.phone)?.text || '', email: variantEmail(c.email), address: plain(c.address, 200).length >= 5 ? plain(c.address, 200) : '' };
+  const cleanContact = Object.fromEntries(Object.entries(contact).filter(([, x]) => x));
+  // A price carries where it came from: a typed price never expires, a researched one needs the time it was read (it expires after PRICE_TTL_MS, see dropExpiredPrice).
+  const price = plain(r.price, 40);
+  const priceMethod = r.priceMethod === 'typed' ? 'typed' : r.priceMethod === 'researched' && Number.isFinite(Date.parse(r.priceReadAt)) ? 'researched' : '';
+  const priceReadAt = priceMethod === 'researched' ? new Date(Date.parse(r.priceReadAt)).toISOString() : '';
   const out = {
-    headline: clip(r.headline, 160), subhead: clip(r.subhead, 300), ctaLabel: clip(r.ctaLabel, 60),
+    headline: plain(r.headline, 160), subhead: plain(r.subhead, 300), ctaLabel: plain(r.ctaLabel, 60),
+    price: /\d/.test(price) && priceMethod ? price : '', priceMethod: /\d/.test(price) && priceMethod ? priceMethod : '', priceReadAt: /\d/.test(price) ? priceReadAt : '', contact: Object.keys(cleanContact).length ? cleanContact : null,
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
     heroImage: safeImageUrl(r.heroImage), video: VIDEO_EXT.test(https(r.video)) ? https(r.video) : '',
@@ -85,7 +119,7 @@ const expired = (endsAt, now) => { const t = Date.parse(endsAt || ''); return Nu
  * @returns {{data:object, applied:string[], fallbacks:string[]}}
  */
 export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = {}) {
-  const v = sanitizeVariant(variantRaw);
+  const v = dropExpiredPrice(sanitizeVariant(variantRaw), now);
   const data = clone(puckData);
   const applied = []; const fallbacks = [];
   const comps = componentsOf(data);
@@ -96,6 +130,20 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   if (v.headline) { if (!set(hero, 'headline', v.headline, 'headline')) fallbacks.push('headline'); }
   if (v.subhead) { if (!set(hero, 'subhead', v.subhead, 'subhead')) fallbacks.push('subhead'); }
   if (v.logo) { if (!set(nav, 'logo', v.logo, 'logo')) fallbacks.push('logo'); }
+  // An approved price goes on the hero's small label; approved contact details go to the page's own contact block. A page without that block says so (no invented place).
+  if (sanitizeVariant(variantRaw).price && !v.price) fallbacks.push('price (the researched price is more than a day old)');
+  if (v.price) { if (hero && !String(hero.props.chip || '').trim()) { hero.props.chip = v.price; applied.push('price'); } else fallbacks.push('price (this page has no free label to put it on)'); }
+  if (v.contact) {
+    const block = first('ContactDetails');
+    if (!block) fallbacks.push('contact details (this page has no contact block)');
+    else {
+      const rows = [];
+      const ph = variantPhone(v.contact.phone); if (ph) rows.push({ kind: 'phone', label: 'Phone', text: ph.text, to: `tel:${ph.dial}` });
+      if (v.contact.email) rows.push({ kind: 'email', label: 'Email', text: v.contact.email, to: `mailto:${v.contact.email}` });
+      if (v.contact.address) rows.push({ kind: 'address', label: 'Address', text: v.contact.address, to: '' });
+      block.props.items = rows; applied.push('contact details');
+    }
+  }
   if (v.accent && data?.root?.props) {
     const bg = HEX6.test(data.root.props.background || '') ? data.root.props.background : '#ffffff';
     if (contrastRatio(v.accent, bg) >= 3) { data.root.props.accent = v.accent; applied.push('accent'); } else fallbacks.push('accent (too hard to read)');

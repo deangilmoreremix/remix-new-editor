@@ -108,6 +108,13 @@ export function paidJobCount(draft, variants, cache = {}) {
   return lipsyncJobs(variants).filter((j) => !cache[clipKey(draft.video?.url, seconds, j.audioUrl)]).length;
 }
 
+/** Is this contact's lip-sync clip already saved (so asking for it again costs nothing)? `variants` = every contact's voiced greeting. */
+export function isLipsyncCached(draft, variants, contactId, cache = {}) {
+  const v = variants?.[String(contactId)];
+  if (!v?.url) return false;
+  return !!cache[clipKey(draft.video?.url, introSeconds(draft, variants), v.url)];
+}
+
 /**
  * Lip-sync every voiced contact. Failures don't stop the rest: those contacts keep the plain
  * intro with their voiced greeting (their reason is in `errors`). Up to CONCURRENCY jobs run at
@@ -117,10 +124,12 @@ export function paidJobCount(draft, variants, cache = {}) {
  * @param o.upload(File) → Promise<url>
  * @param o.only  contact ids to (re)do: with it, only the greetings those contacts hear are requested; every other greeting is taken from `cache`
  *   when it is there and otherwise left alone (nothing is requested or reported for it). The result still holds every clip that is in the cache.
+ * @param o.beforeJob  async hook awaited before each new job starts (the studio's Pause: running jobs finish, no new one starts while paused)
+ * @param o.onContact  ({ contactIds, status:'work'|'done'|'cached'|'failed', error? }) per job, for the per-prospect progress rows
  * @param o.deps.renderIntro(videoUrl, seconds) → Promise<Blob>  used when the quick cut fails
  * @returns {{ introUrl, seconds, clips: { [contactId]: url }, failed: string[], errors: { [contactId]: string }, error?: string, paid: number }}
  */
-export async function lipsyncContacts({ draft, variants, upload, lipSync, signal, onProgress, cache = {}, concurrency = CONCURRENCY, timeoutMs = JOB_TIMEOUT_MS, deps = {}, only = null }) {
+export async function lipsyncContacts({ draft, variants, upload, lipSync, signal, onProgress, cache = {}, concurrency = CONCURRENCY, timeoutMs = JOB_TIMEOUT_MS, deps = {}, only = null, beforeJob = null, onContact = null }) {
   const cut = deps.cutIntro || cutIntro;
   const pad = deps.padAudio || padAudio;
   const copy = deps.copyClip || ((url, s) => copyClip(url, upload, { signal: s }));
@@ -159,7 +168,9 @@ export async function lipsyncContacts({ draft, variants, upload, lipSync, signal
   const runJob = async (job) => {
     const key = clipKey(videoUrl, seconds, job.audioUrl);
     let url = cache[key];
+    const cached = !!url;
     if (!url && isWanted(job)) {
+      onContact?.({ contactIds: job.contactIds, status: 'work' });
       const s = jobSignal(signal, timeoutMs);
       try {
         const audioUrl = await upload(new File([await pad(job.audioUrl, seconds)], 'greeting-padded.wav', { type: 'audio/wav' }));
@@ -173,15 +184,19 @@ export async function lipsyncContacts({ draft, variants, upload, lipSync, signal
         if (signal?.aborted) throw stopped();
         const why = s.aborted && s.reason?.name === 'TimeoutError' ? 'Lip-sync took too long' : (err?.message || 'Lip-sync failed');
         job.contactIds.forEach((cid) => { errors[cid] = why; });
+        onContact?.({ contactIds: job.contactIds, status: 'failed', error: why });
       } finally { s.done(); }
     }
-    if (url) job.contactIds.forEach((cid) => { clips[cid] = url; });
+    if (url) { job.contactIds.forEach((cid) => { clips[cid] = url; }); if (isWanted(job)) onContact?.({ contactIds: job.contactIds, status: cached ? 'cached' : 'done' }); }
     if (isWanted(job)) { done += 1; onProgress?.({ done, total }); }
   };
   const queue = [...jobs];
   const workers = Array.from({ length: Math.max(1, Math.min(concurrency, queue.length)) }, async () => {
     while (queue.length) {
       if (signal?.aborted) throw stopped();
+      await beforeJob?.();
+      if (signal?.aborted) throw stopped();
+      if (!queue.length) break;
       await runJob(queue.shift());
     }
   });

@@ -20,6 +20,8 @@ bun test host/
 3. The pod (`overlay/src/lib/auth/clerkSso.ts`) checks the signature, expiry, audience and that the token was not used before, that
    the browser is loading it **as an iframe from the same site** (a link in an email cannot start a sign-in; `overlay/src/lib/auth/embedCheck.ts`). If a proxy in front of the pod drops the browser's labels, the request must instead carry a `Referer` from a SmartVideo origin, then finds or creates
    the user and their **own private workspace** (a customer never shares data with another) and starts an ordinary session.
+   The two sites have separate Clerk instances, so an account from the other site with the same verified email joins the same
+   workspace; a second account from the same site with that email is refused.
 4. When the session ends the frame shows `SsoRequired` and posts `smartagentsdr:reauth` to its parent, which asks for a new token.
 
 ## What is switched off

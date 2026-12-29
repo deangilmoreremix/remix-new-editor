@@ -5,7 +5,7 @@
 - **kokoro-js is English only:** multilingual Kokoro needs a separate phonemizer.
 - **HeadTTS is English only.**
 - **Chatterbox, Qwen3-TTS:** no browser build; need a worker. Voice cloning out of scope. Client and worker spec are written (see Beam worker below); nothing has run on a GPU.
-- **Supertonic licence:** OpenRAIL-M has use restrictions; the owner must confirm they are acceptable.
+- **Supertonic licence: closed (2026-12-28).** OpenRAIL-M use restrictions were reviewed and accepted by the owner. The licence text and notice stay in `THIRD_PARTY_NOTICES.md`.
 - **soundtouchjs is LGPL-2.1: decided.** The owner approved bundling it (2026-12-16). It ships as its own lazily loaded chunk with a visible notice and the licence text; see "Audio stretch and noise reduction" below.
 
 ## Timed voice (HeadTTS) runtime and the provider-card spec (2026-12-28)
@@ -15,9 +15,9 @@
 
 ## Redistribution notices for Piper, eSpeak NG and HeadTTS (2026-12-28)
 Restored: the Piper runtime `NOTICE.md`, the Piper and HeadTTS entries in `THIRD_PARTY_NOTICES.md`, and the licence texts (GPL-3.0 for eSpeak NG, MIT for Piper, piper-phonemize, HeadTTS and ONNX Runtime, Apache-2.0 for Transformers.js) in `public/licenses/third-party-audio.txt`, with the corresponding-source pointers. Open points, none of which can be settled from inside this repository:
-- **eSpeak NG commit not recorded.** `piper_phonemize.wasm` was built from the `rhasspy/espeak-ng` fork by a third party in 2024 with `git clone --depth 1`; neither the package nor the binary names the commit. The source pointer is the repository and the package's build recipe, not an exact revision. Someone with the owner's legal review should decide if that is enough or whether the files should be rebuilt from a pinned commit.
-- **No upstream licence file for the wrapper packages.** `@diffusionstudio/piper-wasm` 1.0.0 and `@diffusionstudio/vits-web` 1.0.3 declare MIT in `package.json` but ship no LICENSE file and no copyright line (their GitHub repositories have none either), so the MIT notice for those two wrappers cannot be reproduced verbatim; the notices name the declared licence and the real upstream (Piper, piper-phonemize) licences.
-- **Owner decision still pending (already listed above): GPL-3.0 eSpeak NG inside the Piper, Kokoro and Sherpa WebAssembly files.** The notices, licence text and source pointers are in place; whether shipping GPL code in this product is acceptable is not decided here.
+- **eSpeak NG commit not recorded: accepted by the owner (2026-12-28).** Not a release blocker; kept as a record of what the package does not state. `piper_phonemize.wasm` was built from the `rhasspy/espeak-ng` fork by a third party in 2024 with `git clone --depth 1`; neither the package nor the binary names the commit. The source pointer is the repository and the package's build recipe, not an exact revision. Someone with the owner's legal review should decide if that is enough or whether the files should be rebuilt from a pinned commit.
+- **No upstream licence file for the wrapper packages: accepted by the owner (2026-12-28).** Not a release blocker; both declare MIT in `package.json`. `@diffusionstudio/piper-wasm` 1.0.0 and `@diffusionstudio/vits-web` 1.0.3 declare MIT in `package.json` but ship no LICENSE file and no copyright line (their GitHub repositories have none either), so the MIT notice for those two wrappers cannot be reproduced verbatim; the notices name the declared licence and the real upstream (Piper, piper-phonemize) licences.
+- **GPL-3.0 eSpeak NG inside the Piper, Kokoro and Sherpa WebAssembly files: closed (2026-12-28).** Accepted by the owner. The notices, licence text and source pointers above stay in place.
 
 ## Translation to ar / zh / ja (2026-12-15): what works and what does not
 Evidence: `docs/evidence/smart-speech/translation/` (README.txt explains how to read it). Real runs in headless Chromium through the same `translateLine`, registry, worker and quality check the Smart Speech Translate button uses.

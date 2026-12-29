@@ -403,3 +403,52 @@ Three defects in the research runner (`src/lib/outreach/research/`), found in re
 3. **Scoped scan lost on reload.** `begin` now records `scope` (kind ids, at most 20) and `refresh` on the research record, and `resume()` installs the result through the same `install` helper as a direct run (merging only the chosen kinds, recording changes when it was a refresh). `scope` and `refresh` are job-only fields, so they are left out of what is synced to the account (`cloudSync.js` `TRANSIENT`).
 
 Tests: `src/lib/outreach/__tests__/research/reviewfix3.test.ts` (6; all six fail on the previous code). Evidence: unit and build only; nothing was run against a live Scrapling worker, and the worker was not deployed.
+
+## VO-10 A/B ported (batch reliability and approved business variables; remix-new-editor, port from OpenHiggsBolt)
+
+Ledger (source of this port):
+- OpenHiggsBolt pull request 537, merged into `main` as `06fea344d` (slice B: approved business variables, with its review fixes `9d4a2d77c`).
+- OpenHiggsBolt pull request 539, merged into `main` as `ad27e10e0` (slice A: batch reliability, with its review rounds).
+- Slice C is being built separately in OpenHiggsBolt only and is not part of this port.
+
+Each item was diffed against this repository first (path mapping `apps/video-outreach/src/` to `src/`); RNE keeps its own architecture and VO-09 behaviour (name card, greeting cover, record-the-name clips with `hasUsableClip`/`usableClips`, mouth check, cutaway). No new dependency, table, migration, key or paid call; nothing is sent or published by the new code. Evidence: unit tests (below) and a production build; no browser run of the full Generate flow with Pause/Resume and no production run.
+
+### Already in RNE (not touched)
+`retryProspect`, `retryPlan`, `retryCostMessage`, `failedProspects`, `mergeRetriedLinks`, `generateCampaign({ only, payLipsync })`, `lipsyncContacts({ only })`, `captureSites({ only })`, `research/selectedItem.js`, the research approval state (`research/state.js` `approve`, kept across a rescan of the same site) and the page server's `sanitizeVariant` / `applyVariantToPuck` base.
+
+### Slice A (OHB 539), ported
+| Item | Where in RNE |
+| --- | --- |
+| New pure module: scope rule (`generationScope`), run record (`newBatch`, `restartItems`, `setStep`, `setState`, row text and counts, `pendingIds`, `isResumable`, `interrupted`), per-owner storage, `voiceEach`, `carryVariants`, `publishedVariantsOf`, `needsSpeechRequest`, `createDoneFlusher`, `scopeContacts`, `subsetNeedsSnapshot`, `composedFailed`, `droppedClips`, `windowChanged` | `src/lib/outreach/batchRun.js` (copied; the prospect cap `HARD_MAX` is RNE's `MAX_CONTACTS` from `draft.js` because RNE has no `bulkCampaign.js`) |
+| Voice failures count as failures; retrying a failed voice also redoes the lip-sync that depends on it; `regeneratePlan`; `retryCostMessage` options (`lipsyncCached`, `localVoice`, `verb`) | `src/lib/outreach/prospectRetry.js` |
+| `isLipsyncCached`; `lipsyncContacts` `beforeJob` (Pause hook) and `onContact` (per-prospect progress) | `src/lib/outreach/lipsync.js` (RNE already had `only`) |
+| `sitesToCapture(draft, ids)` for a subset run; `saveDraft` returns whether it saved | `src/lib/outreach/draft.js` |
+| Studio wiring: approved-only generation scope with the note and "Generate everyone instead"; per-prospect progress rows; Retry and Regenerate one prospect (`singleRunCost` asks before any paid speech or lip-sync request, also for a website-only retry with an unsaved greeting); Pause / Resume with a persisted run record and a Resume banner after a reload; `voiceEach` isolation so one voice failure is that prospect's (`draft.voiceErrors` feeds Needs attention); `carryVariants` / `publishedVariants` / `publishedLipsyncSeconds` so a subset run never changes another prospect's published greeting or lip-sync clip; `subsetNeedsSnapshot`, `windowChanged` and `droppedClips` stop before anything is paid or published; `createDoneFlusher` (a prospect is "done" only after its result was saved; `persist` now returns whether it saved); `captureProfiles(ids)` scoped and one failing card no longer stops the run; Pause holds inside website capture, profile cards, voicing, lip-sync and thumbnails | `src/components/OutreachStudio.js` (`generateCampaign`, `singleRunCost`, `retryProspect`, `regenerateProspect`, `resumeSavedRun`, `renderProgress`, `renderResumeBanner`, `renderAttention`, `makeThumbnails({ onItem })`) |
+| Voiced-prospect rule | VO-09's `(lip-sync on) or not hasUsableClip` is kept, as a small `voicedContactsOf` helper in the studio, so a prospect whose own recorded clip plays is still never voiced or charged |
+
+### Slice A, skipped
+| Item | Why |
+| --- | --- |
+| `thumb/studioBridge.js` `hold` hook (Pause between composed-layout pictures) | RNE has no composed-layout thumbnail run (`thumb/studioBridge.js` does not exist), so there is nothing to hold; its Pause points are the per-prospect thumbnail loop. |
+| `docs/features/studio/video-outreach-batch-reliability.md`, `docs/video-outreach/IMPLEMENTATION.md`, `docs/features/README.md` | OHB-only doc tree; the behaviour is recorded in `src/data/askKb/outreach.json` and here. |
+| `scripts/e2e-outreach-vo10/batch.cjs` | Drives OHB's iframe-hosted studio; RNE has no equivalent harness. Not run. |
+| OHB's name-clip helpers `voicedContacts`, `eligibleClips`, `publishedSnapshot` | RNE's VO-09 repair tracks name clips through `usableClips`, `hasUsableClip` and `nameClipsPublished`; they stay as they are. |
+
+### Slice B (OHB 537), ported
+| Item | Where in RNE |
+| --- | --- |
+| Nine approved variables (price, headline, call-to-action text, booking link, purchase link, phone, email, address, brand colour) with validation, approve / reject / take back, per-field trail (10), researched-price expiry (one day), candidates from the scan, drift warning, `variantFields` / `cleanVariantFields`, `variableLines`, `pageLinkKind` | `src/lib/outreach/research/approvedVars.js` (`profileRevisionOf` and the `[add: ...]` gap marker are local because RNE has no `review/approvals.js` or `research/itemShape.js`) |
+| Tokens `price`, `headline`, `ctatext`, `bookinglink`, `purchaselink`, `businessphone`, `businessemail`, `businessaddress`, `brandcolor` fill scripts, emails and thumbnails; an approved link beats the chosen item's own link of the same token; unapproved ones are dropped with a reason | `research/personalize.js` (`researchValues`, `RESEARCH_TOKENS`) |
+| "Details for pages and messages" card with its own approval history, mounted in the prospect's Research details | `src/components/outreach/ApprovedVarsCard.js`, `ResearchPanel.js`, `src/lib/outreach/review/trail.js` (variables only, see below) |
+| Page server: allow-list for `price` / `priceMethod` / `priceReadAt` and `contact`, HTML stripped from text fields, `dropExpiredPrice` / `PRICE_TTL_MS`, `ContactDetails` and hero price label in `applyVariantToPuck`, expiry also in `getContactVariant`; booking-host rule shared in `enhance/calendarHosts.js` (`templates.js` re-exports `isCalendarUrl`) | `src/lib/landingPages/enhance/variants.js`, `enhance/calendarHosts.js`, `server/contactVariant.js`, `templates.js` |
+
+### Slice B, skipped
+| Item | Why |
+| --- | --- |
+| `research/facts.js` `provenance`, `research/messagePack.js` "Approved business details" | RNE has no `facts.js` or `messagePack.js` (the message preview is `research/messages.js`, which fills tokens through `researchValues` and so already picks the approved values up). `variableLines()` is exported and tested for when a message pack exists. |
+| `personalPage.approvedProfileFor`, `prospectPage.buildProspectVariant` (`approvedVars` into the page variant) | RNE has no personal-page variant builder (`prospectPage.js` here builds a whole page from the research profile). `variantFields()` / `cleanVariantFields()` are the ready, tested hand-over; the server side that would receive a variant is ported and tested. Nothing unapproved can reach a page because nothing from here is sent to one. |
+| `review/approvals.js` history (`stamp`, `trailOf`, `TRAIL_MAX`) and the ReviewPanel "Approval history" | RNE has no Review card or review records. The trail of approved variables is shown on the details card itself and `review/trail.js` is variables only. |
+| `scripts/e2e-outreach-vo10b/render.cjs`, OHB docs | OHB-specific (the render test that feeds it is ported; its `E2E_OUT` writer was left out). |
+
+### Tests (all of the new ones fail on the code before this port)
+`src/lib/outreach/__tests__/batchRun.test.js` (41), `research/approvedVars.test.ts`, `research/approvedVarsPanel.test.ts`, `research/approvedVarsNoSend.test.ts`, `review-trail.test.ts`, `src/lib/landingPages/__tests__/approvedVariantFields.test.js`, `approvedVariantRender.test.jsx`; `prospectRetry.test.js` updated for the new `voice` field of a plan.

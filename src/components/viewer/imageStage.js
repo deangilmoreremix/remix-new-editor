@@ -2,7 +2,7 @@
 // zoom, rotate, flip and picture adjustments are how it is shown.
 import {
   PICTURE_CONTROLS, PICTURE_PRESETS, VIEW_DEFAULTS, buildFilter, buildTransform, clampPan, nextZoomStep,
-  actualSizeZoom, normalizePicture,
+  rotationFit, ZOOM_MAX, normalizePicture,
 } from '../../lib/playback/viewAdjust.js';
 import '../../styles/image-stage.css';
 
@@ -54,10 +54,20 @@ export function createImageStage({ url, alt = '' } = {}) {
 
   const box = () => ({ width: frame.clientWidth, height: frame.clientHeight });
   function paint() {
-    img.style.transform = buildTransform(state.view, box());
+    // At its own size nothing is scaled, only turned and flipped.
+    const { rotate, flipH, flipV } = state.view;
+    img.style.transform = state.native
+      ? [rotate ? `rotate(${rotate}deg)` : '', flipH ? 'scaleX(-1)' : '', flipV ? 'scaleY(-1)' : ''].filter(Boolean).join(' ') || 'none'
+      : buildTransform(state.view, box());
     img.style.filter = buildFilter(state.picture);
     // A picture smaller than the frame is shown at its own size by not fitting it at all.
     img.style.objectFit = state.native ? 'none' : state.view.fit;
+    // At its own size the element is the picture's own box, centred: a frame-sized one would cut a tall picture
+    // before rotating it.
+    const { naturalWidth: w, naturalHeight: h } = img;
+    Object.assign(img.style, state.native
+      ? { width: `${w}px`, height: `${h}px`, left: `calc(50% - ${w / 2}px)`, top: `calc(50% - ${h / 2}px)` }
+      : { width: '', height: '', left: '', top: '' });
     frame.classList.toggle('is-zoomed', state.view.zoom > 1);
     root.dispatchEvent(new CustomEvent('ims:paint'));
   }
@@ -133,20 +143,36 @@ export function createImageStage({ url, alt = '' } = {}) {
     paint();
   }
 
+  let step = null;
   const actions = {
     improve: () => showPanel(state.panel === 'improve' ? '' : 'improve'),
     view: () => showPanel(state.panel === 'view' ? '' : 'view'),
     info: () => showPanel(state.panel === 'info' ? '' : 'info'),
     fullscreen: () => setFullscreen(!isFullscreen()),
     'zoom-in': () => setView({ zoom: nextZoomStep(state.view.zoom, 1) }),
-    'zoom-out': () => setView({ zoom: nextZoomStep(state.view.zoom, -1) }),
+    // A small picture at its own size is already smaller than the frame: fitting it would enlarge it.
+    'zoom-out': () => { if (!state.native) setView({ zoom: nextZoomStep(state.view.zoom, -1) }); },
+    prev: () => step?.(-1),
+    next: () => step?.(1),
     fit: () => { state.native = false; state.view = { ...VIEW_DEFAULTS }; paint(); },
     actual: () => {
       const { width, height } = box();
       const { naturalWidth: w, naturalHeight: h } = img;
-      if (w && h && w <= width && h <= height) { state.view = { ...VIEW_DEFAULTS }; state.native = true; paint(); return; }
-      const z = actualSizeZoom(w, h, box());
-      if (z) setView({ zoom: z });
+      const { rotate, flipH, flipV } = state.view;
+      // On its side the picture's width and height swap, and the painter shrinks it: cancel that, do not magnify.
+      const [across, down] = rotate % 180 === 0 ? [w, h] : [h, w];
+      if (w && h && across <= width && down <= height) {
+        state.view = { ...VIEW_DEFAULTS, rotate, flipH, flipV };
+        state.native = true;
+        paint();
+        return;
+      }
+      // 100% is measured against the whole-picture fit, less the shrink a quarter turn adds.
+      // The fit can enlarge (below 1:1) before the turn shrinks it again, so correct for both before limiting.
+      if (w && h && width && height) {
+        const z = Math.max(w / width, h / height) / rotationFit(rotate, box());
+        setView({ fit: 'contain', zoom: Math.min(ZOOM_MAX, Math.max(1, z)) });
+      }
     },
     'rotate-left': () => setView({ rotate: (state.view.rotate + 270) % 360 }),
     'rotate-right': () => setView({ rotate: (state.view.rotate + 90) % 360 }),
@@ -179,7 +205,7 @@ export function createImageStage({ url, alt = '' } = {}) {
 
   let drag = null;
   frame.addEventListener('pointerdown', (e) => {
-    if (state.view.zoom <= 1 || e.target.closest('input')) return;
+    if (state.view.zoom <= 1 || e.target.closest('input, button')) return;
     drag = { x: e.clientX - state.view.panX, y: e.clientY - state.view.panY };
     frame.setPointerCapture?.(e.pointerId);
   });
@@ -193,6 +219,15 @@ export function createImageStage({ url, alt = '' } = {}) {
     img,
     toolRow,
     setUrl,
+    // Arrows shown only in full screen, where the popup's own are covered.
+    addSteps(fn) {
+      step = fn;
+      for (const [tool, label, title] of [['prev', '‹', 'Previous picture'], ['next', '›', 'Next picture']]) {
+        const b = button(tool, label, title);
+        b.classList.add('ims-step', `ims-step-${tool}`);
+        frame.appendChild(b);
+      }
+    },
     getUrl: () => state.url,
     reset,
     isFullscreen,

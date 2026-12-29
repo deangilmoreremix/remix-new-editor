@@ -628,6 +628,7 @@ export function SmartVideoViral() {
       onCreateStyle: openItemInStudio,
       toast: (m) => showToast(m, 'info', 3000),
       formatDate,
+      openVideo: openVideoModal,
     });
   }
 
