@@ -462,13 +462,27 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 | A: batch reliability | 694 (A and B together) | `608f9d52dd7480b42406dd443592b1d317655207` (2026-12-28T23:29:25Z) | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 2026-12-28T20:12:53Z | Yes, via 694 |
 | B: approved business variables | 694 (same PR) | `608f9d52dd7480b42406dd443592b1d317655207` | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 2026-12-28T19:45:06Z | Yes, via 694 |
 | C: thumbnails on pages, draft pages review and sharing | this PR (`feat/vo-10-rne-pages-sharing`) | not merged yet | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | Ported in the PR above (not merged) |
-| D1: Lead Finder follows the OpenStreetMap usage policies | none | none | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | **No** |
+| D1: Lead Finder follows the OpenStreetMap usage policies | `feat/vo-10-rne-finder-policy` (PR open, not merged) | none yet | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | Ported, pending merge (see the D1 section below) |
 | D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
 
 **Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
 
+### Slice D1 (OHB 544): Lead Finder follows the OpenStreetMap usage policies (ported, pending merge)
+
+Ported from OHB 544 (including its later review fixes: 24 h Retry-After ceiling, remaining-backoff reporting, hints from current eligibility). RNE keeps one copy of the finder server code, under `netlify/functions/_personalization/src/server/businessDiscovery/`; OHB's `src/server` and `netlify/functions/_personalization` mirror collapse to that one place here, and OHB's `src/shared/personalization` maps to `src/features/personalization/shared/personalization`.
+
+| Piece | RNE location |
+| --- | --- |
+| One shared Nominatim client (gate of at least 1.1 s, bounded cache, Retry-After memory, generic User-Agent), used by the finder geocoder, the business search and the Outreach site-shot map | `businessDiscovery/nominatimClient.ts`, `nominatimProvider.ts`, `nominatimSearchProvider.ts`, `nominatimRateGate.ts`, `app/api/outreach/site-shot/route.ts` |
+| Overpass: one endpoint at a time with fallback, 1 s start gate, bounded cache, per-request timeout that covers the body read, result limit 50 | `businessDiscovery/overpassProvider.ts`, `startGate.ts`, `osmPolicy.ts` |
+| `OSM_RATE_LIMITED` (502 with `retryAfterSeconds`) and the attribution in the find-businesses answer | `app/api/personalization/find-businesses/route.ts` |
+| "© OpenStreetMap contributors (ODbL)" under results (Modal and guided step), opt-in trailing CSV row, and the Video Outreach CSV import skipping exactly that row | `OsmAttribution.tsx`, `PersonalizationModal.tsx`, `guided/StepFindBusiness.tsx`, `leadInsights.ts`, `src/lib/landingPages/csv.js` |
+
+Tests: `businessDiscovery/__tests__/zz-osm-usage-policy.test.ts`, `zz-osm-review-fixes.test.ts`, the rewritten `zz-fix-lead-finder-resilience.test.ts`, `netlify/functions/_personalization/tests/osmSharedGeocoder.vitest.test.ts`, `outreachSiteShot.vitest.test.ts`, `__tests__/osmAttribution.test.tsx`, `src/lib/landingPages/__tests__/csv.test.js`. All are mocked-service tests: nothing reached the real Overpass or Nominatim.
+
+Skipped: OHB's own docs pages (`docs/features/studio/video-outreach-lead-finder-osm-policy.md`, the IMPLEMENTATION.md section; RNE records this in the Lead Finder guide `src/data/askKb/leadfinder.json`) and the duplicate `src/server` mirror. The older lightweight finder backend `netlify/functions/_businessDiscovery.js` (used by `personalizer-api.js`) was only trimmed (the `z.overpass-api.de` alias dropped, the credit added to its answer); it already tries Overpass endpoints one at a time and caches.
+
 **Still to port to RNE (not started; nothing below is in RNE today):**
-- Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
 - Slice D2 (OHB 541): analytics honesty, including the null-versus-0 report, booking click versus booking, the watch-time column and the reconcile helper.
 
 **Ported by the slice C / B hand-over PR (`feat/vo-10-rne-pages-sharing`):**
