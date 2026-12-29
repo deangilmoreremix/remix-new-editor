@@ -165,7 +165,9 @@ const ChartBody: React.FC<{ s: ShapeLayer; g: ReturnType<typeof buildShapeGeomet
   )
   const grown = (i: number) => Math.max(0, Math.min(1, progress * (1 + (n - 1) * 0.25) - i * 0.25))
   const sw = g.strokePx
-  const pad = Math.ceil(sw / 2) + 1
+  // Labels may sit half outside the plot box (the baseline's "0" is centred on the line); the pad covers the biggest one so the export does not clip it.
+  const labelPx = [...lay.axis, ...lay.categories, ...lay.values].reduce((m, l) => Math.max(m, l.fontPx), 0)
+  const pad = Math.ceil(sw / 2) + 1 + Math.ceil(labelPx)
   let marks: React.ReactNode = null
   if (s.kind === 'bar-chart') {
     marks = lay.bars.map((b, i) => {
