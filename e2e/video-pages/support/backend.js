@@ -298,6 +298,8 @@ export async function createBackend({ now = () => Date.now() } = {}) {
     const src = body.source && typeof body.source === 'object' ? body.source : {};
     t.video_leads.push({ id: `lead${++counter}`, clerk_user_id: p.clerk_user_id, project_id: pageId, clip_id: 'landing-page', kind: body.kind || 'lead-form', data, email_key: key || null,
       source: { page: typeof src.page === 'string' ? src.page.slice(0, 512) : null, published: true, landingPage: true, contactId, ...(submissionId ? { submissionId } : {}) }, created_at: new Date(now()).toISOString() });
+    // the real function also writes the page's coarse 'lead' count with the service role, once the lead row is stored (the browser can no longer send it)
+    t.page_events.push({ page_id: pageId, kind: 'lead', contact_id: contactId || null, at: now() });
     // the real function's server-only `lead` visit event, written only after the lead row was stored (index.ts, after afterResponse)
     if (typeof body.session === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(body.session)) t.landing_page_interactions.push({ page_id: pageId, session_id: body.session, event_id: null, contact_id: contactId, kind: 'lead', detail: {}, device: null, source: null, variant: null, ts: new Date(now()).toISOString() });
     return j(200, { ok: true, stored: true });
