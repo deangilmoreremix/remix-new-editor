@@ -3,6 +3,7 @@
 // Port of Open-Pomelli's campaign-generator.ts and asset-generator.ts.
 
 import { muapi } from './muapi.js';
+import { BRAND_TEXT_MODEL } from './brandModels.js';
 import { generateId } from './brandStore.js';
 import { PLATFORMS } from './platforms.js';
 import { defaultLayout } from './layout.js';
@@ -86,7 +87,7 @@ ${userDirection ? `USER DIRECTION: ${userDirection}` : ''}`;
 }
 
 export async function generateCampaignConcepts(brand, goal, direction = '') {
-  const raw = await muapi.text(buildConceptsPrompt(brand, goal, direction));
+  const raw = await muapi.text(buildConceptsPrompt(brand, goal, direction), BRAND_TEXT_MODEL);
   const concepts = parseConceptList(raw);
   if (concepts.length === 0) throw new Error('Concepts response had no concepts');
 
@@ -191,7 +192,7 @@ export async function generateAssetForConcept(brand, concept, platform, opts = {
   const platformMeta = PLATFORMS.find((p) => p.id === platform) || PLATFORMS[0];
   const copyConstraints = platformMeta.copy || {};
 
-  const copyRaw = await muapi.text(buildCopyPrompt(brand, concept, { platform: platformMeta.id }));
+  const copyRaw = await muapi.text(buildCopyPrompt(brand, concept, { platform: platformMeta.id }), BRAND_TEXT_MODEL);
   const copyJson = parseJSON(copyRaw);
 
   const headline = truncateToWordCap(String(copyJson.headline ?? ''), copyConstraints.headlineMaxWords ?? 999);

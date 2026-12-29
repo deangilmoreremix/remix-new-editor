@@ -3,6 +3,7 @@
 // Uses the repo's existing MuapiClient (proxied through Supabase edge functions).
 
 import { muapi } from './muapi.js';
+import { BRAND_TEXT_MODEL } from './brandModels.js';
 import { generateId } from './brandStore.js';
 import { pickPalette } from './colors.js';
 
@@ -152,7 +153,7 @@ export async function analyzeBrand(url) {
     .replace('{{body}}', site.bodyText);
 
   const [textRaw, visionRaw] = await Promise.all([
-    muapi.text(textPrompt),
+    muapi.text(textPrompt, BRAND_TEXT_MODEL),
     screenshotUrl ? muapi.vision(VISION_PROMPT, screenshotUrl) : Promise.resolve('{}'),
   ]);
 
