@@ -165,6 +165,7 @@ const ChartBody: React.FC<{ s: ShapeLayer; g: ReturnType<typeof buildShapeGeomet
   )
   const grown = (i: number) => Math.max(0, Math.min(1, progress * (1 + (n - 1) * 0.25) - i * 0.25))
   const sw = g.strokePx
+  const pad = Math.ceil(sw / 2) + 1
   let marks: React.ReactNode = null
   if (s.kind === 'bar-chart') {
     marks = lay.bars.map((b, i) => {
@@ -193,7 +194,8 @@ const ChartBody: React.FC<{ s: ShapeLayer; g: ReturnType<typeof buildShapeGeomet
     })
   }
   return (
-    <svg data-testid="shape-chart" data-chart-kind={s.kind} width={g.width} height={g.height} viewBox={`0 0 ${g.width} ${g.height}`} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+    // Padded: the web renderer clips an SVG to its own box (overflow: visible is not honoured), which cut the marks' outer stroke.
+    <svg data-testid="shape-chart" data-chart-kind={s.kind} width={g.width + pad * 2} height={g.height + pad * 2} viewBox={`${-pad} ${-pad} ${g.width + pad * 2} ${g.height + pad * 2}`} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible' }}>
       {s.showAxis && lay.grid.map((y, i) => <line key={`g${i}`} x1={lay.plot.x} x2={lay.plot.x + lay.plot.w} y1={y} y2={y} stroke={labelColor} strokeOpacity={i === 0 ? 0.7 : 0.25} strokeWidth={Math.max(1, strokeScale(compW, compW) * (i === 0 ? 2 : 1))} />)}
       {marks}
       <g opacity={labelFade}>
