@@ -1,0 +1,83 @@
+{
+ "file": "url:source-click.mp4",
+ "seen": null,
+ "waitedS": 101,
+ "timeline": [
+  [
+   2,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   4,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   6,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   8,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   22,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   28,
+   null,
+   0,
+   false,
+   "Rendering the frame will be retried. The delayRender was called: at delayRenderInternal (http://127.0.0.1:5333/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/chunk-HCPK5UYB.js?v=17"
+  ],
+  [
+   43,
+   null,
+   0,
+   false,
+   "Rendering the frame will be retried. The delayRender was called: at delayRenderInternal (http://127.0.0.1:5333/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/chunk-HCPK5UYB.js?v=17"
+  ],
+  [
+   63,
+   null,
+   0,
+   false,
+   "Rendering the frame will be retried. The delayRender was called: at delayRenderInternal (http://127.0.0.1:5333/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/chunk-HCPK5UYB.js?v=17"
+  ],
+  [
+   83,
+   null,
+   0,
+   false,
+   "Rendering the frame will be retried. The delayRender was called: at delayRenderInternal (http://127.0.0.1:5333/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/chunk-HCPK5UYB.js?v=17"
+  ],
+  [
+   101,
+   null,
+   0,
+   false,
+   "Rendering the frame will be retried. The delayRender was called: at delayRenderInternal (http://127.0.0.1:5333/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/chunk-HCPK5UYB.js?v=17"
+  ]
+ ],
+ "pageErrors": [],
+ "ai": [],
+ "external": [
+  "POST https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "downloads": []
+}

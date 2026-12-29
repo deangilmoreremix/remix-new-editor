@@ -1,0 +1,64 @@
+{
+ "file": "url:source-click.mp4",
+ "seen": {
+  "at": 28,
+  "alert": [
+   "Your video couldn't be rendered\nThe video took too long to load, so the render was stopped. Check your connection or choose a different video, then try again.\nTRY AGAIN"
+  ],
+  "prog": null,
+  "finished": false,
+  "err": "Your video couldn't be rendered\nThe video took too long to load, so the render was stopped. Check your connection or choose a different video, then try again.\nTRY AGAIN",
+  "msg": ""
+ },
+ "waitedS": 29,
+ "timeline": [
+  [
+   2,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   4,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   6,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   8,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   22,
+   null,
+   0,
+   false,
+   "Preparing your branded video\u2026"
+  ],
+  [
+   28,
+   null,
+   1,
+   false,
+   ""
+  ]
+ ],
+ "pageErrors": [],
+ "ai": [],
+ "external": [
+  "POST https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "downloads": []
+}

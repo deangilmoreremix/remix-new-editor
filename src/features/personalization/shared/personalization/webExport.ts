@@ -293,6 +293,38 @@ export function applyConvertedImages(inputProps: PreviewInputProps, converted: R
   }
 }
 
+/** A render that makes no frame progress for this long is stopped (the renderer can wait forever on a source it cannot read). */
+export const RENDER_STALL_MS = 60_000
+
+/** Thrown into the render when nothing has moved for `RENDER_STALL_MS`. Carries the plain-language message shown to the person. */
+export class RenderStalledError extends Error {
+  constructor() {
+    super('The video stopped making progress, so the render was stopped. Check that your video plays, then try again.')
+    this.name = 'RenderStalledError'
+  }
+}
+
+/**
+ * A stall guard: `promise` rejects with `RenderStalledError` (and `onStall` runs, to abort the renderer) when `touch()` has not been called
+ * for `ms`. Call `touch()` on every frame of progress and `stop()` when the render has settled.
+ */
+export function createStallGuard(ms: number, onStall: () => void): { promise: Promise<never>, touch: () => void, stop: () => void } {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let fire: (error: Error) => void = () => {}
+  const promise = new Promise<never>((_, reject) => { fire = reject })
+  // Nobody may be racing yet when it fires (or after the render ended): never leave an unhandled rejection behind.
+  promise.catch(() => {})
+  const arm = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      onStall()
+      fire(new RenderStalledError())
+    }, ms)
+  }
+  arm()
+  return { promise, touch: arm, stop: () => clearTimeout(timer) }
+}
+
 /** Cancel the in-flight export, if any. Returns true when one was running. */
 export function cancelActiveExport(): boolean {
   if (!activeController) return false
@@ -625,8 +657,16 @@ async function exportPersonalizedVideoPrepared(
 
   // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
   const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
+  // No frame progress for RENDER_STALL_MS: abort the renderer (releases it) and fail with a plain message instead of waiting forever.
+  let stalled = false
+  let lastProgress = -1
+  const stallGuard = createStallGuard(RENDER_STALL_MS, () => {
+    stalled = true
+    controller.abort()
+  })
   try {
-    const result = await withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
+    // The race sits INSIDE the wrappers, so the canvas patch and the worker-URL cleanup unwind even if the renderer never settles.
+    const result = await withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => Promise.race([stallGuard.promise, renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -651,10 +691,17 @@ async function exportPersonalizedVideoPrepared(
       licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
+        const clamped = clampProgress(progress.progress)
+        // Only a frame that moved the bar forward counts as progress.
+        if (clamped > lastProgress) {
+          lastProgress = clamped
+          stallGuard.touch()
+        }
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
-        onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
+        onProgress?.(clamped * (withLibrary ? 0.7 : 1))
       },
-    })))
+    })])))
+    stallGuard.stop()
     const blob = await result.getBlob()
     if (withLibrary) {
       // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
@@ -682,6 +729,10 @@ async function exportPersonalizedVideoPrepared(
       warning: plan.warning,
     }
   } catch (error) {
+    // The stall guard aborts the controller itself, so check it first: a stall is a failure, not a person's cancel.
+    if (stalled || error instanceof RenderStalledError) {
+      return { ok: false, reason: 'render-failed', error: new RenderStalledError().message }
+    }
     if (controller.signal.aborted) {
       return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     }
@@ -691,6 +742,7 @@ async function exportPersonalizedVideoPrepared(
       error: friendlyRenderError(error),
     }
   } finally {
+    stallGuard.stop()
     if (signal) signal.removeEventListener('abort', forwardAbort)
     if (activeController === controller) activeController = null
   }
@@ -704,6 +756,19 @@ export function friendlyRenderError(error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   if (/^(failed to fetch|load failed|networkerror)/i.test(message.trim())) {
     return "We couldn't read this video in your browser. Try a different demo or upload your own."
+  }
+  // The browser could not decode the video or picture (damaged file, or a format it does not support).
+  if (/unsupported or unrecognizable format|unsupportedinputformat|no video track found|could not be decoded|failed to recognize format/i.test(message)) {
+    return "Your browser can't read this video. The file may be damaged or in a format it doesn't support. Choose a different video (an MP4 works best) and try again."
+  }
+  // The renderer gave up waiting for the video to load.
+  if (/delayrender|timeout|timed out/i.test(message)) {
+    return 'The video took too long to load, so the render was stopped. Check your connection or choose a different video, then try again.'
+  }
+  // A long technical message (stack trace, file paths) is no use to the person; keep the details in the console.
+  if (message.length > 240 || /\n\s*at\s/.test(message)) {
+    console.error('[export] render failed:', error)
+    return 'The video could not be rendered in this browser. Try again, or choose a different video.'
   }
   return message || 'The in-browser render failed.'
 }
