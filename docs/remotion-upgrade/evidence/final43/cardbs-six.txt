@@ -1,0 +1,12 @@
+16:9 before(pc=off sa=off tt=old): WORST f60 0.71
+16:9 after: WORST f21 0.64
+9:16 before(pc=off sa=off tt=old): WORST f21 0.62
+9:16 after: WORST f60 0.55
+1:1 before(pc=off sa=off tt=old): WORST f60 1.33
+1:1 after: WORST f60 1.26
+4:5 before(pc=off sa=off tt=old): WORST f60 1.33
+4:5 after: WORST f60 1.29
+4:3 before(pc=off sa=off tt=old): WORST f60 1.13
+4:3 after: WORST f30 1.09
+21:9 before(pc=off sa=off tt=old): WORST f60 0.68
+21:9 after: WORST f21 0.59

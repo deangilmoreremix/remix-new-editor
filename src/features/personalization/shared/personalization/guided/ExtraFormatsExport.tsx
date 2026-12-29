@@ -8,7 +8,7 @@ import { getExportPrefs, resolveExportOptions } from '../exportPrefs'
 import { C, chipStyle, hintStyle, labelStyle, secondaryButtonStyle } from './tokens'
 
 /**
- * "Also export other shapes": renders the approved preview again in 9:16, 1:1, 4:5 or 16:9 and saves each file as
+ * "Also export other shapes": renders the approved preview again in 9:16, 1:1, 4:5, 16:9, 4:3 or 21:9 and saves each file as
  * it finishes. Free: the same in-browser render as the main button, one shape at a time, nothing uploaded.
  */
 export function ExtraFormatsExport({ inputProps, disabled, onRunningChange }: {

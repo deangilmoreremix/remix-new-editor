@@ -11,6 +11,7 @@ import type { PreviewInputProps } from '../../../../src/features/personalization
 
 export type Spec = {
   id: string
+  headline?: string
   aspect?: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'
   fps?: number            // converted from 30 with convertFrameRate (what the Export settings do)
   seconds?: number        // clip length at 30 fps before the conversion
@@ -24,7 +25,7 @@ export type Spec = {
 }
 
 function build(c: Spec): PreviewInputProps {
-  const brand = { businessName: 'Smith & Sons Plumbing', headline: 'Same-day repairs you can trust', offer: '20% off this week', cta: 'Book online today', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '' } as PreviewInputProps['brand']
+  const brand = { businessName: 'Smith & Sons Plumbing', headline: (c.headline ?? "Same-day repairs you can trust"), offer: '20% off this week', cta: 'Book online today', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '' } as PreviewInputProps['brand']
   let settings = createDefaultPreviewSettings({ aspectRatio: c.aspect ?? '16:9', showEndCard: false })
   settings = applyLayoutPreset(settings, 'business-introduction' as never, { businessName: brand.businessName, headline: brand.headline, offer: brand.offer, cta: brand.cta, tagline: brand.tagline } as never)
   if (c.layerPatch) settings = { ...settings, layers: settings.layers.map((l) => ({ ...l, ...(c.layerPatch![l.kind] ?? {}) })) }

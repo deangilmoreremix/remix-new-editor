@@ -62,6 +62,8 @@
 
 import React from "react";
 import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+// slice final52: one unit per grapheme cluster (emoji / ZWJ / combining marks are not split)
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export type BubblePopTextProps = {
   /** Upstream literal: "HELLO". */
@@ -129,7 +131,7 @@ export const BubblePopText: React.FC<BubblePopTextProps> = ({
         gap,
       }}
     >
-      {text.split("").map((char, i) => {
+      {splitGraphemes(text).map((char, i) => {
         const delay = i * 5;
         const scale = spring({
           frame: frame - delay,

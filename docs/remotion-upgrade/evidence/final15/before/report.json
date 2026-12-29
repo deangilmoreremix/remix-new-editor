@@ -1,0 +1,74 @@
+[
+ {
+  "id": "cap-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-ar-latin",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-he",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-en-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-ar-karaoke",
+  "frame": 60,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-ar-karaoke2",
+  "frame": 100,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-he-karaoke",
+  "frame": 80,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-ar-box",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-ar-outline",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cta-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cta-he",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cta-ar-outline",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ }
+]

@@ -1,0 +1,131 @@
+{
+ "OPTS": {
+  "tag": "shapes",
+  "res": "720p",
+  "mode": "shapes",
+  "shapes": [
+   "9:16",
+   "1:1",
+   "4:5",
+   "4:3",
+   "21:9"
+  ]
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6187,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 790,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\nLogos 1\nPhotos 3\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1060,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32690,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 841,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5845,
+   "detail": {}
+  },
+  {
+   "step": "S1 choose export options in the real UI",
+   "ok": true,
+   "ms": 705,
+   "detail": {
+    "res": "720p",
+    "sizeNote": "File size in pixels: 1280 × 720.",
+    "formatMsg": [],
+    "formats": [
+     "auto",
+     "mp4",
+     "webm",
+     "gif",
+     "webp"
+    ],
+    "aspectOptions": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:5",
+     "4:3",
+     "21:9"
+    ]
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 455,
+   "detail": {}
+  },
+  {
+   "step": "S2 extra shapes",
+   "ok": true,
+   "ms": 54435,
+   "detail": {
+    "note": "5 files saved to your downloads."
+   }
+  }
+ ],
+ "downloads": [
+  "personalized-my7p2ymg-9x16.mp4",
+  "personalized-my7p2ymg-1x1.mp4",
+  "personalized-my7p2ymg-4x5.mp4",
+  "personalized-my7p2ymg-4x3.mp4",
+  "personalized-my7p2ymg-21x9.mp4"
+ ],
+ "dlFiles": [
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/shapes-0-personalized-my7p2ymg-9x16.mp4",
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/shapes-1-personalized-my7p2ymg-1x1.mp4",
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/shapes-2-personalized-my7p2ymg-4x5.mp4",
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/shapes-3-personalized-my7p2ymg-4x3.mp4",
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/shapes-4-personalized-my7p2ymg-21x9.mp4"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "api": 9
+ }
+}

@@ -1,0 +1,35 @@
+PASS he-br-plain          export-vs-preview hot=0
+PASS he-br-word           export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br-uword          export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br-uchar          export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br2-plain         export-vs-preview hot=0
+PASS he-br2-word          export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br2-uword         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br2-uchar         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br3-plain         export-vs-preview hot=0
+PASS he-br3-word          export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br3-uword         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br3-uchar         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br4-plain         export-vs-preview hot=0
+FAIL he-br4-word          export-vs-preview hot=1415  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br4-uword         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS he-br4-uchar         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-lat-plain        export-vs-preview hot=0
+PASS mix-lat-word         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-lat-uword        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-lat-uchar        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-rli-plain        export-vs-preview hot=0
+PASS iso-rli-word         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-rli-uword        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-rli-uchar        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS emb-wrap-plain       export-vs-preview hot=0
+PASS emb-wrap-word        export-vs-preview hot=0  vs-plain-preview hot=46 glyphs-off=0
+PASS emb-wrap-uword       export-vs-preview hot=0  vs-plain-preview hot=47 glyphs-off=0
+PASS emb-wrap-uchar       export-vs-preview hot=0  vs-plain-preview hot=49 glyphs-off=0
+PASS mix-he-wrap-plain    export-vs-preview hot=0
+PASS mix-he-wrap-word     export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-wrap-uword    export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-wrap-uchar    export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS st-br                export-vs-preview hot=0
+PASS st-ar-br             export-vs-preview hot=0
+failures 1

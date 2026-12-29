@@ -1,0 +1,55 @@
+{
+ "rows": [
+  {
+   "id": "rui:neon-flicker-text",
+   "kind": "rui",
+   "exportMs": 166244,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 33118,
+     "previewPx": 32979,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.379,
+     "unionMad": 2.35,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 0.8667,
+     "exportPx": 33755,
+     "previewPx": 33585,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.979,
+     "unionMad": 2.41,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 2.41,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "effectiveStatus": "PASS",
+   "strictStatus": "PASS"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

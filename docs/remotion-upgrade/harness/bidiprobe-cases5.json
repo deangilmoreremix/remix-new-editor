@@ -1,0 +1,190 @@
+[
+{
+"text": "Save ‮(20%) today now‬ ok (c)",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "Save ‭(20%) today‬ now",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "خدمات ‭(b) [x] خدمات‬ (d) خدمات",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "خدمات ‮(خدمات) [x] 12-34‬ (d) خدمات",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "שלום עולם ‭(abc) שלום עולם [x]‬ (d) שלום עולם",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "שלום עולם ‮(שלום עולם) 123-45 [x] a<b‬ (d) שלום עולם",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "שלום עולם ‮No. 1,234.5 (2) 20% ‬today שלום עולם",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "שלום עולם ‭1,234.5 שלום עולם 20%‬ שלום עולם",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "a ‮b ‪(c d)‬ e f‬ g",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "שלום עולם ‮(a) [b] שלום עולם unterminated",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "‭שלום עולם (x) שלום עולם‬ tail שלום עולם",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "‮one two three‬ four five",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "خدمات ‮1 + 2 = 3 (x) خدمات‬ خدمات",
+"modes": [
+"words",
+"rowwords",
+"rowunits",
+"studio"
+]
+},
+{
+"text": "Save big ‮(20%) today only (really) for every one of our loyal customers ‬now (c)",
+"wrap": 300,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "خدمات ‭(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d) خدمات",
+"wrap": 320,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "خدمات ‮(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d)",
+"wrap": 320,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "שלום עולם ‭x (שלום) 1,234.5 ‫(עולם)‬ [y] abc def ghi‬ שלום עולם שלום עולם שלום עולם (d)",
+"wrap": 330,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "שלום עולם ‮(שלום) 123-45 [x] a<b שלום עולם (d) שלום עולם שלום עולם 20%‬ שלום עולם (e)",
+"wrap": 330,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "שלום עולם ‭שלום עולם (a) שלום עולם 12.5 שלום עולם (b) שלום עולם שלום עולם שלום עולם",
+"wrap": 300,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "‭שלום עולם (a) שלום עולם 12 שלום עולם (b) שלום עולם שלום עולם (c) שלום עולם unterminated words here",
+"wrap": 300,
+"modes": [
+"words",
+"rowwords",
+"rowunits"
+]
+},
+{
+"text": "שלום עולם (x) שלום עולם tail שלום עולם",
+"modes": [
+"rowunits",
+"rowwords"
+],
+"_note": "control: no override, Hebrew per-character spans"
+}
+]

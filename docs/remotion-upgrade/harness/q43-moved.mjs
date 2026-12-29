@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const [id, aspect, frame, flag] = process.argv.slice(2)
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const page = await browser.newPage({ viewport: { width: 2800, height: 1300 } })
+await page.goto(`http://localhost:${process.env.PORT}/`, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.__ready === true)
+if (flag === 'stagetext') await page.evaluate(() => window.__stageText('all'))
+await page.evaluate((c) => window.__cmpInfo(c), { id, aspect })
+await page.evaluate((c) => window.__cmpMount(c), { id, aspect, frame: +frame })
+const cap = await page.evaluate((c) => window.__cmpCapture(c), { id, aspect, frame: +frame })
+console.log('capture ok', cap.ok)
+console.log(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[data-export-local-snap],[data-export-box-snap]')].map((e) => [e.tagName, e.getAttribute('data-export-local-snap') ? 'text' : 'box', e.style.top, e.textContent.slice(0, 20)])).catch((e) => String(e)), null, 0))
+await browser.close()

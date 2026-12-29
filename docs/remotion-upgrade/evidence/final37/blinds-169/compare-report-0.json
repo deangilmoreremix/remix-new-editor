@@ -1,0 +1,72 @@
+[
+ {
+  "id": "rve-blinds-transition",
+  "aspect": "16:9",
+  "frames": 150,
+  "rows": [
+   {
+    "frame": 40,
+    "diffPx": 11549,
+    "diffPct": 0.56,
+    "previewBright": 1453736,
+    "exportBright": 1455491
+   },
+   {
+    "frame": 44,
+    "diffPx": 11595,
+    "diffPct": 0.56,
+    "previewBright": 1424864,
+    "exportBright": 1426327
+   },
+   {
+    "frame": 46,
+    "diffPx": 15679,
+    "diffPct": 0.76,
+    "previewBright": 1422379,
+    "exportBright": 1421556
+   },
+   {
+    "frame": 48,
+    "diffPx": 24394,
+    "diffPct": 1.18,
+    "previewBright": 1429826,
+    "exportBright": 1427425
+   },
+   {
+    "frame": 50,
+    "diffPx": 22566,
+    "diffPct": 1.09,
+    "previewBright": 1450411,
+    "exportBright": 1448515
+   },
+   {
+    "frame": 52,
+    "diffPx": 19479,
+    "diffPct": 0.94,
+    "previewBright": 1477294,
+    "exportBright": 1475194
+   },
+   {
+    "frame": 54,
+    "diffPx": 10956,
+    "diffPct": 0.53,
+    "previewBright": 1510124,
+    "exportBright": 1508466
+   },
+   {
+    "frame": 56,
+    "diffPx": 4851,
+    "diffPct": 0.23,
+    "previewBright": 1547186,
+    "exportBright": 1545441
+   },
+   {
+    "frame": 60,
+    "diffPx": 0,
+    "diffPct": 0,
+    "previewBright": 1618716,
+    "exportBright": 1617957
+   }
+  ]
+ }
+]

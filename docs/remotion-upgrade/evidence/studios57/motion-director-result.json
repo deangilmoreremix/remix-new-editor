@@ -1,0 +1,156 @@
+{
+ "studio": "motion-director",
+ "steps": [
+  {
+   "step": "open modal from studio entry",
+   "ok": true,
+   "ms": 10629,
+   "d": {
+    "title": "Personalize this demo"
+   }
+  },
+  {
+   "step": "Advanced Editing",
+   "ok": false,
+   "error": "locator.click: Timeout 150000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /advanced editing/i })\u001b[22m\n"
+  },
+  {
+   "step": "Client: find-my-brand (stubbed, long business name)",
+   "ok": true,
+   "ms": 5337
+  },
+  {
+   "step": "Assets tab",
+   "ok": true,
+   "ms": 1112
+  },
+  {
+   "step": "Create > source video upload",
+   "ok": true,
+   "ms": 7047
+  },
+  {
+   "step": "Overlays editor + long name headline fit",
+   "ok": true,
+   "ms": 5262,
+   "d": {
+    "frame": {
+     "w": 617.3,
+     "h": 347.2
+    },
+    "texts": [
+     "Your video@278.4-339",
+     "The International Association of Certifi@13.2-564.2",
+     "Air Conditioning Contractors of Greater @13.2-551.1",
+     "Headline — add your text@13.2-131.8"
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "select Headline -> typography controls",
+   "ok": true,
+   "ms": 1903,
+   "d": {
+    "weightOptions": 8
+   }
+  },
+  {
+   "step": "Shapes panel: add bar-chart, badge",
+   "ok": true,
+   "ms": 3672,
+   "d": {
+    "mask": 1
+   }
+  },
+  {
+   "step": "Layout quality panel",
+   "ok": true,
+   "ms": 156,
+   "d": {
+    "hasApplyAll": 1
+   }
+  },
+  {
+   "step": "Simple Mode -> Step 3/4",
+   "ok": false,
+   "error": "locator.click: Timeout 150000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /simple mode/i })\u001b[22m\n"
+  },
+  {
+   "step": "Step 4 export settings",
+   "ok": true,
+   "ms": 737,
+   "d": {
+    "formats": [
+     "export-format-auto",
+     "export-format-mp4",
+     "export-format-webm",
+     "export-format-gif",
+     "export-format-webp"
+    ],
+    "transparent": 1,
+    "extra": []
+   }
+  }
+ ],
+ "seen": {
+  "shape-chart": 2,
+  "shape-badge-controls": 1,
+  "shape-mask-target": 1,
+  "shape-mask-guide": 0,
+  "text-typography": 1,
+  "text-paragraph": 0,
+  "typography-reset": 1,
+  "layout-quality-panel": 0,
+  "layout-quality-bar": 0,
+  "layout-quality-fix-all": 0,
+  "layout-quality-apply-safe": 0,
+  "export-settings": 1,
+  "export-transparent": 1,
+  "extra-formats": 0,
+  "extra-format-9x16": 0,
+  "export-gif-note": 0,
+  "export-gif-unavailable": 0,
+  "export-format-webm": 1,
+  "export-format-gif": 1,
+  "export-format-webp": 1,
+  "fit-text": 1,
+  "personalization-root": 0,
+  "typo-weight": 1,
+  "typo-italic": 1,
+  "typo-paragraph-spacing": 1,
+  "match-widths": 1,
+  "shape-chart-controls": 1,
+  "shapes-panel": 1,
+  "layout-quality-toggle": 0,
+  "pz-export-all-shapes": 0,
+  "extra-format-4x3": 0,
+  "extra-format-21x9": 0,
+  "shape-add-bar-chart": 1,
+  "shape-add-badge": 1,
+  "shape-add-line-chart": 1,
+  "shape-add-donut-chart": 1
+ },
+ "notes": [],
+ "mockedMuapiLocalFixtureReplies": [
+  "POST {\"endpoint\":\"account/balance\",\"params\":{},\"generationType\":\"list\",\"studioType\":\"image\"}"
+ ],
+ "net": {
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "GET /api/personalization/project?list=true&sourceId=motion-studio-brand",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "external": [
+   "GET https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+   "GET https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap"
+  ],
+  "pageErrors": []
+ }
+}

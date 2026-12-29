@@ -74,3 +74,23 @@ export function clampOffsetToFrame(offsetPx: number, nominalTop: number, boxHeig
   if (maxTop < minTop) return offsetPx
   return Math.min(maxTop, Math.max(minTop, nominalTop + offsetPx)) - nominalTop
 }
+
+/**
+ * Where the shared layout starts each wrapped line of a caption, as character offsets into the words joined by single spaces (the offset of a line's first letter), or null when the
+ * lines do not map onto that text. A text in a script without spaces (Japanese, Chinese, Thai, Korean) is drawn with these breaks instead of the browser's: the browser breaks
+ * between any two syllables or ideographs, and the exporter draws a word the browser split over two lines as one block on top of itself (final43: Korean and Japanese
+ * captions overlapped in 9:16 and 1:1).
+ */
+export function captionLineStarts(words: readonly string[], lines: readonly string[]): number[] | null {
+  const joined = words.join(' ')
+  const starts: number[] = []
+  let at = 0
+  for (const line of lines) {
+    if (!line) return null
+    const i = joined.indexOf(line, at)
+    if (i < 0 || joined.slice(at, i).trim() !== '') return null
+    starts.push(i)
+    at = i + line.length
+  }
+  return at >= joined.trimEnd().length ? starts.slice(1) : null
+}

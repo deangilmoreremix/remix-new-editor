@@ -1,0 +1,80 @@
+[
+ {
+  "aspect": "16:9",
+  "size": "1920x1080",
+  "export_box": [
+   102,
+   436,
+   1817,
+   615
+  ],
+  "preview_box": [
+   102,
+   436,
+   1817,
+   615
+  ],
+  "export_area": 205314,
+  "preview_area": 248506,
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "diff_with": 3.756,
+  "diff_control_no_bg": 14.41
+ },
+ {
+  "aspect": "9:16",
+  "size": "1080x1920",
+  "export_box": [
+   64,
+   796,
+   1015,
+   1457
+  ],
+  "preview_box": [
+   64,
+   795,
+   1014,
+   1457
+  ],
+  "export_area": 353812,
+  "preview_area": 431080,
+  "box_delta_px": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "diff_with": 5.227,
+  "diff_control_no_bg": 24.451
+ },
+ {
+  "aspect": "1:1",
+  "size": "1080x1080",
+  "export_box": [
+   84,
+   436,
+   994,
+   767
+  ],
+  "preview_box": [
+   84,
+   436,
+   994,
+   767
+  ],
+  "export_area": 187760,
+  "preview_area": 232510,
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "diff_with": 5.176,
+  "diff_control_no_bg": 23.117
+ }
+]

@@ -10,6 +10,8 @@ import { OverlayEditor } from '../../../src/features/personalization/shared/pers
 import { defaultShape } from '../../../src/features/personalization/shared/personalization/preview/shapes'
 import { defaultLottieClip } from '../../../src/features/personalization/shared/personalization/preview/lottie'
 import { evaluateLayoutQuality, buildPlacementInput, collidingLayerIds } from '../../../src/features/personalization/shared/personalization/preview/placement'
+import { useLayoutQuality } from '../../../src/features/personalization/shared/personalization/guided/useLayoutQuality'
+import { LayoutQualityPanel } from '../../../src/features/personalization/shared/personalization/guided/LayoutQualityPanel'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
 const w = window as unknown as Record<string, unknown>
@@ -39,7 +41,9 @@ function Probe({ live }: { live: boolean }): React.JSX.Element {
   w.__quality = () => evaluateLayoutQuality(buildPlacementInput({ settings: ctx.previewSettings, brand: BRAND }))
   w.__colliding = () => [...collidingLayerIds(buildPlacementInput({ settings: ctx.previewSettings, brand: BRAND }))]
   const input: PreviewInputProps = { videoUrl: null, posterUrl: POSTER, isImageSource: true, audioUrl: null, settings, brand: BRAND }
-  return <OverlayEditor inputProps={input} liveStage={live} showOptionPanels showReviewPanels={false} advancedTypography />
+  const quality = useLayoutQuality(input)
+  const showQuality = new URLSearchParams(location.search).get('quality') === '1'
+  return <><OverlayEditor inputProps={input} liveStage={live} showOptionPanels showReviewPanels={false} advancedTypography />{showQuality ? <div style={{ marginTop: 12 }}><LayoutQualityPanel quality={quality} layers={settings.layers} /></div> : null}</>
 }
 
 const live = new URLSearchParams(location.search).get('live') === '1'

@@ -1,0 +1,118 @@
+{
+ "studio": "landing",
+ "steps": [
+  {
+   "step": "open modal from studio entry",
+   "ok": true,
+   "ms": 84268,
+   "d": {
+    "title": "Personalize this demo"
+   }
+  },
+  {
+   "step": "Advanced Editing",
+   "ok": true,
+   "ms": 1663
+  },
+  {
+   "step": "Client: find-my-brand (stubbed, long business name)",
+   "ok": false,
+   "error": "locator.fill: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#find-my-brand-url, [data-testid=find-my-brand-url]').first()\u001b[22m\n"
+  },
+  {
+   "step": "Assets tab",
+   "ok": false,
+   "error": "locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#pz-tab-assets, [data-testid=pz-tab-assets]').first()\u001b[22m\n"
+  },
+  {
+   "step": "Overlays editor + long name headline fit",
+   "ok": false,
+   "error": "locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#pz-tab-create, [data-testid=pz-tab-create]').first()\u001b[22m\n"
+  },
+  {
+   "step": "select Headline -> typography controls",
+   "ok": false,
+   "error": "locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[aria-label=\"Move Headline\"]').first()\u001b[22m\n"
+  },
+  {
+   "step": "Shapes panel: add bar-chart, badge",
+   "ok": false,
+   "error": "locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=shapes-toggle-panel]').first()\u001b[22m\n"
+  },
+  {
+   "step": "Layout quality panel",
+   "ok": true,
+   "ms": 118,
+   "d": {
+    "hasApplyAll": 0
+   }
+  },
+  {
+   "step": "Simple Mode -> Step 3/4",
+   "ok": false,
+   "error": "locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /simple mode/i })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-pressed=\"false\" data-pt-id=\"advanced\" class=\"pt-pick group w-full h-full text-left rounded-xl border border-white/10 bg-white/5 overflow-hidden hover:border-cyan-400/50 transition-colors focus:outline-none focus-visible:r"
+  },
+  {
+   "step": "Step 4 export settings",
+   "ok": false,
+   "error": "locator.scrollIntoViewIfNeeded: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=export-settings]').first()\u001b[22m\n"
+  }
+ ],
+ "seen": {
+  "shape-chart": 0,
+  "shape-badge-controls": 0,
+  "shape-mask-target": 0,
+  "shape-mask-guide": 0,
+  "text-typography": 0,
+  "text-paragraph": 0,
+  "typography-reset": 0,
+  "layout-quality-panel": 0,
+  "layout-quality-bar": 0,
+  "layout-quality-fix-all": 0,
+  "layout-quality-apply-safe": 0,
+  "export-settings": 0,
+  "export-transparent": 0,
+  "extra-formats": 0,
+  "extra-format-9x16": 0,
+  "export-gif-note": 0,
+  "export-gif-unavailable": 0,
+  "export-format-webm": 0,
+  "export-format-gif": 0,
+  "export-format-webp": 0,
+  "fit-text": 0,
+  "personalization-root": 0,
+  "typo-weight": 0,
+  "typo-italic": 0,
+  "typo-paragraph-spacing": 0,
+  "match-widths": 0,
+  "shape-chart-controls": 0,
+  "shapes-panel": 0,
+  "layout-quality-toggle": 0,
+  "pz-export-all-shapes": 0,
+  "extra-format-4x3": 0,
+  "extra-format-21x9": 0,
+  "shape-add-bar-chart": 0,
+  "shape-add-badge": 0,
+  "shape-add-line-chart": 0,
+  "shape-add-donut-chart": 0
+ },
+ "notes": [
+  "landing demo personalize buttons found: 40"
+ ],
+ "mockedMuapiLocalFixtureReplies": [],
+ "net": {
+  "api": [
+   "GET /api/personalization/business-profiles"
+  ],
+  "ai": [],
+  "external": [
+   "GET https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+   "GET https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap",
+   "GET https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/clips/video-studio.mp4",
+   "GET https://media.beatapi.io/prompt-gallery/seedance-2-5/i-made-this-full-video-in-5-minutes-100-automated-857085/poster-8abcc1dff835a5a5.jpg",
+   "GET https://media.beatapi.io/prompt-gallery/seedance-2-5/created-on-with-seedance-2-5-606682/poster-cd615b1aeb3b5800.jpg",
+   "GET https://media.beatapi.io/prompt-gallery/seedance-2-5/honestly-it-feels-like-a-random-clip-from-a-real-900148/poster-50828e4231d43d0a.jpg"
+  ],
+  "pageErrors": []
+ }
+}

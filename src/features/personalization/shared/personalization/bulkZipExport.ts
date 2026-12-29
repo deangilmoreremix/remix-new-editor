@@ -12,6 +12,7 @@
  * repo that has this file. A batch with zero completed videos produces no archive: the manifest and reports are still
  * returned, so "0 of 100" is never presented as a deliverable.
  */
+import { asciiFileStem, hasNonAscii } from './downloadFileName'
 import { readCell, neutralizeFormula, type FieldTarget } from './bulkVideoFactory'
 import { readBlobBytes, sha256Hex, type BatchItemRecord, type BatchRecord, type BatchStore } from './bulkBatchStore'
 
@@ -222,7 +223,9 @@ export interface UsageReport {
   note: string
 }
 
-const slug = (s: string) => s.normalize('NFKD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_-]+/g, '-').slice(0, 40) || 'video'
+// ZIP entry names are UTF-8 (flag 0x0800) and never go through `a.download`, so letters of any script stay (Arabic, CJK); accents are folded as before.
+// ASCII input gives the same name as before. (Names handed to `a.download` are ASCII: `namePrefix` below goes through `asciiFileStem`.)
+const slug = (s: string) => s.normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().toLowerCase().replace(/[\s_-]+/g, '-').slice(0, 40) || 'video'
 
 export function fileNameFor(item: Pick<BatchItemRecord, 'rowIndex' | 'label' | 'output'>): string {
   const ext = item.output?.extension || 'mp4'
@@ -319,7 +322,9 @@ const json = (v: unknown) => JSON.stringify(v, null, 2) + '\n'
 export async function exportBatch(store: BatchStore, batch: BatchRecord, opts: ExportOptions = {}): Promise<BatchExport> {
   const generatedAt = opts.generatedAt ?? new Date()
   const capBytes = opts.capBytes ?? 500 * 1024 * 1024
-  const prefix = opts.namePrefix ?? `batch-${slug(batch.batchId)}`
+  // the archive name is what `a.download` receives: ASCII only (Chromium saves a non-ASCII download name as "download")
+  const rawPrefix = opts.namePrefix ?? `batch-${slug(batch.batchId)}`
+  const prefix = hasNonAscii(rawPrefix) ? asciiFileStem(rawPrefix, { fallback: 'batch' }) : rawPrefix
   const unreadable: string[] = []
 
   // Read every completed file, verify it against the saved hash, and give it its archive name.

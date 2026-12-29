@@ -1,0 +1,22 @@
+lengths (s): {'mix': 12.0, 'music': 12.0, 'voice': 12.0}
+music: content lag export vs expected (ms): +0.00
+voice: content lag export vs expected (ms): +0.00
+music only (fade in/out, loop): windows 572, dB error mean -0.05 max|.| 3.80 at t=0.04s, rms 0.31
+music only, gain >= 10 % of plateau: windows 562, dB error mean -0.05 max|.| 1.56 at t=0.15s, rms 0.19
+voice only (fade in/out): windows 248, dB error mean -0.53 max|.| 116.23 at t=3.00s, rms 7.40
+voice only, gain >= 10 %: windows 242, dB error mean -0.09 max|.| 4.11 at t=3.04s, rms 0.42
+music in mix (duck + fades): windows 572, dB error mean -0.03 max|.| 3.80 at t=0.04s, rms 0.35
+duck depth plateau 3.3-8.7 s: -10.41 dB (expected -10.46); recovery 10.0-10.4 s ratio dB: +0.00
+duck attack mid-crossing: 2.862 s (expected 2.857 s); release mid-crossing: 9.301 s (expected 9.300 s?)
+music best time shift of expected fade curve: +14 ms (rms dB err 0.13)
+loop seam 4 s: max |export-expected| 0.0434 (signal peak 0.338), export max step 0.1766, expected max step 0.1736
+loop seam 8 s: max |export-expected| 0.1794 (signal peak 0.338), export max step 0.1864, expected max step 0.1736
+music-only total waveform error: rms 0.0158 vs ref rms 0.17481 SNR dB 20.9
+voice-only total waveform error: SNR dB 26.1
+music window 0.2-2 s: best sample shift 0 (0.00 ms)
+music window 2.2-3.8 s: best sample shift 0 (0.00 ms)
+music window 4.2-5.8 s: best sample shift 0 (0.00 ms)
+music window 6.2-7.8 s: best sample shift 0 (0.00 ms)
+music window 8.2-9.8 s: best sample shift 0 (0.00 ms)
+music window 10.2-11.8 s: best sample shift 0 (0.00 ms)
+non-seam 20 ms windows max |export-expected|: min 0.032 max 0.090 (AAC + per-frame gain steps)

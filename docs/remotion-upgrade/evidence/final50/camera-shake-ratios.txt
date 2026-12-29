@@ -1,0 +1,20 @@
+16:9 spaceoff
+camera-shake                       38:0.93 42:0.96 50:0.83 60:0.79 74:0.89 moves=0
+16:9 spaceon
+camera-shake                       38:0.32 42:0.32 50:0.27 60:0.29 74:0.89 moves=4
+9:16 spaceoff
+camera-shake                       38:0.88 42:0.98 50:0.83 60:0.54 74:0.32 moves=0
+9:16 spaceon
+camera-shake                       38:0.55 42:0.69 50:0.53 60:0.20 74:0.32 moves=4
+1:1 spaceoff
+camera-shake                       38:0.86 42:0.82 50:0.83 60:0.96 74:0.56 moves=0
+1:1 spaceon
+camera-shake                       38:0.28 42:0.30 50:0.31 60:0.36 74:0.56 moves=4
+4:5 spaceoff
+camera-shake                       38:0.69 42:0.65 50:0.67 60:0.77 74:0.45 moves=0
+4:5 spaceon
+camera-shake                       38:0.22 42:0.24 50:0.25 60:0.29 74:0.45 moves=4
+4:3 spaceoff
+camera-shake                       38:0.78 42:0.84 50:0.82 60:0.93 74:0.56 moves=0
+4:3 spaceon
+camera-shake                       38:0.25 42:0.29 50:0.22 60:0.27 74:0.56 moves=4

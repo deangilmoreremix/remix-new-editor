@@ -19,3 +19,24 @@ describe('buildPreviewInput business fields', () => {
     expect(build({ businessName: 'Acme   Roofing ' }).brand.businessName).toBe('Acme Roofing')
   })
 })
+
+describe('buildPreviewInput image sources', () => {
+  const imageSource = { mediaType: 'image', sourceMedia: '/media/photo.jpg', poster: '/media/photo.jpg' }
+  const run = (source: unknown, previewVideo: unknown = null) =>
+    buildPreviewInput({ source: source as never, previewSettings: createDefaultPreviewSettings(), previewVideo: previewVideo as never, clientForm: { businessName: 'Acme' } as never, assets: {} as never })
+  it('never feeds a still picture to the video player: it is drawn through its poster', () => {
+    const input = run(imageSource)
+    expect(input.videoUrl).toBeNull()
+    expect(input.isImageSource).toBe(true)
+    expect(input.posterUrl).toBe('/media/photo.jpg')
+  })
+  it('Step 2 auto-selecting the still as the preview video does not turn it into footage', () => {
+    expect(run(imageSource, { url: '/media/photo.jpg', kind: 'source' }).videoUrl).toBeNull()
+  })
+  it('a video made from the picture (recast) still plays', () => {
+    expect(run(imageSource, { url: '/media/made.mp4' }).videoUrl).toBe('/media/made.mp4')
+  })
+  it('a video source keeps its footage', () => {
+    expect(run({ mediaType: 'video', sourceMedia: '/media/clip.mp4' }).videoUrl).toBe('/media/clip.mp4')
+  })
+})

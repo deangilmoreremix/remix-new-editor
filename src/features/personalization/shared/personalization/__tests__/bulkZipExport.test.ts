@@ -144,6 +144,18 @@ describe('exportBatch', () => {
     expect(fileNameFor({ rowIndex: 4, label: 'Café & Bar / Ünï', output: null })).toBe('row-005-cafe-bar-uni.mp4')
     expect(fileNameFor({ rowIndex: 0, label: '???', output: null })).toBe('row-001-video.mp4')
   })
+  it('a ZIP entry keeps the letters of a non-Latin name (UTF-8 entry names), so two such names are not both "video"', () => {
+    expect(fileNameFor({ rowIndex: 0, label: 'سباكة النور', output: null })).toBe('row-001-سباكة-النور.mp4')
+    expect(fileNameFor({ rowIndex: 1, label: '北京烤鸭店', output: null })).toBe('row-002-北京烤鸭店.mp4')
+  })
+  it('the archive name (what a.download receives) is ASCII even when the prefix is not', async () => {
+    const { store, batch } = await seed(1, [0])
+    const out = await exportBatch(store, batch, { namePrefix: 'مطعم الأصالة' })
+    expect(out.archives[0].name).toMatch(/^[\x20-\x7e]+\.zip$/)
+    expect(out.archives[0].name).toMatch(/^batch-[0-9a-z]{6}\.zip$/)
+    const plain = await exportBatch(store, batch, { namePrefix: 'Cafe-Bar' })
+    expect(plain.archives[0].name).toBe('Cafe-Bar.zip')
+  })
 })
 
 describe('describeMp4', () => {

@@ -1,0 +1,7 @@
+9:16 old: WORST f21 1.5% fallbacks=[]
+9:16 blink: WORST f60 0.52% fallbacks=[]
+4:3 old: WORST f60 2.01% fallbacks=[]
+4:3 blink: WORST f60 0.82% fallbacks=[]
+21:9 old: WORST f60 1.67% fallbacks=[]
+21:9 blink: WORST f21 0.46% fallbacks=[]
+16:9 old 1.65 -> blink 0.45; 1:1 old 2.18 -> blink 0.97; 4:5 old 1.70 -> blink 0.79 (worst frame %, q33-masonry-tile, layer scale 0.8, frames 12,21,30,60)

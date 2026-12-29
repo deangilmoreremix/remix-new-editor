@@ -5,6 +5,7 @@
 // upstream src: src/components/social-reel/SocialReel.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
 // Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
+// EDITED (slice final54): the avatar monogram is the first GRAPHEME (`firstGrapheme`, Intl.Segmenter), not `charAt(0)` (a UTF-16 unit, which cut an emoji or a combined letter in two). Re-pinned on purpose.
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -18,7 +19,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { sizedRadial } from "../../designs/webExportCompat/compat";
+import { premultipliedGradient, sizedRadial } from "../../designs/webExportCompat/compat";
+import { firstGrapheme } from "../../../preview/textUnits";
 
 /**
  * Social Reel — generic short-form social video player promo
@@ -246,10 +248,11 @@ const ActionRail: React.FC<{ accent: string; likeCount: string; frame: number }>
 };
 
 // ─── Top bar: avatar + handle + follow chip (generic) ─────────
-const TopBar: React.FC<{ brandName: string; handle: string; accent: string }> = ({
+const TopBar: React.FC<{ brandName: string; handle: string; accent: string; exportGradient?: boolean }> = ({
   brandName,
   handle,
   accent,
+  exportGradient,
 }) => (
   <div
     style={{
@@ -268,7 +271,8 @@ const TopBar: React.FC<{ brandName: string; handle: string; accent: string }> = 
         width: 56,
         height: 56,
         borderRadius: 28,
-        background: `linear-gradient(135deg, ${accent}, #ffffff22)`,
+        // ADDED (export only): the renderer interpolates straight RGBA, a browser premultiplied: the fade to #ffffff22 is resampled (washed-out avatar otherwise).
+        background: exportGradient ? premultipliedGradient(`linear-gradient(135deg, ${accent}, #ffffff22)`) : `linear-gradient(135deg, ${accent}, #ffffff22)`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -279,7 +283,7 @@ const TopBar: React.FC<{ brandName: string; handle: string; accent: string }> = 
         border: "2px solid rgba(255,255,255,0.4)",
       }}
     >
-      {brandName.charAt(0).toUpperCase()}
+      {firstGrapheme(brandName).toUpperCase()}
     </div>
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span style={{ fontSize: 22, fontWeight: 700, color: "#fff", fontFamily: SANS }}>
@@ -397,7 +401,7 @@ const PlayerBody: React.FC<SocialReelProps> = (p) => {
       />
       )}
 
-      <TopBar brandName={p.brandName} handle={p.handle} accent={p.accentColor} />
+      <TopBar brandName={p.brandName} handle={p.handle} accent={p.accentColor} exportGradient={p.exportRadials} />
       <ActionRail accent={p.accentColor} likeCount={p.likeCount} frame={frame} />
       <BottomChrome caption={p.caption} accent={p.accentColor} progress={progress} />
 

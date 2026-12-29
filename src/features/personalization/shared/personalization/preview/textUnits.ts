@@ -59,6 +59,16 @@ function fallbackGraphemes(text: string): string[] {
   return out
 }
 
+/** The first grapheme cluster of `text` (a monogram that never cuts an emoji or a letter with its marks), '' when empty. */
+export function firstGrapheme(text: string): string {
+  return splitGraphemes(text)[0] ?? ''
+}
+
+/** At most `max` grapheme clusters of `text` (never cuts a cluster apart). */
+export function takeGraphemes(text: string, max: number): string {
+  return splitGraphemes(text).slice(0, Math.max(0, max)).join('')
+}
+
 /** Grapheme clusters of `text`; `join(splitGraphemes(t)) === t` always. */
 export function splitGraphemes(text: string): string[] {
   if (!text) return []

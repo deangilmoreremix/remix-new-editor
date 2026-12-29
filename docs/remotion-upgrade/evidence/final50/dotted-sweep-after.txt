@@ -1,0 +1,2 @@
+[400,260,30,6] N dom 104 cv 104 diffpx 5 maxdot 0.02
+TOTAL 2358 mean 33 worst 168

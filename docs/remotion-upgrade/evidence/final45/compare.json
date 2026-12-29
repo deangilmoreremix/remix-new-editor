@@ -1,0 +1,140 @@
+[
+ {
+  "id": "grid-16x9",
+  "size": [
+   1920,
+   1080
+  ],
+  "still": {
+   "compared_at": [
+    1920,
+    1080
+   ],
+   "mean_abs": 1.677,
+   "pct_px_over_40": 0.411
+  },
+  "preview": {
+   "compared_at": [
+    960,
+    540
+   ],
+   "mean_abs": 1.782,
+   "pct_px_over_40": 0.197
+  }
+ },
+ {
+  "id": "grid-1x1",
+  "size": [
+   1080,
+   1080
+  ],
+  "still": {
+   "compared_at": [
+    1080,
+    1080
+   ],
+   "mean_abs": 1.818,
+   "pct_px_over_40": 0.731
+  },
+  "preview": {
+   "compared_at": [
+    960,
+    960
+   ],
+   "mean_abs": 1.969,
+   "pct_px_over_40": 0.627
+  }
+ },
+ {
+  "id": "grid-9x16",
+  "size": [
+   1080,
+   1920
+  ],
+  "still": {
+   "compared_at": [
+    1080,
+    1920
+   ],
+   "mean_abs": 1.589,
+   "pct_px_over_40": 0.591
+  },
+  "preview": {
+   "compared_at": [
+    960,
+    1707
+   ],
+   "mean_abs": 2.079,
+   "pct_px_over_40": 1.231
+  }
+ },
+ {
+  "id": "motion-16x9",
+  "size": [
+   1920,
+   1080
+  ],
+  "still": {
+   "compared_at": [
+    1920,
+    1080
+   ],
+   "mean_abs": 1.31,
+   "pct_px_over_40": 0.207
+  },
+  "preview": {
+   "compared_at": [
+    960,
+    540
+   ],
+   "mean_abs": 1.362,
+   "pct_px_over_40": 0.078
+  }
+ },
+ {
+  "id": "motion-1x1",
+  "size": [
+   1080,
+   1080
+  ],
+  "still": {
+   "compared_at": [
+    1080,
+    1080
+   ],
+   "mean_abs": 1.223,
+   "pct_px_over_40": 0.2
+  },
+  "preview": {
+   "compared_at": [
+    960,
+    960
+   ],
+   "mean_abs": 1.299,
+   "pct_px_over_40": 0.201
+  }
+ },
+ {
+  "id": "motion-9x16",
+  "size": [
+   1080,
+   1920
+  ],
+  "still": {
+   "compared_at": [
+    1080,
+    1920
+   ],
+   "mean_abs": 1.175,
+   "pct_px_over_40": 0.296
+  },
+  "preview": {
+   "compared_at": [
+    960,
+    1707
+   ],
+   "mean_abs": 1.332,
+   "pct_px_over_40": 0.449
+  }
+ }
+]

@@ -16,6 +16,8 @@
 // external/relative imports beyond react + remotion.
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, Easing } from "remotion";
+// slice final52: one unit per grapheme cluster (emoji / ZWJ / combining marks are not split)
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 150;
@@ -105,7 +107,7 @@ const WaveWord: React.FC<{
     extrapolateRight: "clamp",
   });
 
-  const chars = text.split("");
+  const chars = splitGraphemes(text);
 
   return (
     <span

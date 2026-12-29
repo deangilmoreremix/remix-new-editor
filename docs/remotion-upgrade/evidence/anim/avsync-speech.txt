@@ -1,0 +1,8 @@
+source speech-src.mp4 (control) frames 267
+ audio on/off s: [(0.655, 'on'), (1.12, 'off'), (1.32, 'on'), (2.45, 'off'), (2.685, 'on'), (3.875, 'off'), (4.27, 'on'), (5.64, 'off'), (6.06, 'on'), (8.035, 'off')]
+ video on/off s: [(0.633, 'on'), (1.133, 'off'), (1.3, 'on'), (2.467, 'off'), (2.667, 'on'), (3.3, 'off'), (3.433, 'on'), (3.867, 'off'), (4.267, 'on'), (5.633, 'off'), (6.033, 'on'), (8.033, 'off')]
+ nearest-edge video-minus-audio offsets (ms): [-22, 13, -20, 17, -18, -8, -3, -7, -27, -2] max abs 27
+export speech-1080.mp4 frames 267
+ audio on/off s: [(0.655, 'on'), (1.12, 'off'), (1.32, 'on'), (2.45, 'off'), (2.685, 'on'), (3.875, 'off'), (4.27, 'on'), (5.635, 'off'), (6.06, 'on'), (8.035, 'off')]
+ video on/off s: [(0.633, 'on'), (1.133, 'off'), (1.3, 'on'), (2.467, 'off'), (2.667, 'on'), (3.3, 'off'), (3.433, 'on'), (3.867, 'off'), (4.267, 'on'), (5.633, 'off'), (6.033, 'on'), (8.033, 'off')]
+ nearest-edge video-minus-audio offsets (ms): [-22, 13, -20, 17, -18, -8, -3, -2, -27, -2] max abs 27

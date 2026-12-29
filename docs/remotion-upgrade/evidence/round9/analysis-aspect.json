@@ -1,0 +1,68 @@
+{
+ "1x1-1080p": {
+  "size": "1080x1080",
+  "frames": 90,
+  "videoSec": 3.0,
+  "audioSec": 3.008,
+  "fps": "30/1",
+  "decodeErrors": "none",
+  "bytes": 367026,
+  "madVsStill_f20": 1.14,
+  "madVsStill_f80": 1.41
+ },
+ "1x1-720p": {
+  "size": "720x720",
+  "frames": 90,
+  "videoSec": 3.0,
+  "audioSec": 3.008,
+  "fps": "30/1",
+  "decodeErrors": "none",
+  "bytes": 225227,
+  "madVsStill_f20": 1.86,
+  "madVsStill_f80": 1.65
+ },
+ "4x5-1080p": {
+  "size": "1080x1350",
+  "frames": 90,
+  "videoSec": 3.0,
+  "audioSec": 3.008,
+  "fps": "30/1",
+  "decodeErrors": "none",
+  "bytes": 443455,
+  "madVsStill_f20": 1.24,
+  "madVsStill_f80": 1.4
+ },
+ "4x5-720p": {
+  "size": "720x900",
+  "frames": 90,
+  "videoSec": 3.0,
+  "audioSec": 3.008,
+  "fps": "30/1",
+  "decodeErrors": "none",
+  "bytes": 262050,
+  "madVsStill_f20": 1.92,
+  "madVsStill_f80": 1.83
+ },
+ "9x16-1080p": {
+  "size": "1080x1920",
+  "frames": 90,
+  "videoSec": 3.0,
+  "audioSec": 3.008,
+  "fps": "30/1",
+  "decodeErrors": "none",
+  "bytes": 601598,
+  "madVsStill_f20": 1.33,
+  "madVsStill_f80": 1.39
+ },
+ "9x16-720p": {
+  "size": "720x1280",
+  "frames": 90,
+  "videoSec": 3.0,
+  "audioSec": 3.008,
+  "fps": "30/1",
+  "decodeErrors": "none",
+  "bytes": 343236,
+  "madVsStill_f20": 1.76,
+  "madVsStill_f80": 1.69
+ }
+}

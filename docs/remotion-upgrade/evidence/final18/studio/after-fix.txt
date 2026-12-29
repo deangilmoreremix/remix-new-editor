@@ -1,0 +1,6 @@
+PASS ar-latin           whole MAD=0.252 region MAD=0.72 hot px=0
+PASS ar                 whole MAD=0.249 region MAD=0.79 hot px=0
+PASS en-brackets        whole MAD=0.492 region MAD=1.31 hot px=0
+PASS ar-latin-f60       whole MAD=0.254 region MAD=0.73 hot px=0
+PASS ar-latin-big       whole MAD=0.252 region MAD=0.72 hot px=0
+failures 0

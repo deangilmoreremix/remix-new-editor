@@ -1,0 +1,201 @@
+{
+ "results": [
+  {
+   "name": "the quality panel shows a 0-100 score",
+   "pass": true,
+   "detail": {
+    "score": 78
+   }
+  },
+  {
+   "name": "every issue shows a severity and an explanation",
+   "pass": true,
+   "detail": [
+    [
+     "missing-media",
+     "adjust",
+     true,
+     false
+    ],
+    [
+     "subject-unknown",
+     "review",
+     true,
+     false
+    ],
+    [
+     "contrast-unverified",
+     "review",
+     true,
+     false
+    ],
+    [
+     "baked-in-unknown",
+     "review",
+     true,
+     false
+    ],
+    [
+     "rights-unverified",
+     "review",
+     true,
+     false
+    ],
+    [
+     "text-contrast-bright",
+     "review",
+     true,
+     true
+    ],
+    [
+     "text-contrast-bright",
+     "review",
+     true,
+     true
+    ]
+   ]
+  },
+  {
+   "name": "a fixable issue (text-contrast-bright: stronger soft band) is listed with its own Apply correction button",
+   "pass": true,
+   "detail": [
+    [
+     "missing-media",
+     false
+    ],
+    [
+     "subject-unknown",
+     false
+    ],
+    [
+     "contrast-unverified",
+     false
+    ],
+    [
+     "baked-in-unknown",
+     false
+    ],
+    [
+     "rights-unverified",
+     false
+    ],
+    [
+     "text-contrast-bright",
+     true
+    ],
+    [
+     "text-contrast-bright",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "\"Apply all safe corrections\" is offered",
+   "pass": true
+  },
+  {
+   "name": "Apply all changed layers",
+   "pass": true,
+   "detail": {
+    "moved": [
+     "businessName",
+     "headline"
+    ]
+   }
+  },
+  {
+   "name": "a REVIEW of the automatic changes is shown",
+   "pass": true,
+   "detail": [
+    "Business name: soft dark band behind the text made weaker",
+    "Headline: soft dark band behind the text made weaker"
+   ]
+  },
+  {
+   "name": "score after Apply all is not lower than before",
+   "pass": true,
+   "detail": {
+    "before": 78,
+    "after": 78
+   }
+  },
+  {
+   "name": "\"Undo these changes\" restores the layers exactly",
+   "pass": true,
+   "detail": {
+    "moved": [
+     "businessName",
+     "headline"
+    ]
+   }
+  },
+  {
+   "name": "the score is back after undo",
+   "pass": true,
+   "detail": {
+    "s0": 78,
+    "s2": 78
+   }
+  },
+  {
+   "name": "the review closes after undo",
+   "pass": true
+  }
+ ],
+ "issues": [
+  {
+   "code": "missing-media",
+   "severity": "adjust",
+   "text": "ADJUST / Logo has no image, so it will not appear in the video. Add one or hide the layer. / The layer has no usable image. Suggested fix: Add an image or hide the layer. / Logo · 0:00.0–0:03.5 s / SHOW",
+   "explanation": true,
+   "apply": false
+  },
+  {
+   "code": "subject-unknown",
+   "severity": "review",
+   "text": "REVIEW / The subject area of the footage is not marked, so text and images cannot be checked against it. Mark where the subject is. / This could not be fully checked automatically. Suggested fix: Look at the preview and ",
+   "explanation": true,
+   "apply": false
+  },
+  {
+   "code": "contrast-unverified",
+   "severity": "review",
+   "text": "REVIEW / Text readability could not be measured on this footage. Check it in the preview. / This could not be fully checked automatically. Suggested fix: Look at the preview and decide.",
+   "explanation": true,
+   "apply": false
+  },
+  {
+   "code": "baked-in-unknown",
+   "severity": "review",
+   "text": "REVIEW / Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remove them — check the preview. / This could not be fully checked automatically. Suggested fix: Look at the pre",
+   "explanation": true,
+   "apply": false
+  },
+  {
+   "code": "rights-unverified",
+   "severity": "review",
+   "text": "REVIEW / No licence or ownership record exists for this clip, so commercial use is not verified. / This could not be fully checked automatically. Suggested fix: Look at the preview and decide.",
+   "explanation": true,
+   "apply": false
+  },
+  {
+   "code": "text-contrast-bright",
+   "severity": "review",
+   "text": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). / On bright footage this colour may be hard to read. Suggested fix: Add a stronger soft band behind the text. ",
+   "explanation": true,
+   "apply": true
+  },
+  {
+   "code": "text-contrast-bright",
+   "severity": "review",
+   "text": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). / On bright footage this colour may be hard to read. Suggested fix: Add a stronger soft band behind the text. ",
+   "explanation": true,
+   "apply": true
+  }
+ ],
+ "scores": {
+  "s0": 78,
+  "s1": 78
+ },
+ "errors": []
+}

@@ -1,0 +1,36 @@
+alignment {"voiceover pip onset in recording (s)": 4.840000000000001, "implied video t=0 in recording (s)": 1.8400000000000007, "pip onset in export (s)": 2.994, "export offset vs 3.000 (ms)": -5.999999999999783}
+music first audible >0.01 amp (s after video t=0) {"live": -0.08000000000000074, "export": 0.06599999999999978, "expected (gain*0.5>0.01)": 0.06666666666666667}
+music amplitude vs expected (0.1 s windows, full scale 0.4) {"live": {"max_abs_err": 0.18663580751368153, "mean_abs_err": 0.025750904821175393, "rmse": 0.0423223924499296, "windows": 98}, "export": {"max_abs_err": 0.021140392480276382, "mean_abs_err": 0.0030830611049825693, "rmse": 0.005561030470213152, "windows": 98}, "live vs export": {"max_abs_err": 0.1868293485169525, "mean_abs_err": 0.02793929287435812, "rmse": 0.044753756287530665, "windows": 98}}
+voiceover 400 Hz amplitude vs expected (3.2-5.8 s) {"live": {"max_abs_err": 0.19737267579709136, "mean_abs_err": 0.078339771361091, "rmse": 0.08842385581127085, "windows": 26}, "export": {"max_abs_err": 0.1111016521152084, "mean_abs_err": 0.06897031289736553, "rmse": 0.07778010488870683, "windows": 26}, "live vs export": {"max_abs_err": 0.18981812262260084, "mean_abs_err": 0.046202211136875046, "rmse": 0.058251674583962486, "windows": 26}}
+live music: 5 largest errors (t s, expected, live) [[3.05, 0.12, 0.307], [2.95, 0.167, 0.307], [2.65, 0.4, 0.307], [1.75, 0.4, 0.314], [7.75, 0.4, 0.314]]
+dropouts (start s, length s) while music should be audible {"live": [], "export": []}
+correlation music live/export/expected {"live~expected": 0.9459927040009811, "export~expected": 0.9990663310071118}
+loop tone switches (s, window edge; expected 2, 4, 6, 8) {"live": [1.7, 3.7, 5.7, 7.7], "export": [0.1, 2.0, 4.0, 6.0, 8.0]}
+fade-in 10%->90% of 0.4 (s) {"live": [0.05, 1.2500000000000002], "export": [0.25000000000000006, 1.4500000000000004], "expected (linear 0->1.5 s)": [0.15, 1.35]}
+fade-out 90%->10% of 0.4 (s) {"live": [8.550000000000002, 9.750000000000002], "export": [8.750000000000002, 9.950000000000003], "expected (linear 8.5->10 s)": [8.65, 9.85]}
+ducking (expected ducked/pre 0.30, music 0.4 -> 0.12) {"live music 2.0-2.5 s (pre-duck)": 0.39995906214092064, "live music 3.2-5.8 s (ducked)": 0.11801959695963765, "live music 6.8-7.8 s (after release)": 0.39132399086476655, "live depth ducked/pre": 0.2950791921750604, "live recovery post/pre": 0.9784101122001541, "export music 2.0-2.5 s (pre-duck)": 0.3997722636922848, "export music 3.2-5.8 s (ducked)": 0.12003694262039424, "export music 6.8-7.8 s (after release)": 0.39988356356410243, "export depth ducked/pre": 0.30026330869414647, "export recovery post/pre": 1.0002784081886764}
+duck ramp times (s): music <=0.2 (mid ramp down 2.7-3.0), >=0.2 (mid ramp up 6.0-6.6) {"live": [3.1500000000000004, 6.050000000000001], "export": [2.95, 6.250000000000001], "expected": [2.85, 6.3]}
+voiceover fade-out (0.3 s before 6.0 s): live/export amp at 5.5 / 5.9 {"live": [0.27730168031793573, 1.6033461908182412e-05], "export": [0.26972866162230363, 0.128324820690134], "expected": [0.275, 0.09166666666666667]}
+silence checks {"live rms before the click (first 1.0 s)": 0.0, "live tail after 10.5 s video": 0.0}
+gain envelope timing: shift that best matches the product gain curve {"live": {"best clock shift (s)": -0.14, "rmse at best shift": 0.0327995485914763}, "export": {"best clock shift (s)": 0.02, "rmse at best shift": 0.0012294033873766952}}
+t    exp_m  live_m exp_m  | exp_v  live_v exp_v
+ 0.25 0.067 0.112 0.061 | 0.000 0.000 0.000
+ 0.75 0.200 0.250 0.194 | 0.000 0.000 0.000
+ 1.25 0.333 0.379 0.327 | 0.000 0.000 0.000
+ 1.75 0.400 0.314 0.400 | 0.000 0.000 0.000
+ 2.25 0.400 0.400 0.400 | 0.000 0.000 0.000
+ 2.75 0.353 0.307 0.374 | 0.000 0.000 0.000
+ 3.25 0.120 0.120 0.120 | 0.275 0.317 0.258
+ 3.75 0.120 0.094 0.120 | 0.275 0.317 0.258
+ 4.25 0.120 0.120 0.120 | 0.275 0.317 0.258
+ 4.75 0.120 0.120 0.120 | 0.275 0.317 0.258
+ 5.25 0.120 0.120 0.120 | 0.275 0.317 0.258
+ 5.75 0.120 0.094 0.120 | 0.218 0.020 0.210
+ 6.25 0.237 0.317 0.226 | 0.000 0.000 0.000
+ 6.75 0.400 0.400 0.400 | 0.000 0.000 0.000
+ 7.25 0.400 0.400 0.400 | 0.000 0.000 0.000
+ 7.75 0.400 0.314 0.400 | 0.000 0.000 0.000
+ 8.25 0.400 0.400 0.400 | 0.000 0.000 0.000
+ 8.75 0.333 0.290 0.339 | 0.000 0.000 0.000
+ 9.25 0.200 0.157 0.206 | 0.000 0.000 0.000
+ 9.75 0.067 0.001 0.073 | 0.000 0.000 0.000

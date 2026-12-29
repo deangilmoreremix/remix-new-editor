@@ -1,0 +1,57 @@
+PASS mix-he-plain         export-vs-preview hot=0
+PASS mix-he-word          export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-uword         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-uchar         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-wrap-plain    export-vs-preview hot=0
+PASS mix-he-wrap-word     export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-wrap-uword    export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-he-wrap-uchar    export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-ar-plain         export-vs-preview hot=0
+PASS mix-ar-word          export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-ar-uword         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-ar-uchar         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-lat-plain        export-vs-preview hot=0
+PASS mix-lat-word         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-lat-uword        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS mix-lat-uchar        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS emb-rle-plain        export-vs-preview hot=0
+PASS emb-rle-word         export-vs-preview hot=0  vs-plain-preview hot=22 glyphs-off=0
+PASS emb-rle-uword        export-vs-preview hot=0  vs-plain-preview hot=22 glyphs-off=0
+PASS emb-rle-uchar        export-vs-preview hot=0  vs-plain-preview hot=21 glyphs-off=0
+PASS emb-lre-ar-plain     export-vs-preview hot=0
+PASS emb-lre-ar-word      export-vs-preview hot=0  vs-plain-preview hot=119 glyphs-off=0
+PASS emb-lre-ar-uword     export-vs-preview hot=0  vs-plain-preview hot=119 glyphs-off=0
+PASS emb-lre-ar-uchar     export-vs-preview hot=0  vs-plain-preview hot=119 glyphs-off=0
+PASS iso-rli-plain        export-vs-preview hot=0
+PASS iso-rli-word         export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-rli-uword        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-rli-uchar        export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-lri-ar-plain     export-vs-preview hot=0
+PASS iso-lri-ar-word      export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-lri-ar-uword     export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-lri-ar-uchar     export-vs-preview hot=0  vs-plain-preview hot=0 glyphs-off=0
+PASS iso-fsi-he-plain     export-vs-preview hot=0
+PASS iso-fsi-he-word      export-vs-preview hot=0  vs-plain-preview hot=188 glyphs-off=0
+PASS iso-fsi-he-uword     export-vs-preview hot=0  vs-plain-preview hot=186 glyphs-off=0
+PASS iso-fsi-he-uchar     export-vs-preview hot=0  vs-plain-preview hot=186 glyphs-off=0
+PASS emb-wrap-plain       export-vs-preview hot=0
+PASS emb-wrap-word        export-vs-preview hot=0  vs-plain-preview hot=46 glyphs-off=0
+PASS emb-wrap-uword       export-vs-preview hot=0  vs-plain-preview hot=47 glyphs-off=0
+PASS emb-wrap-uchar       export-vs-preview hot=0  vs-plain-preview hot=49 glyphs-off=0
+PASS emb-nest-plain       export-vs-preview hot=0
+PASS emb-nest-word        export-vs-preview hot=0  vs-plain-preview hot=77 glyphs-off=0
+PASS emb-nest-uword       export-vs-preview hot=0  vs-plain-preview hot=77 glyphs-off=0
+PASS emb-nest-uchar       export-vs-preview hot=0  vs-plain-preview hot=77 glyphs-off=0
+PASS cap-mix-he           export-vs-preview hot=0
+PASS studio-mix-he        export-vs-preview hot=0
+PASS cap-mix-ar           export-vs-preview hot=0
+PASS studio-mix-ar        export-vs-preview hot=0
+PASS cap-emb-rle          export-vs-preview hot=0
+PASS studio-emb-rle       export-vs-preview hot=0
+PASS cap-emb-lre-ar       export-vs-preview hot=0
+PASS studio-emb-lre-ar    export-vs-preview hot=0
+PASS cap-iso-rli          export-vs-preview hot=0
+PASS studio-iso-rli       export-vs-preview hot=0
+PASS cap-iso-fsi-he       export-vs-preview hot=0
+PASS studio-iso-fsi-he    export-vs-preview hot=0
+failures 0

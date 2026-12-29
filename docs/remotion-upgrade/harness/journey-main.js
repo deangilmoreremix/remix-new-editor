@@ -5,7 +5,7 @@ import '../../../src/styles/outline-buttons.css'
 // Served by the repo's own vite config (real aliases), e.g. http://127.0.0.1:5313/docs/remotion-upgrade/harness/journey.html
 import { openPersonalization, buildRemixSource } from '../../../src/features/personalization/mount.jsx'
 window.__journeyOpen = (opts = {}) => {
-  openPersonalization({ ...opts, source: buildRemixSource({ studioId: 'personalizer', studioName: 'Personalizer', prompt: 'Brand a local business video' }), access: opts.access || 'authenticated' })
+  openPersonalization({ ...opts, source: buildRemixSource({ studioId: 'personalizer', studioName: 'Personalizer', prompt: 'Brand a local business video', ...(opts.mediaUrl ? { mediaUrl: opts.mediaUrl, mediaType: 'video' } : {}) }), access: opts.access || 'authenticated' })
 }
 window.__ready = true
 // Test seam for the journey scripts: drive the live preview the way its transport controls do (seek / play / pause).

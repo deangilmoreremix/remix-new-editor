@@ -1,0 +1,326 @@
+{
+ "steps": [
+  {
+   "step": "open + steps 1-3, then Advanced > Create > Overlays",
+   "ok": true,
+   "ms": 21081,
+   "detail": {}
+  },
+  {
+   "step": "1 open \"What to personalize\", pick \"Batch branded videos\"",
+   "ok": true,
+   "ms": 1786,
+   "detail": {
+    "panel": 1
+   }
+  },
+  {
+   "step": "2 expand panel: contacts counted, naming pattern, pre-start warning",
+   "ok": true,
+   "ms": 1100,
+   "detail": {
+    "count": "5 saved contacts"
+   }
+  },
+  {
+   "step": "3 start: progress visible, cancel mid-run",
+   "ok": true,
+   "ms": 2061,
+   "detail": {
+    "progressStart": "0",
+    "running": "Running · 0 of 5 done",
+    "afterCancel": "Cancelled · 0 of 5 done · 5 cancelled",
+    "jobs": [
+     {
+      "status": "cancelled",
+      "text": "Acme Plumbing Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "سباكة النور Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "No Phone Bakery Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "Zed Roofing & Gutters Ltd. Cancelled"
+     },
+     {
+      "status": "cancelled",
+      "text": "Müller & Söhne Heizung Cancelled"
+     }
+    ]
+   }
+  },
+  {
+   "step": "4 retry (cancelled/failed jobs re-queued), runs to completion",
+   "ok": true,
+   "ms": 35739,
+   "detail": {
+    "summary": "Finished · 5 of 5 done",
+    "jobs": [
+     {
+      "status": "done",
+      "text": "Acme Plumbing Done Acme-Plumbing-promo.webp · 480 KB · 6.1s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "سباكة النور Done سباكة-النور-promo.webp · 456 KB · 6.7s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "No Phone Bakery Done No-Phone-Bakery-promo.webp · 488 KB · 7.2s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "Zed Roofing & Gutters Ltd. Done Zed-Roofing-Gutters-Ltd-promo.webp · 516 KB · 8s SAVE VIDEO"
+     },
+     {
+      "status": "done",
+      "text": "Müller & Söhne Heizung Done Müller-Söhne-Heizung-promo.webp · 512 KB · 7.4s SAVE VIDEO"
+     }
+    ]
+   }
+  },
+  {
+   "step": "5 download all (naming pattern applied)",
+   "ok": true,
+   "ms": 4059,
+   "detail": {
+    "downloads": [
+     "Acme-Plumbing-promo.webp",
+     "download",
+     "No-Phone-Bakery-promo.webp",
+     "Zed-Roofing-Gutters-Ltd-promo.webp",
+     "download"
+    ]
+   }
+  }
+ ],
+ "downloads": [
+  {
+   "name": "Acme-Plumbing-promo.webp",
+   "path": "../../evidence/final27/webp/batch/dl-0-Acme-Plumbing-promo.webp"
+  },
+  {
+   "name": "download",
+   "path": "../../evidence/final27/webp/batch/dl-1-download"
+  },
+  {
+   "name": "No-Phone-Bakery-promo.webp",
+   "path": "../../evidence/final27/webp/batch/dl-2-No-Phone-Bakery-promo.webp"
+  },
+  {
+   "name": "Zed-Roofing-Gutters-Ltd-promo.webp",
+   "path": "../../evidence/final27/webp/batch/dl-3-Zed-Roofing-Gutters-Ltd-promo.webp"
+  },
+  {
+   "name": "download",
+   "path": "../../evidence/final27/webp/batch/dl-4-download"
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point",
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:5429/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  ],
+  "workarounds": []
+ }
+}
