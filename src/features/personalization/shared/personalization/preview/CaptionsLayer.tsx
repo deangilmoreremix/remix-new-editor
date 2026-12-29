@@ -62,6 +62,13 @@ function useFitFonts(active: boolean): void {
   }, [active])
 }
 
+/**
+ * Captions sit above every overlay layer and its scrim (final52). Text layers stack up to z 6599 (`layerZIndex`) and carry a darkening scrim at their own z, so a
+ * caption at z 900 was darkened by the scrim of a headline above it in the PREVIEW (first Japanese caption line at 74 % white) while the export, which paints in
+ * document order with the captions after the layers, drew it white (68 to 79 hot px). The end card (z 10000) stays on top.
+ */
+export const CAPTION_Z = 9000
+
 /** A word written as its pieces, with a line break wherever the layout starts a new line inside it. */
 function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, draw: (piece: string, before: number) => React.ReactNode): React.ReactNode {
   const chars = [...text]
@@ -84,7 +91,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
   if (captions?.enabled && captions.studio) {
     const viewerStudio = viewerCaptions ? { ...captions.studio, style: patchStudioStyle(captions.studio.style, viewerCaptions) } : captions.studio
-    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={CAPTION_Z} />
     // A viewer's size, colour, box and position go onto a copy of the Studio style, which the Studio then lays out as usual.
     return typeof viewerCaptions?.opacity === 'number' && viewerCaptions.opacity < 1
       ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{studioLine}</AbsoluteFill>
@@ -126,7 +133,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+    <AbsoluteFill style={{ zIndex: CAPTION_Z, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
       <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place }}>
         <div
           data-testid="caption-line"
