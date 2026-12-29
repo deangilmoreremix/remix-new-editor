@@ -328,6 +328,34 @@ export async function setContactPosters(client, pageId, rows, { chunk = 100 } = 
   return { saved, skipped };
 }
 
+/**
+ * Make sure ONE contact row exists on THIS page under this id (the link a campaign already sends is `?c=<id>`), so an approved variant can be stored for it. A row already on this
+ * page is kept as it is (its other fields untouched; only the public name tokens it lacks are added); a row that belongs to a DIFFERENT page is never touched and THROWS, so a
+ * variant can never end up on, or be read from, another page. Only the owner's own client can do this (the table's own row rules). Public name tokens only: never an email or notes.
+ * @returns {Promise<boolean>} true when the row was created, false when it was already there
+ */
+export async function ensureContactRow(client, pageId, contactId, tokens = {}) {
+  if (!PAGE_ID_RE.test(String(pageId || '')) || !CONTACT_ID_RE.test(String(contactId || ''))) throw new Error('That personal link cannot be used.');
+  const fields = {};
+  for (const k of ['firstname', 'lastname', 'company', 'role']) { const v = typeof tokens?.[k] === 'string' ? tokens[k].replace(/\s+/g, ' ').trim().slice(0, 80) : ''; if (v) fields[k] = v; }
+  const T = 'landing_page_contacts';
+  const found = await client.from(T).select('id, page_id, fields').eq('id', contactId).maybeSingle();
+  fail(found.error, 'Could not read the personal link');
+  if (found.data) {
+    if (found.data.page_id !== pageId) throw new Error('That personal link belongs to another page, so nothing was changed.');
+    const have = found.data.fields && typeof found.data.fields === 'object' ? found.data.fields : {};
+    const missing = Object.fromEntries(Object.entries(fields).filter(([k]) => !have[k]));
+    if (Object.keys(missing).length) {
+      const up = await client.from(T).update({ fields: { ...have, ...missing } }).eq('id', contactId).eq('page_id', pageId).select('id');
+      fail(up.error, 'Could not save the personal link');
+    }
+    return false;
+  }
+  const ins = await client.from(T).insert({ id: contactId, page_id: pageId, fields }).select('id');
+  fail(ins.error, 'Could not save the personal link');
+  return true;
+}
+
 export async function listContacts(client, pageId) {
   const { data, error } = await client.from('landing_page_contacts')
     .select('id, fields, external, created_at').eq('page_id', pageId).order('created_at', { ascending: true });

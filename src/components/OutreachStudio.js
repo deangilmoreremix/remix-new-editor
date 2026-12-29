@@ -57,6 +57,7 @@ import { createResearchStore } from '../lib/outreach/research/store.js';
 import { researchRefs } from '../lib/outreach/research/state.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
+import { createPageReviewPanel } from './outreach/PageReviewPanel.js'; // VO-10 slice C: draft personal pages, Publish and sharing
 import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
 import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
 import { cleanTrack } from '../lib/outreach/reframe.js';
@@ -484,6 +485,8 @@ export function OutreachStudio() {
       finally { busy = before; render(); }
     },
   });
+  // Draft personal pages: review, Publish and share (VO-10 slice C). Reads the approvals the Research card keeps; the app never sends anything.
+  const pageReview = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { card }, ownerClient, profileOf: (rec) => research.runner.profileOf(rec), download: downloadText });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
   const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
@@ -3965,6 +3968,7 @@ export function OutreachStudio() {
       wrap.appendChild(renderFollowUp());
       wrap.appendChild(renderPushCard());
       wrap.appendChild(renderLandingCard());
+      wrap.appendChild(pageReview.renderCard());
       wrap.appendChild(renderEmailCard());
       wrap.appendChild(renderAlertsCard());
       if (draft.cta?.live) wrap.appendChild(renderLiveCallsCard());

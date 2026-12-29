@@ -25,6 +25,7 @@ import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; /
 import { normalizeNameClips, spliceNameClips, usableClips, sharedVideoSeconds } from './nameClips.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { cleanSpeechWords } from './speechCoach.js';
+import { emptyPersonalPages, cleanPersonalPages } from './personalPagesState.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
@@ -102,6 +103,8 @@ export function defaultDraft() {
     research: {},
     // A prospect's own Video Page, made from their approved research: { [contact id]: { id, url, link, published, at } } (prospectPage.js). A draft until you publish it.
     prospectPages: {},
+    // Draft personal pages (pageShare.js): the pages made on the campaign's landing page, what was reviewed and ticked, and which personal links are switched off.
+    personalPages: emptyPersonalPages(),
     // Saving research to the account (research/cloudSync.js): this campaign's id there, and the revision each prospect was last saved at.
     syncId: '', syncRevisions: {},
     // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
@@ -182,6 +185,7 @@ export function loadDraft(storage = globalThis.localStorage) {
       nameJoin: saved.nameJoin === 'fade' ? 'fade' : 'cut',
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       prospectPages: cleanProspectPages(saved.prospectPages),
+      personalPages: cleanPersonalPages(saved.personalPages),
       speechWords: cleanSpeechWords(saved.speechWords),
       syncId: /^[A-Za-z0-9_-]{4,64}$/.test(String(saved.syncId || '')) ? String(saved.syncId) : '',
       syncRevisions: cleanSyncRevisions(saved.syncRevisions),

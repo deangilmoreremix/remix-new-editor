@@ -101,8 +101,13 @@ export async function mountVideoPage(container, id, deps = {}) {
   const baseConsent = (deps.consent || consentMode)();
   // The page's own signed-in owner looking at the live page is not a visitor: nothing is recorded (like consent=off). Visitors with no
   // sign-in never make this request.
-  const ownerLooking = baseConsent !== 'off' && !!(await (deps.isOwner || isPageOwner)(page.id));
-  const consent = ownerLooking ? 'off' : baseConsent;
+  // `?preview=1` (a personal link opened from the Outreach review table) is honoured ONLY when the server says the signed-in viewer owns this page; the address alone
+  // never decides it, so a visitor who adds it is counted like any other. A preview records nothing and submits nothing (see onLead).
+  const wantsPreview = !!contactId && params.get('preview') === '1';
+  const isOwnerNow = (baseConsent !== 'off' || wantsPreview) ? !!(await (deps.isOwner || isPageOwner)(page.id)) : false;
+  const previewing = wantsPreview && isOwnerNow;
+  const ownerLooking = baseConsent !== 'off' && isOwnerNow;
+  const consent = ownerLooking || previewing ? 'off' : baseConsent;
   const trackContact = consent === 'full' ? contactId : null;
   const isEmbed = /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '');
   // The per-visit counters (the owner's headline numbers) also go to the stored visit events, once per kind per page load.
@@ -118,7 +123,7 @@ export async function mountVideoPage(container, id, deps = {}) {
   // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
   // and Retarget read (only for pages whose video was linked when the page was made).
   const videoId = pageVideoId(page);
-  const analytics = videoId && !ownerLooking ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
+  const analytics = videoId && !ownerLooking && !previewing ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
   // A/B test of the headline and button text: a stable version per visitor; only the version letter is counted.
   const cfg = sanitizeConfig(page.config);
   const ab = cfg.abTest;
@@ -155,6 +160,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     onFormStart: () => track('form_start'),
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
+      if (previewing) return { error: 'This is a preview: nothing was submitted.', stored: false };
       const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, session: interactionSession, data, kind: meta.kind, ...(typeof meta.hp === 'string' ? { hp: meta.hp } : {}), ...(typeof meta.consent === 'boolean' ? { consent: meta.consent } : {}) });
       // form_submit is counted only after the server stored the lead; the 'lead' event itself is written server-side.
       if (!res?.error && res?.stored) { track('form_submit'); }  // the 'lead' count is written by lead-capture (service role); anon can no longer send it
@@ -198,7 +204,7 @@ export async function mountVideoPage(container, id, deps = {}) {
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, ...(contactVariant ? { poster_url: contactVariant.poster || posterForVariant(page.poster_url, contactVariant) } : {}), config: withPublicQualification(applyPageVariant(cfg, ab, variant)) }, tokens, handlers });
 
   container.replaceChildren(view.root);
   track('view');

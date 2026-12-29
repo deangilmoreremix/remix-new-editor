@@ -461,17 +461,22 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 | --- | --- | --- | --- | --- | --- | --- |
 | A: batch reliability | 694 (A and B together) | `608f9d52dd7480b42406dd443592b1d317655207` (2026-12-28T23:29:25Z) | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 2026-12-28T20:12:53Z | Yes, via 694 |
 | B: approved business variables | 694 (same PR) | `608f9d52dd7480b42406dd443592b1d317655207` | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 2026-12-28T19:45:06Z | Yes, via 694 |
-| C: thumbnails on pages, draft pages review and sharing | none | none | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | **No** |
+| C: thumbnails on pages, draft pages review and sharing | this PR (`feat/vo-10-rne-pages-sharing`) | not merged yet | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | Ported in the PR above (not merged) |
 | D1: Lead Finder follows the OpenStreetMap usage policies | none | none | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | **No** |
 | D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
 
 **Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
 
 **Still to port to RNE (not started; nothing below is in RNE today):**
-- Slice C (OHB 543): each prospect's thumbnail on their page, the draft pages review, sharing, and the Review card.
 - Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
 - Slice D2 (OHB 541): analytics honesty, including the null-versus-0 report, booking click versus booking, the watch-time column and the reconcile helper.
-- The slice B hand-over into personal pages (`approvedProfileFor` / `buildProspectVariant`), which waits on a personal-page variant builder in RNE.
+
+**Ported by the slice C / B hand-over PR (`feat/vo-10-rne-pages-sharing`):**
+- Personal-page variant builder: `src/lib/outreach/prospectVariant.js` (`buildProspectVariant`) and `personalPage.js` (`approvedProfileFor`, `factsStatusOf`, `planPersonalPage`, `createPageMaker`). It reads RNE's existing research records (`rec.approved`, `rec.overrides`, `rec.approved.vars`, the `outreach_research_*` store), so no second store and no new table. Only https / tel / mailto, supported calendar and checkout hosts, one-day researched-price expiry, owner approval required, nothing of another prospect; the sender's own button text wins over the approved call-to-action text.
+- Slice C: the prospect's own thumbnail as the page's video poster (variant key `poster`) and og:image on their personal link only (`variantThumbnail`: https, 2048 or fewer, no credentials or secret query, not .gif; `enhance/publishing.js`, `netlify/edge-functions/page-meta.js`); `?preview=1` honoured only when the page server says the signed-in viewer owns the page, then nothing is recorded or submitted; bulk draft pages with a tick table (`components/outreach/PageReview.js`, `PageReviewPanel.js`, `lib/outreach/pageShare.js`, `personalPagesState.js`, `personalPageHost.js`, `personalPagePublish.js`); Publish revokes every unticked link first and fails closed, with exact counts in its confirm; Update on a live page holds the link until ticked again; CSV, copy links, QR, email text; a test that the code sends nothing.
+- Price on the page: RNE's default design holds a greeting in the hero label, so `applyVariantToPuck` now puts the price on the hero's list of short points ("Price: ...") when the label is taken.
+- Adaptations: RNE has one live campaign page and each personal link is its `?c=` link, so a "draft" is made by switching that prospect's link off first and storing the variant behind it; the status is derived from the research record (RNE has no Review card). Skipped: OHB `thumb/studioBridge`, the bulk-driver glue and page migrations (RNE reuses its tables), and OHB-only docs and e2e scripts.
+- Tests: `outreach/__tests__/personalPageVariant.test.js`, `pageShare.test.js`, `pageReviewPanel.test.js` and `landingPages/__tests__/personalPreview.test.js`.
 
 **Limitations (the same honest list as the VO-10 slice documents):**
 - The evidence is mocked or synthetic only: unit tests and a production build (for RNE), and stand-in or synthetic data in OHB.

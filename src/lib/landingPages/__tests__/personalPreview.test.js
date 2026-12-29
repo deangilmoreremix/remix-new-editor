@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+// VO-10 slice C: `?preview=1` on a personal link is honoured ONLY for the signed-in owner of the page (decided by the page server, never by the address): that visit records
+// nothing and submits nothing. A visitor who adds it gets no bypass and is counted like any other. The prospect's own thumbnail is that link's video poster.
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { mountVideoPage } from '../../../pages/VideoPage.jsx';
+import { defaultConfig } from '../templates.js';
+
+const VIDEO = 'https://x.supabase.co/storage/v1/object/public/uploads/u/clip.mp4';
+const THUMB = 'https://cdn.example/thumbs/ann.jpg';
+const page = { id: 'abc12345', title: 'Launch', video_url: VIDEO, poster_url: 'https://x/p.jpg', config: defaultConfig('sales') };
+const go = (qs) => window.history.replaceState(null, '', `/p/abc12345${qs}`);
+beforeEach(() => { try { sessionStorage.clear(); } catch { /* none */ } });
+
+const mount = async (deps = {}) => {
+  const recordEvent = vi.fn(); const recordInteraction = vi.fn(); const submitLead = vi.fn(async () => ({ stored: true }));
+  const root = document.createElement('div');
+  await mountVideoPage(root, 'abc12345', { fetchPage: async () => page, fetchContactPage: async () => ({ tokens: { firstname: 'Ann' }, variant: { headline: 'Ann, a video for Acme', poster: THUMB } }), recordEvent, recordInteraction, submitLead, noHeat: true, isOwner: async () => false, consent: () => 'full', ...deps });
+  return { root, recordEvent, recordInteraction, submitLead };
+};
+const send = (root) => {
+  const form = root.querySelector('form');
+  form.querySelector('[name=name]').value = 'Ann'; form.querySelector('[name=email]').value = 'a@b.co';
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+};
+const kinds = (fn) => fn.mock.calls.map((c) => c[1]?.kind);
+
+describe('?preview=1', () => {
+  it('a public visitor who adds it gets no bypass: the visit is recorded and a form can be sent', async () => {
+    go('?c=ann12345&preview=1');
+    const isOwner = vi.fn(async () => false);
+    const m = await mount({ isOwner });
+    expect(isOwner).toHaveBeenCalledOnce();
+    expect(kinds(m.recordEvent)).toContain('view');
+    expect(m.recordInteraction.mock.calls.flatMap((c) => c[1].events.map((e) => e.kind))).toContain('view');
+    send(m.root); await new Promise((r) => setTimeout(r, 0));
+    expect(m.submitLead).toHaveBeenCalledOnce();
+  });
+
+  it('the signed-in owner previewing a personal link: nothing is recorded, no visit id is made and a form submit is refused', async () => {
+    go('?c=ann12345&preview=1');
+    const m = await mount({ isOwner: async () => true });
+    expect(m.recordEvent).not.toHaveBeenCalled(); expect(m.recordInteraction).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('vp-s-abc12345') ?? null).toBeNull();
+    send(m.root); await new Promise((r) => setTimeout(r, 0));
+    expect(m.submitLead).not.toHaveBeenCalled();
+  });
+
+  it('is honoured even when the owner has Do Not Track on (still nothing recorded or submitted), and asks the server who the viewer is', async () => {
+    go('?c=ann12345&preview=1');
+    const isOwner = vi.fn(async () => true);
+    const m = await mount({ consent: () => 'off', isOwner });
+    expect(isOwner).toHaveBeenCalledOnce(); expect(m.recordEvent).not.toHaveBeenCalled();
+    send(m.root); await new Promise((r) => setTimeout(r, 0));
+    expect(m.submitLead).not.toHaveBeenCalled();
+  });
+
+  it('only a personal link can be previewed: without ?c= the flag does nothing', async () => {
+    go('?preview=1');
+    const isOwner = vi.fn(async () => false);
+    const m = await mount({ isOwner });
+    expect(kinds(m.recordEvent)).toContain('view');
+  });
+
+  it('the address alone never decides: a visitor whose owner check fails is counted', async () => {
+    go('?c=ann12345&preview=1');
+    const m = await mount({ isOwner: async () => { throw new Error('offline'); } }).catch(() => null);
+    // a failing check must not turn the preview on: either the page still records, or the mount reported the failure; it never silently skips recording
+    if (m) expect(kinds(m.recordEvent)).toContain('view');
+  });
+});
+
+describe('the prospect\u2019s own thumbnail is the video poster of their link', () => {
+  it('shows on the page for that contact, and the page\u2019s own picture otherwise', async () => {
+    go('?c=ann12345');
+    const mine = await mount();
+    const poster = (root) => root.querySelector('video')?.getAttribute('poster') ?? root.querySelector('[poster]')?.getAttribute('poster') ?? '';
+    expect(poster(mine.root)).toBe(THUMB);
+    go('');
+    const other = await mount({ fetchContactPage: undefined, fetchTokens: async () => ({}) });
+    expect(poster(other.root)).toBe('https://x/p.jpg');
+  });
+});
