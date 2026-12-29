@@ -40,13 +40,13 @@ export function rangeFor(id, now = new Date()) {
 export function mapEngagement(data) {
   if (!Array.isArray(data)) return [];
   return data.map((r) => {
-    const mp = m(r.max_progress);
+    const mp = m(r.max_progress); const ws = m(r.watch_seconds);
     return {
       contactId: r.contact_id || null,
       sessions: m(r.sessions), uniqueViewers: m(r.unique_viewers), returningSessions: m(r.returning_sessions),
       plays: m(r.plays), pauses: m(r.pauses), replays: m(r.replays), completes: m(r.completes),
       ctaClicks: m(r.cta_clicks), leads: m(r.leads), thumbnailClicks: m(r.thumbnail_clicks),
-      progress: mp === null ? null : Math.max(0, Math.min(100, Math.round(mp))), watchSeconds: m(r.watch_seconds) === null ? null : Math.max(0, Math.round(n(r.watch_seconds))),
+      progress: mp === null ? null : Math.max(0, Math.min(100, Math.round(mp))), watchSeconds: ws === null ? null : Math.max(0, Math.round(ws)),
       lastSeen: r.last_seen || null,
     };
   });
