@@ -8,13 +8,14 @@ Paths: `T/x` = the studio tour for `x`, `R/x` = `public/guide-reels/x.mp4`, `M`/
 video and image picks in `docs/vsl/broll-muapi.md`. Every tour is cropped so text on screen is
 readable and no key, credit or provider panel shows.
 
-## 0. Hook (0:00-0:30): story, "can you do the rest?"
+## 0. Hook (0:00-0:18): "before you close this page"
 
-VO: "The café owner watched her video twice. Then she wrote back. Love it! Can you do our product photos? A spokesperson for the menu? Something moving for the weekend offer? And can you post it all for us? That's four jobs. Four jobs you can take on, or four jobs you hand to somebody else. Stay with me. One workspace. Twenty-one studios. From idea to published post."
+VO: "Stop! Don't close this page yet! You can make the video. Now what happens when they ask for
+the photos? The voice? The post? Right now, that's five different apps, and a lost evening. Give
+me a few minutes, and I'll show you one workspace that takes an idea all the way to published."
 
-Screen: the café owner from the front-end opening, her reply appearing line by line, then one
-fast finished result behind each request (product shot, talking presenter, moving shot, calendar).
-Cards: "Can you do the rest?" · "21 studios" · "Idea → Published"
+Screen: big full-screen words, then five app windows piling up and collapsing into one workspace.
+Cards: "STOP!" · "The photos? The voice? The post?" · "5 apps. 1 lost evening." · "Idea → Published"
 
 ## 1. You have the first video. Here's the gap. (0:30-2:00)
 

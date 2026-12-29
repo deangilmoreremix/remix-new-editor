@@ -3,16 +3,16 @@ import json,numpy as np,soundfile as sf,subprocess
 from kokoro_onnx import Kokoro
 K='/tmp/claude-0/s/884952915608/scratchpad/kk/'
 k=Kokoro(K+'kokoro-v1.0.onnx',K+'voices-v1.0.bin')
-L=[('a',"The café owner watched her video twice.",.20),
-('b',"Then she wrote back.",.20),
-('c',"Love it! Can you do our product photos?",.20),
-('d',"A spokesperson for the menu?",.20),
-('e',"Something moving for the weekend offer?",.20),
-('f',"And can you post it all for us?",.40),
-('g',"That's four jobs. Four jobs you can take on, or four jobs you hand to somebody else.",.35),
-('h',"Stay with me. One workspace.",.10),
-('i',"Twenty-one studios.",.10),
-('j',"From idea to published post.",.70)]
+L=[('a',"Stop! Don't close this page yet!",.30),
+('b',"You can make the video.",.25),
+('c',"Now what happens when they ask for the photos?",.15),
+('d',"The voice?",.15),
+('e',"The post?",.40),
+('f',"Right now, that's five different apps, and a lost evening.",.45),
+('g',"Give me a few minutes,",.10),
+('h',"and I'll show you one workspace",.10),
+('i',"that takes an idea",.05),
+('j',"all the way to published.",.70)]
 sr=24000; t=0.15; vo=[]; T={}
 for key,text,gap in L:
     s,_=k.create(text,voice='am_michael',speed=1.12,lang='en-us')
@@ -38,8 +38,10 @@ def hit():
     t=np.arange(int(.5*SR))/SR; return np.sin(2*np.pi*(90*t-60*t*t))*np.exp(-t*9)+rng.standard_normal(len(t))*np.exp(-t*60)*.3
 def pop():
     t=np.arange(int(.09*SR))/SR; return np.sin(2*np.pi*1150*t)*np.exp(-t*45)
-for key in 'cdef': put(T[key][0],pop(),.3); put(T[key][0]-.2,whoosh(),.14)
-for key in 'ghj': put(T[key][0]-.2,whoosh(),.16)
-put(T['i'][0],hit(),.35)
+for key in 'bcde': put(T[key][0],pop(),.3); put(T[key][0]-.2,whoosh(),.14)
+put(T['a'][0],hit(),.45)
+for k in range(5): put(T['f'][0]+.3+k*.38,pop(),.35)
+for key in 'gh': put(T[key][0]-.2,whoosh(),.16)
+put(T['h'][0],hit(),.3); put(T['j'][0],hit(),.35)
 mix=v+m+fx; mix/=max(1,np.abs(mix).max()/0.97)
 sf.write('media/mix.wav',mix,SR); print(D,{k:T[k][:2] for k in T if k!='end'})

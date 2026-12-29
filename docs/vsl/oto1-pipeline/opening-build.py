@@ -16,29 +16,34 @@ right='left:1180px;top:0;width:608px;height:1080px;'
 def split(src,a,b,ms=0):
     vid(src,a,b,ms,'left:0;top:0;width:1920px;height:1080px;',(1.15,1.25),extra='filter:blur(34px) brightness(.35);')
     vid(src,a,b,ms,right,(1.0,1.08),extra='box-shadow:0 0 90px #000;')
-# 1 the owner
-split('emma',0,S('c'),0.3)
-div('She watched it<br><em>twice.</em>',0,S('b'),'side')
-asks=[('c','m53','Love it! Can you do our product photos?'),('d','m12','A spokesperson for the menu?'),('e','m18','Something moving for the weekend offer?'),('f','m27','And can you post it all for us?')]
-ends=['d','e','f','g']
-div('<b>Café owner</b>Love your video!',S('b'),S('c'),'note','top:380px;left:140px;','in')
-for k,((key,src,text),end) in enumerate(zip(asks,ends)):
-    a,z=S(key),S(end); vid(src,a,z,0,z=(1.0,1.08)); div('',a,a+0.15,'flash',fx='flash')
-    div(f'<b>Café owner</b>{text}',a,z,'note','top:720px;left:360px;','pop')
-# 2 four jobs
-split('emma',S('g'),S('h'),2.0)
-g0,g1=S('g'),T['g'][1]
-for k,job in enumerate(['Product photos','Spokesperson','Weekend clip','Posting']):
-    div(f'{k+1} · {job}',g0+0.2+k*0.45,S('h'),'job',f'top:{170+k*170}px;','in')
+# 1 stop
+div('',0,S('b'),'black',fx='none')
+div('STOP!',0.05,S('b'),'mid','top:230px;font-size:330px;color:#d9ff3f;')
+div("Don't close this page yet",min(0.8,S('b')-0.5),S('b'),'mid','top:640px;font-size:96px;')
+# 2 you can make the video, then the asks
+vid('m53',S('b'),S('c'),0,z=(1.0,1.1)); div('You can make<br><em>the video.</em>',S('b'),S('c'),'huge')
+for key,end,src,word in [('c','d','m12','The photos?'),('d','e','m18','The voice?'),('e','f','m27','The post?')]:
+    a,z=S(key),S(end); vid(src,a,z,0,z=(1.0,1.1)); div('',a,a+0.15,'flash',fx='flash'); div(f'<em>{word}</em>',a,z,'huge')
+# 3 five apps pile up, then collapse
+f0,g0=S('f'),S('g')
+vid('m23',f0,g0,0,z=(1.0,1.1),extra='filter:brightness(.35);')
+apps=[('Photo app',150,60),('Voice app',960,30),('Video editor',420,220),('Upscaler',1080,290),('Scheduler',620,450)]
+for k,(name,x,y) in enumerate(apps):
+    a=f0+0.3+k*0.38
+    div(f'<i></i><i></i><i></i><p>{name}</p>',a,g0,'win',f'left:{x}px;top:{y}px;')
+    tl.append(f'tl.to("#d{n[0]}",{{x:{960-x-350},y:{540-y-160},scale:0.1,opacity:0,duration:0.3,ease:"power3.in"}},{round(g0-0.3,2)});')
+div('5 apps. 1 lost evening.',f0+2.3,g0-0.3,'huge','top:862px;font-size:80px;')
+# 4 one workspace to published
+vid('m24',g0,S('h'),0,z=(1.0,1.08)); div('Give me<br><em>a few minutes</em>',g0,S('h'),'huge')
 vid('tour',S('h'),S('i'),0,z=(1.0,1.08)); div('One workspace',S('h'),S('i'),'tag')
 i0,i1=S('i'),S('j')
 for k,src in enumerate(['m89','m190','m20']):
     a=round(i0+k*(i1-i0)/3,2); z=round(i0+(k+1)*(i1-i0)/3,2); vid(src,a,z,0.3,z=(1.1,1.0))
-div('<em>21</em> STUDIOS',i0,i1,'huge')
+div('IDEA',i0,i1,'huge')
 vid('m19',S('j'),D,0,z=(1.0,1.08)); div('IDEA →<br><em>PUBLISHED</em>',S('j'),D,'huge')
 for key in [k for k in T if k!='end']:
     a,b,text=T[key]
-    if key in 'cdef': continue
+    if key in 'a': continue
     w=text.split(); ch=[' '.join(w[i:i+4]) for i in range(0,len(w),4)]; tot=sum(map(len,ch)); t=a
     for c in ch:
         e=t+(b-a)*len(c)/tot; div(f'<span>{c}</span>',t,e,'cap',fx='none'); t=e
@@ -53,6 +58,7 @@ em{color:#d9ff3f;font-style:normal}
 .note{width:1200px;background:#fff;color:#22222a;border-radius:26px;padding:28px 40px;font-size:52px;box-shadow:0 14px 40px rgba(0,0,0,.6)}.note b{display:block;font-size:34px;color:#777}
 .stamp{width:760px;text-align:center;font-size:150px;font-weight:900;color:#ff4d3d;border:14px solid #ff4d3d;border-radius:24px;background:rgba(7,7,10,.75)}
 .job{position:absolute;z-index:5;left:100px;width:900px;font-size:76px;font-weight:900;background:rgba(7,7,10,.9);border-left:14px solid #d9ff3f;border-radius:16px;padding:24px 40px}
+.black{position:absolute;z-index:4;left:0;top:0;width:1920px;height:1080px;background:#07070a}.win{position:absolute;z-index:6;width:700px;height:320px;background:#f4f4f6;border-radius:22px;border-top:64px solid #2b2b33;box-shadow:0 30px 70px rgba(0,0,0,.7)}.win i{position:relative;top:-46px;left:22px;float:left;width:26px;height:26px;border-radius:50%;background:#ff5f57;margin-right:12px}.win i:nth-child(2){background:#febc2e}.win i:nth-child(3){background:#28c840}.win p{clear:both;margin:0;padding-top:70px;text-align:center;color:#22222a;font-size:68px;font-weight:900}
 .flash{left:0;top:0;width:1920px;height:1080px;background:#fff;z-index:8}
 .cap{left:0;bottom:40px;width:1920px;text-align:center;font-size:58px;font-weight:800;z-index:9}.cap span{background:rgba(0,0,0,.85);padding:8px 26px;border-radius:10px}'''
 open('index.html','w').write(f'''<!doctype html><html><head><meta charset="utf-8"><style>{css}</style><script src="media/gsap.min.js"></script></head><body>
