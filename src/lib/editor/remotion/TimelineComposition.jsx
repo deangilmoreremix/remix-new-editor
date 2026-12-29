@@ -18,7 +18,7 @@ import {
   AbsoluteFill, Sequence, Img, useCurrentFrame, useVideoConfig, delayRender, continueRender,
 } from 'remotion';
 import { Video, Audio } from '@remotion/media';
-import { Lottie } from '@remotion/lottie';
+import { SafeLottie } from './SafeLottie.jsx';
 import { fitText } from '@remotion/layout-utils';
 import { fade } from '@remotion/transitions/fade';
 import { slide } from '@remotion/transitions/slide';
@@ -253,7 +253,7 @@ function StickerOverlay({ o, durationInFrames, effects }) {
   return (
     <Animated o={o} durationInFrames={durationInFrames}>
       {o.kind === 'lottie'
-        ? (lottieData ? <Lottie animationData={lottieData} loop playbackRate={Number(o.lottieSpeed) > 0 ? Number(o.lottieSpeed) : 1} style={{ width: '100%', height: '100%' }} /> : null)
+        ? (lottieData ? <SafeLottie animationData={lottieData} loop playbackRate={Number(o.lottieSpeed) > 0 ? Number(o.lottieSpeed) : 1} style={{ width: '100%', height: '100%' }} /> : null)
         : <Img src={o.resolvedSrc} effects={effects} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
     </Animated>
   );
@@ -267,7 +267,7 @@ function LowerThird({ o, durationInFrames }) {
   if (!data || !fontsReady) return null;
   return (
     <div style={boxStyle(o, { transform: o.rotation ? `rotate(${o.rotation}deg)` : undefined })}>
-      <Lottie animationData={data} loop={false} playbackRate={30 / fps} style={{ width: '100%', height: '100%' }} />
+      <SafeLottie animationData={data} loop={false} playbackRate={30 / fps} style={{ width: '100%', height: '100%' }} />
     </div>
   );
 }
@@ -350,7 +350,7 @@ function CtaButton({ o }) {
   if (!fontsReady) return null;
   const data = o.lottie || custom;
   if (data) {
-    return <div style={style}><Lottie animationData={data} loop playbackRate={(data.fr || CTA_FPS) / fps} style={{ width: '100%', height: '100%' }} /></div>;
+    return <div style={style}><SafeLottie animationData={data} loop playbackRate={(data.fr || CTA_FPS) / fps} style={{ width: '100%', height: '100%' }} /></div>;
   }
   if (o.animation === 'custom') return null; // still loading / invalid
   const h = (box.height / 100) * H;

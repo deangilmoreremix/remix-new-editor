@@ -71,6 +71,10 @@ describe('validateLottieJson', () => {
     const deep = clone()
     deep.layers[0].shapes[0].it[0].s = { a: 0, k: [1, 1], x: '$bm_rt = [1,1]' }
     expect(refused(deep)).toMatch(/expressions/)
+    // lottie-web joins an array into the same eval().
+    const list = clone()
+    list.layers[0].ks.p = { a: 0, k: [0, 0, 0], x: [['$bm_rt = time * 100;']] }
+    expect(refused(list)).toMatch(/expressions/)
     // A numeric "x" (the easing handle's x) is not an expression.
     expect(validateLottieJson(clone()).ok).toBe(true)
   })
@@ -151,5 +155,15 @@ describe('lottieCompat', () => {
   })
   it('keeps checked features verified', () => {
     expect(ok({ bm: 10, tt: 1, masksProperties: [{ mode: 'a' }], shapes: [{ ty: 'gf', t: 1 }] }).verified).toBe(true)
+  })
+})
+
+describe('a very deeply nested "x" in an imported file', () => {
+  it('is refused with a message, not a stack overflow', () => {
+    const d = clone()
+    d.layers[0].x = 'DEEP'
+    const text = JSON.stringify(d).replace('"DEEP"', '['.repeat(20000) + '1' + ']'.repeat(20000))
+    expect(() => validateLottieJson(text)).not.toThrow()
+    expect(validateLottieJson(text).ok).toBe(false)
   })
 })

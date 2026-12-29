@@ -667,7 +667,7 @@ A Lower Thirds overlay puts a name and title bar over your video. Add it from th
 
 A Lead Generator overlay puts an opt-in form inside the video. Pick one of the form designs in the Add to timeline window (Overlays & forms). Then edit it in its settings panel.
 
-The panel has these parts. Text covers the headline, sub-title, button text and the message after the form is sent. Design is a preview. Styles covers colors and fonts. Fields offers up to five form boxes. Pointer is another part. Integrations takes Facebook Pixel, Google Analytics 4, TikTok Pixel and Google Tag Manager IDs.
+The panel has these parts. Text covers the headline, sub-title, button text and the message after the form is sent. Design is a preview. Styles covers colors and fonts. Fields offers up to five form boxes. Pointer is another part. Integrations takes Facebook Pixel, Google Analytics 4 and TikTok Pixel IDs. Google Tag Manager is not supported, because a container can run any script on the shared site. A Tag Manager ID you saved earlier is ignored.
 
 Start and End set when it appears. A trigger setting lets it show at its place on the timeline, at the end of the video or when the viewer pauses. Leads collected from a published video are listed under Form Leads.
 

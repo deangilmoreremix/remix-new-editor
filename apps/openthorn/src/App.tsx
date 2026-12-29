@@ -10,7 +10,7 @@ import styles from './App.module.css'
 // on the Dashboard. The upstream marketing pages (landing, blog, pricing, FAQ,
 // compare, legal, community) are not routed; every such URL redirects to
 // /dashboard. Route pages stay code-split so the builder/preview stack
-// (esbuild-wasm, jszip, html2canvas, the agent) loads only when needed.
+// (esbuild-wasm, jszip, the agent) loads only when needed.
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ProjectBuilderPage = lazy(() => import('./pages/ProjectBuilderPage'))
 const ProvidersPage = lazy(() => import('./pages/ProvidersPage'))

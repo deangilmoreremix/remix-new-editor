@@ -20,20 +20,23 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { defaultListBuilder, normalizeListBuilder, listBuilderFields } from '../optin/listBuilder.js';
 import { buildOptinForm, buildArrowHint, startPointer, showOptinOverlay, showThanks, ensureFormFont } from '../optin/addonOverlay.js';
 import { renderAddonEditor } from '../optin/addonEditor.js';
+import { sendToIsolatedGa } from './isolatedAnalytics.js';
 import { usePage } from './context.js';
 import { leadKindFor } from '../leadPipeline.js';
 import { watchFormStart } from '../formFunnel.js';
 
 /** Keys that must never be published with a page: delivery targets and any private/internal value. */
 const PRIVATE_KEY = /^(webhook|email|esp|_)/i;
-const PUBLIC_PIXELS = ['fbPixelId', 'gaMeasurementId', 'tiktokPixelId', 'gtmId'];
+const PUBLIC_PIXELS = ['fbPixelId', 'gaMeasurementId', 'tiktokPixelId'];
+/** A Tag Manager id saved before it was retired: dropped wherever it is still found (see PixelLoader). */
+const RETIRED_KEY = 'gtmId';
 
 /** The version of a form config that is safe to store in the public page: no webhooks, e-mail addresses or list ids. */
 export function publicOptinConfig(config) {
   const src = config && typeof config === 'object' && !Array.isArray(config) ? config : {};
   const out = {};
   for (const [k, v] of Object.entries(src)) {
-    if (PRIVATE_KEY.test(k)) continue;
+    if (PRIVATE_KEY.test(k) || k === RETIRED_KEY) continue;
     out[k] = v;
   }
   return out;
@@ -76,7 +79,7 @@ export function pixelIds(config) {
   const ok = (v, re) => (re.test(String(v || '').trim()) ? String(v).trim() : '');
   return {
     fb: ok(config?.fbPixelId, /^\d{6,20}$/), ga: ok(config?.gaMeasurementId, /^G-[A-Z0-9]{4,14}$/),
-    tiktok: ok(config?.tiktokPixelId, /^[A-Z0-9]{8,32}$/), gtm: ok(config?.gtmId, /^GTM-[A-Z0-9]{4,12}$/),
+    tiktok: ok(config?.tiktokPixelId, /^[A-Z0-9]{8,32}$/),
   };
 }
 
@@ -215,15 +218,18 @@ export function OptinGate({ config }) {
   return null;
 }
 
-/** Facebook / Google / TikTok / Tag Manager: loaded on the public page only, from the ids set in the form. */
+/**
+ * Facebook / Google Analytics / TikTok: loaded on the public page only, from the ids set in the form. There is no Tag Manager: a container runs
+ * scripts its owner wrote, and this page shares the site's origin with every signed-in visitor (a gtmId saved earlier is ignored). For the
+ * same reason Google Analytics runs in an isolated frame. Facebook's and TikTok's scripts run only what the vendor wrote.
+ */
 export function PixelLoader({ config }) {
   const { preview } = usePage();
   const ids = useMemo(() => pixelIds(config), [config]);
   useEffect(() => {
     if (preview) return;
     const add = (src, attrs = {}) => { const s = document.createElement('script'); s.async = true; s.src = src; Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v)); document.head.appendChild(s); };
-    if (ids.gtm) { globalThis.dataLayer = globalThis.dataLayer || []; globalThis.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); add(`https://www.googletagmanager.com/gtm.js?id=${ids.gtm}`); }
-    if (ids.ga) { globalThis.dataLayer = globalThis.dataLayer || []; globalThis.gtag = function gtag() { globalThis.dataLayer.push(arguments); }; globalThis.gtag('js', new Date()); globalThis.gtag('config', ids.ga); add(`https://www.googletagmanager.com/gtag/js?id=${ids.ga}`); }
+    if (ids.ga) sendToIsolatedGa(ids.ga, { pageView: true });
     if (ids.fb) { add('https://connect.facebook.net/en_US/fbevents.js', { 'data-pixel': ids.fb }); globalThis.fbq = globalThis.fbq || function fbq() { (globalThis.fbq.queue = globalThis.fbq.queue || []).push(arguments); }; globalThis.fbq('init', ids.fb); globalThis.fbq('track', 'PageView'); }
     if (ids.tiktok) { add(`https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${ids.tiktok}&lib=ttq`); }
   }, [ids, preview]);

@@ -1964,7 +1964,7 @@ export function TimelineEditorPage() {
           wrap.style.aspectRatio = String(CTA_ASPECT);
           const host = a.firstElementChild;
           (async () => {
-            const lottie = (await import('lottie-web')).default;
+            const lottie = (await import('../lib/editor/addons/lottiePlayer.js')).default;
             let data = ctaAnim === 'custom' ? null : buildCtaLottie({ ...selected, buttonColor: ctcStyle.buttonColor });
             if (ctaAnim === 'custom' && selected.lottieSrc) {
               try { data = await (await fetch(selected.lottieSrc)).json(); } catch { data = null; }
@@ -3220,7 +3220,6 @@ export function TimelineEditorPage() {
             fbPixelId: clip.fbPixelId,
             gaMeasurementId: clip.gaMeasurementId,
             tiktokPixelId: clip.tiktokPixelId,
-            gtmId: clip.gtmId,
             espProvider: clip.espProvider,
             espListId: clip.espListId,
             successMessage: clip.successMessage,
@@ -3864,7 +3863,7 @@ export function TimelineEditorPage() {
             </div>
             <div class="clip-editor__field">
               <label for="lf-fb-pixel">Facebook Pixel ID</label>
-              <input id="lf-fb-pixel" type="text" value="${clip.fbPixelId || ''}" placeholder="1234567890" />
+              <input id="lf-fb-pixel" type="text" value="${escapeHtml(clip.fbPixelId || '')}" placeholder="1234567890" />
             </div>
             <div class="clip-editor__field">
               <label for="lf-ga-id">Google Analytics 4 Measurement ID</label>
@@ -3873,11 +3872,7 @@ export function TimelineEditorPage() {
             <div class="clip-editor__field">
               <label for="lf-tiktok-pixel">TikTok Pixel ID</label>
               <input id="lf-tiktok-pixel" type="text" value="${escapeHtml(clip.tiktokPixelId || '')}" placeholder="C1A2B3C4D5E6F7G8H9" />
-            </div>
-            <div class="clip-editor__field">
-              <label for="lf-gtm-id">Google Tag Manager ID</label>
-              <input id="lf-gtm-id" type="text" value="${escapeHtml(clip.gtmId || '')}" placeholder="GTM-XXXXXXX" />
-              <span style="font-size:11px;color:var(--text-dim)">These fire a lead event on published videos only (not in the editor preview). If your Tag Manager already sends leads to Google Analytics, use one or the other so leads aren't counted twice.</span>
+              <span style="font-size:11px;color:var(--text-dim)">These fire a lead event on published videos only (not in the editor preview).</span>
             </div>
             <div class="clip-editor__field">
               <button id="lf-download-leads" class="mini-btn" style="width:100%" >Download leads${(clip._submittedLeads || []).length ? ` (${(clip._submittedLeads || []).length} this session)` : ''}</button>
@@ -4166,7 +4161,7 @@ export function TimelineEditorPage() {
       els.clipEditorContainer.querySelector('#lf-fb-pixel').addEventListener('input', (e) => {
         clip.fbPixelId = e.target.value;
       });
-      [['#lf-ga-id', 'gaMeasurementId'], ['#lf-tiktok-pixel', 'tiktokPixelId'], ['#lf-gtm-id', 'gtmId']].forEach(([sel, key]) => {
+      [['#lf-ga-id', 'gaMeasurementId'], ['#lf-tiktok-pixel', 'tiktokPixelId']].forEach(([sel, key]) => {
         els.clipEditorContainer.querySelector(sel).addEventListener('input', (e) => { clip[key] = e.target.value.trim(); });
       });
       els.clipEditorContainer.querySelector('#lf-download-leads').addEventListener('click', () => {
@@ -4338,7 +4333,7 @@ export function TimelineEditorPage() {
       // Live previews of each animation style, in the clip's own text and colours.
       let ctaPreviewAnims = [];
       async function drawCtaPreviews() {
-        const lottie = (await import('lottie-web')).default;
+        const lottie = (await import('../lib/editor/addons/lottiePlayer.js')).default;
         ctaPreviewAnims.forEach((a) => a.destroy());
         ctaPreviewAnims = [];
         els.clipEditorContainer.querySelectorAll('[data-cta-preview]').forEach((host) => {

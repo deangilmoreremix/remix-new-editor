@@ -10,7 +10,9 @@
  *
  *   YouTube  the YouTube IFrame Player API (https://www.youtube.com/iframe_api), loaded now, player built with the privacy host
  *   Vimeo    the documented postMessage protocol of player.vimeo.com spoken directly (no package: the player.js library is not needed)
- *   Wistia   the iframe API of E-v1.js (https://fast.wistia.net/assets/external/E-v1.js), loaded now
+ *   Wistia   the iframe API of E-v1.js (https://fast.wistia.net/assets/external/E-v1.js), loaded now INSIDE an isolated frame together with the
+ *            player, never in the page: a Wistia video can carry plugin scripts its owner chose, and E-v1.js runs those in the document that
+ *            loads it. The page's author picks the video, and the page shares the site's origin with every signed-in visitor.
  */
 import { EMBED_ORIGINS, EMBED_SCRIPTS, embedPlayerSrc, isAllowedEmbedSrc } from '../enhance/embedProviders.js';
 
@@ -141,35 +143,53 @@ function createVimeo({ embed, container, win, doc, startAt, events, title }) {
 }
 
 // --------------------------------------------------------------------------------------------------------------- Wistia
-async function createWistia({ embed, container, win, doc, startAt, events, title }) {
-  const frame = makeIframe(doc, embed, { title, startAt });
-  if (!frame) throw new Error('wistia-bad-src');
-  frame.className = 'wistia_embed';
-  frame.name = 'wistia_embed';
-  container.appendChild(frame);
-  try { await loadScript(doc, EMBED_SCRIPTS.wistia); } catch (e) { frame.remove(); throw e; }
-  return new Promise((resolve) => {
-    let video = null; let dead = false;
+const attr = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The isolated document: Wistia's player, E-v1.js and a bridge that only passes play, pause and time on. `id` and `src` are already checked. */
+export const wistiaFrameHtml = ({ id, src, title }) => `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+<iframe class="wistia_embed" name="wistia_embed" src="${attr(src)}" title="${attr(title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+<script>(function(){
+var video=null,send=function(name,a,b){parent.postMessage({svWistia:name,a:a,b:b},'*')};
+window._wq=[{id:"${attr(id)}",onReady:function(v){video=v;
+var dur=function(){try{return v.duration()}catch(e){return 0}};
+v.bind('play',function(){send('play')});v.bind('pause',function(){send('pause')});v.bind('end',function(){send('end')});v.bind('timechange',function(t){send('time',t,dur())});send('ready')}}];
+addEventListener('message',function(e){if(e.source!==parent||!video||!e.data)return;var c=e.data.svWistiaDo;try{if(c==='play')video.play();else if(c==='pause')video.pause();else if(c==='seek')video.time(Number(e.data.a)||0)}catch(err){}});
+})();</script><script async src="${EMBED_SCRIPTS.wistia}" onerror="parent.postMessage({svWistia:'blocked'},'*')"></script>`;
+
+function createWistia({ embed, container, win, doc, startAt, events, title }) {
+  return new Promise((resolve, reject) => {
+    const src = embedPlayerSrc(embed, { start: startAt });
+    if (!src || !isAllowedEmbedSrc(src)) { reject(new Error('wistia-bad-src')); return; }
+    const name = String(title || 'Video').slice(0, 120);
+    const frame = doc.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-presentation');   // an opaque origin: never add allow-same-origin
+    frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('data-embed-isolated', 'wistia');
+    frame.title = name;
+    frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    let ready = false; let dead = false;
+    const post = (what, a) => { try { frame.contentWindow?.postMessage({ svWistiaDo: what, a }, '*'); } catch { /* frame gone */ } };   // opaque origin: there is none to address
     const handle = {
-      play: () => { try { video.play(); } catch { /* not ready */ } },
-      pause: () => { try { video.pause(); } catch { /* not ready */ } },
-      seek: (t) => { try { video.time(num(t)); } catch { /* not ready */ } },
-      destroy: () => { dead = true; try { video?.remove?.(); } catch { /* gone */ } frame.remove(); },
+      play: () => post('play'),
+      pause: () => post('pause'),
+      seek: (t) => post('seek', num(t)),
+      destroy: () => { dead = true; win.removeEventListener('message', onMessage); frame.remove(); },
     };
-    win._wq = win._wq || [];
-    win._wq.push({
-      id: embed.id,
-      onReady: (v) => {
-        if (dead) return;
-        video = v;
-        const dur = () => { try { return num(v.duration()); } catch { return 0; } };
-        v.bind('play', () => events.onPlay());
-        v.bind('pause', () => events.onPause());
-        v.bind('end', () => events.onEnded());
-        v.bind('timechange', (t) => events.onTime(num(t), dur()));
-        resolve(handle); events.onReady();
-      },
-    });
+    function onMessage(e) {
+      if (dead || !frame.contentWindow || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;   // only this frame; what it says is only ever an event name and two numbers
+      const { svWistia: what, a, b } = e.data;
+      if (what === 'blocked' && !ready) { handle.destroy(); reject(new Error('script blocked')); return; }
+      if (what === 'ready' && !ready) { ready = true; resolve(handle); events.onReady(); return; }
+      if (!ready) return;
+      if (what === 'play') events.onPlay();
+      else if (what === 'pause') events.onPause();
+      else if (what === 'end') events.onEnded();
+      else if (what === 'time') events.onTime(num(a), num(b));
+    }
+    win.addEventListener('message', onMessage);
+    frame.srcdoc = wistiaFrameHtml({ id: embed.id, src, title: name });
+    container.appendChild(frame);
   });
 }
 

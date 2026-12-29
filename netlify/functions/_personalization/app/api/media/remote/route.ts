@@ -54,8 +54,9 @@ export async function GET(req: NextRequest): Promise<Response> {
     return NextResponse.json({ error: `Upstream returned ${upstream.status}` }, { status, headers: errorHeaders });
   }
 
-  const contentType = upstream.headers.get('content-type') || '';
-  if (!/^(video|audio)\//i.test(contentType) && !/^application\/octet-stream/i.test(contentType)) {
+  // The bare type only: this answers from the site's own origin, and a browser reads "video/mp4, text/html" as text/html.
+  const contentType = (upstream.headers.get('content-type') || '').split(';')[0].trim();
+  if (!/^((video|audio)\/[a-z0-9.-]+|application\/octet-stream)$/i.test(contentType)) {
     await upstream.body?.cancel().catch(() => {});
     return NextResponse.json({ error: 'Upstream did not return media' }, { status: 415 });
   }
@@ -65,6 +66,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     'Content-Type',
     /^application\/octet-stream/i.test(contentType) ? 'video/mp4' : contentType,
   );
+  responseHeaders.set('X-Content-Type-Options', 'nosniff');
   responseHeaders.set('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
   // fetch() decodes gzip/br bodies, so the upstream length would be wrong then.
   if (!upstream.headers.get('content-encoding')) {

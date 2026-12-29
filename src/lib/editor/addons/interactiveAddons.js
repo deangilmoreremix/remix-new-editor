@@ -109,7 +109,6 @@ export const LEAD_FORM = registerAddon({
     fbPixelId: '',
     gaMeasurementId: '',
     tiktokPixelId: '',
-    gtmId: '',
     espProvider: '',
     espListId: '',
     blockDisposableEmails: false,
