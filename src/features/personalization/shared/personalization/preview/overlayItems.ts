@@ -7,6 +7,7 @@
  * the placement and quality checks use, and the stage resize math. No React; unit-tested.
  */
 import { buildShapeGeometry, SHAPE_KIND_LABELS, type ShapeLayer } from './shapes'
+import { shapeSweepBox, type SweepBox } from './shapeExtras'
 import { lottieBoxPx, type LottieClip } from './lottie'
 import { videoLayerBoxPx, type VideoLayer } from './videoLayers'
 import { rotatedExtent } from './rotation'
@@ -48,6 +49,8 @@ export interface OverlayItem {
   posterSrc?: string
   posterTime?: number
   posterRadius?: number
+  /** A shape that moves along a path: the box it covers over its whole trip (composition px, rotation included). Collision checks and the stage use it instead of the base box. */
+  sweep?: SweepBox
 }
 
 export interface ItemSettings {
@@ -86,6 +89,7 @@ function shapeItem(s: ShapeLayer, compW: number, compH: number): OverlayItem {
     keyframes: s.keyframes, motionBlur: s.motionBlur, front: !!s.front, w: g.width, h,
     resize: linear ? 'horizontal' : UNIFORM_KINDS.has(s.kind) ? 'uniform' : 'free',
     rotatable: s.kind !== 'progress-bar' && s.kind !== 'counter',
+    sweep: shapeSweepBox(s, g.width, h, compW, compH) ?? undefined,
   }
 }
 
@@ -122,6 +126,8 @@ export function findOverlayItem(s: ItemSettings, id: string): OverlayItem | unde
 
 /** The box a rotated item covers, in composition px (left/top/width/height). */
 export function itemRect(item: OverlayItem, compW: number, compH: number): { left: number; top: number; width: number; height: number } {
+  // A shape on a motion path occupies everything it passes over, not only where it starts.
+  if (item.sweep) return { left: item.sweep.left, top: item.sweep.top, width: item.sweep.right - item.sweep.left, height: item.sweep.bottom - item.sweep.top }
   const e = rotatedExtent(item.w, item.h, item.rotation)
   const cx = item.x * compW
   const cy = item.y * compH

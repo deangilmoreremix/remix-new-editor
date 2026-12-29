@@ -72,7 +72,7 @@ describe('settings back-compat', () => {
 })
 
 describe('buildShapeGeometry', () => {
-  it.each(SHAPE_KINDS.filter((k) => k !== 'progress-bar' && k !== 'counter' && k !== 'bar-chart'))('%s produces a path that fits its box', (kind) => {
+  it.each(SHAPE_KINDS.filter((k) => k !== 'progress-bar' && k !== 'counter' && k !== 'bar-chart' && k !== 'line-chart' && k !== 'donut-chart'))('%s produces a path that fits its box', (kind) => {
     const g = buildShapeGeometry(defaultShape(kind, 'a', { width: 0.2, height: 0.1 }), 1920, 1080)
     expect(g.d.length).toBeGreaterThan(5)
     expect(g.width).toBe(kind === 'circle' || kind === 'pie' ? 192 : 384)

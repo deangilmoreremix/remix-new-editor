@@ -140,7 +140,7 @@ export function OverlayItemBoxes({
       {/* The still stage draws the shapes (the Player does it when live). Lottie needs the Player: its box is labelled instead. */}
       {!liveOn && shapes && shapes.length > 0 && (
         <div aria-hidden data-testid="stage-shapes" style={{ position: 'absolute', left: 0, top: 0, width: compW, height: compH, transform: `scale(${factor})`, transformOrigin: '0 0', pointerEvents: 'none' }}>
-          {shapes.map((s) => <ShapesLayer key={s.id} shapes={[s]} frame={settledFrame(s)} fps={fps} compW={compW} compH={compH} motionBlur={false} motion={false} />)}
+          {shapes.map((s) => <ShapesLayer key={s.id} shapes={[s]} frame={settledFrame(s)} fps={fps} compW={compW} compH={compH} motionBlur={false} motion={false} maskGuide />)}
         </div>
       )}
       {items.filter((i) => i.visible).map((item) => {
@@ -163,6 +163,9 @@ export function OverlayItemBoxes({
         ]
         return (
           <Fragment key={item.id}>
+            {item.sweep && (isSelected || inMulti) && (
+              <div aria-hidden data-testid={`overlay-sweep-${item.id}`} title="Everything this shape covers while it moves along its path" style={{ position: 'absolute', left: item.sweep.left * factor, top: item.sweep.top * factor, width: (item.sweep.right - item.sweep.left) * factor, height: (item.sweep.bottom - item.sweep.top) * factor, outline: `1px dotted ${C.cyan}`, background: 'rgba(0,229,255,.05)', pointerEvents: 'none', zIndex: 2 }} />
+            )}
             <div
               role="button"
               tabIndex={0}

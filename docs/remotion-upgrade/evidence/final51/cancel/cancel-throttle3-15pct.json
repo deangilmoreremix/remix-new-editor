@@ -1,0 +1,322 @@
+{
+ "OPTS": {
+  "mode": "cancel51",
+  "tag": "c51c",
+  "throttle": 3,
+  "cancelAtPct": 15
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6853,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 954,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\nLogos 1\nPhotos 3\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1147,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32651,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 817,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 6058,
+   "detail": {}
+  },
+  {
+   "step": "S1 choose export options in the real UI",
+   "ok": true,
+   "ms": 639,
+   "detail": {
+    "sizeNote": "File size in pixels: 1920 × 1080.",
+    "formatMsg": [],
+    "formats": [
+     "auto",
+     "mp4",
+     "webm",
+     "gif",
+     "webp"
+    ],
+    "aspectOptions": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:5",
+     "4:3",
+     "21:9"
+    ]
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 469,
+   "detail": {}
+  },
+  {
+   "step": "S2 throttled render, cancel mid-render, next render works",
+   "ok": true,
+   "ms": 79406,
+   "detail": {
+    "throttle": 3,
+    "trace": [
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      5,
+      10
+     ],
+     [
+      5,
+      10
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      10,
+      10
+     ],
+     [
+      11,
+      10
+     ],
+     [
+      12,
+      10
+     ],
+     [
+      13,
+      10
+     ],
+     [
+      15,
+      10
+     ],
+     [
+      15,
+      10
+     ],
+     [
+      17,
+      10
+     ],
+     [
+      19,
+      10
+     ],
+     [
+      19,
+      10
+     ],
+     [
+      20,
+      10
+     ],
+     [
+      22,
+      10
+     ],
+     [
+      23,
+      10
+     ],
+     [
+      24,
+      10
+     ],
+     [
+      26,
+      10
+     ],
+     [
+      28,
+      10
+     ],
+     [
+      29,
+      10
+     ],
+     [
+      29,
+      11
+     ],
+     [
+      31,
+      12
+     ],
+     [
+      32,
+      12
+     ],
+     [
+      33,
+      13
+     ],
+     [
+      35,
+      13
+     ],
+     [
+      36,
+      14
+     ],
+     [
+      36,
+      14
+     ],
+     [
+      37,
+      14
+     ],
+     [
+      38,
+      15
+     ]
+    ],
+    "pctAtCancel": 15,
+    "cancelVisible": 1,
+    "stopMs": 4291,
+    "before": {
+     "urls": {
+      "created": 1,
+      "revoked": 0,
+      "live": 1
+     },
+     "workers": {
+      "created": 0,
+      "terminated": 0,
+      "alive": 0
+     },
+     "videoEls": 0,
+     "heapMB": 154
+    },
+    "during": {
+     "urls": {
+      "created": 3,
+      "revoked": 0,
+      "live": 3
+     },
+     "workers": {
+      "created": 2,
+      "terminated": 0,
+      "alive": 2
+     },
+     "videoEls": 0,
+     "heapMB": 258
+    },
+    "after": {
+     "urls": {
+      "created": 3,
+      "revoked": 2,
+      "live": 1
+     },
+     "workers": {
+      "created": 2,
+      "terminated": 2,
+      "alive": 0
+     },
+     "videoEls": 0,
+     "heapMB": 174
+    },
+    "renderBtn": {
+     "visible": 1,
+     "disabled": false
+    },
+    "finishedAfterCancel": 0,
+    "downloadsAfterCancel": 0,
+    "next": {
+     "finished": 1,
+     "downloads": [
+      "personalized-my7zxyy0.mp4"
+     ],
+     "secondS": 25.881,
+     "res": {
+      "urls": {
+       "created": 7,
+       "revoked": 4,
+       "live": 3
+      },
+      "workers": {
+       "created": 4,
+       "terminated": 4,
+       "alive": 0
+      },
+      "videoEls": 1,
+      "heapMB": 155
+     }
+    }
+   }
+  }
+ ],
+ "downloads": [
+  "personalized-my7zxyy0.mp4"
+ ],
+ "dlFiles": [
+  "/tmp/claude-0/s/642985684886/scratchpad/f51/cancel3/c51c-0-personalized-my7zxyy0.mp4"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "api": 13
+ }
+}
