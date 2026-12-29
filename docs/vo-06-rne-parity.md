@@ -326,7 +326,7 @@ An optional switch in the recorder's Effects panel, "Eye contact correction (exp
 - **Real faces: none.** The only face is one still portrait that looks photographic and is probably AI-generated (a repository asset), and a synthetic copy of it. No camera, GPU or recording of a person was available, so naturalness, glasses, glare, real look-aways and real eyelid motion were not seen. **Keep it experimental and off by default.**
 - Performance: not re-measured here. OpenHiggsBolt measured one inference at about 27 to 50 ms on a software-rendered CPU (a dropped frame or two per look) and the geometry plus warp at 1 to 2 ms per frame. In this run the pipeline's own step cost 10 ms on average including the inference (31 ms one inference, looking every 300 ms).
 
-**Licence record.** No new model, weights or dependency. `@mediapipe/tasks-vision` is Apache-2.0 (already a dependency). `face_landmarker.task` bundles BlazeFace short range, Face Mesh V2 and Face Blendshapes V2; their model cards state Apache-2.0 and give AR entertainment as the intended use, and say nothing about editing eye contact. Training-data provenance was not examined; this is not a legal review.
+**Licence record.** No new model, weights or dependency. `@mediapipe/tasks-vision` is Apache-2.0 (already a dependency). `face_landmarker.task` bundles BlazeFace short range, Face Mesh V2 and Face Blendshapes V2; their model cards state Apache-2.0 and give AR entertainment as the intended use, and say nothing about editing eye contact. Training-data provenance was not examined; this is not a legal review. **Owner confirmation (2026-12-29):** the owner stated that they hold the licence for the face model. That is the owner's statement, not something checked here: no licence text is stored in the repository and nobody reviewed its terms against Video Outreach use (eye-contact coaching, framing, greeting mouth check). Keep the licence document with the business records.
 
 ## VO-09: name card, greeting cover, record-the-name clips and the greeting-vs-mouth check (remix-new-editor, port from OpenHiggsBolt)
 
@@ -386,7 +386,7 @@ All times are 2026-12-28. GitHub reports each of these pull requests as `merged:
 1. **"Short fade" between a recorded name clip and the shared recording does nothing on website-background layouts.** With a background the camera is the second Multi-Cam track, and `timelineToComposition` leaves that track out of transition pairing. Cosmetic only (the clip and the recording still play in order). Raised in review of PR 673 and not fixed.
 2. **Deferred review items from PR 673 (state as of the VO-10 port, PR 694):** `speakLocal` (`src/lib/outreach/localVoiceover.js`, about line 330) attaches its abort listener (`signal.addEventListener('abort', ...)`, about line 339) only after it has awaited the engine and the consent, so an abort during that wait is not seen; it is checked once at the top only. Not fixed. The second item, a voice failure being dropped from the retry result, was open when PR 673 merged; the VO-10 port (PR 694) now records voice failures in `draft.voiceErrors` and `prospectRetry.js` counts them as failures (`OutreachStudio.js` voicing step, about line 3584), so it is no longer described as open here (not browser-verified).
 3. **VO-11 (not done):** real-face calibration of the eye-contact thresholds and of the greeting-vs-mouth estimate, real devices, and Firefox, Safari and mobile.
-4. **VO-12 (not done):** production verification of smartvid.app and go.smartvid.app; a legal review of the face-model licence (the model cards say Apache-2.0 but name "AR entertainment" as the intended use; this is not a legal review); redeploying the Scrapling/Beam worker (needs the owner's approval and Beam credentials); the Freesound API terms (Freesound stays disabled until they are authorised for commercial use).
+4. **VO-12 (not done):** production verification of smartvid.app and go.smartvid.app; (face-model licence: no longer open; the owner states they hold the licence, see the licence record above); redeploying the Scrapling/Beam worker (needs the owner's approval and Beam credentials); the Freesound API terms (Freesound stays disabled until they are authorised for commercial use).
 
 ### Open owner decisions
 
@@ -462,14 +462,28 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 | A: batch reliability | 694 (A and B together) | `608f9d52dd7480b42406dd443592b1d317655207` (2026-12-28T23:29:25Z) | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 2026-12-28T20:12:53Z | Yes, via 694 |
 | B: approved business variables | 694 (same PR) | `608f9d52dd7480b42406dd443592b1d317655207` | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 2026-12-28T19:45:06Z | Yes, via 694 |
 | C: thumbnails on pages, draft pages review and sharing | none | none | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | **No** |
-| D1: Lead Finder follows the OpenStreetMap usage policies | none | none | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | **No** |
+| D1: Lead Finder follows the OpenStreetMap usage policies | `feat/vo-10-rne-finder-policy` (PR open, not merged) | none yet | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | Ported, pending merge (see the D1 section below) |
 | D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
 
 **Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
 
+### Slice D1 (OHB 544): Lead Finder follows the OpenStreetMap usage policies (ported, pending merge)
+
+Ported from OHB 544 (including its later review fixes: 24 h Retry-After ceiling, remaining-backoff reporting, hints from current eligibility). RNE keeps one copy of the finder server code, under `netlify/functions/_personalization/src/server/businessDiscovery/`; OHB's `src/server` and `netlify/functions/_personalization` mirror collapse to that one place here, and OHB's `src/shared/personalization` maps to `src/features/personalization/shared/personalization`.
+
+| Piece | RNE location |
+| --- | --- |
+| One shared Nominatim client (gate of at least 1.1 s, bounded cache, Retry-After memory, generic User-Agent), used by the finder geocoder, the business search and the Outreach site-shot map | `businessDiscovery/nominatimClient.ts`, `nominatimProvider.ts`, `nominatimSearchProvider.ts`, `nominatimRateGate.ts`, `app/api/outreach/site-shot/route.ts` |
+| Overpass: one endpoint at a time with fallback, 1 s start gate, bounded cache, per-request timeout that covers the body read, result limit 50 | `businessDiscovery/overpassProvider.ts`, `startGate.ts`, `osmPolicy.ts` |
+| `OSM_RATE_LIMITED` (502 with `retryAfterSeconds`) and the attribution in the find-businesses answer | `app/api/personalization/find-businesses/route.ts` |
+| "© OpenStreetMap contributors (ODbL)" under results (Modal and guided step), opt-in trailing CSV row, and the Video Outreach CSV import skipping exactly that row | `OsmAttribution.tsx`, `PersonalizationModal.tsx`, `guided/StepFindBusiness.tsx`, `leadInsights.ts`, `src/lib/landingPages/csv.js` |
+
+Tests: `businessDiscovery/__tests__/zz-osm-usage-policy.test.ts`, `zz-osm-review-fixes.test.ts`, the rewritten `zz-fix-lead-finder-resilience.test.ts`, `netlify/functions/_personalization/tests/osmSharedGeocoder.vitest.test.ts`, `outreachSiteShot.vitest.test.ts`, `__tests__/osmAttribution.test.tsx`, `src/lib/landingPages/__tests__/csv.test.js`. All are mocked-service tests: nothing reached the real Overpass or Nominatim.
+
+Skipped: OHB's own docs pages (`docs/features/studio/video-outreach-lead-finder-osm-policy.md`, the IMPLEMENTATION.md section; RNE records this in the Lead Finder guide `src/data/askKb/leadfinder.json`) and the duplicate `src/server` mirror. The older lightweight finder backend `netlify/functions/_businessDiscovery.js` (used by `personalizer-api.js`) was only trimmed (the `z.overpass-api.de` alias dropped, the credit added to its answer); it already tries Overpass endpoints one at a time and caches.
+
 **Still to port to RNE (not started; nothing below is in RNE today):**
 - Slice C (OHB 543): each prospect's thumbnail on their page, the draft pages review, sharing, and the Review card.
-- Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
 - Slice D2 (OHB 541): analytics honesty, including the null-versus-0 report, booking click versus booking, the watch-time column and the reconcile helper.
 - The slice B hand-over into personal pages (`approvedProfileFor` / `buildProspectVariant`), which waits on a personal-page variant builder in RNE.
 
@@ -478,3 +492,13 @@ Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merg
 - Nothing was verified against live Overpass or Nominatim, a live Supabase project, real traffic, or a deployed page.
 - No browser run of the full Generate flow with Pause/Resume in RNE, and no production run of either app.
 - Nothing in VO-10 is production-verified (VO-12 is not done).
+
+## One approval store with OpenHiggsBolt (unify-approval-stores)
+
+The shared Supabase project had two pairs of tables for the same job: this app's `outreach_research_profiles` / `outreach_research_approvals` and OpenHiggsBolt's `outreach_business_profiles` / `outreach_prospect_reviews`. **Survivor: this app's pair.** Checked read-only in the live database: all four tables exist with 0 rows, identical owner rule (`clerk_user_id` = JWT `sub`); the survivor has per-command policies and a trigger that makes the revision advance by exactly one, and its per-prospect `record` already holds approved facts, overrides, sources and review decisions (a superset of the other pair).
+
+- `src/lib/outreach/research/approvalContract.js` is the shared contract (identical file in OpenHiggsBolt): table names, sha-256 row ids and the two keys Video Outreach adds beside this app's record (`approvalReview`, `businessApproval`). Each writer changes only its own key.
+- `cloudSync.js` `pullApprovals` now ignores a row that has no finished research record (a row OpenHiggsBolt made only for its own keys), so it never appears as a prospect. A pulled record keeps the other app's key and writes it back unchanged.
+- `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` (same file in OpenHiggsBolt) copies existing rows from the old pair into the survivor: insert only, `on conflict do nothing`, owner kept, no policy/grant/trigger change. **Not applied.** The old tables stay readable (OpenHiggsBolt reads them as a fallback) and are not dropped.
+- Tests: `src/lib/outreach/__tests__/research/unifiedstore.test.ts` (8; the "not shown as a prospect" case fails on the previous code).
+- Not verified: nothing applied to the live database, no round trip between the two apps with real sign-ins. The same prospect is not matched across apps (each names prospects differently); businesses live under the reserved campaign `ohb_business`.
