@@ -9,13 +9,14 @@ import { AnimatedText } from '../_upstream/rve-animated-text/AnimatedText'
 import { PoppingText } from '../_upstream/rve-popping-text/PoppingText'
 import { PulsingText } from '../_upstream/rve-pulsing-text/PulsingText'
 import { ScrambleText, defaultScrambleTextProps } from '../_upstream/scramble-text/ScrambleText'
+import { SocialReel, defaultSocialReelProps } from '../_upstream/social-reel/SocialReel'
 import { truncateText } from '../designs/shared'
 import { firstGrapheme, takeGraphemes } from '../../preview/textUnits'
 
 const stage = vi.hoisted(() => ({ frame: 0 }))
 vi.mock('remotion', async (importOriginal) => {
   const actual = await importOriginal<typeof import('remotion')>()
-  return { ...actual, useCurrentFrame: () => stage.frame, useVideoConfig: () => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 300 }) }
+  return { ...actual, Sequence: ({ children }: { children?: React.ReactNode }) => <>{children}</>, useCurrentFrame: () => stage.frame, useVideoConfig: () => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 300 }) }
 })
 
 const FAMILY = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'
@@ -82,5 +83,21 @@ describe('per-character upstream text effects keep emoji whole (final52)', () =>
     stage.frame = 140
     const { container } = render(<ScrambleText {...defaultScrambleTextProps} text={TEXT} />)
     expect(lone(container.textContent ?? '')).toBe(false)
+  })
+  it('social-reel: the avatar monogram is the first grapheme, never half an emoji', () => {
+    stage.frame = 30
+    const monogram = (name: string) => {
+      const { container, unmount } = render(<SocialReel {...defaultSocialReelProps} brandName={name} />)
+      const found = Array.from(container.querySelectorAll('div')).find((d) => d.children.length === 0 && d.textContent !== '' && (d.textContent ?? '') === (d.textContent ?? '').toUpperCase() && [...(d.textContent ?? '')].length <= 7 && d.style.fontSize === '24px')
+      const text = found?.textContent ?? ''
+      unmount()
+      return text
+    }
+    expect(monogram('Streamly')).toBe('S')
+    const family = monogram(`${FAMILY} Studio`)
+    expect(family).toBe(FAMILY)
+    expect(lone(family)).toBe(false)
+    expect(monogram('\u{1F680}Rocket')).toBe('\u{1F680}')
+    expect(monogram('e\u0301cole')).toBe('E\u0301')
   })
 })

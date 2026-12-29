@@ -94,7 +94,7 @@ w.__fxCapture = async (spec: FxSpec) => {
 w.__fxExportVideo = async (spec: FxSpec) => {
   const props = buildFx(spec)
   const t0 = performance.now()
-  const r = await exportPersonalizedVideo({ inputProps: props })
+  const r = await exportPersonalizedVideo({ inputProps: props, ...((spec as { exportOpts?: object }).exportOpts ?? {}) })
   const ms = Math.round(performance.now() - t0)
   if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
   return { ok: true, ext: r.extension, ms, frames: totalDurationInFrames(props.settings), fps: props.settings.fps, w: props.settings.width, h: props.settings.height, b64: await b64(r.blob) }

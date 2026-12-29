@@ -1,0 +1,786 @@
+{
+ "chromium": {
+  "version": "158.0.8127.88",
+  "cases": {
+   "longname-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 409974,
+    "ms": 23940,
+    "wall": 31205,
+    "w": 1080,
+    "h": 1920,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "longname-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 298251,
+    "ms": 16016,
+    "wall": 16864,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "textbg-1-16x9-magenta": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 326694,
+    "ms": 11333,
+    "wall": 11831,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "textbg-2-9x16-magenta": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 358530,
+    "ms": 10729,
+    "wall": 11245,
+    "w": 1080,
+    "h": 1920,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "textbg-3-1x1-magenta": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 224715,
+    "ms": 10328,
+    "wall": 11034,
+    "w": 1080,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "textbg-4-left-blue-pad": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 302565,
+    "ms": 14041,
+    "wall": 14672,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "textbg-5-hebrew": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 176655,
+    "ms": 10534,
+    "wall": 11263,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "justify-ps-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 265791,
+    "ms": 16180,
+    "wall": 16820,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "justify-ps-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 364722,
+    "ms": 15765,
+    "wall": 16429,
+    "w": 1080,
+    "h": 1920,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-ja-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 183948,
+    "ms": 12674,
+    "wall": 13395,
+    "w": 1080,
+    "h": 1920,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-ja-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 138594,
+    "ms": 8371,
+    "wall": 8848,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-ar-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 137844,
+    "ms": 13358,
+    "wall": 13951,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-he-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 135477,
+    "ms": 13319,
+    "wall": 14072,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "shape-grid-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 163068,
+    "ms": 7615,
+    "wall": 28852,
+    "w": 1920,
+    "h": 1080,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-badges-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 91158,
+    "ms": 4487,
+    "wall": 5172,
+    "w": 1920,
+    "h": 1080,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-charts-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 277278,
+    "ms": 6982,
+    "wall": 7664,
+    "w": 1920,
+    "h": 1080,
+    "frames": 60,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "60"
+    }
+   },
+   "shape-mask-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 576615,
+    "ms": 5704,
+    "wall": 6451,
+    "w": 1920,
+    "h": 1080,
+    "frames": 45,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "45"
+    }
+   },
+   "shape-grid-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 162102,
+    "ms": 7003,
+    "wall": 7632,
+    "w": 1080,
+    "h": 1920,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-badges-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 75780,
+    "ms": 3971,
+    "wall": 4530,
+    "w": 1080,
+    "h": 1920,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-charts-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 259983,
+    "ms": 7343,
+    "wall": 8039,
+    "w": 1080,
+    "h": 1920,
+    "frames": 60,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "60"
+    }
+   },
+   "shape-mask-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 589806,
+    "ms": 4831,
+    "wall": 5638,
+    "w": 1080,
+    "h": 1920,
+    "frames": 45,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuvj420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709",
+     "nb_frames": "45"
+    }
+   },
+   "transparent-webm": {
+    "ok": true,
+    "ext": "webm",
+    "bytes": 214884,
+    "ms": 12174,
+    "wall": 13082,
+    "w": 1920,
+    "h": 1080,
+    "frames": 60,
+    "video": {
+     "codec_name": "vp9",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "pc",
+     "color_space": "bt709",
+     "color_transfer": "iec61966-2-1",
+     "color_primaries": "bt709"
+    }
+   }
+  }
+ },
+ "firefox": {
+  "cases": {
+   "shape-grid-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 140589,
+    "ms": 4166,
+    "wall": 6321,
+    "w": 1920,
+    "h": 1080,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-badges-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 87282,
+    "ms": 2603,
+    "wall": 3019,
+    "w": 1920,
+    "h": 1080,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-charts-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 289704,
+    "ms": 3599,
+    "wall": 4009,
+    "w": 1920,
+    "h": 1080,
+    "frames": 60,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "60"
+    }
+   },
+   "shape-mask-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 353955,
+    "ms": 3428,
+    "wall": 3742,
+    "w": 1920,
+    "h": 1080,
+    "frames": 45,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "45"
+    }
+   },
+   "shape-grid-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 143556,
+    "ms": 3660,
+    "wall": 4035,
+    "w": 1080,
+    "h": 1920,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-badges-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 85179,
+    "ms": 2713,
+    "wall": 3013,
+    "w": 1080,
+    "h": 1920,
+    "frames": 30,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "30"
+    }
+   },
+   "shape-charts-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 227757,
+    "ms": 3796,
+    "wall": 4172,
+    "w": 1080,
+    "h": 1920,
+    "frames": 60,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "60"
+    }
+   },
+   "shape-mask-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 389994,
+    "ms": 3627,
+    "wall": 3919,
+    "w": 1080,
+    "h": 1920,
+    "frames": 45,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "45"
+    }
+   },
+   "cap-ja-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 242610,
+    "ms": 10454,
+    "wall": 12466,
+    "w": 1080,
+    "h": 1920,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-ja-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 138480,
+    "ms": 7582,
+    "wall": 7960,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-ar-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 119505,
+    "ms": 165427,
+    "wall": 165725,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "cap-he-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 105366,
+    "ms": 178140,
+    "wall": 178473,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "justify-ps-16x9": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 194541,
+    "ms": 281481,
+    "wall": 284404,
+    "w": 1920,
+    "h": 1080,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "justify-ps-9x16": {
+    "ok": true,
+    "ext": "mp4",
+    "bytes": 323202,
+    "ms": 332771,
+    "wall": 333120,
+    "w": 1080,
+    "h": 1920,
+    "frames": 90,
+    "video": {
+     "codec_name": "h264",
+     "width": 1080,
+     "height": 1920,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709",
+     "nb_frames": "90"
+    }
+   },
+   "transparent-webm": {
+    "ok": true,
+    "ext": "webm",
+    "bytes": 175215,
+    "ms": 76062,
+    "wall": 78774,
+    "w": 1920,
+    "h": 1080,
+    "frames": 60,
+    "video": {
+     "codec_name": "vp9",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "color_range": "tv",
+     "color_space": "bt709",
+     "color_transfer": "bt709",
+     "color_primaries": "bt709"
+    }
+   }
+  }
+ }
+}

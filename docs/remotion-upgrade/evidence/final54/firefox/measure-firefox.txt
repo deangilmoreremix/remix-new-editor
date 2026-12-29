@@ -1,0 +1,65 @@
+firefox  {
+ "54 for every home and": {
+  "dom": 516.6,
+  "canvas": 516.6
+ },
+ "54 Reliable comfort for every home": {
+  "dom": 854.7,
+  "canvas": 854.7
+ },
+ "54 every season of the year,": {
+  "dom": 673.417,
+  "canvas": 673.417
+ },
+ "54 of the year, installed": {
+  "dom": 542.433,
+  "canvas": 542.433
+ },
+ "54 by certified local technicians": {
+  "dom": 773.05,
+  "canvas": 773.05
+ },
+ "54 نحن ننظف منزلك": {
+  "dom": 450.333,
+  "canvas": 450.333
+ },
+ "54 אנחנו מנקים את הבית": {
+  "dom": 535.167,
+  "canvas": 535.167
+ },
+ "40.5 for every home and": {
+  "dom": 387.467,
+  "canvas": 387.467
+ },
+ "40.5 Reliable comfort for every home": {
+  "dom": 641.017,
+  "canvas": 641.017
+ },
+ "40.5 every season of the year,": {
+  "dom": 505.1,
+  "canvas": 505.1
+ },
+ "40.5 of the year, installed": {
+  "dom": 406.85,
+  "canvas": 406.85
+ },
+ "40.5 by certified local technicians": {
+  "dom": 579.767,
+  "canvas": 579.767
+ },
+ "40.5 نحن ننظف منزلك": {
+  "dom": 337.717,
+  "canvas": 337.717
+ },
+ "40.5 אנחנו מנקים את הבית": {
+  "dom": 401.333,
+  "canvas": 401.333
+ },
+ "ZZ arStack": 450.333,
+ "ZZ arInterOnly": 450.333,
+ "ZZ arDejaVu": 464.3,
+ "ZZ arTahoma": 450.333,
+ "ZZ arSegoe": 450.333,
+ "ZZ heStack": 535.167,
+ "inter": true
+}
