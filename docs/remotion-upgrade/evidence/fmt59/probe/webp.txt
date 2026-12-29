@@ -1,0 +1,2 @@
+ffmpeg 6.1.1 cannot decode animated WebP (image data not found); parsed with PIL + RIFF chunks:
+VP8X canvas 480x270, flags 0x02 (animation), ANIM loop=0, 63 ANMF frames x 80 ms = 5040 ms, file 891374 bytes
