@@ -28,6 +28,7 @@ import { ICON_PATHS } from '../siteIcons.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
 import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
 import { EmbedFrame } from './embedPlayer.jsx';
+import { createPlayIntent } from '../enhance/playIntent.js';
 import { newProgress, resetProgress, stepProgress, completionCredited } from '../enhance/watchProgress.js';
 
 /** {{sender}} and {{brand}}: the sender's own business name from the page's public settings (never the private business profile). */
@@ -129,6 +130,8 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   };
   // A milestone counts only for playback that walked over it (a seek, a hidden tab or an unknown length credits nothing).
   const progress = useRef(newProgress());
+  // An autoplayed (muted) video records nothing until the visitor interacts with it (playIntent.js).
+  const intent = useRef(null); if (!intent.current) intent.current = createPlayIntent({ autoplay: false });
   const tabHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
   // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
   // which "Save as my page" uploads before the page is stored.
@@ -197,6 +200,8 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const showPlay = !started && !still && !embed && (!baked || ownPicture);
   const mock = !src && !userImage && !still;
   const autoplay = viewer.autoplay === 'yes' && !preview && !!src;
+  if (intent.current.auto !== (autoplay && !embed)) intent.current = createPlayIntent({ autoplay: autoplay && !embed });   // an embedded video never autoplays (its picture must be pressed)
+  const gated = () => intent.current.gated();
   const aspect = ['16 / 9', '4 / 3', '1 / 1', '9 / 16'].includes(viewer.aspect) ? viewer.aspect : '';
   // Trim, start frame, subtitles, a button at a moment, and text on the video.
   const secs = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, 86400) : 0; };
@@ -214,9 +219,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if ((!started && frameAt) || v.currentTime < startAt) v.currentTime = startAt;   // every play stays inside the range, replays and seeks before the start too
     if (endAt && v.currentTime >= endAt - 0.05) v.currentTime = startAt;
   };
-  const play = () => { if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
+  const play = () => { engage(); if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
   // The page's video is also tracked as a published video (plays, watch time, retention), so report the player's state as it changes.
-  const report = (e) => { const v = e.currentTarget; if (!preview) handlers.onPlayerChange?.({ playing: !v.paused && !v.ended, time: v.currentTime, duration: v.duration }); };
+  const report = (e) => { const v = e.currentTarget; if (!preview && !gated()) handlers.onPlayerChange?.({ playing: !v.paused && !v.ended, time: v.currentTime, duration: v.duration }); };
+  // The visitor's first press, key, volume or fullscreen change on an autoplayed video ends the wait: the play that is already running counts now.
+  const engage = () => {
+    if (preview || !intent.current.engage()) return;
+    resetProgress(progress.current);
+    const v = ref.current;
+    if (v && !v.paused && !v.ended) { once('play', () => handlers.onPlay?.()); handlers.onPlayerChange?.({ playing: true, time: v.currentTime, duration: v.duration }); }
+  };
   // The provider's play / time / end events become the same events the native player sends.
   const prov = embed ? { provider: embed.provider } : undefined;   // the player events also say which provider they came from
   // Watch segments of an embedded video (from / to, in seconds) and jumps, reported like the native player's progress.
@@ -231,7 +243,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if (lastSrc.current === src) return;
     lastSrc.current = src;
     setStarted(false); setHlsError(''); setCtaShown(false);
-    fired.current = new Set(); progress.current = newProgress(); embedSeeked.current = false; embedTime.current = 0; embedWatch.current = null;
+    intent.current.reset(); fired.current = new Set(); progress.current = newProgress(); embedSeeked.current = false; embedTime.current = 0; embedWatch.current = null;
   }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
   const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
   const closeEmbedWatch = () => {
@@ -272,7 +284,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     },
   } : undefined;
   const body = (
-    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
+    <div onPointerDownCapture={engage} onKeyDownCapture={engage} onTouchStartCapture={engage} className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
       {embed ? <EmbedFrame key={embed.key} embed={embed} meta={embedMeta || {}} poster={posterUrl} label={embedMeta?.title || page?.title || ''} startAt={startAt} ctlRef={embedCtl} events={embedEvents} /> : <video
         key={src || 'no-video'}
         ref={ref}
@@ -286,21 +298,23 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         poster={posterUrl || undefined}
         aria-label={viewer.alt ? t(viewer.alt) : still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
         onError={() => setHlsError((m) => m || 'This video could not be played.')}
-        onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); once('play', () => handlers.onPlay?.()); report(e); }}
+        onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); if (gated()) return; once('play', () => handlers.onPlay?.()); report(e); }}
         onPause={report}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           report(e);
           if (!started) return;   // a start-frame seek before play is not watching: no progress, no timed button
           if (ctaOn && v.currentTime >= ctaAt) setCtaShown(true);
+          if (gated() && !(endAt && v.currentTime >= endAt)) { resetProgress(progress.current); return; }   // autoplayed and not touched yet: nothing is recorded
           // Progress (25/50/75%) counts over the part that plays: from the start time to the stop time (or the end).
           const known = !!v.duration && Number.isFinite(v.duration);
           const end = known ? Math.min(endAt || v.duration, v.duration) : endAt;   // a stop time past the video's real end counts to the real end
           stepProgress(progress.current, v.currentTime, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, handlers.onProgress));
-          if (endAt && v.currentTime >= endAt) { v.pause(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes') { v.currentTime = startAt; void v.play?.(); } return; }
+          if (endAt && v.currentTime >= endAt) { v.pause(); if (!gated() && completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes') { v.currentTime = startAt; void v.play?.(); } return; }
         }}
         onSeeking={() => resetProgress(progress.current)}
-        onEnded={(e) => { report(e); if (ctaOn) setCtaShown(true); const len = e.currentTarget.duration; if (completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes' && startAt) { e.currentTarget.currentTime = startAt; void e.currentTarget.play?.(); } }}
+        onVolumeChange={(e) => { if (!e.currentTarget.muted && e.currentTarget.volume > 0) engage(); }}   // sound turned on
+        onEnded={(e) => { report(e); if (ctaOn) setCtaShown(true); const len = e.currentTarget.duration; if (!gated() && completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes' && startAt) { e.currentTarget.currentTime = startAt; void e.currentTarget.play?.(); } }}
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>}

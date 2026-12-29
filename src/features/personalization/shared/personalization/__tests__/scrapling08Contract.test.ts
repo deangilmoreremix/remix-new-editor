@@ -1,7 +1,7 @@
 // Task 08: the app-side readers of the worker response accept the old shape, the new shape, partial and garbage input.
 import { describe, it, expect } from 'vitest'
 import { businessContentFromBeamProfile, isExpired, offerTerms } from '../beamProfileContent'
-import { normalizeBeamResult, normalizeBeamAsset } from '../../../../../../netlify/functions/_personalization/src/server/discoveryBeamPoll'
+import { normalizeBeamResult, normalizeBeamAsset, normalizeBlockedReason } from '../../../../../../netlify/functions/_personalization/src/server/discoveryBeamPoll'
 
 const GARBAGE: unknown[] = [null, undefined, 0, 'x', [], true,
   { products: {}, services: 'x', social_profiles: 'x', phone: 5, email: [], brand: 'x', name: { a: 1 } },
@@ -47,5 +47,26 @@ describe('normalizeBeamResult', () => {
   it('passes the profile through untouched, including keys it does not know', () => {
     const r = normalizeBeamResult({ discovered_assets: [], business_profile: { videos: [], future_field: 1 } } as never) as { businessProfile: { future_field: number } }
     expect(r.businessProfile.future_field).toBe(1)
+  })
+})
+
+describe('normalizeBeamResult usage and blocked_reason (R4)', () => {
+  const base = { discovered_assets: [], depth: 'deep', pages_crawled: 1, raw_candidates: 0, duration_ms: 5, cache_hit: false }
+  it('old worker shape: both keys undefined', () => {
+    const r = normalizeBeamResult(base as never) as Record<string, unknown>
+    expect(r.usage).toBeUndefined()
+    expect(r.blockedReason).toBeUndefined()
+  })
+  it('carries usage and blocked_reason', () => {
+    const r = normalizeBeamResult({ ...base, usage: { pages_crawled: 3, bytes_fetched: 10, duration_ms: 20, pages_blocked: 1 }, blocked_reason: 'captcha' } as never) as Record<string, unknown>
+    expect(r.usage).toEqual({ pagesCrawled: 3, bytesFetched: 10, durationMs: 20, pagesBlocked: 1 })
+    expect(r.blockedReason).toBe('captcha')
+  })
+  it('garbage values never throw and are dropped', () => {
+    const r = normalizeBeamResult({ ...base, usage: { pages_crawled: 'x', bytes_fetched: -1, duration_ms: NaN }, blocked_reason: { a: 1 } } as never) as Record<string, unknown>
+    expect(r.usage).toBeUndefined()
+    expect(r.blockedReason).toBeUndefined()
+    expect(() => normalizeBeamResult({ ...base, usage: 5, blocked_reason: 7 } as never)).not.toThrow()
+    expect(normalizeBlockedReason('a\u0000b<script>')).toBe('a b<script>')
   })
 })

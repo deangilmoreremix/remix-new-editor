@@ -172,3 +172,23 @@ test('Workflow D: a button click, a booking click and a lead are different thing
   await d.op.screenshot({ path: 'docs/video-pages/browser-results/tp33-analytics-clicks-leads.png' });
   await d.owner.close();
 });
+
+test('Workflow C2: a muted autoplayed video is not a play until the visitor interacts with it', async ({ browser }) => {
+  seed();
+  backend.tables.landing_pages.find((x) => x.id === PAGE).config.editor.content.find((c) => c.type === 'Hero').props.viewerAutoplay = 'yes';
+  const ctx = await visitorContext(browser, backend); const { p } = await open(ctx);
+  // the video starts by itself and runs; nothing about it is stored (the page view is)
+  await p.waitForFunction(() => { const v = document.querySelector('.pk-page video'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 30_000 });
+  await p.waitForTimeout(800);
+  const kinds = () => rowsOf().map((r) => r.kind);
+  expect(kinds().filter((k) => k !== 'view'), 'autoplay alone records nothing').toEqual([]);
+  expect(backend.tables.page_events.filter((e) => e.page_id === PAGE && e.kind === 'play'), 'no coarse play either').toHaveLength(0);
+  // the visitor's first press on the player is the play
+  await video(p).click({ position: { x: 20, y: 20 }, force: true });
+  await p.waitForTimeout(1200);
+  expect(kinds().filter((k) => k === 'play'), 'one play after the visitor touched the player').toHaveLength(1);
+  await video(p).click({ position: { x: 20, y: 20 }, force: true });
+  await p.waitForTimeout(800);
+  expect(kinds().filter((k) => k === 'play'), 'still one play per visit').toHaveLength(1);
+  await ctx.close();
+});
