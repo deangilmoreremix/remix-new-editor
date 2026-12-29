@@ -1,0 +1,65 @@
+# (section, paragraph) -> (shots, headlines)
+# M/I muapi | P personalized example | T:tour hand-picked crops | R:reel@t | X:stillclip
+def s(*a,h=()): return (list(a),list(h))
+T=lambda n,k=3:[f'T:{n}']*k
+V=lambda *t:[f'R:video-outreach@{x}' for x in t]
+PLAN={
+(1,0):s('M:40','M:29','I:98','M:19','M:32',h=['The video was<br><em>job one.</em>','Who? What?<br><em>Where? Then what?</em>']),
+(1,1):s('M:24','M:38','M:37','M:30','M:9','M:25',h=['Interest Tuesday.<br><em>Noticed Friday.</em>']),
+(1,2):s('M:7','M:23','M:10',h=['Not a talent problem.<br><em>A system problem.</em>']),
+(1,3):s('M:19',*V(8.2),*T('video-pages',1),*T('smartwarmupai',1),*T('campaign-studio',1),'M:39',h=['<em>Marketing &amp;</em><br>Client Acquisition','9 studios. One goal.']),
+(1,4):s('M:22','M:23','M:34','M:27','M:26',h=['Made it.<br><em>Never sent it.</em>']),
+(1,5):s('M:37','M:9','M:30','M:24',h=['Opened? Watched?<br><em>Spam?</em>']),
+(2,0):s('P:bloom-room-florist','P:ironside-moto',*T('personalizer',2),'P:han-river-kitchen',h=['<em>Personalizer</em>','Find · Choose<br>Personalize · Approve']),
+(2,1):s('F:brand','F:brand','P:flour-and-hearth','P:greenroot-garden','P:keystone-realty',h=['It reads<br><em>their website.</em>','Captions · Shape<br>Dubbing']),
+(2,2):s('P:harbor-and-main','P:gloss-and-glow','P:clear-skin-clinic','P:brightpath-advisors',h=['One business<br><em>is the start.</em>']),
+(2,3):s('P:brightsmile-dental','P:apex-motors','P:early-bird-coffee',h=['Their name.<br><em>Their logo.</em>']),
+(2,4):s(*T('personalizer',2),'P:bloom-room-florist','M:40',h=['You approve<br><em>every one.</em>']),
+(2,5):s('P:apex-motors','F:brand','P:ironside-moto','M:40',h=['Find. Read.<br><em>Check. Approve.</em>']),
+(2,6):s('P:apex-motors','P:ironside-moto','P:greenroot-garden','P:gloss-and-glow','P:harbor-and-main',h=['Review ten drafts.<br><em>Not ten blank pages.</em>']),
+(3,0):s(*V(16.5,17.5,8.2),h=['<em>Video Outreach</em>','Screen · Camera<br>Upload']),
+(3,1):s(*V(12.3,13.5,32.5),'M:12',h=['Clone only<br><em>your own voice.</em>']),
+(3,2):s(*V(28.5,29.5,8.5,8.0),h=['Page + booking button','Add contacts']),
+(3,3):s(*V(32.5,35.8),*T('video-pages',1),'M:39',h=['Watched · Clicked<br><em>Follow up.</em>']),
+(3,4):s(*T('recorder',5),h=['<em>Recorder</em>','4 sources · Captions<br>Teleprompter']),
+(3,5):s('M:11','M:138','M:12','M:35',h=['Record once.<br><em>Greet every name.</em>']),
+(3,6):s('P:bloom-room-florist','P:flour-and-hearth',*V(20.5),h=['Two thumbnails.<br><em>Which gets the click?</em>']),
+(3,7):s(*T('recorder',3),'M:40','M:29',h=['One decent take<br><em>is enough.</em>']),
+(4,0):s(*T('video-pages',3),'X:site',h=['<em>Video Pages</em>','Video → Page → Lead']),
+(4,1):s(*T('video-pages',3),'I:104',h=['Buttons · Questions<br>Forms · QR']),
+(4,2):s('F:brand',*T('video-pages',2),h=['You review it<br><em>before it\'s used.</em>']),
+(4,3):s('M:39','M:19',*T('video-pages',2),h=['Watch. Ask. <em>Book.</em>']),
+(4,4):s('M:32','M:29',*T('video-pages',2),'M:27',h=['Score the lead.<br><em>Ring the right one first.</em>']),
+(5,0):s(*T('smartwarmupai',4),'M:34',h=['<em>SmartWarmupAI</em>','Warm up · Sequence<br>Stop on reply']),
+(5,1):s(*T('smartwarmupai',4),h=['One inbox.<br><em>No inbox promises.</em>']),
+(5,2):s(*T('smartagentsdr',4),'M:26',h=['<em>SmartAgentSDR</em>','You approve<br>the drafts']),
+(5,3):s('M:22','M:34',*T('smartagentsdr',2),'M:25',h=['Day one. Few days.<br><em>One useful idea.</em>']),
+(5,4):s('M:19','M:29','I:98','M:40',h=['Follow the law<br><em>where you send.</em>']),
+(5,5):s('M:32','M:12','M:39','M:36',h=['A short list<br><em>you can manage.</em>']),
+(6,0):s('X:site','X:site',*V(28.5),'X:site',h=['<em>Website Builder</em>','Video + Page']),
+(6,1):s(*T('campaign-studio',5),h=['<em>Campaign Studio</em>','30 · 60 · 90 day plans']),
+(6,2):s(*T('smartsales',4),'M:30',h=['<em>SmartSales AI</em>','Practise the call']),
+(6,3):s(*T('smartsales',2),'M:23',h=['Hear "too expensive"<br><em>in practice first.</em>']),
+(6,4):s('P:bloom-room-florist',*V(28.5),*T('smartwarmupai',1),*T('smartsales',1),'X:site',*T('campaign-studio',1),'M:19',h=['Find → Video → Page','Reply → Call → Meeting']),
+(6,5):s(*T('smartsales',3),'M:27',h=['Ask.<br><em>Then wait.</em>']),
+(7,0):s(*V(8.2),*T('recorder',1),*T('video-pages',1),*T('smartwarmupai',1),*T('smartagentsdr',1),'X:site',*T('smartsales',1),*T('campaign-studio',1),'M:19',h=['<em>$197</em><br>one time','9 studios']),
+(7,1):s('M:37','M:23','M:9','M:39','M:19',h=['Every step,<br><em>in order.</em>']),
+(8,0):s(*T('smartsales',1),'M:32',h=['"I\'m not<br>a salesperson."']),
+(8,1):s('M:29','M:40','P:flour-and-hearth',h=['"I don\'t<br>have a list."']),
+(8,2):s(*T('smartwarmupai',2),'M:24',h=['"Will it reach<br>the inbox?"']),
+(8,3):s('M:34','M:25','M:36',h=['"Is this<br>spam?"']),
+(8,4):s('M:19','M:39','M:35',h=['"Will it get<br>me clients?"']),
+(9,0):s('M:40','M:29','P:bloom-room-florist',*V(28.5),'M:19','M:39','P:bloom-room-florist',h=['A name on<br><em>every one.</em>','Nine studios<br><em>$197 one time</em>','Get it<br><em>below</em>']),
+}
+TITLES={1:'Now what?',2:'Make it about them',3:'Greet every name',4:'Give the click a home',5:'Send and follow up',6:'Sell it',7:'What it costs',8:'Your questions',9:'The choice'}
+WALLS={2:['Personalizer'],3:['Video Outreach','Recorder'],4:['Video Pages'],5:['SmartWarmupAI','SmartAgentSDR'],6:['Website Builder','Campaign Studio','SmartSales AI']}
+# tour name -> [(start_seconds, x, y, w, h)] in source pixels; chosen to leave out captions, plan badges and real company names
+CROPS={
+'personalizer':[(37,0,230,1440,560),(72,0,400,720,380)],
+'video-pages':[(1,180,272,720,385),(25,195,120,1060,560),(43,200,180,720,520)],
+'recorder':[(37,84,240,624,330),(49,100,190,1244,700),(62,80,185,950,540),(31,84,240,900,420)],
+'smartwarmupai':[(49,324,165,1100,520),(55,324,165,1100,520),(67,324,165,1100,520),(28,735,230,690,560)],
+'smartagentsdr':[(88,288,60,987,633),(33,288,373,965,400)],
+'campaign-studio':[(13,375,135,750,375),(31,375,500,750,390),(36,375,500,750,390)],
+'smartsales':[(10,360,324,813,324),(35,400,260,840,430),(50,386,312,734,336)],
+}
