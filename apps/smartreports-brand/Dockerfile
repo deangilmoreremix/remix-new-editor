@@ -2,7 +2,13 @@
 #   docker build -f apps/smartreports-brand/Dockerfile -t smartreports apps
 # Run it: mount a volume at /data (the SQLite databases and the key live there; /app/service/data is a link to it) and set SMARTREPORTS_SSO_SECRET and HOST_ORIGINS
 # (see README.md). On Beam it is deployed with beam/app.py.
-FROM node:22-bookworm-slim AS build
+#
+# The vendored upstream dashboard (apps/smartreports) is RETIRED and not built by default. WITH_UPSTREAM=0 (default) skips copying, patching and building it, so the
+# image is smaller and builds faster; the gateway then never starts or proxies it (SMARTREPORTS_UPSTREAM=0). Rollback: build with --build-arg WITH_UPSTREAM=1 and run
+# with SMARTREPORTS_UPSTREAM=1. BuildKit (the default builder) leaves the unused upstream-N stage out entirely.
+ARG WITH_UPSTREAM=0
+
+FROM node:22-bookworm-slim AS upstream-1
 WORKDIR /app/smartreports
 COPY smartreports/package.json smartreports/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -25,6 +31,11 @@ RUN npm run build && npm prune --omit=dev && npm install --no-save --omit=dev --
 
 # The video report maker's browser bundle (React, Remotion and its web renderer in one file), built with esbuild from free-audit/video. Only the finished
 # file is copied into the final image, so none of these build tools or their dependencies ship.
+# Stand-in for the upstream build when WITH_UPSTREAM=0: just an empty folder where it would have been.
+FROM node:22-bookworm-slim AS upstream-0
+RUN mkdir -p /app/smartreports
+FROM upstream-${WITH_UPSTREAM} AS upstream
+
 FROM node:22-bookworm-slim AS video
 WORKDIR /app/free-audit
 COPY smartreports-brand/free-audit/package.json smartreports-brand/free-audit/package-lock.json ./
@@ -42,10 +53,10 @@ FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends tini chromium fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin browser
-ENV LLM_PROVIDER=openai NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits CHROMIUM_PATH=/usr/bin/chromium
+ENV LLM_PROVIDER=openai NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 SMARTREPORTS_UPSTREAM=0 PORT=3000 FREE_AUDIT_DIR=/data/free-audits CHROMIUM_PATH=/usr/bin/chromium
 WORKDIR /app
-COPY --from=build /app/smartreports /app/service
-COPY smartreports-brand/gateway/gateway.mjs smartreports-brand/gateway/auditInput.mjs smartreports-brand/gateway/ssoToken.mjs smartreports-brand/gateway/package.json /app/gateway/
+COPY --from=upstream /app/smartreports /app/service
+COPY smartreports-brand/gateway/gateway.mjs smartreports-brand/gateway/auditInput.mjs smartreports-brand/gateway/ssoToken.mjs smartreports-brand/gateway/serverAuth.mjs smartreports-brand/gateway/package.json /app/gateway/
 # The free site audit (no API keys): its dependencies first, so editing its code does not reinstall them. The gateway loads it from ../free-audit.
 COPY smartreports-brand/free-audit/package.json smartreports-brand/free-audit/package-lock.json /app/free-audit/
 RUN cd /app/free-audit && npm ci --omit=dev --no-audit --no-fund
