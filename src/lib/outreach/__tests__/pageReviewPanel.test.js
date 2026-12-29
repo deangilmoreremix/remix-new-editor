@@ -220,3 +220,19 @@ describe('guard: the draft pages code sends, mails and publishes nothing on its 
     expect(s.calls).not.toContain('publish'); expect(s.calls.filter((c) => c.startsWith('restore:') || c.startsWith('unhold:'))).toEqual([]);
   });
 });
+
+describe('approval cannot change while Publish is running', () => {
+  it('unticking during the restore request is refused, the controls are disabled meanwhile, and the link stays consistent with the tick', async () => {
+    const s = setup(); await s.panel.makeDrafts(); await s.panel.approve(['ann12345'], true);
+    let release; const gate = new Promise((r) => { release = r; }); const real = s.api.restoreContactLink;
+    s.api.restoreContactLink = async (p, c) => { await gate; return real(p, c); };
+    const running = s.panel.publish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.panel.state.busy).toBe(true);
+    for (const el of s.root.querySelectorAll('[data-page-review-approve], [data-page-review-approve-all], [data-page-review-clear]')) expect(el.disabled, el.outerHTML.slice(0, 60)).toBe(true);
+    await s.panel.approve(['ann12345'], false);                       // refused while busy
+    release(); await running;
+    expect(pageReviewRows(s.draft).find((r) => r.id === 'ann12345').approved).toBe(true);
+    expect((await s.open(0)).variant).toBeTruthy();                   // live only because it is still ticked
+  });
+});

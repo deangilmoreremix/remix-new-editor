@@ -155,6 +155,17 @@ describe('the review rows', () => {
     }
   });
 
+  it('the personal page link keeps the campaign link\u2019s player parameters (name, website background) and its own contact id', async () => {
+    const { draft } = await madeDraft();
+    draft.campaign.links[0] = { ...draft.campaign.links[0], pageLink: `https://x.example/p/${PAGE}?c=ann12345&firstName=Ann&company=Acme&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fa.jpg&preview=1&consent=off` };
+    await maker(draft, hostFor([])).make(draft.contacts[0]);
+    const u = new URL(draft.personalPages.byId.ann12345.url);
+    expect(u.pathname).toBe(`/p/${PAGE}`); expect(u.searchParams.get('c')).toBe('ann12345');
+    expect(u.searchParams.get('firstName')).toBe('Ann'); expect(u.searchParams.get('websiteShotUrl')).toBe('https://cdn.example/a.jpg');
+    expect(u.searchParams.get('preview')).toBeNull(); expect(u.searchParams.get('consent')).toBeNull();
+    expect(draft.personalPages.byId.bob12345?.url ?? `https://x.example/p/${PAGE}?c=bob12345`).toMatch(/\?c=bob12345$/);
+  });
+
   it('a failure after the link was switched off keeps it off and drops the old tick', async () => {
     const { draft } = await madeDraft(); approve(draft, ['ann12345']);
     draft.campaign.links[0] = { ...draft.campaign.links[0], stillUrl: 'https://cdn.example/thumbs/ann-new.jpg' };

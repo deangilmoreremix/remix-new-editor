@@ -92,6 +92,22 @@ export async function createPersonalPage({ prospect, rec = null, profile = null,
   return { ok: true, page: { pageId: masterPageId, contactId, url, updatedAt: new Date(now).toISOString() }, held: out?.held === true, transfer: plan.transfer, warnings: plan.warnings, variant: plan.variant };
 }
 
+const NEVER_COPY = new Set(['c', 'preview', 'consent', 'embed']);
+/**
+ * The personal page address plus the player parameters (name, company, website background...) the campaign's own link for this prospect already carries: the embedded player gets
+ * its personalization from the address, so a personal page link without them would show the generic text and background. The contact id is the page host's own; the flags that
+ * switch off recording or submitting (`preview`, `consent`, `embed`) are never copied.
+ */
+export function withCampaignParams(url, campaignLink) {
+  try {
+    const out = new URL(url); const from = new URL(String(campaignLink || ''));
+    if (from.pathname !== out.pathname) return url;
+    for (const [k, v] of from.searchParams) if (!NEVER_COPY.has(k) && /^[A-Za-z][A-Za-z0-9]{0,40}$/.test(k) && v && v.length <= 2048 && !out.searchParams.has(k)) out.searchParams.set(k, v);
+    const s = out.toString();
+    return s.length <= 2048 ? s : url;
+  } catch { return url; }
+}
+
 /**
  * One shared "make this prospect's draft page" action for the per-prospect button and the bulk run. Calls are queued one after another, so two prospects never write at once.
  * The page is made as a DRAFT: the prospect's link is switched off first (unless the page is made again with exactly what a person already ticked), then the variant is stored.
@@ -127,7 +143,7 @@ export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf: sta
       return done;
     }
     after.masterPageId = master;
-    after.byId[id] = { ...done.page, status: keepsApproval ? (prior.status === 'published' ? 'published' : 'approved') : 'draft' };
+    after.byId[id] = { ...done.page, url: withCampaignParams(done.page.url, link?.pageLink), status: keepsApproval ? (prior.status === 'published' ? 'published' : 'approved') : 'draft' };
     after.review[id] = next;
     if (!keepsApproval) after.held[contactId] = true;
     getDraft().personalPages = after;

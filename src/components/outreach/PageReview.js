@@ -46,8 +46,8 @@ export function renderPageReviewCard(o) {
 
   const ready = rows.filter((r) => r.pageUrl && !r.needsUpdate);
   const bar = el('div', 'flex flex-wrap items-center gap-2');
-  const all = btn('Approve every page that is up to date', () => o.approve(ready.map((r) => r.id), true), 'data-page-review-approve-all'); all.disabled = !ready.length || ready.every((r) => r.approved);
-  const none = btn('Clear approvals', () => o.approve(rows.filter((r) => r.approved).map((r) => r.id), false), 'data-page-review-clear'); none.disabled = !sum.approved;
+  const all = btn('Approve every page that is up to date', () => o.approve(ready.map((r) => r.id), true), 'data-page-review-approve-all'); all.disabled = !ready.length || ready.every((r) => r.approved) || !!o.busy;
+  const none = btn('Clear approvals', () => o.approve(rows.filter((r) => r.approved).map((r) => r.id), false), 'data-page-review-clear'); none.disabled = !sum.approved || !!o.busy;
   const pub = btn(`Publish (${sum.approved})`, () => {
     if (!sum.approved) return;
     const note = publishConfirmText(linkPlan(o.draft, o.masterId || ''));
@@ -63,7 +63,7 @@ export function renderPageReviewCard(o) {
   const list = el('div', 'flex max-h-[28rem] flex-col divide-y divide-white/5 overflow-y-auto');
   rows.slice(0, o.showAll ? rows.length : ROWS).forEach((r) => {
     const row = el('div', 'flex flex-wrap items-start gap-3 py-2.5 text-xs'); row.setAttribute('data-page-review-row', r.id);
-    const tick = el('input'); tick.type = 'checkbox'; tick.checked = r.approved; tick.disabled = !r.pageUrl || r.needsUpdate; tick.setAttribute('data-page-review-approve', r.id);
+    const tick = el('input'); tick.type = 'checkbox'; tick.checked = r.approved; tick.disabled = !r.pageUrl || r.needsUpdate || !!o.busy; tick.setAttribute('data-page-review-approve', r.id);
     tick.setAttribute('aria-label', `Approve the page for ${r.name}`); tick.title = r.needsUpdate ? 'Update this page first (use Update personal page), then look at it again' : 'I looked at this page';
     tick.addEventListener('change', () => o.approve([r.id], tick.checked));
     const who = el('div', 'w-40 shrink-0'); who.append(el('div', 'truncate font-semibold text-white/90', r.name), el('div', 'truncate text-white/45', r.company));

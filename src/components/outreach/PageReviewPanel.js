@@ -55,6 +55,8 @@ export function createPageReviewPanel({ getDraft, persist, rerender, ui, ownerCl
   }
 
   const approve = async (ids, on) => {
+    // Publish and Make-drafts are running: a tick changed now could be overtaken by their in-flight link requests, so approval changes wait until they finish.
+    if (state.busy) return;
     const d = getDraft();
     const wasLive = new Set(pageReviewRows(d).filter((r) => r.pageStatus === 'published').map((r) => r.id));
     const r = setApproval(d, ids, on, { now: now() });
