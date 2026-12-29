@@ -254,7 +254,7 @@
         "name": "Campaign Studio",
         "route": "campaign",
         "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
-        "features": 12,
+        "features": 8,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },
       {

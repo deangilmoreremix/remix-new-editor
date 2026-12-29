@@ -23,19 +23,19 @@
     "Use Video Studio (#/video) or Cinema Studio (#/cinema) for full video production."
   ],
   "keyFeatures": [
-    "Analyze: paste a website URL, get Brand DNA (name, industry, tagline, value proposition, tone, personality, audience, key messages, colors, fonts, logo, screenshot, imagery and layout style).",
+    "Analyze (with Photo Studio → and Animate → links): paste a website URL, get Brand DNA (name, industry, tagline, value proposition, tone, personality, audience, key messages, colors, fonts, logo, screenshot, imagery and layout style).",
     "Recent Brands list (up to 6 cards).",
     "Brand DNA editor with editable fields, chip lists, a full color palette editor and Past campaigns, saved locally.",
-    "Campaign Studio: 6 goals, 4 AI concepts, 8 platforms, up to three platforms generated at once with per-platform status.",
+    "Campaign Studio: 6 goals, 4 AI concepts, then per concept an 8-platform list with up to three platforms generated at once and per-platform status.",
     "Asset Editor: Headline/Body/CTA blocks on the asset's picture with Text, Position, Size, Align, Color, Background and Font, plus Swap image, Clean background and Upload image.",
-    "Photo Studio: 30 presets in 6 categories, multi-select, 1k/2k/4k, optional Direct MuAPI mode with advanced controls.",
-    "Animate shortcut for branded creative.",
+    "Photo Studio: 30 presets in 6 category tabs, multi-select across tabs, 1k/2k/4k, a Results gallery per brand, optional Direct MuAPI mode with advanced controls.",
+    "Animate: image to short video with a Renders list.",
     "Personalize button on the Brand DNA page (when a screenshot exists) and on photo results."
   ],
   "featureExplanations": [
     {
       "feature": "Analyze (website to Brand DNA)",
-      "explanation": "A URL box (placeholder 'https://your-website.com') and an Analyze button (enabled once you type). While running the button reads 'Extracting...' and a loading overlay says 'Extracting brand DNA...'. On success the Brand DNA is saved and the Brand DNA page opens. The app asks a backend to read the page (title, text, colors, fonts, logo candidates, screenshot), then uses AI to describe the brand from the text and, if a screenshot exists, the visuals.",
+      "explanation": "A URL box (placeholder 'https://your-website.com') and an Analyze button (enabled once you type). While running the URL box is locked, the button reads 'Extracting…' and a loading overlay says 'Extracting brand DNA...'. On success the Brand DNA is saved and the Brand DNA page opens. The app asks a backend to read the page (title, text, colors, fonts, logo candidates, screenshot), then uses AI to describe the brand from the text and, if a screenshot exists, the visuals. A red box under the form shows the error if the analysis fails. 'Photo Studio →' and 'Animate →' links under the form open those tools directly.",
       "whyToUse": "Starts everything; the other tools use this record.",
       "inputRequired": "A website URL starting with http:// or https://.",
       "restrictions": "Invalid input shows 'Please enter a valid website URL (e.g. https://example.com)'. An API key/sign-in dialog appears if no key is connected. If the page cannot be read, the AI guesses from the domain name (see limitations)."
@@ -56,14 +56,14 @@
     },
     {
       "feature": "Brand DNA editor",
-      "explanation": "The page shows the brand name and industry, a website screenshot and the logo. Below them are editable fields: Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style and Logo URL.\n\nChip editors cover Tone of Voice, Brand Personality, Key Messages and Detected Fonts. Type, then Add or press Enter. Click × to remove a chip. A Colors section has Primary and Secondary palettes.\n\nThe header buttons are New campaign, Photo Studio, Animate and Save. Save shows 'Saved!' for a moment. When the brand has campaigns, 'Past campaigns' lists them by goal (for example 'Product Launch').",
+      "explanation": "Sections for Identity (Brand name, Industry, Tagline, Value proposition, Target audience, Imagery style, Layout style, Logo URL), Voice (Tone of voice, Brand personality), Key messages (editable lines), Palette (Primary and Secondary swatches), Fonts (Detected fonts) and a read-only Screenshot. A bottom bar has 'Save DNA', 'Photo Studio →', 'Animate →' and 'Generate campaign →', and 'Past campaigns' lists the last 10 campaigns. Nothing is kept until you click Save DNA.",
       "whyToUse": "Correct anything the AI got wrong before generating assets.",
       "inputRequired": "None.",
       "restrictions": "Edits are not saved until you click Save. Every color swatch can be changed with its picker, removed with × or added with +. The website screenshot is shown but cannot be changed. A Personalize button appears only when the brand has a screenshot."
     },
     {
       "feature": "Campaign Studio",
-      "explanation": "Pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership, Direct Sales). Optionally type 'Optional direction or theme...'. Then click Generate Concepts to get 4 on-brand concepts. Each has a title, key message, CTA and Tone Notes. The goal cards stay visible, so you can switch goals before generating again.\n\nClick Select on one concept. Choose platform chips (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click Generate Assets. Up to three platforms run at once, and each row shows running, done or error. Each asset card shows the picture, platform, format, headline, body and CTA, with Edit and Animate buttons.",
+      "explanation": "'New campaign' (from Brand DNA's 'Generate campaign →') asks for a Goal (Product launch is preselected) and an optional custom direction, then 'Generate 4 concepts' opens the campaign page. Each concept card shows Hook, Key message, CTA, Tone and Visual. 'Generate assets →' on a card opens an 8-platform checklist (the concept's recommended platforms are ticked, or all 8 if none match) with 'N selected' and 'Generate N'. Up to three platforms render at once with queued / rendering… / done / error rows, and the finished assets appear under that concept as thumbnails that open the Asset Editor.",
       "whyToUse": "Fast multi-platform campaign creatives with matching copy.",
       "inputRequired": "A goal; a selected concept; at least one platform.",
       "restrictions": "Copy is trimmed to per-platform word limits. For example, Instagram Feed allows a headline of 8 words, a body of 30 and a CTA of 3.\n\nPictures follow the platform's aspect ratio (1:1, 9:16 or 16:9). They contain no text, because the copy is laid over them in the Asset Editor. They use your brand logo as a reference when it is a PNG, JPG or WebP image.\n\nGenerating concepts again for the same goal updates one campaign. A different goal starts a new one. 'Back to Brand' returns to the Brand DNA page."
@@ -77,7 +77,7 @@
     },
     {
       "feature": "Photo Studio",
-      "explanation": "Upload a product image (images only). Optionally choose a brand from a dropdown (first option: No brand logo). Type an optional Direction ('Describe the look, mood, or specific details...') and pick Resolution (1k, 2k default, 4k).\n\nThen select presets in six categories: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware. Each category has five styles, for example Studio white, Marble clean, Urban street, Restaurant plated, Scandi living and Dark techy. Each preset button shows its aspect ratio (1:1, 4:5 or 16:9). 'Select all' picks a whole category, and 'Clear' undoes it.\n\nGenerate Product Photos makes one image per selected preset, two at a time. Each result shows Download, Personalize and 'Animate →'.",
+      "explanation": "Upload a product image, optionally choose a brand (first option: No brand logo), type an optional direction and pick Resolution (1k, 2k default, 4k). Pick any number of styles from the six category tabs (General, Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware); your picks stay selected when you change tab. 'Generate N shots' renders two at a time with 'rendering…' cards, and the Results gallery shows this brand's shots (or the shots made with no brand) with 'Animate →' on each.",
       "whyToUse": "Many product visuals from one photo.",
       "inputRequired": "A product image plus at least one preset.",
       "restrictions": "Toasts: 'Please upload a product image first', 'Please select at least one photo style', 'Generated N photos', 'N photo(s) failed'. The brand dropdown controls which logo and colors are used and which brand the photo is saved under; choosing 'No brand logo' uses no logo. Each result's 'Animate →' button sends that photo to Animate Studio."
@@ -90,13 +90,13 @@
       "restrictions": "If Direct MuAPI is on but no model is selected the studio falls back to the Brand API route. In Direct mode the text sent is your Direction only (the preset wording is not added), so every selected preset makes an image from the same text."
     }
   ],
-  "howToUse": "1. Open Brand Studio from the side menu (#/brand). 2. Type your website address into the box (placeholder 'https://your-website.com') and click Analyze. 3. Wait for 'Extracting brand DNA...'. The Brand DNA page opens. 4. Review the fields, fix anything wrong, then click Save.\n\n5. Click New campaign, pick a Campaign Goal and optionally add a direction. Click Generate Concepts, click Select on a concept, choose platform chips and click Generate Assets. 6. Click Edit on an asset to place and style its text in the Asset Editor, then click Save.\n\n7. Click Photo Studio, upload a product image, pick Resolution and one or more presets, then click Generate Product Photos. 8. Use Download on results or Animate to bring them to life.",
+  "howToUse": "1. Open Brand Studio from the side menu (#/brand). 2. Type your website address into the box (placeholder 'https://your-website.com') and click Analyze. 3. Wait for 'Extracting…'. The Brand DNA page opens. 4. Review the fields, fix anything wrong, then click Save DNA.\n\n5. Click 'Generate campaign →', pick a Goal (Product launch is preselected) and optionally add a custom direction. Click 'Generate 4 concepts'. 6. On the campaign page, click 'Generate assets →' on a concept, tick the platforms and click 'Generate N'. 7. Click a generated asset to place and style its text in the Asset Editor, then click Save.\n\n8. Click Photo Studio, upload a product image, pick Resolution and one or more styles, then click 'Generate N shots'. 9. Use 'Animate →' on a result to bring it to life.",
   "howToSteps": [
     "Open #/brand and paste your website URL.",
     "Click Analyze and wait for the Brand DNA page.",
-    "Edit fields and click Save.",
-    "Use New campaign for concepts and platform assets.",
-    "Use an asset's Edit button (or the Asset Editor card) to style its text.",
+    "Edit fields and click Save DNA.",
+    "Use 'Generate campaign →' for concepts, then 'Generate assets →' on a concept.",
+    "Click a generated asset to style its text.",
     "Use Photo Studio for product photos.",
     "Use Animate for motion."
   ],
@@ -206,7 +206,7 @@
     "If the website cannot be read, the AI infers the brand from the domain name and may be wrong.",
     "Asset Editor has no export/download.",
     "Campaign asset pictures contain no text; the copy is laid over them in the Asset Editor.",
-    "Only one concept is turned into assets per Generate Assets run.",
+    "Assets are generated one concept at a time, from that concept's own card.",
     "Only Brand Studio is in the side menu; other tools are reached from within it."
   ],
   "limitationDetails": [
@@ -235,8 +235,8 @@
     "Toast 'Create a campaign first to edit its assets' after clicking the Asset Editor card: the brand has no assets yet; Campaign Studio opens so you can make some.",
     "Toast 'Analyze a brand first, then create a campaign to edit its assets': you have no saved brand; run Analyze first.",
     "'Asset not found - Open an asset from a campaign to edit it.': open the Asset Editor from an asset's Edit button or the Asset Editor card.",
-    "Photo Studio toast 'Please upload a product image first': upload an image (video is not accepted).",
-    "Toast 'Please select at least one photo style': select at least one preset.",
+    "Photo Studio needs a product image first (video is not accepted).",
+    "Photo Studio: the Generate button reads 'Upload a product first' until a product image is added, and stays disabled until you select at least one style.",
     "'N photo(s) failed' or 'N platform(s) failed': retry; failed items show an error card/row.",
     "'Upload failed (...); using a local copy' in the Asset Editor: the picture is still used; click Save, or try a smaller file if it does not stick."
   ],
@@ -269,7 +269,7 @@
       "issue": "Photo Studio makes too many images",
       "steps": [
         "Remember each selected preset makes one image, and 'Select all' selects all five in a category.",
-        "Deselect extras (or click 'Clear') before clicking Generate Product Photos."
+        "Deselect extras (or click 'Clear') before clicking 'Generate N shots'."
       ]
     }
   ],
@@ -296,7 +296,7 @@
       "steps": [
         "Analyze your URL.",
         "Save the Brand DNA.",
-        "Campaigns > Product Launch > Generate Concepts.",
+        "Campaigns > Product launch > Generate 4 concepts.",
         "Select a concept, choose Instagram Feed and LinkedIn.",
         "Generate Assets."
       ]
@@ -307,7 +307,7 @@
         "Open Photo Studio.",
         "Upload a product image.",
         "Under General select Studio white and Lifestyle natural; under Fashion select Golden hour (3 images).",
-        "Pick 2k and click Generate Product Photos.",
+        "Pick 2k and click 'Generate N shots'.",
         "Download the best, or click Animate →."
       ]
     },
